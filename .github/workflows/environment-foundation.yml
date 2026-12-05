@@ -44,7 +44,7 @@ jobs:
           path: crossroads-arrival.png
           if-no-files-found: ignore
       - name: Audit reusable scene library
-        if: always()
+        if: success()
         shell: bash
         run: |
           set -euo pipefail

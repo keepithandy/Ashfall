@@ -61,13 +61,8 @@ for duplicate in (ROOT / "assets/crossroads_kit").iterdir():
     if duplicate.name.endswith((".jpg", ".png", ".jpg.import", ".png.import")):
         errors.append(f"Extracted kit texture must not be committed: {duplicate.name}")
 project = (ROOT / "project.godot").read_text()
-if not re.search(r'^run/main_scene\s*=\s*"res://scenes/levels/crossroads\.tscn"\s*
-if errors:
-    print("\n".join(errors), file=sys.stderr)
-    raise SystemExit(1)
-print(f"PASS: {checked} text resources checked; no missing literal paths or forbidden content.")
-, project, re.M):
-    errors.append("Crossroads must be the only configured main scene")
+if 'run/main_scene="res://scenes/levels/crossroads.tscn"' not in project.splitlines():
+    errors.append("Crossroads must be the configured main scene")
 if errors:
     print("\n".join(errors), file=sys.stderr)
     raise SystemExit(1)

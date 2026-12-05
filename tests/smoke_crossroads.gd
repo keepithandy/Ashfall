@@ -30,6 +30,7 @@ func _capture(name: String) -> void:
         require(image.save_png(output.path_join(name+".png")) == OK,"Screenshot write failed: "+name)
 
 func _run() -> void:
+    OS.set_environment("ASHFALL_EPHEMERAL_PROFILE","1")
     var level := LEVEL.instantiate() as Node3D
     root.add_child(level)
     current_scene = level

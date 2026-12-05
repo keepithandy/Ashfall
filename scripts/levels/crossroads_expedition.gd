@@ -3,8 +3,14 @@ extends Node3D
 ## authority for stock, weight, objective possession, and successful extraction.
 const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
 const SITES = preload("res://scripts/levels/crossroads_expedition_sites.gd")
+const PROFILE_STORE = preload("res://scripts/levels/crossroads_progress.gd")
+const CONDITION = preload("res://scripts/levels/crossroads_field_condition.gd")
 const PROPS = preload("res://scripts/levels/crossroads_expedition_props.gd")
 var ledger := STATE.new()
+var profile := PROFILE_STORE.new()
+var condition := CONDITION.new()
+var selected_loadout: Dictionary = {}
+var recovery_commits := 0
 var props: PROPS
 var player: CharacterBody3D
 var camera: Camera3D
@@ -47,6 +53,8 @@ func _install() -> void:
     if not ready_for_play:
         push_error("Crossroads expedition setup incomplete")
         return
+    profile.open_profile("user://crossroads_progress_v1",OS.get_environment("ASHFALL_EPHEMERAL_PROFILE")=="1")
+    ledger.last_message = profile.message
     _build_interface()
     _refresh_hud()
     print("CROSSROADS_EXPEDITION_READY: sources=",props.spawned," capacity_g=",STATE.CAPACITY_G)
@@ -178,6 +186,10 @@ func _refresh_hud() -> void:
     if not ready_for_play or status==null:
         return
     status.text = _phase_message()
+    if ledger.phase==STATE.Phase.ACTIVE:
+        status.text += "\nHEALTH %d  /  WATER %d  /  ENERGY %d" % [ceili(condition.health),ceili(condition.hydration),ceili(condition.energy)]
+    elif not profile.usable:
+        status.text += "\nRecovery save unavailable"
     dot.visible = open_view.is_empty()
     progress.visible = extracting and open_view.is_empty()
     progress.value = extract_elapsed
@@ -236,6 +248,11 @@ func _physics_process(delta: float) -> void:
     if requested:
         requested = false
         _interact(focus)
+    if ledger.phase==STATE.Phase.ACTIVE and open_view.is_empty():
+        condition.advance(delta,bool(player.get("sprinting")))
+        if condition.health<=0.0:
+            player.call("reset_arrival")
+            ledger.last_message = "Field condition collapsed. Carried supplies lost." if not bool(profile.data["active"]) else profile.message
     if extracting:
         if focus!="field_board" or not open_view.is_empty() or Input.mouse_mode!=Input.MOUSE_MODE_CAPTURED or not ledger.objective_carried():
             extracting = false
@@ -246,9 +263,15 @@ func _physics_process(delta: float) -> void:
             if extract_elapsed>=SITES.EXTRACT_SECONDS:
                 extracting = false
                 extract_elapsed = 0.0
-                if ledger.extract():
-                    successful_extractions += 1
-                    props.refresh_from_ledger(ledger)
+                if profile.settle(ledger.pack):
+                    if ledger.extract():
+                        recovery_commits += 1
+                        successful_extractions += 1
+                        ledger.last_message = "Recovery saved. Optional supplies deposited; records delivered."
+                        props.refresh_from_ledger(ledger)
+                        _open("pack")
+                else:
+                    ledger.last_message = profile.message
                     _open("pack")
     _refresh_hud()
 
@@ -320,11 +343,39 @@ func _render_panel() -> void:
         _row("Primary objective: sealed service records")
         _row("Optional objective: recover useful supplies")
         _row("Extraction: interact here and remain in sight for 3 seconds")
-        _row("R returns to arrival and abandons an active run.")
+        _row("R or closing the game forfeits an active run.")
         if ledger.phase!=STATE.Phase.ACTIVE:
-            _row("Accept this expedition","Accept",_accept)
+            _row("Stored supplies: "+_kg(profile.mass(profile.data["stash"])),"Loadout",_show_stash,profile.usable)
+            _row("Completed: %d   /   Abandoned: %d" % [int(profile.data["completed"]),int(profile.data["abandoned"])])
+            if not (profile.data["last_report"] as Dictionary).is_empty():
+                _row("Last saved recovery","Report",_show_history)
+            if bool(profile.data["active"]):
+                _row("Unsettled abandoned run","Retry",_retry_abandon,profile.usable)
+            else:
+                _row("Selected loadout: "+_kg(profile.mass(selected_loadout)),"Accept",_accept,profile.usable)
         else:
             _row("Assignment already active")
+    elif open_view=="stash":
+        heading.text = "Recovery stash / loadout"
+        description.text = "Stored supplies persist on disk. Select up to 7.10 kg to take on the next expedition; 0.90 kg is reserved for the required records. Selected items leave the stash when you accept the run."
+        var stash: Dictionary = profile.data["stash"]
+        if stash.is_empty():
+            _row("No recovered supplies stored yet.")
+        for id in stash:
+            var item: Dictionary = STATE.ITEMS[id]
+            var selected := int(selected_loadout.get(id,0))
+            _row(str(item["name"])+"   "+str(selected)+" / "+str(stash[id])+"   "+_kg(int(item["grams"])),"Add",_select_loadout.bind(str(id),1),selected<int(stash[id]) and profile.mass(selected_loadout)+int(item["grams"])<=7100)
+            if selected>0:
+                _row("Selected: "+str(item["name"]),"Remove",_select_loadout.bind(str(id),-1))
+        _row("Loadout: "+_kg(profile.mass(selected_loadout))+" / 7.10 kg","Back",_show_briefing)
+    elif open_view=="history":
+        heading.text = "Last saved extraction"
+        var report: Dictionary = profile.data["last_report"]
+        description.text = "Expedition %d   /   %s recovered. Required records delivered; optional items deposited in recovery stash." % [int(profile.data["last_run"]),_kg(profile.mass(report))]
+        for id in report:
+            var item: Dictionary = STATE.ITEMS[id]
+            _row(str(item["name"])+"   x"+str(report[id]))
+        _row("Return to field briefing","Back",_show_briefing)
     elif open_view=="source":
         heading.text = str(source_names.get(opened_source,"Supply case"))
         description.text = "Search result   /   "+_kg(ledger.weight_g())+" of 8.00 kg carried. Items remain in the container until taken."
@@ -340,7 +391,7 @@ func _render_panel() -> void:
         heading.text = "Field pack" if ledger.phase!=STATE.Phase.EXTRACTED else "Extraction report"
         var recovered: bool = ledger.phase==STATE.Phase.EXTRACTED
         var contents: Dictionary = ledger.recovered if recovered else ledger.pack
-        description.text = ("Recovered this session: "+_kg(ledger.recovered_grams)) if recovered else ("Carried weight: "+_kg(ledger.weight_g())+" / 8.00 kg. Discarding an optional item destroys it for this run.")
+        description.text = ("Saved recovery: "+_kg(ledger.recovered_grams)) if recovered else ("Carried weight: "+_kg(ledger.weight_g())+" / 8.00 kg. Health %d / Water %d / Energy %d. Discarded items are lost." % [ceili(condition.health),ceili(condition.hydration),ceili(condition.energy)])
         if contents.is_empty():
             _row("No items carried.")
         for id in contents:
@@ -350,16 +401,70 @@ func _render_panel() -> void:
                 _row(label+("   [REQUIRED]" if id==STATE.OBJECTIVE else ""))
             else:
                 _row(label,"Discard",_discard.bind(str(id)))
+                if str(id) in ["food_tin","water","bandage"]:
+                    _row("Consume "+str(item["name"]),"Use",_use.bind(str(id)),condition.can_use(str(id)))
         if recovered:
-            _row("Required records recovered. Run complete.")
+            _row("Required records delivered. Optional supplies saved to stash.")
             _row("Return to the field board to begin another run.")
         elif ledger.phase==STATE.Phase.ACTIVE and not opened_source.is_empty():
             _row("Return to container","Back",_show_source)
 
 func _accept() -> void:
-    if open_view=="briefing" and ledger.begin():
+    if open_view!="briefing" or ledger.phase==STATE.Phase.ACTIVE:
+        return
+    if not profile.begin_run(selected_loadout):
+        ledger.last_message = profile.message
+        _render_panel()
+        return
+    if ledger.begin():
+        ledger.pack = selected_loadout.duplicate(true)
+        selected_loadout.clear()
+        condition.reset()
         props.refresh_from_ledger(ledger)
         _close()
+
+func _show_stash() -> void:
+    if open_view=="briefing" and ledger.phase!=STATE.Phase.ACTIVE:
+        open_view = "stash"
+        _render_panel()
+
+func _show_history() -> void:
+    if open_view=="briefing" and ledger.phase!=STATE.Phase.ACTIVE:
+        open_view = "history"
+        _render_panel()
+
+func _show_briefing() -> void:
+    open_view = "briefing"
+    _render_panel()
+
+func _select_loadout(id: String,delta: int) -> void:
+    if open_view!="stash" or not STATE.ITEMS.has(id) or id==STATE.OBJECTIVE:
+        return
+    var stash: Dictionary = profile.data["stash"]
+    var count := int(selected_loadout.get(id,0))+delta
+    if count<0 or count>int(stash.get(id,0)):
+        return
+    if delta>0 and profile.mass(selected_loadout)+int(STATE.ITEMS[id]["grams"])>7100:
+        return
+    if count==0:
+        selected_loadout.erase(id)
+    else:
+        selected_loadout[id] = count
+    _render_panel()
+
+func _retry_abandon() -> void:
+    if open_view=="briefing" and ledger.phase!=STATE.Phase.ACTIVE and bool(profile.data["active"]):
+        if profile.abandon_active():
+            ledger.last_message = "Abandoned expedition recorded."
+        else:
+            ledger.last_message = profile.message
+        _render_panel()
+
+func _use(id: String) -> void:
+    if open_view=="pack" and condition.use(ledger,id):
+        _render_panel()
+        _refresh_hud()
+
 
 func _show_pack() -> void:
     open_view = "pack"
@@ -387,6 +492,9 @@ func _on_arrival_reset() -> void:
     if not ready_for_play:
         return
     if ledger.abandon():
+        if not profile.abandon_active():
+            ledger.last_message = profile.message
+        selected_loadout.clear()
         extracting = false
         extract_elapsed = 0.0
         requested = false

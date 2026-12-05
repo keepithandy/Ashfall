@@ -8,6 +8,7 @@ func _initialize() -> void:
     call_deferred("_run")
 
 func _run() -> void:
+    OS.set_environment("ASHFALL_EPHEMERAL_PROFILE","1")
     var boot := BOOT.instantiate()
     root.add_child(boot)
     current_scene = boot

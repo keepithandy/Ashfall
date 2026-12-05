@@ -1,6 +1,6 @@
 extends RefCounted
 ## Single-expedition ledger. Integer grams avoid float boundary errors.
-## No disk persistence or economy in this first playable slice.
+## The progression ledger settles recovery separately before this run closes.
 const CAPACITY_G := 8000
 const OBJECTIVE := "service_records"
 const ITEMS := {
@@ -89,6 +89,15 @@ func discard(id: String) -> bool:
     last_message = "Discarded: "+str(ITEMS[id]["name"])
     return true
 
+func consume(id: String) -> bool:
+    if phase!=Phase.ACTIVE or not id in ["food_tin","water","bandage"] or int(pack.get(id,0))<=0:
+        return false
+    pack[id] = int(pack[id])-1
+    if int(pack[id])==0:
+        pack.erase(id)
+    last_message = "Used: "+str(ITEMS[id]["name"])
+    return true
+
 func extract() -> bool:
     if phase!=Phase.ACTIVE or not objective_carried():
         last_message = "Recover the sealed service records before extracting."
@@ -97,7 +106,7 @@ func extract() -> bool:
     recovered_grams = weight_g()
     pack.clear()
     phase = Phase.EXTRACTED
-    last_message = "Extraction successful. Recovered supplies recorded for this session."
+    last_message = "Extraction successful. Recovery report available."
     return true
 
 func abandon() -> bool:

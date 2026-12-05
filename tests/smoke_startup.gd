@@ -1,6 +1,8 @@
 extends SceneTree
 ## Exercise the actual F5 entry path and reject a black/uniform world frame.
 const BOOT = preload("res://scenes/levels/ashfall_startup.tscn")
+const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
+var terrain = PROFILE.new()
 
 func _initialize() -> void:
     call_deferred("_run")
@@ -52,5 +54,45 @@ func _run() -> void:
         push_error("Startup frame is black or nearly uniform")
         quit(1)
         return
+    var living := current_scene.get_node_or_null("LivingLandscape")
+    if living==null:
+        push_error("Living landscape missing from Crossroads")
+        quit(1)
+        return
+    var grass := int(living.get("grass_placements"))
+    var orchards := int(living.get("orchard_canopies"))
+    var gardens := int(living.get("vegetable_gardens"))
+    var stores := int(living.get("wood_stores"))
+    print("CROSSROADS_LIVING_RECEIPT: grass=",grass," orchard=",orchards," gardens=",gardens," wood_stores=",stores)
+    if grass<1800 or orchards<15 or gardens!=4 or stores!=4:
+        push_error("Living landscape generation incomplete")
+        quit(1)
+        return
+    if not output.is_empty():
+        var photo := Camera3D.new()
+        photo.fov = 70.0
+        photo.far = 690.0
+        current_scene.add_child(photo)
+        photo.make_current()
+        # Render the actual level from fixed eye-height art-review viewpoints.
+        # These are not claims of a completed player traversal.
+        var views := [
+            ["05-garden",Vector2(40.5,128.6),Vector2(37.8,131.2),0.6],
+            ["06-firewood",Vector2(-45.0,79.0),Vector2(-42.0,82.0),0.5],
+            ["07-orchard",Vector2(39.0,61.0),Vector2(42.0,59.4),3.5],
+            ["08-road-and-verge",Vector2(5.1,157.0),Vector2(0.0,127.0),1.25]
+        ]
+        for view in views:
+            var eye: Vector2 = view[1]
+            var aim: Vector2 = view[2]
+            photo.global_position = Vector3(eye.x,terrain.surface_height_at(eye.x,eye.y)+1.68,eye.y)
+            photo.look_at(Vector3(aim.x,terrain.surface_height_at(aim.x,aim.y)+float(view[3]),aim.y))
+            await process_frame
+            await RenderingServer.frame_post_draw
+            var shot := root.get_texture().get_image()
+            if shot==null or shot.is_empty() or shot.save_png(output.path_join(str(view[0])+".png"))!=OK:
+                push_error("Missing living countryside review image: "+str(view[0]))
+                quit(1)
+                return
     print("ASHFALL_STARTUP_FRAME: PASS")
     quit(0)

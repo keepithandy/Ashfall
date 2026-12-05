@@ -1,0 +1,199 @@
+extends RefCounted
+## Versioned local recovery ledger. The active expedition is intentionally
+## forfeited on process exit; a completed recovery is committed before UI
+## acknowledgement. Two checked snapshots protect the previous valid save.
+const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
+const VERSION := 1
+const MAX_COUNT := 100000
+const MAX_RUNS := 1000000
+var data: Dictionary = {}
+var prefix := "user://crossroads_progress_v1"
+var ephemeral := false
+var active_slot := -1
+var usable := false
+var message := ""
+
+func _empty() -> Dictionary:
+    return {"version":VERSION,"revision":0,"started":0,"completed":0,"abandoned":0,"active":false,"stash":{},"last_report":{},"last_run":0}
+
+func _integer(value: Variant,low: int,high: int) -> bool:
+    if not (value is int or value is float):
+        return false
+    var number := float(value)
+    return is_finite(number) and number==floor(number) and number>=low and number<=high
+
+func _valid_items(items: Variant,allow_records: bool) -> bool:
+    if not items is Dictionary:
+        return false
+    for id in items:
+        if not STATE.ITEMS.has(id) or (id==STATE.OBJECTIVE and not allow_records) or not _integer(items[id],1,MAX_COUNT):
+            return false
+        if id==STATE.OBJECTIVE and int(items[id])!=1:
+            return false
+    return true
+
+func mass(items: Dictionary) -> int:
+    var grams := 0
+    for id in items:
+        if STATE.ITEMS.has(id):
+            grams += int(STATE.ITEMS[id]["grams"])*int(items[id])
+    return grams
+
+func _valid(value: Variant) -> bool:
+    if not value is Dictionary:
+        return false
+    var d: Dictionary = value
+    for key in ["version","revision","started","completed","abandoned","active","stash","last_report","last_run"]:
+        if not d.has(key):
+            return false
+    if not _integer(d["version"],VERSION,VERSION) or not _integer(d["revision"],0,MAX_RUNS*2):
+        return false
+    for key in ["started","completed","abandoned","last_run"]:
+        if not _integer(d[key],0,MAX_RUNS):
+            return false
+    if not d["active"] is bool:
+        return false
+    if int(d["started"])!=int(d["completed"])+int(d["abandoned"])+(1 if d["active"] else 0):
+        return false
+    if int(d["revision"])!=int(d["started"])+int(d["completed"])+int(d["abandoned"]):
+        return false
+    if not _valid_items(d["stash"],false) or not _valid_items(d["last_report"],true):
+        return false
+    var report: Dictionary = d["last_report"]
+    if int(d["completed"])==0:
+        return report.is_empty() and int(d["last_run"])==0
+    return int(report.get(STATE.OBJECTIVE,0))==1 and mass(report)<=STATE.CAPACITY_G and int(d["last_run"])>=1 and int(d["last_run"])<=int(d["started"])
+
+func _path(slot: int) -> String:
+    return prefix+"."+str(slot)+".json"
+
+func _read(path: String) -> Dictionary:
+    if not FileAccess.file_exists(path):
+        return {}
+    var file := FileAccess.open(path,FileAccess.READ)
+    if file==null or file.get_length()>1048576:
+        return {}
+    var raw: Variant = JSON.parse_string(file.get_as_text())
+    file.close()
+    if not raw is Dictionary or not raw.get("payload") is String or not raw.get("sha256") is String:
+        return {}
+    var payload: String = raw["payload"]
+    if payload.sha256_text()!=raw["sha256"]:
+        return {}
+    var candidate: Variant = JSON.parse_string(payload)
+    if not _valid(candidate):
+        return {}
+    return candidate
+
+func open_profile(path: String="user://crossroads_progress_v1",memory_only: bool=false) -> bool:
+    prefix = path
+    ephemeral = memory_only
+    active_slot = -1
+    data = _empty()
+    usable = true
+    message = ""
+    if ephemeral:
+        return true
+    var first := _read(_path(0))
+    var second := _read(_path(1))
+    if first.is_empty() and second.is_empty():
+        if FileAccess.file_exists(_path(0)) or FileAccess.file_exists(_path(1)):
+            usable = false
+            message = "Recovery saves cannot be read. Existing files preserved; expeditions disabled."
+            return false
+        return true
+    if second.is_empty() or (not first.is_empty() and int(first["revision"])>=int(second["revision"])):
+        data = first
+        active_slot = 0
+    else:
+        data = second
+        active_slot = 1
+    if first.is_empty() and FileAccess.file_exists(_path(0)) or second.is_empty() and FileAccess.file_exists(_path(1)):
+        message = "One recovery snapshot was unreadable; using the surviving valid snapshot."
+    if bool(data["active"]):
+        # Never restore an unfinished run at a different position or restore
+        # consumed loadout. Record the lost expedition before accepting another.
+        if not abandon_active():
+            usable = false
+            return false
+        message = "An interrupted expedition was abandoned; previously secured supplies retained."
+    return true
+
+func _commit(next: Dictionary) -> bool:
+    if not usable:
+        return false
+    next["revision"] = int(data["revision"])+1
+    if not _valid(next):
+        message = "Recovery transaction rejected: invalid progression state."
+        return false
+    if ephemeral:
+        data = next
+        message = ""
+        return true
+    var slot := 0 if active_slot!=0 else 1
+    var destination := _path(slot)
+    var temp := destination+".tmp"
+    var payload := JSON.stringify(next)
+    var file := FileAccess.open(temp,FileAccess.WRITE)
+    if file==null:
+        message = "Recovery save unavailable. Transaction not applied."
+        return false
+    file.store_string(JSON.stringify({"payload":payload,"sha256":payload.sha256_text()}))
+    file.flush()
+    var result := file.get_error()
+    file.close()
+    if result!=OK or _read(temp).is_empty():
+        message = "Recovery save verification failed. Transaction not applied."
+        return false
+    # Only replace the inactive slot. The current valid slot is never removed.
+    var dest_abs := ProjectSettings.globalize_path(destination)
+    if FileAccess.file_exists(destination) and DirAccess.remove_absolute(dest_abs)!=OK:
+        message = "Cannot replace older recovery snapshot. Transaction not applied."
+        return false
+    if DirAccess.rename_absolute(ProjectSettings.globalize_path(temp),dest_abs)!=OK:
+        message = "Cannot publish recovery snapshot. Transaction not applied."
+        return false
+    data = next
+    active_slot = slot
+    message = ""
+    return true
+
+func begin_run(loadout: Dictionary) -> bool:
+    if not usable or bool(data["active"]) or not _valid_items(loadout,false) or mass(loadout)>STATE.CAPACITY_G-int(STATE.ITEMS[STATE.OBJECTIVE]["grams"]):
+        message = "Cannot begin expedition with this loadout."
+        return false
+    var next := data.duplicate(true)
+    var stash: Dictionary = next["stash"]
+    for id in loadout:
+        if int(stash.get(id,0))<int(loadout[id]):
+            message = "Selected supplies no longer available."
+            return false
+        stash[id] = int(stash[id])-int(loadout[id])
+        if int(stash[id])==0:
+            stash.erase(id)
+    next["started"] = int(next["started"])+1
+    next["active"] = true
+    return _commit(next)
+
+func settle(items: Dictionary) -> bool:
+    if not usable or not bool(data["active"]) or not _valid_items(items,true) or int(items.get(STATE.OBJECTIVE,0))!=1 or mass(items)>STATE.CAPACITY_G:
+        message = "Invalid extraction transaction."
+        return false
+    var next := data.duplicate(true)
+    var stash: Dictionary = next["stash"]
+    for id in items:
+        if id!=STATE.OBJECTIVE:
+            stash[id] = int(stash.get(id,0))+int(items[id])
+    next["active"] = false
+    next["completed"] = int(next["completed"])+1
+    next["last_report"] = items.duplicate(true)
+    next["last_run"] = int(next["started"])
+    return _commit(next)
+
+func abandon_active() -> bool:
+    if not usable or not bool(data["active"]):
+        return false
+    var next := data.duplicate(true)
+    next["active"] = false
+    next["abandoned"] = int(next["abandoned"])+1
+    return _commit(next)

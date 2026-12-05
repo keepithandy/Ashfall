@@ -218,9 +218,9 @@ func _approach(root: Node3D,site: Dictionary) -> void:
         for side in [-1.0,1.0]:
             var p := Vector3(float(side)*width*0.5,0.01,edge-0.05+float(row)*ramp_length)
             if row==1:
-                var global := root.to_global(p)
-                global.y = _ground(Vector2(global.x,global.z))+0.025
-                p = root.to_local(global)
+                var world_point := root.to_global(p)
+                world_point.y = _ground(Vector2(world_point.x,world_point.z))+0.025
+                p = root.to_local(world_point)
             points.append(p)
     for index in [0,1,2,1,3,2]:
         var p := points[index]

@@ -100,6 +100,7 @@ func _run() -> void:
     # Walk from arrival to the first residence and return without teleporting.
     await _walkthrough(level,player)
     await _inspect_residences(level,player)
+    await _inspect_destinations(level,player)
     if OS.get_environment("ASHFALL_REQUIRE_AUDIO")=="1":
         require(int(sound.get("played_steps"))>0,"No recorded footsteps played during traversal")
     require(int(sound.get("indoor_transitions"))>=40,"Expected indoor/outdoor transitions across twenty entrances")
@@ -280,3 +281,32 @@ func _inspect_residences(level: Node3D,player: CharacterBody3D) -> void:
     require(homes_passed==12,"Expected twelve inspected homes; passed "+str(homes_passed))
     require(rooms_passed==16,"Expected sixteen original side rooms; passed "+str(rooms_passed))
     print("Residence inspection totals: homes=",homes_passed," entrances=",doors_passed," side_rooms=",rooms_passed)
+
+
+func _inspect_destinations(level: Node3D,player: CharacterBody3D) -> void:
+    var destinations := level.get_node_or_null("VillageDestinations")
+    require(destinations!=null,"Missing village destinations")
+    if destinations==null:
+        return
+    require(int(destinations.get("buildings"))==2,"Expected two village destinations")
+    require(int(destinations.get("entrances"))==2,"Expected two village entrances")
+    require(int(destinations.get("shelving_units"))==5,"Expected five stock shelving units")
+    require(int(destinations.get("stock_crates"))==14,"Expected fourteen produce crates")
+    for name in ["VillageGeneralStore","AgriculturalDepot"]:
+        var building := destinations.get_node_or_null(name) as Node3D
+        require(building!=null,"Missing destination: "+name)
+        if building==null:
+            continue
+        var edge: float = building.get_meta("entry_edge")
+        var outside := building.to_global(Vector3(0,0,edge+4.25))
+        var inside_point := building.to_global(Vector3(0,0,edge-1.9))
+        player.reset_arrival()
+        player.global_position = Vector3(outside.x,terrain.surface_height_at(outside.x,outside.z)+0.10,outside.z)
+        await _settle(24)
+        if await _walk_to(player,Vector2(inside_point.x,inside_point.z),name+" entry",450):
+            require(player.is_on_floor(),name+" interior is not grounded")
+            require(bool(level.get_node("EnvironmentalAudio").get("inside")),name+" interior audio zone missing")
+            player.rotation.y = building.global_rotation.y
+            await _capture("destination-"+name)
+            if await _walk_to(player,Vector2(outside.x,outside.z),name+" exit",450):
+                require(not bool(level.get_node("EnvironmentalAudio").get("inside")),name+" outdoor audio transition missing")

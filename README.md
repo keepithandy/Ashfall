@@ -2,6 +2,10 @@
 
 Northline's extraction-horror project. Crossroads is the first environment walkthrough built on the cleaned asset foundation. No loot, threats, combat, or extraction systems yet.
 
+## Current development
+
+Crossroads world/player polish candidate: see [development notes](docs/CROSSROADS_WORLD_PLAYER_POLISH.md). WASD, Shift, C (crouch), F (flashlight), Escape (release mouse), R (arrival reset).
+
 ## Scene library
 
 | Folder | Contents |
@@ -24,3 +28,7 @@ The natural authoring generator is independent of the old prop builder. The bake
 ## Acceptance
 
 Run python3 tests/audit_environment.py for the static package audit, including GLB headers, embedded texture dependencies, and literal Godot resource paths. The GitHub Actions environment audit imports assets and instantiates all 38 scenes using a real software rendering backend; it also loads binary resources and checks authoring scripts. The independent Crossroads smoke test checks twelve grounded houses, three routes and twelve approaches, generated vegetation, first-person terrain collision, and captures the arrival view. A successful automated run is necessary but not a substitute for a Godot visual walkthrough and PC performance testing. No history is rewritten.
+
+## Interior, terrain and audio acceptance candidate
+
+See [walkthrough and audio review](docs/CROSSROADS_WALKTHROUGH.md). For optional recorded ambience and footsteps, run `python tools/install_crossroads_audio.py` before opening Godot. The binary recordings are fetched from pinned sources and verified; the game remains silent if the optional pack is missing. No runtime downloads.

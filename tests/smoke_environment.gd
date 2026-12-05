@@ -7,7 +7,7 @@ func _initialize() -> void:
     call_deferred("_run")
 
 func _run() -> void:
-    _scan("res://scenes")
+    await _scan("res://scenes")
     _scan_resources("res://assets")
     if checked != 38:
         failures.append("Expected 38 reusable scenes, got " + str(checked))
@@ -24,7 +24,7 @@ func _scan(folder: String) -> void:
     for child in dir.get_directories():
         if folder == "res://scenes" and child == "levels":
             continue
-        _scan(folder.path_join(child))
+        await _scan(folder.path_join(child))
     for file in dir.get_files():
         if not file.ends_with(".tscn"):
             continue
@@ -41,8 +41,11 @@ func _scan(folder: String) -> void:
         root.add_child(instance)
         if not (instance is MeshInstance3D or instance is MultiMeshInstance3D) and instance.find_children("*", "MeshInstance3D", true, false).is_empty() and instance.find_children("*", "MultiMeshInstance3D", true, false).is_empty():
             failures.append("No generated or authored meshes: " + path)
+        await process_frame
         root.remove_child(instance)
-        instance.free()
+        await process_frame
+        instance.queue_free()
+        await process_frame
         checked += 1
 
 func _scan_resources(folder: String) -> void:

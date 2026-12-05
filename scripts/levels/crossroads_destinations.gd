@@ -238,14 +238,18 @@ func _roof(root: Node3D,size: Vector2,height: float,purpose: String) -> void:
     _box(root,"RidgeCap",Vector3(0,height+rise+0.07,0),Vector3(0.24,0.10,size.y+0.65),steel)
     var st := SurfaceTool.new()
     st.begin(Mesh.PRIMITIVE_TRIANGLES)
-    st.set_material(plaster)
+    var gable_material := (timber if purpose in ["AgriculturalDepot","FarmEquipmentShed"] else plaster).duplicate() as StandardMaterial3D
+    gable_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+    st.set_material(gable_material)
     for side in [-1.0,1.0]:
         var face_z := float(side)*half.y
         var gable_eave := height+rise*(1.0-half.x/run)
         var a := Vector3(-half.x,gable_eave,face_z)
         var b := Vector3(half.x,gable_eave,face_z)
-        var c := Vector3(0,height+rise,face_z)
-        for p in ([a,c,b] if float(side)>0.0 else [a,b,c]):
+        var peak := Vector3(0,height+rise,face_z)
+        var bottom_left := Vector3(-half.x,height,face_z)
+        var bottom_right := Vector3(half.x,height,face_z)
+        for p in ([a,peak,b,bottom_left,a,bottom_right,a,b,bottom_right] if float(side)>0.0 else [a,b,peak,bottom_left,bottom_right,a,a,bottom_right,b]):
             st.set_uv(Vector2(p.x*0.3,p.y*0.3))
             st.add_vertex(p)
     st.generate_normals()
@@ -791,7 +795,7 @@ func _dress_store(root: Node3D,half: Vector2) -> void:
     var till := Node3D.new()
     till.name = "MechanicalCashRegister"
     till.position = top+Vector3(0,0,0.57)
-    till.rotation.y = -PI*0.5
+    till.rotation.y = PI*0.5
     root.add_child(till)
     var casing := _mat(Color(0.38,0.43,0.37),0.61)
     _box(till,"CashDrawer",Vector3(0,0.052,0),Vector3(0.38,0.104,0.36),steel)

@@ -94,6 +94,12 @@ func _run() -> void:
         quit(1)
         return
     print("CROSSROADS_SERVICES_RECEIPT: ",expected," drainage_segments=",services.get("drains"))
+    var destinations := current_scene.get_node_or_null("VillageDestinations")
+    if destinations==null or int(destinations.get("buildings"))!=2 or int(destinations.get("entrances"))!=2 or int(destinations.get("shelving_units"))!=5 or int(destinations.get("stock_crates"))!=14:
+        push_error("Incomplete village destinations")
+        quit(1)
+        return
+    print("CROSSROADS_DESTINATION_RECEIPT: buildings=2 entrances=2 shelves=5 crates=14")
     if not output.is_empty():
         var photo := Camera3D.new()
         photo.fov = 70.0
@@ -110,7 +116,9 @@ func _run() -> void:
             ["11-village-shelter",Vector2(2.0,161.0),Vector2(8.4,158.0),1.30],
             ["12-powerline",Vector2(-5.0,185.0),Vector2(-11.0,159.0),5.2],
             ["13-well",Vector2(39.0,3.5),Vector2(40.3,0.0),0.9],
-            ["14-wheelbarrow",Vector2(-42.0,46.0),Vector2(-39.7,49.2),0.5]
+            ["14-wheelbarrow",Vector2(-42.0,46.0),Vector2(-39.7,49.2),0.5],
+            ["15-general-store",Vector2(7.0,97.0),Vector2(18.0,95.0),1.9],
+            ["16-agricultural-depot",Vector2(-83.0,68.0),Vector2(-66.0,65.0),2.0]
         ]
         for view in views:
             var eye: Vector2 = view[1]

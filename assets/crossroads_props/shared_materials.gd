@@ -2,11 +2,6 @@
 extends Node3D
 
 const SHARED := {
-    "shared_iron": "res://assets/props/iron.tres",
-    "shared_rust": "res://assets/crossroads_props/materials/aged_rust.tres",
-    "shared_olive": "res://assets/crossroads_props/materials/jack_enamel.tres",
-    "shared_rubber": "res://assets/props/rubber.tres",
-    "shared_wood": "res://assets/props/wood.tres",
     "shared_bark": "res://assets/crossroads_props/materials/root_bark.tres",
     "shared_endgrain": "res://assets/nature/endgrain.tres",
     "fungus_cap": "res://assets/crossroads_props/materials/fungus_cap.tres",

@@ -14,8 +14,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 [application]
 
-config/name="Ashfall 2.3 — Crossroads Village (Environment Playtest)"
-run/main_scene="res://scenes/crossroads_main.tscn"
+config/name="Ashfall - Environment Foundation"
 config/features=PackedStringArray("4.7", "Forward Plus")
 
 [display]

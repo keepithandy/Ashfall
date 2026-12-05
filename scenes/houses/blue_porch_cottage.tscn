@@ -20,12 +20,6 @@
 [ext_resource type="Texture2D" path="res://assets/materials/concrete_floor_worn_001/normal.jpg" id="18_00x7e"]
 [ext_resource type="Texture2D" path="res://assets/materials/concrete_floor_worn_001/roughness.jpg" id="19_ugt2t"]
 [ext_resource type="Material" path="res://assets/props/rubber.tres" id="20_cyp3h"]
-[ext_resource type="PackedScene" path="res://scenes/props/field_cot.tscn" id="21_jp32k"]
-[ext_resource type="PackedScene" path="res://scenes/props/worn_mattress.tscn" id="22_0gohe"]
-[ext_resource type="PackedScene" path="res://scenes/props/wooden_bench.tscn" id="23_nhwav"]
-[ext_resource type="PackedScene" path="res://scenes/workshop/metal_chair.tscn" id="24_gt2gb"]
-[ext_resource type="PackedScene" path="res://scenes/workshop/open_wood_crate.tscn" id="25_qn2o8"]
-[ext_resource type="PackedScene" path="res://scenes/props/metal_bucket.tscn" id="26_1kram"]
 [ext_resource type="PackedScene" path="res://scenes/houses/cottage_detail.tscn" id="27_cottage_detail"]
 
 [ext_resource type="Script" path="res://scripts/authoring/house_weathering.gd" id="house_weathering"]
@@ -2382,54 +2376,6 @@ light_color = Color(0.9098039, 0.72156864, 0.4627451, 1)
 light_energy = 0.7
 shadow_enabled = true
 omni_range = 7.0
-
-[node name="FieldCot" type="StaticBody3D" parent="." unique_id=2016638369 instance=ExtResource("21_jp32k")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.3, 0.18, -2)
-metadata/prop_id = "field_cot"
-metadata/display_name = "Abandoned field cot"
-metadata/category = "Interiors"
-metadata/approximate_size_metres = Vector3(0.83, 0.72, 1.98)
-metadata/physics = "Static set dressing; small debris has no collision"
-metadata/world_text_policy = "No attached text"
-
-[node name="WornMattress" type="StaticBody3D" parent="." unique_id=1452569084 instance=ExtResource("22_0gohe")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.3, 0.63, -2)
-metadata/prop_id = "worn_mattress"
-metadata/display_name = "Worn mattress"
-metadata/category = "Interiors"
-metadata/approximate_size_metres = Vector3(0.76, 0.15, 1.86)
-metadata/physics = "Static set dressing; small debris has no collision"
-metadata/world_text_policy = "No attached text"
-
-[node name="WoodenBench" type="StaticBody3D" parent="." unique_id=1237398841 instance=ExtResource("23_nhwav")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.55, 0.18, -2.8)
-metadata/prop_id = "wooden_bench"
-metadata/display_name = "Wooden bench"
-metadata/category = "Interiors"
-metadata/approximate_size_metres = Vector3(1.7, 0.85, 0.55)
-metadata/physics = "Static set dressing; small debris has no collision"
-metadata/world_text_policy = "No attached text"
-
-[node name="MetalChair" type="StaticBody3D" parent="." unique_id=1709736415 instance=ExtResource("24_gt2gb")]
-transform = Transform3D(0.9800666, 0, 0.19866933, 0, 1, 0, -0.19866933, 0, 0.9800666, 2.45, 0.18, 1.6)
-metadata/prop_id = "metal_chair"
-metadata/approximate_size_metres = Vector3(0.5, 0.92, 0.55)
-metadata/world_text_policy = "No attached text"
-
-[node name="OpenWoodCrate" type="StaticBody3D" parent="." unique_id=443045730 instance=ExtResource("25_qn2o8")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.18, 0.1)
-metadata/prop_id = "open_wood_crate"
-metadata/approximate_size_metres = Vector3(0.7, 0.44, 0.52)
-metadata/world_text_policy = "No attached text"
-
-[node name="MetalBucket" type="StaticBody3D" parent="." unique_id=1281213523 instance=ExtResource("26_1kram")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 0.18, 2.5)
-metadata/prop_id = "metal_bucket"
-metadata/display_name = "Metal bucket"
-metadata/category = "Small objects"
-metadata/approximate_size_metres = Vector3(0.42, 0.42, 0.3)
-metadata/physics = "Static set dressing; small debris has no collision"
-metadata/world_text_policy = "No attached text"
 
 [node name="ArchitecturalWeathering" type="Node3D" parent="."]
 script = ExtResource("house_weathering")

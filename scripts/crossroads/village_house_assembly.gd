@@ -2,7 +2,7 @@
 extends Node3D
 ## Crossroads 2.3: TWO original building configurations assembled solely
 ## from the existing Crossroads modular kit, existing material textures and
-## existing packaged furnishings. No new meshes downloaded or authored.
+## existing architecture only. No furnishings are generated.
 ## Variant 0: three-bay Blue Sill Cottage, 12 x 8 metres.
 ## Variant 1: two-bay Lane Brick House, 8 x 12 metres, with rear utility wing.
 
@@ -25,20 +25,6 @@ const MATERIAL_ROOF_NORMAL = preload("res://assets/materials/rusty_corrugated_ir
 const MATERIAL_ROOF_ROUGH = preload("res://assets/materials/rusty_corrugated_iron/roughness.jpg")
 const MATERIAL_WOOD = preload("res://assets/materials/wood_peeling_paint_weathered/albedo.jpg")
 
-const FURNISHINGS := {
-    "bench": "res://scenes/props/wooden_bench.tscn",
-    "cot": "res://scenes/props/field_cot.tscn",
-    "shelf": "res://scenes/props/shelving_unit.tscn",
-    "bucket": "res://scenes/props/metal_bucket.tscn",
-    "dresser": "res://scenes/decorative_interiors/tilted_wooden_dresser.tscn",
-    "chair": "res://scenes/decorative_world/sagging_porch_chair.tscn",
-    "wood": "res://scenes/extra_dressing/firewood_stack.tscn",
-    "crate": "res://scenes/workshop/open_wood_crate.tscn",
-    "stove": "res://scenes/props/radiator.tscn",
-    "rug": "res://scenes/decorative_interiors/threadbare_area_rug.tscn",
-    "table": "res://scenes/decorative_interiors/splintered_dining_table.tscn",
-    "kettle": "res://scenes/decorative_interiors/rusted_enamel_kettle.tscn",
-}
 
 var door_clearance := 1.3
 var footprints: Vector2 = Vector2(12.0, 8.0)
@@ -113,7 +99,7 @@ func rebuild() -> void:
     _build_threshold(finish, width, depth)
     if house_type == 1:
         _build_utility_wing(shell, finish)
-    _furnish(living, width, depth)
+    _build_partitions(living)
 
 
 func _add_module(where: Node3D, packed: PackedScene, name: String, at: Vector3, yaw: float, plaster: bool = true) -> Node3D:
@@ -289,45 +275,12 @@ func _build_utility_wing(shell: Node3D, finish: Node3D) -> void:
     _add_module(shell, WALL, "UtilityRearWall", Vector3(left + side, 0, back), PI)
     _box(finish, "LeanToRoof", Vector3(left + side * 0.5, 3.12, back + side * 0.5),
         Vector3(side + 0.35, 0.17, side + 0.45), roof_material)
-    _furnishing(finish, "wood", Vector3(left + 1.2, 0.02, back + 1.0), 1.0)
-    _furnishing(finish, "bucket", Vector3(left + 2.8, 0.03, back + 2.9), 0.2)
 
 
-func _furnishing(parent: Node3D, item: String, at: Vector3, yaw: float = 0.0) -> void:
-    var packed := load(FURNISHINGS[item]) as PackedScene
-    if packed == null:
-        push_warning("Crossroads 2.3 home missing furniture: " + item)
-        return
-    var part := packed.instantiate() as Node3D
-    part.name = item.capitalize() + str(furnished_count)
-    part.position = at
-    part.rotation.y = yaw
-    parent.add_child(part)
-    furnished_count += 1
-
-
-func _furnish(parent: Node3D, width: float, depth: float) -> void:
-    if house_type == 0:
-        _furnishing(parent, "cot", Vector3(-4.30, 0.02, -1.8), 1.57)
-        _furnishing(parent, "dresser", Vector3(4.1, 0.02, -2.9), PI)
-        _furnishing(parent, "table", Vector3(2.75, 0.03, 0.8), 0.20)
-        _furnishing(parent, "chair", Vector3(3.4, 0.03, 2.45), -0.5)
-        _furnishing(parent, "shelf", Vector3(-4.9, 0.02, 0.3), PI / 2.0)
-        _furnishing(parent, "bucket", Vector3(-4.65, 0.02, 2.7), 0.5)
-        _furnishing(parent, "rug", Vector3(-0.8, 0.032, -1.6), -0.1)
-        _furnishing(parent, "bench", Vector3(-2.8, 0.02, 2.9), 0.0)
-    else:
-        # A half-width partition makes a rear work/sleeping area, but leaves
-        # a doorway in the middle; no artificial sealed prefab cube.
+func _build_partitions(parent: Node3D) -> void:
+    if house_type == 1:
         _add_module(parent, SMALL, "RoomPartitionLeft", Vector3(-4, 0, 0), 0.0)
         _add_module(parent, SMALL, "RoomPartitionRight", Vector3(2, 0, 0), 0.0)
-        _furnishing(parent, "cot", Vector3(-2.1, 0.02, -3.7), 0.0)
-        _furnishing(parent, "dresser", Vector3(2.5, 0.02, -4.2), PI)
-        _furnishing(parent, "table", Vector3(1.6, 0.03, 2.15), -0.23)
-        _furnishing(parent, "chair", Vector3(2.6, 0.03, 3.85), 0.5)
-        _furnishing(parent, "shelf", Vector3(-2.8, 0.03, 2.1), PI / 2.0)
-        _furnishing(parent, "rug", Vector3(0.4, 0.028, -2.0), 0.2)
-        _furnishing(parent, "crate", Vector3(1.1, 0.04, 4.4), 0.6)
 
 
 func _nonblocking(root: Node3D) -> void:

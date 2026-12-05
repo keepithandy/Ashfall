@@ -1,6 +1,8 @@
 extends SceneTree
 ## Exercise the actual F5 entry path and reject a black/uniform world frame.
 const BOOT = preload("res://scenes/levels/ashfall_startup.tscn")
+const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
+var terrain = PROFILE.new()
 
 func _initialize() -> void:
     call_deferred("_run")
@@ -52,5 +54,101 @@ func _run() -> void:
         push_error("Startup frame is black or nearly uniform")
         quit(1)
         return
+    var living := current_scene.get_node_or_null("LivingLandscape")
+    if living==null:
+        push_error("Living landscape missing from Crossroads")
+        quit(1)
+        return
+    var grass := int(living.get("grass_placements"))
+    var orchards := int(living.get("orchard_canopies"))
+    var gardens := int(living.get("vegetable_gardens"))
+    var stores := int(living.get("wood_stores"))
+    print("CROSSROADS_LIVING_RECEIPT: grass=",grass," orchard=",orchards," gardens=",gardens," wood_stores=",stores)
+    if grass<1800 or orchards<15 or gardens!=4 or stores!=4:
+        push_error("Living landscape generation incomplete")
+        quit(1)
+        return
+    var interiors := current_scene.get_node("InteriorFinishing")
+    var homes := int(interiors.get("household_count"))
+    var chairs := int(interiors.get("chairs"))
+    var ranges := int(interiors.get("cooking_ranges"))
+    var curtains := int(interiors.get("curtained_windows"))
+    print("CROSSROADS_HOUSEHOLD_RECEIPT: homes=",homes," chairs=",chairs," ranges=",ranges," windows=",curtains)
+    if homes!=12 or chairs!=12 or ranges!=6 or curtains!=22:
+        push_error("Residential identity generation incomplete")
+        quit(1)
+        return
+    var services := current_scene.get_node_or_null("VillageInfrastructure")
+    if services==null:
+        push_error("Village services node missing")
+        quit(1)
+        return
+    var expected := {"poles":14,"wire_spans":13,"mailboxes":12,"benches":4,"barrels":4,"wells":1,"clotheslines":1,"wheelbarrows":2,"shelters":1,"signs":1}
+    for key in expected:
+        if int(services.get(key))!=int(expected[key]):
+            push_error("Incomplete village infrastructure: "+str(key))
+            quit(1)
+            return
+    if int(services.get("drains"))<90:
+        push_error("Incomplete roadside runoff")
+        quit(1)
+        return
+    print("CROSSROADS_SERVICES_RECEIPT: ",expected," drainage_segments=",services.get("drains"))
+    if not output.is_empty():
+        var photo := Camera3D.new()
+        photo.fov = 70.0
+        photo.far = 690.0
+        current_scene.add_child(photo)
+        photo.make_current()
+        # Render the actual level from fixed eye-height art-review viewpoints.
+        # These are not claims of a completed player traversal.
+        var views := [
+            ["05-garden",Vector2(40.5,128.6),Vector2(37.8,131.2),0.6],
+            ["06-firewood",Vector2(-45.0,79.0),Vector2(-42.0,82.0),0.5],
+            ["07-orchard",Vector2(39.0,61.0),Vector2(42.0,59.4),3.5],
+            ["08-road-and-verge",Vector2(5.1,157.0),Vector2(0.0,127.0),1.25],
+            ["11-village-shelter",Vector2(2.0,161.0),Vector2(8.4,158.0),1.30],
+            ["12-powerline",Vector2(-5.0,185.0),Vector2(-11.0,159.0),5.2],
+            ["13-well",Vector2(39.0,3.5),Vector2(40.3,0.0),0.9],
+            ["14-wheelbarrow",Vector2(-42.0,46.0),Vector2(-39.7,49.2),0.5]
+        ]
+        for view in views:
+            var eye: Vector2 = view[1]
+            var aim: Vector2 = view[2]
+            photo.global_position = Vector3(eye.x,terrain.surface_height_at(eye.x,eye.y)+1.68,eye.y)
+            photo.look_at(Vector3(aim.x,terrain.surface_height_at(aim.x,aim.y)+float(view[3]),aim.y))
+            await process_frame
+            await RenderingServer.frame_post_draw
+            var shot := root.get_texture().get_image()
+            if shot==null or shot.is_empty() or shot.save_png(output.path_join(str(view[0])+".png"))!=OK:
+                push_error("Missing living countryside review image: "+str(view[0]))
+                quit(1)
+                return
+        # Three local-space compositions show the new assets in their actual
+        # residential rooms. Do not interpret these as traversal evidence.
+        for name in ["SouthWhiteYard","BrickAndLeanTo","OchreOrchard"]:
+            var home := current_scene.get_node("Houses/"+name) as Node3D
+            var table := home.get_node("InteriorFinish/Furnishings/WorkTable") as Node3D
+            var center := table.position
+            photo.global_position = home.to_global(center+Vector3(-1.0,1.65,-0.90))
+            photo.look_at(home.to_global(center+Vector3(0,0.86,0)))
+            await process_frame
+            await RenderingServer.frame_post_draw
+            var shot := root.get_texture().get_image()
+            if shot==null or shot.is_empty() or shot.save_png(output.path_join("09-household-"+name+".png"))!=OK:
+                push_error("Missing household review image: "+name)
+                quit(1)
+                return
+        var kitchen := current_scene.get_node("Houses/SouthWhiteYard") as Node3D
+        var cooker := kitchen.get_node("InteriorFinish/HouseholdDetails/EnamelCookingRange") as Node3D
+        photo.global_position = kitchen.to_global(cooker.position+Vector3(0.65,1.65,-1.55))
+        photo.look_at(kitchen.to_global(cooker.position+Vector3(0,0.68,0)))
+        await process_frame
+        await RenderingServer.frame_post_draw
+        var stove_shot := root.get_texture().get_image()
+        if stove_shot==null or stove_shot.is_empty() or stove_shot.save_png(output.path_join("10-kitchen-range.png"))!=OK:
+            push_error("Missing cooking range review image")
+            quit(1)
+            return
     print("ASHFALL_STARTUP_FRAME: PASS")
     quit(0)

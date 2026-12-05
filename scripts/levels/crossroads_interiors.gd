@@ -1,5 +1,6 @@
 extends Node3D
 ## Architectural interior finishing and threshold collision, placed at runtime on the existing houses.
+const DETAILS = preload("res://scripts/levels/crossroads_household_details.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const WOOD = preload("res://assets/materials/shared/wood.tres")
 const PLASTER = preload("res://assets/materials/grey_plaster/albedo.jpg")
@@ -11,6 +12,11 @@ var houses_finished := 0
 var ramps := 0
 var modular_ceilings := 0
 var furniture_count := 0
+var household_count := 0
+var chairs := 0
+var cooking_ranges := 0
+var curtained_windows := 0
+var details = DETAILS.new()
 var furniture_materials: Dictionary = {}
 
 func _ready() -> void:
@@ -63,6 +69,12 @@ func _finish(home: Node3D,site: Dictionary) -> void:
     home.set_meta("interior_floor_y",floor_y)
     home.set_meta("entry_local",Vector3(entry_x,floor_y,depth*0.5))
     _furnish(root,kind,dimensions,floor_y,str(site["name"]))
+    var room := root.get_node("Furnishings") as Node3D
+    var receipt: Dictionary = details.dress(root,room,kind,dimensions,floor_y,site)
+    household_count += 1
+    chairs += int(receipt["chairs"])
+    cooking_ranges += int(receipt["ranges"])
+    curtained_windows += int(receipt["curtains"])
     houses_finished += 1
 
 func _end_trim(root: Node3D,width: float,z: float,door_x: float,half_gap: float,y: float,mat: Material) -> void:

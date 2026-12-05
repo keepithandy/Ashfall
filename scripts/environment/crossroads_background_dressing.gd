@@ -8,6 +8,7 @@ extends Node3D
 ##
 ## Instances are partitioned by 170m grid cell and source mesh/material:
 ## a handful of draws per cell instead of thousands of costly StaticBody3Ds.
+const VEGETATION_STYLE = preload("res://scripts/levels/crossroads_vegetation_style.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const PINE = preload("res://scenes/nature/forest_pine.tscn")
 const BARE = preload("res://scenes/nature/bare_tree.tscn")
@@ -171,7 +172,7 @@ func _shelterbelts() -> void:
                 var t := clampf((float(k) + rng.randf_range(-0.21, 0.21)) / float(count), 0.0, 1.0)
                 var point := a.lerp(b, t) + across * (float(row) - float(rows - 1) * 0.5) * 3.8
                 point += Vector2(rng.randf_range(-1.45, 1.45), rng.randf_range(-1.45, 1.45))
-                var kind := "Bare" if (k + 2 * row + belts_authored) % 5 < 3 else "Pine"
+                var kind := "Bare" if (k + 2 * row + belts_authored) % 11 == 0 else "Pine"
                 _plant(kind, point, rng.randf_range(1.35, 2.00))
                 if (k + row) % 4 == 0:
                     _plant("Shrub", point + across * rng.randf_range(3.0, 6.3), rng.randf_range(1.1, 1.75))
@@ -193,9 +194,9 @@ func _small_woodlands() -> void:
             var angle := rng.randf_range(-PI, PI)
             var r := sqrt(rng.randf()) * (34.0 if index < 4 else 26.0)
             var point := center + Vector2(cos(angle), sin(angle)) * r
-            var kind := "Pine" if (j + index) % 4 == 0 else "Bare"
+            var kind := "Pine" if (j + index) % 9 != 0 else "Bare"
             _plant(kind, point, rng.randf_range(1.05, 1.75))
-            if j % 3 == 0:
+            if j % 7 == 0:
                 _plant("Bramble", point + Vector2(1.5, -1.9), rng.randf_range(0.8, 1.25))
         planted_groves += 1
 
@@ -330,7 +331,7 @@ func _build_batches(parent: Node3D) -> void:
                 batch.name = "Chunk_%s_Mesh%d" % [str(key).replace("|", "_"), part]
                 batch.multimesh = mm
                 if source.material_override != null:
-                    batch.material_override = source.material_override
+                    batch.material_override = VEGETATION_STYLE.material_for(source.material_override)
                 batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
                 batch.visibility_range_end = 770.0
                 group.add_child(batch)

@@ -182,6 +182,7 @@ func _inspect_residences(level: Node3D,player: CharacterBody3D) -> void:
     var doors_passed := 0
     var homes_passed := 0
     var rooms_passed := 0
+    var identities := {"kitchen":0,"workshop":0,"quiet_home":0}
     var sound := level.get_node("EnvironmentalAudio")
     for site in PROFILE.HOMES:
         var name := str(site["name"])
@@ -198,6 +199,21 @@ func _inspect_residences(level: Node3D,player: CharacterBody3D) -> void:
                 require(body != null and body.collision_layer==1,"Missing furniture collision: "+name)
                 if body != null:
                     require(body.get_child_count()>1 and body.get_child(0) is CollisionShape3D,"Missing furniture shape: "+name)
+        var household := house.get_node_or_null("InteriorFinish/HouseholdDetails") as Node3D
+        require(household!=null,"Missing household composition: "+name)
+        if household!=null:
+            var mode := str(household.get_meta("identity",""))
+            require(identities.has(mode),"Unknown household identity: "+name)
+            if identities.has(mode):
+                identities[mode] = int(identities[mode])+1
+            var chair := household.get_node_or_null("KitchenChair") as StaticBody3D
+            var cooker := household.get_node_or_null("EnamelCookingRange") as StaticBody3D
+            require(chair!=null,"Missing chair: "+name)
+            require((cooker!=null)==(mode=="kitchen"),"Incorrect cooking range allocation: "+name)
+            for item in household.get_children():
+                if item is StaticBody3D:
+                    var body := item as StaticBody3D
+                    require(body.collision_layer==1 and body.get_child_count()>1 and body.get_child(0) is CollisionShape3D,"Missing household furniture collision: "+name)
         var dimensions: Vector2 = terrain.house_dimensions(kind)
         var modular := kind in ["blue_sill","lane_brick"]
         var sides := [1.0] if modular else [1.0,-1.0]
@@ -259,6 +275,7 @@ func _inspect_residences(level: Node3D,player: CharacterBody3D) -> void:
             print("Residence inspection: ",label," entry=",entered," exit=",exited," indoor=",indoor_ok," outdoor=",outside_ok)
         if home_ok:
             homes_passed += 1
+    require(identities["kitchen"]==6 and identities["workshop"]==4 and identities["quiet_home"]==2,"Incorrect household identity distribution")
     require(doors_passed==20,"Expected twenty traversable house entrances; passed "+str(doors_passed))
     require(homes_passed==12,"Expected twelve inspected homes; passed "+str(homes_passed))
     require(rooms_passed==16,"Expected sixteen original side rooms; passed "+str(rooms_passed))

@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://scripts/levels/crossroads_scene.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/levels/exploration_player.gd" id="2"]
@@ -17,6 +17,10 @@
 [ext_resource type="Script" path="res://scripts/levels/crossroads_interiors.gd" id="13"]
 [ext_resource type="Script" path="res://scripts/levels/crossroads_audio.gd" id="14"]
 
+[ext_resource type="Script" path="res://scripts/levels/crossroads_living_landscape.gd" id="15"]
+
+[ext_resource type="Script" path="res://scripts/levels/crossroads_village_services.gd" id="16"]
+
 [sub_resource type="ShaderMaterial" id="SkyMaterial"]
 shader = ExtResource("12")
 
@@ -28,15 +32,15 @@ sky_material = SubResource("SkyMaterial")
 background_mode = 2
 sky = SubResource("Sky")
 ambient_light_source = 2
-ambient_light_color = Color(0.63, 0.69, 0.72, 1)
-ambient_light_energy = 0.68
-ambient_light_sky_contribution = 0.25
+ambient_light_color = Color(0.79, 0.82, 0.77, 1)
+ambient_light_energy = 0.92
+ambient_light_sky_contribution = 0.12
 reflected_light_source = 2
 tonemap_mode = 2
 fog_enabled = true
-fog_light_color = Color(0.52, 0.57, 0.59, 1)
-fog_density = 0.0030
-fog_sky_affect = 0.65
+fog_light_color = Color(0.66, 0.71, 0.70, 1)
+fog_density = 0.00145
+fog_sky_affect = 0.28
 
 [sub_resource type="CapsuleShape3D" id="PlayerCapsule"]
 radius = 0.32
@@ -56,8 +60,8 @@ environment = SubResource("Environment")
 
 [node name="OvercastDaylight" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-48, -36, 0)
-light_color = Color(0.86, 0.87, 0.82, 1)
-light_energy = 0.68
+light_color = Color(1, 0.96, 0.85, 1)
+light_energy = 0.91
 shadow_enabled = true
 directional_shadow_max_distance = 100.0
 
@@ -158,6 +162,12 @@ spot_angle_attenuation = 1.5
 
 [node name="InteriorFinishing" type="Node3D" parent="."]
 script = ExtResource("13")
+
+[node name="LivingLandscape" type="Node3D" parent="."]
+script = ExtResource("15")
+
+[node name="VillageInfrastructure" type="Node3D" parent="."]
+script = ExtResource("16")
 
 [node name="EnvironmentalAudio" type="Node3D" parent="."]
 script = ExtResource("14")

@@ -1,6 +1,7 @@
 @tool
 extends Node3D
 ## Level-specific architectural boundaries. No furniture or legacy prop library.
+const VEGETATION_STYLE = preload("res://scripts/levels/crossroads_vegetation_style.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const TIMBER = preload("res://assets/materials/shared/wood.tres")
 const BARE = preload("res://scenes/nature/bare_tree.tscn")
@@ -59,7 +60,7 @@ func _plot(root: Node3D, site: Dictionary, i: int) -> void:
     gates += 1
     rear_openings += 1
     var wood := TIMBER.duplicate() as StandardMaterial3D
-    var tints := [Color(0.55,0.51,0.43),Color(0.43,0.47,0.43),Color(0.58,0.54,0.45),Color(0.46,0.43,0.39)]
+    var tints := [Color(0.73,0.65,0.53),Color(0.61,0.67,0.57),Color(0.79,0.73,0.61),Color(0.63,0.51,0.39)]
     wood.albedo_color = tints[i % tints.size()]
     _batch(plot, "WeatheredBoards", planks, wood)
     var frame := wood.duplicate() as StandardMaterial3D
@@ -73,12 +74,14 @@ func _plot(root: Node3D, site: Dictionary, i: int) -> void:
         tree.position = Vector3(at.x,land.surface_height_at(at.x,at.y),at.y)
         tree.rotation.y = rng.randf_range(-PI,PI)
         tree.scale = Vector3.ONE * rng.randf_range(0.68,0.88)
+        VEGETATION_STYLE.apply(tree)
         plot.add_child(tree)
         orchard_trees += 1
         var shrub := SHRUB.instantiate() as Node3D
         shrub.name = "BoundaryScrub%d" % j
         var scrub_at := at + Vector2(-side * 1.2, 1.1)
         shrub.position = Vector3(scrub_at.x,land.surface_height_at(scrub_at.x,scrub_at.y),scrub_at.y)
+        VEGETATION_STYLE.apply(shrub)
         plot.add_child(shrub)
 
 func _ground(p: Vector2) -> Vector3:
@@ -114,7 +117,7 @@ func _fence(a: Vector2, b: Vector2, body: StaticBody3D, planks: Array[Transform3
             rails.append(_box(center+Vector3.UP*float(y),direction,direction.length(),0.09,0.09))
         var boards := maxi(2,floori(start.distance_to(finish)/0.19))
         for j in range(boards):
-            if (j+style*3+i*7)%17 == 0:
+            if (j+style*3+i*7)%41 == 0:
                 continue
             var at := start.lerp(finish,(float(j)+0.5)/float(boards))
             var h := rng.randf_range(1.03,1.23)

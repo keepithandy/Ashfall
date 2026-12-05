@@ -32,21 +32,21 @@ void fragment() {
     float sparse_stalk = noise2(world_position.xz * 0.91);
     float broad = noise2(world_position.xz * 0.035 + vec2(71.3, 18.7));
     float rill = (furrow + 1.0) * 0.5;
-    vec3 tint = vec3(0.46, 0.40, 0.34);
+    vec3 tint = vec3(0.67, 0.56, 0.43);
     float rows_amount = 0.09;
     if (plot_type == 1) {
         // Weathered cut-stubble: understated straw rather than yellow grass.
-        tint = vec3(0.55, 0.53, 0.44);
+        tint = vec3(0.76, 0.72, 0.48);
         rows_amount = 0.075;
     } else if (plot_type == 2) {
         // Fallow field that has begun to green at the edges.
-        tint = vec3(0.44, 0.48, 0.40);
+        tint = vec3(0.43, 0.65, 0.30);
         rows_amount = 0.038;
     }
     float variation = mix(0.87, 1.10, broad) *
                       mix(0.94, 1.035, sparse_stalk) *
                       mix(1.0 - rows_amount, 1.0 + rows_amount, rill);
-    ALBEDO = clamp(photographic_soil * tint * variation, vec3(0.045), vec3(0.72));
+    ALBEDO = clamp(mix(photographic_soil*tint, tint*0.45, 0.32) * variation, vec3(0.045), vec3(0.72));
     ROUGHNESS = 0.97;
     METALLIC = 0.0;
     SPECULAR = 0.16;

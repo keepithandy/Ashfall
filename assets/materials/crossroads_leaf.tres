@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[sub_resource type="Shader" id="Shader_leaf"]
+code = "shader_type spatial;
+render_mode cull_disabled, specular_disabled;
+void vertex(){vec3 p=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; VERTEX.x+=sin(TIME*0.9+p.x*0.6+p.z*0.4)*UV.y*0.018;}
+void fragment(){
+    vec3 tint = vec3(0.29,0.52,0.19);
+    float shade = clamp(dot(COLOR.rgb,vec3(0.333)),0.18,1.0);
+    ALBEDO = tint * mix(0.55,1.18,shade);
+    ROUGHNESS=0.95;
+    NORMAL=FRONT_FACING?NORMAL:-NORMAL;
+    BACKLIGHT=ALBEDO*0.15;
+}
+"
+
+[resource]
+shader = SubResource("Shader_leaf")

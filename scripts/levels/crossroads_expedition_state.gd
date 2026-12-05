@@ -90,7 +90,7 @@ func discard(id: String) -> bool:
     return true
 
 func consume(id: String) -> bool:
-    if phase!=Phase.ACTIVE or not id in ["food_tin","water","bandage"] or int(pack.get(id,0))<=0:
+    if phase!=Phase.ACTIVE or not (id in ["food_tin","water","bandage"]) or int(pack.get(id,0))<=0:
         return false
     pack[id] = int(pack[id])-1
     if int(pack[id])==0:

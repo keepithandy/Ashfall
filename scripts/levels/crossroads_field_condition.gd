@@ -18,10 +18,13 @@ func advance(seconds: float,sprinting: bool) -> void:
         return
     elapsed += seconds
     var effort := 2.0 if sprinting else 1.0
-    energy = maxf(0.0,energy-seconds*0.035*effort)
-    hydration = maxf(0.0,hydration-seconds*0.055*effort)
-    if energy<=0.0 or hydration<=0.0:
-        health = maxf(0.0,health-seconds*0.35)
+    var energy_rate := 0.035*effort
+    var water_rate := 0.055*effort
+    var until_empty := minf(energy/energy_rate,hydration/water_rate)
+    energy = maxf(0.0,energy-seconds*energy_rate)
+    hydration = maxf(0.0,hydration-seconds*water_rate)
+    var depleted_time := maxf(0.0,seconds-until_empty)
+    health = maxf(0.0,health-depleted_time*0.35)
 
 func can_use(id: String) -> bool:
     match id:

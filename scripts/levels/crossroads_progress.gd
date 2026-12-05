@@ -73,14 +73,21 @@ func _read(path: String) -> Dictionary:
     var file := FileAccess.open(path,FileAccess.READ)
     if file==null or file.get_length()>1048576:
         return {}
-    var raw: Variant = JSON.parse_string(file.get_as_text())
+    var outer := JSON.new()
+    var parse_result := outer.parse(file.get_as_text())
     file.close()
+    if parse_result!=OK:
+        return {}
+    var raw: Variant = outer.data
     if not raw is Dictionary or not raw.get("payload") is String or not raw.get("sha256") is String:
         return {}
     var payload: String = raw["payload"]
     if payload.sha256_text()!=raw["sha256"]:
         return {}
-    var candidate: Variant = JSON.parse_string(payload)
+    var inner := JSON.new()
+    if inner.parse(payload)!=OK:
+        return {}
+    var candidate: Variant = inner.data
     if not _valid(candidate):
         return {}
     return candidate
@@ -102,13 +109,17 @@ func open_profile(path: String="user://crossroads_progress_v1",memory_only: bool
             message = "Recovery saves cannot be read. Existing files preserved; expeditions disabled."
             return false
         return true
+    if not first.is_empty() and not second.is_empty() and int(first["revision"])==int(second["revision"]) and first!=second:
+        usable = false
+        message = "Conflicting recovery snapshots. Existing files preserved; expeditions disabled."
+        return false
     if second.is_empty() or (not first.is_empty() and int(first["revision"])>=int(second["revision"])):
         data = first
         active_slot = 0
     else:
         data = second
         active_slot = 1
-    if first.is_empty() and FileAccess.file_exists(_path(0)) or second.is_empty() and FileAccess.file_exists(_path(1)):
+    if (first.is_empty() and FileAccess.file_exists(_path(0))) or (second.is_empty() and FileAccess.file_exists(_path(1))):
         message = "One recovery snapshot was unreadable; using the surviving valid snapshot."
     if bool(data["active"]):
         # Never restore an unfinished run at a different position or restore
@@ -130,6 +141,20 @@ func _commit(next: Dictionary) -> bool:
         data = next
         message = ""
         return true
+    # Detect a stale writer before changing an inactive slot. This is a
+    # safety check, not a substitute for exclusive multi-process locking.
+    var disk_a := _read(_path(0))
+    var disk_b := _read(_path(1))
+    if active_slot<0:
+        if FileAccess.file_exists(_path(0)) or FileAccess.file_exists(_path(1)):
+            message = "Recovery data changed outside this session. Restart before continuing."
+            return false
+    else:
+        var current := disk_a if active_slot==0 else disk_b
+        var other := disk_b if active_slot==0 else disk_a
+        if current.is_empty() or current!=data or (not other.is_empty() and int(other["revision"])>=int(data["revision"])):
+            message = "Recovery data changed or became unreadable. Restart before continuing."
+            return false
     var slot := 0 if active_slot!=0 else 1
     var destination := _path(slot)
     var temp := destination+".tmp"

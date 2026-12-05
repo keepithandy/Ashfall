@@ -22,6 +22,8 @@ func _scan(folder: String) -> void:
         failures.append("Missing directory: " + folder)
         return
     for child in dir.get_directories():
+        if folder == "res://scenes" and child == "levels":
+            continue
         _scan(folder.path_join(child))
     for file in dir.get_files():
         if not file.ends_with(".tscn"):

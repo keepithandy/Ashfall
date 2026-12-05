@@ -1,6 +1,6 @@
 # Ashfall — Environment Foundation
 
-Northline's asset-only Godot package. No playable levels, gameplay, characters, loot, or furniture libraries. Development remains paused pending acceptance.
+Northline's extraction-horror project. Crossroads is the first environment walkthrough built on the cleaned asset foundation. No loot, threats, combat, or extraction systems yet.
 
 ## Scene library
 
@@ -11,9 +11,9 @@ Northline's asset-only Godot package. No playable levels, gameplay, characters, 
 | scenes/terrain/ | Crossroads terrain and countryside, Briar Creek terrain, regional terrain, and original natural ground |
 | scenes/nature/ | Ten core natural props, five additional props in extra/ and imported/, two procedural landscape generators in generators/ |
 
-The 38 scene resources are reusable assets, not playable maps. Open the project in Godot 4.7.2. There is deliberately no main scene. On Windows set GODOT_EXE to your installed executable if it is not on PATH, then run Open Godot Editor.cmd.
+The 38 reusable assets are separate from the new Crossroads level. Open the project in Godot 4.7.2 and press F5 to walk through Crossroads. On Windows set GODOT_EXE to your installed executable if it is not on PATH, then run Open Godot Editor.cmd.
 
-Terrain and environment generators can be instanced independently at matching origins. Crossroads uses the core terrain and countryside together; Briar Creek uses its terrain and the forest generator. Existing height profiles retain historical grading and clearings without old roads or gameplay.
+Terrain and environment generators can be instanced independently at matching origins. Crossroads uses the core terrain and countryside together; Briar Creek uses its terrain and the forest generator. Existing height profiles retain historical grading and clearings without old gameplay; the new level composes terrain-following roads and paths.
 
 ## Sources and resources
 
@@ -23,4 +23,4 @@ The natural authoring generator is independent of the old prop builder. The bake
 
 ## Acceptance
 
-Run python3 tests/audit_environment.py for the static package audit, including GLB headers, embedded texture dependencies, and literal Godot resource paths. The GitHub Actions environment audit imports assets and instantiates all 38 scenes using a real software rendering backend; it also loads binary resources and checks authoring scripts. A successful automated run is necessary but not a substitute for a Godot visual walkthrough and PC performance testing. No history is rewritten.
+Run python3 tests/audit_environment.py for the static package audit, including GLB headers, embedded texture dependencies, and literal Godot resource paths. The GitHub Actions environment audit imports assets and instantiates all 38 scenes using a real software rendering backend; it also loads binary resources and checks authoring scripts. The independent Crossroads smoke test checks twelve grounded houses, three routes and twelve approaches, generated vegetation, first-person terrain collision, and captures the arrival view. A successful automated run is necessary but not a substitute for a Godot visual walkthrough and PC performance testing. No history is rewritten.

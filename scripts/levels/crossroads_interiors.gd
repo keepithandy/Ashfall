@@ -4,11 +4,14 @@ const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const WOOD = preload("res://assets/materials/shared/wood.tres")
 const PLASTER = preload("res://assets/materials/grey_plaster/albedo.jpg")
 const PLASTER_NORMAL = preload("res://assets/materials/grey_plaster/normal.jpg")
+const IRON = preload("res://assets/materials/shared/iron.tres")
 const CONCRETE = preload("res://assets/crossroads_kit/materials/concrete.tres")
 var land = PROFILE.new()
 var houses_finished := 0
 var ramps := 0
 var modular_ceilings := 0
+var furniture_count := 0
+var furniture_materials: Dictionary = {}
 
 func _ready() -> void:
     call_deferred("_finish_all")
@@ -59,6 +62,7 @@ func _finish(home: Node3D,site: Dictionary) -> void:
         _ramp(root,home,0.0,depth*0.5,floor_y,-1.0)
     home.set_meta("interior_floor_y",floor_y)
     home.set_meta("entry_local",Vector3(entry_x,floor_y,depth*0.5))
+    _furnish(root,kind,dimensions,floor_y,str(site["name"]))
     houses_finished += 1
 
 func _end_trim(root: Node3D,width: float,z: float,door_x: float,half_gap: float,y: float,mat: Material) -> void:
@@ -120,3 +124,109 @@ func _ramp(root: Node3D,home: Node3D,x: float,edge: float,y: float,side: float) 
     hit.shape = shape
     body.add_child(hit)
     ramps += 1
+
+# New furnishings are built from dimensioned parts and the retained material
+# library, not the excluded legacy props. All placements are house-local.
+func _furnish(root: Node3D, kind: String, dimensions: Vector2, floor_y: float, site_name: String) -> void:
+    if furniture_materials.is_empty():
+        var timber := WOOD.duplicate() as StandardMaterial3D
+        timber.albedo_color = Color(0.58,0.48,0.36)
+        timber.roughness = 0.91
+        var dark := WOOD.duplicate() as StandardMaterial3D
+        dark.albedo_color = Color(0.36,0.30,0.24)
+        dark.roughness = 0.93
+        var linen := StandardMaterial3D.new()
+        linen.albedo_color = Color(0.53,0.50,0.44)
+        linen.roughness = 1.0
+        var blanket := StandardMaterial3D.new()
+        blanket.albedo_color = Color(0.32,0.36,0.32)
+        blanket.roughness = 1.0
+        furniture_materials = {"timber":timber,"dark":dark,"linen":linen,"blanket":blanket}
+    var room := Node3D.new()
+    room.name = "Furnishings"
+    root.add_child(room)
+    var half := dimensions * 0.5
+    # The original houses have a central 2.65 m hall and side-room doorways
+    # at local z=0. Keep that hall, side-room access and both entrances open.
+    var side_x := (half.x+1.4)*0.5
+    var bed_at := Vector2(-side_x,-half.y+1.48)
+    var cabinet_at := Vector2(side_x,-half.y+0.65)
+    var table_at := Vector2(side_x,half.y-1.40)
+    if kind == "blue_sill":
+        bed_at = Vector2(-half.x+1.15,-half.y+1.48)
+        cabinet_at = Vector2(half.x-1.10,-half.y+0.65)
+        table_at = Vector2(half.x-1.55,half.y-1.40)
+    elif kind == "lane_brick":
+        # Front entry x=-2, centre passage x=0, rear utility wing to the right.
+        bed_at = Vector2(2.45,-3.65)
+        cabinet_at = Vector2(-2.45,-half.y+0.65)
+        table_at = Vector2(2.35,3.50)
+    # A deterministic visual variation only; keep collision dimensions stable.
+    var cover := (furniture_materials["blanket"] as StandardMaterial3D).duplicate() as StandardMaterial3D
+    var shades := [Color(0.31,0.35,0.30),Color(0.39,0.34,0.29),Color(0.33,0.36,0.39)]
+    cover.albedo_color = shades[posmod(site_name.hash(),shades.size())]
+    _bed(room,bed_at,floor_y,cover)
+    _cabinet(room,cabinet_at,floor_y)
+    _table(room,table_at,floor_y)
+    root.set_meta("furniture_count",room.get_child_count())
+
+func _furniture_body(root: Node3D,label: String,at: Vector2,y: float,size: Vector3) -> StaticBody3D:
+    var body := StaticBody3D.new()
+    body.name = label
+    body.position = Vector3(at.x,y,at.y)
+    body.collision_layer = 1
+    body.collision_mask = 0
+    root.add_child(body)
+    var hit := CollisionShape3D.new()
+    var shape := BoxShape3D.new()
+    shape.size = size
+    hit.shape = shape
+    hit.position.y = size.y*0.5
+    body.add_child(hit)
+    furniture_count += 1
+    return body
+
+func _bed(root: Node3D,at: Vector2,y: float,cover: Material) -> void:
+    var body := _furniture_body(root,"TimberBed",at,y,Vector3(1.06,1.02,2.02))
+    var wood: Material = furniture_materials["timber"]
+    var dark: Material = furniture_materials["dark"]
+    var linen: Material = furniture_materials["linen"]
+    for x in [-0.46,0.46]:
+        for z in [-0.94,0.94]:
+            _box(body,"BedPost",Vector3(x,0.19,z),Vector3(0.10,0.38,0.10),dark)
+        _box(body,"SideRail",Vector3(x,0.31,0),Vector3(0.10,0.16,1.93),wood)
+    for z in [-0.94,0.94]:
+        _box(body,"EndRail",Vector3(0,0.31,z),Vector3(0.94,0.16,0.10),wood)
+    _box(body,"Headboard",Vector3(0,0.72,-0.95),Vector3(1.02,0.60,0.10),wood)
+    for i in range(4):
+        _box(body,"HeadboardSlat",Vector3(-0.39+float(i)*0.26,0.72,-0.89),Vector3(0.19,0.48,0.025),dark)
+    _box(body,"Mattress",Vector3(0,0.44,0),Vector3(0.93,0.18,1.82),linen)
+    _box(body,"FoldedCover",Vector3(0,0.545,0.23),Vector3(0.95,0.045,1.30),cover)
+    _box(body,"Pillow",Vector3(0,0.58,-0.61),Vector3(0.66,0.11,0.36),linen)
+
+func _cabinet(root: Node3D,at: Vector2,y: float) -> void:
+    var body := _furniture_body(root,"StorageCabinet",at,y,Vector3(1.05,1.52,0.55))
+    var wood: Material = furniture_materials["timber"]
+    var dark: Material = furniture_materials["dark"]
+    _box(body,"Carcass",Vector3(0,0.80,-0.025),Vector3(0.97,1.34,0.45),dark)
+    for x in [-0.45,0.45]:
+        for z in [-0.19,0.19]:
+            _box(body,"Foot",Vector3(x,0.08,z),Vector3(0.08,0.16,0.08),wood)
+    _box(body,"Top",Vector3(0,1.485,0),Vector3(1.05,0.07,0.53),wood)
+    for i in range(3):
+        var h := 0.32+float(i)*0.42
+        _box(body,"DrawerFront",Vector3(0,h,0.224),Vector3(0.91,0.37,0.045),wood)
+        _box(body,"IronPull",Vector3(0,h,0.260),Vector3(0.18,0.035,0.03),IRON)
+
+func _table(root: Node3D,at: Vector2,y: float) -> void:
+    var body := _furniture_body(root,"WorkTable",at,y,Vector3(1.30,0.82,0.72))
+    var wood: Material = furniture_materials["timber"]
+    var dark: Material = furniture_materials["dark"]
+    for x in [-0.54,0.54]:
+        for z in [-0.25,0.25]:
+            _box(body,"TableLeg",Vector3(x,0.38,z),Vector3(0.09,0.76,0.09),dark)
+        _box(body,"EndApron",Vector3(x,0.68,0),Vector3(0.065,0.12,0.51),wood)
+    for z in [-0.25,0.25]:
+        _box(body,"SideApron",Vector3(0,0.68,z),Vector3(1.10,0.12,0.065),wood)
+    for i in range(4):
+        _box(body,"TopPlank",Vector3(0,0.785,-0.27+float(i)*0.18),Vector3(1.30,0.07,0.178),wood)

@@ -68,6 +68,16 @@ func _run() -> void:
         push_error("Living landscape generation incomplete")
         quit(1)
         return
+    var interiors := current_scene.get_node("InteriorFinishing")
+    var homes := int(interiors.get("household_count"))
+    var chairs := int(interiors.get("chairs"))
+    var ranges := int(interiors.get("cooking_ranges"))
+    var curtains := int(interiors.get("curtained_windows"))
+    print("CROSSROADS_HOUSEHOLD_RECEIPT: homes=",homes," chairs=",chairs," ranges=",ranges," windows=",curtains)
+    if homes!=12 or chairs!=12 or ranges!=6 or curtains!=22:
+        push_error("Residential identity generation incomplete")
+        quit(1)
+        return
     if not output.is_empty():
         var photo := Camera3D.new()
         photo.fov = 70.0
@@ -94,5 +104,31 @@ func _run() -> void:
                 push_error("Missing living countryside review image: "+str(view[0]))
                 quit(1)
                 return
+        # Three local-space compositions show the new assets in their actual
+        # residential rooms. Do not interpret these as traversal evidence.
+        for name in ["SouthWhiteYard","BrickAndLeanTo","OchreOrchard"]:
+            var home := current_scene.get_node("Houses/"+name) as Node3D
+            var table := home.get_node("InteriorFinish/Furnishings/WorkTable") as Node3D
+            var center := table.position
+            photo.global_position = home.to_global(center+Vector3(-1.0,1.65,-0.90))
+            photo.look_at(home.to_global(center+Vector3(0,0.86,0)))
+            await process_frame
+            await RenderingServer.frame_post_draw
+            var shot := root.get_texture().get_image()
+            if shot==null or shot.is_empty() or shot.save_png(output.path_join("09-household-"+name+".png"))!=OK:
+                push_error("Missing household review image: "+name)
+                quit(1)
+                return
+        var kitchen := current_scene.get_node("Houses/SouthWhiteYard") as Node3D
+        var cooker := kitchen.get_node("InteriorFinish/HouseholdDetails/EnamelCookingRange") as Node3D
+        photo.global_position = kitchen.to_global(cooker.position+Vector3(0.65,1.65,-1.55))
+        photo.look_at(kitchen.to_global(cooker.position+Vector3(0,0.68,0)))
+        await process_frame
+        await RenderingServer.frame_post_draw
+        var stove_shot := root.get_texture().get_image()
+        if stove_shot==null or stove_shot.is_empty() or stove_shot.save_png(output.path_join("10-kitchen-range.png"))!=OK:
+            push_error("Missing cooking range review image")
+            quit(1)
+            return
     print("ASHFALL_STARTUP_FRAME: PASS")
     quit(0)

@@ -44,7 +44,7 @@ jobs:
         run: |
           set -euo pipefail
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
-          for file in scripts/levels/*.gd tests/smoke_startup.gd tests/smoke_crossroads.gd tests/smoke_expedition_state.gd; do
+          for file in scripts/levels/*.gd tests/smoke_startup.gd tests/smoke_crossroads.gd tests/smoke_expedition_state.gd tests/smoke_crossroads_progress.gd; do
             echo "Checking $file"
             "$GODOT" --headless --path . --check-only --script "res://$file" 2>&1 | tee receipts/parse-check.log
             if grep -E 'SCRIPT ERROR:|ERROR:' receipts/parse-check.log; then exit 1; fi
@@ -57,6 +57,15 @@ jobs:
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
           "$GODOT" --headless --path . --script res://tests/smoke_expedition_state.gd 2>&1 | tee receipts/expedition-ledger.log
           if grep -E 'SCRIPT ERROR:|ERROR:' receipts/expedition-ledger.log; then exit 1; fi
+      - name: Persistent recovery and field condition
+        id: recovery
+        shell: bash
+        run: |
+          set -euo pipefail
+          GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
+          "$GODOT" --headless --path . --script res://tests/smoke_crossroads_progress.gd 2>&1 | tee receipts/recovery.log
+          grep -F 'ASHFALL_PROGRESS_CONDITION:' receipts/recovery.log
+          if grep -E 'SCRIPT ERROR:|ERROR:' receipts/recovery.log; then exit 1; fi
       - name: Production startup visible frame
         id: startup
         if: steps.renderer.outcome == 'success'
@@ -104,6 +113,7 @@ jobs:
       - name: Enforce every acceptance gate
         if: always()
         env:
+          RECOVERY: ${{ steps.recovery.outcome }}
           EXPEDITION: ${{ steps.expedition.outcome }}
           AUDIO: ${{ steps.audio.outcome }}
           IMPORT: ${{ steps.import.outcome }}
@@ -112,4 +122,4 @@ jobs:
           LIBRARY: ${{ steps.library.outcome }}
         run: |
           printf 'Audio: %s\nImport: %s\nLevel: %s\nLibrary: %s\n' "$AUDIO" "$IMPORT" "$LEVEL" "$LIBRARY"
-          test "$EXPEDITION" = success && test "$AUDIO" = success && test "$IMPORT" = success && test "$STARTUP" = success && test "$LEVEL" = success && test "$LIBRARY" = success
+          test "$RECOVERY" = success && test "$EXPEDITION" = success && test "$AUDIO" = success && test "$IMPORT" = success && test "$STARTUP" = success && test "$LEVEL" = success && test "$LIBRARY" = success

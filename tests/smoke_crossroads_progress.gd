@@ -24,7 +24,7 @@ func _write(file_path: String,content: String) -> void:
 
 func _clean() -> void:
     for suffix in [".0.json",".1.json",".0.json.tmp",".1.json.tmp"]:
-        var target := path+suffix
+        var target: String = path+str(suffix)
         if FileAccess.file_exists(target):
             DirAccess.remove_absolute(ProjectSettings.globalize_path(target))
 

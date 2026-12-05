@@ -59,6 +59,7 @@ func _build() -> void:
     porcelain = _mat(Color(0.78,0.80,0.73),0.31)
     roof_mat = _mat(Color(0.68,0.70,0.62),0.78,0.30)
     roof_mat.albedo_texture = CORRUGATED
+    roof_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
     glass = _mat(Color(0.72,0.77,0.67),0.32)
     drain_mat = _mat(Color(0.43,0.42,0.36),0.96)
     var services := Node3D.new()
@@ -164,7 +165,7 @@ func _cable(st: SurfaceTool,a: Vector3,b: Vector3,sag: float,radius: float) -> v
         var across := tangent.cross(Vector3.UP).normalized()
         var up := across.cross(tangent).normalized()
         for j in range(SIDES):
-            for index in [Vector2i(i,j),Vector2i(i+1,j),Vector2i(i,j+1),Vector2i(i,j+1),Vector2i(i+1,j),Vector2i(i+1,j+1)]:
+            for index in [Vector2i(i,j),Vector2i(i,j+1),Vector2i(i+1,j),Vector2i(i,j+1),Vector2i(i+1,j+1),Vector2i(i+1,j)]:
                 var theta := float(index.y)*TAU/SIDES
                 var n := across*cos(theta)+up*sin(theta)
                 st.set_normal(n)
@@ -290,7 +291,7 @@ func _arrival_landmarks(parent: Node3D) -> void:
     _text(sign,"VillageName","CROSSROADS",Vector3(0,1.78,0.027),0.0036)
     signs += 1
     z = 158.0
-    var stop := _node(parent,"SouthboundBusShelter",_ground(Vector2(land.main_road_x(z)+10.8,z)),PI*0.5)
+    var stop := _node(parent,"SouthboundBusShelter",_ground(Vector2(land.main_road_x(z)+10.8,z)),-PI*0.5)
     # Road-facing open shelter: real posts, frame, plank bench and rolled
     # corrugations. No powered lighting or fabricated signs in the air.
     _box(stop,"RaisedSlab",Vector3(0,0.075,0),Vector3(3.16,0.15,1.65),concrete)
@@ -305,12 +306,25 @@ func _arrival_landmarks(parent: Node3D) -> void:
     for i in range(13):
         _box(stop,"BackBoard",Vector3(-1.29+float(i)*0.215,1.24,-0.70),Vector3(0.205,1.83,0.045),timber)
     _collision(stop,"RearWall",Vector3(0,1.24,-0.70),Vector3(2.82,1.83,0.065))
-    for i in range(30):
-        var x := -1.55+float(i)*0.107
-        var y := 2.58+0.024*sin(float(i)*PI)
-        var panel := _box(stop,"RoofCorrugation",Vector3(x,y,0),Vector3(0.108,0.035,1.82),roof_mat)
-        panel.rotation.x = -0.085
-    var seating := _node(stop,"ShelterSeating",Vector3(0,0.15,-0.35))
+    # Continuous sinusoidal sheet with true corrugations and sloped fall.
+    var roof := SurfaceTool.new()
+    roof.begin(Mesh.PRIMITIVE_TRIANGLES)
+    roof.set_material(roof_mat)
+    for i in range(240):
+        for index in [Vector2i(i,0),Vector2i(i+1,0),Vector2i(i,1),Vector2i(i+1,0),Vector2i(i+1,1),Vector2i(i,1)]:
+            var x := -1.60+float(index.x)*3.20/240.0
+            var z := -0.91+float(index.y)*1.82
+            var y := 2.58+z*0.075+0.020*cos(x*TAU/0.107)
+            roof.set_uv(Vector2(x*1.25,z*1.25))
+            roof.add_vertex(Vector3(x,y,z))
+    roof.generate_normals()
+    var sheet := MeshInstance3D.new()
+    sheet.name = "RolledCorrugatedRoof"
+    sheet.mesh = roof.commit()
+    stop.add_child(sheet)
+    for z in [-0.91,0.91]:
+        _box(stop,"RoofEdgeTrim",Vector3(0,2.58+float(z)*0.075,z),Vector3(3.22,0.055,0.036),galvanised)
+    var seating := _node(stop,"ShelterSeating",Vector3(0,0.15,-0.35),PI)
     _bench(seating)
     _box(stop,"StopNameplate",Vector3(0,2.25,0.70),Vector3(1.28,0.27,0.04),porcelain)
     _text(stop,"StopName","VILLAGE STOP",Vector3(0,2.25,0.725),0.0026)

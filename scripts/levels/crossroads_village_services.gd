@@ -281,8 +281,8 @@ func _text(root: Node3D,label: String,words: String,at: Vector3,pixel: float) ->
     root.add_child(sign)
 
 func _arrival_landmarks(parent: Node3D) -> void:
-    var z := 182.0
-    var sign := _node(parent,"SouthVillageNameplate",_ground(Vector2(land.main_road_x(z)+8.0,z)),0.0)
+    var sign_z := 182.0
+    var sign := _node(parent,"SouthVillageNameplate",_ground(Vector2(land.main_road_x(sign_z)+8.0,sign_z)),0.0)
     for x in [-0.69,0.69]:
         _beam(sign,"SignPost",Vector3(x,-0.05,0),Vector3(x,2.10,0),0.052,0.052,galvanised)
         _collision(sign,"PostCollision",Vector3(x,1.0,0),Vector3(0.11,2.0,0.11))
@@ -291,8 +291,8 @@ func _arrival_landmarks(parent: Node3D) -> void:
     _box(sign,"LowerTrim",Vector3(0,1.56,0.027),Vector3(1.86,0.025,0.018),painted)
     _text(sign,"VillageName","CROSSROADS",Vector3(0,1.78,0.027),0.0036)
     signs += 1
-    z = 158.0
-    var stop := _node(parent,"SouthboundBusShelter",_ground(Vector2(land.main_road_x(z)+10.8,z)),-PI*0.5)
+    var shelter_z := 158.0
+    var stop := _node(parent,"SouthboundBusShelter",_ground(Vector2(land.main_road_x(shelter_z)+10.8,shelter_z)),-PI*0.5)
     # Road-facing open shelter: real posts, frame, plank bench and rolled
     # corrugations. No powered lighting or fabricated signs in the air.
     _box(stop,"RaisedSlab",Vector3(0,0.075,0),Vector3(3.16,0.15,1.65),concrete)
@@ -316,17 +316,17 @@ func _arrival_landmarks(parent: Node3D) -> void:
     for i in range(240):
         for index in [Vector2i(i,0),Vector2i(i+1,0),Vector2i(i,1),Vector2i(i+1,0),Vector2i(i+1,1),Vector2i(i,1)]:
             var x := -1.60+float(index.x)*3.20/240.0
-            var z := -0.91+float(index.y)*1.82
-            var y := 2.58+z*0.075+0.020*cos(x*TAU/0.107)
-            roof.set_uv(Vector2(x*1.25,z*1.25))
-            roof.add_vertex(Vector3(x,y,z))
+            var roof_z := -0.91+float(index.y)*1.82
+            var y := 2.58+roof_z*0.075+0.020*cos(x*TAU/0.107)
+            roof.set_uv(Vector2(x*1.25,roof_z*1.25))
+            roof.add_vertex(Vector3(x,y,roof_z))
     roof.generate_normals()
     var sheet := MeshInstance3D.new()
     sheet.name = "RolledCorrugatedRoof"
     sheet.mesh = roof.commit()
     stop.add_child(sheet)
-    for z in [-0.91,0.91]:
-        _box(stop,"RoofEdgeTrim",Vector3(0,2.58+float(z)*0.075,z),Vector3(3.22,0.055,0.036),galvanised)
+    for edge_z in [-0.91,0.91]:
+        _box(stop,"RoofEdgeTrim",Vector3(0,2.58+float(edge_z)*0.075,edge_z),Vector3(3.22,0.055,0.036),galvanised)
     var seating := _node(stop,"ShelterSeating",Vector3(0,0.15,-0.35),PI)
     _bench(seating)
     _box(stop,"StopNameplate",Vector3(0,2.25,0.70),Vector3(1.28,0.27,0.04),porcelain)

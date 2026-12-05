@@ -1,38 +1,397 @@
-# Ashfall — Environment Foundation
+<div align="center">
 
-Northline's extraction-horror project. Crossroads is the first environment walkthrough built on the cleaned asset foundation. No loot, threats, combat, or extraction systems yet.
+# A S H F A L L
 
-## Current development
+### N O R T H L I N E  &nbsp; / &nbsp;  G A M E  D E V E L O P M E N T
 
-Crossroads world/player polish candidate: see [development notes](docs/CROSSROADS_WORLD_PLAYER_POLISH.md). WASD, Shift, C (crouch), F (flashlight), Escape (release mouse), R (arrival reset).
+**ENTER THE QUIET. FIND WHAT REMAINS. MAKE IT HOME.**
 
-## Scene library
+![Genre: Extraction survival horror](https://img.shields.io/badge/GENRE-EXTRACTION%20HORROR-8b4c36?style=for-the-badge)
+![Engine: Godot 4.7.2](https://img.shields.io/badge/GODOT-4.7.2-478cbf?style=for-the-badge&logo=godotengine&logoColor=white)
+![Platform: PC](https://img.shields.io/badge/PLATFORM-PC-344238?style=for-the-badge)
+![Stage: Environment production](https://img.shields.io/badge/STAGE-ENVIRONMENT%20PRODUCTION-b79a61?style=for-the-badge)
 
-| Folder | Contents |
-| --- | --- |
-| scenes/houses/ | Seven original houses and one architectural detail scene |
-| scenes/architecture/ | Eight modular building pieces |
-| scenes/terrain/ | Crossroads terrain and countryside, Briar Creek terrain, regional terrain, and original natural ground |
-| scenes/nature/ | Ten core natural props, five additional props in extra/ and imported/, two procedural landscape generators in generators/ |
+[![Acceptance workflow](https://github.com/keepithandy/Ashfall/actions/workflows/environment-foundation.yml/badge.svg?branch=main)](https://github.com/keepithandy/Ashfall/actions/workflows/environment-foundation.yml)
+![Mode: Solo first](https://img.shields.io/badge/MODE-SOLO%20FIRST-39463c?style=flat-square)
+![Renderer: Compatibility](https://img.shields.io/badge/RENDERER-COMPATIBILITY-53666b?style=flat-square)
 
-The 38 reusable assets are separate from the new Crossroads level. Open the project in Godot 4.7.2 and press F5 to walk through Crossroads through the lightweight startup scene. The current playtest renderer is Compatibility (OpenGL), matching CI. Forward+ is deferred until tested separately. On Windows run `powershell -NoProfile -ExecutionPolicy Bypass -File .\\tools\\Play-Ashfall.ps1 -Update` from a clean main Git checkout. Set GODOT_EXE or enter the executable path when asked. Omit -Update for an extracted ZIP; ZIPs cannot pull Git changes. Close other Godot instances first. Add -Editor to open the editor instead of launching the game.
+**A realistic, first-person extraction survival horror game set in a quiet, increasingly dangerous rural world.**
 
-Terrain and environment generators can be instanced independently at matching origins. Crossroads uses the core terrain and countryside together; Briar Creek uses its terrain and the forest generator. Existing height profiles retain historical grading and clearings without old gameplay; the new level composes terrain-following roads and paths.
+[Overview](#01--the-game) · [Playtest](#02--enter-crossroads) · [World](#03--the-world) · [Dashboard](#04--development-intelligence) · [Roadmap](#07--production-roadmap) · [Documentation](#09--field-library)
 
-## Sources and resources
+</div>
 
-Scripts are grouped into architecture, terrain, environment, and authoring. Shared house materials live in assets/materials/shared/. Original imported model bundles remain at their existing source locations to preserve model UIDs and authoring path assumptions. The architecture kit uses its original GLBs and canonical scanned materials; Godot's extracted duplicate image files were removed and import settings retain original embedded textures uncompressed. Rendering performance and appearance require visual acceptance.
+---
 
-The natural authoring generator is independent of the old prop builder. The bake command writes preview scenes into user://natural_authoring_preview rather than overwriting shipped assets. Use Godot with --script res://scripts/authoring/bake_natural_props.gd to regenerate previews. Blender users may run assets/crossroads_props/source/build_nature.py in a fresh Blender process with --background --factory-startup --python; it reconstructs only roots and fungi into ignored authoring_output/nature/ (never run inside an unsaved working scene). The kit's original Blender source remains in assets/crossroads_kit/source/. Mixed legacy authoring code and removed assets remain recoverable from commit 3ce86e9128294303c7a7c2c468f3e4243e462deb.
+> [!IMPORTANT]
+> **Development build — December 5, 2026.** Crossroads is an explorable environment and first-person walkthrough candidate, not a finished extraction game. Loot, mission objectives, inventory, combat, enemies, extraction, persistent progression and co-op are not implemented in the current level. The latest visual changes are on main; automated acceptance and manual Windows sign-off remain separate requirements.
 
-## Acceptance
+## 01 · The Game
 
-Run python3 tests/audit_environment.py for the static package audit, including GLB headers, embedded texture dependencies, and literal Godot resource paths. The GitHub Actions environment audit imports assets and instantiates all 38 scenes using a real software rendering backend; it also loads binary resources and checks authoring scripts. The independent Crossroads smoke test checks twelve grounded houses, three routes and twelve approaches, generated vegetation, first-person terrain collision, and captures the arrival view. A successful automated run is necessary but not a substitute for a Godot visual walkthrough and PC performance testing. No history is rewritten.
+Ashfall is Northline’s PC-first extraction horror project. The intended experience is grounded in believable places: rural homes, overgrown boundaries, weathered infrastructure, quiet roads and the uncertainty of returning alive. Exploration should feel purposeful; the environment itself should communicate risk before any threat becomes visible.
 
-## Interior, terrain and audio acceptance candidate
+| Production identity | Direction |
+| :--- | :--- |
+| **Studio** | Northline |
+| **Perspective** | First person |
+| **Genre** | Extraction looter / survival horror |
+| **Art direction** | Realistic, restrained, readable |
+| **Platform** | PC first; Windows playtest priority |
+| **Multiplayer** | Single-player first; co-op after solo acceptance |
+| **World structure** | Distinct expedition areas with an open-world feel |
+| **Release direction** | A small, complete solo experience before expanding scope |
 
-See [walkthrough and audio review](docs/CROSSROADS_WALKTHROUGH.md). For optional recorded ambience and footsteps, run `python tools/install_crossroads_audio.py` before opening Godot. The binary recordings are fetched from pinned sources and verified; the game remains silent if the optional pack is missing. No runtime downloads.
+### Design pillars
 
-## Black-screen/startup regression
+| Pillar | Player experience |
+| :--- | :--- |
+| **01 / Atmosphere** | Silence, distant weather and believable human traces rather than constant spectacle. |
+| **02 / Exploration** | Read the terrain, discover routes, use recognizable landmarks and choose where to risk going. |
+| **03 / Consequence** | Intended tension between what can be recovered and what can be lost. |
+| **04 / Return** | Intended persistent rewards and reasons to revisit locations. |
+| **05 / Restraint** | Build a convincing small world before increasing map count, enemy variety or mechanical complexity. |
 
-The level builds terrain and vegetation at runtime. The startup scene draws a loading screen first, requests scene resources on a background thread and displays a construction message before entering Crossroads. Construction itself still runs on the main thread. Central terrain height samples are reused instead of recalculated for each normal. The PC default now matches CI's Compatibility renderer. The new startup smoke test follows the entry scene into Crossroads and rejects a black or nearly uniform rendered frame; this is distinct from the long traversal test. The Windows launcher captures import and runtime logs in `%LOCALAPPDATA%\\Ashfall\\Logs`. No local Windows reproduction or renderer comparison has been completed; verify the new startup screenshot and a Windows launch before calling the original symptom resolved.
+### Intended expedition loop — design, not current functionality
+
+```mermaid
+flowchart LR
+    A["Prepare and brief"] --> B["Enter the region"] --> C["Explore and scavenge"]
+    C --> D{"Continue or leave?"}
+    D -->|"Risk more"| C
+    D -->|"Extract"| E["Reach exit"] --> F["Return and retain rewards"] --> A
+    D -->|"Failed run"| G["Resolve losses"] --> A
+    classDef safe fill:#344238,color:#fff,stroke:#87917d;
+    classDef danger fill:#713c31,color:#fff,stroke:#ba8062;
+    class A,B,E,F safe;
+    class D,G danger;
+```
+
+---
+
+## 02 · Enter Crossroads
+
+<table>
+<tr><td><strong>BUILD PROFILE</strong></td><td><strong>PLAYTEST PROFILE</strong></td></tr>
+<tr><td>Godot 4.7.2<br>GDScript / Godot scenes<br>Compatibility (OpenGL)<br>1280 × 720 default viewport</td><td>Single-player environment<br>First-person movement<br>Southern road arrival<br>No active mission or combat</td></tr>
+</table>
+
+### Windows — recommended
+
+Install the project’s Godot version and Git. For a new checkout:
+
+```powershell
+git clone https://github.com/keepithandy/Ashfall.git
+Set-Location Ashfall
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Play-Ashfall.ps1 -Update
+```
+
+For an existing clean Git checkout, use the last command from its root. Set `GODOT_EXE` or provide the executable path when prompted. Close other Godot instances before launch. The `-Editor` switch opens the editor rather than the game.
+
+> [!NOTE]
+> If you downloaded a ZIP rather than cloning Git, omit `-Update`. A ZIP is not a Git repository and cannot run `git pull`. Open `project.godot` directly with Godot if preferred.
+
+### Optional environmental audio
+
+```powershell
+python tools/install_crossroads_audio.py
+```
+
+The installer fetches eleven pinned recordings and verifies the downloaded bytes. Audio is optional; the game remains silent if the pack is absent. There are no runtime downloads. See [audio credits](assets/audio/CREDITS.md) and [source records](assets/audio/sources.json).
+
+### Field controls
+
+| Input | Action | Input | Action |
+| :---: | :--- | :---: | :--- |
+| `W A S D` | Move | Mouse | Look |
+| `Shift` | Sprint | `C` | Crouch |
+| `F` | Flashlight | `R` | Reset to arrival |
+| `Esc` | Release mouse | Click | Recapture mouse |
+
+### Startup and troubleshooting
+
+The lightweight startup scene displays loading feedback, requests level resources on a background thread, then constructs terrain and vegetation on the main thread. Compatibility is the current baseline; Forward+ is deferred until tested separately. Launch and import logs are recorded in `%LOCALAPPDATA%\Ashfall\Logs` by the Windows launcher. Report startup failures with the log, renderer, hardware, commit and steps to reproduce. A startup capture is not proof that every residence or route is traversable.
+
+---
+
+## 03 · The World
+
+### Crossroads / Area 01
+
+An intact rural settlement in late spring or summer. Twelve homes are connected by one village road, two back tracks and twelve house approaches. The aim is ordinary countryside made unsettling through absence, not a uniformly destroyed landscape.
+
+| World element | Authored scope |
+| :--- | :--- |
+| Central terrain | 360 × 420 m |
+| Surrounding countryside envelope | Approximately 1.4 × 1.5 km |
+| Homes | 12 instances using 5 house designs |
+| Routes | 1 village road + 2 back tracks |
+| House approaches | 12 |
+| Initial furnishings | 36 bed, cabinet and table bodies |
+| Household identities | 6 kitchen, 4 workyard, 2 quiet homes |
+| Residential details | 12 chairs, 6 ranges, 22 curtained windows |
+| Village services | 14 utility poles, 13 spans, 5 unpowered streetlights |
+| Landmarks | Entrance sign, bus shelter, mailboxes and household service props |
+| Vegetation targets | At least 1,800 grass clumps and 15 orchard crowns in startup acceptance |
+| Gardens and wood stores | 4 each |
+
+The latest visual direction includes natural olive meadow tones, slowly drifting cloud layers and a visible, softened sun. The sun remains at a fixed daytime elevation; this is **not** a simulated day/night cycle. The sky changes follow owner playtest feedback. The current rendering and performance gates still require evidence.
+
+### Conceptual navigation — not a surveyed map
+
+```mermaid
+flowchart BT
+    S["Southern arrival"] --> R["Village road"]
+    R --> H["Residential approaches"]
+    R --> N["Northern countryside"]
+    H --> W["Back track A"]
+    H --> E["Back track B"]
+    W --> N
+    E --> N
+    classDef landmark fill:#4b5344,color:#fff,stroke:#9caa85;
+    class S,R,H,N landmark;
+```
+
+### Briar Creek / Area 02
+
+A planned logging district with dense forest, clearings, a creek, sawmill, worker cabins, depot and lookout. Briar Creek terrain resources are retained in the reusable library, but an accepted playable expedition is not claimed. Expansion follows the first proven Crossroads extraction run.
+
+---
+
+## 04 · Development Intelligence
+
+<div align="center">
+
+| **38** | **12** | **3** | **11** |
+| :---: | :---: | :---: | :---: |
+| Reusable scenes | Crossroads homes | Village routes | Optional audio recordings |
+
+</div>
+
+### Reusable scene inventory
+
+The following counts are a repository snapshot of `.tscn` files under the four reusable scene categories, excluding the startup and playable level scenes.
+
+```text
+                     SCENE INVENTORY / 38 TOTAL
+
+Nature          17  █████████████████   44.7%
+Houses           8  ████████            21.1%
+Architecture     8  ████████            21.1%
+Terrain          5  █████                13.2%
+
+Scale: one block = one scene. Percentages are rounded.
+```
+
+```mermaid
+pie showData
+    title Reusable environment scenes (38)
+    "Nature" : 17
+    "Houses" : 8
+    "Architecture" : 8
+    "Terrain" : 5
+```
+
+### Crossroads household identity
+
+```text
+Kitchen households   6  ██████   50.0%
+Workyard households  4  ████     33.3%
+Quiet households     2  ██       16.7%
+```
+
+### Production readiness matrix
+
+| Workstream | State | Evidence / next gate |
+| :--- | :---: | :--- |
+| Reusable environment foundation | 🟢 Retained | 38 reusable scenes; re-run audit on current main |
+| Crossroads terrain and road layout | 🟡 Candidate | Inspect seams, slopes and thresholds |
+| First-person controls | 🟡 Candidate | Verify sprint, crouch, flashlight, reset |
+| Residential interiors | 🟡 Candidate | Review each room and entrance |
+| Village infrastructure | 🟡 Candidate | Inspect service details and collision |
+| Grass, orchard and daylight | 🟡 Candidate | Review actual Windows rendering and frame times |
+| Environmental audio | 🟡 Candidate | Install pack and conduct listening walkthrough |
+| Windows startup and performance | 🟡 Open gate | Clean-launch and measured PC acceptance |
+| First extraction mission | ⚪ Planned | Begin after walkthrough acceptance |
+| Inventory, loot and persistence | ⚪ Planned | Define recoveries, losses and durable saves |
+| Threats and combat | ⚪ Planned | Prototype after foundational gates |
+| Co-op | ⚪ Deferred | Only after solo progression is stable |
+
+**Legend:** 🟢 Retained foundation; 🟡 Authored candidate or open gate; ⚪ Future work. These statuses describe evidence and scope, not estimated completion percentages. No FPS, release date or overall completion figure is asserted without measurements.
+
+### Recent development milestones
+
+| Date | Change | Reference |
+| :--- | :--- | :--- |
+| Dec 5, 2026 | Living countryside, orchard and homestead candidate merged | [PR #26](https://github.com/keepithandy/Ashfall/pull/26) |
+| Dec 5, 2026 | Village service script parse fix | [`24d7215`](https://github.com/keepithandy/Ashfall/commit/24d7215d17cc0ad833e58478a90ddd1ca695d2f8) |
+| Dec 5, 2026 | Explicit script checks and future main-push validation | [`17495fc`](https://github.com/keepithandy/Ashfall/commit/17495fc6fe1a2b4de0d27b5bee0bdf9d31f58e8f) |
+| Dec 5, 2026 | Muted neon grass to natural olive tones | [`5276a05`](https://github.com/keepithandy/Ashfall/commit/5276a057d8f19f7428297c7711ac80ae22c065a0) |
+| Dec 5, 2026 | Animated clouds and visible sun | [`a7e2863`](https://github.com/keepithandy/Ashfall/commit/a7e286366270debd86da86ac325ac8ffe5e1491a) |
+| Dec 5, 2026 | Softened sun disc and halo | [`5f616f6`](https://github.com/keepithandy/Ashfall/commit/5f616f600452fc67f303aa5637c0bf8db579adae) |
+
+See [live workflow results](https://github.com/keepithandy/Ashfall/actions) for current CI rather than treating a historical success as a pass on the latest revision.
+
+---
+
+## 05 · Under the Hood
+
+```mermaid
+flowchart TD
+    A["Godot startup scene"] --> B["Crossroads level"]
+    B --> C["Terrain and collision"]
+    B --> D["Architecture and household composition"]
+    B --> E["Environment and deterministic vegetation"]
+    B --> F["First-person player and HUD"]
+    B --> G["Optional ambience and footsteps"]
+    C --> E
+    C --> F
+    H["Reusable scene library"] --> C
+    H --> D
+    H --> E
+```
+
+| Layer | Implementation direction |
+| :--- | :--- |
+| Terrain | Matching origins, common height profiles, shared 2 m central-border vertices and terrain-following routes |
+| Architecture | Reusable house scenes, modular building pieces, imported GLBs and canonical shared materials |
+| Nature | Seeded placement, grouped geometry, individually shaped meadow blades and modeled orchard leaves |
+| Player | Collision-aware movement and stance, sprint stamina, flashlight and arrival reset |
+| Audio | Outdoor/woodland/interior crossfades and distance-driven recorded footsteps; optional install |
+| Rendering | Compatibility baseline; Forward+ and measured hardware budgets pending |
+| Loading | Visible startup feedback, threaded resource request, main-thread construction |
+
+### Repository atlas
+
+```text
+Ashfall/
+├── .github/workflows/       Acceptance automation
+├── assets/                 Materials, models, audio and authoring sources
+├── docs/                   Production notes and acceptance criteria
+├── scenes/
+│   ├── architecture/       Modular structures
+│   ├── houses/             House scene library
+│   ├── levels/             Startup and Crossroads
+│   ├── nature/             Reusable natural props and generators
+│   └── terrain/            Terrain and countryside resources
+├── scripts/                Runtime and authoring logic
+├── tests/                  Audits and smoke tests
+├── tools/                  Windows launcher and audio installer
+├── project.godot           Engine configuration
+└── README.md               Studio and development front page
+```
+
+### Asset stewardship
+
+The cleaned environment foundation retains useful technology without restoring legacy gameplay. Shared house materials live under `assets/materials/shared/`. Imported model bundles retain source paths and UIDs; duplicate extracted image files were removed, and original embedded textures remain uncompressed in the architecture import settings. Visual quality and performance still need review. The terrain and nature generators can be instanced independently at compatible origins.
+
+<details>
+<summary><strong>Authoring notes / non-destructive generation</strong></summary>
+
+Run `godot --script res://scripts/authoring/bake_natural_props.gd` to generate previews in `user://natural_authoring_preview`, not over shipped assets (use the appropriate local Godot executable). Blender users may run `assets/crossroads_props/source/build_nature.py` with a fresh Blender process using `--background --factory-startup --python`; this reconstructs roots and fungi into ignored `authoring_output/nature/`. Never run it inside an unsaved working scene. Original kit sources remain in `assets/crossroads_kit/source/`. Removed legacy material is recoverable from commit `3ce86e9128294303c7a7c2c468f3e4243e462deb`.
+
+</details>
+
+---
+
+## 06 · Quality Gates
+
+### Automated validation
+
+```bash
+python3 tests/audit_environment.py
+```
+
+| Gate | What it checks |
+| :--- | :--- |
+| [Static audit](tests/audit_environment.py) | GLB headers, embedded texture dependencies and literal resource paths |
+| [Environment smoke](tests/smoke_environment.gd) | Reusable scene instantiation and resource validation |
+| [Crossroads smoke](tests/smoke_crossroads.gd) | Grounded houses, routes, terrain collisions and player traversal |
+| [Startup smoke](tests/smoke_startup.gd) | Entry scene, non-uniform rendered frame, authored world details and captures |
+| [CI workflow](.github/workflows/environment-foundation.yml) | Imports, explicit script checks, smoke tests and render artifacts |
+
+### Walkthrough acceptance targets
+
+The documented target includes 20 entrance round trips, 12 residences, 16 original side-room visits, at least 40 indoor/outdoor transitions, terrain seam probes and the expected furnishings and village details. The representative continuous route is southern arrival → main road → first homestead → interior → arrival; additional house tests use localized starts. These are test requirements, not current pass counts. Captures must be inspected for visual defects.
+
+### Human playtest checklist
+
+- [ ] Clean Windows startup; no persistent black screen or script errors.
+- [ ] Confirm grounded grass, muted color, cloud movement and acceptable sun brightness.
+- [ ] Walk front and rear entrances, side rooms and terrain seams; inspect clearance and collision.
+- [ ] Test crouch, stamina, flashlight and reset in actual play.
+- [ ] Inspect village landmarks, vegetation placement, interiors and asset scale.
+- [ ] Install optional audio; listen to footsteps and environment transitions.
+- [ ] Record hardware, renderer, resolution, FPS/frame times, log and commit.
+- [ ] Review CI results and actual render artifacts; record manual acceptance before mission production.
+
+> [!WARNING]
+> Previous material-teardown diagnostics, startup regressions and PC performance require evidence-based acceptance. The new startup test is distinct from the longer traversal test. No known diagnostic should be silently waived. Interior wood-specific footsteps, door creaks, gravel variants and acoustic obstruction/reverb still need refinement.
+
+---
+
+## 07 · Production Roadmap
+
+```mermaid
+flowchart LR
+    P0["00 / Foundation cleanup"] --> P1["01 / Crossroads walkthrough"] --> P2["02 / First solo extraction"]
+    P2 --> P3["03 / Persistent return"] --> P4["04 / Solo campaign"] --> P5["05 / Co-op prototype"]
+    classDef retained fill:#35493c,color:#fff,stroke:#859b76;
+    classDef current fill:#8b6c3d,color:#fff,stroke:#d4ad69;
+    classDef planned fill:#39414a,color:#fff,stroke:#81909c;
+    class P0 retained;
+    class P1 current;
+    class P2,P3,P4,P5 planned;
+```
+
+| Phase | Scope | Exit gate | State |
+| :--- | :--- | :--- | :---: |
+| **00** | Clean legacy gameplay, retain reusable technology | Auditable environment package | Retained |
+| **01** | First-person Crossroads walkthrough, interiors, terrain, audio, visual polish | Accepted Windows walkthrough and current automated gates | Current |
+| **02** | Field briefing, one recoverable item, recognizable exit, success/failure | First-time player completes a solo extraction without coaching | Planned |
+| **03** | Returned gear, supplies, loss rules, objectives and disk saves | Restart preserves results without duplicating rewards | Planned |
+| **04** | Short solo expedition chain, threats, ending, Briar Creek when justified | Clean Windows build and measured PC readiness | Planned |
+| **05** | Two-player co-op on the proven solo run | Consistent pickups, threat hearing and extraction outcomes | Deferred |
+
+### Immediate production focus
+
+The next acceptance pass prioritizes interior quality, realistic environmental audio, improved terrain transitions and a complete first-person walkthrough. Once stable, build one complete extraction loop instead of expanding multiple incomplete maps or systems. Release readiness and dates are not yet established.
+
+---
+
+## 08 · Studio Standards
+
+| Principle | Practice |
+| :--- | :--- |
+| **Playable before bigger** | Prefer a small complete experience to broad unfinished scope. |
+| **Realism with readability** | Natural colors, plausible construction, navigable routes and meaningful environmental detail. |
+| **Reusable technology** | Keep reusable assets independent of level-specific dressing. |
+| **Evidence over claims** | Distinguish authored changes, automated checks and human acceptance. |
+| **PC-first performance** | Measure actual builds before locking renderer, frame-rate goals or hardware requirements. |
+| **Safe iteration** | Preserve source assets, use non-destructive authoring, and avoid unrelated changes. |
+
+Development notes should identify the tested revision, changed systems, acceptance results and outstanding risks. Concept art is directional material, not proof that an asset, mission or map has been implemented.
+
+## 09 · Field Library
+
+| Resource | Purpose |
+| :--- | :--- |
+| [Crossroads — Scene 01](docs/CROSSROADS_SCENE_01.md) | Initial layout, controls and environment intent |
+| [World and player polish](docs/CROSSROADS_WORLD_PLAYER_POLISH.md) | Terrain, boundaries, movement and HUD |
+| [Interior, terrain and audio walkthrough](docs/CROSSROADS_WALKTHROUGH.md) | Furnishings, seams, audio and acceptance requirements |
+| [Living countryside](docs/CROSSROADS_LIVING_COUNTRYSIDE.md) | Meadow, orchard, household identity, infrastructure and sky |
+| [Audio credits](assets/audio/CREDITS.md) | Recording sources and attribution |
+| [GitHub Actions](https://github.com/keepithandy/Ashfall/actions) | Current automation results and captures |
+| [Commit history](https://github.com/keepithandy/Ashfall/commits/main/) | Traceable development changes |
+| [Issues](https://github.com/keepithandy/Ashfall/issues) | Track defects and development work |
+
+---
+
+<div align="center">
+
+**N O R T H L I N E**
+
+`ASHFALL / FIELD RECORD / 2026.12.05`
+
+*The world is quiet. That does not mean it is safe.*
+
+</div>

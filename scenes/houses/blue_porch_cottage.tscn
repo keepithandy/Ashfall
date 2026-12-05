@@ -1072,21 +1072,6 @@ size = Vector3(1, 0.35, 0.15)
 [sub_resource type="BoxShape3D" id="BoxShape3D_o2263"]
 size = Vector3(1, 0.35, 0.15)
 
-[sub_resource type="BoxMesh" id="BoxMesh_g8ywj"]
-size = Vector3(0.65, 0.86, 0.6)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_xjr40"]
-size = Vector3(0.65, 0.86, 0.6)
-
-[sub_resource type="BoxMesh" id="BoxMesh_ejycj"]
-size = Vector3(0.4, 0.43, 0.025)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_q7ppg"]
-top_radius = 0.065
-bottom_radius = 0.065
-height = 2.16
-radial_segments = 16
-
 [sub_resource type="BoxMesh" id="BoxMesh_o6rkb"]
 size = Vector3(0.6, 2.1, 0.62)
 
@@ -2327,28 +2312,6 @@ mesh = SubResource("BoxMesh_ata2w")
 [node name="@CollisionShape3D@353" type="CollisionShape3D" parent="InteriorDoorHeader" unique_id=133975784]
 shape = SubResource("BoxShape3D_o2263")
 
-[node name="CastIronStove" type="StaticBody3D" parent="." unique_id=575078879]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 0.62, 0.4)
-
-[node name="Surface" type="MeshInstance3D" parent="CastIronStove" unique_id=1890102789]
-material_override = ExtResource("20_cyp3h")
-mesh = SubResource("BoxMesh_g8ywj")
-
-[node name="@CollisionShape3D@354" type="CollisionShape3D" parent="CastIronStove" unique_id=244595386]
-shape = SubResource("BoxShape3D_xjr40")
-
-[node name="StoveDoor" type="Node3D" parent="." unique_id=241216562]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 0.65, 0.72)
-
-[node name="Surface" type="MeshInstance3D" parent="StoveDoor" unique_id=801141127]
-material_override = ExtResource("15_r1o2i")
-mesh = SubResource("BoxMesh_ejycj")
-
-[node name="Stovepipe" type="MeshInstance3D" parent="." unique_id=1494588410]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 2.12, 0.4)
-material_override = ExtResource("15_r1o2i")
-mesh = SubResource("CylinderMesh_q7ppg")
-
 [node name="BrickChimney" type="Node3D" parent="." unique_id=1875120915]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 4.35, 0.4)
 
@@ -2369,13 +2332,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 5.495, 0.4)
 [node name="Surface" type="MeshInstance3D" parent="ChimneyOpening" unique_id=22143889]
 material_override = ExtResource("20_cyp3h")
 mesh = SubResource("BoxMesh_cpdpb")
-
-[node name="DimCottageLamp" type="OmniLight3D" parent="." unique_id=533929718]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 2.55, 1.4)
-light_color = Color(0.9098039, 0.72156864, 0.4627451, 1)
-light_energy = 0.7
-shadow_enabled = true
-omni_range = 7.0
 
 [node name="ArchitecturalWeathering" type="Node3D" parent="."]
 script = ExtResource("house_weathering")

@@ -1,4 +1,8 @@
-extends "res://scripts/authoring/prop_builder.gd"
+extends RefCounted
+## Independent natural-asset authoring; no legacy prop or house builder dependency.
+
+var root: Node3D
+var rng := RandomNumberGenerator.new()
 ## Original geometry, metre scale, no lettering, merged by material.
 
 const NATURAL_CATALOG := {
@@ -279,3 +283,28 @@ func build_natural(id: String) -> Node3D:
 	root.set_meta("approximate_size_metres",NATURAL_CATALOG[id])
 	root.set_meta("world_text_policy","No attached text")
 	return root
+
+
+func plain(color: Color, roughness: float = 0.8, metallic: float = 0.0) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = roughness
+	mat.metallic = metallic
+	return mat
+
+func collision_box(at: Vector3, size: Vector3) -> void:
+	var collider := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	collider.shape = shape
+	collider.position = at
+	root.add_child(collider)
+
+func collision_cylinder(radius: float, height: float) -> void:
+	var collider := CollisionShape3D.new()
+	var shape := CylinderShape3D.new()
+	shape.radius = radius
+	shape.height = height
+	collider.shape = shape
+	collider.position.y = height / 2
+	root.add_child(collider)

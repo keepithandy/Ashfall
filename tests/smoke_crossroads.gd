@@ -100,6 +100,10 @@ func _run() -> void:
     # Walk from arrival to the first residence and return without teleporting.
     await _walkthrough(level,player)
     await _inspect_residences(level,player)
+    if OS.get_environment("ASHFALL_REQUIRE_AUDIO")=="1":
+        require(int(sound.get("played_steps"))>0,"No recorded footsteps played during traversal")
+    require(int(sound.get("indoor_transitions"))>=40,"Expected indoor/outdoor transitions across twenty entrances")
+    print("Audio receipts: clips=",sound.get("loaded_clips")," footsteps=",sound.get("played_steps")," zone_transitions=",sound.get("indoor_transitions"))
     player.reset_arrival()
     await _settle(20)
     # Two additional grounded viewpoints. This is not a full traversal or human visual review.

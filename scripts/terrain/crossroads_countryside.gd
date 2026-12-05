@@ -25,31 +25,36 @@ func rebuild() -> void:
     fields = 0
     # Every inner border shares the exact height function with the original
     # settlement; strips don't overlap its collision or each other.
-    _field(root, "NorthernFields", -700.0, 700.0, -750.0, -210.0, 92, 36)
-    _field(root, "SouthernFields", -700.0, 700.0, 210.0, 750.0, 92, 36)
-    _field(root, "WesternFields", -700.0, -180.0, -210.0, 210.0, 36, 30)
-    _field(root, "EasternFields", 180.0, 700.0, -210.0, 210.0, 36, 30)
+    _field(root, "NorthernFields")
+    _field(root, "SouthernFields")
+    _field(root, "WesternFields")
+    _field(root, "EasternFields")
     _tree_belt(root)
 
 
-func _field(parent: Node3D, label: String, west: float, east: float, north: float, south: float, cols: int, rows: int) -> void:
+func _field(parent: Node3D, label: String) -> void:
+    var axes: Array = land.field_axes(label)
+    var xs: PackedFloat32Array = axes[0]
+    var zs: PackedFloat32Array = axes[1]
+    var cols := xs.size()-1
+    var rows := zs.size()-1
     var vertices := PackedVector3Array()
     var normals := PackedVector3Array()
     var uv := PackedVector2Array()
     var colors := PackedColorArray()
     var stride := cols + 1
     for row in range(rows + 1):
-        var z := lerpf(north, south, float(row) / float(rows))
+        var z := zs[row]
         for col in range(cols + 1):
-            var x := lerpf(west, east, float(col) / float(cols))
+            var x := xs[col]
             var y := land.outer_height_at(x, z)
             vertices.append(Vector3(x, y, z))
             var slope_x := (land.outer_height_at(x + 3.0, z) - land.outer_height_at(x - 3.0, z)) / 6.0
             var slope_z := (land.outer_height_at(x, z + 3.0) - land.outer_height_at(x, z - 3.0)) / 6.0
             normals.append(Vector3(-slope_x, 1.0, -slope_z).normalized())
-            uv.append(Vector2(x / 13.0, z / 13.0))
-            var tint: float = 0.83 + float(land.noise.get_noise_2d(x, z)) * 0.11
-            colors.append(Color(tint, tint * 0.93, tint * 0.81, 1.0))
+            uv.append(Vector2(x / 8.0, z / 8.0))
+            var tint := clampf(0.91 + land.noise.get_noise_2d(x * 2.0, z * 2.0) * 0.12, 0.78, 1.0)
+            colors.append(Color(tint,tint*0.96,tint*0.89,1.0))
     var triangles := PackedInt32Array()
     for row in range(rows):
         for col in range(cols):
@@ -114,7 +119,7 @@ func _tree_belt(parent: Node3D) -> void:
         var packed := BARE if i % 3 == 0 else PINE
         var tree := packed.instantiate() as Node3D
         tree.name = "FarTree%03d" % i
-        tree.position = Vector3(at_x, land.outer_height_at(at_x, at_z), at_z)
+        tree.position = Vector3(at_x, land.surface_height_at(at_x, at_z), at_z)
         tree.rotation.y = rng.randf_range(-PI, PI)
         var s := rng.randf_range(0.85, 1.42)
         tree.scale = Vector3.ONE * s

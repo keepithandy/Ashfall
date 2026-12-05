@@ -50,6 +50,7 @@ const EAST_FARM_LANE = [
 ]
 
 var noise: FastNoiseLite
+var _outer_axes: Dictionary = {}
 
 
 func _init() -> void:
@@ -164,7 +165,7 @@ func outer_height_at(x: float, z: float) -> float:
 
 func surface_height_at(x: float, z: float) -> float:
     if absf(x) > WIDTH * 0.5 or absf(z) > DEPTH * 0.5:
-        return outer_height_at(x, z)
+        return outer_surface_height_at(x, z)
     # The same two triangle halves used by CrossroadsGround.
     var dx := WIDTH / float(COLUMNS)
     var dz := DEPTH / float(ROWS)
@@ -209,7 +210,7 @@ func door_approach(site: Dictionary) -> Vector2:
     var x := float(site["x"])
     var z := float(site["z"])
     var yaw := float(site["yaw"])
-    var depth := 12.0 if site["kind"] == "lane_brick" else (8.0 if site["kind"] == "blue_sill" else 7.0)
+    var depth: float = house_dimensions(str(site["kind"])).y
     var entry := -2.0 if site["kind"] == "lane_brick" else 0.0
     return Vector2(x + sin(yaw) * (depth * 0.5 + 1.2) + cos(yaw) * entry,
         z + cos(yaw) * (depth * 0.5 + 1.2) - sin(yaw) * entry)
@@ -217,3 +218,70 @@ func door_approach(site: Dictionary) -> Vector2:
 func approach_start(site: Dictionary) -> Vector2:
     var door := door_approach(site)
     return Vector2(main_road_x(door.y) + float(site["side"]) * MAIN_WIDTH * 0.49, door.y)
+
+# Measured from the existing scene floors, not inferred from the old approach.
+func house_dimensions(kind: String) -> Vector2:
+    match kind:
+        "white": return Vector2(9.0,10.0)
+        "green": return Vector2(12.0,7.0)
+        "ochre": return Vector2(8.0,8.0)
+        "blue_sill": return Vector2(12.0,8.0)
+        "lane_brick": return Vector2(8.0,12.0)
+    return Vector2(8.0,8.0)
+
+func _grid(a: float,b: float,segments: int) -> PackedFloat32Array:
+    var values := PackedFloat32Array()
+    for i in range(segments+1):
+        values.append(lerpf(a,b,float(i)/float(segments)))
+    return values
+
+# Central-border coordinates are exactly the 2 m central mesh coordinates.
+# Outer bands share the same axes at their corners and retain coarse spacing.
+func field_axes(label: String) -> Array:
+    if _outer_axes.is_empty():
+        var west := _grid(-700.0,-180.0,40)
+        var core_x := _grid(-180.0,180.0,180)
+        var east := _grid(180.0,700.0,40)
+        var full_x := west.duplicate()
+        full_x.append_array(core_x.slice(1))
+        full_x.append_array(east.slice(1))
+        var core_z := _grid(-210.0,210.0,210)
+        _outer_axes = {
+            "NorthernFields":[full_x,_grid(-750.0,-210.0,36)],
+            "SouthernFields":[full_x,_grid(210.0,750.0,36)],
+            "WesternFields":[west,core_z],
+            "EasternFields":[east,core_z]
+        }
+    return _outer_axes[label]
+
+func _grid_cell(axis: PackedFloat32Array, value: float) -> int:
+    var lo := 0
+    var hi := axis.size()-1
+    while hi-lo > 1:
+        var mid := lo + ((hi-lo) >> 1)
+        if axis[mid] <= value:
+            lo = mid
+        else:
+            hi = mid
+    return lo
+
+func outer_surface_height_at(x: float,z: float) -> float:
+    var label := "WesternFields" if x < -180.0 else "EasternFields"
+    if z < -210.0:
+        label = "NorthernFields"
+    elif z > 210.0:
+        label = "SouthernFields"
+    var axes := field_axes(label)
+    var xs: PackedFloat32Array = axes[0]
+    var zs: PackedFloat32Array = axes[1]
+    var col := _grid_cell(xs,x)
+    var row := _grid_cell(zs,z)
+    var tx := clampf((x-xs[col])/(xs[col+1]-xs[col]),0.0,1.0)
+    var tz := clampf((z-zs[row])/(zs[row+1]-zs[row]),0.0,1.0)
+    var a := outer_height_at(xs[col],zs[row])
+    var b := outer_height_at(xs[col+1],zs[row])
+    var c := outer_height_at(xs[col],zs[row+1])
+    var d := outer_height_at(xs[col+1],zs[row+1])
+    if tx+tz <= 1.0:
+        return a*(1.0-tx-tz)+b*tx+c*tz
+    return d*(tx+tz-1.0)+b*(1.0-tz)+c*(1.0-tx)

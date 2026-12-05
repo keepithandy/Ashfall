@@ -14,6 +14,10 @@ jobs:
         run: |
           python3 tests/audit_environment.py
           python3 -m py_compile assets/crossroads_kit/source/build_crossroads_kit.py assets/crossroads_props/source/build_nature.py
+      - name: Verify and install optional audio review pack
+        id: audio
+        continue-on-error: true
+        run: python3 tools/install_crossroads_audio.py
       - name: Install project-pinned Godot
         run: |
           set -euo pipefail
@@ -42,7 +46,7 @@ jobs:
           set -euo pipefail
           mkdir -p receipts/screenshots
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
-          ASHFALL_SCREENSHOT_DIR="$PWD/receipts/screenshots" LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a "$GODOT" --rendering-method gl_compatibility --audio-driver Dummy --resolution 960x540 --path . --script res://tests/smoke_crossroads.gd 2>&1 | tee receipts/crossroads.log
+          ASHFALL_REQUIRE_AUDIO="${{ steps.audio.outcome == 'success' && '1' || '0' }}" ASHFALL_SCREENSHOT_DIR="$PWD/receipts/screenshots" LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a "$GODOT" --rendering-method gl_compatibility --audio-driver Dummy --resolution 960x540 --path . --script res://tests/smoke_crossroads.gd 2>&1 | tee receipts/crossroads.log
           if grep -E 'SCRIPT ERROR:|ERROR:' receipts/crossroads.log; then exit 1; fi
       - name: Reusable scene library and authoring scripts
         id: library
@@ -68,9 +72,10 @@ jobs:
       - name: Enforce every acceptance gate
         if: always()
         env:
+          AUDIO: ${{ steps.audio.outcome }}
           IMPORT: ${{ steps.import.outcome }}
           LEVEL: ${{ steps.level.outcome }}
           LIBRARY: ${{ steps.library.outcome }}
         run: |
-          printf 'Import: %s\nLevel: %s\nLibrary: %s\n' "$IMPORT" "$LEVEL" "$LIBRARY"
-          test "$IMPORT" = success && test "$LEVEL" = success && test "$LIBRARY" = success
+          printf 'Audio: %s\nImport: %s\nLevel: %s\nLibrary: %s\n' "$AUDIO" "$IMPORT" "$LEVEL" "$LIBRARY"
+          test "$AUDIO" = success && test "$IMPORT" = success && test "$LEVEL" = success && test "$LIBRARY" = success

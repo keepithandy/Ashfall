@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://scripts/levels/crossroads_scene.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/levels/exploration_player.gd" id="2"]
@@ -13,6 +13,9 @@
 
 [ext_resource type="Script" path="res://scripts/levels/crossroads_homesteads.gd" id="11"]
 [ext_resource type="Shader" path="res://assets/shaders/crossroads_static_sky.gdshader" id="12"]
+
+[ext_resource type="Script" path="res://scripts/levels/crossroads_interiors.gd" id="13"]
+[ext_resource type="Script" path="res://scripts/levels/crossroads_audio.gd" id="14"]
 
 [sub_resource type="ShaderMaterial" id="SkyMaterial"]
 shader = ExtResource("12")
@@ -152,6 +155,12 @@ spot_range = 23.0
 spot_attenuation = 1.1
 spot_angle = 33.0
 spot_angle_attenuation = 1.5
+
+[node name="InteriorFinishing" type="Node3D" parent="."]
+script = ExtResource("13")
+
+[node name="EnvironmentalAudio" type="Node3D" parent="."]
+script = ExtResource("14")
 
 [node name="Interface" type="CanvasLayer" parent="."]
 

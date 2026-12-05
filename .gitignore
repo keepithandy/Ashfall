@@ -9,3 +9,6 @@ tmp_export/
 
 # Local/CI acceptance receipts
 receipts/
+
+# Optional verified audio review pack (see source manifest)
+assets/audio/recordings/

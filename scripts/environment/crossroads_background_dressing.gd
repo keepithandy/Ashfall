@@ -109,39 +109,7 @@ func build() -> void:
 
 
 func _ground(x: float, z: float) -> float:
-    # Outer fields have a 15m collision grid. Sample the *actual triangle
-    # planes*, not the analytic height function, so tree roots sit on the
-    # physical ground and no low shrub hovers in a coarse field triangle.
-    if absf(x) <= PROFILE.WIDTH * 0.5 and absf(z) <= PROFILE.DEPTH * 0.5:
-        return land.surface_height_at(x, z)
-    if z < -210.0:
-        return _field_height(x, z, -700.0, 700.0, -750.0, -210.0, 92, 36)
-    if z > 210.0:
-        return _field_height(x, z, -700.0, 700.0, 210.0, 750.0, 92, 36)
-    if x < -180.0:
-        return _field_height(x, z, -700.0, -180.0, -210.0, 210.0, 36, 30)
-    return _field_height(x, z, 180.0, 700.0, -210.0, 210.0, 36, 30)
-
-
-func _field_height(x: float, z: float, west: float, east: float, north: float, south: float, cols: int, rows: int) -> float:
-    var dx := (east - west) / float(cols)
-    var dz := (south - north) / float(rows)
-    var gx := clampf((x - west) / dx, 0.0, float(cols) - 0.00001)
-    var gz := clampf((z - north) / dz, 0.0, float(rows) - 0.00001)
-    var col := int(floor(gx))
-    var row := int(floor(gz))
-    var tx := gx - float(col)
-    var tz := gz - float(row)
-    var x0 := west + float(col) * dx
-    var z0 := north + float(row) * dz
-    var a := land.outer_height_at(x0, z0)
-    var b := land.outer_height_at(x0 + dx, z0)
-    var c := land.outer_height_at(x0, z0 + dz)
-    var d := land.outer_height_at(x0 + dx, z0 + dz)
-    if tx + tz <= 1.0:
-        return a * (1.0 - tx - tz) + b * tx + c * tz
-    return d * (tx + tz - 1.0) + b * (1.0 - tz) + c * (1.0 - tx)
-
+    return land.surface_height_at(x,z)
 
 func _open_route(point: Vector2, radius: float = 0.0) -> bool:
     road_margin_checks += 1

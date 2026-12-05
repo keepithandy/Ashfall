@@ -242,6 +242,14 @@ func _community_board(sites: Array) -> void:
         _box(root,"DestinationMark",Vector3(point.x,point.y,0.093),Vector3(0.030,0.025,0.003),destination_tint)
         _label(root,codes[i],Vector3(point.x+0.035,point.y,0.099),0.00068,Color(0.15,0.22,0.16))
         map_destinations += 1
+    var here := _map_point(MAP_SITE)
+    var marker := _mat(Color(0.50,0.23,0.15),0.90)
+    _box(root,"BoardLocationMarker",Vector3(here.x,here.y,0.097),Vector3(0.025,0.025,0.003),marker,false,PI*0.25)
+    # Leader line anchors a clearly readable locator to the actual board.
+    var end := Vector2(-0.12,here.y+0.032)
+    var delta := end-here
+    _box(root,"LocatorLeader",Vector3((here.x+end.x)*0.5,(here.y+end.y)*0.5,0.097),Vector3(delta.length(),0.004,0.002),marker,false,atan2(delta.y,delta.x))
+    _label(root,"YOU ARE\nHERE",Vector3(-0.085,here.y+0.032,0.102),0.00062,Color(0.43,0.20,0.15))
     _label(root,"N",Vector3(-0.77,2.055,0.10),0.0010,Color(0.17,0.22,0.17))
     _label(root,"CROSSROADS",Vector3(0.37,2.04,0.10),0.0014,Color(0.17,0.22,0.17))
     var legend := ["A   GENERAL STORE","B   FARM SUPPLIES","C   MOTOR REPAIRS","D   UTILITIES","E   EQUIPMENT SHED"]

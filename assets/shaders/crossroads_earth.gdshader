@@ -52,20 +52,24 @@ void fragment() {
     float local = ground_noise(ground * 0.17);
     float speckle = ground_noise(ground * 0.82 + vec2(9.0, 21.0));
     float patch = clamp(broad * 0.68 + local * 0.32, 0.0, 1.0);
-    float vegetation = smoothstep(0.37, 0.67, patch);
+    float vegetation = smoothstep(0.16, 0.64, patch);
     float roadside_axis = sin(ground.y * 0.015) * 2.8;
     float near_road = 1.0 - smoothstep(4.0, 14.0, abs(ground.x - roadside_axis));
-    vegetation *= (1.0 - near_road * 0.62);
+    vegetation *= (1.0 - near_road * 0.68);
 
     vec3 forest = texture(forest_albedo, soil_uv).rgb;
     vec3 compacted = texture(concrete_albedo, grit_uv).rgb;
     // All variants have an earthy PBR color even where one imported texture
     // fails to resolve. The broad patch noise keeps areas from turning gray.
-    vec3 earth = mix(forest * dry_soil_tint,
-                     forest * dead_grass_tint, vegetation);
+    // Preserve photographic texture detail but remove the dead brown cast
+    // from the meadow. Green coverage is a separate, broad landscape layer.
+    float grain = dot(forest, vec3(0.2126,0.7152,0.0722));
+    vec3 grass = dead_grass_tint * mix(0.55,1.22,clamp(grain*2.3,0.0,1.0));
+    vec3 soil = mix(forest * dry_soil_tint, dry_soil_tint*0.48, 0.24);
+    vec3 earth = mix(soil,grass,vegetation);
     vec3 mud = mix(compacted * roadside_mud_tint,
                    forest * dry_soil_tint * 0.79, 0.48);
-    float gritty = clamp(near_road * 0.55 + (1.0 - vegetation) * 0.19, 0.0, 0.72);
+    float gritty = clamp(near_road * 0.50 + (1.0 - vegetation) * 0.10, 0.0, 0.72);
     vec3 color = mix(earth, mud, gritty);
     color *= mix(0.88, 1.07, speckle);
     float damp = wetness * smoothstep(0.55, 0.78, local);

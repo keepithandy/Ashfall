@@ -1,6 +1,7 @@
 @tool
 extends Node3D
 ## Scene composition only: existing assets, terrain-matched routes and seeded vegetation.
+const VEGETATION_STYLE = preload("res://scripts/levels/crossroads_vegetation_style.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const ROAD_ALBEDO = preload("res://assets/materials/concrete_floor_worn_001/albedo.jpg")
 const ROAD_NORMAL = preload("res://assets/materials/concrete_floor_worn_001/normal.jpg")
@@ -65,10 +66,10 @@ func _material(tint: Color, color_map: Texture2D, normal_map: Texture2D) -> Stan
     return mat
 
 func _build_routes() -> void:
-    var asphalt := _material(Color(0.43, 0.44, 0.42), ROAD_ALBEDO, ROAD_NORMAL)
+    var asphalt := _material(Color(0.58, 0.57, 0.53), ROAD_ALBEDO, ROAD_NORMAL)
     asphalt.roughness_texture = ROAD_ROUGHNESS
     var dirt := _material(Color(0.80, 0.72, 0.58), SOIL_ALBEDO, SOIL_NORMAL)
-    var verge := _material(Color(0.61, 0.58, 0.49), SOIL_ALBEDO, SOIL_NORMAL)
+    var verge := _material(Color(0.76, 0.68, 0.53), SOIL_ALBEDO, SOIL_NORMAL)
     _route("VillageRoad", PROFILE.MAIN_ROAD, PROFILE.MAIN_WIDTH, asphalt, 0.0, 0.072)
     _route("WestBackTrack", PROFILE.WEST_CART_TRACK, PROFILE.TRACK_WIDTH, dirt, 0.0, 0.052)
     _route("EastBackTrack", PROFILE.EAST_FARM_LANE, PROFILE.TRACK_WIDTH, dirt, 0.0, 0.052)
@@ -157,12 +158,13 @@ func _build_nature() -> void:
         var z := rng.randf_range(-194.0, 194.0)
         if not _clear(x, z, 2.5):
             continue
-        var packed: PackedScene = BARE if i % 5 == 0 else PINE
+        var packed: PackedScene = BARE if i % 12 == 0 else PINE
         var tree := packed.instantiate() as Node3D
         tree.name = "WoodlandTree%03d" % i
         tree.position = Vector3(x, _ground(x, z), z)
         tree.rotation.y = rng.randf_range(-PI, PI)
         tree.scale = Vector3.ONE * rng.randf_range(0.75, 1.20)
+        VEGETATION_STYLE.apply(tree)
         trees.add_child(tree)
         trees_placed += 1
     for i in range(2100):
@@ -178,7 +180,7 @@ func _build_nature() -> void:
             kind = "Stones"
         elif i % 7 == 0:
             kind = "Fern"
-        elif i % 5 == 0:
+        elif i % 17 == 0:
             kind = "Bramble"
         elif i % 3 == 0:
             kind = "Shrub"
@@ -225,7 +227,7 @@ func _create_batches() -> void:
                 visual.name = "%s_%d" % [str(key).replace("|", "_"), i]
                 visual.multimesh = mm
                 if source.material_override != null:
-                    visual.material_override = source.material_override
+                    visual.material_override = VEGETATION_STYLE.material_for(source.material_override)
                 visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
                 visual.visibility_range_end = 175.0
                 parent.add_child(visual)

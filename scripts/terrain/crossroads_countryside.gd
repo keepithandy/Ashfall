@@ -3,6 +3,7 @@ extends Node3D
 ## Crossroads outer farm belt, not a new level or new art kit.
 ## Four touching coarse collision-matched fields extend the authored 2m
 ## settlement: no distant see-through cliffs and no fake road-end void.
+const VEGETATION_STYLE = preload("res://scripts/levels/crossroads_vegetation_style.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const EARTH_SURFACE = preload("res://assets/materials/crossroads_earth.tres")
 const BARE = preload("res://scenes/nature/bare_tree.tscn")
@@ -116,13 +117,14 @@ func _tree_belt(parent: Node3D) -> void:
             at_z = (-1.0 if i % 2 == 0 else 1.0) * rng.randf_range(252.0, 590.0)
         if absf(at_x) < 24.0:
             continue
-        var packed := BARE if i % 3 == 0 else PINE
+        var packed := BARE if i % 11 == 0 else PINE
         var tree := packed.instantiate() as Node3D
         tree.name = "FarTree%03d" % i
         tree.position = Vector3(at_x, land.surface_height_at(at_x, at_z), at_z)
         tree.rotation.y = rng.randf_range(-PI, PI)
         var s := rng.randf_range(0.85, 1.42)
         tree.scale = Vector3.ONE * s
+        VEGETATION_STYLE.apply(tree)
         forest.add_child(tree)
         if tree is CollisionObject3D:
             tree.collision_layer = 0

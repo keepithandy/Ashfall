@@ -17,14 +17,14 @@ float cloud_noise(vec2 p) {
 void sky() {
     vec3 d = normalize(EYEDIR);
     float h = max(d.y,0.0);
-    vec3 horizon = vec3(0.51,0.55,0.56);
-    vec3 top = vec3(0.25,0.31,0.36);
+    vec3 horizon = vec3(0.68,0.74,0.77);
+    vec3 top = vec3(0.39,0.53,0.65);
     vec3 base = mix(horizon,top,pow(h,0.45));
     vec2 uv = d.xz / max(d.y+0.18,0.18);
     float broad = cloud_noise(uv*2.8+vec2(7.1,19.3));
     float fine = cloud_noise(uv*5.4+vec2(14.0,3.0));
     float clouds = smoothstep(0.25,0.70,broad*0.82+fine*0.18);
-    vec3 cloud_color = mix(vec3(0.30,0.34,0.37),vec3(0.58,0.61,0.62),smoothstep(0.34,0.76,broad));
-    vec3 above = mix(base,cloud_color,clouds*0.84*smoothstep(0.02,0.23,h));
-    COLOR = mix(vec3(0.26,0.29,0.27),above,smoothstep(-0.14,0.04,d.y));
+    vec3 cloud_color = mix(vec3(0.49,0.54,0.57),vec3(0.82,0.84,0.83),smoothstep(0.34,0.76,broad));
+    vec3 above = mix(base,cloud_color,clouds*0.72*smoothstep(0.02,0.23,h));
+    COLOR = mix(vec3(0.37,0.44,0.35),above,smoothstep(-0.14,0.04,d.y));
 }

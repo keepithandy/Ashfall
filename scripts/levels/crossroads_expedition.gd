@@ -1,0 +1,394 @@
+extends Node3D
+## First-person interaction and expedition controller. The ledger is the only
+## authority for stock, weight, objective possession, and successful extraction.
+const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
+const SITES = preload("res://scripts/levels/crossroads_expedition_sites.gd")
+const PROPS = preload("res://scripts/levels/crossroads_expedition_props.gd")
+var ledger = STATE.new()
+var props
+var player: CharacterBody3D
+var camera: Camera3D
+var ui: CanvasLayer
+var status: Label
+var prompt: Label
+var dot: Label
+var panel: PanelContainer
+var heading: Label
+var description: Label
+var rows: VBoxContainer
+var footer: Label
+var progress: ProgressBar
+var focus := ""
+var open_view := ""
+var opened_source := ""
+var ready_for_play := false
+var requested := false
+var extract_elapsed := 0.0
+var extracting := false
+var successful_extractions := 0
+var interaction_checks := 0
+var blocked_interactions := 0
+var source_names: Dictionary = {}
+
+func _ready() -> void:
+    player = get_node("../Player") as CharacterBody3D
+    camera = player.get_node("Head/Camera3D") as Camera3D
+    player.connect("arrival_reset",_on_arrival_reset)
+    for spec in SITES.SOURCES:
+        source_names[str(spec["id"])] = str(spec["name"])
+    # Destination scripts enqueue their builds before this node is ready.
+    call_deferred("_install")
+
+func _install() -> void:
+    props = PROPS.new()
+    props.name = "ExpeditionProps"
+    add_child(props)
+    ready_for_play = props.build(get_parent() as Node3D)
+    if not ready_for_play:
+        push_error("Crossroads expedition setup incomplete")
+        return
+    _build_interface()
+    _refresh_hud()
+    print("CROSSROADS_EXPEDITION_READY: sources=",props.spawned," capacity_g=",STATE.CAPACITY_G)
+
+func _label(text: String,size: int,color: Color=Color(0.88,0.89,0.84)) -> Label:
+    var value := Label.new()
+    value.text = text
+    value.add_theme_font_size_override("font_size",size)
+    value.add_theme_color_override("font_color",color)
+    value.add_theme_color_override("font_shadow_color",Color(0.02,0.03,0.02,0.90))
+    value.add_theme_constant_override("shadow_offset_y",2)
+    value.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    return value
+
+func _style(color: Color,border: Color=Color(0.39,0.45,0.39)) -> StyleBoxFlat:
+    var style := StyleBoxFlat.new()
+    style.bg_color = color
+    style.border_color = border
+    style.set_border_width_all(1)
+    style.set_corner_radius_all(3)
+    style.content_margin_left = 16
+    style.content_margin_right = 16
+    style.content_margin_top = 9
+    style.content_margin_bottom = 9
+    return style
+
+func _build_interface() -> void:
+    ui = CanvasLayer.new()
+    ui.name = "FieldInterface"
+    ui.layer = 5
+    add_child(ui)
+    var screen := Control.new()
+    screen.name = "FieldScreen"
+    screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    ui.add_child(screen)
+    screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    status = _label("",16)
+    status.position = Vector2(24,56)
+    screen.add_child(status)
+    dot = _label("+",21,Color(0.87,0.89,0.81,0.8))
+    screen.add_child(dot)
+    dot.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+    dot.offset_left = -8
+    dot.offset_right = 8
+    dot.offset_top = -15
+    dot.offset_bottom = 15
+    dot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    prompt = _label("",17)
+    screen.add_child(prompt)
+    prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+    prompt.offset_left = -350
+    prompt.offset_right = 350
+    prompt.offset_top = 34
+    prompt.offset_bottom = 82
+    prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    progress = ProgressBar.new()
+    progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    progress.max_value = SITES.EXTRACT_SECONDS
+    progress.show_percentage = false
+    progress.add_theme_stylebox_override("background",_style(Color(0.10,0.13,0.11,0.85)))
+    progress.add_theme_stylebox_override("fill",_style(Color(0.52,0.63,0.43)))
+    screen.add_child(progress)
+    progress.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+    progress.offset_left = -115
+    progress.offset_right = 115
+    progress.offset_top = 86
+    progress.offset_bottom = 96
+    progress.hide()
+    panel = PanelContainer.new()
+    panel.name = "FieldPanel"
+    panel.add_theme_stylebox_override("panel",_style(Color(0.055,0.078,0.065,0.97)))
+    screen.add_child(panel)
+    panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+    panel.offset_left = -290
+    panel.offset_right = 290
+    panel.offset_top = -245
+    panel.offset_bottom = 245
+    var column := VBoxContainer.new()
+    column.add_theme_constant_override("separation",8)
+    panel.add_child(column)
+    var kicker := _label("NORTHLINE  /  FIELD OPERATIONS",13,Color(0.65,0.73,0.60))
+    column.add_child(kicker)
+    heading = _label("",25)
+    column.add_child(heading)
+    description = _label("",15,Color(0.80,0.84,0.78))
+    description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    description.custom_minimum_size.x = 490
+    column.add_child(description)
+    var rule := HSeparator.new()
+    column.add_child(rule)
+    var scroll := ScrollContainer.new()
+    scroll.custom_minimum_size.y = 180
+    scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+    column.add_child(scroll)
+    rows = VBoxContainer.new()
+    rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    rows.add_theme_constant_override("separation",6)
+    scroll.add_child(rows)
+    footer = _label("",14,Color(0.75,0.82,0.70))
+    footer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    column.add_child(footer)
+    var close := Button.new()
+    close.text = "Return to field   [Esc]"
+    close.custom_minimum_size.y = 35
+    close.pressed.connect(_close)
+    column.add_child(close)
+    panel.hide()
+    var old_controls := get_node_or_null("../Interface/Controls") as Label
+    if old_controls!=null:
+        old_controls.text = "WASD  Move    SHIFT  Sprint    C  Crouch    F  Light    E  Interact    TAB  Pack    R  Return / Abandon"
+
+func _kg(grams: int) -> String:
+    return "%.2f kg" % (float(grams)/1000.0)
+
+func _phase_message() -> String:
+    match ledger.phase:
+        STATE.Phase.READY: return "FIELD STATION 01\nFind the briefing board on the eastern verge, just ahead."
+        STATE.Phase.ACTIVE:
+            if ledger.objective_carried():
+                return "RETURN TO SOUTH ROAD\nService records secured   /   Pack "+_kg(ledger.weight_g())+" of 8.00 kg"
+            return "RECOVER SEALED SERVICE RECORDS\nVillage Utility Station   /   Pack "+_kg(ledger.weight_g())+" of 8.00 kg"
+        STATE.Phase.EXTRACTED: return "EXTRACTION COMPLETE\n"+_kg(ledger.recovered_grams)+" recovered   /   TAB for report"
+        STATE.Phase.ABANDONED: return "EXPEDITION ABANDONED\nReturn to the field board to start a new run."
+    return ""
+
+func _refresh_hud() -> void:
+    if not ready_for_play or status==null:
+        return
+    status.text = _phase_message()
+    dot.visible = open_view.is_empty()
+    progress.visible = extracting and open_view.is_empty()
+    progress.value = extract_elapsed
+    prompt.visible = open_view.is_empty()
+    var hint := ""
+    if extracting:
+        hint = "Extracting... remain at the field board"
+    elif focus=="field_board":
+        match ledger.phase:
+            STATE.Phase.READY, STATE.Phase.ABANDONED, STATE.Phase.EXTRACTED: hint = "[E]  Field briefing"
+            STATE.Phase.ACTIVE:
+                hint = "[E]  Extract with recovered records" if ledger.objective_carried() else "[E]  Review current assignment"
+    elif source_names.has(focus):
+        if ledger.phase==STATE.Phase.ACTIVE:
+            hint = "[E]  "+("Inspect " if ledger.searched.has(focus) else "Search ")+str(source_names[focus])
+        else:
+            hint = "Accept a field assignment first"
+    prompt.text = hint
+
+func _ray_target() -> String:
+    if camera==null or not camera.is_current():
+        return ""
+    var origin := camera.global_position
+    var end := origin-camera.global_basis.z*SITES.INTERACT_DISTANCE
+    var query := PhysicsRayQueryParameters3D.create(origin,end,1,[player.get_rid()])
+    var hit := get_world_3d().direct_space_state.intersect_ray(query)
+    if hit.is_empty():
+        return ""
+    var body := hit.get("collider") as Node
+    if body==null or not body.has_meta("expedition_target"):
+        return ""
+    return str(body.get_meta("expedition_target"))
+
+func _input(event: InputEvent) -> void:
+    if not ready_for_play or not event is InputEventKey or not event.pressed or event.echo:
+        return
+    var key: int = event.physical_keycode
+    if not open_view.is_empty():
+        if key==KEY_ESCAPE or key==KEY_TAB or key==KEY_E:
+            _close()
+        # Suppress movement commands and arrival reset while a modal is open.
+        if key in [KEY_ESCAPE,KEY_TAB,KEY_E,KEY_R,KEY_F,KEY_C,KEY_W,KEY_A,KEY_S,KEY_D,KEY_SHIFT]:
+            get_viewport().set_input_as_handled()
+        return
+    if key==KEY_TAB and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
+        _open("pack")
+        get_viewport().set_input_as_handled()
+    elif key==KEY_E and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
+        requested = true
+        get_viewport().set_input_as_handled()
+
+func _physics_process(delta: float) -> void:
+    if not ready_for_play:
+        return
+    focus = _ray_target() if open_view.is_empty() else ""
+    if requested:
+        requested = false
+        _interact(focus)
+    if extracting:
+        if focus!="field_board" or not open_view.is_empty() or Input.mouse_mode!=Input.MOUSE_MODE_CAPTURED or not ledger.objective_carried():
+            extracting = false
+            extract_elapsed = 0.0
+            ledger.last_message = "Extraction interrupted. Return to the field board."
+        else:
+            extract_elapsed += delta
+            if extract_elapsed>=SITES.EXTRACT_SECONDS:
+                extracting = false
+                extract_elapsed = 0.0
+                if ledger.extract():
+                    successful_extractions += 1
+                    props.sync(ledger)
+                    _open("pack")
+    _refresh_hud()
+
+func _interact(id: String) -> void:
+    interaction_checks += 1
+    # This is called only after a fresh physics ray. No remote interaction.
+    if id.is_empty():
+        blocked_interactions += 1
+        return
+    if id=="field_board":
+        if ledger.phase==STATE.Phase.ACTIVE and ledger.objective_carried():
+            extracting = not extracting
+            extract_elapsed = 0.0
+            return
+        _open("briefing")
+    elif source_names.has(id) and ledger.inspect(id):
+        props.sync(ledger)
+        opened_source = id
+        _open("source")
+    else:
+        blocked_interactions += 1
+
+func _open(view: String) -> void:
+    extracting = false
+    extract_elapsed = 0.0
+    open_view = view
+    player.set("controls_locked",true)
+    Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+    panel.show()
+    _render_panel()
+    _refresh_hud()
+
+func _close() -> void:
+    open_view = ""
+    opened_source = ""
+    panel.hide()
+    player.set("controls_locked",false)
+    Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+    _refresh_hud()
+
+func _row(label: String,action: String="",callback: Callable=Callable(),enabled: bool=true) -> void:
+    var row := HBoxContainer.new()
+    row.add_theme_constant_override("separation",10)
+    rows.add_child(row)
+    var title := _label(label,15)
+    title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    row.add_child(title)
+    if not action.is_empty():
+        var button := Button.new()
+        button.text = action
+        button.custom_minimum_size = Vector2(120,32)
+        button.disabled = not enabled
+        button.add_theme_stylebox_override("normal",_style(Color(0.15,0.20,0.15)))
+        button.add_theme_stylebox_override("hover",_style(Color(0.24,0.31,0.23)))
+        button.add_theme_stylebox_override("pressed",_style(Color(0.10,0.15,0.10)))
+        button.pressed.connect(callback)
+        row.add_child(button)
+
+func _render_panel() -> void:
+    for child in rows.get_children():
+        rows.remove_child(child)
+        child.queue_free()
+    footer.text = ledger.last_message
+    if open_view=="briefing":
+        heading.text = "Operation 01  /  Service records"
+        description.text = "Recover the sealed service records from the Village Utility Station north of the repair workshop. Return here, to the South Road field board, to extract. Search other supply cases if desired; your pack holds 8 kg."
+        _row("Primary objective: sealed service records")
+        _row("Optional objective: recover useful supplies")
+        _row("Extraction: interact here and remain in sight for 3 seconds")
+        _row("R returns to arrival and abandons an active run.")
+        if ledger.phase!=STATE.Phase.ACTIVE:
+            _row("Accept this expedition","Accept",_accept)
+        else:
+            _row("Assignment already active")
+    elif open_view=="source":
+        heading.text = str(source_names.get(opened_source,"Supply case"))
+        description.text = "Search result   /   "+_kg(ledger.weight_g())+" of 8.00 kg carried. Items remain in the container until taken."
+        var stock: Dictionary = ledger.remaining.get(opened_source,{})
+        if stock.is_empty():
+            _row("Container empty.")
+        for id in stock:
+            var item: Dictionary = STATE.ITEMS[id]
+            var available := ledger.weight_g()+int(item["grams"])<=STATE.CAPACITY_G
+            _row(str(item["name"])+"   x"+str(stock[id])+"   /   "+_kg(int(item["grams"])),"Take",_take.bind(str(id)),available)
+        _row("Manage carried supplies","Open pack",_show_pack)
+    else:
+        heading.text = "Field pack" if ledger.phase!=STATE.Phase.EXTRACTED else "Extraction report"
+        var recovered: bool = ledger.phase==STATE.Phase.EXTRACTED
+        var contents: Dictionary = ledger.recovered if recovered else ledger.pack
+        description.text = ("Recovered this session: "+_kg(ledger.recovered_grams)) if recovered else ("Carried weight: "+_kg(ledger.weight_g())+" / 8.00 kg. Discarding an optional item destroys it for this run.")
+        if contents.is_empty():
+            _row("No items carried.")
+        for id in contents:
+            var item: Dictionary = STATE.ITEMS[id]
+            var label := str(item["name"])+"   x"+str(contents[id])+"   /   "+_kg(int(item["grams"])*int(contents[id]))
+            if recovered or id==STATE.OBJECTIVE:
+                _row(label+("   [REQUIRED]" if id==STATE.OBJECTIVE else ""))
+            else:
+                _row(label,"Discard",_discard.bind(str(id)))
+        if recovered:
+            _row("Required records recovered. Run complete.")
+            _row("Return to the field board to begin another run.")
+        elif ledger.phase==STATE.Phase.ACTIVE and not opened_source.is_empty():
+            _row("Return to container","Back",_show_source)
+
+func _accept() -> void:
+    if open_view=="briefing" and ledger.begin():
+        props.sync(ledger)
+        _close()
+
+func _show_pack() -> void:
+    open_view = "pack"
+    _render_panel()
+
+func _show_source() -> void:
+    if not opened_source.is_empty():
+        open_view = "source"
+        _render_panel()
+
+func _take(id: String) -> void:
+    if open_view!="source":
+        return
+    ledger.take(opened_source,id)
+    props.sync(ledger)
+    _render_panel()
+
+func _discard(id: String) -> void:
+    if open_view!="pack":
+        return
+    ledger.discard(id)
+    _render_panel()
+
+func _on_arrival_reset() -> void:
+    if not ready_for_play:
+        return
+    if ledger.abandon():
+        extracting = false
+        extract_elapsed = 0.0
+        requested = false
+        props.sync(ledger)
+        if not open_view.is_empty():
+            _close()
+        _refresh_hud()

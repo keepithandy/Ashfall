@@ -16,7 +16,10 @@ var travel := 0.0
 var current_surface := "soil"
 var inside := false
 var loaded_clips := 0
-var last_step := -1
+var next_foot := 0
+var last_step_by_group: Dictionary = {}
+var played_steps := 0
+var indoor_transitions := 0
 
 func _ready() -> void:
     player = get_node("../Player") as CharacterBody3D
@@ -31,8 +34,10 @@ func _ready() -> void:
     foot.max_distance = 12.0
     foot.position = Vector3(0,-0.65,0)
     player.get_node("Head").add_child(foot)
-    step_sets["soil"] = _steps(["SandL1.ogg","SandR1.ogg","SandL2.ogg","SandR2.ogg"])
-    step_sets["stone"] = _steps(["StoneL1.ogg","StoneR1.ogg","StoneL2.ogg","StoneR2.ogg"])
+    step_sets["soil_L"] = _steps(["SandL1.ogg","SandL2.ogg"])
+    step_sets["soil_R"] = _steps(["SandR1.ogg","SandR2.ogg"])
+    step_sets["stone_L"] = _steps(["StoneL1.ogg","StoneL2.ogg"])
+    step_sets["stone_R"] = _steps(["StoneR1.ogg","StoneR2.ogg"])
     last_position = player.global_position
 
 func _clip(file: String, loop: bool) -> AudioStreamOggVorbis:
@@ -67,6 +72,7 @@ func _steps(files: Array) -> Array:
     return result
 
 func _location(p: Vector3) -> void:
+    var was_inside := inside
     inside = false
     for site in PROFILE.HOMES:
         var home := houses.get_node_or_null(str(site["name"])) as Node3D
@@ -74,10 +80,15 @@ func _location(p: Vector3) -> void:
             continue
         var local := home.to_local(p)
         var size: Vector2 = land.house_dimensions(str(site["kind"]))
-        if absf(local.x)<size.x*0.5-0.23 and absf(local.z)<size.y*0.5-0.23 and local.y<3.0:
+        var floor_y: float = float(home.get_meta("interior_floor_y",0.01 if str(site["kind"]) in ["blue_sill","lane_brick"] else 0.16))
+        if absf(local.x)<size.x*0.5-0.23 and absf(local.z)<size.y*0.5-0.23 and local.y>=floor_y-0.20 and local.y<3.0:
             inside = true
             break
-    current_surface = "stone" if inside or absf(p.x-land.main_road_x(p.z))<PROFILE.MAIN_WIDTH*0.5 else "soil"
+    if inside != was_inside:
+        indoor_transitions += 1
+    var on_road: bool = land.distance_to_line(Vector2(p.x,p.z),PROFILE.MAIN_ROAD)<PROFILE.MAIN_WIDTH*0.5
+    # Stone remains a documented stand-in until licensed wood recordings arrive.
+    current_surface = "stone" if inside or on_road else "soil"
 
 func _physics_process(delta: float) -> void:
     if player == null:
@@ -89,9 +100,12 @@ func _physics_process(delta: float) -> void:
     wind.volume_db = move_toward(wind.volume_db,-43.0 if inside else lerpf(-21.0,-28.0,woodland),delta*18.0)
     room.volume_db = move_toward(room.volume_db,-31.0 if inside else -55.0,delta*18.0)
     var distance := Vector2(p.x-last_position.x,p.z-last_position.z).length()
+    var vertical := absf(p.y-last_position.y)
     last_position = p
-    if distance > 2.0:
+    if distance > 2.0 or vertical > 1.0:
         travel = 0.0
+        foot.stop()
+        next_foot = 0
         return
     if not player.is_on_floor() or distance < 0.002:
         return
@@ -102,14 +116,20 @@ func _physics_process(delta: float) -> void:
     if travel < stride:
         return
     travel = fmod(travel,stride)
-    var clips: Array = step_sets.get(current_surface,[])
+    var group := current_surface+("_L" if next_foot==0 else "_R")
+    var clips: Array = step_sets.get(group,[])
+    if clips.is_empty():
+        group = current_surface+("_R" if next_foot==0 else "_L")
+        clips = step_sets.get(group,[])
     if clips.is_empty():
         return
     var index := rng.randi_range(0,clips.size()-1)
-    if index==last_step and clips.size()>1:
+    if index==int(last_step_by_group.get(group,-1)) and clips.size()>1:
         index=(index+1)%clips.size()
-    last_step=index
+    last_step_by_group[group]=index
+    next_foot=1-next_foot
     foot.stream=clips[index]
     foot.pitch_scale=rng.randf_range(0.94,1.06)
     foot.volume_db=(-15.0 if crouched else (-4.0 if sprinting else -8.0))+rng.randf_range(-2.0,0.0)
     foot.play()
+    played_steps += 1

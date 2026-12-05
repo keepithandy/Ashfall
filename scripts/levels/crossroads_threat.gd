@@ -226,7 +226,8 @@ func tick(delta: float,player: CharacterBody3D) -> float:
             foot.play()
             step_index += 1
     var vertical_gap := absf(player.global_position.y-global_position.y)
-    last_damage = brain.try_attack(distance,visible and vertical_gap<1.25)
+    var attack_distance := _flat(player.global_position-global_position).length()
+    last_damage = brain.try_attack(attack_distance,can_see(player,crouched) and vertical_gap<1.25)
     if last_damage>0.0:
         attack_pose = 0.38
     attack_pose = maxf(0.0,attack_pose-delta)

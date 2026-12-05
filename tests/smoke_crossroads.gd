@@ -31,6 +31,7 @@ func _capture(name: String) -> void:
 
 func _run() -> void:
     OS.set_environment("ASHFALL_EPHEMERAL_PROFILE","1")
+    OS.set_environment("ASHFALL_DISABLE_THREAT","1")
     var level := LEVEL.instantiate() as Node3D
     root.add_child(level)
     current_scene = level

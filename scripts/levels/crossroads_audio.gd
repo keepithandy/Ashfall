@@ -1,5 +1,7 @@
 extends Node3D
 ## Recorded ambience and distance-based footsteps. Missing optional files remain silent.
+signal field_noise(at: Vector3, radius: float)
+const THREAT_BRAIN = preload("res://scripts/levels/crossroads_threat_brain.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const PREFIX := "res://assets/audio/recordings/"
 var land = PROFILE.new()
@@ -128,6 +130,8 @@ func _physics_process(delta: float) -> void:
     if travel < stride:
         return
     travel = fmod(travel,stride)
+    # Gameplay hearing is independent of optional audio installation.
+    field_noise.emit(p,THREAT_BRAIN.hearing_radius(crouched,sprinting,inside))
     var group := current_surface+("_L" if next_foot==0 else "_R")
     var clips: Array = step_sets.get(group,[])
     if clips.is_empty():

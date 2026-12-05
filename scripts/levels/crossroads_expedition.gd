@@ -1,6 +1,8 @@
 extends Node3D
 ## First-person interaction and expedition controller. The ledger is the only
 ## authority for stock, weight, objective possession, and successful extraction.
+const THREAT = preload("res://scripts/levels/crossroads_threat.gd")
+const THREAT_BRAIN = preload("res://scripts/levels/crossroads_threat_brain.gd")
 const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
 const SITES = preload("res://scripts/levels/crossroads_expedition_sites.gd")
 const PROFILE_STORE = preload("res://scripts/levels/crossroads_progress.gd")
@@ -11,6 +13,13 @@ var profile := PROFILE_STORE.new()
 var condition := CONDITION.new()
 var selected_loadout: Dictionary = {}
 var recovery_commits := 0
+var threat: THREAT
+var threat_enabled := true
+var damage_flash := 0.0
+var warning_label: Label
+var damage_overlay: ColorRect
+var last_damage_time := -100.0
+var threat_hits := 0
 var props: PROPS
 var player: CharacterBody3D
 var camera: Camera3D
@@ -55,6 +64,11 @@ func _install() -> void:
         return
     profile.open_profile("user://crossroads_progress_v1",OS.get_environment("ASHFALL_EPHEMERAL_PROFILE")=="1")
     ledger.last_message = profile.message
+    threat_enabled = OS.get_environment("ASHFALL_DISABLE_THREAT")!="1"
+    threat = THREAT.new()
+    threat.name = "RoadPatroller"
+    add_child(threat)
+    get_node("../EnvironmentalAudio").connect("field_noise",_on_field_noise)
     _build_interface()
     _refresh_hud()
     print("CROSSROADS_EXPEDITION_READY: sources=",props.spawned," capacity_g=",STATE.CAPACITY_G)
@@ -91,6 +105,19 @@ func _build_interface() -> void:
     screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
     ui.add_child(screen)
     screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    damage_overlay = ColorRect.new()
+    damage_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    damage_overlay.color = Color(0.39,0.065,0.035,0.0)
+    screen.add_child(damage_overlay)
+    damage_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    warning_label = _label("",16,Color(0.94,0.73,0.56))
+    screen.add_child(warning_label)
+    warning_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+    warning_label.offset_left = -310
+    warning_label.offset_right = 310
+    warning_label.offset_top = 24
+    warning_label.offset_bottom = 53
+    warning_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     status = _label("",16)
     status.position = Vector2(24,56)
     screen.add_child(status)
@@ -186,6 +213,9 @@ func _refresh_hud() -> void:
     if not ready_for_play or status==null:
         return
     status.text = _phase_message()
+    warning_label.text = "INJURED   /   BREAK CONTACT" if damage_flash>0.0 else ""
+    warning_label.visible = open_view.is_empty()
+    damage_overlay.color.a = minf(0.18,damage_flash*0.18)
     if ledger.phase==STATE.Phase.ACTIVE:
         status.text += "\nHEALTH %d  /  WATER %d  /  ENERGY %d" % [ceili(condition.health),ceili(condition.hydration),ceili(condition.energy)]
     elif not profile.usable:
@@ -248,11 +278,20 @@ func _physics_process(delta: float) -> void:
     if requested:
         requested = false
         _interact(focus)
+    damage_flash = maxf(0.0,damage_flash-delta*1.8)
     if ledger.phase==STATE.Phase.ACTIVE and open_view.is_empty():
         condition.advance(delta,bool(player.get("sprinting")))
+        if threat_enabled and threat.active:
+            var harm := threat.tick(delta,player)
+            if harm>0.0:
+                condition.health = maxf(0.0,condition.health-harm)
+                damage_flash = 1.0
+                threat_hits += 1
+                last_damage_time = condition.elapsed
+                ledger.last_message = "Injured by hostile contact. Break line of sight and use a dressing when safe."
         if condition.health<=0.0:
             player.call("reset_arrival")
-            ledger.last_message = "Field condition collapsed. Carried supplies lost." if not bool(profile.data["active"]) else profile.message
+            ledger.last_message = ("Fatal hostile contact. Carried supplies lost." if condition.elapsed-last_damage_time<2.0 else "Field condition collapsed. Carried supplies lost.") if not bool(profile.data["active"]) else profile.message
     if extracting:
         if focus!="field_board" or not open_view.is_empty() or Input.mouse_mode!=Input.MOUSE_MODE_CAPTURED or not ledger.objective_carried():
             extracting = false
@@ -265,6 +304,7 @@ func _physics_process(delta: float) -> void:
                 extract_elapsed = 0.0
                 if profile.settle(ledger.pack):
                     if ledger.extract():
+                        threat.stop_patrol()
                         recovery_commits += 1
                         successful_extractions += 1
                         ledger.last_message = "Recovery saved. Optional supplies deposited; records delivered."
@@ -288,6 +328,9 @@ func _interact(id: String) -> void:
             return
         _open("briefing")
     elif source_names.has(id) and ledger.inspect(id):
+        var body := props.caches.get(id) as Node3D
+        if body!=null and threat_enabled:
+            threat.hear(body.global_position,THREAT_BRAIN.CASE_HEARING,player)
         props.refresh_from_ledger(ledger)
         opened_source = id
         _open("source")
@@ -298,6 +341,8 @@ func _open(view: String) -> void:
     extracting = false
     extract_elapsed = 0.0
     open_view = view
+    if threat!=null and threat.foot!=null:
+        threat.foot.stop()
     player.velocity.x = 0.0
     player.velocity.z = 0.0
     player.set("controls_locked",true)
@@ -344,6 +389,8 @@ func _render_panel() -> void:
         description.text = "Recover the sealed service records from the Village Utility Station north of the repair workshop. Return here, to the South Road field board, to extract. Search other supply cases if desired; your pack holds 8 kg."
         _row("Primary objective: sealed service records")
         _row("Optional objective: recover useful supplies")
+        _row("Hostile activity reported along the northern road.")
+        _row("Crouch to reduce footstep noise; break sight using cover.")
         _row("Extraction: interact here and remain in sight for 3 seconds")
         _row("R or closing the game forfeits an active run.")
         if ledger.phase!=STATE.Phase.ACTIVE:
@@ -422,6 +469,11 @@ func _accept() -> void:
         ledger.pack = selected_loadout.duplicate(true)
         selected_loadout.clear()
         condition.reset()
+        damage_flash = 0.0
+        last_damage_time = -100.0
+        threat_hits = 0
+        if threat_enabled:
+            threat.start_patrol()
         props.refresh_from_ledger(ledger)
         _close()
 
@@ -494,6 +546,7 @@ func _on_arrival_reset() -> void:
     if not ready_for_play:
         return
     if ledger.abandon():
+        threat.stop_patrol()
         if not profile.abandon_active():
             ledger.last_message = profile.message
         selected_loadout.clear()
@@ -504,3 +557,7 @@ func _on_arrival_reset() -> void:
         if not open_view.is_empty():
             _close()
         _refresh_hud()
+
+func _on_field_noise(at: Vector3,radius: float) -> void:
+    if ready_for_play and threat_enabled and ledger.phase==STATE.Phase.ACTIVE and open_view.is_empty():
+        threat.hear(at,radius,player)

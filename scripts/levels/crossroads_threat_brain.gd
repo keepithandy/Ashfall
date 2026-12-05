@@ -109,7 +109,7 @@ func arrived_at_patrol() -> void:
         _enter(Mode.PATROL,target)
 
 func try_attack(distance: float,visible: bool) -> float:
-    if mode!=Mode.PURSUE or not visible or distance>ATTACK_DISTANCE or attack_wait>0.0:
+    if mode!=Mode.PURSUE or not visible or distance>ATTACK_DISTANCE or attack_wait>0.0 or distance<0.0:
         return 0.0
     attack_wait = ATTACK_COOLDOWN
     attack_count += 1

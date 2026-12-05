@@ -101,6 +101,7 @@ func _run() -> void:
     await _walkthrough(level,player)
     await _inspect_residences(level,player)
     await _inspect_destinations(level,player)
+    _check_wayfinding(level)
     if OS.get_environment("ASHFALL_REQUIRE_AUDIO")=="1":
         require(int(sound.get("played_steps"))>0,"No recorded footsteps played during traversal")
     require(int(sound.get("indoor_transitions"))>=40,"Expected indoor/outdoor transitions across twenty entrances")
@@ -316,3 +317,35 @@ func _inspect_destinations(level: Node3D,player: CharacterBody3D) -> void:
             await _capture("destination-"+name)
             if await _walk_to(player,Vector2(outside.x,outside.z),name+" exit",450):
                 require(not bool(level.get_node("EnvironmentalAudio").get("inside")),name+" outdoor audio transition missing")
+
+
+func _check_wayfinding(level: Node3D) -> void:
+    var navigation := level.get_node_or_null("VillageInfrastructure/VillageServices/VillageWayfinding")
+    require(navigation!=null,"Missing village wayfinding")
+    if navigation==null:
+        return
+    require(int(navigation.get("direction_posts"))==4,"Expected four directional posts")
+    require(int(navigation.get("sign_panels"))==6,"Expected six route sign panels")
+    require(int(navigation.get("public_boards"))==1,"Expected community information board")
+    require(int(navigation.get("map_residences"))==12 and int(navigation.get("map_destinations"))==5,"Community map does not match village")
+    require(int(level.get_node("VillageInfrastructure").get("address_plates"))==12,"Missing residential addresses")
+    # Check that sign poles are real collision bodies and that the existing
+    # road centerline remains clear at the central community board.
+    for node in navigation.get_children():
+        var anchor := node as Node3D
+        if anchor==null:
+            continue
+        var at := anchor.global_position
+        var expected_y: float = terrain.surface_height_at(at.x,at.z)
+        require(absf(at.y-expected_y)<0.02,"Wayfinding anchor not grounded: "+str(anchor.name))
+        require(not anchor.find_children("*","StaticBody3D",true,false).is_empty(),"Wayfinding anchor has no physical collision: "+str(anchor.name))
+    var road_x: float = terrain.main_road_x(35.0)
+    var ground_y: float = terrain.surface_height_at(road_x,35.0)
+    var shape := CapsuleShape3D.new()
+    shape.height = 1.78
+    shape.radius = 0.32
+    var query := PhysicsShapeQueryParameters3D.new()
+    query.shape = shape
+    query.collision_mask = 1
+    query.transform = Transform3D(Basis.IDENTITY,Vector3(road_x,ground_y+0.95,35.0))
+    require(level.get_world_3d().direct_space_state.intersect_shape(query,1).is_empty(),"Community board obstructs main road")

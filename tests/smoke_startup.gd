@@ -94,6 +94,18 @@ func _run() -> void:
         quit(1)
         return
     print("CROSSROADS_SERVICES_RECEIPT: ",expected," drainage_segments=",services.get("drains"))
+    var wayfinding := current_scene.get_node_or_null("VillageInfrastructure/VillageServices/VillageWayfinding")
+    if wayfinding==null or int(services.get("address_plates"))!=12:
+        push_error("Missing physical wayfinding")
+        quit(1)
+        return
+    var navigation_counts := {"direction_posts":4,"sign_panels":6,"public_boards":1,"map_residences":12,"map_destinations":5,"public_notices":1}
+    for key in navigation_counts:
+        if int(wayfinding.get(key))!=int(navigation_counts[key]):
+            push_error("Incomplete wayfinding: "+str(key))
+            quit(1)
+            return
+    print("CROSSROADS_WAYFINDING_RECEIPT: ",navigation_counts," addresses=12")
     var destinations := current_scene.get_node_or_null("VillageDestinations")
     if destinations==null or int(destinations.get("buildings"))!=5 or int(destinations.get("entrances"))!=5 or int(destinations.get("shelving_units"))!=6 or int(destinations.get("stock_crates"))!=19 or int(destinations.get("trucks"))!=1 or int(destinations.get("repair_bays"))!=1 or int(destinations.get("utility_cabinets"))!=3 or int(destinations.get("equipment_racks"))!=2:
         push_error("Incomplete village destinations")
@@ -129,7 +141,10 @@ func _run() -> void:
             ["17-workshop",Vector2(8.0,-18.0),Vector2(20.0,-20.0),1.9],
             ["18-utility-station",Vector2(8.0,-80.0),Vector2(18.0,-83.0),1.6],
             ["19-equipment-shed",Vector2(-83.0,95.0),Vector2(-66.0,92.0),1.8],
-            ["20-farm-trailer",Vector2(-72.0,75.0),Vector2(-66.0,74.0),0.8]
+            ["20-farm-trailer",Vector2(-72.0,75.0),Vector2(-66.0,74.0),0.8],
+            ["21-community-map",Vector2(8.6,35.0),Vector2(11.5,35.0),1.52],
+            ["22-south-fingerpost",Vector2(5.5,183.5),Vector2(8.5,186.0),1.80],
+            ["23-depot-fingerpost",Vector2(-92.0,73.0),Vector2(-88.0,69.8),1.95]
         ]
         for view in views:
             var eye: Vector2 = view[1]

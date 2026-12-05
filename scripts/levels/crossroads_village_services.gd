@@ -2,6 +2,7 @@
 extends Node3D
 ## Authored Crossroads village infrastructure. Positions use the same height
 ## field and plot schedule as the roads and homesteads. No shared asset edits.
+const WAYFINDING = preload("res://scripts/levels/crossroads_wayfinding.gd")
 const DESTINATIONS = preload("res://scripts/levels/crossroads_destinations.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const WOOD = preload("res://assets/materials/shared/wood.tres")
@@ -15,6 +16,7 @@ var poles := 0
 var wire_spans := 0
 var drains := 0
 var mailboxes := 0
+var address_plates := 0
 var benches := 0
 var barrels := 0
 var wells := 0
@@ -71,6 +73,10 @@ func _build() -> void:
     _drainage(services)
     _arrival_landmarks(services)
     _properties(services)
+    var navigation := WAYFINDING.new()
+    navigation.name = "VillageWayfinding"
+    services.add_child(navigation)
+    navigation.build(DESTINATIONS.SITES)
     print("CROSSROADS_SERVICES: poles=",poles," spans=",wire_spans," drains=",drains," mailboxes=",mailboxes," benches=",benches," barrels=",barrels," wells=",wells," clotheslines=",clotheslines," wheelbarrows=",wheelbarrows," shelters=",shelters," signs=",signs)
 
 func _ground(at: Vector2) -> Vector3:
@@ -360,6 +366,20 @@ func _mailbox(parent: Node3D,site: Dictionary,index: int) -> void:
         _box(root,"DoorHinge",Vector3(x,1.142,-0.224),Vector3(0.04,0.03,0.026),steel)
     _collision(root,"PostCollision",Vector3(0,0.56,0),Vector3(0.13,1.12,0.13))
     _collision(root,"BoxCollision",Vector3(0,1.25,0),Vector3(0.30,0.27,0.43))
+    # Permanent house number on the approach-facing mailbox; even and odd
+    # addresses follow the opposite sides of the main road.
+    _box(root,"EnamelAddressPlate",Vector3(0,1.225,-0.247),Vector3(0.112,0.048,0.006),porcelain)
+    var address := Label3D.new()
+    address.name = "HouseNumber"
+    address.text = "%02d" % (index+1)
+    address.font_size = 48
+    address.pixel_size = 0.00075
+    address.outline_size = 0
+    address.modulate = Color(0.15,0.20,0.17)
+    address.position = Vector3(0,1.225,-0.252)
+    address.rotation.y = PI
+    root.add_child(address)
+    address_plates += 1
     mailboxes += 1
 
 func _barrel(parent: Node3D,at: Vector3) -> void:
@@ -485,6 +505,8 @@ func _properties(parent: Node3D) -> void:
 
 
 static func blocks_planting(profile,at: Vector2) -> bool:
+    if WAYFINDING.blocks_planting(at):
+        return true
     # Reserve only actual service footprints and narrow maintenance margins.
     if at.y>-195.0 and at.y<196.0:
         var road_offset: float = absf(at.x-profile.main_road_x(at.y))

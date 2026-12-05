@@ -214,7 +214,7 @@ func _roof(root: Node3D,size: Vector2,height: float,purpose: String) -> void:
     var angle := atan2(rise,run)
     var length := Vector2(run,rise).length()
     for side in [-1.0,1.0]:
-        var panel := _box(root,"RoofDeck",Vector3(float(side)*run*0.5,height+rise*0.5-0.065,0),Vector3(length,0.10,size.y+0.65),dark,true,Vector3(0,0,-float(side)*angle))
+        _box(root,"RoofDeck",Vector3(float(side)*run*0.5,height+rise*0.5-0.065,0),Vector3(length,0.10,size.y+0.65),dark,true,Vector3(0,0,-float(side)*angle))
         # Profiled metal skin: wave runs from ridge to eave; the repeated
         # cross-section is a continuous mesh with physical deck beneath.
         var sheet := SurfaceTool.new()
@@ -820,9 +820,13 @@ func _sack(root: Node3D,at: Vector3,rotation_y: float) -> void:
     bag.rotation.y = rotation_y
     root.add_child(bag)
     var burlap := _mat(Color(0.58,0.49,0.33),0.98)
+    var weave := ShaderMaterial.new()
+    var fabric_shader := Shader.new()
+    fabric_shader.code = "shader_type spatial; render_mode cull_disabled; void fragment(){float warp=sin(UV.x*TAU*160.0); float weft=sin(UV.y*TAU*110.0); float fiber=0.87+0.075*warp+0.055*weft; ALBEDO=vec3(0.35,0.27,0.16)*fiber; ROUGHNESS=0.98;}"
+    weave.shader = fabric_shader
     var st := SurfaceTool.new()
     st.begin(Mesh.PRIMITIVE_TRIANGLES)
-    st.set_material(burlap)
+    st.set_material(weave)
     var rings: Array = []
     for row in range(9):
         var u := float(row)/8.0
@@ -836,8 +840,9 @@ func _sack(root: Node3D,at: Vector3,rotation_y: float) -> void:
     for i in range(8):
         for j in range(24):
             var k := (j+1)%24
-            for point in [rings[i][j],rings[i][k],rings[i+1][j],rings[i][k],rings[i+1][k],rings[i+1][j]]:
-                st.add_vertex(point)
+            for index in [Vector2i(j,i),Vector2i(j+1,i),Vector2i(j,i+1),Vector2i(j+1,i),Vector2i(j+1,i+1),Vector2i(j,i+1)]:
+                st.set_uv(Vector2(float(index.x)/24.0,float(index.y)/8.0))
+                st.add_vertex(rings[index.y][index.x%24])
     st.generate_normals()
     var mesh := MeshInstance3D.new()
     mesh.name = "GatheredCloth"
@@ -849,7 +854,7 @@ func _sack(root: Node3D,at: Vector3,rotation_y: float) -> void:
 
 func _dress_depot(root: Node3D,half: Vector2) -> void:
     for i in range(3):
-        _sack(root,Vector3(3.50+float(i%2)*0.50,0.17,1.04+float(i/2)*0.60),float(i)*0.27)
+        _sack(root,Vector3(3.50+float(i%2)*0.50,0.17,1.04+float(floori(float(i)*0.5))*0.48),float(i)*0.27)
     for i in range(3):
         _sack(root,Vector3(3.50+float(i%2)*0.50,0.17,2.48+float(i/2)*0.60),float(i)*0.32)
     _notice(root,Vector3(-half.x+0.25,1.85,1.50),"DELIVERY RECORD","MON: SEED\nTHU: FERTILIZER\nSAT: COLLECTION",PI*0.5)
@@ -910,11 +915,15 @@ func _farm_trailer(building: Node3D) -> void:
     var tyre_mat := _mat(Color(0.105,0.108,0.100),0.95)
     var frame := _mat(Color(0.39,0.43,0.35),0.70)
     frame.metallic = 0.32
+    var wheel_centers: Array[Vector3] = []
     for side in [-1.0,1.0]:
         var s := float(side)
         var wheel_point := trailer.to_global(Vector3(s*0.89,0,0))
         var wheel_y := _ground(Vector2(wheel_point.x,wheel_point.z))-world_at.y+0.38
-        _tyre(trailer,Vector3(s*0.89,wheel_y,0),tyre_mat)
+        var wheel_center := Vector3(s*0.89,wheel_y,0)
+        wheel_centers.append(wheel_center)
+        _tyre(trailer,wheel_center,tyre_mat)
+        _tube(trailer,"AxleSupport",Vector3(s*0.55,wheel_y,0),Vector3(s*0.55,0.57,0),0.045,0.045,frame)
         _box(trailer,"ChassisRail",Vector3(s*0.55,0.56,0),Vector3(0.10,0.18,2.38),frame)
         _tube(trailer,"DrawbarBrace",Vector3(s*0.55,0.57,1.18),Vector3(0,0.45,2.1),0.045,0.045,frame)
         for i in range(4):
@@ -926,11 +935,12 @@ func _farm_trailer(building: Node3D) -> void:
     for z in [-1.15,1.15]:
         for y in [0.83,1.10]:
             _box(trailer,"EndBoard",Vector3(0,float(y),float(z)),Vector3(1.60,0.245,0.05),timber)
-    _tube(trailer,"TowAxle",Vector3(-0.89,0.38,0),Vector3(0.89,0.38,0),0.06,0.06,steel)
+    _tube(trailer,"TowAxle",wheel_centers[0],wheel_centers[1],0.06,0.06,steel)
     _tube(trailer,"Hitch",Vector3(0,0.45,2.03),Vector3(0,0.45,2.27),0.062,0.038,steel)
     var support_world := trailer.to_global(Vector3(0,0,1.85))
     var support_y := _ground(Vector2(support_world.x,support_world.z))-world_at.y
     _tube(trailer,"ParkingStand",Vector3(0,support_y,1.85),Vector3(0,0.45,1.85),0.032,0.032,steel)
     _box(trailer,"StandFoot",Vector3(0,support_y+0.025,1.85),Vector3(0.15,0.05,0.13),steel)
     _collision_envelope(trailer,Vector3(0,0.61,0),Vector3(2.0,1.22,2.40))
+    _collision_envelope(trailer,Vector3(0,0.46,1.73),Vector3(0.68,0.25,1.06))
     agricultural_trailers += 1

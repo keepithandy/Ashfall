@@ -1,0 +1,42 @@
+param(
+    [string]$GodotExe = $env:GODOT_EXE,
+    [switch]$Update,
+    [switch]$Editor
+)
+$ErrorActionPreference = 'Stop'
+$Project = Split-Path -Parent $PSScriptRoot
+if (!(Test-Path (Join-Path $Project 'project.godot'))) { throw 'Missing project.godot' }
+if ($Update) {
+    if (!(Test-Path (Join-Path $Project '.git'))) { throw 'Use a Git clone, not an extracted ZIP, for -Update.' }
+    $branch = & git -C $Project branch --show-current
+    if ($LASTEXITCODE -ne 0 -or $branch -ne 'main') { throw 'Switch to main before using -Update.' }
+    $dirty = & git -C $Project status --porcelain
+    if ($LASTEXITCODE -ne 0 -or $dirty) { throw 'Save your local changes before updating.' }
+    & git -C $Project pull --ff-only origin main
+    if ($LASTEXITCODE -ne 0) { throw 'Git update failed.' }
+}
+if (!$GodotExe) {
+    $cmd = Get-Command godot.exe, godot4.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($cmd) { $GodotExe = $cmd.Source }
+}
+if (!$GodotExe) { $GodotExe = (Read-Host 'Enter full path to Godot executable').Trim('"') }
+if (!(Test-Path -LiteralPath $GodotExe -PathType Leaf)) { throw 'Godot executable not found.' }
+$LogDir = Join-Path $env:LOCALAPPDATA 'Ashfall\Logs'
+New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
+$ImportLog = Join-Path $LogDir 'import.log'
+$GameLog = Join-Path $LogDir 'playtest.log'
+Write-Host "Project: $Project"
+if (Test-Path (Join-Path $Project '.git')) { & git -C $Project log -1 --oneline }
+Write-Host 'Importing project assets...'
+$import = Start-Process -FilePath $GodotExe -ArgumentList "--headless --editor --import --path `"$Project`" --rendering-method gl_compatibility --log-file `"$ImportLog`"" -Wait -PassThru
+if ($import.ExitCode -ne 0) { throw "Import failed. See $ImportLog" }
+if (Test-Path $ImportLog) {
+    if (Select-String -Path $ImportLog -Pattern 'SCRIPT ERROR:|ERROR:' -Quiet) { throw "Import logged errors. See $ImportLog" }
+}
+if ($Editor) {
+    Start-Process -FilePath $GodotExe -ArgumentList "--editor --path `"$Project`" --rendering-method gl_compatibility"
+    Write-Host 'Editor launched. Press F5 to play.'
+} else {
+    Write-Host "Opening Ashfall startup screen. Log: $GameLog"
+    Start-Process -FilePath $GodotExe -ArgumentList "--path `"$Project`" --rendering-method gl_compatibility --log-file `"$GameLog`""
+}

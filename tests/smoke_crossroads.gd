@@ -1,6 +1,8 @@
 extends SceneTree
 ## Level acceptance: authored layout, terrain collision, controls and actual render receipts.
 const LEVEL = preload("res://scenes/levels/crossroads.tscn")
+const EXPEDITION_STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
+const EXPEDITION_SITES = preload("res://scripts/levels/crossroads_expedition_sites.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 var failures: Array[String] = []
 var terrain = PROFILE.new()
@@ -121,6 +123,7 @@ func _run() -> void:
     player.rotation.y = 0.0
     await _settle(20)
     await _capture("03-back-country")
+    await _inspect_expedition(level,player)
     print("Crossroads: houses=",houses.get_child_count()," routes=",level.get("route_meshes")," shoulders=",level.get("shoulder_meshes")," gates=",plots.get("gates")," fences=",plots.get("fence_spans")," trees=",level.get("trees_placed")," plants=",level.get("vegetation_placed"))
     for failure in failures:
         push_error(failure)
@@ -349,3 +352,114 @@ func _check_wayfinding(level: Node3D) -> void:
     query.collision_mask = 1
     query.transform = Transform3D(Basis.IDENTITY,Vector3(road_x,ground_y+0.95,35.0))
     require(level.get_world_3d().direct_space_state.intersect_shape(query,1).is_empty(),"Community board obstructs main road")
+
+
+# Use the real scene, camera ray, modal transitions, stock and extraction clock.
+# Test-only repositioning isolates the interaction checks from the separate
+# continuous walking and building entrance tests.
+func _aim_expedition(player: CharacterBody3D,at: Vector3,target: Vector3) -> void:
+    player.velocity = Vector3.ZERO
+    player.global_position = at
+    await _settle(18)
+    var camera := player.get_node("Head/Camera3D") as Camera3D
+    camera.look_at(target)
+    await _settle(2)
+
+func _request_expedition(controller,expected: String) -> bool:
+    var found: String = controller.call("_ray_target")
+    require(found==expected,"Expedition ray: expected "+expected+" got "+found)
+    if found!=expected:
+        return false
+    controller.set("requested",true)
+    await _settle(2)
+    return true
+
+func _inspect_expedition(level: Node3D,player: CharacterBody3D) -> void:
+    var controller := level.get_node_or_null("FieldExpedition")
+    require(controller!=null and bool(controller.get("ready_for_play")),"Expedition not installed")
+    if controller==null or not bool(controller.get("ready_for_play")):
+        return
+    var ledger = controller.get("ledger")
+    var props = controller.get("props")
+    require(int(props.get("spawned"))==6 and int(props.get("item_visual_count"))==20,"Expedition props missing")
+    var board := props.get("board") as StaticBody3D
+    if board==null:
+        require(false,"Field station board missing")
+        return
+    var eye_at := board.to_global(Vector3(0,0,1.65))
+    eye_at.y = terrain.surface_height_at(eye_at.x,eye_at.z)+0.05
+    var board_center := board.to_global(Vector3(0,1.46,0))
+    var camera := player.get_node("Head/Camera3D") as Camera3D
+    var old_camera_rotation := camera.rotation
+    Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+    await _aim_expedition(player,eye_at,board_center)
+    if not await _request_expedition(controller,"field_board"):
+        camera.rotation = old_camera_rotation
+        return
+    require(str(controller.get("open_view"))=="briefing" and bool(player.get("controls_locked")),"Briefing did not open or lock controls")
+    await _capture("expedition-briefing")
+    controller.call("_accept")
+    require(ledger.phase==EXPEDITION_STATE.Phase.ACTIVE,"Field assignment not accepted")
+    require(not bool(player.get("controls_locked")),"Controls locked after briefing")
+    # No extraction without the primary record.
+    await _aim_expedition(player,eye_at,board_center)
+    if await _request_expedition(controller,"field_board"):
+        require(not bool(controller.get("extracting")),"Extraction without records began")
+        controller.call("_close")
+    var cache_nodes: Dictionary = props.get("caches")
+    for spec in EXPEDITION_SITES.SOURCES:
+        var id := str(spec["id"])
+        var body := cache_nodes.get(id) as StaticBody3D
+        require(body!=null,"Missing physical expedition case: "+id)
+        if body==null:
+            continue
+        var building := body.get_parent() as Node3D
+        var local: Vector3 = spec["position"]
+        var size: Vector3 = spec["size"]
+        var toward_center := -1.0 if local.x>0.0 else 1.0
+        var stand := building.to_global(Vector3(local.x+toward_center*1.30,0.045,local.z))
+        var target := body.to_global(Vector3(0,size.y*0.5,0))
+        await _aim_expedition(player,stand,target)
+        if not await _request_expedition(controller,id):
+            continue
+        require(str(controller.get("open_view"))=="source","Source modal missing: "+id)
+        require(ledger.searched.has(id),"Search ledger missing: "+id)
+        if id=="store_counter":
+            controller.call("_take","food_tin")
+            require(int(ledger.pack.get("food_tin",0))==1 and int(ledger.remaining[id]["food_tin"])==2,"Counter transfer failed")
+            var stock_visuals: Dictionary = props.get("stock_visuals")
+            var cans: Array = stock_visuals[id]["food_tin"]
+            require((cans[0] as Node3D).visible and not (cans[2] as Node3D).visible,"Case contents did not reflect stock transfer")
+            await _capture("expedition-container")
+        if id=="utility_records":
+            controller.call("_take",EXPEDITION_STATE.OBJECTIVE)
+            require(ledger.objective_carried(),"Records case transfer failed")
+        if not str(controller.get("open_view")).is_empty():
+            controller.call("_close")
+    require(ledger.searched.size()==6,"Not all six cases are reachable")
+    require(ledger.weight_g()==1350 and ledger.objective_carried(),"Expected 1.35 kg with records and one food tin")
+    if ledger.objective_carried():
+        await _aim_expedition(player,eye_at,board_center)
+        if await _request_expedition(controller,"field_board"):
+            require(bool(controller.get("extracting")),"Return did not start extraction")
+            camera.look_at(board_center+Vector3(0,5,0))
+            await _settle(3)
+            require(not bool(controller.get("extracting")) and ledger.phase==EXPEDITION_STATE.Phase.ACTIVE,"Look-away did not cancel extraction")
+        await _aim_expedition(player,eye_at,board_center)
+        if await _request_expedition(controller,"field_board"):
+            await _settle(ceili(EXPEDITION_SITES.EXTRACT_SECONDS*60.0)+10)
+            require(ledger.phase==EXPEDITION_STATE.Phase.EXTRACTED,"Valid timed extraction did not complete")
+            require(ledger.recovered_grams==1350 and int(controller.get("successful_extractions"))==1,"Extraction report mismatch")
+            await _capture("expedition-extracted")
+            if not str(controller.get("open_view")).is_empty():
+                controller.call("_close")
+    # A new run begins only at the field board. R abandons it and clears stock.
+    await _aim_expedition(player,eye_at,board_center)
+    if await _request_expedition(controller,"field_board"):
+        if str(controller.get("open_view"))=="briefing":
+            controller.call("_accept")
+            player.call("reset_arrival")
+            await _settle(2)
+            require(ledger.phase==EXPEDITION_STATE.Phase.ABANDONED and ledger.pack.is_empty(),"Arrival reset did not abandon new run")
+    camera.rotation = old_camera_rotation
+    print("CROSSROADS_EXPEDITION_WALKTHROUGH: phase=",ledger.phase," extractions=",controller.get("successful_extractions")," interactions=",controller.get("interaction_checks"))

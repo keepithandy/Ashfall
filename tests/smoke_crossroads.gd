@@ -60,6 +60,7 @@ func _run() -> void:
     require(int(interiors.get("houses_finished"))==12,"Expected twelve finished interiors")
     require(int(interiors.get("ramps"))==20,"Expected twenty grounded entrance ramps")
     require(int(interiors.get("modular_ceilings"))==4,"Expected four modular ceilings")
+    require(int(interiors.get("furniture_count"))==36,"Expected three new furnishings per residence")
     var sound := level.get_node("EnvironmentalAudio")
     if OS.get_environment("ASHFALL_REQUIRE_AUDIO")=="1":
         require(int(sound.get("loaded_clips"))==11,"Audio review pack failed to load")
@@ -98,6 +99,9 @@ func _run() -> void:
     require(player.position.distance_to(player.spawn_position)<0.25,"Arrival reset failed")
     # Walk from arrival to the first residence and return without teleporting.
     await _walkthrough(level,player)
+    await _inspect_residences(level,player)
+    player.reset_arrival()
+    await _settle(20)
     # Two additional grounded viewpoints. This is not a full traversal or human visual review.
     var site: Dictionary = PROFILE.HOMES[0]
     var door: Vector2 = terrain.door_approach(site)
@@ -130,11 +134,11 @@ func _check_seams(level: Node3D) -> void:
                     var pos: Vector3 = hit["position"]
                     require(absf(pos.y-y)<0.045,"Seam height mismatch at "+str(Vector2(x,z)))
 
-func _walk_to(player: CharacterBody3D,target: Vector2,label: String) -> bool:
+func _walk_to(player: CharacterBody3D,target: Vector2,label: String,max_frames: int = 1800) -> bool:
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
     Input.action_press("ashfall_forward")
     var reached := false
-    for i in range(1800):
+    for i in range(max_frames):
         var delta := target-Vector2(player.position.x,player.position.z)
         if delta.length()<0.42:
             reached = true
@@ -166,3 +170,92 @@ func _walkthrough(level: Node3D,player: CharacterBody3D) -> void:
             await _capture("04-interior")
             player.call("toggle_flashlight")
     print("Walkthrough: southern arrival > first residence > arrival completed.")
+
+# Localized inspection: reposition OUTSIDE each house between tests, then
+# walk through the real doorway and back out with the real player controller.
+# This complements, not replaces, the uninterrupted arrival walkthrough.
+func _inspect_residences(level: Node3D,player: CharacterBody3D) -> void:
+    var doors_passed := 0
+    var homes_passed := 0
+    var rooms_passed := 0
+    var sound := level.get_node("EnvironmentalAudio")
+    for site in PROFILE.HOMES:
+        var name := str(site["name"])
+        var kind := str(site["kind"])
+        var house := level.get_node_or_null("Houses/"+name) as Node3D
+        if house == null:
+            require(false,"Inspection missing house: "+name)
+            continue
+        var finish := house.get_node_or_null("InteriorFinish/Furnishings") as Node3D
+        require(finish != null and finish.get_child_count()==3,"Incomplete furnishings: "+name)
+        if finish != null:
+            for piece in finish.get_children():
+                var body := piece as StaticBody3D
+                require(body != null and body.collision_layer==1,"Missing furniture collision: "+name)
+                if body != null:
+                    require(body.get_child_count()>1 and body.get_child(0) is CollisionShape3D,"Missing furniture shape: "+name)
+        var dimensions: Vector2 = terrain.house_dimensions(kind)
+        var modular := kind in ["blue_sill","lane_brick"]
+        var sides := [1.0] if modular else [1.0,-1.0]
+        var home_ok := true
+        for side in sides:
+            var direction: float = side
+            var entry_x := -2.0 if kind=="lane_brick" else 0.0
+            var outside := house.to_global(Vector3(entry_x,0,direction*(dimensions.y*0.5+1.75)))
+            var inside := house.to_global(Vector3(entry_x,0,direction*(dimensions.y*0.5-1.15)))
+            player.reset_arrival()
+            player.global_position = Vector3(outside.x,terrain.surface_height_at(outside.x,outside.z)+0.10,outside.z)
+            await _settle(24)
+            var label := name+(" front" if direction>0 else " rear")
+            var starting_ok: bool = player.is_on_floor() and not bool(sound.get("inside"))
+            require(starting_ok,"Inspection did not start grounded outdoors: "+label)
+            var entered := await _walk_to(player,Vector2(inside.x,inside.z),label+" entry",360)
+            if not entered:
+                home_ok = false
+                continue
+            var indoor_ok: bool = player.is_on_floor() and bool(sound.get("inside"))
+            require(indoor_ok,"Inspection failed indoor ground/audio zone: "+label)
+            var room_ok := true
+            if direction>0:
+                # Inspect each original house's actual side-room portals.
+                # The modular houses have different partition layouts.
+                if not modular:
+                    var hall := house.to_global(Vector3(0,0,0))
+                    room_ok = await _walk_to(player,Vector2(hall.x,hall.z),name+" central hall",360)
+                    if room_ok:
+                        for lateral in [-1.0,1.0]:
+                            var room_x: float = float(lateral)*(dimensions.x*0.5+1.4)*0.5
+                            var room := house.to_global(Vector3(room_x,0,0))
+                            var visited := await _walk_to(player,Vector2(room.x,room.z),name+" side room",360)
+                            if visited:
+                                rooms_passed += 1
+                                if lateral < 0:
+                                    player.rotation.y = house.global_rotation.y
+                                    player.call("toggle_flashlight")
+                                    await _capture("house-"+name)
+                                    player.call("toggle_flashlight")
+                            var returned := await _walk_to(player,Vector2(hall.x,hall.z),name+" hall return",360)
+                            room_ok = room_ok and visited and returned
+                            if not returned:
+                                break
+                        if room_ok:
+                            room_ok = await _walk_to(player,Vector2(inside.x,inside.z),name+" front interior return",360)
+                else:
+                    player.rotation.y = house.global_rotation.y
+                    player.call("toggle_flashlight")
+                    await _capture("house-"+name)
+                    player.call("toggle_flashlight")
+            var exited := await _walk_to(player,Vector2(outside.x,outside.z),label+" exit",360)
+            var outside_ok: bool = player.is_on_floor() and not bool(sound.get("inside"))
+            require(outside_ok,"Inspection failed outdoor ground/audio zone: "+label)
+            var passed: bool = starting_ok and entered and indoor_ok and exited and outside_ok
+            if passed:
+                doors_passed += 1
+            home_ok = home_ok and passed and room_ok
+            print("Residence inspection: ",label," entry=",entered," exit=",exited," indoor=",indoor_ok," outdoor=",outside_ok)
+        if home_ok:
+            homes_passed += 1
+    require(doors_passed==20,"Expected twenty traversable house entrances; passed "+str(doors_passed))
+    require(homes_passed==12,"Expected twelve inspected homes; passed "+str(homes_passed))
+    require(rooms_passed==16,"Expected sixteen original side rooms; passed "+str(rooms_passed))
+    print("Residence inspection totals: homes=",homes_passed," entrances=",doors_passed," side_rooms=",rooms_passed)

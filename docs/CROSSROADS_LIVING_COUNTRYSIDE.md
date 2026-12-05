@@ -6,7 +6,7 @@ Following the first Windows walkthrough, the owner described the settlement as l
 
 ## Authored changes
 
-- More natural soft daylight, warmer neutral ambient illumination, lighter static stratocumulus, lower fog density; no moving clouds.
+- More natural soft daylight, warmer neutral ambient illumination, lighter stratocumulus and lower fog density.
 - Green meadow coverage blends photographic ground texture, fine grain and broad soil variation; harvested fields retain earth tones. Road and shoulder materials are less charcoal gray.
 - Crossroads-only leaf and bark shaders override instances without altering reusable nature resources. Local and distant woodland use fewer bare trees. Fence tones retain weathering with fewer missing planks.
 - Three reusable mesh variations of thirty individually shaped, curved grass blades. Seeded placement uses 28 m cells, visibility limits, route/porch/house clearances and actual terrain height.
@@ -35,3 +35,7 @@ This follow-up connects the homes to a believable rural road network without cha
 A physical village entrance sign and open bus shelter provide landmarks. The shelter includes a continuous corrugated roof, steel framing, timber backboards, slab, and seating. Every property has a folded-metal mailbox mounted outside its gate. Four rainwater drums, three additional garden benches, a capped hand-pump well, a two-wire clothesline with hanging linen, and two open-tub wheelbarrows are assigned to appropriate properties. The existing grass and local vegetation passes reserve the infrastructure footprints. Major furniture and posts have physical collision; overhead lines, cloth and runoff strips are visual only. No electrical interaction or functional water system is introduced.
 
 The startup test requires the expected service counts, at least ninety runoff sections and four additional actual render captures for the new landmarks. Existing traversal and doorway checks remain required. This branch is being merged at the owner's request as a playtest candidate, not as final visual acceptance. No external assets were added, and no other maps or shared asset definitions were changed. Windows performance, appearance, startup and traversal still require confirmation on the merged revision.
+
+## Animated sky follow-up
+
+At the owner's request Crossroads now has slowly drifting cloud layers and a visible warm sun disc and halo aligned to the existing directional light. The sun stays at a fixed daytime elevation (30 degrees); the light is rotated toward the northwestern sky so it is easy to find near arrival. Cloud density and the existing muted ground palette are retained. Only the visible sky evaluates moving cloud noise; the radiance cubemap uses a simplified sky gradient with real-time filtering. Actual rendering and frame-time impact need a playtest. No other maps changed.

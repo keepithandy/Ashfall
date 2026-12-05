@@ -155,7 +155,7 @@ func _board() -> void:
     for s in [-1.0,1.0]:
         _box(board,"CornerFastener",Vector3(float(s)*0.385,1.75,0.064),Vector3(0.018,0.018,0.009),edge)
 
-func sync(ledger: STATE) -> void:
+func refresh_from_ledger(ledger: STATE) -> void:
     for id in caches:
         var opened := ledger.phase==STATE.Phase.ACTIVE and ledger.searched.has(id)
         var lid := lids[id] as Node3D

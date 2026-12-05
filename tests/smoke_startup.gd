@@ -119,6 +119,17 @@ func _run() -> void:
             return
     print("CROSSROADS_DETAIL_RECEIPT: ",detail_counts)
     print("CROSSROADS_DESTINATION_RECEIPT: buildings=5 entrances=5 shelves=6 crates=19 trucks=1 repair_bays=1 cabinets=3 equipment_racks=2")
+    var expedition := current_scene.get_node_or_null("FieldExpedition")
+    if expedition==null or not bool(expedition.get("ready_for_play")):
+        push_error("Field expedition did not initialize")
+        quit(1)
+        return
+    var expedition_props = expedition.get("props")
+    if expedition_props==null or int(expedition_props.get("spawned"))!=6 or int(expedition_props.get("item_visual_count"))!=20:
+        push_error("Expedition supply cases or contents missing")
+        quit(1)
+        return
+    print("CROSSROADS_EXPEDITION_STARTUP: sources=6 stock_visuals=20")
     if not output.is_empty():
         var photo := Camera3D.new()
         photo.fov = 70.0
@@ -144,7 +155,8 @@ func _run() -> void:
             ["20-farm-trailer",Vector2(-72.0,75.0),Vector2(-66.0,74.0),0.8],
             ["21-community-map",Vector2(8.6,35.0),Vector2(11.5,35.0),1.52],
             ["22-south-fingerpost",Vector2(5.5,183.5),Vector2(8.5,186.0),1.80],
-            ["23-depot-fingerpost",Vector2(-92.0,73.0),Vector2(-88.0,69.8),1.95]
+            ["23-depot-fingerpost",Vector2(-92.0,73.0),Vector2(-88.0,69.8),1.95],
+            ["24-field-board",Vector2(1.0,170.5),Vector2(4.3,169.0),1.45]
         ]
         for view in views:
             var eye: Vector2 = view[1]

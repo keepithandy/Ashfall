@@ -248,7 +248,7 @@ func _physics_process(delta: float) -> void:
                 extract_elapsed = 0.0
                 if ledger.extract():
                     successful_extractions += 1
-                    props.sync(ledger)
+                    props.refresh_from_ledger(ledger)
                     _open("pack")
     _refresh_hud()
 
@@ -265,7 +265,7 @@ func _interact(id: String) -> void:
             return
         _open("briefing")
     elif source_names.has(id) and ledger.inspect(id):
-        props.sync(ledger)
+        props.refresh_from_ledger(ledger)
         opened_source = id
         _open("source")
     else:
@@ -358,7 +358,7 @@ func _render_panel() -> void:
 
 func _accept() -> void:
     if open_view=="briefing" and ledger.begin():
-        props.sync(ledger)
+        props.refresh_from_ledger(ledger)
         _close()
 
 func _show_pack() -> void:
@@ -374,7 +374,7 @@ func _take(id: String) -> void:
     if open_view!="source":
         return
     ledger.take(opened_source,id)
-    props.sync(ledger)
+    props.refresh_from_ledger(ledger)
     _render_panel()
 
 func _discard(id: String) -> void:
@@ -390,7 +390,7 @@ func _on_arrival_reset() -> void:
         extracting = false
         extract_elapsed = 0.0
         requested = false
-        props.sync(ledger)
+        props.refresh_from_ledger(ledger)
         if not open_view.is_empty():
             _close()
         _refresh_hud()

@@ -23,6 +23,14 @@ var trucks := 0
 var repair_bays := 0
 var utility_cabinets := 0
 var equipment_racks := 0
+var destination_dressings := 0
+var shop_stock := 0
+var sack_stacks := 0
+var workshop_equipment := 0
+var notice_boards := 0
+var service_labels := 0
+var agricultural_trailers := 0
+var detailed_roofs := 0
 var concrete: StandardMaterial3D
 var plaster: StandardMaterial3D
 var timber: StandardMaterial3D
@@ -44,6 +52,8 @@ static func blocks_planting(at: Vector2,margin: float=0.0) -> bool:
         if at.x>=min_x-1.0-margin and at.x<=max_x+1.5+margin and absf(at.y-center.y)<size.x*0.5+1.3+margin:
             return true
         if str(site["name"])=="VillageUtilityStation" and absf(at.x-center.x)<6.3+margin and absf(at.y-center.y)<6.7+margin:
+            return true
+        if str(site["name"])=="AgriculturalDepot" and absf(at.x-center.x)<3.5+margin and absf(at.y-(center.y+9.0))<3.1+margin:
             return true
     return false
 
@@ -178,7 +188,7 @@ func _destination(site: Dictionary) -> void:
     _box(root,"EntryLintel",Vector3(0,(height+entry_height)*0.5,front),Vector3(opening,height-entry_height,0.24),skin,true)
     for side in [-1.0,1.0]:
         _box(root,"DoorJamb",Vector3(float(side)*(opening*0.5+0.045),entry_height*0.5,front+0.13),Vector3(0.09,entry_height,0.12),dark)
-    _roof(root,size,height)
+    _roof(root,size,height,purpose)
     _architectural_finish(root,half,height,purpose)
     _approach(root,site)
     match purpose:
@@ -187,17 +197,43 @@ func _destination(site: Dictionary) -> void:
         "MotorRepairWorkshop": _workshop(root,half)
         "VillageUtilityStation": _utility(root,half)
         "FarmEquipmentShed": _shed(root,half)
+    _dress_destination(root,half,purpose)
     buildings += 1
     entrances += 1
 
-func _roof(root: Node3D,size: Vector2,height: float) -> void:
+func _roof(root: Node3D,size: Vector2,height: float,purpose: String) -> void:
     var half := size*0.5
     var rise := 1.24
+    match purpose:
+        "VillageGeneralStore": rise = 1.15
+        "AgriculturalDepot": rise = 1.65
+        "MotorRepairWorkshop": rise = 0.82
+        "VillageUtilityStation": rise = 0.72
+        "FarmEquipmentShed": rise = 1.35
     var run := half.x+0.30
     var angle := atan2(rise,run)
     var length := Vector2(run,rise).length()
     for side in [-1.0,1.0]:
-        _box(root,"PitchedRoof",Vector3(float(side)*run*0.5,height+rise*0.5,0),Vector3(length,0.12,size.y+0.65),roof,true,Vector3(0,0,-float(side)*angle))
+        var panel := _box(root,"RoofDeck",Vector3(float(side)*run*0.5,height+rise*0.5-0.065,0),Vector3(length,0.10,size.y+0.65),dark,true,Vector3(0,0,-float(side)*angle))
+        # Profiled metal skin: wave runs from ridge to eave; the repeated
+        # cross-section is a continuous mesh with physical deck beneath.
+        var sheet := SurfaceTool.new()
+        sheet.begin(Mesh.PRIMITIVE_TRIANGLES)
+        sheet.set_material(roof)
+        var steps := ceili((size.y+0.65)/0.105)*8
+        for i in range(steps):
+            for index in [Vector2i(i,0),Vector2i(i+1,0),Vector2i(i,1),Vector2i(i+1,0),Vector2i(i+1,1),Vector2i(i,1)]:
+                var along := float(index.y)
+                var cross_z := -(size.y+0.65)*0.5+float(index.x)*(size.y+0.65)/float(steps)
+                var wave := 0.017*cos(cross_z*TAU/0.105)
+                sheet.set_uv(Vector2(along*length*0.55,cross_z*0.55))
+                sheet.add_vertex(Vector3(float(side)*run*along,height+rise*(1.0-along)+0.025+wave,cross_z))
+        sheet.generate_normals()
+        var visual := MeshInstance3D.new()
+        visual.name = "ContinuousCorrugatedRoof"
+        visual.mesh = sheet.commit()
+        root.add_child(visual)
+        detailed_roofs += 1
         _box(root,"EaveFascia",Vector3(float(side)*run,height,0),Vector3(0.13,0.17,size.y+0.65),dark)
     _box(root,"RidgeCap",Vector3(0,height+rise+0.07,0),Vector3(0.24,0.10,size.y+0.65),steel)
     var st := SurfaceTool.new()
@@ -205,8 +241,9 @@ func _roof(root: Node3D,size: Vector2,height: float) -> void:
     st.set_material(plaster)
     for side in [-1.0,1.0]:
         var face_z := float(side)*half.y
-        var a := Vector3(-half.x,height,face_z)
-        var b := Vector3(half.x,height,face_z)
+        var gable_eave := height+rise*(1.0-half.x/run)
+        var a := Vector3(-half.x,gable_eave,face_z)
+        var b := Vector3(half.x,gable_eave,face_z)
         var c := Vector3(0,height+rise,face_z)
         for p in ([a,c,b] if float(side)>0.0 else [a,b,c]):
             st.set_uv(Vector2(p.x*0.3,p.y*0.3))
@@ -680,3 +717,220 @@ func _architectural_finish(root: Node3D,half: Vector2,height: float,purpose: Str
             for i in range(7):
                 var z := -half.y+0.25+float(i)*(2.0*half.y-0.5)/6.0
                 _box(root,"SideWallBatten",Vector3(float(side)*(half.x+0.02),height*0.5,z),Vector3(0.065,height,0.07),dark)
+
+# Commercial dressing: compact, purposeful objects, anchored to shelves,
+# counters, or grade-sampled exterior pads. No searchable loot is simulated yet.
+func _dress_destination(root: Node3D,half: Vector2,purpose: String) -> void:
+    var detail := Node3D.new()
+    detail.name = "EverydayLife"
+    detail.set_meta("purpose",purpose)
+    root.add_child(detail)
+    match purpose:
+        "VillageGeneralStore": _dress_store(detail,half)
+        "AgriculturalDepot":
+            _dress_depot(detail,half)
+            _farm_trailer(root)
+        "MotorRepairWorkshop": _dress_workshop(detail,half)
+        "VillageUtilityStation": _dress_utility(detail,half)
+        "FarmEquipmentShed": _dress_equipment(detail,half)
+    destination_dressings += 1
+
+func _small_label(root: Node3D,words: String,at: Vector3,pixel: float,ink: Color=Color(0.17,0.20,0.15)) -> void:
+    var label := Label3D.new()
+    label.name = "PrintedLegend"
+    label.text = words
+    label.font_size = 48
+    label.pixel_size = pixel
+    label.outline_size = 0
+    label.modulate = ink
+    label.position = at
+    root.add_child(label)
+    service_labels += 1
+
+func _can(root: Node3D,at: Vector3,kind: int) -> void:
+    var can := Node3D.new()
+    can.name = "PreservedFoodTin"
+    can.position = at
+    root.add_child(can)
+    var lacquer := _mat([Color(0.63,0.53,0.32),Color(0.45,0.51,0.35),Color(0.63,0.45,0.37)][kind%3],0.64)
+    _tube(can,"TinBody",Vector3(0,0.005,0),Vector3(0,0.126,0),0.044,0.044,lacquer,24)
+    for y in [0.005,0.125]:
+        _tube(can,"RolledSeam",Vector3(0,float(y)-0.004,0),Vector3(0,float(y)+0.004,0),0.047,0.047,steel,24)
+    _box(can,"PaperLabel",Vector3(0,0.064,0.044),Vector3(0.058,0.063,0.002),paper)
+    shop_stock += 1
+
+func _bottle(root: Node3D,at: Vector3) -> void:
+    var bottle := Node3D.new()
+    bottle.name = "GreenGlassBottle"
+    bottle.position = at
+    root.add_child(bottle)
+    var green_glass := _mat(Color(0.23,0.34,0.24),0.28)
+    _tube(bottle,"GlassBody",Vector3(0,0.006,0),Vector3(0,0.15,0),0.042,0.042,green_glass,24)
+    _tube(bottle,"Shoulder",Vector3(0,0.15,0),Vector3(0,0.19,0),0.042,0.016,green_glass,24)
+    _tube(bottle,"Neck",Vector3(0,0.19,0),Vector3(0,0.245,0),0.016,0.015,green_glass,20)
+    _tube(bottle,"CrimpCap",Vector3(0,0.245,0),Vector3(0,0.256,0),0.020,0.020,steel,20)
+    _box(bottle,"PaperLabel",Vector3(0,0.084,0.041),Vector3(0.058,0.064,0.004),paper)
+    shop_stock += 1
+
+func _notice(root: Node3D,at: Vector3,title: String,lines: String,yaw: float=0.0) -> void:
+    var board := Node3D.new()
+    board.name = "NoticeBoard"
+    board.position = at
+    board.rotation.y = yaw
+    root.add_child(board)
+    _box(board,"TimberBacking",Vector3.ZERO,Vector3(0.65,0.46,0.035),dark)
+    _box(board,"PinnedSheet",Vector3(-0.03,0,0.023),Vector3(0.49,0.38,0.007),paper)
+    for x in [-0.24,0.18]:
+        _tube(board,"DrawingPin",Vector3(x,0.16,0.025),Vector3(x,0.16,0.035),0.010,0.010,steel,8)
+    _small_label(board,title,Vector3(-0.03,0.115,0.033),0.00072)
+    _small_label(board,lines,Vector3(-0.03,-0.035,0.033),0.00062)
+    notice_boards += 1
+
+func _dress_store(root: Node3D,half: Vector2) -> void:
+    var top := Vector3(-3.58,1.063,0.52)
+    var till := Node3D.new()
+    till.name = "MechanicalCashRegister"
+    till.position = top+Vector3(0,0,0.57)
+    till.rotation.y = -PI*0.5
+    root.add_child(till)
+    var casing := _mat(Color(0.38,0.43,0.37),0.61)
+    _box(till,"CashDrawer",Vector3(0,0.052,0),Vector3(0.38,0.104,0.36),steel)
+    _box(till,"DrawerFace",Vector3(0,0.052,0.186),Vector3(0.35,0.078,0.015),casing)
+    _box(till,"PullHandle",Vector3(0,0.052,0.201),Vector3(0.12,0.026,0.025),steel)
+    _box(till,"SlopingKeyDeck",Vector3(0,0.142,0.04),Vector3(0.35,0.10,0.26),casing,false,Vector3(-0.22,0,0))
+    for row in range(4):
+        for col in range(5):
+            _tube(till,"MechanicalKey",Vector3(-0.11+float(col)*0.055,0.198+float(row)*0.012,0.117-float(row)*0.048),Vector3(-0.11+float(col)*0.055,0.209+float(row)*0.012,0.117-float(row)*0.048),0.018,0.018,paper,12)
+    _box(till,"DisplayHousing",Vector3(0,0.252,-0.106),Vector3(0.35,0.11,0.11),casing)
+    _box(till,"DisplayGlass",Vector3(0,0.255,-0.047),Vector3(0.27,0.063,0.008),dark)
+    _small_label(till,"0.00",Vector3(0,0.255,-0.040),0.00055,Color(0.80,0.80,0.70))
+    # Stock occupies the existing shelf boards, not floor or door space.
+    for rack in range(3):
+        var x := -3.12+float(rack)*3.12
+        for i in range(6):
+            _can(root,Vector3(x-0.70+float(i)*0.22,0.713,-half.y+0.57),i+rack)
+        for i in range(4):
+            _bottle(root,Vector3(x-0.60+float(i)*0.31,1.233,-half.y+0.58))
+    _notice(root,Vector3(-half.x+0.26,1.82,-0.65),"SHOP HOURS","MON - SAT\n08:00 - 17:00",PI*0.5)
+
+func _sack(root: Node3D,at: Vector3,rotation_y: float) -> void:
+    var bag := Node3D.new()
+    bag.name = "WovenProduceSack"
+    bag.position = at
+    bag.rotation.y = rotation_y
+    root.add_child(bag)
+    var burlap := _mat(Color(0.58,0.49,0.33),0.98)
+    var st := SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    st.set_material(burlap)
+    var rings: Array = []
+    for row in range(9):
+        var u := float(row)/8.0
+        var radius := maxf(0.04,sin(u*PI)*0.23+0.025)
+        var ring: Array[Vector3] = []
+        for j in range(24):
+            var a := float(j)*TAU/24.0
+            var r := radius*(1.0+0.04*sin(a*5.0+u*9.0))
+            ring.append(Vector3(cos(a)*r,0.54*u,sin(a)*r*0.76))
+        rings.append(ring)
+    for i in range(8):
+        for j in range(24):
+            var k := (j+1)%24
+            for point in [rings[i][j],rings[i][k],rings[i+1][j],rings[i][k],rings[i+1][k],rings[i+1][j]]:
+                st.add_vertex(point)
+    st.generate_normals()
+    var mesh := MeshInstance3D.new()
+    mesh.name = "GatheredCloth"
+    mesh.mesh = st.commit()
+    bag.add_child(mesh)
+    _tube(bag,"GatheredNeck",Vector3(0,0.50,0),Vector3(0,0.55,0),0.043,0.032,burlap)
+    _tube(bag,"TwineTie",Vector3(0,0.51,0),Vector3(0,0.525,0),0.048,0.048,dark)
+    sack_stacks += 1
+
+func _dress_depot(root: Node3D,half: Vector2) -> void:
+    for i in range(3):
+        _sack(root,Vector3(3.50+float(i%2)*0.50,0.17,1.04+float(i/2)*0.60),float(i)*0.27)
+    for i in range(3):
+        _sack(root,Vector3(3.50+float(i%2)*0.50,0.17,2.48+float(i/2)*0.60),float(i)*0.32)
+    _notice(root,Vector3(-half.x+0.25,1.85,1.50),"DELIVERY RECORD","MON: SEED\nTHU: FERTILIZER\nSAT: COLLECTION",PI*0.5)
+
+func _dress_workshop(root: Node3D,half: Vector2) -> void:
+    # A pressure gauge, portable oil can and metal hand tools on the bench.
+    var can := Node3D.new()
+    can.name = "WorkshopOilCan"
+    can.position = Vector3(-4.65,1.01,-2.8)
+    root.add_child(can)
+    _tube(can,"OilReservoir",Vector3(0,0,0),Vector3(0,0.16,0),0.093,0.065,paint,24)
+    _tube(can,"PumpStem",Vector3(0,0.16,0),Vector3(0,0.245,0),0.019,0.019,steel)
+    _tube(can,"CurvedSpoutBase",Vector3(0,0.16,0),Vector3(0.11,0.22,0),0.013,0.012,steel)
+    _tube(can,"Spout",Vector3(0.11,0.22,0),Vector3(0.24,0.29,0),0.012,0.006,steel)
+    _tube(can,"PumpKnob",Vector3(0,0.245,0),Vector3(0,0.26,0),0.038,0.038,dark)
+    workshop_equipment += 1
+    for i in range(3):
+        var p := Vector3(-4.70+float(i)*0.23,1.027,-2.17)
+        _tube(root,"SpannerShank",p-Vector3.FORWARD*0.115,p+Vector3.FORWARD*0.115,0.018,0.014,steel,10)
+        for s in [-1.0,1.0]:
+            _tube(root,"SpannerRing",p+Vector3.FORWARD*float(s)*0.13-Vector3.UP*0.005,p+Vector3.FORWARD*float(s)*0.13+Vector3.UP*0.009,0.033,0.033,steel,12)
+            _tube(root,"RecessedRingCenter",p+Vector3.FORWARD*float(s)*0.13+Vector3.UP*0.009,p+Vector3.FORWARD*float(s)*0.13+Vector3.UP*0.011,0.017,0.017,dark,8)
+        workshop_equipment += 1
+    _notice(root,Vector3(-half.x+0.25,1.85,-2.5),"WORK ORDER","FLATBED\nBRAKES / OIL\nAWAITING PARTS",PI*0.5)
+
+func _dress_utility(root: Node3D,half: Vector2) -> void:
+    _notice(root,Vector3(-half.x+0.25,1.65,-0.3),"SERVICE NOTICE","AUTHORISED STAFF\nPOWER ISOLATED",PI*0.5)
+    for i in range(3):
+        var x := -1.88+float(i)*1.88
+        _small_label(root,"PANEL %02d" % (i+1),Vector3(x,1.53,-half.y+0.994),0.0006,Color(0.75,0.73,0.64))
+
+func _dress_equipment(root: Node3D,half: Vector2) -> void:
+    _notice(root,Vector3(-half.x+0.25,1.75,0),"TOOL INVENTORY","SPADES / RAKES\nRETURN AFTER USE",PI*0.5)
+    # Coiled irrigation hose on the left crate: concentric actual tubing.
+    var hose := _mat(Color(0.23,0.31,0.22),0.81)
+    for i in range(3):
+        var ring := TorusMesh.new()
+        ring.inner_radius = 0.09+float(i)*0.04
+        ring.outer_radius = 0.122+float(i)*0.04
+        ring.rings = 32
+        ring.ring_segments = 8
+        var visual := MeshInstance3D.new()
+        visual.name = "CoiledIrrigationHose"
+        visual.mesh = ring
+        visual.material_override = hose
+        visual.position = Vector3(-2.74,0.51,1.35)
+        root.add_child(visual)
+
+func _farm_trailer(building: Node3D) -> void:
+    var trailer := Node3D.new()
+    trailer.name = "ParkedFarmTrailer"
+    var world_at := building.to_global(Vector3(9.0,0,0))
+    # Sample the original terrain at the axle and drawbar support.
+    world_at.y = _ground(Vector2(world_at.x,world_at.z))
+    building.add_child(trailer)
+    trailer.global_position = world_at
+    trailer.rotation.y = PI*0.5
+    var tyre_mat := _mat(Color(0.105,0.108,0.100),0.95)
+    var frame := _mat(Color(0.39,0.43,0.35),0.70)
+    frame.metallic = 0.32
+    for side in [-1.0,1.0]:
+        var s := float(side)
+        var wheel_point := trailer.to_global(Vector3(s*0.89,0,0))
+        var wheel_y := _ground(Vector2(wheel_point.x,wheel_point.z))-world_at.y+0.38
+        _tyre(trailer,Vector3(s*0.89,wheel_y,0),tyre_mat)
+        _box(trailer,"ChassisRail",Vector3(s*0.55,0.56,0),Vector3(0.10,0.18,2.38),frame)
+        _tube(trailer,"DrawbarBrace",Vector3(s*0.55,0.57,1.18),Vector3(0,0.45,2.1),0.045,0.045,frame)
+        for i in range(4):
+            _box(trailer,"CargoStake",Vector3(s*0.81,0.93,-1.10+float(i)*0.73),Vector3(0.065,0.55,0.065),frame)
+        for y in [0.83,1.10]:
+            _box(trailer,"SideBoard",Vector3(s*0.81,float(y),0),Vector3(0.045,0.245,2.35),timber)
+    for i in range(7):
+        _box(trailer,"DeckBoard",Vector3(-0.70+float(i)*0.23,0.68,0),Vector3(0.222,0.075,2.32),timber)
+    for z in [-1.15,1.15]:
+        for y in [0.83,1.10]:
+            _box(trailer,"EndBoard",Vector3(0,float(y),float(z)),Vector3(1.60,0.245,0.05),timber)
+    _tube(trailer,"TowAxle",Vector3(-0.89,0.38,0),Vector3(0.89,0.38,0),0.06,0.06,steel)
+    _tube(trailer,"Hitch",Vector3(0,0.45,2.03),Vector3(0,0.45,2.27),0.062,0.038,steel)
+    var support_world := trailer.to_global(Vector3(0,0,1.85))
+    var support_y := _ground(Vector2(support_world.x,support_world.z))-world_at.y
+    _tube(trailer,"ParkingStand",Vector3(0,support_y,1.85),Vector3(0,0.45,1.85),0.032,0.032,steel)
+    _box(trailer,"StandFoot",Vector3(0,support_y+0.025,1.85),Vector3(0.15,0.05,0.13),steel)
+    _collision_envelope(trailer,Vector3(0,0.61,0),Vector3(2.0,1.22,2.40))
+    agricultural_trailers += 1

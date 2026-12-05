@@ -1,0 +1,283 @@
+extends RefCounted
+## Crossroads-specific residential identity. All small articles sit on existing
+## furniture. New furniture is positioned in reserved side-room pockets.
+const WOOD = preload("res://assets/materials/shared/wood.tres")
+const IRON = preload("res://assets/materials/shared/iron.tres")
+const KITCHENS = ["chicken-yard","small-vegetable","vegetable","garden","well","laundry"]
+const WORKSHOPS = ["firewood","workyard","equipment","stacked-wood"]
+var timber: StandardMaterial3D
+var dark: StandardMaterial3D
+var enamel: StandardMaterial3D
+var ceramic: StandardMaterial3D
+var rim: StandardMaterial3D
+var paper: StandardMaterial3D
+var leather: StandardMaterial3D
+var metal: StandardMaterial3D
+var glass: StandardMaterial3D
+var cloth: ShaderMaterial
+var cache: Dictionary = {}
+
+func _mat(color: Color,roughness: float,metallic: float=0.0) -> StandardMaterial3D:
+    var m := StandardMaterial3D.new()
+    m.albedo_color = color
+    m.roughness = roughness
+    m.metallic = metallic
+    return m
+
+func _init() -> void:
+    timber = WOOD.duplicate() as StandardMaterial3D
+    timber.albedo_color = Color(0.73,0.57,0.40)
+    dark = WOOD.duplicate() as StandardMaterial3D
+    dark.albedo_color = Color(0.43,0.34,0.25)
+    enamel = _mat(Color(0.78,0.80,0.72),0.42)
+    ceramic = _mat(Color(0.90,0.85,0.71),0.38)
+    rim = _mat(Color(0.15,0.25,0.34),0.47)
+    paper = _mat(Color(0.79,0.72,0.57),0.94)
+    leather = _mat(Color(0.32,0.19,0.12),0.83)
+    metal = _mat(Color(0.21,0.23,0.22),0.55,0.55)
+    glass = _mat(Color(0.28,0.42,0.26),0.27)
+    glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    glass.albedo_color.a = 0.77
+    var shader := Shader.new()
+    shader.code = """shader_type spatial;
+render_mode cull_disabled;
+uniform vec4 tint : source_color = vec4(0.62,0.66,0.48,1.0);
+void fragment(){
+    float warp=sin(UV.x*450.0)*sin(UV.y*580.0);
+    float stripe=smoothstep(0.36,0.46,abs(sin(UV.x*41.0)));
+    ALBEDO=tint.rgb*(0.89+0.11*stripe+0.045*warp);
+    ROUGHNESS=0.96;
+}
+"""
+    cloth = ShaderMaterial.new()
+    cloth.shader = shader
+
+func _visual(parent: Node3D,label: String,mesh: Mesh,at: Vector3,mat: Material,turn: Vector3=Vector3.ZERO) -> MeshInstance3D:
+    var v := MeshInstance3D.new()
+    v.name = label
+    v.mesh = mesh
+    v.material_override = mat
+    v.position = at
+    v.rotation = turn
+    parent.add_child(v)
+    return v
+
+func _box(parent: Node3D,label: String,at: Vector3,size: Vector3,mat: Material,turn: Vector3=Vector3.ZERO) -> MeshInstance3D:
+    var mesh := BoxMesh.new()
+    mesh.size = size
+    return _visual(parent,label,mesh,at,mat,turn)
+
+func _tube(parent: Node3D,label: String,a: Vector3,b: Vector3,r0: float,r1: float,mat: Material) -> void:
+    var length := a.distance_to(b)
+    var mesh := CylinderMesh.new()
+    mesh.height = length
+    mesh.bottom_radius = r0
+    mesh.top_radius = r1
+    mesh.radial_segments = 12
+    mesh.rings = 1
+    var v := _visual(parent,label,mesh,(a+b)*0.5,mat)
+    var axis := (b-a).normalized()
+    v.basis = Basis(Quaternion(Vector3.UP,axis))
+
+func _ring(parent: Node3D,label: String,at: Vector3,inner: float,outer: float,mat: Material,turn: Vector3=Vector3.ZERO) -> void:
+    var mesh := TorusMesh.new()
+    mesh.inner_radius = inner
+    mesh.outer_radius = outer
+    mesh.rings = 24
+    mesh.ring_segments = 10
+    _visual(parent,label,mesh,at,mat,turn)
+
+func _lathe(key: String,profile: Array[Vector2]) -> ArrayMesh:
+    if cache.has(key):
+        return cache[key] as ArrayMesh
+    var st := SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    const SIDES := 32
+    for j in range(profile.size()-1):
+        var a := profile[j]
+        var b := profile[j+1]
+        var slope := b-a
+        var n2 := Vector2(slope.y,-slope.x).normalized()
+        for i in range(SIDES):
+            for index in [Vector2i(i,j),Vector2i(i+1,j),Vector2i(i,j+1),Vector2i(i+1,j),Vector2i(i+1,j+1),Vector2i(i,j+1)]:
+                var angle := float(index.x)*TAU/float(SIDES)
+                var p := profile[index.y]
+                st.set_normal(Vector3(cos(angle)*n2.x,n2.y,sin(angle)*n2.x))
+                st.set_uv(Vector2(float(index.x)/SIDES,float(index.y)/float(profile.size()-1)))
+                st.add_vertex(Vector3(cos(angle)*p.x,p.y,sin(angle)*p.x))
+    var result := st.commit()
+    cache[key] = result
+    return result
+
+func _cup(root: Node3D,at: Vector3,paint: Material) -> void:
+    var profile: Array[Vector2] = [Vector2(0.001,0),Vector2(0.033,0),Vector2(0.039,0.005),Vector2(0.047,0.069),Vector2(0.049,0.083),Vector2(0.046,0.087),Vector2(0.042,0.083),Vector2(0.041,0.016),Vector2(0.030,0.008),Vector2(0.001,0.008)]
+    var cup := Node3D.new()
+    cup.name = "EnamelMug"
+    cup.position = at
+    root.add_child(cup)
+    _visual(cup,"HollowVessel",_lathe("mug",profile),Vector3.ZERO,paint)
+    _ring(cup,"RolledRim",Vector3(0,0.085,0),0.044,0.050,rim)
+    _ring(cup,"LoopHandle",Vector3(0.067,0.046,0),0.021,0.029,paint,Vector3(PI*0.5,0,0))
+
+func _plate(root: Node3D,at: Vector3) -> void:
+    var profile: Array[Vector2] = [Vector2(0.001,0),Vector2(0.060,0),Vector2(0.067,0.006),Vector2(0.118,0.022),Vector2(0.122,0.027),Vector2(0.118,0.031),Vector2(0.104,0.028),Vector2(0.062,0.010),Vector2(0.001,0.010)]
+    _visual(root,"GlazedPlate",_lathe("plate",profile),at,ceramic)
+    _ring(root,"PaintedEdge",at+Vector3.UP*0.028,0.114,0.120,rim)
+
+func _jar(root: Node3D,at: Vector3) -> void:
+    var profile: Array[Vector2] = [Vector2(0.001,0),Vector2(0.043,0),Vector2(0.051,0.011),Vector2(0.051,0.120),Vector2(0.037,0.139),Vector2(0.037,0.154),Vector2(0.034,0.154),Vector2(0.034,0.140),Vector2(0.047,0.118),Vector2(0.047,0.012),Vector2(0.001,0.012)]
+    _visual(root,"PreserveJar",_lathe("jar",profile),at,glass)
+    _tube(root,"MetalLid",at+Vector3.UP*0.151,at+Vector3.UP*0.164,0.039,0.039,rim)
+    _ring(root,"LidLip",at+Vector3.UP*0.153,0.036,0.041,rim)
+
+func _book(root: Node3D,at: Vector3,yaw: float,cover: Material) -> void:
+    var book := Node3D.new()
+    book.name = "Notebook"
+    book.position = at
+    book.rotation.y = yaw
+    root.add_child(book)
+    _box(book,"Pages",Vector3(0,0.016,0),Vector3(0.15,0.024,0.218),paper)
+    for y in [0.003,0.031]:
+        _box(book,"ClothCover",Vector3(0,float(y),0),Vector3(0.164,0.006,0.229),cover)
+    _box(book,"BoundSpine",Vector3(-0.079,0.016,0),Vector3(0.012,0.032,0.229),cover)
+    for i in range(5):
+        _box(book,"PageEdge",Vector3(0.075,0.007+float(i)*0.004,0),Vector3(0.0008,0.0011,0.210),dark)
+
+func _tools(root: Node3D,at: Vector3) -> void:
+    var tool := Node3D.new()
+    tool.name = "HandTools"
+    tool.position = at
+    tool.rotation.y = -0.25
+    root.add_child(tool)
+    _tube(tool,"HammerHandle",Vector3(-0.14,0.020,0),Vector3(0.10,0.020,0),0.013,0.017,timber)
+    _box(tool,"HammerHead",Vector3(0.10,0.026,0),Vector3(0.055,0.049,0.12),IRON)
+    _tube(tool,"ScrewdriverGrip",Vector3(-0.14,0.015,0.10),Vector3(-0.035,0.015,0.10),0.014,0.017,leather)
+    _tube(tool,"ScrewdriverShaft",Vector3(-0.035,0.015,0.10),Vector3(0.10,0.015,0.10),0.004,0.004,metal)
+    _box(tool,"FlatTip",Vector3(0.108,0.015,0.10),Vector3(0.018,0.002,0.009),metal)
+
+func _body(root: Node3D,label: String,at: Vector3,size: Vector3) -> StaticBody3D:
+    var body := StaticBody3D.new()
+    body.name = label
+    body.position = at
+    body.collision_layer = 1
+    body.collision_mask = 0
+    root.add_child(body)
+    var hit := CollisionShape3D.new()
+    var shape := BoxShape3D.new()
+    shape.size = size
+    hit.shape = shape
+    hit.position.y = size.y*0.5
+    body.add_child(hit)
+    return body
+
+func _chair(root: Node3D,at: Vector3) -> void:
+    var body := _body(root,"KitchenChair",at,Vector3(0.47,0.94,0.48))
+    # Seat faces the table (-Z); the back faces the nearby front wall.
+    for x in [-0.18,0.18]:
+        for z in [-0.18,0.18]:
+            _tube(body,"TaperedLeg",Vector3(x*1.10,0.012,z*1.10),Vector3(x,0.44,z),0.019,0.027,timber)
+        _tube(body,"BackUpright",Vector3(x,0.38,0.18),Vector3(x,0.91,0.215),0.027,0.022,dark)
+        _tube(body,"SideStretcher",Vector3(x,0.20,-0.19),Vector3(x,0.20,0.19),0.014,0.014,dark)
+    for i in range(3):
+        _box(body,"SeatBoard",Vector3(-0.139+float(i)*0.139,0.445,0),Vector3(0.137,0.035,0.43),timber)
+    for h in [0.63,0.86]:
+        _box(body,"BackRail",Vector3(0,float(h),0.20),Vector3(0.39,0.085,0.031),timber)
+
+func _range(root: Node3D,at: Vector3) -> void:
+    var body := _body(root,"EnamelCookingRange",at,Vector3(0.74,0.91,0.61))
+    # Front faces the open room (-Z). Separate enamel panels, recessed oven,
+    # burner assemblies, controls and feet rather than a featureless box.
+    _box(body,"EnamelCarcass",Vector3(0,0.46,0),Vector3(0.70,0.76,0.55),enamel)
+    for x in [-0.28,0.28]:
+        for z in [-0.22,0.22]:
+            _box(body,"Foot",Vector3(x,0.045,z),Vector3(0.08,0.09,0.08),metal)
+    _box(body,"Cooktop",Vector3(0,0.854,0),Vector3(0.74,0.038,0.61),metal)
+    for x in [-0.18,0.18]:
+        for z in [-0.14,0.14]:
+            var p := Vector3(x,0.885,z)
+            _ring(body,"CastIronBurner",p,0.052,0.081,IRON)
+            _tube(body,"BurnerCap",p,p+Vector3.UP*0.015,0.039,0.039,metal)
+            for k in range(4):
+                var a := float(k)*PI*0.5
+                _box(body,"PanSupport",p+Vector3(cos(a)*0.080,0.014,sin(a)*0.080),Vector3(0.09,0.020,0.018),IRON,Vector3(0,-a,0))
+    _box(body,"OvenDoor",Vector3(0,0.37,-0.285),Vector3(0.60,0.47,0.045),enamel)
+    _box(body,"OvenWindow",Vector3(0,0.38,-0.311),Vector3(0.37,0.22,0.012),metal)
+    _box(body,"DoorHandle",Vector3(0,0.57,-0.318),Vector3(0.42,0.032,0.035),IRON)
+    for i in range(4):
+        var x := -0.22+float(i)*0.147
+        _tube(body,"ControlKnob",Vector3(x,0.755,-0.278),Vector3(x,0.755,-0.318),0.024,0.028,metal)
+        _box(body,"KnobIndicator",Vector3(x,0.770,-0.320),Vector3(0.005,0.012,0.003),enamel)
+
+func _curtain(root: Node3D,x: float,z: float,top: float,window_width: float,material: ShaderMaterial) -> void:
+    var mount := Node3D.new()
+    mount.name = "WindowCurtains"
+    mount.position = Vector3(x,top,z)
+    root.add_child(mount)
+    _tube(mount,"CurtainRod",Vector3(-window_width*0.64,0,0),Vector3(window_width*0.64,0,0),0.012,0.012,metal)
+    for side in [-1.0,1.0]:
+        var st := SurfaceTool.new()
+        st.begin(Mesh.PRIMITIVE_TRIANGLES)
+        # Fabric folds, drape taper, curved hem and visible woven texture.
+        for row in range(12):
+            for col in range(20):
+                for index in [Vector2i(col,row),Vector2i(col+1,row),Vector2i(col,row+1),Vector2i(col+1,row),Vector2i(col+1,row+1),Vector2i(col,row+1)]:
+                    var u := float(index.x)/20.0
+                    var v := float(index.y)/12.0
+                    var edge := window_width*(0.54-u*0.30)+sin(v*PI)*u*0.055
+                    var fold := sin(u*TAU*4.0)*0.026*(0.7+v*0.3)
+                    st.set_uv(Vector2(u,v))
+                    st.add_vertex(Vector3(float(side)*edge,-v*1.21+sin(u*TAU*4.0)*0.012*v, -0.035+fold))
+        st.generate_normals()
+        _visual(mount,"PleatedPanel",st.commit(),Vector3.ZERO,material)
+        for i in range(5):
+            var px := float(side)*window_width*(0.54-float(i)*0.075)
+            _ring(mount,"CurtainRing",Vector3(px,-0.012,0),0.011,0.015,metal,Vector3(0,0,PI*0.5))
+
+func dress(root: Node3D,room: Node3D,kind: String,dimensions: Vector2,y: float,site: Dictionary) -> Dictionary:
+    var details := Node3D.new()
+    details.name = "HouseholdDetails"
+    root.add_child(details)
+    var table := room.get_node("WorkTable") as Node3D
+    var cabinet := room.get_node("StorageCabinet") as Node3D
+    var half := dimensions*0.5
+    var identity := str(site["garden"])
+    var mode := "kitchen" if identity in KITCHENS else ("workshop" if identity in WORKSHOPS else "quiet_home")
+    details.set_meta("identity",mode)
+    var table_top := table.position+Vector3.UP*0.82
+    _cup(details,table_top+Vector3(-0.40,0,-0.10),enamel)
+    if mode=="kitchen":
+        _plate(details,table_top+Vector3(0.10,0,0.10))
+        _plate(details,table_top+Vector3(0.38,0,-0.09))
+        _box(details,"BreadBoard",table_top+Vector3(-0.10,0.014,-0.14),Vector3(0.27,0.028,0.17),timber)
+        _jar(details,cabinet.position+Vector3(-0.27,1.52,0))
+        _jar(details,cabinet.position+Vector3(-0.05,1.52,0.04))
+        var stove_x := -(half.x+1.4)*0.5
+        if kind=="blue_sill":
+            stove_x = -half.x+1.15
+        _range(details,Vector3(stove_x,y,half.y-0.82))
+    elif mode=="workshop":
+        _tools(details,table_top+Vector3(0.10,0,0.03))
+        _book(details,table_top+Vector3(0.45,0,-0.08),0.35,leather)
+        _box(details,"SmallPartsTray",cabinet.position+Vector3(0.13,1.535,0),Vector3(0.27,0.03,0.17),metal)
+    else:
+        _book(details,table_top+Vector3(0.16,0,0.10),-0.28,rim)
+        _book(details,cabinet.position+Vector3(0.10,1.52,0),0.20,leather)
+        _jar(details,cabinet.position+Vector3(-0.20,1.52,0.04))
+    _chair(details,Vector3(table.position.x,y,table.position.z+0.73))
+    var window_positions: Array[float] = [-2.3,2.3]
+    var width := 1.45
+    var top := 2.56
+    if kind=="blue_sill":
+        window_positions = [-4.0,4.0]
+        width = 1.62
+        top = 2.25
+    elif kind=="lane_brick":
+        window_positions = [2.0]
+        width = 1.62
+        top = 2.25
+    var fabric := cloth.duplicate() as ShaderMaterial
+    var colors := [Color(0.73,0.72,0.57),Color(0.59,0.66,0.63),Color(0.68,0.55,0.43),Color(0.70,0.66,0.60)]
+    fabric.set_shader_parameter("tint",colors[posmod(str(site["name"]).hash(),colors.size())])
+    for x in window_positions:
+        _curtain(details,x,half.y-0.25,top,width,fabric)
+    return {"identity":mode,"chairs":1,"ranges":1 if mode=="kitchen" else 0,"curtains":window_positions.size()}

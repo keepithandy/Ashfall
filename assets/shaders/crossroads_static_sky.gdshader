@@ -39,8 +39,8 @@ void sky() {
         float halo = pow(max(alignment,0.0),160.0);
         float transmission = 1.0-clouds*0.48;
         vec3 sun_color = vec3(1.0,0.93,0.76);
-        above += sun_color * halo * 0.17 * transmission;
-        above = mix(above,sun_color*2.4,disc*transmission);
+        above += sun_color * halo * 0.10 * transmission;
+        above = mix(above,sun_color*1.65,disc*transmission);
     }
     COLOR = mix(vec3(0.37,0.44,0.35),above,smoothstep(-0.14,0.04,d.y));
     }

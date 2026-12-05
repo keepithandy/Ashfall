@@ -40,7 +40,7 @@ void fragment() {
         rows_amount = 0.075;
     } else if (plot_type == 2) {
         // Fallow field that has begun to green at the edges.
-        tint = vec3(0.43, 0.65, 0.30);
+        tint = vec3(0.43, 0.49, 0.33);
         rows_amount = 0.038;
     }
     float variation = mix(0.87, 1.10, broad) *

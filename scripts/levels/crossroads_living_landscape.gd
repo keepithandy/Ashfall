@@ -112,15 +112,15 @@ func _grass_mesh() -> ArrayMesh:
         var mid := origin+Vector3.UP*h*0.52+outward*bend*0.30
         var upper := origin+Vector3.UP*h*0.82+outward*bend*0.70
         var tip := origin+Vector3.UP*h+outward*bend
-        var color := Color(0.25,0.43,0.13).lerp(Color(0.49,0.63,0.22),rng.randf())
+        var color := Color(0.20,0.25,0.12).lerp(Color(0.34,0.39,0.22),rng.randf())
         if i%11==0:
-            color = Color(0.48,0.46,0.21)
+            color = Color(0.37,0.35,0.23)
         var n := (Vector3.UP*0.75+outward*0.5).normalized()
         _triangle(st,origin-width_axis*w,mid-width_axis*w*0.78,origin+width_axis*w,color.darkened(0.16),n)
         _triangle(st,origin+width_axis*w,mid-width_axis*w*0.78,mid+width_axis*w*0.78,color.darkened(0.10),n)
         _triangle(st,mid-width_axis*w*0.78,upper-width_axis*w*0.40,mid+width_axis*w*0.78,color,n)
         _triangle(st,mid+width_axis*w*0.78,upper-width_axis*w*0.40,upper+width_axis*w*0.40,color,n)
-        _triangle(st,upper-width_axis*w*0.40,tip,upper+width_axis*w*0.40,color.lightened(0.07),n)
+        _triangle(st,upper-width_axis*w*0.40,tip,upper+width_axis*w*0.40,color.lightened(0.025),n)
     return st.commit()
 
 func _batch(parent: Node3D,label: String,mesh: Mesh,transforms: Array[Transform3D],distance: float) -> MultiMeshInstance3D:

@@ -5,7 +5,7 @@ extends Node3D
 ## settlement: no distant see-through cliffs and no fake road-end void.
 const VEGETATION_STYLE = preload("res://scripts/levels/crossroads_vegetation_style.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
-const EARTH_SURFACE = preload("res://assets/materials/crossroads_earth.tres")
+const EARTH_SURFACE = preload("res://assets/materials/crossroads_living_earth.tres")
 const BARE = preload("res://scenes/nature/bare_tree.tscn")
 const PINE = preload("res://scenes/nature/forest_pine.tscn")
 var land = PROFILE.new()

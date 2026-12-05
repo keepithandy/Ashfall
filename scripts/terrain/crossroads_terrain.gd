@@ -3,7 +3,7 @@ extends StaticBody3D
 ## Walkable Crossroads terrain. Actual 2m triangles AND matching collision:
 ## house foundations, road vertices and decoration sample the same profile.
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
-const EARTH_SURFACE = preload("res://assets/materials/crossroads_earth.tres")
+const EARTH_SURFACE = preload("res://assets/materials/crossroads_living_earth.tres")
 var terrain = PROFILE.new()
 var vertex_count: int = 0
 var cell_count: int = 0

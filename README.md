@@ -1,24 +1,26 @@
 # Ashfall — Environment Foundation
 
-Northline's Godot asset package. Development is paused in cleanup mode. This is not a playable build.
+Northline's asset-only Godot package. No playable levels, gameplay, characters, loot, or furniture libraries. Development remains paused pending acceptance.
 
-## Retained assets
+## Scene library
 
-- Seven reusable houses, cottage architectural detail, and eight modular building components. Independent furniture scenes and identified baked furniture/lighting have been stripped; architecture and weathering are retained.
-- Four terrain prefabs: Crossroads, Briar Creek, regional heightfield and baked natural ground. Crossroads countryside adds four outer collision-matched fields and the distant tree belt.
-- Fifteen standalone nature scenes, saved grass/leaf/stone resources, and recovered landscape generators: Briar Creek cell-batched woodland and Crossroads field mosaic/shelterbelts. The background dressing's utility poles and wires are excluded.
-- Required shared materials, textures, shader assets, CC0 material source records, and original Crossroads kit authoring files.
+| Folder | Contents |
+| --- | --- |
+| scenes/houses/ | Seven original houses and one architectural detail scene |
+| scenes/architecture/ | Eight modular building pieces |
+| scenes/terrain/ | Crossroads terrain and countryside, Briar Creek terrain, regional terrain, and original natural ground |
+| scenes/nature/ | Ten core natural props, five additional props in extra/ and imported/, two procedural landscape generators in generators/ |
 
-## Open in Godot
+The 38 scene resources are reusable assets, not playable maps. Open the project in Godot 4.7.2. There is deliberately no main scene. On Windows set GODOT_EXE to your installed executable if it is not on PATH, then run Open Godot Editor.cmd.
 
-Open `project.godot` with the project-pinned engine (4.7.2 in the previous repository workflow). There is intentionally no playable main scene. On Windows, open the project directly or set `GODOT_EXE` to the installed executable before running `Open Godot Editor.cmd`.
+Terrain and environment generators can be instanced independently at matching origins. Crossroads uses the core terrain and countryside together; Briar Creek uses its terrain and the forest generator. Existing height profiles retain historical grading and clearings without old roads or gameplay.
 
-Reusable scenes are in `scenes/terrain/`, `scenes/houses/`, `scenes/nature/`, `scenes/crossroads_kit/`, `scenes/extra_dressing/` and `scenes/crossroads_props/`. The checkpoint house and natural ground are retained at their original paths. For Crossroads, use the core terrain and countryside as complementary pieces; for Briar Creek, use the terrain and forest at matching origins. These are assets and generators, not assembled levels. Existing profiles retain road grading and clearing positions without restoring road meshes or gameplay.
+## Sources and resources
 
-## Validation
+Scripts are grouped into architecture, terrain, environment, and authoring. Shared house materials live in assets/materials/shared/. Original imported model bundles remain at their existing source locations to preserve model UIDs and authoring path assumptions. The architecture kit uses its original GLBs and canonical scanned materials; Godot's extracted duplicate image files were removed and import settings retain original embedded textures uncompressed. Rendering performance and appearance require visual acceptance.
 
-Run `python3 tests/audit_environment.py` to check package boundaries and literal resource references. Run Godot headless editor import, then `godot --headless --path . --script res://tests/smoke_environment.gd` to load and instantiate the reusable scenes. The environment-foundation workflow is intended to perform both checks. Visual inspection is a separate acceptance step.
+The natural authoring generator is independent of the old prop builder. The bake command writes preview scenes into user://natural_authoring_preview rather than overwriting shipped assets. Use Godot with --script res://scripts/authoring/bake_natural_props.gd to regenerate previews. Blender users may run assets/crossroads_props/source/build_nature.py in a fresh Blender process with --background --factory-startup --python; it reconstructs only roots and fungi into ignored authoring_output/nature/ (never run inside an unsaved working scene). The kit's original Blender source remains in assets/crossroads_kit/source/. Mixed legacy authoring code and removed assets remain recoverable from commit 3ce86e9128294303c7a7c2c468f3e4243e462deb.
 
-## Archive and deferred work
+## Acceptance
 
-The full prior project is recoverable at commit `3ce86e9128294303c7a7c2c468f3e4243e462deb`; no history is rewritten. Old gameplay, characters, levels, decor libraries, road layout scenes, and reviews remain excluded. Mixed-purpose historical house/prop/nature authoring scripts are archived in that commit rather than reintroduced without separation. Texture deduplication and folder migration are deferred until actual import succeeds; do not delete imported texture companions without checking model reimport behavior.
+Run python3 tests/audit_environment.py for the static package audit, including GLB headers, embedded texture dependencies, and literal Godot resource paths. The GitHub Actions environment audit imports assets and instantiates all 38 scenes using a real software rendering backend; it also loads binary resources and checks authoring scripts. A successful automated run is necessary but not a substitute for a Godot visual walkthrough and PC performance testing. No history is rewritten.

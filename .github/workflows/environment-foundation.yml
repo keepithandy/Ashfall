@@ -11,13 +11,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Static package audit
-        run: python3 tests/audit_environment.py
+        run: |
+          python3 tests/audit_environment.py
+          python3 -m py_compile assets/crossroads_kit/source/build_crossroads_kit.py assets/crossroads_props/source/build_nature.py
       - name: Install project-pinned Godot
         run: |
           set -euo pipefail
           curl -fL --retry 3 "https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip" -o /tmp/godot.zip
           unzip -q /tmp/godot.zip -d /tmp
           chmod +x /tmp/Godot_v4.7.2-stable_linux.x86_64
+      - name: Install software rendering dependencies
+        run: sudo apt-get update -qq && sudo apt-get install -y xvfb libgl1-mesa-dri
       - name: Import and smoke-test environment assets
         shell: bash
         run: |
@@ -25,5 +29,10 @@ jobs:
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
           "$GODOT" --headless --path . --editor --import 2>&1 | tee /tmp/import.log
           if grep -E 'SCRIPT ERROR:|ERROR:' /tmp/import.log; then exit 1; fi
-          "$GODOT" --headless --path . --script res://tests/smoke_environment.gd 2>&1 | tee /tmp/smoke.log
+          # Use a real rendering backend on a virtual display; the dummy backend emits
+          # null-material diagnostics when releasing otherwise valid scene instances.
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a "$GODOT" --rendering-method gl_compatibility --audio-driver Dummy --path . --script res://tests/smoke_environment.gd 2>&1 | tee /tmp/smoke.log
           if grep -E 'SCRIPT ERROR:|ERROR:' /tmp/smoke.log; then exit 1; fi
+          for file in scripts/authoring/*.gd; do
+            "$GODOT" --headless --path . --check-only --script "res://$file"
+          done

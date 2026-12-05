@@ -4,18 +4,18 @@
 [ext_resource type="Texture2D" path="res://assets/materials/rough_plaster_brick_02/ao.jpg" id="2_n1df0"]
 [ext_resource type="Texture2D" path="res://assets/materials/rough_plaster_brick_02/normal.jpg" id="3_ch4iv"]
 [ext_resource type="Texture2D" path="res://assets/materials/rough_plaster_brick_02/roughness.jpg" id="4_lm44v"]
-[ext_resource type="Texture2D" path="res://assets/props/reclaimed_wood.res" id="5_0cmba"]
+[ext_resource type="Texture2D" path="res://assets/materials/shared/reclaimed_wood.res" id="5_0cmba"]
 [ext_resource type="Texture2D" path="res://assets/materials/wood_peeling_paint_weathered/ao.jpg" id="6_b2nbg"]
 [ext_resource type="Texture2D" path="res://assets/materials/wood_peeling_paint_weathered/normal.jpg" id="7_ndpvf"]
 [ext_resource type="Texture2D" path="res://assets/materials/wood_peeling_paint_weathered/roughness.jpg" id="8_cgpxf"]
-[ext_resource type="Material" path="res://assets/props/iron.tres" id="9_j2b61"]
-[ext_resource type="Material" path="res://assets/props/wood.tres" id="10_j1u4t"]
+[ext_resource type="Material" path="res://assets/materials/shared/iron.tres" id="9_j2b61"]
+[ext_resource type="Material" path="res://assets/materials/shared/wood.tres" id="10_j1u4t"]
 [ext_resource type="Texture2D" path="res://assets/materials/concrete_floor_worn_001/albedo.jpg" id="11_ofwh0"]
 [ext_resource type="Texture2D" path="res://assets/materials/concrete_floor_worn_001/ao.jpg" id="12_hdctk"]
 [ext_resource type="Texture2D" path="res://assets/materials/concrete_floor_worn_001/normal.jpg" id="13_vwxxb"]
 [ext_resource type="Texture2D" path="res://assets/materials/concrete_floor_worn_001/roughness.jpg" id="14_6lvwj"]
 
-[ext_resource type="Script" path="res://scripts/authoring/house_weathering.gd" id="house_weathering"]
+[ext_resource type="Script" path="res://scripts/architecture/house_weathering.gd" id="house_weathering"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jfyx2"]
 albedo_color = Color(0.6313726, 0.59607846, 0.53333336, 1)

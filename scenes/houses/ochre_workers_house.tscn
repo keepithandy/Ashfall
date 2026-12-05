@@ -1,7 +1,7 @@
 [gd_scene format=4]
 
-[ext_resource type="Material" path="res://assets/props/concrete.tres" id="1_ibdov"]
-[ext_resource type="Material" path="res://assets/props/wood.tres" id="2_telhx"]
+[ext_resource type="Material" path="res://assets/materials/shared/concrete.tres" id="1_ibdov"]
+[ext_resource type="Material" path="res://assets/materials/shared/wood.tres" id="2_telhx"]
 [ext_resource type="Texture2D" path="res://assets/materials/rough_plaster_brick_02/albedo.jpg" id="3_u2dtl"]
 [ext_resource type="Texture2D" path="res://assets/materials/rough_plaster_brick_02/ao.jpg" id="4_2xf1k"]
 [ext_resource type="Texture2D" path="res://assets/materials/rough_plaster_brick_02/normal.jpg" id="5_65kxs"]
@@ -10,12 +10,12 @@
 [ext_resource type="Texture2D" path="res://assets/materials/grey_plaster/ao.jpg" id="8_iohsb"]
 [ext_resource type="Texture2D" path="res://assets/materials/grey_plaster/normal.jpg" id="9_h4ycr"]
 [ext_resource type="Texture2D" path="res://assets/materials/grey_plaster/roughness.jpg" id="10_fftlr"]
-[ext_resource type="Texture2D" path="res://assets/props/reclaimed_wood.res" id="11_6llbb"]
+[ext_resource type="Texture2D" path="res://assets/materials/shared/reclaimed_wood.res" id="11_6llbb"]
 [ext_resource type="Texture2D" path="res://assets/materials/wood_peeling_paint_weathered/ao.jpg" id="12_33s1i"]
 [ext_resource type="Texture2D" path="res://assets/materials/wood_peeling_paint_weathered/normal.jpg" id="13_b6os0"]
 [ext_resource type="Texture2D" path="res://assets/materials/wood_peeling_paint_weathered/roughness.jpg" id="14_wnwr4"]
-[ext_resource type="Material" path="res://assets/props/iron.tres" id="15_wv062"]
-[ext_resource type="Script" path="res://scripts/authoring/house_weathering.gd" id="house_weathering"]
+[ext_resource type="Material" path="res://assets/materials/shared/iron.tres" id="15_wv062"]
+[ext_resource type="Script" path="res://scripts/architecture/house_weathering.gd" id="house_weathering"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_3ku4a"]
 size = Vector3(8.3, 0.28, 8.3)

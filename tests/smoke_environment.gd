@@ -8,6 +8,9 @@ func _initialize() -> void:
 
 func _run() -> void:
     _scan("res://scenes")
+    _scan_resources("res://assets")
+    if checked != 38:
+        failures.append("Expected 38 reusable scenes, got " + str(checked))
     print("Environment assets checked: ", checked)
     for failure in failures:
         push_error(failure)
@@ -24,6 +27,7 @@ func _scan(folder: String) -> void:
         if not file.ends_with(".tscn"):
             continue
         var path := folder.path_join(file)
+        print("Checking scene: ", path)
         var packed := load(path) as PackedScene
         if packed == null:
             failures.append("Unable to load: " + path)
@@ -38,3 +42,18 @@ func _scan(folder: String) -> void:
         root.remove_child(instance)
         instance.free()
         checked += 1
+
+func _scan_resources(folder: String) -> void:
+    var dir := DirAccess.open(folder)
+    if dir == null:
+        failures.append("Missing asset directory: " + folder)
+        return
+    for child in dir.get_directories():
+        if child != "source":
+            _scan_resources(folder.path_join(child))
+    for file in dir.get_files():
+        if not file.ends_with(".res"):
+            continue
+        var path := folder.path_join(file)
+        if ResourceLoader.load(path) == null:
+            failures.append("Unable to load binary resource: " + path)

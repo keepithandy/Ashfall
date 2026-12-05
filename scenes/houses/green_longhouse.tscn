@@ -1,7 +1,7 @@
 [gd_scene format=4]
 
-[ext_resource type="Material" path="res://assets/props/concrete.tres" id="1_tjcm4"]
-[ext_resource type="Material" path="res://assets/props/wood.tres" id="2_5l5ql"]
+[ext_resource type="Material" path="res://assets/materials/shared/concrete.tres" id="1_tjcm4"]
+[ext_resource type="Material" path="res://assets/materials/shared/wood.tres" id="2_5l5ql"]
 [ext_resource type="Texture2D" path="res://assets/materials/rough_plaster_brick_02/albedo.jpg" id="3_gu0l7"]
 [ext_resource type="Texture2D" path="res://assets/materials/rough_plaster_brick_02/ao.jpg" id="4_kjudi"]
 [ext_resource type="Texture2D" path="res://assets/materials/rough_plaster_brick_02/normal.jpg" id="5_jhbyb"]
@@ -10,12 +10,12 @@
 [ext_resource type="Texture2D" path="res://assets/materials/grey_plaster/ao.jpg" id="8_0eqo7"]
 [ext_resource type="Texture2D" path="res://assets/materials/grey_plaster/normal.jpg" id="9_suj25"]
 [ext_resource type="Texture2D" path="res://assets/materials/grey_plaster/roughness.jpg" id="10_82kjf"]
-[ext_resource type="Texture2D" path="res://assets/props/reclaimed_wood.res" id="11_73y4u"]
+[ext_resource type="Texture2D" path="res://assets/materials/shared/reclaimed_wood.res" id="11_73y4u"]
 [ext_resource type="Texture2D" path="res://assets/materials/wood_peeling_paint_weathered/ao.jpg" id="12_g8r55"]
 [ext_resource type="Texture2D" path="res://assets/materials/wood_peeling_paint_weathered/normal.jpg" id="13_wowqt"]
 [ext_resource type="Texture2D" path="res://assets/materials/wood_peeling_paint_weathered/roughness.jpg" id="14_i88so"]
-[ext_resource type="Material" path="res://assets/props/iron.tres" id="15_e77ch"]
-[ext_resource type="Script" path="res://scripts/authoring/house_weathering.gd" id="house_weathering"]
+[ext_resource type="Material" path="res://assets/materials/shared/iron.tres" id="15_e77ch"]
+[ext_resource type="Script" path="res://scripts/architecture/house_weathering.gd" id="house_weathering"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_xg18e"]
 size = Vector3(12.3, 0.28, 7.3)

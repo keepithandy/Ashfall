@@ -8,6 +8,7 @@ const CONCRETE = preload("res://assets/materials/shared/concrete.tres")
 const IRON = preload("res://assets/materials/shared/iron.tres")
 const BARK = preload("res://assets/materials/crossroads_bark.tres")
 const CORRUGATED = preload("res://assets/materials/rusty_corrugated_iron/albedo.jpg")
+const POLE_Z: Array[float] = [190.0,160.0,125.0,107.0,76.0,57.0,20.0,-3.0,-43.0,-59.0,-96.0,-113.0,-148.0,-184.0]
 var land = PROFILE.new()
 var poles := 0
 var wire_spans := 0
@@ -174,7 +175,7 @@ func _cable(st: SurfaceTool,a: Vector3,b: Vector3,sag: float,radius: float) -> v
 func _powerline(parent: Node3D) -> void:
     var root := _node(parent,"WestRoadPowerline",Vector3.ZERO)
     var tips: Array[Vector3] = []
-    var zs: Array[float] = [190.0,160.0,125.0,107.0,76.0,57.0,20.0,-3.0,-43.0,-59.0,-96.0,-113.0,-148.0,-184.0]
+    var zs := POLE_Z
     for i in range(zs.size()):
         var z := zs[i]
         var at := Vector2(land.main_road_x(z)-8.5,z)
@@ -301,6 +302,8 @@ func _arrival_landmarks(parent: Node3D) -> void:
             var h := 2.35 if dz<0.0 else 2.48
             _box(stop,"SquareSteelPost",Vector3(x,h*0.5+0.10,dz),Vector3(0.075,h,0.075),steel)
             _collision(stop,"ShelterPostCollision",Vector3(x,h*0.5+0.10,dz),Vector3(0.09,h,0.09))
+    for dz in [-0.67,0.67]:
+        _box(stop,"RoofSupport",Vector3(0,2.58+float(dz)*0.075-0.065,dz),Vector3(3.0,0.12,0.075),steel)
     for y in [0.64,1.25,1.88]:
         _box(stop,"BackFrame",Vector3(0,float(y),-0.66),Vector3(2.88,0.055,0.055),steel)
     for i in range(13):
@@ -472,3 +475,40 @@ func _properties(parent: Node3D) -> void:
             "well": _well(root,_yard(site,8.3,-9.0))
             "laundry": _laundry(root,_yard(site,9.2,-8.6))
             "workyard","equipment": _wheelbarrow(root,_yard(site,7.7,9.2))
+
+
+static func blocks_planting(profile,at: Vector2) -> bool:
+    # Reserve only actual service footprints and narrow maintenance margins.
+    if at.y>-195.0 and at.y<196.0:
+        var road_offset: float = absf(at.x-profile.main_road_x(at.y))
+        if road_offset>5.2 and road_offset<6.20:
+            return true
+        for z in POLE_Z:
+            if absf(at.y-z)<0.70 and absf(at.x-(profile.main_road_x(z)-8.5))<0.70:
+                return true
+    if at.distance_to(Vector2(profile.main_road_x(182.0)+8.0,182.0))<1.20:
+        return true
+    if at.distance_to(Vector2(profile.main_road_x(158.0)+10.8,158.0))<2.05:
+        return true
+    for i in range(PROFILE.HOMES.size()):
+        var site: Dictionary = PROFILE.HOMES[i]
+        var center := Vector2(float(site["x"]),float(site["z"]))
+        if at.distance_to(center)>25.0:
+            continue
+        var side := float(site["side"])
+        var front: float = profile.main_road_x(center.y)+side*(14.0+float(i%3)*0.6)
+        var gate: Vector2 = profile.door_approach(site)
+        if at.distance_to(Vector2(front-side*0.68,gate.y+3.10))<0.48:
+            return true
+        var purpose := str(site["garden"])
+        if purpose in ["small-vegetable","vegetable","garden","chicken-yard"] and at.distance_to(center+Vector2(side*7.3,-8.8))<0.55:
+            return true
+        if purpose in ["orchard","laundry","garden"] and at.distance_to(center+Vector2(-side*7.8,8.5))<1.15:
+            return true
+        if purpose=="well" and at.distance_to(center+Vector2(side*8.3,-9.0))<0.98:
+            return true
+        if purpose=="laundry" and at.distance_to(center+Vector2(side*9.2,-8.6))<1.9:
+            return true
+        if purpose in ["workyard","equipment"] and at.distance_to(center+Vector2(side*7.7,9.2))<1.20:
+            return true
+    return false

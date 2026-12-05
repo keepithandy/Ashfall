@@ -78,6 +78,22 @@ func _run() -> void:
         push_error("Residential identity generation incomplete")
         quit(1)
         return
+    var services := current_scene.get_node_or_null("VillageInfrastructure")
+    if services==null:
+        push_error("Village services node missing")
+        quit(1)
+        return
+    var expected := {"poles":14,"wire_spans":13,"mailboxes":12,"benches":4,"barrels":4,"wells":1,"clotheslines":1,"wheelbarrows":2,"shelters":1,"signs":1}
+    for key in expected:
+        if int(services.get(key))!=int(expected[key]):
+            push_error("Incomplete village infrastructure: "+str(key))
+            quit(1)
+            return
+    if int(services.get("drains"))<90:
+        push_error("Incomplete roadside runoff")
+        quit(1)
+        return
+    print("CROSSROADS_SERVICES_RECEIPT: ",expected," drainage_segments=",services.get("drains"))
     if not output.is_empty():
         var photo := Camera3D.new()
         photo.fov = 70.0
@@ -90,7 +106,11 @@ func _run() -> void:
             ["05-garden",Vector2(40.5,128.6),Vector2(37.8,131.2),0.6],
             ["06-firewood",Vector2(-45.0,79.0),Vector2(-42.0,82.0),0.5],
             ["07-orchard",Vector2(39.0,61.0),Vector2(42.0,59.4),3.5],
-            ["08-road-and-verge",Vector2(5.1,157.0),Vector2(0.0,127.0),1.25]
+            ["08-road-and-verge",Vector2(5.1,157.0),Vector2(0.0,127.0),1.25],
+            ["11-village-shelter",Vector2(2.0,161.0),Vector2(8.4,158.0),1.30],
+            ["12-powerline",Vector2(-5.0,185.0),Vector2(-11.0,159.0),5.2],
+            ["13-well",Vector2(39.0,3.5),Vector2(40.3,0.0),0.9],
+            ["14-wheelbarrow",Vector2(-42.0,46.0),Vector2(-39.7,49.2),0.5]
         ]
         for view in views:
             var eye: Vector2 = view[1]

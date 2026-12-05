@@ -60,8 +60,9 @@ for model in sorted((ROOT / "assets/crossroads_kit").glob("*.glb")):
 for duplicate in (ROOT / "assets/crossroads_kit").iterdir():
     if duplicate.name.endswith((".jpg", ".png", ".jpg.import", ".png.import")):
         errors.append(f"Extracted kit texture must not be committed: {duplicate.name}")
-if re.search(r"^run/main_scene\s*=", (ROOT / "project.godot").read_text(), re.M):
-    errors.append("Asset-only package must not declare a playable main scene")
+project = (ROOT / "project.godot").read_text()
+if 'run/main_scene="res://scenes/levels/crossroads.tscn"' not in project.splitlines():
+    errors.append("Crossroads must be the configured main scene")
 if errors:
     print("\n".join(errors), file=sys.stderr)
     raise SystemExit(1)

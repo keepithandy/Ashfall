@@ -1,0 +1,161 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/crossroads_scene.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/levels/exploration_player.gd" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/terrain/crossroads_terrain.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/terrain/crossroads_countryside.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/nature/generators/crossroads_background_dressing.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/houses/white_garden_house.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/houses/green_longhouse.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/houses/ochre_workers_house.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/houses/blue_sill_crossroads.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://scenes/houses/lane_brick_crossroads.tscn" id="10"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
+sky_top_color = Color(0.29, 0.35, 0.40, 1)
+sky_horizon_color = Color(0.59, 0.62, 0.62, 1)
+ground_bottom_color = Color(0.22, 0.24, 0.22, 1)
+ground_horizon_color = Color(0.56, 0.59, 0.58, 1)
+sun_angle_max = 8.0
+sun_curve = 0.25
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMaterial")
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.63, 0.69, 0.72, 1)
+ambient_light_energy = 0.62
+reflected_light_source = 2
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.52, 0.57, 0.59, 1)
+fog_density = 0.0024
+fog_sky_affect = 0.65
+
+[sub_resource type="CapsuleShape3D" id="PlayerCapsule"]
+radius = 0.32
+height = 1.78
+
+[node name="Crossroads" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Atmosphere" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")
+
+[node name="OvercastDaylight" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-48, -36, 0)
+light_color = Color(0.86, 0.87, 0.82, 1)
+light_energy = 0.82
+shadow_enabled = true
+directional_shadow_max_distance = 100.0
+
+[node name="Terrain" parent="." instance=ExtResource("3")]
+
+[node name="Countryside" parent="." instance=ExtResource("4")]
+
+[node name="DistantLandscape" parent="." instance=ExtResource("5")]
+
+[node name="Houses" type="Node3D" parent="."]
+
+[node name="SouthWhiteYard" parent="Houses" instance=ExtResource("6")]
+position = Vector3(-31, 0, 143)
+rotation = Vector3(0, 1.57, 0)
+
+[node name="BlueSillSouth" parent="Houses" instance=ExtResource("9")]
+position = Vector3(30, 0, 122)
+rotation = Vector3(0, -1.57, 0)
+
+[node name="LonghouseNorthGarden" parent="Houses" instance=ExtResource("7")]
+position = Vector3(-33, 0, 92)
+rotation = Vector3(0, 1.53, 0)
+
+[node name="OchreOrchard" parent="Houses" instance=ExtResource("8")]
+position = Vector3(31, 0, 66)
+rotation = Vector3(0, -1.61, 0)
+
+[node name="BrickAndLeanTo" parent="Houses" instance=ExtResource("10")]
+position = Vector3(-32, 0, 40)
+rotation = Vector3(0, 1.62, 0)
+
+[node name="GreenWellsYard" parent="Houses" instance=ExtResource("7")]
+position = Vector3(32, 0, 9)
+rotation = Vector3(0, -1.52, 0)
+
+[node name="WornWhiteHouse" parent="Houses" instance=ExtResource("6")]
+position = Vector3(-30, 0, -16)
+rotation = Vector3(0, 1.48, 0)
+
+[node name="BluePorchNorth" parent="Houses" instance=ExtResource("9")]
+position = Vector3(31, 0, -47)
+rotation = Vector3(0, -1.64, 0)
+
+[node name="OchreCollapsedFence" parent="Houses" instance=ExtResource("8")]
+position = Vector3(-32, 0, -73)
+rotation = Vector3(0, 1.55, 0)
+
+[node name="TheOldBrick" parent="Houses" instance=ExtResource("10")]
+position = Vector3(30, 0, -105)
+rotation = Vector3(0, -1.5, 0)
+
+[node name="LastGreenCottage" parent="Houses" instance=ExtResource("7")]
+position = Vector3(-33, 0, -130)
+rotation = Vector3(0, 1.63, 0)
+
+[node name="NorthernWhiteResidence" parent="Houses" instance=ExtResource("6")]
+position = Vector3(32, 0, -160)
+rotation = Vector3(0, -1.53, 0)
+
+[node name="Roads" type="Node3D" parent="."]
+
+[node name="LocalNature" type="Node3D" parent="."]
+
+[node name="Player" type="CharacterBody3D" parent="."]
+position = Vector3(0, 2, 173)
+collision_layer = 2
+collision_mask = 1
+floor_snap_length = 0.4
+floor_max_angle = 0.9
+script = ExtResource("2")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
+position = Vector3(0, 0.89, 0)
+shape = SubResource("PlayerCapsule")
+
+[node name="Head" type="Node3D" parent="Player"]
+position = Vector3(0, 1.66, 0)
+
+[node name="Camera3D" type="Camera3D" parent="Player/Head"]
+current = true
+fov = 78.0
+near = 0.08
+far = 690.0
+
+[node name="Interface" type="CanvasLayer" parent="."]
+
+[node name="Location" type="Label" parent="Interface"]
+offset_left = 24.0
+offset_top = 22.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.87, 0.88, 0.84, 0.94)
+theme_override_colors/font_shadow_color = Color(0.03, 0.04, 0.04, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 21
+text = "ASHFALL   /   CROSSROADS"
+
+[node name="Controls" type="Label" parent="Interface"]
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -45.0
+offset_right = 800.0
+offset_bottom = -18.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.82, 0.84, 0.8, 0.90)
+theme_override_colors/font_shadow_color = Color(0.03, 0.04, 0.04, 0.9)
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 14
+text = "WASD  Move     SHIFT  Sprint     Mouse  Look     ESC  Release mouse     R  Return to arrival"

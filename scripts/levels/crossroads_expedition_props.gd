@@ -10,6 +10,8 @@ var land = PROFILE.new()
 var caches: Dictionary = {}
 var lids: Dictionary = {}
 var labels: Dictionary = {}
+var stock_visuals: Dictionary = {}
+var item_visual_count := 0
 var board: StaticBody3D
 var wood: StandardMaterial3D
 var metal: StandardMaterial3D
@@ -117,6 +119,7 @@ func _cache(parent: Node3D,spec: Dictionary) -> void:
     _box(body,"StockLabelPlate",Vector3(0,h*0.73,d*0.5+0.015),Vector3(w*0.52,0.055,0.005),paper)
     var words := "RECORDS" if style=="records" else ("TOOLS" if id=="workshop_tools" else "SUPPLIES")
     labels[id] = _label(body,words,Vector3(0,h*0.73,d*0.5+0.02),0.0008)
+    _stock_visuals(body,id,size)
     caches[id] = body
     lids[id] = lid
     spawned += 1
@@ -157,9 +160,103 @@ func sync(ledger: STATE) -> void:
         var opened := ledger.phase==STATE.Phase.ACTIVE and ledger.searched.has(id)
         var lid := lids[id] as Node3D
         lid.rotation.x = -1.70 if opened else 0.0
+        var items: Dictionary = stock_visuals[id]
+        var remaining: Dictionary = ledger.remaining.get(id,{})
+        for item_id in items:
+            var units: Array = items[item_id]
+            for i in range(units.size()):
+                var visual := units[i] as Node3D
+                visual.visible = opened and i<int(remaining.get(item_id,0))
         var label := labels[id] as Label3D
         if opened:
             var stock: Dictionary = ledger.remaining.get(id,{})
             label.text = "EMPTY" if stock.is_empty() else "SEARCHED"
         else:
             label.text = "RECORDS" if id=="utility_records" else ("TOOLS" if id=="workshop_tools" else "SUPPLIES")
+
+func _cylinder(root: Node3D,label: String,at: Vector3,rad: float,height: float,mat: Material) -> MeshInstance3D:
+    var cylinder := CylinderMesh.new()
+    cylinder.top_radius = rad
+    cylinder.bottom_radius = rad
+    cylinder.height = height
+    cylinder.radial_segments = 16
+    cylinder.rings = 1
+    var visual := MeshInstance3D.new()
+    visual.name = label
+    visual.mesh = cylinder
+    visual.material_override = mat
+    visual.position = at
+    root.add_child(visual)
+    return visual
+
+func _stock_visuals(body: StaticBody3D,source: String,size: Vector3) -> void:
+    var items: Dictionary = {}
+    var index := 0
+    var stock: Dictionary = STATE.SOURCES[source]
+    for item_id in stock:
+        var units: Array[Node3D] = []
+        for i in range(int(stock[item_id])):
+            var unit := Node3D.new()
+            unit.name = str(item_id)+"_"+str(i+1)
+            unit.position = Vector3(-size.x*0.30+float(index%3)*size.x*0.30,0.036,-size.z*0.22+float(floori(float(index)/3.0))*size.z*0.44)
+            body.add_child(unit)
+            var hue := _mat(Color(0.46,0.48,0.31),0.75)
+            match str(item_id):
+                "food_tin":
+                    _cylinder(unit,"Tin",Vector3(0,0.045,0),0.037,0.090,hue)
+                    _cylinder(unit,"TopSeam",Vector3(0,0.090,0),0.040,0.009,edge)
+                    _cylinder(unit,"BottomSeam",Vector3(0,0.005,0),0.040,0.009,edge)
+                    _box(unit,"Label",Vector3(0,0.045,0.038),Vector3(0.045,0.04,0.003),paper)
+                "water":
+                    var water_glass := _mat(Color(0.25,0.37,0.32),0.38)
+                    _cylinder(unit,"Bottle",Vector3(0,0.062,0),0.031,0.124,water_glass)
+                    _cylinder(unit,"Neck",Vector3(0,0.142,0),0.015,0.037,water_glass)
+                    _cylinder(unit,"Cap",Vector3(0,0.165,0),0.019,0.012,edge)
+                "bandage":
+                    _box(unit,"FoldedDressing",Vector3(0,0.026,0),Vector3(0.090,0.052,0.066),paper)
+                    _box(unit,"WrapBand",Vector3(0,0.026,0),Vector3(0.032,0.055,0.069),hue)
+                "service_records":
+                    unit.position.x = 0.0
+                    unit.position.z = 0.0
+                    _box(unit,"PaperStack",Vector3(0,0.030,0),Vector3(0.28,0.060,0.19),paper)
+                    _box(unit,"BoundFolder",Vector3(0,0.065,0),Vector3(0.30,0.012,0.21),wood)
+                    _box(unit,"RedSeal",Vector3(0,0.074,0.045),Vector3(0.035,0.007,0.035),_mat(Color(0.46,0.18,0.13)))
+                    var title := _label(unit,"SERVICE RECORDS",Vector3(0,0.074,-0.025),0.0007)
+                    title.rotation.x = -PI*0.5
+                "wire_coil":
+                    var ring := TorusMesh.new()
+                    ring.inner_radius = 0.018
+                    ring.outer_radius = 0.056
+                    ring.rings = 24
+                    ring.ring_segments = 10
+                    var cable := MeshInstance3D.new()
+                    cable.mesh = ring
+                    cable.material_override = lining
+                    cable.position.y = 0.025
+                    unit.add_child(cable)
+                    _box(unit,"CableTie",Vector3(0,0.035,0.039),Vector3(0.017,0.041,0.040),paper)
+                "seed_sack":
+                    var sack := CapsuleMesh.new()
+                    sack.radius = 0.048
+                    sack.height = 0.138
+                    sack.radial_segments = 16
+                    sack.rings = 6
+                    var bag := MeshInstance3D.new()
+                    bag.mesh = sack
+                    bag.material_override = paper
+                    bag.position.y = 0.069
+                    unit.add_child(bag)
+                    _cylinder(unit,"Tie",Vector3(0,0.125,0),0.022,0.008,edge)
+                "tool_kit":
+                    _box(unit,"ToolBox",Vector3(0,0.035,0),Vector3(0.125,0.070,0.096),hue)
+                    _box(unit,"LidSeam",Vector3(0,0.071,0),Vector3(0.127,0.008,0.098),edge)
+                    _box(unit,"CarryHandle",Vector3(0,0.086,0),Vector3(0.052,0.012,0.025),edge)
+                "spare_parts":
+                    _box(unit,"WrappedParts",Vector3(0,0.032,0),Vector3(0.112,0.064,0.084),paper)
+                    _box(unit,"BindingTape",Vector3(0,0.033,0),Vector3(0.025,0.067,0.087),edge)
+            unit.visible = false
+            units.append(unit)
+            index += 1
+            item_visual_count += 1
+        items[item_id] = units
+    stock_visuals[source] = items

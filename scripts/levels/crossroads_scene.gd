@@ -28,10 +28,7 @@ func _ready() -> void:
     _ground_houses()
     if Engine.is_editor_hint() and DisplayServer.get_name() == "headless":
         return
-    if not $Roads.has_node("VillageRoad"):
-        _build_routes()
-    if not $LocalNature.has_node("TreeStands"):
-        _build_nature()
+    var start_ms := Time.get_ticks_msec()
     var z := 174.0
     var x: float = land.main_road_x(z)
     var arrival := Vector3(x, land.surface_height_at(x, z) + 0.08, z)
@@ -39,6 +36,14 @@ func _ready() -> void:
         $Player.position = arrival
     else:
         $Player.set_arrival(arrival, 0.0)
+        $Player.get_node("Head/Camera3D").make_current()
+        print("ASHFALL_STARTUP: arrival camera ready at ",arrival)
+    if not $Roads.has_node("VillageRoad"):
+        _build_routes()
+    if not $LocalNature.has_node("TreeStands"):
+        _build_nature()
+    if not Engine.is_editor_hint():
+        print("ASHFALL_STARTUP: routes and vegetation built in ",Time.get_ticks_msec()-start_ms," ms")
 
 func _ground_houses() -> void:
     for site in PROFILE.HOMES:

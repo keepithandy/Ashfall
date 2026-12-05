@@ -39,14 +39,25 @@ func rebuild() -> void:
     normals.resize(count)
     uv.resize(count)
     colors.resize(count)
+    # Sample a one-cell border once. The old loop recalculated every shared
+    # height up to five times while constructing the same mesh.
+    var sample_stride := columns + 3
+    var samples := PackedFloat64Array()
+    samples.resize(sample_stride * (rows + 3))
+    for sample_row in range(rows + 3):
+        var sample_z := -depth * 0.5 + float(sample_row - 1) * dz
+        for sample_col in range(columns + 3):
+            var sample_x := -width * 0.5 + float(sample_col - 1) * dx
+            samples[sample_row * sample_stride + sample_col] = terrain.height_at(sample_x,sample_z)
     for row in range(rows + 1):
         var z := -depth * 0.5 + float(row) * dz
         for col in range(columns + 1):
             var x := -width * 0.5 + float(col) * dx
             var index := row * stride + col
-            var y := terrain.height_at(x, z)
-            var grad_x := (terrain.height_at(x + dx, z) - terrain.height_at(x - dx, z)) / (2.0 * dx)
-            var grad_z := (terrain.height_at(x, z + dz) - terrain.height_at(x, z - dz)) / (2.0 * dz)
+            var sample := (row + 1) * sample_stride + col + 1
+            var y := samples[sample]
+            var grad_x := (samples[sample+1] - samples[sample-1]) / (2.0 * dx)
+            var grad_z := (samples[sample+sample_stride] - samples[sample-sample_stride]) / (2.0 * dz)
             vertices[index] = Vector3(x, y, z)
             normals[index] = Vector3(-grad_x, 1.0, -grad_z).normalized()
             uv[index] = Vector2(x / 8.0, z / 8.0)

@@ -61,8 +61,10 @@ for duplicate in (ROOT / "assets/crossroads_kit").iterdir():
     if duplicate.name.endswith((".jpg", ".png", ".jpg.import", ".png.import")):
         errors.append(f"Extracted kit texture must not be committed: {duplicate.name}")
 project = (ROOT / "project.godot").read_text()
-if 'run/main_scene="res://scenes/levels/crossroads.tscn"' not in project.splitlines():
-    errors.append("Crossroads must be the configured main scene")
+if 'run/main_scene="res://scenes/levels/ashfall_startup.tscn"' not in project.splitlines():
+    errors.append("Ashfall startup must be the configured main scene")
+if 'renderer/rendering_method="gl_compatibility"' not in project.splitlines():
+    errors.append("Default renderer must match the Compatibility acceptance path")
 if errors:
     print("\n".join(errors), file=sys.stderr)
     raise SystemExit(1)

@@ -2,6 +2,7 @@
 extends Node3D
 ## Scene composition only: existing assets, terrain-matched routes and seeded vegetation.
 const VEGETATION_STYLE = preload("res://scripts/levels/crossroads_vegetation_style.gd")
+const SERVICES = preload("res://scripts/levels/crossroads_village_services.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const ROAD_ALBEDO = preload("res://assets/materials/concrete_floor_worn_001/albedo.jpg")
 const ROAD_NORMAL = preload("res://assets/materials/concrete_floor_worn_001/normal.jpg")
@@ -135,6 +136,8 @@ func _side(points: Array[Vector2], i: int) -> Vector2:
     return right if joined.is_zero_approx() else joined * minf(1.3, 1.0 / maxf(0.7, joined.dot(right)))
 
 func _clear(x: float, z: float, margin: float) -> bool:
+    if SERVICES.blocks_planting(land,Vector2(x,z)):
+        return false
     if land.is_thoroughfare(x, z, margin):
         return false
     for site in PROFILE.HOMES:

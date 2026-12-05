@@ -90,7 +90,16 @@ func _read(path: String) -> Dictionary:
     var candidate: Variant = inner.data
     if not _valid(candidate):
         return {}
-    return candidate
+    # JSON numbers may deserialize as floats. Canonicalize validated counters
+    # so equality and stale-writer detection use exactly one representation.
+    var normalized: Dictionary = candidate
+    for key in ["version","revision","started","completed","abandoned","last_run"]:
+        normalized[key] = int(normalized[key])
+    for field in ["stash","last_report"]:
+        var counts: Dictionary = normalized[field]
+        for id in counts:
+            counts[id] = int(counts[id])
+    return normalized
 
 func open_profile(path: String="user://crossroads_progress_v1",memory_only: bool=false) -> bool:
     prefix = path

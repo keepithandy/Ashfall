@@ -382,6 +382,9 @@ func _inspect_expedition(level: Node3D,player: CharacterBody3D) -> void:
         return
     var ledger = controller.get("ledger")
     var props = controller.get("props")
+    var progress_store = controller.get("profile")
+    var field_condition = controller.get("condition")
+    require(progress_store.usable and progress_store.ephemeral,"Smoke test must use isolated recovery state")
     require(int(props.get("spawned"))==6 and int(props.get("item_visual_count"))==20,"Expedition props missing")
     var board := props.get("board") as StaticBody3D
     if board==null:
@@ -451,6 +454,9 @@ func _inspect_expedition(level: Node3D,player: CharacterBody3D) -> void:
             await _settle(ceili(EXPEDITION_SITES.EXTRACT_SECONDS*60.0)+10)
             require(ledger.phase==EXPEDITION_STATE.Phase.EXTRACTED,"Valid timed extraction did not complete")
             require(ledger.recovered_grams==1350 and int(controller.get("successful_extractions"))==1,"Extraction report mismatch")
+            require(int(progress_store.data["completed"])==1 and int(progress_store.data["stash"].get("food_tin",0))==1,"Recovery was not settled into stash")
+            require(not progress_store.data["stash"].has(EXPEDITION_STATE.OBJECTIVE),"Objective entered reusable stash")
+            require(int(controller.get("recovery_commits"))==1,"Expected exactly one recovery commit")
             await _capture("expedition-extracted")
             if not str(controller.get("open_view")).is_empty():
                 controller.call("_close")
@@ -458,9 +464,25 @@ func _inspect_expedition(level: Node3D,player: CharacterBody3D) -> void:
     await _aim_expedition(player,eye_at,board_center)
     if await _request_expedition(controller,"field_board"):
         if str(controller.get("open_view"))=="briefing":
+            controller.call("_show_history")
+            require(str(controller.get("open_view"))=="history","Saved recovery report unavailable")
+            controller.call("_show_briefing")
+            controller.call("_show_stash")
+            require(str(controller.get("open_view"))=="stash","Recovery stash panel did not open")
+            controller.call("_select_loadout","food_tin",1)
+            await _capture("expedition-loadout")
+            controller.call("_show_briefing")
             controller.call("_accept")
+            require(int(ledger.pack.get("food_tin",0))==1 and not progress_store.data["stash"].has("food_tin"),"Selected loadout not transferred exactly once")
+            field_condition.advance(100.0,false)
+            controller.call("_open","pack")
+            controller.call("_use","food_tin")
+            require(not ledger.pack.has("food_tin") and is_equal_approx(field_condition.energy,100.0),"Pack consumable use failed")
+            controller.call("_close")
             player.call("reset_arrival")
             await _settle(2)
             require(ledger.phase==EXPEDITION_STATE.Phase.ABANDONED and ledger.pack.is_empty(),"Arrival reset did not abandon new run")
+            require(int(progress_store.data["abandoned"])==1 and int(progress_store.data["completed"])==1 and not bool(progress_store.data["active"]),"Abandonment did not preserve completed recovery")
+            require(progress_store.data["stash"].is_empty(),"Abandonment restored expended loadout")
     camera.rotation = old_camera_rotation
     print("CROSSROADS_EXPEDITION_WALKTHROUGH: phase=",ledger.phase," extractions=",controller.get("successful_extractions")," interactions=",controller.get("interaction_checks"))

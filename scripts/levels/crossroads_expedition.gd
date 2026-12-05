@@ -337,6 +337,8 @@ func _render_panel() -> void:
         rows.remove_child(child)
         child.queue_free()
     footer.text = ledger.last_message
+    if not profile.usable:
+        footer.text = profile.message
     if open_view=="briefing":
         heading.text = "Operation 01  /  Service records"
         description.text = "Recover the sealed service records from the Village Utility Station north of the repair workshop. Return here, to the South Road field board, to extract. Search other supply cases if desired; your pack holds 8 kg."

@@ -2,6 +2,7 @@
 extends Node3D
 ## Authored Crossroads village infrastructure. Positions use the same height
 ## field and plot schedule as the roads and homesteads. No shared asset edits.
+const DESTINATIONS = preload("res://scripts/levels/crossroads_destinations.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const WOOD = preload("res://assets/materials/shared/wood.tres")
 const CONCRETE = preload("res://assets/materials/shared/concrete.tres")
@@ -227,6 +228,12 @@ func _drainage(parent: Node3D) -> void:
                 if float(site["side"])==float(side) and absf(land.door_approach(site).y-(z+2.5))<5.8:
                     clear = false
                     break
+            if clear and float(side)>0.0:
+                for destination in DESTINATIONS.SITES:
+                    var center: Vector2 = destination["center"]
+                    if center.x>0.0 and absf(center.y-(z+2.5))<5.8:
+                        clear = false
+                        break
             if not clear:
                 continue
             for k in range(5):

@@ -179,6 +179,7 @@ func _destination(site: Dictionary) -> void:
     for side in [-1.0,1.0]:
         _box(root,"DoorJamb",Vector3(float(side)*(opening*0.5+0.045),entry_height*0.5,front+0.13),Vector3(0.09,entry_height,0.12),dark)
     _roof(root,size,height)
+    _architectural_finish(root,half,height,purpose)
     _approach(root,site)
     match purpose:
         "VillageGeneralStore": _shop(root,half)
@@ -438,7 +439,7 @@ func _section_shell(root: Node3D,label: String,sections: Array,mat: Material) ->
         st.begin(Mesh.PRIMITIVE_TRIANGLES)
         st.set_material(coat)
         var ring: Array = rings[index]
-        var center := (ring[0]+ring[4])*0.5
+        var center: Vector3 = (ring[0]+ring[4])*0.5
         for j in range(8):
             var k := (j+1)%8
             for vertex in [center,ring[j],ring[k]]:
@@ -607,6 +608,25 @@ func _utility(root: Node3D,half: Vector2) -> void:
                     _tube(root,"FencePicket",p+Vector3.UP*0.20,p+Vector3.UP*1.61,0.010,0.010,steel,8)
                 _collision_envelope(root,(foot+next_foot)*0.5+Vector3.UP*0.90,Vector3(0.07,1.7,2.0))
 
+    # Close the rear of the utility enclosure with grade-following panels.
+    for panel in range(5):
+        var left := Vector3(-5.0+float(panel)*2.0,0,-5.0)
+        var right := left+Vector3.RIGHT*2.0
+        var world_left := root.to_global(left)
+        var world_right := root.to_global(right)
+        world_left.y = _ground(Vector2(world_left.x,world_left.z))
+        world_right.y = _ground(Vector2(world_right.x,world_right.z))
+        var start := root.to_local(world_left)
+        var finish := root.to_local(world_right)
+        for rail_y in [0.24,1.58]:
+            _tube(root,"RearFenceRail",start+Vector3.UP*float(rail_y),finish+Vector3.UP*float(rail_y),0.022,0.022,steel)
+        for picket in range(1,8):
+            var p := start.lerp(finish,float(picket)/8.0)
+            _tube(root,"RearFencePicket",p+Vector3.UP*0.20,p+Vector3.UP*1.61,0.010,0.010,steel,8)
+        if panel>0:
+            _tube(root,"RearFencePost",start,start+Vector3.UP*1.70,0.045,0.045,steel)
+        _collision_envelope(root,(start+finish)*0.5+Vector3.UP*0.9,Vector3(2.0,1.70,0.07))
+
 func _shed(root: Node3D,half: Vector2) -> void:
     _box(root,"EquipmentSign",Vector3(0,3.20,half.y+0.05),Vector3(2.7,0.20,0.05),paper)
     _label(root,"EQUIPMENT",Vector3(0,3.20,half.y+0.082),0.0028)
@@ -630,3 +650,33 @@ func _shed(root: Node3D,half: Vector2) -> void:
         equipment_racks += 1
     _crate(root,Vector3(-2.74,0,1.35),Vector3(0.84,0.49,0.72),true)
     _crate(root,Vector3(2.74,0,1.35),Vector3(0.84,0.49,0.72),true)
+
+func _architectural_finish(root: Node3D,half: Vector2,height: float,purpose: String) -> void:
+    # Distinct exterior details keep the five buildings from reading as clones.
+    var front := half.y+0.03
+    for side in [-1.0,1.0]:
+        var s := float(side)
+        _box(root,"FoundationEdge",Vector3(s*(half.x-0.07),0.19,0),Vector3(0.08,0.38,half.y*2.0),concrete)
+        _box(root,"ExteriorCornerTrim",Vector3(s*(half.x-0.10),height*0.5,front),Vector3(0.16,height,0.10),dark if purpose in ["AgriculturalDepot","FarmEquipmentShed"] else concrete)
+        _tube(root,"RainGutter",Vector3(s*(half.x+0.25),height-0.03,-half.y-0.30),Vector3(s*(half.x+0.25),height-0.03,half.y+0.30),0.065,0.065,steel)
+        _tube(root,"Downpipe",Vector3(s*(half.x+0.20),0.25,-half.y+0.28),Vector3(s*(half.x+0.20),height-0.06,-half.y+0.28),0.045,0.045,steel)
+    if purpose=="VillageGeneralStore":
+        _box(root,"ShopAwning",Vector3(0,2.66,front+0.48),Vector3(half.x*1.8,0.08,0.99),roof,false,Vector3(0.10,0,0))
+        for x in [-half.x+0.35,half.x-0.35]:
+            _tube(root,"AwningBrace",Vector3(x,2.36,front),Vector3(x,2.62,front+0.88),0.023,0.023,steel)
+    elif purpose=="MotorRepairWorkshop":
+        for x in [-4.10,4.10]:
+            _box(root,"HighVentFrame",Vector3(x,height-0.61,front),Vector3(1.16,0.50,0.07),dark)
+            for i in range(5):
+                _box(root,"VentBlade",Vector3(x,height-0.80+float(i)*0.09,front+0.055),Vector3(1.02,0.045,0.09),steel,false,Vector3(0.30,0,0))
+    elif purpose=="VillageUtilityStation":
+        _box(root,"RaisedMasonryPlinth",Vector3(0,0.16,-half.y+0.08),Vector3(half.x*2.0,0.32,0.08),concrete)
+        for x in [-1.92,1.92]:
+            _box(root,"WeatherproofVentFrame",Vector3(x,1.9,front),Vector3(0.88,0.72,0.07),steel)
+            for i in range(7):
+                _box(root,"VentLouvre",Vector3(x,1.62+float(i)*0.09,front+0.05),Vector3(0.75,0.052,0.08),dark,false,Vector3(0.30,0,0))
+    else:
+        for side in [-1.0,1.0]:
+            for i in range(7):
+                var z := -half.y+0.25+float(i)*(2.0*half.y-0.5)/6.0
+                _box(root,"SideWallBatten",Vector3(float(side)*(half.x+0.02),height*0.5,z),Vector3(0.065,height,0.07),dark)

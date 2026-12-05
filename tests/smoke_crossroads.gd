@@ -288,11 +288,15 @@ func _inspect_destinations(level: Node3D,player: CharacterBody3D) -> void:
     require(destinations!=null,"Missing village destinations")
     if destinations==null:
         return
-    require(int(destinations.get("buildings"))==2,"Expected two village destinations")
-    require(int(destinations.get("entrances"))==2,"Expected two village entrances")
-    require(int(destinations.get("shelving_units"))==5,"Expected five stock shelving units")
-    require(int(destinations.get("stock_crates"))==14,"Expected fourteen produce crates")
-    for name in ["VillageGeneralStore","AgriculturalDepot"]:
+    require(int(destinations.get("buildings"))==5,"Expected five village destinations")
+    require(int(destinations.get("entrances"))==5,"Expected five village entrances")
+    require(int(destinations.get("shelving_units"))==6,"Expected six stock shelving units")
+    require(int(destinations.get("stock_crates"))==19,"Expected nineteen produce crates")
+    require(int(destinations.get("trucks"))==1,"Expected one parked utility truck")
+    require(int(destinations.get("repair_bays"))==1,"Expected one repair bay")
+    require(int(destinations.get("utility_cabinets"))==3,"Expected three utility cabinets")
+    require(int(destinations.get("equipment_racks"))==2,"Expected two equipment racks")
+    for name in ["VillageGeneralStore","AgriculturalDepot","MotorRepairWorkshop","VillageUtilityStation","FarmEquipmentShed"]:
         var building := destinations.get_node_or_null(name) as Node3D
         require(building!=null,"Missing destination: "+name)
         if building==null:

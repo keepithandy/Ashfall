@@ -95,11 +95,11 @@ func _run() -> void:
         return
     print("CROSSROADS_SERVICES_RECEIPT: ",expected," drainage_segments=",services.get("drains"))
     var destinations := current_scene.get_node_or_null("VillageDestinations")
-    if destinations==null or int(destinations.get("buildings"))!=2 or int(destinations.get("entrances"))!=2 or int(destinations.get("shelving_units"))!=5 or int(destinations.get("stock_crates"))!=14:
+    if destinations==null or int(destinations.get("buildings"))!=5 or int(destinations.get("entrances"))!=5 or int(destinations.get("shelving_units"))!=6 or int(destinations.get("stock_crates"))!=19 or int(destinations.get("trucks"))!=1 or int(destinations.get("repair_bays"))!=1 or int(destinations.get("utility_cabinets"))!=3 or int(destinations.get("equipment_racks"))!=2:
         push_error("Incomplete village destinations")
         quit(1)
         return
-    print("CROSSROADS_DESTINATION_RECEIPT: buildings=2 entrances=2 shelves=5 crates=14")
+    print("CROSSROADS_DESTINATION_RECEIPT: buildings=5 entrances=5 shelves=6 crates=19 trucks=1 repair_bays=1 cabinets=3 equipment_racks=2")
     if not output.is_empty():
         var photo := Camera3D.new()
         photo.fov = 70.0
@@ -118,7 +118,10 @@ func _run() -> void:
             ["13-well",Vector2(39.0,3.5),Vector2(40.3,0.0),0.9],
             ["14-wheelbarrow",Vector2(-42.0,46.0),Vector2(-39.7,49.2),0.5],
             ["15-general-store",Vector2(7.0,97.0),Vector2(18.0,95.0),1.9],
-            ["16-agricultural-depot",Vector2(-83.0,68.0),Vector2(-66.0,65.0),2.0]
+            ["16-agricultural-depot",Vector2(-83.0,68.0),Vector2(-66.0,65.0),2.0],
+            ["17-workshop",Vector2(8.0,-18.0),Vector2(20.0,-20.0),1.9],
+            ["18-utility-station",Vector2(8.0,-80.0),Vector2(18.0,-83.0),1.6],
+            ["19-equipment-shed",Vector2(-83.0,95.0),Vector2(-66.0,92.0),1.8]
         ]
         for view in views:
             var eye: Vector2 = view[1]

@@ -1,5 +1,6 @@
 extends Node3D
 ## Crossroads-only mission props. Ray targets are their real solid bodies.
+const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
 const SITES = preload("res://scripts/levels/crossroads_expedition_sites.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const WOOD = preload("res://assets/materials/shared/wood.tres")
@@ -151,13 +152,13 @@ func _board() -> void:
     for s in [-1.0,1.0]:
         _box(board,"CornerFastener",Vector3(float(s)*0.385,1.75,0.064),Vector3(0.018,0.018,0.009),edge)
 
-func sync(ledger) -> void:
+func sync(ledger: STATE) -> void:
     for id in caches:
-        var open := ledger.phase==ledger.Phase.ACTIVE and ledger.searched.has(id)
+        var opened := ledger.phase==STATE.Phase.ACTIVE and ledger.searched.has(id)
         var lid := lids[id] as Node3D
-        lid.rotation.x = -1.70 if open else 0.0
+        lid.rotation.x = -1.70 if opened else 0.0
         var label := labels[id] as Label3D
-        if open:
+        if opened:
             var stock: Dictionary = ledger.remaining.get(id,{})
             label.text = "EMPTY" if stock.is_empty() else "SEARCHED"
         else:

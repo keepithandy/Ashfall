@@ -4,8 +4,8 @@ extends Node3D
 const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
 const SITES = preload("res://scripts/levels/crossroads_expedition_sites.gd")
 const PROPS = preload("res://scripts/levels/crossroads_expedition_props.gd")
-var ledger = STATE.new()
-var props
+var ledger := STATE.new()
+var props: PROPS
 var player: CharacterBody3D
 var camera: Camera3D
 var ui: CanvasLayer
@@ -275,6 +275,8 @@ func _open(view: String) -> void:
     extracting = false
     extract_elapsed = 0.0
     open_view = view
+    player.velocity.x = 0.0
+    player.velocity.z = 0.0
     player.set("controls_locked",true)
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
     panel.show()

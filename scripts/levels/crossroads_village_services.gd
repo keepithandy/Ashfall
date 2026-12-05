@@ -2,6 +2,7 @@
 extends Node3D
 ## Authored Crossroads village infrastructure. Positions use the same height
 ## field and plot schedule as the roads and homesteads. No shared asset edits.
+const EXPEDITION_SITES = preload("res://scripts/levels/crossroads_expedition_sites.gd")
 const WAYFINDING = preload("res://scripts/levels/crossroads_wayfinding.gd")
 const DESTINATIONS = preload("res://scripts/levels/crossroads_destinations.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
@@ -506,6 +507,9 @@ func _properties(parent: Node3D) -> void:
 
 static func blocks_planting(profile,at: Vector2) -> bool:
     if WAYFINDING.blocks_planting(at):
+        return true
+    var board_at := Vector2(profile.main_road_x(EXPEDITION_SITES.BOARD_Z)+EXPEDITION_SITES.BOARD_OFFSET,EXPEDITION_SITES.BOARD_Z)
+    if at.distance_to(board_at)<1.05:
         return true
     # Reserve only actual service footprints and narrow maintenance margins.
     if at.y>-195.0 and at.y<196.0:

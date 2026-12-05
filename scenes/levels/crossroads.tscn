@@ -1,4 +1,4 @@
-[gd_scene load_steps=24 format=3]
+[gd_scene load_steps=25 format=3]
 
 [ext_resource type="Script" path="res://scripts/levels/crossroads_scene.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/levels/exploration_player.gd" id="2"]
@@ -22,6 +22,8 @@
 [ext_resource type="Script" path="res://scripts/levels/crossroads_village_services.gd" id="16"]
 
 [ext_resource type="Script" path="res://scripts/levels/crossroads_destinations.gd" id="17"]
+
+[ext_resource type="Script" path="res://scripts/levels/crossroads_expedition.gd" id="18"]
 
 [sub_resource type="ShaderMaterial" id="SkyMaterial"]
 shader = ExtResource("12")
@@ -229,3 +231,6 @@ horizontal_alignment = 2
 theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(0.86, 0.87, 0.83, 0.9)
 text = "WALK"
+
+[node name="FieldExpedition" type="Node3D" parent="."]
+script = ExtResource("18")

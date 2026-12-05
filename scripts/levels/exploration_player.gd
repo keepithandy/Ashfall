@@ -1,5 +1,7 @@
 extends CharacterBody3D
-## Exploration movement, stance, stamina and light. No combat, inventory or loot.
+## Exploration movement, stance, stamina and light.
+signal arrival_reset
+var controls_locked := false
 const WALK_SPEED := 3.4
 const SPRINT_SPEED := 5.6
 const CROUCH_SPEED := 1.65
@@ -62,6 +64,7 @@ func reset_arrival() -> void:
     _apply_stance()
     head.position.y = STAND_EYE
     _update_hud()
+    arrival_reset.emit()
 
 func toggle_flashlight() -> void:
     flashlight.visible = not flashlight.visible
@@ -90,6 +93,8 @@ func _apply_stance() -> void:
     collider.position.y = capsule.height * 0.5
 
 func _unhandled_input(event: InputEvent) -> void:
+    if controls_locked:
+        return
     if event is InputEventKey and event.pressed and not event.echo:
         if event.physical_keycode == KEY_ESCAPE:
             Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -115,7 +120,7 @@ func _physics_process(delta: float) -> void:
         set_crouched(not crouched)
         _stance_requested = false
     var motion := Vector2.ZERO
-    if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+    if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not controls_locked:
         motion = Input.get_vector("ashfall_left","ashfall_right","ashfall_forward","ashfall_back")
     var direction := transform.basis * Vector3(motion.x,0,motion.y)
     if exhausted and stamina >= 25.0:

@@ -1,6 +1,6 @@
 @tool
 extends Node3D
-## Two permanent-purpose rural destinations. Existing houses, road geometry
+## Permanent-purpose rural destinations. Existing houses, road geometry
 ## and terrain are not moved. All construction uses the retained materials.
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const WOOD = preload("res://assets/materials/shared/wood.tres")
@@ -9,13 +9,20 @@ const PLASTER = preload("res://assets/materials/rough_plaster_brick_02/albedo.jp
 const ROOF = preload("res://assets/materials/rusty_corrugated_iron/albedo.jpg")
 const SITES := [
     {"name":"VillageGeneralStore","center":Vector2(18,95),"size":Vector2(10,8),"yaw":-PI*0.5,"road_x":4.5,"opening":1.8},
-    {"name":"AgriculturalDepot","center":Vector2(-66,65),"size":Vector2(12,10),"yaw":-PI*0.5,"road_x":-90.0,"opening":3.2}
+    {"name":"AgriculturalDepot","center":Vector2(-66,65),"size":Vector2(12,10),"yaw":-PI*0.5,"road_x":-90.0,"opening":3.2},
+    {"name":"MotorRepairWorkshop","center":Vector2(20,-20),"size":Vector2(12,10),"yaw":-PI*0.5,"road_x":5.5,"opening":3.6},
+    {"name":"VillageUtilityStation","center":Vector2(18,-83),"size":Vector2(6,6),"yaw":-PI*0.5,"road_x":4.2,"opening":1.55},
+    {"name":"FarmEquipmentShed","center":Vector2(-66,92),"size":Vector2(8,6),"yaw":-PI*0.5,"road_x":-90.0,"opening":2.8}
 ]
 var land = PROFILE.new()
 var buildings := 0
 var entrances := 0
 var shelving_units := 0
 var stock_crates := 0
+var trucks := 0
+var repair_bays := 0
+var utility_cabinets := 0
+var equipment_racks := 0
 var concrete: StandardMaterial3D
 var plaster: StandardMaterial3D
 var timber: StandardMaterial3D
@@ -35,6 +42,8 @@ static func blocks_planting(at: Vector2,margin: float=0.0) -> bool:
         var min_x := minf(center.x-size.y*0.5,float(site["road_x"]))
         var max_x := center.x+size.y*0.5
         if at.x>=min_x-1.0-margin and at.x<=max_x+1.5+margin and absf(at.y-center.y)<size.x*0.5+1.3+margin:
+            return true
+        if str(site["name"])=="VillageUtilityStation" and absf(at.x-center.x)<6.3+margin and absf(at.y-center.y)<6.7+margin:
             return true
     return false
 
@@ -77,7 +86,7 @@ func _build() -> void:
     gravel.cull_mode = BaseMaterial3D.CULL_DISABLED
     for site in SITES:
         _destination(site)
-    print("CROSSROADS_DESTINATIONS: buildings=",buildings," entrances=",entrances," shelves=",shelving_units," crates=",stock_crates)
+    print("CROSSROADS_DESTINATIONS: buildings=",buildings," entrances=",entrances," shelves=",shelving_units," crates=",stock_crates," trucks=",trucks," repair_bays=",repair_bays," utility_cabinets=",utility_cabinets," equipment_racks=",equipment_racks)
 
 func _box(parent: Node3D,label: String,at: Vector3,size: Vector3,material: Material,solid: bool=false,turn: Vector3=Vector3.ZERO) -> Node3D:
     var group := Node3D.new()
@@ -114,7 +123,10 @@ func _destination(site: Dictionary) -> void:
     var size: Vector2 = site["size"]
     var half := size*0.5
     var opening: float = site["opening"]
-    var store := str(site["name"])=="VillageGeneralStore"
+    var purpose := str(site["name"])
+    var store := purpose=="VillageGeneralStore"
+    var workshop := purpose=="MotorRepairWorkshop"
+    var utility := purpose=="VillageUtilityStation"
     # Sample the complete rotated footprint. A continuous foundation bridges
     # the existing grade without flattening or burying neighboring roads.
     var highest := -INF
@@ -135,12 +147,12 @@ func _destination(site: Dictionary) -> void:
     add_child(root)
     var foundation := maxf(0.35,highest-lowest+0.28)
     _box(root,"ContinuousFoundation",Vector3(0,-foundation*0.5,0),Vector3(size.x,foundation,size.y),concrete,true)
-    var height := 3.25 if store else 3.8
-    var skin: Material = plaster if store else timber
+    var height := 3.25 if store else (2.95 if utility else (3.30 if purpose=="FarmEquipmentShed" else 3.8))
+    var skin: Material = plaster if store or workshop or utility else timber
     for side in [-1.0,1.0]:
         _box(root,"SideWall",Vector3(float(side)*(half.x-0.12),height*0.5,0),Vector3(0.24,height,size.y),skin,true)
     _box(root,"RearWall",Vector3(0,height*0.5,-half.y+0.12),Vector3(size.x-0.48,height,0.24),skin,true)
-    var entry_height := 2.24 if store else 3.10
+    var entry_height := 2.24 if store or utility else 3.10
     var front := half.y-0.12
     var segment := half.x-opening*0.5-0.24
     for side in [-1.0,1.0]:
@@ -168,10 +180,12 @@ func _destination(site: Dictionary) -> void:
         _box(root,"DoorJamb",Vector3(float(side)*(opening*0.5+0.045),entry_height*0.5,front+0.13),Vector3(0.09,entry_height,0.12),dark)
     _roof(root,size,height)
     _approach(root,site)
-    if store:
-        _shop(root,half)
-    else:
-        _depot(root,half)
+    match purpose:
+        "VillageGeneralStore": _shop(root,half)
+        "AgriculturalDepot": _depot(root,half)
+        "MotorRepairWorkshop": _workshop(root,half)
+        "VillageUtilityStation": _utility(root,half)
+        "FarmEquipmentShed": _shed(root,half)
     buildings += 1
     entrances += 1
 
@@ -352,3 +366,267 @@ func _depot(root: Node3D,half: Vector2) -> void:
             _box(root,"PalletBearer",Vector3(x,0.05,z),Vector3(0.10,0.10,1.20),dark,true)
         for j in range(6):
             _box(root,"PalletDeckBoard",Vector3(3.80,0.135,z-0.50+float(j)*0.20),Vector3(1.05,0.07,0.18),timber,true)
+
+# Additional permanent destinations: workshop, distribution building and
+# agricultural equipment store. Each has a separate visual language.
+func _tube(root: Node3D,label: String,a: Vector3,b: Vector3,r0: float,r1: float,mat: Material,segments: int=16) -> MeshInstance3D:
+    var mesh := CylinderMesh.new()
+    mesh.height = a.distance_to(b)
+    mesh.bottom_radius = r0
+    mesh.top_radius = r1
+    mesh.radial_segments = segments
+    mesh.rings = 1
+    var part := MeshInstance3D.new()
+    part.name = label
+    part.mesh = mesh
+    part.material_override = mat
+    part.position = (a+b)*0.5
+    part.basis = Basis(Quaternion(Vector3.UP,(b-a).normalized()))
+    root.add_child(part)
+    return part
+
+func _collision_envelope(root: Node3D,at: Vector3,size: Vector3) -> void:
+    var body := StaticBody3D.new()
+    body.name = "SolidEnvelope"
+    body.collision_layer = 1
+    body.collision_mask = 0
+    root.add_child(body)
+    var hit := CollisionShape3D.new()
+    var shape := BoxShape3D.new()
+    shape.size = size
+    hit.shape = shape
+    hit.position = at
+    body.add_child(hit)
+
+func _mesh_faces(root: Node3D,label: String,faces: Array,mat: Material) -> void:
+    var st := SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    st.set_material(mat)
+    for quad in faces:
+        for index in [0,1,2,0,2,3]:
+            var point: Vector3 = quad[index]
+            st.set_uv(Vector2(point.x+point.z,point.y))
+            st.add_vertex(point)
+    st.generate_normals()
+    var visual := MeshInstance3D.new()
+    visual.name = label
+    visual.mesh = st.commit()
+    root.add_child(visual)
+
+func _section_shell(root: Node3D,label: String,sections: Array,mat: Material) -> void:
+    # Eight-sided transverse sections create chamfered sheet-metal corners.
+    # Varying width and elevation produces a tapered nose, not a cube car.
+    var rings: Array = []
+    for section in sections:
+        var z: float = section[0]
+        var w: float = section[1]
+        var low: float = section[2]
+        var high: float = section[3]
+        var bevel: float = section[4]
+        rings.append([Vector3(-w+bevel,low,z),Vector3(w-bevel,low,z),Vector3(w,low+bevel,z),Vector3(w,high-bevel,z),Vector3(w-bevel,high,z),Vector3(-w+bevel,high,z),Vector3(-w,high-bevel,z),Vector3(-w,low+bevel,z)])
+    var faces: Array = []
+    for i in range(rings.size()-1):
+        for j in range(8):
+            var k := (j+1)%8
+            faces.append([rings[i][j],rings[i+1][j],rings[i+1][k],rings[i][k]])
+    # Double-sided material avoids missing panels while the mesh is reviewed.
+    var coat := mat.duplicate() as StandardMaterial3D
+    coat.cull_mode = BaseMaterial3D.CULL_DISABLED
+    _mesh_faces(root,label,faces,coat)
+    for index in [0,rings.size()-1]:
+        var st := SurfaceTool.new()
+        st.begin(Mesh.PRIMITIVE_TRIANGLES)
+        st.set_material(coat)
+        var ring: Array = rings[index]
+        var center := (ring[0]+ring[4])*0.5
+        for j in range(8):
+            var k := (j+1)%8
+            for vertex in [center,ring[j],ring[k]]:
+                st.add_vertex(vertex)
+        st.generate_normals()
+        var cap := MeshInstance3D.new()
+        cap.name = label+"EndPanel"
+        cap.mesh = st.commit()
+        root.add_child(cap)
+
+func _tyre(root: Node3D,at: Vector3,rubber: Material) -> void:
+    var tire := TorusMesh.new()
+    tire.inner_radius = 0.205
+    tire.outer_radius = 0.38
+    tire.rings = 36
+    tire.ring_segments = 14
+    var visual := MeshInstance3D.new()
+    visual.name = "PneumaticTyre"
+    visual.mesh = tire
+    visual.material_override = rubber
+    visual.rotation.z = PI*0.5
+    visual.position = at
+    root.add_child(visual)
+    _tube(root,"PressedSteelRim",at-Vector3.RIGHT*0.105,at+Vector3.RIGHT*0.105,0.212,0.212,steel,32)
+    var outward := 1.0 if at.x>0.0 else -1.0
+    var face := at+Vector3.RIGHT*outward*0.112
+    _tube(root,"HubCap",face,face+Vector3.RIGHT*outward*0.038,0.104,0.104,steel,24)
+    for i in range(5):
+        var a := float(i)*TAU/5.0
+        var p := face+Vector3(0,cos(a)*0.125,sin(a)*0.125)
+        _tube(root,"WheelLug",p,p+Vector3.RIGHT*outward*0.022,0.018,0.018,dark,6)
+
+func _truck(parent: Node3D,at: Vector3) -> void:
+    var truck := Node3D.new()
+    truck.name = "ParkedFlatbedUtilityTruck"
+    truck.position = at
+    parent.add_child(truck)
+    var body_paint := _mat(Color(0.36,0.43,0.39),0.54)
+    body_paint.metallic = 0.27
+    var tyre_mat := _mat(Color(0.105,0.108,0.100),0.95)
+    var window_mat := _mat(Color(0.20,0.29,0.30),0.22)
+    window_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+    var lamp := _mat(Color(0.79,0.77,0.62),0.28)
+    var rear_lamp := _mat(Color(0.40,0.11,0.07),0.44)
+    _box(truck,"ChassisRails",Vector3(0,0.47,-0.15),Vector3(1.12,0.17,4.20),steel)
+    for axle in [-1.48,1.27]:
+        _tube(truck,"Axle",Vector3(-0.95,0.38,axle),Vector3(0.95,0.38,axle),0.075,0.075,steel)
+        for side in [-1.0,1.0]:
+            _tyre(truck,Vector3(float(side)*0.89,0.38,axle),tyre_mat)
+    _section_shell(truck,"StampedCabAndBonnet",[
+        [-0.72,0.79,0.77,1.22,0.075],
+        [-0.60,0.86,0.77,1.31,0.075],
+        [0.48,0.86,0.77,1.31,0.075],
+        [0.72,0.84,0.77,1.21,0.08],
+        [1.65,0.79,0.77,1.14,0.08],
+        [1.87,0.69,0.77,1.04,0.07]
+    ],body_paint)
+    # Tapered upper cab with a raked windscreen, side glazing and solid pillars.
+    var lower_back := -0.61
+    var lower_front := 0.67
+    var upper_back := -0.52
+    var upper_front := 0.33
+    var lower_width := 0.79
+    var upper_width := 0.67
+    var base_y := 1.27
+    var top_y := 1.93
+    var bl := Vector3(-lower_width,base_y,lower_back)
+    var br := Vector3(lower_width,base_y,lower_back)
+    var fl := Vector3(-lower_width,base_y,lower_front)
+    var fr := Vector3(lower_width,base_y,lower_front)
+    var tbl := Vector3(-upper_width,top_y,upper_back)
+    var tbr := Vector3(upper_width,top_y,upper_back)
+    var tfl := Vector3(-upper_width,top_y,upper_front)
+    var tfr := Vector3(upper_width,top_y,upper_front)
+    _mesh_faces(truck,"GlazedCab",[[fl,fr,tfr,tfl],[bl,fl,tfl,tbl],[fr,br,tbr,tfr],[br,bl,tbl,tbr]],window_mat)
+    _section_shell(truck,"PressedCabRoof",[[-0.60,0.66,1.91,1.99,0.035],[-0.50,0.72,1.91,2.045,0.045],[0.29,0.72,1.91,2.045,0.045],[0.41,0.65,1.91,1.99,0.035]],body_paint)
+    for pair in [[bl,tbl],[br,tbr],[fl,tfl],[fr,tfr],[bl,br],[fl,fr],[bl,fl],[br,fr],[tbl,tbr],[tfl,tfr],[tbl,tfl],[tbr,tfr]]:
+        _tube(truck,"WindowSeal",pair[0],pair[1],0.034,0.034,body_paint,10)
+    _tube(truck,"WindscreenDivider",(fl+fr)*0.5,(tfl+tfr)*0.5,0.019,0.019,body_paint,10)
+    for side in [-1.0,1.0]:
+        var s := float(side)
+        _box(truck,"DoorHandle",Vector3(s*0.867,1.19,-0.18),Vector3(0.025,0.035,0.15),steel)
+        _box(truck,"DoorSillStep",Vector3(s*0.91,0.62,0.04),Vector3(0.23,0.065,0.70),steel)
+        _tube(truck,"MirrorArm",Vector3(s*0.84,1.36,0.54),Vector3(s*1.02,1.42,0.58),0.015,0.015,steel)
+        _box(truck,"MirrorHousing",Vector3(s*1.02,1.48,0.58),Vector3(0.13,0.20,0.055),steel)
+        _tube(truck,"Headlamp",Vector3(s*0.52,0.97,1.86),Vector3(s*0.52,0.97,1.905),0.115,0.115,lamp,24)
+        _box(truck,"RearLamp",Vector3(s*0.74,0.79,-2.29),Vector3(0.19,0.10,0.045),rear_lamp)
+    _box(truck,"GrilleRecess",Vector3(0,0.97,1.886),Vector3(0.67,0.21,0.025),tyre_mat)
+    for i in range(7):
+        _box(truck,"RadiatorSlat",Vector3(-0.28+float(i)*0.093,0.97,1.906),Vector3(0.035,0.18,0.026),steel)
+    _box(truck,"FrontBumper",Vector3(0,0.66,1.95),Vector3(1.56,0.14,0.16),steel)
+    _box(truck,"RearBumper",Vector3(0,0.59,-2.30),Vector3(1.65,0.12,0.13),steel)
+    # An open plank bed: individual boards, pressed rails and stake pockets.
+    for i in range(8):
+        _box(truck,"CargoBedPlank",Vector3(-0.74+float(i)*0.211,0.85,-1.49),Vector3(0.205,0.085,1.58),timber)
+    for side in [-1.0,1.0]:
+        for z in [-2.24,-1.49,-0.74]:
+            _box(truck,"BedStake",Vector3(float(side)*0.84,1.06,z),Vector3(0.065,0.44,0.065),steel)
+        for y in [0.97,1.16]:
+            _box(truck,"BedSideSlat",Vector3(float(side)*0.84,float(y),-1.49),Vector3(0.045,0.155,1.61),timber)
+    for y in [0.97,1.16]:
+        _box(truck,"TailgateSlat",Vector3(0,float(y),-2.28),Vector3(1.69,0.15,0.045),timber)
+    _collision_envelope(truck,Vector3(0,1.0,-0.12),Vector3(2.10,2.0,4.35))
+    trucks += 1
+
+func _workshop(root: Node3D,half: Vector2) -> void:
+    _box(root,"WorkshopSignBoard",Vector3(0,3.48,half.y+0.045),Vector3(4.2,0.43,0.09),paper)
+    _label(root,"MOTOR REPAIRS",Vector3(0,3.48,half.y+0.105),0.0047)
+    # Open bay door track, concrete apron, tool wall, work area, parked vehicle.
+    for side in [-1.0,1.0]:
+        _box(root,"RollerDoorGuide",Vector3(float(side)*1.84,1.56,half.y+0.09),Vector3(0.10,3.12,0.11),steel)
+    _box(root,"RollerDoorHousing",Vector3(0,3.20,half.y+0.10),Vector3(3.82,0.25,0.30),steel)
+    _truck(root,Vector3(2.93,0,-0.42))
+    _box(root,"HeavyBenchTop",Vector3(-4.35,0.95,-2.0),Vector3(1.5,0.12,3.3),timber,true)
+    for x in [-4.98,-3.72]:
+        for z in [-3.42,-0.58]:
+            _box(root,"BenchLeg",Vector3(x,0.445,z),Vector3(0.10,0.89,0.10),steel,true)
+    _shelf(root,Vector3(-2.9,0,-half.y+0.55),2.6)
+    for i in range(3):
+        _crate(root,Vector3(-3.65+float(i)*0.75,0.20,-half.y+0.55),Vector3(0.62,0.23,0.39))
+    var cabinet := _box(root,"MechanicToolCabinet",Vector3(-4.4,0.55,1.3),Vector3(0.76,1.1,1.1),steel,true)
+    for i in range(5):
+        _box(cabinet,"DrawerFace",Vector3(0.40,-0.42+float(i)*0.20,0),Vector3(0.035,0.17,0.98),paint)
+        _box(cabinet,"DrawerHandle",Vector3(0.43,-0.42+float(i)*0.20,0),Vector3(0.035,0.035,0.50),steel)
+    _box(root,"BenchViseBase",Vector3(-4.35,1.035,-1.22),Vector3(0.28,0.065,0.28),steel)
+    _box(root,"ViseBody",Vector3(-4.35,1.15,-1.22),Vector3(0.32,0.18,0.19),steel)
+    for x in [-4.47,-4.22]:
+        _box(root,"ViseJaw",Vector3(x,1.27,-1.22),Vector3(0.09,0.075,0.25),steel)
+    _tube(root,"ViseScrew",Vector3(-4.53,1.16,-1.22),Vector3(-4.06,1.16,-1.22),0.025,0.025,steel)
+    _tube(root,"ViseHandle",Vector3(-4.07,1.05,-1.22),Vector3(-4.07,1.31,-1.22),0.013,0.013,steel)
+    repair_bays += 1
+
+func _utility(root: Node3D,half: Vector2) -> void:
+    _box(root,"UtilitySign",Vector3(0,2.62,half.y+0.05),Vector3(2.65,0.30,0.05),paper)
+    _label(root,"VILLAGE UTILITIES",Vector3(0,2.62,half.y+0.083),0.0028)
+    # Static scenery; no live electrical simulation or interactive switchgear.
+    for i in range(3):
+        var x := -1.88+float(i)*1.88
+        var cabinet := _box(root,"SwitchgearCabinet",Vector3(x,0.98,-half.y+0.54),Vector3(1.18,1.96,0.80),paint,true)
+        _box(cabinet,"RecessedDoor",Vector3(0,0,0.414),Vector3(1.06,1.80,0.055),steel)
+        _box(cabinet,"InspectionPlate",Vector3(0,0.55,0.447),Vector3(0.30,0.17,0.015),paper)
+        for j in range(6):
+            _box(cabinet,"VentLouvre",Vector3(0,-0.67+float(j)*0.075,0.447),Vector3(0.76,0.028,0.02),dark)
+        _box(cabinet,"DoorLatch",Vector3(0.42,0.02,0.46),Vector3(0.035,0.17,0.055),steel)
+        _tube(root,"CableConduit",Vector3(x,1.96,-half.y+0.42),Vector3(x,2.72,-half.y+0.42),0.035,0.035,steel)
+        utility_cabinets += 1
+    # Low rail enclosure around the sides and back. Each post samples terrain
+    # independently; the front gravel walkway and doorway remain unobstructed.
+    for side in [-1.0,1.0]:
+        for i in range(5):
+            var local := Vector3(float(side)*5.0,0,-5.0+float(i)*2.0)
+            var world := root.to_global(local)
+            world.y = _ground(Vector2(world.x,world.z))
+            var foot := root.to_local(world)
+            _tube(root,"FencePost",foot,foot+Vector3.UP*1.70,0.045,0.045,steel)
+            _collision_envelope(root,foot+Vector3.UP*0.85,Vector3(0.10,1.70,0.10))
+            if i<4:
+                var next_local := local+Vector3(0,0,2.0)
+                var next_world := root.to_global(next_local)
+                next_world.y = _ground(Vector2(next_world.x,next_world.z))
+                var next_foot := root.to_local(next_world)
+                for y in [0.24,1.58]:
+                    _tube(root,"FenceRail",foot+Vector3.UP*float(y),next_foot+Vector3.UP*float(y),0.022,0.022,steel)
+                for j in range(1,8):
+                    var p := foot.lerp(next_foot,float(j)/8.0)
+                    _tube(root,"FencePicket",p+Vector3.UP*0.20,p+Vector3.UP*1.61,0.010,0.010,steel,8)
+                _collision_envelope(root,(foot+next_foot)*0.5+Vector3.UP*0.90,Vector3(0.07,1.7,2.0))
+
+func _shed(root: Node3D,half: Vector2) -> void:
+    _box(root,"EquipmentSign",Vector3(0,3.20,half.y+0.05),Vector3(2.7,0.20,0.05),paper)
+    _label(root,"EQUIPMENT",Vector3(0,3.20,half.y+0.082),0.0028)
+    # Long-handled agricultural tools are full-scale, mounted on a timber
+    # rack away from the open passage; blade geometry and grips are distinct.
+    for side in [-1.0,1.0]:
+        var x := float(side)*2.75
+        _box(root,"RackUpright",Vector3(x,1.05,-2.50),Vector3(0.10,2.10,0.10),timber)
+        _box(root,"RackBackRail",Vector3(x,1.35,-2.42),Vector3(1.6,0.12,0.11),timber)
+        _box(root,"RackBottomTray",Vector3(x,0.12,-2.35),Vector3(1.60,0.24,0.45),timber,true)
+        for i in range(3):
+            var tx := x-0.52+float(i)*0.52
+            _tube(root,"AshToolHandle",Vector3(tx,0.47,-2.30),Vector3(tx,1.92,-2.40),0.022,0.019,timber)
+            if i==1:
+                _box(root,"RakeHead",Vector3(tx,0.46,-2.28),Vector3(0.36,0.07,0.045),steel)
+                for tine in range(7):
+                    _tube(root,"RakeTine",Vector3(tx-0.15+float(tine)*0.05,0.45,-2.27),Vector3(tx-0.15+float(tine)*0.05,0.29,-2.20),0.008,0.006,steel,8)
+            else:
+                _mesh_faces(root,"ShapedSpadeBlade",[[Vector3(tx-0.12,0.43,-2.28),Vector3(tx+0.12,0.43,-2.28),Vector3(tx+0.075,0.17,-2.21),Vector3(tx-0.075,0.17,-2.21)]],steel)
+                _tube(root,"BladeSocket",Vector3(tx,0.37,-2.28),Vector3(tx,0.59,-2.32),0.032,0.027,steel)
+        equipment_racks += 1
+    _crate(root,Vector3(-2.74,0,1.35),Vector3(0.84,0.49,0.72),true)
+    _crate(root,Vector3(2.74,0,1.35),Vector3(0.84,0.49,0.72),true)

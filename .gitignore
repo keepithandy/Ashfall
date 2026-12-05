@@ -6,3 +6,6 @@ __pycache__/
 
 authoring_output/
 tmp_export/
+
+# Local/CI acceptance receipts
+receipts/

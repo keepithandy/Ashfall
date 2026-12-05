@@ -2,6 +2,10 @@
 
 Northline's extraction-horror project. Crossroads is the first environment walkthrough built on the cleaned asset foundation. No loot, threats, combat, or extraction systems yet.
 
+## Current development
+
+Crossroads world/player polish candidate: see [development notes](docs/CROSSROADS_WORLD_PLAYER_POLISH.md). WASD, Shift, C (crouch), F (flashlight), Escape (release mouse), R (arrival reset).
+
 ## Scene library
 
 | Folder | Contents |

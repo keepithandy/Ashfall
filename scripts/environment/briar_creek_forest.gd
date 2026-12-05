@@ -138,7 +138,8 @@ func build() -> void:
                 var node := MultiMeshInstance3D.new()
                 node.name="Cell_%s_Mesh%d" % [str(key).replace("|","_"),part]
                 node.multimesh=mm
-                node.material_override=source.material_override
+                if source.material_override != null:
+                    node.material_override = source.material_override
                 node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
                 node.visibility_range_end=720.0
                 trees.add_child(node)

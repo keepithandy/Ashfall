@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://scripts/levels/crossroads_scene.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/levels/exploration_player.gd" id="2"]
@@ -11,15 +11,14 @@
 [ext_resource type="PackedScene" path="res://scenes/houses/blue_sill_crossroads.tscn" id="9"]
 [ext_resource type="PackedScene" path="res://scenes/houses/lane_brick_crossroads.tscn" id="10"]
 
-[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
-sky_top_color = Color(0.29, 0.35, 0.40, 1)
-sky_horizon_color = Color(0.59, 0.62, 0.62, 1)
-ground_bottom_color = Color(0.22, 0.24, 0.22, 1)
-ground_horizon_color = Color(0.56, 0.59, 0.58, 1)
-sun_angle_max = 8.0
-sun_curve = 0.25
+[ext_resource type="Script" path="res://scripts/levels/crossroads_homesteads.gd" id="11"]
+[ext_resource type="Shader" path="res://assets/shaders/crossroads_static_sky.gdshader" id="12"]
+
+[sub_resource type="ShaderMaterial" id="SkyMaterial"]
+shader = ExtResource("12")
 
 [sub_resource type="Sky" id="Sky"]
+radiance_size = 2
 sky_material = SubResource("SkyMaterial")
 
 [sub_resource type="Environment" id="Environment"]
@@ -27,17 +26,24 @@ background_mode = 2
 sky = SubResource("Sky")
 ambient_light_source = 2
 ambient_light_color = Color(0.63, 0.69, 0.72, 1)
-ambient_light_energy = 0.62
+ambient_light_energy = 0.68
+ambient_light_sky_contribution = 0.25
 reflected_light_source = 2
 tonemap_mode = 2
 fog_enabled = true
 fog_light_color = Color(0.52, 0.57, 0.59, 1)
-fog_density = 0.0024
+fog_density = 0.0030
 fog_sky_affect = 0.65
 
 [sub_resource type="CapsuleShape3D" id="PlayerCapsule"]
 radius = 0.32
 height = 1.78
+
+[sub_resource type="StyleBoxFlat" id="StaminaBackground"]
+bg_color = Color(0.06, 0.07, 0.07, 0.75)
+
+[sub_resource type="StyleBoxFlat" id="StaminaFill"]
+bg_color = Color(0.71, 0.75, 0.66, 0.88)
 
 [node name="Crossroads" type="Node3D"]
 script = ExtResource("1")
@@ -48,7 +54,7 @@ environment = SubResource("Environment")
 [node name="OvercastDaylight" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-48, -36, 0)
 light_color = Color(0.86, 0.87, 0.82, 1)
-light_energy = 0.82
+light_energy = 0.68
 shadow_enabled = true
 directional_shadow_max_distance = 100.0
 
@@ -112,6 +118,9 @@ rotation = Vector3(0, -1.53, 0)
 
 [node name="LocalNature" type="Node3D" parent="."]
 
+[node name="HomesteadBoundaries" type="Node3D" parent="."]
+script = ExtResource("11")
+
 [node name="Player" type="CharacterBody3D" parent="."]
 position = Vector3(0, 2, 173)
 collision_layer = 2
@@ -132,6 +141,17 @@ current = true
 fov = 78.0
 near = 0.08
 far = 690.0
+
+[node name="Flashlight" type="SpotLight3D" parent="Player/Head"]
+position = Vector3(0.16, -0.12, -0.12)
+visible = false
+light_color = Color(0.96, 0.93, 0.84, 1)
+light_energy = 2.8
+shadow_enabled = true
+spot_range = 23.0
+spot_attenuation = 1.1
+spot_angle = 33.0
+spot_angle_attenuation = 1.5
 
 [node name="Interface" type="CanvasLayer" parent="."]
 
@@ -158,4 +178,29 @@ theme_override_colors/font_color = Color(0.82, 0.84, 0.8, 0.90)
 theme_override_colors/font_shadow_color = Color(0.03, 0.04, 0.04, 0.9)
 theme_override_constants/shadow_offset_y = 2
 theme_override_font_sizes/font_size = 14
-text = "WASD  Move     SHIFT  Sprint     Mouse  Look     ESC  Release mouse     R  Return to arrival"
+text = "WASD  Move    SHIFT  Sprint    C  Crouch    F  Flashlight    ESC  Mouse    R  Arrival"
+
+[node name="Stamina" type="ProgressBar" parent="Interface"]
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -60.0
+offset_right = 184.0
+offset_bottom = -54.0
+mouse_filter = 2
+theme_override_styles/background = SubResource("StaminaBackground")
+theme_override_styles/fill = SubResource("StaminaFill")
+value = 100.0
+show_percentage = false
+
+[node name="Stance" type="Label" parent="Interface"]
+anchor_right = 1.0
+offset_left = -210.0
+offset_right = -24.0
+offset_top = 24.0
+offset_bottom = 48.0
+mouse_filter = 2
+horizontal_alignment = 2
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.86, 0.87, 0.83, 0.9)
+text = "WALK"

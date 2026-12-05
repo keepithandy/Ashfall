@@ -203,3 +203,17 @@ func is_thoroughfare(x: float, z: float, margin: float = 0.0) -> bool:
     if distance_to_line(at, WEST_CART_TRACK) < TRACK_WIDTH * 0.5 + 2.0 + margin:
         return true
     return distance_to_line(at, EAST_FARM_LANE) < TRACK_WIDTH * 0.5 + 2.0 + margin
+
+# Shared approach point for road meshes, plot gates and navigation tests.
+func door_approach(site: Dictionary) -> Vector2:
+    var x := float(site["x"])
+    var z := float(site["z"])
+    var yaw := float(site["yaw"])
+    var depth := 12.0 if site["kind"] == "lane_brick" else (8.0 if site["kind"] == "blue_sill" else 7.0)
+    var entry := -2.0 if site["kind"] == "lane_brick" else 0.0
+    return Vector2(x + sin(yaw) * (depth * 0.5 + 1.2) + cos(yaw) * entry,
+        z + cos(yaw) * (depth * 0.5 + 1.2) - sin(yaw) * entry)
+
+func approach_start(site: Dictionary) -> Vector2:
+    var door := door_approach(site)
+    return Vector2(main_road_x(door.y) + float(site["side"]) * MAIN_WIDTH * 0.49, door.y)

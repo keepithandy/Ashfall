@@ -21,10 +21,13 @@ var rng := RandomNumberGenerator.new()
 var trees_placed := 0
 var vegetation_placed := 0
 var route_meshes := 0
+var shoulder_meshes := 0
 var batches: Dictionary = {}
 
 func _ready() -> void:
     _ground_houses()
+    if Engine.is_editor_hint() and DisplayServer.get_name() == "headless":
+        return
     if not $Roads.has_node("VillageRoad"):
         _build_routes()
     if not $LocalNature.has_node("TreeStands"):
@@ -61,22 +64,18 @@ func _build_routes() -> void:
     asphalt.roughness_texture = ROAD_ROUGHNESS
     var dirt := _material(Color(0.80, 0.72, 0.58), SOIL_ALBEDO, SOIL_NORMAL)
     var verge := _material(Color(0.61, 0.58, 0.49), SOIL_ALBEDO, SOIL_NORMAL)
-    _route("VillageRoad", PROFILE.MAIN_ROAD, PROFILE.MAIN_WIDTH, asphalt)
-    _route("WestBackTrack", PROFILE.WEST_CART_TRACK, PROFILE.TRACK_WIDTH, dirt)
-    _route("EastBackTrack", PROFILE.EAST_FARM_LANE, PROFILE.TRACK_WIDTH, dirt)
+    _route("VillageRoad", PROFILE.MAIN_ROAD, PROFILE.MAIN_WIDTH, asphalt, 0.0, 0.072)
+    _route("WestBackTrack", PROFILE.WEST_CART_TRACK, PROFILE.TRACK_WIDTH, dirt, 0.0, 0.052)
+    _route("EastBackTrack", PROFILE.EAST_FARM_LANE, PROFILE.TRACK_WIDTH, dirt, 0.0, 0.052)
+    _route("WestRoadShoulder", PROFILE.MAIN_ROAD, 1.30, verge, -3.48, 0.043, false)
+    _route("EastRoadShoulder", PROFILE.MAIN_ROAD, 1.30, verge, 3.48, 0.043, false)
     for i in range(PROFILE.HOMES.size()):
         var site: Dictionary = PROFILE.HOMES[i]
-        var x := float(site["x"])
-        var z := float(site["z"])
-        var yaw := float(site["yaw"])
-        var depth := 12.0 if site["kind"] == "lane_brick" else (8.0 if site["kind"] == "blue_sill" else 7.0)
-        var entry := -2.0 if site["kind"] == "lane_brick" else 0.0
-        var door := Vector2(x + sin(yaw) * (depth * 0.5 + 1.2) + cos(yaw) * entry,
-            z + cos(yaw) * (depth * 0.5 + 1.2) - sin(yaw) * entry)
-        var road := Vector2(land.main_road_x(door.y) + float(site["side"]) * PROFILE.MAIN_WIDTH * 0.49, door.y)
+        var door: Vector2 = land.door_approach(site)
+        var road: Vector2 = land.approach_start(site)
         _route("HouseApproach%02d" % i, [road, road.lerp(door, 0.55) + Vector2(0.0, 0.35 * sin(float(i))), door], 1.25, verge)
 
-func _route(label: String, path: Array, width: float, material: Material) -> void:
+func _route(label: String, path: Array, width: float, material: Material, offset: float = 0.0, elevation: float = 0.058, main_route: bool = true) -> void:
     var points: Array[Vector2] = []
     points.append(path[0])
     for i in range(path.size() - 1):
@@ -95,8 +94,8 @@ func _route(label: String, path: Array, width: float, material: Material) -> voi
         var sa := _side(points, i)
         var sb := _side(points, i + 1)
         for j in range(bands):
-            var lo := width * (float(j) / bands - 0.5)
-            var hi := width * (float(j + 1) / bands - 0.5)
+            var lo := offset + width * (float(j) / bands - 0.5)
+            var hi := offset + width * (float(j + 1) / bands - 0.5)
             var va := a + sa * lo
             var vb := a + sa * hi
             var vc := b + sb * lo
@@ -105,14 +104,17 @@ func _route(label: String, path: Array, width: float, material: Material) -> voi
                 var p: Vector2 = point
                 st.set_normal(Vector3.UP)
                 st.set_uv(p / 4.0)
-                st.add_vertex(Vector3(p.x, _ground(p.x, p.y) + 0.058, p.y))
+                st.add_vertex(Vector3(p.x, _ground(p.x, p.y) + elevation, p.y))
     st.generate_tangents()
     var mesh := MeshInstance3D.new()
     mesh.name = label
     mesh.mesh = st.commit()
     mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     $Roads.add_child(mesh)
-    route_meshes += 1
+    if main_route:
+        route_meshes += 1
+    else:
+        shoulder_meshes += 1
 
 func _side(points: Array[Vector2], i: int) -> Vector2:
     var a := (points[i] - points[maxi(i - 1, 0)]).normalized()
@@ -144,7 +146,7 @@ func _build_nature() -> void:
     var trees := Node3D.new()
     trees.name = "TreeStands"
     $LocalNature.add_child(trees)
-    for i in range(100):
+    for i in range(180):
         var side := -1.0 if i % 2 == 0 else 1.0
         var x := side * rng.randf_range(52.0, 153.0)
         var z := rng.randf_range(-194.0, 194.0)
@@ -158,13 +160,13 @@ func _build_nature() -> void:
         tree.scale = Vector3.ONE * rng.randf_range(0.75, 1.20)
         trees.add_child(tree)
         trees_placed += 1
-    for i in range(720):
+    for i in range(2100):
         var x := rng.randf_range(-132.0, 132.0)
         var z := rng.randf_range(-202.0, 202.0)
-        if i % 3 == 0:
+        if i % 3 != 0:
             var side := -1.0 if i % 2 == 0 else 1.0
-            x = land.main_road_x(z) + side * rng.randf_range(7.0, 24.0)
-        if not _clear(x, z, 0.5):
+            x = land.main_road_x(z) + side * rng.randf_range(6.2, 24.0)
+        if not _clear(x, z, 0.25):
             continue
         var kind := "Grass"
         if i % 11 == 0:
@@ -217,7 +219,8 @@ func _create_batches() -> void:
                 var visual := MultiMeshInstance3D.new()
                 visual.name = "%s_%d" % [str(key).replace("|", "_"), i]
                 visual.multimesh = mm
-                visual.material_override = source.material_override
+                if source.material_override != null:
+                    visual.material_override = source.material_override
                 visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
                 visual.visibility_range_end = 175.0
                 parent.add_child(visual)

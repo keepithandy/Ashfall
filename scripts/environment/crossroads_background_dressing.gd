@@ -361,7 +361,8 @@ func _build_batches(parent: Node3D) -> void:
                 var batch := MultiMeshInstance3D.new()
                 batch.name = "Chunk_%s_Mesh%d" % [str(key).replace("|", "_"), part]
                 batch.multimesh = mm
-                batch.material_override = source.material_override
+                if source.material_override != null:
+                    batch.material_override = source.material_override
                 batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
                 batch.visibility_range_end = 770.0
                 group.add_child(batch)

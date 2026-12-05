@@ -301,6 +301,8 @@ func _inspect_destinations(level: Node3D,player: CharacterBody3D) -> void:
         require(building!=null,"Missing destination: "+name)
         if building==null:
             continue
+        var detail := building.get_node_or_null("EverydayLife")
+        require(detail!=null and str(detail.get_meta("purpose",""))==name,"Missing authored destination dressing: "+name)
         var edge: float = building.get_meta("entry_edge")
         var outside := building.to_global(Vector3(0,0,edge+4.25))
         var inside_point := building.to_global(Vector3(0,0,edge-1.9))

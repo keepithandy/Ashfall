@@ -99,6 +99,13 @@ func _run() -> void:
         push_error("Incomplete village destinations")
         quit(1)
         return
+    var detail_counts := {"destination_dressings":5,"shop_stock":30,"sack_stacks":6,"workshop_equipment":4,"notice_boards":5,"service_labels":14,"agricultural_trailers":1,"detailed_roofs":10}
+    for key in detail_counts:
+        if int(destinations.get(key))!=int(detail_counts[key]):
+            push_error("Missing destination detail: "+str(key))
+            quit(1)
+            return
+    print("CROSSROADS_DETAIL_RECEIPT: ",detail_counts)
     print("CROSSROADS_DESTINATION_RECEIPT: buildings=5 entrances=5 shelves=6 crates=19 trucks=1 repair_bays=1 cabinets=3 equipment_racks=2")
     if not output.is_empty():
         var photo := Camera3D.new()
@@ -121,7 +128,8 @@ func _run() -> void:
             ["16-agricultural-depot",Vector2(-83.0,68.0),Vector2(-66.0,65.0),2.0],
             ["17-workshop",Vector2(8.0,-18.0),Vector2(20.0,-20.0),1.9],
             ["18-utility-station",Vector2(8.0,-80.0),Vector2(18.0,-83.0),1.6],
-            ["19-equipment-shed",Vector2(-83.0,95.0),Vector2(-66.0,92.0),1.8]
+            ["19-equipment-shed",Vector2(-83.0,95.0),Vector2(-66.0,92.0),1.8],
+            ["20-farm-trailer",Vector2(-72.0,75.0),Vector2(-66.0,74.0),0.8]
         ]
         for view in views:
             var eye: Vector2 = view[1]

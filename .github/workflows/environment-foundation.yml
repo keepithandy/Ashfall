@@ -1,6 +1,8 @@
 name: Crossroads and environment acceptance
 on:
   pull_request:
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -37,6 +39,16 @@ jobs:
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
           LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a "$GODOT" --rendering-method gl_compatibility --audio-driver Dummy --path . --editor --import 2>&1 | tee receipts/import.log
           if grep -E 'SCRIPT ERROR:|ERROR:' receipts/import.log; then exit 1; fi
+      - name: Check Crossroads GDScript dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
+          for file in scripts/levels/*.gd tests/smoke_startup.gd tests/smoke_crossroads.gd; do
+            echo "Checking $file"
+            "$GODOT" --headless --path . --check-only --script "res://$file" 2>&1 | tee receipts/parse-check.log
+            if grep -E 'SCRIPT ERROR:|ERROR:' receipts/parse-check.log; then exit 1; fi
+          done
       - name: Production startup visible frame
         id: startup
         if: steps.renderer.outcome == 'success'

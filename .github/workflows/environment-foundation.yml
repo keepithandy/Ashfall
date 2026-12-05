@@ -37,6 +37,18 @@ jobs:
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
           LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a "$GODOT" --rendering-method gl_compatibility --audio-driver Dummy --path . --editor --import 2>&1 | tee receipts/import.log
           if grep -E 'SCRIPT ERROR:|ERROR:' receipts/import.log; then exit 1; fi
+      - name: Production startup visible frame
+        id: startup
+        if: steps.renderer.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p receipts/screenshots
+          GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
+          ASHFALL_SCREENSHOT_DIR="$PWD/receipts/screenshots" LIBGL_ALWAYS_SOFTWARE=1 timeout 300s xvfb-run -a "$GODOT" --audio-driver Dummy --resolution 640x360 --path . --script res://tests/smoke_startup.gd 2>&1 | tee receipts/startup.log
+          grep -F 'ASHFALL_STARTUP_FRAME: PASS' receipts/startup.log
+          if grep -E 'SCRIPT ERROR:|ERROR:' receipts/startup.log; then exit 1; fi
       - name: Crossroads scene startup and rendered views
         id: level
         if: steps.renderer.outcome == 'success'
@@ -74,8 +86,9 @@ jobs:
         env:
           AUDIO: ${{ steps.audio.outcome }}
           IMPORT: ${{ steps.import.outcome }}
+          STARTUP: ${{ steps.startup.outcome }}
           LEVEL: ${{ steps.level.outcome }}
           LIBRARY: ${{ steps.library.outcome }}
         run: |
           printf 'Audio: %s\nImport: %s\nLevel: %s\nLibrary: %s\n' "$AUDIO" "$IMPORT" "$LEVEL" "$LIBRARY"
-          test "$AUDIO" = success && test "$IMPORT" = success && test "$LEVEL" = success && test "$LIBRARY" = success
+          test "$AUDIO" = success && test "$IMPORT" = success && test "$STARTUP" = success && test "$LEVEL" = success && test "$LIBRARY" = success

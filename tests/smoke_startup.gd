@@ -10,6 +10,7 @@ func _initialize() -> void:
 func _run() -> void:
     OS.set_environment("ASHFALL_EPHEMERAL_PROFILE","1")
     OS.set_environment("ASHFALL_DISABLE_THREAT","1")
+    var start_ms := Time.get_ticks_msec()
     var boot := BOOT.instantiate()
     root.add_child(boot)
     current_scene = boot
@@ -20,17 +21,26 @@ func _run() -> void:
             quit(1)
             return
         await process_frame
-    print("ASHFALL_STARTUP: scene entered, waiting for grounded player")
-    for i in range(12):
-        await physics_frame
+    print("ASHFALL_STARTUP: scene entered at ",Time.get_ticks_msec()-start_ms," ms")
+    # Physics grounding is independently exercised by the headless level gate.
+    # Wait for actual deferred scene construction, then sample one real frame
+    # instead of rendering twelve redundant frames on software rasterization.
+    var field := current_scene.get_node_or_null("FieldExpedition")
+    while field==null or not bool(field.get("ready_for_play")):
+        if Time.get_ticks_msec()>deadline:
+            push_error("Startup scene construction did not finish")
+            quit(1)
+            return
+        await process_frame
+        field = current_scene.get_node_or_null("FieldExpedition")
     if root.get_camera_3d()==null:
         push_error("Startup has no active camera")
         quit(1)
         return
     print("ASHFALL_STARTUP: requesting first rendered frame")
-    await process_frame
     await RenderingServer.frame_post_draw
     var image := root.get_texture().get_image()
+    print("ASHFALL_STARTUP: sampled visible frame at ",Time.get_ticks_msec()-start_ms," ms")
     if image==null or image.is_empty():
         push_error("Startup produced no rendered frame")
         quit(1)

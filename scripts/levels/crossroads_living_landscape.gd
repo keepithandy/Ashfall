@@ -163,8 +163,12 @@ func _meadow() -> void:
         var density: float = land.noise.get_noise_2d(x*5.0,z*5.0)
         if density < -0.29 and i%4!=0:
             continue
-        var variant := i%3
-        var key := Vector3i(floori(x/CELL),variant,floori(z/CELL))
+        # One of the three prebuilt silhouettes per spatial cell. Rotation
+        # and scale still vary per placement; avoid three draw batches/cell.
+        var cell_x := floori(x/CELL)
+        var cell_z := floori(z/CELL)
+        var variant := posmod(cell_x*17+cell_z*31,meshes.size())
+        var key := Vector3i(cell_x,variant,cell_z)
         if not cells.has(key):
             var empty: Array[Transform3D] = []
             cells[key] = empty

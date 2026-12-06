@@ -183,6 +183,8 @@ func _build_nature() -> void:
     $LocalNature.add_child(trees)
     var pine_crown := LIVING_TREES.crown("pine")
     var broadleaf_crown := LIVING_TREES.crown("broadleaf")
+    var pine_distance := LIVING_TREES.crown("pine",true)
+    var broadleaf_distance := LIVING_TREES.crown("broadleaf",true)
     for i in range(232):
         var side := -1.0 if i % 2 == 0 else 1.0
         var x := side * rng.randf_range(52.0, 153.0)
@@ -198,7 +200,7 @@ func _build_nature() -> void:
         tree.rotation.y = rng.randf_range(-PI, PI)
         tree.scale = Vector3.ONE * rng.randf_range(0.85, 1.35)
         if not dead:
-            LIVING_TREES.dress_tree(tree,broadleaf_crown if deciduous else pine_crown)
+            LIVING_TREES.dress_tree(tree,broadleaf_crown if deciduous else pine_crown,broadleaf_distance if deciduous else pine_distance)
             if deciduous:
                 living_broadleaf += 1
             else:

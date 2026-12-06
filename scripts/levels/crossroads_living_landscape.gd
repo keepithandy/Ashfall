@@ -208,6 +208,7 @@ func _leaf(st: SurfaceTool,center: Vector3,axis: Vector3,width_axis: Vector3,len
 
 func _orchards() -> void:
     var crown := LIVING_TREES.crown("broadleaf")
+    var distance_crown := LIVING_TREES.crown("broadleaf",true)
     var plots := get_node_or_null("../HomesteadBoundaries/Homesteads")
     if plots == null:
         return
@@ -226,6 +227,7 @@ func _orchards() -> void:
             foliage.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
             foliage.visibility_range_end = 185.0
             tree.add_child(foliage)
+            LIVING_TREES.add_distance_tier(tree,foliage,distance_crown,68.0)
             orchard_canopies += 1
 
 func _cabbage_mesh() -> ArrayMesh:

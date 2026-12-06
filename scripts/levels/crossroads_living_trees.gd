@@ -130,7 +130,7 @@ static func crown(kind: String,distant: bool=false,with_trunk: bool=false) -> Ar
                 _spray(st,random,a,b,12 if distant else 19,0.11,false,distant)
     return st.commit()
 
-static func dress_tree(root: Node3D,mesh: Mesh) -> void:
+static func dress_tree(root: Node3D,mesh: Mesh,low_mesh: Mesh=null) -> void:
     for child in root.find_children("*","MeshInstance3D",true,false):
         var visual := child as MeshInstance3D
         if visual.material_override!=null and visual.material_override.resource_path in ["res://assets/nature/foliage.tres","res://assets/nature/dry.tres"]:
@@ -140,3 +140,18 @@ static func dress_tree(root: Node3D,mesh: Mesh) -> void:
     foliage.mesh = mesh
     foliage.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
     root.add_child(foliage)
+    if low_mesh!=null:
+        add_distance_tier(root,foliage,low_mesh,68.0)
+
+static func add_distance_tier(root: Node3D,near: MeshInstance3D,low_mesh: Mesh,split: float) -> void:
+    var old_end := near.visibility_range_end
+    near.visibility_range_end = split
+    # Complementary thresholds; no duplicate crowns at the same distance.
+    var far := MeshInstance3D.new()
+    far.name = str(near.name)+"Distance"
+    far.mesh = low_mesh
+    far.transform = near.transform
+    far.visibility_range_begin = split
+    far.visibility_range_end = old_end
+    far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    root.add_child(far)

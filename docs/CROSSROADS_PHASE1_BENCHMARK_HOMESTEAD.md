@@ -18,3 +18,7 @@ Owner selected a single property plus a reusable grass prop and less cartoon-lik
 ## Acceptance hold
 
 Do not copy the benchmark to other houses before inspecting the actual Windows render at ground height. Verify foliage tone/density/silhouette, grass coverage and animation, roof/gable connections, door and room navigation, parked vehicle contact, texture scale, performance and all automated gates. The updated geometry is not a final scanned foliage asset; real photographic bark/asphalt and regional architecture research still require acquisition and integration. Bathroom and functioning door interaction, detailed vehicle cabin, distinct recorded ambience and full Phase 1 acceptance remain open.
+
+## Distance detail policy
+
+Local woodland and orchard crowns use distinct near and distance meshes with a shared 68 m transition threshold. Far crowns do not cast additional shadows. The current meadow rendering-range option is unchanged. This is an authored geometry budget, not a measured FPS improvement; check the actual rendered transition and Windows frame times before accepting the benchmark.

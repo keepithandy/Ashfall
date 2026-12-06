@@ -727,6 +727,11 @@ func _check_living_landscape(level: Node3D) -> void:
         if crown==null:
             continue
         crowns += 1
+        var lod := tree.get_node_or_null("LivingCrownDistance") as MeshInstance3D
+        require(lod!=null,"Missing distant foliage tier")
+        if lod!=null:
+            require(is_equal_approx(crown.visibility_range_end,lod.visibility_range_begin),"Foliage visibility tiers overlap or leave a gap")
+            require(lod.mesh.surface_get_array_len(0)<crown.mesh.surface_get_array_len(0),"Distant foliage must use reduced geometry")
         var bounds := crown.mesh.get_aabb()
         require(bounds.size.x>2.2 and bounds.size.z>2.2 and bounds.size.y>2.5,"Living tree crown lacks 3D volume")
     require(crowns==pine+broadleaf,"Missing living crown geometry")

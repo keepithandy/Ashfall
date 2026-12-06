@@ -530,7 +530,7 @@ func _inspect_threat_integration(level: Node3D,player: CharacterBody3D) -> void:
     player.velocity = Vector3.ZERO
     var camera := player.get_node("Head/Camera3D") as Camera3D
     camera.look_at(enemy_at+Vector3.UP*1.5)
-    await _settle(46)
+    await _settle(60)
     require(int(controller.get("threat_hits"))>=1 and condition.health<100.0,"Actual mission did not receive hostile damage")
     if ledger.phase==EXPEDITION_STATE.Phase.ACTIVE:
         await _capture("expedition-hostile-contact")
@@ -539,7 +539,7 @@ func _inspect_threat_integration(level: Node3D,player: CharacterBody3D) -> void:
         var near_enemy: Vector3 = enemy.global_position - enemy.global_basis.z*1.35
         player.global_position = Vector3(near_enemy.x,terrain.surface_height_at(near_enemy.x,near_enemy.z)+0.05,near_enemy.z)
         player.velocity = Vector3.ZERO
-        await _settle(125)
+        await _settle(155)
         require(ledger.phase==EXPEDITION_STATE.Phase.ABANDONED,"Fatal contact did not fail the expedition")
         require(not enemy.active,"Threat still active after expedition failure")
         require(int(profile.data["abandoned"])==abandoned_before+1,"Hostile failure not recorded exactly once")

@@ -204,7 +204,7 @@ func tick(delta: float,player: CharacterBody3D) -> float:
     var offset := _flat(destination-global_position)
     var distance := _flat(player.global_position-global_position).length()
     var moving := offset.length()>(0.16 if using_portal else 0.55)
-    if brain.mode==BRAIN.Mode.PURSUE and distance<1.25 and visible:
+    if brain.attack_pending or (brain.mode==BRAIN.Mode.PURSUE and distance<1.25 and visible):
         moving = false
     var desired := _steer(offset.normalized(),player) if moving else Vector3.ZERO
     if moving and desired.is_zero_approx():
@@ -249,11 +249,11 @@ func tick(delta: float,player: CharacterBody3D) -> float:
             step_index += 1
     var vertical_gap := absf(player.global_position.y-global_position.y)
     var attack_distance := _flat(player.global_position-global_position).length()
-    last_damage = brain.try_attack(attack_distance,can_see(player,crouched) and vertical_gap<1.25)
+    last_damage = brain.advance_attack(delta,attack_distance,can_see(player,crouched) and vertical_gap<1.25)
     if last_damage>0.0:
         attack_pose = 0.38
     attack_pose = maxf(0.0,attack_pose-delta)
-    model.animate(delta,travel/maxf(delta,0.0001),brain.mode==BRAIN.Mode.PURSUE,attack_pose>0.0)
+    model.animate(delta,travel/maxf(delta,0.0001),brain.mode==BRAIN.Mode.PURSUE,attack_pose>0.0 or brain.attack_pending)
     return last_damage
 
 func _route_destination(destination: Vector3) -> Vector3:

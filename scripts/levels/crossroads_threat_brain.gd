@@ -16,6 +16,8 @@ const SEARCH_SECONDS := 8.0
 const ATTACK_DISTANCE := 1.65
 const ATTACK_DAMAGE := 22.0
 const ATTACK_COOLDOWN := 1.4
+const ATTACK_WINDUP := 0.35
+const MISSED_ATTACK_COOLDOWN := 0.50
 var mode := Mode.PATROL
 var target := Vector3.ZERO
 var last_seen := Vector3.ZERO
@@ -24,6 +26,9 @@ var lost_time := 0.0
 var investigate_time := 0.0
 var search_time := 0.0
 var attack_wait := 0.0
+var windup_remaining := 0.0
+var attack_pending := false
+var missed_attacks := 0
 var transition_count := 0
 var heard_count := 0
 var sight_count := 0
@@ -48,6 +53,9 @@ func reset(at: Vector3) -> void:
     investigate_time = 0.0
     search_time = 0.0
     attack_wait = 0.0
+    windup_remaining = 0.0
+    attack_pending = false
+    missed_attacks = 0
     transition_count = 0
     heard_count = 0
     sight_count = 0
@@ -108,9 +116,26 @@ func arrived_at_patrol() -> void:
     if mode==Mode.RETURN:
         _enter(Mode.PATROL,target)
 
-func try_attack(distance: float,visible: bool) -> float:
-    if mode!=Mode.PURSUE or not visible or distance>ATTACK_DISTANCE or attack_wait>0.0 or distance<0.0:
+func advance_attack(delta: float,distance: float,visible: bool) -> float:
+    if delta<=0.0:
         return 0.0
-    attack_wait = ATTACK_COOLDOWN
-    attack_count += 1
-    return ATTACK_DAMAGE
+    var eligible := mode==Mode.PURSUE and visible and distance>=0.0 and distance<=ATTACK_DISTANCE
+    if attack_pending:
+        if not eligible:
+            windup_remaining = 0.0
+            attack_pending = false
+            attack_wait = MISSED_ATTACK_COOLDOWN
+            missed_attacks += 1
+            return 0.0
+        windup_remaining = maxf(0.0,windup_remaining-delta)
+        if windup_remaining>0.0:
+            return 0.0
+        attack_pending = false
+        attack_wait = ATTACK_COOLDOWN
+        attack_count += 1
+        return ATTACK_DAMAGE
+    if eligible and attack_wait<=0.0:
+        # No instantaneous hit when the player first enters attack range.
+        attack_pending = true
+        windup_remaining = ATTACK_WINDUP
+    return 0.0

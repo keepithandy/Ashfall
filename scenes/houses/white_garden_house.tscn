@@ -710,40 +710,40 @@ size = Vector3(1.7, 0.1, 1.2)
 size = Vector3(1.7, 0.1, 1.2)
 
 [sub_resource type="BoxMesh" id="BoxMesh_muctw"]
-size = Vector3(0.15, 2.8, 3.5)
+size = Vector3(0.15, 2.97, 4.15)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_8ei5w"]
-size = Vector3(0.15, 2.8, 3.5)
+size = Vector3(0.15, 2.97, 4.15)
 
 [sub_resource type="BoxMesh" id="BoxMesh_atho8"]
-size = Vector3(0.15, 2.8, 3.5)
+size = Vector3(0.15, 2.97, 4.15)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_b7mt2"]
-size = Vector3(0.15, 2.8, 3.5)
+size = Vector3(0.15, 2.97, 4.15)
 
 [sub_resource type="BoxMesh" id="BoxMesh_nrs4k"]
-size = Vector3(0.15, 0.4, 1.5)
+size = Vector3(0.148, 0.55, 1.56)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_qbhw8"]
-size = Vector3(0.15, 0.4, 1.5)
+size = Vector3(0.148, 0.55, 1.56)
 
 [sub_resource type="BoxMesh" id="BoxMesh_mblqa"]
-size = Vector3(0.15, 2.8, 3.5)
+size = Vector3(0.15, 2.97, 4.15)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_vs2r0"]
-size = Vector3(0.15, 2.8, 3.5)
+size = Vector3(0.15, 2.97, 4.15)
 
 [sub_resource type="BoxMesh" id="BoxMesh_3dt8n"]
-size = Vector3(0.15, 2.8, 3.5)
+size = Vector3(0.15, 2.97, 4.15)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_4gt8s"]
-size = Vector3(0.15, 2.8, 3.5)
+size = Vector3(0.15, 2.97, 4.15)
 
 [sub_resource type="BoxMesh" id="BoxMesh_4ysv2"]
-size = Vector3(0.15, 0.4, 1.5)
+size = Vector3(0.148, 0.55, 1.56)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_11u3r"]
-size = Vector3(0.15, 0.4, 1.5)
+size = Vector3(0.148, 0.55, 1.56)
 
 [sub_resource type="BoxMesh" id="BoxMesh_7tjvw"]
 size = Vector3(9, 0.12, 10)
@@ -1535,7 +1535,7 @@ mesh = SubResource("BoxMesh_kdliq")
 shape = SubResource("BoxShape3D_b2x1o")
 
 [node name="HallPartition" type="StaticBody3D" parent="." unique_id=200777969]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 1.55, -2.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 1.615, -2.825)
 
 [node name="Surface" type="MeshInstance3D" parent="HallPartition" unique_id=1624120376]
 material_override = SubResource("StandardMaterial3D_uxvsu")
@@ -1545,7 +1545,7 @@ mesh = SubResource("BoxMesh_muctw")
 shape = SubResource("BoxShape3D_8ei5w")
 
 [node name="@StaticBody3D@270" type="StaticBody3D" parent="." unique_id=2101066998]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 1.55, 2.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 1.615, 2.825)
 
 [node name="Surface" type="MeshInstance3D" parent="@StaticBody3D@270" unique_id=67873959]
 material_override = SubResource("StandardMaterial3D_uxvsu")
@@ -1555,17 +1555,17 @@ mesh = SubResource("BoxMesh_atho8")
 shape = SubResource("BoxShape3D_b7mt2")
 
 [node name="RoomDoorHeader" type="StaticBody3D" parent="." unique_id=69800400]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 2.75, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 2.825, 0)
 
 [node name="Surface" type="MeshInstance3D" parent="RoomDoorHeader" unique_id=120133081]
-material_override = SubResource("StandardMaterial3D_6piti")
+material_override = SubResource("StandardMaterial3D_uxvsu")
 mesh = SubResource("BoxMesh_nrs4k")
 
 [node name="@CollisionShape3D@272" type="CollisionShape3D" parent="RoomDoorHeader" unique_id=9145746]
 shape = SubResource("BoxShape3D_qbhw8")
 
 [node name="@StaticBody3D@273" type="StaticBody3D" parent="." unique_id=1624774862]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 1.55, -2.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 1.615, -2.825)
 
 [node name="Surface" type="MeshInstance3D" parent="@StaticBody3D@273" unique_id=1325184586]
 material_override = SubResource("StandardMaterial3D_uxvsu")
@@ -1575,7 +1575,7 @@ mesh = SubResource("BoxMesh_mblqa")
 shape = SubResource("BoxShape3D_vs2r0")
 
 [node name="@StaticBody3D@275" type="StaticBody3D" parent="." unique_id=1548996653]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 1.55, 2.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 1.615, 2.825)
 
 [node name="Surface" type="MeshInstance3D" parent="@StaticBody3D@275" unique_id=799768853]
 material_override = SubResource("StandardMaterial3D_uxvsu")
@@ -1585,10 +1585,10 @@ mesh = SubResource("BoxMesh_3dt8n")
 shape = SubResource("BoxShape3D_4gt8s")
 
 [node name="@StaticBody3D@277" type="StaticBody3D" parent="." unique_id=356510569]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 2.75, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 2.825, 0)
 
 [node name="Surface" type="MeshInstance3D" parent="@StaticBody3D@277" unique_id=792127625]
-material_override = SubResource("StandardMaterial3D_6piti")
+material_override = SubResource("StandardMaterial3D_uxvsu")
 mesh = SubResource("BoxMesh_4ysv2")
 
 [node name="@CollisionShape3D@278" type="CollisionShape3D" parent="@StaticBody3D@277" unique_id=905084946]

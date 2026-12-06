@@ -87,6 +87,7 @@ func _run() -> void:
     if OS.get_environment("ASHFALL_REQUIRE_AUDIO")=="1":
         require(int(sound.get("loaded_clips"))==11,"Audio review pack failed to load")
     _check_seams(level)
+    _check_house_joins_and_road(level)
     require(int(plots.get("gates"))==12,"Expected twelve front gates")
     require(int(plots.get("rear_openings"))==12,"Expected twelve rear openings")
     require(int(plots.get("fence_spans"))>=300,"Homestead boundary generation insufficient")
@@ -651,3 +652,59 @@ func _check_distractions(player: CharacterBody3D,controller: Node) -> void:
     await _settle(2)
     require(int(controller.get("distractions"))==0 and int(controller.get("distraction_count"))==3,"Distraction allotment exceeded")
     print("CROSSROADS_DISTRACTION_RECEIPT: used=",controller.get("distraction_count")," remaining=",controller.get("distractions"))
+
+func _check_house_joins_and_road(level: Node3D) -> void:
+    var road := level.get_node("Roads/VillageRoad") as MeshInstance3D
+    var mat := road.get_active_material(0) as StandardMaterial3D
+    require(mat!=null,"Road material unavailable")
+    if mat!=null:
+        require(mat.roughness>=0.95 and mat.roughness_texture==null,"Road roughness must not be overridden")
+        require(mat.specular_mode==BaseMaterial3D.SPECULAR_DISABLED and is_zero_approx(mat.metallic) and is_zero_approx(mat.metallic_specular) and not mat.clearcoat_enabled,"Dry road has specular reflection")
+    var original_count := 0
+    var modular_count := 0
+    for site in PROFILE.HOMES:
+        var kind := str(site["kind"])
+        var house := level.get_node("Houses/"+str(site["name"])) as Node3D
+        var dimensions: Vector2 = terrain.house_dimensions(kind)
+        if kind in ["blue_sill","lane_brick"]:
+            var shell := house.get_node("BuiltHouse/Shell")
+            var count := 0
+            for child in shell.get_children():
+                if str(child.name).begins_with("MasonryCorner") or (child is StaticBody3D and child.has_node("Surface")):
+                    count += 1
+            require(count==4,"Expected four closed modular corners: "+str(house.name))
+            var ceiling := house.get_node("InteriorFinish/OldPlasterCeiling") as MeshInstance3D
+            var slab := ceiling.mesh as BoxMesh
+            require(slab.size.x>=dimensions.x-0.17 and slab.size.z>=dimensions.y-0.17,"Modular ceiling leaves perimeter gap")
+            modular_count += 1
+            continue
+        var partitions := 0
+        var headers := 0
+        for child in house.get_children():
+            var body := child as StaticBody3D
+            if body==null or not is_equal_approx(absf(body.position.x),1.4):
+                continue
+            var visual := body.get_node_or_null("Surface") as MeshInstance3D
+            if visual==null or not visual.mesh is BoxMesh:
+                continue
+            var box := visual.mesh as BoxMesh
+            if box.size.x>0.16:
+                continue
+            var collision := body.find_children("*","CollisionShape3D",false,false)
+            require(collision.size()==1,"Missing partition collider")
+            if collision.size()==1:
+                var shape := (collision[0] as CollisionShape3D).shape as BoxShape3D
+                require(shape!=null and shape.size.is_equal_approx(box.size),"Partition mesh/collision dimensions differ")
+            require(body.position.y+box.size.y*0.5>=3.09,"Partition stops below ceiling")
+            if absf(body.position.z)>0.1:
+                partitions += 1
+                require(absf(body.position.z)+box.size.z*0.5>=dimensions.y*0.5-0.11,"Partition stops short of exterior wall")
+                require(absf(body.position.z)-box.size.z*0.5>=0.74,"Partition narrowed room doorway")
+                require(body.position.y-box.size.y*0.5<=0.16,"Partition floats above floor")
+            else:
+                headers += 1
+                require(box.size.z>=1.55 and body.position.y-box.size.y*0.5>=2.54,"Header gap or obstructed room opening")
+        require(partitions==4 and headers==2,"Incorrect partition count: "+str(house.name))
+        original_count += 1
+    require(original_count==8 and modular_count==4,"House join audit incomplete")
+    print("CROSSROADS_HOUSE_ROAD_RECEIPT: original=",original_count," modular=",modular_count," matte_road=",mat!=null)

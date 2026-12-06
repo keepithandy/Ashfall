@@ -7,7 +7,6 @@ const SERVICES = preload("res://scripts/levels/crossroads_village_services.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const ROAD_ALBEDO = preload("res://assets/materials/concrete_floor_worn_001/albedo.jpg")
 const ROAD_NORMAL = preload("res://assets/materials/concrete_floor_worn_001/normal.jpg")
-const ROAD_ROUGHNESS = preload("res://assets/materials/concrete_floor_worn_001/roughness.jpg")
 const SOIL_ALBEDO = preload("res://assets/materials/forest_ground_05/albedo.jpg")
 const SOIL_NORMAL = preload("res://assets/materials/forest_ground_05/normal.jpg")
 const PINE = preload("res://scenes/nature/forest_pine.tscn")
@@ -70,13 +69,19 @@ func _material(tint: Color, color_map: Texture2D, normal_map: Texture2D) -> Stan
     mat.normal_enabled = true
     mat.normal_texture = normal_map
     mat.normal_scale = 0.65
-    mat.roughness = 0.92
+    # Dry roads and paths must not behave like polished concrete. The
+    # texture provides grain, not a variable low-roughness reflection mask.
+    mat.roughness = 0.96
+    mat.metallic = 0.0
+    mat.metallic_specular = 0.0
+    mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+    mat.clearcoat_enabled = false
     mat.cull_mode = BaseMaterial3D.CULL_DISABLED
     return mat
 
 func _build_routes() -> void:
-    var asphalt := _material(Color(0.58, 0.57, 0.53), ROAD_ALBEDO, ROAD_NORMAL)
-    asphalt.roughness_texture = ROAD_ROUGHNESS
+    var asphalt := _material(Color(0.48, 0.49, 0.47), ROAD_ALBEDO, ROAD_NORMAL)
+    asphalt.normal_scale = 0.32
     var dirt := _material(Color(0.80, 0.72, 0.58), SOIL_ALBEDO, SOIL_NORMAL)
     var verge := _material(Color(0.76, 0.68, 0.53), SOIL_ALBEDO, SOIL_NORMAL)
     _route("VillageRoad", PROFILE.MAIN_ROAD, PROFILE.MAIN_WIDTH, asphalt, 0.0, 0.072)

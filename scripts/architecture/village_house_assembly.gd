@@ -149,6 +149,11 @@ func _build_wall_ring(shell: Node3D, finish: Node3D, width: float, depth: float)
             Vector3(width * 0.5, 0.0, base_z + 4.0), PI / 2.0)
         if i == side_bays - 1:
             _window_infill(finish, width * 0.5 + 0.06, base_z + 2.0, PI / 2.0)
+    # Close the outside quadrant of each modular corner with matching solid
+    # masonry and collision. Wall modules terminate at their centre lines.
+    for sx in [-1.0, 1.0]:
+        for sz in [-1.0, 1.0]:
+            _joined_wall(shell, "MasonryCorner", Vector3(float(sx)*width*0.5, 1.6, float(sz)*depth*0.5), Vector3(0.26, 3.2, 0.26))
     # Functional entrance: no closed door collider obstructs the doorway.
     # A visibly swung door, using the existing modular steel-door visual,
     # sits just beside the frame rather than across the opening.
@@ -279,8 +284,23 @@ func _build_utility_wing(shell: Node3D, finish: Node3D) -> void:
 
 func _build_partitions(parent: Node3D) -> void:
     if house_type == 1:
-        _add_module(parent, SMALL, "RoomPartitionLeft", Vector3(-4, 0, 0), 0.0)
-        _add_module(parent, SMALL, "RoomPartitionRight", Vector3(2, 0, 0), 0.0)
+        # Retain the existing four-metre passage. Extend only the outer ends
+        # into the shell and match the ceiling/floor height with solid boxes.
+        _joined_wall(parent, "RoomPartitionLeft", Vector3(-3.02, 1.6, 0), Vector3(2.04, 3.2, 0.24))
+        _joined_wall(parent, "RoomPartitionRight", Vector3(3.02, 1.6, 0), Vector3(2.04, 3.2, 0.24))
+
+
+func _joined_wall(parent: Node3D, label: String, at: Vector3, size: Vector3) -> void:
+    var body := StaticBody3D.new()
+    body.name = label
+    body.position = at
+    parent.add_child(body)
+    _box(body, "Surface", Vector3.ZERO, size, exterior_wall_material)
+    var collision := CollisionShape3D.new()
+    var shape := BoxShape3D.new()
+    shape.size = size
+    collision.shape = shape
+    body.add_child(collision)
 
 
 func _nonblocking(root: Node3D) -> void:

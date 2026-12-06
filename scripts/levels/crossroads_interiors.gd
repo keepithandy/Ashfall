@@ -59,7 +59,7 @@ func _finish(home: Node3D,site: Dictionary) -> void:
         ceiling.roughness = 0.94
         ceiling.uv1_triplanar = true
         ceiling.uv1_scale = Vector3(0.65,0.65,0.65)
-        _box(root,"OldPlasterCeiling",Vector3(0,3.05,0),Vector3(width-0.3,0.12,depth-0.3),ceiling)
+        _box(root,"OldPlasterCeiling",Vector3(0,3.05,0),Vector3(width-0.16,0.12,depth-0.16),ceiling)
         for j in range(3):
             _box(root,"CeilingJoist",Vector3(0,2.94,-depth*0.3+float(j)*depth*0.3),Vector3(width-0.32,0.14,0.11),trim)
         modular_ceilings += 1

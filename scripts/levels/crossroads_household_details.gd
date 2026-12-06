@@ -5,6 +5,21 @@ const WOOD = preload("res://assets/materials/shared/wood.tres")
 const IRON = preload("res://assets/materials/shared/iron.tres")
 const KITCHENS = ["chicken-yard","small-vegetable","vegetable","garden","well","laundry"]
 const WORKSHOPS = ["firewood","workyard","equipment","stacked-wood"]
+# Local, fictional traces of a hurried evacuation. No monster lore implied.
+const HOUSE_NOTES := {
+    "SouthWhiteYard":"Supper at six.\nLeave a plate for Dad.",
+    "BlueSillSouth":"The bus never came.\nTry the south road.",
+    "LonghouseNorthGarden":"Wood in the shed.\nKeep the door shut.",
+    "OchreOrchard":"Keys on the table.\nBack before dark.",
+    "BrickAndLeanTo":"Repair still unpaid.\nLeave the tools here.",
+    "GreenWellsYard":"Water in the jugs.\nDo not use the well.",
+    "WornWhiteHouse":"Washing still outside.\nTake the warm coats.",
+    "BluePorchNorth":"Porch light on.\nWait for the others.",
+    "OchreCollapsedFence":"Fence broke again.\nTake the back path.",
+    "TheOldBrick":"Generator won't start.\nNeed a spare fuse.",
+    "LastGreenCottage":"Lock up when you go.\nI'll be at the store.",
+    "NorthernWhiteResidence":"No answer on radio.\nLeave this note here."
+}
 var timber: StandardMaterial3D
 var dark: StandardMaterial3D
 var enamel: StandardMaterial3D
@@ -278,6 +293,17 @@ func dress(root: Node3D,room: Node3D,kind: String,dimensions: Vector2,y: float,s
     _book(details,bed.position+Vector3(-0.22,0.59,0.29),0.42,cover)
     var note := _box(details,"AbandonedFoldedLetter",bed.position+Vector3(0.12,0.58,-0.04),Vector3(0.16,0.009,0.12),paper,Vector3(0,-0.38,0))
     _box(note,"FoldSeam",Vector3(0,0.005,0),Vector3(0.15,0.001,0.002),dark)
+    var writing := Label3D.new()
+    writing.name = "HouseholdNote"
+    writing.text = HOUSE_NOTES[str(site["name"])]
+    writing.font_size = 48
+    writing.pixel_size = 0.00022
+    writing.modulate = Color(0.16,0.13,0.10)
+    writing.outline_size = 0
+    writing.rotation.x = -PI*0.5
+    writing.position.y = 0.0065
+    note.add_child(writing)
+    details.set_meta("story_note",writing.text)
     if scene_variant==0:
         # A half-packed cloth bundle at the foot of the bed.
         _box(details,"UnfinishedPacking",bed.position+Vector3(-0.22,0.62,0.69),Vector3(0.30,0.13,0.25),leather,Vector3(0,0.12,0))

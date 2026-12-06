@@ -103,6 +103,17 @@ func _run() -> void:
     require(int(level.get("trees_placed"))>=100,"Local woodland generation insufficient")
     _check_living_landscape(level)
     _check_everyday_world(level)
+    var everyday := level.get_node("EverydayWorld")
+    require(int(everyday.get("abandoned_yards"))>=10 and int(everyday.get("debris_pieces"))>=40,"Abandonment density incomplete")
+    require(int(plots.get("damaged_spans"))>0,"Damaged fence treatment missing")
+    var shed_boxes: Dictionary = everyday.get("shed_searchables")
+    require(shed_boxes.size()==3,"Missing three searchable shed boxes")
+    for id in EXPEDITION_SITES.SHED_KINDS:
+        var box := shed_boxes.get(id) as StaticBody3D
+        require(box!=null and box.get_meta("expedition_target")==id,"Shed box ray target missing")
+    for site in PROFILE.HOMES:
+        var detail := level.get_node_or_null("Houses/"+str(site["name"])+"/InteriorFinish/HouseholdDetails")
+        require(detail!=null and detail.has_meta("story_note"),"Missing property-specific story note")
     _check_photographic_surfaces(level)
     _check_benchmark(level)
     require(int(level.get("vegetation_placed"))>=500,"Local vegetation generation insufficient")

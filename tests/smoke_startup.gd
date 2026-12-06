@@ -94,6 +94,10 @@ func _run() -> void:
         push_error("Civilian vehicle or everyday yard generation incomplete")
         quit(1)
         return
+    if int(everyday.get("abandoned_yards"))<10 or int(everyday.get("debris_pieces"))<40 or (everyday.get("shed_searchables") as Dictionary).size()!=3:
+        push_error("Exterior abandonment or shed loot generation incomplete")
+        quit(1)
+        return
     var living := current_scene.get_node_or_null("LivingLandscape")
     if living==null:
         push_error("Living landscape missing from Crossroads")

@@ -24,6 +24,11 @@ const RESIDENTIAL_KINDS := {
     "cabinet_LastGreenCottage":"kitchen_cabinet",
     "cabinet_NorthernWhiteResidence":"toolbox"
 }
+const SHED_KINDS := {
+    "shed_GardenToolShelter":"outdoor_storage",
+    "shed_WoodcuttersStore":"toolbox",
+    "shed_NorthernGardenStore":"garage_storage"
+}
 const BOARD_Z := 169.0
 const BOARD_OFFSET := 6.8
 const INTERACT_DISTANCE := 2.7

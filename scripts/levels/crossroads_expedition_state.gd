@@ -161,6 +161,8 @@ func begin_live(expedition_seed: int, first_run: bool = false) -> bool:
             stock[id] = int(extra[id])
     for source in SITES.RESIDENTIAL_KINDS:
         remaining[source] = LOOT.generate(expedition_seed,str(source),str(SITES.RESIDENTIAL_KINDS[source]),ITEMS)
+    for source in SITES.SHED_KINDS:
+        remaining[source] = LOOT.generate(expedition_seed,str(source),str(SITES.SHED_KINDS[source]),ITEMS)
     return true
 
 func weight_g() -> int:

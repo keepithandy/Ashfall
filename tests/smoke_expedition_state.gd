@@ -147,6 +147,15 @@ func _run() -> void:
             check(live_b.take(source,str(id)),"Residential transfer failed")
             check(live_b.inspect(source) and int(stock.get(id,0))==count-1,"Residential drawer refilled on inspect")
             check(live_b.discard(str(id)),"Residential discard failed")
+    for source in SITES.SHED_KINDS:
+        var stock: Dictionary = live_b.remaining[source]
+        check(stock==LOOT.generate(73939,str(source),str(SITES.SHED_KINDS[source]),STATE.ITEMS),"Shed stock not deterministic")
+        check(live_b.inspect(source),"Shed source cannot be inspected")
+        for id in stock.keys():
+            var amount := int(stock[id])
+            check(live_b.take(source,str(id)),"Shed transfer failed")
+            check(live_b.inspect(source) and int(stock.get(id,0))==amount-1,"Shed stock rerolled")
+            check(live_b.discard(str(id)),"Shed discard failed")
     check(live_b.abandon() and live_b.begin_live(147878),"Residential repeat run failed")
     for source in SITES.RESIDENTIAL_KINDS:
         check(live_b.remaining[source]==LOOT.generate(147878,str(source),str(SITES.RESIDENTIAL_KINDS[source]),STATE.ITEMS),"Residential next run used stale contents")

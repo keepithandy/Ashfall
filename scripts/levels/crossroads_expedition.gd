@@ -72,6 +72,8 @@ func _ready() -> void:
         source_names[str(spec["id"])] = str(spec["name"])
     for id in SITES.RESIDENTIAL_KINDS:
         source_names[id] = "Residential storage drawer"
+    for id in SITES.SHED_KINDS:
+        source_names[id] = "Shed storage box"
     # Destination scripts enqueue their builds before this node is ready.
     call_deferred("_install")
 
@@ -88,6 +90,12 @@ func _install() -> void:
         if not drawers.has(id):
             ready_for_play = false
             push_error("Missing residential loot furniture: "+str(id))
+            return
+    var shed_boxes: Dictionary = get_node("../EverydayWorld").get("shed_searchables")
+    for id in SITES.SHED_KINDS:
+        if not shed_boxes.has(id):
+            ready_for_play = false
+            push_error("Missing shed storage: "+str(id))
             return
     var profile_path := "user://crossroads_playtest_progress_v1" if OS.get_environment("ASHFALL_PLAYTEST_PROFILE")=="1" else "user://crossroads_progress_v1"
     profile.open_profile(profile_path,OS.get_environment("ASHFALL_EPHEMERAL_PROFILE")=="1")
@@ -452,6 +460,9 @@ func _interact(id: String) -> void:
             _open("source")
     elif source_names.has(id) and ledger.inspect(id):
         var body := props.caches.get(id) as Node3D
+        if body==null and SITES.SHED_KINDS.has(id):
+            var boxes: Dictionary = get_node("../EverydayWorld").get("shed_searchables")
+            body = boxes.get(id) as Node3D
         if body!=null:
             if threat_enabled:
                 threat.hear(body.global_position,THREAT_BRAIN.CASE_HEARING,player)

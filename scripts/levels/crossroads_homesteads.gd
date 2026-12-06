@@ -12,6 +12,7 @@ var fence_spans := 0
 var gates := 0
 var orchard_trees := 0
 var rear_openings := 0
+var damaged_spans := 0
 var rng := RandomNumberGenerator.new()
 var boundary_crown: ArrayMesh
 
@@ -119,12 +120,17 @@ func _fence(a: Vector2, b: Vector2, body: StaticBody3D, planks: Array[Transform3
         # Continuous rails remain even where age has removed individual planks.
         for y in [0.35,0.93]:
             rails.append(_box(center+Vector3.UP*float(y),direction,direction.length(),0.09,0.09))
+        var damaged := (style==8 or style==4 or style==11) and i%5==2
+        if damaged:
+            damaged_spans += 1
         var boards := maxi(2,floori(start.distance_to(finish)/0.19))
         for j in range(boards):
-            if (j+style*3+i*7)%41 == 0:
+            if (j+style*3+i*7)%41 == 0 or (damaged and j%3==1):
                 continue
             var at := start.lerp(finish,(float(j)+0.5)/float(boards))
             var h := rng.randf_range(1.03,1.23)
+            if damaged and j%3==0:
+                h *= 0.78
             planks.append(_box(_ground(at)+Vector3.UP*(h*0.5+0.05),Vector3(tangent.x,0,tangent.y),0.135,h,0.045))
         var shape := BoxShape3D.new()
         shape.size = Vector3(direction.length(),1.23,0.12)

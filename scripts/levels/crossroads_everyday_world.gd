@@ -30,6 +30,11 @@ var hedges := 0
 var leaf_patches := 0
 var bicycles := 0
 var bins := 0
+var abandoned_yards := 0
+var debris_pieces := 0
+var shed_searchables: Dictionary = {}
+var waste_paper: StandardMaterial3D
+var rusted_iron: StandardMaterial3D
 var mesh_cache: Dictionary = {}
 var timber: StandardMaterial3D
 var roof: StandardMaterial3D
@@ -169,7 +174,13 @@ func _shed(site: Dictionary) -> void:
         _tube(root,"ToolHandle",Vector3(x,0.09,-1.47),Vector3(x+0.10,1.64,-1.55),0.024,timber)
         _box(root,"ToolBlade",Vector3(x,0.14,-1.44),Vector3(0.16,0.22,0.035),iron)
     for i in range(2):
-        _box(root,"ShelfBox",Vector3(0.42+float(i)*0.38,0.92,-1.29),Vector3(0.32,0.22,0.31),timber)
+        _box(root,"ShelfBox",Vector3(0.42+float(i)*0.38,0.935,-1.29),Vector3(0.32,0.22,0.31),timber,i==0)
+    var storage := root.get_node("ShelfBoxCollision") as StaticBody3D
+    var id := "shed_"+str(root.name)
+    storage.set_meta("expedition_target",id)
+    shed_searchables[id] = storage
+    _box(storage,"BoxLid",Vector3(0,0.115,0),Vector3(0.35,0.035,0.33),timber)
+    _box(storage,"BoxPull",Vector3(0,0.015,0.17),Vector3(0.11,0.025,0.025),iron)
     sheds += 1
 
 func _bike(root: Node3D,at: Vector2,yaw: float) -> void:
@@ -290,12 +301,42 @@ func _yards() -> void:
             leaf_patches += 1
         _batch(root,"LivingHedgerow",bush,shrub_transforms,95.0)
         _batch(root,"OrchardLeafLitter",litter,litter_transforms,42.0)
+        _abandoned_yard(root,site,front,gate,i)
         var at := Vector2(front+side*2.0,z-7.0)
         if i%3==1 and not blocks_planting(at,0.8) and not SERVICES.blocks_planting(land,at):
             _bike(root,at,PI*0.5)
         var bin_at := Vector2(front+side*0.8,gate.y-3.5)
         if i%2==0 and not blocks_planting(bin_at,0.5) and not SERVICES.blocks_planting(land,bin_at):
             _bin(root,bin_at)
+
+func _abandoned_yard(root: Node3D,site: Dictionary,front: float,gate: Vector2,index: int) -> void:
+    # Low-profile ground-sampled litter outside the gate and entrance corridor.
+    # Each property has a distinct composition; no new blocking collision.
+    var side := float(site["side"])
+    var random := RandomNumberGenerator.new()
+    random.seed = 871201+index*137
+    var placed := 0
+    for i in range(9):
+        var offset := random.randf_range(4.8,9.3)*(1.0 if i%2==0 else -1.0)
+        var at := Vector2(front+side*random.randf_range(0.65,1.35),gate.y+offset)
+        if blocks_planting(at,0.4) or SERVICES.blocks_planting(land,at) or VEHICLES.blocks_planting(land,at) or DESTINATIONS.blocks_planting(at,0.4):
+            continue
+        var center := _ground(at)
+        var turn := Vector3(0,random.randf_range(-PI,PI),0)
+        match (index+i)%4:
+            0:
+                _box(root,"DiscardedNewspaper",center+Vector3.UP*0.025,Vector3(0.25,0.008,0.19),waste_paper,false,turn)
+                _box(root,"FoldedPaperEdge",center+Vector3.UP*0.032,Vector3(0.18,0.008,0.08),waste_paper,false,turn)
+            1:
+                _box(root,"WeatheredFenceOffcut",center+Vector3.UP*0.065,Vector3(0.64,0.035,0.12),timber,false,turn)
+            2:
+                _tube(root,"DiscardedTin",center+Vector3(0,0.075,-0.06),center+Vector3(0,0.075,0.06),0.045,rusted_iron)
+            3:
+                _box(root,"DiscardedCloth",center+Vector3.UP*0.035,Vector3(0.24,0.025,0.30),rubber,false,turn)
+        placed += 1
+        debris_pieces += 1
+    if placed>0:
+        abandoned_yards += 1
 
 func _build() -> void:
     if get_child_count()>0:
@@ -311,6 +352,8 @@ func _build() -> void:
     cement.normal_scale = 0.28
     cement.ao_light_affect = 0.12
     cement.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+    waste_paper = _mat(Color(0.51,0.46,0.36))
+    rusted_iron = preload("res://assets/materials/shared/rust.tres").duplicate() as StandardMaterial3D
     for site in SHEDS:
         _shed(site)
     _yards()

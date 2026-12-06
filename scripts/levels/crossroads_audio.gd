@@ -190,3 +190,21 @@ func _woodland_audio() -> void:
         voice.volume_db = -60.0
         add_child(voice)
         woodland_emitters.append(voice)
+
+func shutdown_audio() -> void:
+    # Stop actual Ogg playbacks and drop stream references before tree teardown.
+    # Called explicitly by quit/acceptance while audio server is still alive.
+    set_physics_process(false)
+    for bed in [forest,wind,room]:
+        if is_instance_valid(bed):
+            bed.stop()
+            bed.stream = null
+    if is_instance_valid(foot):
+        foot.stop()
+        foot.stream = null
+    for voice in woodland_emitters:
+        if is_instance_valid(voice):
+            voice.stop()
+            voice.stream = null
+    step_sets.clear()
+    last_step_by_group.clear()

@@ -42,3 +42,5 @@ The existing user://crossroads_progress_v1 prefix is deliberately retained. Both
 ## Windows test route
 
 Use the usual Play-Ashfall.ps1 -PlaytestProfile launcher. Try extracting twice, sell useful salvage, buy a harness and check the shelf and subsequent sprint cost. Abandon a run with a selected loadout and verify credits/upgrades survive while carried supplies do not. Restart to confirm the recovery state. Report any collision, economy or rendering defect with commit and logs.
+
+Follow-up: loadout can be opened directly from the safehouse and returns there; equipment shelves have open geometry so unlocked props are visible. Previous continuous-operation revision c13840e traversed 504 m road round trip and printed PASS, but the full physics gate failed on Ogg audio teardown and editor import failed. Explicit playback shutdown is now attempted before teardown; verify actual fresh logs. Do not confuse the earlier test with validation of the new safehouse or save migration.

@@ -251,7 +251,7 @@ func _phase_message() -> String:
                 return "RETURN TO SOUTH ROAD\nService records secured   /   Pack "+_kg(ledger.weight_g())+" of 8.00 kg"
             return "RECOVER SEALED SERVICE RECORDS\nVillage Utility Station   /   Pack "+_kg(ledger.weight_g())+" of 8.00 kg"
         STATE.Phase.EXTRACTED: return "EXTRACTION COMPLETE\n"+_kg(ledger.recovered_grams)+" recovered   /   TAB for report"
-        STATE.Phase.ABANDONED: return "EXPEDITION ABANDONED\nReturn to the field board to start a new run."
+        STATE.Phase.ABANDONED: return "EXPEDITION ABANDONED\nReturn to the safehouse or field board to prepare again."
     return ""
 
 func _refresh_hud() -> void:
@@ -587,7 +587,7 @@ func _render_panel() -> void:
             _row(str(item["name"])+"   "+str(selected)+" / "+str(stash[id])+"   "+_kg(int(item["grams"])),"Add",_select_loadout.bind(str(id),1),selected<int(stash[id]) and profile.mass(selected_loadout)+int(item["grams"])<=7100)
             if selected>0:
                 _row("Selected: "+str(item["name"]),"Remove",_select_loadout.bind(str(id),-1))
-        _row("Loadout: "+_kg(profile.mass(selected_loadout))+" / 7.10 kg","Back",_show_briefing)
+        _row("Loadout: "+_kg(profile.mass(selected_loadout))+" / 7.10 kg","Back",_show_safehouse)
     elif open_view=="history":
         heading.text = "Last saved extraction"
         var report: Dictionary = profile.data["last_report"]
@@ -663,7 +663,7 @@ func _accept() -> void:
         _close()
 
 func _show_stash() -> void:
-    if open_view=="briefing" and ledger.phase!=STATE.Phase.ACTIVE:
+    if open_view in ["briefing","safehouse"] and ledger.phase!=STATE.Phase.ACTIVE:
         open_view = "stash"
         _render_panel()
 
@@ -787,6 +787,12 @@ func _confirm_quit() -> void:
         return
     if ledger.phase==STATE.Phase.ACTIVE:
         player.call("reset_arrival")
+    var environment_audio := get_node_or_null("../EnvironmentalAudio")
+    if environment_audio!=null:
+        environment_audio.call("shutdown_audio")
+    if cues!=null:
+        cues.silence()
+    await get_tree().process_frame
     get_tree().quit()
 
 func _cycle_option(key: String) -> void:

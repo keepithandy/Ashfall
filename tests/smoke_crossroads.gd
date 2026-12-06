@@ -169,6 +169,13 @@ func _run() -> void:
         print("ASHFALL_CROSSROADS_PHYSICS: PASS")
     # Let all queued UI rows and scene-owned resources release before exit.
     var exit_code := 0 if failures.is_empty() else 1
+    var environment_audio := level.get_node("EnvironmentalAudio")
+    environment_audio.call("shutdown_audio")
+    # Fixed-fps headless simulation can outrun the audio mixer. Allow real
+    # mixer time before freeing the level; do not suppress leak diagnostics.
+    for i in range(4):
+        await process_frame
+        OS.delay_msec(30)
     current_scene = null
     level.queue_free()
     cabinets.clear()
@@ -1091,6 +1098,9 @@ func _inspect_safehouse(level: Node3D,player: CharacterBody3D) -> void:
     await _settle(2)
     if await _request_expedition(controller,"safehouse_desk"):
         require(str(controller.get("open_view"))=="safehouse","Safehouse panel unavailable")
+        controller.call("_show_stash")
+        require(str(controller.get("open_view"))=="stash","Safehouse loadout panel unavailable")
+        controller.call("_show_safehouse")
         var before := int(store.data["credits"])
         var stock_before: int = int(store.data["stash"].get("water",0))
         controller.call("_show_market")

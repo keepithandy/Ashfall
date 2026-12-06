@@ -102,6 +102,9 @@ func build() -> void:
         _box(self,"FrontPier",Vector3(signf(x)*2.10,1.25,2.32),Vector3(1.80,2.5,0.16),plaster,true)
     _box(self,"FrontLintel",Vector3(0,2.31,2.32),Vector3(2.40,0.38,0.16),timber,true)
     _box(self,"Roof",Vector3(0,2.58,0),Vector3(6.38,0.15,5.18),roof,true)
+    # Subtle surface-mounted luminaire is unpowered, no implied electricity.
+    _box(self,"CeilingLuminaire",Vector3(0,2.44,-0.25),Vector3(1.05,0.10,0.14),paper)
+    _box(self,"CableConduit",Vector3(0,2.47,-1.16),Vector3(0.035,0.035,1.7),steel)
     _box(self,"RoofFascia",Vector3(0,2.49,2.59),Vector3(6.38,0.14,0.09),timber)
     _box(self,"EntranceSign",Vector3(0,2.32,2.43),Vector3(1.76,0.28,0.03),paper)
     _label(self,"SOUTH ROAD  /  SAFEHOUSE",Vector3(0,2.32,2.45),0.00165)
@@ -129,9 +132,19 @@ func build() -> void:
     for z in [-1.29,-0.55]:
         _box(self,"LockerDoor",Vector3(-2.132,0.92,z),Vector3(0.035,1.68,0.68),steel)
         _box(self,"LockerHandle",Vector3(-2.09,1.01,z+0.20),Vector3(0.05,0.13,0.04),timber)
-    _box(self,"SupplyShelf",Vector3(2.53,0.93,-0.8),Vector3(0.60,1.86,1.80),timber,true)
+    # Open shelves, not an opaque solid box covering the unlocked equipment.
+    var shelf := StaticBody3D.new()
+    shelf.name = "SupplyShelf"
+    shelf.position = Vector3(2.53,0,-0.8)
+    shelf.collision_layer = 1
+    shelf.collision_mask = 0
+    add_child(shelf)
+    _hit(shelf,Vector3(0,0.93,0),Vector3(0.60,1.86,1.80))
+    _box(shelf,"ShelfBack",Vector3(0.28,0.93,0),Vector3(0.045,1.86,1.80),timber)
+    for z in [-0.87,0.87]:
+        _box(shelf,"ShelfSide",Vector3(0,0.93,z),Vector3(0.60,1.86,0.055),timber)
     for y in [0.30,0.83,1.34,1.85]:
-        _box(self,"ShelfBoard",Vector3(2.53,y,-0.8),Vector3(0.60,0.06,1.80),timber)
+        _box(shelf,"ShelfBoard",Vector3(0,y,0),Vector3(0.60,0.06,1.80),timber)
     _box(self,"FieldMedicalBox",Vector3(2.47,1.47,-0.87),Vector3(0.42,0.20,0.40),paper)
     _box(self,"Bench",Vector3(-2.47,0.23,1.16),Vector3(0.69,0.46,1.52),timber,true)
     harness = Node3D.new()

@@ -37,6 +37,22 @@ func _run() -> void:
         push_error("Startup has no active camera")
         quit(1)
         return
+    var sky_mesh := current_scene.get_node_or_null("VisibleSky") as MeshInstance3D
+    var atmosphere := current_scene.get_node_or_null("Atmosphere") as WorldEnvironment
+    if sky_mesh==null or atmosphere==null or atmosphere.environment.sky.process_mode!=Sky.PROCESS_MODE_QUALITY:
+        push_error("Animated visual sky and static lighting sky not separated")
+        quit(1)
+        return
+    var visual_material := sky_mesh.get_active_material(0) as ShaderMaterial
+    if visual_material==null or not visual_material.shader.code.contains("TIME*cloud_speed") or not atmosphere.environment.sky.sky_material is ShaderMaterial:
+        push_error("Visible cloud animation material missing")
+        quit(1)
+        return
+    var lighting_material := atmosphere.environment.sky.sky_material as ShaderMaterial
+    if lighting_material.shader.code.contains("TIME*"):
+        push_error("Lighting cubemap has a time dependency")
+        quit(1)
+        return
     print("ASHFALL_STARTUP: requesting first rendered frame")
     await RenderingServer.frame_post_draw
     var image := root.get_texture().get_image()

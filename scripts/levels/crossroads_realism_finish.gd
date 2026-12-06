@@ -1,0 +1,171 @@
+extends RefCounted
+## Level-local architectural quality pass. Measurements come from actual
+## roof meshes and wall boxes; preserve all house, ramp and furniture collision.
+const ROOF = preload("res://assets/materials/crossroads/corrugated_roof.tres")
+const WOOD = preload("res://assets/materials/shared/wood.tres")
+const RUST = preload("res://assets/materials/shared/rust.tres")
+const AGE = preload("res://assets/shaders/crossroads_wall_age.gdshader")
+var timber: StandardMaterial3D
+var metal: StandardMaterial3D
+var stain: ShaderMaterial
+var mesh_cache: Dictionary = {}
+
+func _init() -> void:
+    timber = WOOD.duplicate() as StandardMaterial3D
+    timber.albedo_color = Color(0.58,0.54,0.46)
+    timber.ao_light_affect = 0.12
+    metal = RUST.duplicate() as StandardMaterial3D
+    metal.albedo_color = Color(0.60,0.62,0.60)
+    metal.roughness = 0.91
+    stain = ShaderMaterial.new()
+    stain.shader = AGE
+
+func _box(parent: Node3D,label: String,at: Vector3,size: Vector3,mat: Material) -> void:
+    var key := str(size)
+    if not mesh_cache.has(key):
+        var box := BoxMesh.new()
+        box.size = size
+        mesh_cache[key] = box
+    var visual := MeshInstance3D.new()
+    visual.name = label
+    visual.mesh = mesh_cache[key] as Mesh
+    visual.material_override = mat
+    visual.position = at
+    parent.add_child(visual)
+
+func _pipe(parent: Node3D,a: Vector3,b: Vector3) -> void:
+    var cylinder := CylinderMesh.new()
+    cylinder.height = a.distance_to(b)
+    cylinder.top_radius = 0.043
+    cylinder.bottom_radius = 0.043
+    cylinder.radial_segments = 10
+    var visual := MeshInstance3D.new()
+    visual.name = "RainwaterPipe"
+    visual.mesh = cylinder
+    visual.material_override = metal
+    visual.position = (a+b)*0.5
+    visual.basis = Basis(Quaternion(Vector3.UP,(b-a).normalized()))
+    parent.add_child(visual)
+
+func _gutter(parent: Node3D,side: float,edge: Vector3,wall_x: float,wall_z: float,half_length: float) -> void:
+    var center := Vector3(edge.x+side*0.07,edge.y-0.095,0)
+    _box(parent,"EaveFascia",Vector3(edge.x,edge.y-0.075,0),Vector3(0.095,0.17,half_length*2.0),timber)
+    _box(parent,"GutterBack",center+Vector3(-side*0.065,0.025,0),Vector3(0.027,0.12,half_length*2.0),metal)
+    _box(parent,"GutterTrough",center-Vector3.UP*0.04,Vector3(0.16,0.035,half_length*2.0),metal)
+    _box(parent,"GutterLip",center+Vector3(side*0.065,0.018,0),Vector3(0.027,0.10,half_length*2.0),metal)
+    var count := maxi(2,ceili(half_length*2.0/1.65))
+    for i in range(count):
+        var z := lerpf(-half_length+0.28,half_length-0.28,float(i)/float(count-1))
+        _box(parent,"GutterBracket",center+Vector3(0,-0.075,z),Vector3(0.19,0.036,0.06),metal)
+    var drain_z := -wall_z+0.24
+    var lower := Vector3(side*(wall_x+0.12),0.32,drain_z)
+    var upper := Vector3(lower.x,edge.y-0.30,drain_z)
+    _pipe(parent,lower,upper)
+    _pipe(parent,upper,Vector3(center.x,edge.y-0.14,drain_z))
+    _pipe(parent,lower,lower+Vector3(side*0.18,-0.10,0))
+
+func _roof_finish(home: Node3D,root: Node3D,kind: String,dimensions: Vector2) -> int:
+    if str(home.name)=="SouthWhiteYard":
+        # Benchmark already owns dimensioned drainage, roof and window repairs.
+        return 0
+    if kind in ["blue_sill","lane_brick"]:
+        var mount := Node3D.new()
+        mount.name = "RoofDrainage"
+        root.add_child(mount)
+        var width := dimensions.x
+        var depth := dimensions.y
+        if kind=="blue_sill":
+            mount.rotation.y = PI*0.5
+            width = dimensions.y
+            depth = dimensions.x
+        for side in [-1.0,1.0]:
+            var s := float(side)
+            _gutter(mount,s,Vector3(s*(width*0.5+0.58),3.23,0),width*0.5,depth*0.5,depth*0.5+0.58)
+        return 2
+    var half_x := 2.45 if kind=="white" else (3.2 if kind=="green" else 2.2)
+    var count := 0
+    for child in home.get_children():
+        var part := child as Node3D
+        if part==null or absf(absf(part.position.x)-half_x)>0.025 or absf(part.position.y-4.0)>0.025:
+            continue
+        var visual := part.get_node_or_null("Surface") as MeshInstance3D
+        if visual==null or not visual.mesh is BoxMesh:
+            continue
+        var roof_box := visual.mesh as BoxMesh
+        var s := signf(part.position.x)
+        part.rotation.z = -s*atan2(0.80,half_x)
+        visual.material_override = ROOF
+        var local_edge := part.transform*Vector3(s*roof_box.size.x*0.5,-roof_box.size.y*0.5,0)
+        _gutter(root,s,local_edge,dimensions.x*0.5,dimensions.y*0.5,roof_box.size.z*0.5)
+        count += 1
+    if count==2:
+        var old := home.get_node_or_null("ArchitecturalWeathering") as Node3D
+        if old!=null:
+            old.hide()
+        var ridge := home.get_node_or_null("RidgeCap/Surface") as MeshInstance3D
+        if ridge!=null:
+            ridge.material_override = ROOF
+        var canopy := home.get_node_or_null("PorchCanopy/Surface") as MeshInstance3D
+        if canopy!=null:
+            canopy.material_override = ROOF
+    return count
+
+func _face(st: SurfaceTool,relative: Transform3D,center: Vector3,across: Vector3,up: Vector3,normal: Vector3) -> void:
+    var points: Array[Vector3] = [center-across-up,center+across-up,center-across+up,center+across+up]
+    var uvs: Array[Vector2] = [Vector2.ZERO,Vector2.RIGHT,Vector2.UP,Vector2.ONE]
+    var n := (relative.basis*normal).normalized()
+    for index in [0,1,2,1,3,2]:
+        st.set_normal(n)
+        st.set_uv(uvs[index])
+        st.add_vertex(relative*points[index])
+
+func _wall_age(home: Node3D,root: Node3D) -> int:
+    # Batch both faces of actual wall boxes. Openings stay open; no arbitrary
+    # floating decal rectangles across window/door holes. One draw per house.
+    var st := SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    st.set_material(stain)
+    var faces := 0
+    for child in home.find_children("*","MeshInstance3D",true,false):
+        var visual := child as MeshInstance3D
+        if visual==null or not visual.is_visible_in_tree() or not visual.mesh is BoxMesh:
+            continue
+        if root.is_ancestor_of(visual) or home.get_node("InteriorFinish").is_ancestor_of(visual):
+            continue
+        var mat := visual.get_active_material(0) as StandardMaterial3D
+        if mat==null or mat.albedo_texture==null:
+            continue
+        var path := mat.albedo_texture.resource_path
+        if not ("grey_plaster/" in path or "rough_plaster_brick_02/" in path):
+            continue
+        var size := (visual.mesh as BoxMesh).size
+        if size.y<0.45 or minf(size.x,size.z)>0.55 or maxf(size.x,size.z)<0.55:
+            continue
+        var relative := home.global_transform.affine_inverse()*visual.global_transform
+        if absf(relative.basis.y.normalized().dot(Vector3.UP))<0.97:
+            continue
+        var up := Vector3.UP*(size.y*0.5-0.009)
+        var across := Vector3.RIGHT*(size.x*0.5-0.009) if size.z<size.x else Vector3.BACK*(size.z*0.5-0.009)
+        var axis := Vector3.BACK if size.z<size.x else Vector3.RIGHT
+        var extent := minf(size.x,size.z)*0.5+0.006
+        for side in [-1.0,1.0]:
+            _face(st,relative,axis*extent*float(side),across,up,axis*float(side))
+            faces += 1
+    if faces>0:
+        var overlay := MeshInstance3D.new()
+        overlay.name = "PlasterDampAndFlaking"
+        overlay.mesh = st.commit()
+        overlay.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        overlay.visibility_range_end = 45.0
+        root.add_child(overlay)
+    return faces
+
+func finish(home: Node3D,kind: String,dimensions: Vector2) -> Dictionary:
+    var root := Node3D.new()
+    root.name = "RealismFinish"
+    home.add_child(root)
+    var roof_count := _roof_finish(home,root,kind,dimensions)
+    var wall_faces := _wall_age(home,root)
+    root.set_meta("drainage_runs",roof_count)
+    root.set_meta("aged_wall_faces",wall_faces)
+    return {"drainage_runs":roof_count,"aged_wall_faces":wall_faces}

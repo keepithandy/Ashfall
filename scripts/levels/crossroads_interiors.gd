@@ -2,6 +2,8 @@ extends Node3D
 ## Architectural interior finishing and threshold collision, placed at runtime on the existing houses.
 const BENCHMARK = preload("res://scripts/levels/crossroads_benchmark_homestead.gd")
 const DETAILS = preload("res://scripts/levels/crossroads_household_details.gd")
+const REALISM = preload("res://scripts/levels/crossroads_realism_finish.gd")
+const PHOTO_WOOD = preload("res://assets/materials/wood_peeling_paint_weathered/albedo.jpg")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const WOOD = preload("res://assets/materials/shared/wood.tres")
 const PLASTER = preload("res://assets/materials/grey_plaster/albedo.jpg")
@@ -25,6 +27,12 @@ var softened_surfaces := 0
 var bed_textiles := 0
 var porch_lights := 0
 var abandoned_rooms := 0
+var realistic_houses := 0
+var drainage_runs := 0
+var aged_wall_faces := 0
+var rounded_textiles := 0
+var realism = REALISM.new()
+var textile_meshes: Dictionary = {}
 
 func _ready() -> void:
     call_deferred("_finish_all")
@@ -90,6 +98,10 @@ func _finish(home: Node3D,site: Dictionary) -> void:
         porch_lights += 1
     if str(home.name)==BENCHMARK.NAME:
         BENCHMARK.new().build(home,land)
+    var finish: Dictionary = realism.finish(home,kind,dimensions)
+    drainage_runs += int(finish["drainage_runs"])
+    aged_wall_faces += int(finish["aged_wall_faces"])
+    realistic_houses += 1
     houses_finished += 1
 
 func _end_trim(root: Node3D,width: float,z: float,door_x: float,half_gap: float,y: float,mat: Material) -> void:
@@ -162,12 +174,21 @@ func _furnish(root: Node3D, kind: String, dimensions: Vector2, floor_y: float, s
         var dark := WOOD.duplicate() as StandardMaterial3D
         dark.albedo_color = Color(0.36,0.30,0.24)
         dark.roughness = 0.93
+        timber.albedo_texture = PHOTO_WOOD
+        dark.albedo_texture = PHOTO_WOOD
+        timber.ao_light_affect = 0.12
+        dark.ao_light_affect = 0.12
+        var weave := _textile_texture()
         var linen := StandardMaterial3D.new()
         linen.albedo_color = Color(0.53,0.50,0.44)
         linen.roughness = 1.0
+        linen.albedo_texture = weave
+        linen.uv1_scale = Vector3(5,5,5)
         var blanket := StandardMaterial3D.new()
         blanket.albedo_color = Color(0.32,0.36,0.32)
         blanket.roughness = 1.0
+        blanket.albedo_texture = weave
+        blanket.uv1_scale = Vector3(7,7,7)
         furniture_materials = {"timber":timber,"dark":dark,"linen":linen,"blanket":blanket}
     var room := Node3D.new()
     room.name = "Furnishings"
@@ -213,6 +234,57 @@ func _furniture_body(root: Node3D,label: String,at: Vector2,y: float,size: Vecto
     furniture_count += 1
     return body
 
+func _textile_texture() -> ImageTexture:
+    # Deterministic woven fibre pattern, shared by all the bed materials.
+    var image := Image.create(64,64,false,Image.FORMAT_RGB8)
+    for y in range(64):
+        for x in range(64):
+            var weave := 0.92 if (x+y)%2==0 else 0.78
+            var fleck := float(posmod(x*37+y*53+x*y*7,17))/170.0
+            var value := clampf(weave-fleck,0.0,1.0)
+            image.set_pixel(x,y,Color(value,value,value))
+    image.generate_mipmaps()
+    return ImageTexture.create_from_image(image)
+
+func _rounded_point(axis: Vector3,u: Vector3,v: Vector3,half: Vector3,radius: float,s: float,t: float) -> Array[Vector3]:
+    var outer := (axis+u*s+v*t)*half
+    var inner := half-Vector3.ONE*radius
+    var core := outer.clamp(-inner,inner)
+    var normal := (outer-core).normalized()
+    return [core+normal*radius,normal]
+
+func _soft_box(parent: Node3D,label: String,at: Vector3,size: Vector3,radius: float,material: Material) -> void:
+    # Rounded textile form, not a rigid rectangular pillow. Cache geometry
+    # per size; collision remains the original furniture body.
+    var key := str(size)+":"+str(radius)
+    if not textile_meshes.has(key):
+        var st := SurfaceTool.new()
+        st.begin(Mesh.PRIMITIVE_TRIANGLES)
+        var half := size*0.5
+        var steps := [-1.0,-0.80,0.0,0.80,1.0]
+        for axis in [Vector3.RIGHT,Vector3.LEFT,Vector3.UP,Vector3.DOWN,Vector3.FORWARD,Vector3.BACK]:
+            var n: Vector3 = axis
+            var u := Vector3.RIGHT if absf(n.x)<0.5 else Vector3.BACK
+            var v := n.cross(u).normalized()
+            for row in range(4):
+                for col in range(4):
+                    var coords: Array[Vector2] = [Vector2(steps[col],steps[row]),Vector2(steps[col+1],steps[row]),Vector2(steps[col],steps[row+1]),Vector2(steps[col+1],steps[row+1])]
+                    # Clockwise winding as viewed from the outside.
+                    for i in [0,2,1,1,2,3]:
+                        var uv: Vector2 = coords[i]
+                        var point := _rounded_point(n,u,v,half,radius,uv.x,uv.y)
+                        st.set_uv((uv+Vector2.ONE)*0.5)
+                        st.set_normal(point[1])
+                        st.add_vertex(point[0])
+        textile_meshes[key] = st.commit()
+    var visual := MeshInstance3D.new()
+    visual.name = label
+    visual.mesh = textile_meshes[key] as Mesh
+    visual.material_override = material
+    visual.position = at
+    parent.add_child(visual)
+    rounded_textiles += 1
+
 func _bed(root: Node3D,at: Vector2,y: float,cover: Material) -> void:
     var body := _furniture_body(root,"TimberBed",at,y,Vector3(1.06,1.02,2.02))
     var wood: Material = furniture_materials["timber"]
@@ -227,11 +299,13 @@ func _bed(root: Node3D,at: Vector2,y: float,cover: Material) -> void:
     _box(body,"Headboard",Vector3(0,0.72,-0.95),Vector3(1.02,0.60,0.10),wood)
     for i in range(4):
         _box(body,"HeadboardSlat",Vector3(-0.39+float(i)*0.26,0.72,-0.89),Vector3(0.19,0.48,0.025),dark)
-    _box(body,"Mattress",Vector3(0,0.44,0),Vector3(0.93,0.18,1.82),linen)
-    _box(body,"FoldedCover",Vector3(0,0.545,0.23),Vector3(0.95,0.045,1.30),cover)
-    _box(body,"Pillow",Vector3(0,0.58,-0.61),Vector3(0.66,0.11,0.36),linen)
-    _box(body,"FoldedLinen",Vector3(0.23,0.59,0.73),Vector3(0.39,0.055,0.26),linen)
-    _box(body,"LinenFold",Vector3(0.23,0.625,0.73),Vector3(0.37,0.025,0.24),cover)
+    _soft_box(body,"Mattress",Vector3(0,0.44,0),Vector3(0.93,0.18,1.82),0.065,linen)
+    _soft_box(body,"FoldedCover",Vector3(0,0.545,0.23),Vector3(0.95,0.045,1.30),0.018,cover)
+    _soft_box(body,"Pillow",Vector3(0,0.58,-0.61),Vector3(0.66,0.11,0.36),0.049,linen)
+    _soft_box(body,"FoldedLinen",Vector3(0.23,0.59,0.73),Vector3(0.39,0.055,0.26),0.022,linen)
+    _soft_box(body,"LinenFold",Vector3(0.23,0.625,0.73),Vector3(0.37,0.025,0.24),0.009,cover)
+    for side in [-1.0,1.0]:
+        _box(body,"MattressPiping",Vector3(float(side)*0.457,0.476,0),Vector3(0.014,0.012,1.69),linen)
     bed_textiles += 1
 
 func _cabinet(root: Node3D,at: Vector2,y: float,site_name: String) -> void:
@@ -331,6 +405,8 @@ func _porch_lamp(root: Node3D,entry_x: float,front: float,floor_y: float) -> voi
     light.light_energy = 0.95
     light.spot_range = 4.4
     light.spot_angle = 48.0
+    light.spot_attenuation = 1.65
+    light.spot_angle_attenuation = 1.8
     light.shadow_enabled = true
     lamp.add_child(light)
 
@@ -376,18 +452,25 @@ func _soften_house_finish(home: Node3D) -> void:
         var path := texture.resource_path if texture!=null else ""
         var plaster := "rough_plaster_brick_02/" in path or "grey_plaster/" in path
         var glazing := original.transparency==BaseMaterial3D.TRANSPARENCY_ALPHA and original.albedo_color.a<0.5
-        if not plaster and not glazing:
+        var wood_surface := "wood_peeling_paint_weathered/" in path or "reclaimed_wood.res" in path
+        if not plaster and not glazing and not wood_surface:
             continue
         var key := original.get_instance_id()
         if not replacements.has(key):
             var material := original.duplicate() as StandardMaterial3D
             if plaster:
-                material.albedo_color = original.albedo_color.lerp(Color(0.82,0.81,0.76),0.16)
+                var age := float(posmod(str(home.name).hash(),7))/6.0
+                material.albedo_color = original.albedo_color.lerp(Color(0.65,0.64,0.59),0.13+age*0.16)
                 material.normal_scale = minf(original.normal_scale,0.24)
                 material.ao_light_affect = minf(original.ao_light_affect,0.15)
-                material.roughness = 0.96
-                material.roughness_texture = null
+                material.roughness = 0.94
                 material.metallic_specular = 0.12
+            elif wood_surface and not glazing:
+                material.albedo_texture = PHOTO_WOOD
+                material.albedo_color = original.albedo_color.lerp(Color(0.54,0.51,0.45),0.20)
+                material.normal_scale = minf(original.normal_scale,0.32)
+                material.ao_light_affect = minf(original.ao_light_affect,0.14)
+                material.roughness = 0.92
             else:
                 material.roughness = 0.40
                 material.metallic = 0.0

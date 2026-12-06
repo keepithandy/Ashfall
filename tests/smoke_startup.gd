@@ -147,6 +147,10 @@ func _run() -> void:
         push_error("Residential identity generation incomplete")
         quit(1)
         return
+    if int(interiors.get("realistic_houses"))!=12 or int(interiors.get("rounded_textiles"))!=60 or int(interiors.get("drainage_runs"))!=22 or int(interiors.get("aged_wall_faces"))<48:
+        push_error("Residential realism pass incomplete")
+        quit(1)
+        return
     if int(interiors.get("porch_lights"))!=3 or int(interiors.get("abandoned_rooms"))!=12:
         push_error("Night residential dressing incomplete")
         quit(1)

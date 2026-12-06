@@ -37,6 +37,8 @@ Earlier candidate 74108e7 passed ledger (1610/1610), recovery, threat, sky and c
 
 Landmark story pass: south bus shelter missed evacuation, community hall interrupted roll call, north shelter last waiting passenger, and three boarded residential windows. Additions use existing surfaces and leave the original traversal collision intact. The startup probe now retains the first actual post-draw frame with a ready expedition controller rather than unconditionally requesting a second render; the visible-frame and scene checks are unchanged. Authored candidate, visual composition and exact-head acceptance pending.
 
+Visual realism pass A: level-local roof drainage and photographic roof finishes for eleven residences (benchmark already has custom drainage); wall-face weathering batched from actual plaster geometry, retaining underlying PBR maps and openings; rounded woven-textile meshes on all twelve beds; weathered timber and household-scale details. All new architecture detail is visual-only; existing collision, loot and threat remain unchanged. New exact-head receipt assertions, renderer/playtest pending.
+
 ## Backlog inventory
 
 The approved immediate backlog is retained below. An item stays open until implementation AND its appropriate verification/owner acceptance are complete. Checked items below are narrowly scoped implemented mechanics or production foundations with automated evidence on the named earlier revision, not final polish or an exact-head release sign-off. Broader visual, balance and manual acceptance items remain open. Reopen an item if subsequent tests regress.

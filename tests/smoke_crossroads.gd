@@ -64,6 +64,11 @@ func _run() -> void:
             require(level.get_world_3d().direct_space_state.intersect_shape(query,1).is_empty(),"Blocked gate: "+str(site["name"])+" "+key)
     var interiors := level.get_node("InteriorFinishing")
     require(int(interiors.get("houses_finished"))==12,"Expected twelve finished interiors")
+    require(int(interiors.get("realistic_houses"))==12 and int(interiors.get("rounded_textiles"))==60,"Missing twelve residence realism passes or rounded textiles")
+    require(int(interiors.get("drainage_runs"))==22 and int(interiors.get("aged_wall_faces"))>=48,"Architectural weathering incomplete")
+    for site in PROFILE.HOMES:
+        var finish := level.get_node_or_null("Houses/"+str(site["name"])+"/RealismFinish")
+        require(finish!=null and int(finish.get_meta("aged_wall_faces",0))>0,"Missing grounded wall aging: "+str(site["name"]))
     require(int(interiors.get("ramps"))==20,"Expected twenty grounded entrance ramps")
     require(int(interiors.get("modular_ceilings"))==4,"Expected four modular ceilings")
     require(int(interiors.get("furniture_count"))==36,"Expected three new furnishings per residence")

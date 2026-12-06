@@ -1,6 +1,6 @@
 # Crossroads production backlog — approved scope
 
-Owner approved work on all eleven areas. This is a production tracker, not a claim that all 114 tasks have been completed. Crossroads is the only level under active modification. Final art, audio, UX and balance decisions are reserved for Windows playtesting. The current branch is a development candidate; keep main intact until gates pass.
+Owner approved work on all eleven areas. This is a production tracker, not a claim that all 114 tasks have been completed. Crossroads is the only level under active modification. Final art, audio, UX and balance decisions are reserved for Windows playtesting. Main is the owner-authorized internal playtest branch. It is not a release-approved build; defer additional village expansion until the existing phase has passed acceptance.
 
 ## Acceptance model
 
@@ -178,7 +178,7 @@ The approved immediate backlog is retained below. An item stays open until imple
 
 ## Release sequencing
 
-Do not advance to public release or claim a complete second mission before the current first mission is accepted. Main is not a deployment target for a failed candidate. Capture actual frame times, memory, renderer and hardware from the Windows build; the overlay provides FPS, draw calls and static engine memory only, not a GPU benchmark. Optional recorded third-party audio is excluded from the local export preset until rights are verified. Export templates and packaged launch are external prerequisites, not completed results.
+Do not advance to public release or claim a complete second mission before the current first mission is accepted. Main is currently an internal playtest target only by owner authorization; do not promote a failed candidate to public release. Capture actual frame times, memory, renderer and hardware from the Windows build; the overlay provides FPS, draw calls and static engine memory only, not a GPU benchmark. Optional recorded third-party audio is excluded from the local export preset until rights are verified. Export templates and packaged launch are external prerequisites, not completed results.
 
 
 ## Evidence review and rendering correction
@@ -189,3 +189,8 @@ Run 47586754300, revision 108e94c: actual logs record 92/92 expedition, 68/68 re
 ## Rendering and regression follow-up
 
 Run 47587290320 (be13163) logs: 117/117 ledger, 76/76 recovery and condition, 54/54 threat assertions; the Crossroads walkthrough printed PASS, but reported three resources still in use at exit. The real editor import crashed (134) and startup timed out (124). Overall acceptance failed. The current patch separates the static lighting radiance gradient from the animated visible sky. The visual quad writes far depth, retains original cloud noise/drift and sun brightness, and follows the existing directional light. No TIME variable is evaluated by the lighting sky; its radiance map is 64 px, quality mode. Renderer cache now initializes headlessly before the graphical editor verification; both gates remain enforced. An independent real-rendered fixture checks visible sun contrast, cloud phase changes and foreground occlusion; production startup still requires the original frame luminance/range and complete scene checks. Added scene regression checks exercise three valid distractions, invalid sky aim, cooldown, depletion, repeat replenishment, pause condition freeze, active difficulty and actual movement scaling, and cancel/confirm abandonment. Scene teardown explicitly frees the level and releases test-owned resources before deferred exit; verbose physics logs identify remaining leaks. These are corrective changes requiring new CI evidence, not a verified resolution. No new game systems, save schema changes, main changes or release.
+
+
+## Phase 1 completion hold — December 5, 2026
+
+Owner requested completion of earlier work before more village infill. No additional neighborhoods, missions, or content categories in this corrective pass. Completed intermediate revision 9d52f9b (run 47590910490) generated 6 vehicles / 24 wheels, 3 shelters, 76 hedgerow placements, 216 leaf patches, 4 bicycles and 6 bins. Visible startup and physics PASS markers were present, but graphical editor import exited 134 and physics gate exited 1 on diagnostics; overall acceptance failed. Later orphan allocation correction 82d140c has passed the graphical import and script checks, with full results pending at review time. The dfdf0ef public-space revision needs its own acceptance. Corrective pass adds real shelter threshold ramps, closes community hall gables, and adds actual in/out player-controller walkthroughs and audio checks for all three shelters and hall. Prior phase acceptance remains open until exact-revision CI and owner Windows visuals, performance and continuous walkthrough are verified. Full backlog remains open; bathrooms, working doors, higher-quality source art, recorded audio variety and additional progression systems are not finished.

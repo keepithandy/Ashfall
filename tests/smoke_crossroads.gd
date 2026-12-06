@@ -129,6 +129,7 @@ func _run() -> void:
     await _inspect_residences(level,player)
     print("CROSSROADS_STAGE: residences checked")
     await _inspect_destinations(level,player)
+    await _inspect_public_interiors(level,player)
     print("CROSSROADS_STAGE: destinations checked")
     _check_wayfinding(level)
     if OS.get_environment("ASHFALL_REQUIRE_AUDIO")=="1":
@@ -776,3 +777,29 @@ func _check_everyday_world(level: Node3D) -> void:
     var audio := level.get_node("EnvironmentalAudio")
     require((audio.get("woodland_emitters") as Array).size()==4,"Spatial woodland ambience incomplete")
     print("CROSSROADS_EVERYDAY_RECEIPT: vehicles=",group.get("vehicles")," sheds=",world.get("sheds")," hedges=",world.get("hedges")," leaf_patches=",world.get("leaf_patches")," bicycles=",world.get("bicycles")," bins=",world.get("bins"))
+
+func _inspect_public_interiors(level: Node3D,player: CharacterBody3D) -> void:
+    var world := level.get_node("EverydayWorld")
+    var audio := level.get_node("EnvironmentalAudio")
+    var visited := 0
+    for child in world.get_children():
+        var building := child as Node3D
+        if building==null or not building.has_meta("entry_edge"):
+            continue
+        var edge: float = building.get_meta("entry_edge")
+        var outside := building.to_global(Vector3(0,0,edge+2.05))
+        var inside_point := building.to_global(Vector3(0,0,edge-1.45))
+        player.reset_arrival()
+        player.global_position = Vector3(outside.x,terrain.surface_height_at(outside.x,outside.z)+0.08,outside.z)
+        await _settle(24)
+        if await _walk_to(player,Vector2(inside_point.x,inside_point.z),str(building.name)+" entry",450):
+            require(player.is_on_floor(),"Public interior not grounded: "+str(building.name))
+            require(bool(audio.get("inside")),"Public interior audio missing: "+str(building.name))
+            await _capture("public-"+str(building.name))
+            if await _walk_to(player,Vector2(outside.x,outside.z),str(building.name)+" exit",450):
+                require(not bool(audio.get("inside")),"Public interior outdoor transition missing: "+str(building.name))
+                visited += 1
+    require(visited==4,"Expected four completed public/tool shelter round trips")
+    print("CROSSROADS_PUBLIC_WALK_RECEIPT: round_trips=",visited)
+    player.reset_arrival()
+    await _settle(24)

@@ -25,3 +25,8 @@ Prior revision 716d087, run 47589977303: actual logs record 64 pines, 123 broadl
 ## Village infill continuation
 
 Added a modest walk-in community hall in the central east-side gap, a meeting green with public benches, a northbound bus shelter and four terrain-following pedestrian strips including a collision-matched hall threshold ramp. Break the existing visual runoff strips at the two public road crossings; reserve their footprints from the vegetation generators. The hall has a meeting table, notices, glazing, roof and indoor audio classification. No mission objects or additional loot. These locations were selected to fill existing gaps without changing the established home plots, five supply destinations or road geometry. New regression checks assert counts and sample hall entry clearance. All models remain procedural, pending rendered review and full exact-revision CI.
+
+
+## Completion hold
+
+No new destinations in this pass. Add collision-matched tool-shelter entrance ramps, reserve the approach footprints and close the community hall gable ends. Add player-controller round trips for the three existing tool shelters and community hall, with indoor/outdoor audio assertions. These supplement static capsule checks. Tests are authored, not yet certified on the new head. The previously reported vehicle and yard counts are confirmed on 9d52f9b; exact new head and Windows visual acceptance remain open.

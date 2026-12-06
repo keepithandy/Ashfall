@@ -50,7 +50,7 @@ static func blocks_planting(at: Vector2,margin: float=0.0) -> bool:
         return true
     for site in SHEDS:
         var center: Vector2 = site["at"]
-        if absf(at.x-center.x)<2.35+margin and absf(at.y-center.y)<1.7+margin:
+        if absf(at.x-center.x)<3.55+margin and absf(at.y-center.y)<1.7+margin:
             return true
     return false
 
@@ -140,6 +140,8 @@ func _shed(site: Dictionary) -> void:
     _box(root,"DoorHeader",Vector3(0,2.10,1.62),Vector3(1.48,0.20,0.16),timber,true)
     root.set_meta("interior_size",Vector2(2.7,3.4))
     root.set_meta("tool_shelter",true)
+    root.set_meta("entry_edge",1.70)
+    _entry_ramp(root,1.68,3.35,0.70,cement)
     for side in [-1.0,1.0]:
         _box(root,"EaveClosure",Vector3(float(side)*1.27,2.23,0),Vector3(0.16,0.12,3.4),timber)
     _box(root,"FrontFascia",Vector3(0,2.24,1.68),Vector3(2.7,0.15,0.12),timber)
@@ -379,6 +381,7 @@ func _public_places() -> void:
     hall.position = Vector3(HALL_AT.x,high+0.04,HALL_AT.y)
     hall.rotation.y = -PI*0.5
     hall.set_meta("interior_size",Vector2(8,6))
+    hall.set_meta("entry_edge",3.0)
     add_child(hall)
     var foundation := maxf(0.20,high-low+0.12)
     _box(hall,"HallFoundation",Vector3(0,-foundation*0.5,0),Vector3(8,foundation,6),cement,true)
@@ -403,6 +406,10 @@ func _public_places() -> void:
         _box(hall,"RoofSlope",Vector3(s*2.05,3.48,0),Vector3(4.45,0.14,6.55),roof,false,Vector3(0,0,-s*0.22))
         _box(hall,"EaveTrim",Vector3(s*4.19,3.0,0),Vector3(0.14,0.17,6.55),timber)
     _box(hall,"Ridge",Vector3(0,3.99,0),Vector3(0.30,0.13,6.58),roof)
+    # Close both gable ends under the pitched roof; the former open attic
+    # triangle exposed the roof underside and sky through the facade.
+    _gable(hall,2.91,wall)
+    _gable(hall,-2.91,wall)
     _public_sign(hall,"COMMUNITY HALL",Vector3(0,2.56,3.05),0.0028)
     _box(hall,"MeetingTable",Vector3(0,0.79,-1.65),Vector3(1.6,0.10,0.72),timber,true)
     for x in [-0.64,0.64]:
@@ -465,3 +472,48 @@ func _public_places() -> void:
     _path_strip(self,NORTH_STOP_AT+Vector2(0.8,0),Vector2(land.main_road_x(-163.0)-3.1,-163),1.45,paving)
     public_spaces += 1
     print("CROSSROADS_PUBLIC_SPACES: buildings=",public_buildings," spaces=",public_spaces," paths=",public_paths," benches=",public_benches)
+
+func _entry_ramp(building: Node3D,edge: float,outer: float,half_width: float,material: Material) -> void:
+    var st := SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    var ramp_material := material.duplicate() as StandardMaterial3D
+    ramp_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+    st.set_material(ramp_material)
+    var corners: Array[Vector3] = [Vector3(-half_width,0.008,edge),Vector3(half_width,0.008,edge),Vector3(-half_width,0,outer),Vector3(half_width,0,outer)]
+    for i in [2,3]:
+        var world := building.to_global(corners[i])
+        corners[i].y = land.surface_height_at(world.x,world.z)-building.global_position.y+0.022
+    for index in [0,1,2,1,3,2]:
+        var p := corners[index]
+        st.set_normal(Vector3.UP)
+        st.set_uv(Vector2(p.x,p.z))
+        st.add_vertex(p)
+    var mesh := st.commit()
+    var body := StaticBody3D.new()
+    body.name = "EntryRamp"
+    body.collision_layer = 1
+    body.collision_mask = 0
+    building.add_child(body)
+    var visual := MeshInstance3D.new()
+    visual.mesh = mesh
+    body.add_child(visual)
+    var hit := CollisionShape3D.new()
+    var shape := mesh.create_trimesh_shape() as ConcavePolygonShape3D
+    shape.backface_collision = true
+    hit.shape = shape
+    body.add_child(hit)
+
+func _gable(hall: Node3D,z: float,material: Material) -> void:
+    var st := SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    var finish := material.duplicate() as StandardMaterial3D
+    finish.cull_mode = BaseMaterial3D.CULL_DISABLED
+    st.set_material(finish)
+    for p in [Vector3(-4.0,2.89,z),Vector3(4.0,2.89,z),Vector3(0,3.91,z)]:
+        st.set_normal(Vector3(0,0,signf(z)))
+        st.set_uv(Vector2(p.x,p.y))
+        st.add_vertex(p)
+    var visual := MeshInstance3D.new()
+    visual.name = "ClosedGable"
+    visual.mesh = st.commit()
+    hall.add_child(visual)

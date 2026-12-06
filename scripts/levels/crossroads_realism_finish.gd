@@ -31,6 +31,9 @@ func _box(parent: Node3D,label: String,at: Vector3,size: Vector3,mat: Material) 
     visual.mesh = mesh_cache[key] as Mesh
     visual.material_override = mat
     visual.position = at
+    visual.visibility_range_end = 85.0 if size.length()>0.5 else 35.0
+    if size.length()<0.15:
+        visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     parent.add_child(visual)
 
 func _pipe(parent: Node3D,a: Vector3,b: Vector3) -> void:
@@ -45,6 +48,7 @@ func _pipe(parent: Node3D,a: Vector3,b: Vector3) -> void:
     visual.material_override = metal
     visual.position = (a+b)*0.5
     visual.basis = Basis(Quaternion(Vector3.UP,(b-a).normalized()))
+    visual.visibility_range_end = 85.0
     parent.add_child(visual)
 
 func _gutter(parent: Node3D,side: float,edge: Vector3,wall_x: float,wall_z: float,half_length: float) -> void:

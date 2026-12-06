@@ -4,6 +4,14 @@ const BENCHMARK = preload("res://scripts/levels/crossroads_benchmark_homestead.g
 const DETAILS = preload("res://scripts/levels/crossroads_household_details.gd")
 const REALISM = preload("res://scripts/levels/crossroads_realism_finish.gd")
 const PHOTO_WOOD = preload("res://assets/materials/wood_peeling_paint_weathered/albedo.jpg")
+const WOOD_NORMAL = preload("res://assets/materials/wood_peeling_paint_weathered/normal.jpg")
+const WOOD_ROUGH = preload("res://assets/materials/wood_peeling_paint_weathered/roughness.jpg")
+const WOOD_AO = preload("res://assets/materials/wood_peeling_paint_weathered/ao.jpg")
+const PLASTER_ROUGH = preload("res://assets/materials/grey_plaster/roughness.jpg")
+const PLASTER_AO = preload("res://assets/materials/grey_plaster/ao.jpg")
+const BRICK_NORMAL = preload("res://assets/materials/rough_plaster_brick_02/normal.jpg")
+const BRICK_ROUGH = preload("res://assets/materials/rough_plaster_brick_02/roughness.jpg")
+const BRICK_AO = preload("res://assets/materials/rough_plaster_brick_02/ao.jpg")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const WOOD = preload("res://assets/materials/shared/wood.tres")
 const PLASTER = preload("res://assets/materials/grey_plaster/albedo.jpg")
@@ -32,6 +40,7 @@ var drainage_runs := 0
 var aged_wall_faces := 0
 var window_repairs := 0
 var rounded_textiles := 0
+var complete_pbr_assignments := 0
 var realism = REALISM.new()
 var textile_meshes: Dictionary = {}
 
@@ -72,6 +81,10 @@ func _finish(home: Node3D,site: Dictionary) -> void:
         ceiling.normal_texture = PLASTER_NORMAL
         ceiling.normal_scale = 0.25
         ceiling.roughness = 0.94
+        ceiling.roughness_texture = PLASTER_ROUGH
+        ceiling.ao_enabled = true
+        ceiling.ao_texture = PLASTER_AO
+        ceiling.ao_light_affect = 0.12
         ceiling.uv1_triplanar = true
         ceiling.uv1_scale = Vector3(0.65,0.65,0.65)
         _box(root,"OldPlasterCeiling",Vector3(0,3.05,0),Vector3(width-0.16,0.12,depth-0.16),ceiling)
@@ -466,12 +479,23 @@ func _soften_house_finish(home: Node3D) -> void:
             if plaster:
                 var age := float(posmod(str(home.name).hash(),7))/6.0
                 material.albedo_color = original.albedo_color.lerp(Color(0.65,0.64,0.59),0.13+age*0.16)
+                var brick := "rough_plaster_brick_02/" in path
+                material.normal_enabled = true
+                material.normal_texture = BRICK_NORMAL if brick else PLASTER_NORMAL
+                material.roughness_texture = BRICK_ROUGH if brick else PLASTER_ROUGH
+                material.ao_enabled = true
+                material.ao_texture = BRICK_AO if brick else PLASTER_AO
                 material.normal_scale = minf(original.normal_scale,0.24)
-                material.ao_light_affect = minf(original.ao_light_affect,0.15)
+                material.ao_light_affect = 0.12
                 material.roughness = 0.94
                 material.metallic_specular = 0.12
             elif wood_surface and not glazing:
                 material.albedo_texture = PHOTO_WOOD
+                material.normal_enabled = true
+                material.normal_texture = WOOD_NORMAL
+                material.roughness_texture = WOOD_ROUGH
+                material.ao_enabled = true
+                material.ao_texture = WOOD_AO
                 material.albedo_color = original.albedo_color.lerp(Color(0.54,0.51,0.45),0.20)
                 material.normal_scale = minf(original.normal_scale,0.32)
                 material.ao_light_affect = minf(original.ao_light_affect,0.14)
@@ -481,7 +505,10 @@ func _soften_house_finish(home: Node3D) -> void:
                 material.metallic = 0.0
                 material.metallic_specular = 0.16
             replacements[key] = material
-        visual.material_override = replacements[key] as Material
+        var assigned := replacements[key] as StandardMaterial3D
+        visual.material_override = assigned
+        if assigned.albedo_texture!=null and assigned.normal_enabled and assigned.normal_texture!=null and assigned.roughness_texture!=null and assigned.ao_enabled and assigned.ao_texture!=null:
+            complete_pbr_assignments += 1
         softened_surfaces += 1
 
 func toggle_benchmark_door(id: String) -> String:

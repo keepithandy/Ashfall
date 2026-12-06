@@ -66,6 +66,7 @@ func _run() -> void:
     require(int(interiors.get("houses_finished"))==12,"Expected twelve finished interiors")
     require(int(interiors.get("realistic_houses"))==12 and int(interiors.get("rounded_textiles"))==60,"Missing twelve residence realism passes or rounded textiles")
     require(int(interiors.get("drainage_runs"))==22 and int(interiors.get("aged_wall_faces"))>=48 and int(interiors.get("window_repairs"))>=14,"Architectural weathering incomplete")
+    require(int(interiors.get("complete_pbr_assignments"))>=48,"Incomplete matched architectural PBR texture sets")
     for site in PROFILE.HOMES:
         var finish := level.get_node_or_null("Houses/"+str(site["name"])+"/RealismFinish")
         require(finish!=null and int(finish.get_meta("aged_wall_faces",0))>0,"Missing grounded wall aging: "+str(site["name"]))

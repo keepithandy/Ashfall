@@ -238,15 +238,18 @@ func _bin_shell() -> ArrayMesh:
     for row in range(rings.size()-1):
         for i in range(8):
             var j := (i+1)%8
-            var a := rings[row][i]
-            var b := rings[row][j]
-            var c := rings[row+1][i]
-            var d := rings[row+1][j]
-            var normal := (b-a).cross(c-a).normalized()
-            for v in [a,c,b,b,c,d]:
+            var a: Vector3 = rings[row][i]
+            var b: Vector3 = rings[row][j]
+            var c: Vector3 = rings[row+1][i]
+            var d: Vector3 = rings[row+1][j]
+            var normal := (c-a).cross(b-a).normalized()
+            # Godot front faces are clockwise; this is the outward face.
+            var vertices: Array[Vector3] = [a,b,c,b,d,c]
+            var us := [float(i)/8.0,float(i+1)/8.0,float(i)/8.0,float(i+1)/8.0,float(i+1)/8.0,float(i)/8.0]
+            for k in range(vertices.size()):
                 st.set_normal(normal)
-                st.set_uv(Vector2(float(i)/8.0,v.y))
-                st.add_vertex(v)
+                st.set_uv(Vector2(us[k],vertices[k].y))
+                st.add_vertex(vertices[k])
     # Body is capped by the existing separate lid.
     return st.commit()
 

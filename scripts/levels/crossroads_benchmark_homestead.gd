@@ -290,6 +290,7 @@ func build(home: Node3D,land) -> void:
     _interior(root)
     _domestic_details(root,home)
     _yard(root,home,land)
+    _rainwater(root,home,land)
     root.set_meta("plaster_surfaces",surfaces)
     root.set_meta("roof_slopes",roofs)
     root.set_meta("windows",windows)
@@ -343,3 +344,45 @@ func _domestic_details(root: Node3D,home: Node3D) -> void:
     _box(root,"JunctionBox",Vector3(-1.27,2.76,4.66),Vector3(0.08,0.08,0.07),ceramic)
     _box(root,"SwitchPlate",Vector3(-1.27,1.24,4.66),Vector3(0.08,0.12,0.035),ceramic)
     _box(root,"SwitchToggle",Vector3(-1.27,1.24,4.685),Vector3(0.025,0.042,0.015),metal)
+
+func _rainwater(root: Node3D,home: Node3D,land) -> void:
+    # Water butt beside the east local downpipe. Ground-height sampling,
+    # closed lid, diverter, overflow and tap give the object a real purpose.
+    var at := home.to_global(Vector3(5.30,0,-4.77))
+    at.y = land.surface_height_at(at.x,at.z)
+    var base := home.to_local(at)
+    var tank := Node3D.new()
+    tank.name = "RainwaterCollection"
+    tank.position = base
+    root.add_child(tank)
+    var plastic := _mat(Color(0.24,0.30,0.24),0.94)
+    var dark := _mat(Color(0.17,0.21,0.17),0.96)
+    _box(tank,"SupportSlab",Vector3(0,0.055,0),Vector3(0.81,0.14,0.81),cement,true)
+    _box(tank,"RaisedStand",Vector3(0,0.205,0),Vector3(0.64,0.16,0.64),cement,true)
+    _tube(tank,"Tank",Vector3(0,0.285,0),Vector3(0,1.155,0),0.30,0.34,plastic)
+    for y in [0.39,0.64,0.89,1.10]:
+        _tube(tank,"MouldedReinforcement",Vector3(0,y-0.015,0),Vector3(0,y+0.015,0),0.35,0.35,dark)
+    _tube(tank,"ClosedLid",Vector3(0,1.15,0),Vector3(0,1.21,0),0.365,0.35,dark)
+    _box(tank,"LidGrip",Vector3(0,1.235,0),Vector3(0.15,0.045,0.055),dark)
+    _tube(tank,"Tap",Vector3(0.29,0.43,0),Vector3(0.44,0.43,0),0.019,0.019,metal)
+    _tube(tank,"TapSpout",Vector3(0.44,0.43,0),Vector3(0.44,0.36,0),0.022,0.017,metal)
+    _box(tank,"TapLever",Vector3(0.40,0.47,0),Vector3(0.11,0.027,0.035),metal)
+    var body := StaticBody3D.new()
+    body.name = "TankCollision"
+    body.collision_layer = 1
+    body.collision_mask = 0
+    tank.add_child(body)
+    var hit := CollisionShape3D.new()
+    var shape := CylinderShape3D.new()
+    shape.radius = 0.35
+    shape.height = 0.93
+    hit.shape = shape
+    hit.position.y = 0.75
+    body.add_child(hit)
+    var diverter := Vector3(4.61,base.y+1.05,-4.77)
+    _tube(root,"DownpipeDiverter",diverter-Vector3.UP*0.075,diverter+Vector3.UP*0.075,0.055,0.055,dark)
+    _tube(root,"CollectionHose",diverter+Vector3.RIGHT*0.04,base+Vector3(-0.325,1.07,0),0.021,0.021,dark)
+    _tube(tank,"OverflowStub",Vector3(0,1.08,-0.32),Vector3(0,1.08,-0.45),0.025,0.025,dark)
+    _tube(tank,"OverflowPipe",Vector3(0,1.08,-0.45),Vector3(0,0.16,-0.45),0.025,0.025,dark)
+    _tube(tank,"OverflowOutlet",Vector3(0,0.16,-0.45),Vector3(0.32,0.10,-0.45),0.025,0.025,dark)
+    tank.set_meta("static_rainwater",true)

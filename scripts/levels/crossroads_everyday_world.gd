@@ -38,6 +38,9 @@ var paint: StandardMaterial3D
 var cement: StandardMaterial3D
 
 static func blocks_planting(at: Vector2,margin: float=0.0) -> bool:
+    # Rainwater collection beside the benchmark downpipe; keep grass out.
+    if at.distance_to(Vector2(-35.77,137.70))<0.73+margin:
+        return true
     # Concrete wheel tracks at the benchmark property.
     if at.x>-23.1-margin and at.x<-20.2+margin and at.y>147.2-margin and at.y<154.1+margin:
         return true

@@ -172,6 +172,9 @@ func _car(root: Node3D,kind: String,paint: StandardMaterial3D) -> void:
     _shell(root,"PressedUpperBody",[[-half,w-0.13,0.765,belt-0.10,0.025],[-half+0.18,w,0.755,belt,0.025],[-0.64,w,0.755,belt+0.025,0.025],[0.85,w,0.755,belt,0.025],[half-0.22,w-0.045,0.755,belt-0.12,0.025],[half,w-0.12,0.765,belt-0.19,0.025]],paint)
     _box(root,"Underbody",Vector3(0,0.52,0),Vector3((w-0.24)*2.0,0.47,length-0.25),black)
     _wheel_arch_panels(root,half,w,axle,paint)
+    for end in [-1.0,1.0]:
+        var z_end := float(end)*half
+        _box(root,"LowerEndApron",Vector3(0,0.59,z_end),Vector3((w-0.13)*2.0,0.34,0.045),paint)
     var rear := -half+0.20 if hatch or van else -1.15
     var roof_rear := rear+0.18 if hatch or van else rear+0.40
     var front := 0.94
@@ -180,7 +183,10 @@ func _car(root: Node3D,kind: String,paint: StandardMaterial3D) -> void:
     var lower_y := belt-0.015
     # Continuous dark glazing with actual pitched windshield and rear glass.
     # Opaque tinted glazing avoids costly transparency and an unfinished cab.
-    _shell(root,"CabinGlazing",[[rear,w-0.08,lower_y,lower_y+0.10,0.035],[roof_rear,u,lower_y,roof-0.045,0.035],[roof_front,u,lower_y,roof-0.045,0.035],[front,w-0.08,lower_y,lower_y+0.10,0.035]],glass)
+    if root.name=="SouthParkedSaloon":
+        _benchmark_cabin(root,w,belt,roof,rear,roof_rear,front,roof_front)
+    else:
+        _shell(root,"CabinGlazing",[[rear,w-0.08,lower_y,lower_y+0.10,0.035],[roof_rear,u,lower_y,roof-0.045,0.035],[roof_front,u,lower_y,roof-0.045,0.035],[front,w-0.08,lower_y,lower_y+0.10,0.035]],glass)
     _shell(root,"PressedRoof",[[roof_rear-0.07,u-0.03,roof-0.09,roof-0.015,0.025],[roof_rear,u+0.035,roof-0.075,roof,0.025],[roof_front,u+0.035,roof-0.075,roof,0.025],[roof_front+0.07,u-0.04,roof-0.09,roof-0.015,0.025]],paint)
     for side in [-1.0,1.0]:
         var s := float(side)
@@ -344,3 +350,82 @@ func _wheel_arch_panels(root: Node3D,half: float,w: float,axle: float,paint: Mat
     _mesh(root,"CutWheelArchPanels",panel.commit(),paint)
     _mesh(root,"WheelHousingReturns",liner.commit(),black)
     root.set_meta("wheel_arches",4)
+
+func _benchmark_cabin(root: Node3D,w: float,belt: float,roof: float,rear: float,roof_rear: float,front: float,roof_front: float) -> void:
+    # Generic older saloon, not a replica of a branded vehicle. The glass
+    # uses only open quads, with no opaque top/bottom cap across the cabin.
+    var cabin := Node3D.new()
+    cabin.name = "DetailedCabin"
+    root.add_child(cabin)
+    var glazing := _mat(Color(0.56,0.65,0.63,0.22),0.30)
+    glazing.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    glazing.cull_mode = BaseMaterial3D.CULL_DISABLED
+    var st := SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    st.set_material(glazing)
+    var u := w-0.15
+    var lower := w-0.08
+    var upper_y := roof-0.052
+    var base_y := belt-0.01
+    _face(st,[Vector3(-lower,base_y,front),Vector3(lower,base_y,front),Vector3(u,upper_y,roof_front),Vector3(-u,upper_y,roof_front)],Vector3(0,0.65,0.76).normalized())
+    _face(st,[Vector3(lower,base_y,rear),Vector3(-lower,base_y,rear),Vector3(-u,upper_y,roof_rear),Vector3(u,upper_y,roof_rear)],Vector3(0,0.65,-0.76).normalized())
+    for side in [-1.0,1.0]:
+        var s := float(side)
+        _face(st,[Vector3(s*lower,base_y,rear),Vector3(s*lower,base_y,front),Vector3(s*u,upper_y,roof_front),Vector3(s*u,upper_y,roof_rear)],Vector3.RIGHT*s)
+    var pane := _mesh(cabin,"ClearGlazing",st.commit(),glazing)
+    pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    var cloth := _mat(Color(0.23,0.25,0.22),0.98)
+    var vinyl := _mat(Color(0.16,0.17,0.15),0.88)
+    # The existing upper shell is a belt-level solid. Keep its exterior
+    # surfaces, but remove its hidden cabin-spanning cap by replacing it
+    # with separate front/rear hulls and two painted longitudinal sills.
+    var upper := root.get_node("PressedUpperBody") as MeshInstance3D
+    var paint := upper.material_override
+    upper.hide()
+    var half := 2.225
+    _shell(root,"Bonnet",[[front,w,0.755,belt,0.025],[half-0.22,w-0.045,0.755,belt-0.12,0.025],[half,w-0.12,0.765,belt-0.19,0.025]],paint)
+    _shell(root,"Boot", [[-half,w-0.13,0.765,belt-0.10,0.025],[-half+0.18,w,0.755,belt,0.025],[rear,w,0.755,belt,0.025]],paint)
+    for side in [-1.0,1.0]:
+        var s := float(side)
+        _box(cabin,"PaintedDoorBelt",Vector3(s*(w-0.055),(belt+0.755)*0.5,(front+rear)*0.5),Vector3(0.11,belt-0.755,front-rear),paint)
+        _box(cabin,"DoorCard",Vector3(s*(w-0.122),0.94,(front+rear)*0.5),Vector3(0.045,0.27,front-rear-0.10),vinyl)
+        var x := s*0.36
+        _box(cabin,"FrontSeatBase",Vector3(x,0.865,0.03),Vector3(0.49,0.18,0.49),cloth)
+        var back := _box(cabin,"FrontSeatBack",Vector3(x,1.105,-0.19),Vector3(0.46,0.52,0.13),cloth)
+        back.rotation.x = 0.16
+        for rail in [-0.12,0.12]:
+            _tube(cabin,"HeadrestPost",Vector3(x+rail,1.31,-0.23),Vector3(x+rail,1.40,-0.23),0.011,metal,8)
+        _box(cabin,"Headrest",Vector3(x,1.38,-0.23),Vector3(0.27,0.13,0.12),cloth)
+        for seam in [-0.13,0.13]:
+            _box(cabin,"SeatSeam",Vector3(x+seam,0.958,0.03),Vector3(0.008,0.005,0.43),vinyl)
+        _box(cabin,"SeatBeltBuckle",Vector3(x-s*0.23,0.99,-0.05),Vector3(0.044,0.082,0.047),black)
+    _box(cabin,"RearBench",Vector3(0,0.88,-0.79),Vector3(1.27,0.19,0.39),cloth)
+    var rear_back := _box(cabin,"RearBackrest",Vector3(0,1.09,-1.01),Vector3(1.25,0.42,0.13),cloth)
+    rear_back.rotation.x = 0.15
+    _box(cabin,"Dashboard",Vector3(0,1.04,0.72),Vector3(1.35,0.20,0.31),vinyl)
+    _box(cabin,"InstrumentBinnacle",Vector3(0.34,1.17,0.62),Vector3(0.40,0.12,0.20),black)
+    for x in [0.24,0.40]:
+        _tube(cabin,"GaugeRim",Vector3(x,1.16,0.514),Vector3(x,1.16,0.500),0.046,metal,20)
+        _tube(cabin,"GaugeFace",Vector3(x,1.16,0.499),Vector3(x,1.16,0.494),0.039,black,20)
+        _box(cabin,"GaugeNeedle",Vector3(x,1.17,0.491),Vector3(0.006,0.037,0.005),lamp)
+    for x in [-0.44,-0.16,0.0]:
+        _box(cabin,"VentOpening",Vector3(x,1.08,0.558),Vector3(0.11,0.07,0.018),black)
+        for i in range(3):
+            _box(cabin,"VentSlat",Vector3(x,1.058+float(i)*0.020,0.547),Vector3(0.10,0.005,0.010),metal)
+    _tube(cabin,"SteeringColumn",Vector3(0.36,1.05,0.62),Vector3(0.36,1.12,0.38),0.035,black,12)
+    var ring := TorusMesh.new()
+    ring.inner_radius = 0.15
+    ring.outer_radius = 0.178
+    ring.rings = 24
+    ring.ring_segments = 8
+    var wheel := _mesh(cabin,"SteeringWheel",ring,black,Vector3(0.36,1.12,0.37))
+    wheel.rotation.x = PI*0.5-0.30
+    _box(cabin,"SteeringSpoke",Vector3(0.36,1.12,0.37),Vector3(0.27,0.038,0.036),black)
+    _box(cabin,"CentreConsole",Vector3(0,0.90,0.33),Vector3(0.21,0.25,0.39),vinyl)
+    _tube(cabin,"GearLever",Vector3(0,1.02,0.29),Vector3(0,1.17,0.27),0.016,metal,10)
+    _tube(cabin,"GearKnob",Vector3(0,1.17,0.27),Vector3(0,1.21,0.27),0.031,black,12)
+    _box(cabin,"RearViewMirror",Vector3(0,1.34,0.57),Vector3(0.21,0.057,0.035),metal)
+    for x in [-0.30,0.30]:
+        _tube(cabin,"WiperArm",Vector3(x,base_y+0.025,front-0.015),Vector3(x-0.15,base_y+0.10,front-0.095),0.007,black,8)
+        _tube(cabin,"WiperBlade",Vector3(x-0.33,base_y+0.10,front-0.095),Vector3(x+0.02,base_y+0.10,front-0.095),0.010,black,8)
+    root.set_meta("detailed_cabin",true)

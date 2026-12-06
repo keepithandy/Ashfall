@@ -865,6 +865,11 @@ func _check_benchmark(level: Node3D) -> void:
         require(int(polish.get_meta("roof_slopes",0))==2,"Benchmark roof slope correction missing")
         require(int(polish.get_meta("windows",0))==4,"Benchmark window assemblies incomplete")
         require(int(polish.get_meta("pieces",0))>=70,"Benchmark finish population insufficient")
+        var tank := polish.get_node_or_null("RainwaterCollection") as Node3D
+        require(tank!=null and tank.has_node("ClosedLid") and tank.has_node("TankCollision") and tank.has_node("OverflowOutlet"),"Benchmark rainwater collection incomplete")
+        if tank!=null:
+            var ground := tank.global_position
+            require(absf(ground.y-terrain.surface_height_at(ground.x,ground.z))<0.05,"Rainwater tank not grounded")
         require(polish.has_node("ProppedFrontDoor") and polish.has_node("ProppedRearDoor") and polish.has_node("WashCorner"),"Benchmark domestic detailing missing")
     var grass_library = preload("res://scripts/environment/ashfall_grass_library.gd")
     for variant in range(4):
@@ -894,6 +899,14 @@ func _check_benchmark(level: Node3D) -> void:
         if str(vehicle.get_meta("vehicle_kind",""))!="tractor":
             require(vehicle.has_node("CutWheelArchPanels") and vehicle.has_node("WheelHousingReturns") and int(vehicle.get_meta("wheel_arches",0))==4,"Missing shaped wheel housing: "+str(vehicle.name))
     var saloon := level.get_node("CivilianVehicles/SouthParkedSaloon") as Node3D
+    var cabin := saloon.get_node_or_null("DetailedCabin")
+    require(cabin!=null and saloon.get_meta("detailed_cabin",false),"Benchmark vehicle cabin missing")
+    if cabin!=null:
+        var pane := cabin.get_node("ClearGlazing") as MeshInstance3D
+        var material := pane.material_override as StandardMaterial3D
+        require(material.transparency==BaseMaterial3D.TRANSPARENCY_ALPHA and material.albedo_color.a<0.35,"Benchmark cabin glazing must show interior")
+        require(cabin.has_node("SteeringWheel") and cabin.has_node("Dashboard") and cabin.has_node("RearBench") and cabin.has_node("GearLever"),"Benchmark cabin furnishings incomplete")
+        require(not (saloon.get_node("PressedUpperBody") as MeshInstance3D).visible,"Opaque cabin cap still visible")
     require(Vector2(saloon.position.x,saloon.position.z).distance_to(Vector2(-21.65,150.5))<0.08,"Benchmark parked vehicle not in its lot")
     print("CROSSROADS_BENCHMARK_RECEIPT: grass_variants=",mesh_count.size()," pieces=",polish.get_meta("pieces",0) if polish!=null else 0)
 

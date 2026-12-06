@@ -241,6 +241,9 @@ func _drainage(parent: Node3D) -> void:
                     if center.x>0.0 and absf(center.y-(z+2.5))<5.8:
                         clear = false
                         break
+            # Public pedestrian approaches also cross the runoff strips.
+            if (float(side)>0.0 and absf(z+2.5-42.0)<4.0) or (float(side)<0.0 and absf(z+2.5+163.0)<4.0):
+                clear = false
             if not clear:
                 continue
             for k in range(5):

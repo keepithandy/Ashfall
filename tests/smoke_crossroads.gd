@@ -755,7 +755,7 @@ func _check_everyday_world(level: Node3D) -> void:
     capsule.height = 1.78
     for child in world.get_children():
         var shed := child as Node3D
-        if shed==null or not shed.has_meta("interior_size"):
+        if shed==null or not shed.has_meta("tool_shelter"):
             continue
         for z in [0.2,1.5,1.85]:
             var query := PhysicsShapeQueryParameters3D.new()
@@ -763,6 +763,14 @@ func _check_everyday_world(level: Node3D) -> void:
             query.transform = Transform3D(Basis.IDENTITY,shed.to_global(Vector3(0,0.96,z)))
             query.collision_mask = 1
             require(level.get_world_3d().direct_space_state.intersect_shape(query,1).is_empty(),"Shed approach/entry blocked: "+str(shed.name))
+    require(int(world.get("public_buildings"))==1 and int(world.get("public_spaces"))==2 and int(world.get("public_paths"))==4 and int(world.get("public_benches"))==5,"Public village places incomplete")
+    var hall := world.get_node("VillageCommunityHall") as Node3D
+    for z in [0.5,2.5,3.15]:
+        var query := PhysicsShapeQueryParameters3D.new()
+        query.shape = capsule
+        query.transform = Transform3D(Basis.IDENTITY,hall.to_global(Vector3(0,1.04,z)))
+        query.collision_mask = 1
+        require(level.get_world_3d().direct_space_state.intersect_shape(query,1).is_empty(),"Community hall entrance blocked")
     var interiors := level.get_node("InteriorFinishing")
     require(int(interiors.get("bed_textiles"))==12 and int(interiors.get("softened_surfaces"))>30,"Residential finish pass incomplete")
     var audio := level.get_node("EnvironmentalAudio")

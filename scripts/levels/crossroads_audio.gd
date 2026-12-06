@@ -108,7 +108,8 @@ func _location(p: Vector3) -> void:
                 if building==null or not building.has_meta("interior_size"):
                     continue
                 var point := building.to_local(p)
-                if absf(point.x)<1.20 and absf(point.z)<1.55 and point.y>=-0.12 and point.y<2.1:
+                var size: Vector2 = building.get_meta("interior_size")
+                if absf(point.x)<size.x*0.5-0.15 and absf(point.z)<size.y*0.5-0.15 and point.y>=-0.12 and point.y<2.1:
                     inside = true
                     break
     if inside != was_inside:

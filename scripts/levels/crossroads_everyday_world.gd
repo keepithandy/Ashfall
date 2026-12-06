@@ -14,7 +14,14 @@ const SHEDS := [
     {"name":"WoodcuttersStore","at":Vector2(-23.0,99.5),"yaw":PI*0.5},
     {"name":"NorthernGardenStore","at":Vector2(22.0,-168.5),"yaw":-PI*0.5}
 ]
+const HALL_AT := Vector2(27,42)
+const GREEN_AT := Vector2(17,48)
+const NORTH_STOP_AT := Vector2(-16,-163)
 var land = PROFILE.new()
+var public_buildings := 0
+var public_spaces := 0
+var public_paths := 0
+var public_benches := 0
 var sheds := 0
 var hedges := 0
 var leaf_patches := 0
@@ -29,6 +36,18 @@ var paint: StandardMaterial3D
 var cement: StandardMaterial3D
 
 static func blocks_planting(at: Vector2,margin: float=0.0) -> bool:
+    if absf(at.x-HALL_AT.x)<4.0+margin and absf(at.y-HALL_AT.y)<4.8+margin:
+        return true
+    if absf(at.x-GREEN_AT.x)<3.4+margin and absf(at.y-GREEN_AT.y)<2.8+margin:
+        return true
+    if at.x>6.0-margin and at.x<24.5+margin and absf(at.y-42.0)<0.95+margin:
+        return true
+    if at.x>16.0-margin and at.x<18.0+margin and at.y>42.0-margin and at.y<48.0+margin:
+        return true
+    if absf(at.y-NORTH_STOP_AT.y)<1.25+margin and at.x>-18.8-margin and at.x<-7.4+margin:
+        return true
+    if at.distance_to(NORTH_STOP_AT)<2.5+margin:
+        return true
     for site in SHEDS:
         var center: Vector2 = site["at"]
         if absf(at.x-center.x)<2.35+margin and absf(at.y-center.y)<1.7+margin:
@@ -120,6 +139,7 @@ func _shed(site: Dictionary) -> void:
             _box(root,"WallBatten",Vector3(s*1.366,1.07,-1.48+float(i)*0.36),Vector3(0.045,2.12,0.048),timber)
     _box(root,"DoorHeader",Vector3(0,2.10,1.62),Vector3(1.48,0.20,0.16),timber,true)
     root.set_meta("interior_size",Vector2(2.7,3.4))
+    root.set_meta("tool_shelter",true)
     for side in [-1.0,1.0]:
         _box(root,"EaveClosure",Vector3(float(side)*1.27,2.23,0),Vector3(0.16,0.12,3.4),timber)
     _box(root,"FrontFascia",Vector3(0,2.24,1.68),Vector3(2.7,0.15,0.12),timber)
@@ -275,4 +295,173 @@ func _build() -> void:
     for site in SHEDS:
         _shed(site)
     _yards()
+    _public_places()
     print("CROSSROADS_EVERYDAY_WORLD: sheds=",sheds," hedges=",hedges," leaf_patches=",leaf_patches," bicycles=",bicycles," bins=",bins)
+
+func _public_sign(root: Node3D,words: String,at: Vector3,pixel: float) -> void:
+    _box(root,"SignBacking",at-Vector3.BACK*0.022,Vector3(2.2,0.32,0.045),paint)
+    var label := Label3D.new()
+    label.text = words
+    label.font_size = 64
+    label.pixel_size = pixel
+    label.outline_size = 0
+    label.modulate = Color(0.90,0.89,0.79)
+    label.position = at+Vector3.BACK*0.006
+    root.add_child(label)
+
+func _public_bench(root: Node3D,at: Vector3,yaw: float) -> void:
+    var bench := Node3D.new()
+    bench.name = "PublicBench"
+    bench.position = at
+    bench.rotation.y = yaw
+    root.add_child(bench)
+    for x in [-0.58,0.58]:
+        _box(bench,"Leg",Vector3(x,0.20,0),Vector3(0.11,0.40,0.40),iron)
+        _box(bench,"BackUpright",Vector3(x,0.67,-0.20),Vector3(0.055,0.62,0.055),iron)
+    for z in [-0.14,0.0,0.14]:
+        _box(bench,"SeatBoard",Vector3(0,0.44,z),Vector3(1.55,0.07,0.13),timber)
+    for y in [0.67,0.83]:
+        _box(bench,"BackBoard",Vector3(0,y,-0.22),Vector3(1.55,0.13,0.06),timber)
+    var collider := StaticBody3D.new()
+    collider.collision_layer = 1
+    collider.collision_mask = 0
+    bench.add_child(collider)
+    var hit := CollisionShape3D.new()
+    var shape := BoxShape3D.new()
+    shape.size = Vector3(1.55,0.46,0.45)
+    hit.shape = shape
+    hit.position.y = 0.23
+    collider.add_child(hit)
+    public_benches += 1
+
+func _path_strip(root: Node3D,a: Vector2,b: Vector2,width: float,material: Material) -> void:
+    var st := SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    st.set_material(material)
+    var across := (b-a).normalized().orthogonal()*width*0.5
+    var steps := maxi(1,ceili(a.distance_to(b)/0.45))
+    for i in range(steps):
+        var p := a.lerp(b,float(i)/float(steps))
+        var q := a.lerp(b,float(i+1)/float(steps))
+        var points: Array[Vector3] = [_ground(p-across),_ground(p+across),_ground(q-across),_ground(q+across)]
+        for index in [0,1,2,1,3,2]:
+            var v := points[index]+Vector3.UP*0.038
+            st.set_normal(Vector3.UP)
+            st.set_uv(Vector2(v.x,v.z)*0.45)
+            st.add_vertex(v)
+    var visual := MeshInstance3D.new()
+    visual.name = "GroundedPublicFootpath"
+    visual.mesh = st.commit()
+    visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    root.add_child(visual)
+    public_paths += 1
+
+func _public_places() -> void:
+    var paving := _mat(Color(0.62,0.59,0.52))
+    paving.albedo_texture = preload("res://assets/materials/forest_ground_05/albedo.jpg")
+    paving.cull_mode = BaseMaterial3D.CULL_DISABLED
+    var wall := _mat(Color(0.82,0.79,0.68))
+    wall.albedo_texture = preload("res://assets/materials/grey_plaster/albedo.jpg")
+    wall.uv1_triplanar = true
+    wall.uv1_scale = Vector3.ONE*0.6
+    var window := _mat(Color(0.40,0.48,0.45),0.62)
+    window.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    window.albedo_color.a = 0.24
+    var hall := Node3D.new()
+    hall.name = "VillageCommunityHall"
+    var high := -INF
+    var low := INF
+    for x in [-3.0,0.0,3.0]:
+        for z in [-4.0,0.0,4.0]:
+            var h: float = land.surface_height_at(HALL_AT.x+x,HALL_AT.y+z)
+            high = maxf(high,h)
+            low = minf(low,h)
+    hall.position = Vector3(HALL_AT.x,high+0.04,HALL_AT.y)
+    hall.rotation.y = -PI*0.5
+    hall.set_meta("interior_size",Vector2(8,6))
+    add_child(hall)
+    var foundation := maxf(0.20,high-low+0.12)
+    _box(hall,"HallFoundation",Vector3(0,-foundation*0.5,0),Vector3(8,foundation,6),cement,true)
+    _box(hall,"RearWall",Vector3(0,1.45,-2.88),Vector3(8,2.9,0.24),wall,true)
+    for side in [-1.0,1.0]:
+        var s := float(side)
+        _box(hall,"SideWall",Vector3(s*3.88,1.45,0),Vector3(0.24,2.9,6),wall,true)
+        # Front: two windows and a generous central open entrance.
+        var x := s*2.55
+        _box(hall,"WindowSillWall",Vector3(x,0.48,2.88),Vector3(2.90,0.96,0.24),wall,true)
+        _box(hall,"WindowHeader",Vector3(x,2.57,2.88),Vector3(2.90,0.66,0.24),wall,true)
+        for edge in [-1.0,1.0]:
+            _box(hall,"WindowJamb",Vector3(x+float(edge)*1.06,1.60,2.88),Vector3(0.78,1.28,0.24),wall,true)
+        _box(hall,"Glazing",Vector3(x,1.60,2.88),Vector3(1.34,1.28,0.045),window,true)
+        _box(hall,"Mullion",Vector3(x,1.60,3.012),Vector3(0.055,1.28,0.055),timber)
+        _box(hall,"WindowLedge",Vector3(x,0.98,3.03),Vector3(1.42,0.075,0.35),cement)
+        _public_bench(hall,Vector3(s*2.72,0,-2.0),0)
+    _box(hall,"EntranceLintel",Vector3(0,2.56,2.88),Vector3(2.22,0.68,0.24),wall,true)
+    _box(hall,"Ceiling",Vector3(0,2.88,0),Vector3(8,0.15,6),wall)
+    for side in [-1.0,1.0]:
+        var s := float(side)
+        _box(hall,"RoofSlope",Vector3(s*2.05,3.48,0),Vector3(4.45,0.14,6.55),roof,false,Vector3(0,0,-s*0.22))
+        _box(hall,"EaveTrim",Vector3(s*4.19,3.0,0),Vector3(0.14,0.17,6.55),timber)
+    _box(hall,"Ridge",Vector3(0,3.99,0),Vector3(0.30,0.13,6.58),roof)
+    _public_sign(hall,"COMMUNITY HALL",Vector3(0,2.56,3.05),0.0028)
+    _box(hall,"MeetingTable",Vector3(0,0.79,-1.65),Vector3(1.6,0.10,0.72),timber,true)
+    for x in [-0.64,0.64]:
+        for z in [-1.88,-1.42]:
+            _box(hall,"TableLeg",Vector3(x,0.37,z),Vector3(0.075,0.74,0.075),timber)
+    _box(hall,"CommunityNoticeboard",Vector3(0,1.68,-2.73),Vector3(1.85,0.95,0.09),timber)
+    for i in range(4):
+        _box(hall,"PinnedNotice",Vector3(-0.62+float(i)*0.40,1.70,-2.67),Vector3(0.27,0.39,0.012),cement)
+    # Collision-matched short sill ramp, then a sampled pedestrian route.
+    var ramp := SurfaceTool.new()
+    ramp.begin(Mesh.PRIMITIVE_TRIANGLES)
+    ramp.set_material(paving)
+    var corners: Array[Vector3] = [hall.to_global(Vector3(-0.95,0.008,2.95)),hall.to_global(Vector3(0.95,0.008,2.95)),hall.to_global(Vector3(-0.95,0,4.6)),hall.to_global(Vector3(0.95,0,4.6))]
+    for i in [2,3]:
+        corners[i].y = land.surface_height_at(corners[i].x,corners[i].z)+0.025
+    for index in [0,1,2,1,3,2]:
+        var p := corners[index]
+        ramp.set_uv(Vector2(p.x,p.z))
+        ramp.set_normal(Vector3.UP)
+        ramp.add_vertex(p)
+    var ramp_mesh := ramp.commit()
+    var body := StaticBody3D.new()
+    body.name = "HallEntranceRamp"
+    body.collision_layer = 1
+    body.collision_mask = 0
+    add_child(body)
+    var visual := MeshInstance3D.new()
+    visual.mesh = ramp_mesh
+    body.add_child(visual)
+    var hit := CollisionShape3D.new()
+    var shape := ramp_mesh.create_trimesh_shape() as ConcavePolygonShape3D
+    shape.backface_collision = true
+    hit.shape = shape
+    body.add_child(hit)
+    public_buildings += 1
+    _path_strip(self,Vector2(land.main_road_x(42.0)+3.1,42),Vector2(22.4,42),1.65,paving)
+    _path_strip(self,Vector2(17,42),GREEN_AT,1.35,paving)
+    var green := Node3D.new()
+    green.name = "VillageMeetingGreen"
+    green.position = _ground(GREEN_AT)
+    add_child(green)
+    # Benches face inward; central footpath and seating area remain open.
+    _public_bench(green,Vector3(-2.1,land.surface_height_at(14.9,48)-green.position.y,0),PI*0.5)
+    _public_bench(green,Vector3(2.1,land.surface_height_at(19.1,48)-green.position.y,0),-PI*0.5)
+    _path_strip(self,GREEN_AT+Vector2(-0.5,-1.8),GREEN_AT+Vector2(-0.5,1.8),3.4,paving)
+    public_spaces += 1
+    var stop := Node3D.new()
+    stop.name = "NorthBusStop"
+    stop.position = _ground(NORTH_STOP_AT)
+    stop.rotation.y = PI*0.5
+    add_child(stop)
+    _box(stop,"ShelterPad",Vector3(0,0.01,0),Vector3(3.6,0.12,1.7),cement,true)
+    _box(stop,"ShelterRear",Vector3(0,1.05,-0.73),Vector3(3.5,2.1,0.12),timber,true)
+    for x in [-1.68,1.68]:
+        _box(stop,"ShelterSide",Vector3(x,1.05,-0.26),Vector3(0.11,2.1,1.05),timber,true)
+        _box(stop,"RoofPost",Vector3(x,1.05,0.68),Vector3(0.10,2.1,0.10),iron,true)
+    _box(stop,"ShelterRoof",Vector3(0,2.17,0),Vector3(3.8,0.13,2.05),roof)
+    _public_bench(stop,Vector3(0,0.07,-0.40),0)
+    _public_sign(stop,"CROSSROADS NORTH",Vector3(0,1.83,-0.65),0.0026)
+    _path_strip(self,NORTH_STOP_AT+Vector2(0.8,0),Vector2(land.main_road_x(-163.0)-3.1,-163),1.45,paving)
+    public_spaces += 1
+    print("CROSSROADS_PUBLIC_SPACES: buildings=",public_buildings," spaces=",public_spaces," paths=",public_paths," benches=",public_benches)

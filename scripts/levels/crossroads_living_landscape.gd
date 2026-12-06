@@ -220,28 +220,6 @@ func _leaf(st: SurfaceTool,center: Vector3,axis: Vector3,width_axis: Vector3,len
     _triangle(st,right,vein,right_tip,tint.lightened(0.035),n)
     _triangle(st,right_tip,vein,end,tint.lightened(0.055),n)
 
-func _canopy_mesh() -> ArrayMesh:
-    var st := SurfaceTool.new()
-    st.begin(Mesh.PRIMITIVE_TRIANGLES)
-    st.set_material(leaf_material)
-    # Cluster volumes trace the existing bare tree's branch envelope
-    # (approximately 3.3m wide and 6.6m tall). Actual leaves, not opaque blobs.
-    var centers := [Vector3(0,5.75,0),Vector3(-1.08,4.75,0.04),Vector3(0.98,4.95,0.16),Vector3(-0.22,4.35,-0.94),Vector3(0.12,4.72,0.96),Vector3(-0.58,5.37,-0.55),Vector3(0.57,5.35,0.58)]
-    for cluster in centers:
-        var offset: Vector3 = cluster
-        for j in range(285):
-            var angle := rng.randf_range(0.0,TAU)
-            var vertical := rng.randf_range(-1.0,1.0)
-            var flat := sqrt(maxf(0.0,1.0-vertical*vertical))
-            var radius := pow(rng.randf(),1.0/3.0)
-            var p := offset+Vector3(cos(angle)*flat*0.94,vertical*0.88,sin(angle)*flat*0.83)*radius
-            var yaw := rng.randf_range(0.0,TAU)
-            var axis := Vector3(cos(yaw),rng.randf_range(-0.50,0.62),sin(yaw)).normalized()
-            var side := axis.cross(Vector3.UP).normalized()
-            var tint := Color(0.20,0.36,0.105).lerp(Color(0.43,0.59,0.19),rng.randf())
-            _leaf(st,p,axis,side,rng.randf_range(0.19,0.33),rng.randf_range(0.085,0.16),tint)
-    return st.commit()
-
 func _orchards() -> void:
     var crown := LIVING_TREES.crown("broadleaf")
     var plots := get_node_or_null("../HomesteadBoundaries/Homesteads")

@@ -276,6 +276,8 @@ func _refresh_hud() -> void:
             STATE.Phase.READY, STATE.Phase.ABANDONED, STATE.Phase.EXTRACTED: hint = "[E]  Field briefing"
             STATE.Phase.ACTIVE:
                 hint = "[E]  Extract with recovered records" if ledger.objective_carried() else "[E]  Review current assignment"
+    elif focus.begins_with("door_south_"):
+        hint = "[E]  Open / close door"
     elif focus.begins_with("cabinet_"):
         hint = "[E]  Open / close storage drawer"
     elif source_names.has(focus):
@@ -401,6 +403,13 @@ func _interact(id: String) -> void:
             extract_elapsed = 0.0
             return
         _open("briefing")
+    elif id.begins_with("door_south_"):
+        var message := str(get_node("../InteriorFinishing").call("toggle_benchmark_door",id))
+        _notify(message)
+        if message=="Opening door." or message=="Closing door.":
+            cues.play_at("case",camera.global_position,-25.0)
+            if threat_enabled and ledger.phase==STATE.Phase.ACTIVE:
+                threat.hear(player.global_position,4.0,player)
     elif id.begins_with("cabinet_"):
         ledger.last_message = str(get_node("../InteriorFinishing").call("toggle_cabinet",id))
         _notify(ledger.last_message)

@@ -22,3 +22,7 @@ Do not copy the benchmark to other houses before inspecting the actual Windows r
 ## Distance detail policy
 
 Local woodland and orchard crowns use distinct near and distance meshes with a shared 68 m transition threshold. Far crowns do not cast additional shadows. The current meadow rendering-range option is unchanged. This is an authored geometry budget, not a measured FPS improvement; check the actual rendered transition and Windows frame times before accepting the benchmark.
+
+## Finishing continuation
+
+SouthWhiteYard now uses the existing credited grey plaster PBR set on the actual masonry shell rather than tinting exposed brick. Benchmark wood uses matching photographic albedo, normal, roughness and occlusion rather than a separate reclaimed-wood color resource. Additional domestic shelf, table and wall details are mounted on existing surfaces. Both exterior door leaves now rotate with their collision and respond to the same close-range E ray as other interactables. They start open, sweep-check characters and stop movement if occupied; doors are not persistent state. The automated round-trip check verifies closure, physical ray obstruction and reopening. New bark and asphalt source images remain unacquired; actual visual acceptance and performance are still required.

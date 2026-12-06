@@ -128,6 +128,7 @@ func _run() -> void:
     # Walk from arrival to the first residence and return without teleporting.
     await _walkthrough(level,player)
     print("CROSSROADS_STAGE: southern walk complete")
+    await _inspect_benchmark_doors(level,player)
     await _inspect_residences(level,player)
     print("CROSSROADS_STAGE: residences checked")
     await _inspect_destinations(level,player)
@@ -858,6 +859,7 @@ func _check_benchmark(level: Node3D) -> void:
     var polish := home.get_node_or_null("BenchmarkPolish")
     require(polish!=null,"Benchmark property not finished")
     if polish!=null:
+        require(int(polish.get_meta("plaster_surfaces",0))>20,"Benchmark plaster surfaces not applied")
         require(int(polish.get_meta("roof_slopes",0))==2,"Benchmark roof slope correction missing")
         require(int(polish.get_meta("windows",0))==4,"Benchmark window assemblies incomplete")
         require(int(polish.get_meta("pieces",0))>=70,"Benchmark finish population insufficient")
@@ -880,3 +882,33 @@ func _check_benchmark(level: Node3D) -> void:
     var saloon := level.get_node("CivilianVehicles/SouthParkedSaloon") as Node3D
     require(Vector2(saloon.position.x,saloon.position.z).distance_to(Vector2(-21.65,150.5))<0.08,"Benchmark parked vehicle not in its lot")
     print("CROSSROADS_BENCHMARK_RECEIPT: grass_variants=",mesh_count.size()," pieces=",polish.get_meta("pieces",0) if polish!=null else 0)
+
+func _inspect_benchmark_doors(level: Node3D,player: CharacterBody3D) -> void:
+    var home := level.get_node("Houses/SouthWhiteYard") as Node3D
+    var interiors := level.get_node("InteriorFinishing")
+    var tested := 0
+    for side in [1.0,-1.0]:
+        var id := "door_south_front" if side>0 else "door_south_rear"
+        var label := "ProppedFrontDoor" if side>0 else "ProppedRearDoor"
+        var door := home.get_node("BenchmarkPolish/"+label) as Node3D
+        var body := door.get_node("TimberLeafBody") as AnimatableBody3D
+        require(body.has_meta("expedition_target") and str(body.get_meta("expedition_target"))==id,"Door lacks ray interaction")
+        player.reset_arrival()
+        await _settle(10)
+        require(str(interiors.call("toggle_benchmark_door",id))=="Closing door.","Open door did not accept closure")
+        await _settle(48)
+        require(not bool(door.get("opened")) and not bool(door.get("moving")),"Door did not reach closed position")
+        var origin := home.to_global(Vector3(0.0,1.35,side*6.4))
+        var dest := home.to_global(Vector3(0.0,1.35,side*4.4))
+        var ray := PhysicsRayQueryParameters3D.create(origin,dest,1)
+        var result := level.get_world_3d().direct_space_state.intersect_ray(ray)
+        require(result.get("collider")==body,"Closed door does not block physical passage")
+        require(str(interiors.call("toggle_benchmark_door",id))=="Opening door.","Closed door did not reopen")
+        await _settle(48)
+        require(bool(door.get("opened")) and is_zero_approx(door.rotation.y),"Door failed to restore open passage")
+        result = level.get_world_3d().direct_space_state.intersect_ray(ray)
+        require(result.get("collider")!=body,"Open door still blocks physical passage")
+        tested += 1
+    print("CROSSROADS_BENCHMARK_DOORS: tested=",tested)
+    player.reset_arrival()
+    await _settle(24)

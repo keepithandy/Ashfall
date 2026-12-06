@@ -361,3 +361,12 @@ func _soften_house_finish(home: Node3D) -> void:
             replacements[key] = material
         visual.material_override = replacements[key] as Material
         softened_surfaces += 1
+
+func toggle_benchmark_door(id: String) -> String:
+    var name_value := "ProppedFrontDoor" if id=="door_south_front" else "ProppedRearDoor"
+    if id not in ["door_south_front","door_south_rear"]:
+        return ""
+    var door := get_node_or_null("../Houses/SouthWhiteYard/BenchmarkPolish/"+name_value)
+    if door==null:
+        return ""
+    return str(door.call("request_toggle"))

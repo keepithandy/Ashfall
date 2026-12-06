@@ -1,6 +1,8 @@
 extends RefCounted
 ## Site-specific finishing only; preserves shared house prefabs and all mission IDs.
 const NAME := "SouthWhiteYard"
+const DOOR = preload("res://scripts/levels/crossroads_benchmark_door.gd")
+const PHOTO_WOOD = preload("res://assets/materials/wood_peeling_paint_weathered/albedo.jpg")
 const PLASTER = preload("res://assets/materials/crossroads/grey_plaster.tres")
 const ROOF = preload("res://assets/materials/crossroads/corrugated_roof.tres")
 const WOOD = preload("res://assets/materials/shared/wood.tres")
@@ -28,7 +30,9 @@ func _mat(color: Color,roughness: float=0.9) -> StandardMaterial3D:
 
 func _init() -> void:
     wood = WOOD.duplicate() as StandardMaterial3D
-    wood.albedo_color = Color(0.73,0.65,0.53)
+    wood.albedo_texture = PHOTO_WOOD
+    wood.albedo_color = Color(0.86,0.78,0.66)
+    wood.uv1_world_triplanar = false
     wood.normal_scale = 0.22
     wood.ao_light_affect = 0.12
     trim = wood.duplicate() as StandardMaterial3D
@@ -176,13 +180,29 @@ func _windows(home: Node3D) -> int:
     return count
 
 func _door(root: Node3D,side: float) -> void:
-    # Open door in a parked position beside the original jamb, leaving the
-    # central passage open. No unimplemented interaction advertised.
-    var door := Node3D.new()
+    # Default open, with real hinge motion and collision on the leaf.
+    var door := DOOR.new()
     door.name = "ProppedFrontDoor" if side>0 else "ProppedRearDoor"
     door.position = Vector3(0.88,0.17,side*5.16)
     root.add_child(door)
-    _box(door,"TimberLeaf",Vector3(0,1.15,side*0.76),Vector3(0.065,2.25,1.50),trim,true)
+    # Animatable collision moves with the pivot without applying forces to
+    # nearby characters; character occupancy checked before each increment.
+    var body := AnimatableBody3D.new()
+    body.name = "TimberLeafBody"
+    body.position = Vector3(0,1.15,side*0.76)
+    body.sync_to_physics = false
+    body.collision_layer = 1
+    body.collision_mask = 0
+    door.add_child(body)
+    var leaf_mesh := BoxMesh.new()
+    leaf_mesh.size = Vector3(0.065,2.25,1.50)
+    _mesh(body,"TimberLeaf",leaf_mesh,trim,Vector3.ZERO)
+    var hit := CollisionShape3D.new()
+    hit.name = "CollisionShape3D"
+    var shape := BoxShape3D.new()
+    shape.size = leaf_mesh.size
+    hit.shape = shape
+    body.add_child(hit)
     for i in range(5):
         _box(door,"RecessedPanel",Vector3(0.041,1.17,side*(0.18+float(i)*0.29)),Vector3(0.024,1.82,0.24),wood)
     for y in [0.22,2.05]:
@@ -191,6 +211,7 @@ func _door(root: Node3D,side: float) -> void:
     _box(door,"LockPlate",Vector3(-0.044,1.0,side*1.36),Vector3(0.023,0.14,0.075),metal)
     _tube(door,"LeverHandle",Vector3(-0.05,1.03,side*1.34),Vector3(-0.125,1.03,side*1.34),0.016,0.016,metal)
     _tube(door,"LeverGrip",Vector3(-0.125,1.03,side*1.34),Vector3(-0.125,1.03,side*1.21),0.016,0.016,metal)
+    door.configure(side)
 
 func _interior(root: Node3D) -> void:
     # Furniture remains within side rooms; central hall and 1.5m room openings
@@ -261,14 +282,64 @@ func build(home: Node3D,land) -> void:
     var root := Node3D.new()
     root.name = "BenchmarkPolish"
     home.add_child(root)
+    var surfaces := _finish_surfaces(home)
     var roofs := _architecture(home,root)
     var windows := _windows(home)
     _door(root,1.0)
     _door(root,-1.0)
     _interior(root)
+    _domestic_details(root,home)
     _yard(root,home,land)
+    root.set_meta("plaster_surfaces",surfaces)
     root.set_meta("roof_slopes",roofs)
     root.set_meta("windows",windows)
     root.set_meta("pieces",pieces)
     root.set_meta("reference_status","candidate")
     print("CROSSROADS_BENCHMARK: site=",home.name," roof_slopes=",roofs," windows=",windows," pieces=",pieces)
+
+func _finish_surfaces(home: Node3D) -> int:
+    # Reuse the full credited grey plaster set instead of leaving the
+    # underlying weathered brick exposed everywhere. Keep shell geometry.
+    var changed := 0
+    for node in home.find_children("*","MeshInstance3D",true,false):
+        var visual := node as MeshInstance3D
+        if home.get_node("InteriorFinish").is_ancestor_of(visual):
+            continue
+        var original := visual.get_active_material(0) as StandardMaterial3D
+        if original==null or original.albedo_texture==null:
+            continue
+        var path := original.albedo_texture.resource_path
+        if "rough_plaster_brick_02/" in path or "grey_plaster/" in path:
+            visual.material_override = plaster
+            changed += 1
+        elif "reclaimed_wood.res" in path:
+            visual.material_override = wood
+    return changed
+
+func _domestic_details(root: Node3D,home: Node3D) -> void:
+    # Finish existing surfaces rather than occupying more walkable floor.
+    var table := home.get_node("InteriorFinish/Furnishings/WorkTable") as Node3D
+    var top := table.position+Vector3.UP*0.82
+    _box(root,"FoldedTableCloth",top+Vector3(0.27,0.009,0.18),Vector3(0.40,0.018,0.20),fabric)
+    for i in range(3):
+        _box(root,"ClothFold",top+Vector3(0.27,0.024,0.12+float(i)*0.055),Vector3(0.38,0.010,0.035),fabric)
+    _box(root,"LetterEnvelope",top+Vector3(-0.30,0.006,0.22),Vector3(0.18,0.008,0.11),paper,false,Vector3(0,0.22,0))
+    _box(root,"EnvelopeFlap",top+Vector3(-0.30,0.013,0.22),Vector3(0.17,0.004,0.045),paper,false,Vector3(0,0.22,0))
+    # Wall-backed shelf above the existing kitchen sideboard.
+    _box(root,"KitchenShelf",Vector3(-4.11,1.65,2.20),Vector3(0.36,0.055,1.04),wood)
+    for z in [1.80,2.60]:
+        _box(root,"ShelfSupport",Vector3(-4.22,1.53,z),Vector3(0.15,0.23,0.045),trim)
+    for i in range(3):
+        var at := Vector3(-4.10,1.683,1.88+float(i)*0.30)
+        _bowl(root,at,0.082,0.085)
+    var frame := _mat(Color(0.32,0.30,0.26),0.90)
+    _box(root,"FamilyNoticeFrame",Vector3(1.31,1.80,2.25),Vector3(0.045,0.36,0.27),wood)
+    _box(root,"NoticeBacking",Vector3(1.28,1.80,2.25),Vector3(0.019,0.31,0.22),paper)
+    for i in range(4):
+        _box(root,"NoticeRule",Vector3(1.266,1.89-float(i)*0.055,2.25),Vector3(0.005,0.009,0.16),frame)
+    # Practical maintenance: small switch cover and cable conduit at the
+    # entrance, no simulated electricity or new loot.
+    _tube(root,"HallConduit",Vector3(-1.27,1.28,4.66),Vector3(-1.27,2.72,4.66),0.012,0.012,ceramic)
+    _box(root,"JunctionBox",Vector3(-1.27,2.76,4.66),Vector3(0.08,0.08,0.07),ceramic)
+    _box(root,"SwitchPlate",Vector3(-1.27,1.24,4.66),Vector3(0.08,0.12,0.035),ceramic)
+    _box(root,"SwitchToggle",Vector3(-1.27,1.24,4.685),Vector3(0.025,0.042,0.015),metal)

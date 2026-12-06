@@ -2,6 +2,7 @@ extends CharacterBody3D
 ## Physical enemy for Operation 01. Navigation is bounded local steering,
 ## not a full navmesh: the road patrol is authored, obstacles are queried.
 const BRAIN = preload("res://scripts/levels/crossroads_threat_brain.gd")
+const PORTAL = preload("res://scripts/levels/crossroads_threat_portal.gd")
 const MODEL = preload("res://scripts/levels/crossroads_threat_model.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const PATROL_Z: Array[float] = [-104.0,-78.0,-43.0,-18.0,-43.0,-78.0]
@@ -28,6 +29,10 @@ var grounded_ticks := 0
 var heard_events := 0
 var ignored_events := 0
 var footsteps := 0
+var portal_guidance_ticks := 0
+var stalled_recoveries := 0
+var slow_progress_seconds := 0.0
+var step_ups := 0
 
 func _ready() -> void:
     collision_layer = 0
@@ -79,6 +84,10 @@ func start_patrol() -> void:
     ignored_events = 0
     footsteps = 0
     last_damage = 0.0
+    portal_guidance_ticks = 0
+    stalled_recoveries = 0
+    slow_progress_seconds = 0.0
+    step_ups = 0
     collision_layer = 1
     active = true
     show()
@@ -188,6 +197,7 @@ func tick(delta: float,player: CharacterBody3D) -> float:
             if _flat(destination-global_position).length()<1.1:
                 brain.arrived_at_patrol()
                 patrol_index = (patrol_index+1)%PATROL_Z.size()
+    destination = _route_destination(destination)
     destination = _clamped(destination)
     var offset := _flat(destination-global_position)
     var distance := _flat(player.global_position-global_position).length()
@@ -211,10 +221,20 @@ func tick(delta: float,player: CharacterBody3D) -> float:
     velocity.z = move_toward(velocity.z,desired.z*speed,delta*12.0)
     velocity.y = -0.1 if is_on_floor() else velocity.y-18.0*delta
     var before := global_position
+    if is_on_floor():
+        _try_step(Vector3(velocity.x,0,velocity.z)*delta)
     move_and_slide()
     if is_on_floor():
         grounded_ticks += 1
     var travel := _flat(global_position-before).length()
+    if moving and travel<delta*0.24:
+        slow_progress_seconds += delta
+        if slow_progress_seconds>=1.25:
+            steer_side *= -1.0
+            stalled_recoveries += 1
+            slow_progress_seconds = 0.0
+    else:
+        slow_progress_seconds = 0.0
     step_distance += travel
     if step_distance>=0.88:
         step_distance = fmod(step_distance,0.88)
@@ -233,3 +253,48 @@ func tick(delta: float,player: CharacterBody3D) -> float:
     attack_pose = maxf(0.0,attack_pose-delta)
     model.animate(delta,travel/maxf(delta,0.0001),brain.mode==BRAIN.Mode.PURSUE,attack_pose>0.0)
     return last_damage
+
+func _route_destination(destination: Vector3) -> Vector3:
+    var level := get_parent().get_parent()
+    if level==null:
+        return destination
+    var buildings := level.get_node_or_null("VillageDestinations")
+    if buildings==null:
+        return destination
+    for child in buildings.get_children():
+        var building := child as Node3D
+        if building==null or not building.has_meta("interior_size"):
+            continue
+        var size: Vector2 = building.get_meta("interior_size")
+        var opening: float = building.get_meta("entry_opening")
+        var local_from := building.to_local(global_position)
+        var local_to := building.to_local(destination)
+        # Prioritize the occupied building's exit, then the target's entrance.
+        if PORTAL.inside(local_from,size*0.5) or PORTAL.inside(local_to,size*0.5):
+            var next := PORTAL.next_point(local_from,local_to,size*0.5,opening)
+            if next.distance_to(local_to)>0.02:
+                portal_guidance_ticks += 1
+                return building.to_global(next)
+    return destination
+
+func _try_step(motion: Vector3) -> void:
+    if motion.length_squared()<0.00001:
+        return
+    var step := 0.26
+    var wall := KinematicCollision3D.new()
+    if not test_move(global_transform,motion,wall) or wall.get_normal().y>cos(floor_max_angle):
+        return
+    if test_move(global_transform,Vector3.UP*step):
+        return
+    var raised := global_transform
+    raised.origin.y += step
+    if test_move(raised,motion):
+        return
+    raised.origin += motion
+    var landing := KinematicCollision3D.new()
+    if not test_move(raised,Vector3.DOWN*(step+0.05),landing):
+        return
+    var lift := step+landing.get_travel().y+0.015
+    if landing.get_normal().y>=cos(floor_max_angle) and lift>0.035 and lift<=step:
+        global_position.y += lift
+        step_ups += 1

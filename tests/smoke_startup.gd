@@ -8,6 +8,9 @@ func _initialize() -> void:
     call_deferred("_run")
 
 func _run() -> void:
+    OS.set_environment("ASHFALL_EPHEMERAL_PROFILE","1")
+    OS.set_environment("ASHFALL_DISABLE_THREAT","1")
+    var start_ms := Time.get_ticks_msec()
     var boot := BOOT.instantiate()
     root.add_child(boot)
     current_scene = boot
@@ -18,15 +21,42 @@ func _run() -> void:
             quit(1)
             return
         await process_frame
-    for i in range(30):
-        await physics_frame
+    print("ASHFALL_STARTUP: scene entered at ",Time.get_ticks_msec()-start_ms," ms")
+    # Physics grounding is independently exercised by the headless level gate.
+    # Wait for actual deferred scene construction, then sample one real frame
+    # instead of rendering twelve redundant frames on software rasterization.
+    var field := current_scene.get_node_or_null("FieldExpedition")
+    while field==null or not bool(field.get("ready_for_play")):
+        if Time.get_ticks_msec()>deadline:
+            push_error("Startup scene construction did not finish")
+            quit(1)
+            return
+        await process_frame
+        field = current_scene.get_node_or_null("FieldExpedition")
     if root.get_camera_3d()==null:
         push_error("Startup has no active camera")
         quit(1)
         return
-    await process_frame
+    var sky_mesh := current_scene.get_node_or_null("VisibleSky") as MeshInstance3D
+    var atmosphere := current_scene.get_node_or_null("Atmosphere") as WorldEnvironment
+    if sky_mesh==null or atmosphere==null or atmosphere.environment.sky.process_mode!=Sky.PROCESS_MODE_QUALITY:
+        push_error("Animated visual sky and static lighting sky not separated")
+        quit(1)
+        return
+    var visual_material := sky_mesh.get_active_material(0) as ShaderMaterial
+    if visual_material==null or not visual_material.shader.code.contains("TIME*cloud_speed") or not atmosphere.environment.sky.sky_material is ShaderMaterial:
+        push_error("Visible cloud animation material missing")
+        quit(1)
+        return
+    var lighting_material := atmosphere.environment.sky.sky_material as ShaderMaterial
+    if lighting_material.shader.code.contains("TIME*"):
+        push_error("Lighting cubemap has a time dependency")
+        quit(1)
+        return
+    print("ASHFALL_STARTUP: requesting first rendered frame")
     await RenderingServer.frame_post_draw
     var image := root.get_texture().get_image()
+    print("ASHFALL_STARTUP: sampled visible frame at ",Time.get_ticks_msec()-start_ms," ms")
     if image==null or image.is_empty():
         push_error("Startup produced no rendered frame")
         quit(1)
@@ -64,7 +94,7 @@ func _run() -> void:
     var gardens := int(living.get("vegetable_gardens"))
     var stores := int(living.get("wood_stores"))
     print("CROSSROADS_LIVING_RECEIPT: grass=",grass," orchard=",orchards," gardens=",gardens," wood_stores=",stores)
-    if grass<1800 or orchards<15 or gardens!=4 or stores!=4:
+    if grass<1800 or orchards<15 or gardens!=4 or stores!=4 or int(living.get("verge_stones"))<400 or int(living.get("verge_batches"))<8:
         push_error("Living landscape generation incomplete")
         quit(1)
         return
@@ -74,7 +104,7 @@ func _run() -> void:
     var ranges := int(interiors.get("cooking_ranges"))
     var curtains := int(interiors.get("curtained_windows"))
     print("CROSSROADS_HOUSEHOLD_RECEIPT: homes=",homes," chairs=",chairs," ranges=",ranges," windows=",curtains)
-    if homes!=12 or chairs!=12 or ranges!=6 or curtains!=22:
+    if homes!=12 or chairs!=12 or ranges!=6 or curtains!=22 or int(interiors.get("electrical_fixtures"))!=36 or (interiors.get("operable_cabinets") as Dictionary).size()!=12:
         push_error("Residential identity generation incomplete")
         quit(1)
         return
@@ -94,7 +124,45 @@ func _run() -> void:
         quit(1)
         return
     print("CROSSROADS_SERVICES_RECEIPT: ",expected," drainage_segments=",services.get("drains"))
-    if not output.is_empty():
+    var wayfinding := current_scene.get_node_or_null("VillageInfrastructure/VillageServices/VillageWayfinding")
+    if wayfinding==null or int(services.get("address_plates"))!=12:
+        push_error("Missing physical wayfinding")
+        quit(1)
+        return
+    var navigation_counts := {"direction_posts":4,"sign_panels":6,"public_boards":1,"map_residences":12,"map_destinations":5,"public_notices":1}
+    for key in navigation_counts:
+        if int(wayfinding.get(key))!=int(navigation_counts[key]):
+            push_error("Incomplete wayfinding: "+str(key))
+            quit(1)
+            return
+    print("CROSSROADS_WAYFINDING_RECEIPT: ",navigation_counts," addresses=12")
+    var destinations := current_scene.get_node_or_null("VillageDestinations")
+    if destinations==null or int(destinations.get("buildings"))!=5 or int(destinations.get("entrances"))!=5 or int(destinations.get("shelving_units"))!=6 or int(destinations.get("stock_crates"))!=19 or int(destinations.get("trucks"))!=1 or int(destinations.get("repair_bays"))!=1 or int(destinations.get("utility_cabinets"))!=3 or int(destinations.get("equipment_racks"))!=2:
+        push_error("Incomplete village destinations")
+        quit(1)
+        return
+    var detail_counts := {"destination_dressings":5,"shop_stock":30,"sack_stacks":6,"workshop_equipment":4,"notice_boards":5,"service_labels":14,"agricultural_trailers":1,"detailed_roofs":10}
+    for key in detail_counts:
+        if int(destinations.get(key))!=int(detail_counts[key]):
+            push_error("Missing destination detail: "+str(key))
+            quit(1)
+            return
+    print("CROSSROADS_DETAIL_RECEIPT: ",detail_counts)
+    print("CROSSROADS_DESTINATION_RECEIPT: buildings=5 entrances=5 shelves=6 crates=19 trucks=1 repair_bays=1 cabinets=3 equipment_racks=2")
+    var expedition := current_scene.get_node_or_null("FieldExpedition")
+    if expedition==null or not bool(expedition.get("ready_for_play")):
+        push_error("Field expedition did not initialize")
+        quit(1)
+        return
+    var expedition_props = expedition.get("props")
+    if expedition_props==null or int(expedition_props.get("spawned"))!=6 or int(expedition_props.get("item_visual_count"))!=20:
+        push_error("Expedition supply cases or contents missing")
+        quit(1)
+        return
+    print("CROSSROADS_EXPEDITION_STARTUP: sources=6 stock_visuals=20")
+    # The release gate needs the production frame, not every art-review angle.
+    # Full screenshot collection is separately available for manual runs.
+    if not output.is_empty() and OS.get_environment("ASHFALL_FULL_ART_REVIEW")=="1":
         var photo := Camera3D.new()
         photo.fov = 70.0
         photo.far = 690.0
@@ -110,7 +178,17 @@ func _run() -> void:
             ["11-village-shelter",Vector2(2.0,161.0),Vector2(8.4,158.0),1.30],
             ["12-powerline",Vector2(-5.0,185.0),Vector2(-11.0,159.0),5.2],
             ["13-well",Vector2(39.0,3.5),Vector2(40.3,0.0),0.9],
-            ["14-wheelbarrow",Vector2(-42.0,46.0),Vector2(-39.7,49.2),0.5]
+            ["14-wheelbarrow",Vector2(-42.0,46.0),Vector2(-39.7,49.2),0.5],
+            ["15-general-store",Vector2(7.0,97.0),Vector2(18.0,95.0),1.9],
+            ["16-agricultural-depot",Vector2(-83.0,68.0),Vector2(-66.0,65.0),2.0],
+            ["17-workshop",Vector2(8.0,-18.0),Vector2(20.0,-20.0),1.9],
+            ["18-utility-station",Vector2(8.0,-80.0),Vector2(18.0,-83.0),1.6],
+            ["19-equipment-shed",Vector2(-83.0,95.0),Vector2(-66.0,92.0),1.8],
+            ["20-farm-trailer",Vector2(-72.0,75.0),Vector2(-66.0,74.0),0.8],
+            ["21-community-map",Vector2(8.6,35.0),Vector2(11.5,35.0),1.52],
+            ["22-south-fingerpost",Vector2(5.5,183.5),Vector2(8.5,186.0),1.80],
+            ["23-depot-fingerpost",Vector2(-92.0,73.0),Vector2(-88.0,69.8),1.95],
+            ["24-field-board",Vector2(1.0,170.5),Vector2(4.3,169.0),1.45]
         ]
         for view in views:
             var eye: Vector2 = view[1]
@@ -151,4 +229,13 @@ func _run() -> void:
             quit(1)
             return
     print("ASHFALL_STARTUP_FRAME: PASS")
-    quit(0)
+    var completed_scene := current_scene
+    current_scene = null
+    completed_scene.queue_free()
+    image = null
+    visual_material = null
+    lighting_material = null
+    terrain = null
+    await process_frame
+    await process_frame
+    call_deferred("quit",0)

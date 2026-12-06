@@ -2,6 +2,7 @@
 extends Node3D
 ## Scene composition only: existing assets, terrain-matched routes and seeded vegetation.
 const VEGETATION_STYLE = preload("res://scripts/levels/crossroads_vegetation_style.gd")
+const DESTINATIONS = preload("res://scripts/levels/crossroads_destinations.gd")
 const SERVICES = preload("res://scripts/levels/crossroads_village_services.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const ROAD_ALBEDO = preload("res://assets/materials/concrete_floor_worn_001/albedo.jpg")
@@ -28,6 +29,13 @@ var batches: Dictionary = {}
 
 func _ready() -> void:
     _ground_houses()
+    # The directional light remains the single source of the visible sun.
+    var sky_mesh := get_node_or_null("VisibleSky") as MeshInstance3D
+    var daylight := get_node_or_null("OvercastDaylight") as DirectionalLight3D
+    if sky_mesh!=null and daylight!=null:
+        var sky_material := sky_mesh.get_active_material(0) as ShaderMaterial
+        if sky_material!=null:
+            sky_material.set_shader_parameter("sun_direction",daylight.transform.basis.z.normalized())
     if Engine.is_editor_hint() and DisplayServer.get_name() == "headless":
         return
     var start_ms := Time.get_ticks_msec()
@@ -136,6 +144,8 @@ func _side(points: Array[Vector2], i: int) -> Vector2:
     return right if joined.is_zero_approx() else joined * minf(1.3, 1.0 / maxf(0.7, joined.dot(right)))
 
 func _clear(x: float, z: float, margin: float) -> bool:
+    if DESTINATIONS.blocks_planting(Vector2(x,z),margin):
+        return false
     if SERVICES.blocks_planting(land,Vector2(x,z)):
         return false
     if land.is_thoroughfare(x, z, margin):

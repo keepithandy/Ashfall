@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=28 format=3]
 
 [ext_resource type="Script" path="res://scripts/levels/crossroads_scene.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/levels/exploration_player.gd" id="2"]
@@ -21,12 +21,25 @@
 
 [ext_resource type="Script" path="res://scripts/levels/crossroads_village_services.gd" id="16"]
 
+[ext_resource type="Script" path="res://scripts/levels/crossroads_destinations.gd" id="17"]
+
+[ext_resource type="Script" path="res://scripts/levels/crossroads_expedition.gd" id="18"]
+
+[ext_resource type="Shader" path="res://assets/shaders/crossroads_visible_sky.gdshader" id="19"]
+
+[sub_resource type="ShaderMaterial" id="VisibleSkyMaterial"]
+shader = ExtResource("19")
+
+[sub_resource type="QuadMesh" id="VisibleSkyQuad"]
+material = SubResource("VisibleSkyMaterial")
+size = Vector2(2, 2)
+
 [sub_resource type="ShaderMaterial" id="SkyMaterial"]
 shader = ExtResource("12")
 
 [sub_resource type="Sky" id="Sky"]
-radiance_size = 3
-process_mode = 3
+radiance_size = 1
+process_mode = 1
 sky_material = SubResource("SkyMaterial")
 
 [sub_resource type="Environment" id="Environment"]
@@ -65,6 +78,12 @@ light_color = Color(1, 0.96, 0.85, 1)
 light_energy = 0.91
 shadow_enabled = true
 directional_shadow_max_distance = 100.0
+
+[node name="VisibleSky" type="MeshInstance3D" parent="."]
+mesh = SubResource("VisibleSkyQuad")
+cast_shadow = 0
+gi_mode = 0
+extra_cull_margin = 2000.0
 
 [node name="Terrain" parent="." instance=ExtResource("3")]
 
@@ -170,6 +189,9 @@ script = ExtResource("15")
 [node name="VillageInfrastructure" type="Node3D" parent="."]
 script = ExtResource("16")
 
+[node name="VillageDestinations" type="Node3D" parent="."]
+script = ExtResource("17")
+
 [node name="EnvironmentalAudio" type="Node3D" parent="."]
 script = ExtResource("14")
 
@@ -224,3 +246,6 @@ horizontal_alignment = 2
 theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(0.86, 0.87, 0.83, 0.9)
 text = "WALK"
+
+[node name="FieldExpedition" type="Node3D" parent="."]
+script = ExtResource("18")

@@ -12,6 +12,8 @@ var houses_finished := 0
 var ramps := 0
 var modular_ceilings := 0
 var furniture_count := 0
+var electrical_fixtures := 0
+var operable_cabinets: Dictionary = {}
 var household_count := 0
 var chairs := 0
 var cooking_ranges := 0
@@ -69,6 +71,7 @@ func _finish(home: Node3D,site: Dictionary) -> void:
     home.set_meta("interior_floor_y",floor_y)
     home.set_meta("entry_local",Vector3(entry_x,floor_y,depth*0.5))
     _furnish(root,kind,dimensions,floor_y,str(site["name"]))
+    _electrical_details(root,kind,dimensions,floor_y,entry_x)
     var room := root.get_node("Furnishings") as Node3D
     var receipt: Dictionary = details.dress(root,room,kind,dimensions,floor_y,site)
     household_count += 1
@@ -178,7 +181,7 @@ func _furnish(root: Node3D, kind: String, dimensions: Vector2, floor_y: float, s
     var shades := [Color(0.31,0.35,0.30),Color(0.39,0.34,0.29),Color(0.33,0.36,0.39)]
     cover.albedo_color = shades[posmod(site_name.hash(),shades.size())]
     _bed(room,bed_at,floor_y,cover)
-    _cabinet(room,cabinet_at,floor_y)
+    _cabinet(room,cabinet_at,floor_y,site_name)
     _table(room,table_at,floor_y)
     root.set_meta("furniture_count",room.get_child_count())
 
@@ -216,19 +219,42 @@ func _bed(root: Node3D,at: Vector2,y: float,cover: Material) -> void:
     _box(body,"FoldedCover",Vector3(0,0.545,0.23),Vector3(0.95,0.045,1.30),cover)
     _box(body,"Pillow",Vector3(0,0.58,-0.61),Vector3(0.66,0.11,0.36),linen)
 
-func _cabinet(root: Node3D,at: Vector2,y: float) -> void:
+func _cabinet(root: Node3D,at: Vector2,y: float,site_name: String) -> void:
     var body := _furniture_body(root,"StorageCabinet",at,y,Vector3(1.05,1.52,0.55))
     var wood: Material = furniture_materials["timber"]
     var dark: Material = furniture_materials["dark"]
-    _box(body,"Carcass",Vector3(0,0.80,-0.025),Vector3(0.97,1.34,0.45),dark)
+    _box(body,"BackPanel",Vector3(0,0.80,-0.24),Vector3(0.97,1.34,0.035),dark)
+    for side in [-1.0,1.0]:
+        _box(body,"SidePanel",Vector3(float(side)*0.475,0.80,0),Vector3(0.045,1.34,0.50),dark)
+    _box(body,"BottomPanel",Vector3(0,0.17,0),Vector3(0.92,0.055,0.49),dark)
     for x in [-0.45,0.45]:
         for z in [-0.19,0.19]:
             _box(body,"Foot",Vector3(x,0.08,z),Vector3(0.08,0.16,0.08),wood)
     _box(body,"Top",Vector3(0,1.485,0),Vector3(1.05,0.07,0.53),wood)
     for i in range(3):
         var h := 0.32+float(i)*0.42
-        _box(body,"DrawerFront",Vector3(0,h,0.224),Vector3(0.91,0.37,0.045),wood)
-        _box(body,"IronPull",Vector3(0,h,0.260),Vector3(0.18,0.035,0.03),IRON)
+        var drawer := Node3D.new()
+        drawer.name = "Drawer%d" % i
+        drawer.position.y = h
+        body.add_child(drawer)
+        _box(drawer,"DrawerFront",Vector3(0,0,0.224),Vector3(0.91,0.37,0.045),wood)
+        _box(drawer,"IronPull",Vector3(0,0,0.260),Vector3(0.18,0.035,0.03),IRON)
+        _box(drawer,"DrawerBottom",Vector3(0,-0.15,-0.01),Vector3(0.85,0.035,0.42),dark)
+        for side in [-1.0,1.0]:
+            _box(drawer,"DrawerSide",Vector3(float(side)*0.41,-0.075,-0.01),Vector3(0.035,0.15,0.42),wood)
+        _box(drawer,"DrawerBack",Vector3(0,-0.075,-0.215),Vector3(0.85,0.15,0.035),wood)
+    var extension := CollisionShape3D.new()
+    extension.name = "OpenDrawerCollision"
+    var shape := BoxShape3D.new()
+    shape.size = Vector3(0.91,0.37,0.23)
+    extension.shape = shape
+    extension.position = Vector3(0,1.16,0.365)
+    extension.disabled = true
+    body.add_child(extension)
+    var id := "cabinet_"+site_name
+    body.set_meta("expedition_target",id)
+    body.set_meta("drawer_open",false)
+    operable_cabinets[id] = body
 
 func _table(root: Node3D,at: Vector2,y: float) -> void:
     var body := _furniture_body(root,"WorkTable",at,y,Vector3(1.30,0.82,0.72))
@@ -242,3 +268,54 @@ func _table(root: Node3D,at: Vector2,y: float) -> void:
         _box(body,"SideApron",Vector3(0,0.68,z),Vector3(1.10,0.12,0.065),wood)
     for i in range(4):
         _box(body,"TopPlank",Vector3(0,0.785,-0.27+float(i)*0.18),Vector3(1.30,0.07,0.178),wood)
+
+func toggle_cabinet(id: String) -> String:
+    var body := operable_cabinets.get(id) as StaticBody3D
+    if body==null:
+        return ""
+    var drawer := body.get_node("Drawer2") as Node3D
+    var extension := body.get_node("OpenDrawerCollision") as CollisionShape3D
+    var opened: bool = body.get_meta("drawer_open")
+    if not opened:
+        # Reject an open action if a character or furniture occupies the
+        # drawer's extension. Base cabinet collision remains unchanged.
+        var query := PhysicsShapeQueryParameters3D.new()
+        query.shape = extension.shape
+        query.transform = extension.global_transform
+        query.collision_mask = 3
+        query.exclude = [body.get_rid()]
+        if not body.get_world_3d().direct_space_state.intersect_shape(query,1).is_empty():
+            return "Drawer blocked."
+    drawer.position.z = 0.23 if not opened else 0.0
+    extension.set_deferred("disabled",opened)
+    body.set_meta("drawer_open",not opened)
+    return "Drawer closed." if opened else "Drawer open. No recoverable contents."
+
+func _electrical_details(root: Node3D,kind: String,size: Vector2,floor_y: float,entry_x: float) -> void:
+    var cream := StandardMaterial3D.new()
+    cream.albedo_color = Color(0.74,0.71,0.62)
+    cream.roughness = 0.65
+    var dark := StandardMaterial3D.new()
+    dark.albedo_color = Color(0.17,0.18,0.16)
+    dark.roughness = 0.84
+    # Backplates and recessed sockets remain on walls, away from doors.
+    # Fixtures are decorative (unpowered), so they cannot alter navigation.
+    var wall_x := size.x*0.5-0.245
+    for side in [-1.0,1.0]:
+        var mount := Node3D.new()
+        mount.name = "WallOutlet"
+        mount.position = Vector3(float(side)*wall_x,floor_y+0.38,-size.y*0.20)
+        mount.rotation.y = -float(side)*PI*0.5
+        root.add_child(mount)
+        _box(mount,"PorcelainFace",Vector3.ZERO,Vector3(0.12,0.078,0.025),cream)
+        for x in [-0.026,0.026]:
+            _box(mount,"RecessedSocket",Vector3(x,0,0.014),Vector3(0.009,0.021,0.004),dark)
+        electrical_fixtures += 1
+    var switch := Node3D.new()
+    switch.name = "EntryLightSwitch"
+    switch.position = Vector3(entry_x+1.05,floor_y+1.22,size.y*0.5-0.245)
+    switch.rotation.y = PI
+    root.add_child(switch)
+    _box(switch,"BakelitePlate",Vector3.ZERO,Vector3(0.075,0.11,0.024),cream)
+    _box(switch,"Toggle",Vector3(0,0,0.019),Vector3(0.025,0.036,0.023),dark)
+    electrical_fixtures += 1

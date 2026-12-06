@@ -1,0 +1,191 @@
+# Crossroads production backlog — approved scope
+
+Owner approved work on all eleven areas. This is a production tracker, not a claim that all 114 tasks have been completed. Crossroads is the only level under active modification. Final art, audio, UX and balance decisions are reserved for Windows playtesting. The current branch is a development candidate; keep main intact until gates pass.
+
+## Acceptance model
+
+- **Implemented:** code/assets authored and committed; not necessarily verified.
+- **Verified:** named revision and actual receipt support the claim.
+- **Open:** remaining design, development or manual acceptance work.
+- **Release gate:** full CI pass on exact head, a continuous first-time Windows mission, repeat recovery/restart and failure tests, measured frame times and memory, audio rights review, a clean standalone Windows package and owner acceptance.
+
+## Eleven workstreams
+
+| Area | New implementation in this cycle | Remaining work |
+| --- | --- | --- |
+| 01 Technical stabilization | Matching compatibility import cache, explicit headless renderer; clean import/game exit receipts | Latest full CI and continuous Windows playtest; startup/CPU/GPU memory measurements; production merge |
+| 02 Environment | Sparse grade-sampled shoulder aggregate in spatial batches; adjustable meadow render distance | Architecture texture variation, forests, distant landscape, civilian vehicles, storage structures, window materials and final lighting |
+| 03 Interiors | Twelve operable top drawers with checked extension collision; 36 decorative outlet/switch details | Working doors, real bathroom layouts, expanded furniture, searchable household stock, full interior visual review |
+| 04 Audio | Four original short procedural spatial effects (case, stone, hostile windup, injury) | Recorded distinct surface footsteps, localized birds/insects, creaks, breathing and creature sound production |
+| 05 Enemy | Repeat-run patrol start variation, last-known-position search sweep, repeated-nearby sound timeout handling | Skeletal art/animations, navigation mesh, full indoor route acceptance, encounter balance |
+| 06 Horror | Three finite stone distractions per run, hostile windup cue, failure interface | Actual hiding mechanic, event system, disturbing discoveries, tension and encounter tuning |
+| 07 Loot/inventory | Seeded variation of existing optional stock quantities after first run; item classifications and descriptions | Expanded catalog, item icons and condition, equipment slots, physical drops, packs, discovery history and economy |
+| 08 Survival | Explorer, Standard, Survivor, Hardcore (per-run tuning); weight-dependent mobility and sprint cost | Bleeding, durability, batteries, exposure and medical variety; balance |
+| 09 Extraction/progression | Optional 3 kg recovery target shown in completed report; repeat-run variation; abandonment confirmation | Validate Operation 01, new missions/extractions, reward economy, full history, safehouse, trading and upgrades |
+| 10 UI | Pause/settings/failure/confirmation menus; sensitivity, volume, FOV, meadow range, reduced flash, optional performance counters | Main menu, inventory icons, remapping, accessibility pass, mission selection and final HUD |
+| 11 Production | Versioned Windows export preset and local candidate packaging/manifest; updated developer documentation | Actual export template installation, clean PC export/launch, asset catalog and concept art library, reproducible benchmarks, release packaging and itch.io distribution |
+
+## Backlog inventory
+
+The approved immediate backlog is retained below. An item stays open until implementation AND its appropriate verification/owner acceptance are complete. Several are already partially implemented as noted above. Do not mark them complete merely from a commit.
+
+### 01 — Technical stabilization (10)
+
+- [ ] Resolve Godot resource leaks.
+- [ ] Resolve renderer initialization errors.
+- [ ] Complete all automated acceptance tests.
+- [ ] Audit script dependencies and runtime errors.
+- [ ] Measure startup and loading.
+- [ ] Measure CPU, GPU and memory.
+- [ ] Optimize vegetation and draw calls.
+- [ ] Verify terrain and building collision.
+- [ ] Complete an uninterrupted extraction playtest.
+- [ ] Establish stable main release.
+
+### 02 — Environment and world quality (12)
+
+- [ ] Improve exterior textures.
+- [ ] Differentiate properties.
+- [ ] Improve building terrain transitions.
+- [ ] Refine roadside vegetation.
+- [ ] Improve forest density and tree variety.
+- [ ] Refine distant landscape.
+- [ ] Add abandoned civilian vehicles.
+- [ ] Add roadside debris and deterioration.
+- [ ] Improve commercial entrances.
+- [ ] Add accessible exterior storage structures.
+- [ ] Improve window reflection/transparency.
+- [ ] Refine lighting and shadows.
+
+### 03 — Interior development (10)
+
+- [ ] Expand furniture.
+- [ ] Improve kitchens, bedrooms and living spaces.
+- [ ] Add realistic bathrooms.
+- [ ] Add electrical outlets, switches and fixtures.
+- [ ] Add working doors.
+- [ ] Add functional cabinets and drawers.
+- [ ] Add searchable household containers.
+- [ ] Improve interior materials.
+- [ ] Tell stories through belongings.
+- [ ] Differentiate every building.
+
+### 04 — Environmental audio (10)
+
+- [ ] Improve wind and forest ambience.
+- [ ] Add spatial birds and insects.
+- [ ] Add building creaking.
+- [ ] Introduce unexplained environmental noises.
+- [ ] Improve indoor/outdoor transitions.
+- [ ] Add surface-specific footsteps.
+- [ ] Add door/container sounds.
+- [ ] Develop original hostile sounds.
+- [ ] Add directional pursuit audio.
+- [ ] Add player breathing/exhaustion.
+
+### 05 — Enemy development (12)
+
+- [ ] Improve RoadPatroller model.
+- [ ] Develop skeletal animation.
+- [ ] Improve walk/run animation.
+- [ ] Improve attack animation.
+- [ ] Implement reliable navmesh pathfinding.
+- [ ] Improve indoor pursuit.
+- [ ] Improve search behavior.
+- [ ] Improve obstacle avoidance.
+- [ ] Introduce patrol variations.
+- [ ] Prevent permanent stalls.
+- [ ] Improve detection/disengagement.
+- [ ] Balance encounters around objectives.
+
+### 06 — Horror mechanics (9)
+
+- [ ] Establish horror atmosphere.
+- [ ] Introduce tension without constant encounters.
+- [ ] Develop hiding.
+- [ ] Add sound distractions.
+- [ ] Add disturbing discoveries.
+- [ ] Add unpredictable events.
+- [ ] Improve injury feedback.
+- [ ] Develop failure screen.
+- [ ] Add localized danger zones.
+
+### 07 — Loot and inventory (11)
+
+- [ ] Expand catalog.
+- [ ] Introduce rarity and condition.
+- [ ] Randomize container contents.
+- [ ] Create item icons.
+- [ ] Improve inventory controls.
+- [ ] Introduce backpack capacities.
+- [ ] Add equipment slots.
+- [ ] Add physical dropping.
+- [ ] Introduce valuable recovery items.
+- [ ] Add persistent discovery records.
+- [ ] Balance loot.
+
+### 08 — Survival (8)
+
+- [ ] Balance hunger/hydration.
+- [ ] Introduce bleeding/injuries.
+- [ ] Expand medical supplies.
+- [ ] Add equipment durability.
+- [ ] Add flashlight batteries.
+- [ ] Couple weight to mobility/stamina.
+- [ ] Add exposure.
+- [ ] Implement three survival tiers and Hardcore.
+
+### 09 — Extraction and progression (12)
+
+- [ ] Validate Operation 01.
+- [ ] Add extraction locations.
+- [ ] Develop second mission.
+- [ ] Add optional objectives.
+- [ ] Randomize recovery objectives.
+- [ ] Add mission rewards.
+- [ ] Expand history.
+- [ ] Develop safehouse.
+- [ ] Add stash upgrades.
+- [ ] Add acquisition/trading.
+- [ ] Establish long-term incentives.
+- [ ] Balance risk/reward.
+
+### 10 — UI (11)
+
+- [ ] Establish visual identity.
+- [ ] Redesign main menu.
+- [ ] Improve HUD.
+- [ ] Redesign inventory.
+- [ ] Add mission selection.
+- [ ] Improve reports.
+- [ ] Add graphics settings.
+- [ ] Add audio settings.
+- [ ] Add customizable controls.
+- [ ] Add pause and confirmation.
+- [ ] Add accessibility.
+
+### 11 — Production (9)
+
+- [ ] Establish concept art library.
+- [ ] Maintain asset catalog.
+- [ ] Create reusable architecture/prop libraries.
+- [ ] Maintain documentation.
+- [ ] Establish versioned Windows playtests.
+- [ ] Automate release packaging.
+- [ ] Maintain regression testing.
+- [ ] Establish performance benchmarks.
+- [ ] Prepare itch.io release.
+
+## Release sequencing
+
+Do not advance to public release or claim a complete second mission before the current first mission is accepted. Main is not a deployment target for a failed candidate. Capture actual frame times, memory, renderer and hardware from the Windows build; the overlay provides FPS, draw calls and static engine memory only, not a GPU benchmark. Optional recorded third-party audio is excluded from the local export preset until rights are verified. Export templates and packaged launch are external prerequisites, not completed results.
+
+
+## Evidence review and rendering correction
+
+Run 47586754300, revision 108e94c: actual logs record 92/92 expedition, 68/68 recovery, 54/54 threat assertions and ASHFALL_CROSSROADS_PHYSICS: PASS. Matching headless import and script validation succeeded. The raw log records a real compatibility editor SIGSEGV (exit 134) and rendered startup timeout (exit 124); the final enforce gate failed. Use raw receipts, not just individual step status summaries. The newest revision reduces redundant meadow draw batches by choosing one of three existing silhouette meshes per cell while retaining individual randomized placement, scale, muted colors and all grass placement checks. The startup gate still samples the actual rendered production frame and applies the original luminance thresholds; it waits for deferred scene readiness instead of twelve redundant rendered physics ticks, with physics tested separately. Software review resolution is 480x270 and the time budget is 420 s. These are proposed fixes, not a measured FPS improvement or proof the importer crash is solved. Preserve the owner's separate main README changes; candidate-specific developer guide lives at CROSSROADS_DEVELOPER_GUIDE.md.
+
+
+## Rendering and regression follow-up
+
+Run 47587290320 (be13163) logs: 117/117 ledger, 76/76 recovery and condition, 54/54 threat assertions; the Crossroads walkthrough printed PASS, but reported three resources still in use at exit. The real editor import crashed (134) and startup timed out (124). Overall acceptance failed. The current patch separates the static lighting radiance gradient from the animated visible sky. The visual quad writes far depth, retains original cloud noise/drift and sun brightness, and follows the existing directional light. No TIME variable is evaluated by the lighting sky; its radiance map is 64 px, quality mode. Renderer cache now initializes headlessly before the graphical editor verification; both gates remain enforced. An independent real-rendered fixture checks visible sun contrast, cloud phase changes and foreground occlusion; production startup still requires the original frame luminance/range and complete scene checks. Added scene regression checks exercise three valid distractions, invalid sky aim, cooldown, depletion, repeat replenishment, pause condition freeze, active difficulty and actual movement scaling, and cancel/confirm abandonment. Scene teardown explicitly frees the level and releases test-owned resources before deferred exit; verbose physics logs identify remaining leaks. These are corrective changes requiring new CI evidence, not a verified resolution. No new game systems, save schema changes, main changes or release.

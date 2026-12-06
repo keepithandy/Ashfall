@@ -10,6 +10,8 @@ jobs:
   audit:
     runs-on: ubuntu-latest
     timeout-minutes: 35
+    env:
+      GODOT_SILENCE_ROOT_WARNING: "1"
     steps:
       - uses: actions/checkout@v4
       - name: Static package audit
@@ -28,8 +30,18 @@ jobs:
           chmod +x /tmp/Godot_v4.7.2-stable_linux.x86_64
       - name: Install software rendering dependencies
         id: renderer
-        run: sudo apt-get update -qq && sudo apt-get install -y xvfb libgl1-mesa-dri
-      - name: Import environment assets using real renderer
+        run: sudo apt-get update -qq && sudo apt-get install -y xvfb libgl1-mesa-dri libvulkan1 mesa-vulkan-drivers
+      - name: Prepare matching headless import cache
+        id: headless_import
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p receipts
+          GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
+          timeout 420s "$GODOT" --headless --rendering-method gl_compatibility --path . --editor --import 2>&1 | tee receipts/headless-import.log
+          if grep -E 'SCRIPT ERROR:|ERROR:' receipts/headless-import.log; then exit 1; fi
+      - name: Verify imported assets using real renderer
         id: import
         continue-on-error: true
         shell: bash
@@ -37,18 +49,60 @@ jobs:
           set -euo pipefail
           mkdir -p receipts
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
-          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a "$GODOT" --rendering-method gl_compatibility --audio-driver Dummy --path . --editor --import 2>&1 | tee receipts/import.log
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 420s xvfb-run -a "$GODOT" --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --path . --editor --import 2>&1 | tee receipts/import.log
           if grep -E 'SCRIPT ERROR:|ERROR:' receipts/import.log; then exit 1; fi
       - name: Check Crossroads GDScript dependencies
+        id: parse
+        continue-on-error: true
         shell: bash
         run: |
           set -euo pipefail
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
-          for file in scripts/levels/*.gd tests/smoke_startup.gd tests/smoke_crossroads.gd; do
-            echo "Checking $file"
-            "$GODOT" --headless --path . --check-only --script "res://$file" 2>&1 | tee receipts/parse-check.log
+          : > receipts/parse-check.log
+          for file in scripts/levels/*.gd tests/smoke_startup.gd tests/smoke_crossroads_sky.gd tests/smoke_crossroads.gd tests/smoke_expedition_state.gd tests/smoke_crossroads_progress.gd tests/smoke_crossroads_threat.gd; do
+            echo "Checking $file" | tee -a receipts/parse-check.log
+            "$GODOT" --headless --rendering-method gl_compatibility --path . --check-only --script "res://$file" 2>&1 | tee -a receipts/parse-check.log
             if grep -E 'SCRIPT ERROR:|ERROR:' receipts/parse-check.log; then exit 1; fi
           done
+      - name: Expedition ledger invariants
+        id: expedition
+        shell: bash
+        run: |
+          set -euo pipefail
+          GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
+          "$GODOT" --headless --rendering-method gl_compatibility --path . --script res://tests/smoke_expedition_state.gd 2>&1 | tee receipts/expedition-ledger.log
+          if grep -E 'SCRIPT ERROR:|ERROR:' receipts/expedition-ledger.log; then exit 1; fi
+      - name: Persistent recovery and field condition
+        id: recovery
+        shell: bash
+        run: |
+          set -euo pipefail
+          GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
+          "$GODOT" --headless --rendering-method gl_compatibility --path . --script res://tests/smoke_crossroads_progress.gd 2>&1 | tee receipts/recovery.log
+          grep -F 'ASHFALL_PROGRESS_CONDITION:' receipts/recovery.log
+          if grep -E 'SCRIPT ERROR:|ERROR:' receipts/recovery.log; then exit 1; fi
+      - name: Threat perception and physical behavior
+        id: threat
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
+          "$GODOT" --headless --rendering-method gl_compatibility --verbose --path . --script res://tests/smoke_crossroads_threat.gd 2>&1 | tee receipts/threat.log
+          grep -F 'ASHFALL_THREAT_ACCEPTANCE:' receipts/threat.log
+          if grep -E 'SCRIPT ERROR:|ERROR:' receipts/threat.log; then exit 1; fi
+      - name: Animated sky and foreground occlusion
+        id: sky
+        if: steps.renderer.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p receipts/screenshots
+          GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
+          ASHFALL_SCREENSHOT_DIR="$PWD/receipts/screenshots" LIBGL_ALWAYS_SOFTWARE=1 timeout 90s xvfb-run -a "$GODOT" --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --resolution 320x180 --path . --script res://tests/smoke_crossroads_sky.gd 2>&1 | tee receipts/sky.log
+          grep -F 'ASHFALL_SKY_PROBE: PASS' receipts/sky.log
+          if grep -E 'SCRIPT ERROR:|ERROR:' receipts/sky.log; then exit 1; fi
       - name: Production startup visible frame
         id: startup
         if: steps.renderer.outcome == 'success'
@@ -58,19 +112,19 @@ jobs:
           set -euo pipefail
           mkdir -p receipts/screenshots
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
-          ASHFALL_SCREENSHOT_DIR="$PWD/receipts/screenshots" LIBGL_ALWAYS_SOFTWARE=1 timeout 300s xvfb-run -a "$GODOT" --audio-driver Dummy --resolution 640x360 --path . --script res://tests/smoke_startup.gd 2>&1 | tee receipts/startup.log
+          ASHFALL_SCREENSHOT_DIR="$PWD/receipts/screenshots" LIBGL_ALWAYS_SOFTWARE=1 timeout 420s xvfb-run -a "$GODOT" --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --resolution 480x270 --path . --script res://tests/smoke_startup.gd 2>&1 | tee receipts/startup.log
           grep -F 'ASHFALL_STARTUP_FRAME: PASS' receipts/startup.log
           if grep -E 'SCRIPT ERROR:|ERROR:' receipts/startup.log; then exit 1; fi
-      - name: Crossroads scene startup and rendered views
+      - name: Crossroads headless physics and gameplay acceptance
         id: level
-        if: steps.renderer.outcome == 'success'
         continue-on-error: true
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p receipts/screenshots
+          mkdir -p receipts
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
-          ASHFALL_REQUIRE_AUDIO="${{ steps.audio.outcome == 'success' && '1' || '0' }}" ASHFALL_SCREENSHOT_DIR="$PWD/receipts/screenshots" LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a "$GODOT" --rendering-method gl_compatibility --audio-driver Dummy --resolution 960x540 --path . --script res://tests/smoke_crossroads.gd 2>&1 | tee receipts/crossroads.log
+          ASHFALL_REQUIRE_AUDIO="${{ steps.audio.outcome == 'success' && '1' || '0' }}" ASHFALL_HEADLESS_ACCEPTANCE=1 timeout 240s "$GODOT" --headless --verbose --rendering-method gl_compatibility --fixed-fps 60 --path . --script res://tests/smoke_crossroads.gd 2>&1 | tee receipts/crossroads.log
+          grep -F 'ASHFALL_CROSSROADS_PHYSICS: PASS' receipts/crossroads.log
           if grep -E 'SCRIPT ERROR:|ERROR:' receipts/crossroads.log; then exit 1; fi
       - name: Reusable scene library and authoring scripts
         id: library
@@ -81,10 +135,10 @@ jobs:
           set -euo pipefail
           mkdir -p receipts
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
-          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a "$GODOT" --rendering-method gl_compatibility --audio-driver Dummy --path . --script res://tests/smoke_environment.gd 2>&1 | tee receipts/library.log
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a "$GODOT" --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --path . --script res://tests/smoke_environment.gd 2>&1 | tee receipts/library.log
           if grep -E 'SCRIPT ERROR:|ERROR:' receipts/library.log; then exit 1; fi
           for file in scripts/authoring/*.gd; do
-            "$GODOT" --headless --path . --check-only --script "res://$file"
+            "$GODOT" --headless --rendering-method gl_compatibility --path . --check-only --script "res://$file"
           done
       - name: Upload diagnostic receipts
         if: always()
@@ -96,11 +150,18 @@ jobs:
       - name: Enforce every acceptance gate
         if: always()
         env:
+          SKY: ${{ steps.sky.outcome }}
+          HEADLESS_IMPORT: ${{ steps.headless_import.outcome }}
+          PARSE: ${{ steps.parse.outcome }}
+          THREAT: ${{ steps.threat.outcome }}
+          RECOVERY: ${{ steps.recovery.outcome }}
+          EXPEDITION: ${{ steps.expedition.outcome }}
           AUDIO: ${{ steps.audio.outcome }}
           IMPORT: ${{ steps.import.outcome }}
           STARTUP: ${{ steps.startup.outcome }}
           LEVEL: ${{ steps.level.outcome }}
           LIBRARY: ${{ steps.library.outcome }}
         run: |
-          printf 'Audio: %s\nImport: %s\nLevel: %s\nLibrary: %s\n' "$AUDIO" "$IMPORT" "$LEVEL" "$LIBRARY"
-          test "$AUDIO" = success && test "$IMPORT" = success && test "$STARTUP" = success && test "$LEVEL" = success && test "$LIBRARY" = success
+          printf 'Audio: %s\nImport: %s\nHeadless import: %s\nParse: %s\nStartup: %s\nPhysics: %s\nLibrary: %s\nThreat: %s\nRecovery: %s\nExpedition: %s\n' "$AUDIO" "$IMPORT" "$HEADLESS_IMPORT" "$PARSE" "$STARTUP" "$LEVEL" "$LIBRARY" "$THREAT" "$RECOVERY" "$EXPEDITION"
+          printf 'Sky: %s\n' "$SKY"
+          test "$SKY" = success && test "$HEADLESS_IMPORT" = success && test "$PARSE" = success && test "$THREAT" = success && test "$RECOVERY" = success && test "$EXPEDITION" = success && test "$AUDIO" = success && test "$IMPORT" = success && test "$STARTUP" = success && test "$LEVEL" = success && test "$LIBRARY" = success

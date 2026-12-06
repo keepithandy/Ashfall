@@ -1,6 +1,8 @@
 extends SceneTree
 ## Level acceptance: authored layout, terrain collision, controls and actual render receipts.
 const LEVEL = preload("res://scenes/levels/crossroads.tscn")
+const EXPEDITION_STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
+const EXPEDITION_SITES = preload("res://scripts/levels/crossroads_expedition_sites.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 var failures: Array[String] = []
 var terrain = PROFILE.new()
@@ -18,7 +20,7 @@ func _settle(frames: int) -> void:
 
 func _capture(name: String) -> void:
     var output := OS.get_environment("ASHFALL_SCREENSHOT_DIR")
-    if output.is_empty():
+    if output.is_empty() or DisplayServer.get_name()=="headless":
         return
     await process_frame
     await RenderingServer.frame_post_draw
@@ -28,6 +30,10 @@ func _capture(name: String) -> void:
         require(image.save_png(output.path_join(name+".png")) == OK,"Screenshot write failed: "+name)
 
 func _run() -> void:
+    OS.set_environment("ASHFALL_EPHEMERAL_PROFILE","1")
+    if DisplayServer.get_name()=="headless":
+        OS.set_environment("ASHFALL_HEADLESS_ACCEPTANCE","1")
+    OS.set_environment("ASHFALL_DISABLE_THREAT","1")
     var level := LEVEL.instantiate() as Node3D
     root.add_child(level)
     current_scene = level
@@ -61,6 +67,22 @@ func _run() -> void:
     require(int(interiors.get("ramps"))==20,"Expected twenty grounded entrance ramps")
     require(int(interiors.get("modular_ceilings"))==4,"Expected four modular ceilings")
     require(int(interiors.get("furniture_count"))==36,"Expected three new furnishings per residence")
+    require(int(interiors.get("electrical_fixtures"))==36,"Expected 36 residential electrical fixtures")
+    var cabinets: Dictionary = interiors.get("operable_cabinets")
+    require(cabinets.size()==12,"Expected 12 operable residential cabinets")
+    var cabinet := cabinets.get("cabinet_SouthWhiteYard") as StaticBody3D
+    if cabinet!=null:
+        var response: String = interiors.call("toggle_cabinet","cabinet_SouthWhiteYard")
+        await _settle(2)
+        require(response.begins_with("Drawer open") and bool(cabinet.get_meta("drawer_open")),"Cabinet drawer did not open")
+        var drawer := cabinet.get_node("Drawer2") as Node3D
+        var extension := cabinet.get_node("OpenDrawerCollision") as CollisionShape3D
+        require(is_equal_approx(drawer.position.z,0.23) and not extension.disabled,"Drawer geometry/collision not synchronized")
+        interiors.call("toggle_cabinet","cabinet_SouthWhiteYard")
+        await _settle(2)
+        require(is_zero_approx(drawer.position.z) and extension.disabled,"Drawer collision not closed")
+    else:
+        require(false,"Missing south residence cabinet")
     var sound := level.get_node("EnvironmentalAudio")
     if OS.get_environment("ASHFALL_REQUIRE_AUDIO")=="1":
         require(int(sound.get("loaded_clips"))==11,"Audio review pack failed to load")
@@ -97,9 +119,15 @@ func _run() -> void:
     player.reset_arrival()
     await _settle(20)
     require(player.position.distance_to(player.spawn_position)<0.25,"Arrival reset failed")
+    print("CROSSROADS_STAGE: player controls and layout checks complete")
     # Walk from arrival to the first residence and return without teleporting.
     await _walkthrough(level,player)
+    print("CROSSROADS_STAGE: southern walk complete")
     await _inspect_residences(level,player)
+    print("CROSSROADS_STAGE: residences checked")
+    await _inspect_destinations(level,player)
+    print("CROSSROADS_STAGE: destinations checked")
+    _check_wayfinding(level)
     if OS.get_environment("ASHFALL_REQUIRE_AUDIO")=="1":
         require(int(sound.get("played_steps"))>0,"No recorded footsteps played during traversal")
     require(int(sound.get("indoor_transitions"))>=40,"Expected indoor/outdoor transitions across twenty entrances")
@@ -119,10 +147,25 @@ func _run() -> void:
     player.rotation.y = 0.0
     await _settle(20)
     await _capture("03-back-country")
+    print("CROSSROADS_STAGE: expedition interaction checks")
+    _check_options(level,player)
+    await _inspect_expedition(level,player)
+    await _inspect_threat_integration(level,player)
+    print("CROSSROADS_STAGE: threat integration checked")
     print("Crossroads: houses=",houses.get_child_count()," routes=",level.get("route_meshes")," shoulders=",level.get("shoulder_meshes")," gates=",plots.get("gates")," fences=",plots.get("fence_spans")," trees=",level.get("trees_placed")," plants=",level.get("vegetation_placed"))
     for failure in failures:
         push_error(failure)
-    quit(0 if failures.is_empty() else 1)
+    if failures.is_empty():
+        print("ASHFALL_CROSSROADS_PHYSICS: PASS")
+    # Let all queued UI rows and scene-owned resources release before exit.
+    var exit_code := 0 if failures.is_empty() else 1
+    current_scene = null
+    level.queue_free()
+    cabinets.clear()
+    terrain = null
+    await process_frame
+    await process_frame
+    call_deferred("quit",exit_code)
 
 func _check_seams(level: Node3D) -> void:
     for p in [Vector2(-180,-40),Vector2(180,40),Vector2(0,-210),Vector2(0,210),Vector2(-180,-210),Vector2(180,210)]:
@@ -280,3 +323,331 @@ func _inspect_residences(level: Node3D,player: CharacterBody3D) -> void:
     require(homes_passed==12,"Expected twelve inspected homes; passed "+str(homes_passed))
     require(rooms_passed==16,"Expected sixteen original side rooms; passed "+str(rooms_passed))
     print("Residence inspection totals: homes=",homes_passed," entrances=",doors_passed," side_rooms=",rooms_passed)
+
+
+func _inspect_destinations(level: Node3D,player: CharacterBody3D) -> void:
+    var destinations := level.get_node_or_null("VillageDestinations")
+    require(destinations!=null,"Missing village destinations")
+    if destinations==null:
+        return
+    require(int(destinations.get("buildings"))==5,"Expected five village destinations")
+    require(int(destinations.get("entrances"))==5,"Expected five village entrances")
+    require(int(destinations.get("shelving_units"))==6,"Expected six stock shelving units")
+    require(int(destinations.get("stock_crates"))==19,"Expected nineteen produce crates")
+    require(int(destinations.get("trucks"))==1,"Expected one parked utility truck")
+    require(int(destinations.get("repair_bays"))==1,"Expected one repair bay")
+    require(int(destinations.get("utility_cabinets"))==3,"Expected three utility cabinets")
+    require(int(destinations.get("equipment_racks"))==2,"Expected two equipment racks")
+    for name in ["VillageGeneralStore","AgriculturalDepot","MotorRepairWorkshop","VillageUtilityStation","FarmEquipmentShed"]:
+        var building := destinations.get_node_or_null(name) as Node3D
+        require(building!=null,"Missing destination: "+name)
+        if building==null:
+            continue
+        var detail := building.get_node_or_null("EverydayLife")
+        require(detail!=null and str(detail.get_meta("purpose",""))==name,"Missing authored destination dressing: "+name)
+        var edge: float = building.get_meta("entry_edge")
+        var outside := building.to_global(Vector3(0,0,edge+4.25))
+        var inside_point := building.to_global(Vector3(0,0,edge-1.9))
+        player.reset_arrival()
+        player.global_position = Vector3(outside.x,terrain.surface_height_at(outside.x,outside.z)+0.10,outside.z)
+        await _settle(24)
+        if await _walk_to(player,Vector2(inside_point.x,inside_point.z),name+" entry",450):
+            require(player.is_on_floor(),name+" interior is not grounded")
+            require(bool(level.get_node("EnvironmentalAudio").get("inside")),name+" interior audio zone missing")
+            player.rotation.y = building.global_rotation.y
+            await _capture("destination-"+name)
+            if await _walk_to(player,Vector2(outside.x,outside.z),name+" exit",450):
+                require(not bool(level.get_node("EnvironmentalAudio").get("inside")),name+" outdoor audio transition missing")
+
+
+func _check_wayfinding(level: Node3D) -> void:
+    var navigation := level.get_node_or_null("VillageInfrastructure/VillageServices/VillageWayfinding")
+    require(navigation!=null,"Missing village wayfinding")
+    if navigation==null:
+        return
+    require(int(navigation.get("direction_posts"))==4,"Expected four directional posts")
+    require(int(navigation.get("sign_panels"))==6,"Expected six route sign panels")
+    require(int(navigation.get("public_boards"))==1,"Expected community information board")
+    require(int(navigation.get("map_residences"))==12 and int(navigation.get("map_destinations"))==5,"Community map does not match village")
+    require(int(level.get_node("VillageInfrastructure").get("address_plates"))==12,"Missing residential addresses")
+    # Check that sign poles are real collision bodies and that the existing
+    # road centerline remains clear at the central community board.
+    for node in navigation.get_children():
+        var anchor := node as Node3D
+        if anchor==null:
+            continue
+        var at := anchor.global_position
+        var expected_y: float = terrain.surface_height_at(at.x,at.z)
+        require(absf(at.y-expected_y)<0.02,"Wayfinding anchor not grounded: "+str(anchor.name))
+        require(not anchor.find_children("*","StaticBody3D",true,false).is_empty(),"Wayfinding anchor has no physical collision: "+str(anchor.name))
+    var road_x: float = terrain.main_road_x(35.0)
+    var ground_y: float = terrain.surface_height_at(road_x,35.0)
+    var shape := CapsuleShape3D.new()
+    shape.height = 1.78
+    shape.radius = 0.32
+    var query := PhysicsShapeQueryParameters3D.new()
+    query.shape = shape
+    query.collision_mask = 1
+    query.transform = Transform3D(Basis.IDENTITY,Vector3(road_x,ground_y+0.95,35.0))
+    require(level.get_world_3d().direct_space_state.intersect_shape(query,1).is_empty(),"Community board obstructs main road")
+
+
+# Use the real scene, camera ray, modal transitions, stock and extraction clock.
+# Test-only repositioning isolates the interaction checks from the separate
+# continuous walking and building entrance tests.
+func _aim_expedition(player: CharacterBody3D,at: Vector3,target: Vector3) -> void:
+    player.velocity = Vector3.ZERO
+    player.global_position = at
+    await _settle(18)
+    var camera := player.get_node("Head/Camera3D") as Camera3D
+    camera.look_at(target)
+    await _settle(2)
+
+func _request_expedition(controller,expected: String) -> bool:
+    var found: String = controller.call("_ray_target")
+    require(found==expected,"Expedition ray: expected "+expected+" got "+found)
+    if found!=expected:
+        return false
+    controller.set("requested",true)
+    await _settle(2)
+    return true
+
+func _inspect_expedition(level: Node3D,player: CharacterBody3D) -> void:
+    var controller := level.get_node_or_null("FieldExpedition")
+    require(controller!=null and bool(controller.get("ready_for_play")),"Expedition not installed")
+    if controller==null or not bool(controller.get("ready_for_play")):
+        return
+    var ledger = controller.get("ledger")
+    var props = controller.get("props")
+    var progress_store = controller.get("profile")
+    var field_condition = controller.get("condition")
+    require(progress_store.usable and progress_store.ephemeral,"Smoke test must use isolated recovery state")
+    require(int(props.get("spawned"))==6 and int(props.get("item_visual_count"))==20,"Expedition props missing")
+    var board := props.get("board") as StaticBody3D
+    if board==null:
+        require(false,"Field station board missing")
+        return
+    var eye_at := board.to_global(Vector3(0,0,1.65))
+    eye_at.y = terrain.surface_height_at(eye_at.x,eye_at.z)+0.05
+    var board_center := board.to_global(Vector3(0,1.46,0))
+    var camera := player.get_node("Head/Camera3D") as Camera3D
+    var old_camera_rotation := camera.rotation
+    Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+    await _aim_expedition(player,eye_at,board_center)
+    if not await _request_expedition(controller,"field_board"):
+        camera.rotation = old_camera_rotation
+        return
+    require(str(controller.get("open_view"))=="briefing" and bool(player.get("controls_locked")),"Briefing did not open or lock controls")
+    await _capture("expedition-briefing")
+    controller.call("_accept")
+    require(ledger.phase==EXPEDITION_STATE.Phase.ACTIVE,"Field assignment not accepted")
+    require(not bool(player.get("controls_locked")),"Controls locked after briefing")
+    require(int(controller.get("run_tier"))==1,"Standard difficulty was not retained")
+    await _check_distractions(player,controller)
+    var elapsed_before: float = field_condition.elapsed
+    controller.call("_open","pause")
+    await _settle(12)
+    require(is_equal_approx(float(field_condition.elapsed),elapsed_before),"Field condition advanced in pause menu")
+    controller.call("_close")
+    # No extraction without the primary record.
+    await _aim_expedition(player,eye_at,board_center)
+    if await _request_expedition(controller,"field_board"):
+        require(not bool(controller.get("extracting")),"Extraction without records began")
+        controller.call("_close")
+    var cache_nodes: Dictionary = props.get("caches")
+    for spec in EXPEDITION_SITES.SOURCES:
+        var id := str(spec["id"])
+        var body := cache_nodes.get(id) as StaticBody3D
+        require(body!=null,"Missing physical expedition case: "+id)
+        if body==null:
+            continue
+        var building := body.get_parent() as Node3D
+        var local: Vector3 = spec["position"]
+        var size: Vector3 = spec["size"]
+        var toward_center := -1.0 if local.x>0.0 else 1.0
+        var stand := building.to_global(Vector3(local.x+toward_center*1.30,0.045,local.z))
+        var target := body.to_global(Vector3(0,size.y*0.5,0))
+        await _aim_expedition(player,stand,target)
+        if not await _request_expedition(controller,id):
+            continue
+        require(str(controller.get("open_view"))=="source","Source modal missing: "+id)
+        require(ledger.searched.has(id),"Search ledger missing: "+id)
+        if id=="store_counter":
+            controller.call("_take","food_tin")
+            require(int(ledger.pack.get("food_tin",0))==1 and int(ledger.remaining[id]["food_tin"])==2,"Counter transfer failed")
+            var stock_visuals: Dictionary = props.get("stock_visuals")
+            var cans: Array = stock_visuals[id]["food_tin"]
+            require((cans[0] as Node3D).visible and not (cans[2] as Node3D).visible,"Case contents did not reflect stock transfer")
+            await _capture("expedition-container")
+        if id=="utility_records":
+            controller.call("_take",EXPEDITION_STATE.OBJECTIVE)
+            require(ledger.objective_carried(),"Records case transfer failed")
+        if not str(controller.get("open_view")).is_empty():
+            controller.call("_close")
+    require(ledger.searched.size()==6,"Not all six cases are reachable")
+    require(ledger.weight_g()==1350 and ledger.objective_carried(),"Expected 1.35 kg with records and one food tin")
+    await _settle(2)
+    require(is_equal_approx(float(player.get("mobility_scale")),1.0-0.18*1350.0/8000.0),"Carried weight did not change actual player mobility")
+    if ledger.objective_carried():
+        await _aim_expedition(player,eye_at,board_center)
+        if await _request_expedition(controller,"field_board"):
+            require(bool(controller.get("extracting")),"Return did not start extraction")
+            camera.look_at(board_center+Vector3(0,5,0))
+            await _settle(3)
+            require(not bool(controller.get("extracting")) and ledger.phase==EXPEDITION_STATE.Phase.ACTIVE,"Look-away did not cancel extraction")
+        await _aim_expedition(player,eye_at,board_center)
+        if await _request_expedition(controller,"field_board"):
+            await _settle(ceili(EXPEDITION_SITES.EXTRACT_SECONDS*60.0)+10)
+            require(ledger.phase==EXPEDITION_STATE.Phase.EXTRACTED,"Valid timed extraction did not complete")
+            require(ledger.recovered_grams==1350 and int(controller.get("successful_extractions"))==1,"Extraction report mismatch")
+            require(int(progress_store.data["completed"])==1 and int(progress_store.data["stash"].get("food_tin",0))==1,"Recovery was not settled into stash")
+            require(not progress_store.data["stash"].has(EXPEDITION_STATE.OBJECTIVE),"Objective entered reusable stash")
+            require(int(controller.get("recovery_commits"))==1,"Expected exactly one recovery commit")
+            await _capture("expedition-extracted")
+            if not str(controller.get("open_view")).is_empty():
+                controller.call("_close")
+    # A new run begins only at the field board. R abandons it and clears stock.
+    await _aim_expedition(player,eye_at,board_center)
+    if await _request_expedition(controller,"field_board"):
+        if str(controller.get("open_view"))=="briefing":
+            controller.call("_show_history")
+            require(str(controller.get("open_view"))=="history","Saved recovery report unavailable")
+            controller.call("_show_briefing")
+            controller.call("_show_stash")
+            require(str(controller.get("open_view"))=="stash","Recovery stash panel did not open")
+            controller.call("_select_loadout","food_tin",1)
+            await _capture("expedition-loadout")
+            controller.call("_show_briefing")
+            controller.call("_cycle_difficulty")
+            require(int(controller.get("selected_tier"))==2,"Difficulty selector did not choose Survivor")
+            controller.call("_accept")
+            require(int(controller.get("run_tier"))==2,"Selected difficulty not bound to active run")
+            require(int(controller.get("distractions"))==3,"New run did not replenish distractions")
+            require(int(ledger.pack.get("food_tin",0))==1 and not progress_store.data["stash"].has("food_tin"),"Selected loadout not transferred exactly once")
+            field_condition.advance(100.0,false)
+            controller.call("_open","pack")
+            controller.call("_use","food_tin")
+            require(not ledger.pack.has("food_tin") and is_equal_approx(field_condition.energy,100.0),"Pack consumable use failed")
+            controller.call("_close")
+            controller.call("_open","abandon_confirm")
+            require(ledger.phase==EXPEDITION_STATE.Phase.ACTIVE and bool(progress_store.data["active"]),"Opening confirmation forfeited run prematurely")
+            controller.call("_close")
+            require(ledger.phase==EXPEDITION_STATE.Phase.ACTIVE,"Canceling confirmation forfeited run")
+            controller.call("_open","abandon_confirm")
+            controller.call("_confirm_abandon")
+            await _settle(2)
+            controller.set("selected_tier",1)
+            require(ledger.phase==EXPEDITION_STATE.Phase.ABANDONED and ledger.pack.is_empty(),"Arrival reset did not abandon new run")
+            require(int(progress_store.data["abandoned"])==1 and int(progress_store.data["completed"])==1 and not bool(progress_store.data["active"]),"Abandonment did not preserve completed recovery")
+            require(progress_store.data["stash"].is_empty(),"Abandonment restored expended loadout")
+    camera.rotation = old_camera_rotation
+    print("CROSSROADS_EXPEDITION_WALKTHROUGH: phase=",ledger.phase," extractions=",controller.get("successful_extractions")," interactions=",controller.get("interaction_checks"))
+
+
+# Existing mission test is threat-free for repeatability. This separate
+# real-scene encounter enables the actual threat and exercises failure.
+func _inspect_threat_integration(level: Node3D,player: CharacterBody3D) -> void:
+    var controller := level.get_node_or_null("FieldExpedition")
+    if controller==null or not bool(controller.get("ready_for_play")):
+        require(false,"Threat integration: expedition controller unavailable")
+        return
+    var ledger = controller.get("ledger")
+    var profile = controller.get("profile")
+    var condition = controller.get("condition")
+    var enemy = controller.get("threat")
+    if enemy==null or ledger.phase==EXPEDITION_STATE.Phase.ACTIVE:
+        require(false,"Threat integration prerequisites unavailable")
+        return
+    var completed_before := int(profile.data["completed"])
+    var abandoned_before := int(profile.data["abandoned"])
+    var stash_before: Dictionary = profile.data["stash"].duplicate(true)
+    controller.set("threat_enabled",true)
+    controller.call("_open","briefing")
+    controller.call("_accept")
+    require(ledger.phase==EXPEDITION_STATE.Phase.ACTIVE and enemy.active,"Accepting run did not activate threat")
+    if not enemy.active:
+        return
+    # Test-only local placement on the patrol road, not a continuous chase.
+    var enemy_at: Vector3 = enemy.global_position
+    var at := enemy_at+Vector3(0,0,1.4)
+    player.global_position = Vector3(at.x,terrain.surface_height_at(at.x,at.z)+0.05,at.z)
+    player.velocity = Vector3.ZERO
+    var camera := player.get_node("Head/Camera3D") as Camera3D
+    camera.look_at(enemy_at+Vector3.UP*1.5)
+    await _settle(60)
+    require(int(controller.get("threat_hits"))>=1 and condition.health<100.0,"Actual mission did not receive hostile damage")
+    if ledger.phase==EXPEDITION_STATE.Phase.ACTIVE:
+        await _capture("expedition-hostile-contact")
+        condition.health = 20.0
+        # Place within reach of the actual hostile after its movement.
+        var near_enemy: Vector3 = enemy.global_position - enemy.global_basis.z*1.35
+        player.global_position = Vector3(near_enemy.x,terrain.surface_height_at(near_enemy.x,near_enemy.z)+0.05,near_enemy.z)
+        player.velocity = Vector3.ZERO
+        await _settle(155)
+        require(ledger.phase==EXPEDITION_STATE.Phase.ABANDONED,"Fatal contact did not fail the expedition")
+        require(not enemy.active,"Threat still active after expedition failure")
+        require(int(profile.data["abandoned"])==abandoned_before+1,"Hostile failure not recorded exactly once")
+        require(int(profile.data["completed"])==completed_before and profile.data["stash"]==stash_before,"Hostile failure changed previously banked recovery")
+    if ledger.phase==EXPEDITION_STATE.Phase.ACTIVE:
+        player.call("reset_arrival")
+    if ledger.phase==EXPEDITION_STATE.Phase.ABANDONED:
+        require(str(controller.get("open_view"))=="failure","Failure panel missing after fatal hostile contact")
+        controller.call("_close")
+    camera.rotation = Vector3.ZERO
+    controller.set("threat_enabled",false)
+    print("CROSSROADS_THREAT_INTEGRATION: hits=",controller.get("threat_hits")," phase=",ledger.phase)
+
+func _check_options(level: Node3D,player: CharacterBody3D) -> void:
+    var controller := level.get_node("FieldExpedition")
+    var options = controller.get("options")
+    require(options.memory_only,"Scene tests must not write user settings")
+    controller.call("_open","pause")
+    require(bool(player.get("controls_locked")),"Pause panel did not lock movement")
+    controller.call("_show_options")
+    controller.call("_cycle_option","sensitivity")
+    require(is_equal_approx(float(player.get("look_scale")),1.25),"Sensitivity option did not apply")
+    controller.call("_cycle_option","flash")
+    require(options.reduced_flash,"Reduced flash setting did not apply")
+    controller.call("_cycle_option","grass")
+    var meadow := level.get_node("LivingLandscape/MeadowDetail")
+    var first := meadow.get_child(0) as MultiMeshInstance3D
+    require(first!=null and is_equal_approx(first.visibility_range_end,48.0),"Meadow render distance did not apply")
+    options.sensitivity = 1.0
+    options.reduced_flash = false
+    options.grass_range = 1.0
+    controller.call("_apply_options")
+    controller.call("_close")
+    require(not bool(player.get("controls_locked")),"Closing settings did not unlock movement")
+
+func _check_distractions(player: CharacterBody3D,controller: Node) -> void:
+    var x: float = terrain.main_road_x(174.0)
+    var at := Vector3(x,terrain.surface_height_at(x,174.0)+0.05,174.0)
+    var impact := Vector3(x,terrain.surface_height_at(x,169.0),169.0)
+    await _aim_expedition(player,at,impact)
+    require(int(controller.get("distractions"))==3,"Initial distraction allotment wrong")
+    controller.set("distraction_requested",true)
+    await _settle(2)
+    require(int(controller.get("distractions"))==2 and int(controller.get("distraction_count"))==1,"Valid ground impact did not consume exactly one distraction")
+    controller.set("distraction_requested",true)
+    await _settle(2)
+    require(int(controller.get("distractions"))==2,"Distraction cooldown bypassed")
+    await _settle(65)
+    var camera := player.get_node("Head/Camera3D") as Camera3D
+    camera.look_at(camera.global_position+Vector3(0,10,-0.2))
+    await _settle(2)
+    controller.set("distraction_requested",true)
+    await _settle(2)
+    require(int(controller.get("distractions"))==2,"Aiming into empty sky consumed a distraction")
+    await _aim_expedition(player,at,impact)
+    controller.set("distraction_requested",true)
+    await _settle(2)
+    require(int(controller.get("distractions"))==1,"Second ground impact failed")
+    await _settle(65)
+    controller.set("distraction_requested",true)
+    await _settle(2)
+    require(int(controller.get("distractions"))==0 and int(controller.get("distraction_count"))==3,"Final permitted distraction failed")
+    await _settle(65)
+    controller.set("distraction_requested",true)
+    await _settle(2)
+    require(int(controller.get("distractions"))==0 and int(controller.get("distraction_count"))==3,"Distraction allotment exceeded")
+    print("CROSSROADS_DISTRACTION_RECEIPT: used=",controller.get("distraction_count")," remaining=",controller.get("distractions"))

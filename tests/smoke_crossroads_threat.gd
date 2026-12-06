@@ -155,8 +155,13 @@ func _run() -> void:
     check(not enemy.active and not enemy.visible and enemy.collision_layer==0,"Stopped threat still collidable")
     check(enemy.tick(0.1,player)==0.0,"Stopped threat dealt damage")
     fixture.queue_free()
-    await _step(2)
+    await _step(3)
+    # Release test-owned RefCounted instances before engine shutdown.
+    brain = null
+    ledger = null
+    condition = null
+    land = null
     print("ASHFALL_THREAT_ACCEPTANCE: ",checks-failures.size(),"/",checks," passed")
     for failure in failures:
         push_error(failure)
-    quit(0 if failures.is_empty() else 1)
+    call_deferred("quit",0 if failures.is_empty() else 1)

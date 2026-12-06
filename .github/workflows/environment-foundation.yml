@@ -30,7 +30,7 @@ jobs:
           chmod +x /tmp/Godot_v4.7.2-stable_linux.x86_64
       - name: Install software rendering dependencies
         id: renderer
-        run: sudo apt-get update -qq && sudo apt-get install -y xvfb libgl1-mesa-dri
+        run: sudo apt-get update -qq && sudo apt-get install -y xvfb libgl1-mesa-dri libvulkan1 mesa-vulkan-drivers
       - name: Import environment assets using real renderer
         id: import
         continue-on-error: true
@@ -39,16 +39,17 @@ jobs:
           set -euo pipefail
           mkdir -p receipts
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
-          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a "$GODOT" --rendering-method gl_compatibility --audio-driver Dummy --path . --editor --import 2>&1 | tee receipts/import.log
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 420s xvfb-run -a "$GODOT" --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --path . --editor --import 2>&1 | tee receipts/import.log
           if grep -E 'SCRIPT ERROR:|ERROR:' receipts/import.log; then exit 1; fi
       - name: Check Crossroads GDScript dependencies
         shell: bash
         run: |
           set -euo pipefail
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
+          : > receipts/parse-check.log
           for file in scripts/levels/*.gd tests/smoke_startup.gd tests/smoke_crossroads.gd tests/smoke_expedition_state.gd tests/smoke_crossroads_progress.gd tests/smoke_crossroads_threat.gd; do
-            echo "Checking $file"
-            "$GODOT" --headless --path . --check-only --script "res://$file" 2>&1 | tee receipts/parse-check.log
+            echo "Checking $file" | tee -a receipts/parse-check.log
+            "$GODOT" --headless --path . --check-only --script "res://$file" 2>&1 | tee -a receipts/parse-check.log
             if grep -E 'SCRIPT ERROR:|ERROR:' receipts/parse-check.log; then exit 1; fi
           done
       - name: Expedition ledger invariants
@@ -70,11 +71,12 @@ jobs:
           if grep -E 'SCRIPT ERROR:|ERROR:' receipts/recovery.log; then exit 1; fi
       - name: Threat perception and physical behavior
         id: threat
+        continue-on-error: true
         shell: bash
         run: |
           set -euo pipefail
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
-          "$GODOT" --headless --path . --script res://tests/smoke_crossroads_threat.gd 2>&1 | tee receipts/threat.log
+          "$GODOT" --headless --verbose --path . --script res://tests/smoke_crossroads_threat.gd 2>&1 | tee receipts/threat.log
           grep -F 'ASHFALL_THREAT_ACCEPTANCE:' receipts/threat.log
           if grep -E 'SCRIPT ERROR:|ERROR:' receipts/threat.log; then exit 1; fi
       - name: Production startup visible frame

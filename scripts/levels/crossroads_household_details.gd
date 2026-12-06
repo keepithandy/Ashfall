@@ -5,6 +5,21 @@ const WOOD = preload("res://assets/materials/shared/wood.tres")
 const IRON = preload("res://assets/materials/shared/iron.tres")
 const KITCHENS = ["chicken-yard","small-vegetable","vegetable","garden","well","laundry"]
 const WORKSHOPS = ["firewood","workyard","equipment","stacked-wood"]
+# Local, fictional traces of a hurried evacuation. No monster lore implied.
+const HOUSE_NOTES := {
+    "SouthWhiteYard":"Supper at six.\nLeave a plate for Dad.",
+    "BlueSillSouth":"The bus never came.\nTry the south road.",
+    "LonghouseNorthGarden":"Wood in the shed.\nKeep the door shut.",
+    "OchreOrchard":"Keys on the table.\nBack before dark.",
+    "BrickAndLeanTo":"Repair still unpaid.\nLeave the tools here.",
+    "GreenWellsYard":"Water in the jugs.\nDo not use the well.",
+    "WornWhiteHouse":"Washing still outside.\nTake the warm coats.",
+    "BluePorchNorth":"Porch light on.\nWait for the others.",
+    "OchreCollapsedFence":"Fence broke again.\nTake the back path.",
+    "TheOldBrick":"Generator won't start.\nNeed a spare fuse.",
+    "LastGreenCottage":"Lock up when you go.\nI'll be at the store.",
+    "NorthernWhiteResidence":"No answer on radio.\nLeave this note here."
+}
 var timber: StandardMaterial3D
 var dark: StandardMaterial3D
 var enamel: StandardMaterial3D
@@ -270,6 +285,41 @@ func dress(root: Node3D,room: Node3D,kind: String,dimensions: Vector2,y: float,s
         _book(details,cabinet.position+Vector3(0.10,1.52,0),0.20,leather)
         _jar(details,cabinet.position+Vector3(-0.20,1.52,0.04))
     _chair(details,Vector3(table.position.x,y,table.position.z+0.73))
+    # Abandonment is expressed through belongings already present in the
+    # rooms. Keep all new small articles on furniture, outside walking lanes.
+    var bed := room.get_node("TimberBed") as Node3D
+    var scene_variant := posmod(str(site["name"]).hash(),3)
+    var cover := leather if scene_variant==0 else (rim if scene_variant==1 else dark)
+    _book(details,bed.position+Vector3(-0.22,0.59,0.29),0.42,cover)
+    var note := _box(details,"AbandonedFoldedLetter",bed.position+Vector3(0.12,0.58,-0.04),Vector3(0.16,0.009,0.12),paper,Vector3(0,-0.38,0))
+    _box(note,"FoldSeam",Vector3(0,0.005,0),Vector3(0.15,0.001,0.002),dark)
+    var writing := Label3D.new()
+    writing.name = "HouseholdNote"
+    writing.text = HOUSE_NOTES[str(site["name"])]
+    writing.font_size = 48
+    writing.pixel_size = 0.00022
+    writing.modulate = Color(0.16,0.13,0.10)
+    writing.outline_size = 0
+    writing.rotation.x = -PI*0.5
+    writing.position.y = 0.0065
+    note.add_child(writing)
+    details.set_meta("story_note",writing.text)
+    if scene_variant==0:
+        # A half-packed cloth bundle at the foot of the bed.
+        _box(details,"UnfinishedPacking",bed.position+Vector3(-0.22,0.62,0.69),Vector3(0.30,0.13,0.25),leather,Vector3(0,0.12,0))
+        _box(details,"BundleFold",bed.position+Vector3(-0.22,0.69,0.69),Vector3(0.27,0.025,0.10),timber)
+    elif scene_variant==1:
+        # A fallen photograph frame, placed flat on the table at its back edge.
+        var frame := table_top+Vector3(0.05,0.018,-0.29)
+        _box(details,"DiscardedPhotoFrame",frame,Vector3(0.13,0.025,0.18),dark,Vector3(0,0.25,0))
+        _box(details,"FadedPhotograph",frame+Vector3.UP*0.014,Vector3(0.10,0.003,0.14),paper,Vector3(0,0.25,0))
+    else:
+        # Small wooden toy left on the bed; no added floor obstacles.
+        var toy := bed.position+Vector3(-0.25,0.61,0.02)
+        _box(details,"AbandonedToyBody",toy,Vector3(0.12,0.055,0.07),timber)
+        _box(details,"AbandonedToyCab",toy+Vector3(0.025,0.045,0),Vector3(0.055,0.045,0.065),dark)
+        for x in [-0.04,0.04]:
+            _tube(details,"ToyAxle",toy+Vector3(x,-0.018,-0.052),toy+Vector3(x,-0.018,0.052),0.025,0.025,metal)
     var window_positions: Array[float] = [-2.3,2.3]
     var width := 1.45
     var top := 2.56
@@ -286,4 +336,16 @@ func dress(root: Node3D,room: Node3D,kind: String,dimensions: Vector2,y: float,s
     fabric.set_shader_parameter("tint",colors[posmod(str(site["name"]).hash(),colors.size())])
     for x in window_positions:
         _curtain(details,x,half.y-0.25,top,width,fabric)
-    return {"identity":mode,"chairs":1,"ranges":1 if mode=="kitchen" else 0,"curtains":window_positions.size()}
+    # Interior barricades on existing glazed sections only, not the entrance.
+    # Leave wall/door collision intact and keep boards out of room traversal.
+    if str(site["name"]) in ["OchreCollapsedFence","TheOldBrick","NorthernWhiteResidence"]:
+        var barricade := Node3D.new()
+        barricade.name = "ImprovisedWindowBarricade"
+        barricade.position = Vector3(window_positions[0],top-0.55,half.y-0.34)
+        details.add_child(barricade)
+        for i in range(3):
+            var board := _box(barricade,"SalvagedBoard",Vector3(0,-0.31+float(i)*0.31,0),Vector3(width+0.18,0.15,0.045),dark,Vector3(0,0,0.08 if i==1 else -0.035))
+            for side in [-1.0,1.0]:
+                _box(board,"IronFastener",Vector3(float(side)*(width*0.5-0.05),0,-0.026),Vector3(0.015,0.015,0.006),metal)
+        details.set_meta("barricaded",true)
+    return {"identity":mode,"chairs":1,"ranges":1 if mode=="kitchen" else 0,"curtains":window_positions.size(),"abandoned":1}

@@ -30,6 +30,12 @@ var hedges := 0
 var leaf_patches := 0
 var bicycles := 0
 var bins := 0
+var abandoned_yards := 0
+var public_story_scenes := 0
+var debris_pieces := 0
+var shed_searchables: Dictionary = {}
+var waste_paper: StandardMaterial3D
+var rusted_iron: StandardMaterial3D
 var mesh_cache: Dictionary = {}
 var timber: StandardMaterial3D
 var roof: StandardMaterial3D
@@ -169,7 +175,13 @@ func _shed(site: Dictionary) -> void:
         _tube(root,"ToolHandle",Vector3(x,0.09,-1.47),Vector3(x+0.10,1.64,-1.55),0.024,timber)
         _box(root,"ToolBlade",Vector3(x,0.14,-1.44),Vector3(0.16,0.22,0.035),iron)
     for i in range(2):
-        _box(root,"ShelfBox",Vector3(0.42+float(i)*0.38,0.92,-1.29),Vector3(0.32,0.22,0.31),timber)
+        _box(root,"ShelfBox",Vector3(0.42+float(i)*0.38,0.935,-1.29),Vector3(0.32,0.22,0.31),timber,i==0)
+    var storage := root.get_node("ShelfBoxCollision") as StaticBody3D
+    var id := "shed_"+str(root.name)
+    storage.set_meta("expedition_target",id)
+    shed_searchables[id] = storage
+    _box(storage,"BoxLid",Vector3(0,0.115,0),Vector3(0.35,0.035,0.33),timber)
+    _box(storage,"BoxPull",Vector3(0,0.015,0.17),Vector3(0.11,0.025,0.025),iron)
     sheds += 1
 
 func _bike(root: Node3D,at: Vector2,yaw: float) -> void:
@@ -290,12 +302,42 @@ func _yards() -> void:
             leaf_patches += 1
         _batch(root,"LivingHedgerow",bush,shrub_transforms,95.0)
         _batch(root,"OrchardLeafLitter",litter,litter_transforms,42.0)
+        _abandoned_yard(root,site,front,gate,i)
         var at := Vector2(front+side*2.0,z-7.0)
         if i%3==1 and not blocks_planting(at,0.8) and not SERVICES.blocks_planting(land,at):
             _bike(root,at,PI*0.5)
         var bin_at := Vector2(front+side*0.8,gate.y-3.5)
         if i%2==0 and not blocks_planting(bin_at,0.5) and not SERVICES.blocks_planting(land,bin_at):
             _bin(root,bin_at)
+
+func _abandoned_yard(root: Node3D,site: Dictionary,front: float,gate: Vector2,index: int) -> void:
+    # Low-profile ground-sampled litter outside the gate and entrance corridor.
+    # Each property has a distinct composition; no new blocking collision.
+    var side := float(site["side"])
+    var random := RandomNumberGenerator.new()
+    random.seed = 871201+index*137
+    var placed := 0
+    for i in range(9):
+        var offset := random.randf_range(4.8,9.3)*(1.0 if i%2==0 else -1.0)
+        var at := Vector2(front+side*random.randf_range(0.65,1.35),gate.y+offset)
+        if blocks_planting(at,0.4) or SERVICES.blocks_planting(land,at) or VEHICLES.blocks_planting(land,at) or DESTINATIONS.blocks_planting(at,0.4):
+            continue
+        var center := _ground(at)
+        var turn := Vector3(0,random.randf_range(-PI,PI),0)
+        match (index+i)%4:
+            0:
+                _box(root,"DiscardedNewspaper",center+Vector3.UP*0.025,Vector3(0.25,0.008,0.19),waste_paper,false,turn)
+                _box(root,"FoldedPaperEdge",center+Vector3.UP*0.032,Vector3(0.18,0.008,0.08),waste_paper,false,turn)
+            1:
+                _box(root,"WeatheredFenceOffcut",center+Vector3.UP*0.065,Vector3(0.64,0.035,0.12),timber,false,turn)
+            2:
+                _tube(root,"DiscardedTin",center+Vector3(0,0.075,-0.06),center+Vector3(0,0.075,0.06),0.045,rusted_iron)
+            3:
+                _box(root,"DiscardedCloth",center+Vector3.UP*0.035,Vector3(0.24,0.025,0.30),rubber,false,turn)
+        placed += 1
+        debris_pieces += 1
+    if placed>0:
+        abandoned_yards += 1
 
 func _build() -> void:
     if get_child_count()>0:
@@ -311,6 +353,8 @@ func _build() -> void:
     cement.normal_scale = 0.28
     cement.ao_light_affect = 0.12
     cement.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+    waste_paper = _mat(Color(0.51,0.46,0.36))
+    rusted_iron = preload("res://assets/materials/shared/rust.tres").duplicate() as StandardMaterial3D
     for site in SHEDS:
         _shed(site)
     _yards()
@@ -431,6 +475,7 @@ func _public_places() -> void:
     _box(hall,"CommunityNoticeboard",Vector3(0,1.68,-2.73),Vector3(1.85,0.95,0.09),timber)
     for i in range(4):
         _box(hall,"PinnedNotice",Vector3(-0.62+float(i)*0.40,1.70,-2.67),Vector3(0.27,0.39,0.012),cement)
+    _abandoned_meeting(hall)
     # Collision-matched short sill ramp, then a sampled pedestrian route.
     var ramp := SurfaceTool.new()
     ramp.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -482,9 +527,52 @@ func _public_places() -> void:
     _box(stop,"ShelterRoof",Vector3(0,2.17,0),Vector3(3.8,0.13,2.05),roof)
     _public_bench(stop,Vector3(0,0.07,-0.40),0)
     _public_sign(stop,"CROSSROADS NORTH",Vector3(0,1.83,-0.65),0.0026)
+    _north_waiting_area(stop)
     _path_strip(self,NORTH_STOP_AT+Vector2(0.8,0),Vector2(land.main_road_x(-163.0)-3.1,-163),1.45,paving)
     public_spaces += 1
     print("CROSSROADS_PUBLIC_SPACES: buildings=",public_buildings," spaces=",public_spaces," paths=",public_paths," benches=",public_benches)
+
+func _story_text(parent: Node3D,label: String,words: String,at: Vector3,pixel: float) -> void:
+    var text := Label3D.new()
+    text.name = label
+    text.text = words
+    text.font_size = 48
+    text.pixel_size = pixel
+    text.outline_size = 0
+    text.modulate = Color(0.18,0.15,0.12)
+    text.position = at
+    parent.add_child(text)
+
+func _abandoned_meeting(hall: Node3D) -> void:
+    # Physical documents and belongings form a deliberate scene around the
+    # existing meeting table. No new furniture across the hall walkway.
+    var scene := Node3D.new()
+    scene.name = "InterruptedVillageMeeting"
+    hall.add_child(scene)
+    _box(scene,"AttendanceSheet",Vector3(-0.43,0.846,-1.64),Vector3(0.30,0.009,0.22),waste_paper,false,Vector3(0,-0.23,0))
+    for i in range(6):
+        _box(scene,"LedgerPage",Vector3(0.32+float(i%2)*0.09,0.847+float(i)*0.002,-1.60+float(i%3)*0.05),Vector3(0.21,0.004,0.29),waste_paper,false,Vector3(0,float(i)*0.17,0))
+    _box(scene,"ClosedRecordsFolder",Vector3(0.59,0.856,-1.83),Vector3(0.27,0.03,0.22),paint)
+    _tube(scene,"UnfinishedTea",Vector3(-0.64,0.85,-1.87),Vector3(-0.64,0.95,-1.87),0.044,iron)
+    # Grounded sign mounted on the existing wall board.
+    _box(scene,"MeetingNotice",Vector3(0,1.75,-2.642),Vector3(0.70,0.44,0.016),waste_paper)
+    _story_text(scene,"MeetingTitle","RESIDENT ROLL CALL",Vector3(0,1.88,-2.630),0.0022)
+    _story_text(scene,"MeetingBody","REPORT MISSING HOUSEHOLDS\nDO NOT WAIT ALONE",Vector3(0,1.72,-2.630),0.0016)
+    scene.set_meta("story","Interrupted village meeting")
+    public_story_scenes += 1
+
+func _north_waiting_area(stop: Node3D) -> void:
+    var scene := Node3D.new()
+    scene.name = "LastWaitingPassenger"
+    stop.add_child(scene)
+    # Bag on the existing bench at seat height, not in the access lane.
+    _box(scene,"TravelBag",Vector3(-0.43,0.65,-0.40),Vector3(0.46,0.22,0.26),rubber)
+    _tube(scene,"BagHandle",Vector3(-0.53,0.79,-0.40),Vector3(-0.33,0.79,-0.40),0.018,iron)
+    _box(scene,"DiscardedTicket",Vector3(0.31,0.551,-0.37),Vector3(0.12,0.006,0.07),waste_paper)
+    _box(scene,"WaitingNotice",Vector3(0.54,1.36,-0.662),Vector3(0.58,0.32,0.015),waste_paper)
+    _story_text(scene,"WaitingNoticeText","NO SERVICE NORTH\nRETURN TO VILLAGE",Vector3(0.54,1.36,-0.650),0.00155)
+    scene.set_meta("story","Last waiting passenger")
+    public_story_scenes += 1
 
 func _entry_ramp(building: Node3D,edge: float,outer: float,half_width: float,material: Material) -> void:
     var st := SurfaceTool.new()

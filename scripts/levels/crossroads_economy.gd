@@ -5,7 +5,9 @@ const REWARD := 60
 const MAX_CREDITS := 1000000000
 const MAX_TRANSACTIONS := 10000000
 const BUY := {"food_tin":15,"water":22,"bandage":25}
-const SELL := {"food_tin":7,"water":10,"bandage":12,"tool_kit":55,"spare_parts":32,"seed_sack":20,"wire_coil":24}
+const SELL := {"food_tin":7,"water":10,"bandage":12,"tool_kit":55,"spare_parts":32,"seed_sack":20,"wire_coil":24,
+    "canned_beans":8,"canned_soup":8,"canned_meat":14,"crackers":6,"cereal":9,"dried_fruit":12,"protein_bar":7,"powdered_milk":15,"soda":6,"juice":7,"instant_noodles":5,"emergency_rations":36,"gauze":8,"antiseptic":19,"painkillers":26,"medical_tape":9,"first_aid_kit":48,"disinfectant":14,"sterile_dressing":16,"medical_scissors":18,"screwdriver":9,"wrench":15,"pliers":14,"hammer":18,"duct_tape":12,"rope":17,"batteries":18,"spare_flashlight":28,"lighter":9,"matches":5,"measuring_tape":12,"electrical_wire":18,"spare_bulb":10,"soap":5,"towel":6,"cleaning_supplies":9,"sponge":3,"sewing_kit":14,"kitchen_utensils":8,"candle":6,"blanket":22,"fabric":9,"cup":7,"cutlery":9,"cookware":19,"scrap_metal":10,"screws":6,"bolts":10,"copper_wire":22,"fuse":14,"circuit_board":30,"radio_components":35,"bearing":17,"gear":19,"switch":11,"electrical_connector":8,"wristwatch":48,"jewelry":85,"old_coins":55,"collectible":42,"camera":90,"binoculars":65,"portable_radio":70,"pocket_watch":110,"silverware":65,"personal_letter":5,"photograph":4,"identification_card":8,"maintenance_record":12,"notebook":7,"local_map":22,"receipt":2,"journal":28,"work_gloves":12,"scarf":10,"jacket":27,"boots":35,"protective_eyewear":17,"spare_backpack":48,"raincoat":22,"wool_socks":7,"survey_meter":140,"sealed_trauma_pack":125,"industrial_sensor":92,"precision_caliper":78,"handheld_receiver":180,"emergency_beacon":165,"sealed_power_cell":120,"optical_lens":105,"calibration_module":155,"archival_microfilm":95,"collector_medallion":185
+}
 const UPGRADES := {
     "field_harness":{"name":"Field harness","cost":120,"description":"15% lower sprint stamina cost while equipped."},
     "ration_kit":{"name":"Field ration kit","cost":180,"description":"10% slower energy and hydration drain."}

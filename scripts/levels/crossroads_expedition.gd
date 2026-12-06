@@ -70,6 +70,10 @@ func _ready() -> void:
     player.connect("arrival_reset",_on_arrival_reset)
     for spec in SITES.SOURCES:
         source_names[str(spec["id"])] = str(spec["name"])
+    for id in SITES.RESIDENTIAL_KINDS:
+        source_names[id] = "Residential storage drawer"
+    for id in SITES.SHED_KINDS:
+        source_names[id] = "Shed storage box"
     # Destination scripts enqueue their builds before this node is ready.
     call_deferred("_install")
 
@@ -81,6 +85,18 @@ func _install() -> void:
     if not ready_for_play:
         push_error("Crossroads expedition setup incomplete")
         return
+    var drawers: Dictionary = get_node("../InteriorFinishing").get("operable_cabinets")
+    for id in SITES.RESIDENTIAL_KINDS:
+        if not drawers.has(id):
+            ready_for_play = false
+            push_error("Missing residential loot furniture: "+str(id))
+            return
+    var shed_boxes: Dictionary = get_node("../EverydayWorld").get("shed_searchables")
+    for id in SITES.SHED_KINDS:
+        if not shed_boxes.has(id):
+            ready_for_play = false
+            push_error("Missing shed storage: "+str(id))
+            return
     var profile_path := "user://crossroads_playtest_progress_v1" if OS.get_environment("ASHFALL_PLAYTEST_PROFILE")=="1" else "user://crossroads_progress_v1"
     profile.open_profile(profile_path,OS.get_environment("ASHFALL_EPHEMERAL_PROFILE")=="1")
     ledger.last_message = profile.message
@@ -284,7 +300,7 @@ func _refresh_hud() -> void:
     elif focus.begins_with("door_south_"):
         hint = "[E]  Open / close door"
     elif focus.begins_with("cabinet_"):
-        hint = "[E]  Open / close storage drawer"
+        hint = "[E]  Search storage drawer" if ledger.phase==STATE.Phase.ACTIVE else "[E]  Open / close storage drawer"
     elif source_names.has(focus):
         if ledger.phase==STATE.Phase.ACTIVE:
             hint = "[E]  "+("Inspect " if ledger.searched.has(focus) else "Search ")+str(source_names[focus])
@@ -422,14 +438,31 @@ func _interact(id: String) -> void:
             if threat_enabled and ledger.phase==STATE.Phase.ACTIVE:
                 threat.hear(player.global_position,4.0,player)
     elif id.begins_with("cabinet_"):
-        ledger.last_message = str(get_node("../InteriorFinishing").call("toggle_cabinet",id))
-        _notify(ledger.last_message)
-        if not ledger.last_message.is_empty() and ledger.last_message!="Drawer blocked.":
+        var interiors := get_node("../InteriorFinishing")
+        var drawers: Dictionary = interiors.get("operable_cabinets")
+        var body := drawers.get(id) as StaticBody3D
+        if body==null:
+            return
+        # During a run an already-open drawer can be inspected again without
+        # changing stock. Outside a run retain the normal open/close action.
+        var active := ledger.phase==STATE.Phase.ACTIVE
+        var was_open := bool(body.get_meta("drawer_open"))
+        if not active or not was_open:
+            ledger.last_message = str(interiors.call("toggle_cabinet",id))
+            _notify(ledger.last_message)
+            if ledger.last_message.is_empty() or ledger.last_message=="Drawer blocked.":
+                return
             cues.play_at("case",camera.global_position,-18.0)
-            if threat_enabled and ledger.phase==STATE.Phase.ACTIVE:
+            if threat_enabled and active:
                 threat.hear(player.global_position,6.0,player)
+        if active and bool(body.get_meta("drawer_open")) and ledger.inspect(id):
+            opened_source = id
+            _open("source")
     elif source_names.has(id) and ledger.inspect(id):
         var body := props.caches.get(id) as Node3D
+        if body==null and SITES.SHED_KINDS.has(id):
+            var boxes: Dictionary = get_node("../EverydayWorld").get("shed_searchables")
+            body = boxes.get(id) as Node3D
         if body!=null:
             if threat_enabled:
                 threat.hear(body.global_position,THREAT_BRAIN.CASE_HEARING,player)
@@ -458,6 +491,12 @@ func _open(view: String) -> void:
     _refresh_hud()
 
 func _close() -> void:
+    if opened_source.begins_with("cabinet_"):
+        var interiors := get_node("../InteriorFinishing")
+        var drawers: Dictionary = interiors.get("operable_cabinets")
+        var body := drawers.get(opened_source) as StaticBody3D
+        if body!=null and bool(body.get_meta("drawer_open")):
+            interiors.call("toggle_cabinet",opened_source)
     open_view = ""
     opened_source = ""
     panel.hide()
@@ -640,10 +679,10 @@ func _accept() -> void:
         ledger.last_message = profile.message
         _render_panel()
         return
-    # First run preserves the authored onboarding stock; later runs vary
-    # optional quantities using the persisted expedition number.
+    # Durable run number seeds contextual loot once. Preserve modeled
+    # onboarding supplies on the first expedition; never reroll on opening.
     var run_number: int = int(profile.data["started"])
-    if ledger.begin(0 if run_number==1 else run_number*73939):
+    if ledger.begin_live(run_number*73939,run_number==1):
         ledger.pack = selected_loadout.duplicate(true)
         selected_loadout.clear()
         condition.reset()

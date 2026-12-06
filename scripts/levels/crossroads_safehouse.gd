@@ -102,8 +102,20 @@ func build() -> void:
         _box(self,"FrontPier",Vector3(signf(x)*2.10,1.25,2.32),Vector3(1.80,2.5,0.16),plaster,true)
     _box(self,"FrontLintel",Vector3(0,2.31,2.32),Vector3(2.40,0.38,0.16),timber,true)
     _box(self,"Roof",Vector3(0,2.58,0),Vector3(6.38,0.15,5.18),roof,true)
-    # Subtle surface-mounted luminaire is unpowered, no implied electricity.
-    _box(self,"CeilingLuminaire",Vector3(0,2.44,-0.25),Vector3(1.05,0.10,0.14),paper)
+    # Dim self-contained task light above the recovery station.
+    var diffuser := _mat(Color(0.74,0.64,0.45))
+    diffuser.emission_enabled = true
+    diffuser.emission = Color(0.76,0.60,0.37)
+    diffuser.emission_energy_multiplier = 0.5
+    _box(self,"CeilingLuminaire",Vector3(0,2.44,-0.25),Vector3(1.05,0.10,0.14),diffuser)
+    var task_light := OmniLight3D.new()
+    task_light.name = "RecoveryTaskLight"
+    task_light.position = Vector3(0,2.30,-0.25)
+    task_light.light_color = Color(1.0,0.78,0.52)
+    task_light.light_energy = 0.8
+    task_light.omni_range = 3.8
+    task_light.shadow_enabled = true
+    add_child(task_light)
     _box(self,"CableConduit",Vector3(0,2.47,-1.16),Vector3(0.035,0.035,1.7),steel)
     _box(self,"RoofFascia",Vector3(0,2.49,2.59),Vector3(6.38,0.14,0.09),timber)
     _box(self,"EntranceSign",Vector3(0,2.32,2.43),Vector3(1.76,0.28,0.03),paper)

@@ -31,11 +31,13 @@ var bare_trees := 0
 var vegetation_placed := 0
 var route_meshes := 0
 var shoulder_meshes := 0
+var pedestrian_meshes := 0
 var batches: Dictionary = {}
 
 func _ready() -> void:
     _ground_houses()
-    # The directional light remains the single source of the visible sun.
+    # The directional light remains the single source of the visible moon.
+    # Keep the existing node ID and shader parameter for scene compatibility.
     var sky_mesh := get_node_or_null("VisibleSky") as MeshInstance3D
     var daylight := get_node_or_null("OvercastDaylight") as DirectionalLight3D
     if sky_mesh!=null and daylight!=null:
@@ -96,13 +98,18 @@ func _build_routes() -> void:
     _route("EastBackTrack", PROFILE.EAST_FARM_LANE, PROFILE.TRACK_WIDTH, dirt, 0.0, 0.052)
     _route("WestRoadShoulder", PROFILE.MAIN_ROAD, 1.30, verge, -3.48, 0.043, false)
     _route("EastRoadShoulder", PROFILE.MAIN_ROAD, 1.30, verge, 3.48, 0.043, false)
+    # Keep sidewalks between the existing shoulder and roadside drainage.
+    var concrete := _material(Color(0.66,0.65,0.60), ROAD_ALBEDO, ROAD_NORMAL)
+    concrete.normal_scale = 0.42
+    _route("WestSidewalk", PROFILE.MAIN_ROAD, 1.0, concrete, -4.65, 0.09, false, true)
+    _route("EastSidewalk", PROFILE.MAIN_ROAD, 1.0, concrete, 4.65, 0.09, false, true)
     for i in range(PROFILE.HOMES.size()):
         var site: Dictionary = PROFILE.HOMES[i]
         var door: Vector2 = land.door_approach(site)
         var road: Vector2 = land.approach_start(site)
         _route("HouseApproach%02d" % i, [road, road.lerp(door, 0.55) + Vector2(0.0, 0.35 * sin(float(i))), door], 1.25, verge)
 
-func _route(label: String, path: Array, width: float, material: Material, offset: float = 0.0, elevation: float = 0.058, main_route: bool = true) -> void:
+func _route(label: String, path: Array, width: float, material: Material, offset: float = 0.0, elevation: float = 0.058, main_route: bool = true, pedestrian: bool = false) -> void:
     var points: Array[Vector2] = []
     points.append(path[0])
     for i in range(path.size() - 1):
@@ -138,7 +145,10 @@ func _route(label: String, path: Array, width: float, material: Material, offset
     mesh.mesh = st.commit()
     mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     $Roads.add_child(mesh)
-    if main_route:
+    if pedestrian:
+        mesh.create_trimesh_collision()
+        pedestrian_meshes += 1
+    elif main_route:
         route_meshes += 1
     else:
         shoulder_meshes += 1

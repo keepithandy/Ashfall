@@ -25,6 +25,7 @@ var clotheslines := 0
 var wheelbarrows := 0
 var shelters := 0
 var signs := 0
+var evacuation_landmarks := 0
 var timber: StandardMaterial3D
 var painted: StandardMaterial3D
 var steel: StandardMaterial3D
@@ -350,7 +351,27 @@ func _arrival_landmarks(parent: Node3D) -> void:
     _bench(seating)
     _box(stop,"StopNameplate",Vector3(0,2.25,0.70),Vector3(1.28,0.27,0.04),porcelain)
     _text(stop,"StopName","VILLAGE STOP",Vector3(0,2.25,0.725),0.0026)
+    _evacuation_stop(stop)
     shelters += 1
+
+func _evacuation_stop(stop: Node3D) -> void:
+    # A missed evacuation in miniature. Use the rear wall and bench ends,
+    # not the arrival road or open approach. Props have no new floor blockers.
+    var group := _node(stop,"MissedEvacuation",Vector3.ZERO)
+    var cloth := _mat(Color(0.26,0.29,0.25),0.96)
+    var paper := _mat(Color(0.65,0.59,0.46),0.93)
+    var suitcase := _node(group,"AbandonedSuitcase",Vector3(-0.94,0.15,-0.43),0.08)
+    _box(suitcase,"LeatherBody",Vector3(0,0.24,0),Vector3(0.49,0.46,0.28),cloth)
+    _box(suitcase,"Seam",Vector3(0,0.24,0.147),Vector3(0.46,0.012,0.012),steel)
+    for x in [-0.16,0.16]:
+        _box(suitcase,"MetalLatch",Vector3(x,0.32,0.151),Vector3(0.043,0.045,0.014),galvanised)
+    _beam(suitcase,"CarryHandle",Vector3(-0.08,0.49,0),Vector3(0.08,0.49,0),0.018,0.018,cloth)
+    _box(group,"EvacuationNotice",Vector3(0.68,1.46,-0.667),Vector3(0.65,0.44,0.014),paper)
+    _text(group,"EvacuationNoticeTitle","SOUTH ROAD",Vector3(0.68,1.57,-0.655),0.0023)
+    _text(group,"EvacuationNoticeBody","LAST BUS CANCELLED",Vector3(0.68,1.43,-0.655),0.00175)
+    _text(group,"EvacuationNoticeFoot","WAIT FOR FURTHER NOTICE",Vector3(0.68,1.33,-0.655),0.00125)
+    group.set_meta("story","Missed evacuation")
+    evacuation_landmarks += 1
 
 func _yard(site: Dictionary,offset: float,z: float) -> Vector3:
     return _ground(Vector2(float(site["x"])+float(site["side"])*offset,float(site["z"])+z))

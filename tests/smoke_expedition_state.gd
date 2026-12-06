@@ -1,5 +1,7 @@
 extends SceneTree
 const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
+const LOOT = preload("res://scripts/levels/crossroads_loot.gd")
+const ECONOMY = preload("res://scripts/levels/crossroads_economy.gd")
 const SITES = preload("res://scripts/levels/crossroads_expedition_sites.gd")
 var failures: Array[String] = []
 var checks := 0
@@ -93,6 +95,70 @@ func _run() -> void:
             check(amount>=maxi(1,original-1) and amount<=original,"Stock variant exceeds authored physical units")
             check(STATE.ITEMS[id].has("rarity"),"Item classification missing")
     check(int(variant_a.remaining["utility_records"][STATE.OBJECTIVE])==1,"Variant removed required records")
+    # Candidate catalog and weighted generator tests. No existing ledger
+    # assertions are removed, and the mission remains in its dedicated case.
+    check(STATE.ITEMS.size()==100,"Expanded catalog count changed")
+    check(LOOT.TABLES.size()==12,"Container type count changed")
+    for id in STATE.ITEMS:
+        var item: Dictionary = STATE.ITEMS[id]
+        check(item["id"]==id and int(item["grams"])>0 and int(item["stack_limit"])>0,"Invalid catalog entry "+str(id))
+        if id!=STATE.OBJECTIVE:
+            check(ECONOMY.SELL.has(id) and int(ECONOMY.SELL[id])==int(item["trade_value"]),"Trade definition mismatch "+str(id))
+    for kind in LOOT.TABLES:
+        var first := LOOT.generate(101,"fixture",str(kind),STATE.ITEMS)
+        check(first==LOOT.generate(101,"fixture",str(kind),STATE.ITEMS),"Same seed changed stock")
+        var varied := false
+        for seed_value in range(102,132):
+            var stock := LOOT.generate(seed_value,"fixture",str(kind),STATE.ITEMS)
+            if stock!=first:
+                varied = true
+            for id in stock:
+                var item: Dictionary = STATE.ITEMS[id]
+                check(id!=STATE.OBJECTIVE and item["category"] in LOOT.TABLES[kind][0],"Ineligible generated item")
+                check(int(stock[id])>0 and int(stock[id])<=int(item["stack_limit"]),"Generated quantity outside limit")
+        check(varied,"Different seeds did not vary "+str(kind))
+    var live_a := STATE.new()
+    var live_b := STATE.new()
+    check(live_a.begin_live(73939,true) and live_b.begin_live(73939,true),"Live seeded ledger failed")
+    check(live_a.remaining==live_b.remaining,"Live stock not deterministic")
+    check(live_a.remaining["utility_records"]=={STATE.OBJECTIVE:1},"Mission case was randomized")
+    var found := false
+    for source in STATE.SOURCE_KINDS:
+        for id in live_a.remaining[source].keys():
+            if id in STATE.LEGACY_IDS:
+                continue
+            found = true
+            var count := int(live_a.remaining[source][id])
+            check(live_a.inspect(source) and live_a.take(source,str(id)),"Generated item cannot be collected")
+            check(live_a.inspect(source) and int(live_a.remaining[source].get(id,0))==count-1,"Reopening regenerated stock")
+            var after := live_a.remaining.duplicate(true)
+            check(not live_a.begin_live(98765) and live_a.remaining==after,"Active run regenerated stock")
+            check(live_a.discard(str(id)),"Generated item cannot be discarded")
+    check(found,"No contextual loot in live seed fixture")
+    check(SITES.RESIDENTIAL_KINDS.size()==12,"Residential loot source count changed")
+    for source in SITES.RESIDENTIAL_KINDS:
+        check(live_b.remaining.has(source),"Missing residential stock "+str(source))
+        var stock: Dictionary = live_b.remaining[source]
+        var expected := LOOT.generate(73939,str(source),str(SITES.RESIDENTIAL_KINDS[source]),STATE.ITEMS)
+        check(stock==expected,"Residential generation mismatch")
+        check(live_b.inspect(source),"Cannot search residential drawer")
+        for id in stock.keys():
+            var count := int(stock[id])
+            check(live_b.take(source,str(id)),"Residential transfer failed")
+            check(live_b.inspect(source) and int(stock.get(id,0))==count-1,"Residential drawer refilled on inspect")
+            check(live_b.discard(str(id)),"Residential discard failed")
+    for source in SITES.SHED_KINDS:
+        var stock: Dictionary = live_b.remaining[source]
+        check(stock==LOOT.generate(73939,str(source),str(SITES.SHED_KINDS[source]),STATE.ITEMS),"Shed stock not deterministic")
+        check(live_b.inspect(source),"Shed source cannot be inspected")
+        for id in stock.keys():
+            var amount := int(stock[id])
+            check(live_b.take(source,str(id)),"Shed transfer failed")
+            check(live_b.inspect(source) and int(stock.get(id,0))==amount-1,"Shed stock rerolled")
+            check(live_b.discard(str(id)),"Shed discard failed")
+    check(live_b.abandon() and live_b.begin_live(147878),"Residential repeat run failed")
+    for source in SITES.RESIDENTIAL_KINDS:
+        check(live_b.remaining[source]==LOOT.generate(147878,str(source),str(SITES.RESIDENTIAL_KINDS[source]),STATE.ITEMS),"Residential next run used stale contents")
     variant_a = null
     variant_b = null
     print("ASHFALL_EXPEDITION_LEDGER: ",checks-failures.size(),"/",checks," passed; stock=",units," mass_g=",grams," capacity_g=",STATE.CAPACITY_G)

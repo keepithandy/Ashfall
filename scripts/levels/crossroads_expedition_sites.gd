@@ -9,6 +9,26 @@ const SOURCES := [
     {"id":"equipment_stock","building":"FarmEquipmentShed","name":"Equipment supply chest","position":Vector3(2.55,0,-0.45),"size":Vector3(0.67,0.37,0.44),"style":"metal"},
     {"id":"utility_records","building":"VillageUtilityStation","name":"Sealed records case","position":Vector3(1.98,0,0.55),"size":Vector3(0.55,0.34,0.40),"style":"records"}
 ]
+# Existing residential furniture, keyed by stable ray-interaction IDs.
+const RESIDENTIAL_KINDS := {
+    "cabinet_SouthWhiteYard":"kitchen_cabinet",
+    "cabinet_BlueSillSouth":"kitchen_cabinet",
+    "cabinet_LonghouseNorthGarden":"toolbox",
+    "cabinet_OchreOrchard":"bedroom_drawer",
+    "cabinet_BrickAndLeanTo":"garage_storage",
+    "cabinet_GreenWellsYard":"bathroom_cabinet",
+    "cabinet_WornWhiteHouse":"bathroom_cabinet",
+    "cabinet_BluePorchNorth":"kitchen_cabinet",
+    "cabinet_OchreCollapsedFence":"bedroom_drawer",
+    "cabinet_TheOldBrick":"garage_storage",
+    "cabinet_LastGreenCottage":"kitchen_cabinet",
+    "cabinet_NorthernWhiteResidence":"toolbox"
+}
+const SHED_KINDS := {
+    "shed_GardenToolShelter":"outdoor_storage",
+    "shed_WoodcuttersStore":"toolbox",
+    "shed_NorthernGardenStore":"garage_storage"
+}
 const BOARD_Z := 169.0
 const BOARD_OFFSET := 6.8
 const INTERACT_DISTANCE := 2.7

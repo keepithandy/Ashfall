@@ -65,9 +65,9 @@ func _run() -> void:
         return
     var width := first.get_width()
     var height := first.get_height()
-    var center := Vector2i(width/2,height/2)
+    var center := Vector2i(floori(float(width)*0.5),floori(float(height)*0.5))
     var sunlight := _luminance(first.get_pixelv(center))
-    var beside := _luminance(first.get_pixel(center.x+maxi(8,width/12),center.y))
+    var beside := _luminance(first.get_pixel(center.x+maxi(8,floori(float(width)/12.0)),center.y))
     check(sunlight>beside+0.035,"Visible sun not brighter than surrounding sky")
     material.set_shader_parameter("cloud_phase",Vector2(1.3,0.6))
     var shifted: Image = await _frame()
@@ -119,5 +119,6 @@ func _run() -> void:
     quad = null
     box = null
     front_material = null
+    await process_frame
     await process_frame
     call_deferred("quit",0 if failures.is_empty() else 1)

@@ -229,4 +229,13 @@ func _run() -> void:
             quit(1)
             return
     print("ASHFALL_STARTUP_FRAME: PASS")
-    quit(0)
+    var completed_scene := current_scene
+    current_scene = null
+    completed_scene.queue_free()
+    image = null
+    visual_material = null
+    lighting_material = null
+    terrain = null
+    await process_frame
+    await process_frame
+    call_deferred("quit",0)

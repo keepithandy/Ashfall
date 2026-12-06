@@ -157,7 +157,15 @@ func _run() -> void:
         push_error(failure)
     if failures.is_empty():
         print("ASHFALL_CROSSROADS_PHYSICS: PASS")
-    quit(0 if failures.is_empty() else 1)
+    # Let all queued UI rows and scene-owned resources release before exit.
+    var exit_code := 0 if failures.is_empty() else 1
+    current_scene = null
+    level.queue_free()
+    cabinets.clear()
+    terrain = null
+    await process_frame
+    await process_frame
+    call_deferred("quit",exit_code)
 
 func _check_seams(level: Node3D) -> void:
     for p in [Vector2(-180,-40),Vector2(180,40),Vector2(0,-210),Vector2(0,210),Vector2(-180,-210),Vector2(180,210)]:
@@ -435,7 +443,7 @@ func _inspect_expedition(level: Node3D,player: CharacterBody3D) -> void:
     require(ledger.phase==EXPEDITION_STATE.Phase.ACTIVE,"Field assignment not accepted")
     require(not bool(player.get("controls_locked")),"Controls locked after briefing")
     require(int(controller.get("run_tier"))==1,"Standard difficulty was not retained")
-    await _check_distractions(level,player,controller)
+    await _check_distractions(player,controller)
     var elapsed_before: float = field_condition.elapsed
     controller.call("_open","pause")
     await _settle(12)
@@ -611,7 +619,7 @@ func _check_options(level: Node3D,player: CharacterBody3D) -> void:
     controller.call("_close")
     require(not bool(player.get("controls_locked")),"Closing settings did not unlock movement")
 
-func _check_distractions(level: Node3D,player: CharacterBody3D,controller: Node) -> void:
+func _check_distractions(player: CharacterBody3D,controller: Node) -> void:
     var x: float = terrain.main_road_x(174.0)
     var at := Vector3(x,terrain.surface_height_at(x,174.0)+0.05,174.0)
     var impact := Vector3(x,terrain.surface_height_at(x,169.0),169.0)

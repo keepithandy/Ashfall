@@ -1,6 +1,7 @@
 extends SceneTree
 const STORE = preload("res://scripts/levels/crossroads_progress.gd")
 const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
+const RULES = preload("res://scripts/levels/crossroads_run_rules.gd")
 const CONDITION = preload("res://scripts/levels/crossroads_field_condition.gd")
 var checks := 0
 var failures: Array[String] = []
@@ -122,6 +123,16 @@ func _run() -> void:
     condition.reset()
     check(condition.health==100.0 and condition.hydration==100.0 and condition.energy==100.0 and condition.elapsed==0.0,"New run condition failed to reset")
     check(not ledger.consume(STATE.OBJECTIVE),"Objective consumed")
+    check(RULES.NAMES.size()==4,"Four difficulty tiers missing")
+    check(is_equal_approx(RULES.drain_scale(1),1.0) and is_equal_approx(RULES.damage_scale(1),1.0),"Standard tuning changed")
+    check(is_equal_approx(RULES.drain_scale(-1),1.0),"Invalid difficulty did not fall back")
+    check(is_equal_approx(RULES.mobility(0),1.0) and is_equal_approx(RULES.mobility(8000),0.82),"Encumbrance mobility bounds incorrect")
+    check(is_equal_approx(RULES.stamina_cost(8000),1.35),"Encumbrance stamina cost incorrect")
+    check(is_equal_approx(RULES.mobility(9000),0.82),"Encumbrance above limit not clamped")
+    condition.reset()
+    condition.advance(100.0,false,RULES.drain_scale(3))
+    check(is_equal_approx(condition.energy,93.7) and is_equal_approx(condition.hydration,90.1),"Hardcore condition rate incorrect")
+    check(RULES.optional_mass({STATE.OBJECTIVE:1,"food_tin":2},STATE.ITEMS)==900,"Optional recovery counted required records")
     print("ASHFALL_PROGRESS_CONDITION: ",checks-failures.size(),"/",checks," passed")
     for failure in failures:
         push_error(failure)

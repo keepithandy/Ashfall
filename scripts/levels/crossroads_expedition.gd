@@ -27,6 +27,8 @@ var distraction_count := 0
 var previously_winding := false
 var meadow_ranges: Dictionary = {}
 var diagnostic_label: Label
+var notice_label: Label
+var notice_seconds := 0.0
 var diagnostic_elapsed := 0.0
 var failure_reason := ""
 var threat: THREAT
@@ -149,6 +151,16 @@ func _build_interface() -> void:
     diagnostic_label.offset_bottom = 120
     diagnostic_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
     diagnostic_label.hide()
+    notice_label = _label("",15,Color(0.93,0.88,0.72))
+    screen.add_child(notice_label)
+    notice_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+    notice_label.offset_left = -340
+    notice_label.offset_right = 340
+    notice_label.offset_top = 110
+    notice_label.offset_bottom = 155
+    notice_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    notice_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    notice_label.hide()
     status = _label("",16)
     status.position = Vector2(24,56)
     screen.add_child(status)
@@ -251,6 +263,7 @@ func _refresh_hud() -> void:
         status.text += "\nHEALTH %d  /  WATER %d  /  ENERGY %d  /  STONES %d" % [ceili(condition.health),ceili(condition.hydration),ceili(condition.energy),distractions]
     elif not profile.usable:
         status.text += "\nRecovery save unavailable"
+    notice_label.visible = notice_seconds>0.0 and open_view.is_empty()
     dot.visible = open_view.is_empty()
     progress.visible = extracting and open_view.is_empty()
     progress.value = extract_elapsed
@@ -325,6 +338,7 @@ func _physics_process(delta: float) -> void:
         _interact(focus)
     damage_flash = maxf(0.0,damage_flash-delta*1.8)
     distraction_wait = maxf(0.0,distraction_wait-delta)
+    notice_seconds = maxf(0.0,notice_seconds-delta)
     _apply_encumbrance()
     if distraction_requested:
         distraction_requested = false
@@ -389,6 +403,7 @@ func _interact(id: String) -> void:
         _open("briefing")
     elif id.begins_with("cabinet_"):
         ledger.last_message = str(get_node("../InteriorFinishing").call("toggle_cabinet",id))
+        _notify(ledger.last_message)
         if not ledger.last_message.is_empty() and ledger.last_message!="Drawer blocked.":
             cues.play_at("case",camera.global_position,-18.0)
             if threat_enabled and ledger.phase==STATE.Phase.ACTIVE:
@@ -436,6 +451,8 @@ func _row(label: String,action: String="",callback: Callable=Callable(),enabled:
     rows.add_child(row)
     var title := _label(label,15)
     title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    title.custom_minimum_size.x = 320.0
     row.add_child(title)
     if not action.is_empty():
         var button := Button.new()
@@ -756,14 +773,17 @@ func _refresh_diagnostics() -> void:
         diagnostic_label.text = "FPS %d  /  %d draws\nStatic memory %.0f MiB" % [Engine.get_frames_per_second(),int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),Performance.get_monitor(Performance.MEMORY_STATIC)/1048576.0]
 
 func _throw_distraction() -> void:
-    if ledger.phase!=STATE.Phase.ACTIVE or not open_view.is_empty() or distractions<=0 or distraction_wait>0.0:
+    if ledger.phase!=STATE.Phase.ACTIVE or not open_view.is_empty() or distraction_wait>0.0:
+        return
+    if distractions<=0:
+        _notify("No stone distractions remaining.")
         return
     var origin := camera.global_position
     var end := origin-camera.global_basis.z*12.0
     var query := PhysicsRayQueryParameters3D.create(origin,end,1,[player.get_rid(),threat.get_rid()])
     var hit := get_world_3d().direct_space_state.intersect_ray(query)
     if hit.is_empty():
-        ledger.last_message = "Aim at nearby ground or a surface before throwing."
+        _notify("Aim at nearby ground or a surface before throwing.")
         return
     var impact: Vector3 = hit["position"]
     if origin.distance_to(impact)<1.2:
@@ -771,6 +791,11 @@ func _throw_distraction() -> void:
     distractions -= 1
     distraction_count += 1
     distraction_wait = 1.0
+    _notify("Stone thrown. "+str(distractions)+" remaining.")
     cues.play_at("stone",impact,-9.0)
     if threat_enabled:
         threat.hear(impact,20.0,player)
+
+func _notify(words: String) -> void:
+    notice_label.text = words
+    notice_seconds = 2.5

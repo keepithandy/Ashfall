@@ -81,6 +81,20 @@ func _run() -> void:
     check(ledger.begin(),"Third expedition failed to start")
     check(ledger.recovered.is_empty() and ledger.recovered_grams==0 and ledger.weight_g()==0 and not ledger.objective_carried(),"Prior recovery leaked into new run")
     check(int(ledger.remaining["utility_records"][STATE.OBJECTIVE])==1,"Objective missing from new run")
+    # Repeated runs vary only authored optional quantities.
+    var variant_a := STATE.new()
+    var variant_b := STATE.new()
+    check(variant_a.begin(12345) and variant_b.begin(12345),"Seeded runs did not start")
+    check(variant_a.remaining==variant_b.remaining,"Seeded stock is not repeatable")
+    for source in STATE.SOURCES:
+        for id in STATE.SOURCES[source]:
+            var original := int(STATE.SOURCES[source][id])
+            var amount := int(variant_a.remaining[source].get(id,0))
+            check(amount>=maxi(1,original-1) and amount<=original,"Stock variant exceeds authored physical units")
+            check(STATE.ITEMS[id].has("rarity"),"Item classification missing")
+    check(int(variant_a.remaining["utility_records"][STATE.OBJECTIVE])==1,"Variant removed required records")
+    variant_a = null
+    variant_b = null
     print("ASHFALL_EXPEDITION_LEDGER: ",checks-failures.size(),"/",checks," passed; stock=",units," mass_g=",grams," capacity_g=",STATE.CAPACITY_G)
     for failure in failures:
         push_error(failure)

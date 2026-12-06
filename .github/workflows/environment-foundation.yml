@@ -148,5 +148,5 @@ jobs:
           LEVEL: ${{ steps.level.outcome }}
           LIBRARY: ${{ steps.library.outcome }}
         run: |
-          printf 'Audio: %s\nImport: %s\nStartup: %s\nPhysics: %s\nLibrary: %s\nThreat: %s\nRecovery: %s\nExpedition: %s\n' "$AUDIO" "$IMPORT" "$STARTUP" "$LEVEL" "$LIBRARY" "$THREAT" "$RECOVERY" "$EXPEDITION"
+          printf 'Audio: %s\nImport: %s\nHeadless import: %s\nParse: %s\nStartup: %s\nPhysics: %s\nLibrary: %s\nThreat: %s\nRecovery: %s\nExpedition: %s\n' "$AUDIO" "$IMPORT" "$HEADLESS_IMPORT" "$PARSE" "$STARTUP" "$LEVEL" "$LIBRARY" "$THREAT" "$RECOVERY" "$EXPEDITION"
           test "$HEADLESS_IMPORT" = success && test "$PARSE" = success && test "$THREAT" = success && test "$RECOVERY" = success && test "$EXPEDITION" = success && test "$AUDIO" = success && test "$IMPORT" = success && test "$STARTUP" = success && test "$LEVEL" = success && test "$LIBRARY" = success

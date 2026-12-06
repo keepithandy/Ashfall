@@ -67,6 +67,22 @@ func _run() -> void:
     require(int(interiors.get("ramps"))==20,"Expected twenty grounded entrance ramps")
     require(int(interiors.get("modular_ceilings"))==4,"Expected four modular ceilings")
     require(int(interiors.get("furniture_count"))==36,"Expected three new furnishings per residence")
+    require(int(interiors.get("electrical_fixtures"))==36,"Expected 36 residential electrical fixtures")
+    var cabinets: Dictionary = interiors.get("operable_cabinets")
+    require(cabinets.size()==12,"Expected 12 operable residential cabinets")
+    var cabinet := cabinets.get("cabinet_SouthWhiteYard") as StaticBody3D
+    if cabinet!=null:
+        var response: String = interiors.call("toggle_cabinet","cabinet_SouthWhiteYard")
+        await _settle(2)
+        require(response.begins_with("Drawer open") and bool(cabinet.get_meta("drawer_open")),"Cabinet drawer did not open")
+        var drawer := cabinet.get_node("Drawer2") as Node3D
+        var extension := cabinet.get_node("OpenDrawerCollision") as CollisionShape3D
+        require(is_equal_approx(drawer.position.z,0.23) and not extension.disabled,"Drawer geometry/collision not synchronized")
+        interiors.call("toggle_cabinet","cabinet_SouthWhiteYard")
+        await _settle(2)
+        require(is_zero_approx(drawer.position.z) and extension.disabled,"Drawer collision not closed")
+    else:
+        require(false,"Missing south residence cabinet")
     var sound := level.get_node("EnvironmentalAudio")
     if OS.get_environment("ASHFALL_REQUIRE_AUDIO")=="1":
         require(int(sound.get("loaded_clips"))==11,"Audio review pack failed to load")
@@ -132,6 +148,7 @@ func _run() -> void:
     await _settle(20)
     await _capture("03-back-country")
     print("CROSSROADS_STAGE: expedition interaction checks")
+    _check_options(level,player)
     await _inspect_expedition(level,player)
     await _inspect_threat_integration(level,player)
     print("CROSSROADS_STAGE: threat integration checked")
@@ -546,6 +563,31 @@ func _inspect_threat_integration(level: Node3D,player: CharacterBody3D) -> void:
         require(int(profile.data["completed"])==completed_before and profile.data["stash"]==stash_before,"Hostile failure changed previously banked recovery")
     if ledger.phase==EXPEDITION_STATE.Phase.ACTIVE:
         player.call("reset_arrival")
+    if ledger.phase==EXPEDITION_STATE.Phase.ABANDONED:
+        require(str(controller.get("open_view"))=="failure","Failure panel missing after fatal hostile contact")
+        controller.call("_close")
     camera.rotation = Vector3.ZERO
     controller.set("threat_enabled",false)
     print("CROSSROADS_THREAT_INTEGRATION: hits=",controller.get("threat_hits")," phase=",ledger.phase)
+
+func _check_options(level: Node3D,player: CharacterBody3D) -> void:
+    var controller := level.get_node("FieldExpedition")
+    var options = controller.get("options")
+    require(options.memory_only,"Scene tests must not write user settings")
+    controller.call("_open","pause")
+    require(bool(player.get("controls_locked")),"Pause panel did not lock movement")
+    controller.call("_show_options")
+    controller.call("_cycle_option","sensitivity")
+    require(is_equal_approx(float(player.get("look_scale")),1.25),"Sensitivity option did not apply")
+    controller.call("_cycle_option","flash")
+    require(options.reduced_flash,"Reduced flash setting did not apply")
+    controller.call("_cycle_option","grass")
+    var meadow := level.get_node("LivingLandscape/MeadowDetail")
+    var first := meadow.get_child(0) as MultiMeshInstance3D
+    require(first!=null and is_equal_approx(first.visibility_range_end,48.0),"Meadow render distance did not apply")
+    options.sensitivity = 1.0
+    options.reduced_flash = false
+    options.grass_range = 1.0
+    controller.call("_apply_options")
+    controller.call("_close")
+    require(not bool(player.get("controls_locked")),"Closing settings did not unlock movement")

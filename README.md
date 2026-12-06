@@ -1,38 +1,45 @@
-# Ashfall — Environment Foundation
+# Ashfall
 
-Northline's extraction-horror project. Crossroads is the first environment walkthrough built on the cleaned asset foundation. No loot, threats, combat, or extraction systems yet.
+Northline's PC-first single-player extraction survival-horror project. Crossroads is the first production candidate; cooperative multiplayer and additional regions are deferred.
 
-## Current development
+## Development candidate
 
-Crossroads world/player polish candidate: see [development notes](docs/CROSSROADS_WORLD_PLAYER_POLISH.md). WASD, Shift, C (crouch), F (flashlight), Escape (release mouse), R (arrival reset).
+The feature branch associated with [PR #27](https://github.com/keepithandy/Ashfall/pull/27) includes a rural village, five commercial destinations, Operation 01, finite search stock, an 8 kg field pack, saved recovery stash, consumables and one hostile road patroller. The latest work adds four difficulty profiles, encumbrance, finite stone distractions, settings, operable residential drawers and a local packaging candidate. Implementation is not the same as verified release readiness. Main remains the prior playtest baseline.
 
-## Scene library
+Read [Operation 01](docs/CROSSROADS_FIRST_EXPEDITION.md), [village destinations](docs/CROSSROADS_VILLAGE_DESTINATIONS.md) and the [production backlog and gates](docs/CROSSROADS_PRODUCTION_BACKLOG.md) for details.
 
-| Folder | Contents |
+## Windows development playtest
+
+Godot 4.7.2 stable, Compatibility renderer. In a clean checkout of the intended revision, close other Godot instances and run:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\Play-Ashfall.ps1 -PlaytestProfile
+```
+
+Supply the Godot executable path or set GODOT_EXE. Use a detached worktree for candidate testing so the main checkout is not disturbed. The launcher captures import and runtime logs, waits for the game to exit, and rejects logged errors. The playtest profile is separate from normal recovery data. Optional recorded ambience and footsteps may be installed using tools/Install-CrossroadsAudio.ps1 or tools/install_crossroads_audio.py. No runtime downloads.
+
+| Input | Action |
 | --- | --- |
-| scenes/houses/ | Seven original houses and one architectural detail scene |
-| scenes/architecture/ | Eight modular building pieces |
-| scenes/terrain/ | Crossroads terrain and countryside, Briar Creek terrain, regional terrain, and original natural ground |
-| scenes/nature/ | Ten core natural props, five additional props in extra/ and imported/, two procedural landscape generators in generators/ |
+| WASD / mouse | Move and look |
+| Shift / C / F | Sprint, crouch, flashlight |
+| E | Interact with field station, supply cases or cabinet drawers |
+| Tab | Field pack |
+| G | Limited stone distraction (active expedition) |
+| Escape | Field menu / close panel |
+| R | Arrival reset, with confirmation during active expedition |
 
-The 38 reusable assets are separate from the new Crossroads level. Open the project in Godot 4.7.2 and press F5 to walk through Crossroads through the lightweight startup scene. The current playtest renderer is Compatibility (OpenGL), matching CI. Forward+ is deferred until tested separately. On Windows run `powershell -NoProfile -ExecutionPolicy Bypass -File .\\tools\\Play-Ashfall.ps1 -Update` from a clean main Git checkout. Set GODOT_EXE or enter the executable path when asked. Omit -Update for an extracted ZIP; ZIPs cannot pull Git changes. Close other Godot instances first. Add -Editor to open the editor instead of launching the game.
+Accept Operation 01 at the South Road field board. Recover service records from the utility station, collect optional supplies, and return to the board. Extraction commits the optional supplies to persistent recovery storage before showing success. Failed or interrupted expeditions forfeit carried items but preserve previously secured stash. Review actual gameplay and Windows logs before declaring acceptance.
 
-Terrain and environment generators can be instanced independently at matching origins. Crossroads uses the core terrain and countryside together; Briar Creek uses its terrain and the forest generator. Existing height profiles retain historical grading and clearings without old gameplay; the new level composes terrain-following roads and paths.
+## Local Windows export candidate
 
-## Sources and resources
+After installing matching Godot export templates, a clean, versioned checkout can invoke tools/Build-Ashfall.ps1. This creates a revision-specific local development package with SHA-256 manifest and logs. The optional recorded audio is deliberately excluded pending a redistribution-rights review. No signed installer, public release, or export success is claimed. Test the packaged build separately.
 
-Scripts are grouped into architecture, terrain, environment, and authoring. Shared house materials live in assets/materials/shared/. Original imported model bundles remain at their existing source locations to preserve model UIDs and authoring path assumptions. The architecture kit uses its original GLBs and canonical scanned materials; Godot's extracted duplicate image files were removed and import settings retain original embedded textures uncompressed. Rendering performance and appearance require visual acceptance.
+## Scene library and authoring
 
-The natural authoring generator is independent of the old prop builder. The bake command writes preview scenes into user://natural_authoring_preview rather than overwriting shipped assets. Use Godot with --script res://scripts/authoring/bake_natural_props.gd to regenerate previews. Blender users may run assets/crossroads_props/source/build_nature.py in a fresh Blender process with --background --factory-startup --python; it reconstructs only roots and fungi into ignored authoring_output/nature/ (never run inside an unsaved working scene). The kit's original Blender source remains in assets/crossroads_kit/source/. Mixed legacy authoring code and removed assets remain recoverable from commit 3ce86e9128294303c7a7c2c468f3e4243e462deb.
+The 38 retained reusable environment assets remain separate from Crossroads. Architecture, terrain, natural props and authoring scripts are grouped by purpose. Shared house materials live in assets/materials/shared/. Original imported model bundles remain at existing locations to preserve UIDs and authoring paths. Godot's extracted duplicate images were removed during cleanup. The natural authoring generator can regenerate previews under user://natural_authoring_preview; Blender source remains in assets/crossroads_kit/source/ and assets/crossroads_props/source/. Old excluded work remains recoverable from commit 3ce86e9128294303c7a7c2c468f3e4243e462deb.
 
-## Acceptance
+## Technical acceptance
 
-Run python3 tests/audit_environment.py for the static package audit, including GLB headers, embedded texture dependencies, and literal Godot resource paths. The GitHub Actions environment audit imports assets and instantiates all 38 scenes using a real software rendering backend; it also loads binary resources and checks authoring scripts. The independent Crossroads smoke test checks twelve grounded houses, three routes and twelve approaches, generated vegetation, first-person terrain collision, and captures the arrival view. A successful automated run is necessary but not a substitute for a Godot visual walkthrough and PC performance testing. No history is rewritten.
+The workflow runs the static package audit, recorded audio verification, real compatibility import, matching headless import, GDScript checks, expedition invariants, persistence and condition, threat tests, a real visible startup frame, deterministic headless gameplay walkthrough and reusable scene library checks. Full art-review captures are opt-in with ASHFALL_FULL_ART_REVIEW=1. Passing a previous revision does not validate a new revision. An uninterrupted Windows mission, performance evidence, save/restart tests, visual and audio review and clean export are required before release. See the production backlog for current blockers.
 
-## Interior, terrain and audio acceptance candidate
-
-See [walkthrough and audio review](docs/CROSSROADS_WALKTHROUGH.md). For optional recorded ambience and footsteps, run `python tools/install_crossroads_audio.py` before opening Godot. The binary recordings are fetched from pinned sources and verified; the game remains silent if the optional pack is missing. No runtime downloads.
-
-## Black-screen/startup regression
-
-The level builds terrain and vegetation at runtime. The startup scene draws a loading screen first, requests scene resources on a background thread and displays a construction message before entering Crossroads. Construction itself still runs on the main thread. Central terrain height samples are reused instead of recalculated for each normal. The PC default now matches CI's Compatibility renderer. The new startup smoke test follows the entry scene into Crossroads and rejects a black or nearly uniform rendered frame; this is distinct from the long traversal test. The Windows launcher captures import and runtime logs in `%LOCALAPPDATA%\\Ashfall\\Logs`. No local Windows reproduction or renderer comparison has been completed; verify the new startup screenshot and a Windows launch before calling the original symptom resolved.
+Original foundation documentation: [world/player polish](docs/CROSSROADS_WORLD_PLAYER_POLISH.md), [walkthrough and audio](docs/CROSSROADS_WALKTHROUGH.md).

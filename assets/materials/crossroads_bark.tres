@@ -1,16 +1,22 @@
-[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+[gd_resource type="StandardMaterial3D" load_steps=5 format=3]
 
-[sub_resource type="Shader" id="Shader_bark"]
-code = "shader_type spatial;
-varying vec3 local;
-void vertex(){local=VERTEX;}
-void fragment(){
-    float ridge=sin(local.y*1.3+sin(local.x*31.0+local.z*25.0)*3.0);
-    float grain=sin(local.x*113.0+local.z*87.0+sin(local.y*7.0));
-    ALBEDO=mix(vec3(0.075,0.052,0.035),vec3(0.23,0.18,0.12),ridge*0.25+0.5)+grain*0.013;
-    ROUGHNESS=0.98;
-}
-"
+[ext_resource type="Texture2D" path="res://assets/materials/production/bark_brown_02/albedo.jpg" id="1"]
+[ext_resource type="Texture2D" path="res://assets/materials/production/bark_brown_02/normal.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/materials/production/bark_brown_02/roughness.jpg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/materials/production/bark_brown_02/ao.jpg" id="4"]
 
 [resource]
-shader = SubResource("Shader_bark")
+albedo_color = Color(0.72, 0.69, 0.63, 1)
+albedo_texture = ExtResource("1")
+metallic_specular = 0.08
+roughness = 1.0
+roughness_texture = ExtResource("3")
+normal_enabled = true
+normal_texture = ExtResource("2")
+normal_scale = 0.65
+ao_enabled = true
+ao_texture = ExtResource("4")
+ao_light_affect = 0.12
+uv1_triplanar = true
+uv1_scale = Vector3(1, 1, 1)
+texture_filter = 5

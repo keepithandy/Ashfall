@@ -1,0 +1,122 @@
+extends SceneTree
+## Repeatable art review of the real level. Does not modify saved profiles.
+## ASHFALL_SCREENSHOT_DIR is required; ASHFALL_REVIEW_DAY=1 adds neutral
+## inspection lighting (explicitly labelled, never used by the shipped level).
+const LEVEL = preload("res://scenes/levels/crossroads.tscn")
+const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
+var land = PROFILE.new()
+var records: Array[Dictionary] = []
+var output: String
+var level: Node3D
+var camera: Camera3D
+var measurements: Dictionary = {}
+
+func _measure() -> void:
+    # Art-only renderer sample: frozen mission/player, live environmental
+    # animation. Report wall-frame percentiles, not inferred gameplay FPS.
+    DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+    for i in range(30):
+        await process_frame
+    var times: Array[float] = []
+    var last := Time.get_ticks_usec()
+    for i in range(180):
+        await process_frame
+        var now := Time.get_ticks_usec()
+        times.append(float(now-last)/1000.0)
+        last = now
+    times.sort()
+    measurements = {"view":"01-arrival","frames":times.size(),"vsync":"disabled","scope":"art review; player and mission processing frozen","median_ms":times[90],"p95_ms":times[171],"p99_ms":times[178]}
+
+func _initialize() -> void:
+    call_deferred("_run")
+
+func _ground(x: float,z: float,h: float=1.66) -> Vector3:
+    return Vector3(x,land.surface_height_at(x,z)+h,z)
+
+func _shot(label: String,at: Vector3,target: Vector3,torch: bool=false) -> void:
+    var filter := OS.get_environment("ASHFALL_REVIEW_FILTER")
+    if not filter.is_empty() and label not in filter.split(","):
+        return
+    camera.global_position = at
+    camera.look_at(target)
+    camera.get_node("ReviewTorch").visible = torch
+    for i in range(4):
+        await process_frame
+    await RenderingServer.frame_post_draw
+    var frame := root.get_texture().get_image()
+    if frame==null or frame.is_empty() or frame.save_png(output.path_join(label+".png"))!=OK:
+        push_error("Review capture failed: "+label)
+        quit(1)
+        return
+    records.append({"view":label,"camera":[at.x,at.y,at.z],"target":[target.x,target.y,target.z],"flashlight":torch,"draw_calls":Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),"primitives":Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)})
+    print("ASHFALL_ASSET_REVIEW: captured ",label)
+
+func _run() -> void:
+    output = OS.get_environment("ASHFALL_SCREENSHOT_DIR")
+    if output.is_empty() or DisplayServer.get_name()=="headless":
+        push_error("Art review requires a real renderer and ASHFALL_SCREENSHOT_DIR")
+        quit(1)
+        return
+    DirAccess.make_dir_recursive_absolute(output)
+    OS.set_environment("ASHFALL_EPHEMERAL_PROFILE","1")
+    OS.set_environment("ASHFALL_DISABLE_THREAT","1")
+    level = LEVEL.instantiate()
+    root.add_child(level)
+    current_scene = level
+    for i in range(12):
+        await process_frame
+    var player := level.get_node("Player")
+    player.set_physics_process(false)
+    player.set_process_input(false)
+    level.get_node("FieldExpedition").set_process(false)
+    for layer in level.find_children("*","CanvasLayer",true,false):
+        (layer as CanvasLayer).hide()
+    Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+    camera = Camera3D.new()
+    camera.name = "AssetReviewCamera"
+    camera.fov = 68.0
+    camera.near = 0.08
+    camera.far = 690.0
+    level.add_child(camera)
+    camera.make_current()
+    var torch := level.get_node("Player/Head/Flashlight").duplicate() as SpotLight3D
+    torch.name = "ReviewTorch"
+    torch.shadow_enabled = OS.get_environment("ASHFALL_REVIEW_NO_TORCH_SHADOWS")!="1"
+    if not OS.get_environment("ASHFALL_REVIEW_TORCH_BIAS").is_empty():
+        torch.shadow_bias = float(OS.get_environment("ASHFALL_REVIEW_TORCH_BIAS"))
+        torch.shadow_normal_bias = 2.0
+    camera.add_child(torch)
+    var day := OS.get_environment("ASHFALL_REVIEW_DAY")=="1"
+    if OS.get_environment("ASHFALL_REVIEW_NO_SUN_SHADOWS")=="1":
+        level.get_node("OvercastDaylight").shadow_enabled = false
+    if day:
+        var env: Environment = level.get_node("Atmosphere").environment
+        env.ambient_light_color = Color(0.71,0.75,0.80)
+        env.ambient_light_energy = 0.65
+        env.fog_light_color = Color(0.39,0.44,0.49)
+        var sun := level.get_node("OvercastDaylight") as DirectionalLight3D
+        sun.light_color = Color(1.0,0.95,0.85)
+        sun.light_energy = 0.95
+        level.get_node("VisibleSky").get_active_material(0).set_shader_parameter("night_mode",false)
+    await _shot("01-arrival",_ground(-2.4,174),_ground(-7,128,2))
+    if OS.get_environment("ASHFALL_REVIEW_MEASURE")=="1":
+        await _measure()
+    for site in PROFILE.HOMES:
+        var home := level.get_node("Houses/"+str(site["name"])) as Node3D
+        var half: Vector2 = land.house_dimensions(str(site["kind"]))*0.5
+        await _shot("house-"+str(home.name),home.to_global(Vector3(0.7,1.85,half.y+9)),home.to_global(Vector3(0,2.0,0)))
+        if str(site["kind"]) in ["white","green","ochre","blue_sill","lane_brick"]:
+            # One representative interior per design, and the benchmark.
+            var idx := PROFILE.HOMES.find(site)
+            if idx<5:
+                var room_x := 2.45 if str(site["kind"])=="lane_brick" else -(half.x+1.4)*0.5
+                await _shot("interior-"+str(home.name),home.to_global(Vector3(room_x,1.85,half.y-1.6)),home.to_global(Vector3(room_x,0.9,-half.y+1.5)),true)
+    await _shot("02-vehicle",_ground(-18.1,154.2,1.35),_ground(-21.65,150.5,0.85),true)
+    await _shot("03-woodland",_ground(-58,125),_ground(-71,115,3.2),true)
+    await _shot("04-verge",_ground(-9.5,161,1.15),_ground(-12.5,151,0.15),true)
+    await _shot("05-village-services",_ground(18,49),_ground(27,42,1.7),true)
+    await _shot("06-countryside",_ground(-83,150,2),_ground(-130,40,3))
+    var file := FileAccess.open(output.path_join("capture-manifest.json"),FileAccess.WRITE)
+    file.store_string(JSON.stringify({"engine":Engine.get_version_info().string,"renderer":RenderingServer.get_current_rendering_method(),"inspection_day":day,"sun_shadows_disabled":OS.get_environment("ASHFALL_REVIEW_NO_SUN_SHADOWS")=="1","torch_shadows_disabled":OS.get_environment("ASHFALL_REVIEW_NO_TORCH_SHADOWS")=="1","torch_bias":torch.shadow_bias,"torch_normal_bias":torch.shadow_normal_bias,"revision":OS.get_environment("ASHFALL_REVIEW_REVISION"),"resolution":[root.size.x,root.size.y],"art_frame_sample":measurements,"views":records},"  "))
+    print("ASHFALL_ASSET_REVIEW: PASS views=",records.size()," inspection_day=",day)
+    quit(0)

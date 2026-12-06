@@ -24,7 +24,7 @@
 ---
 
 > [!IMPORTANT]
-> **Development build — December 5, 2026.** Crossroads is an internal playable solo extraction-horror prototype. Operation 01 includes a field briefing, searchable supply cases, weighted inventory, survival condition, a sound-sensitive hostile, timed extraction, durable recovery stash, safehouse trade and permanent equipment upgrades, and failure/loss rules. Player weapons and co-op are not implemented. Full acceptance of current main, a continuous unaided Windows playtest and a standalone export remain outstanding. Environment polish continues alongside gameplay, not in place of it.
+> **Development build — December 6, 2026.** Crossroads is an internal playable solo extraction-horror prototype. Operation 01 includes a field briefing, searchable supply cases, weighted inventory, survival condition, a sound-sensitive hostile, timed extraction, durable recovery stash, safehouse trade and permanent equipment upgrades, and failure/loss rules. Player weapons and co-op are not implemented. The first asset-overhaul checkpoint has local Windows Godot receipts and matched visual comparisons; full art acceptance, a continuous unaided Windows playtest and a standalone export remain outstanding. Environment polish continues alongside gameplay, not in place of it.
 
 ## 01 · The Game
 
@@ -138,7 +138,7 @@ An intact rural settlement in late spring or summer. Twelve homes are connected 
 | Vegetation targets | At least 1,800 grass clumps and 15 orchard crowns in startup acceptance |
 | Gardens and wood stores | 4 each |
 
-Crossroads now uses a fixed moonlit night, restrained fog, localized practical lights and a player flashlight. The night is not a simulated day/night cycle. Twelve household stories, three public abandonment scenes and three barricaded residences establish the horror direction. Visual realism passes refine roof drainage, window assemblies, plaster aging, textile shapes, grass, woodland, roads and vehicle wear. Subtle draft movement is authored for curtains in three selected houses. Actual Windows visual quality and frame times remain unaccepted.
+Crossroads now uses a fixed moonlit night, restrained fog, localized practical lights and a player flashlight. The night is not a simulated day/night cycle. Twelve household stories, three public abandonment scenes and three barricaded residences establish the horror direction. Visual realism passes refine roof drainage, window assemblies, plaster aging, textile shapes, grass, woodland, roads and vehicle wear. Subtle draft movement is authored for curtains in three selected houses. A Windows render review and bounded art-frame sample are recorded below; full art acceptance and gameplay performance remain open.
 
 ### Conceptual navigation — not a surveyed map
 
@@ -222,34 +222,55 @@ Quiet households     2  ██       16.7%
 
 **Legend:** 🟢 Retained foundation; 🟡 Authored candidate or open gate; ⚪ Future work. These statuses describe evidence and scope, not estimated completion percentages. No FPS, release date or overall completion figure is asserted without measurements.
 
-### Visual production dashboard — authored scope
+### Production Asset Overhaul / checkpoint 01
 
-```text
-RESIDENTIAL REALISM / IMPLEMENTATION TARGETS
+**Active, December 6.** The first checkpoint replaces surface and foliage assets and fixes flashlight shadow banding. Architecture, detailed props, fuller interiors, terrain transitions and further optimization remain in production. See the [visual audit and remaining requirements](docs/PRODUCTION_ASSET_OVERHAUL.md).
 
-House finish passes      12 / 12  ████████████
-Rounded bedding pieces   60       ████████████  (5 per block)
-Vehicle weathering        6 /  6  ██████
-Roof drainage runs       22       ███████████   (2 per block)
-Draft-affected homes      3 / 12  ███░░░░░░░░░
+| Evidence-backed scope | Current result |
+| :--- | :--- |
+| Photographic materials | 4 new CC0 sets / 16 verified 2K maps: bark, asphalt, leafy ground and worn floorboards |
+| Vegetation | Curved leaves, photographic bark, matching LOD branch layouts, close shrub detail and woodland groundcover |
+| Vehicle finish | Rounded tyre sidewalls and restrained paint variation; body/cabin refit remains open |
+| Lighting and floors | Flashlight shadows retained with corrected bias; floorboards replace flaking painted surfaces in 8 original homes |
+| Comparison coverage | 23 matched views × 2 lighting modes × before/after = 92 frames |
+| Preservation | 31 level scripts match baseline, including monster and gameplay logic; collision retained |
 
-Counts describe authored scope, not visual acceptance or overall completion.
+![Night comparisons: interiors, street, vegetation, terrain and vehicle](docs/production-assets/pass-01/night-world.png)
+
+[All twelve house fronts](docs/production-assets/pass-01/night-houses.png) · [Inspection-light house review](docs/production-assets/pass-01/day-houses.png) · [Inspection-light world review](docs/production-assets/pass-01/day-world.png) · [Original frames and hashes](docs/production-assets/pass-01/review-index.json)
+
+```mermaid
+flowchart LR
+    A["Baseline: 23 views"] --> B["4 photographic surface sets"]
+    B --> C["Foliage, ground cover, tyre and light fixes"]
+    C --> D["Windows Godot: 12 checks passed"]
+    D --> E["Checkpoint 01: reviewed captures"]
+    E --> F["Next: architecture, props and interiors"]
+    F --> G["Full visual and gameplay-performance acceptance"]
+    classDef verified fill:#35493c,color:#fff,stroke:#859b76;
+    classDef open fill:#8b6c3d,color:#fff,stroke:#d4ad69;
+    class A,B,C,D,E verified;
+    class F,G open;
 ```
 
-| Art workstream | Implementation | Acceptance |
-| :--- | :--- | :--- |
-| Buildings | Roof drainage, window fittings, plaster aging | Windows visual review open |
-| Trees and shrubs | Seeded crown variants, subdued foliage | Visual review open |
-| Grass | 1,600 additional targeted placement attempts | Density and frame times open |
-| Materials | Matched retained photographic PBR sets | Surface quality open |
-| Props | Shaped bins, vehicle weathering, fittings | Scale and silhouette review open |
-| Lighting | Neutral moon/fog, practical falloff, shadow splits | Readability and performance open |
-| Terrain | Worn surfaces, slab joints, runoff shading | Terrain height unchanged |
-| Interiors | Rounded woven bedding and restrained draft motion | Room-by-room visual review open |
+### Measured art-render cost / same Windows machine
 
-### Last completed baseline evidence
+```mermaid
+xychart-beta
+    title "Arrival art-frame sample (ms; lower is better)"
+    x-axis ["Baseline", "Checkpoint 01"]
+    y-axis "Frame time (ms)" 0 --> 22
+    bar [15.987, 16.232]
+    line [17.541, 17.818]
+```
 
-Main revision [637f536](https://github.com/keepithandy/Ashfall/commit/637f536e7372359e8b92542b773df7776fb61c2f), [run 47603269869](https://github.com/keepithandy/Ashfall/actions/runs/47603269869): 1,732/1,732 ledger assertions passed; rendered startup 88/96 lit samples with contrast 0.13955; physics, recovery, threat, sky, headless import, library, parse and audio checks passed. Graphical editor import aborted with exit 134; overall acceptance failed. Later visual revisions require their own receipts. No human art approval or release certification is asserted.
+Bars show median; line shows the 95th percentile. Baseline: **15.99 / 17.54 ms**. Checkpoint: **16.23 / 17.82 ms**. Each is one 180-frame art-only sample after 30 warm-up frames, at 1280 × 720, Compatibility, VSync disabled, RTX 4080 SUPER / driver 610.60. Player and mission processing are frozen for this sample; environment animation remains live. This is not a gameplay FPS claim or hardware requirement. Arrival draw calls increased from 15,873 to 16,153; optimization and representative gameplay measurements remain open. The first heavier foliage candidate was simplified before this checkpoint.
+
+### Latest local Windows evidence
+
+Twelve recorded checks passed: static resource audit, material checksums, 58 script parses, headless import, graphical editor import, 39-scene library, rendered startup, sky, ledger (1,732 assertions), persistent condition (103), monster (54), and full physics/traversal/extraction. Startup sampled 91/96 lit points with 0.29044 luminance range; the continuous extraction route covered 504 m. [Receipts and limitations](docs/production-assets/pass-01/validation.json) · [Tested source hashes](docs/production-assets/pass-01/tested-files.json).
+
+The optional audio recordings are absent in this run; listening acceptance, a continuous unaided mission, standalone export, full art acceptance and a new CI result remain open. Earlier CI revision [637f536](https://github.com/keepithandy/Ashfall/commit/637f536e7372359e8b92542b773df7776fb61c2f), [run 47603269869](https://github.com/keepithandy/Ashfall/actions/runs/47603269869), failed graphical editor import on Linux despite its other passing checks. The new Windows result does not rewrite that historical result.
 
 ### Recent development milestones
 
@@ -411,6 +432,7 @@ Development notes should identify the tested revision, changed systems, acceptan
 
 | Resource | Purpose |
 | :--- | :--- |
+| [Production Asset Overhaul](docs/PRODUCTION_ASSET_OVERHAUL.md) | Current visual audit, before/after evidence, validation and remaining art requirements |
 | [Safehouse and recovery economy](docs/CROSSROADS_SAFEHOUSE.md) | New preparation, trade, persistent upgrades and progression |
 | [Operation 01 — playable extraction](docs/CROSSROADS_FIRST_EXPEDITION.md) | Current mission, loot, recovery and failure rules |
 | [Production backlog](docs/CROSSROADS_PRODUCTION_BACKLOG.md) | Evidence-backed task completion and current milestone |
@@ -429,7 +451,7 @@ Development notes should identify the tested revision, changed systems, acceptan
 
 **N O R T H L I N E**
 
-`ASHFALL / FIELD RECORD / 2026.12.05`
+`ASHFALL / FIELD RECORD / 2026.12.06`
 
 *The world is quiet. That does not mean it is safe.*
 

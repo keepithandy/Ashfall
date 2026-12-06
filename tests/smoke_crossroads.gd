@@ -682,16 +682,21 @@ func _check_options(level: Node3D,player: CharacterBody3D) -> void:
     require(is_equal_approx(float(player.get("look_scale")),1.25),"Sensitivity option did not apply")
     controller.call("_cycle_option","flash")
     require(options.reduced_flash,"Reduced flash setting did not apply")
-    controller.call("_cycle_option","grass")
     var meadow := level.get_node("LivingLandscape/MeadowDetail")
     var first := meadow.get_child(0) as MultiMeshInstance3D
-    require(first!=null and is_equal_approx(first.visibility_range_end,21.0),"Meadow near range did not apply")
     var distant := level.get_node("LivingLandscape/MeadowDistance").get_child(0) as MultiMeshInstance3D
-    require(distant!=null and is_equal_approx(distant.visibility_range_begin,21.0) and is_equal_approx(distant.visibility_range_end,48.0),"Meadow distance tier did not follow graphics option")
+    var authored_near := first.visibility_range_end
+    var authored_far := distant.visibility_range_end
+    require(authored_near>0.0 and is_equal_approx(authored_near,distant.visibility_range_begin),"Authored meadow detail tiers have a gap")
+    controller.call("_cycle_option","grass")
+    require(is_equal_approx(options.grass_range,0.5),"Grass option did not select half distance")
+    require(is_equal_approx(first.visibility_range_end,authored_near*0.5),"Meadow near range did not apply")
+    require(is_equal_approx(distant.visibility_range_begin,authored_near*0.5) and is_equal_approx(distant.visibility_range_end,authored_far*0.5),"Meadow distance tier did not follow graphics option")
     options.sensitivity = 1.0
     options.reduced_flash = false
     options.grass_range = 1.0
     controller.call("_apply_options")
+    require(is_equal_approx(first.visibility_range_end,authored_near) and is_equal_approx(distant.visibility_range_end,authored_far),"Meadow ranges were not restored")
     controller.call("_close")
     require(not bool(player.get("controls_locked")),"Closing settings did not unlock movement")
 

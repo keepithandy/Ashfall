@@ -1,5 +1,9 @@
 # Crossroads — Phase 1 art quality and research standard
 
+## December 6 production update
+
+The historical December 5 inventory below is retained as the baseline. [Production Asset Overhaul pass 01](PRODUCTION_ASSET_OVERHAUL.md) now ships four newly acquired CC0 photographic sets, including actual asphalt and bark; its checksum receipt, matched Windows renders, measured art-frame sample and Godot validation are linked there. Those two source-acquisition debts have progressed. Full material, silhouette, architecture, prop, interior and performance acceptance remains open; the older statements that no new textures were acquired describe the earlier pass only.
+
 Owner directive: no shortcuts, detailed decoration, real textures and real research. Treat existing content as a candidate, not finished art. No expansion during the completion hold.
 
 ## Research basis — reviewed December 5, 2026

@@ -3,6 +3,7 @@ extends Node3D
 const BENCHMARK = preload("res://scripts/levels/crossroads_benchmark_homestead.gd")
 const DETAILS = preload("res://scripts/levels/crossroads_household_details.gd")
 const REALISM = preload("res://scripts/levels/crossroads_realism_finish.gd")
+const FLOOR = preload("res://assets/materials/production/wood_floor.tres")
 const PHOTO_WOOD = preload("res://assets/materials/wood_peeling_paint_weathered/albedo.jpg")
 const WOOD_NORMAL = preload("res://assets/materials/wood_peeling_paint_weathered/normal.jpg")
 const WOOD_ROUGH = preload("res://assets/materials/wood_peeling_paint_weathered/roughness.jpg")
@@ -474,6 +475,14 @@ func _soften_house_finish(home: Node3D) -> void:
         var plaster := "rough_plaster_brick_02/" in path or "grey_plaster/" in path
         var glazing := original.transparency==BaseMaterial3D.TRANSPARENCY_ALPHA and original.albedo_color.a<0.5
         var wood_surface := "wood_peeling_paint_weathered/" in path or "reclaimed_wood.res" in path
+        # Painted, flaking joinery is suitable for frames, not an entire
+        # floor. Classify actual horizontal panels, including modular slabs.
+        var extent := visual.mesh.get_aabb().size if visual.mesh!=null else Vector3.ZERO
+        if extent.y<0.19 and extent.x>1.8 and extent.z>1.8 and wood_surface:
+            visual.material_override = FLOOR
+            complete_pbr_assignments += 1
+            softened_surfaces += 1
+            continue
         if not plaster and not glazing and not wood_surface:
             continue
         var key := original.get_instance_id()

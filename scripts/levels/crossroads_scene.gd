@@ -34,6 +34,7 @@ var shoulder_meshes := 0
 var pedestrian_meshes := 0
 var sidewalk_joint_meshes := 0
 var crown_variants_used := 0
+var woodland_grass_placements := 0
 var batches: Dictionary = {}
 
 func _ready() -> void:
@@ -92,10 +93,9 @@ func _material(tint: Color, color_map: Texture2D, normal_map: Texture2D) -> Stan
     return mat
 
 func _build_routes() -> void:
-    var asphalt := _material(Color(0.48, 0.49, 0.47), ROAD_ALBEDO, ROAD_NORMAL)
-    asphalt.normal_scale = 0.32
-    var dirt := _material(Color(0.80, 0.72, 0.58), SOIL_ALBEDO, SOIL_NORMAL)
-    var verge := _material(Color(0.76, 0.68, 0.53), SOIL_ALBEDO, SOIL_NORMAL)
+    var asphalt := preload("res://assets/materials/production/asphalt.tres")
+    var dirt := _material(Color(0.57, 0.55, 0.49), SOIL_ALBEDO, SOIL_NORMAL)
+    var verge := _material(Color(0.60, 0.58, 0.51), SOIL_ALBEDO, SOIL_NORMAL)
     _route("VillageRoad", PROFILE.MAIN_ROAD, PROFILE.MAIN_WIDTH, asphalt, 0.0, 0.072)
     _route("WestBackTrack", PROFILE.WEST_CART_TRACK, PROFILE.TRACK_WIDTH, dirt, 0.0, 0.052)
     _route("EastBackTrack", PROFILE.EAST_FARM_LANE, PROFILE.TRACK_WIDTH, dirt, 0.0, 0.052)
@@ -298,13 +298,37 @@ func _build_nature() -> void:
         var basis := Basis(Vector3.UP, rng.randf_range(-PI, PI)).scaled(Vector3.ONE * rng.randf_range(0.7, 1.3))
         transforms.append(Transform3D(basis, Vector3(x, _ground(x, z) - 0.015, z)))
         vegetation_placed += 1
+    # Cluster low growth beneath actual woodland crowns instead of leaving
+    # widely spaced shrubs on an otherwise smooth bare plane. Separate RNG
+    # keeps the original tree positions, collisions and sightlines stable.
+    var cover_rng := RandomNumberGenerator.new()
+    cover_rng.seed = 160612
+    for tree in trees.get_children():
+        for i in range(56):
+            var angle := cover_rng.randf_range(-PI,PI)
+            var radius := sqrt(cover_rng.randf())*4.5
+            var x: float = tree.position.x+cos(angle)*radius
+            var z: float = tree.position.z+sin(angle)*radius
+            if not _clear(x,z,0.25):
+                continue
+            var cell := Vector2i(floori(x/55.0),floori(z/55.0))
+            var key := "Grass|%d|%d" % [cell.x,cell.y]
+            if not batches.has(key):
+                batches[key] = []
+            var transforms: Array = batches[key]
+            var size := cover_rng.randf_range(0.7,1.35)
+            var basis := Basis(Vector3.UP,angle).scaled(Vector3(size,cover_rng.randf_range(0.7,1.2),size))
+            transforms.append(Transform3D(basis,Vector3(x,_ground(x,z)-0.015,z)))
+            woodland_grass_placements += 1
+            vegetation_placed += 1
     _create_batches()
 
 func _create_batches() -> void:
     var parent := Node3D.new()
     parent.name = "VegetationBatches"
     $LocalNature.add_child(parent)
-    var alternate_shrub := LIVING_TREES.crown("shrub",true,false,1)
+    var alternate_shrub := LIVING_TREES.crown("shrub",false,false,1)
+    var distant_grass := GRASS_LIBRARY.build(1,true)
     for kind in BATCH_SOURCES.keys():
         var sample := (BATCH_SOURCES[kind] as PackedScene).instantiate() as Node3D
         if kind in ["Shrub","Grass"]:
@@ -312,7 +336,7 @@ func _create_batches() -> void:
             for child in sample.get_children():
                 child.free()
             var bush := MeshInstance3D.new()
-            bush.mesh = LIVING_TREES.crown("shrub",true) if kind=="Shrub" else GRASS_LIBRARY.build(1,true)
+            bush.mesh = LIVING_TREES.crown("shrub") if kind=="Shrub" else GRASS_LIBRARY.build(1)
             sample.add_child(bush)
         var sources := sample.find_children("*", "MeshInstance3D", true, false)
         if sample is MeshInstance3D:
@@ -345,6 +369,24 @@ func _create_batches() -> void:
                 visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
                 visual.visibility_range_end = 96.0 if kind=="Grass" else 175.0
                 parent.add_child(visual)
+                if kind in ["Shrub","Grass"]:
+                    visual.visibility_range_end = 32.0
+                    var low := MultiMeshInstance3D.new()
+                    low.name = str(visual.name)+"Distance"
+                    # Explicit allocation also works with the headless dummy
+                    # renderer, whose MultiMesh buffer cannot be duplicated.
+                    var low_mm := MultiMesh.new()
+                    low_mm.transform_format = MultiMesh.TRANSFORM_3D
+                    low_mm.mesh = LIVING_TREES.crown("shrub",true,false,posmod(str(key).hash(),2)) if kind=="Shrub" else distant_grass
+                    low_mm.instance_count = placements.size()
+                    for j in range(placements.size()):
+                        var placement: Transform3D = placements[j]
+                        low_mm.set_instance_transform(j,placement*local)
+                    low.multimesh = low_mm
+                    low.visibility_range_begin = 32.0
+                    low.visibility_range_end = 175.0 if kind=="Shrub" else 96.0
+                    low.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+                    parent.add_child(low)
         sample.free()
 
 func _ground(x: float, z: float) -> float:

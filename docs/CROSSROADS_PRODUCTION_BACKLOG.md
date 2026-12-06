@@ -4,6 +4,8 @@ Owner approved work on all eleven areas. This is a production tracker, not a cla
 
 ## Acceptance model
 
+December 6 checkpoint: [Production Asset Overhaul pass 01](PRODUCTION_ASSET_OVERHAUL.md) records 92 before/after frames, four new photographic material sets, foliage and groundcover replacements, rounded tyres, corrected flashlight shadows, local Windows Godot checks and source-preservation hashes. This is an environment checkpoint on the active overhaul. The eight art workstreams and their remaining requirements are tracked in that report; broader backlog and release items below remain open unless independently accepted.
+
 - **Implemented:** code/assets authored and committed; not necessarily verified.
 - **Verified:** named revision and actual receipt support the claim.
 - **Open:** remaining design, development or manual acceptance work.

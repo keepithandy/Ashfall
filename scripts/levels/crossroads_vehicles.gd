@@ -120,14 +120,14 @@ func _shell(root: Node3D,label: String,sections: Array,mat: Material) -> void:
     _mesh(root,label,st.commit(),mat)
 
 func _wheel(root: Node3D,at: Vector3,radius: float,width: float,tractor: bool=false) -> void:
-    var tire := CylinderMesh.new()
-    tire.height = width
-    tire.top_radius = radius
-    tire.bottom_radius = radius
-    tire.radial_segments = 24
-    tire.rings = 1
+    var tire := TorusMesh.new()
+    tire.inner_radius = radius*0.57
+    tire.outer_radius = radius
+    tire.rings = 32
+    tire.ring_segments = 12
     var visual := _mesh(root,"Tyre",tire,rubber,at)
     visual.rotation.z = PI*0.5
+    visual.scale.y = width/(radius*0.43)
     var s := signf(at.x)
     var face := at+Vector3.RIGHT*s*(width*0.5+0.008)
     _tube(root,"SteelWheel",face,face+Vector3.RIGHT*s*0.025,radius*0.63,metal,24)
@@ -262,10 +262,10 @@ func _build() -> void:
     noise.frequency = 0.075
     noise.fractal_octaves = 4
     var ramp := Gradient.new()
-    ramp.set_color(0,Color(0.62,0.57,0.49))
-    ramp.set_color(1,Color(0.97,0.95,0.89))
-    ramp.add_point(0.28,Color(0.78,0.75,0.68))
-    ramp.add_point(0.72,Color(0.91,0.89,0.83))
+    ramp.set_color(0,Color(0.84,0.83,0.80))
+    ramp.set_color(1,Color(0.98,0.98,0.96))
+    ramp.add_point(0.28,Color(0.89,0.88,0.86))
+    ramp.add_point(0.72,Color(0.95,0.95,0.93))
     paint_grain = NoiseTexture2D.new()
     paint_grain.width = 128
     paint_grain.height = 128
@@ -281,7 +281,7 @@ func _build() -> void:
     paint_roughness.seamless = true
     paint_roughness.noise = noise
     paint_roughness.color_ramp = matte
-    rubber = _mat(Color(0.105,0.11,0.104),0.99)
+    rubber = _mat(Color(0.068,0.072,0.069),0.88)
     metal = _mat(Color(0.38,0.39,0.35),0.76,0.25)
     glass = _mat(Color(0.18,0.25,0.26),0.40)
     black = _mat(Color(0.13,0.15,0.14),0.93)
@@ -299,7 +299,8 @@ func _build() -> void:
         _ground_vehicle(vehicle,at,float(site["yaw"]),str(site["kind"]))
         add_child(vehicle)
         var original: Color = site["paint"]
-        var paint := _mat(original.lerp(Color(0.46,0.44,0.39),0.18),0.84,0.08)
+        var paint := _mat(original.lerp(Color(0.40,0.41,0.38),0.10),0.76,0.16)
+        paint.metallic_specular = 0.40
         paint.cull_mode = BaseMaterial3D.CULL_DISABLED
         paint.albedo_texture = paint_grain
         paint.roughness_texture = paint_roughness

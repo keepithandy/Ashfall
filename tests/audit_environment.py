@@ -16,7 +16,7 @@ for path in ROOT.rglob("*"):
     if not path.is_file():
         continue
     rel = path.relative_to(ROOT).as_posix()
-    if rel.startswith((".git/", ".godot/", "authoring_output/")):
+    if rel.startswith((".git/", ".godot/", "authoring_output/", "receipts/")):
         continue
     if rel.startswith(forbidden_dirs):
         errors.append(f"Excluded legacy content: {rel}")

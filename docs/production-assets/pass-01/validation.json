@@ -1,0 +1,89 @@
+{
+  "checkpoint": "pass-01",
+  "overhaul_status": "active",
+  "base_revision": "58a91448a1faf18265ee9d6bd593dd3c9b3f8106",
+  "engine": "4.7.2-stable (official)",
+  "renderer": "gl_compatibility",
+  "hardware": "Windows / NVIDIA GeForce RTX 4080 SUPER / driver 610.60",
+  "gates": {
+    "physics": {
+      "result": "pass",
+      "required_marker": "ASHFALL_CROSSROADS_PHYSICS: PASS"
+    },
+    "library": {
+      "result": "pass",
+      "required_marker": "Environment assets checked: 39"
+    },
+    "startup": {
+      "result": "pass",
+      "required_marker": "ASHFALL_STARTUP_FRAME: PASS"
+    },
+    "sky": {
+      "result": "pass",
+      "required_marker": "ASHFALL_SKY_PROBE: PASS"
+    },
+    "ledger": {
+      "result": "pass",
+      "required_marker": "1732/1732 passed"
+    },
+    "progress": {
+      "result": "pass",
+      "required_marker": "103/103 passed"
+    },
+    "threat": {
+      "result": "pass",
+      "required_marker": "54/54 passed"
+    },
+    "editor-import": {
+      "result": "pass",
+      "required_marker": "Godot Engine"
+    },
+    "headless-import": {
+      "result": "pass"
+    },
+    "parse": {
+      "result": "pass",
+      "scripts": 58
+    },
+    "audit_environment": {
+      "result": "pass",
+      "receipt": "PASS: 214 text resources checked; no missing literal paths or forbidden content."
+    },
+    "acquire_crossroads_materials": {
+      "result": "pass",
+      "receipt": "MATERIAL_CANDIDATES_VERIFIED: assets=4 maps=16"
+    }
+  },
+  "preserved_level_scripts": 31,
+  "capture_frames": 92,
+  "views_per_mode_per_revision": 23,
+  "art_frame_sample": {
+    "baseline": {
+      "frames": 180,
+      "median_ms": 15.987,
+      "p95_ms": 17.541,
+      "p99_ms": 17.966,
+      "scope": "art review; player and mission processing frozen",
+      "view": "01-arrival",
+      "vsync": "disabled"
+    },
+    "changed": {
+      "frames": 180,
+      "median_ms": 16.232,
+      "p95_ms": 17.818,
+      "p99_ms": 18.941,
+      "scope": "art review; player and mission processing frozen",
+      "view": "01-arrival",
+      "vsync": "disabled"
+    },
+    "baseline_draw_calls": 15873.0,
+    "changed_draw_calls": 16153.0
+  },
+  "limitations": [
+    "Art-only 180-frame sample, not gameplay FPS",
+    "Increased render cost remains an open production issue",
+    "Audio pack absent",
+    "No new CI run, unaided mission acceptance, standalone export or owner art sign-off",
+    "Architecture, props and interiors require further production passes"
+  ]
+}

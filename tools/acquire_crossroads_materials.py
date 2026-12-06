@@ -1,4 +1,4 @@
-"""Stage two photographic CC0 candidate materials from Poly Haven.
+"""Acquire four photographic CC0 surface sets from Poly Haven.
 
 Uses the public source API, records exact original bytes and source metadata.
 Does not modify project materials, the accepted source manifest or gameplay.
@@ -9,13 +9,14 @@ import argparse
 import hashlib
 import json
 import re
+import shutil
 import tempfile
 from pathlib import Path
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ("bark_brown_02", "clean_asphalt")
+ASSETS = ("bark_brown_02", "clean_asphalt", "leafy_grass", "wood_floor_worn")
 MAPS = {"diff": "albedo.jpg", "nor_gl": "normal.jpg",
         "rough": "roughness.jpg", "ao": "ao.jpg"}
 API = "https://api.polyhaven.com"
@@ -80,7 +81,7 @@ def verify(dest):
                     or hashlib.md5(data).hexdigest() != record["md5"]
                     or jpeg_dimensions(data) != record["pixels"]):
                 raise ValueError("Candidate bytes changed: " + filename)
-    print("MATERIAL_CANDIDATES_VERIFIED: assets=2 maps=8")
+    print(f"MATERIAL_CANDIDATES_VERIFIED: assets={len(ASSETS)} maps={len(ASSETS)*len(MAPS)}")
     return receipt
 
 def acquire(dest):
@@ -106,7 +107,15 @@ def acquire(dest):
                       "authors": meta["authors"], "dimensions_mm": dimensions,
                       "source_files_hash": meta.get("files_hash"), "maps": {}}
             for kind, filename in MAPS.items():
-                item = files[kind]["2k"]["jpg"]
+                # The public API uses display labels on older assets and
+                # short names on others. Resolve documented map aliases;
+                # never substitute a different surface or fabricate maps.
+                aliases = {"diff": ("diff", "Diffuse"), "ao": ("ao", "AO"),
+                           "rough": ("rough", "Rough"), "nor_gl": ("nor_gl",)}
+                source_key = next((k for k in aliases[kind] if k in files), None)
+                if source_key is None:
+                    raise ValueError("Required map missing: " + asset_id + "/" + kind)
+                item = files[source_key]["2k"]["jpg"]
                 size, md5, url = int(item["size"]), item["md5"], item["url"]
                 if not 0 < size <= MAX_FILE or not re.fullmatch("[0-9a-f]{32}", md5):
                     raise ValueError("Unexpected source file metadata")
@@ -123,7 +132,9 @@ def acquire(dest):
             receipt["assets"].append(record)
         (stage / "receipt.json").write_text(json.dumps(receipt, indent=2)+"\n", encoding="utf-8")
         verify(stage)
-        stage.rename(dest)
+        # Copy into newly created destination directories so Windows inherits
+        # the workspace ACL, not TemporaryDirectory's private 0700 ACL.
+        shutil.copytree(stage, dest, copy_function=shutil.copyfile)
     return verify(dest)
 
 def main():

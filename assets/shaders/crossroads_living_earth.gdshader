@@ -11,6 +11,10 @@ uniform sampler2D forest_roughness : filter_linear_mipmap, repeat_enable;
 uniform sampler2D concrete_albedo : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D concrete_normal : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D concrete_roughness : filter_linear_mipmap, repeat_enable;
+uniform sampler2D grass_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D grass_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D grass_roughness : filter_linear_mipmap, repeat_enable;
+uniform sampler2D grass_ao : filter_linear_mipmap, repeat_enable;
 
 uniform vec3 dry_soil_tint : source_color = vec3(0.62, 0.59, 0.51);
 uniform vec3 roadside_mud_tint : source_color = vec3(0.50, 0.46, 0.39);
@@ -84,11 +88,16 @@ void fragment() {
     // fails to resolve. The broad patch noise keeps areas from turning gray.
     // Preserve photographic texture detail but remove the dead brown cast
     // from the meadow. Green coverage is a separate, broad landscape layer.
-    float grain = dot(forest, vec3(0.2126,0.7152,0.0722));
-    // Muted olive meadow with visible photographic grain and dry litter.
-    // Keep green close to red; avoid a bright synthetic grass carpet.
-    vec3 grass = dead_grass_tint * mix(0.67,1.02,clamp(grain*2.0,0.0,1.0));
-    grass = mix(grass, forest * dry_soil_tint, 0.10 + 0.08 * local);
+    // A 2m photographic mat of flattened blades, leaves and exposed earth.
+    // Offset a second sample to break obvious repeated patches without
+    // warping the blade scale. Geometry supplies the taller growth.
+    vec2 grass_uv = ground*0.5;
+    float breakup = smoothstep(0.35,0.72,local);
+    vec3 grass_photo = mix(texture(grass_albedo,grass_uv).rgb,
+                           texture(grass_albedo,grass_uv+vec2(0.37,0.61)).rgb,breakup);
+    float luminance = dot(grass_photo,vec3(0.2126,0.7152,0.0722));
+    vec3 grass = mix(vec3(luminance),grass_photo,0.74)*vec3(0.86,0.87,0.80);
+    grass *= mix(0.85,1.02,broad);
     vec3 soil = mix(forest * dry_soil_tint, dry_soil_tint*0.48, 0.24);
     vec3 earth = mix(soil,grass,vegetation);
     vec3 mud = mix(compacted * roadside_mud_tint,
@@ -104,12 +113,15 @@ void fragment() {
     color *= 1.0 - damp * 0.27;
 
     ALBEDO = clamp(color, vec3(0.045), vec3(0.78));
-    NORMAL_MAP = mix(texture(forest_normal, soil_uv).rgb,
-                     texture(concrete_normal, grit_uv).rgb, gritty);
+    vec3 soil_n = mix(texture(forest_normal, soil_uv).rgb,
+                      texture(concrete_normal, grit_uv).rgb, gritty);
+    NORMAL_MAP = mix(soil_n,texture(grass_normal,grass_uv).rgb,vegetation*(1.0-gritty));
     NORMAL_MAP_DEPTH = normal_strength;
-    ROUGHNESS = clamp(mix(texture(forest_roughness, soil_uv).r,
-                          texture(concrete_roughness, grit_uv).r, gritty) *
+    float ground_roughness = mix(texture(forest_roughness, soil_uv).r,
+                                texture(concrete_roughness, grit_uv).r, gritty);
+    ROUGHNESS = clamp(mix(ground_roughness,texture(grass_roughness,grass_uv).r,vegetation*(1.0-gritty)) *
                       (1.0 - damp * 0.25), 0.58, 1.0);
+    AO = mix(1.0,texture(grass_ao,grass_uv).r,vegetation*0.48);
     METALLIC = 0.0;
     SPECULAR = 0.10;
 }

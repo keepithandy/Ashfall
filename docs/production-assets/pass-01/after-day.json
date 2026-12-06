@@ -1,0 +1,385 @@
+{
+  "art_frame_sample": {},
+  "engine": "4.7.2-stable (official)",
+  "inspection_day": true,
+  "renderer": "gl_compatibility",
+  "resolution": [
+    1280,
+    720
+  ],
+  "revision": "58a91448a1faf18265ee9d6bd593dd3c9b3f8106",
+  "sun_shadows_disabled": false,
+  "torch_bias": 0.349999994039536,
+  "torch_normal_bias": 2.0,
+  "torch_shadows_disabled": false,
+  "views": [
+    {
+      "camera": [
+        -2.40000009536743,
+        2.65950608253479,
+        174.0
+      ],
+      "draw_calls": 16153.0,
+      "flashlight": false,
+      "primitives": 10071165.0,
+      "target": [
+        -7.0,
+        2.99373912811279,
+        128.0
+      ],
+      "view": "01-arrival"
+    },
+    {
+      "camera": [
+        -16.9994468688965,
+        2.32920432090759,
+        142.311141967773
+      ],
+      "draw_calls": 3067.0,
+      "flashlight": false,
+      "primitives": 7625411.0,
+      "target": [
+        -31.0,
+        2.47920441627502,
+        143.0
+      ],
+      "view": "house-SouthWhiteYard"
+    },
+    {
+      "camera": [
+        -27.6023502349854,
+        2.32920432090759,
+        145.952713012695
+      ],
+      "draw_calls": 2466.0,
+      "flashlight": true,
+      "primitives": 7213561.0,
+      "target": [
+        -34.5023498535156,
+        1.37920427322388,
+        145.947204589844
+      ],
+      "view": "interior-SouthWhiteYard"
+    },
+    {
+      "camera": [
+        17.000560760498,
+        2.97114372253418,
+        122.710350036621
+      ],
+      "draw_calls": 1933.0,
+      "flashlight": false,
+      "primitives": 7457494.0,
+      "target": [
+        30.0,
+        3.12114357948303,
+        122.0
+      ],
+      "view": "house-BlueSillSouth"
+    },
+    {
+      "camera": [
+        27.597053527832,
+        2.97114372253418,
+        118.301910400391
+      ],
+      "draw_calls": 1638.0,
+      "flashlight": true,
+      "primitives": 8037355.0,
+      "target": [
+        32.4970550537109,
+        2.02114343643188,
+        118.298011779785
+      ],
+      "view": "interior-BlueSillSouth"
+    },
+    {
+      "camera": [
+        -20.4818515777588,
+        2.16378903388977,
+        91.8103942871094
+      ],
+      "draw_calls": 2792.0,
+      "flashlight": false,
+      "primitives": 7136046.0,
+      "target": [
+        -33.0,
+        2.31378889083862,
+        92.0
+      ],
+      "view": "house-LonghouseNorthGarden"
+    },
+    {
+      "camera": [
+        -31.2524852752686,
+        2.16378903388977,
+        95.7744140625
+      ],
+      "draw_calls": 2343.0,
+      "flashlight": true,
+      "primitives": 7008415.0,
+      "target": [
+        -35.1492385864258,
+        1.21378886699677,
+        95.615348815918
+      ],
+      "view": "interior-LonghouseNorthGarden"
+    },
+    {
+      "camera": [
+        17.9825534820557,
+        2.50217461585999,
+        66.18994140625
+      ],
+      "draw_calls": 1661.0,
+      "flashlight": false,
+      "primitives": 7077518.0,
+      "target": [
+        31.0,
+        2.65217447280884,
+        66.0
+      ],
+      "view": "house-OchreOrchard"
+    },
+    {
+      "camera": [
+        28.7076663970947,
+        2.50217461585999,
+        63.2080078125
+      ],
+      "draw_calls": 1510.0,
+      "flashlight": true,
+      "primitives": 7907246.0,
+      "target": [
+        33.6039009094238,
+        1.55217456817627,
+        63.4000587463379
+      ],
+      "view": "interior-OchreOrchard"
+    },
+    {
+      "camera": [
+        -17.0525817871094,
+        1.79709279537201,
+        38.5630912780762
+      ],
+      "draw_calls": 3154.0,
+      "flashlight": false,
+      "primitives": 7139320.0,
+      "target": [
+        -32.0,
+        1.94709277153015,
+        40.0
+      ],
+      "view": "house-BrickAndLeanTo"
+    },
+    {
+      "camera": [
+        -27.7258262634277,
+        1.79709279537201,
+        37.336555480957
+      ],
+      "draw_calls": 2434.0,
+      "flashlight": true,
+      "primitives": 7131576.0,
+      "target": [
+        -36.6150550842285,
+        0.847092747688293,
+        37.7742919921875
+      ],
+      "view": "interior-BrickAndLeanTo"
+    },
+    {
+      "camera": [
+        19.5516662597656,
+        1.64829277992249,
+        10.3337783813477
+      ],
+      "draw_calls": 1926.0,
+      "flashlight": false,
+      "primitives": 8066920.0,
+      "target": [
+        32.0,
+        1.79829263687134,
+        9.0
+      ],
+      "view": "house-GreenWellsYard"
+    },
+    {
+      "camera": [
+        -15.9941987991333,
+        1.98101222515106,
+        -15.4277143478394
+      ],
+      "draw_calls": 1520.0,
+      "flashlight": false,
+      "primitives": 7525270.0,
+      "target": [
+        -30.0,
+        2.1310122013092,
+        -16.0
+      ],
+      "view": "house-WornWhiteHouse"
+    },
+    {
+      "camera": [
+        17.9827117919922,
+        1.29991316795349,
+        -47.2006034851074
+      ],
+      "draw_calls": 2139.0,
+      "flashlight": false,
+      "primitives": 9307862.0,
+      "target": [
+        31.0,
+        1.44991326332092,
+        -47.0
+      ],
+      "view": "house-BluePorchNorth"
+    },
+    {
+      "camera": [
+        -18.9882545471191,
+        1.4065603017807,
+        -73.4295120239258
+      ],
+      "draw_calls": 1419.0,
+      "flashlight": false,
+      "primitives": 7570158.0,
+      "target": [
+        -32.0,
+        1.55656027793884,
+        -73.0
+      ],
+      "view": "house-OchreCollapsedFence"
+    },
+    {
+      "camera": [
+        15.0870904922485,
+        0.832234025001526,
+        -103.240692138672
+      ],
+      "draw_calls": 1920.0,
+      "flashlight": false,
+      "primitives": 8617064.0,
+      "target": [
+        30.0,
+        0.982234001159668,
+        -105.0
+      ],
+      "view": "house-TheOldBrick"
+    },
+    {
+      "camera": [
+        -20.5633182525635,
+        1.19195449352264,
+        -131.438385009766
+      ],
+      "draw_calls": 1410.0,
+      "flashlight": false,
+      "primitives": 7895119.0,
+      "target": [
+        -33.0,
+        1.34195446968079,
+        -130.0
+      ],
+      "view": "house-LastGreenCottage"
+    },
+    {
+      "camera": [
+        18.0401992797852,
+        1.09725785255432,
+        -158.729598999023
+      ],
+      "draw_calls": 1326.0,
+      "flashlight": false,
+      "primitives": 7154895.0,
+      "target": [
+        32.0,
+        1.24725782871246,
+        -160.0
+      ],
+      "view": "house-NorthernWhiteResidence"
+    },
+    {
+      "camera": [
+        -18.1000003814697,
+        2.02209448814392,
+        154.199996948242
+      ],
+      "draw_calls": 10775.0,
+      "flashlight": true,
+      "primitives": 8799618.0,
+      "target": [
+        -21.6499996185303,
+        1.35492360591888,
+        150.5
+      ],
+      "view": "02-vehicle"
+    },
+    {
+      "camera": [
+        -58.0,
+        1.76862299442291,
+        125.0
+      ],
+      "draw_calls": 2466.0,
+      "flashlight": true,
+      "primitives": 7657533.0,
+      "target": [
+        -71.0,
+        3.23179006576538,
+        115.0
+      ],
+      "view": "03-woodland"
+    },
+    {
+      "camera": [
+        -9.5,
+        2.1422233581543,
+        161.0
+      ],
+      "draw_calls": 16519.0,
+      "flashlight": true,
+      "primitives": 10032741.0,
+      "target": [
+        -12.5,
+        0.983064353466034,
+        151.0
+      ],
+      "view": "04-verge"
+    },
+    {
+      "camera": [
+        18.0,
+        2.01248598098755,
+        49.0
+      ],
+      "draw_calls": 5280.0,
+      "flashlight": true,
+      "primitives": 7722843.0,
+      "target": [
+        27.0,
+        2.00384497642517,
+        42.0
+      ],
+      "view": "05-village-services"
+    },
+    {
+      "camera": [
+        -83.0,
+        1.95780718326569,
+        150.0
+      ],
+      "draw_calls": 5835.0,
+      "flashlight": false,
+      "primitives": 9102093.0,
+      "target": [
+        -130.0,
+        2.87408661842346,
+        40.0
+      ],
+      "view": "06-countryside"
+    }
+  ]
+}

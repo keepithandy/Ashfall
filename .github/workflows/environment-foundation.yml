@@ -59,7 +59,7 @@ jobs:
           set -euo pipefail
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
           : > receipts/parse-check.log
-          for file in scripts/levels/*.gd tests/smoke_startup.gd tests/smoke_crossroads.gd tests/smoke_expedition_state.gd tests/smoke_crossroads_progress.gd tests/smoke_crossroads_threat.gd; do
+          for file in scripts/levels/*.gd tests/smoke_startup.gd tests/smoke_crossroads_sky.gd tests/smoke_crossroads.gd tests/smoke_expedition_state.gd tests/smoke_crossroads_progress.gd tests/smoke_crossroads_threat.gd; do
             echo "Checking $file" | tee -a receipts/parse-check.log
             "$GODOT" --headless --rendering-method gl_compatibility --path . --check-only --script "res://$file" 2>&1 | tee -a receipts/parse-check.log
             if grep -E 'SCRIPT ERROR:|ERROR:' receipts/parse-check.log; then exit 1; fi
@@ -91,6 +91,18 @@ jobs:
           "$GODOT" --headless --rendering-method gl_compatibility --verbose --path . --script res://tests/smoke_crossroads_threat.gd 2>&1 | tee receipts/threat.log
           grep -F 'ASHFALL_THREAT_ACCEPTANCE:' receipts/threat.log
           if grep -E 'SCRIPT ERROR:|ERROR:' receipts/threat.log; then exit 1; fi
+      - name: Animated sky and foreground occlusion
+        id: sky
+        if: steps.renderer.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p receipts/screenshots
+          GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
+          ASHFALL_SCREENSHOT_DIR="$PWD/receipts/screenshots" LIBGL_ALWAYS_SOFTWARE=1 timeout 90s xvfb-run -a "$GODOT" --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --resolution 320x180 --path . --script res://tests/smoke_crossroads_sky.gd 2>&1 | tee receipts/sky.log
+          grep -F 'ASHFALL_SKY_PROBE: PASS' receipts/sky.log
+          if grep -E 'SCRIPT ERROR:|ERROR:' receipts/sky.log; then exit 1; fi
       - name: Production startup visible frame
         id: startup
         if: steps.renderer.outcome == 'success'
@@ -138,6 +150,7 @@ jobs:
       - name: Enforce every acceptance gate
         if: always()
         env:
+          SKY: ${{ steps.sky.outcome }}
           HEADLESS_IMPORT: ${{ steps.headless_import.outcome }}
           PARSE: ${{ steps.parse.outcome }}
           THREAT: ${{ steps.threat.outcome }}
@@ -150,4 +163,5 @@ jobs:
           LIBRARY: ${{ steps.library.outcome }}
         run: |
           printf 'Audio: %s\nImport: %s\nHeadless import: %s\nParse: %s\nStartup: %s\nPhysics: %s\nLibrary: %s\nThreat: %s\nRecovery: %s\nExpedition: %s\n' "$AUDIO" "$IMPORT" "$HEADLESS_IMPORT" "$PARSE" "$STARTUP" "$LEVEL" "$LIBRARY" "$THREAT" "$RECOVERY" "$EXPEDITION"
-          test "$HEADLESS_IMPORT" = success && test "$PARSE" = success && test "$THREAT" = success && test "$RECOVERY" = success && test "$EXPEDITION" = success && test "$AUDIO" = success && test "$IMPORT" = success && test "$STARTUP" = success && test "$LEVEL" = success && test "$LIBRARY" = success
+          printf 'Sky: %s\n' "$SKY"
+          test "$SKY" = success && test "$HEADLESS_IMPORT" = success && test "$PARSE" = success && test "$THREAT" = success && test "$RECOVERY" = success && test "$EXPEDITION" = success && test "$AUDIO" = success && test "$IMPORT" = success && test "$STARTUP" = success && test "$LEVEL" = success && test "$LIBRARY" = success

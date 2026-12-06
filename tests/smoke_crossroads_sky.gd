@@ -1,0 +1,123 @@
+extends SceneTree
+## Small real-renderer fixture for the actual animated sky shader. No gameplay
+## geometry is hidden in the independent production-scene startup test.
+const VISUAL = preload("res://assets/shaders/crossroads_visible_sky.gdshader")
+const STATIC = preload("res://assets/shaders/crossroads_static_sky.gdshader")
+var failures: Array[String] = []
+
+func _initialize() -> void:
+    call_deferred("_run")
+
+func check(value: bool,why: String) -> void:
+    if not value:
+        failures.append(why)
+
+func _frame() -> Image:
+    await process_frame
+    await RenderingServer.frame_post_draw
+    return root.get_texture().get_image()
+
+func _luminance(c: Color) -> float:
+    return c.r*0.2126+c.g*0.7152+c.b*0.0722
+
+func _run() -> void:
+    if DisplayServer.get_name()=="headless":
+        push_error("Sky acceptance requires a real renderer")
+        quit(1)
+        return
+    var fixture := Node3D.new()
+    root.add_child(fixture)
+    var env_node := WorldEnvironment.new()
+    var environment := Environment.new()
+    environment.background_mode = Environment.BG_SKY
+    var sky := Sky.new()
+    sky.radiance_size = Sky.RADIANCE_SIZE_64
+    sky.process_mode = Sky.PROCESS_MODE_QUALITY
+    var static_material := ShaderMaterial.new()
+    static_material.shader = STATIC
+    sky.sky_material = static_material
+    environment.sky = sky
+    env_node.environment = environment
+    fixture.add_child(env_node)
+    var camera := Camera3D.new()
+    camera.far = 690.0
+    camera.fov = 78.0
+    fixture.add_child(camera)
+    camera.make_current()
+    var sun := Vector3(-0.366,0.5,-0.785).normalized()
+    camera.look_at(sun,Vector3.UP)
+    var visible := MeshInstance3D.new()
+    var quad := QuadMesh.new()
+    quad.size = Vector2(2,2)
+    var material := ShaderMaterial.new()
+    material.shader = VISUAL
+    material.set_shader_parameter("sun_direction",sun)
+    quad.material = material
+    visible.mesh = quad
+    visible.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    visible.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+    visible.extra_cull_margin = 2000.0
+    fixture.add_child(visible)
+    var first: Image = await _frame()
+    if first==null or first.is_empty():
+        push_error("Sky fixture produced no image")
+        quit(1)
+        return
+    var width := first.get_width()
+    var height := first.get_height()
+    var center := Vector2i(width/2,height/2)
+    var sunlight := _luminance(first.get_pixelv(center))
+    var beside := _luminance(first.get_pixel(center.x+maxi(8,width/12),center.y))
+    check(sunlight>beside+0.035,"Visible sun not brighter than surrounding sky")
+    material.set_shader_parameter("cloud_phase",Vector2(1.3,0.6))
+    var shifted: Image = await _frame()
+    if shifted==null or shifted.is_empty():
+        push_error("Shifted cloud frame missing")
+        quit(1)
+        return
+    var changes := 0
+    for y in range(1,6):
+        for x in range(1,9):
+            var point := Vector2i(int(float(width)*x/9.0),int(float(height)*y/6.0))
+            if absf(_luminance(first.get_pixelv(point))-_luminance(shifted.get_pixelv(point)))>0.012:
+                changes += 1
+    check(changes>=5,"Visible cloud phase did not change the rendered sky")
+    var foreground := MeshInstance3D.new()
+    var box := BoxMesh.new()
+    box.size = Vector3.ONE*0.8
+    var front_material := StandardMaterial3D.new()
+    front_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    front_material.albedo_color = Color(0.75,0.06,0.04)
+    box.material = front_material
+    foreground.mesh = box
+    fixture.add_child(foreground)
+    foreground.position = sun*3.0
+    var occluded: Image = await _frame()
+    if occluded==null or occluded.is_empty():
+        push_error("Occlusion frame missing")
+        quit(1)
+        return
+    var pixel := occluded.get_pixelv(center)
+    check(pixel.r>pixel.g+0.25 and pixel.r>pixel.b+0.25,"Far-depth sky overwrote foreground geometry")
+    var output := OS.get_environment("ASHFALL_SCREENSHOT_DIR")
+    if not output.is_empty():
+        check(first.save_png(output.path_join("sky-fixture.png"))==OK,"Could not save sky fixture image")
+        check(occluded.save_png(output.path_join("sky-occlusion.png"))==OK,"Could not save occlusion image")
+    print("ASHFALL_SKY_PROBE: sun=",sunlight," surrounding=",beside," changed_samples=",changes)
+    for failure in failures:
+        push_error(failure)
+    if failures.is_empty():
+        print("ASHFALL_SKY_PROBE: PASS")
+    fixture.queue_free()
+    first = null
+    shifted = null
+    occluded = null
+    static_material = null
+    sky = null
+    environment = null
+    material = null
+    quad = null
+    box = null
+    front_material = null
+    await process_frame
+    call_deferred("quit",0 if failures.is_empty() else 1)

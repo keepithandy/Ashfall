@@ -11,6 +11,8 @@ void vertex() {
 }
 // Slowly drifting layered stratocumulus and a sun aligned with the scene's directional light.
 uniform float cloud_speed : hint_range(0.0,0.04) = 0.0035;
+// Authored weather phase; default preserves the original cloud pattern.
+uniform vec2 cloud_phase = vec2(0.0);
 float hash2(vec2 p) {
     return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
@@ -32,7 +34,7 @@ void fragment() {
     vec3 top = vec3(0.39,0.53,0.65);
     vec3 base = mix(horizon,top,pow(h,0.45));
     vec2 uv = d.xz / max(d.y+0.18,0.18);
-    vec2 drift = vec2(0.92,0.39)*TIME*cloud_speed;
+    vec2 drift = vec2(0.92,0.39)*TIME*cloud_speed+cloud_phase;
     float broad = cloud_noise((uv-drift)*2.8+vec2(7.1,19.3));
     float fine = cloud_noise((uv-drift*1.18)*5.4+vec2(14.0,3.0));
     float clouds = smoothstep(0.25,0.70,broad*0.82+fine*0.18);

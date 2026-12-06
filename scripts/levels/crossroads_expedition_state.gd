@@ -1,6 +1,7 @@
 extends RefCounted
 ## Single-expedition ledger. Integer grams avoid float boundary errors.
 ## The progression ledger settles recovery separately before this run closes.
+const LOOT = preload("res://scripts/levels/crossroads_loot.gd")
 const CAPACITY_G := 8000
 const OBJECTIVE := "service_records"
 const ITEMS := {
@@ -113,6 +114,16 @@ const SOURCES := {
     "equipment_stock":{"wire_coil":2,"bandage":1},
     "utility_records":{"service_records":1}
 }
+# Physical legacy stock retains its existing visual models and onboarding supply.
+# Additional contextual stock is shown in the searchable inventory panel.
+const SOURCE_KINDS := {
+    "store_counter":"general_supply",
+    "store_stock":"general_supply",
+    "depot_stock":"outdoor_storage",
+    "workshop_tools":"toolbox",
+    "equipment_stock":"utility_cabinet"
+}
+const LEGACY_IDS := ["food_tin","water","bandage","tool_kit","spare_parts","seed_sack","wire_coil","service_records"]
 enum Phase { READY, ACTIVE, EXTRACTED, ABANDONED }
 var phase := Phase.READY
 var pack: Dictionary = {}
@@ -136,6 +147,17 @@ func begin(stock_seed: int=0) -> bool:
     run_number += 1
     phase = Phase.ACTIVE
     last_message = "Expedition started. Recover the sealed service records."
+    return true
+
+func begin_live(expedition_seed: int, first_run: bool = false) -> bool:
+    # begin rejects an active run before either the stock or pack is changed.
+    if not begin(0 if first_run else expedition_seed):
+        return false
+    for source in SOURCE_KINDS:
+        var extra := LOOT.generate(expedition_seed,str(source),str(SOURCE_KINDS[source]),ITEMS,LEGACY_IDS)
+        var stock: Dictionary = remaining[source]
+        for id in extra:
+            stock[id] = int(extra[id])
     return true
 
 func weight_g() -> int:

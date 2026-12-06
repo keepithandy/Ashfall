@@ -1,7 +1,6 @@
 extends RefCounted
-## Candidate generator. Independent of geometry; the expedition ledger must
-## adopt generated stock and corresponding physical presentation together.
-const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
+## Contextual stock generation independent of scene geometry.
+## The caller owns the resulting dictionary for the full expedition.
 const RARITIES := ["Common","Uncommon","Rare","Very Rare","Exceptional"]
 const WEIGHTS := [60,25,10,4,1]
 # [eligible categories, min draws, max draws, empty percentage]
@@ -20,7 +19,7 @@ const TABLES := {
     "emergency_supply":[["food","medical","utility","rare"],2,4,5]
 }
 
-static func generate(expedition_seed: int, container_id: String, kind: String) -> Dictionary:
+static func generate(expedition_seed: int, container_id: String, kind: String, catalog: Dictionary, excluded: Array = []) -> Dictionary:
     if container_id.is_empty() or not TABLES.has(kind):
         return {}
     var spec: Array = TABLES[kind]
@@ -28,14 +27,14 @@ static func generate(expedition_seed: int, container_id: String, kind: String) -
     random.seed = hash([expedition_seed,container_id,kind])
     if random.randi_range(1,100)<=int(spec[3]):
         return {}
-    var ids: Array = STATE.ITEMS.keys()
+    var ids: Array = catalog.keys()
     ids.sort()
     var stock: Dictionary = {}
     for draw in range(random.randi_range(int(spec[1]),int(spec[2]))):
         var buckets: Array = [[],[],[],[],[]]
         for id in ids:
-            var item: Dictionary = STATE.ITEMS[id]
-            if id==STATE.OBJECTIVE or not item["category"] in spec[0]:
+            var item: Dictionary = catalog[id]
+            if id in excluded or item["category"]=="objective" or not (item["category"] in spec[0]):
                 continue
             if int(stock.get(id,0))>=int(item["stack_limit"]):
                 continue
@@ -56,7 +55,7 @@ static func generate(expedition_seed: int, container_id: String, kind: String) -
             if roll>0:
                 continue
             var id: String = str(buckets[rank][random.randi_range(0,buckets[rank].size()-1)])
-            var room := int(STATE.ITEMS[id]["stack_limit"])-int(stock.get(id,0))
+            var room := int(catalog[id]["stack_limit"])-int(stock.get(id,0))
             stock[id] = int(stock.get(id,0))+random.randi_range(1,mini(room,2))
             break
     return stock

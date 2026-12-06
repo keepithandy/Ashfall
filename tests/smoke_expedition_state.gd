@@ -105,11 +105,11 @@ func _run() -> void:
         if id!=STATE.OBJECTIVE:
             check(ECONOMY.SELL.has(id) and int(ECONOMY.SELL[id])==int(item["trade_value"]),"Trade definition mismatch "+str(id))
     for kind in LOOT.TABLES:
-        var first := LOOT.generate(101,"fixture",str(kind))
-        check(first==LOOT.generate(101,"fixture",str(kind)),"Same seed changed stock")
+        var first := LOOT.generate(101,"fixture",str(kind),STATE.ITEMS)
+        check(first==LOOT.generate(101,"fixture",str(kind),STATE.ITEMS),"Same seed changed stock")
         var varied := false
         for seed_value in range(102,132):
-            var stock := LOOT.generate(seed_value,"fixture",str(kind))
+            var stock := LOOT.generate(seed_value,"fixture",str(kind),STATE.ITEMS)
             if stock!=first:
                 varied = true
             for id in stock:
@@ -117,6 +117,24 @@ func _run() -> void:
                 check(id!=STATE.OBJECTIVE and item["category"] in LOOT.TABLES[kind][0],"Ineligible generated item")
                 check(int(stock[id])>0 and int(stock[id])<=int(item["stack_limit"]),"Generated quantity outside limit")
         check(varied,"Different seeds did not vary "+str(kind))
+    var live_a := STATE.new()
+    var live_b := STATE.new()
+    check(live_a.begin_live(73939,true) and live_b.begin_live(73939,true),"Live seeded ledger failed")
+    check(live_a.remaining==live_b.remaining,"Live stock not deterministic")
+    check(live_a.remaining["utility_records"]=={STATE.OBJECTIVE:1},"Mission case was randomized")
+    var found := false
+    for source in STATE.SOURCE_KINDS:
+        for id in live_a.remaining[source].keys():
+            if id in STATE.LEGACY_IDS:
+                continue
+            found = true
+            var count := int(live_a.remaining[source][id])
+            check(live_a.inspect(source) and live_a.take(source,str(id)),"Generated item cannot be collected")
+            check(live_a.inspect(source) and int(live_a.remaining[source].get(id,0))==count-1,"Reopening regenerated stock")
+            var after := live_a.remaining.duplicate(true)
+            check(not live_a.begin_live(98765) and live_a.remaining==after,"Active run regenerated stock")
+            check(live_a.discard(str(id)),"Generated item cannot be discarded")
+    check(found,"No contextual loot in live seed fixture")
     variant_a = null
     variant_b = null
     print("ASHFALL_EXPEDITION_LEDGER: ",checks-failures.size(),"/",checks," passed; stock=",units," mass_g=",grams," capacity_g=",STATE.CAPACITY_G)

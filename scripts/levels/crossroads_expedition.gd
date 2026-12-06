@@ -640,10 +640,10 @@ func _accept() -> void:
         ledger.last_message = profile.message
         _render_panel()
         return
-    # First run preserves the authored onboarding stock; later runs vary
-    # optional quantities using the persisted expedition number.
+    # Durable run number seeds contextual loot once. Preserve modeled
+    # onboarding supplies on the first expedition; never reroll on opening.
     var run_number: int = int(profile.data["started"])
-    if ledger.begin(0 if run_number==1 else run_number*73939):
+    if ledger.begin_live(run_number*73939,run_number==1):
         ledger.pack = selected_loadout.duplicate(true)
         selected_loadout.clear()
         condition.reset()

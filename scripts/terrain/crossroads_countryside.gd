@@ -3,6 +3,7 @@ extends Node3D
 ## Crossroads outer farm belt, not a new level or new art kit.
 ## Four touching coarse collision-matched fields extend the authored 2m
 ## settlement: no distant see-through cliffs and no fake road-end void.
+const LIVING_TREES = preload("res://scripts/levels/crossroads_living_trees.gd")
 const VEGETATION_STYLE = preload("res://scripts/levels/crossroads_vegetation_style.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const EARTH_SURFACE = preload("res://assets/materials/crossroads_living_earth.tres")
@@ -103,6 +104,8 @@ func _tree_belt(parent: Node3D) -> void:
     var rng := RandomNumberGenerator.new()
     rng.seed = 23877
     distant_trees = 0
+    var pine_crown := LIVING_TREES.crown("pine",true)
+    var broadleaf_crown := LIVING_TREES.crown("broadleaf",true)
     for i in range(125):
         # Long staggered belts outside individual village fences. Avoid
         # blocking the main-road vanishing point to the north and south.
@@ -117,13 +120,17 @@ func _tree_belt(parent: Node3D) -> void:
             at_z = (-1.0 if i % 2 == 0 else 1.0) * rng.randf_range(252.0, 590.0)
         if absf(at_x) < 24.0:
             continue
-        var packed := BARE if i % 11 == 0 else PINE
+        var dead := i%37==0
+        var deciduous := not dead and i%3!=0
+        var packed := BARE if dead or deciduous else PINE
         var tree := packed.instantiate() as Node3D
         tree.name = "FarTree%03d" % i
         tree.position = Vector3(at_x, land.surface_height_at(at_x, at_z), at_z)
         tree.rotation.y = rng.randf_range(-PI, PI)
         var s := rng.randf_range(0.85, 1.42)
         tree.scale = Vector3.ONE * s
+        if not dead:
+            LIVING_TREES.dress_tree(tree,broadleaf_crown if deciduous else pine_crown)
         VEGETATION_STYLE.apply(tree)
         forest.add_child(tree)
         if tree is CollisionObject3D:

@@ -8,6 +8,7 @@ extends Node3D
 ##
 ## Instances are partitioned by 170m grid cell and source mesh/material:
 ## a handful of draws per cell instead of thousands of costly StaticBody3Ds.
+const LIVING_TREES = preload("res://scripts/levels/crossroads_living_trees.gd")
 const VEGETATION_STYLE = preload("res://scripts/levels/crossroads_vegetation_style.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const PINE = preload("res://scenes/nature/forest_pine.tscn")
@@ -20,7 +21,7 @@ const SOIL = preload("res://assets/materials/forest_ground_05/albedo.jpg")
 const CELL := 170.0
 
 const SOURCES := {
-    "Pine": PINE, "Bare": BARE, "Shrub": SHRUB,
+    "Pine": PINE, "Broadleaf": BARE, "Shrub": SHRUB,
     "Bramble": BRAMBLE, "Grass": GRASS
 }
 
@@ -148,7 +149,7 @@ func _plant(kind: String, pos: Vector2, size: float = 1.0, ignore_road: bool = f
     )
     var position := Vector3(pos.x, _ground(pos.x, pos.y) - 0.035, pos.y)
     items.append(Transform3D(Basis(Vector3.UP, angle).scaled(scale_vec), position))
-    if kind == "Pine" or kind == "Bare":
+    if kind == "Pine" or kind == "Broadleaf":
         planted_trees += 1
     else:
         planted_scrub += 1
@@ -172,7 +173,7 @@ func _shelterbelts() -> void:
                 var t := clampf((float(k) + rng.randf_range(-0.21, 0.21)) / float(count), 0.0, 1.0)
                 var point := a.lerp(b, t) + across * (float(row) - float(rows - 1) * 0.5) * 3.8
                 point += Vector2(rng.randf_range(-1.45, 1.45), rng.randf_range(-1.45, 1.45))
-                var kind := "Bare" if (k + 2 * row + belts_authored) % 11 == 0 else "Pine"
+                var kind := "Pine" if (k + 2 * row + belts_authored)%3==0 else "Broadleaf"
                 _plant(kind, point, rng.randf_range(1.35, 2.00))
                 if (k + row) % 4 == 0:
                     _plant("Shrub", point + across * rng.randf_range(3.0, 6.3), rng.randf_range(1.1, 1.75))
@@ -194,10 +195,10 @@ func _small_woodlands() -> void:
             var angle := rng.randf_range(-PI, PI)
             var r := sqrt(rng.randf()) * (34.0 if index < 4 else 26.0)
             var point := center + Vector2(cos(angle), sin(angle)) * r
-            var kind := "Pine" if (j + index) % 9 != 0 else "Bare"
+            var kind := "Pine" if (j + index)%3==0 else "Broadleaf"
             _plant(kind, point, rng.randf_range(1.05, 1.75))
             if j % 7 == 0:
-                _plant("Bramble", point + Vector2(1.5, -1.9), rng.randf_range(0.8, 1.25))
+                _plant("Shrub", point + Vector2(1.5, -1.9), rng.randf_range(0.8, 1.25))
         planted_groves += 1
 
 
@@ -244,7 +245,7 @@ func _road_edges() -> void:
             var offset := side * rng.randf_range(11.5, 23.5)
             var pos := Vector2(x + offset, z)
             if j % 12 == 0:
-                _plant("Bare", pos + Vector2(side * 4.0, 0.0), rng.randf_range(1.05, 1.5))
+                _plant("Broadleaf", pos + Vector2(side * 4.0, 0.0), rng.randf_range(1.05, 1.5))
             elif j % 4 == 0:
                 _plant("Shrub", pos, rng.randf_range(0.7, 1.2))
             else:
@@ -307,6 +308,15 @@ func _build_batches(parent: Node3D) -> void:
             push_error("Crossroads missing existing vegetation: " + str(kind))
             continue
         prototypes_used += 1
+        # Full distant silhouettes are one shared mesh, including the trunk.
+        # Do not send the original high-detail twig meshes to horizon batches.
+        if str(kind) in ["Pine","Broadleaf","Shrub"]:
+            for child in sample.get_children():
+                child.free()
+            var visual := MeshInstance3D.new()
+            var species := "pine" if kind=="Pine" else ("broadleaf" if kind=="Broadleaf" else "shrub")
+            visual.mesh = LIVING_TREES.crown(species,true,kind!="Shrub")
+            sample.add_child(visual)
         var meshes: Array = sample.find_children("*", "MeshInstance3D", true, false)
         var group := Node3D.new()
         group.name = str(kind) + "ShelterbeltBatches"

@@ -36,17 +36,19 @@ void fragment() {
     float rows_amount = 0.09;
     if (plot_type == 1) {
         // Weathered cut-stubble: understated straw rather than yellow grass.
-        tint = vec3(0.76, 0.72, 0.48);
+        tint = vec3(0.64, 0.62, 0.44);
         rows_amount = 0.075;
     } else if (plot_type == 2) {
         // Fallow field that has begun to green at the edges.
-        tint = vec3(0.43, 0.49, 0.33);
+        tint = vec3(0.46, 0.51, 0.35);
         rows_amount = 0.038;
     }
     float variation = mix(0.87, 1.10, broad) *
                       mix(0.94, 1.035, sparse_stalk) *
                       mix(1.0 - rows_amount, 1.0 + rows_amount, rill);
-    ALBEDO = clamp(mix(photographic_soil*tint, tint*0.45, 0.32) * variation, vec3(0.045), vec3(0.72));
+    // Fallow and cut fields retain living ground cover, not a burnt brown sheet.
+    float soil_weight = plot_type == 0 ? 0.68 : 0.30;
+    ALBEDO = clamp(mix(tint*0.60, photographic_soil*tint, soil_weight) * variation, vec3(0.045), vec3(0.72));
     ROUGHNESS = 0.97;
     METALLIC = 0.0;
     SPECULAR = 0.16;

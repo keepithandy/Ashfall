@@ -1,6 +1,7 @@
 @tool
 extends Node3D
 ## Scene composition only: existing assets, terrain-matched routes and seeded vegetation.
+const LIVING_TREES = preload("res://scripts/levels/crossroads_living_trees.gd")
 const VEGETATION_STYLE = preload("res://scripts/levels/crossroads_vegetation_style.gd")
 const DESTINATIONS = preload("res://scripts/levels/crossroads_destinations.gd")
 const SERVICES = preload("res://scripts/levels/crossroads_village_services.gd")
@@ -21,6 +22,9 @@ const BATCH_SOURCES := {
 var land = PROFILE.new()
 var rng := RandomNumberGenerator.new()
 var trees_placed := 0
+var living_pines := 0
+var living_broadleaf := 0
+var bare_trees := 0
 var vegetation_placed := 0
 var route_meshes := 0
 var shoulder_meshes := 0
@@ -170,18 +174,30 @@ func _build_nature() -> void:
     var trees := Node3D.new()
     trees.name = "TreeStands"
     $LocalNature.add_child(trees)
-    for i in range(180):
+    var pine_crown := LIVING_TREES.crown("pine")
+    var broadleaf_crown := LIVING_TREES.crown("broadleaf")
+    for i in range(232):
         var side := -1.0 if i % 2 == 0 else 1.0
         var x := side * rng.randf_range(52.0, 153.0)
         var z := rng.randf_range(-194.0, 194.0)
         if not _clear(x, z, 2.5):
             continue
-        var packed: PackedScene = BARE if i % 12 == 0 else PINE
+        var dead := i%29==0
+        var deciduous := not dead and i%3!=0
+        var packed: PackedScene = BARE if dead or deciduous else PINE
         var tree := packed.instantiate() as Node3D
         tree.name = "WoodlandTree%03d" % i
         tree.position = Vector3(x, _ground(x, z), z)
         tree.rotation.y = rng.randf_range(-PI, PI)
-        tree.scale = Vector3.ONE * rng.randf_range(0.75, 1.20)
+        tree.scale = Vector3.ONE * rng.randf_range(0.85, 1.35)
+        if not dead:
+            LIVING_TREES.dress_tree(tree,broadleaf_crown if deciduous else pine_crown)
+            if deciduous:
+                living_broadleaf += 1
+            else:
+                living_pines += 1
+        else:
+            bare_trees += 1
         VEGETATION_STYLE.apply(tree)
         trees.add_child(tree)
         trees_placed += 1
@@ -199,7 +215,7 @@ func _build_nature() -> void:
         elif i % 7 == 0:
             kind = "Fern"
         elif i % 17 == 0:
-            kind = "Bramble"
+            kind = "Shrub"
         elif i % 3 == 0:
             kind = "Shrub"
         var cell := Vector2i(floori(x / 55.0), floori(z / 55.0))
@@ -218,6 +234,13 @@ func _create_batches() -> void:
     $LocalNature.add_child(parent)
     for kind in BATCH_SOURCES.keys():
         var sample := (BATCH_SOURCES[kind] as PackedScene).instantiate() as Node3D
+        if kind=="Shrub":
+            # A single dense living bush mesh replaces sparse woody scrub.
+            for child in sample.get_children():
+                child.free()
+            var bush := MeshInstance3D.new()
+            bush.mesh = LIVING_TREES.crown("shrub")
+            sample.add_child(bush)
         var sources := sample.find_children("*", "MeshInstance3D", true, false)
         if sample is MeshInstance3D:
             sources.push_front(sample)

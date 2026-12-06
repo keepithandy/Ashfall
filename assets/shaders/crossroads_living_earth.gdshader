@@ -14,7 +14,7 @@ uniform sampler2D concrete_roughness : filter_linear_mipmap, repeat_enable;
 
 uniform vec3 dry_soil_tint : source_color = vec3(0.62, 0.59, 0.51);
 uniform vec3 roadside_mud_tint : source_color = vec3(0.50, 0.46, 0.39);
-uniform vec3 dead_grass_tint : source_color = vec3(0.31, 0.35, 0.24);
+uniform vec3 dead_grass_tint : source_color = vec3(0.39, 0.43, 0.30);
 uniform float soil_tile_scale : hint_range(0.03, 1.0) = 0.33;
 uniform float grit_tile_scale : hint_range(0.03, 1.0) = 0.27;
 uniform float normal_strength : hint_range(0.0, 2.0) = 0.58;
@@ -52,9 +52,9 @@ void fragment() {
     float local = ground_noise(ground * 0.17);
     float speckle = ground_noise(ground * 0.82 + vec2(9.0, 21.0));
     float patch = clamp(broad * 0.68 + local * 0.32, 0.0, 1.0);
-    float vegetation = smoothstep(0.23, 0.69, patch);
+    float vegetation = smoothstep(0.12, 0.53, patch);
     float roadside_axis = sin(ground.y * 0.015) * 2.8;
-    float near_road = 1.0 - smoothstep(4.0, 14.0, abs(ground.x - roadside_axis));
+    float near_road = 1.0 - smoothstep(3.8, 8.5, abs(ground.x - roadside_axis));
     vegetation *= (1.0 - near_road * 0.68);
 
     vec3 forest = texture(forest_albedo, soil_uv).rgb;
@@ -66,13 +66,13 @@ void fragment() {
     float grain = dot(forest, vec3(0.2126,0.7152,0.0722));
     // Muted olive meadow with visible photographic grain and dry litter.
     // Keep green close to red; avoid a bright synthetic grass carpet.
-    vec3 grass = dead_grass_tint * mix(0.48,0.90,clamp(grain*2.0,0.0,1.0));
-    grass = mix(grass, forest * dry_soil_tint, 0.28 + 0.12 * local);
+    vec3 grass = dead_grass_tint * mix(0.67,1.02,clamp(grain*2.0,0.0,1.0));
+    grass = mix(grass, forest * dry_soil_tint, 0.10 + 0.08 * local);
     vec3 soil = mix(forest * dry_soil_tint, dry_soil_tint*0.48, 0.24);
     vec3 earth = mix(soil,grass,vegetation);
     vec3 mud = mix(compacted * roadside_mud_tint,
                    forest * dry_soil_tint * 0.79, 0.48);
-    float gritty = clamp(near_road * 0.50 + (1.0 - vegetation) * 0.10, 0.0, 0.72);
+    float gritty = clamp(near_road * 0.50 + (1.0 - vegetation) * 0.06, 0.0, 0.72);
     vec3 color = mix(earth, mud, gritty);
     color *= mix(0.88, 1.07, speckle);
     float damp = wetness * smoothstep(0.55, 0.78, local);
@@ -86,5 +86,5 @@ void fragment() {
                           texture(concrete_roughness, grit_uv).r, gritty) *
                       (1.0 - damp * 0.25), 0.58, 1.0);
     METALLIC = 0.0;
-    SPECULAR = 0.19;
+    SPECULAR = 0.10;
 }

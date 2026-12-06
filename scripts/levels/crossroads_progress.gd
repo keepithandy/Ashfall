@@ -3,7 +3,8 @@ extends RefCounted
 ## forfeited on process exit; a completed recovery is committed before UI
 ## acknowledgement. Two checked snapshots protect the previous valid save.
 const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
-const VERSION := 1
+const ECONOMY = preload("res://scripts/levels/crossroads_economy.gd")
+const VERSION := 2
 const MAX_COUNT := 100000
 const MAX_RUNS := 1000000
 var data: Dictionary = {}
@@ -14,7 +15,7 @@ var usable := false
 var message := ""
 
 func _empty() -> Dictionary:
-    return {"version":VERSION,"revision":0,"started":0,"completed":0,"abandoned":0,"active":false,"stash":{},"last_report":{},"last_run":0}
+    return {"version":VERSION,"revision":0,"started":0,"completed":0,"abandoned":0,"active":false,"stash":{},"last_report":{},"last_run":0,"credits":0,"market_transactions":0,"upgrades":{},"last_reward":0}
 
 func _integer(value: Variant,low: int,high: int) -> bool:
     if not (value is int or value is float):
@@ -46,7 +47,7 @@ func _valid(value: Variant) -> bool:
     for key in ["version","revision","started","completed","abandoned","active","stash","last_report","last_run"]:
         if not d.has(key):
             return false
-    if not _integer(d["version"],VERSION,VERSION) or not _integer(d["revision"],0,MAX_RUNS*2):
+    if not _integer(d["version"],1,VERSION) or not _integer(d["revision"],0,MAX_RUNS*2+ECONOMY.MAX_TRANSACTIONS):
         return false
     for key in ["started","completed","abandoned","last_run"]:
         if not _integer(d[key],0,MAX_RUNS):
@@ -55,7 +56,24 @@ func _valid(value: Variant) -> bool:
         return false
     if int(d["started"])!=int(d["completed"])+int(d["abandoned"])+(1 if d["active"] else 0):
         return false
-    if int(d["revision"])!=int(d["started"])+int(d["completed"])+int(d["abandoned"]):
+    var transactions := 0
+    if int(d["version"])==VERSION:
+        for key in ["credits","market_transactions","upgrades","last_reward"]:
+            if not d.has(key):
+                return false
+        if not _integer(d["credits"],0,ECONOMY.MAX_CREDITS) or not _integer(d["market_transactions"],0,ECONOMY.MAX_TRANSACTIONS) or not _integer(d["last_reward"],0,ECONOMY.REWARD) or not d["upgrades"] is Dictionary:
+            return false
+        if int(d["last_reward"]) not in [0,ECONOMY.REWARD] or (int(d["completed"])==0 and int(d["last_reward"])!=0):
+            return false
+        for id in d["upgrades"]:
+            if not ECONOMY.UPGRADES.has(id) or not d["upgrades"][id] is bool or not bool(d["upgrades"][id]):
+                return false
+        transactions = int(d["market_transactions"])
+    else:
+        for key in ["credits","market_transactions","upgrades","last_reward"]:
+            if d.has(key):
+                return false
+    if int(d["revision"])!=int(d["started"])+int(d["completed"])+int(d["abandoned"])+transactions:
         return false
     if not _valid_items(d["stash"],false) or not _valid_items(d["last_report"],true):
         return false
@@ -93,7 +111,15 @@ func _read(path: String) -> Dictionary:
     # JSON numbers may deserialize as floats. Canonicalize validated counters
     # so equality and stale-writer detection use exactly one representation.
     var normalized: Dictionary = candidate
-    for key in ["version","revision","started","completed","abandoned","last_run"]:
+    # Read old snapshots without rewriting them. The first successful
+    # transaction writes a v2 inactive slot; no retroactive reward grant.
+    if int(normalized["version"])==1:
+        normalized["version"] = VERSION
+        normalized["credits"] = 0
+        normalized["market_transactions"] = 0
+        normalized["upgrades"] = {}
+        normalized["last_reward"] = 0
+    for key in ["version","revision","started","completed","abandoned","last_run","credits","market_transactions","last_reward"]:
         normalized[key] = int(normalized[key])
     for field in ["stash","last_report"]:
         var counts: Dictionary = normalized[field]
@@ -222,6 +248,8 @@ func settle(items: Dictionary) -> bool:
     next["completed"] = int(next["completed"])+1
     next["last_report"] = items.duplicate(true)
     next["last_run"] = int(next["started"])
+    next["credits"] = int(next["credits"])+ECONOMY.REWARD
+    next["last_reward"] = ECONOMY.REWARD
     return _commit(next)
 
 func abandon_active() -> bool:
@@ -230,4 +258,38 @@ func abandon_active() -> bool:
     var next := data.duplicate(true)
     next["active"] = false
     next["abandoned"] = int(next["abandoned"])+1
+    return _commit(next)
+
+func market(action: String,id: String) -> bool:
+    if not usable or bool(data.get("active",true)):
+        message = "Safehouse transactions are unavailable during an expedition."
+        return false
+    var next := data.duplicate(true)
+    var stash: Dictionary = next["stash"]
+    var credits := int(next["credits"])
+    match action:
+        "buy":
+            if not ECONOMY.BUY.has(id) or credits<int(ECONOMY.BUY[id]) or int(stash.get(id,0))>=MAX_COUNT:
+                message = "Purchase unavailable."
+                return false
+            next["credits"] = credits-int(ECONOMY.BUY[id])
+            stash[id] = int(stash.get(id,0))+1
+        "sell":
+            if not ECONOMY.SELL.has(id) or int(stash.get(id,0))<=0:
+                message = "No stored item to sell."
+                return false
+            next["credits"] = credits+int(ECONOMY.SELL[id])
+            stash[id] = int(stash[id])-1
+            if int(stash[id])==0:
+                stash.erase(id)
+        "upgrade":
+            if not ECONOMY.UPGRADES.has(id) or next["upgrades"].has(id) or credits<int(ECONOMY.UPGRADES[id]["cost"]):
+                message = "Upgrade unavailable."
+                return false
+            next["credits"] = credits-int(ECONOMY.UPGRADES[id]["cost"])
+            next["upgrades"][id] = true
+        _:
+            message = "Unknown safehouse transaction."
+            return false
+    next["market_transactions"] = int(next["market_transactions"])+1
     return _commit(next)

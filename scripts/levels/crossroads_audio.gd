@@ -112,6 +112,12 @@ func _location(p: Vector3) -> void:
                 if absf(point.x)<size.x*0.5-0.15 and absf(point.z)<size.y*0.5-0.15 and point.y>=-0.12 and point.y<2.1:
                     inside = true
                     break
+    if not inside:
+        var safehouse := get_node_or_null("../FieldExpedition/ExpeditionProps/SouthRoadSafehouse") as Node3D
+        if safehouse!=null:
+            var local := safehouse.to_local(p)
+            var size: Vector2 = safehouse.get_meta("interior_size")
+            inside = absf(local.x)<size.x*0.5-0.15 and absf(local.z)<size.y*0.5-0.15 and local.y>=-0.12 and local.y<2.5
     if inside != was_inside:
         indoor_transitions += 1
     var on_road: bool = land.distance_to_line(Vector2(p.x,p.z),PROFILE.MAIN_ROAD)<PROFILE.MAIN_WIDTH*0.5

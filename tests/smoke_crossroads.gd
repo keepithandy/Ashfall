@@ -158,6 +158,7 @@ func _run() -> void:
     print("CROSSROADS_STAGE: expedition interaction checks")
     _check_options(level,player)
     await _inspect_expedition(level,player)
+    await _inspect_safehouse(level,player)
     await _inspect_threat_integration(level,player)
     await _inspect_continuous_extraction(level,player)
     print("CROSSROADS_STAGE: threat integration checked")
@@ -1066,3 +1067,43 @@ func _inspect_continuous_extraction(level: Node3D,player: CharacterBody3D) -> vo
     if ledger.phase==EXPEDITION_STATE.Phase.ACTIVE:
         player.reset_arrival()
     camera.rotation = Vector3.ZERO
+
+func _inspect_safehouse(level: Node3D,player: CharacterBody3D) -> void:
+    var controller := level.get_node("FieldExpedition")
+    var store = controller.get("profile")
+    var props = controller.get("props")
+    var hub := props.safehouse as Node3D
+    require(hub!=null and hub.has_node("RecoveryDesk") and hub.has_node("RampCollision"),"Safehouse physical fixtures missing")
+    if hub==null:
+        return
+    var desk := hub.get_node("RecoveryDesk") as StaticBody3D
+    var outside := hub.to_global(Vector3(0,0,4.9))
+    var inside := hub.to_global(Vector3(0,0,0.35))
+    player.reset_arrival()
+    await _settle(24)
+    if not await _walk_to(player,Vector2(outside.x,outside.z),"Safehouse outside approach",550):
+        return
+    if not await _walk_to(player,Vector2(inside.x,inside.z),"Safehouse indoor approach",550):
+        return
+    require(player.is_on_floor() and bool(level.get_node("EnvironmentalAudio").get("inside")),"Safehouse ground or indoor audio missing")
+    var camera := player.get_node("Head/Camera3D") as Camera3D
+    camera.look_at(desk.to_global(Vector3(0,1.24,-0.20)))
+    await _settle(2)
+    if await _request_expedition(controller,"safehouse_desk"):
+        require(str(controller.get("open_view"))=="safehouse","Safehouse panel unavailable")
+        var before := int(store.data["credits"])
+        var stock_before: int = int(store.data["stash"].get("water",0))
+        controller.call("_show_market")
+        controller.call("_market","buy","water")
+        require(int(store.data["credits"])==before-22 and int(store.data["stash"].get("water",0))==stock_before+1,"Safehouse purchase did not settle")
+        controller.call("_market","sell","water")
+        require(int(store.data["credits"])==before-12 and int(store.data["stash"].get("water",0))==stock_before,"Safehouse sale did not settle")
+        controller.call("_show_safehouse")
+        controller.call("_show_upgrades")
+        require(str(controller.get("open_view"))=="upgrades","Upgrade interface unavailable")
+        await _capture("safehouse-upgrades")
+        controller.call("_close")
+    require(await _walk_to(player,Vector2(outside.x,outside.z),"Safehouse exit",550),"Safehouse exit blocked")
+    player.reset_arrival()
+    camera.rotation = Vector3.ZERO
+    print("CROSSROADS_SAFEHOUSE_WALKTHROUGH: credits=",store.data["credits"])

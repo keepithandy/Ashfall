@@ -2,6 +2,7 @@
 extends Node3D
 ## Recently abandoned everyday rural life. Low foliage is decorative.
 ## Sheds use real solid walls and an open entrance; preserve existing routes.
+const SAFEHOUSE = preload("res://scripts/levels/crossroads_safehouse.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const TREES = preload("res://scripts/levels/crossroads_living_trees.gd")
 const VEHICLES = preload("res://scripts/levels/crossroads_vehicles.gd")
@@ -38,6 +39,8 @@ var paint: StandardMaterial3D
 var cement: StandardMaterial3D
 
 static func blocks_planting(at: Vector2,margin: float=0.0) -> bool:
+    if SAFEHOUSE.blocks_planting(at,margin):
+        return true
     # Potting station outside the benchmark cultivated strips.
     if at.distance_to(Vector2(-36.85,151.75))<0.83+margin:
         return true

@@ -24,7 +24,7 @@
 ---
 
 > [!IMPORTANT]
-> **Development build — December 5, 2026.** Crossroads is an internal playable solo extraction-horror prototype. Operation 01 includes a field briefing, searchable supply cases, weighted inventory, survival condition, a sound-sensitive hostile, timed extraction, durable recovery stash and failure/loss rules. Player weapons and co-op are not implemented. Full acceptance of current main, a continuous unaided Windows playtest and a standalone export remain outstanding. Environment polish continues alongside gameplay, not in place of it.
+> **Development build — December 5, 2026.** Crossroads is an internal playable solo extraction-horror prototype. Operation 01 includes a field briefing, searchable supply cases, weighted inventory, survival condition, a sound-sensitive hostile, timed extraction, durable recovery stash, safehouse trade and permanent equipment upgrades, and failure/loss rules. Player weapons and co-op are not implemented. Full acceptance of current main, a continuous unaided Windows playtest and a standalone export remain outstanding. Environment polish continues alongside gameplay, not in place of it.
 
 ## 01 · The Game
 
@@ -213,7 +213,7 @@ Quiet households     2  ██       16.7%
 | Environmental audio | 🟡 Candidate | Install pack and conduct listening walkthrough |
 | Windows startup and performance | 🟡 Open gate | Clean-launch and measured PC acceptance |
 | First extraction mission | 🟡 Implemented | Operation 01 extraction and failure tests passed on 04137b2; continuous Windows mission remains open |
-| Inventory, loot and persistence | 🟡 Implemented | Weighted pack, eight item types, stash, loadout and two-slot save; latest acceptance pending |
+| Inventory, loot and persistence | 🟡 Implemented | Weighted pack, eight item types, stash, loadout, safehouse credits, trade and two upgrades; latest acceptance pending |
 | Threat and horror | 🟡 Implemented | One hearing/sight hostile, chase, damage and death; no player combat |
 | Co-op | ⚪ Deferred | Only after solo progression is stable |
 
@@ -356,7 +356,7 @@ flowchart LR
 
 ### Immediate production focus
 
-The active milestone is a complete, understandable, repeatable Operation 01. Prioritize mission onboarding, continuous physical route testing, threatening encounters, useful loot, extraction and recovery feedback. Maintain the existing environment and fix material, collision and renderer defects that affect play. Do not require every decorative asset to be final before developing gameplay. No additional neighborhoods or co-op until the first solo mission is accepted. Release readiness and dates are not established. See [production backlog](docs/CROSSROADS_PRODUCTION_BACKLOG.md) and [Operation 01](docs/CROSSROADS_FIRST_EXPEDITION.md).
+The active milestone is a complete, understandable, repeatable Operation 01. The South Road safehouse now hosts loadout preparation, trade and permanent equipment unlocks; return after a successful extraction for credits and recovered supplies. Prioritize mission onboarding, continuous physical route testing, threatening encounters, useful loot, extraction and recovery feedback. Maintain the existing environment and fix material, collision and renderer defects that affect play. Do not require every decorative asset to be final before developing gameplay. No additional neighborhoods or co-op until the first solo mission is accepted. Release readiness and dates are not established. See [production backlog](docs/CROSSROADS_PRODUCTION_BACKLOG.md) and [Operation 01](docs/CROSSROADS_FIRST_EXPEDITION.md).
 
 ---
 
@@ -377,6 +377,7 @@ Development notes should identify the tested revision, changed systems, acceptan
 
 | Resource | Purpose |
 | :--- | :--- |
+| [Safehouse and recovery economy](docs/CROSSROADS_SAFEHOUSE.md) | New preparation, trade, persistent upgrades and progression |
 | [Operation 01 — playable extraction](docs/CROSSROADS_FIRST_EXPEDITION.md) | Current mission, loot, recovery and failure rules |
 | [Production backlog](docs/CROSSROADS_PRODUCTION_BACKLOG.md) | Evidence-backed task completion and current milestone |
 | [Crossroads — Scene 01](docs/CROSSROADS_SCENE_01.md) | Initial layout, controls and environment intent |

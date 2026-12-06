@@ -1,5 +1,6 @@
 extends Node3D
 ## Crossroads-only mission props. Ray targets are their real solid bodies.
+const SAFEHOUSE = preload("res://scripts/levels/crossroads_safehouse.gd")
 const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
 const SITES = preload("res://scripts/levels/crossroads_expedition_sites.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
@@ -13,6 +14,7 @@ var labels: Dictionary = {}
 var stock_visuals: Dictionary = {}
 var item_visual_count := 0
 var board: StaticBody3D
+var safehouse: SAFEHOUSE
 var wood: StandardMaterial3D
 var metal: StandardMaterial3D
 var edge: StandardMaterial3D
@@ -75,6 +77,10 @@ func build(level: Node3D) -> bool:
             return false
         _cache(building,spec)
     _board()
+    safehouse = SAFEHOUSE.new()
+    safehouse.name = "SouthRoadSafehouse"
+    add_child(safehouse)
+    safehouse.build()
     return spawned==SITES.SOURCES.size() and board!=null
 
 func _cache(parent: Node3D,spec: Dictionary) -> void:

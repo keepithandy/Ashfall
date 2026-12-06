@@ -1,6 +1,7 @@
 extends Node3D
 ## First-person interaction and expedition controller. The ledger is the only
 ## authority for stock, weight, objective possession, and successful extraction.
+const ECONOMY = preload("res://scripts/levels/crossroads_economy.gd")
 const RULES = preload("res://scripts/levels/crossroads_run_rules.gd")
 const OPTIONS = preload("res://scripts/levels/crossroads_options.gd")
 const CUES = preload("res://scripts/levels/crossroads_field_cues.gd")
@@ -83,6 +84,7 @@ func _install() -> void:
     var profile_path := "user://crossroads_playtest_progress_v1" if OS.get_environment("ASHFALL_PLAYTEST_PROFILE")=="1" else "user://crossroads_progress_v1"
     profile.open_profile(profile_path,OS.get_environment("ASHFALL_EPHEMERAL_PROFILE")=="1")
     ledger.last_message = profile.message
+    props.safehouse.refresh(profile.data)
     threat_enabled = OS.get_environment("ASHFALL_DISABLE_THREAT")!="1"
     threat = THREAT.new()
     threat.name = "RoadPatroller"
@@ -243,7 +245,7 @@ func _kg(grams: int) -> String:
 
 func _phase_message() -> String:
     match ledger.phase:
-        STATE.Phase.READY: return "FIELD STATION 01\nFind the briefing board on the eastern verge, just ahead."
+        STATE.Phase.READY: return "SOUTH ROAD SAFEHOUSE\nVisit the shelter or briefing board to prepare an expedition."
         STATE.Phase.ACTIVE:
             if ledger.objective_carried():
                 return "RETURN TO SOUTH ROAD\nService records secured   /   Pack "+_kg(ledger.weight_g())+" of 8.00 kg"
@@ -277,6 +279,8 @@ func _refresh_hud() -> void:
             STATE.Phase.READY, STATE.Phase.ABANDONED, STATE.Phase.EXTRACTED: hint = "[E]  Field briefing"
             STATE.Phase.ACTIVE:
                 hint = "[E]  Extract with recovered records" if ledger.objective_carried() else "[E]  Review current assignment"
+    elif focus=="safehouse_desk":
+        hint = "[E]  Safehouse / trade / prepare" if ledger.phase!=STATE.Phase.ACTIVE else "Extract at the field board before trading"
     elif focus.begins_with("door_south_"):
         hint = "[E]  Open / close door"
     elif focus.begins_with("cabinet_"):
@@ -351,7 +355,7 @@ func _physics_process(delta: float) -> void:
         diagnostic_elapsed = 0.0
         _refresh_diagnostics()
     if ledger.phase==STATE.Phase.ACTIVE and open_view.is_empty():
-        condition.advance(delta,bool(player.get("sprinting")),RULES.drain_scale(run_tier))
+        condition.advance(delta,bool(player.get("sprinting")),RULES.drain_scale(run_tier)*ECONOMY.drain_multiplier(profile.data["upgrades"]))
         if threat_enabled and threat.active:
             var harm := threat.tick(delta,player)
             if threat.brain.attack_pending and not previously_winding:
@@ -382,9 +386,10 @@ func _physics_process(delta: float) -> void:
                 if profile.settle(ledger.pack):
                     if ledger.extract():
                         threat.stop_patrol()
+                        props.safehouse.refresh(profile.data)
                         recovery_commits += 1
                         successful_extractions += 1
-                        ledger.last_message = "Recovery saved. Optional supplies deposited; records delivered."
+                        ledger.last_message = "Recovery saved. +%d credits; supplies deposited." % int(profile.data["last_reward"])
                         props.refresh_from_ledger(ledger)
                         _open("pack")
                 else:
@@ -404,6 +409,11 @@ func _interact(id: String) -> void:
             extract_elapsed = 0.0
             return
         _open("briefing")
+    elif id=="safehouse_desk":
+        if ledger.phase==STATE.Phase.ACTIVE:
+            _notify("Extract at the field board before using the safehouse.")
+        else:
+            _open("safehouse")
     elif id.begins_with("door_south_"):
         var message := str(get_node("../InteriorFinishing").call("toggle_benchmark_door",id))
         _notify(message)
@@ -482,7 +492,36 @@ func _render_panel() -> void:
     footer.text = ledger.last_message
     if not profile.usable:
         footer.text = profile.message
-    if open_view=="briefing":
+    if open_view=="safehouse":
+        heading.text = "South Road / Safehouse"
+        description.text = "Recovery credits: %d. Prepare gear, trade recovered supplies and unlock permanent field equipment. Only extracted supplies are stored." % int(profile.data["credits"])
+        _row("Operation 01: Service records","Briefing",_show_briefing,profile.usable)
+        _row("Persistent stash and selected loadout","Loadout",_show_stash,profile.usable)
+        _row("Buy provisions or sell recovered salvage","Trade",_show_market,profile.usable)
+        _row("Permanent field equipment","Upgrades",_show_upgrades,profile.usable)
+        _row("Last extraction: +%d credits" % int(profile.data["last_reward"]))
+    elif open_view=="market":
+        heading.text = "Safehouse / Recovery exchange"
+        description.text = "%d credits. Purchases go to your stash, not your active pack. Sale prices are below purchase prices." % int(profile.data["credits"])
+        var stock: Dictionary = profile.data["stash"]
+        for id in ECONOMY.BUY:
+            var price := int(ECONOMY.BUY[id])
+            _row("%s  /  %d credits  /  stored %d" % [STATE.ITEMS[id]["name"],price,int(stock.get(id,0))],"Buy",_market.bind("buy",str(id)),profile.usable and int(profile.data["credits"])>=price)
+        for id in ECONOMY.SELL:
+            var count := int(stock.get(id,0))-int(selected_loadout.get(id,0))
+            if count>0:
+                _row("Sell %s  /  %d available  /  +%d credits" % [STATE.ITEMS[id]["name"],count,int(ECONOMY.SELL[id])],"Sell",_market.bind("sell",str(id)),profile.usable)
+        _row("Return to safehouse","Back",_show_safehouse)
+    elif open_view=="upgrades":
+        heading.text = "Safehouse / Field equipment"
+        description.text = "%d credits. Equipment is permanent, automatically fitted at deployment, and not lost when a run fails." % int(profile.data["credits"])
+        for id in ECONOMY.UPGRADES:
+            var upgrade: Dictionary = ECONOMY.UPGRADES[id]
+            var owned: bool = profile.data["upgrades"].has(id)
+            _row(str(upgrade["name"])+": "+str(upgrade["description"]))
+            _row("Installed" if owned else "%d credits" % int(upgrade["cost"]),"Unlock",_market.bind("upgrade",str(id)),profile.usable and not owned and int(profile.data["credits"])>=int(upgrade["cost"]))
+        _row("Return to safehouse","Back",_show_safehouse)
+    elif open_view=="briefing":
         heading.text = "Operation 01  /  Service records"
         description.text = "Recover the sealed service records from the Village Utility Station north of the repair workshop. Return here, to the South Road field board, to extract. Search other supply cases if desired; your pack holds 8 kg."
         _row("Primary objective: sealed service records")
@@ -495,6 +534,8 @@ func _render_panel() -> void:
         _row("R opens abandonment confirmation; closing the game forfeits the run.")
         _row("G throws a limited stone distraction toward nearby terrain.")
         if ledger.phase!=STATE.Phase.ACTIVE:
+            _row("Successful return pays 60 credits.")
+            _row("Safehouse: %d credits" % int(profile.data["credits"]),"Prepare",_show_safehouse,profile.usable)
             _row("Difficulty: "+str(RULES.NAMES[selected_tier]),"Change",_cycle_difficulty)
             _row("Stored supplies: "+_kg(profile.mass(profile.data["stash"])),"Loadout",_show_stash,profile.usable)
             _row("Completed: %d   /   Abandoned: %d" % [int(profile.data["completed"]),int(profile.data["abandoned"])])
@@ -585,6 +626,8 @@ func _render_panel() -> void:
                     _row("Consume "+str(item["name"]),"Use",_use.bind(str(id)),condition.can_use(str(id)))
         if recovered:
             _row("Required records delivered. Optional supplies saved to stash.")
+            _row("Recovery payment: +%d credits  /  Balance %d" % [int(profile.data["last_reward"]),int(profile.data["credits"])])
+            _row("Visit the safehouse shelter or field board to trade and upgrade.")
             _row("Optional recovery target (3 kg): "+("Met" if RULES.optional_mass(contents,STATE.ITEMS)>=3000 else "Not met"))
             _row("Return to the field board to begin another run.")
         elif ledger.phase==STATE.Phase.ACTIVE and not opened_source.is_empty():
@@ -708,7 +751,8 @@ func _on_field_noise(at: Vector3,radius: float) -> void:
 func _apply_encumbrance() -> void:
     var grams: int = ledger.weight_g() if ledger.phase==STATE.Phase.ACTIVE else 0
     player.set("mobility_scale",RULES.mobility(grams))
-    player.set("sprint_cost_scale",RULES.stamina_cost(grams))
+    var equipment_scale := ECONOMY.stamina_multiplier(profile.data.get("upgrades",{})) if ledger.phase==STATE.Phase.ACTIVE else 1.0
+    player.set("sprint_cost_scale",RULES.stamina_cost(grams)*equipment_scale)
 
 func _cycle_difficulty() -> void:
     if open_view=="briefing" and ledger.phase!=STATE.Phase.ACTIVE:
@@ -835,3 +879,30 @@ func _objective_guidance() -> String:
     if not carrying and STATE.CAPACITY_G-ledger.weight_g()<int(STATE.ITEMS[STATE.OBJECTIVE]["grams"]):
         guidance += "\nPACK SPACE: leave 0.90 kg for records"
     return guidance
+
+func _show_safehouse() -> void:
+    if ledger.phase!=STATE.Phase.ACTIVE and open_view in ["briefing","safehouse","market","upgrades","stash"]:
+        open_view = "safehouse"
+        _render_panel()
+
+func _show_market() -> void:
+    if open_view=="safehouse" and ledger.phase!=STATE.Phase.ACTIVE:
+        open_view = "market"
+        _render_panel()
+
+func _show_upgrades() -> void:
+    if open_view=="safehouse" and ledger.phase!=STATE.Phase.ACTIVE:
+        open_view = "upgrades"
+        _render_panel()
+
+func _market(action: String,id: String) -> void:
+    if ledger.phase==STATE.Phase.ACTIVE or (action=="upgrade" and open_view!="upgrades") or (action in ["buy","sell"] and open_view!="market"):
+        return
+    if action=="sell" and int(profile.data["stash"].get(id,0))<=int(selected_loadout.get(id,0)):
+        ledger.last_message = "Remove the selected item from your next loadout before selling."
+    elif profile.market(action,id):
+        ledger.last_message = "Safehouse transaction saved."
+        props.safehouse.refresh(profile.data)
+    else:
+        ledger.last_message = profile.message
+    _render_panel()

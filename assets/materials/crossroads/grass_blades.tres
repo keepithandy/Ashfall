@@ -1,4 +1,4 @@
-[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://c4ghif2emsyv0"]
 
 [sub_resource type="Shader" id="Shader_grass"]
 code = "shader_type spatial;
@@ -20,4 +20,5 @@ void fragment(){
 "
 
 [resource]
+render_priority = 0
 shader = SubResource("Shader_grass")

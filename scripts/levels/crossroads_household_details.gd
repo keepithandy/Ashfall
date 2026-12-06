@@ -336,4 +336,16 @@ func dress(root: Node3D,room: Node3D,kind: String,dimensions: Vector2,y: float,s
     fabric.set_shader_parameter("tint",colors[posmod(str(site["name"]).hash(),colors.size())])
     for x in window_positions:
         _curtain(details,x,half.y-0.25,top,width,fabric)
+    # Interior barricades on existing glazed sections only, not the entrance.
+    # Leave wall/door collision intact and keep boards out of room traversal.
+    if str(site["name"]) in ["OchreCollapsedFence","TheOldBrick","NorthernWhiteResidence"]:
+        var barricade := Node3D.new()
+        barricade.name = "ImprovisedWindowBarricade"
+        barricade.position = Vector3(window_positions[0],top-0.55,half.y-0.34)
+        details.add_child(barricade)
+        for i in range(3):
+            var board := _box(barricade,"SalvagedBoard",Vector3(0,-0.31+float(i)*0.31,0),Vector3(width+0.18,0.15,0.045),dark,Vector3(0,0,0.08 if i==1 else -0.035))
+            for side in [-1.0,1.0]:
+                _box(board,"IronFastener",Vector3(float(side)*(width*0.5-0.05),0,-0.026),Vector3(0.015,0.015,0.006),metal)
+        details.set_meta("barricaded",true)
     return {"identity":mode,"chairs":1,"ranges":1 if mode=="kitchen" else 0,"curtains":window_positions.size(),"abandoned":1}

@@ -3,11 +3,25 @@ extends SceneTree
 const BOOT = preload("res://scenes/levels/ashfall_startup.tscn")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 var terrain = PROFILE.new()
+var first_ready_frame: Image
 
 func _initialize() -> void:
     call_deferred("_run")
 
+func _capture_first_ready_frame() -> void:
+    if first_ready_frame!=null or current_scene==null or current_scene.name!="Crossroads":
+        return
+    var field := current_scene.get_node_or_null("FieldExpedition")
+    if field==null or not bool(field.get("ready_for_play")) or root.get_camera_3d()==null:
+        return
+    first_ready_frame = root.get_texture().get_image()
+    if first_ready_frame!=null and not first_ready_frame.is_empty():
+        RenderingServer.frame_post_draw.disconnect(_capture_first_ready_frame)
+    else:
+        first_ready_frame = null
+
 func _run() -> void:
+    RenderingServer.frame_post_draw.connect(_capture_first_ready_frame)
     OS.set_environment("ASHFALL_EPHEMERAL_PROFILE","1")
     OS.set_environment("ASHFALL_DISABLE_THREAT","1")
     var start_ms := Time.get_ticks_msec()
@@ -58,8 +72,15 @@ func _run() -> void:
         quit(1)
         return
     print("ASHFALL_STARTUP: requesting first rendered frame")
-    await RenderingServer.frame_post_draw
-    var image := root.get_texture().get_image()
+    # The first post-draw callback may have already sampled Crossroads while
+    # the scene-change await resumed. Do not force a second expensive render.
+    while first_ready_frame==null:
+        await RenderingServer.frame_post_draw
+        if Time.get_ticks_msec()>start_ms+360000 and first_ready_frame==null:
+            push_error("No qualifying Crossroads frame rendered")
+            quit(1)
+            return
+    var image := first_ready_frame
     print("ASHFALL_STARTUP: sampled visible frame at ",Time.get_ticks_msec()-start_ms," ms")
     if image==null or image.is_empty():
         push_error("Startup produced no rendered frame")
@@ -98,6 +119,10 @@ func _run() -> void:
         push_error("Exterior abandonment or shed loot generation incomplete")
         quit(1)
         return
+    if int(everyday.get("public_story_scenes"))!=2:
+        push_error("Missing public abandonment scenes")
+        quit(1)
+        return
     var living := current_scene.get_node_or_null("LivingLandscape")
     if living==null:
         push_error("Living landscape missing from Crossroads")
@@ -129,6 +154,10 @@ func _run() -> void:
     var services := current_scene.get_node_or_null("VillageInfrastructure")
     if services==null:
         push_error("Village services node missing")
+        quit(1)
+        return
+    if int(services.get("evacuation_landmarks"))!=1:
+        push_error("Missing southern evacuation landmark")
         quit(1)
         return
     var expected := {"poles":14,"wire_spans":13,"mailboxes":12,"benches":4,"barrels":4,"wells":1,"clotheslines":1,"wheelbarrows":2,"shelters":1,"signs":1}

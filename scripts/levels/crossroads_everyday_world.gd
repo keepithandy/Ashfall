@@ -31,6 +31,7 @@ var leaf_patches := 0
 var bicycles := 0
 var bins := 0
 var abandoned_yards := 0
+var public_story_scenes := 0
 var debris_pieces := 0
 var shed_searchables: Dictionary = {}
 var waste_paper: StandardMaterial3D
@@ -474,6 +475,7 @@ func _public_places() -> void:
     _box(hall,"CommunityNoticeboard",Vector3(0,1.68,-2.73),Vector3(1.85,0.95,0.09),timber)
     for i in range(4):
         _box(hall,"PinnedNotice",Vector3(-0.62+float(i)*0.40,1.70,-2.67),Vector3(0.27,0.39,0.012),cement)
+    _abandoned_meeting(hall)
     # Collision-matched short sill ramp, then a sampled pedestrian route.
     var ramp := SurfaceTool.new()
     ramp.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -525,9 +527,52 @@ func _public_places() -> void:
     _box(stop,"ShelterRoof",Vector3(0,2.17,0),Vector3(3.8,0.13,2.05),roof)
     _public_bench(stop,Vector3(0,0.07,-0.40),0)
     _public_sign(stop,"CROSSROADS NORTH",Vector3(0,1.83,-0.65),0.0026)
+    _north_waiting_area(stop)
     _path_strip(self,NORTH_STOP_AT+Vector2(0.8,0),Vector2(land.main_road_x(-163.0)-3.1,-163),1.45,paving)
     public_spaces += 1
     print("CROSSROADS_PUBLIC_SPACES: buildings=",public_buildings," spaces=",public_spaces," paths=",public_paths," benches=",public_benches)
+
+func _story_text(parent: Node3D,label: String,words: String,at: Vector3,pixel: float) -> void:
+    var text := Label3D.new()
+    text.name = label
+    text.text = words
+    text.font_size = 48
+    text.pixel_size = pixel
+    text.outline_size = 0
+    text.modulate = Color(0.18,0.15,0.12)
+    text.position = at
+    parent.add_child(text)
+
+func _abandoned_meeting(hall: Node3D) -> void:
+    # Physical documents and belongings form a deliberate scene around the
+    # existing meeting table. No new furniture across the hall walkway.
+    var scene := Node3D.new()
+    scene.name = "InterruptedVillageMeeting"
+    hall.add_child(scene)
+    _box(scene,"AttendanceSheet",Vector3(-0.43,0.846,-1.64),Vector3(0.30,0.009,0.22),waste_paper,false,Vector3(0,-0.23,0))
+    for i in range(6):
+        _box(scene,"LedgerPage",Vector3(0.32+float(i%2)*0.09,0.847+float(i)*0.002,-1.60+float(i%3)*0.05),Vector3(0.21,0.004,0.29),waste_paper,false,Vector3(0,float(i)*0.17,0))
+    _box(scene,"ClosedRecordsFolder",Vector3(0.59,0.856,-1.83),Vector3(0.27,0.03,0.22),paint)
+    _tube(scene,"UnfinishedTea",Vector3(-0.64,0.85,-1.87),Vector3(-0.64,0.95,-1.87),0.044,iron)
+    # Grounded sign mounted on the existing wall board.
+    _box(scene,"MeetingNotice",Vector3(0,1.75,-2.642),Vector3(0.70,0.44,0.016),waste_paper)
+    _story_text(scene,"MeetingTitle","RESIDENT ROLL CALL",Vector3(0,1.88,-2.630),0.0022)
+    _story_text(scene,"MeetingBody","REPORT MISSING HOUSEHOLDS\nDO NOT WAIT ALONE",Vector3(0,1.72,-2.630),0.0016)
+    scene.set_meta("story","Interrupted village meeting")
+    public_story_scenes += 1
+
+func _north_waiting_area(stop: Node3D) -> void:
+    var scene := Node3D.new()
+    scene.name = "LastWaitingPassenger"
+    stop.add_child(scene)
+    # Bag on the existing bench at seat height, not in the access lane.
+    _box(scene,"TravelBag",Vector3(-0.43,0.65,-0.40),Vector3(0.46,0.22,0.26),rubber)
+    _tube(scene,"BagHandle",Vector3(-0.53,0.79,-0.40),Vector3(-0.33,0.79,-0.40),0.018,iron)
+    _box(scene,"DiscardedTicket",Vector3(0.31,0.551,-0.37),Vector3(0.12,0.006,0.07),waste_paper)
+    _box(scene,"WaitingNotice",Vector3(0.54,1.36,-0.662),Vector3(0.58,0.32,0.015),waste_paper)
+    _story_text(scene,"WaitingNoticeText","NO SERVICE NORTH\nRETURN TO VILLAGE",Vector3(0.54,1.36,-0.650),0.00155)
+    scene.set_meta("story","Last waiting passenger")
+    public_story_scenes += 1
 
 func _entry_ramp(building: Node3D,edge: float,outer: float,half_width: float,material: Material) -> void:
     var st := SurfaceTool.new()

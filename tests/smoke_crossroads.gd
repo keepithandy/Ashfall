@@ -111,9 +111,15 @@ func _run() -> void:
     for id in EXPEDITION_SITES.SHED_KINDS:
         var box := shed_boxes.get(id) as StaticBody3D
         require(box!=null and box.get_meta("expedition_target")==id,"Shed box ray target missing")
+    var boarded := 0
+    require(int(everyday.get("public_story_scenes"))==2,"Public story scenes missing")
+    require(int(level.get_node("VillageInfrastructure").get("evacuation_landmarks"))==1,"South evacuation scene missing")
     for site in PROFILE.HOMES:
         var detail := level.get_node_or_null("Houses/"+str(site["name"])+"/InteriorFinish/HouseholdDetails")
         require(detail!=null and detail.has_meta("story_note"),"Missing property-specific story note")
+        if detail!=null and bool(detail.get_meta("barricaded",false)):
+            boarded += 1
+    require(boarded==3,"Expected three barricaded residential window treatments")
     _check_photographic_surfaces(level)
     _check_benchmark(level)
     require(int(level.get("vegetation_placed"))>=500,"Local vegetation generation insufficient")

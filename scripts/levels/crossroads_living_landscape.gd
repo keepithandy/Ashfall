@@ -17,6 +17,8 @@ var orchard_canopies := 0
 var vegetable_gardens := 0
 var wood_stores := 0
 var grass_batches := 0
+var verge_stones := 0
+var verge_batches := 0
 var leaf_material: StandardMaterial3D
 var garden_soil: StandardMaterial3D
 var endgrain: ShaderMaterial
@@ -40,6 +42,7 @@ func _build() -> void:
     garden_soil.roughness = 0.96
     garden_soil.cull_mode = BaseMaterial3D.CULL_DISABLED
     _meadow()
+    _verge()
     _orchards()
     _yards()
     print("CROSSROADS_LIVING: grass=",grass_placements," batches=",grass_batches," orchard=",orchard_canopies," gardens=",vegetable_gardens," wood_stores=",wood_stores)
@@ -351,3 +354,50 @@ func _yards() -> void:
             _garden(root,site,plant)
         elif _wood_site(site):
             _wood_store(root,site)
+
+func _verge() -> void:
+    # Sparse, irregular aggregate at the existing asphalt/soil transition.
+    # One shared low-poly mesh, batched in local cells; no new colliders.
+    var root := Node3D.new()
+    root.name = "RoadVergeAggregate"
+    add_child(root)
+    var stone := SphereMesh.new()
+    stone.radius = 0.5
+    stone.height = 1.0
+    stone.radial_segments = 5
+    stone.rings = 2
+    var stone_mat := StandardMaterial3D.new()
+    stone_mat.albedo_color = Color(0.40,0.38,0.32)
+    stone_mat.roughness = 0.98
+    stone.material = stone_mat
+    var random := RandomNumberGenerator.new()
+    random.seed = 73172
+    var cells: Dictionary = {}
+    for i in range(1100):
+        var z := random.randf_range(-190.0,190.0)
+        var side := -1.0 if i%2==0 else 1.0
+        var x: float = land.main_road_x(z)+side*random.randf_range(3.08,4.05)
+        var at := Vector2(x,z)
+        if DESTINATIONS.blocks_planting(at) or SERVICES.blocks_planting(land,at):
+            continue
+        var on_approach := false
+        for site in PROFILE.HOMES:
+            if land.distance_to_line(at,[land.approach_start(site),land.door_approach(site)])<0.85:
+                on_approach = true
+                break
+        if on_approach:
+            continue
+        var cell := floori(z/28.0)
+        if not cells.has(cell):
+            var group: Array[Transform3D] = []
+            cells[cell] = group
+        var transforms: Array[Transform3D] = cells[cell]
+        var span := random.randf_range(0.035,0.12)
+        var scale_vec := Vector3(span,span*random.randf_range(0.28,0.55),span*random.randf_range(0.60,1.10))
+        var point := _ground(at)+Vector3.UP*0.046
+        transforms.append(Transform3D(Basis(Vector3.UP,random.randf_range(0.0,TAU)).scaled(scale_vec),point))
+        verge_stones += 1
+    for key in cells:
+        var transforms: Array[Transform3D] = cells[key]
+        _batch(root,"Aggregate_%d" % int(key),stone,transforms,54.0)
+        verge_batches += 1

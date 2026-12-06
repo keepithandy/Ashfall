@@ -263,6 +263,8 @@ func _refresh_hud() -> void:
             STATE.Phase.READY, STATE.Phase.ABANDONED, STATE.Phase.EXTRACTED: hint = "[E]  Field briefing"
             STATE.Phase.ACTIVE:
                 hint = "[E]  Extract with recovered records" if ledger.objective_carried() else "[E]  Review current assignment"
+    elif focus.begins_with("cabinet_"):
+        hint = "[E]  Open / close storage drawer"
     elif source_names.has(focus):
         if ledger.phase==STATE.Phase.ACTIVE:
             hint = "[E]  "+("Inspect " if ledger.searched.has(focus) else "Search ")+str(source_names[focus])
@@ -385,15 +387,22 @@ func _interact(id: String) -> void:
             extract_elapsed = 0.0
             return
         _open("briefing")
+    elif id.begins_with("cabinet_"):
+        ledger.last_message = str(get_node("../InteriorFinishing").call("toggle_cabinet",id))
+        if not ledger.last_message.is_empty() and ledger.last_message!="Drawer blocked.":
+            cues.play_at("case",camera.global_position,-18.0)
+            if threat_enabled and ledger.phase==STATE.Phase.ACTIVE:
+                threat.hear(player.global_position,6.0,player)
     elif source_names.has(id) and ledger.inspect(id):
         var body := props.caches.get(id) as Node3D
         if body!=null:
-            cues.play_at("case",body.global_position,-14.0)
             if threat_enabled:
                 threat.hear(body.global_position,THREAT_BRAIN.CASE_HEARING,player)
         props.refresh_from_ledger(ledger)
         opened_source = id
         _open("source")
+        if body!=null:
+            cues.play_at("case",body.global_position,-14.0)
     else:
         blocked_interactions += 1
 

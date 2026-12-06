@@ -30,6 +30,7 @@ var abandoned_rooms := 0
 var realistic_houses := 0
 var drainage_runs := 0
 var aged_wall_faces := 0
+var window_repairs := 0
 var rounded_textiles := 0
 var realism = REALISM.new()
 var textile_meshes: Dictionary = {}
@@ -101,6 +102,7 @@ func _finish(home: Node3D,site: Dictionary) -> void:
     var finish: Dictionary = realism.finish(home,kind,dimensions)
     drainage_runs += int(finish["drainage_runs"])
     aged_wall_faces += int(finish["aged_wall_faces"])
+    window_repairs += int(finish["window_repairs"])
     realistic_houses += 1
     houses_finished += 1
 
@@ -328,6 +330,9 @@ func _cabinet(root: Node3D,at: Vector2,y: float,site_name: String) -> void:
         body.add_child(drawer)
         _box(drawer,"DrawerFront",Vector3(0,0,0.224),Vector3(0.91,0.37,0.045),wood)
         _box(drawer,"IronPull",Vector3(0,0,0.260),Vector3(0.18,0.035,0.03),IRON)
+        for side in [-1.0,1.0]:
+            _box(drawer,"PullBackplate",Vector3(float(side)*0.083,0,0.251),Vector3(0.032,0.048,0.012),dark)
+            _box(drawer,"PullFastener",Vector3(float(side)*0.083,0.016,0.260),Vector3(0.011,0.011,0.009),IRON)
         _box(drawer,"DrawerBottom",Vector3(0,-0.15,-0.01),Vector3(0.85,0.035,0.42),dark)
         for side in [-1.0,1.0]:
             _box(drawer,"DrawerSide",Vector3(float(side)*0.41,-0.075,-0.01),Vector3(0.035,0.15,0.42),wood)

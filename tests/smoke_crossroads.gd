@@ -65,10 +65,19 @@ func _run() -> void:
     var interiors := level.get_node("InteriorFinishing")
     require(int(interiors.get("houses_finished"))==12,"Expected twelve finished interiors")
     require(int(interiors.get("realistic_houses"))==12 and int(interiors.get("rounded_textiles"))==60,"Missing twelve residence realism passes or rounded textiles")
-    require(int(interiors.get("drainage_runs"))==22 and int(interiors.get("aged_wall_faces"))>=48,"Architectural weathering incomplete")
+    require(int(interiors.get("drainage_runs"))==22 and int(interiors.get("aged_wall_faces"))>=48 and int(interiors.get("window_repairs"))>=14,"Architectural weathering incomplete")
     for site in PROFILE.HOMES:
         var finish := level.get_node_or_null("Houses/"+str(site["name"])+"/RealismFinish")
         require(finish!=null and int(finish.get_meta("aged_wall_faces",0))>0,"Missing grounded wall aging: "+str(site["name"]))
+        var bed := level.get_node_or_null("Houses/"+str(site["name"])+"/InteriorFinish/Furnishings/TimberBed")
+        require(bed!=null,"Missing bed for realism inspection")
+        if bed!=null:
+            for part in ["Mattress","Pillow","FoldedCover"]:
+                var textile := bed.get_node_or_null(part) as MeshInstance3D
+                require(textile!=null and textile.mesh is ArrayMesh,"Textile shape still a rigid primitive: "+str(site["name"])+"/"+part)
+                if textile!=null:
+                    var mat := textile.material_override as StandardMaterial3D
+                    require(mat!=null and mat.albedo_texture!=null,"Missing woven surface material: "+part)
     require(int(interiors.get("ramps"))==20,"Expected twenty grounded entrance ramps")
     require(int(interiors.get("modular_ceilings"))==4,"Expected four modular ceilings")
     require(int(interiors.get("furniture_count"))==36,"Expected three new furnishings per residence")
@@ -119,6 +128,7 @@ func _run() -> void:
         require(box!=null and box.get_meta("expedition_target")==id,"Shed box ray target missing")
     var boarded := 0
     require(int(everyday.get("public_story_scenes"))==2,"Public story scenes missing")
+    require(int(everyday.get("shaped_bins"))==int(everyday.get("bins")) and int(everyday.get("shaped_bins"))>0,"Waste bins remain primitive bodies")
     require(int(level.get_node("VillageInfrastructure").get("evacuation_landmarks"))==1,"South evacuation scene missing")
     for site in PROFILE.HOMES:
         var detail := level.get_node_or_null("Houses/"+str(site["name"])+"/InteriorFinish/HouseholdDetails")

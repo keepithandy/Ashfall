@@ -26,6 +26,7 @@ var red: StandardMaterial3D
 var amber: StandardMaterial3D
 var cache: Dictionary = {}
 var paint_grain: NoiseTexture2D
+var paint_roughness: NoiseTexture2D
 
 static func site_position(profile,site: Dictionary) -> Vector2:
     if site.has("at"):
@@ -271,6 +272,15 @@ func _build() -> void:
     paint_grain.seamless = true
     paint_grain.noise = noise
     paint_grain.color_ramp = ramp
+    var matte := Gradient.new()
+    matte.set_color(0,Color(0.70,0.70,0.70))
+    matte.set_color(1,Color(0.99,0.99,0.99))
+    paint_roughness = NoiseTexture2D.new()
+    paint_roughness.width = 128
+    paint_roughness.height = 128
+    paint_roughness.seamless = true
+    paint_roughness.noise = noise
+    paint_roughness.color_ramp = matte
     rubber = _mat(Color(0.105,0.11,0.104),0.99)
     metal = _mat(Color(0.38,0.39,0.35),0.76,0.25)
     glass = _mat(Color(0.18,0.25,0.26),0.40)
@@ -292,6 +302,7 @@ func _build() -> void:
         var paint := _mat(original.lerp(Color(0.46,0.44,0.39),0.18),0.84,0.08)
         paint.cull_mode = BaseMaterial3D.CULL_DISABLED
         paint.albedo_texture = paint_grain
+        paint.roughness_texture = paint_roughness
         paint.uv1_triplanar = true
         paint.uv1_scale = Vector3.ONE*0.8
         if site["kind"]=="tractor":

@@ -123,6 +123,10 @@ func _run() -> void:
         push_error("Exterior abandonment or shed loot generation incomplete")
         quit(1)
         return
+    if int(everyday.get("shaped_bins"))!=int(everyday.get("bins")) or int(everyday.get("shaped_bins"))<1:
+        push_error("Missing shaped household props")
+        quit(1)
+        return
     if int(everyday.get("public_story_scenes"))!=2:
         push_error("Missing public abandonment scenes")
         quit(1)
@@ -155,7 +159,7 @@ func _run() -> void:
         push_error("Residential identity generation incomplete")
         quit(1)
         return
-    if int(interiors.get("realistic_houses"))!=12 or int(interiors.get("rounded_textiles"))!=60 or int(interiors.get("drainage_runs"))!=22 or int(interiors.get("aged_wall_faces"))<48:
+    if int(interiors.get("realistic_houses"))!=12 or int(interiors.get("rounded_textiles"))!=60 or int(interiors.get("drainage_runs"))!=22 or int(interiors.get("aged_wall_faces"))<48 or int(interiors.get("window_repairs"))<14:
         push_error("Residential realism pass incomplete")
         quit(1)
         return

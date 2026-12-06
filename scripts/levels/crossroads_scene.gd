@@ -140,7 +140,8 @@ func _route(label: String, path: Array, width: float, material: Material, offset
             for point in [va, vc, vb, vb, vc, vd]:
                 var p: Vector2 = point
                 var wear := 0.93+0.055*sin(p.x*0.73+p.y*0.27)+0.025*sin(p.y*1.9-p.x*1.4)
-                var edge := clampf(absf(p.distance_to(a+sa*offset)-p.distance_to(b+sb*offset))*0.1,0.0,0.10)
+                var lateral := lo if p==va or p==vc else hi
+                var edge := pow(clampf(absf(lateral-offset)/(width*0.5),0.0,1.0),2.0)*0.075
                 var gray := clampf(wear-edge,0.78,1.0)
                 st.set_color(Color(gray,gray,gray*0.985))
                 st.set_normal(Vector3.UP)
@@ -303,6 +304,7 @@ func _create_batches() -> void:
     var parent := Node3D.new()
     parent.name = "VegetationBatches"
     $LocalNature.add_child(parent)
+    var alternate_shrub := LIVING_TREES.crown("shrub",true,false,1)
     for kind in BATCH_SOURCES.keys():
         var sample := (BATCH_SOURCES[kind] as PackedScene).instantiate() as Node3D
         if kind in ["Shrub","Grass"]:
@@ -330,7 +332,7 @@ func _create_batches() -> void:
                     ancestor = ancestor.get_parent()
                 var mm := MultiMesh.new()
                 mm.transform_format = MultiMesh.TRANSFORM_3D
-                mm.mesh = source.mesh
+                mm.mesh = alternate_shrub if kind=="Shrub" and posmod(str(key).hash(),2)==1 else source.mesh
                 mm.instance_count = placements.size()
                 for j in range(placements.size()):
                     var placement: Transform3D = placements[j]

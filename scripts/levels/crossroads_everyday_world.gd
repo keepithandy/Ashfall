@@ -32,6 +32,8 @@ var bicycles := 0
 var bins := 0
 var abandoned_yards := 0
 var public_story_scenes := 0
+var shaped_bins := 0
+var bin_mesh: ArrayMesh
 var debris_pieces := 0
 var shed_searchables: Dictionary = {}
 var waste_paper: StandardMaterial3D
@@ -218,12 +220,56 @@ func _bike(root: Node3D,at: Vector2,yaw: float) -> void:
     _tube(cycle,"Stand",Vector3(0,0.40,-0.24),Vector3(-0.22,0.01,-0.30),0.012,iron)
     bicycles += 1
 
+func _bin_shell() -> ArrayMesh:
+    # Slightly tapered moulded waste-bin body with softened corner profile.
+    # Existing footprint and absence of additional obstruction are preserved.
+    var st := SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    var rings: Array[PackedVector3Array] = []
+    for section in [Vector3(0.19,0.035,0.185),Vector3(0.205,0.12,0.20),Vector3(0.238,0.79,0.23),Vector3(0.24,0.835,0.235)]:
+        var corners := PackedVector3Array()
+        var x: float = section.x
+        var z: float = section.z
+        var y: float = section.y
+        var bevel := 0.032
+        for q in [Vector2(-x+bevel,-z),Vector2(x-bevel,-z),Vector2(x,-z+bevel),Vector2(x,z-bevel),Vector2(x-bevel,z),Vector2(-x+bevel,z),Vector2(-x,z-bevel),Vector2(-x,-z+bevel)]:
+            corners.append(Vector3(q.x,y,q.y))
+        rings.append(corners)
+    for row in range(rings.size()-1):
+        for i in range(8):
+            var j := (i+1)%8
+            var a := rings[row][i]
+            var b := rings[row][j]
+            var c := rings[row+1][i]
+            var d := rings[row+1][j]
+            var normal := (b-a).cross(c-a).normalized()
+            for v in [a,c,b,b,c,d]:
+                st.set_normal(normal)
+                st.set_uv(Vector2(float(i)/8.0,v.y))
+                st.add_vertex(v)
+    # Body is capped by the existing separate lid.
+    return st.commit()
+
 func _bin(root: Node3D,at: Vector2) -> void:
     var bin := Node3D.new()
     bin.name = "HouseholdWasteBin"
     bin.position = _ground(at)
     root.add_child(bin)
-    _box(bin,"BinBody",Vector3(0,0.43,0),Vector3(0.48,0.83,0.47),paint)
+    if bin_mesh==null:
+        bin_mesh = _bin_shell()
+    var shell := MeshInstance3D.new()
+    shell.name = "MouldedBinBody"
+    shell.mesh = bin_mesh
+    var plastic := paint.duplicate() as StandardMaterial3D
+    plastic.albedo_color = Color(0.26,0.31,0.25)
+    plastic.roughness = 0.94
+    shell.material_override = plastic
+    bin.add_child(shell)
+    _box(bin,"LidRim",Vector3(0,0.818,0),Vector3(0.50,0.028,0.49),plastic)
+    for side in [-1.0,1.0]:
+        _box(bin,"Hinge",Vector3(float(side)*0.16,0.85,-0.245),Vector3(0.065,0.047,0.07),iron)
+        _box(bin,"MouldedGrip",Vector3(float(side)*0.222,0.65,0),Vector3(0.018,0.045,0.16),plastic)
+    shaped_bins += 1
     _box(bin,"HingedLid",Vector3(0,0.865,0),Vector3(0.52,0.065,0.51),paint)
     _tube(bin,"Handle",Vector3(-0.20,0.78,-0.26),Vector3(0.20,0.78,-0.26),0.025,iron)
     for x in [-0.24,0.24]:
@@ -270,6 +316,7 @@ func _leaf_litter() -> ArrayMesh:
 
 func _yards() -> void:
     var bush := TREES.crown("shrub")
+    var irregular_bush := TREES.crown("shrub",false,false,1)
     var litter := _leaf_litter()
     var random := RandomNumberGenerator.new()
     random.seed = 48291
@@ -300,7 +347,7 @@ func _yards() -> void:
                 continue
             litter_transforms.append(Transform3D(Basis(Vector3.UP,random.randf_range(-PI,PI)),_ground(at)))
             leaf_patches += 1
-        _batch(root,"LivingHedgerow",bush,shrub_transforms,95.0)
+        _batch(root,"LivingHedgerow",irregular_bush if i%2==1 else bush,shrub_transforms,95.0)
         _batch(root,"OrchardLeafLitter",litter,litter_transforms,42.0)
         _abandoned_yard(root,site,front,gate,i)
         var at := Vector2(front+side*2.0,z-7.0)

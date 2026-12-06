@@ -125,7 +125,8 @@ static func crown(kind: String,distant: bool=false,with_trunk: bool=false,varian
             var radial := Vector3(cos(angle),0,sin(angle))
             var tangent := Vector3(-radial.z,0,radial.x)
             var start := radial*0.075
-            var end := radial*random.randf_range(0.36,0.67)+Vector3.UP*random.randf_range(0.43,0.88)
+            var asymmetry := 0.86+0.23*sin(angle*1.3+float(variant)*1.7)
+            var end := radial*random.randf_range(0.34,0.72)*asymmetry+Vector3.UP*random.randf_range(0.37,0.93)
             _branch(st,start,end,0.018,0.006,distant)
             for j in range(4 if distant else 6):
                 var a := start.lerp(end,0.27+float(j)*0.72/float(3 if distant else 5))

@@ -69,6 +69,9 @@ func _roof_finish(home: Node3D,root: Node3D,kind: String,dimensions: Vector2) ->
         # Benchmark already owns dimensioned drainage, roof and window repairs.
         return 0
     if kind in ["blue_sill","lane_brick"]:
+        for label in ["CorrugatedPitchedRoof","SmallPorchRoof","LeanToRoof"]:
+            for child in home.find_children(label,"MeshInstance3D",true,false):
+                (child as MeshInstance3D).material_override = ROOF
         var mount := Node3D.new()
         mount.name = "RoofDrainage"
         root.add_child(mount)
@@ -181,12 +184,48 @@ func _wall_age(home: Node3D,root: Node3D) -> int:
         root.add_child(overlay)
     return faces
 
+func _window_finish(home: Node3D,root: Node3D) -> int:
+    if str(home.name)=="SouthWhiteYard":
+        return 0
+    var count := 0
+    for child in home.find_children("*","Node3D",true,false):
+        var window := child as Node3D
+        if window==null or root.is_ancestor_of(window):
+            continue
+        var original := window.has_node("WindowJamb") and window.has_node("FrameRail")
+        var modular := window.has_node("PaintedSill") and window.has_node("OldGlazing")
+        if not original and not modular:
+            continue
+        var mount := Node3D.new()
+        mount.name = "WindowWeathering"
+        root.add_child(mount)
+        mount.transform = home.global_transform.affine_inverse()*window.global_transform
+        var center_y := 0.0 if original else 1.53
+        var width := 1.68 if original else 1.85
+        var offset := 0.22 if original else 0.135
+        # Slim head flashing and narrow casing, fitted to the actual window
+        # mount. Do not seal any broken pane or alter the opening's collision.
+        _box(mount,"HeadDripFlashing",Vector3(0,center_y+0.76 if original else 2.16,offset),Vector3(width,0.035,0.11),metal)
+        for side in [-1.0,1.0]:
+            var s := float(side)
+            var x := s*(width*0.5-0.045)
+            _box(mount,"WeatheredCasing",Vector3(x,center_y,offset),Vector3(0.065,1.50 if original else 1.22,0.04),timber)
+            for y in [-0.48,0.48]:
+                _box(mount,"CasingFastener",Vector3(x,center_y+float(y),offset+0.024),Vector3(0.012,0.012,0.006),metal)
+        var sill_y := -0.80 if original else 0.935
+        var sill_z := 0.35 if original else 0.19
+        _box(mount,"SillDripEdge",Vector3(0,sill_y,sill_z),Vector3(width,0.035,0.05),metal)
+        count += 1
+    return count
+
 func finish(home: Node3D,kind: String,dimensions: Vector2) -> Dictionary:
     var root := Node3D.new()
     root.name = "RealismFinish"
     home.add_child(root)
     var roof_count := _roof_finish(home,root,kind,dimensions)
     var wall_faces := _wall_age(home,root)
+    var windows := _window_finish(home,root)
     root.set_meta("drainage_runs",roof_count)
     root.set_meta("aged_wall_faces",wall_faces)
-    return {"drainage_runs":roof_count,"aged_wall_faces":wall_faces}
+    root.set_meta("window_repairs",windows)
+    return {"drainage_runs":roof_count,"aged_wall_faces":wall_faces,"window_repairs":windows}

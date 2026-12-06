@@ -127,6 +127,9 @@ An intact rural settlement in late spring or summer. Twelve homes are connected 
 | Homes | 12 instances using 5 house designs |
 | Routes | 1 village road + 2 back tracks |
 | House approaches | 12 |
+| Sidewalks | 2 terrain-following strips |
+| Item catalog | 100 definitions; new items trade-only |
+| Search locations | 20 randomized + 1 fixed mission case |
 | Initial furnishings | 36 bed, cabinet and table bodies |
 | Household identities | 6 kitchen, 4 workyard, 2 quiet homes |
 | Residential details | 12 chairs, 6 ranges, 22 curtained windows |
@@ -135,7 +138,7 @@ An intact rural settlement in late spring or summer. Twelve homes are connected 
 | Vegetation targets | At least 1,800 grass clumps and 15 orchard crowns in startup acceptance |
 | Gardens and wood stores | 4 each |
 
-The latest visual direction includes natural olive meadow tones, slowly drifting cloud layers and a visible, softened sun. The sun remains at a fixed daytime elevation; this is **not** a simulated day/night cycle. The sky changes follow owner playtest feedback. The current rendering and performance gates still require evidence.
+Crossroads now uses a fixed moonlit night, restrained fog, localized practical lights and a player flashlight. The night is not a simulated day/night cycle. Twelve household stories, three public abandonment scenes and three barricaded residences establish the horror direction. Visual realism passes refine roof drainage, window assemblies, plaster aging, textile shapes, grass, woodland, roads and vehicle wear. Subtle draft movement is authored for curtains in three selected houses. Actual Windows visual quality and frame times remain unaccepted.
 
 ### Conceptual navigation — not a surveyed map
 
@@ -209,20 +212,51 @@ Quiet households     2  ██       16.7%
 | First-person controls | 🟡 Candidate | Verify sprint, crouch, flashlight, reset |
 | Residential interiors | 🟡 Candidate | Review each room and entrance |
 | Village infrastructure | 🟡 Candidate | Inspect service details and collision |
-| Grass, orchard and daylight | 🟡 Candidate | Review actual Windows rendering and frame times |
+| Grass, orchard and moonlit landscape | 🟡 Candidate | Review actual Windows rendering and frame times |
 | Environmental audio | 🟡 Candidate | Install pack and conduct listening walkthrough |
 | Windows startup and performance | 🟡 Open gate | Clean-launch and measured PC acceptance |
 | First extraction mission | 🟡 Implemented | Operation 01 extraction and failure tests passed on 04137b2; continuous Windows mission remains open |
-| Inventory, loot and persistence | 🟡 Implemented | Weighted pack, eight item types, stash, loadout, safehouse credits, trade and two upgrades; latest acceptance pending |
+| Inventory, loot and persistence | 🟡 Implemented | Weighted pack, 100 item definitions, 20 randomized search locations plus fixed objective case, stash, loadout, trade and upgrades; latest acceptance pending |
 | Threat and horror | 🟡 Implemented | One hearing/sight hostile, chase, damage and death; no player combat |
 | Co-op | ⚪ Deferred | Only after solo progression is stable |
 
 **Legend:** 🟢 Retained foundation; 🟡 Authored candidate or open gate; ⚪ Future work. These statuses describe evidence and scope, not estimated completion percentages. No FPS, release date or overall completion figure is asserted without measurements.
 
+### Visual production dashboard — authored scope
+
+```text
+RESIDENTIAL REALISM / IMPLEMENTATION TARGETS
+
+House finish passes      12 / 12  ████████████
+Rounded bedding pieces   60       ████████████  (5 per block)
+Vehicle weathering        6 /  6  ██████
+Roof drainage runs       22       ███████████   (2 per block)
+Draft-affected homes      3 / 12  ███░░░░░░░░░
+
+Counts describe authored scope, not visual acceptance or overall completion.
+```
+
+| Art workstream | Implementation | Acceptance |
+| :--- | :--- | :--- |
+| Buildings | Roof drainage, window fittings, plaster aging | Windows visual review open |
+| Trees and shrubs | Seeded crown variants, subdued foliage | Visual review open |
+| Grass | 1,600 additional targeted placement attempts | Density and frame times open |
+| Materials | Matched retained photographic PBR sets | Surface quality open |
+| Props | Shaped bins, vehicle weathering, fittings | Scale and silhouette review open |
+| Lighting | Neutral moon/fog, practical falloff, shadow splits | Readability and performance open |
+| Terrain | Worn surfaces, slab joints, runoff shading | Terrain height unchanged |
+| Interiors | Rounded woven bedding and restrained draft motion | Room-by-room visual review open |
+
+### Last completed baseline evidence
+
+Main revision [637f536](https://github.com/keepithandy/Ashfall/commit/637f536e7372359e8b92542b773df7776fb61c2f), [run 47603269869](https://github.com/keepithandy/Ashfall/actions/runs/47603269869): 1,732/1,732 ledger assertions passed; rendered startup 88/96 lit samples with contrast 0.13955; physics, recovery, threat, sky, headless import, library, parse and audio checks passed. Graphical editor import aborted with exit 134; overall acceptance failed. Later visual revisions require their own receipts. No human art approval or release certification is asserted.
+
 ### Recent development milestones
 
 | Date | Change | Reference |
 | :--- | :--- | :--- |
+| Dec 5, 2026 | Visual realism across eight art workstreams | [PR #29](https://github.com/keepithandy/Ashfall/pull/29) |
+| Dec 5, 2026 | Signs of Life, moonlight and randomized scavenging | [PR #28](https://github.com/keepithandy/Ashfall/pull/28) |
 | Dec 5, 2026 | Living countryside, orchard and homestead candidate merged | [PR #26](https://github.com/keepithandy/Ashfall/pull/26) |
 | Dec 5, 2026 | Village service script parse fix | [`24d7215`](https://github.com/keepithandy/Ashfall/commit/24d7215d17cc0ad833e58478a90ddd1ca695d2f8) |
 | Dec 5, 2026 | Explicit script checks and future main-push validation | [`17495fc`](https://github.com/keepithandy/Ashfall/commit/17495fc6fe1a2b4de0d27b5bee0bdf9d31f58e8f) |
@@ -317,7 +351,7 @@ The documented target includes 20 entrance round trips, 12 residences, 16 origin
 ### Human playtest checklist
 
 - [ ] Clean Windows startup; no persistent black screen or script errors.
-- [ ] Confirm grounded grass, muted color, cloud movement and acceptable sun brightness.
+- [ ] Confirm grounded grass, muted color, cloud movement, moon visibility and flashlight readability.
 - [ ] Walk front and rear entrances, side rooms and terrain seams; inspect clearance and collision.
 - [ ] Test crouch, stamina, flashlight and reset in actual play.
 - [ ] Inspect village landmarks, vegetation placement, interiors and asset scale.

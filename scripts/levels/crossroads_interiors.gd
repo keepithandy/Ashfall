@@ -40,6 +40,7 @@ var drainage_runs := 0
 var aged_wall_faces := 0
 var window_repairs := 0
 var rounded_textiles := 0
+var draft_houses := 0
 var complete_pbr_assignments := 0
 var realism = REALISM.new()
 var textile_meshes: Dictionary = {}
@@ -107,6 +108,8 @@ func _finish(home: Node3D,site: Dictionary) -> void:
     cooking_ranges += int(receipt["ranges"])
     curtained_windows += int(receipt["curtains"])
     abandoned_rooms += int(receipt.get("abandoned",0))
+    if bool(root.get_node("HouseholdDetails").get_meta("draft_curtains",false)):
+        draft_houses += 1
     if str(home.name) in ["SouthWhiteYard","GreenWellsYard","BluePorchNorth"]:
         _porch_lamp(root,entry_x,depth*0.5,floor_y)
         porch_lights += 1

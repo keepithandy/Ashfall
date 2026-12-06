@@ -59,6 +59,14 @@ func _init() -> void:
     shader.code = """shader_type spatial;
 render_mode cull_disabled;
 uniform vec4 tint : source_color = vec4(0.62,0.66,0.48,1.0);
+uniform float draft_strength = 0.0;
+void vertex(){
+    // Fixed rod, restrained movement toward the free lower hem.
+    float hem=UV.y*UV.y;
+    vec3 origin=(MODEL_MATRIX*vec4(0.0,0.0,0.0,1.0)).xyz;
+    float gust=sin(TIME*0.74+origin.x*0.18+origin.z*0.11);
+    VERTEX.z+=hem*draft_strength*(0.65*gust+0.35*sin(TIME*1.33+UV.x*3.7));
+}
 void fragment(){
     float warp=sin(UV.x*450.0)*sin(UV.y*580.0);
     float stripe=smoothstep(0.36,0.46,abs(sin(UV.x*41.0)));
@@ -343,6 +351,9 @@ func dress(root: Node3D,room: Node3D,kind: String,dimensions: Vector2,y: float,s
     var fabric := cloth.duplicate() as ShaderMaterial
     var colors := [Color(0.73,0.72,0.57),Color(0.59,0.66,0.63),Color(0.68,0.55,0.43),Color(0.70,0.66,0.60)]
     fabric.set_shader_parameter("tint",colors[posmod(str(site["name"]).hash(),colors.size())])
+    var draft := str(site["name"]) in ["WornWhiteHouse","OchreOrchard","LonghouseNorthGarden"]
+    fabric.set_shader_parameter("draft_strength",0.022 if draft else 0.0)
+    details.set_meta("draft_curtains",draft)
     for x in window_positions:
         _curtain(details,x,half.y-0.25,top,width,fabric)
     # Interior barricades on existing glazed sections only, not the entrance.

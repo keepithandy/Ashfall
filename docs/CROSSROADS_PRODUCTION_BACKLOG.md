@@ -45,6 +45,8 @@ Visual realism pass C: mount-specific head flashing and window casing, using the
 
 Visual realism audit: restored matched albedo/normal/roughness/AO sets on architectural plaster, wood and modular ceilings; constrained micro-detail draw distance and shadows; corrected tapered bin clockwise outward winding and UVs; closer first directional shadow split while maintaining full shadow distance. Prior main 637f536 validation run 47603269869 passed 1732/1732 ledger assertions, headless physics, rendered startup (88/96 lit samples; 0.13955 contrast), sky, recovery, threat and library. Graphical editor import still aborts with 134; all original gates preserved. Source textures are the retained project sets, not newly acquired photographs. Latest visual-realism exact-head CI and actual PC art approval still open.
 
+Visual refinement follow-up: selected three non-barricaded households receive restrained shader-driven curtain movement, anchored at the rod and limited to a 2.2 cm maximum hem displacement. No physics, sound or threat stimulus changes. README reconciled with current night setting, item scope, realism dashboard and verified historical baseline. Existing acceptance gates retained; current renderer and Windows art approval remain open.
+
 ## Backlog inventory
 
 The approved immediate backlog is retained below. An item stays open until implementation AND its appropriate verification/owner acceptance are complete. Checked items below are narrowly scoped implemented mechanics or production foundations with automated evidence on the named earlier revision, not final polish or an exact-head release sign-off. Broader visual, balance and manual acceptance items remain open. Reopen an item if subsequent tests regress.

@@ -146,7 +146,7 @@ func _meadow() -> void:
     var meshes: Array[ArrayMesh] = [GRASS_LIBRARY.build(0),GRASS_LIBRARY.build(1),GRASS_LIBRARY.build(2),GRASS_LIBRARY.build(3)]
     var cells: Dictionary = {}
     # Dense roadside bands, and softer irregular clusters in the surrounding yards.
-    for i in range(11800):
+    for i in range(13600):
         var z := rng.randf_range(-205.0,205.0)
         var side := -1.0 if i%2==0 else 1.0
         var x: float = land.main_road_x(z)+side*rng.randf_range(5.0,48.0)
@@ -155,6 +155,10 @@ func _meadow() -> void:
         elif i>=5100:
             # More nearby meadow, not uniform scattered tufts across bare soil.
             x = land.main_road_x(z)+side*rng.randf_range(6.4,19.0)
+        if i>=11800:
+            # Benchmark property receives a dedicated high-density close-up layer.
+            x = rng.randf_range(-48.0,-17.0)
+            z = rng.randf_range(131.0,155.0)
         var p := Vector2(x,z)
         if not _grass_clear(p):
             continue

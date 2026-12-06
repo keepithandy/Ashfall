@@ -93,11 +93,11 @@ static func crown(kind: String,distant: bool=false,with_trunk: bool=false) -> Ar
                 var start := Vector3.UP*h
                 var end := start+radial*extent*random.randf_range(0.83,1.18)+Vector3.UP*random.randf_range(-0.18,0.42)
                 _branch(st,start,end,0.054*(1.0-t*0.65),0.009,distant)
-                for j in range(4 if distant else 7):
-                    var a := start.lerp(end,0.27+float(j)*0.68/float(3 if distant else 6))
+                for j in range(3 if distant else 5):
+                    var a := start.lerp(end,0.27+float(j)*0.68/float(2 if distant else 4))
                     var sign_side := -1.0 if j%2==0 else 1.0
                     var b := a+radial*(extent*0.25+0.10)+across*sign_side*extent*0.30+Vector3.UP*random.randf_range(0.13,0.37)
-                    _spray(st,random,a,b,9 if distant else 18,0.15 if distant else 0.12,true,distant)
+                    _spray(st,random,a,b,7 if distant else 12,0.20 if distant else 0.14,true,distant)
                 _spray(st,random,end-radial*0.23,end+Vector3.UP*0.24,10,0.13,true,distant)
     elif kind=="broadleaf":
         if with_trunk:
@@ -111,11 +111,11 @@ static func crown(kind: String,distant: bool=false,with_trunk: bool=false) -> Ar
             var start := Vector3.UP*(2.45+tier*2.13)
             var end := radial*lerpf(2.15,0.75,tier)*random.randf_range(0.82,1.15)+Vector3.UP*(3.7+tier*2.6)
             _branch(st,start,end,0.060,0.014,distant)
-            for j in range(5 if distant else 9):
-                var a := start.lerp(end,0.30+float(j)*0.70/float(4 if distant else 8))
+            for j in range(4 if distant else 6):
+                var a := start.lerp(end,0.30+float(j)*0.70/float(3 if distant else 5))
                 var sign_side := -1.0 if j%2==0 else 1.0
                 var b := a+radial*random.randf_range(0.20,0.46)+tangent*sign_side*random.randf_range(0.32,0.72)+Vector3.UP*random.randf_range(0.15,0.58)
-                _spray(st,random,a,b,17 if distant else 32,0.22 if distant else 0.16,false,distant)
+                _spray(st,random,a,b,13 if distant else 23,0.25 if distant else 0.19,false,distant)
     else:
         for i in range(14):
             var angle := float(i)*2.399963

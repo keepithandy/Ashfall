@@ -1,0 +1,20 @@
+# SouthWhiteYard — isolated Phase 1 benchmark
+
+Owner selected a single property plus a reusable grass prop and less cartoon-like foliage. This is an internal playtest candidate, not final art approval.
+
+## Research and design
+
+- University of Minnesota Extension, [Forage grasses for pasture and hay](https://extension.umn.edu/agriculture/crop-production/forages/forage-grasses-for-pasture-and-hay): distinguish fine leaf blades, bunching and non-showy seedheads. Use narrow curved blades, roots clustered at ground level and restrained seed spikes; not broad glowing ribbons.
+- Woodland Trust, [Tree identification](https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/how-to-identify-trees) and [Scots pine](https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/scots-pine): crowns, bark, branching, needles and leaves are separate morphological cues. Use individual branches and foliage sprays rather than closed opaque balls. These are morphology references, not a declaration of Crossroads' geographic location.
+- [Poly Haven Bark Brown 02](https://polyhaven.com/a/bark_brown_02) and [Clean Asphalt](https://polyhaven.com/a/clean_asphalt) are verified CC0 candidate sources. They are NOT imported in this pass. Existing credited photographic grey plaster, corrugated iron, concrete and wood maps are reused; provenance stays in sources.json. Grass, leaves and seeds are original procedural geometry/color, not newly scanned botanical textures.
+
+## Authored changes
+
+- Shared standalone GrassClump PackedScene with four selectable variants (short verge, meadow, fence edge and seed heads); 3–9 mm blades, deterministic folded/tapering strips, restrained colors, low detail variant and tip-only wind. Reusable in other levels, but only Crossroads placement systems changed. Main meadow, local nature and distant grass use the shared library. 13,600 meadow placement attempts including 1,800 benchmark-specific attempts; actual counts depend on exclusion and density.
+- Replace solid crown lobes with tapered woody branches, foliage fans and needle geometry; reduced saturated leaf color and removed backlighting. Separate distant mesh budgets; keep existing trunk collision and nature exclusion. Existing procedural bark and final species-specific leaf texture/art remain open.
+- SouthWhiteYard only: correct inverted roof slopes, apply existing full PBR corrugated material, add fascia/gutter/downpipes, flashing and plinth; restore panes in the four window assemblies, add exterior casings and drip sills. Front and rear door leaves are physically propped open, not interactive. Add washstand, ceramic bowl, soap, towel, mirror, kitchen cupboard, utensils, runner and coat pegs. Move the existing south saloon into the lot with terrain-following concrete wheel tracks. Add a small planter and doormat. No additional residential buildings, loot, missions, save or threat changes.
+- Added regression checks for four grass tiers, actual shared variants, benchmark roofs/windows/finish pieces, and vehicle location. Existing acceptance remains mandatory.
+
+## Acceptance hold
+
+Do not copy the benchmark to other houses before inspecting the actual Windows render at ground height. Verify foliage tone/density/silhouette, grass coverage and animation, roof/gable connections, door and room navigation, parked vehicle contact, texture scale, performance and all automated gates. The updated geometry is not a final scanned foliage asset; real photographic bark/asphalt and regional architecture research still require acquisition and integration. Bathroom and functioning door interaction, detailed vehicle cabin, distinct recorded ambience and full Phase 1 acceptance remain open.

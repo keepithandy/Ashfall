@@ -1,0 +1,274 @@
+extends RefCounted
+## Site-specific finishing only; preserves shared house prefabs and all mission IDs.
+const NAME := "SouthWhiteYard"
+const PLASTER = preload("res://assets/materials/crossroads/grey_plaster.tres")
+const ROOF = preload("res://assets/materials/crossroads/corrugated_roof.tres")
+const WOOD = preload("res://assets/materials/shared/wood.tres")
+const CONCRETE = preload("res://assets/materials/shared/concrete.tres")
+const IRON = preload("res://assets/materials/shared/iron.tres")
+var mesh_cache: Dictionary = {}
+var wood: StandardMaterial3D
+var trim: StandardMaterial3D
+var plaster: StandardMaterial3D
+var roof: StandardMaterial3D
+var cement: StandardMaterial3D
+var ceramic: StandardMaterial3D
+var metal: StandardMaterial3D
+var glass: StandardMaterial3D
+var fabric: StandardMaterial3D
+var paper: StandardMaterial3D
+var pieces := 0
+
+func _mat(color: Color,roughness: float=0.9) -> StandardMaterial3D:
+    var m := StandardMaterial3D.new()
+    m.albedo_color = color
+    m.roughness = roughness
+    m.metallic_specular = 0.12
+    return m
+
+func _init() -> void:
+    wood = WOOD.duplicate() as StandardMaterial3D
+    wood.albedo_color = Color(0.73,0.65,0.53)
+    wood.normal_scale = 0.22
+    wood.ao_light_affect = 0.12
+    trim = wood.duplicate() as StandardMaterial3D
+    trim.albedo_color = Color(0.56,0.59,0.50)
+    plaster = PLASTER.duplicate() as StandardMaterial3D
+    roof = ROOF.duplicate() as StandardMaterial3D
+    cement = CONCRETE.duplicate() as StandardMaterial3D
+    cement.normal_scale = 0.24
+    cement.ao_light_affect = 0.12
+    cement.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+    ceramic = _mat(Color(0.78,0.77,0.69),0.52)
+    metal = _mat(Color(0.35,0.38,0.35),0.73)
+    glass = _mat(Color(0.66,0.72,0.70,0.19),0.45)
+    glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    glass.cull_mode = BaseMaterial3D.CULL_DISABLED
+    fabric = _mat(Color(0.38,0.42,0.36),1.0)
+    paper = _mat(Color(0.74,0.71,0.62),0.97)
+
+func _mesh(root: Node3D,label: String,m: Mesh,material: Material,at: Vector3,rotation_value: Vector3=Vector3.ZERO) -> MeshInstance3D:
+    var v := MeshInstance3D.new()
+    v.name = label
+    v.mesh = m
+    v.material_override = material
+    v.position = at
+    v.rotation = rotation_value
+    root.add_child(v)
+    pieces += 1
+    return v
+
+func _box(root: Node3D,label: String,at: Vector3,size: Vector3,material: Material,solid: bool=false,rotation_value: Vector3=Vector3.ZERO) -> MeshInstance3D:
+    var key := str(size)
+    if not mesh_cache.has(key):
+        var m := BoxMesh.new()
+        m.size = size
+        mesh_cache[key] = m
+    if solid:
+        var body := StaticBody3D.new()
+        body.name = label+"Body"
+        body.position = at
+        body.rotation = rotation_value
+        body.collision_layer = 1
+        body.collision_mask = 0
+        root.add_child(body)
+        var hit := CollisionShape3D.new()
+        var shape := BoxShape3D.new()
+        shape.size = size
+        hit.shape = shape
+        body.add_child(hit)
+        return _mesh(body,label,mesh_cache[key] as Mesh,material,Vector3.ZERO)
+    return _mesh(root,label,mesh_cache[key] as Mesh,material,at,rotation_value)
+
+func _tube(root: Node3D,label: String,a: Vector3,b: Vector3,r0: float,r1: float,material: Material) -> void:
+    var m := CylinderMesh.new()
+    m.height = a.distance_to(b)
+    m.bottom_radius = r0
+    m.top_radius = r1
+    m.radial_segments = 16
+    m.rings = 1
+    var visual := _mesh(root,label,m,material,(a+b)*0.5)
+    visual.basis = Basis(Quaternion(Vector3.UP,(b-a).normalized()))
+
+func _bowl(root: Node3D,at: Vector3,radius: float,height: float) -> void:
+    var st := SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    st.set_material(ceramic)
+    var profile: Array[Vector2] = [Vector2(0.003,0),Vector2(radius*0.58,0),Vector2(radius,height*0.8),Vector2(radius,height),Vector2(radius-0.012,height),Vector2(radius*0.55,0.02),Vector2(0.003,0.02)]
+    for i in range(profile.size()-1):
+        var a := profile[i]
+        var b := profile[i+1]
+        var normal := Vector2(b.y-a.y,a.x-b.x).normalized()
+        for j in range(24):
+            for index in [Vector2i(j,i),Vector2i(j+1,i),Vector2i(j,i+1),Vector2i(j+1,i),Vector2i(j+1,i+1),Vector2i(j,i+1)]:
+                var angle := float(index.x)*TAU/24.0
+                var p := profile[index.y]
+                st.set_normal(Vector3(cos(angle)*normal.x,normal.y,sin(angle)*normal.x))
+                st.set_uv(Vector2(float(index.x)/24.0,float(index.y)/float(profile.size()-1)))
+                st.add_vertex(Vector3(cos(angle)*p.x,p.y,sin(angle)*p.x))
+    _mesh(root,"WashBowl",st.commit(),ceramic,at)
+
+func _architecture(home: Node3D,root: Node3D) -> int:
+    # Original house has inverted left/right roof pitch despite high ridge cap.
+    # Correct the actual two roof surfaces in this benchmark instance.
+    var roof_count := 0
+    for node in home.get_children():
+        var part := node as Node3D
+        if part==null or absf(absf(part.position.x)-2.45)>0.02 or absf(part.position.y-4.0)>0.02:
+            continue
+        var visual := part.get_node_or_null("Surface") as MeshInstance3D
+        if visual==null:
+            continue
+        part.rotation.z = -signf(part.position.x)*atan2(0.80,2.45)
+        visual.material_override = roof
+        roof_count += 1
+    var old := home.get_node_or_null("ArchitecturalWeathering") as Node3D
+    if old!=null:
+        old.hide()
+    # Eaves match the actual 9 m shell and corrected 10.8 m roof.
+    for side in [-1.0,1.0]:
+        var s := float(side)
+        _box(root,"EaveFascia",Vector3(s*4.91,3.20,0),Vector3(0.11,0.18,10.80),trim)
+        _box(root,"GutterBack",Vector3(s*5.005,3.13,0),Vector3(0.038,0.14,10.78),metal)
+        _box(root,"GutterBottom",Vector3(s*5.08,3.065,0),Vector3(0.18,0.045,10.78),metal)
+        _box(root,"GutterLip",Vector3(s*5.16,3.13,0),Vector3(0.035,0.14,10.78),metal)
+        for i in range(8):
+            _box(root,"GutterBracket",Vector3(s*5.06,3.038,-4.9+float(i)*1.4),Vector3(0.21,0.035,0.065),metal)
+        _tube(root,"Downpipe",Vector3(s*4.61,0.38,-4.77),Vector3(s*4.61,2.98,-4.77),0.042,0.042,metal)
+        _tube(root,"GutterOffset",Vector3(s*4.61,2.98,-4.77),Vector3(s*5.08,3.08,-4.77),0.042,0.042,metal)
+        _tube(root,"DrainElbow",Vector3(s*4.61,0.38,-4.77),Vector3(s*4.87,0.20,-4.77),0.042,0.042,metal)
+        _box(root,"PlinthSide",Vector3(s*4.50,0.32,0),Vector3(0.36,0.32,9.94),cement)
+        for z in [-5.38,5.38]:
+            _box(root,"RakeBoard",Vector3(s*2.45,4.02,z),Vector3(5.15,0.13,0.10),trim,false,Vector3(0,0,-s*atan2(0.80,2.45)))
+    _box(root,"RidgeFlashing",Vector3(0,4.83,0),Vector3(0.28,0.11,10.86),roof)
+    _box(root,"ChimneyFlashing",Vector3(-3.5,3.69,-2.5),Vector3(0.88,0.075,0.90),metal,false,Vector3(0,0,atan2(0.80,2.45)))
+    for x in [-3.05,3.05]:
+        for z in [-5.11,5.11]:
+            _box(root,"PlinthEnd",Vector3(x,0.32,z),Vector3(2.9,0.32,0.13),cement)
+    _box(root,"PorchCeilingBoard",Vector3(0,2.69,5.99),Vector3(3.78,0.055,1.92),wood)
+    for x in [-1.85,1.85]:
+        _box(root,"PostFooting",Vector3(x,0.15,6.9),Vector3(0.25,0.28,0.25),cement)
+    return roof_count
+
+func _windows(home: Node3D) -> int:
+    var count := 0
+    # Four original window assemblies have identical jamb/rail dimensions.
+    for node in home.find_children("*","Node3D",true,false):
+        var window := node as Node3D
+        if window==null or not window.has_node("WindowJamb") or not window.has_node("FrameRail"):
+            continue
+        for child in window.get_children():
+            if str(child.name).begins_with("BrokenGlass") or str(child.name)=="IntactUpperPane":
+                if child is Node3D:
+                    (child as Node3D).hide()
+        var detail := Node3D.new()
+        detail.name = "RestoredWindow"
+        window.add_child(detail)
+        for x in [-0.35,0.35]:
+            for y in [-0.26,0.40]:
+                _box(detail,"ClearPane",Vector3(x,y,0.052),Vector3(0.64,0.57,0.018),glass)
+        for x in [-0.79,0.79]:
+            _box(detail,"PaintedCasing",Vector3(x,0,0.22),Vector3(0.10,1.57,0.07),trim)
+        for y in [-0.75,0.75]:
+            _box(detail,"PaintedHeadSill",Vector3(0,y,0.22),Vector3(1.68,0.10,0.07),trim)
+        _box(detail,"SillDrip",Vector3(0,-0.81,0.28),Vector3(1.66,0.055,0.32),cement)
+        count += 1
+    return count
+
+func _door(root: Node3D,side: float) -> void:
+    # Open door in a parked position beside the original jamb, leaving the
+    # central passage open. No unimplemented interaction advertised.
+    var door := Node3D.new()
+    door.name = "ProppedFrontDoor" if side>0 else "ProppedRearDoor"
+    door.position = Vector3(0.88,0.17,side*5.16)
+    root.add_child(door)
+    _box(door,"TimberLeaf",Vector3(0,1.15,side*0.76),Vector3(0.065,2.25,1.50),trim,true)
+    for i in range(5):
+        _box(door,"RecessedPanel",Vector3(0.041,1.17,side*(0.18+float(i)*0.29)),Vector3(0.024,1.82,0.24),wood)
+    for y in [0.22,2.05]:
+        _box(door,"DoorRail",Vector3(0.045,y,side*0.76),Vector3(0.027,0.11,1.48),wood)
+        _tube(door,"Hinge",Vector3(-0.035,y-0.07,0),Vector3(-0.035,y+0.07,0),0.022,0.022,metal)
+    _box(door,"LockPlate",Vector3(-0.044,1.0,side*1.36),Vector3(0.023,0.14,0.075),metal)
+    _tube(door,"LeverHandle",Vector3(-0.05,1.03,side*1.34),Vector3(-0.125,1.03,side*1.34),0.016,0.016,metal)
+    _tube(door,"LeverGrip",Vector3(-0.125,1.03,side*1.34),Vector3(-0.125,1.03,side*1.21),0.016,0.016,metal)
+
+func _interior(root: Node3D) -> void:
+    # Furniture remains within side rooms; central hall and 1.5m room openings
+    # are preserved. The wash corner is not a fully plumbed bathroom.
+    var wash := Node3D.new()
+    wash.name = "WashCorner"
+    root.add_child(wash)
+    _box(wash,"Washstand",Vector3(-4.02,0.53,-1.42),Vector3(0.48,0.74,0.65),wood,true)
+    _box(wash,"CeramicTop",Vector3(-4.02,0.93,-1.42),Vector3(0.53,0.06,0.72),ceramic)
+    _bowl(wash,Vector3(-4.02,0.965,-1.42),0.19,0.12)
+    _box(wash,"SoapDish",Vector3(-4.02,0.975,-1.68),Vector3(0.105,0.026,0.068),ceramic)
+    _box(wash,"Soap",Vector3(-4.02,0.996,-1.68),Vector3(0.065,0.025,0.045),paper)
+    _box(wash,"MirrorFrame",Vector3(-4.27,1.77,-1.42),Vector3(0.045,0.57,0.42),wood)
+    _box(wash,"Mirror",Vector3(-4.238,1.77,-1.42),Vector3(0.018,0.48,0.34),_mat(Color(0.40,0.46,0.46),0.32))
+    _tube(wash,"TowelRail",Vector3(-4.20,1.19,-0.89),Vector3(-4.20,1.19,-0.53),0.018,0.018,metal)
+    _box(wash,"HandTowel",Vector3(-4.20,1.04,-0.71),Vector3(0.055,0.30,0.26),fabric)
+    # Small wall-backed kitchen cupboard; no blocked aisle or new loot.
+    _box(root,"KitchenSideboard",Vector3(-4.04,0.57,2.20),Vector3(0.48,0.82,1.15),wood,true)
+    _box(root,"Worktop",Vector3(-4.04,1.01,2.20),Vector3(0.54,0.065,1.20),ceramic)
+    for z in [1.93,2.47]:
+        _box(root,"CupboardPanel",Vector3(-3.785,0.58,z),Vector3(0.035,0.66,0.49),trim)
+        _box(root,"CupboardPull",Vector3(-3.75,0.72,z),Vector3(0.035,0.045,0.12),metal)
+    _bowl(root,Vector3(-4.04,1.045,2.42),0.14,0.055)
+    _tube(root,"UtensilJar",Vector3(-4.07,1.045,1.87),Vector3(-4.07,1.20,1.87),0.061,0.070,ceramic)
+    for i in range(3):
+        _tube(root,"Utensil",Vector3(-4.07,1.12,1.84+float(i)*0.025),Vector3(-4.10+float(i)*0.025,1.38,1.84+float(i)*0.025),0.008,0.008,wood)
+    _box(root,"WovenRunner",Vector3(0,0.169,0.4),Vector3(0.76,0.012,2.5),fabric)
+    for i in range(11):
+        _box(root,"RunnerStripe",Vector3(0,0.177,-0.70+float(i)*0.22),Vector3(0.74,0.004,0.035),paper)
+    for x in [-0.55,0.55]:
+        _box(root,"HallCoatPeg",Vector3(x,1.72,4.78),Vector3(0.07,0.12,0.10),wood)
+    _box(root,"HallKeyRail",Vector3(-0.54,1.88,4.78),Vector3(0.30,0.10,0.045),wood)
+
+func _yard(root: Node3D,home: Node3D,land) -> void:
+    # The pad is outside the main doorway and existing fence gate. It follows
+    # the actual terrain without changing terrain collision.
+    var st := SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    st.set_material(cement)
+    for i in range(12):
+        var z0 := 147.3+float(i)*0.56
+        var z1 := z0+0.56
+        for x in [-22.6,-20.7]:
+            var a := Vector2(x-0.46,z0)
+            var b := Vector2(x+0.46,z0)
+            var c := Vector2(x-0.46,z1)
+            var d := Vector2(x+0.46,z1)
+            for p in [a,b,c,b,d,c]:
+                var v := Vector3(p.x,land.surface_height_at(p.x,p.y)+0.034,p.y)
+                st.set_normal(Vector3.UP)
+                st.set_uv(Vector2(v.x,v.z)/3.0)
+                st.add_vertex(home.to_local(v))
+    _mesh(root,"ConcreteWheelTracks",st.commit(),cement,Vector3.ZERO)
+    # Recessed doormat and small domestic planter outside the walking line.
+    _box(root,"PorchMat",Vector3(0,0.172,5.24),Vector3(0.76,0.022,0.43),fabric)
+    var at := home.to_global(Vector3(-1.55,0,6.23))
+    at.y = land.surface_height_at(at.x,at.z)
+    var pot := home.to_local(at)
+    _tube(root,"TerracottaPlanter",pot,pot+Vector3.UP*0.33,0.16,0.23,_mat(Color(0.46,0.29,0.19)))
+    _tube(root,"PlanterSoil",pot+Vector3.UP*0.31,pot+Vector3.UP*0.325,0.215,0.215,_mat(Color(0.22,0.19,0.12)))
+    var plant := preload("res://scripts/environment/ashfall_grass_library.gd").build(2,true)
+    var sprout := _mesh(root,"PlanterGrass",plant,plant.surface_get_material(0),pot+Vector3.UP*0.32)
+    sprout.scale = Vector3(0.42,0.65,0.42)
+
+func build(home: Node3D,land) -> void:
+    if home.has_node("BenchmarkPolish"):
+        return
+    var root := Node3D.new()
+    root.name = "BenchmarkPolish"
+    home.add_child(root)
+    var roofs := _architecture(home,root)
+    var windows := _windows(home)
+    _door(root,1.0)
+    _door(root,-1.0)
+    _interior(root)
+    _yard(root,home,land)
+    root.set_meta("roof_slopes",roofs)
+    root.set_meta("windows",windows)
+    root.set_meta("pieces",pieces)
+    root.set_meta("reference_status","candidate")
+    print("CROSSROADS_BENCHMARK: site=",home.name," roof_slopes=",roofs," windows=",windows," pieces=",pieces)

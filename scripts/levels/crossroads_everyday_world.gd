@@ -38,6 +38,9 @@ var paint: StandardMaterial3D
 var cement: StandardMaterial3D
 
 static func blocks_planting(at: Vector2,margin: float=0.0) -> bool:
+    # Concrete wheel tracks at the benchmark property.
+    if at.x>-23.1-margin and at.x<-20.2+margin and at.y>147.2-margin and at.y<154.1+margin:
+        return true
     if absf(at.x-HALL_AT.x)<4.0+margin and absf(at.y-HALL_AT.y)<4.8+margin:
         return true
     if absf(at.x-GREEN_AT.x)<3.4+margin and absf(at.y-GREEN_AT.y)<2.8+margin:

@@ -97,6 +97,7 @@ func _run() -> void:
     _check_living_landscape(level)
     _check_everyday_world(level)
     _check_photographic_surfaces(level)
+    _check_benchmark(level)
     require(int(level.get("vegetation_placed"))>=500,"Local vegetation generation insufficient")
     require(player.is_on_floor(),"Player did not settle on terrain")
     var expected: float = terrain.surface_height_at(player.position.x,player.position.z)
@@ -846,3 +847,31 @@ func _require_pbr(mat: StandardMaterial3D,source: String,scale_value: float) -> 
     require(mat.ao_enabled and mat.ao_texture!=null and mat.ao_texture.resource_path==root_path+"ao.jpg","Incorrect AO map: "+source)
     require(mat.uv1_triplanar and absf(mat.uv1_scale.x-scale_value)<0.002,"Physical texture scale incorrect: "+source)
     require(mat.normal_scale<=0.36 and mat.ao_light_affect<=0.15,"Exaggerated relief or occlusion: "+source)
+
+func _check_benchmark(level: Node3D) -> void:
+    var home := level.get_node("Houses/SouthWhiteYard") as Node3D
+    var polish := home.get_node_or_null("BenchmarkPolish")
+    require(polish!=null,"Benchmark property not finished")
+    if polish!=null:
+        require(int(polish.get_meta("roof_slopes",0))==2,"Benchmark roof slope correction missing")
+        require(int(polish.get_meta("windows",0))==4,"Benchmark window assemblies incomplete")
+        require(int(polish.get_meta("pieces",0))>=70,"Benchmark finish population insufficient")
+        require(polish.has_node("ProppedFrontDoor") and polish.has_node("ProppedRearDoor") and polish.has_node("WashCorner"),"Benchmark domestic detailing missing")
+    var grass_library = preload("res://scripts/environment/ashfall_grass_library.gd")
+    for variant in range(4):
+        var near_mesh: ArrayMesh = grass_library.build(variant)
+        var far_mesh: ArrayMesh = grass_library.build(variant,true)
+        var near_vertices := near_mesh.surface_get_array_len(0)
+        var far_vertices := far_mesh.surface_get_array_len(0)
+        require(near_vertices>far_vertices and far_vertices>120,"Grass detail tiers invalid")
+        require(near_mesh.get_aabb().size.y>0.07 and near_mesh.get_aabb().size.y<0.75,"Grass variant not metre-scale")
+    var meadow := level.get_node("LivingLandscape/MeadowDetail")
+    var mesh_count := {}
+    for child in meadow.get_children():
+        var batch := child as MultiMeshInstance3D
+        if batch!=null:
+            mesh_count[batch.multimesh.mesh.get_instance_id()] = true
+    require(mesh_count.size()==4,"All four shared grass variants must be in use")
+    var saloon := level.get_node("CivilianVehicles/SouthParkedSaloon") as Node3D
+    require(Vector2(saloon.position.x,saloon.position.z).distance_to(Vector2(-21.65,150.5))<0.08,"Benchmark parked vehicle not in its lot")
+    print("CROSSROADS_BENCHMARK_RECEIPT: grass_variants=",mesh_count.size()," pieces=",polish.get_meta("pieces",0) if polish!=null else 0)

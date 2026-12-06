@@ -3,7 +3,7 @@ extends Node3D
 ## Parked civilian vehicles. Original procedural geometry, no driving/loot.
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const SITES := [
-    {"name":"SouthParkedSaloon","offset":-10.6,"z":166.0,"kind":"saloon","yaw":0.06,"paint":Color(0.44,0.48,0.43)},
+    {"name":"SouthParkedSaloon","at":Vector2(-21.65,150.5),"offset":-10.6,"z":150.5,"kind":"saloon","yaw":0.06,"paint":Color(0.44,0.48,0.43)},
     {"name":"GardenHatchback","offset":10.7,"z":111.0,"kind":"hatch","yaw":3.06,"paint":Color(0.48,0.31,0.24)},
     {"name":"RepairRoadSaloon","offset":-10.9,"z":51.0,"kind":"saloon","yaw":-0.08,"paint":Color(0.34,0.43,0.51)},
     {"name":"OrchardHatchback","offset":10.8,"z":-61.0,"kind":"hatch","yaw":3.19,"paint":Color(0.63,0.60,0.45)},
@@ -25,6 +25,8 @@ var cache: Dictionary = {}
 var paint_grain: NoiseTexture2D
 
 static func site_position(profile,site: Dictionary) -> Vector2:
+    if site.has("at"):
+        return site["at"]
     var z: float = site["z"]
     var x: float = site["offset"] if site["kind"]=="tractor" else profile.main_road_x(z)+float(site["offset"])
     return Vector2(x,z)

@@ -294,7 +294,7 @@ func _physics_process(delta: float) -> void:
             player.call("reset_arrival")
             ledger.last_message = ("Fatal hostile contact. Carried supplies lost." if condition.elapsed-last_damage_time<2.0 else "Field condition collapsed. Carried supplies lost.") if not bool(profile.data["active"]) else profile.message
     if extracting:
-        if focus!="field_board" or not open_view.is_empty() or Input.mouse_mode!=Input.MOUSE_MODE_CAPTURED or not ledger.objective_carried():
+        if focus!="field_board" or not open_view.is_empty() or not bool(player.call("field_input_active")) or not ledger.objective_carried():
             extracting = false
             extract_elapsed = 0.0
             ledger.last_message = "Extraction interrupted. Return to the field board."

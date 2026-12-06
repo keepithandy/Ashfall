@@ -20,12 +20,14 @@ func _run() -> void:
             quit(1)
             return
         await process_frame
-    for i in range(30):
+    print("ASHFALL_STARTUP: scene entered, waiting for grounded player")
+    for i in range(12):
         await physics_frame
     if root.get_camera_3d()==null:
         push_error("Startup has no active camera")
         quit(1)
         return
+    print("ASHFALL_STARTUP: requesting first rendered frame")
     await process_frame
     await RenderingServer.frame_post_draw
     var image := root.get_texture().get_image()
@@ -132,7 +134,9 @@ func _run() -> void:
         quit(1)
         return
     print("CROSSROADS_EXPEDITION_STARTUP: sources=6 stock_visuals=20")
-    if not output.is_empty():
+    # The release gate needs the production frame, not every art-review angle.
+    # Full screenshot collection is separately available for manual runs.
+    if not output.is_empty() and OS.get_environment("ASHFALL_FULL_ART_REVIEW")=="1":
         var photo := Camera3D.new()
         photo.fov = 70.0
         photo.far = 690.0

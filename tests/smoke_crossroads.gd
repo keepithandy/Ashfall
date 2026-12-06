@@ -20,7 +20,7 @@ func _settle(frames: int) -> void:
 
 func _capture(name: String) -> void:
     var output := OS.get_environment("ASHFALL_SCREENSHOT_DIR")
-    if output.is_empty():
+    if output.is_empty() or DisplayServer.get_name()=="headless":
         return
     await process_frame
     await RenderingServer.frame_post_draw
@@ -31,6 +31,8 @@ func _capture(name: String) -> void:
 
 func _run() -> void:
     OS.set_environment("ASHFALL_EPHEMERAL_PROFILE","1")
+    if DisplayServer.get_name()=="headless":
+        OS.set_environment("ASHFALL_HEADLESS_ACCEPTANCE","1")
     OS.set_environment("ASHFALL_DISABLE_THREAT","1")
     var level := LEVEL.instantiate() as Node3D
     root.add_child(level)
@@ -101,10 +103,14 @@ func _run() -> void:
     player.reset_arrival()
     await _settle(20)
     require(player.position.distance_to(player.spawn_position)<0.25,"Arrival reset failed")
+    print("CROSSROADS_STAGE: player controls and layout checks complete")
     # Walk from arrival to the first residence and return without teleporting.
     await _walkthrough(level,player)
+    print("CROSSROADS_STAGE: southern walk complete")
     await _inspect_residences(level,player)
+    print("CROSSROADS_STAGE: residences checked")
     await _inspect_destinations(level,player)
+    print("CROSSROADS_STAGE: destinations checked")
     _check_wayfinding(level)
     if OS.get_environment("ASHFALL_REQUIRE_AUDIO")=="1":
         require(int(sound.get("played_steps"))>0,"No recorded footsteps played during traversal")
@@ -125,11 +131,15 @@ func _run() -> void:
     player.rotation.y = 0.0
     await _settle(20)
     await _capture("03-back-country")
+    print("CROSSROADS_STAGE: expedition interaction checks")
     await _inspect_expedition(level,player)
     await _inspect_threat_integration(level,player)
+    print("CROSSROADS_STAGE: threat integration checked")
     print("Crossroads: houses=",houses.get_child_count()," routes=",level.get("route_meshes")," shoulders=",level.get("shoulder_meshes")," gates=",plots.get("gates")," fences=",plots.get("fence_spans")," trees=",level.get("trees_placed")," plants=",level.get("vegetation_placed"))
     for failure in failures:
         push_error(failure)
+    if failures.is_empty():
+        print("ASHFALL_CROSSROADS_PHYSICS: PASS")
     quit(0 if failures.is_empty() else 1)
 
 func _check_seams(level: Node3D) -> void:

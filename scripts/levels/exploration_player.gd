@@ -115,12 +115,17 @@ func _unhandled_input(event: InputEvent) -> void:
 
 var _stance_requested := false
 
+# Explicit headless acceptance input only; ordinary runtime still requires
+# captured mouse and respects modal movement locks.
+func field_input_active() -> bool:
+    return not controls_locked and (Input.mouse_mode==Input.MOUSE_MODE_CAPTURED or (DisplayServer.get_name()=="headless" and OS.get_environment("ASHFALL_HEADLESS_ACCEPTANCE")=="1"))
+
 func _physics_process(delta: float) -> void:
     if _stance_requested:
         set_crouched(not crouched)
         _stance_requested = false
     var motion := Vector2.ZERO
-    if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not controls_locked:
+    if field_input_active():
         motion = Input.get_vector("ashfall_left","ashfall_right","ashfall_forward","ashfall_back")
     var direction := transform.basis * Vector3(motion.x,0,motion.y)
     if exhausted and stamina >= 25.0:

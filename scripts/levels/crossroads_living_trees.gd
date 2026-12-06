@@ -155,3 +155,52 @@ static func add_distance_tier(root: Node3D,near: MeshInstance3D,low_mesh: Mesh,s
     far.visibility_range_end = old_end
     far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     root.add_child(far)
+
+static func ground_roots(tree: Node3D,profile) -> void:
+    # The root collar flares into several unequal structural roots which
+    # disappear at actual grade, rather than a radial set of floating tubes.
+    if tree.has_node("RootFlare"):
+        return
+    var st := SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    st.set_material(preload("res://assets/materials/crossroads_bark.tres"))
+    var random := RandomNumberGenerator.new()
+    random.seed = 1493+str(tree.name).hash()
+    for i in range(5):
+        var angle := float(i)*TAU/5.0+random.randf_range(-0.24,0.24)
+        var radial := Vector3(cos(angle),0,sin(angle))
+        var across := Vector3(-radial.z,0,radial.x)
+        var extent := random.randf_range(0.45,0.92)
+        var width := random.randf_range(0.08,0.15)
+        var rings: Array = []
+        for j in range(5):
+            var t := float(j)/4.0
+            var p := radial*(0.105+extent*t)+across*sin(t*2.0)*random.randf_range(-0.045,0.045)
+            var world := tree.to_global(p)
+            world.y = profile.surface_height_at(world.x,world.z)
+            var at := tree.to_local(world)
+            var high := lerpf(0.26,0.006,pow(t,0.65))
+            var half := lerpf(width,0.012,t)
+            rings.append([at-across*half-Vector3.UP*0.035,at-across*half*0.62+Vector3.UP*high*0.63,at+Vector3.UP*high,at+across*half*0.62+Vector3.UP*high*0.63,at+across*half-Vector3.UP*0.035])
+        for j in range(4):
+            for k in range(4):
+                var a: Vector3 = rings[j][k]
+                var b: Vector3 = rings[j+1][k]
+                var c: Vector3 = rings[j][k+1]
+                var d: Vector3 = rings[j+1][k+1]
+                var n := (c-a).cross(b-a).normalized()
+                if n.y<0.0:
+                    n = -n
+                # Godot clockwise front faces. Match winding to normal.
+                if (b-a).cross(c-a).dot(n)>0:
+                    _tri(st,a,c,b,Color.WHITE,n)
+                    _tri(st,b,c,d,Color.WHITE,n)
+                else:
+                    _tri(st,a,b,c,Color.WHITE,n)
+                    _tri(st,b,d,c,Color.WHITE,n)
+    var visual := MeshInstance3D.new()
+    visual.name = "RootFlare"
+    visual.mesh = st.commit()
+    visual.visibility_range_end = 42.0
+    visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    tree.add_child(visual)

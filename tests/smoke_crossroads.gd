@@ -129,6 +129,7 @@ func _run() -> void:
     await _walkthrough(level,player)
     print("CROSSROADS_STAGE: southern walk complete")
     await _inspect_benchmark_doors(level,player)
+    await _inspect_benchmark_bathroom(level,player)
     await _inspect_residences(level,player)
     print("CROSSROADS_STAGE: residences checked")
     await _inspect_destinations(level,player)
@@ -726,6 +727,8 @@ func _check_living_landscape(level: Node3D) -> void:
     require(pine+broadleaf+bare==int(level.get("trees_placed")),"Tree counts inconsistent")
     var crowns := 0
     for tree in level.get_node("LocalNature/TreeStands").get_children():
+        var flare := tree.get_node_or_null("RootFlare") as MeshInstance3D
+        require(flare!=null and flare.mesh.get_aabb().size.x>0.4 and flare.mesh.get_aabb().size.z>0.4,"Missing grounded root flare")
         var crown := tree.get_node_or_null("LivingCrown") as MeshInstance3D
         if crown==null:
             continue
@@ -945,5 +948,25 @@ func _inspect_benchmark_doors(level: Node3D,player: CharacterBody3D) -> void:
         require(result.get("collider")!=body,"Open door still blocks physical passage")
         tested += 1
     print("CROSSROADS_BENCHMARK_DOORS: tested=",tested)
+    player.reset_arrival()
+    await _settle(24)
+
+func _inspect_benchmark_bathroom(level: Node3D,player: CharacterBody3D) -> void:
+    var home := level.get_node("Houses/SouthWhiteYard") as Node3D
+    var bath := home.get_node_or_null("BenchmarkPolish/CompactBathroom") as Node3D
+    require(bath!=null and int(bath.get_meta("sanitary_fixtures",0))==2,"Benchmark bathroom fixtures missing")
+    if bath==null:
+        return
+    require(bath.has_node("CloseCoupledToilet/PanCollision") and bath.has_node("CompactBasin/BasinCollision"),"Bathroom fixtures lack physical collision")
+    var floor_y: float = home.get_meta("interior_floor_y")
+    var outside := home.to_global(Vector3(3.52,floor_y+0.04,0.0))
+    var inside := home.to_global(Vector3(3.44,floor_y,-1.68))
+    player.velocity = Vector3.ZERO
+    player.global_position = outside
+    await _settle(24)
+    if await _walk_to(player,Vector2(inside.x,inside.z),"Benchmark bathroom entry",360):
+        require(player.is_on_floor(),"Bathroom player not grounded")
+        await _capture("benchmark-bathroom")
+        require(await _walk_to(player,Vector2(outside.x,outside.z),"Benchmark bathroom exit",360),"Bathroom exit blocked")
     player.reset_arrival()
     await _settle(24)

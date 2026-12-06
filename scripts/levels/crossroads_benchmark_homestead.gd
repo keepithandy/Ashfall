@@ -289,6 +289,7 @@ func build(home: Node3D,land) -> void:
     _door(root,-1.0)
     _interior(root)
     _domestic_details(root,home)
+    _bathroom(root,home)
     _yard(root,home,land)
     _rainwater(root,home,land)
     root.set_meta("plaster_surfaces",surfaces)
@@ -386,3 +387,113 @@ func _rainwater(root: Node3D,home: Node3D,land) -> void:
     _tube(tank,"OverflowPipe",Vector3(0,1.08,-0.45),Vector3(0,0.16,-0.45),0.025,0.025,dark)
     _tube(tank,"OverflowOutlet",Vector3(0,0.16,-0.45),Vector3(0.32,0.10,-0.45),0.025,0.025,dark)
     tank.set_meta("static_rainwater",true)
+
+func _ellipse_loft(root: Node3D,label: String,at: Vector3,profile: Array,material: Material) -> void:
+    # Profile rows are [height, x radius, z radius, z offset]. Build a
+    # continuous outer and inner ceramic wall, not a solid flattened sphere.
+    var st := SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    var finish := material.duplicate() as StandardMaterial3D
+    finish.cull_mode = BaseMaterial3D.CULL_DISABLED
+    st.set_material(finish)
+    for k in range(profile.size()-1):
+        for j in range(32):
+            var a := float(j)*TAU/32.0
+            var b := float(j+1)*TAU/32.0
+            var points: Array[Vector3] = []
+            for index in [Vector2i(k,0),Vector2i(k,1),Vector2i(k+1,0),Vector2i(k+1,1)]:
+                var row: Array = profile[index.x]
+                var angle := a if index.y==0 else b
+                points.append(Vector3(cos(angle)*float(row[1]),float(row[0]),sin(angle)*float(row[2])+float(row[3])))
+            var n := (points[2]-points[0]).cross(points[1]-points[0]).normalized()
+            for i in [0,1,2,1,3,2]:
+                st.set_normal(n)
+                st.set_uv(Vector2(float(j)/32.0,float(k)/float(profile.size()-1)))
+                st.add_vertex(points[i])
+    _mesh(root,label,st.commit(),finish,at)
+
+func _fixture_collision(root: Node3D,label: String,at: Vector3,size: Vector3) -> void:
+    var body := StaticBody3D.new()
+    body.name = label
+    body.position = at
+    body.collision_layer = 1
+    body.collision_mask = 0
+    root.add_child(body)
+    var hit := CollisionShape3D.new()
+    var shape := BoxShape3D.new()
+    shape.size = size
+    hit.shape = shape
+    body.add_child(hit)
+
+func _bathroom(root: Node3D,home: Node3D) -> void:
+    var bath := Node3D.new()
+    bath.name = "CompactBathroom"
+    root.add_child(bath)
+    var y: float = float(home.get_meta("interior_floor_y",0.16))
+    bath.position = Vector3(0,y,0)
+    bath.set_meta("entry_local",Vector3(3.52,y,-1.05))
+    # The rear right room retains its original cabinet against the rear
+    # wall. Leave a side aisle from x=1.48 to x=2.65 and an 0.92m doorway.
+    _box(bath,"PrivacySideWall",Vector3(2.72,1.40,-2.06),Vector3(0.13,2.80,2.10),plaster,true)
+    _box(bath,"PrivacyRearWall",Vector3(3.53,1.40,-3.045),Vector3(1.62,2.80,0.13),plaster,true)
+    _box(bath,"FrontLeftJamb",Vector3(2.88,1.40,-1.07),Vector3(0.30,2.80,0.13),plaster,true)
+    _box(bath,"FrontRightJamb",Vector3(4.15,1.40,-1.07),Vector3(0.30,2.80,0.13),plaster,true)
+    _box(bath,"DoorLintel",Vector3(3.515,2.46,-1.07),Vector3(0.97,0.68,0.13),plaster,true)
+    for x in [3.04,3.99]:
+        _box(bath,"DoorCasing",Vector3(x,1.06,-0.978),Vector3(0.065,2.12,0.042),trim)
+    _box(bath,"DoorHeadCasing",Vector3(3.515,2.12,-0.978),Vector3(1.01,0.065,0.042),trim)
+    # Matte existing photographed concrete under small ceramic tile faces.
+    # Ceramic faces are original material/geometry, not a newly acquired scan.
+    var grout := cement.duplicate() as StandardMaterial3D
+    grout.albedo_color = Color(0.69,0.68,0.61)
+    _box(bath,"TileBed",Vector3(3.53,0.004,-2.055),Vector3(1.46,0.008,1.84),grout)
+    var tile := _mat(Color(0.52,0.55,0.49),0.82)
+    for i in range(6):
+        for j in range(8):
+            _box(bath,"FloorTile",Vector3(2.925+float(i)*0.242,0.012,-2.86+float(j)*0.227),Vector3(0.235,0.008,0.220),tile)
+    var white_tile := _mat(Color(0.73,0.74,0.68),0.71)
+    for i in range(6):
+        for j in range(5):
+            _box(bath,"SplashbackTile",Vector3(2.925+float(i)*0.242,0.24+float(j)*0.203,-2.972),Vector3(0.237,0.197,0.014),white_tile)
+    var wc := Node3D.new()
+    wc.name = "CloseCoupledToilet"
+    wc.position = Vector3(3.52,0.016,-2.69)
+    bath.add_child(wc)
+    _ellipse_loft(wc,"CeramicPan",Vector3.ZERO,[
+        [0.0,0.105,0.15,-0.04],[0.05,0.125,0.17,-0.04],[0.23,0.12,0.14,-0.04],
+        [0.29,0.17,0.21,0.02],[0.40,0.18,0.245,0.04],[0.425,0.177,0.24,0.04],
+        [0.425,0.136,0.192,0.045],[0.36,0.12,0.16,0.045],[0.26,0.069,0.085,0.005],[0.25,0.008,0.008,0.005]],ceramic)
+    _ellipse_loft(wc,"SeatRing",Vector3.ZERO,[
+        [0.427,0.181,0.243,0.04],[0.450,0.179,0.24,0.04],[0.450,0.135,0.194,0.045],
+        [0.427,0.135,0.194,0.045],[0.427,0.181,0.243,0.04]],white_tile)
+    _box(wc,"Cistern",Vector3(0,0.63,-0.145),Vector3(0.36,0.37,0.175),ceramic)
+    _box(wc,"CisternLid",Vector3(0,0.83,-0.145),Vector3(0.375,0.035,0.19),white_tile)
+    _tube(wc,"FlushButton",Vector3(0,0.848,-0.145),Vector3(0,0.857,-0.145),0.029,0.029,metal)
+    for x in [-0.10,0.10]:
+        _box(wc,"SeatHinge",Vector3(x,0.448,-0.15),Vector3(0.07,0.04,0.05),metal)
+    _tube(wc,"SupplyPipe",Vector3(-0.12,0.08,-0.24),Vector3(-0.12,0.46,-0.24),0.012,0.012,metal)
+    _fixture_collision(wc,"PanCollision",Vector3(0,0.23,0.04),Vector3(0.37,0.46,0.50))
+    _fixture_collision(wc,"CisternCollision",Vector3(0,0.64,-0.145),Vector3(0.36,0.40,0.18))
+    # Basin fixed to the outer wall, clear of the doorway and WC.
+    var basin := Node3D.new()
+    basin.name = "CompactBasin"
+    basin.position = Vector3(4.105,0,-1.82)
+    bath.add_child(basin)
+    _ellipse_loft(basin,"CeramicBasin",Vector3(0,0.74,0),[
+        [0.0,0.08,0.11,0],[0.045,0.14,0.17,0],[0.10,0.18,0.23,0],
+        [0.125,0.18,0.23,0],[0.125,0.145,0.195,0],[0.06,0.10,0.13,0],[0.045,0.008,0.008,0]],ceramic)
+    _tube(basin,"WastePipe",Vector3(0,0.18,0),Vector3(0,0.74,0),0.021,0.021,metal)
+    _tube(basin,"WasteWallConnection",Vector3(0,0.18,0),Vector3(0.19,0.18,0),0.021,0.021,metal)
+    _tube(basin,"FaucetRiser",Vector3(0.115,0.86,0),Vector3(0.115,1.005,0),0.018,0.018,metal)
+    _tube(basin,"FaucetSpout",Vector3(0.115,1.005,0),Vector3(-0.025,0.99,0),0.018,0.018,metal)
+    _tube(basin,"FaucetOutlet",Vector3(-0.025,0.99,0),Vector3(-0.025,0.955,0),0.018,0.018,metal)
+    _box(basin,"FaucetLever",Vector3(0.115,1.02,0),Vector3(0.10,0.026,0.04),metal)
+    _fixture_collision(basin,"BasinCollision",Vector3(0,0.80,0),Vector3(0.36,0.15,0.46))
+    _box(bath,"MirrorFrame",Vector3(4.28,1.56,-1.82),Vector3(0.055,0.56,0.44),trim)
+    _box(bath,"Mirror",Vector3(4.244,1.56,-1.82),Vector3(0.02,0.48,0.36),_mat(Color(0.45,0.51,0.50),0.25))
+    _tube(bath,"PaperHolder",Vector3(2.81,0.66,-2.53),Vector3(2.81,0.66,-2.36),0.016,0.016,metal)
+    _tube(bath,"PaperRoll",Vector3(2.85,0.66,-2.50),Vector3(2.85,0.66,-2.38),0.052,0.052,paper)
+    _box(bath,"VentGrille",Vector3(3.53,2.35,-2.966),Vector3(0.24,0.18,0.035),metal)
+    for i in range(5):
+        _box(bath,"VentSlot",Vector3(3.53,2.285+float(i)*0.032,-2.944),Vector3(0.19,0.012,0.008),fabric)
+    bath.set_meta("sanitary_fixtures",2)

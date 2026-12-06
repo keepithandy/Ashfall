@@ -209,6 +209,7 @@ func _build_nature() -> void:
             bare_trees += 1
         VEGETATION_STYLE.apply(tree)
         trees.add_child(tree)
+        LIVING_TREES.ground_roots(tree,land)
         trees_placed += 1
     for i in range(2100):
         var x := rng.randf_range(-132.0, 132.0)

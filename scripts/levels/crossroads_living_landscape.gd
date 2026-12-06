@@ -224,6 +224,7 @@ func _orchards() -> void:
             var tree := item as Node3D
             if tree==null or not str(tree.name).begins_with("OldYardTree"):
                 continue
+            LIVING_TREES.ground_roots(tree,land)
             if (orchard_canopies+1)%5==0 and str(tree.name).ends_with("1"):
                 # Leave occasional naturally bare trees, not an entire dead orchard.
                 continue

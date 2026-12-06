@@ -108,6 +108,7 @@ func build() -> void:
     _box(self,"RoofFascia",Vector3(0,2.49,2.59),Vector3(6.38,0.14,0.09),timber)
     _box(self,"EntranceSign",Vector3(0,2.32,2.43),Vector3(1.76,0.28,0.03),paper)
     _label(self,"SOUTH ROAD  /  SAFEHOUSE",Vector3(0,2.32,2.45),0.00165)
+    _entrance_lamp()
     _ramp()
     desk = StaticBody3D.new()
     desk.name = "RecoveryDesk"
@@ -162,6 +163,28 @@ func build() -> void:
     _box(rations,"RationCaseLatch",Vector3(-0.19,0,0),Vector3(0.04,0.055,0.08),steel)
     harness.hide()
     rations.hide()
+
+func _entrance_lamp() -> void:
+    # Self-contained battery lamp on the pier beside the entrance sign.
+    var lamp := Node3D.new()
+    lamp.name = "EntranceLamp"
+    lamp.position = Vector3(1.29,2.25,2.40)
+    add_child(lamp)
+    _box(lamp,"BatteryHousing",Vector3(0,0,0.035),Vector3(0.19,0.24,0.07),steel)
+    _box(lamp,"RainHood",Vector3(0,0.08,0.12),Vector3(0.28,0.06,0.24),roof)
+    var glass := _mat(Color(0.88,0.76,0.57))
+    glass.emission_enabled = true
+    glass.emission = Color(1.0,0.78,0.51)
+    _box(lamp,"Lens",Vector3(0,0.02,0.14),Vector3(0.17,0.06,0.11),glass)
+    var light := SpotLight3D.new()
+    light.name = "ThresholdLight"
+    light.position = Vector3(0,-0.025,0.14)
+    lamp.add_child(light)
+    light.look_at_from_position(light.global_position,to_global(Vector3(0.75,0,2.90)),Vector3.UP)
+    light.light_color = glass.emission
+    light.light_energy = 2.2
+    light.spot_range = 3.2
+    light.spot_angle = 42.0
 
 func _ramp() -> void:
     var st := SurfaceTool.new()

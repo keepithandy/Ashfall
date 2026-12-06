@@ -33,6 +33,7 @@
 
 [sub_resource type="ShaderMaterial" id="VisibleSkyMaterial"]
 shader = ExtResource("19")
+shader_parameter/night_mode = true
 
 [sub_resource type="QuadMesh" id="VisibleSkyQuad"]
 material = SubResource("VisibleSkyMaterial")
@@ -40,6 +41,7 @@ size = Vector2(2, 2)
 
 [sub_resource type="ShaderMaterial" id="SkyMaterial"]
 shader = ExtResource("12")
+shader_parameter/night_mode = true
 
 [sub_resource type="Sky" id="Sky"]
 radiance_size = 1
@@ -50,14 +52,14 @@ sky_material = SubResource("SkyMaterial")
 background_mode = 2
 sky = SubResource("Sky")
 ambient_light_source = 2
-ambient_light_color = Color(0.79, 0.82, 0.77, 1)
-ambient_light_energy = 0.92
+ambient_light_color = Color(0.43, 0.53, 0.70, 1)
+ambient_light_energy = 0.30
 ambient_light_sky_contribution = 0.12
 reflected_light_source = 2
 tonemap_mode = 2
 fog_enabled = true
-fog_light_color = Color(0.66, 0.71, 0.70, 1)
-fog_density = 0.00145
+fog_light_color = Color(0.085, 0.115, 0.16, 1)
+fog_density = 0.0021
 fog_sky_affect = 0.16
 
 [sub_resource type="CapsuleShape3D" id="PlayerCapsule"]
@@ -78,8 +80,8 @@ environment = SubResource("Environment")
 
 [node name="OvercastDaylight" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-30, -155, 0)
-light_color = Color(1, 0.96, 0.85, 1)
-light_energy = 0.91
+light_color = Color(0.67, 0.78, 0.98, 1)
+light_energy = 0.38
 shadow_enabled = true
 directional_shadow_max_distance = 100.0
 
@@ -177,9 +179,9 @@ far = 690.0
 position = Vector3(0.16, -0.12, -0.12)
 visible = false
 light_color = Color(0.96, 0.93, 0.84, 1)
-light_energy = 2.8
+light_energy = 3.4
 shadow_enabled = true
-spot_range = 23.0
+spot_range = 27.0
 spot_attenuation = 1.1
 spot_angle = 33.0
 spot_angle_attenuation = 1.5

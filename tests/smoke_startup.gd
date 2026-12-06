@@ -49,6 +49,10 @@ func _run() -> void:
         quit(1)
         return
     var lighting_material := atmosphere.environment.sky.sky_material as ShaderMaterial
+    if not bool(visual_material.get_shader_parameter("night_mode")) or not bool(lighting_material.get_shader_parameter("night_mode")):
+        push_error("Production nighttime sky is not enabled")
+        quit(1)
+        return
     if lighting_material.shader.code.contains("TIME*"):
         push_error("Lighting cubemap has a time dependency")
         quit(1)

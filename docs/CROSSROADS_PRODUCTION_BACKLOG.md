@@ -25,6 +25,10 @@ Owner approved work on all eleven areas. This is a production tracker, not a cla
 | 10 UI | Pause/settings/failure/confirmation menus; sensitivity, volume, FOV, meadow range, reduced flash, optional performance counters | Main menu, inventory icons, remapping, accessibility pass, mission selection and final HUD |
 | 11 Production | Versioned Windows export preset and local candidate packaging/manifest; updated developer documentation | Actual export template installation, clean PC export/launch, asset catalog and concept art library, reproducible benchmarks, release packaging and itch.io distribution |
 
+## Night horror candidate (December 5, 2026)
+
+Authored on a review branch: coordinated moonlit visual/lighting sky, darker ambient and fog, flashlight tuning, and two terrain-following concrete sidewalk strips with generated collision. Existing daytime shader fixture coverage is retained and nighttime assertions are added. The startup brightness and continuous traversal gates are unchanged. No threat, mission, inventory or recovery files changed in this slice. Rendered acceptance, sidewalk traversability, practical lighting, environmental storytelling/audio, searchable residential furniture, expanded item catalog and weighted loot are still open. Do not count these candidate changes as verified or merge until the existing acceptance gates pass.
+
 ## Backlog inventory
 
 The approved immediate backlog is retained below. An item stays open until implementation AND its appropriate verification/owner acceptance are complete. Checked items below are narrowly scoped implemented mechanics or production foundations with automated evidence on the named earlier revision, not final polish or an exact-head release sign-off. Broader visual, balance and manual acceptance items remain open. Reopen an item if subsequent tests regress.

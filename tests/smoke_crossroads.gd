@@ -93,6 +93,10 @@ func _run() -> void:
     require(int(plots.get("fence_spans"))>=300,"Homestead boundary generation insufficient")
     require(int(level.get("route_meshes"))==15,"Expected three roads and twelve approaches")
     require(int(level.get("shoulder_meshes"))==2,"Expected both road shoulders")
+    require(int(level.get("pedestrian_meshes"))==2,"Expected both terrain-following sidewalks")
+    for sidewalk_name in ["WestSidewalk","EastSidewalk"]:
+        var sidewalk := level.get_node_or_null("Roads/"+sidewalk_name) as MeshInstance3D
+        require(sidewalk!=null and sidewalk.get_child_count()>0 and sidewalk.get_child(0) is StaticBody3D,"Missing sidewalk collision: "+sidewalk_name)
     require(int(level.get("trees_placed"))>=100,"Local woodland generation insufficient")
     _check_living_landscape(level)
     _check_everyday_world(level)

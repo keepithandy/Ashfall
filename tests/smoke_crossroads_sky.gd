@@ -82,6 +82,18 @@ func _run() -> void:
             if absf(_luminance(first.get_pixelv(point))-_luminance(shifted.get_pixelv(point)))>0.012:
                 changes += 1
     check(changes>=5,"Visible cloud phase did not change the rendered sky")
+    # Production uses the night palette. Verify it darkens the surrounding sky
+    # without erasing the directional moon; keep all original day checks.
+    material.set_shader_parameter("night_mode",true)
+    static_material.set_shader_parameter("night_mode",true)
+    var night: Image = await _frame()
+    if night==null or night.is_empty():
+        push_error("Night sky fixture produced no image")
+        quit(1)
+        return
+    var moon := _luminance(night.get_pixelv(center))
+    var night_beside := _luminance(night.get_pixel(center.x+maxi(8,floori(float(width)/12.0)),center.y))
+    check(night_beside<beside and moon>night_beside+0.035,"Night sky or visible moon incorrect")
     var foreground := MeshInstance3D.new()
     var box := BoxMesh.new()
     box.size = Vector3.ONE*0.8
@@ -102,6 +114,7 @@ func _run() -> void:
     var output := OS.get_environment("ASHFALL_SCREENSHOT_DIR")
     if not output.is_empty():
         check(first.save_png(output.path_join("sky-fixture.png"))==OK,"Could not save sky fixture image")
+        check(night.save_png(output.path_join("night-sky-fixture.png"))==OK,"Could not save night sky fixture image")
         check(occluded.save_png(output.path_join("sky-occlusion.png"))==OK,"Could not save occlusion image")
     print("ASHFALL_SKY_PROBE: sun=",sunlight," surrounding=",beside," changed_samples=",changes)
     for failure in failures:
@@ -110,6 +123,7 @@ func _run() -> void:
         print("ASHFALL_SKY_PROBE: PASS")
     fixture.queue_free()
     first = null
+    night = null
     shifted = null
     occluded = null
     static_material = null

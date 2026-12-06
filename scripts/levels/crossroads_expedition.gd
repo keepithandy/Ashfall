@@ -762,16 +762,20 @@ func _apply_options() -> void:
     camera.fov = options.fov
     AudioServer.set_bus_mute(0,options.volume<=0.0)
     AudioServer.set_bus_volume_db(0,linear_to_db(maxf(0.001,options.volume)))
-    var meadow := get_node_or_null("../LivingLandscape/MeadowDetail")
-    if meadow!=null:
+    for path in ["../LivingLandscape/MeadowDetail","../LivingLandscape/MeadowDistance"]:
+        var meadow := get_node_or_null(path)
+        if meadow==null:
+            continue
         for child in meadow.get_children():
             var batch := child as MultiMeshInstance3D
             if batch==null:
                 continue
             var id := batch.get_instance_id()
             if not meadow_ranges.has(id):
-                meadow_ranges[id] = batch.visibility_range_end
-            batch.visibility_range_end = float(meadow_ranges[id])*options.grass_range
+                meadow_ranges[id] = Vector2(batch.visibility_range_begin,batch.visibility_range_end)
+            var ranges: Vector2 = meadow_ranges[id]
+            batch.visibility_range_begin = ranges.x*options.grass_range
+            batch.visibility_range_end = ranges.y*options.grass_range
     _refresh_diagnostics()
 
 func _refresh_diagnostics() -> void:

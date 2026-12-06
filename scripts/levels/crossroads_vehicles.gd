@@ -14,6 +14,7 @@ var land = PROFILE.new()
 var vehicles := 0
 var wheels := 0
 var farm_machines := 0
+var wheel_arches := 0
 var rubber: StandardMaterial3D
 var metal: StandardMaterial3D
 var glass: StandardMaterial3D
@@ -165,8 +166,12 @@ func _car(root: Node3D,kind: String,paint: StandardMaterial3D) -> void:
     var axle := half-0.75
     for z in [-axle,axle]:
         for side in [-1.0,1.0]:
-            _wheel(root,Vector3(float(side)*(w-0.10),0.35,float(z)),0.35,0.20)
-    _shell(root,"PressedLowerBody",[[-half,w-0.13,0.43,belt-0.10,0.08],[-half+0.18,w,0.39,belt,0.09],[-0.64,w,0.38,belt+0.025,0.09],[0.85,w,0.38,belt,0.08],[half-0.22,w-0.045,0.43,belt-0.12,0.08],[half,w-0.12,0.48,belt-0.19,0.07]],paint)
+            _wheel(root,Vector3(float(side)*(w-0.045),0.35,float(z)),0.35,0.20)
+    # Separate the belt, narrow underbody and cut side panels. The old
+    # solid lower shell occupied the tyre volume and hid the upper wheels.
+    _shell(root,"PressedUpperBody",[[-half,w-0.13,0.765,belt-0.10,0.025],[-half+0.18,w,0.755,belt,0.025],[-0.64,w,0.755,belt+0.025,0.025],[0.85,w,0.755,belt,0.025],[half-0.22,w-0.045,0.755,belt-0.12,0.025],[half,w-0.12,0.765,belt-0.19,0.025]],paint)
+    _box(root,"Underbody",Vector3(0,0.52,0),Vector3((w-0.24)*2.0,0.47,length-0.25),black)
+    _wheel_arch_panels(root,half,w,axle,paint)
     var rear := -half+0.20 if hatch or van else -1.15
     var roof_rear := rear+0.18 if hatch or van else rear+0.40
     var front := 0.94
@@ -183,8 +188,8 @@ func _car(root: Node3D,kind: String,paint: StandardMaterial3D) -> void:
             _tube(root,"WindowPillar",pair[0],pair[1],0.034,paint,8)
         for z in [-0.70,0.38]:
             _box(root,"DoorPull",Vector3(s*(w+0.006),belt-0.15,float(z)),Vector3(0.035,0.032,0.15),metal)
-            _box(root,"DoorSeam",Vector3(s*(w+0.004),0.72,float(z)-0.37),Vector3(0.009,0.48,0.012),black)
-        _box(root,"RubbingStrip",Vector3(s*(w+0.012),0.64,0),Vector3(0.04,0.06,length*0.58),black)
+            _box(root,"DoorSeam",Vector3(s*(w+0.004),belt-0.135,float(z)-0.37),Vector3(0.009,0.23,0.012),black)
+        _box(root,"RubbingStrip",Vector3(s*(w+0.012),belt-0.20,0),Vector3(0.04,0.06,length*0.58),black)
         _tube(root,"MirrorArm",Vector3(s*(w-0.04),belt+0.08,0.82),Vector3(s*(w+0.16),belt+0.12,0.82),0.014,metal,8)
         _box(root,"MirrorHousing",Vector3(s*(w+0.16),belt+0.15,0.82),Vector3(0.11,0.11,0.16),black)
         _box(root,"Headlamp",Vector3(s*(w-0.29),belt-0.29,half+0.012),Vector3(0.28,0.14,0.045),lamp)
@@ -251,6 +256,7 @@ func _build() -> void:
     red = _mat(Color(0.38,0.09,0.055),0.62)
     amber = _mat(Color(0.60,0.36,0.11),0.63)
     glass.cull_mode = BaseMaterial3D.CULL_DISABLED
+    black.cull_mode = BaseMaterial3D.CULL_DISABLED
     for site in SITES:
         var at := site_position(land,site)
         var vehicle := Node3D.new()
@@ -292,3 +298,49 @@ func _ground_vehicle(vehicle: Node3D,at: Vector2,yaw: float,kind: String) -> voi
     var up := axis_z.cross(axis_x).normalized()
     vehicle.basis = Basis(axis_x,up,axis_x.cross(up).normalized())
     vehicle.position.y = (lf+rf+lb+rb)*0.25+0.012
+
+func _panel_width(z: float,half: float,w: float) -> float:
+    if z<-half+0.18:
+        return lerpf(w-0.13,w,clampf((z+half)/0.18,0,1))
+    if z>half-0.22:
+        return lerpf(w-0.045,w-0.12,clampf((z-half+0.22)/0.22,0,1))
+    return w if z<0.85 else lerpf(w,w-0.045,clampf((z-0.85)/(half-0.22-0.85),0,1))
+
+func _arch_edge(z: float,axle: float) -> float:
+    var offset := minf(absf(z-axle),absf(z+axle))
+    # 400 mm opening around a 350 mm tyre, with clearance above the tread.
+    return maxf(0.405,0.35+sqrt(maxf(0.0,0.40*0.40-offset*offset)))
+
+func _wheel_arch_panels(root: Node3D,half: float,w: float,axle: float,paint: Material) -> void:
+    var panel := SurfaceTool.new()
+    panel.begin(Mesh.PRIMITIVE_TRIANGLES)
+    panel.set_material(paint)
+    var liner := SurfaceTool.new()
+    liner.begin(Mesh.PRIMITIVE_TRIANGLES)
+    liner.set_material(black)
+    # Sample the circular aperture explicitly rather than painting a fake
+    # arch onto an opaque box. Same shape on both sides, full 3D return lip.
+    var stations: Array[float] = [-half,-half+0.18,-0.64,0.85,half-0.22,half]
+    for center in [-axle,axle]:
+        for i in range(25):
+            stations.append(float(center)+lerpf(-0.40,0.40,float(i)/24.0))
+    stations.sort()
+    for side in [-1.0,1.0]:
+        var s := float(side)
+        for i in range(stations.size()-1):
+            var a := stations[i]
+            var b := stations[i+1]
+            if b-a<0.0001:
+                continue
+            var x0 := s*_panel_width(a,half,w)
+            var x1 := s*_panel_width(b,half,w)
+            var low_a := _arch_edge(a,axle)
+            var low_b := _arch_edge(b,axle)
+            var p := Vector3(x0,low_a,a)
+            var q := Vector3(x1,low_b,b)
+            _face(panel,[p,q,Vector3(x1,0.782,b),Vector3(x0,0.782,a)],Vector3.RIGHT*s)
+            _face(liner,[p,p-Vector3.RIGHT*s*0.075,q-Vector3.RIGHT*s*0.075,q],Vector3.DOWN)
+        wheel_arches += 2
+    _mesh(root,"CutWheelArchPanels",panel.commit(),paint)
+    _mesh(root,"WheelHousingReturns",liner.commit(),black)
+    root.set_meta("wheel_arches",4)

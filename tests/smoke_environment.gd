@@ -9,8 +9,8 @@ func _initialize() -> void:
 func _run() -> void:
     await _scan("res://scenes")
     _scan_resources("res://assets")
-    if checked != 38:
-        failures.append("Expected 38 reusable scenes, got " + str(checked))
+    if checked != 39:
+        failures.append("Expected 39 reusable scenes, got " + str(checked))
     print("Environment assets checked: ", checked)
     for failure in failures:
         push_error(failure)
@@ -42,6 +42,12 @@ func _scan(folder: String) -> void:
         if not (instance is MeshInstance3D or instance is MultiMeshInstance3D) and instance.find_children("*", "MeshInstance3D", true, false).is_empty() and instance.find_children("*", "MultiMeshInstance3D", true, false).is_empty():
             failures.append("No generated or authored meshes: " + path)
         await process_frame
+        if path=="res://scenes/nature/ashfall_grass_clump.tscn":
+            var grass := instance as MeshInstance3D
+            for variant in range(4):
+                grass.set("variant",variant)
+                if grass.mesh==null or grass.mesh.get_aabb().size.y<0.07:
+                    failures.append("Grass variant has no valid geometry: "+str(variant))
         root.remove_child(instance)
         await process_frame
         instance.queue_free()

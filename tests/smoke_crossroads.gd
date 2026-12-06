@@ -618,7 +618,9 @@ func _check_options(level: Node3D,player: CharacterBody3D) -> void:
     controller.call("_cycle_option","grass")
     var meadow := level.get_node("LivingLandscape/MeadowDetail")
     var first := meadow.get_child(0) as MultiMeshInstance3D
-    require(first!=null and is_equal_approx(first.visibility_range_end,48.0),"Meadow render distance did not apply")
+    require(first!=null and is_equal_approx(first.visibility_range_end,21.0),"Meadow near range did not apply")
+    var distant := level.get_node("LivingLandscape/MeadowDistance").get_child(0) as MultiMeshInstance3D
+    require(distant!=null and is_equal_approx(distant.visibility_range_begin,21.0) and is_equal_approx(distant.visibility_range_end,48.0),"Meadow distance tier did not follow graphics option")
     options.sensitivity = 1.0
     options.reduced_flash = false
     options.grass_range = 1.0
@@ -873,12 +875,24 @@ func _check_benchmark(level: Node3D) -> void:
         require(near_vertices>far_vertices and far_vertices>120,"Grass detail tiers invalid")
         require(near_mesh.get_aabb().size.y>0.07 and near_mesh.get_aabb().size.y<0.75,"Grass variant not metre-scale")
     var meadow := level.get_node("LivingLandscape/MeadowDetail")
+    var distant_meadow := level.get_node("LivingLandscape/MeadowDistance")
     var mesh_count := {}
     for child in meadow.get_children():
         var batch := child as MultiMeshInstance3D
         if batch!=null:
             mesh_count[batch.multimesh.mesh.get_instance_id()] = true
+            var low := distant_meadow.get_node_or_null(str(batch.name)) as MultiMeshInstance3D
+            require(low!=null,"Missing low-detail meadow batch")
+            if low!=null:
+                require(low.multimesh.instance_count==batch.multimesh.instance_count,"Meadow tier lost placements")
+                require(low.multimesh.mesh.surface_get_array_len(0)<batch.multimesh.mesh.surface_get_array_len(0),"Meadow distance mesh is not reduced")
+                require(is_equal_approx(low.visibility_range_begin,batch.visibility_range_end),"Meadow tier threshold mismatch")
     require(mesh_count.size()==4,"All four shared grass variants must be in use")
+    var vehicles := level.get_node("CivilianVehicles")
+    require(int(vehicles.get("wheel_arches"))==20,"Civilian wheel arches incomplete")
+    for vehicle in vehicles.get_children():
+        if str(vehicle.get_meta("vehicle_kind",""))!="tractor":
+            require(vehicle.has_node("CutWheelArchPanels") and vehicle.has_node("WheelHousingReturns") and int(vehicle.get_meta("wheel_arches",0))==4,"Missing shaped wheel housing: "+str(vehicle.name))
     var saloon := level.get_node("CivilianVehicles/SouthParkedSaloon") as Node3D
     require(Vector2(saloon.position.x,saloon.position.z).distance_to(Vector2(-21.65,150.5))<0.08,"Benchmark parked vehicle not in its lot")
     print("CROSSROADS_BENCHMARK_RECEIPT: grass_variants=",mesh_count.size()," pieces=",polish.get_meta("pieces",0) if polish!=null else 0)

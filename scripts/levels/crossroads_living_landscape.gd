@@ -143,7 +143,11 @@ func _meadow() -> void:
     var root := Node3D.new()
     root.name = "MeadowDetail"
     add_child(root)
+    var distance_root := Node3D.new()
+    distance_root.name = "MeadowDistance"
+    add_child(distance_root)
     var meshes: Array[ArrayMesh] = [GRASS_LIBRARY.build(0),GRASS_LIBRARY.build(1),GRASS_LIBRARY.build(2),GRASS_LIBRARY.build(3)]
+    var low_meshes: Array[ArrayMesh] = [GRASS_LIBRARY.build(0,true),GRASS_LIBRARY.build(1,true),GRASS_LIBRARY.build(2,true),GRASS_LIBRARY.build(3,true)]
     var cells: Dictionary = {}
     # Dense roadside bands, and softer irregular clusters in the surrounding yards.
     for i in range(13600):
@@ -165,8 +169,8 @@ func _meadow() -> void:
         var density: float = land.noise.get_noise_2d(x*5.0,z*5.0)
         if density < -0.29 and i%4!=0:
             continue
-        # One of the three prebuilt silhouettes per spatial cell. Rotation
-        # and scale still vary per placement; avoid three draw batches/cell.
+        # Shared silhouettes per spatial cell; only one detail tier is visible
+        # at a time. Preserve every authored placement and its transform.
         var cell_x := floori(x/CELL)
         var cell_z := floori(z/CELL)
         var variant := posmod(cell_x*17+cell_z*31,meshes.size())
@@ -184,7 +188,10 @@ func _meadow() -> void:
     for key in cells:
         var cell: Vector3i = key
         var transforms: Array[Transform3D] = cells[key]
-        _batch(root,"Meadow_%d_%d_%d" % [cell.x,cell.y,cell.z],meshes[cell.y],transforms,96.0)
+        var label := "Meadow_%d_%d_%d" % [cell.x,cell.y,cell.z]
+        _batch(root,label,meshes[cell.y],transforms,42.0)
+        var low := _batch(distance_root,label,low_meshes[cell.y],transforms,96.0)
+        low.visibility_range_begin = 42.0
         grass_batches += 1
 
 func _leaf(st: SurfaceTool,center: Vector3,axis: Vector3,width_axis: Vector3,length: float,width: float,tint: Color) -> void:

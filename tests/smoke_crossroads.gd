@@ -893,6 +893,14 @@ func _inspect_benchmark_doors(level: Node3D,player: CharacterBody3D) -> void:
         var door := home.get_node("BenchmarkPolish/"+label) as Node3D
         var body := door.get_node("TimberLeafBody") as AnimatableBody3D
         require(body.has_meta("expedition_target") and str(body.get_meta("expedition_target"))==id,"Door lacks ray interaction")
+        # Occupy the middle of the swing, away from the initially open leaf.
+        var block_at := home.to_global(door.position+Vector3(-0.54,0.0,side*0.54))
+        block_at.y = maxf(block_at.y,terrain.surface_height_at(block_at.x,block_at.z)+0.04)
+        player.velocity = Vector3.ZERO
+        player.global_position = block_at
+        await _settle(2)
+        require(str(interiors.call("toggle_benchmark_door",id))=="Door blocked.","Door accepts motion through player")
+        require(bool(door.get("opened")) and not bool(door.get("moving")),"Blocked door changed state")
         player.reset_arrival()
         await _settle(10)
         require(str(interiors.call("toggle_benchmark_door",id))=="Closing door.","Open door did not accept closure")

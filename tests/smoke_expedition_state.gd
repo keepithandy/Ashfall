@@ -1,5 +1,7 @@
 extends SceneTree
 const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
+const LOOT = preload("res://scripts/levels/crossroads_loot.gd")
+const ECONOMY = preload("res://scripts/levels/crossroads_economy.gd")
 const SITES = preload("res://scripts/levels/crossroads_expedition_sites.gd")
 var failures: Array[String] = []
 var checks := 0
@@ -93,6 +95,28 @@ func _run() -> void:
             check(amount>=maxi(1,original-1) and amount<=original,"Stock variant exceeds authored physical units")
             check(STATE.ITEMS[id].has("rarity"),"Item classification missing")
     check(int(variant_a.remaining["utility_records"][STATE.OBJECTIVE])==1,"Variant removed required records")
+    # Candidate catalog and weighted generator tests. No existing ledger
+    # assertions are removed, and the mission remains in its dedicated case.
+    check(STATE.ITEMS.size()==100,"Expanded catalog count changed")
+    check(LOOT.TABLES.size()==12,"Container type count changed")
+    for id in STATE.ITEMS:
+        var item: Dictionary = STATE.ITEMS[id]
+        check(item["id"]==id and int(item["grams"])>0 and int(item["stack_limit"])>0,"Invalid catalog entry "+str(id))
+        if id!=STATE.OBJECTIVE:
+            check(ECONOMY.SELL.has(id) and int(ECONOMY.SELL[id])==int(item["trade_value"]),"Trade definition mismatch "+str(id))
+    for kind in LOOT.TABLES:
+        var first := LOOT.generate(101,"fixture",str(kind))
+        check(first==LOOT.generate(101,"fixture",str(kind)),"Same seed changed stock")
+        var varied := false
+        for seed_value in range(102,132):
+            var stock := LOOT.generate(seed_value,"fixture",str(kind))
+            if stock!=first:
+                varied = true
+            for id in stock:
+                var item: Dictionary = STATE.ITEMS[id]
+                check(id!=STATE.OBJECTIVE and item["category"] in LOOT.TABLES[kind][0],"Ineligible generated item")
+                check(int(stock[id])>0 and int(stock[id])<=int(item["stack_limit"]),"Generated quantity outside limit")
+        check(varied,"Different seeds did not vary "+str(kind))
     variant_a = null
     variant_b = null
     print("ASHFALL_EXPEDITION_LEDGER: ",checks-failures.size(),"/",checks," passed; stock=",units," mass_g=",grams," capacity_g=",STATE.CAPACITY_G)

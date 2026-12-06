@@ -34,7 +34,7 @@ static func _lobe(st: SurfaceTool,rng: RandomNumberGenerator,center: Vector3,sca
         var j := (i+1)%sides
         var n := ((lower[i]+lower[j]+upper[i])/3.0-center).normalized()
         var tint := color.lerp(color.lightened(0.08),rng.randf())
-        _tri(st,base,lower[j],lower[i],tint.darkened(0.19),(lower[i]-base).normalized()-Vector3.UP*0.55)
+        _tri(st,base,lower[j],lower[i],tint.darkened(0.19),((lower[i]-base).normalized()-Vector3.UP*0.55).normalized())
         _tri(st,lower[i],lower[j],upper[i],tint,n)
         _tri(st,lower[j],upper[j],upper[i],tint.lightened(0.035),n)
         _tri(st,upper[i],upper[j],tip,tint.lightened(0.09),(n+Vector3.UP*0.85).normalized())

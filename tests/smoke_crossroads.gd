@@ -93,7 +93,8 @@ func _run() -> void:
     require(int(plots.get("fence_spans"))>=300,"Homestead boundary generation insufficient")
     require(int(level.get("route_meshes"))==15,"Expected three roads and twelve approaches")
     require(int(level.get("shoulder_meshes"))==2,"Expected both road shoulders")
-    require(int(level.get("trees_placed"))>=80,"Local woodland generation insufficient")
+    require(int(level.get("trees_placed"))>=100,"Local woodland generation insufficient")
+    _check_living_landscape(level)
     require(int(level.get("vegetation_placed"))>=500,"Local vegetation generation insufficient")
     require(player.is_on_floor(),"Player did not settle on terrain")
     var expected: float = terrain.surface_height_at(player.position.x,player.position.z)
@@ -708,3 +709,26 @@ func _check_house_joins_and_road(level: Node3D) -> void:
         original_count += 1
     require(original_count==8 and modular_count==4,"House join audit incomplete")
     print("CROSSROADS_HOUSE_ROAD_RECEIPT: original=",original_count," modular=",modular_count," matte_road=",mat!=null)
+
+func _check_living_landscape(level: Node3D) -> void:
+    var pine := int(level.get("living_pines"))
+    var broadleaf := int(level.get("living_broadleaf"))
+    var bare := int(level.get("bare_trees"))
+    require(pine>25 and broadleaf>50,"Living woodland diversity insufficient")
+    require(bare*10<pine+broadleaf,"Too many dead tree silhouettes")
+    require(pine+broadleaf+bare==int(level.get("trees_placed")),"Tree counts inconsistent")
+    var crowns := 0
+    for tree in level.get_node("LocalNature/TreeStands").get_children():
+        var crown := tree.get_node_or_null("LivingCrown") as MeshInstance3D
+        if crown==null:
+            continue
+        crowns += 1
+        var bounds := crown.mesh.get_aabb()
+        require(bounds.size.x>2.2 and bounds.size.z>2.2 and bounds.size.y>2.5,"Living tree crown lacks 3D volume")
+    require(crowns==pine+broadleaf,"Missing living crown geometry")
+    var living := level.get_node("LivingLandscape")
+    require(int(living.get("grass_placements"))>3500,"Insufficient meadow coverage")
+    require(int(living.get("understory_count"))>400 and int(living.get("understory_batches"))>8,"Understory generation insufficient")
+    for key in ["wildflower_patches","fern_patches","mushroom_patches","reed_patches","moss_stone_patches"]:
+        require(int(living.get(key))>5,"Missing habitat detail: "+key)
+    print("CROSSROADS_NATURE_RECEIPT: pine=",pine," broadleaf=",broadleaf," dead=",bare," grass=",living.get("grass_placements")," understory=",living.get("understory_count"))

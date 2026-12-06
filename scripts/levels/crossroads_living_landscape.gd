@@ -3,6 +3,12 @@ extends Node3D
 ## Crossroads-only vegetation and cultivated homestead detail.
 ## Geometry is deterministic, shared, and grouped into local culling cells.
 ## No billboard cards, no collision on soft vegetation, no edits to source prefabs.
+const LIVING_TREES = preload("res://scripts/levels/crossroads_living_trees.gd")
+const STYLE = preload("res://scripts/levels/crossroads_vegetation_style.gd")
+const FERN = preload("res://scenes/nature/fern_clump.tscn")
+const MUSHROOMS = preload("res://scenes/nature/extra/mushroom_cluster.tscn")
+const STONE_SCATTER = preload("res://scenes/nature/extra/stone_scatter.tscn")
+const REEDS = preload("res://scenes/nature/reed_clump.tscn")
 const DESTINATIONS = preload("res://scripts/levels/crossroads_destinations.gd")
 const SERVICES = preload("res://scripts/levels/crossroads_village_services.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
@@ -19,6 +25,13 @@ var wood_stores := 0
 var grass_batches := 0
 var verge_stones := 0
 var verge_batches := 0
+var understory_count := 0
+var understory_batches := 0
+var wildflower_patches := 0
+var fern_patches := 0
+var mushroom_patches := 0
+var reed_patches := 0
+var moss_stone_patches := 0
 var leaf_material: StandardMaterial3D
 var garden_soil: StandardMaterial3D
 var endgrain: ShaderMaterial
@@ -35,7 +48,8 @@ func _build() -> void:
     leaf_material = StandardMaterial3D.new()
     leaf_material.vertex_color_use_as_albedo = true
     leaf_material.cull_mode = BaseMaterial3D.CULL_DISABLED
-    leaf_material.roughness = 0.91
+    leaf_material.roughness = 0.96
+    leaf_material.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
     garden_soil = StandardMaterial3D.new()
     garden_soil.albedo_texture = SOIL
     garden_soil.albedo_color = Color(0.66,0.52,0.36)
@@ -45,6 +59,7 @@ func _build() -> void:
     _verge()
     _orchards()
     _yards()
+    _understory()
     print("CROSSROADS_LIVING: grass=",grass_placements," batches=",grass_batches," orchard=",orchard_canopies," gardens=",vegetable_gardens," wood_stores=",wood_stores)
 
 func _ground(at: Vector2) -> Vector3:
@@ -151,12 +166,15 @@ func _meadow() -> void:
     var meshes: Array[ArrayMesh] = [_grass_mesh(),_grass_mesh(),_grass_mesh()]
     var cells: Dictionary = {}
     # Dense roadside bands, and softer irregular clusters in the surrounding yards.
-    for i in range(5100):
+    for i in range(8500):
         var z := rng.randf_range(-205.0,205.0)
         var side := -1.0 if i%2==0 else 1.0
         var x: float = land.main_road_x(z)+side*rng.randf_range(5.0,48.0)
         if i%5==0:
             x = side*rng.randf_range(48.0,115.0)
+        elif i>=5100:
+            # More nearby meadow, not uniform scattered tufts across bare soil.
+            x = land.main_road_x(z)+side*rng.randf_range(6.4,19.0)
         var p := Vector2(x,z)
         if not _grass_clear(p):
             continue
@@ -225,7 +243,7 @@ func _canopy_mesh() -> ArrayMesh:
     return st.commit()
 
 func _orchards() -> void:
-    var variants: Array[ArrayMesh] = [_canopy_mesh(),_canopy_mesh(),_canopy_mesh()]
+    var crown := LIVING_TREES.crown("broadleaf")
     var plots := get_node_or_null("../HomesteadBoundaries/Homesteads")
     if plots == null:
         return
@@ -239,7 +257,8 @@ func _orchards() -> void:
                 continue
             var foliage := MeshInstance3D.new()
             foliage.name = "SummerCrown"
-            foliage.mesh = variants[orchard_canopies%variants.size()]
+            foliage.mesh = crown
+            foliage.scale = Vector3(0.85+float(orchard_canopies%3)*0.07,0.94,0.85+float(orchard_canopies%3)*0.07)
             foliage.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
             foliage.visibility_range_end = 185.0
             tree.add_child(foliage)
@@ -405,3 +424,113 @@ func _verge() -> void:
         var transforms: Array[Transform3D] = cells[key]
         _batch(root,"Aggregate_%d" % int(key),stone,transforms,54.0)
         verge_batches += 1
+
+func _herb_mesh() -> ArrayMesh:
+    var st := SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    st.set_material(leaf_material)
+    # Low mixed clover-like leaves with tiny ivory flower heads. Muted,
+    # not a bright decorative flowerbed; geometry is close-range only.
+    for i in range(14):
+        var angle := float(i)*2.399963
+        var radial := Vector3(cos(angle),0,sin(angle))
+        var center := radial*(0.11+float(i%4)*0.085)
+        for j in range(3):
+            var theta := angle+float(j)*TAU/3.0
+            var axis := Vector3(cos(theta),0.28,sin(theta)).normalized()
+            var side := axis.cross(Vector3.UP).normalized()
+            var tint := Color(0.24,0.36,0.19).lerp(Color(0.37,0.45,0.25),float((i+j)%5)/4.0)
+            _leaf(st,center+axis*0.07+Vector3.UP*(0.035+float(i%3)*0.024),axis,side,0.16,0.105,tint)
+        if i%5==0:
+            var top := center+Vector3.UP*0.18
+            var n := Vector3.UP
+            _triangle(st,center+Vector3(0.012,0,0),top,center-Vector3(0.012,0,0),Color(0.29,0.37,0.19),Vector3.FORWARD)
+            for j in range(5):
+                var a := TAU*float(j)/5.0
+                var dir := Vector3(cos(a),0,sin(a))
+                var tangent := Vector3(-dir.z,0,dir.x)
+                _triangle(st,top,top+dir*0.026+tangent*0.014,top+dir*0.038,Color(0.78,0.77,0.64),n)
+                _triangle(st,top,top+dir*0.038,top+dir*0.026-tangent*0.014,Color(0.78,0.77,0.64),n)
+    return st.commit()
+
+func _understory() -> void:
+    var root := Node3D.new()
+    root.name = "LivingUnderstory"
+    add_child(root)
+    var random := RandomNumberGenerator.new()
+    random.seed = 841532
+    var props := {"Fern":FERN,"Mushroom":MUSHROOMS,"Reed":REEDS,"Stone":STONE_SCATTER}
+    var cell_placements: Dictionary = {}
+    # Choose habitat patches then scatter neighbors within each patch. Ferns
+    # and fungi favor woodland edges; low herbs and grasses favor verges.
+    for i in range(310):
+        var side := -1.0 if i%2==0 else 1.0
+        var z := random.randf_range(-195.0,195.0)
+        var x: float = land.main_road_x(z)+side*random.randf_range(7.2,21.0)
+        var kind := "Herb"
+        if i%4==0:
+            x = side*random.randf_range(52.0,82.0)
+            kind = "Mushroom" if i%12==0 else "Fern"
+        elif i%7==0:
+            x = land.main_road_x(z)+side*random.randf_range(6.7,9.0)
+            kind = "Reed"
+        elif i%9==0:
+            kind = "Stone"
+        var center := Vector2(x,z)
+        for j in range(5 if kind=="Herb" else 3):
+            var angle := random.randf_range(0.0,TAU)
+            var p := center+Vector2(cos(angle),sin(angle))*random.randf_range(0.0,1.9)
+            if not _grass_clear(p) or land.is_thoroughfare(p.x,p.y,0.3):
+                continue
+            # Keep the lane and drainage lines readable; no tall foliage
+            # near the field board, shop entrances or door approaches.
+            if kind=="Reed" and absf(p.x-land.main_road_x(p.y))<6.7:
+                continue
+            var key := "%s|%d|%d" % [kind,floori(p.x/42.0),floori(p.y/42.0)]
+            if not cell_placements.has(key):
+                var list: Array[Transform3D] = []
+                cell_placements[key] = list
+            var transforms: Array[Transform3D] = cell_placements[key]
+            var scale_factor := random.randf_range(0.65,1.20)
+            if kind=="Reed":
+                scale_factor *= 0.60
+            transforms.append(Transform3D(Basis(Vector3.UP,random.randf_range(0.0,TAU)).scaled(Vector3.ONE*scale_factor),_ground(p)-Vector3.UP*0.016))
+            understory_count += 1
+            match kind:
+                "Herb": wildflower_patches += 1
+                "Fern": fern_patches += 1
+                "Mushroom": mushroom_patches += 1
+                "Reed": reed_patches += 1
+                "Stone": moss_stone_patches += 1
+    var herbs := _herb_mesh()
+    for key in cell_placements:
+        var kind := str(key).get_slice("|",0)
+        var transforms: Array[Transform3D] = cell_placements[key]
+        if kind=="Herb":
+            _batch(root,"Herb_"+str(key).replace("|","_"),herbs,transforms,66.0)
+            understory_batches += 1
+    for kind in props:
+        var packed: PackedScene = props[kind]
+        var sample := packed.instantiate() as Node3D
+        var visuals := sample.find_children("*","MeshInstance3D",true,false)
+        for key in cell_placements:
+            if not str(key).begins_with(str(kind)+"|"):
+                continue
+            var transforms: Array[Transform3D] = cell_placements[key]
+            for i in range(visuals.size()):
+                var source := visuals[i] as MeshInstance3D
+                if source.mesh==null:
+                    continue
+                var local := source.transform
+                var ancestor := source.get_parent()
+                while ancestor is Node3D and ancestor!=sample:
+                    local = (ancestor as Node3D).transform*local
+                    ancestor = ancestor.get_parent()
+                var placements: Array[Transform3D] = []
+                for placement in transforms:
+                    placements.append(placement*local)
+                var batch := _batch(root,str(key).replace("|","_")+"_%d" % i,source.mesh,placements,74.0)
+                batch.material_override = STYLE.material_for(source.material_override)
+                understory_batches += 1
+        sample.free()
+    print("CROSSROADS_UNDERSTORY: herbs=",wildflower_patches," ferns=",fern_patches," fungi=",mushroom_patches," reeds=",reed_patches," stones=",moss_stone_patches," batches=",understory_batches)

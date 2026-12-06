@@ -94,7 +94,7 @@ func _run() -> void:
     var gardens := int(living.get("vegetable_gardens"))
     var stores := int(living.get("wood_stores"))
     print("CROSSROADS_LIVING_RECEIPT: grass=",grass," orchard=",orchards," gardens=",gardens," wood_stores=",stores)
-    if grass<1800 or orchards<15 or gardens!=4 or stores!=4 or int(living.get("verge_stones"))<400 or int(living.get("verge_batches"))<8:
+    if grass<3500 or int(living.get("understory_count"))<400 or orchards<15 or gardens!=4 or stores!=4 or int(living.get("verge_stones"))<400 or int(living.get("verge_batches"))<8:
         push_error("Living landscape generation incomplete")
         quit(1)
         return

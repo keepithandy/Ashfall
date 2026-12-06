@@ -197,11 +197,13 @@ func tick(delta: float,player: CharacterBody3D) -> float:
             if _flat(destination-global_position).length()<1.1:
                 brain.arrived_at_patrol()
                 patrol_index = (patrol_index+1)%PATROL_Z.size()
+    var direct_destination := destination
     destination = _route_destination(destination)
+    var using_portal := destination.distance_to(direct_destination)>0.05
     destination = _clamped(destination)
     var offset := _flat(destination-global_position)
     var distance := _flat(player.global_position-global_position).length()
-    var moving := offset.length()>0.55
+    var moving := offset.length()>(0.16 if using_portal else 0.55)
     if brain.mode==BRAIN.Mode.PURSUE and distance<1.25 and visible:
         moving = false
     var desired := _steer(offset.normalized(),player) if moving else Vector3.ZERO
@@ -261,8 +263,17 @@ func _route_destination(destination: Vector3) -> Vector3:
     var buildings := level.get_node_or_null("VillageDestinations")
     if buildings==null:
         return destination
+    var ordered: Array[Node3D] = []
     for child in buildings.get_children():
         var building := child as Node3D
+        if building==null or not building.has_meta("interior_size"):
+            continue
+        var size: Vector2 = building.get_meta("interior_size")
+        if PORTAL.inside(building.to_local(global_position),size*0.5):
+            ordered.push_front(building)
+        else:
+            ordered.append(building)
+    for building in ordered:
         if building==null or not building.has_meta("interior_size"):
             continue
         var size: Vector2 = building.get_meta("interior_size")

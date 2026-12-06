@@ -1,4 +1,5 @@
 extends SceneTree
+const PORTAL = preload("res://scripts/levels/crossroads_threat_portal.gd")
 const BRAIN = preload("res://scripts/levels/crossroads_threat_brain.gd")
 const THREAT = preload("res://scripts/levels/crossroads_threat.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
@@ -74,6 +75,19 @@ func _run() -> void:
     check(brain.mode==BRAIN.Mode.PATROL,"Crouched acquisition too fast")
     brain.tick(0.16,true,Vector3(0,0,4),true,false)
     check(brain.mode==BRAIN.Mode.PURSUE,"Crouched acquisition never completed")
+    # Authored portal geometry: front approach, flank, rear and exit.
+    var half := Vector2(3.0,3.0)
+    var inside_target := Vector3(1.0,0.0,-1.0)
+    check(PORTAL.inside(inside_target,half),"Interior classifier rejected room")
+    check(not PORTAL.inside(Vector3(0,0,3.5),half),"Exterior classified as room")
+    check(PORTAL.next_point(Vector3(0,0,6),inside_target,half,1.55).is_equal_approx(Vector3(0,0,2.05)),"Aligned approach did not enter portal")
+    check(PORTAL.next_point(Vector3(2,0,6),inside_target,half,1.55).is_equal_approx(Vector3(0,0,4.5)),"Off-center approach did not align")
+    check(PORTAL.next_point(Vector3(4,0,0),inside_target,half,1.55).is_equal_approx(Vector3(3.85,0,4.5)),"Flank approach did not go around wall")
+    check(PORTAL.next_point(Vector3(0,0,-5),inside_target,half,1.55).is_equal_approx(Vector3(3.85,0,-5)),"Rear approach did not route outside")
+    check(PORTAL.next_point(Vector3(3.7,0,-5),inside_target,half,1.55).is_equal_approx(Vector3(3.85,0,4.5)),"Rear corner failed to advance toward front")
+    check(PORTAL.next_point(Vector3(1.5,0,0),Vector3(4,0,6),half,1.55).is_equal_approx(Vector3(0,0,2.05)),"Interior exit did not align")
+    check(PORTAL.next_point(Vector3(0,0,2),Vector3(4,0,6),half,1.55).is_equal_approx(Vector3(0,0,4.5)),"Aligned exit did not cross threshold")
+    check(PORTAL.next_point(Vector3(0,0,0),inside_target,half,1.55)==inside_target,"Interior target unnecessarily rerouted")
     # Headless physics fixture: real body, occluder, ray and gravity.
     var fixture := Node3D.new()
     root.add_child(fixture)

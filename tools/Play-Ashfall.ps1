@@ -34,11 +34,13 @@ New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
 $ImportLog = Join-Path $LogDir 'import.log'
 $GameLog = Join-Path $LogDir 'playtest.log'
 Write-Host "Project: $Project"
+$VersionLine = Get-Content -LiteralPath (Join-Path $Project 'project.godot') | Where-Object { $_ -match '^config/version=' } | Select-Object -First 1
+Write-Host $VersionLine
 if (Test-Path (Join-Path $Project '.git')) { & git -C $Project log -1 --oneline }
 Write-Host 'Importing project assets...'
 # A new import must not be confused with a previous failed receipt.
 if (Test-Path -LiteralPath $ImportLog) { Remove-Item -LiteralPath $ImportLog -Force }
-$import = Start-Process -FilePath $GodotExe -ArgumentList "--headless --editor --import --path `"$Project`" --rendering-method gl_compatibility --log-file `"$ImportLog`"" -Wait -PassThru
+$import = Start-Process -FilePath $GodotExe -ArgumentList "--headless --editor --import --path `"$Project`" --rendering-method gl_compatibility --log-file `"$ImportLog`"" -WindowStyle Hidden -Wait -PassThru
 if ($import.ExitCode -ne 0) { throw "Import failed. See $ImportLog" }
 if (!(Test-Path -LiteralPath $ImportLog -PathType Leaf)) { throw 'Missing import receipt.' }
 if (Test-Path $ImportLog) {

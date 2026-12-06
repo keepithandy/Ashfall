@@ -30,9 +30,9 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Stack" type="VBoxContainer" parent="Center"]
-custom_minimum_size = Vector2(400, 0)
+custom_minimum_size = Vector2(660, 0)
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 14
 
 [node name="Studio" type="Label" parent="Center/Stack"]
 layout_mode = 2
@@ -43,8 +43,34 @@ horizontal_alignment = 1
 
 [node name="Title" type="Label" parent="Center/Stack"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 56
+theme_override_font_sizes/font_size = 48
 text = "ASHFALL"
+horizontal_alignment = 1
+
+[node name="Version" type="Label" parent="Center/Stack"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.78, 0.69, 1)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+
+[node name="Briefing" type="Label" parent="Center/Stack"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "CROSSROADS / OPERATION 01\nThe village is quiet. Something is still listening.\nRecover the sealed records from the Village Utility Station,\nthen return to the South Road field board and extract."
+horizontal_alignment = 1
+
+[node name="Changes" type="Label" parent="Center/Stack"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.77, 0.81, 0.76, 1)
+theme_override_font_sizes/font_size = 15
+text = "NEW IN THIS PLAYTEST\nRefreshed homes, roofs, timber finishes and foliage.\nRefitted parked vehicles with detailed wheels and visible cabins."
+horizontal_alignment = 1
+
+[node name="Controls" type="Label" parent="Center/Stack"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.74, 0.72, 1)
+theme_override_font_sizes/font_size = 14
+text = "WASD  Move   /   Mouse  Look   /   Shift  Sprint   /   C  Crouch\nF  Light   /   E  Interact   /   Tab  Pack   /   G  Distraction   /   Esc  Menu\nStart at the field board near arrival. Keep your pack light and listen."
 horizontal_alignment = 1
 
 [node name="Status" type="Label" parent="Center/Stack"]
@@ -58,3 +84,19 @@ autowrap_mode = 2
 custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
 show_percentage = false
+
+[node name="Actions" type="HBoxContainer" parent="Center/Stack"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Enter" type="Button" parent="Center/Stack/Actions"]
+custom_minimum_size = Vector2(240, 44)
+layout_mode = 2
+disabled = true
+text = "Enter Crossroads"
+
+[node name="Quit" type="Button" parent="Center/Stack/Actions"]
+custom_minimum_size = Vector2(110, 44)
+layout_mode = 2
+text = "Quit"

@@ -15,6 +15,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 [application]
 
 config/name="Ashfall"
+config/version="0.3.0-playtest.1"
 run/main_scene="res://scenes/levels/ashfall_startup.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
@@ -30,6 +31,5 @@ window/stretch/mode="canvas_items"
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
-
 anti_aliasing/quality/msaa_3d=2
 environment/defaults/default_clear_color=Color(0.08, 0.1, 0.11, 1)

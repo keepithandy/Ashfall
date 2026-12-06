@@ -3,6 +3,7 @@ param(
     [string]$BeforePrefix = 'before',
     [string]$AfterPrefix = 'after',
     [int]$ExpectedViews = 23,
+    [ValidateSet('residential','vehicles')][string]$ReviewKind = 'residential',
     [string]$BaselineRevision = '58a91448a1faf18265ee9d6bd593dd3c9b3f8106'
 )
 $ErrorActionPreference = 'Stop'
@@ -13,7 +14,7 @@ $destination = Join-Path $project "docs\production-assets\$Version"
 New-Item -ItemType Directory -Force -Path $destination | Out-Null
 $font = [Drawing.Font]::new('Segoe UI',10)
 $background = [Drawing.Color]::FromArgb(23,29,29)
-$manifest = [ordered]@{ baseline = $BaselineRevision; sheets = @(); frames = @() }
+$manifest = [ordered]@{ baseline = $BaselineRevision; kind = $ReviewKind; sheets = @(); frames = @() }
 foreach ($mode in @('night','day')) {
     $before = Join-Path $project "receipts\overhaul\$BeforePrefix-$mode"
     $after = Join-Path $project "receipts\overhaul\$AfterPrefix-$mode"
@@ -22,7 +23,7 @@ foreach ($mode in @('night','day')) {
     if ($baselineCapture.views.Count -ne $ExpectedViews -or $candidateCapture.views.Count -ne $ExpectedViews) { throw "Expected all $ExpectedViews matched review views" }
     Copy-Item (Join-Path $before 'capture-manifest.json') (Join-Path $destination "before-$mode.json")
     Copy-Item (Join-Path $after 'capture-manifest.json') (Join-Path $destination "after-$mode.json")
-    $groups = if ($ExpectedViews -gt 23) { @('houses','sides','rears','rooms','roofs','furniture','joinery','world') } else { @('houses','world') }
+    $groups = if ($ReviewKind -eq 'vehicles') { @('vehiclefronts','vehiclerears','vehiclesides','vehiclecabins','vehiclewheels','vehicleoverhead','world') } elseif ($ExpectedViews -gt 23) { @('houses','sides','rears','rooms','roofs','furniture','joinery','world') } else { @('houses','world') }
     foreach ($group in $groups) {
         $views = @($candidateCapture.views | Where-Object {
             $view = $_.view
@@ -34,11 +35,17 @@ foreach ($mode in @('night','day')) {
                 'roofs' { $view.StartsWith('roof-') }
                 'furniture' { $view.StartsWith('furniture-') }
                 'joinery' { $view.StartsWith('joinery-') }
+                'vehiclefronts' { $view.StartsWith('vehiclefront-') }
+                'vehiclerears' { $view.StartsWith('vehiclerear-') }
+                'vehiclesides' { $view.StartsWith('vehicleside-') }
+                'vehiclecabins' { $view.StartsWith('vehiclecabin-') }
+                'vehiclewheels' { $view.StartsWith('vehiclewheel-') }
+                'vehicleoverhead' { $view.StartsWith('vehicleoverhead-') }
                 'world' { if ($ExpectedViews -gt 23) { $view -match '^0[1-6]-' } else { !$view.StartsWith('house-') } }
             }
         })
         $rows = [int][Math]::Ceiling($views.Count/2.0)
-        $sheet = [Drawing.Bitmap]::new(1600,$rows*250)
+        $sheet = [Drawing.Bitmap]::new($(if ($views.Count -eq 1) { 800 } else { 1600 }),$rows*250)
         $canvas = [Drawing.Graphics]::FromImage($sheet)
         $canvas.Clear($background)
         $canvas.InterpolationMode = [Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
@@ -57,7 +64,12 @@ foreach ($mode in @('night','day')) {
                 $canvas.DrawImage($bitmap,[Drawing.Rectangle]::new($x,$y+25,400,225))
                 $bitmap.Dispose()
                 $manifest.frames += [ordered]@{ mode=$mode; stage=$stage; view=$name; sha256=(Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash.ToLower() }
-                if (($mode -eq 'night' -and $name -in @('01-arrival','03-woodland','02-vehicle','interior-SouthWhiteYard','joinery-BlueSillSouth','bathroom-SouthWhiteYard')) -or ($mode -eq 'day' -and $name -in @('interior-SouthWhiteYard','roof-SouthWhiteYard','roof-BrickAndLeanTo','joinery-BlueSillSouth','joinery-SouthWhiteYard'))) {
+                $keepOriginal = if ($ReviewKind -eq 'vehicles') {
+                    ($mode -eq 'night' -and $name -in @('vehiclefront-SouthParkedSaloon','vehiclewheel-SouthParkedSaloon','vehiclecabin-GardenHatchback')) -or ($mode -eq 'day' -and $name -in @('vehiclefront-NorthernDeliveryVan','vehiclerear-NorthernDeliveryVan','vehiclewheel-FarmTractor','vehiclecabin-GardenHatchback'))
+                } else {
+                    ($mode -eq 'night' -and $name -in @('01-arrival','03-woodland','02-vehicle','interior-SouthWhiteYard','joinery-BlueSillSouth','bathroom-SouthWhiteYard')) -or ($mode -eq 'day' -and $name -in @('interior-SouthWhiteYard','roof-SouthWhiteYard','roof-BrickAndLeanTo','joinery-BlueSillSouth','joinery-SouthWhiteYard'))
+                }
+                if ($keepOriginal) {
                     Copy-Item -LiteralPath $source -Destination (Join-Path $destination "$stage-$mode-$name.png")
                 }
             }

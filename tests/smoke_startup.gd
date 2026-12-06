@@ -29,6 +29,27 @@ func _run() -> void:
     root.add_child(boot)
     current_scene = boot
     var deadline := Time.get_ticks_msec()+180000
+    var enter_button := boot.get_node("Center/Stack/Actions/Enter") as Button
+    while enter_button.disabled:
+        if Time.get_ticks_msec()>deadline:
+            push_error("Intro did not finish loading")
+            quit(1)
+            return
+        await process_frame
+    var version := str(ProjectSettings.get_setting("application/config/version"))
+    var version_label := boot.get_node("Center/Stack/Version") as Label
+    if version.is_empty() or not version_label.text.contains(version) or current_scene!=boot or root.get_camera_3d()!=null:
+        push_error("Intro version missing or world entered before confirmation")
+        quit(1)
+        return
+    await RenderingServer.frame_post_draw
+    var intro_output := OS.get_environment("ASHFALL_SCREENSHOT_DIR")
+    if not intro_output.is_empty() and root.get_texture().get_image().save_png(intro_output.path_join("00-intro.png"))!=OK:
+        push_error("Could not save intro screenshot")
+        quit(1)
+        return
+    print("ASHFALL_INTRO: PASS version=",version," waits_for_enter=true")
+    enter_button.pressed.emit()
     while current_scene == null or current_scene.name != "Crossroads":
         if Time.get_ticks_msec()>deadline:
             push_error("Startup did not reach Crossroads")

@@ -1,0 +1,41 @@
+{
+  "art_frame_sample": {
+    "frames": 180,
+    "median_ms": 14.561,
+    "p95_ms": 17.572,
+    "p99_ms": 18.457,
+    "scope": "art review; player and mission processing frozen",
+    "view": "01-arrival",
+    "vsync": "disabled"
+  },
+  "engine": "4.7.2-stable (official)",
+  "inspection_day": false,
+  "renderer": "gl_compatibility",
+  "resolution": [
+    1280,
+    720
+  ],
+  "revision": "d4ae086039e93097044fefa6854b08e0634e901e",
+  "sun_shadows_disabled": false,
+  "torch_bias": 0.349999994039536,
+  "torch_normal_bias": 2.0,
+  "torch_shadows_disabled": false,
+  "views": [
+    {
+      "camera": [
+        -2.40000009536743,
+        2.65950608253479,
+        174.0
+      ],
+      "draw_calls": 13783.0,
+      "flashlight": false,
+      "primitives": 11440695.0,
+      "target": [
+        -7.0,
+        2.99373912811279,
+        128.0
+      ],
+      "view": "01-arrival"
+    }
+  ]
+}

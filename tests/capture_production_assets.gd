@@ -51,6 +51,36 @@ func _shot(label: String,at: Vector3,target: Vector3,torch: bool=false) -> void:
     records.append({"view":label,"camera":[at.x,at.y,at.z],"target":[target.x,target.y,target.z],"flashlight":torch,"draw_calls":Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),"primitives":Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)})
     print("ASHFALL_ASSET_REVIEW: captured ",label)
 
+func _vehicle_views() -> void:
+    for child in level.get_node("CivilianVehicles").get_children():
+        var vehicle := child as Node3D
+        var kind := str(vehicle.get_meta("vehicle_kind"))
+        var name := str(vehicle.name)
+        var front_camera := Vector3(-3.7,1.8,4.9) if kind=="tractor" else Vector3(3.7,1.8,4.9)
+        await _shot("vehiclefront-"+name,vehicle.to_global(front_camera),vehicle.to_global(Vector3(0,0.95,0)),true)
+        await _shot("vehiclerear-"+name,vehicle.to_global(Vector3(-3.7,1.8,-4.9)),vehicle.to_global(Vector3(0,0.95,0)),true)
+        var side_camera := Vector3(-4.7,1.3,0.2) if name=="SouthParkedSaloon" else Vector3(4.7,1.3,0.2)
+        await _shot("vehicleside-"+name,vehicle.to_global(side_camera),vehicle.to_global(Vector3(0,0.95,0)),true)
+        var eye := Vector3(0.36,1.29,-0.10)
+        var dash := Vector3(0.25,1.10,0.72)
+        if kind=="tractor":
+            eye = Vector3(0,1.7,-0.87)
+            dash = Vector3(0,1.32,0.5)
+        await _shot("vehiclecabin-"+name,vehicle.to_global(eye),vehicle.to_global(dash),true)
+        var half := 2.35 if kind=="van" else (1.925 if kind=="hatch" else 2.225)
+        var hub := Vector3(0.885 if kind=="van" else 0.795,0.35,half-0.75)
+        if kind=="tractor":
+            hub = Vector3(1.02,0.74,-0.85)
+        await _shot("vehiclewheel-"+name,vehicle.to_global(hub+Vector3(1.1,0.35,0.70)),vehicle.to_global(hub),true)
+        var overhead_camera := Vector3(0,4.9,-5.8) if kind=="tractor" else Vector3(3.8,3.6,4.9)
+        await _shot("vehicleoverhead-"+name,vehicle.to_global(overhead_camera),vehicle.to_global(Vector3(0,0.95,0)),true)
+
+func _save_manifest(day: bool,torch: SpotLight3D) -> void:
+    var file := FileAccess.open(output.path_join("capture-manifest.json"),FileAccess.WRITE)
+    file.store_string(JSON.stringify({"engine":Engine.get_version_info().string,"renderer":RenderingServer.get_current_rendering_method(),"inspection_day":day,"sun_shadows_disabled":OS.get_environment("ASHFALL_REVIEW_NO_SUN_SHADOWS")=="1","torch_shadows_disabled":OS.get_environment("ASHFALL_REVIEW_NO_TORCH_SHADOWS")=="1","torch_bias":torch.shadow_bias,"torch_normal_bias":torch.shadow_normal_bias,"revision":OS.get_environment("ASHFALL_REVIEW_REVISION"),"resolution":[root.size.x,root.size.y],"art_frame_sample":measurements,"views":records},"  "))
+    print("ASHFALL_ASSET_REVIEW: PASS views=",records.size()," inspection_day=",day)
+    quit(0)
+
 func _run() -> void:
     output = OS.get_environment("ASHFALL_SCREENSHOT_DIR")
     if output.is_empty() or DisplayServer.get_name()=="headless":
@@ -102,6 +132,10 @@ func _run() -> void:
     await _shot("01-arrival",_ground(-2.4,174),_ground(-7,128,2))
     if OS.get_environment("ASHFALL_REVIEW_MEASURE")=="1":
         await _measure()
+    if OS.get_environment("ASHFALL_REVIEW_VEHICLES")=="1":
+        await _vehicle_views()
+        _save_manifest(day,torch)
+        return
     for site in PROFILE.HOMES:
         var home := level.get_node("Houses/"+str(site["name"])) as Node3D
         var half: Vector2 = land.house_dimensions(str(site["kind"]))*0.5
@@ -131,7 +165,4 @@ func _run() -> void:
     await _shot("04-verge",_ground(-9.5,161,1.15),_ground(-12.5,151,0.15),true)
     await _shot("05-village-services",_ground(18,49),_ground(27,42,1.7),true)
     await _shot("06-countryside",_ground(-83,150,2),_ground(-130,40,3))
-    var file := FileAccess.open(output.path_join("capture-manifest.json"),FileAccess.WRITE)
-    file.store_string(JSON.stringify({"engine":Engine.get_version_info().string,"renderer":RenderingServer.get_current_rendering_method(),"inspection_day":day,"sun_shadows_disabled":OS.get_environment("ASHFALL_REVIEW_NO_SUN_SHADOWS")=="1","torch_shadows_disabled":OS.get_environment("ASHFALL_REVIEW_NO_TORCH_SHADOWS")=="1","torch_bias":torch.shadow_bias,"torch_normal_bias":torch.shadow_normal_bias,"revision":OS.get_environment("ASHFALL_REVIEW_REVISION"),"resolution":[root.size.x,root.size.y],"art_frame_sample":measurements,"views":records},"  "))
-    print("ASHFALL_ASSET_REVIEW: PASS views=",records.size()," inspection_day=",day)
-    quit(0)
+    _save_manifest(day,torch)

@@ -835,6 +835,22 @@ func _check_everyday_world(level: Node3D) -> void:
         require(absf(at.y-terrain.surface_height_at(at.x,at.z))<0.3,"Vehicle floating or buried: "+str(vehicle.name))
         var hit := vehicle.get_node_or_null("VehicleCollision") as StaticBody3D
         require(hit!=null and hit.collision_layer==1 and hit.get_child_count()==1,"Parked vehicle collision missing")
+        if hit!=null:
+            var kind := str(vehicle.get_meta("vehicle_kind"))
+            var expected := Vector3(2.50,2.55,3.55) if kind=="tractor" else (Vector3(2.06,2.13,4.94) if kind=="van" else Vector3(1.88,1.48,4.09 if kind=="hatch" else 4.69))
+            var shape := hit.get_child(0) as CollisionShape3D
+            require(shape!=null and shape.shape is BoxShape3D and (shape.shape as BoxShape3D).size.is_equal_approx(expected),"Vehicle refit changed the original collider: "+str(vehicle.name))
+            require(shape!=null and is_equal_approx(shape.position.y,expected.y*0.5),"Vehicle collider moved")
+            require(vehicle.find_children("*","CollisionShape3D",true,false).size()==1,"Vehicle added decorative collision")
+            var merged := vehicle.find_children("VehicleSurfaces*","MeshInstance3D",false,false)
+            require(not merged.is_empty() and int(vehicle.get_meta("saved_static_draws",0))>0,"Vehicle surfaces were not merged")
+            if kind!="tractor":
+                var cabin := vehicle.get_node_or_null("DetailedCabin") as Node3D
+                require(cabin!=null,"Missing modeled cabin: "+str(vehicle.name))
+                if cabin!=null:
+                    var pane := cabin.get_node("ClearGlazing") as MeshInstance3D
+                    require(pane.is_visible_in_tree() and pane.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,"Vehicle glazing lost its visibility or shadow settings")
+                    require(not cabin.find_children("CabinSurfaces*","MeshInstance3D",false,false).is_empty(),"Cabin surfaces missing")
     var world := level.get_node("EverydayWorld")
     require(int(world.get("sheds"))==3 and int(world.get("hedges"))>=55 and int(world.get("leaf_patches"))>=100,"Everyday environmental dressing incomplete")
     require(int(world.get("bicycles"))>=2 and int(world.get("bins"))>=4,"Residential everyday prop population incomplete")

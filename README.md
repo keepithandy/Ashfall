@@ -24,7 +24,7 @@
 ---
 
 > [!IMPORTANT]
-> **Development build — December 6, 2026.** Crossroads is an internal playable solo extraction-horror prototype. Operation 01 includes a field briefing, searchable supply cases, weighted inventory, survival condition, a sound-sensitive hostile, timed extraction, durable recovery stash, safehouse trade and permanent equipment upgrades, and failure/loss rules. Player weapons and co-op are not implemented. Two asset-overhaul checkpoints have local Windows Godot receipts and matched visual comparisons; full art acceptance, a continuous unaided Windows playtest and a standalone export remain outstanding. Environment polish continues alongside gameplay, not in place of it.
+> **Playtest v0.3.0-playtest.1 — December 6, 2026.** Crossroads is an internal playable solo extraction-horror prototype. This version includes the new mission intro, refreshed homes, roofs, timber finishes and foliage, plus a parked-vehicle refit with detailed wheels and visible cabins. Operation 01 retains its sound-sensitive hostile, searchable cases, weighted pack, survival condition, timed extraction, recovery stash and safehouse trade/upgrades. Three checkpoints have local Windows Godot receipts and matched visual comparisons. Vehicle silhouettes and the wider art overhaul still need work; unaided mission acceptance and a standalone export remain open. Player weapons and co-op are not implemented.
 
 ## 01 · The Game
 
@@ -74,6 +74,8 @@ flowchart LR
 <tr><td><strong>BUILD PROFILE</strong></td><td><strong>PLAYTEST PROFILE</strong></td></tr>
 <tr><td>Godot 4.7.2<br>GDScript / Godot scenes<br>Compatibility (OpenGL)<br>1280 × 720 default viewport</td><td>Single-player extraction prototype<br>First-person movement<br>Southern road arrival and field briefing<br>One hostile; no player weapons</td></tr>
 </table>
+
+**Current local playtest: v0.3.0-playtest.1.** Open `project.godot` in Godot 4.7.2, press **F5**, and choose **Enter Crossroads**. The updated intro shows the version, objective, controls and recent changes. For a separate persistent save profile, use `tools/Play-Ashfall.ps1 -PlaytestProfile`. See the [playtest notes](docs/PRODUCTION_ASSET_PASS_03.md). This checkpoint is a Godot project; no standalone executable is included.
 
 ### Windows — recommended
 
@@ -222,70 +224,72 @@ Quiet households     2  ██       16.7%
 
 **Legend:** 🟢 Retained foundation; 🟡 Authored candidate or open gate; ⚪ Future work. These statuses describe evidence and scope, not estimated completion percentages. No FPS, release date or overall completion figure is asserted without measurements.
 
-### Production Asset Overhaul / checkpoint 02
+### Production Asset Overhaul / playtest checkpoint 03
 
-**Active, December 6.** Two validated checkpoints improve surfaces, foliage, flashlight shadows and all twelve residential wall/roof/joinery assemblies. Public buildings, vehicles, detailed interior props, vegetation and terrain transitions remain in production. See the [current audit](docs/PRODUCTION_ASSET_OVERHAUL.md) and [residential pass report](docs/PRODUCTION_ASSET_PASS_02.md).
+**Playtest handoff, December 6.** Three checkpoints cover photographic surfaces, foliage, residential architecture/joinery and the current parked-vehicle refit. The new intro waits for confirmation before entering the world. Vehicle silhouettes remain boxy; public architecture, props, vegetation and terrain transitions still need production work. See the [current audit](docs/PRODUCTION_ASSET_OVERHAUL.md), [residential report](docs/PRODUCTION_ASSET_PASS_02.md) and [playtest/vehicle report](docs/PRODUCTION_ASSET_PASS_03.md).
 
 | Evidence-backed scope | Current result |
 | :--- | :--- |
-| Photographic materials | 7 CC0 sets / 28 verified 2K maps across both checkpoints; new plaster, painted sheet metal and furniture timber |
-| Residential architecture | 12 homes: quieter plaster, physically ribbed roofs, bent flashings, open gutters and four corrected modular gable assemblies |
-| Furniture and joinery | Bevelled parts, framed drawer fronts, curved pulls and opaque painted trim; 792 static furnishing draws merged |
+| Photographic materials | 7 CC0 sets / 28 verified 2K maps; plaster, sheet metal, furniture timber, bark, groundcover, road and floors |
+| Residential architecture | 12 homes: quieter plaster, ribbed roofs, bent flashings, open gutters and four corrected modular gable assemblies |
+| Furniture and joinery | Beveled parts, framed drawer fronts, curved pulls and opaque painted trim; 792 static furnishing draws merged |
+| Vehicles | 6 parked vehicles / 24 shaped wheels; tread, vented rims, quieter paint and visible modeled cabins in all 5 enclosed vehicles |
 | Vegetation and lighting | Curved leaves, photographic bark with outward faces, matching LOD scaffolds, groundcover and corrected flashlight bias |
-| Latest comparison coverage | 91 matched views × 2 lighting modes × before/after = 364 frames |
-| Preservation | 30 level scripts match the pass-02 baseline, including all monster/gameplay logic; collision and moving drawer parents retained |
+| Intro | Version, mission, controls, recent changes, Enter Crossroads and Quit; confirmed world starts after entry |
+| Latest comparison coverage | 37 matched views × 2 lighting modes × before/after = 148 frames, plus intro capture |
+| Preservation | 33 other level scripts match the pass-03 baseline, including all monster/gameplay logic; vehicle collision boxes retained |
 
-![Night comparisons: all twelve residential interiors and benchmark bathroom](docs/production-assets/pass-02/night-rooms.png)
+![Playtest introduction](docs/production-assets/pass-03/00-intro.png)
 
-[House fronts](docs/production-assets/pass-02/day-houses.png) · [Roofs and gables](docs/production-assets/pass-02/day-roofs.png) · [Drawer joinery](docs/production-assets/pass-02/day-joinery.png) · [All cameras, sheets and hashes](docs/production-assets/pass-02/review-index.json) · [First checkpoint archive](docs/production-assets/pass-01/review-index.json)
+[Vehicle fronts](docs/production-assets/pass-03/day-vehiclefronts.png) · [Wheels](docs/production-assets/pass-03/day-vehiclewheels.png) · [Cabins](docs/production-assets/pass-03/day-vehiclecabins.png) · [All cameras, sheets and hashes](docs/production-assets/pass-03/review-index.json) · [Residential archive](docs/production-assets/pass-02/review-index.json) · [First checkpoint archive](docs/production-assets/pass-01/review-index.json)
 
 ```mermaid
 flowchart LR
-    A["Checkpoint 01: surfaces and foliage"] --> B["3 additional photographic sets"]
-    B --> C["12 residential shells and furniture refitted"]
-    C --> D["Windows Godot: 14 checks passed"]
-    D --> E["Checkpoint 02: 364 matched frames"]
-    E --> F["Public buildings, vehicles, props and landscape"]
-    F --> G["Full visual and gameplay-performance acceptance"]
+    A["01: surfaces and foliage"] --> B["02: twelve residential refits"]
+    B --> C["03: vehicle details and versioned intro"]
+    C --> D["Local Windows checks and matched captures"]
+    D --> E["v0.3.0-playtest.1: owner playtest"]
+    E --> F["Remaining art and gameplay-performance acceptance"]
     classDef verified fill:#35493c,color:#fff,stroke:#859b76;
     classDef open fill:#8b6c3d,color:#fff,stroke:#d4ad69;
-    class A,B,C,D,E verified;
-    class F,G open;
+    class A,B,C,D verified;
+    class E,F open;
 ```
 
 ### Measured art-render cost / same Windows machine
 
 ```mermaid
 xychart-beta
-    title "Arrival: median of three run metrics (ms)"
-    x-axis ["Pass 02 baseline", "Checkpoint 02"]
-    y-axis "Frame time (ms)" 0 --> 22
-    bar [18.278, 16.852]
-    line [19.852, 18.334]
+    title "Pass 03 arrival: median of three run metrics (ms)"
+    x-axis ["Pass 03 baseline", "Checkpoint 03"]
+    y-axis "Frame time (ms)" 0 --> 20
+    bar [14.918, 14.269]
+    line [16.517, 16.703]
 ```
 
-Bars show the median of three per-run medians; the line shows the median of three per-run 95th percentiles. Baseline: **18.28 / 19.85 ms**. Checkpoint 02: **16.85 / 18.33 ms**. Three consecutive baseline/current pairs each use 180 art-only frames after 30 warm-up frames, at 1280 × 720, Compatibility, VSync disabled, RTX 4080 SUPER / driver 610.60. Player and mission processing are frozen; environment animation remains live. These are separate run metrics, not pooled percentiles or gameplay FPS. An earlier candidate measured **23.07 / 25.06 ms** before the furniture visibility correction; its manifest and all repeated runs remain in the [timing archive](docs/production-assets/pass-02/timing/diagnostic-after-full.json). Session timing varies.
+Bars show the median of three per-run medians; the line shows the median of three per-run 95th percentiles. Baseline: **14.918 / 16.517 ms**. Checkpoint 03: **14.269 / 16.703 ms**. Tail timing does not improve consistently. Three consecutive baseline/current pairs each use 180 art-only frames after 30 warm-up frames, at 1280 × 720, Compatibility, VSync disabled, RTX 4080 SUPER / driver 610.60. Player and mission processing are frozen; environment animation remains live. These are separate run metrics, not pooled percentiles or gameplay FPS. All six runs are retained in the [timing summary](docs/production-assets/pass-03/validation.json). Session timing varies; older pass-02 measurements remain in its historical archive.
 
 ```mermaid
 xychart-beta
-    title "Arrival draw calls (lower is better)"
-    x-axis ["Pass 02 baseline", "Checkpoint 02"]
+    title "Pass 03 arrival draw calls (lower is better)"
+    x-axis ["Pass 03 baseline", "Checkpoint 03"]
     y-axis "Draw calls" 0 --> 18000
-    bar [16153, 14942]
+    bar [14942, 13783]
 ```
 
-Arrival draw calls fall **7.5%**, while submitted primitives rise **9.4%** with the new shapes. Furniture retains its original visibility range. Representative streets, rooms and woodland still need gameplay performance measurements. Earlier pass-01 measurements remain in its archived validation summary.
+Arrival draw calls fall **7.8%**, while submitted primitives rise **3.9%** with the refitted vehicle shapes. Static merging retains visibility ranges. Representative streets, rooms and woodland still need gameplay performance measurements.
 
 ### Latest local Windows evidence
 
-Fourteen recorded checks passed: static audit, both material packs, 61 script parses, headless and graphical imports, 39-scene library, startup, sky, geometry, ledger (1,732 assertions), persistent condition (103), monster (54), and full physics/traversal/extraction. Geometry checks cover 10,440 triangles, original bounds, retained mixed-topology faces and moving drawer parents; level checks also verify both gable ends. Startup sampled 91/96 lit points with 0.29044 luminance range; the continuous extraction route covered 504 m. [Receipts and limitations](docs/production-assets/pass-02/validation.json) · [Tested source/tool hashes](docs/production-assets/pass-02/tested-files.json).
+Fourteen recorded checks passed: static audit, both material packs, 62 script parses, headless and graphical imports, 39-scene library, rendered intro/startup, sky, geometry, ledger (1,732 assertions), persistent condition (103), monster (54), and full physics/traversal/extraction. Geometry checks cover 20,484 triangles, winding, bounds, mixed topology and moving drawer parents; the level test retains exact vehicle collision dimensions. Startup sampled 91/96 lit points with 0.29044 luminance range; the continuous automated extraction route covered 504 m. The intro/startup/import checks were rerun after adding the version. [Receipts and limitations](docs/production-assets/pass-03/validation.json) · [Tested source/tool hashes](docs/production-assets/pass-03/tested-files.json).
 
-The optional audio recordings are absent in this run; listening acceptance, a continuous unaided mission, standalone export, full art acceptance and a new CI result remain open. Earlier CI revision [637f536](https://github.com/keepithandy/Ashfall/commit/637f536e7372359e8b92542b773df7776fb61c2f), [run 47603269869](https://github.com/keepithandy/Ashfall/actions/runs/47603269869), failed graphical editor import on Linux despite its other passing checks. The new Windows result does not rewrite that historical result.
+The optional audio recordings are absent in this run; listening acceptance, a continuous unaided mission, standalone export, full art acceptance and a new CI result remain open. Earlier CI revision [637f536](https://github.com/keepithandy/Ashfall/commit/637f536e7372359e8b92542b773df7776fb61c2f), [run 47603269869](https://github.com/keepithandy/Ashfall/actions/runs/47603269869), failed graphical editor import on Linux despite its other passing checks. The Windows result does not rewrite that historical result.
 
 ### Recent development milestones
 
 | Date | Change | Reference |
 | :--- | :--- | :--- |
+| Dec 6, 2026 | v0.3.0-playtest.1: versioned intro, vehicle refit and owner playtest handoff | [Pass 03 notes](docs/PRODUCTION_ASSET_PASS_03.md) |
 | Dec 6, 2026 | Twelve residential refits, joinery geometry and 364 matched render captures | [Pass 02 report](docs/PRODUCTION_ASSET_PASS_02.md) |
 | Dec 6, 2026 | First photographic surface and foliage checkpoint, committed to local main as `fe7e651` | [Pass 01 archive](docs/production-assets/pass-01/validation.json) |
 | Dec 5, 2026 | Visual realism across eight art workstreams | [PR #29](https://github.com/keepithandy/Ashfall/pull/29) |
@@ -305,7 +309,7 @@ See [live workflow results](https://github.com/keepithandy/Ashfall/actions) for 
 
 ```mermaid
 flowchart TD
-    A["Godot startup scene"] --> B["Crossroads level"]
+    A["Versioned intro and resource loading"] -->|"Enter Crossroads"| B["Crossroads level"]
     B --> C["Terrain and collision"]
     B --> D["Architecture and household composition"]
     B --> E["Environment and deterministic vegetation"]

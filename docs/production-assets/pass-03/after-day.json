@@ -1,0 +1,609 @@
+{
+  "art_frame_sample": {},
+  "engine": "4.7.2-stable (official)",
+  "inspection_day": true,
+  "renderer": "gl_compatibility",
+  "resolution": [
+    1280,
+    720
+  ],
+  "revision": "d4ae086039e93097044fefa6854b08e0634e901e",
+  "sun_shadows_disabled": false,
+  "torch_bias": 0.349999994039536,
+  "torch_normal_bias": 2.0,
+  "torch_shadows_disabled": false,
+  "views": [
+    {
+      "camera": [
+        -2.40000009536743,
+        2.65950608253479,
+        174.0
+      ],
+      "draw_calls": 13783.0,
+      "flashlight": false,
+      "primitives": 11440695.0,
+      "target": [
+        -7.0,
+        2.99373912811279,
+        128.0
+      ],
+      "view": "01-arrival"
+    },
+    {
+      "camera": [
+        -17.7200107574463,
+        2.47240924835205,
+        155.158325195313
+      ],
+      "draw_calls": 9814.0,
+      "flashlight": true,
+      "primitives": 9429274.0,
+      "target": [
+        -21.6786975860596,
+        1.47382152080536,
+        150.494186401367
+      ],
+      "view": "vehiclefront-SouthParkedSaloon"
+    },
+    {
+      "camera": [
+        -25.6887397766113,
+        2.17442607879639,
+        145.81965637207
+      ],
+      "draw_calls": 5212.0,
+      "flashlight": true,
+      "primitives": 6972060.0,
+      "target": [
+        -21.6786975860596,
+        1.47382152080536,
+        150.494186401367
+      ],
+      "view": "vehiclerear-SouthParkedSaloon"
+    },
+    {
+      "camera": [
+        -26.3667869567871,
+        1.68523168563843,
+        150.973388671875
+      ],
+      "draw_calls": 4794.0,
+      "flashlight": true,
+      "primitives": 8192229.0,
+      "target": [
+        -21.6786975860596,
+        1.47382152080536,
+        150.494186401367
+      ],
+      "view": "vehicleside-SouthParkedSaloon"
+    },
+    {
+      "camera": [
+        -21.3357486724854,
+        1.8235924243927,
+        150.370712280273
+      ],
+      "draw_calls": 3297.0,
+      "flashlight": true,
+      "primitives": 6435667.0,
+      "target": [
+        -21.3907871246338,
+        1.63689470291138,
+        151.196975708008
+      ],
+      "view": "vehiclecabin-SouthParkedSaloon"
+    },
+    {
+      "camera": [
+        -19.6504898071289,
+        1.29760026931763,
+        152.553192138672
+      ],
+      "draw_calls": 5491.0,
+      "flashlight": true,
+      "primitives": 8772617.0,
+      "target": [
+        -20.7792587280273,
+        0.909460127353668,
+        151.92253112793
+      ],
+      "view": "vehiclewheel-SouthParkedSaloon"
+    },
+    {
+      "camera": [
+        -17.6746101379395,
+        4.27453279495239,
+        155.141311645508
+      ],
+      "draw_calls": 8964.0,
+      "flashlight": true,
+      "primitives": 9242250.0,
+      "target": [
+        -21.6786975860596,
+        1.47382152080536,
+        150.494186401367
+      ],
+      "view": "vehicleoverhead-SouthParkedSaloon"
+    },
+    {
+      "camera": [
+        5.7295093536377,
+        2.78069043159485,
+        105.798126220703
+      ],
+      "draw_calls": 6784.0,
+      "flashlight": true,
+      "primitives": 7522178.0,
+      "target": [
+        9.02485942840576,
+        2.00861835479736,
+        110.991111755371
+      ],
+      "view": "vehiclefront-GardenHatchback"
+    },
+    {
+      "camera": [
+        12.3050451278687,
+        2.93640398979187,
+        116.168182373047
+      ],
+      "draw_calls": 11296.0,
+      "flashlight": true,
+      "primitives": 10691512.0,
+      "target": [
+        9.02485942840576,
+        2.00861835479736,
+        110.991111755371
+      ],
+      "view": "vehiclerear-GardenHatchback"
+    },
+    {
+      "camera": [
+        4.3539080619812,
+        2.31149649620056,
+        110.405464172363
+      ],
+      "draw_calls": 5138.0,
+      "flashlight": true,
+      "primitives": 8410941.0,
+      "target": [
+        9.02485942840576,
+        2.00861835479736,
+        110.991111755371
+      ],
+      "view": "vehicleside-GardenHatchback"
+    },
+    {
+      "camera": [
+        8.65488243103027,
+        2.34597444534302,
+        111.058250427246
+      ],
+      "draw_calls": 9954.0,
+      "flashlight": true,
+      "primitives": 10807286.0,
+      "target": [
+        8.83310413360596,
+        2.15000057220459,
+        110.251754760742
+      ],
+      "view": "vehiclecabin-GardenHatchback"
+    },
+    {
+      "camera": [
+        7.29144811630249,
+        1.72422111034393,
+        108.970329284668
+      ],
+      "draw_calls": 6970.0,
+      "flashlight": true,
+      "primitives": 7675657.0,
+      "target": [
+        8.3337516784668,
+        1.39088916778564,
+        109.760894775391
+      ],
+      "view": "vehiclewheel-GardenHatchback"
+    },
+    {
+      "camera": [
+        5.61379051208496,
+        4.57957458496094,
+        105.773132324219
+      ],
+      "draw_calls": 8871.0,
+      "flashlight": true,
+      "primitives": 7985955.0,
+      "target": [
+        9.02485942840576,
+        2.00861835479736,
+        110.991111755371
+      ],
+      "view": "vehicleoverhead-GardenHatchback"
+    },
+    {
+      "camera": [
+        -5.08139896392822,
+        2.11966061592102,
+        56.1689910888672
+      ],
+      "draw_calls": 7241.0,
+      "flashlight": true,
+      "primitives": 9156171.0,
+      "target": [
+        -8.36349296569824,
+        1.18562543392181,
+        50.9942474365234
+      ],
+      "view": "vehiclefront-RepairRoadSaloon"
+    },
+    {
+      "camera": [
+        -11.672815322876,
+        1.95134103298187,
+        45.8092155456543
+      ],
+      "draw_calls": 8791.0,
+      "flashlight": true,
+      "primitives": 9159983.0,
+      "target": [
+        -8.36349296569824,
+        1.18562543392181,
+        50.9942474365234
+      ],
+      "view": "vehiclerear-RepairRoadSaloon"
+    },
+    {
+      "camera": [
+        -3.70076274871826,
+        1.61383998394012,
+        51.5670356750488
+      ],
+      "draw_calls": 3749.0,
+      "flashlight": true,
+      "primitives": 8040551.0,
+      "target": [
+        -8.36349296569824,
+        1.18562543392181,
+        50.9942474365234
+      ],
+      "view": "vehicleside-RepairRoadSaloon"
+    },
+    {
+      "camera": [
+        -8.0021390914917,
+        1.53102219104767,
+        50.9212760925293
+      ],
+      "draw_calls": 8383.0,
+      "flashlight": true,
+      "primitives": 8538541.0,
+      "target": [
+        -8.1743221282959,
+        1.34313893318176,
+        51.7310028076172
+      ],
+      "view": "vehiclecabin-RepairRoadSaloon"
+    },
+    {
+      "camera": [
+        -6.64478635787964,
+        0.977174758911133,
+        53.315185546875
+      ],
+      "draw_calls": 4978.0,
+      "flashlight": true,
+      "primitives": 8248444.0,
+      "target": [
+        -7.67951965332031,
+        0.605803251266479,
+        52.5316619873047
+      ],
+      "view": "vehiclewheel-RepairRoadSaloon"
+    },
+    {
+      "camera": [
+        -5.01056385040283,
+        3.92104196548462,
+        56.1660842895508
+      ],
+      "draw_calls": 6732.0,
+      "flashlight": true,
+      "primitives": 8771353.0,
+      "target": [
+        -8.36349296569824,
+        1.18562543392181,
+        50.9942474365234
+      ],
+      "view": "vehicleoverhead-RepairRoadSaloon"
+    },
+    {
+      "camera": [
+        8.54524707794189,
+        1.18847763538361,
+        -65.7369384765625
+      ],
+      "draw_calls": 9898.0,
+      "flashlight": true,
+      "primitives": 11133355.0,
+      "target": [
+        12.4698905944824,
+        0.357014417648315,
+        -61.0116500854492
+      ],
+      "view": "vehiclefront-OrchardHatchback"
+    },
+    {
+      "camera": [
+        16.4115581512451,
+        1.22533810138702,
+        -56.3072052001953
+      ],
+      "draw_calls": 4148.0,
+      "flashlight": true,
+      "primitives": 7707740.0,
+      "target": [
+        12.4698905944824,
+        0.357014417648315,
+        -61.0116500854492
+      ],
+      "view": "vehiclerear-OrchardHatchback"
+    },
+    {
+      "camera": [
+        7.76946353912354,
+        0.754420161247253,
+        -60.9882774353027
+      ],
+      "draw_calls": 4071.0,
+      "flashlight": true,
+      "primitives": 9471196.0,
+      "target": [
+        12.4698905944824,
+        0.357014417648315,
+        -61.0116500854492
+      ],
+      "view": "vehicleside-OrchardHatchback"
+    },
+    {
+      "camera": [
+        12.1185884475708,
+        0.70196259021759,
+        -60.8985252380371
+      ],
+      "draw_calls": 4599.0,
+      "flashlight": true,
+      "primitives": 8409390.0,
+      "target": [
+        12.1867733001709,
+        0.501175761222839,
+        -61.7204933166504
+      ],
+      "view": "vehiclecabin-OrchardHatchback"
+    },
+    {
+      "camera": [
+        10.4837579727173,
+        0.105070888996124,
+        -62.7895545959473
+      ],
+      "draw_calls": 8078.0,
+      "flashlight": true,
+      "primitives": 10674247.0,
+      "target": [
+        11.6128597259521,
+        -0.248307317495346,
+        -62.1393585205078
+      ],
+      "view": "vehiclewheel-OrchardHatchback"
+    },
+    {
+      "camera": [
+        8.46339416503906,
+        2.98931169509888,
+        -65.7541732788086
+      ],
+      "draw_calls": 10587.0,
+      "flashlight": true,
+      "primitives": 11368884.0,
+      "target": [
+        12.4698905944824,
+        0.357014417648315,
+        -61.0116500854492
+      ],
+      "view": "vehicleoverhead-OrchardHatchback"
+    },
+    {
+      "camera": [
+        12.0663347244263,
+        0.938917458057404,
+        -130.248199462891
+      ],
+      "draw_calls": 1298.0,
+      "flashlight": true,
+      "primitives": 6545957.0,
+      "target": [
+        8.15911674499512,
+        0.167618691921234,
+        -134.998062133789
+      ],
+      "view": "vehiclefront-NorthernDeliveryVan"
+    },
+    {
+      "camera": [
+        4.28197765350342,
+        1.09605026245117,
+        -139.74446105957
+      ],
+      "draw_calls": 9767.0,
+      "flashlight": true,
+      "primitives": 10304139.0,
+      "target": [
+        8.15911674499512,
+        0.167618691921234,
+        -134.998062133789
+      ],
+      "view": "vehiclerear-NorthernDeliveryVan"
+    },
+    {
+      "camera": [
+        12.8688106536865,
+        0.434302508831024,
+        -134.985427856445
+      ],
+      "draw_calls": 1745.0,
+      "flashlight": true,
+      "primitives": 8144133.0,
+      "target": [
+        8.15911674499512,
+        0.167618691921234,
+        -134.998062133789
+      ],
+      "view": "vehicleside-NorthernDeliveryVan"
+    },
+    {
+      "camera": [
+        8.52079486846924,
+        0.501503884792328,
+        -135.111679077148
+      ],
+      "draw_calls": 10631.0,
+      "flashlight": true,
+      "primitives": 11744306.0,
+      "target": [
+        8.44028949737549,
+        0.311218678951263,
+        -134.288330078125
+      ],
+      "view": "vehiclecabin-NorthernDeliveryVan"
+    },
+    {
+      "camera": [
+        10.2296619415283,
+        -0.123588740825653,
+        -132.77978515625
+      ],
+      "draw_calls": 1613.0,
+      "flashlight": true,
+      "primitives": 6310751.0,
+      "target": [
+        9.09656047821045,
+        -0.452253401279449,
+        -133.435958862305
+      ],
+      "view": "vehiclewheel-NorthernDeliveryVan"
+    },
+    {
+      "camera": [
+        12.1980876922607,
+        2.73687219619751,
+        -130.248519897461
+      ],
+      "draw_calls": 1319.0,
+      "flashlight": true,
+      "primitives": 6532997.0,
+      "target": [
+        8.15911674499512,
+        0.167618691921234,
+        -134.998062133789
+      ],
+      "view": "vehicleoverhead-NorthernDeliveryVan"
+    },
+    {
+      "camera": [
+        -80.1840515136719,
+        1.92078590393066,
+        110.737518310547
+      ],
+      "draw_calls": 8939.0,
+      "flashlight": true,
+      "primitives": 10920073.0,
+      "target": [
+        -77.9905853271484,
+        1.06772375106812,
+        105.003105163574
+      ],
+      "view": "vehiclefront-FarmTractor"
+    },
+    {
+      "camera": [
+        -82.8918151855469,
+        1.97838139533997,
+        101.319198608398
+      ],
+      "draw_calls": 8102.0,
+      "flashlight": true,
+      "primitives": 9702907.0,
+      "target": [
+        -77.9905853271484,
+        1.06772375106812,
+        105.003105163574
+      ],
+      "view": "vehiclerear-FarmTractor"
+    },
+    {
+      "camera": [
+        -73.4150619506836,
+        1.37599980831146,
+        103.89762878418
+      ],
+      "draw_calls": 505.0,
+      "flashlight": true,
+      "primitives": 6605782.0,
+      "target": [
+        -77.9905853271484,
+        1.06772375106812,
+        105.003105163574
+      ],
+      "view": "vehicleside-FarmTractor"
+    },
+    {
+      "camera": [
+        -78.2235336303711,
+        1.8227961063385,
+        104.16943359375
+      ],
+      "draw_calls": 5950.0,
+      "flashlight": true,
+      "primitives": 9130636.0,
+      "target": [
+        -77.848762512207,
+        1.43476510047913,
+        105.484840393066
+      ],
+      "view": "vehiclecabin-FarmTractor"
+    },
+    {
+      "camera": [
+        -75.993278503418,
+        1.19031631946564,
+        104.273551940918
+      ],
+      "draw_calls": 492.0,
+      "flashlight": true,
+      "primitives": 6963387.0,
+      "target": [
+        -77.2472839355469,
+        0.853934943675995,
+        103.903648376465
+      ],
+      "view": "vehiclewheel-FarmTractor"
+    },
+    {
+      "camera": [
+        -79.5539855957031,
+        5.05159616470337,
+        99.44189453125
+      ],
+      "draw_calls": 6312.0,
+      "flashlight": true,
+      "primitives": 8056374.0,
+      "target": [
+        -77.9905853271484,
+        1.06772375106812,
+        105.003105163574
+      ],
+      "view": "vehicleoverhead-FarmTractor"
+    }
+  ]
+}

@@ -1,12 +1,14 @@
 # Production Asset Overhaul
 
-Active production work. Two validated checkpoints cover surfaces, foliage, residential finishes and joinery. Public architecture, vehicles, detailed interior props, vegetation and terrain still require production work. The monster, mission, inventory, persistence, interaction IDs, movement and existing collision geometry are preserved.
+Current work is wrapped for **v0.3.0-playtest.1** at the owner's request. Three validated checkpoints cover surfaces, foliage, residential finishes/joinery and the current vehicle refit. The full overhaul remains unfinished. The monster, mission, inventory, persistence, interaction IDs, movement and existing collision geometry are preserved.
 
-## Latest checkpoint: residential architecture and joinery
+## Latest checkpoint: versioned intro and vehicle playtest
 
-[Pass 02](PRODUCTION_ASSET_PASS_02.md) refits all twelve homes with photographic painted plaster, natural furniture timber, painted joinery, physically ribbed roofs, bent ridge flashings and open rainwater channels. The four modular houses have correctly facing gable closures. Furniture edges and drawer fronts have modeled construction detail; each operable drawer remains independent.
+[Pass 03](PRODUCTION_ASSET_PASS_03.md) adds shaped tyres/treads, vented steel wheels, quieter vehicle paint, door seams and visible modeled cabins across the five enclosed vehicles. The versioned introduction presents the mission, controls and changes, then waits for **Enter Crossroads**. Vehicle silhouettes remain a playtest candidate and still need substantial art work. Downloaded external model candidates are excluded.
 
-The matched review now covers 91 views in both night and neutral inspection lighting, before and after: 364 frames, sixteen comparison sheets and full camera/hash manifests. See [the review index](production-assets/pass-02/review-index.json), [Windows validation](production-assets/pass-02/validation.json) and [tested files](production-assets/pass-02/tested-files.json). The earlier checkpoint archive below remains historical evidence.
+The latest matched review covers 37 views in both night and neutral inspection lighting, before and after: 148 frames and fourteen comparison sheets, plus the rendered introduction. See [the review index](production-assets/pass-03/review-index.json), [Windows validation](production-assets/pass-03/validation.json) and [tested files](production-assets/pass-03/tested-files.json).
+
+[Pass 02](PRODUCTION_ASSET_PASS_02.md) retains all twelve residential wall/roof/joinery refits, four corrected modular gable assemblies, 364 matched frames and sixteen comparison sheets. Both earlier archives below remain historical evidence. Public architecture, further vehicles/props, vegetation, terrain and lighting acceptance remain open for the full overhaul.
 
 ## Pass 01 baseline and review
 

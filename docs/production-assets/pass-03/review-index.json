@@ -1,0 +1,910 @@
+﻿{
+    "baseline":  "d4ae086039e93097044fefa6854b08e0634e901e",
+    "kind":  "vehicles",
+    "sheets":  [
+                   "night-vehiclefronts.png",
+                   "night-vehiclerears.png",
+                   "night-vehiclesides.png",
+                   "night-vehiclecabins.png",
+                   "night-vehiclewheels.png",
+                   "night-vehicleoverhead.png",
+                   "night-world.png",
+                   "day-vehiclefronts.png",
+                   "day-vehiclerears.png",
+                   "day-vehiclesides.png",
+                   "day-vehiclecabins.png",
+                   "day-vehiclewheels.png",
+                   "day-vehicleoverhead.png",
+                   "day-world.png"
+               ],
+    "frames":  [
+                   {
+                       "mode":  "night",
+                       "stage":  "before",
+                       "view":  "vehiclefront-SouthParkedSaloon",
+                       "sha256":  "c038f25af7ae639db8e8bd96b0c7be18c99560123852c4dff58c69c755491c1f"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "after",
+                       "view":  "vehiclefront-SouthParkedSaloon",
+                       "sha256":  "a2b827e05ab6885013b2d19baa99a1312747ebf7dbc1d24fc6b3b9debbfd84f9"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "before",
+                       "view":  "vehiclefront-GardenHatchback",
+                       "sha256":  "5e0241b8fd92d144b30c2bc3ab54571963f79ee55b4239db32dfa2a8941376d3"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "after",
+                       "view":  "vehiclefront-GardenHatchback",
+                       "sha256":  "1835180b9d3428b57f4714344834d551e9ae2215c039e60b9861841945e20081"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "before",
+                       "view":  "vehiclefront-RepairRoadSaloon",
+                       "sha256":  "17362444ffb316ba02b4e25d14f433f9defa9e93711476edaaf6435a7cbf5512"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "after",
+                       "view":  "vehiclefront-RepairRoadSaloon",
+                       "sha256":  "52c42deeaace501de5d616ea7720e2c1b2afe98261c29987656336b7cf50d25a"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "before",
+                       "view":  "vehiclefront-OrchardHatchback",
+                       "sha256":  "f043605078e6deb2e92f978f11270d273f9fc7b80551c7a63db18b341766586f"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "after",
+                       "view":  "vehiclefront-OrchardHatchback",
+                       "sha256":  "1531a235eab40bf82c8d9de4406718fe2b51336b9c363fcef6835167236bc7e1"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "before",
+                       "view":  "vehiclefront-NorthernDeliveryVan",
+                       "sha256":  "0536c628edbacaf0f5d99810bd031dd872f1abd446ba54b71a832ee76bedc3ed"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "after",
+                       "view":  "vehiclefront-NorthernDeliveryVan",
+                       "sha256":  "61653b9efda0db900ffa2c6ce4c2751e2c5b59bd5a9e10887b598cc1f2714db6"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "before",
+                       "view":  "vehiclefront-FarmTractor",
+                       "sha256":  "70b0bbc8e65cdb92b0d56c4e3e8789be4db8b67418ca051a634c9b592d080cfe"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "after",
+                       "view":  "vehiclefront-FarmTractor",
+                       "sha256":  "e4917d38dc566943038db2dca836270da4259b444c52b6d633eadee17e944b20"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "before",
+                       "view":  "vehiclerear-SouthParkedSaloon",
+                       "sha256":  "cb0f2c92a401c0f897399b8d468fff3ce0c6317e042ea861fe342e3166b76f7e"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "after",
+                       "view":  "vehiclerear-SouthParkedSaloon",
+                       "sha256":  "4b21baf090a423e8f246b4da6319e26a30d33025ad02516f78d578712b9d0bd6"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "before",
+                       "view":  "vehiclerear-GardenHatchback",
+                       "sha256":  "dcf0ce3e6bfde858df49143a1d9ad90be1137cb3ea6f57dd11ba6e34e9207dbb"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "after",
+                       "view":  "vehiclerear-GardenHatchback",
+                       "sha256":  "5ec268031442a845478319715fe94202ce8f42905c77c5e74daec8c75c392105"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "before",
+                       "view":  "vehiclerear-RepairRoadSaloon",
+                       "sha256":  "b53adb3e40acd4ebd26ff37d23d1fe8629665af223e69ccd4c55727b61761c9a"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "after",
+                       "view":  "vehiclerear-RepairRoadSaloon",
+                       "sha256":  "025ba4f301d0975bae01d702a83a1e375b8321171031d5f42accbe5e4099c28c"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "before",
+                       "view":  "vehiclerear-OrchardHatchback",
+                       "sha256":  "654968ce39ce5bde8df5a41b4be042479b7525437668771777192a8be7bda28b"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "after",
+                       "view":  "vehiclerear-OrchardHatchback",
+                       "sha256":  "852c8eb6a32fe3fb26cad1a133e8386c683d21e2fd226fe86a788f671d809d76"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "before",
+                       "view":  "vehiclerear-NorthernDeliveryVan",
+                       "sha256":  "a454b1d1254d205b20a342830dcbd98ad8c97c6b2cc90e0c7a0aa4ba219fdc7b"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "after",
+                       "view":  "vehiclerear-NorthernDeliveryVan",
+                       "sha256":  "5057633b1051e9934c0540760d23471c481d804afee9ebc1dd0519690a9c9e5d"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "before",
+                       "view":  "vehiclerear-FarmTractor",
+                       "sha256":  "636695a68b45e5c84308cd29b9d17f0ba6b866914c3a7411d25a8efcf5a152fe"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "after",
+                       "view":  "vehiclerear-FarmTractor",
+                       "sha256":  "8d49d7d1aa00e2ee4dede5ab09fd33b1b05722971a078b23aeb47e6720ecb909"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "before",
+                       "view":  "vehicleside-SouthParkedSaloon",
+                       "sha256":  "ecc8345b24639cc29b32b1a07770039718e6d992bb4eb7d831773905f33550ed"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "after",
+                       "view":  "vehicleside-SouthParkedSaloon",
+                       "sha256":  "e78dbf03f7d756478be61929bb481203f5391918e9febfafce1bd3574de2186b"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "before",
+                       "view":  "vehicleside-GardenHatchback",
+                       "sha256":  "b9d67c5147e95f84f2e016a42faed86e31888daa596e6e959d3830ef2505c0d4"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "after",
+                       "view":  "vehicleside-GardenHatchback",
+                       "sha256":  "e0b4dea24d4fdbf3f335c0de057a7ae082e7522b99e9c9ebdd1647baf095d384"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "before",
+                       "view":  "vehicleside-RepairRoadSaloon",
+                       "sha256":  "aba6cc72c632f27a200ba8c605a8d63b39c7152b56a2365297bfab0801b93700"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "after",
+                       "view":  "vehicleside-RepairRoadSaloon",
+                       "sha256":  "ad6dfa9f6c39ac8b297c7fe0f89df7ebe52352596ccdefd0e9dd777dbeb7f70d"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "before",
+                       "view":  "vehicleside-OrchardHatchback",
+                       "sha256":  "e3934cfb6fcd4c1b58a65db5e8a8659eef312bc78c71619e1e952c49027b2997"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "after",
+                       "view":  "vehicleside-OrchardHatchback",
+                       "sha256":  "4bd5a2d7d9238ed9988615ac2408643b5d9c7e24a89022e71da3e68162ed8806"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "before",
+                       "view":  "vehicleside-NorthernDeliveryVan",
+                       "sha256":  "1ad161eb2bd3d44cf62452a18410ecb4682fd10332f0b2d1919c85f37fd01318"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "after",
+                       "view":  "vehicleside-NorthernDeliveryVan",
+                       "sha256":  "d99ff3db3bf2ed15961bc5d125c0203760067140fd193397246dbd681604260a"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "before",
+                       "view":  "vehicleside-FarmTractor",
+                       "sha256":  "66ac5dc4a9a16d3b3e55298048fa25766e3a0aedce419627292d64d678f5385e"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "after",
+                       "view":  "vehicleside-FarmTractor",
+                       "sha256":  "2e182095ac57709fe82a21cca6b6c7a262418fd4c0cfd24e30dc57dd6cd33772"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "before",
+                       "view":  "vehiclecabin-SouthParkedSaloon",
+                       "sha256":  "1c65f484390fb9a30a26254e6c153b2ab42b7789c9fc1292252bea5ac828e0ae"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "after",
+                       "view":  "vehiclecabin-SouthParkedSaloon",
+                       "sha256":  "0606768c19a342082a9ab49d2d51d93f794f578893ef5794eb03611e47d9bcae"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "before",
+                       "view":  "vehiclecabin-GardenHatchback",
+                       "sha256":  "9dce0481815f6fc073dfdfb7a7cb468a51d9ca8b2b7c6538f93f60f771bb9a91"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "after",
+                       "view":  "vehiclecabin-GardenHatchback",
+                       "sha256":  "dfb19615ca20cefe3a7040347c72917a746f60e22e6bc113bdb030f1a112febb"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "before",
+                       "view":  "vehiclecabin-RepairRoadSaloon",
+                       "sha256":  "3328abeb01bf1d1dd9f09d104bca3884460e7bce7428af689bfa717318480462"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "after",
+                       "view":  "vehiclecabin-RepairRoadSaloon",
+                       "sha256":  "bdf1ec44a182154d3322fa8507eda0002229e09431a850ef38d17c7c23ac309a"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "before",
+                       "view":  "vehiclecabin-OrchardHatchback",
+                       "sha256":  "e1bb8c7d9e4572b5bb495bc283417ea546337325b623b20f8a09635acf1984d1"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "after",
+                       "view":  "vehiclecabin-OrchardHatchback",
+                       "sha256":  "f46a4a7b0f8fcf36fcf51d69c7c356802fa850c49d72d484928802d88159ae1d"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "before",
+                       "view":  "vehiclecabin-NorthernDeliveryVan",
+                       "sha256":  "fcd0b9a103bc710281a849586608198bd734568229207d2785a676f65cf3f5b4"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "after",
+                       "view":  "vehiclecabin-NorthernDeliveryVan",
+                       "sha256":  "5a71b88a4ac217479b23ea492a7155cfcf7b72e68ca5f0326b9e0881511a9c7f"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "before",
+                       "view":  "vehiclecabin-FarmTractor",
+                       "sha256":  "b4a9f5b8150003932cd948bb11ad544fa526b6f417f355027ae6d3160b78a3dd"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "after",
+                       "view":  "vehiclecabin-FarmTractor",
+                       "sha256":  "59e284ecf37eda4dce620fccc8c694fb789d43ac766182a33c5c7b48f76419ac"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "before",
+                       "view":  "vehiclewheel-SouthParkedSaloon",
+                       "sha256":  "e701147597a650dd2508b5b6a5baf0e92c12b9a4c705c46f5dd3641a7eb6e95b"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "after",
+                       "view":  "vehiclewheel-SouthParkedSaloon",
+                       "sha256":  "9d21119edebc96715030be4ae2fb0e546616154d2c9c9d8de2ee0171871a89e9"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "before",
+                       "view":  "vehiclewheel-GardenHatchback",
+                       "sha256":  "0b8c642278638ee75d1d8d3b73319c358bb3a3d0d44cc027421def73208b5ec1"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "after",
+                       "view":  "vehiclewheel-GardenHatchback",
+                       "sha256":  "c7f4d4950f3ae2f982622de51c6e538a0ec26663d88c8f061d099489252baf90"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "before",
+                       "view":  "vehiclewheel-RepairRoadSaloon",
+                       "sha256":  "141e6d36a615e61024274a1c81aa90c72efd94a474365c17d0b8561e5911b79f"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "after",
+                       "view":  "vehiclewheel-RepairRoadSaloon",
+                       "sha256":  "27ca87e6f3fd2f49cf2a7b703f08d86f66fd5750404fb948239fccb2e4329334"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "before",
+                       "view":  "vehiclewheel-OrchardHatchback",
+                       "sha256":  "26d4bcf36493e46eb122b51c1cf957fbc18a3706860edb8ea243524accdfa9d5"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "after",
+                       "view":  "vehiclewheel-OrchardHatchback",
+                       "sha256":  "e741739fc7eabc9f2212d0b6ce7edaac3540d79bdfe108a3bf3dc72f6e969699"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "before",
+                       "view":  "vehiclewheel-NorthernDeliveryVan",
+                       "sha256":  "a9f4d6c445eb2f6b1a5179f94ced486e7f69606f0340c0e62164327d30b168f2"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "after",
+                       "view":  "vehiclewheel-NorthernDeliveryVan",
+                       "sha256":  "524e0b363db7b6175ebb0bf97dd3692dd67f2d850dbc56454744b80508451ed8"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "before",
+                       "view":  "vehiclewheel-FarmTractor",
+                       "sha256":  "65e6e986679996dc6df55840323369f4863f3ab7dcd918f65969b29db314aec8"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "after",
+                       "view":  "vehiclewheel-FarmTractor",
+                       "sha256":  "7634ed0de57e8236423b09688094fe4f5dccff101694545d8c306abb91d07dba"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "before",
+                       "view":  "vehicleoverhead-SouthParkedSaloon",
+                       "sha256":  "0db40b2219bfab1f163da2e149b94ba512c34cce654dd74aabfa9d2f2c427933"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "after",
+                       "view":  "vehicleoverhead-SouthParkedSaloon",
+                       "sha256":  "e198b835752ea30e2cfa0ef769199d0f23e2732ffd485a3a99e539765361a029"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "before",
+                       "view":  "vehicleoverhead-GardenHatchback",
+                       "sha256":  "a1842a7e506fd94f18106cf5ee69f9bf048d0127a9ab89fe99b384fa6cc45807"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "after",
+                       "view":  "vehicleoverhead-GardenHatchback",
+                       "sha256":  "c37db0161fcbc17e95f942c8d93e7808267e1226e7d9e44f799d9a561da8f91d"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "before",
+                       "view":  "vehicleoverhead-RepairRoadSaloon",
+                       "sha256":  "3691ea6798ca8e5aa2f792c75ded3cef451c60097048597a3396aface5f59cca"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "after",
+                       "view":  "vehicleoverhead-RepairRoadSaloon",
+                       "sha256":  "e45267a7d599561487e405e2903b049dd0aa9dbf0f25108f67db197ef07ea822"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "before",
+                       "view":  "vehicleoverhead-OrchardHatchback",
+                       "sha256":  "b59a83aa7b53e8c3044103a08842cec2e7ced37bc357b7a4f27f75db1551b58f"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "after",
+                       "view":  "vehicleoverhead-OrchardHatchback",
+                       "sha256":  "28cf999f558f6e3eebabde9b0685b3b2e18baaf7e7947de897f5875c51fe13cd"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "before",
+                       "view":  "vehicleoverhead-NorthernDeliveryVan",
+                       "sha256":  "90530bc73bdb44ce69e66586d6e2171d4ddc1162bde6dc05268b398f8ee9aca7"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "after",
+                       "view":  "vehicleoverhead-NorthernDeliveryVan",
+                       "sha256":  "fc0b76861bb4afda5611c8fb1ef62e2c8519e07d702037f1ecb698d695a8e347"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "before",
+                       "view":  "vehicleoverhead-FarmTractor",
+                       "sha256":  "3f4121f76506715ca84c92bab259be43dbb1b68db18dae1be7ceade36dcabfe7"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "after",
+                       "view":  "vehicleoverhead-FarmTractor",
+                       "sha256":  "b74b5292b30bfb67059ab88cb5844d2af4af60415dd20a4fa679d9bcb421de72"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "before",
+                       "view":  "01-arrival",
+                       "sha256":  "c1006558c726ec4d7d86a9723c5edc62e1199c1624789e833288b8fde5ce4f18"
+                   },
+                   {
+                       "mode":  "night",
+                       "stage":  "after",
+                       "view":  "01-arrival",
+                       "sha256":  "11bad8f79340b241a4f1f5e61a8d0cb3702ebd347c9ff34d47dbdf32046dc442"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "before",
+                       "view":  "vehiclefront-SouthParkedSaloon",
+                       "sha256":  "08d476c10ae501c6d339c12d0aa2ad5eb77d9cde27d09b34ac95fbef3fffbf20"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "after",
+                       "view":  "vehiclefront-SouthParkedSaloon",
+                       "sha256":  "0acd2f343677464301f06528533205c4bed151bc6521222409f93a381db68844"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "before",
+                       "view":  "vehiclefront-GardenHatchback",
+                       "sha256":  "4a4096f6aa437a23dea73ae39a867ee28a8026e33ceff14fc7c55f698d76ad05"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "after",
+                       "view":  "vehiclefront-GardenHatchback",
+                       "sha256":  "5bccba75a3d0f38413f7f36e41569b29d988ff66e724c67a6de0551f7c1677c0"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "before",
+                       "view":  "vehiclefront-RepairRoadSaloon",
+                       "sha256":  "c69e93554829f01bca18708a17216f3d09535b874e32854ac0c0ee469410e10e"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "after",
+                       "view":  "vehiclefront-RepairRoadSaloon",
+                       "sha256":  "874de877d7ddd969af082a23cb56d8f2a1016482487136ba180716feaf31ac2f"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "before",
+                       "view":  "vehiclefront-OrchardHatchback",
+                       "sha256":  "eda6deb08ccd5042f024d8e447441b9340acbccdf1474fb34f4ed6f2655f35b2"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "after",
+                       "view":  "vehiclefront-OrchardHatchback",
+                       "sha256":  "0c6adc9e17e90180a801fbbd0786be7493bb5668794066031d41297f69080397"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "before",
+                       "view":  "vehiclefront-NorthernDeliveryVan",
+                       "sha256":  "5b6fbc66c9118e558cedb21ccf3f7c9af2003194d3cdb082d792698183863443"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "after",
+                       "view":  "vehiclefront-NorthernDeliveryVan",
+                       "sha256":  "bc3bd28220787cfa8e58aa70a46307d170f75ac2f018a67515de4bc68954b943"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "before",
+                       "view":  "vehiclefront-FarmTractor",
+                       "sha256":  "94c1c09797944f491f139ce0db91250d4640b2d1a58f97dbf772a3d99d03bec7"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "after",
+                       "view":  "vehiclefront-FarmTractor",
+                       "sha256":  "22747d22bcaed30188ca0affd9e34acad125680a9b66ac760fefacc9968ec00f"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "before",
+                       "view":  "vehiclerear-SouthParkedSaloon",
+                       "sha256":  "de6955e64230fb74c20d0e42a4b2584441efaba209d53653d5785ef3417afccc"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "after",
+                       "view":  "vehiclerear-SouthParkedSaloon",
+                       "sha256":  "2fadd275453c7a6ad3cad5e5bc8b3b2de25fae5a668ae3a0583e2f81ec41724e"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "before",
+                       "view":  "vehiclerear-GardenHatchback",
+                       "sha256":  "280be49226e5ae9eab6607c4776e6e1610bc4a2dd7d643d9827968fd63a56045"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "after",
+                       "view":  "vehiclerear-GardenHatchback",
+                       "sha256":  "91937318375c088bd109be42e9537777d348b2213accc45217498ef1e246ba0f"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "before",
+                       "view":  "vehiclerear-RepairRoadSaloon",
+                       "sha256":  "de4890b96ada2317d695eed3b5a7840190a7ea11853da7ff8ac977410138bdae"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "after",
+                       "view":  "vehiclerear-RepairRoadSaloon",
+                       "sha256":  "7cb17685d316c5145c5957439a79a55616581f5a16c08700b57b7f5d37d91dc9"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "before",
+                       "view":  "vehiclerear-OrchardHatchback",
+                       "sha256":  "c45255980e4c88ef5de047ac592fe3c15d2d3906f0a50f1aa8b621e349f0fe2f"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "after",
+                       "view":  "vehiclerear-OrchardHatchback",
+                       "sha256":  "5e8d3e8a62fa2010d0ab652216626f105dbbe357968569c4200923030cd8d687"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "before",
+                       "view":  "vehiclerear-NorthernDeliveryVan",
+                       "sha256":  "8d396ff598f76fa9f88b8054968f4f75bc48a185a70e47287aa5e6b4d829310c"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "after",
+                       "view":  "vehiclerear-NorthernDeliveryVan",
+                       "sha256":  "815d2f053ba0266ce14155a830f20bae225637e87d156ca7b4fef93ccf0e79b3"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "before",
+                       "view":  "vehiclerear-FarmTractor",
+                       "sha256":  "6ee6c594be3eb37c9152cb67e01d459b5086c90b98a2792144acc3140bba031c"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "after",
+                       "view":  "vehiclerear-FarmTractor",
+                       "sha256":  "3ccfdbd2c2e62220fea759d3550ab84d699136f11331d506002a828f480580ff"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "before",
+                       "view":  "vehicleside-SouthParkedSaloon",
+                       "sha256":  "afeecb5a4c948c451499ed36b34d4f3b911d99742555f000821ef6fb814762fd"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "after",
+                       "view":  "vehicleside-SouthParkedSaloon",
+                       "sha256":  "61b252d77acfef479a943dfb1f2e739883d09e0ea56dbad45a64e97247041815"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "before",
+                       "view":  "vehicleside-GardenHatchback",
+                       "sha256":  "5e3ca25fb689acb430309e165e1228c191b867f80d76baddf918495cc3ef69b9"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "after",
+                       "view":  "vehicleside-GardenHatchback",
+                       "sha256":  "873c05322e1e0f6d5effef3ea87900336eb456dad27b8d4f6642462c41912d6c"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "before",
+                       "view":  "vehicleside-RepairRoadSaloon",
+                       "sha256":  "93572b973b90d9dd5f3b2ab153e3d15226fcb6b827fe8cd8d6db2316e90f7157"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "after",
+                       "view":  "vehicleside-RepairRoadSaloon",
+                       "sha256":  "aa6e92cae8bab66fb2f3220890f04c50a1ebda2b7e7bcf93db708427d93b63c4"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "before",
+                       "view":  "vehicleside-OrchardHatchback",
+                       "sha256":  "10366f1a1d7b55a5c56e470dc8fcc6360bcc8b7d6f478b8025cb59694b87d22f"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "after",
+                       "view":  "vehicleside-OrchardHatchback",
+                       "sha256":  "e6a75e070183910743c04898e92b74e77bf762d39daedd17e26afa125c96b282"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "before",
+                       "view":  "vehicleside-NorthernDeliveryVan",
+                       "sha256":  "ea6cb483e5a46d9e718f1c99d48ae6ea7d09c5f8194221e383057cbd40708b23"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "after",
+                       "view":  "vehicleside-NorthernDeliveryVan",
+                       "sha256":  "602ac62a257e72a6c8be59475b909f2bdd05e72541546c21aad9a29698f03b56"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "before",
+                       "view":  "vehicleside-FarmTractor",
+                       "sha256":  "cb6e7967f4b7f61eee3fe2f0aa4f5ed2cd33be93274f523f732cca137dd2ce39"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "after",
+                       "view":  "vehicleside-FarmTractor",
+                       "sha256":  "b2686c6d2b21f087b3bc457ea6b2be7ff7cffff4c3cb3db468bbeb8f679415a5"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "before",
+                       "view":  "vehiclecabin-SouthParkedSaloon",
+                       "sha256":  "8447f459eb3ce375285a4a2dd9f5032b4ddd2a92a73fe2c7eab06a466165a39c"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "after",
+                       "view":  "vehiclecabin-SouthParkedSaloon",
+                       "sha256":  "9f6108051cf8ede7b49d512e253bde625c2f7e7b16390fdcb993f9794ec6ceb7"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "before",
+                       "view":  "vehiclecabin-GardenHatchback",
+                       "sha256":  "25d66fe724f7187c33e5b9010e8357491039a9fc2a77adf8ffd4d8e9093b6f1c"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "after",
+                       "view":  "vehiclecabin-GardenHatchback",
+                       "sha256":  "8272775f7dc8281f208a2d52a4f705b03d1117d0a0c4709fedc538812fa019f8"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "before",
+                       "view":  "vehiclecabin-RepairRoadSaloon",
+                       "sha256":  "0145ef16c28eef022decf9fd98278d12e84bd58b6f8dadeda00888ddffb68929"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "after",
+                       "view":  "vehiclecabin-RepairRoadSaloon",
+                       "sha256":  "96ec891cee551417f1d5665e9baf02843ead6b11edd2e8bcb00a7a4341d28c15"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "before",
+                       "view":  "vehiclecabin-OrchardHatchback",
+                       "sha256":  "da7a38bf8b5e21ce4f4095483c20899bf5dd9fe05d15e7829452364e7d0093cf"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "after",
+                       "view":  "vehiclecabin-OrchardHatchback",
+                       "sha256":  "e9f4c8c25c5a0b109082dc08751f0d02f371f30c131488152628faf739b78191"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "before",
+                       "view":  "vehiclecabin-NorthernDeliveryVan",
+                       "sha256":  "d928e356dd30e78b379e6f95126bb291d6a749ff7873af8142072382189d2927"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "after",
+                       "view":  "vehiclecabin-NorthernDeliveryVan",
+                       "sha256":  "fff9e469a543b131ca3ff1138e6734dc54446bfb9b08a7dfae6cf1f4e51a0773"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "before",
+                       "view":  "vehiclecabin-FarmTractor",
+                       "sha256":  "6d49a859de1e36f06182435d8ec224be493e452d070c6a8b23d849d5bce81829"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "after",
+                       "view":  "vehiclecabin-FarmTractor",
+                       "sha256":  "0b8b95dd91574921c0a5fbd98e13462148b948e93deb665b6f5542716aa97520"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "before",
+                       "view":  "vehiclewheel-SouthParkedSaloon",
+                       "sha256":  "b24cd6dcb1ce817b68ab92afc08909fb1db8f43436eef9649f8c9c21adf70118"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "after",
+                       "view":  "vehiclewheel-SouthParkedSaloon",
+                       "sha256":  "d325adb96315cc4ba5c788ca04699b18d7b04d74cabb8d6f26b99e0476a23194"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "before",
+                       "view":  "vehiclewheel-GardenHatchback",
+                       "sha256":  "b34d0f1d8f232a05665d1544510db208db972791355a2c4d1277eb08016a0f93"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "after",
+                       "view":  "vehiclewheel-GardenHatchback",
+                       "sha256":  "d7072f705a97319b653b556ab6b6f24859777a0bd2d3e667d8bd3cadd734c06e"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "before",
+                       "view":  "vehiclewheel-RepairRoadSaloon",
+                       "sha256":  "f59a5fb6aefe60921ae8cbb29bf2eb6dfc444d9df463c8113203f8857b1b844f"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "after",
+                       "view":  "vehiclewheel-RepairRoadSaloon",
+                       "sha256":  "788332f3084ce7cd9779d6542ecc74e5be03803f691c23a08af37b0b6db87957"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "before",
+                       "view":  "vehiclewheel-OrchardHatchback",
+                       "sha256":  "2a0da55509612b9c9ece268c1fc4ba7c31b2ac9bffe0aff38d0f80a501459d19"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "after",
+                       "view":  "vehiclewheel-OrchardHatchback",
+                       "sha256":  "5b442345afb398ebd98aa92dbc238b69f85f738a41d64f3a40bee08e3176af2f"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "before",
+                       "view":  "vehiclewheel-NorthernDeliveryVan",
+                       "sha256":  "68061850f22cbece6eeba63059f918c88e8410dc328fa890b58948e17e29a2aa"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "after",
+                       "view":  "vehiclewheel-NorthernDeliveryVan",
+                       "sha256":  "cbcdeabfb716c0993c46fc4bfec11a83acd2f948b94d424750218f0531d9c31c"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "before",
+                       "view":  "vehiclewheel-FarmTractor",
+                       "sha256":  "93160d4e999c2d73b427c4165cb16f7f042e92832901e2ce98d592f8497d7cea"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "after",
+                       "view":  "vehiclewheel-FarmTractor",
+                       "sha256":  "6da306985bdcdc1cf69a7752e08496315c412c9351d8f7ae99cdb106d77fecb1"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "before",
+                       "view":  "vehicleoverhead-SouthParkedSaloon",
+                       "sha256":  "d8bbc8839bb3cba1733a76ea808f431ccc09f192a47deb930927ba5ca1eca6bc"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "after",
+                       "view":  "vehicleoverhead-SouthParkedSaloon",
+                       "sha256":  "dcfa909fbbfb6b1e915262d588e8702cdd74225abf3982e84b2d632492512c69"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "before",
+                       "view":  "vehicleoverhead-GardenHatchback",
+                       "sha256":  "e126917ed1d283b2ef56167e711e4eb227921028daa668fd975c96490caa526b"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "after",
+                       "view":  "vehicleoverhead-GardenHatchback",
+                       "sha256":  "da5c007761d591f858b1beb0b5e1c9e22c28625e0e2e3c5a9a80c998486aaa09"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "before",
+                       "view":  "vehicleoverhead-RepairRoadSaloon",
+                       "sha256":  "e290d57c854a401f72bc6281521fcef5dcf9f381d73ad861c9ee4e5cfc6f63f1"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "after",
+                       "view":  "vehicleoverhead-RepairRoadSaloon",
+                       "sha256":  "b532e4152751669122d812be92dadd8c88c33381e2d35f5f8e8e77dff19daefa"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "before",
+                       "view":  "vehicleoverhead-OrchardHatchback",
+                       "sha256":  "547e7bff1419fb5227be539b7a436b7c243ca757762419ef79cce3356a5b233a"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "after",
+                       "view":  "vehicleoverhead-OrchardHatchback",
+                       "sha256":  "4636c2559f33bac3cfcf6af6dff941a331b96f140285323fcfc216dc313e41d3"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "before",
+                       "view":  "vehicleoverhead-NorthernDeliveryVan",
+                       "sha256":  "3e76ef559c296706294585e90b550708d33722f8ea809edcfa1a9dd9499ee672"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "after",
+                       "view":  "vehicleoverhead-NorthernDeliveryVan",
+                       "sha256":  "47b3c83bce1a5de840dbef335a33d35b83314bf43981b6023cbe3931f29e4451"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "before",
+                       "view":  "vehicleoverhead-FarmTractor",
+                       "sha256":  "896ef5e02ff0ae43cd5d0316da7cada25e5f931281bc71d245fbb185134d4b4d"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "after",
+                       "view":  "vehicleoverhead-FarmTractor",
+                       "sha256":  "6d66972efdf0cd638f9d799a50271e6095680e73b4d8ba89579e5aa2fc03686f"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "before",
+                       "view":  "01-arrival",
+                       "sha256":  "af4ae30ebff56cdcf32cf36c1dc848f957e1e90b2d8658714db26a2d2c722435"
+                   },
+                   {
+                       "mode":  "day",
+                       "stage":  "after",
+                       "view":  "01-arrival",
+                       "sha256":  "6cd483d426dc5702326753bd023456630ee5180c601109127e1539bc998beba0"
+                   }
+               ]
+}

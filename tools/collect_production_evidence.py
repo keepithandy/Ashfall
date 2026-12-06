@@ -18,12 +18,13 @@ IMPORT_LOG = "mipmap-import/import.log"
 BEFORE_CAPTURE = "baseline-benchmark"
 AFTER_CAPTURE = "after-night"
 VIEW_COUNT = 23
+TIMING_PREFIX = "p02"
 
 
 def digest_bytes(data, suffix):
     text_types = {".gd", ".gdshader", ".tres", ".tscn", ".import", ".json", ".py", ".ps1"}
-    if CHECKPOINT == "pass-02":
-        text_types |= {".md", ".yml"}
+    if CHECKPOINT != "pass-01":
+        text_types |= {".md", ".yml", ".godot"}
     if suffix in text_types:
         data = data.replace(b"\r\n", b"\n")
     return hashlib.sha256(data).hexdigest()
@@ -50,7 +51,7 @@ def collect():
             raise ValueError("Failed or incomplete gate: " + gate)
         (logs / (gate + ".log")).write_text(text, encoding="utf-8")
         gates[gate] = {"result": "pass", "required_marker": marker}
-    if CHECKPOINT == "pass-02":
+    if CHECKPOINT != "pass-01":
         text = (RECEIPTS / VALIDATION_DIR / "geometry.log").read_text(encoding="utf-8")
         if "ASHFALL_PRODUCTION_GEOMETRY: PASS" not in text or "ERROR:" in text:
             raise ValueError("Failed geometry gate")
@@ -75,7 +76,7 @@ def collect():
     (logs / "parse.log").write_text("\n".join(combined), encoding="utf-8")
     gates["parse"] = {"result": "pass", "scripts": len(scripts)}
     commands = [("tests/audit_environment.py", []), ("tools/acquire_crossroads_materials.py", ["--output", "assets/materials/production", "--verify"])]
-    if CHECKPOINT == "pass-02":
+    if CHECKPOINT != "pass-01":
         commands.append(("tools/acquire_crossroads_materials.py", ["--pack", "architecture", "--output", "assets/materials/architecture", "--verify"]))
     for script, args in commands:
         run = subprocess.run(["python", script, *args], cwd=ROOT, capture_output=True, text=True, check=True)
@@ -91,14 +92,17 @@ def collect():
     files = [ROOT / "scripts/levels" / name for name in sorted(ART)]
     files += [ROOT / p for p in ["scenes/levels/crossroads.tscn", "assets/materials/crossroads_bark.tres", "assets/materials/crossroads_living_earth.tres", "assets/shaders/crossroads_living_earth.gdshader", "assets/shaders/production_floor.gdshader", "assets/shaders/production_foliage.gdshader", "tests/capture_production_assets.gd", "tests/smoke_crossroads.gd", "tests/audit_environment.py"]]
     files += [p for p in (ROOT / "assets/materials/production").rglob("*") if p.is_file() and p.suffix != ".uid"]
-    if CHECKPOINT == "pass-02":
+    if CHECKPOINT != "pass-01":
         files += [p for p in (ROOT / "assets/materials/architecture").rglob("*") if p.is_file() and p.suffix != ".uid"]
         files += [ROOT / p for p in ["scripts/architecture/production_geometry.gd", "scripts/architecture/production_house_finish.gd", "assets/shaders/production_plaster.gdshader", "assets/shaders/production_painted_timber.gdshader", "tests/smoke_production_geometry.gd"]]
         files += [ROOT / p for p in ["tools/Review-ProductionAssets.ps1", "tools/Validate-ProductionAssets.ps1", "tools/Build-ProductionReview.ps1", "tools/collect_production_evidence.py", "tools/acquire_crossroads_materials.py", ".github/workflows/environment-foundation.yml"]]
+    if CHECKPOINT == "pass-03":
+        files.append(ROOT / "scripts/architecture/production_vehicle_geometry.gd")
+        files += [ROOT / p for p in ["project.godot", "scripts/levels/ashfall_startup.gd", "scenes/levels/ashfall_startup.tscn", "tests/smoke_startup.gd", "tools/Play-Ashfall.ps1"]]
     hashes = {p.relative_to(ROOT).as_posix(): digest(p) for p in files}
     preserved = {}
     for path in sorted((ROOT / "scripts/levels").glob("*.gd")):
-        if path.name in ART:
+        if path.name in ART or (CHECKPOINT == "pass-03" and path.name == "ashfall_startup.gd"):
             continue
         relative = path.relative_to(ROOT).as_posix()
         baseline = subprocess.check_output(["git", "show", BASE + ":" + relative], cwd=ROOT).replace(b"\r\n", b"\n")
@@ -116,7 +120,7 @@ def collect():
                "art_frame_sample": {"baseline": before["art_frame_sample"], "changed": after["art_frame_sample"],
                                     "baseline_draw_calls": before["views"][0]["draw_calls"], "changed_draw_calls": after["views"][0]["draw_calls"]},
                "limitations": ["One paired art-only 180-frame sample, not gameplay FPS", "Representative gameplay performance and further draw-call optimization remain open", "Audio pack absent", "No new CI run, unaided mission acceptance, standalone export or owner art sign-off", "Public architecture, vehicles, terrain transitions, vegetation and additional interior/prop production remain open"]}
-    if CHECKPOINT == "pass-02":
+    if CHECKPOINT != "pass-01":
         timing = OUT / "timing"
         timing.mkdir(exist_ok=True)
         pairs = []
@@ -124,7 +128,7 @@ def collect():
             pair = {"run": run}
             views = []
             for stage in ["before", "after"]:
-                name = f"p02-timing-{stage}-{run}"
+                name = f"{TIMING_PREFIX}-timing-{stage}-{run}"
                 manifest = (RECEIPTS / name / "capture-manifest.json").read_text(encoding="utf-8")
                 data = json.loads(manifest)
                 log = (RECEIPTS / (name + ".log")).read_text(encoding="utf-8")
@@ -148,7 +152,18 @@ def collect():
         for stage in ["before", "after"]:
             summary["repeated_art_summary"][stage] = {metric: median(pair[stage][metric] for pair in pairs) for metric in ["median_ms", "p95_ms", "p99_ms"]}
         summary["limitations"][0] = "Art-only arrival samples, frozen player/mission; three repeated pairs plus full-review samples, not gameplay FPS"
-        summary["timing_diagnostic"] = "An earlier full-review candidate sample, before furniture visibility preservation was corrected, measured 23.065/25.062 ms median/p95. Its unedited manifest is retained under timing/diagnostic-after-full.json; timing varies with the session."
+        if CHECKPOINT == "pass-02":
+            summary["timing_diagnostic"] = "An earlier full-review candidate sample, before furniture visibility preservation was corrected, measured 23.065/25.062 ms median/p95. Its unedited manifest is retained under timing/diagnostic-after-full.json; timing varies with the session."
+        if CHECKPOINT == "pass-03":
+            summary["limitations"][-1] = "Vehicle silhouettes remain a playtest candidate; public architecture, terrain transitions, vegetation and remaining interior/prop production remain open"
+            startup = (RECEIPTS / VALIDATION_DIR / "startup.log").read_text(encoding="utf-8")
+            version_line = next(line for line in (ROOT / "project.godot").read_text(encoding="utf-8").splitlines() if line.startswith("config/version="))
+            version = version_line.split("=", 1)[1].strip('"')
+            if f"ASHFALL_INTRO: PASS version={version} waits_for_enter=true" not in startup:
+                raise ValueError("Missing versioned intro acceptance")
+            intro = RECEIPTS / VALIDATION_DIR / "00-intro.png"
+            (OUT / intro.name).write_bytes(intro.read_bytes())
+            summary["playtest"] = {"version": version, "intro": intro.name, "intro_sha256": digest(intro), "entry_requires_confirmation": True, "delivery": "Godot project; standalone export remains open"}
     (OUT / "validation.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print(f"Evidence collected: {len(gates)} gates, {len(scripts)} scripts parsed, {len(preserved)} unchanged level scripts")
 
@@ -170,7 +185,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--verify", action="store_true")
     parser.add_argument("--revision", help="With --verify, inspect Git blobs at this revision instead of worktree files")
-    parser.add_argument("--checkpoint", choices=["pass-01", "pass-02"], default="pass-01")
+    parser.add_argument("--checkpoint", choices=["pass-01", "pass-02", "pass-03"], default="pass-01")
     args = parser.parse_args()
     if args.revision and not args.verify:
         parser.error("--revision requires --verify")
@@ -184,4 +199,15 @@ if __name__ == "__main__":
         AFTER_CAPTURE = "p02-after-night"
         VIEW_COUNT = 91
         ART.add("crossroads_realism_finish.gd")
+    elif args.checkpoint == "pass-03":
+        CHECKPOINT = args.checkpoint
+        BASE = "d4ae086039e93097044fefa6854b08e0634e901e"
+        OUT = ROOT / "docs/production-assets/pass-03"
+        VALIDATION_DIR = "final-pass-03"
+        IMPORT_LOG = "final-pass-03/import.log"
+        BEFORE_CAPTURE = "p03-before-night"
+        AFTER_CAPTURE = "p03-after-night"
+        TIMING_PREFIX = "p03"
+        VIEW_COUNT = 37
+        ART = {"crossroads_vehicles.gd"}
     verify(args.revision) if args.verify else collect()

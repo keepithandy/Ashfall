@@ -34,7 +34,7 @@ foreach ($gate in $Gates) {
             }
         }
         'library' { Invoke-Gate 'library' '--script res://tests/smoke_environment.gd' }
-        'geometry' { Invoke-Gate 'geometry' '--headless --script res://tests/smoke_production_geometry.gd' }
+        'geometry' { Invoke-Gate 'geometry' '--headless --quit-after 600 --script res://tests/smoke_production_geometry.gd' }
         'startup' { Invoke-Gate 'startup' '--resolution 1280x720 --script res://tests/smoke_startup.gd' }
         'sky' { Invoke-Gate 'sky' '--resolution 640x360 --script res://tests/smoke_crossroads_sky.gd' }
         'physics' { Invoke-Gate 'physics' '--headless --fixed-fps 60 --script res://tests/smoke_crossroads.gd' }

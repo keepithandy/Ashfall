@@ -4,6 +4,7 @@ param(
     [switch]$InspectionDay,
     [switch]$Measure,
     [switch]$Architecture,
+    [switch]$Vehicles,
     [string]$ProjectRoot,
     [ValidatePattern('^[a-fA-F0-9]{7,40}$')][string]$SourceRevision
 )
@@ -16,6 +17,7 @@ $env:ASHFALL_SCREENSHOT_DIR = $output
 $env:ASHFALL_REVIEW_DAY = if ($InspectionDay) { '1' } else { '0' }
 $env:ASHFALL_REVIEW_MEASURE = if ($Measure) { '1' } else { '0' }
 $env:ASHFALL_REVIEW_ARCHITECTURE = if ($Architecture) { '1' } else { '0' }
+$env:ASHFALL_REVIEW_VEHICLES = if ($Vehicles) { '1' } else { '0' }
 $env:ASHFALL_REVIEW_REVISION = if ($SourceRevision) { $SourceRevision } else { (& git -C $project rev-parse HEAD).Trim() }
 $log = Join-Path $workspace "receipts\overhaul\$Stage.log"
 $arguments = "--path `"$project`" --rendering-method gl_compatibility --audio-driver Dummy --resolution 1280x720 --script res://tests/capture_production_assets.gd --log-file `"$log`""

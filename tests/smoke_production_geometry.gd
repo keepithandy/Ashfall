@@ -3,6 +3,7 @@ extends SceneTree
 ## transform-preserving merging. Independent of decorative part counters.
 const GEOMETRY = preload("res://scripts/architecture/production_geometry.gd")
 const TREES = preload("res://scripts/levels/crossroads_living_trees.gd")
+const VEHICLES = preload("res://scripts/architecture/production_vehicle_geometry.gd")
 var failures: Array[String] = []
 var triangles := 0
 
@@ -34,6 +35,14 @@ func _winding(mesh: Mesh,surface: int,label: String) -> void:
     require(bad==0,"Inward or invalid front faces in "+label+": "+str(bad))
 
 func _run() -> void:
+    for wheel in [[0.35,0.20,false],[0.74,0.43,true],[0.39,0.25,true]]:
+        var tyre := VEHICLES.tyre(wheel[0],wheel[1],wheel[2])
+        _winding(tyre,0,"production tyre "+str(wheel))
+        var bounds := tyre.get_aabb()
+        require(bounds.size.x<=wheel[1]+0.0001,"Tyre grew outside its authored width")
+        require(absf(bounds.size.y-wheel[0]*2)<0.005,"Tyre lost its authored rolling radius")
+        _winding(VEHICLES.steel_rim(wheel[0],wheel[2]),0,"pressed wheel "+str(wheel[0]))
+    _winding(VEHICLES.rounded_shell([[-2.225,0.71,0.765,0.93,0.025],[-2.045,0.84,0.755,1.03,0.025],[-1.15,0.84,0.755,1.03,0.025]]),0,"rolled body shell")
     for size in [Vector3(1.3,0.07,0.178),Vector3(0.09,0.76,0.09),Vector3(0.91,0.37,0.045)]:
         var mesh := GEOMETRY.bevelled_box(size,0.007)
         require(mesh.get_aabb().size.is_equal_approx(size),"Bevel changed the collision envelope: "+str(size))

@@ -22,6 +22,7 @@ var next_foot := 0
 var last_step_by_group: Dictionary = {}
 var played_steps := 0
 var indoor_transitions := 0
+var woodland_emitters: Array[AudioStreamPlayer3D] = []
 
 func _ready() -> void:
     player = get_node("../Player") as CharacterBody3D
@@ -30,6 +31,7 @@ func _ready() -> void:
     forest = _bed("forest.ogg")
     wind = _bed("wind.ogg")
     room = _bed("indoor.ogg")
+    _woodland_audio()
     foot = AudioStreamPlayer3D.new()
     foot.name = "PlayerFootsteps"
     foot.unit_size = 1.5
@@ -98,6 +100,17 @@ func _location(p: Vector3) -> void:
                 if absf(point.x)<building_size.x*0.5-0.23 and absf(point.z)<building_size.y*0.5-0.23 and point.y>=-0.15 and point.y<3.2:
                     inside = true
                     break
+    if not inside:
+        var sheds := get_node_or_null("../EverydayWorld")
+        if sheds!=null:
+            for child in sheds.get_children():
+                var building := child as Node3D
+                if building==null or not building.has_meta("interior_size"):
+                    continue
+                var point := building.to_local(p)
+                if absf(point.x)<1.20 and absf(point.z)<1.55 and point.y>=-0.12 and point.y<2.1:
+                    inside = true
+                    break
     if inside != was_inside:
         indoor_transitions += 1
     var on_road: bool = land.distance_to_line(Vector2(p.x,p.z),PROFILE.MAIN_ROAD)<PROFILE.MAIN_WIDTH*0.5
@@ -113,6 +126,13 @@ func _physics_process(delta: float) -> void:
     forest.volume_db = move_toward(forest.volume_db,-47.0 if inside else lerpf(-30.0,-19.0,woodland),delta*18.0)
     wind.volume_db = move_toward(wind.volume_db,-43.0 if inside else lerpf(-21.0,-28.0,woodland),delta*18.0)
     room.volume_db = move_toward(room.volume_db,-31.0 if inside else -55.0,delta*18.0)
+    for voice in woodland_emitters:
+        var near := p.distance_to(voice.global_position)<42.0
+        if near and voice.stream!=null and not voice.playing:
+            voice.play()
+        voice.volume_db = move_toward(voice.volume_db,-35.0 if near and not inside else -60.0,delta*10.0)
+        if not near and voice.volume_db<=-59.0 and voice.playing:
+            voice.stop()
     var distance := Vector2(p.x-last_position.x,p.z-last_position.z).length()
     var vertical := absf(p.y-last_position.y)
     last_position = p
@@ -149,3 +169,17 @@ func _physics_process(delta: float) -> void:
     foot.volume_db=(-15.0 if crouched else (-4.0 if sprinting else -8.0))+rng.randf_range(-2.0,0.0)
     foot.play()
     played_steps += 1
+
+func _woodland_audio() -> void:
+    # Reuse the licensed optional forest ambience, not a new bird recording.
+    # Local low-level emitters give direction to the existing outdoor bed.
+    for at in [Vector2(-46,135),Vector2(45,56),Vector2(-48,-58),Vector2(44,-151)]:
+        var voice := AudioStreamPlayer3D.new()
+        voice.name = "WoodlandAmbience"
+        voice.stream = forest.stream
+        voice.position = Vector3(at.x,land.surface_height_at(at.x,at.y)+2.2,at.y)
+        voice.unit_size = 9.0
+        voice.max_distance = 48.0
+        voice.volume_db = -60.0
+        add_child(voice)
+        woodland_emitters.append(voice)

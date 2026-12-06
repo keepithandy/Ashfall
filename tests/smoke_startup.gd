@@ -84,6 +84,12 @@ func _run() -> void:
         push_error("Startup frame is black or nearly uniform")
         quit(1)
         return
+    var vehicles := current_scene.get_node_or_null("CivilianVehicles")
+    var everyday := current_scene.get_node_or_null("EverydayWorld")
+    if vehicles==null or everyday==null or int(vehicles.get("vehicles"))!=6 or int(everyday.get("sheds"))!=3:
+        push_error("Civilian vehicle or everyday yard generation incomplete")
+        quit(1)
+        return
     var living := current_scene.get_node_or_null("LivingLandscape")
     if living==null:
         push_error("Living landscape missing from Crossroads")

@@ -737,6 +737,12 @@ func _dress_destination(root: Node3D,half: Vector2,purpose: String) -> void:
         "MotorRepairWorkshop": _dress_workshop(detail,half)
         "VillageUtilityStation": _dress_utility(detail,half)
         "FarmEquipmentShed": _dress_equipment(detail,half)
+    # Familiar static service fixtures high on the rear wall, clear of aisles.
+    var fixture_at := Vector3(0,2.30,-half.y+0.255)
+    _tube(detail,"WallClockCase",fixture_at,fixture_at+Vector3.BACK*0.055,0.17,0.17,dark,28)
+    _tube(detail,"ClockFace",fixture_at+Vector3.BACK*0.056,fixture_at+Vector3.BACK*0.063,0.146,0.146,paper,28)
+    _box(detail,"HourHand",fixture_at+Vector3(0.033,0.012,0.071),Vector3(0.076,0.012,0.010),dark,false,Vector3(0,0,0.36))
+    _box(detail,"MinuteHand",fixture_at+Vector3(-0.023,0.043,0.071),Vector3(0.012,0.102,0.010),dark,false,Vector3(0,0,0.46))
     destination_dressings += 1
 
 func _small_label(root: Node3D,words: String,at: Vector3,pixel: float,ink: Color=Color(0.17,0.20,0.15)) -> void:

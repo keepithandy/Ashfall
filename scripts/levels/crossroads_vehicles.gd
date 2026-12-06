@@ -22,6 +22,7 @@ var lamp: StandardMaterial3D
 var red: StandardMaterial3D
 var amber: StandardMaterial3D
 var cache: Dictionary = {}
+var paint_grain: NoiseTexture2D
 
 static func site_position(profile,site: Dictionary) -> Vector2:
     var z: float = site["z"]
@@ -228,6 +229,18 @@ func _tractor(root: Node3D,paint: StandardMaterial3D) -> void:
 func _build() -> void:
     if get_child_count()>0:
         return
+    var noise := FastNoiseLite.new()
+    noise.seed = 73105
+    noise.frequency = 0.11
+    var ramp := Gradient.new()
+    ramp.set_color(0,Color(0.81,0.79,0.75))
+    ramp.set_color(1,Color(1.0,1.0,0.98))
+    paint_grain = NoiseTexture2D.new()
+    paint_grain.width = 128
+    paint_grain.height = 128
+    paint_grain.seamless = true
+    paint_grain.noise = noise
+    paint_grain.color_ramp = ramp
     rubber = _mat(Color(0.105,0.11,0.104),0.99)
     metal = _mat(Color(0.38,0.39,0.35),0.76,0.25)
     glass = _mat(Color(0.18,0.25,0.26),0.40)
@@ -242,13 +255,38 @@ func _build() -> void:
         vehicle.name = str(site["name"])
         vehicle.set_meta("vehicle_kind",str(site["kind"]))
         vehicle.position = Vector3(at.x,land.surface_height_at(at.x,at.y)+0.012,at.y)
-        vehicle.rotation.y = float(site["yaw"])
+        _ground_vehicle(vehicle,at,float(site["yaw"]),str(site["kind"]))
         add_child(vehicle)
         var paint := _mat(site["paint"],0.77,0.12)
         paint.cull_mode = BaseMaterial3D.CULL_DISABLED
+        paint.albedo_texture = paint_grain
+        paint.uv1_triplanar = true
+        paint.uv1_scale = Vector3.ONE*0.8
         if site["kind"]=="tractor":
             _tractor(vehicle,paint)
         else:
             _car(vehicle,str(site["kind"]),paint)
         vehicles += 1
     print("CROSSROADS_VEHICLES: vehicles=",vehicles," wheels=",wheels," farm=",farm_machines)
+
+func _ground_vehicle(vehicle: Node3D,at: Vector2,yaw: float,kind: String) -> void:
+    var heading := Basis(Vector3.UP,yaw)
+    var half_x := 1.0 if kind=="tractor" else 0.76
+    var half_z := 1.10 if kind=="tractor" else (1.60 if kind=="van" else 1.40)
+    var right := Vector2(heading.x.x,heading.x.z)
+    var fore := Vector2(heading.z.x,heading.z.z)
+    var left_front := at-right*half_x+fore*half_z
+    var right_front := at+right*half_x+fore*half_z
+    var left_back := at-right*half_x-fore*half_z
+    var right_back := at+right*half_x-fore*half_z
+    var lf: float = land.surface_height_at(left_front.x,left_front.y)
+    var rf: float = land.surface_height_at(right_front.x,right_front.y)
+    var lb: float = land.surface_height_at(left_back.x,left_back.y)
+    var rb: float = land.surface_height_at(right_back.x,right_back.y)
+    var dx := ((rf+rb)-(lf+lb))/(4.0*half_x)
+    var dz := ((lf+rf)-(lb+rb))/(4.0*half_z)
+    var axis_x := (heading.x+Vector3.UP*dx).normalized()
+    var axis_z := (heading.z+Vector3.UP*dz).normalized()
+    var up := axis_z.cross(axis_x).normalized()
+    vehicle.basis = Basis(axis_x,up,axis_x.cross(up).normalized())
+    vehicle.position.y = (lf+rf+lb+rb)*0.25+0.012

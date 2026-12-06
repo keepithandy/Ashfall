@@ -119,6 +119,10 @@ func _shed(site: Dictionary) -> void:
         for i in range(9):
             _box(root,"WallBatten",Vector3(s*1.366,1.07,-1.48+float(i)*0.36),Vector3(0.045,2.12,0.048),timber)
     _box(root,"DoorHeader",Vector3(0,2.10,1.62),Vector3(1.48,0.20,0.16),timber,true)
+    root.set_meta("interior_size",Vector2(2.7,3.4))
+    for side in [-1.0,1.0]:
+        _box(root,"EaveClosure",Vector3(float(side)*1.27,2.23,0),Vector3(0.16,0.12,3.4),timber)
+    _box(root,"FrontFascia",Vector3(0,2.24,1.68),Vector3(2.7,0.15,0.12),timber)
     _box(root,"LeanToRoof",Vector3(0,2.26,0),Vector3(3.02,0.12,3.80),roof,false,Vector3(-0.045,0,0))
     _box(root,"RearShelf",Vector3(0,0.78,-1.27),Vector3(2.28,0.09,0.43),timber,true)
     for x in [-1.0,1.0]:
@@ -253,7 +257,7 @@ func _yards() -> void:
         var at := Vector2(front+side*2.0,z-7.0)
         if i%3==1 and not blocks_planting(at,0.8) and not SERVICES.blocks_planting(land,at):
             _bike(root,at,PI*0.5)
-        var bin_at := Vector2(front+side*0.8,gate.y-3.1)
+        var bin_at := Vector2(front+side*0.8,gate.y-3.5)
         if i%2==0 and not blocks_planting(bin_at,0.5) and not SERVICES.blocks_planting(land,bin_at):
             _bin(root,bin_at)
 

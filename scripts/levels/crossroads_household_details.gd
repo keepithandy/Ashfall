@@ -245,6 +245,12 @@ func dress(root: Node3D,room: Node3D,kind: String,dimensions: Vector2,y: float,s
     details.set_meta("identity",mode)
     var table_top := table.position+Vector3.UP*0.82
     _cup(details,table_top+Vector3(-0.40,0,-0.10),enamel)
+    # Everyday wash articles on the cabinet top, never on walking surfaces.
+    if identity in ["laundry","well","chicken-yard"]:
+        var at := cabinet.position+Vector3(0.23,1.52,0.05)
+        var basin_profile: Array[Vector2] = [Vector2(0.001,0),Vector2(0.085,0),Vector2(0.122,0.035),Vector2(0.151,0.080),Vector2(0.149,0.087),Vector2(0.141,0.080),Vector2(0.110,0.035),Vector2(0.078,0.009),Vector2(0.001,0.009)]
+        _visual(details,"EnamelWashBasin",_lathe("wash_basin",basin_profile),at,enamel)
+        _ring(details,"BasinRim",at+Vector3.UP*0.084,0.142,0.153,rim)
     if mode=="kitchen":
         _plate(details,table_top+Vector3(0.10,0,0.10))
         _plate(details,table_top+Vector3(0.38,0,-0.09))

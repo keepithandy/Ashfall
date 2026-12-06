@@ -95,6 +95,7 @@ func _run() -> void:
     require(int(level.get("shoulder_meshes"))==2,"Expected both road shoulders")
     require(int(level.get("trees_placed"))>=100,"Local woodland generation insufficient")
     _check_living_landscape(level)
+    _check_everyday_world(level)
     require(int(level.get("vegetation_placed"))>=500,"Local vegetation generation insufficient")
     require(player.is_on_floor(),"Player did not settle on terrain")
     var expected: float = terrain.surface_height_at(player.position.x,player.position.z)
@@ -732,3 +733,38 @@ func _check_living_landscape(level: Node3D) -> void:
     for key in ["wildflower_patches","fern_patches","mushroom_patches","reed_patches","moss_stone_patches"]:
         require(int(living.get(key))>5,"Missing habitat detail: "+key)
     print("CROSSROADS_NATURE_RECEIPT: pine=",pine," broadleaf=",broadleaf," dead=",bare," grass=",living.get("grass_placements")," understory=",living.get("understory_count"))
+
+func _check_everyday_world(level: Node3D) -> void:
+    var group := level.get_node("CivilianVehicles")
+    require(int(group.get("vehicles"))==6 and int(group.get("wheels"))==24 and int(group.get("farm_machines"))==1,"Civilian vehicle collection incomplete")
+    for node in group.get_children():
+        var vehicle := node as Node3D
+        require(vehicle!=null and vehicle.has_meta("vehicle_kind"),"Vehicle metadata missing")
+        if vehicle==null:
+            continue
+        var at := vehicle.global_position
+        require(not terrain.is_thoroughfare(at.x,at.z,1.25),"Parked vehicle obstructs roadway: "+str(vehicle.name))
+        require(absf(at.y-terrain.surface_height_at(at.x,at.z))<0.3,"Vehicle floating or buried: "+str(vehicle.name))
+        var hit := vehicle.get_node_or_null("VehicleCollision") as StaticBody3D
+        require(hit!=null and hit.collision_layer==1 and hit.get_child_count()==1,"Parked vehicle collision missing")
+    var world := level.get_node("EverydayWorld")
+    require(int(world.get("sheds"))==3 and int(world.get("hedges"))>=55 and int(world.get("leaf_patches"))>=100,"Everyday environmental dressing incomplete")
+    require(int(world.get("bicycles"))>=2 and int(world.get("bins"))>=4,"Residential everyday prop population incomplete")
+    var capsule := CapsuleShape3D.new()
+    capsule.radius = 0.32
+    capsule.height = 1.78
+    for child in world.get_children():
+        var shed := child as Node3D
+        if shed==null or not shed.has_meta("interior_size"):
+            continue
+        for z in [0.2,1.5,1.85]:
+            var query := PhysicsShapeQueryParameters3D.new()
+            query.shape = capsule
+            query.transform = Transform3D(Basis.IDENTITY,shed.to_global(Vector3(0,0.96,z)))
+            query.collision_mask = 1
+            require(level.get_world_3d().direct_space_state.intersect_shape(query,1).is_empty(),"Shed approach/entry blocked: "+str(shed.name))
+    var interiors := level.get_node("InteriorFinishing")
+    require(int(interiors.get("bed_textiles"))==12 and int(interiors.get("softened_surfaces"))>30,"Residential finish pass incomplete")
+    var audio := level.get_node("EnvironmentalAudio")
+    require((audio.get("woodland_emitters") as Array).size()==4,"Spatial woodland ambience incomplete")
+    print("CROSSROADS_EVERYDAY_RECEIPT: vehicles=",group.get("vehicles")," sheds=",world.get("sheds")," hedges=",world.get("hedges")," leaf_patches=",world.get("leaf_patches")," bicycles=",world.get("bicycles")," bins=",world.get("bins"))

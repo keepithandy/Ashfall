@@ -20,6 +20,8 @@ var cooking_ranges := 0
 var curtained_windows := 0
 var details = DETAILS.new()
 var furniture_materials: Dictionary = {}
+var softened_surfaces := 0
+var bed_textiles := 0
 
 func _ready() -> void:
     call_deferred("_finish_all")
@@ -37,6 +39,7 @@ func _finish(home: Node3D,site: Dictionary) -> void:
     var modular := kind in ["blue_sill","lane_brick"]
     var floor_y := 0.01 if modular else 0.16
     var entry_x := -2.0 if kind == "lane_brick" else 0.0
+    _soften_house_finish(home)
     var root := Node3D.new()
     root.name = "InteriorFinish"
     home.add_child(root)
@@ -218,6 +221,9 @@ func _bed(root: Node3D,at: Vector2,y: float,cover: Material) -> void:
     _box(body,"Mattress",Vector3(0,0.44,0),Vector3(0.93,0.18,1.82),linen)
     _box(body,"FoldedCover",Vector3(0,0.545,0.23),Vector3(0.95,0.045,1.30),cover)
     _box(body,"Pillow",Vector3(0,0.58,-0.61),Vector3(0.66,0.11,0.36),linen)
+    _box(body,"FoldedLinen",Vector3(0.23,0.59,0.73),Vector3(0.39,0.055,0.26),linen)
+    _box(body,"LinenFold",Vector3(0.23,0.625,0.73),Vector3(0.37,0.025,0.24),cover)
+    bed_textiles += 1
 
 func _cabinet(root: Node3D,at: Vector2,y: float,site_name: String) -> void:
     var body := _furniture_body(root,"StorageCabinet",at,y,Vector3(1.05,1.52,0.55))
@@ -319,3 +325,36 @@ func _electrical_details(root: Node3D,kind: String,size: Vector2,floor_y: float,
     _box(switch,"BakelitePlate",Vector3.ZERO,Vector3(0.075,0.11,0.024),cream)
     _box(switch,"Toggle",Vector3(0,0,0.019),Vector3(0.025,0.036,0.023),dark)
     electrical_fixtures += 1
+
+func _soften_house_finish(home: Node3D) -> void:
+    # Local copies only: tame exaggerated bump/occlusion and reflective
+    # glazing on the existing houses; preserve authored texture identity.
+    var replacements: Dictionary = {}
+    for node in home.find_children("*","MeshInstance3D",true,false):
+        var visual := node as MeshInstance3D
+        var original := visual.get_active_material(0) as StandardMaterial3D
+        if original==null:
+            continue
+        var texture := original.albedo_texture
+        var path := texture.resource_path if texture!=null else ""
+        var plaster := "rough_plaster_brick_02/" in path or "grey_plaster/" in path
+        var glazing := original.transparency==BaseMaterial3D.TRANSPARENCY_ALPHA and original.albedo_color.a<0.5
+        if not plaster and not glazing:
+            continue
+        var key := original.get_instance_id()
+        if not replacements.has(key):
+            var material := original.duplicate() as StandardMaterial3D
+            if plaster:
+                material.albedo_color = original.albedo_color.lerp(Color(0.82,0.81,0.76),0.16)
+                material.normal_scale = minf(original.normal_scale,0.24)
+                material.ao_light_affect = minf(original.ao_light_affect,0.15)
+                material.roughness = 0.96
+                material.roughness_texture = null
+                material.metallic_specular = 0.12
+            else:
+                material.roughness = 0.40
+                material.metallic = 0.0
+                material.metallic_specular = 0.16
+            replacements[key] = material
+        visual.material_override = replacements[key] as Material
+        softened_surfaces += 1

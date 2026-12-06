@@ -38,6 +38,9 @@ var paint: StandardMaterial3D
 var cement: StandardMaterial3D
 
 static func blocks_planting(at: Vector2,margin: float=0.0) -> bool:
+    # Potting station outside the benchmark cultivated strips.
+    if at.distance_to(Vector2(-36.85,151.75))<0.83+margin:
+        return true
     # Rainwater collection beside the benchmark downpipe; keep grass out.
     if at.distance_to(Vector2(-35.77,137.70))<0.73+margin:
         return true

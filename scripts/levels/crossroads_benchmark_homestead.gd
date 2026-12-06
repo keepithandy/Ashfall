@@ -292,6 +292,7 @@ func build(home: Node3D,land) -> void:
     _bathroom(root,home)
     _yard(root,home,land)
     _rainwater(root,home,land)
+    _garden_workstation(root,home,land)
     root.set_meta("plaster_surfaces",surfaces)
     root.set_meta("roof_slopes",roofs)
     root.set_meta("windows",windows)
@@ -497,3 +498,72 @@ func _bathroom(root: Node3D,home: Node3D) -> void:
     for i in range(5):
         _box(bath,"VentSlot",Vector3(3.53,2.285+float(i)*0.032,-2.944),Vector3(0.19,0.012,0.008),fabric)
     bath.set_meta("sanitary_fixtures",2)
+
+func _garden_workstation(root: Node3D,home: Node3D,land) -> void:
+    # Rear garden edge, outside cultivated strips, the rear doorway and
+    # the existing yard tree. All dimensions in metres.
+    var world := Vector3(-36.85,0,151.75)
+    world.y = land.surface_height_at(world.x,world.z)
+    var station := Node3D.new()
+    station.name = "GardenWorkstation"
+    station.position = home.to_local(world)
+    root.add_child(station)
+    var zinc := _mat(Color(0.46,0.48,0.43),0.87)
+    var clay := _mat(Color(0.49,0.32,0.24),0.95)
+    var soil := _mat(Color(0.19,0.16,0.11),0.99)
+    var bench_y := 0.80
+    # Individually sample footing heights; shelf and top stay level.
+    for x in [-0.48,0.48]:
+        for z in [-0.19,0.19]:
+            var foot := station.to_global(Vector3(x,0,z))
+            foot.y = land.surface_height_at(foot.x,foot.z)
+            var y := station.to_local(foot).y
+            _box(station,"BenchLeg",Vector3(x,(y+bench_y)*0.5,z),Vector3(0.065,bench_y-y,0.065),wood)
+    for i in range(4):
+        _box(station,"PottingBenchBoard",Vector3(0,bench_y+0.025,-0.19+float(i)*0.126),Vector3(1.13,0.05,0.121),wood)
+    _box(station,"LowerShelf",Vector3(0,0.26,0),Vector3(1.05,0.045,0.43),wood)
+    _box(station,"RearApron",Vector3(0,0.72,-0.21),Vector3(1.10,0.12,0.055),trim)
+    _box(station,"RaisedBack",Vector3(0,0.94,-0.22),Vector3(1.13,0.20,0.035),wood)
+    _fixture_collision(station,"BenchCollision",Vector3(0,0.43,0),Vector3(1.13,0.86,0.52))
+    # Nested pots with real interior profiles rather than capped cylinders.
+    for i in range(3):
+        var at := Vector3(-0.35+float(i)*0.25,0.85,-0.015)
+        var radius := 0.09+float(i)*0.013
+        _ellipse_loft(station,"TerracottaPot",at,[
+            [0.0,radius*0.60,radius*0.60,0],
+            [0.15,radius,radius,0],[0.17,radius*1.05,radius*1.05,0],
+            [0.17,radius*0.87,radius*0.87,0],[0.015,radius*0.48,radius*0.48,0]],clay)
+        if i==1:
+            _tube(station,"PottingSoil",at+Vector3.UP*0.11,at+Vector3.UP*0.118,radius*0.82,radius*0.82,soil)
+    var can := Node3D.new()
+    can.name = "GalvanizedWateringCan"
+    can.position = Vector3(0.30,0.85,0.08)
+    station.add_child(can)
+    _tube(can,"CanBody",Vector3(0,0,0),Vector3(0,0.22,0),0.10,0.10,zinc)
+    _tube(can,"FillNeck",Vector3(0,0.22,0),Vector3(0,0.255,0),0.043,0.043,zinc)
+    _tube(can,"Spout",Vector3(0.075,0.065,0),Vector3(0.25,0.21,0),0.025,0.013,zinc)
+    _tube(can,"SprinklerRose",Vector3(0.25,0.21,0),Vector3(0.28,0.23,0),0.027,0.041,zinc)
+    var ring := TorusMesh.new()
+    ring.inner_radius = 0.075
+    ring.outer_radius = 0.092
+    ring.rings = 20
+    ring.ring_segments = 8
+    _mesh(can,"CarryingHandle",ring,zinc,Vector3(-0.04,0.23,0),Vector3(PI*0.5,0,0))
+    var trowel := Node3D.new()
+    trowel.name = "HandTrowel"
+    trowel.position = Vector3(-0.29,0.86,0.20)
+    trowel.rotation.y = 0.44
+    station.add_child(trowel)
+    _tube(trowel,"Handle",Vector3(0,0.02,-0.08),Vector3(0,0.02,0.04),0.018,0.022,wood)
+    _tube(trowel,"Tang",Vector3(0,0.02,0.04),Vector3(0,0.018,0.09),0.008,0.009,metal)
+    var blade := SurfaceTool.new()
+    blade.begin(Mesh.PRIMITIVE_TRIANGLES)
+    blade.set_material(zinc)
+    for v in [Vector3(-0.042,0.005,0.08),Vector3(0,0.022,0.22),Vector3(0.042,0.005,0.08)]:
+        blade.set_normal(Vector3.UP)
+        blade.add_vertex(v)
+    _mesh(trowel,"Blade",blade.commit(),zinc,Vector3.ZERO)
+    for x in [-0.28,0.18]:
+        _box(station,"SeedTray",Vector3(x,0.305,0),Vector3(0.32,0.08,0.28),trim)
+        _box(station,"TraySoil",Vector3(x,0.352,0),Vector3(0.29,0.014,0.25),soil)
+    station.set_meta("grounded_garden_workstation",true)

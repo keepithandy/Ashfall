@@ -868,6 +868,11 @@ func _check_benchmark(level: Node3D) -> void:
         require(int(polish.get_meta("roof_slopes",0))==2,"Benchmark roof slope correction missing")
         require(int(polish.get_meta("windows",0))==4,"Benchmark window assemblies incomplete")
         require(int(polish.get_meta("pieces",0))>=70,"Benchmark finish population insufficient")
+        var garden := polish.get_node_or_null("GardenWorkstation") as Node3D
+        require(garden!=null and garden.has_node("BenchCollision") and garden.has_node("GalvanizedWateringCan") and garden.has_node("HandTrowel"),"Benchmark potting station incomplete")
+        if garden!=null:
+            var at := garden.global_position
+            require(absf(at.y-terrain.surface_height_at(at.x,at.z))<0.05,"Potting station not grounded")
         var tank := polish.get_node_or_null("RainwaterCollection") as Node3D
         require(tank!=null and tank.has_node("ClosedLid") and tank.has_node("TankCollision") and tank.has_node("OverflowOutlet"),"Benchmark rainwater collection incomplete")
         if tank!=null:

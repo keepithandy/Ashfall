@@ -49,7 +49,7 @@ jobs:
           set -euo pipefail
           mkdir -p receipts
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
-          LIBGL_ALWAYS_SOFTWARE=1 timeout 420s xvfb-run -a "$GODOT" --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --path . --editor --import 2>&1 | tee receipts/import.log
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 420s xvfb-run -a "$GODOT" --verbose --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --path . --editor --import 2>&1 | tee receipts/import.log
           if grep -E 'SCRIPT ERROR:|ERROR:' receipts/import.log; then exit 1; fi
       - name: Check Crossroads GDScript dependencies
         id: parse

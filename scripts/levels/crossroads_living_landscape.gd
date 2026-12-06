@@ -3,6 +3,7 @@ extends Node3D
 ## Crossroads-only vegetation and cultivated homestead detail.
 ## Geometry is deterministic, shared, and grouped into local culling cells.
 ## No billboard cards, no collision on soft vegetation, no edits to source prefabs.
+const GRASS_LIBRARY = preload("res://scripts/environment/ashfall_grass_library.gd")
 const EVERYDAY = preload("res://scripts/levels/crossroads_everyday_world.gd")
 const VEHICLES = preload("res://scripts/levels/crossroads_vehicles.gd")
 const LIVING_TREES = preload("res://scripts/levels/crossroads_living_trees.gd")
@@ -123,33 +124,6 @@ func _triangle(st: SurfaceTool,a: Vector3,b: Vector3,c: Vector3,tint: Color,n: V
     st.set_normal(n)
     st.add_vertex(c)
 
-func _grass_mesh() -> ArrayMesh:
-    var st := SurfaceTool.new()
-    st.begin(Mesh.PRIMITIVE_TRIANGLES)
-    st.set_material(leaf_material)
-    # Fine, curved, tapered blades in real 3D; not intersecting rectangular planes.
-    for i in range(30):
-        var theta := rng.randf_range(0.0,TAU)
-        var outward := Vector3(cos(theta),0,sin(theta))
-        var width_axis := Vector3(-outward.z,0,outward.x)
-        var origin := outward*rng.randf_range(0.025,0.26)
-        var h := rng.randf_range(0.16,0.48)
-        var w := rng.randf_range(0.012,0.025)
-        var bend := rng.randf_range(0.07,0.24)
-        var mid := origin+Vector3.UP*h*0.52+outward*bend*0.30
-        var upper := origin+Vector3.UP*h*0.82+outward*bend*0.70
-        var tip := origin+Vector3.UP*h+outward*bend
-        var color := Color(0.20,0.25,0.12).lerp(Color(0.34,0.39,0.22),rng.randf())
-        if i%11==0:
-            color = Color(0.37,0.35,0.23)
-        var n := (Vector3.UP*0.75+outward*0.5).normalized()
-        _triangle(st,origin-width_axis*w,mid-width_axis*w*0.78,origin+width_axis*w,color.darkened(0.16),n)
-        _triangle(st,origin+width_axis*w,mid-width_axis*w*0.78,mid+width_axis*w*0.78,color.darkened(0.10),n)
-        _triangle(st,mid-width_axis*w*0.78,upper-width_axis*w*0.40,mid+width_axis*w*0.78,color,n)
-        _triangle(st,mid+width_axis*w*0.78,upper-width_axis*w*0.40,upper+width_axis*w*0.40,color,n)
-        _triangle(st,upper-width_axis*w*0.40,tip,upper+width_axis*w*0.40,color.lightened(0.025),n)
-    return st.commit()
-
 func _batch(parent: Node3D,label: String,mesh: Mesh,transforms: Array[Transform3D],distance: float) -> MultiMeshInstance3D:
     var mm := MultiMesh.new()
     mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -169,10 +143,10 @@ func _meadow() -> void:
     var root := Node3D.new()
     root.name = "MeadowDetail"
     add_child(root)
-    var meshes: Array[ArrayMesh] = [_grass_mesh(),_grass_mesh(),_grass_mesh()]
+    var meshes: Array[ArrayMesh] = [GRASS_LIBRARY.build(0),GRASS_LIBRARY.build(1),GRASS_LIBRARY.build(2),GRASS_LIBRARY.build(3)]
     var cells: Dictionary = {}
     # Dense roadside bands, and softer irregular clusters in the surrounding yards.
-    for i in range(8500):
+    for i in range(11800):
         var z := rng.randf_range(-205.0,205.0)
         var side := -1.0 if i%2==0 else 1.0
         var x: float = land.main_road_x(z)+side*rng.randf_range(5.0,48.0)
@@ -192,13 +166,15 @@ func _meadow() -> void:
         var cell_x := floori(x/CELL)
         var cell_z := floori(z/CELL)
         var variant := posmod(cell_x*17+cell_z*31,meshes.size())
+        if absf(x-land.main_road_x(z))<9.0:
+            variant = 0
         var key := Vector3i(cell_x,variant,cell_z)
         if not cells.has(key):
             var empty: Array[Transform3D] = []
             cells[key] = empty
         var transforms: Array[Transform3D] = cells[key]
         var scale_factor := rng.randf_range(0.65,1.35)
-        var scale_vec := Vector3(scale_factor,rng.randf_range(0.65,1.14),scale_factor)
+        var scale_vec := Vector3(scale_factor,rng.randf_range(0.78,1.13),scale_factor)
         transforms.append(Transform3D(Basis(Vector3.UP,rng.randf_range(0.0,TAU)).scaled(scale_vec),_ground(p)-Vector3.UP*0.025))
         grass_placements += 1
     for key in cells:

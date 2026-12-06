@@ -9,6 +9,7 @@ extends Node3D
 ## Instances are partitioned by 170m grid cell and source mesh/material:
 ## a handful of draws per cell instead of thousands of costly StaticBody3Ds.
 const LIVING_TREES = preload("res://scripts/levels/crossroads_living_trees.gd")
+const GRASS_LIBRARY = preload("res://scripts/environment/ashfall_grass_library.gd")
 const VEGETATION_STYLE = preload("res://scripts/levels/crossroads_vegetation_style.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const PINE = preload("res://scenes/nature/forest_pine.tscn")
@@ -310,12 +311,12 @@ func _build_batches(parent: Node3D) -> void:
         prototypes_used += 1
         # Full distant silhouettes are one shared mesh, including the trunk.
         # Do not send the original high-detail twig meshes to horizon batches.
-        if str(kind) in ["Pine","Broadleaf","Shrub"]:
+        if str(kind) in ["Pine","Broadleaf","Shrub","Grass"]:
             for child in sample.get_children():
                 child.free()
             var visual := MeshInstance3D.new()
             var species := "pine" if kind=="Pine" else ("broadleaf" if kind=="Broadleaf" else "shrub")
-            visual.mesh = LIVING_TREES.crown(species,true,kind!="Shrub")
+            visual.mesh = GRASS_LIBRARY.build(2,true) if kind=="Grass" else LIVING_TREES.crown(species,true,kind!="Shrub")
             sample.add_child(visual)
         var meshes: Array = sample.find_children("*", "MeshInstance3D", true, false)
         var group := Node3D.new()

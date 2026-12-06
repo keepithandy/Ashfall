@@ -1,6 +1,7 @@
 @tool
 extends Node3D
 ## Level-specific architectural boundaries. No furniture or legacy prop library.
+const LIVING_TREES = preload("res://scripts/levels/crossroads_living_trees.gd")
 const VEGETATION_STYLE = preload("res://scripts/levels/crossroads_vegetation_style.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const TIMBER = preload("res://assets/materials/shared/wood.tres")
@@ -12,6 +13,7 @@ var gates := 0
 var orchard_trees := 0
 var rear_openings := 0
 var rng := RandomNumberGenerator.new()
+var boundary_crown: ArrayMesh
 
 func _ready() -> void:
     if Engine.is_editor_hint() and DisplayServer.get_name() == "headless":
@@ -19,6 +21,7 @@ func _ready() -> void:
     if has_node("Homesteads"):
         return
     rng.seed = 601211
+    boundary_crown = LIVING_TREES.crown("shrub")
     var root := Node3D.new()
     root.name = "Homesteads"
     add_child(root)
@@ -77,7 +80,8 @@ func _plot(root: Node3D, site: Dictionary, i: int) -> void:
         VEGETATION_STYLE.apply(tree)
         plot.add_child(tree)
         orchard_trees += 1
-        var shrub := SHRUB.instantiate() as Node3D
+        var shrub := MeshInstance3D.new()
+        shrub.mesh = boundary_crown
         shrub.name = "BoundaryScrub%d" % j
         var scrub_at := at + Vector2(-side * 1.2, 1.1)
         shrub.position = Vector3(scrub_at.x,land.surface_height_at(scrub_at.x,scrub_at.y),scrub_at.y)

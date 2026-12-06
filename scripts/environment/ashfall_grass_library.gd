@@ -1,0 +1,62 @@
+extends RefCounted
+## Reusable metre-scale fine-bladed grass library. Each variant is one mesh,
+## shared by the entire placement layer. No scene-dependent state or collision.
+const NAMES := ["ShortVerge","Meadow","FenceEdge","SeedHead"]
+const MATERIAL = preload("res://assets/materials/crossroads/grass_blades.tres")
+
+static func _triangle(st: SurfaceTool,points: Array,uvs: Array,tint: Color,n: Vector3) -> void:
+    for i in range(3):
+        st.set_color(tint)
+        st.set_normal(n)
+        st.set_uv(uvs[i])
+        st.add_vertex(points[i])
+
+static func build(variant: int=1,far: bool=false) -> ArrayMesh:
+    variant = clampi(variant,0,3)
+    var random := RandomNumberGenerator.new()
+    random.seed = 870125+variant*13
+    var st := SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    st.set_material(MATERIAL)
+    var heights := [Vector2(0.075,0.20),Vector2(0.13,0.34),Vector2(0.21,0.46),Vector2(0.19,0.41)]
+    var counts := [54,60,48,45]
+    var extent := 0.37 if variant==0 else 0.32
+    var count: int = counts[variant]/3 if far else counts[variant]
+    var height_range: Vector2 = heights[variant]
+    for i in range(count):
+        var angle := float(i)*2.399963+random.randf_range(-0.3,0.3)
+        var outward := Vector3(cos(angle),0,sin(angle))
+        var across := Vector3(-outward.z,0,outward.x)
+        var center := outward*sqrt(random.randf())*extent
+        var h := random.randf_range(height_range.x,height_range.y)
+        # Width is the full blade width, not a 3-5 cm ribbon.
+        var w := random.randf_range(0.0035,0.0090)*(1.3 if far else 1.0)
+        var bend := h*random.randf_range(0.24,0.70)
+        var tint := Color(0.18,0.22,0.105).lerp(Color(0.28,0.31,0.16),random.randf())
+        if i%13==0:
+            tint = Color(0.32,0.29,0.16)
+        var previous: Array[Vector3] = [center-across*w*0.5,center+across*w*0.5]
+        var prev_t := 0.0
+        for j in range(1,4):
+            var t := float(j)/3.0
+            var point := center+Vector3.UP*h*t+outward*bend*t*t
+            var half := w*0.5*(1.0-t*0.78)
+            var current: Array[Vector3] = [point-across*half,point+across*half]
+            var n := (outward*0.75+Vector3.UP*0.40).normalized()
+            var color := tint.lerp(tint.darkened(0.24),1.0-t)
+            if j==3:
+                _triangle(st,[previous[0],point,previous[1]],[Vector2(0,prev_t),Vector2(0.5,t),Vector2(1,prev_t)],color,n)
+            else:
+                _triangle(st,[previous[0],current[0],previous[1]],[Vector2(0,prev_t),Vector2(0,t),Vector2(1,prev_t)],color,n)
+                _triangle(st,[previous[1],current[0],current[1]],[Vector2(1,prev_t),Vector2(0,t),Vector2(1,t)],color,n)
+            previous = current
+            prev_t = t
+        if variant==3 and i%9==0 and not far:
+            var top := center+Vector3.UP*h*1.42+outward*bend*0.44
+            var bottom := center+Vector3.UP*h*0.55
+            var seed := Color(0.30,0.27,0.145)
+            _triangle(st,[bottom-across*0.0018,top,bottom+across*0.0018],[Vector2(0,0.4),Vector2(0.5,1),Vector2(1,0.4)],seed,Vector3.UP)
+            for k in range(4):
+                var point := top-Vector3.UP*float(k)*0.016
+                _triangle(st,[point-across*0.011-Vector3.UP*0.015,point+Vector3.UP*0.016,point+across*0.011-Vector3.UP*0.015],[Vector2(0,0.8),Vector2(0.5,1),Vector2(1,0.8)],seed,Vector3.UP)
+    return st.commit()

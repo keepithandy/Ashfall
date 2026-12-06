@@ -1,8 +1,6 @@
 extends RefCounted
-## Shared Crossroads-only meshes. Volumetric, irregular crown lobes follow
-## branch directions; no billboards, no imported dependencies or shared edits.
-## Build each detail tier once per generator and reuse it across instances.
-
+## One shared crown mesh per detail tier, no opaque solid foliage balls.
+## Branch-connected foliage fans with distinct broad leaves and needle sprays.
 static func _material() -> StandardMaterial3D:
     var mat := StandardMaterial3D.new()
     mat.vertex_color_use_as_albedo = true
@@ -17,91 +15,122 @@ static func _tri(st: SurfaceTool,a: Vector3,b: Vector3,c: Vector3,color: Color,n
         st.set_normal(normal)
         st.add_vertex(p)
 
-static func _lobe(st: SurfaceTool,rng: RandomNumberGenerator,center: Vector3,scale_vec: Vector3,yaw: float,color: Color,sides: int) -> void:
-    # Two staggered irregular rings and tapered ends, not flat leaf cards.
-    var basis := Basis(Vector3.UP,yaw)
-    var lower: Array[Vector3] = []
-    var upper: Array[Vector3] = []
+static func _branch(st: SurfaceTool,a: Vector3,b: Vector3,r0: float,r1: float,far: bool) -> void:
+    var dir := (b-a).normalized()
+    var axis := dir.cross(Vector3.UP)
+    if axis.length()<0.01:
+        axis = dir.cross(Vector3.RIGHT)
+    axis = axis.normalized()
+    var second := dir.cross(axis).normalized()
+    var sides := 4 if far else 6
     for i in range(sides):
-        var theta := TAU*float(i)/float(sides)
-        var radius := rng.randf_range(0.79,1.14)
-        lower.append(center+basis*(Vector3(cos(theta)*radius,-0.32+rng.randf_range(-0.14,0.12),sin(theta)*radius)*scale_vec))
-        var a := theta+0.27
-        upper.append(center+basis*(Vector3(cos(a)*radius*0.76,0.39+rng.randf_range(-0.11,0.14),sin(a)*radius*0.76)*scale_vec))
-    var tip := center+basis*(Vector3(0.12,0.91,-0.08)*scale_vec)
-    var base := center+basis*(Vector3(-0.08,-0.75,0.11)*scale_vec)
-    for i in range(sides):
-        var j := (i+1)%sides
-        var n := ((lower[i]+lower[j]+upper[i])/3.0-center).normalized()
-        var tint := color.lerp(color.lightened(0.08),rng.randf())
-        _tri(st,base,lower[j],lower[i],tint.darkened(0.19),((lower[i]-base).normalized()-Vector3.UP*0.55).normalized())
-        _tri(st,lower[i],lower[j],upper[i],tint,n)
-        _tri(st,lower[j],upper[j],upper[i],tint.lightened(0.035),n)
-        _tri(st,upper[i],upper[j],tip,tint.lightened(0.09),(n+Vector3.UP*0.85).normalized())
+        var t := TAU*float(i)/float(sides)
+        var u := TAU*float(i+1)/float(sides)
+        var n := axis*cos(t)+second*sin(t)
+        var m := axis*cos(u)+second*sin(u)
+        var color := Color(0.17,0.135,0.095).lerp(Color(0.25,0.205,0.15),float(i%3)*0.32)
+        _tri(st,a+n*r0,a+m*r0,b+n*r1,color,n)
+        _tri(st,a+m*r0,b+m*r1,b+n*r1,color,m)
 
-static func _trunk(st: SurfaceTool,height: float,radius: float) -> void:
-    # Distant single-mesh trunk; near trees retain existing bark and collision.
-    var sides := 7
-    for i in range(sides):
-        var a := TAU*float(i)/float(sides)
-        var b := TAU*float(i+1)/float(sides)
-        var normal := Vector3(cos((a+b)*0.5),0,sin((a+b)*0.5))
-        var p := Vector3(cos(a)*radius,0,sin(a)*radius)
-        var q := Vector3(cos(b)*radius,0,sin(b)*radius)
-        var r := Vector3(cos(a)*radius*0.30,height,sin(a)*radius*0.30)
-        var s := Vector3(cos(b)*radius*0.30,height,sin(b)*radius*0.30)
-        var tint := Color(0.24,0.19,0.13).lightened(float(i%3)*0.035)
-        _tri(st,p,q,r,tint,normal)
-        _tri(st,q,s,r,tint,normal)
+static func _leaf(st: SurfaceTool,at: Vector3,axis: Vector3,side: Vector3,length: float,width: float,tint: Color,far: bool) -> void:
+    var n := axis.cross(side).normalized()
+    if n.y<0:
+        n = -n
+    var tip := at+axis*length
+    var mid := at+axis*length*0.42+n*width*0.12
+    var left := at+axis*length*0.40-side*width*0.5
+    var right := at+axis*length*0.40+side*width*0.5
+    if far:
+        _tri(st,at,left,tip,tint,n)
+        _tri(st,at,tip,right,tint,n)
+    else:
+        _tri(st,at,left,mid,tint.darkened(0.06),n)
+        _tri(st,left,tip,mid,tint,n)
+        _tri(st,at,mid,right,tint,n)
+        _tri(st,mid,tip,right,tint.lightened(0.035),n)
+
+static func _spray(st: SurfaceTool,random: RandomNumberGenerator,start: Vector3,end: Vector3,count: int,size: float,needle: bool,far: bool) -> void:
+    var dir := (end-start).normalized()
+    var across := dir.cross(Vector3.UP)
+    if across.length()<0.01:
+        across = Vector3.RIGHT
+    across = across.normalized()
+    var normal := dir.cross(across).normalized()
+    _branch(st,start,end,0.017 if not needle else 0.009,0.003,far)
+    for j in range(count):
+        var t := (float(j)+0.5)/float(count)
+        var around := float(j)*2.399963
+        var outward := across*cos(around)+normal*sin(around)
+        var leaf_axis := (dir*0.28+outward*0.92+Vector3.UP*0.14).normalized()
+        var side := leaf_axis.cross(dir).normalized()
+        var at := start.lerp(end,t)
+        var tint := Color(0.145,0.205,0.095).lerp(Color(0.245,0.295,0.145),random.randf()) if needle else Color(0.17,0.23,0.105).lerp(Color(0.30,0.34,0.17),random.randf())
+        var length := size*random.randf_range(0.72,1.18)
+        var width := length*(0.095 if needle else 0.48)
+        _leaf(st,at,leaf_axis,side,length,width,tint,far)
+        if needle and not far:
+            _leaf(st,at,(leaf_axis+dir*0.30).normalized(),side,length*0.9,width,tint.darkened(0.08),true)
 
 static func crown(kind: String,distant: bool=false,with_trunk: bool=false) -> ArrayMesh:
     var st := SurfaceTool.new()
     st.begin(Mesh.PRIMITIVE_TRIANGLES)
     st.set_material(_material())
-    var rng := RandomNumberGenerator.new()
-    rng.seed = 5718+kind.hash()+(100 if distant else 0)
+    var random := RandomNumberGenerator.new()
+    random.seed = 5718+kind.hash()+(100 if distant else 0)
     if kind=="pine":
         if with_trunk:
-            _trunk(st,8.1,0.19)
-        var tiers := 6 if distant else 8
+            _branch(st,Vector3.ZERO,Vector3(0.07,8.1,-0.06),0.19,0.026,distant)
+        var tiers := 7 if distant else 9
         var count := 5 if distant else 7
-        var sides := 5 if distant else 7
         for layer in range(tiers):
             var t := float(layer)/float(tiers-1)
-            var height := lerpf(2.05,7.82,t)
-            var extent := lerpf(2.30,0.35,pow(t,0.84))
+            var h := lerpf(2.10,7.9,t)
+            var extent := lerpf(2.42,0.25,pow(t,0.83))
             for i in range(count):
-                var theta := TAU*float(i)/float(count)+float(layer)*1.07+rng.randf_range(-0.22,0.22)
-                var radial := Vector3(cos(theta),0,sin(theta))
-                var at := radial*extent*rng.randf_range(0.43,0.70)+Vector3.UP*(height+rng.randf_range(-0.24,0.23))
-                var tint := Color(0.20,0.31,0.15).lerp(Color(0.34,0.43,0.23),rng.randf())
-                _lobe(st,rng,at,Vector3(extent*0.62,0.48+extent*0.17,extent*0.34),-theta,tint,sides)
-            _lobe(st,rng,Vector3(0,height+0.32,0),Vector3(extent*0.44,0.68,extent*0.44),float(layer),Color(0.25,0.36,0.19),sides)
+                var angle := float(i)*TAU/float(count)+float(layer)*1.07+random.randf_range(-0.28,0.28)
+                var radial := Vector3(cos(angle),0,sin(angle))
+                var across := Vector3(-radial.z,0,radial.x)
+                var start := Vector3.UP*h
+                var end := start+radial*extent*random.randf_range(0.83,1.18)+Vector3.UP*random.randf_range(-0.18,0.42)
+                _branch(st,start,end,0.054*(1.0-t*0.65),0.009,distant)
+                for j in range(4 if distant else 7):
+                    var a := start.lerp(end,0.27+float(j)*0.68/float(3 if distant else 6))
+                    var sign_side := -1.0 if j%2==0 else 1.0
+                    var b := a+radial*(extent*0.25+0.10)+across*sign_side*extent*0.30+Vector3.UP*random.randf_range(0.13,0.37)
+                    _spray(st,random,a,b,9 if distant else 18,0.15 if distant else 0.12,true,distant)
+                _spray(st,random,end-radial*0.23,end+Vector3.UP*0.24,10,0.13,true,distant)
     elif kind=="broadleaf":
         if with_trunk:
-            _trunk(st,5.7,0.19)
-        var clusters := 13 if distant else 22
-        for i in range(clusters):
-            var theta := float(i)*2.399963
-            var tier := float(i%4)/3.0
-            var spread := lerpf(1.70,0.48,tier)
-            var at := Vector3(cos(theta)*spread,3.66+tier*2.38+rng.randf_range(-0.23,0.22),sin(theta)*spread)
-            var tint := Color(0.26,0.36,0.16).lerp(Color(0.44,0.52,0.26),rng.randf())
-            var radius := rng.randf_range(0.72,1.05)
-            _lobe(st,rng,at,Vector3(radius,0.83*radius,radius*0.91),theta,tint,6 if distant else 8)
-        _lobe(st,rng,Vector3(0,5.2,0),Vector3(1.18,1.05,1.16),0.3,Color(0.34,0.43,0.20),7)
+            _branch(st,Vector3.ZERO,Vector3(0.12,5.9,0.04),0.20,0.04,distant)
+        var limbs := 15 if distant else 24
+        for i in range(limbs):
+            var tier := float(i%5)/4.0
+            var angle := float(i)*2.399963+random.randf_range(-0.22,0.22)
+            var radial := Vector3(cos(angle),0,sin(angle))
+            var tangent := Vector3(-radial.z,0,radial.x)
+            var start := Vector3.UP*(2.45+tier*2.13)
+            var end := radial*lerpf(2.15,0.75,tier)*random.randf_range(0.82,1.15)+Vector3.UP*(3.7+tier*2.6)
+            _branch(st,start,end,0.060,0.014,distant)
+            for j in range(5 if distant else 9):
+                var a := start.lerp(end,0.30+float(j)*0.70/float(4 if distant else 8))
+                var sign_side := -1.0 if j%2==0 else 1.0
+                var b := a+radial*random.randf_range(0.20,0.46)+tangent*sign_side*random.randf_range(0.32,0.72)+Vector3.UP*random.randf_range(0.15,0.58)
+                _spray(st,random,a,b,17 if distant else 32,0.22 if distant else 0.16,false,distant)
     else:
-        for i in range(9):
-            var theta := float(i)*2.399963
-            var r := 0.17+float(i%3)*0.13
-            var at := Vector3(cos(theta)*r,0.31+float(i%3)*0.15,sin(theta)*r)
-            var tint := Color(0.24,0.34,0.16).lerp(Color(0.42,0.49,0.26),rng.randf())
-            _lobe(st,rng,at,Vector3(0.30,0.31,0.29),theta,tint,6)
+        for i in range(14):
+            var angle := float(i)*2.399963
+            var radial := Vector3(cos(angle),0,sin(angle))
+            var tangent := Vector3(-radial.z,0,radial.x)
+            var start := radial*0.075
+            var end := radial*random.randf_range(0.36,0.67)+Vector3.UP*random.randf_range(0.43,0.88)
+            _branch(st,start,end,0.018,0.006,distant)
+            for j in range(4 if distant else 6):
+                var a := start.lerp(end,0.27+float(j)*0.72/float(3 if distant else 5))
+                var b := a+radial*0.17+tangent*(0.21 if j%2==0 else -0.21)+Vector3.UP*0.18
+                _spray(st,random,a,b,12 if distant else 19,0.11,false,distant)
     return st.commit()
 
 static func dress_tree(root: Node3D,mesh: Mesh) -> void:
-    # Keep original bark mesh, trunk collider and root transform.
-    # Sparse needle and dry-tip geometry is superseded by a full crown.
     for child in root.find_children("*","MeshInstance3D",true,false):
         var visual := child as MeshInstance3D
         if visual.material_override!=null and visual.material_override.resource_path in ["res://assets/nature/foliage.tres","res://assets/nature/dry.tres"]:

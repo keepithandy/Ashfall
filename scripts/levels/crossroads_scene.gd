@@ -1,6 +1,7 @@
 @tool
 extends Node3D
 ## Scene composition only: existing assets, terrain-matched routes and seeded vegetation.
+const GRASS_LIBRARY = preload("res://scripts/environment/ashfall_grass_library.gd")
 const EVERYDAY = preload("res://scripts/levels/crossroads_everyday_world.gd")
 const VEHICLES = preload("res://scripts/levels/crossroads_vehicles.gd")
 const LIVING_TREES = preload("res://scripts/levels/crossroads_living_trees.gd")
@@ -240,12 +241,12 @@ func _create_batches() -> void:
     $LocalNature.add_child(parent)
     for kind in BATCH_SOURCES.keys():
         var sample := (BATCH_SOURCES[kind] as PackedScene).instantiate() as Node3D
-        if kind=="Shrub":
-            # A single dense living bush mesh replaces sparse woody scrub.
+        if kind in ["Shrub","Grass"]:
+            # Use the common grass asset and branch-connected foliage.
             for child in sample.get_children():
                 child.free()
             var bush := MeshInstance3D.new()
-            bush.mesh = LIVING_TREES.crown("shrub")
+            bush.mesh = LIVING_TREES.crown("shrub",true) if kind=="Shrub" else GRASS_LIBRARY.build(1,true)
             sample.add_child(bush)
         var sources := sample.find_children("*", "MeshInstance3D", true, false)
         if sample is MeshInstance3D:
@@ -276,7 +277,7 @@ func _create_batches() -> void:
                 if source.material_override != null:
                     visual.material_override = VEGETATION_STYLE.material_for(source.material_override)
                 visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-                visual.visibility_range_end = 175.0
+                visual.visibility_range_end = 96.0 if kind=="Grass" else 175.0
                 parent.add_child(visual)
         sample.free()
 

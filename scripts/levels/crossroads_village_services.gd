@@ -10,7 +10,7 @@ const WOOD = preload("res://assets/materials/shared/wood.tres")
 const CONCRETE = preload("res://assets/materials/shared/concrete.tres")
 const IRON = preload("res://assets/materials/shared/iron.tres")
 const BARK = preload("res://assets/materials/crossroads_bark.tres")
-const CORRUGATED = preload("res://assets/materials/rusty_corrugated_iron/albedo.jpg")
+const CORRUGATED = preload("res://assets/materials/crossroads/corrugated_roof.tres")
 const POLE_Z: Array[float] = [190.0,160.0,125.0,107.0,76.0,57.0,20.0,-3.0,-43.0,-59.0,-96.0,-113.0,-148.0,-184.0]
 var land = PROFILE.new()
 var poles := 0
@@ -62,11 +62,13 @@ func _build() -> void:
     concrete.albedo_color = Color(0.72,0.70,0.64)
     wire = _mat(Color(0.085,0.092,0.085),0.68,0.36)
     porcelain = _mat(Color(0.78,0.80,0.73),0.31)
-    roof_mat = _mat(Color(0.68,0.70,0.62),0.78,0.30)
-    roof_mat.albedo_texture = CORRUGATED
-    roof_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+    roof_mat = CORRUGATED.duplicate() as StandardMaterial3D
     glass = _mat(Color(0.72,0.77,0.67),0.32)
-    drain_mat = _mat(Color(0.43,0.42,0.36),0.96)
+    drain_mat = CONCRETE.duplicate() as StandardMaterial3D
+    drain_mat.albedo_color = Color(0.66,0.64,0.59)
+    drain_mat.normal_scale = 0.24
+    drain_mat.ao_light_affect = 0.12
+    drain_mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
     var services := Node3D.new()
     services.name = "VillageServices"
     add_child(services)

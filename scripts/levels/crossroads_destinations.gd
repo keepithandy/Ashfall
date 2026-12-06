@@ -5,8 +5,8 @@ extends Node3D
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const WOOD = preload("res://assets/materials/shared/wood.tres")
 const CONCRETE = preload("res://assets/materials/shared/concrete.tres")
-const PLASTER = preload("res://assets/materials/rough_plaster_brick_02/albedo.jpg")
-const ROOF = preload("res://assets/materials/rusty_corrugated_iron/albedo.jpg")
+const PLASTER = preload("res://assets/materials/crossroads/masonry_plaster.tres")
+const ROOF = preload("res://assets/materials/crossroads/corrugated_roof.tres")
 const SITES := [
     {"name":"VillageGeneralStore","center":Vector2(18,95),"size":Vector2(10,8),"yaw":-PI*0.5,"road_x":4.5,"opening":1.8},
     {"name":"AgriculturalDepot","center":Vector2(-66,65),"size":Vector2(12,10),"yaw":-PI*0.5,"road_x":-90.0,"opening":3.2},
@@ -72,22 +72,20 @@ func _build() -> void:
     if has_node("VillageGeneralStore"):
         return
     concrete = CONCRETE.duplicate() as StandardMaterial3D
-    concrete.albedo_color = Color(0.82,0.78,0.69)
-    plaster = _mat(Color(0.79,0.76,0.63))
-    plaster.albedo_texture = PLASTER
-    plaster.uv1_triplanar = true
-    plaster.uv1_scale = Vector3.ONE*0.45
+    concrete.albedo_color = Color(0.86,0.83,0.76)
+    concrete.normal_scale = 0.28
+    concrete.ao_light_affect = 0.12
+    concrete.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+    plaster = PLASTER.duplicate() as StandardMaterial3D
     timber = WOOD.duplicate() as StandardMaterial3D
     timber.albedo_color = Color(0.74,0.65,0.51)
     dark = WOOD.duplicate() as StandardMaterial3D
     dark.albedo_color = Color(0.47,0.39,0.29)
     steel = _mat(Color(0.28,0.33,0.30),0.65)
     steel.metallic = 0.45
-    roof = _mat(Color(0.70,0.71,0.65),0.78)
-    roof.albedo_texture = ROOF
-    roof.uv1_scale = Vector3(4,2,1)
-    roof.cull_mode = BaseMaterial3D.CULL_DISABLED
-    glass = _mat(Color(0.68,0.78,0.77,0.27),0.18)
+    roof = ROOF.duplicate() as StandardMaterial3D
+    glass = _mat(Color(0.68,0.78,0.77,0.27),0.40)
+    glass.metallic_specular = 0.16
     glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
     paint = _mat(Color(0.39,0.49,0.40))
     paper = _mat(Color(0.70,0.57,0.39))

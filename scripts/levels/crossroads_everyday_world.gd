@@ -8,7 +8,9 @@ const VEHICLES = preload("res://scripts/levels/crossroads_vehicles.gd")
 const SERVICES = preload("res://scripts/levels/crossroads_village_services.gd")
 const DESTINATIONS = preload("res://scripts/levels/crossroads_destinations.gd")
 const WOOD = preload("res://assets/materials/shared/wood.tres")
-const ROOF = preload("res://assets/materials/rusty_corrugated_iron/albedo.jpg")
+const ROOF = preload("res://assets/materials/crossroads/corrugated_roof.tres")
+const PLASTER = preload("res://assets/materials/crossroads/grey_plaster.tres")
+const CONCRETE = preload("res://assets/materials/shared/concrete.tres")
 const SHEDS := [
     {"name":"GardenToolShelter","at":Vector2(-21.5,135.0),"yaw":PI*0.5},
     {"name":"WoodcuttersStore","at":Vector2(-23.0,99.5),"yaw":PI*0.5},
@@ -288,12 +290,15 @@ func _build() -> void:
         return
     timber = WOOD.duplicate() as StandardMaterial3D
     timber.albedo_color = Color(0.70,0.66,0.55)
-    roof = _mat(Color(0.74,0.74,0.68))
-    roof.albedo_texture = ROOF
+    roof = ROOF.duplicate() as StandardMaterial3D
     iron = _mat(Color(0.30,0.32,0.29))
     rubber = _mat(Color(0.10,0.11,0.10))
     paint = _mat(Color(0.34,0.44,0.33))
-    cement = _mat(Color(0.55,0.53,0.46))
+    cement = CONCRETE.duplicate() as StandardMaterial3D
+    cement.albedo_color = Color(0.83,0.80,0.73)
+    cement.normal_scale = 0.28
+    cement.ao_light_affect = 0.12
+    cement.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
     for site in SHEDS:
         _shed(site)
     _yards()
@@ -359,13 +364,9 @@ func _path_strip(root: Node3D,a: Vector2,b: Vector2,width: float,material: Mater
     public_paths += 1
 
 func _public_places() -> void:
-    var paving := _mat(Color(0.62,0.59,0.52))
-    paving.albedo_texture = preload("res://assets/materials/forest_ground_05/albedo.jpg")
+    var paving := cement.duplicate() as StandardMaterial3D
     paving.cull_mode = BaseMaterial3D.CULL_DISABLED
-    var wall := _mat(Color(0.82,0.79,0.68))
-    wall.albedo_texture = preload("res://assets/materials/grey_plaster/albedo.jpg")
-    wall.uv1_triplanar = true
-    wall.uv1_scale = Vector3.ONE*0.6
+    var wall := PLASTER.duplicate() as StandardMaterial3D
     var window := _mat(Color(0.40,0.48,0.45),0.62)
     window.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
     window.albedo_color.a = 0.24

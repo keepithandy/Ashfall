@@ -96,6 +96,7 @@ func _run() -> void:
     require(int(level.get("trees_placed"))>=100,"Local woodland generation insufficient")
     _check_living_landscape(level)
     _check_everyday_world(level)
+    _check_photographic_surfaces(level)
     require(int(level.get("vegetation_placed"))>=500,"Local vegetation generation insufficient")
     require(player.is_on_floor(),"Player did not settle on terrain")
     var expected: float = terrain.surface_height_at(player.position.x,player.position.z)
@@ -803,3 +804,45 @@ func _inspect_public_interiors(level: Node3D,player: CharacterBody3D) -> void:
     print("CROSSROADS_PUBLIC_WALK_RECEIPT: round_trips=",visited)
     player.reset_arrival()
     await _settle(24)
+
+func _check_photographic_surfaces(level: Node3D) -> void:
+    var expected: Array[Dictionary] = [
+        {"node":"EverydayWorld","property":"roof","source":"rusty_corrugated_iron","scale":0.5},
+        {"node":"EverydayWorld","property":"cement","source":"concrete_floor_worn_001","scale":1.0/3.0},
+        {"node":"VillageDestinations","property":"plaster","source":"rough_plaster_brick_02","scale":2.0/3.0},
+        {"node":"VillageDestinations","property":"roof","source":"rusty_corrugated_iron","scale":0.5},
+        {"node":"VillageDestinations","property":"concrete","source":"concrete_floor_worn_001","scale":1.0/3.0},
+        {"node":"VillageInfrastructure","property":"roof_mat","source":"rusty_corrugated_iron","scale":0.5},
+        {"node":"VillageInfrastructure","property":"drain_mat","source":"concrete_floor_worn_001","scale":1.0/3.0}
+    ]
+    var checked := 0
+    for row in expected:
+        var owner_node := level.get_node_or_null(str(row["node"]))
+        require(owner_node!=null,"Material owner missing: "+str(row["node"]))
+        if owner_node==null:
+            continue
+        var material := owner_node.get(str(row["property"])) as StandardMaterial3D
+        require(material!=null,"Photographic material missing: "+str(row["property"]))
+        if material==null:
+            continue
+        _require_pbr(material,str(row["source"]),float(row["scale"]))
+        checked += 1
+    var hall_wall := level.get_node_or_null("EverydayWorld/VillageCommunityHall/RearWallCollision/RearWall") as MeshInstance3D
+    require(hall_wall!=null,"Missing hall wall visual")
+    if hall_wall!=null:
+        var material := hall_wall.get_active_material(0) as StandardMaterial3D
+        require(material!=null,"Missing hall plaster")
+        if material!=null:
+            _require_pbr(material,"grey_plaster",1.0)
+            checked += 1
+    require(checked==8,"Not all photographic material assignments were checked")
+    print("CROSSROADS_PBR_RECEIPT: checked=",checked)
+
+func _require_pbr(mat: StandardMaterial3D,source: String,scale_value: float) -> void:
+    var root_path := "res://assets/materials/"+source+"/"
+    require(mat.albedo_texture!=null and mat.albedo_texture.resource_path==root_path+"albedo.jpg","Incorrect albedo source: "+source)
+    require(mat.normal_enabled and mat.normal_texture!=null and mat.normal_texture.resource_path==root_path+"normal.jpg","Incorrect normal map: "+source)
+    require(mat.roughness_texture!=null and mat.roughness_texture.resource_path==root_path+"roughness.jpg","Incorrect roughness map: "+source)
+    require(mat.ao_enabled and mat.ao_texture!=null and mat.ao_texture.resource_path==root_path+"ao.jpg","Incorrect AO map: "+source)
+    require(mat.uv1_triplanar and absf(mat.uv1_scale.x-scale_value)<0.002,"Physical texture scale incorrect: "+source)
+    require(mat.normal_scale<=0.36 and mat.ao_light_affect<=0.15,"Exaggerated relief or occlusion: "+source)

@@ -51,7 +51,8 @@ func _ground(at: Vector2) -> Vector3:
     return Vector3(at.x,land.surface_height_at(at.x,at.y),at.y)
 
 func _box(parent: Node3D,label: String,at: Vector3,size: Vector3,mat: Material,solid: bool=false,angle: float=0.0) -> Node3D:
-    var group := Node3D.new()
+    # Allocate exactly one parent; unattached nodes are not RefCounted.
+    var group: Node3D
     if solid:
         var body := StaticBody3D.new()
         body.collision_layer = 1
@@ -62,6 +63,8 @@ func _box(parent: Node3D,label: String,at: Vector3,size: Vector3,mat: Material,s
         shape.size = size
         hit.shape = shape
         body.add_child(hit)
+    else:
+        group = Node3D.new()
     group.name = label
     group.position = at
     group.rotation.z = angle

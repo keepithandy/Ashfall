@@ -99,7 +99,8 @@ func _build() -> void:
     print("CROSSROADS_DESTINATIONS: buildings=",buildings," entrances=",entrances," shelves=",shelving_units," crates=",stock_crates," trucks=",trucks," repair_bays=",repair_bays," utility_cabinets=",utility_cabinets," equipment_racks=",equipment_racks)
 
 func _box(parent: Node3D,label: String,at: Vector3,size: Vector3,material: Material,solid: bool=false,turn: Vector3=Vector3.ZERO) -> Node3D:
-    var group := Node3D.new()
+    # Allocate exactly one parent; unattached nodes are not RefCounted.
+    var group: Node3D
     if solid:
         var body := StaticBody3D.new()
         body.collision_layer = 1
@@ -110,6 +111,8 @@ func _box(parent: Node3D,label: String,at: Vector3,size: Vector3,material: Mater
         shape.size = size
         hit.shape = shape
         group.add_child(hit)
+    else:
+        group = Node3D.new()
     group.name = label
     group.position = at
     group.rotation = turn

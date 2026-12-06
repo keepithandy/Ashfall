@@ -1,4 +1,4 @@
-[gd_scene load_steps=28 format=3]
+[gd_scene load_steps=29 format=3]
 
 [ext_resource type="Script" path="res://scripts/levels/crossroads_scene.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/levels/exploration_player.gd" id="2"]
@@ -26,6 +26,8 @@
 [ext_resource type="Script" path="res://scripts/levels/crossroads_expedition.gd" id="18"]
 
 [ext_resource type="Shader" path="res://assets/shaders/crossroads_visible_sky.gdshader" id="19"]
+
+[ext_resource type="Script" path="res://scripts/levels/crossroads_vehicles.gd" id="20"]
 
 [sub_resource type="ShaderMaterial" id="VisibleSkyMaterial"]
 shader = ExtResource("19")
@@ -191,6 +193,9 @@ script = ExtResource("16")
 
 [node name="VillageDestinations" type="Node3D" parent="."]
 script = ExtResource("17")
+
+[node name="CivilianVehicles" type="Node3D" parent="."]
+script = ExtResource("20")
 
 [node name="EnvironmentalAudio" type="Node3D" parent="."]
 script = ExtResource("14")

@@ -1,0 +1,254 @@
+@tool
+extends Node3D
+## Parked civilian vehicles. Original procedural geometry, no driving/loot.
+const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
+const SITES := [
+    {"name":"SouthParkedSaloon","offset":-10.6,"z":166.0,"kind":"saloon","yaw":0.06,"paint":Color(0.44,0.48,0.43)},
+    {"name":"GardenHatchback","offset":10.7,"z":111.0,"kind":"hatch","yaw":3.06,"paint":Color(0.48,0.31,0.24)},
+    {"name":"RepairRoadSaloon","offset":-10.9,"z":51.0,"kind":"saloon","yaw":-0.08,"paint":Color(0.34,0.43,0.51)},
+    {"name":"OrchardHatchback","offset":10.8,"z":-61.0,"kind":"hatch","yaw":3.19,"paint":Color(0.63,0.60,0.45)},
+    {"name":"NorthernDeliveryVan","offset":10.7,"z":-135.0,"kind":"van","yaw":0.04,"paint":Color(0.66,0.65,0.59)},
+    {"name":"FarmTractor","offset":-78.0,"z":105.0,"kind":"tractor","yaw":0.28,"paint":Color(0.36,0.44,0.30)}
+]
+var land = PROFILE.new()
+var vehicles := 0
+var wheels := 0
+var farm_machines := 0
+var rubber: StandardMaterial3D
+var metal: StandardMaterial3D
+var glass: StandardMaterial3D
+var black: StandardMaterial3D
+var lamp: StandardMaterial3D
+var red: StandardMaterial3D
+var amber: StandardMaterial3D
+var cache: Dictionary = {}
+
+static func site_position(profile,site: Dictionary) -> Vector2:
+    var z: float = site["z"]
+    var x: float = site["offset"] if site["kind"]=="tractor" else profile.main_road_x(z)+float(site["offset"])
+    return Vector2(x,z)
+
+static func blocks_planting(profile,at: Vector2,margin: float=0.0) -> bool:
+    for site in SITES:
+        var center := site_position(profile,site)
+        var offset := at-center
+        var yaw: float = site["yaw"]
+        var local := Vector2(cos(yaw)*offset.x-sin(yaw)*offset.y,sin(yaw)*offset.x+cos(yaw)*offset.y)
+        var half := Vector2(1.25,2.65) if site["kind"]!="tractor" else Vector2(1.55,2.2)
+        if absf(local.x)<half.x+margin and absf(local.y)<half.y+margin:
+            return true
+    return false
+
+func _ready() -> void:
+    if Engine.is_editor_hint() and DisplayServer.get_name()=="headless":
+        return
+    call_deferred("_build")
+
+func _mat(color: Color,roughness: float=0.85,metallic: float=0.0) -> StandardMaterial3D:
+    var material := StandardMaterial3D.new()
+    material.albedo_color = color
+    material.roughness = roughness
+    material.metallic = metallic
+    material.metallic_specular = 0.18
+    return material
+
+func _mesh(root: Node3D,label: String,mesh: Mesh,mat: Material,at: Vector3=Vector3.ZERO) -> MeshInstance3D:
+    var visual := MeshInstance3D.new()
+    visual.name = label
+    visual.mesh = mesh
+    visual.material_override = mat
+    visual.position = at
+    root.add_child(visual)
+    return visual
+
+func _box(root: Node3D,label: String,at: Vector3,size: Vector3,mat: Material) -> MeshInstance3D:
+    var key := str(size)
+    if not cache.has(key):
+        var box := BoxMesh.new()
+        box.size = size
+        cache[key] = box
+    return _mesh(root,label,cache[key] as Mesh,mat,at)
+
+func _tube(root: Node3D,label: String,a: Vector3,b: Vector3,radius: float,mat: Material,segments: int=16) -> void:
+    var cylinder := CylinderMesh.new()
+    cylinder.height = a.distance_to(b)
+    cylinder.top_radius = radius
+    cylinder.bottom_radius = radius
+    cylinder.radial_segments = segments
+    cylinder.rings = 1
+    var visual := _mesh(root,label,cylinder,mat,(a+b)*0.5)
+    visual.basis = Basis(Quaternion(Vector3.UP,(b-a).normalized()))
+
+func _face(st: SurfaceTool,points: Array,normal: Vector3) -> void:
+    for index in [0,1,2,0,2,3]:
+        var p: Vector3 = points[index]
+        st.set_normal(normal)
+        st.set_uv(Vector2(p.x+p.z,p.y))
+        st.add_vertex(p)
+
+func _shell(root: Node3D,label: String,sections: Array,mat: Material) -> void:
+    var st := SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    st.set_material(mat)
+    var rings: Array = []
+    for section in sections:
+        var z: float = section[0]
+        var w: float = section[1]
+        var low: float = section[2]
+        var high: float = section[3]
+        var bevel: float = section[4]
+        rings.append([Vector3(-w+bevel,low,z),Vector3(w-bevel,low,z),Vector3(w,low+bevel,z),Vector3(w,high-bevel,z),Vector3(w-bevel,high,z),Vector3(-w+bevel,high,z),Vector3(-w,high-bevel,z),Vector3(-w,low+bevel,z)])
+    var normals: Array[Vector3] = [Vector3.DOWN,Vector3(1,-1,0).normalized(),Vector3.RIGHT,Vector3(1,1,0).normalized(),Vector3.UP,Vector3(-1,1,0).normalized(),Vector3.LEFT,Vector3(-1,-1,0).normalized()]
+    for i in range(rings.size()-1):
+        for j in range(8):
+            var k := (j+1)%8
+            _face(st,[rings[i][j],rings[i+1][j],rings[i+1][k],rings[i][k]],normals[j])
+    for index in [0,rings.size()-1]:
+        var ring: Array = rings[index]
+        var center: Vector3 = (ring[0]+ring[4])*0.5
+        for j in range(8):
+            for point in [center,ring[j],ring[(j+1)%8]]:
+                st.set_normal(Vector3.BACK if index!=0 else Vector3.FORWARD)
+                st.add_vertex(point)
+    _mesh(root,label,st.commit(),mat)
+
+func _wheel(root: Node3D,at: Vector3,radius: float,width: float,tractor: bool=false) -> void:
+    var tire := CylinderMesh.new()
+    tire.height = width
+    tire.top_radius = radius
+    tire.bottom_radius = radius
+    tire.radial_segments = 24
+    tire.rings = 1
+    var visual := _mesh(root,"Tyre",tire,rubber,at)
+    visual.rotation.z = PI*0.5
+    var s := signf(at.x)
+    var face := at+Vector3.RIGHT*s*(width*0.5+0.008)
+    _tube(root,"SteelWheel",face,face+Vector3.RIGHT*s*0.025,radius*0.63,metal,24)
+    _tube(root,"Hub",face+Vector3.RIGHT*s*0.026,face+Vector3.RIGHT*s*0.07,radius*0.26,black,12)
+    for i in range(5):
+        var a := float(i)*TAU/5.0
+        var p := face+Vector3(0,cos(a)*radius*0.38,sin(a)*radius*0.38)
+        _tube(root,"Lug",p,p+Vector3.RIGHT*s*0.04,radius*0.07,black,6)
+    if tractor:
+        for i in range(16):
+            var angle := float(i)*TAU/16.0
+            var at_tread := at+Vector3(0,cos(angle)*(radius-0.012),sin(angle)*(radius-0.012))
+            var lug := _box(root,"FieldTread",at_tread,Vector3(width*1.02,0.072,radius*0.27),rubber)
+            lug.rotation.x = angle
+            lug.rotation.y = 0.28 if i%2==0 else -0.28
+    wheels += 1
+
+func _solid(root: Node3D,size: Vector3) -> void:
+    var body := StaticBody3D.new()
+    body.name = "VehicleCollision"
+    body.collision_layer = 1
+    body.collision_mask = 0
+    root.add_child(body)
+    var hit := CollisionShape3D.new()
+    var shape := BoxShape3D.new()
+    shape.size = size
+    hit.shape = shape
+    hit.position.y = size.y*0.5
+    body.add_child(hit)
+
+func _car(root: Node3D,kind: String,paint: StandardMaterial3D) -> void:
+    var van := kind=="van"
+    var hatch := kind=="hatch"
+    var length := 4.7 if van else (3.85 if hatch else 4.45)
+    var half := length*0.5
+    var w := 0.93 if van else 0.84
+    var roof := 2.13 if van else 1.48
+    var belt := 1.10 if van else 1.03
+    var axle := half-0.75
+    for z in [-axle,axle]:
+        for side in [-1.0,1.0]:
+            _wheel(root,Vector3(float(side)*(w-0.10),0.35,float(z)),0.35,0.20)
+    _shell(root,"PressedLowerBody",[[-half,w-0.13,0.43,belt-0.10,0.08],[-half+0.18,w,0.39,belt,0.09],[-0.64,w,0.38,belt+0.025,0.09],[0.85,w,0.38,belt,0.08],[half-0.22,w-0.045,0.43,belt-0.12,0.08],[half,w-0.12,0.48,belt-0.19,0.07]],paint)
+    var rear := -half+0.20 if hatch or van else -1.15
+    var roof_rear := rear+0.18 if hatch or van else rear+0.40
+    var front := 0.94
+    var roof_front := 0.53 if not van else 0.72
+    var u := w-0.15
+    var lower_y := belt-0.015
+    # Continuous dark glazing with actual pitched windshield and rear glass.
+    # Opaque tinted glazing avoids costly transparency and an unfinished cab.
+    _shell(root,"CabinGlazing",[[rear,w-0.08,lower_y,lower_y+0.10,0.035],[roof_rear,u,lower_y,roof-0.045,0.035],[roof_front,u,lower_y,roof-0.045,0.035],[front,w-0.08,lower_y,lower_y+0.10,0.035]],glass)
+    _shell(root,"PressedRoof",[[roof_rear-0.07,u-0.03,roof-0.09,roof-0.015,0.025],[roof_rear,u+0.035,roof-0.075,roof,0.025],[roof_front,u+0.035,roof-0.075,roof,0.025],[roof_front+0.07,u-0.04,roof-0.09,roof-0.015,0.025]],paint)
+    for side in [-1.0,1.0]:
+        var s := float(side)
+        for pair in [[Vector3(s*(w-0.08),belt,rear),Vector3(s*u,roof-0.055,roof_rear)],[Vector3(s*(w-0.08),belt,front),Vector3(s*u,roof-0.055,roof_front)],[Vector3(s*(w-0.08),belt,-0.15),Vector3(s*u,roof-0.055,-0.15)]]:
+            _tube(root,"WindowPillar",pair[0],pair[1],0.034,paint,8)
+        for z in [-0.70,0.38]:
+            _box(root,"DoorPull",Vector3(s*(w+0.006),belt-0.15,float(z)),Vector3(0.035,0.032,0.15),metal)
+            _box(root,"DoorSeam",Vector3(s*(w+0.004),0.72,float(z)-0.37),Vector3(0.009,0.48,0.012),black)
+        _box(root,"RubbingStrip",Vector3(s*(w+0.012),0.64,0),Vector3(0.04,0.06,length*0.58),black)
+        _tube(root,"MirrorArm",Vector3(s*(w-0.04),belt+0.08,0.82),Vector3(s*(w+0.16),belt+0.12,0.82),0.014,metal,8)
+        _box(root,"MirrorHousing",Vector3(s*(w+0.16),belt+0.15,0.82),Vector3(0.11,0.11,0.16),black)
+        _box(root,"Headlamp",Vector3(s*(w-0.29),belt-0.29,half+0.012),Vector3(0.28,0.14,0.045),lamp)
+        _box(root,"RearLens",Vector3(s*(w-0.17),belt-0.16,-half-0.012),Vector3(0.21,0.13,0.045),red)
+        _box(root,"Indicator",Vector3(s*(w-0.14),belt-0.34,half+0.018),Vector3(0.11,0.08,0.04),amber)
+    _box(root,"RadiatorGrille",Vector3(0,belt-0.29,half+0.018),Vector3(0.56,0.15,0.035),black)
+    for i in range(6):
+        _box(root,"GrilleSlat",Vector3(-0.225+float(i)*0.09,belt-0.29,half+0.04),Vector3(0.035,0.13,0.016),metal)
+    for end in [-1.0,1.0]:
+        _box(root,"Bumper",Vector3(0,0.51,float(end)*(half+0.07)),Vector3(w*1.88,0.13,0.18),black)
+        _box(root,"RegistrationPlate",Vector3(0,0.69,float(end)*(half+0.025)),Vector3(0.38,0.105,0.018),lamp)
+    _solid(root,Vector3(w*2.0+0.20,roof,length+0.24))
+
+func _tractor(root: Node3D,paint: StandardMaterial3D) -> void:
+    for side in [-1.0,1.0]:
+        var s := float(side)
+        _wheel(root,Vector3(s*1.02,0.74,-0.85),0.74,0.43,true)
+        _wheel(root,Vector3(s*0.72,0.39,1.20),0.39,0.25,true)
+        _box(root,"RearMudguard",Vector3(s*0.98,1.54,-0.85),Vector3(0.50,0.10,1.20),paint)
+        _box(root,"FootPlate",Vector3(s*0.56,0.63,-0.25),Vector3(0.50,0.07,0.65),metal)
+    _box(root,"EngineChassis",Vector3(0,0.52,0.18),Vector3(0.87,0.20,3.2),metal)
+    _shell(root,"EngineBonnet",[[0.0,0.42,0.71,1.35,0.07],[1.48,0.43,0.72,1.32,0.07],[1.65,0.37,0.78,1.27,0.07]],paint)
+    for i in range(10):
+        _box(root,"RadiatorFin",Vector3(-0.30+float(i)*0.066,1.04,1.665),Vector3(0.035,0.36,0.023),black)
+    _tube(root,"Exhaust",Vector3(0.37,1.17,0.81),Vector3(0.37,2.05,0.81),0.048,metal)
+    _box(root,"SeatCushion",Vector3(0,1.02,-0.87),Vector3(0.46,0.10,0.45),black)
+    _box(root,"SeatBack",Vector3(0,1.25,-1.08),Vector3(0.43,0.38,0.08),black)
+    _tube(root,"SteeringColumn",Vector3(0,0.88,0.20),Vector3(0,1.49,-0.18),0.035,metal)
+    var ring := TorusMesh.new()
+    ring.inner_radius = 0.17
+    ring.outer_radius = 0.205
+    ring.rings = 24
+    ring.ring_segments = 8
+    var steering := _mesh(root,"SteeringWheel",ring,black,Vector3(0,1.49,-0.18))
+    steering.rotation.x = -0.42
+    for x in [-0.59,0.59]:
+        _tube(root,"CanopySupport",Vector3(x,0.75,-1.10),Vector3(x,2.43,-1.10),0.045,metal)
+        _tube(root,"CanopySupport",Vector3(x,0.80,0.0),Vector3(x,2.43,0.0),0.045,metal)
+        _box(root,"WorkLamp",Vector3(x,1.22,1.49),Vector3(0.20,0.17,0.11),lamp)
+    _box(root,"Canopy",Vector3(0,2.47,-0.54),Vector3(1.48,0.12,1.65),paint)
+    _solid(root,Vector3(2.50,2.55,3.55))
+    farm_machines += 1
+
+func _build() -> void:
+    if get_child_count()>0:
+        return
+    rubber = _mat(Color(0.105,0.11,0.104),0.99)
+    metal = _mat(Color(0.38,0.39,0.35),0.76,0.25)
+    glass = _mat(Color(0.18,0.25,0.26),0.40)
+    black = _mat(Color(0.13,0.15,0.14),0.93)
+    lamp = _mat(Color(0.72,0.71,0.63),0.52)
+    red = _mat(Color(0.38,0.09,0.055),0.62)
+    amber = _mat(Color(0.60,0.36,0.11),0.63)
+    glass.cull_mode = BaseMaterial3D.CULL_DISABLED
+    for site in SITES:
+        var at := site_position(land,site)
+        var vehicle := Node3D.new()
+        vehicle.name = str(site["name"])
+        vehicle.set_meta("vehicle_kind",str(site["kind"]))
+        vehicle.position = Vector3(at.x,land.surface_height_at(at.x,at.y)+0.012,at.y)
+        vehicle.rotation.y = float(site["yaw"])
+        add_child(vehicle)
+        var paint := _mat(site["paint"],0.77,0.12)
+        paint.cull_mode = BaseMaterial3D.CULL_DISABLED
+        if site["kind"]=="tractor":
+            _tractor(vehicle,paint)
+        else:
+            _car(vehicle,str(site["kind"]),paint)
+        vehicles += 1
+    print("CROSSROADS_VEHICLES: vehicles=",vehicles," wheels=",wheels," farm=",farm_machines)

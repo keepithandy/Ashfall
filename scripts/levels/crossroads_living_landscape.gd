@@ -3,6 +3,7 @@ extends Node3D
 ## Crossroads-only vegetation and cultivated homestead detail.
 ## Geometry is deterministic, shared, and grouped into local culling cells.
 ## No billboard cards, no collision on soft vegetation, no edits to source prefabs.
+const VEHICLES = preload("res://scripts/levels/crossroads_vehicles.gd")
 const LIVING_TREES = preload("res://scripts/levels/crossroads_living_trees.gd")
 const STYLE = preload("res://scripts/levels/crossroads_vegetation_style.gd")
 const FERN = preload("res://scenes/nature/fern_clump.tscn")
@@ -75,6 +76,8 @@ func _wood_site(site: Dictionary) -> bool:
     return str(site["garden"]) in ["firewood","workyard","stacked-wood","equipment"]
 
 func _grass_clear(at: Vector2) -> bool:
+    if VEHICLES.blocks_planting(land,at,0.15):
+        return false
     if DESTINATIONS.blocks_planting(at):
         return false
     if SERVICES.blocks_planting(land,at):

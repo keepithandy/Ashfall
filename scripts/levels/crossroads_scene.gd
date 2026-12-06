@@ -1,6 +1,7 @@
 @tool
 extends Node3D
 ## Scene composition only: existing assets, terrain-matched routes and seeded vegetation.
+const VEHICLES = preload("res://scripts/levels/crossroads_vehicles.gd")
 const LIVING_TREES = preload("res://scripts/levels/crossroads_living_trees.gd")
 const VEGETATION_STYLE = preload("res://scripts/levels/crossroads_vegetation_style.gd")
 const DESTINATIONS = preload("res://scripts/levels/crossroads_destinations.gd")
@@ -153,6 +154,8 @@ func _side(points: Array[Vector2], i: int) -> Vector2:
     return right if joined.is_zero_approx() else joined * minf(1.3, 1.0 / maxf(0.7, joined.dot(right)))
 
 func _clear(x: float, z: float, margin: float) -> bool:
+    if VEHICLES.blocks_planting(land,Vector2(x,z),margin):
+        return false
     if DESTINATIONS.blocks_planting(Vector2(x,z),margin):
         return false
     if SERVICES.blocks_planting(land,Vector2(x,z)):

@@ -70,6 +70,9 @@ func _run() -> void:
     require(int(interiors.get("electrical_fixtures"))==36,"Expected 36 residential electrical fixtures")
     var cabinets: Dictionary = interiors.get("operable_cabinets")
     require(cabinets.size()==12,"Expected 12 operable residential cabinets")
+    require(int(interiors.get("porch_lights"))==3 and int(interiors.get("abandoned_rooms"))==12,"Missing nighttime residential dressing")
+    for residential_id in EXPEDITION_SITES.RESIDENTIAL_KINDS:
+        require(cabinets.has(residential_id),"Residential loot furniture missing: "+str(residential_id))
     var cabinet := cabinets.get("cabinet_SouthWhiteYard") as StaticBody3D
     if cabinet!=null:
         var response: String = interiors.call("toggle_cabinet","cabinet_SouthWhiteYard")
@@ -506,6 +509,21 @@ func _inspect_expedition(level: Node3D,player: CharacterBody3D) -> void:
         if not str(controller.get("open_view")).is_empty():
             controller.call("_close")
     require(ledger.searched.size()==6,"Not all six cases are reachable")
+    # Exercise one actual drawer interaction with the same ray and modal path.
+    var drawers: Dictionary = level.get_node("InteriorFinishing").get("operable_cabinets")
+    var residential := drawers.get("cabinet_SouthWhiteYard") as StaticBody3D
+    if residential!=null:
+        var stand := residential.to_global(Vector3(0,0.03,1.10))
+        var target := residential.to_global(Vector3(0,1.16,0.26))
+        await _aim_expedition(player,stand,target)
+        if await _request_expedition(controller,"cabinet_SouthWhiteYard"):
+            require(str(controller.get("open_view"))=="source" and ledger.searched.has("cabinet_SouthWhiteYard"),"Residential search did not open")
+            var before: Dictionary = ledger.remaining["cabinet_SouthWhiteYard"].duplicate(true)
+            controller.call("_close")
+            await _settle(2)
+            if await _request_expedition(controller,"cabinet_SouthWhiteYard"):
+                require(ledger.remaining["cabinet_SouthWhiteYard"]==before,"Physical drawer reopened with different stock")
+                controller.call("_close")
     require(ledger.weight_g()==1350 and ledger.objective_carried(),"Expected 1.35 kg with records and one food tin")
     await _settle(2)
     require(is_equal_approx(float(player.get("mobility_scale")),1.0-0.18*1350.0/8000.0),"Carried weight did not change actual player mobility")

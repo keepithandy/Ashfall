@@ -135,6 +135,21 @@ func _run() -> void:
             check(not live_a.begin_live(98765) and live_a.remaining==after,"Active run regenerated stock")
             check(live_a.discard(str(id)),"Generated item cannot be discarded")
     check(found,"No contextual loot in live seed fixture")
+    check(SITES.RESIDENTIAL_KINDS.size()==12,"Residential loot source count changed")
+    for source in SITES.RESIDENTIAL_KINDS:
+        check(live_b.remaining.has(source),"Missing residential stock "+str(source))
+        var stock: Dictionary = live_b.remaining[source]
+        var expected := LOOT.generate(73939,str(source),str(SITES.RESIDENTIAL_KINDS[source]),STATE.ITEMS)
+        check(stock==expected,"Residential generation mismatch")
+        check(live_b.inspect(source),"Cannot search residential drawer")
+        for id in stock.keys():
+            var count := int(stock[id])
+            check(live_b.take(source,str(id)),"Residential transfer failed")
+            check(live_b.inspect(source) and int(stock.get(id,0))==count-1,"Residential drawer refilled on inspect")
+            check(live_b.discard(str(id)),"Residential discard failed")
+    check(live_b.abandon() and live_b.begin_live(147878),"Residential repeat run failed")
+    for source in SITES.RESIDENTIAL_KINDS:
+        check(live_b.remaining[source]==LOOT.generate(147878,str(source),str(SITES.RESIDENTIAL_KINDS[source]),STATE.ITEMS),"Residential next run used stale contents")
     variant_a = null
     variant_b = null
     print("ASHFALL_EXPEDITION_LEDGER: ",checks-failures.size(),"/",checks," passed; stock=",units," mass_g=",grams," capacity_g=",STATE.CAPACITY_G)

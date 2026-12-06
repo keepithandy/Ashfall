@@ -2,6 +2,7 @@ extends RefCounted
 ## Single-expedition ledger. Integer grams avoid float boundary errors.
 ## The progression ledger settles recovery separately before this run closes.
 const LOOT = preload("res://scripts/levels/crossroads_loot.gd")
+const SITES = preload("res://scripts/levels/crossroads_expedition_sites.gd")
 const CAPACITY_G := 8000
 const OBJECTIVE := "service_records"
 const ITEMS := {
@@ -158,6 +159,8 @@ func begin_live(expedition_seed: int, first_run: bool = false) -> bool:
         var stock: Dictionary = remaining[source]
         for id in extra:
             stock[id] = int(extra[id])
+    for source in SITES.RESIDENTIAL_KINDS:
+        remaining[source] = LOOT.generate(expedition_seed,str(source),str(SITES.RESIDENTIAL_KINDS[source]),ITEMS)
     return true
 
 func weight_g() -> int:

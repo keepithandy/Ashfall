@@ -118,6 +118,10 @@ func _run() -> void:
         push_error("Residential identity generation incomplete")
         quit(1)
         return
+    if int(interiors.get("porch_lights"))!=3 or int(interiors.get("abandoned_rooms"))!=12:
+        push_error("Night residential dressing incomplete")
+        quit(1)
+        return
     var services := current_scene.get_node_or_null("VillageInfrastructure")
     if services==null:
         push_error("Village services node missing")

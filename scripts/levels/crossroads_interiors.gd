@@ -23,6 +23,8 @@ var details = DETAILS.new()
 var furniture_materials: Dictionary = {}
 var softened_surfaces := 0
 var bed_textiles := 0
+var porch_lights := 0
+var abandoned_rooms := 0
 
 func _ready() -> void:
     call_deferred("_finish_all")
@@ -82,6 +84,10 @@ func _finish(home: Node3D,site: Dictionary) -> void:
     chairs += int(receipt["chairs"])
     cooking_ranges += int(receipt["ranges"])
     curtained_windows += int(receipt["curtains"])
+    abandoned_rooms += int(receipt.get("abandoned",0))
+    if str(home.name) in ["SouthWhiteYard","GreenWellsYard","BluePorchNorth"]:
+        _porch_lamp(root,entry_x,depth*0.5,floor_y)
+        porch_lights += 1
     if str(home.name)==BENCHMARK.NAME:
         BENCHMARK.new().build(home,land)
     houses_finished += 1
@@ -298,7 +304,35 @@ func toggle_cabinet(id: String) -> String:
     drawer.position.z = 0.23 if not opened else 0.0
     extension.set_deferred("disabled",opened)
     body.set_meta("drawer_open",not opened)
-    return "Drawer closed." if opened else "Drawer open. No recoverable contents."
+    return "Drawer closed." if opened else "Drawer open."
+
+func _porch_lamp(root: Node3D,entry_x: float,front: float,floor_y: float) -> void:
+    # Only three occupied-looking pools of light; the other homes stay dark.
+    # Downward, short-range fixture outside the wall, away from the doorway.
+    var lamp := Node3D.new()
+    lamp.name = "NightPorchLamp"
+    lamp.position = Vector3(entry_x+0.92,floor_y+2.18,front+0.14)
+    root.add_child(lamp)
+    var housing := IRON.duplicate() as StandardMaterial3D
+    housing.albedo_color = Color(0.28,0.26,0.23)
+    var lens := StandardMaterial3D.new()
+    lens.albedo_color = Color(0.68,0.48,0.28)
+    lens.emission_enabled = true
+    lens.emission = Color(0.85,0.56,0.30)
+    lens.emission_energy_multiplier = 0.6
+    _box(lamp,"WallPlate",Vector3(0,0,-0.05),Vector3(0.14,0.20,0.07),housing)
+    _box(lamp,"RainHood",Vector3(0,0.08,0.04),Vector3(0.23,0.05,0.24),housing)
+    _box(lamp,"FrostedLens",Vector3(0,0,0.04),Vector3(0.16,0.11,0.16),lens)
+    var light := SpotLight3D.new()
+    light.name = "PorchPool"
+    light.position = Vector3(0,-0.07,0.11)
+    light.rotation_degrees = Vector3(-72,180,0)
+    light.light_color = Color(1.0,0.72,0.43)
+    light.light_energy = 0.95
+    light.spot_range = 4.4
+    light.spot_angle = 48.0
+    light.shadow_enabled = true
+    lamp.add_child(light)
 
 func _electrical_details(root: Node3D,kind: String,size: Vector2,floor_y: float,entry_x: float) -> void:
     var cream := StandardMaterial3D.new()

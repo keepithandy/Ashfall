@@ -102,6 +102,7 @@ func _run() -> void:
     require(int(level.get("route_meshes"))==15,"Expected three roads and twelve approaches")
     require(int(level.get("shoulder_meshes"))==2,"Expected both road shoulders")
     require(int(level.get("pedestrian_meshes"))==2,"Expected both terrain-following sidewalks")
+    require(int(level.get("sidewalk_joint_meshes"))==2 and int(level.get("crown_variants_used"))==4,"Missing sidewalk slab detail or alternate tree crowns")
     for sidewalk_name in ["WestSidewalk","EastSidewalk"]:
         var sidewalk := level.get_node_or_null("Roads/"+sidewalk_name) as MeshInstance3D
         require(sidewalk!=null and sidewalk.get_child_count()>0 and sidewalk.get_child(0) is StaticBody3D,"Missing sidewalk collision: "+sidewalk_name)
@@ -796,6 +797,7 @@ func _check_living_landscape(level: Node3D) -> void:
     require(crowns==pine+broadleaf,"Missing living crown geometry")
     var living := level.get_node("LivingLandscape")
     require(int(living.get("grass_placements"))>3500,"Insufficient meadow coverage")
+    require(int(living.get("verge_growth_attempts"))==1600 and int(living.get("verge_growth_placements"))>=400,"Neglected verge coverage missing")
     require(int(living.get("understory_count"))>400 and int(living.get("understory_batches"))>8,"Understory generation insufficient")
     for key in ["wildflower_patches","fern_patches","mushroom_patches","reed_patches","moss_stone_patches"]:
         require(int(living.get(key))>5,"Missing habitat detail: "+key)
@@ -804,6 +806,7 @@ func _check_living_landscape(level: Node3D) -> void:
 func _check_everyday_world(level: Node3D) -> void:
     var group := level.get_node("CivilianVehicles")
     require(int(group.get("vehicles"))==6 and int(group.get("wheels"))==24 and int(group.get("farm_machines"))==1,"Civilian vehicle collection incomplete")
+    require(int(group.get("weathered_vehicles"))==6 and int(group.get("windshield_wipers"))==10,"Vehicle weathering or wiper geometry incomplete")
     for node in group.get_children():
         var vehicle := node as Node3D
         require(vehicle!=null and vehicle.has_meta("vehicle_kind"),"Vehicle metadata missing")

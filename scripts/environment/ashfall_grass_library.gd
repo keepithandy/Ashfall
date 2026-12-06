@@ -18,7 +18,7 @@ static func build(variant: int=1,far: bool=false) -> ArrayMesh:
     var st := SurfaceTool.new()
     st.begin(Mesh.PRIMITIVE_TRIANGLES)
     st.set_material(MATERIAL)
-    var heights := [Vector2(0.075,0.20),Vector2(0.13,0.34),Vector2(0.21,0.46),Vector2(0.19,0.41)]
+    var heights := [Vector2(0.055,0.19),Vector2(0.105,0.36),Vector2(0.18,0.49),Vector2(0.15,0.43)]
     var counts := [54,60,48,45]
     var extent := 0.37 if variant==0 else 0.32
     var count: int = counts[variant]/3 if far else counts[variant]
@@ -27,14 +27,14 @@ static func build(variant: int=1,far: bool=false) -> ArrayMesh:
         var angle := float(i)*2.399963+random.randf_range(-0.3,0.3)
         var outward := Vector3(cos(angle),0,sin(angle))
         var across := Vector3(-outward.z,0,outward.x)
-        var center := outward*sqrt(random.randf())*extent
+        var center := outward*sqrt(random.randf())*extent*(0.72+0.28*sin(angle*2.0+float(variant)))
         var h := random.randf_range(height_range.x,height_range.y)
         # Width is the full blade width, not a 3-5 cm ribbon.
         var w := random.randf_range(0.0035,0.0090)*(1.3 if far else 1.0)
         var bend := h*random.randf_range(0.24,0.70)
-        var tint := Color(0.18,0.22,0.105).lerp(Color(0.28,0.31,0.16),random.randf())
-        if i%13==0:
-            tint = Color(0.32,0.29,0.16)
+        var tint := Color(0.18,0.20,0.12).lerp(Color(0.29,0.30,0.19),random.randf())
+        if i%9==0:
+            tint = Color(0.34,0.30,0.19)
         var previous: Array[Vector3] = [center-across*w*0.5,center+across*w*0.5]
         var prev_t := 0.0
         for j in range(1,4):

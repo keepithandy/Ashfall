@@ -126,11 +126,32 @@ func _wall_age(home: Node3D,root: Node3D) -> int:
     st.begin(Mesh.PRIMITIVE_TRIANGLES)
     st.set_material(stain)
     var faces := 0
+    var built := home.get_node_or_null("BuiltHouse")
+    if built!=null:
+        # Imported modular GLB visuals have ArrayMesh, not BoxMesh. Their
+        # authored wall colliders provide the exact face extents instead.
+        for child in built.find_children("*","CollisionShape3D",true,false):
+            var hit := child as CollisionShape3D
+            if hit==null or not hit.shape is BoxShape3D:
+                continue
+            var size := (hit.shape as BoxShape3D).size
+            if size.y<0.45 or minf(size.x,size.z)>0.55 or maxf(size.x,size.z)<0.55:
+                continue
+            var relative := home.global_transform.affine_inverse()*hit.global_transform
+            if absf(relative.basis.y.normalized().dot(Vector3.UP))<0.97:
+                continue
+            var up := Vector3.UP*(size.y*0.5-0.009)
+            var across := Vector3.RIGHT*(size.x*0.5-0.009) if size.z<size.x else Vector3.BACK*(size.z*0.5-0.009)
+            var axis := Vector3.BACK if size.z<size.x else Vector3.RIGHT
+            var extent := minf(size.x,size.z)*0.5+0.008
+            for side in [-1.0,1.0]:
+                _face(st,relative,axis*extent*float(side),across,up,axis*float(side))
+                faces += 1
     for child in home.find_children("*","MeshInstance3D",true,false):
         var visual := child as MeshInstance3D
         if visual==null or not visual.is_visible_in_tree() or not visual.mesh is BoxMesh:
             continue
-        if root.is_ancestor_of(visual) or home.get_node("InteriorFinish").is_ancestor_of(visual):
+        if root.is_ancestor_of(visual) or home.get_node("InteriorFinish").is_ancestor_of(visual) or (built!=null and built.is_ancestor_of(visual)):
             continue
         var mat := visual.get_active_material(0) as StandardMaterial3D
         if mat==null or mat.albedo_texture==null:

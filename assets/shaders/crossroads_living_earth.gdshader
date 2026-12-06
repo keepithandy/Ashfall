@@ -21,9 +21,11 @@ uniform float normal_strength : hint_range(0.0, 2.0) = 0.58;
 uniform float wetness : hint_range(0.0, 1.0) = 0.20;
 
 varying vec3 world_location;
+varying vec3 ground_normal;
 
 void vertex() {
     world_location = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+    ground_normal = normalize(MODEL_NORMAL_MATRIX * NORMAL);
 }
 
 float ground_hash(vec2 p) {
@@ -43,17 +45,36 @@ float ground_noise(vec2 p) {
     );
 }
 
+float road_center(float z) {
+    if (z <= -730.0) { return -3.0; }
+    if (z <= -570.0) { return mix(-3.0,-5.0,clamp((z-(-730.0))/160.0,0.0,1.0)); }
+    if (z <= -390.0) { return mix(-5.0,-4.0,clamp((z-(-570.0))/180.0,0.0,1.0)); }
+    if (z <= -206.0) { return mix(-4.0,-2.0,clamp((z-(-390.0))/184.0,0.0,1.0)); }
+    if (z <= -160.0) { return mix(-2.0,-4.0,clamp((z-(-206.0))/46.0,0.0,1.0)); }
+    if (z <= -108.0) { return mix(-4.0,-1.0,clamp((z-(-160.0))/52.0,0.0,1.0)); }
+    if (z <= -55.0) { return mix(-1.0,2.0,clamp((z-(-108.0))/53.0,0.0,1.0)); }
+    if (z <= 9.0) { return mix(2.0,4.0,clamp((z-(-55.0))/64.0,0.0,1.0)); }
+    if (z <= 67.0) { return mix(4.0,2.0,clamp((z-(9.0))/58.0,0.0,1.0)); }
+    if (z <= 127.0) { return mix(2.0,-3.0,clamp((z-(67.0))/60.0,0.0,1.0)); }
+    if (z <= 206.0) { return mix(-3.0,-2.0,clamp((z-(127.0))/79.0,0.0,1.0)); }
+    if (z <= 380.0) { return mix(-2.0,1.0,clamp((z-(206.0))/174.0,0.0,1.0)); }
+    if (z <= 570.0) { return mix(1.0,-1.0,clamp((z-(380.0))/190.0,0.0,1.0)); }
+    if (z <= 730.0) { return mix(-1.0,3.0,clamp((z-(570.0))/160.0,0.0,1.0)); }
+    return 3.0;
+}
+
 void fragment() {
     vec2 ground = world_location.xz;
     vec2 soil_uv = ground * soil_tile_scale;
     vec2 grit_uv = (ground + vec2(15.7, -11.3)) * grit_tile_scale;
 
-    float broad = ground_noise(ground * 0.035 + vec2(24.3, 7.5));
-    float local = ground_noise(ground * 0.17);
+    vec2 warp = vec2(ground_noise(ground*0.075),ground_noise(ground*0.091+vec2(23.1,8.4)))-vec2(0.5);
+    float broad = ground_noise((ground+warp*4.0) * 0.035 + vec2(24.3, 7.5));
+    float local = ground_noise((ground+warp*1.8) * 0.17);
     float speckle = ground_noise(ground * 0.82 + vec2(9.0, 21.0));
     float patch = clamp(broad * 0.68 + local * 0.32, 0.0, 1.0);
     float vegetation = smoothstep(0.12, 0.53, patch);
-    float roadside_axis = sin(ground.y * 0.015) * 2.8;
+    float roadside_axis = road_center(ground.y);
     float near_road = 1.0 - smoothstep(3.8, 8.5, abs(ground.x - roadside_axis));
     vegetation *= (1.0 - near_road * 0.68);
 
@@ -75,7 +96,11 @@ void fragment() {
     float gritty = clamp(near_road * 0.50 + (1.0 - vegetation) * 0.06, 0.0, 0.72);
     vec3 color = mix(earth, mud, gritty);
     color *= mix(0.88, 1.07, speckle);
-    float damp = wetness * smoothstep(0.55, 0.78, local);
+    float slope = smoothstep(0.015,0.13,1.0-abs(normalize(ground_normal).y));
+    float runnel = smoothstep(0.61,0.86,ground_noise(vec2(ground.x*1.7,ground.y*0.31)+warp));
+    float worn = clamp(near_road*0.38+slope*0.42,0.0,0.70)*runnel;
+    color = mix(color,mud*0.82,worn);
+    float damp = wetness * max(smoothstep(0.55,0.78,local),worn);
     color *= 1.0 - damp * 0.27;
 
     ALBEDO = clamp(color, vec3(0.045), vec3(0.78));

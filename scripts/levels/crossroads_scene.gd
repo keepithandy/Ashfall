@@ -32,6 +32,8 @@ var vegetation_placed := 0
 var route_meshes := 0
 var shoulder_meshes := 0
 var pedestrian_meshes := 0
+var sidewalk_joint_meshes := 0
+var crown_variants_used := 0
 var batches: Dictionary = {}
 
 func _ready() -> void:
@@ -75,6 +77,7 @@ func _material(tint: Color, color_map: Texture2D, normal_map: Texture2D) -> Stan
     var mat := StandardMaterial3D.new()
     mat.albedo_color = tint
     mat.albedo_texture = color_map
+    mat.vertex_color_use_as_albedo = true
     mat.normal_enabled = true
     mat.normal_texture = normal_map
     mat.normal_scale = 0.65
@@ -136,6 +139,10 @@ func _route(label: String, path: Array, width: float, material: Material, offset
             var vd := b + sb * hi
             for point in [va, vc, vb, vb, vc, vd]:
                 var p: Vector2 = point
+                var wear := 0.93+0.055*sin(p.x*0.73+p.y*0.27)+0.025*sin(p.y*1.9-p.x*1.4)
+                var edge := clampf(absf(p.distance_to(a+sa*offset)-p.distance_to(b+sb*offset))*0.1,0.0,0.10)
+                var gray := clampf(wear-edge,0.78,1.0)
+                st.set_color(Color(gray,gray,gray*0.985))
                 st.set_normal(Vector3.UP)
                 st.set_uv(p / 4.0)
                 st.add_vertex(Vector3(p.x, _ground(p.x, p.y) + elevation, p.y))
@@ -148,10 +155,44 @@ func _route(label: String, path: Array, width: float, material: Material, offset
     if pedestrian:
         mesh.create_trimesh_collision()
         pedestrian_meshes += 1
+        _sidewalk_joints(label,points,offset,elevation)
     elif main_route:
         route_meshes += 1
     else:
         shoulder_meshes += 1
+
+func _sidewalk_joints(label: String,points: Array[Vector2],offset: float,elevation: float) -> void:
+    # Subtle slab joints follow the same sampled ground. One mesh per walk,
+    # no new colliders and no raised curb across accessible entrances.
+    var seam := StandardMaterial3D.new()
+    seam.albedo_color = Color(0.19,0.18,0.16)
+    seam.roughness = 1.0
+    seam.cull_mode = BaseMaterial3D.CULL_DISABLED
+    var st := SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    st.set_material(seam)
+    var count := 0
+    for i in range(1,points.size()-1):
+        var p := points[i]
+        if absf(p.y)>185.0 or i%3!=0:
+            continue
+        var normal := _side(points,i)
+        var forward := (points[i+1]-points[i-1]).normalized()
+        var middle := p+normal*offset
+        var half_gap := 0.009+0.005*absf(sin(float(i)*0.77))
+        for corner in [middle-normal*0.495-forward*half_gap,middle-normal*0.495+forward*half_gap,middle+normal*0.495-forward*half_gap,middle+normal*0.495-forward*half_gap,middle-normal*0.495+forward*half_gap,middle+normal*0.495+forward*half_gap]:
+            var at: Vector2 = corner
+            st.set_normal(Vector3.UP)
+            st.add_vertex(Vector3(at.x,_ground(at.x,at.y)+elevation+0.003,at.y))
+        count += 1
+    if count>0:
+        var visual := MeshInstance3D.new()
+        visual.name = label+"SlabJoints"
+        visual.mesh = st.commit()
+        visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        visual.visibility_range_end = 65.0
+        $Roads.add_child(visual)
+        sidewalk_joint_meshes += 1
 
 func _side(points: Array[Vector2], i: int) -> Vector2:
     var a := (points[i] - points[maxi(i - 1, 0)]).normalized()
@@ -166,6 +207,8 @@ func _side(points: Array[Vector2], i: int) -> Vector2:
     return right if joined.is_zero_approx() else joined * minf(1.3, 1.0 / maxf(0.7, joined.dot(right)))
 
 func _clear(x: float, z: float, margin: float) -> bool:
+    if land.distance_to_line(Vector2(x,z),PROFILE.MAIN_ROAD)<5.65+margin:
+        return false
     if EVERYDAY.blocks_planting(Vector2(x,z),margin):
         return false
     if VEHICLES.blocks_planting(land,Vector2(x,z),margin):
@@ -195,6 +238,11 @@ func _build_nature() -> void:
     var broadleaf_crown := LIVING_TREES.crown("broadleaf")
     var pine_distance := LIVING_TREES.crown("pine",true)
     var broadleaf_distance := LIVING_TREES.crown("broadleaf",true)
+    var pine_variant := LIVING_TREES.crown("pine",false,false,1)
+    var broadleaf_variant := LIVING_TREES.crown("broadleaf",false,false,1)
+    var pine_variant_far := LIVING_TREES.crown("pine",true,false,1)
+    var broadleaf_variant_far := LIVING_TREES.crown("broadleaf",true,false,1)
+    crown_variants_used = 4
     for i in range(232):
         var side := -1.0 if i % 2 == 0 else 1.0
         var x := side * rng.randf_range(52.0, 153.0)
@@ -210,7 +258,10 @@ func _build_nature() -> void:
         tree.rotation.y = rng.randf_range(-PI, PI)
         tree.scale = Vector3.ONE * rng.randf_range(0.85, 1.35)
         if not dead:
-            LIVING_TREES.dress_tree(tree,broadleaf_crown if deciduous else pine_crown,broadleaf_distance if deciduous else pine_distance)
+            var alternate := i%5<2
+            var near_mesh := (broadleaf_variant if deciduous else pine_variant) if alternate else (broadleaf_crown if deciduous else pine_crown)
+            var far_mesh := (broadleaf_variant_far if deciduous else pine_variant_far) if alternate else (broadleaf_distance if deciduous else pine_distance)
+            LIVING_TREES.dress_tree(tree,near_mesh,far_mesh)
             if deciduous:
                 living_broadleaf += 1
             else:

@@ -15,6 +15,8 @@ var vehicles := 0
 var wheels := 0
 var farm_machines := 0
 var wheel_arches := 0
+var weathered_vehicles := 0
+var windshield_wipers := 0
 var rubber: StandardMaterial3D
 var metal: StandardMaterial3D
 var glass: StandardMaterial3D
@@ -171,7 +173,10 @@ func _car(root: Node3D,kind: String,paint: StandardMaterial3D) -> void:
     # solid lower shell occupied the tyre volume and hid the upper wheels.
     _shell(root,"PressedUpperBody",[[-half,w-0.13,0.765,belt-0.10,0.025],[-half+0.18,w,0.755,belt,0.025],[-0.64,w,0.755,belt+0.025,0.025],[0.85,w,0.755,belt,0.025],[half-0.22,w-0.045,0.755,belt-0.12,0.025],[half,w-0.12,0.765,belt-0.19,0.025]],paint)
     _box(root,"Underbody",Vector3(0,0.52,0),Vector3((w-0.24)*2.0,0.47,length-0.25),black)
-    _wheel_arch_panels(root,half,w,axle,paint)
+    var road_worn := paint.duplicate() as StandardMaterial3D
+    road_worn.albedo_color = paint.albedo_color.lerp(Color(0.36,0.32,0.26),0.33)
+    road_worn.roughness = 0.93
+    _wheel_arch_panels(root,half,w,axle,road_worn)
     for end in [-1.0,1.0]:
         var z_end := float(end)*half
         _box(root,"LowerEndApron",Vector3(0,0.59,z_end),Vector3((w-0.13)*2.0,0.34,0.045),paint)
@@ -201,6 +206,15 @@ func _car(root: Node3D,kind: String,paint: StandardMaterial3D) -> void:
         _box(root,"Headlamp",Vector3(s*(w-0.29),belt-0.29,half+0.012),Vector3(0.28,0.14,0.045),lamp)
         _box(root,"RearLens",Vector3(s*(w-0.17),belt-0.16,-half-0.012),Vector3(0.21,0.13,0.045),red)
         _box(root,"Indicator",Vector3(s*(w-0.14),belt-0.34,half+0.018),Vector3(0.11,0.08,0.04),amber)
+    # Windshield wiper assemblies follow the actual sloped glass plane.
+    for side in [-1.0,1.0]:
+        var x := float(side)*0.30
+        var pivot := Vector3(x,lower_y+0.105,front+0.013)
+        var tip := Vector3(x+0.12,lerpf(lower_y+0.10,roof-0.045,0.45),lerpf(front,roof_front,0.45)+0.015)
+        _tube(root,"WiperPivot",pivot-Vector3.UP*0.018,pivot+Vector3.UP*0.018,0.021,black,8)
+        _tube(root,"WiperArm",pivot,tip,0.008,metal,8)
+        _tube(root,"WiperBlade",tip-Vector3.RIGHT*0.14,tip+Vector3.RIGHT*0.14,0.010,black,8)
+        windshield_wipers += 1
     _box(root,"RadiatorGrille",Vector3(0,belt-0.29,half+0.018),Vector3(0.56,0.15,0.035),black)
     for i in range(6):
         _box(root,"GrilleSlat",Vector3(-0.225+float(i)*0.09,belt-0.29,half+0.04),Vector3(0.035,0.13,0.016),metal)
@@ -244,10 +258,13 @@ func _build() -> void:
         return
     var noise := FastNoiseLite.new()
     noise.seed = 73105
-    noise.frequency = 0.11
+    noise.frequency = 0.075
+    noise.fractal_octaves = 4
     var ramp := Gradient.new()
-    ramp.set_color(0,Color(0.81,0.79,0.75))
-    ramp.set_color(1,Color(1.0,1.0,0.98))
+    ramp.set_color(0,Color(0.62,0.57,0.49))
+    ramp.set_color(1,Color(0.97,0.95,0.89))
+    ramp.add_point(0.28,Color(0.78,0.75,0.68))
+    ramp.add_point(0.72,Color(0.91,0.89,0.83))
     paint_grain = NoiseTexture2D.new()
     paint_grain.width = 128
     paint_grain.height = 128
@@ -271,7 +288,8 @@ func _build() -> void:
         vehicle.position = Vector3(at.x,land.surface_height_at(at.x,at.y)+0.012,at.y)
         _ground_vehicle(vehicle,at,float(site["yaw"]),str(site["kind"]))
         add_child(vehicle)
-        var paint := _mat(site["paint"],0.77,0.12)
+        var original: Color = site["paint"]
+        var paint := _mat(original.lerp(Color(0.46,0.44,0.39),0.18),0.84,0.08)
         paint.cull_mode = BaseMaterial3D.CULL_DISABLED
         paint.albedo_texture = paint_grain
         paint.uv1_triplanar = true
@@ -280,6 +298,8 @@ func _build() -> void:
             _tractor(vehicle,paint)
         else:
             _car(vehicle,str(site["kind"]),paint)
+        weathered_vehicles += 1
+        vehicle.set_meta("weathered_paint",true)
         vehicles += 1
     print("CROSSROADS_VEHICLES: vehicles=",vehicles," wheels=",wheels," farm=",farm_machines)
 

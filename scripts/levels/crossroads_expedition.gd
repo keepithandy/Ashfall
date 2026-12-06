@@ -1,6 +1,9 @@
 extends Node3D
 ## First-person interaction and expedition controller. The ledger is the only
 ## authority for stock, weight, objective possession, and successful extraction.
+const RULES = preload("res://scripts/levels/crossroads_run_rules.gd")
+const OPTIONS = preload("res://scripts/levels/crossroads_options.gd")
+const CUES = preload("res://scripts/levels/crossroads_field_cues.gd")
 const THREAT = preload("res://scripts/levels/crossroads_threat.gd")
 const THREAT_BRAIN = preload("res://scripts/levels/crossroads_threat_brain.gd")
 const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
@@ -13,6 +16,19 @@ var profile := PROFILE_STORE.new()
 var condition := CONDITION.new()
 var selected_loadout: Dictionary = {}
 var recovery_commits := 0
+var options := OPTIONS.new()
+var cues: CUES
+var selected_tier := 1
+var run_tier := 1
+var distractions := 3
+var distraction_requested := false
+var distraction_wait := 0.0
+var distraction_count := 0
+var previously_winding := false
+var meadow_ranges: Dictionary = {}
+var diagnostic_label: Label
+var diagnostic_elapsed := 0.0
+var failure_reason := ""
 var threat: THREAT
 var threat_enabled := true
 var damage_flash := 0.0
@@ -70,7 +86,12 @@ func _install() -> void:
     threat.name = "RoadPatroller"
     add_child(threat)
     get_node("../EnvironmentalAudio").connect("field_noise",_on_field_noise)
+    cues = CUES.new()
+    cues.name = "FieldCues"
+    add_child(cues)
+    options.load_options(profile.ephemeral or OS.get_environment("ASHFALL_PLAYTEST_PROFILE")=="1")
     _build_interface()
+    _apply_options()
     _refresh_hud()
     print("CROSSROADS_EXPEDITION_READY: sources=",props.spawned," capacity_g=",STATE.CAPACITY_G)
 
@@ -119,6 +140,15 @@ func _build_interface() -> void:
     warning_label.offset_top = 24
     warning_label.offset_bottom = 53
     warning_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    diagnostic_label = _label("",12,Color(0.76,0.83,0.72))
+    screen.add_child(diagnostic_label)
+    diagnostic_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+    diagnostic_label.offset_left = -290
+    diagnostic_label.offset_right = -20
+    diagnostic_label.offset_top = 55
+    diagnostic_label.offset_bottom = 120
+    diagnostic_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+    diagnostic_label.hide()
     status = _label("",16)
     status.position = Vector2(24,56)
     screen.add_child(status)
@@ -194,7 +224,7 @@ func _build_interface() -> void:
     panel.hide()
     var old_controls := get_node_or_null("../Interface/Controls") as Label
     if old_controls!=null:
-        old_controls.text = "WASD  Move    SHIFT  Sprint    C  Crouch    F  Light    E  Interact    TAB  Pack    R  Return / Abandon"
+        old_controls.text = "WASD  Move    SHIFT  Sprint    C  Crouch    F  Light    E  Interact    TAB  Pack    G  Distraction    ESC  Menu"
 
 func _kg(grams: int) -> String:
     return "%.2f kg" % (float(grams)/1000.0)
@@ -216,9 +246,9 @@ func _refresh_hud() -> void:
     status.text = _phase_message()
     warning_label.text = "INJURED   /   BREAK CONTACT" if damage_flash>0.0 else ""
     warning_label.visible = open_view.is_empty()
-    damage_overlay.color.a = minf(0.18,damage_flash*0.18)
+    damage_overlay.color.a = 0.0 if options.reduced_flash else minf(0.18,damage_flash*0.18)
     if ledger.phase==STATE.Phase.ACTIVE:
-        status.text += "\nHEALTH %d  /  WATER %d  /  ENERGY %d" % [ceili(condition.health),ceili(condition.hydration),ceili(condition.energy)]
+        status.text += "\nHEALTH %d  /  WATER %d  /  ENERGY %d  /  STONES %d" % [ceili(condition.health),ceili(condition.hydration),ceili(condition.energy),distractions]
     elif not profile.usable:
         status.text += "\nRecovery save unavailable"
     dot.visible = open_view.is_empty()
@@ -262,10 +292,22 @@ func _input(event: InputEvent) -> void:
         if key==KEY_ESCAPE or key==KEY_TAB or key==KEY_E:
             _close()
         # Suppress movement commands and arrival reset while a modal is open.
-        if key in [KEY_ESCAPE,KEY_TAB,KEY_E,KEY_R,KEY_F,KEY_C,KEY_W,KEY_A,KEY_S,KEY_D,KEY_SHIFT]:
+        if key in [KEY_ESCAPE,KEY_TAB,KEY_E,KEY_R,KEY_G,KEY_F,KEY_C,KEY_W,KEY_A,KEY_S,KEY_D,KEY_SHIFT]:
             get_viewport().set_input_as_handled()
         return
-    if key==KEY_TAB and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
+    if key==KEY_ESCAPE:
+        _open("pause")
+        get_viewport().set_input_as_handled()
+    elif key==KEY_R:
+        if ledger.phase==STATE.Phase.ACTIVE:
+            _open("abandon_confirm")
+        else:
+            player.call("reset_arrival")
+        get_viewport().set_input_as_handled()
+    elif key==KEY_G and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
+        distraction_requested = true
+        get_viewport().set_input_as_handled()
+    elif key==KEY_TAB and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
         _open("pack")
         get_viewport().set_input_as_handled()
     elif key==KEY_E and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
@@ -280,19 +322,34 @@ func _physics_process(delta: float) -> void:
         requested = false
         _interact(focus)
     damage_flash = maxf(0.0,damage_flash-delta*1.8)
+    distraction_wait = maxf(0.0,distraction_wait-delta)
+    _apply_encumbrance()
+    if distraction_requested:
+        distraction_requested = false
+        _throw_distraction()
+    diagnostic_elapsed += delta
+    if diagnostic_elapsed>=0.5:
+        diagnostic_elapsed = 0.0
+        _refresh_diagnostics()
     if ledger.phase==STATE.Phase.ACTIVE and open_view.is_empty():
-        condition.advance(delta,bool(player.get("sprinting")))
+        condition.advance(delta,bool(player.get("sprinting")),RULES.drain_scale(run_tier))
         if threat_enabled and threat.active:
             var harm := threat.tick(delta,player)
+            if threat.brain.attack_pending and not previously_winding:
+                cues.play_at("warning",threat.global_position+Vector3.UP*1.55,-10.0)
+            previously_winding = threat.brain.attack_pending
             if harm>0.0:
-                condition.health = maxf(0.0,condition.health-harm)
+                condition.health = maxf(0.0,condition.health-harm*RULES.damage_scale(run_tier))
+                cues.play_at("injury",player.global_position+Vector3.UP*1.0,-9.0)
                 damage_flash = 1.0
                 threat_hits += 1
                 last_damage_time = condition.elapsed
                 ledger.last_message = "Injured by hostile contact. Break line of sight and use a dressing when safe."
         if condition.health<=0.0:
+            failure_reason = "Fatal hostile contact." if condition.elapsed-last_damage_time<2.0 else "Field condition collapsed."
             player.call("reset_arrival")
-            ledger.last_message = ("Fatal hostile contact. Carried supplies lost." if condition.elapsed-last_damage_time<2.0 else "Field condition collapsed. Carried supplies lost.") if not bool(profile.data["active"]) else profile.message
+            ledger.last_message = (failure_reason+" Carried supplies lost.") if not bool(profile.data["active"]) else profile.message
+            _open("failure")
     if extracting:
         if focus!="field_board" or not open_view.is_empty() or not bool(player.call("field_input_active")) or not ledger.objective_carried():
             extracting = false
@@ -330,8 +387,10 @@ func _interact(id: String) -> void:
         _open("briefing")
     elif source_names.has(id) and ledger.inspect(id):
         var body := props.caches.get(id) as Node3D
-        if body!=null and threat_enabled:
-            threat.hear(body.global_position,THREAT_BRAIN.CASE_HEARING,player)
+        if body!=null:
+            cues.play_at("case",body.global_position,-14.0)
+            if threat_enabled:
+                threat.hear(body.global_position,THREAT_BRAIN.CASE_HEARING,player)
         props.refresh_from_ledger(ledger)
         opened_source = id
         _open("source")
@@ -344,6 +403,8 @@ func _open(view: String) -> void:
     open_view = view
     if threat!=null and threat.foot!=null:
         threat.foot.stop()
+    if cues!=null:
+        cues.silence()
     player.velocity.x = 0.0
     player.velocity.z = 0.0
     player.set("controls_locked",true)
@@ -393,8 +454,10 @@ func _render_panel() -> void:
         _row("Hostile activity reported along the northern road.")
         _row("Crouch to reduce footstep noise; break sight using cover.")
         _row("Extraction: interact here and remain in sight for 3 seconds")
-        _row("R or closing the game forfeits an active run.")
+        _row("R opens abandonment confirmation; closing the game forfeits the run.")
+        _row("G throws a limited stone distraction toward nearby terrain.")
         if ledger.phase!=STATE.Phase.ACTIVE:
+            _row("Difficulty: "+str(RULES.NAMES[selected_tier]),"Change",_cycle_difficulty)
             _row("Stored supplies: "+_kg(profile.mass(profile.data["stash"])),"Loadout",_show_stash,profile.usable)
             _row("Completed: %d   /   Abandoned: %d" % [int(profile.data["completed"]),int(profile.data["abandoned"])])
             if not (profile.data["last_report"] as Dictionary).is_empty():
@@ -405,6 +468,34 @@ func _render_panel() -> void:
                 _row("Selected loadout: "+_kg(profile.mass(selected_loadout)),"Accept",_accept,profile.usable)
         else:
             _row("Assignment already active")
+    elif open_view=="pause":
+        heading.text = "Field menu"
+        description.text = "Simulation is paused while the field menu is open."
+        _row("Resume expedition","Resume",_close)
+        _row("Display, audio and controls","Settings",_show_options)
+        if ledger.phase==STATE.Phase.ACTIVE:
+            _row("Forfeit this expedition","Abandon",_show_abandon)
+        _row("Quit to desktop","Quit",_show_quit)
+    elif open_view=="options":
+        heading.text = "Settings"
+        description.text = "Presentation preferences. Changes apply immediately. Playtest preferences are isolated from the regular profile."
+        _row("Mouse sensitivity: %.2fx" % options.sensitivity,"Change",_cycle_option.bind("sensitivity"))
+        _row("Master volume: %d%%" % roundi(options.volume*100),"Change",_cycle_option.bind("volume"))
+        _row("Field of view: %d degrees" % roundi(options.fov),"Change",_cycle_option.bind("fov"))
+        _row("Meadow render distance: %d%%" % roundi(options.grass_range*100),"Change",_cycle_option.bind("grass"))
+        _row("Reduced injury flash: "+("On" if options.reduced_flash else "Off"),"Toggle",_cycle_option.bind("flash"))
+        _row("Performance overlay: "+("On" if options.telemetry else "Off"),"Toggle",_cycle_option.bind("telemetry"))
+        _row("Return to field menu","Back",_show_pause)
+    elif open_view=="abandon_confirm" or open_view=="quit_confirm":
+        var quitting := open_view=="quit_confirm"
+        heading.text = "Quit Ashfall?" if quitting else "Abandon expedition?"
+        description.text = "An active expedition will be forfeited. Carried supplies are lost; previously secured supplies remain. This action cannot be undone."
+        _row("Cancel","Back",_show_pause)
+        _row("Confirm","Quit" if quitting else "Abandon",_confirm_quit if quitting else _confirm_abandon)
+    elif open_view=="failure":
+        heading.text = "Expedition failed"
+        description.text = failure_reason+" Carried supplies were lost. Previously secured supplies are unchanged."
+        _row("Return to arrival","Continue",_close)
     elif open_view=="stash":
         heading.text = "Recovery stash / loadout"
         description.text = "Stored supplies persist on disk. Select up to 7.10 kg to take on the next expedition; 0.90 kg is reserved for the required records. Selected items leave the stash when you accept the run."
@@ -455,6 +546,7 @@ func _render_panel() -> void:
                     _row("Consume "+str(item["name"]),"Use",_use.bind(str(id)),condition.can_use(str(id)))
         if recovered:
             _row("Required records delivered. Optional supplies saved to stash.")
+            _row("Optional recovery target (3 kg): "+("Met" if RULES.optional_mass(contents,STATE.ITEMS)>=3000 else "Not met"))
             _row("Return to the field board to begin another run.")
         elif ledger.phase==STATE.Phase.ACTIVE and not opened_source.is_empty():
             _row("Return to container","Back",_show_source)
@@ -470,6 +562,13 @@ func _accept() -> void:
         ledger.pack = selected_loadout.duplicate(true)
         selected_loadout.clear()
         condition.reset()
+        run_tier = selected_tier
+        distractions = 3
+        distraction_requested = false
+        distraction_wait = 0.0
+        distraction_count = 0
+        previously_winding = false
+        failure_reason = ""
         damage_flash = 0.0
         last_damage_time = -100.0
         threat_hits = 0
@@ -548,6 +647,7 @@ func _on_arrival_reset() -> void:
         return
     if ledger.abandon():
         threat.stop_patrol()
+        _apply_encumbrance()
         if not profile.abandon_active():
             ledger.last_message = profile.message
         selected_loadout.clear()
@@ -562,3 +662,102 @@ func _on_arrival_reset() -> void:
 func _on_field_noise(at: Vector3,radius: float) -> void:
     if ready_for_play and threat_enabled and ledger.phase==STATE.Phase.ACTIVE and open_view.is_empty():
         threat.hear(at,radius,player)
+
+func _apply_encumbrance() -> void:
+    var grams: int = ledger.weight_g() if ledger.phase==STATE.Phase.ACTIVE else 0
+    player.set("mobility_scale",RULES.mobility(grams))
+    player.set("sprint_cost_scale",RULES.stamina_cost(grams))
+
+func _cycle_difficulty() -> void:
+    if open_view=="briefing" and ledger.phase!=STATE.Phase.ACTIVE:
+        selected_tier = (selected_tier+1)%RULES.NAMES.size()
+        _render_panel()
+
+func _show_pause() -> void:
+    open_view = "pause"
+    _render_panel()
+
+func _show_options() -> void:
+    open_view = "options"
+    _render_panel()
+
+func _show_abandon() -> void:
+    open_view = "abandon_confirm"
+    _render_panel()
+
+func _show_quit() -> void:
+    open_view = "quit_confirm"
+    _render_panel()
+
+func _confirm_abandon() -> void:
+    if open_view!="abandon_confirm":
+        return
+    player.call("reset_arrival")
+    if not open_view.is_empty():
+        _close()
+
+func _confirm_quit() -> void:
+    if open_view!="quit_confirm":
+        return
+    if ledger.phase==STATE.Phase.ACTIVE:
+        player.call("reset_arrival")
+    get_tree().quit()
+
+func _cycle_option(key: String) -> void:
+    if open_view!="options":
+        return
+    match key:
+        "sensitivity": options.sensitivity = 0.5 if options.sensitivity>=1.99 else options.sensitivity+0.25
+        "volume": options.volume = 0.0 if options.volume>=0.99 else minf(1.0,options.volume+0.2)
+        "fov": options.fov = 65.0 if options.fov>=94.9 else minf(95.0,options.fov+5.0)
+        "grass": options.grass_range = 0.5 if options.grass_range>=0.99 else minf(1.0,options.grass_range+0.25)
+        "flash": options.reduced_flash = not options.reduced_flash
+        "telemetry": options.telemetry = not options.telemetry
+    _apply_options()
+    if not options.save_options():
+        ledger.last_message = "Settings applied for this session; settings file could not be saved."
+    _render_panel()
+
+func _apply_options() -> void:
+    player.set("look_scale",options.sensitivity)
+    camera.fov = options.fov
+    AudioServer.set_bus_mute(0,options.volume<=0.0)
+    AudioServer.set_bus_volume_db(0,linear_to_db(maxf(0.001,options.volume)))
+    var meadow := get_node_or_null("../LivingLandscape/MeadowDetail")
+    if meadow!=null:
+        for child in meadow.get_children():
+            var batch := child as MultiMeshInstance3D
+            if batch==null:
+                continue
+            var id := batch.get_instance_id()
+            if not meadow_ranges.has(id):
+                meadow_ranges[id] = batch.visibility_range_end
+            batch.visibility_range_end = float(meadow_ranges[id])*options.grass_range
+    _refresh_diagnostics()
+
+func _refresh_diagnostics() -> void:
+    if diagnostic_label==null:
+        return
+    diagnostic_label.visible = options.telemetry
+    if options.telemetry:
+        diagnostic_label.text = "FPS %d  /  %d draws\nStatic memory %.0f MiB" % [Engine.get_frames_per_second(),int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),Performance.get_monitor(Performance.MEMORY_STATIC)/1048576.0]
+
+func _throw_distraction() -> void:
+    if ledger.phase!=STATE.Phase.ACTIVE or not open_view.is_empty() or distractions<=0 or distraction_wait>0.0:
+        return
+    var origin := camera.global_position
+    var end := origin-camera.global_basis.z*12.0
+    var query := PhysicsRayQueryParameters3D.create(origin,end,1,[player.get_rid(),threat.get_rid()])
+    var hit := get_world_3d().direct_space_state.intersect_ray(query)
+    if hit.is_empty():
+        ledger.last_message = "Aim at nearby ground or a surface before throwing."
+        return
+    var impact: Vector3 = hit["position"]
+    if origin.distance_to(impact)<1.2:
+        return
+    distractions -= 1
+    distraction_count += 1
+    distraction_wait = 1.0
+    cues.play_at("stone",impact,-9.0)
+    if threat_enabled:
+        threat.hear(impact,20.0,player)

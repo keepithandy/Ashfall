@@ -82,6 +82,11 @@ func hear(at: Vector3) -> void:
             last_seen = at
             target = at
         return
+    # Repeated nearby footsteps refine the target without perpetually
+    # resetting the investigation timeout.
+    if mode==Mode.INVESTIGATE and target.distance_to(at)<2.0:
+        target = at
+        return
     _enter(Mode.INVESTIGATE,at)
 
 func tick(delta: float,visible: bool,player_at: Vector3,crouched: bool,at_target: bool) -> void:

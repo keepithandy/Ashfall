@@ -68,9 +68,12 @@ func _road_point(z: float) -> Vector3:
     var x: float = land.main_road_x(z)
     return Vector3(x,land.surface_height_at(x,z)+0.07,z)
 
-func start_patrol() -> void:
-    patrol_index = 1
-    global_position = _road_point(PATROL_Z[0])
+func start_patrol(run_number: int=1) -> void:
+    # Repeatable per-run variation, while the first expedition preserves the
+    # onboarding patrol used by the existing acceptance fixture.
+    var start_index := 0 if run_number<=1 else posmod(run_number-1,3)
+    patrol_index = (start_index+1)%PATROL_Z.size()
+    global_position = _road_point(PATROL_Z[start_index])
     rotation.y = PI
     brain.reset(global_position)
     velocity = Vector3.ZERO
@@ -192,6 +195,12 @@ func tick(delta: float,player: CharacterBody3D) -> float:
             speed = CHASE_SPEED
         BRAIN.Mode.SEARCH:
             speed = WALK_SPEED*0.65
+            # Search around the last known location without tracking the
+            # hidden player. Begin at the known point, then sweep offsets.
+            if brain.search_time>=2.0:
+                var sweep := mini(2,floori((brain.search_time-2.0)/2.0))
+                var offsets: Array[Vector3] = [Vector3(2.4,0,1.4),Vector3(-2.4,0,-1.4),Vector3(0,0,2.6)]
+                destination = brain.target+offsets[sweep]
         BRAIN.Mode.RETURN:
             destination = _nearest_patrol()
             if _flat(destination-global_position).length()<1.1:

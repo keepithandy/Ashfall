@@ -4,14 +4,14 @@ extends RefCounted
 const CAPACITY_G := 8000
 const OBJECTIVE := "service_records"
 const ITEMS := {
-    "food_tin":{"name":"Sealed food tin","grams":450,"description":"Shelf-stable provisions."},
-    "water":{"name":"Water bottle","grams":850,"description":"Sealed drinking water."},
-    "bandage":{"name":"Field dressing","grams":120,"description":"Packed medical supplies."},
-    "tool_kit":{"name":"Mechanic tool kit","grams":1600,"description":"Compact hand tools."},
-    "spare_parts":{"name":"Mechanical parts","grams":1250,"description":"Wrapped replacement parts."},
-    "seed_sack":{"name":"Seed sample","grams":1100,"description":"Sealed agricultural stock."},
-    "wire_coil":{"name":"Cable coil","grams":950,"description":"Insulated spare cable."},
-    "service_records":{"name":"Sealed service records","grams":900,"description":"Required recovery objective."}
+    "food_tin":{"name":"Sealed food tin","rarity":"Common","grams":450,"description":"Shelf-stable provisions."},
+    "water":{"name":"Water bottle","rarity":"Common","grams":850,"description":"Sealed drinking water."},
+    "bandage":{"name":"Field dressing","rarity":"Common","grams":120,"description":"Packed medical supplies."},
+    "tool_kit":{"name":"Mechanic tool kit","rarity":"Uncommon","grams":1600,"description":"Compact hand tools."},
+    "spare_parts":{"name":"Mechanical parts","rarity":"Uncommon","grams":1250,"description":"Wrapped replacement parts."},
+    "seed_sack":{"name":"Seed sample","rarity":"Common","grams":1100,"description":"Sealed agricultural stock."},
+    "wire_coil":{"name":"Cable coil","rarity":"Uncommon","grams":950,"description":"Insulated spare cable."},
+    "service_records":{"name":"Sealed service records","rarity":"Objective","grams":900,"description":"Required recovery objective."}
 }
 const SOURCES := {
     "store_counter":{"food_tin":3,"water":2},
@@ -31,11 +31,13 @@ var recovered_grams := 0
 var run_number := 0
 var last_message := ""
 
-func begin() -> bool:
+func begin(stock_seed: int=0) -> bool:
     if phase==Phase.ACTIVE:
         return false
     pack.clear()
     remaining = SOURCES.duplicate(true)
+    if stock_seed!=0:
+        _vary_stock(stock_seed)
     searched.clear()
     recovered.clear()
     recovered_grams = 0
@@ -120,3 +122,16 @@ func abandon() -> bool:
     phase = Phase.ABANDONED
     last_message = "Expedition abandoned. Carried supplies lost."
     return true
+
+func _vary_stock(seed_value: int) -> void:
+    # Vary only quantities already represented by physical models. Every
+    # source retains its item types and at least one unit of each.
+    # The required objective is never randomized or removed.
+    var random := RandomNumberGenerator.new()
+    random.seed = seed_value
+    for source in remaining:
+        var items: Dictionary = remaining[source]
+        for id in items:
+            var count := int(items[id])
+            if id!=OBJECTIVE and count>1 and random.randf()<0.45:
+                items[id] = count-1

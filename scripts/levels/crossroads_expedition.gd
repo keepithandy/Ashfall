@@ -536,6 +536,7 @@ func _render_panel() -> void:
             var item: Dictionary = STATE.ITEMS[id]
             var available := ledger.weight_g()+int(item["grams"])<=STATE.CAPACITY_G
             _row(str(item["name"])+"   x"+str(stock[id])+"   /   "+_kg(int(item["grams"])),"Take",_take.bind(str(id)),available)
+            _row(str(item["rarity"])+"  /  "+str(item["description"]))
         _row("Manage carried supplies","Open pack",_show_pack)
     else:
         heading.text = "Field pack" if ledger.phase!=STATE.Phase.EXTRACTED else "Extraction report"
@@ -567,7 +568,10 @@ func _accept() -> void:
         ledger.last_message = profile.message
         _render_panel()
         return
-    if ledger.begin():
+    # First run preserves the authored onboarding stock; later runs vary
+    # optional quantities using the persisted expedition number.
+    var run_number: int = int(profile.data["started"])
+    if ledger.begin(0 if run_number==1 else run_number*73939):
         ledger.pack = selected_loadout.duplicate(true)
         selected_loadout.clear()
         condition.reset()
@@ -582,7 +586,7 @@ func _accept() -> void:
         last_damage_time = -100.0
         threat_hits = 0
         if threat_enabled:
-            threat.start_patrol()
+            threat.start_patrol(run_number)
         props.refresh_from_ledger(ledger)
         _close()
 

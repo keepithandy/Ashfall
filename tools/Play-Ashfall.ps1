@@ -40,6 +40,7 @@ Write-Host 'Importing project assets...'
 if (Test-Path -LiteralPath $ImportLog) { Remove-Item -LiteralPath $ImportLog -Force }
 $import = Start-Process -FilePath $GodotExe -ArgumentList "--headless --editor --import --path `"$Project`" --rendering-method gl_compatibility --log-file `"$ImportLog`"" -Wait -PassThru
 if ($import.ExitCode -ne 0) { throw "Import failed. See $ImportLog" }
+if (!(Test-Path -LiteralPath $ImportLog -PathType Leaf)) { throw 'Missing import receipt.' }
 if (Test-Path $ImportLog) {
     if (Select-String -Path $ImportLog -Pattern 'SCRIPT ERROR:|ERROR:' -Quiet) { throw "Import logged errors. See $ImportLog" }
 }
@@ -48,5 +49,8 @@ if ($Editor) {
     Write-Host 'Editor launched. Press F5 to play.'
 } else {
     Write-Host "Opening Ashfall startup screen. Log: $GameLog"
-    Start-Process -FilePath $GodotExe -ArgumentList "--path `"$Project`" --rendering-method gl_compatibility --log-file `"$GameLog`""
+    $game = Start-Process -FilePath $GodotExe -ArgumentList "--path `"$Project`" --rendering-method gl_compatibility --log-file `"$GameLog`"" -Wait -PassThru
+    if ($game.ExitCode -ne 0) { throw "Game exited with code $($game.ExitCode). See $GameLog" }
+    if (!(Test-Path -LiteralPath $GameLog -PathType Leaf)) { throw "Missing game receipt: $GameLog" }
+    if (Select-String -LiteralPath $GameLog -Pattern 'SCRIPT ERROR:|ERROR:' -Quiet) { throw "Game logged errors. See $GameLog" }
 }

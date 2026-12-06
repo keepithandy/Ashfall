@@ -2,6 +2,9 @@ extends CharacterBody3D
 ## Exploration movement, stance, stamina and light.
 signal arrival_reset
 var controls_locked := false
+var mobility_scale := 1.0
+var sprint_cost_scale := 1.0
+var look_scale := 1.0
 const WALK_SPEED := 3.4
 const SPRINT_SPEED := 5.6
 const CROUCH_SPEED := 1.65
@@ -109,8 +112,8 @@ func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
         Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
     if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-        rotation.y -= event.relative.x * MOUSE_SENSITIVITY
-        pitch = clampf(pitch - event.relative.y * MOUSE_SENSITIVITY,-1.42,1.42)
+        rotation.y -= event.relative.x * MOUSE_SENSITIVITY * look_scale
+        pitch = clampf(pitch - event.relative.y * MOUSE_SENSITIVITY * look_scale,-1.42,1.42)
         head.rotation.x = pitch
 
 var _stance_requested := false
@@ -132,13 +135,13 @@ func _physics_process(delta: float) -> void:
         exhausted = false
     sprinting = not crouched and not exhausted and motion.length_squared() > 0.01 and Input.is_action_pressed("ashfall_sprint") and is_on_floor()
     if sprinting:
-        stamina = maxf(0.0,stamina - 18.0 * delta)
+        stamina = maxf(0.0,stamina - 18.0 * delta * sprint_cost_scale)
         if stamina <= 0.0:
             exhausted = true
             sprinting = false
     else:
         stamina = minf(100.0,stamina + 12.0 * delta)
-    var speed := CROUCH_SPEED if crouched else (SPRINT_SPEED if sprinting else WALK_SPEED)
+    var speed := (CROUCH_SPEED if crouched else (SPRINT_SPEED if sprinting else WALK_SPEED))*mobility_scale
     velocity.x = move_toward(velocity.x,direction.x * speed,delta * 22.0)
     velocity.z = move_toward(velocity.z,direction.z * speed,delta * 22.0)
     var on_floor := is_on_floor()

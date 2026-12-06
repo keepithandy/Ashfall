@@ -13,11 +13,11 @@ func reset() -> void:
     health = 100.0
     elapsed = 0.0
 
-func advance(seconds: float,sprinting: bool) -> void:
+func advance(seconds: float,sprinting: bool,drain_multiplier: float=1.0) -> void:
     if seconds<=0.0 or health<=0.0:
         return
     elapsed += seconds
-    var effort := 2.0 if sprinting else 1.0
+    var effort := (2.0 if sprinting else 1.0)*clampf(drain_multiplier,0.25,3.0)
     var energy_rate := 0.035*effort
     var water_rate := 0.055*effort
     var until_empty := minf(energy/energy_rate,hydration/water_rate)

@@ -126,6 +126,7 @@ func _run() -> void:
     await _settle(20)
     await _capture("03-back-country")
     await _inspect_expedition(level,player)
+    await _inspect_threat_integration(level,player)
     print("Crossroads: houses=",houses.get_child_count()," routes=",level.get("route_meshes")," shoulders=",level.get("shoulder_meshes")," gates=",plots.get("gates")," fences=",plots.get("fence_spans")," trees=",level.get("trees_placed")," plants=",level.get("vegetation_placed"))
     for failure in failures:
         push_error(failure)
@@ -487,3 +488,54 @@ func _inspect_expedition(level: Node3D,player: CharacterBody3D) -> void:
             require(progress_store.data["stash"].is_empty(),"Abandonment restored expended loadout")
     camera.rotation = old_camera_rotation
     print("CROSSROADS_EXPEDITION_WALKTHROUGH: phase=",ledger.phase," extractions=",controller.get("successful_extractions")," interactions=",controller.get("interaction_checks"))
+
+
+# Existing mission test is threat-free for repeatability. This separate
+# real-scene encounter enables the actual threat and exercises failure.
+func _inspect_threat_integration(level: Node3D,player: CharacterBody3D) -> void:
+    var controller := level.get_node_or_null("FieldExpedition")
+    if controller==null or not bool(controller.get("ready_for_play")):
+        require(false,"Threat integration: expedition controller unavailable")
+        return
+    var ledger = controller.get("ledger")
+    var profile = controller.get("profile")
+    var condition = controller.get("condition")
+    var enemy = controller.get("threat")
+    if enemy==null or ledger.phase==EXPEDITION_STATE.Phase.ACTIVE:
+        require(false,"Threat integration prerequisites unavailable")
+        return
+    var completed_before := int(profile.data["completed"])
+    var abandoned_before := int(profile.data["abandoned"])
+    var stash_before: Dictionary = profile.data["stash"].duplicate(true)
+    controller.set("threat_enabled",true)
+    controller.call("_open","briefing")
+    controller.call("_accept")
+    require(ledger.phase==EXPEDITION_STATE.Phase.ACTIVE and enemy.active,"Accepting run did not activate threat")
+    if not enemy.active:
+        return
+    # Test-only local placement on the patrol road, not a continuous chase.
+    var enemy_at: Vector3 = enemy.global_position
+    var at := enemy_at+Vector3(0,0,1.4)
+    player.global_position = Vector3(at.x,terrain.surface_height_at(at.x,at.z)+0.05,at.z)
+    player.velocity = Vector3.ZERO
+    var camera := player.get_node("Head/Camera3D") as Camera3D
+    camera.look_at(enemy_at+Vector3.UP*1.5)
+    await _settle(46)
+    require(int(controller.get("threat_hits"))>=1 and condition.health<100.0,"Actual mission did not receive hostile damage")
+    if ledger.phase==EXPEDITION_STATE.Phase.ACTIVE:
+        await _capture("expedition-hostile-contact")
+        condition.health = 20.0
+        # Place within reach of the actual hostile after its movement.
+        var near_enemy: Vector3 = enemy.global_position - enemy.global_basis.z*1.35
+        player.global_position = Vector3(near_enemy.x,terrain.surface_height_at(near_enemy.x,near_enemy.z)+0.05,near_enemy.z)
+        player.velocity = Vector3.ZERO
+        await _settle(125)
+        require(ledger.phase==EXPEDITION_STATE.Phase.ABANDONED,"Fatal contact did not fail the expedition")
+        require(not enemy.active,"Threat still active after expedition failure")
+        require(int(profile.data["abandoned"])==abandoned_before+1,"Hostile failure not recorded exactly once")
+        require(int(profile.data["completed"])==completed_before and profile.data["stash"]==stash_before,"Hostile failure changed previously banked recovery")
+    if ledger.phase==EXPEDITION_STATE.Phase.ACTIVE:
+        player.call("reset_arrival")
+    camera.rotation = Vector3.ZERO
+    controller.set("threat_enabled",false)
+    print("CROSSROADS_THREAT_INTEGRATION: hits=",controller.get("threat_hits")," phase=",ledger.phase)

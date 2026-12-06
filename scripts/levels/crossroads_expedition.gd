@@ -62,7 +62,8 @@ func _install() -> void:
     if not ready_for_play:
         push_error("Crossroads expedition setup incomplete")
         return
-    profile.open_profile("user://crossroads_progress_v1",OS.get_environment("ASHFALL_EPHEMERAL_PROFILE")=="1")
+    var profile_path := "user://crossroads_playtest_progress_v1" if OS.get_environment("ASHFALL_PLAYTEST_PROFILE")=="1" else "user://crossroads_progress_v1"
+    profile.open_profile(profile_path,OS.get_environment("ASHFALL_EPHEMERAL_PROFILE")=="1")
     ledger.last_message = profile.message
     threat_enabled = OS.get_environment("ASHFALL_DISABLE_THREAT")!="1"
     threat = THREAT.new()

@@ -1,7 +1,9 @@
 param(
     [string]$GodotExe = $env:GODOT_EXE,
     [switch]$Update,
-    [switch]$Editor
+    [switch]$Editor,
+    [switch]$PlaytestProfile,
+    [string]$LogDir
 )
 $ErrorActionPreference = 'Stop'
 $Project = Split-Path -Parent $PSScriptRoot
@@ -21,13 +23,21 @@ if (!$GodotExe) {
 }
 if (!$GodotExe) { $GodotExe = (Read-Host 'Enter full path to Godot executable').Trim('"') }
 if (!(Test-Path -LiteralPath $GodotExe -PathType Leaf)) { throw 'Godot executable not found.' }
-$LogDir = Join-Path $env:LOCALAPPDATA 'Ashfall\Logs'
+if (!$LogDir) { $LogDir = Join-Path $env:LOCALAPPDATA 'Ashfall\Logs' }
+if ($PlaytestProfile) {
+    $env:ASHFALL_PLAYTEST_PROFILE = '1'
+    Remove-Item Env:ASHFALL_EPHEMERAL_PROFILE -ErrorAction SilentlyContinue
+    Remove-Item Env:ASHFALL_DISABLE_THREAT -ErrorAction SilentlyContinue
+    Write-Host 'Using separate persistent Crossroads playtest profile.'
+}
 New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
 $ImportLog = Join-Path $LogDir 'import.log'
 $GameLog = Join-Path $LogDir 'playtest.log'
 Write-Host "Project: $Project"
 if (Test-Path (Join-Path $Project '.git')) { & git -C $Project log -1 --oneline }
 Write-Host 'Importing project assets...'
+# A new import must not be confused with a previous failed receipt.
+if (Test-Path -LiteralPath $ImportLog) { Remove-Item -LiteralPath $ImportLog -Force }
 $import = Start-Process -FilePath $GodotExe -ArgumentList "--headless --editor --import --path `"$Project`" --rendering-method gl_compatibility --log-file `"$ImportLog`"" -Wait -PassThru
 if ($import.ExitCode -ne 0) { throw "Import failed. See $ImportLog" }
 if (Test-Path $ImportLog) {

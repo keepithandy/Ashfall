@@ -159,6 +159,7 @@ func _run() -> void:
     _check_options(level,player)
     await _inspect_expedition(level,player)
     await _inspect_threat_integration(level,player)
+    await _inspect_continuous_extraction(level,player)
     print("CROSSROADS_STAGE: threat integration checked")
     print("Crossroads: houses=",houses.get_child_count()," routes=",level.get("route_meshes")," shoulders=",level.get("shoulder_meshes")," gates=",plots.get("gates")," fences=",plots.get("fence_spans")," trees=",level.get("trees_placed")," plants=",level.get("vegetation_placed"))
     for failure in failures:
@@ -975,3 +976,93 @@ func _inspect_benchmark_bathroom(level: Node3D,player: CharacterBody3D) -> void:
         require(await _walk_to(player,Vector2(outside.x,outside.z),"Benchmark bathroom exit",360),"Bathroom exit blocked")
     player.reset_arrival()
     await _settle(24)
+
+func _road_walk(player: CharacterBody3D,from_z: float,to_z: float) -> bool:
+    var count := maxi(1,ceili(absf(to_z-from_z)/12.0))
+    for i in range(count+1):
+        var z := lerpf(from_z,to_z,float(i)/float(count))
+        var x: float = terrain.main_road_x(z)
+        if not await _walk_to(player,Vector2(x,z),"Continuous expedition road %.0f" % z,550):
+            return false
+    return true
+
+func _inspect_continuous_extraction(level: Node3D,player: CharacterBody3D) -> void:
+    var controller := level.get_node("FieldExpedition")
+    var ledger = controller.get("ledger")
+    var store = controller.get("profile")
+    var props = controller.get("props")
+    var board := props.get("board") as StaticBody3D
+    var utility := level.get_node("VillageDestinations/VillageUtilityStation") as Node3D
+    var caches: Dictionary = props.get("caches")
+    var records := caches.get("utility_records") as StaticBody3D
+    if board==null or utility==null or records==null or ledger.phase==EXPEDITION_STATE.Phase.ACTIVE:
+        require(false,"Continuous expedition prerequisites missing")
+        return
+    controller.set("threat_enabled",false)
+    var before := int(store.data["completed"])
+    var arrival_resets_before := int(store.data["abandoned"])
+    var board_stand := board.to_global(Vector3(0,0,1.65))
+    var board_center := board.to_global(Vector3(0,1.46,0))
+    var camera := player.get_node("Head/Camera3D") as Camera3D
+    # Only reset before accepting. From here on every translation uses
+    # the production first-person controller. No test-only teleports.
+    player.reset_arrival()
+    await _settle(24)
+    if not await _road_walk(player,174.0,EXPEDITION_SITES.BOARD_Z):
+        return
+    if not await _walk_to(player,Vector2(board_stand.x,board_stand.z),"Continuous briefing approach",450):
+        return
+    camera.look_at(board_center)
+    await _settle(2)
+    if not await _request_expedition(controller,"field_board"):
+        return
+    controller.call("_accept")
+    require(ledger.phase==EXPEDITION_STATE.Phase.ACTIVE,"Continuous mission did not start")
+    if ledger.phase!=EXPEDITION_STATE.Phase.ACTIVE:
+        return
+    require(str(controller.call("_objective_guidance")).contains("3.00 kg"),"Active supply target missing")
+    var utility_z := utility.global_position.z
+    var edge: float = utility.get_meta("entry_edge")
+    var entrance := utility.to_global(Vector3(0,0,edge+4.25))
+    var inside := utility.to_global(Vector3(0,0,edge-1.9))
+    var target_stand := utility.to_global(Vector3(0.68,0,0.55))
+    var route_ok := await _road_walk(player,EXPEDITION_SITES.BOARD_Z,utility_z)
+    if route_ok:
+        route_ok = await _walk_to(player,Vector2(entrance.x,entrance.z),"Continuous utility approach",550)
+    if route_ok:
+        route_ok = await _walk_to(player,Vector2(inside.x,inside.z),"Continuous utility entry",550)
+    if route_ok:
+        route_ok = await _walk_to(player,Vector2(target_stand.x,target_stand.z),"Continuous records case",400)
+    if route_ok:
+        camera.look_at(records.to_global(Vector3(0,0.17,0)))
+        await _settle(2)
+        route_ok = await _request_expedition(controller,"utility_records")
+    if route_ok:
+        controller.call("_take",EXPEDITION_STATE.OBJECTIVE)
+        require(ledger.objective_carried(),"Continuous route did not recover records")
+        controller.call("_close")
+        route_ok = ledger.objective_carried()
+    if route_ok:
+        route_ok = await _walk_to(player,Vector2(inside.x,inside.z),"Continuous utility interior return",400)
+    if route_ok:
+        route_ok = await _walk_to(player,Vector2(entrance.x,entrance.z),"Continuous utility exit",550)
+    if route_ok:
+        route_ok = await _road_walk(player,utility_z,EXPEDITION_SITES.BOARD_Z)
+    if route_ok:
+        route_ok = await _walk_to(player,Vector2(board_stand.x,board_stand.z),"Continuous return to field board",450)
+    if route_ok:
+        camera.look_at(board_center)
+        await _settle(2)
+        route_ok = await _request_expedition(controller,"field_board")
+    if route_ok:
+        await _settle(ceili(EXPEDITION_SITES.EXTRACT_SECONDS*60.0)+10)
+    require(route_ok and ledger.phase==EXPEDITION_STATE.Phase.EXTRACTED,"Continuous expedition not completed")
+    require(int(store.data["completed"])==before+1,"Continuous expedition recovery not committed once")
+    require(int(store.data["abandoned"])==arrival_resets_before,"Arrival reset interrupted continuous expedition")
+    if route_ok and ledger.phase==EXPEDITION_STATE.Phase.EXTRACTED:
+        print("CROSSROADS_CONTINUOUS_EXPEDITION: PASS direct_road_round_trip_m=",absf(EXPEDITION_SITES.BOARD_Z-utility_z)*2.0)
+    if not str(controller.get("open_view")).is_empty():
+        controller.call("_close")
+    if ledger.phase==EXPEDITION_STATE.Phase.ACTIVE:
+        player.reset_arrival()
+    camera.rotation = Vector3.ZERO

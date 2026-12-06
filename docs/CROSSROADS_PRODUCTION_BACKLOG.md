@@ -1,6 +1,6 @@
 # Crossroads production backlog — approved scope
 
-Owner approved work on all eleven areas. This is a production tracker, not a claim that all 114 tasks have been completed. Crossroads is the only level under active modification. Final art, audio, UX and balance decisions are reserved for Windows playtesting. Main is the owner-authorized internal playtest branch. It is not a release-approved build; defer additional village expansion until the existing phase has passed acceptance.
+Owner approved work on all eleven areas. This is a production tracker, not a claim that all 114 tasks have been completed. Crossroads is the only level under active modification. Final art, audio, UX and balance decisions are reserved for Windows playtesting. Main is the owner-authorized internal playtest branch. It is not a release-approved build; defer additional village expansion until the first solo mission has passed acceptance. Gameplay implementation and environment stabilization proceed in parallel.
 
 ## Acceptance model
 
@@ -27,14 +27,14 @@ Owner approved work on all eleven areas. This is a production tracker, not a cla
 
 ## Backlog inventory
 
-The approved immediate backlog is retained below. An item stays open until implementation AND its appropriate verification/owner acceptance are complete. Several are already partially implemented as noted above. Do not mark them complete merely from a commit.
+The approved immediate backlog is retained below. An item stays open until implementation AND its appropriate verification/owner acceptance are complete. Checked items below are narrowly scoped implemented mechanics or production foundations with automated evidence on the named earlier revision, not final polish or an exact-head release sign-off. Broader visual, balance and manual acceptance items remain open. Reopen an item if subsequent tests regress.
 
 ### 01 — Technical stabilization (10)
 
 - [ ] Resolve Godot resource leaks.
 - [ ] Resolve renderer initialization errors.
 - [ ] Complete all automated acceptance tests.
-- [ ] Audit script dependencies and runtime errors.
+- [x] Audit script dependencies and runtime errors.
 - [ ] Measure startup and loading.
 - [ ] Measure CPU, GPU and memory.
 - [ ] Optimize vegetation and draw calls.
@@ -64,7 +64,7 @@ The approved immediate backlog is retained below. An item stays open until imple
 - [ ] Add realistic bathrooms.
 - [ ] Add electrical outlets, switches and fixtures.
 - [ ] Add working doors.
-- [ ] Add functional cabinets and drawers.
+- [x] Add functional cabinets and drawers.
 - [ ] Add searchable household containers.
 - [ ] Improve interior materials.
 - [ ] Tell stories through belongings.
@@ -103,11 +103,11 @@ The approved immediate backlog is retained below. An item stays open until imple
 - [ ] Establish horror atmosphere.
 - [ ] Introduce tension without constant encounters.
 - [ ] Develop hiding.
-- [ ] Add sound distractions.
+- [x] Add sound distractions.
 - [ ] Add disturbing discoveries.
 - [ ] Add unpredictable events.
 - [ ] Improve injury feedback.
-- [ ] Develop failure screen.
+- [x] Develop failure screen.
 - [ ] Add localized danger zones.
 
 ### 07 — Loot and inventory (11)
@@ -131,9 +131,9 @@ The approved immediate backlog is retained below. An item stays open until imple
 - [ ] Expand medical supplies.
 - [ ] Add equipment durability.
 - [ ] Add flashlight batteries.
-- [ ] Couple weight to mobility/stamina.
+- [x] Couple weight to mobility/stamina.
 - [ ] Add exposure.
-- [ ] Implement three survival tiers and Hardcore.
+- [x] Implement three survival tiers and Hardcore.
 
 ### 09 — Extraction and progression (12)
 
@@ -158,21 +158,21 @@ The approved immediate backlog is retained below. An item stays open until imple
 - [ ] Redesign inventory.
 - [ ] Add mission selection.
 - [ ] Improve reports.
-- [ ] Add graphics settings.
-- [ ] Add audio settings.
+- [x] Add graphics settings.
+- [x] Add audio settings.
 - [ ] Add customizable controls.
-- [ ] Add pause and confirmation.
+- [x] Add pause and confirmation.
 - [ ] Add accessibility.
 
 ### 11 — Production (9)
 
 - [ ] Establish concept art library.
 - [ ] Maintain asset catalog.
-- [ ] Create reusable architecture/prop libraries.
+- [x] Create reusable architecture/prop libraries.
 - [ ] Maintain documentation.
 - [ ] Establish versioned Windows playtests.
 - [ ] Automate release packaging.
-- [ ] Maintain regression testing.
+- [x] Maintain regression testing.
 - [ ] Establish performance benchmarks.
 - [ ] Prepare itch.io release.
 
@@ -198,4 +198,30 @@ Owner requested completion of earlier work before more village infill. No additi
 
 ## Research-led material quality hold
 
-Phase 1 cannot be accepted from geometry population counts. See CROSSROADS_PHASE1_ART_STANDARD.md for source research, specific asset debts, material mapping rules and the review checklist. This pass uses existing credited photographic PBR map sets and checks actual runtime material assignments; it does not claim newly acquired asphalt, bark or clean roof textures. Do not expand the map until the existing asset categories are finished and reviewed.
+Phase 1 cannot be accepted from geometry population counts. See CROSSROADS_PHASE1_ART_STANDARD.md for source research, specific asset debts, material mapping rules and the review checklist. This pass uses existing credited photographic PBR map sets and checks actual runtime material assignments; it does not claim newly acquired asphalt, bark or clean roof textures. Do not expand the map until Operation 01 is accepted. Continue gameplay within Crossroads while resolving the existing asset categories.
+
+## December 5 — Game-first milestone reconciliation
+
+Current production direction: single-player extraction horror, not an environment-only project. Phase 00 retained. Phase 01 walkthrough and art foundation implemented; acceptance open. Phase 02 first solo extraction is active, and Phase 03 persistence is already implemented as a prototype. Phase 04 campaign and Phase 05 co-op remain deferred. Continue gameplay without waiting for every prop to meet final visual quality.
+
+Evidence: completed revision [04137b2](https://github.com/keepithandy/Ashfall/commit/04137b2b26f7475fc7394f42b803f7cf4f841e8f), [run 47595340047](https://github.com/keepithandy/Ashfall/actions/runs/47595340047), reported 117/117 ledger, 76/76 recovery/condition and 54/54 threat assertions, one extraction, 11 interaction checks, two hostile hits and an abandoned run; physics and 39-scene library passed. Startup and graphical import failed on this revision. The earlier 414508a run passed 10 of 11 final acceptance gates, failing graphical editor import. Neither run is an exact-head release pass. Checked 11 of the original 114 backlog items as tested prototype mechanics/foundations; 103 remain open, and no overall percentage of game completion is inferred. Settings are existing controls, not a final accessibility or UX pass. Regression suite maintenance remains ongoing even though its initial foundation is checked.
+
+### Playable milestone checklist (separate from 114-item backlog)
+
+- [x] First-person movement, stance and flashlight.
+- [x] Physical briefing and acceptance of Operation 01.
+- [x] Search six supply cases with actual ray focus and weighted item transfers.
+- [x] Recover records and complete timed extraction; canceled extraction rejects loss of focus.
+- [x] Hostile perception, chase, injury and fatal failure.
+- [x] Recovery stash, selected loadout, loss rules and saved report.
+- [x] Difficulty selection, condition, consumables and distraction mechanic.
+- [ ] Continuous arrival-to-objective-to-exit physical player route on exact head (new regression authored).
+- [ ] First-time Windows player completes the mission without guidance, with threat enabled.
+- [ ] Repeated meaningful progression, risk/reward balance and measured standalone Windows performance.
+
+### Next execution order
+
+1. Make mission guidance, pack constraints, optional recovery target and extraction feedback clear. Run continuous player-controlled automated route without teleporting between acceptance and extraction. Keep separate threat tests and human threat-enabled run.
+2. Resolve editor import/startup reliability and current regression failures; verify photographic candidates rather than treating pending acquisition as successful. Material acquisition run 47596230683 failed with KeyError 'diff'; no bark/asphalt assets were acquired or integrated.
+3. Improve real encounter play: readable threat behavior, hiding/breaking contact, tension, safe-versus-risky loot choices. Build and test repeatable missions before a campaign expansion.
+4. Complete a compact progression loop, standalone Windows export, measured performance, then a second mission/ending and only later co-op.

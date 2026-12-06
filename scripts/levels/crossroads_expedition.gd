@@ -260,6 +260,7 @@ func _refresh_hud() -> void:
     warning_label.visible = open_view.is_empty()
     damage_overlay.color.a = 0.0 if options.reduced_flash else minf(0.18,damage_flash*0.18)
     if ledger.phase==STATE.Phase.ACTIVE:
+        status.text += "\n"+_objective_guidance()
         status.text += "\nHEALTH %d  /  WATER %d  /  ENERGY %d  /  STONES %d" % [ceili(condition.health),ceili(condition.hydration),ceili(condition.energy),distractions]
     elif not profile.usable:
         status.text += "\nRecovery save unavailable"
@@ -485,7 +486,9 @@ func _render_panel() -> void:
         heading.text = "Operation 01  /  Service records"
         description.text = "Recover the sealed service records from the Village Utility Station north of the repair workshop. Return here, to the South Road field board, to extract. Search other supply cases if desired; your pack holds 8 kg."
         _row("Primary objective: sealed service records")
-        _row("Optional objective: recover useful supplies")
+        _row("Optional objective: extract with at least 3 kg of supplies")
+        _row("Follow the village road north to the signed utility station.")
+        _row("Leave 0.90 kg free for the required records.")
         _row("Hostile activity reported along the northern road.")
         _row("Crouch to reduce footstep noise; break sight using cover.")
         _row("Extraction: interact here and remain in sight for 3 seconds")
@@ -812,3 +815,23 @@ func _throw_distraction() -> void:
 func _notify(words: String) -> void:
     notice_label.text = words
     notice_seconds = 2.5
+
+func _objective_guidance() -> String:
+    if ledger.phase!=STATE.Phase.ACTIVE:
+        return ""
+    var carrying: bool = ledger.objective_carried()
+    var target: Node3D = props.board if carrying else get_node_or_null("../VillageDestinations/VillageUtilityStation") as Node3D
+    var guidance := ""
+    if target!=null:
+        var delta := target.global_position-player.global_position
+        var flat := Vector2(delta.x,delta.z)
+        var compass := ["N","NE","E","SE","S","SW","W","NW"]
+        var sector := posmod(roundi(atan2(flat.x,-flat.y)/(PI*0.25)),8)
+        guidance = "%d m %s (direct)" % [roundi(flat.length()),compass[sector]]
+        if flat.length()<3.0:
+            guidance = "Objective nearby"
+    var optional_g: int = RULES.optional_mass(ledger.pack,STATE.ITEMS)
+    guidance += "   |   Supplies "+_kg(optional_g)+" / 3.00 kg"
+    if not carrying and STATE.CAPACITY_G-ledger.weight_g()<int(STATE.ITEMS[STATE.OBJECTIVE]["grams"]):
+        guidance += "\nPACK SPACE: leave 0.90 kg for records"
+    return guidance

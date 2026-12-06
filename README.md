@@ -9,7 +9,7 @@
 ![Genre: Extraction survival horror](https://img.shields.io/badge/GENRE-EXTRACTION%20HORROR-8b4c36?style=for-the-badge)
 ![Engine: Godot 4.7.2](https://img.shields.io/badge/GODOT-4.7.2-478cbf?style=for-the-badge&logo=godotengine&logoColor=white)
 ![Platform: PC](https://img.shields.io/badge/PLATFORM-PC-344238?style=for-the-badge)
-![Stage: Environment production](https://img.shields.io/badge/STAGE-ENVIRONMENT%20PRODUCTION-b79a61?style=for-the-badge)
+![Stage: Environment production](https://img.shields.io/badge/STAGE-PLAYABLE%20SOLO%20ALPHA-b79a61?style=for-the-badge)
 
 [![Acceptance workflow](https://github.com/keepithandy/Ashfall/actions/workflows/environment-foundation.yml/badge.svg?branch=main)](https://github.com/keepithandy/Ashfall/actions/workflows/environment-foundation.yml)
 ![Mode: Solo first](https://img.shields.io/badge/MODE-SOLO%20FIRST-39463c?style=flat-square)
@@ -24,7 +24,7 @@
 ---
 
 > [!IMPORTANT]
-> **Development build — December 5, 2026.** Crossroads is an explorable environment and first-person walkthrough candidate, not a finished extraction game. Loot, mission objectives, inventory, combat, enemies, extraction, persistent progression and co-op are not implemented in the current level. The latest visual changes are on main; automated acceptance and manual Windows sign-off remain separate requirements.
+> **Development build — December 5, 2026.** Crossroads is an internal playable solo extraction-horror prototype. Operation 01 includes a field briefing, searchable supply cases, weighted inventory, survival condition, a sound-sensitive hostile, timed extraction, durable recovery stash and failure/loss rules. Player weapons and co-op are not implemented. Full acceptance of current main, a continuous unaided Windows playtest and a standalone export remain outstanding. Environment polish continues alongside gameplay, not in place of it.
 
 ## 01 · The Game
 
@@ -47,11 +47,11 @@ Ashfall is Northline’s PC-first extraction horror project. The intended experi
 | :--- | :--- |
 | **01 / Atmosphere** | Silence, distant weather and believable human traces rather than constant spectacle. |
 | **02 / Exploration** | Read the terrain, discover routes, use recognizable landmarks and choose where to risk going. |
-| **03 / Consequence** | Intended tension between what can be recovered and what can be lost. |
-| **04 / Return** | Intended persistent rewards and reasons to revisit locations. |
+| **03 / Consequence** | Tension between what can be recovered and what can be lost. |
+| **04 / Return** | Persistent rewards and reasons to revisit locations. |
 | **05 / Restraint** | Build a convincing small world before increasing map count, enemy variety or mechanical complexity. |
 
-### Intended expedition loop — design, not current functionality
+### Implemented first expedition loop — internal prototype
 
 ```mermaid
 flowchart LR
@@ -72,7 +72,7 @@ flowchart LR
 
 <table>
 <tr><td><strong>BUILD PROFILE</strong></td><td><strong>PLAYTEST PROFILE</strong></td></tr>
-<tr><td>Godot 4.7.2<br>GDScript / Godot scenes<br>Compatibility (OpenGL)<br>1280 × 720 default viewport</td><td>Single-player environment<br>First-person movement<br>Southern road arrival<br>No active mission or combat</td></tr>
+<tr><td>Godot 4.7.2<br>GDScript / Godot scenes<br>Compatibility (OpenGL)<br>1280 × 720 default viewport</td><td>Single-player extraction prototype<br>First-person movement<br>Southern road arrival and field briefing<br>One hostile; no player weapons</td></tr>
 </table>
 
 ### Windows — recommended
@@ -104,8 +104,9 @@ The installer fetches eleven pinned recordings and verifies the downloaded bytes
 | :---: | :--- | :---: | :--- |
 | `W A S D` | Move | Mouse | Look |
 | `Shift` | Sprint | `C` | Crouch |
-| `F` | Flashlight | `R` | Reset to arrival |
-| `Esc` | Release mouse | Click | Recapture mouse |
+| `F` | Flashlight | `R` | Confirm abandonment / reset |
+| `E` | Interact / search / extract | `Tab` | Field pack |
+| `G` | Limited stone distraction | `Esc` | Field menu |
 
 ### Startup and troubleshooting
 
@@ -161,7 +162,7 @@ A planned logging district with dense forest, clearings, a creek, sawmill, worke
 
 <div align="center">
 
-| **38** | **12** | **3** | **11** |
+| **39** | **12** | **3** | **11** |
 | :---: | :---: | :---: | :---: |
 | Reusable scenes | Crossroads homes | Village routes | Optional audio recordings |
 
@@ -172,20 +173,20 @@ A planned logging district with dense forest, clearings, a creek, sawmill, worke
 The following counts are a repository snapshot of `.tscn` files under the four reusable scene categories, excluding the startup and playable level scenes.
 
 ```text
-                     SCENE INVENTORY / 38 TOTAL
+                     SCENE INVENTORY / 39 TOTAL
 
-Nature          17  █████████████████   44.7%
-Houses           8  ████████            21.1%
-Architecture     8  ████████            21.1%
-Terrain          5  █████                13.2%
+Nature          18  ██████████████████  46.2%
+Houses           8  ████████            20.5%
+Architecture     8  ████████            20.5%
+Terrain          5  █████               12.8%
 
 Scale: one block = one scene. Percentages are rounded.
 ```
 
 ```mermaid
 pie showData
-    title Reusable environment scenes (38)
-    "Nature" : 17
+    title Reusable environment scenes (39)
+    "Nature" : 18
     "Houses" : 8
     "Architecture" : 8
     "Terrain" : 5
@@ -203,7 +204,7 @@ Quiet households     2  ██       16.7%
 
 | Workstream | State | Evidence / next gate |
 | :--- | :---: | :--- |
-| Reusable environment foundation | 🟢 Retained | 38 reusable scenes; re-run audit on current main |
+| Reusable environment foundation | 🟢 Retained | 39 reusable scenes; re-run audit on current main |
 | Crossroads terrain and road layout | 🟡 Candidate | Inspect seams, slopes and thresholds |
 | First-person controls | 🟡 Candidate | Verify sprint, crouch, flashlight, reset |
 | Residential interiors | 🟡 Candidate | Review each room and entrance |
@@ -211,9 +212,9 @@ Quiet households     2  ██       16.7%
 | Grass, orchard and daylight | 🟡 Candidate | Review actual Windows rendering and frame times |
 | Environmental audio | 🟡 Candidate | Install pack and conduct listening walkthrough |
 | Windows startup and performance | 🟡 Open gate | Clean-launch and measured PC acceptance |
-| First extraction mission | ⚪ Planned | Begin after walkthrough acceptance |
-| Inventory, loot and persistence | ⚪ Planned | Define recoveries, losses and durable saves |
-| Threats and combat | ⚪ Planned | Prototype after foundational gates |
+| First extraction mission | 🟡 Implemented | Operation 01 extraction and failure tests passed on 04137b2; continuous Windows mission remains open |
+| Inventory, loot and persistence | 🟡 Implemented | Weighted pack, eight item types, stash, loadout and two-slot save; latest acceptance pending |
+| Threat and horror | 🟡 Implemented | One hearing/sight hostile, chase, damage and death; no player combat |
 | Co-op | ⚪ Deferred | Only after solo progression is stable |
 
 **Legend:** 🟢 Retained foundation; 🟡 Authored candidate or open gate; ⚪ Future work. These statuses describe evidence and scope, not estimated completion percentages. No FPS, release date or overall completion figure is asserted without measurements.
@@ -322,7 +323,7 @@ The documented target includes 20 entrance round trips, 12 residences, 16 origin
 - [ ] Inspect village landmarks, vegetation placement, interiors and asset scale.
 - [ ] Install optional audio; listen to footsteps and environment transitions.
 - [ ] Record hardware, renderer, resolution, FPS/frame times, log and commit.
-- [ ] Review CI results and actual render artifacts; record manual acceptance before mission production.
+- [ ] Review CI results and actual render artifacts; record manual acceptance of the existing playable mission.
 
 > [!WARNING]
 > Previous material-teardown diagnostics, startup regressions and PC performance require evidence-based acceptance. The new startup test is distinct from the longer traversal test. No known diagnostic should be silently waived. Interior wood-specific footsteps, door creaks, gravel variants and acoustic obstruction/reverb still need refinement.
@@ -340,21 +341,22 @@ flowchart LR
     classDef planned fill:#39414a,color:#fff,stroke:#81909c;
     class P0 retained;
     class P1 current;
-    class P2,P3,P4,P5 planned;
+    class P2,P3 current;
+    class P4,P5 planned;
 ```
 
 | Phase | Scope | Exit gate | State |
 | :--- | :--- | :--- | :---: |
 | **00** | Clean legacy gameplay, retain reusable technology | Auditable environment package | Retained |
-| **01** | First-person Crossroads walkthrough, interiors, terrain, audio, visual polish | Accepted Windows walkthrough and current automated gates | Current |
-| **02** | Field briefing, one recoverable item, recognizable exit, success/failure | First-time player completes a solo extraction without coaching | Planned |
-| **03** | Returned gear, supplies, loss rules, objectives and disk saves | Restart preserves results without duplicating rewards | Planned |
+| **01** | First-person Crossroads walkthrough, interiors, terrain, audio, visual polish | Accepted Windows walkthrough and current automated gates | Implemented; acceptance open |
+| **02** | Field briefing, one recoverable item, recognizable exit, success/failure | First-time player completes a solo extraction without coaching | Active playable milestone |
+| **03** | Returned gear, supplies, loss rules, objectives and disk saves | Restart preserves results without duplicating rewards | Implemented prototype; acceptance open |
 | **04** | Short solo expedition chain, threats, ending, Briar Creek when justified | Clean Windows build and measured PC readiness | Planned |
 | **05** | Two-player co-op on the proven solo run | Consistent pickups, threat hearing and extraction outcomes | Deferred |
 
 ### Immediate production focus
 
-The next acceptance pass prioritizes interior quality, realistic environmental audio, improved terrain transitions and a complete first-person walkthrough. Once stable, build one complete extraction loop instead of expanding multiple incomplete maps or systems. Release readiness and dates are not yet established.
+The active milestone is a complete, understandable, repeatable Operation 01. Prioritize mission onboarding, continuous physical route testing, threatening encounters, useful loot, extraction and recovery feedback. Maintain the existing environment and fix material, collision and renderer defects that affect play. Do not require every decorative asset to be final before developing gameplay. No additional neighborhoods or co-op until the first solo mission is accepted. Release readiness and dates are not established. See [production backlog](docs/CROSSROADS_PRODUCTION_BACKLOG.md) and [Operation 01](docs/CROSSROADS_FIRST_EXPEDITION.md).
 
 ---
 
@@ -375,6 +377,8 @@ Development notes should identify the tested revision, changed systems, acceptan
 
 | Resource | Purpose |
 | :--- | :--- |
+| [Operation 01 — playable extraction](docs/CROSSROADS_FIRST_EXPEDITION.md) | Current mission, loot, recovery and failure rules |
+| [Production backlog](docs/CROSSROADS_PRODUCTION_BACKLOG.md) | Evidence-backed task completion and current milestone |
 | [Crossroads — Scene 01](docs/CROSSROADS_SCENE_01.md) | Initial layout, controls and environment intent |
 | [World and player polish](docs/CROSSROADS_WORLD_PLAYER_POLISH.md) | Terrain, boundaries, movement and HUD |
 | [Interior, terrain and audio walkthrough](docs/CROSSROADS_WALKTHROUGH.md) | Furnishings, seams, audio and acceptance requirements |

@@ -52,13 +52,13 @@ sky_material = SubResource("SkyMaterial")
 background_mode = 2
 sky = SubResource("Sky")
 ambient_light_source = 2
-ambient_light_color = Color(0.43, 0.53, 0.70, 1)
-ambient_light_energy = 0.30
+ambient_light_color = Color(0.48, 0.53, 0.60, 1)
+ambient_light_energy = 0.32
 ambient_light_sky_contribution = 0.12
 reflected_light_source = 2
 tonemap_mode = 2
 fog_enabled = true
-fog_light_color = Color(0.085, 0.115, 0.16, 1)
+fog_light_color = Color(0.094, 0.108, 0.129, 1)
 fog_density = 0.0021
 fog_sky_affect = 0.16
 
@@ -80,10 +80,13 @@ environment = SubResource("Environment")
 
 [node name="OvercastDaylight" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-30, -155, 0)
-light_color = Color(0.67, 0.78, 0.98, 1)
+light_color = Color(0.78, 0.83, 0.92, 1)
 light_energy = 0.38
 shadow_enabled = true
 directional_shadow_max_distance = 100.0
+directional_shadow_split_1 = 0.075
+directional_shadow_split_2 = 0.22
+directional_shadow_fade_start = 0.76
 
 [node name="VisibleSky" type="MeshInstance3D" parent="."]
 mesh = SubResource("VisibleSkyQuad")
@@ -182,9 +185,9 @@ light_color = Color(0.96, 0.93, 0.84, 1)
 light_energy = 3.4
 shadow_enabled = true
 spot_range = 27.0
-spot_attenuation = 1.1
+spot_attenuation = 1.35
 spot_angle = 33.0
-spot_angle_attenuation = 1.5
+spot_angle_attenuation = 1.7
 
 [node name="InteriorFinishing" type="Node3D" parent="."]
 script = ExtResource("13")

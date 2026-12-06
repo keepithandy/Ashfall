@@ -64,6 +64,21 @@ func _run() -> void:
             require(level.get_world_3d().direct_space_state.intersect_shape(query,1).is_empty(),"Blocked gate: "+str(site["name"])+" "+key)
     var interiors := level.get_node("InteriorFinishing")
     require(int(interiors.get("houses_finished"))==12,"Expected twelve finished interiors")
+    require(int(interiors.get("realistic_houses"))==12 and int(interiors.get("rounded_textiles"))==60,"Missing twelve residence realism passes or rounded textiles")
+    require(int(interiors.get("drainage_runs"))==22 and int(interiors.get("aged_wall_faces"))>=48 and int(interiors.get("window_repairs"))>=14,"Architectural weathering incomplete")
+    require(int(interiors.get("complete_pbr_assignments"))>=48,"Incomplete matched architectural PBR texture sets")
+    for site in PROFILE.HOMES:
+        var finish := level.get_node_or_null("Houses/"+str(site["name"])+"/RealismFinish")
+        require(finish!=null and int(finish.get_meta("aged_wall_faces",0))>0,"Missing grounded wall aging: "+str(site["name"]))
+        var bed := level.get_node_or_null("Houses/"+str(site["name"])+"/InteriorFinish/Furnishings/TimberBed")
+        require(bed!=null,"Missing bed for realism inspection")
+        if bed!=null:
+            for part in ["Mattress","Pillow","FoldedCover"]:
+                var textile := bed.get_node_or_null(part) as MeshInstance3D
+                require(textile!=null and textile.mesh is ArrayMesh,"Textile shape still a rigid primitive: "+str(site["name"])+"/"+part)
+                if textile!=null:
+                    var mat := textile.material_override as StandardMaterial3D
+                    require(mat!=null and mat.albedo_texture!=null,"Missing woven surface material: "+part)
     require(int(interiors.get("ramps"))==20,"Expected twenty grounded entrance ramps")
     require(int(interiors.get("modular_ceilings"))==4,"Expected four modular ceilings")
     require(int(interiors.get("furniture_count"))==36,"Expected three new furnishings per residence")
@@ -97,6 +112,7 @@ func _run() -> void:
     require(int(level.get("route_meshes"))==15,"Expected three roads and twelve approaches")
     require(int(level.get("shoulder_meshes"))==2,"Expected both road shoulders")
     require(int(level.get("pedestrian_meshes"))==2,"Expected both terrain-following sidewalks")
+    require(int(level.get("sidewalk_joint_meshes"))==2 and int(level.get("crown_variants_used"))==4,"Missing sidewalk slab detail or alternate tree crowns")
     for sidewalk_name in ["WestSidewalk","EastSidewalk"]:
         var sidewalk := level.get_node_or_null("Roads/"+sidewalk_name) as MeshInstance3D
         require(sidewalk!=null and sidewalk.get_child_count()>0 and sidewalk.get_child(0) is StaticBody3D,"Missing sidewalk collision: "+sidewalk_name)
@@ -113,6 +129,7 @@ func _run() -> void:
         require(box!=null and box.get_meta("expedition_target")==id,"Shed box ray target missing")
     var boarded := 0
     require(int(everyday.get("public_story_scenes"))==2,"Public story scenes missing")
+    require(int(everyday.get("shaped_bins"))==int(everyday.get("bins")) and int(everyday.get("shaped_bins"))>0,"Waste bins remain primitive bodies")
     require(int(level.get_node("VillageInfrastructure").get("evacuation_landmarks"))==1,"South evacuation scene missing")
     for site in PROFILE.HOMES:
         var detail := level.get_node_or_null("Houses/"+str(site["name"])+"/InteriorFinish/HouseholdDetails")
@@ -791,6 +808,7 @@ func _check_living_landscape(level: Node3D) -> void:
     require(crowns==pine+broadleaf,"Missing living crown geometry")
     var living := level.get_node("LivingLandscape")
     require(int(living.get("grass_placements"))>3500,"Insufficient meadow coverage")
+    require(int(living.get("verge_growth_attempts"))==1600 and int(living.get("verge_growth_placements"))>=400,"Neglected verge coverage missing")
     require(int(living.get("understory_count"))>400 and int(living.get("understory_batches"))>8,"Understory generation insufficient")
     for key in ["wildflower_patches","fern_patches","mushroom_patches","reed_patches","moss_stone_patches"]:
         require(int(living.get(key))>5,"Missing habitat detail: "+key)
@@ -799,6 +817,7 @@ func _check_living_landscape(level: Node3D) -> void:
 func _check_everyday_world(level: Node3D) -> void:
     var group := level.get_node("CivilianVehicles")
     require(int(group.get("vehicles"))==6 and int(group.get("wheels"))==24 and int(group.get("farm_machines"))==1,"Civilian vehicle collection incomplete")
+    require(int(group.get("weathered_vehicles"))==6 and int(group.get("windshield_wipers"))==10,"Vehicle weathering or wiper geometry incomplete")
     for node in group.get_children():
         var vehicle := node as Node3D
         require(vehicle!=null and vehicle.has_meta("vehicle_kind"),"Vehicle metadata missing")

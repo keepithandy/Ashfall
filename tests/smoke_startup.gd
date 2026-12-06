@@ -115,8 +115,16 @@ func _run() -> void:
         push_error("Civilian vehicle or everyday yard generation incomplete")
         quit(1)
         return
+    if int(vehicles.get("weathered_vehicles"))!=6 or int(vehicles.get("windshield_wipers"))!=10:
+        push_error("Vehicle realism pass incomplete")
+        quit(1)
+        return
     if int(everyday.get("abandoned_yards"))<10 or int(everyday.get("debris_pieces"))<40 or (everyday.get("shed_searchables") as Dictionary).size()!=3:
         push_error("Exterior abandonment or shed loot generation incomplete")
+        quit(1)
+        return
+    if int(everyday.get("shaped_bins"))!=int(everyday.get("bins")) or int(everyday.get("shaped_bins"))<1:
+        push_error("Missing shaped household props")
         quit(1)
         return
     if int(everyday.get("public_story_scenes"))!=2:
@@ -126,6 +134,10 @@ func _run() -> void:
     var living := current_scene.get_node_or_null("LivingLandscape")
     if living==null:
         push_error("Living landscape missing from Crossroads")
+        quit(1)
+        return
+    if int(living.get("verge_growth_attempts"))!=1600 or int(living.get("verge_growth_placements"))<400 or int(current_scene.get("sidewalk_joint_meshes"))!=2 or int(current_scene.get("crown_variants_used"))!=4:
+        push_error("Landscape realism pass incomplete")
         quit(1)
         return
     var grass := int(living.get("grass_placements"))
@@ -145,6 +157,10 @@ func _run() -> void:
     print("CROSSROADS_HOUSEHOLD_RECEIPT: homes=",homes," chairs=",chairs," ranges=",ranges," windows=",curtains)
     if homes!=12 or chairs!=12 or ranges!=6 or curtains!=22 or int(interiors.get("electrical_fixtures"))!=36 or (interiors.get("operable_cabinets") as Dictionary).size()!=12:
         push_error("Residential identity generation incomplete")
+        quit(1)
+        return
+    if int(interiors.get("realistic_houses"))!=12 or int(interiors.get("rounded_textiles"))!=60 or int(interiors.get("drainage_runs"))!=22 or int(interiors.get("aged_wall_faces"))<48 or int(interiors.get("window_repairs"))<14:
+        push_error("Residential realism pass incomplete")
         quit(1)
         return
     if int(interiors.get("porch_lights"))!=3 or int(interiors.get("abandoned_rooms"))!=12:

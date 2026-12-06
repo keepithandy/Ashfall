@@ -64,19 +64,21 @@ static func _spray(st: SurfaceTool,random: RandomNumberGenerator,start: Vector3,
         var leaf_axis := (dir*0.28+outward*0.92+Vector3.UP*0.14).normalized()
         var side := leaf_axis.cross(dir).normalized()
         var at := start.lerp(end,t)
-        var tint := Color(0.145,0.205,0.095).lerp(Color(0.245,0.295,0.145),random.randf()) if needle else Color(0.17,0.23,0.105).lerp(Color(0.30,0.34,0.17),random.randf())
+        var tint := Color(0.14,0.17,0.105).lerp(Color(0.24,0.27,0.17),random.randf()) if needle else Color(0.17,0.20,0.115).lerp(Color(0.29,0.30,0.19),random.randf())
+        if j%11==0:
+            tint = tint.lerp(Color(0.31,0.27,0.16),0.40)
         var length := size*random.randf_range(0.72,1.18)
         var width := length*(0.095 if needle else 0.48)
         _leaf(st,at,leaf_axis,side,length,width,tint,far)
         if needle and not far:
             _leaf(st,at,(leaf_axis+dir*0.30).normalized(),side,length*0.9,width,tint.darkened(0.08),true)
 
-static func crown(kind: String,distant: bool=false,with_trunk: bool=false) -> ArrayMesh:
+static func crown(kind: String,distant: bool=false,with_trunk: bool=false,variant: int=0) -> ArrayMesh:
     var st := SurfaceTool.new()
     st.begin(Mesh.PRIMITIVE_TRIANGLES)
     st.set_material(_material())
     var random := RandomNumberGenerator.new()
-    random.seed = 5718+kind.hash()+(100 if distant else 0)
+    random.seed = 5718+kind.hash()+(100 if distant else 0)+variant*197
     if kind=="pine":
         if with_trunk:
             _branch(st,Vector3.ZERO,Vector3(0.07,8.1,-0.06),0.19,0.026,distant)
@@ -84,10 +86,10 @@ static func crown(kind: String,distant: bool=false,with_trunk: bool=false) -> Ar
         var count := 5 if distant else 7
         for layer in range(tiers):
             var t := float(layer)/float(tiers-1)
-            var h := lerpf(2.10,7.9,t)
-            var extent := lerpf(2.42,0.25,pow(t,0.83))
+            var h := lerpf(2.10,7.9,t)+0.10*sin(float(layer)*1.7+float(variant))
+            var extent := lerpf(2.42,0.25,pow(t,0.83))*(0.88+0.17*sin(float(layer)*1.27+float(variant)*2.1))
             for i in range(count):
-                var angle := float(i)*TAU/float(count)+float(layer)*1.07+random.randf_range(-0.28,0.28)
+                var angle := float(i)*TAU/float(count)+float(layer)*1.07+random.randf_range(-0.44,0.44)
                 var radial := Vector3(cos(angle),0,sin(angle))
                 var across := Vector3(-radial.z,0,radial.x)
                 var start := Vector3.UP*h
@@ -109,20 +111,22 @@ static func crown(kind: String,distant: bool=false,with_trunk: bool=false) -> Ar
             var radial := Vector3(cos(angle),0,sin(angle))
             var tangent := Vector3(-radial.z,0,radial.x)
             var start := Vector3.UP*(2.45+tier*2.13)
-            var end := radial*lerpf(2.15,0.75,tier)*random.randf_range(0.82,1.15)+Vector3.UP*(3.7+tier*2.6)
+            var uneven := 0.83+0.24*sin(angle+float(variant)*1.8)
+            var end := radial*lerpf(2.15,0.75,tier)*random.randf_range(0.82,1.15)*uneven+Vector3.UP*(3.7+tier*2.6+random.randf_range(-0.23,0.28))
             _branch(st,start,end,0.060,0.014,distant)
             for j in range(4 if distant else 6):
                 var a := start.lerp(end,0.30+float(j)*0.70/float(3 if distant else 5))
                 var sign_side := -1.0 if j%2==0 else 1.0
                 var b := a+radial*random.randf_range(0.20,0.46)+tangent*sign_side*random.randf_range(0.32,0.72)+Vector3.UP*random.randf_range(0.15,0.58)
-                _spray(st,random,a,b,13 if distant else 23,0.25 if distant else 0.19,false,distant)
+                _spray(st,random,a,b,13 if distant else 25,0.23 if distant else 0.16,false,distant)
     else:
         for i in range(14):
             var angle := float(i)*2.399963
             var radial := Vector3(cos(angle),0,sin(angle))
             var tangent := Vector3(-radial.z,0,radial.x)
             var start := radial*0.075
-            var end := radial*random.randf_range(0.36,0.67)+Vector3.UP*random.randf_range(0.43,0.88)
+            var asymmetry := 0.86+0.23*sin(angle*1.3+float(variant)*1.7)
+            var end := radial*random.randf_range(0.34,0.72)*asymmetry+Vector3.UP*random.randf_range(0.37,0.93)
             _branch(st,start,end,0.018,0.006,distant)
             for j in range(4 if distant else 6):
                 var a := start.lerp(end,0.27+float(j)*0.72/float(3 if distant else 5))

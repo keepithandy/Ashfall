@@ -41,9 +41,11 @@ func _mat(color: Color,roughness: float,metallic: float=0.0) -> StandardMaterial
 
 func _init() -> void:
     timber = WOOD.duplicate() as StandardMaterial3D
-    timber.albedo_color = Color(0.73,0.57,0.40)
+    timber.albedo_color = Color(0.65,0.57,0.46)
+    timber.ao_light_affect = 0.12
     dark = WOOD.duplicate() as StandardMaterial3D
-    dark.albedo_color = Color(0.43,0.34,0.25)
+    dark.albedo_color = Color(0.40,0.35,0.29)
+    dark.ao_light_affect = 0.12
     enamel = _mat(Color(0.78,0.80,0.72),0.42)
     ceramic = _mat(Color(0.90,0.85,0.71),0.38)
     rim = _mat(Color(0.15,0.25,0.34),0.47)
@@ -285,6 +287,13 @@ func dress(root: Node3D,room: Node3D,kind: String,dimensions: Vector2,y: float,s
         _book(details,cabinet.position+Vector3(0.10,1.52,0),0.20,leather)
         _jar(details,cabinet.position+Vector3(-0.20,1.52,0.04))
     _chair(details,Vector3(table.position.x,y,table.position.z+0.73))
+    if str(site["name"])!="SouthWhiteYard":
+        var keys := table_top+Vector3(-0.51,0.012,0.18)
+        _ring(details,"ForgottenKeyring",keys,0.014,0.020,metal)
+        for i in range(2):
+            var turn := Vector3(0,0.4+float(i)*0.7,0)
+            _box(details,"KeyBlank",keys+Vector3(0.027+float(i)*0.019,0.003,0.005),Vector3(0.045,0.004,0.012),metal,turn)
+            _box(details,"KeyShoulder",keys+Vector3(0.041+float(i)*0.019,0.003,0.012),Vector3(0.014,0.004,0.018),metal,turn)
     # Abandonment is expressed through belongings already present in the
     # rooms. Keep all new small articles on furniture, outside walking lanes.
     var bed := room.get_node("TimberBed") as Node3D

@@ -26,6 +26,8 @@ var orchard_canopies := 0
 var vegetable_gardens := 0
 var wood_stores := 0
 var grass_batches := 0
+var verge_growth_attempts := 0
+var verge_growth_placements := 0
 var verge_stones := 0
 var verge_batches := 0
 var understory_count := 0
@@ -86,7 +88,7 @@ func _grass_clear(at: Vector2) -> bool:
         return false
     if SERVICES.blocks_planting(land,at):
         return false
-    if land.distance_to_line(at,PROFILE.MAIN_ROAD)<4.75:
+    if land.distance_to_line(at,PROFILE.MAIN_ROAD)<5.65:
         return false
     if land.distance_to_line(at,PROFILE.WEST_CART_TRACK)<2.25 or land.distance_to_line(at,PROFILE.EAST_FARM_LANE)<2.25:
         return false
@@ -150,7 +152,7 @@ func _meadow() -> void:
     var low_meshes: Array[ArrayMesh] = [GRASS_LIBRARY.build(0,true),GRASS_LIBRARY.build(1,true),GRASS_LIBRARY.build(2,true),GRASS_LIBRARY.build(3,true)]
     var cells: Dictionary = {}
     # Dense roadside bands, and softer irregular clusters in the surrounding yards.
-    for i in range(13600):
+    for i in range(15200):
         var z := rng.randf_range(-205.0,205.0)
         var side := -1.0 if i%2==0 else 1.0
         var x: float = land.main_road_x(z)+side*rng.randf_range(5.0,48.0)
@@ -159,39 +161,50 @@ func _meadow() -> void:
         elif i>=5100:
             # More nearby meadow, not uniform scattered tufts across bare soil.
             x = land.main_road_x(z)+side*rng.randf_range(6.4,19.0)
-        if i>=11800:
+        if i>=11800 and i<13600:
             # Benchmark property receives a dedicated high-density close-up layer.
             x = rng.randf_range(-48.0,-17.0)
             z = rng.randf_range(131.0,155.0)
+        elif i>=13600:
+            # Neglected verge and fence-line patches, outside the sidewalks.
+            verge_growth_attempts += 1
+            var site: Dictionary = PROFILE.HOMES[i%PROFILE.HOMES.size()]
+            z = float(site["z"])+rng.randf_range(-11.5,11.5)
+            x = land.main_road_x(z)+float(site["side"])*rng.randf_range(7.2,19.5)
         var p := Vector2(x,z)
         if not _grass_clear(p):
             continue
         var density: float = land.noise.get_noise_2d(x*5.0,z*5.0)
-        if density < -0.29 and i%4!=0:
+        var patch: float = land.noise.get_noise_2d(x*15.0+41.0,z*15.0-17.0)
+        if density+patch*0.28 < -0.31 and i%4!=0:
             continue
         # Shared silhouettes per spatial cell; only one detail tier is visible
         # at a time. Preserve every authored placement and its transform.
         var cell_x := floori(x/CELL)
         var cell_z := floori(z/CELL)
         var variant := posmod(cell_x*17+cell_z*31,meshes.size())
-        if absf(x-land.main_road_x(z))<9.0:
+        if absf(x-land.main_road_x(z))<8.0:
             variant = 0
+        elif i>=13600:
+            variant = 2 if patch>0.05 else 1
         var key := Vector3i(cell_x,variant,cell_z)
         if not cells.has(key):
             var empty: Array[Transform3D] = []
             cells[key] = empty
         var transforms: Array[Transform3D] = cells[key]
-        var scale_factor := rng.randf_range(0.65,1.35)
-        var scale_vec := Vector3(scale_factor,rng.randf_range(0.78,1.13),scale_factor)
+        var scale_factor := rng.randf_range(0.58,1.45)
+        var scale_vec := Vector3(scale_factor,rng.randf_range(0.62,1.19),scale_factor*rng.randf_range(0.82,1.13))
         transforms.append(Transform3D(Basis(Vector3.UP,rng.randf_range(0.0,TAU)).scaled(scale_vec),_ground(p)-Vector3.UP*0.025))
         grass_placements += 1
+        if i>=13600:
+            verge_growth_placements += 1
     for key in cells:
         var cell: Vector3i = key
         var transforms: Array[Transform3D] = cells[key]
         var label := "Meadow_%d_%d_%d" % [cell.x,cell.y,cell.z]
-        _batch(root,label,meshes[cell.y],transforms,42.0)
+        _batch(root,label,meshes[cell.y],transforms,36.0)
         var low := _batch(distance_root,label,low_meshes[cell.y],transforms,96.0)
-        low.visibility_range_begin = 42.0
+        low.visibility_range_begin = 36.0
         grass_batches += 1
 
 func _leaf(st: SurfaceTool,center: Vector3,axis: Vector3,width_axis: Vector3,length: float,width: float,tint: Color) -> void:
@@ -250,7 +263,7 @@ func _cabbage_mesh() -> ArrayMesh:
         var axis := (outward+Vector3.UP*(0.34 if ring==0 else 0.85)).normalized()
         var side := Vector3(-outward.z,0,outward.x)
         var center := outward*(0.13 if ring==0 else 0.07)+Vector3.UP*(0.09 if ring==0 else 0.17)
-        var tint := Color(0.22,0.39,0.19).lerp(Color(0.48,0.64,0.31),float(ring)*0.65+rng.randf()*0.25)
+        var tint := Color(0.21,0.29,0.17).lerp(Color(0.37,0.45,0.28),float(ring)*0.65+rng.randf()*0.25)
         _leaf(st,center,axis,side,0.29 if ring==0 else 0.20,0.20 if ring==0 else 0.13,tint)
     return st.commit()
 

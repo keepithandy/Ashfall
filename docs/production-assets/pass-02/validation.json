@@ -1,0 +1,176 @@
+{
+  "checkpoint": "pass-02",
+  "overhaul_status": "active",
+  "base_revision": "fe7e651348e46783836959ee879532cad4cb5fa6",
+  "engine": "4.7.2-stable (official)",
+  "renderer": "gl_compatibility",
+  "hardware": "Windows / NVIDIA GeForce RTX 4080 SUPER / driver 610.60",
+  "gates": {
+    "physics": {
+      "result": "pass",
+      "required_marker": "ASHFALL_CROSSROADS_PHYSICS: PASS"
+    },
+    "library": {
+      "result": "pass",
+      "required_marker": "Environment assets checked: 39"
+    },
+    "startup": {
+      "result": "pass",
+      "required_marker": "ASHFALL_STARTUP_FRAME: PASS"
+    },
+    "sky": {
+      "result": "pass",
+      "required_marker": "ASHFALL_SKY_PROBE: PASS"
+    },
+    "ledger": {
+      "result": "pass",
+      "required_marker": "1732/1732 passed"
+    },
+    "progress": {
+      "result": "pass",
+      "required_marker": "103/103 passed"
+    },
+    "threat": {
+      "result": "pass",
+      "required_marker": "54/54 passed"
+    },
+    "editor-import": {
+      "result": "pass",
+      "required_marker": "Godot Engine"
+    },
+    "geometry": {
+      "result": "pass",
+      "coverage": "winding, bounds, mixed indexed topology, operable-parent transforms"
+    },
+    "headless-import": {
+      "result": "pass"
+    },
+    "parse": {
+      "result": "pass",
+      "scripts": 61
+    },
+    "audit_environment": {
+      "result": "pass",
+      "receipt": "PASS: 252 text resources checked; no missing literal paths or forbidden content."
+    },
+    "acquire_crossroads_materials": {
+      "result": "pass",
+      "receipt": "MATERIAL_CANDIDATES_VERIFIED: assets=4 maps=16"
+    },
+    "acquire_crossroads_materials_architecture": {
+      "result": "pass",
+      "receipt": "MATERIAL_CANDIDATES_VERIFIED: assets=3 maps=12"
+    }
+  },
+  "preserved_level_scripts": 30,
+  "capture_frames": 364,
+  "views_per_mode_per_revision": 91,
+  "art_frame_sample": {
+    "baseline": {
+      "frames": 180,
+      "median_ms": 18.808,
+      "p95_ms": 22.275,
+      "p99_ms": 26.59,
+      "scope": "art review; player and mission processing frozen",
+      "view": "01-arrival",
+      "vsync": "disabled"
+    },
+    "changed": {
+      "frames": 180,
+      "median_ms": 14.556,
+      "p95_ms": 16.168,
+      "p99_ms": 17.045,
+      "scope": "art review; player and mission processing frozen",
+      "view": "01-arrival",
+      "vsync": "disabled"
+    },
+    "baseline_draw_calls": 16153.0,
+    "changed_draw_calls": 14942.0
+  },
+  "limitations": [
+    "Art-only arrival samples, frozen player/mission; three repeated pairs plus full-review samples, not gameplay FPS",
+    "Representative gameplay performance and further draw-call optimization remain open",
+    "Audio pack absent",
+    "No new CI run, unaided mission acceptance, standalone export or owner art sign-off",
+    "Public architecture, vehicles, terrain transitions, vegetation and additional interior/prop production remain open"
+  ],
+  "repeated_art_frame_samples": [
+    {
+      "run": 1,
+      "before": {
+        "frames": 180,
+        "median_ms": 18.404,
+        "p95_ms": 20.221,
+        "p99_ms": 21.663,
+        "scope": "art review; player and mission processing frozen",
+        "view": "01-arrival",
+        "vsync": "disabled"
+      },
+      "after": {
+        "frames": 180,
+        "median_ms": 17.106,
+        "p95_ms": 18.334,
+        "p99_ms": 19.283,
+        "scope": "art review; player and mission processing frozen",
+        "view": "01-arrival",
+        "vsync": "disabled"
+      }
+    },
+    {
+      "run": 2,
+      "before": {
+        "frames": 180,
+        "median_ms": 18.278,
+        "p95_ms": 19.665,
+        "p99_ms": 20.33,
+        "scope": "art review; player and mission processing frozen",
+        "view": "01-arrival",
+        "vsync": "disabled"
+      },
+      "after": {
+        "frames": 180,
+        "median_ms": 16.852,
+        "p95_ms": 18.594,
+        "p99_ms": 21.851,
+        "scope": "art review; player and mission processing frozen",
+        "view": "01-arrival",
+        "vsync": "disabled"
+      }
+    },
+    {
+      "run": 3,
+      "before": {
+        "frames": 180,
+        "median_ms": 17.776,
+        "p95_ms": 19.852,
+        "p99_ms": 23.423,
+        "scope": "art review; player and mission processing frozen",
+        "view": "01-arrival",
+        "vsync": "disabled"
+      },
+      "after": {
+        "frames": 180,
+        "median_ms": 16.05,
+        "p95_ms": 17.855,
+        "p99_ms": 20.542,
+        "scope": "art review; player and mission processing frozen",
+        "view": "01-arrival",
+        "vsync": "disabled"
+      }
+    }
+  ],
+  "repeated_art_summary": {
+    "method": "Three consecutive baseline/current pairs; median of per-run metrics, not pooled frame percentiles",
+    "before": {
+      "median_ms": 18.278,
+      "p95_ms": 19.852,
+      "p99_ms": 21.663
+    },
+    "after": {
+      "median_ms": 16.852,
+      "p95_ms": 18.334,
+      "p99_ms": 20.542
+    }
+  },
+  "timing_diagnostic": "An earlier full-review candidate sample, before furniture visibility preservation was corrected, measured 23.065/25.062 ms median/p95. Its unedited manifest is retained under timing/diagnostic-after-full.json; timing varies with the session."
+}

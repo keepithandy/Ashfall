@@ -5,6 +5,7 @@ const ROOF = preload("res://assets/materials/crossroads/corrugated_roof.tres")
 const WOOD = preload("res://assets/materials/shared/wood.tres")
 const RUST = preload("res://assets/materials/shared/rust.tres")
 const AGE = preload("res://assets/shaders/crossroads_wall_age.gdshader")
+const GEOMETRY = preload("res://scripts/architecture/production_geometry.gd")
 var timber: StandardMaterial3D
 var metal: StandardMaterial3D
 var stain: ShaderMaterial
@@ -54,9 +55,13 @@ func _pipe(parent: Node3D,a: Vector3,b: Vector3) -> void:
 func _gutter(parent: Node3D,side: float,edge: Vector3,wall_x: float,wall_z: float,half_length: float) -> void:
     var center := Vector3(edge.x+side*0.07,edge.y-0.095,0)
     _box(parent,"EaveFascia",Vector3(edge.x,edge.y-0.075,0),Vector3(0.095,0.17,half_length*2.0),timber)
-    _box(parent,"GutterBack",center+Vector3(-side*0.065,0.025,0),Vector3(0.027,0.12,half_length*2.0),metal)
-    _box(parent,"GutterTrough",center-Vector3.UP*0.04,Vector3(0.16,0.035,half_length*2.0),metal)
-    _box(parent,"GutterLip",center+Vector3(side*0.065,0.018,0),Vector3(0.027,0.10,half_length*2.0),metal)
+    var channel := MeshInstance3D.new()
+    channel.name = "OpenRainwaterChannel"
+    channel.mesh = GEOMETRY.rainwater_channel(half_length*2.0)
+    channel.material_override = metal
+    channel.position = center+Vector3.UP*0.035
+    channel.visibility_range_end = 85.0
+    parent.add_child(channel)
     var count := maxi(2,ceili(half_length*2.0/1.65))
     for i in range(count):
         var z := lerpf(-half_length+0.28,half_length-0.28,float(i)/float(count-1))

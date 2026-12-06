@@ -18,6 +18,7 @@ jobs:
         run: |
           python3 tests/audit_environment.py
           python3 tools/acquire_crossroads_materials.py --output assets/materials/production --verify
+          python3 tools/acquire_crossroads_materials.py --pack architecture --output assets/materials/architecture --verify
           python3 -m py_compile assets/crossroads_kit/source/build_crossroads_kit.py assets/crossroads_props/source/build_nature.py
       - name: Verify and install optional audio review pack
         id: audio
@@ -60,11 +61,21 @@ jobs:
           set -euo pipefail
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
           : > receipts/parse-check.log
-          for file in scripts/levels/*.gd scripts/environment/ashfall_grass_library.gd scripts/environment/ashfall_grass_prop.gd tests/capture_production_assets.gd tests/smoke_startup.gd tests/smoke_crossroads_sky.gd tests/smoke_crossroads.gd tests/smoke_expedition_state.gd tests/smoke_crossroads_progress.gd tests/smoke_crossroads_threat.gd; do
+          for file in scripts/levels/*.gd scripts/architecture/production_geometry.gd scripts/architecture/production_house_finish.gd scripts/environment/ashfall_grass_library.gd scripts/environment/ashfall_grass_prop.gd tests/smoke_production_geometry.gd tests/capture_production_assets.gd tests/smoke_startup.gd tests/smoke_crossroads_sky.gd tests/smoke_crossroads.gd tests/smoke_expedition_state.gd tests/smoke_crossroads_progress.gd tests/smoke_crossroads_threat.gd; do
             echo "Checking $file" | tee -a receipts/parse-check.log
             "$GODOT" --headless --rendering-method gl_compatibility --path . --check-only --script "res://$file" 2>&1 | tee -a receipts/parse-check.log
             if grep -E 'SCRIPT ERROR:|ERROR:' receipts/parse-check.log; then exit 1; fi
           done
+      - name: Production geometry and mixed topology
+        id: geometry
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
+          "$GODOT" --headless --rendering-method gl_compatibility --path . --script res://tests/smoke_production_geometry.gd 2>&1 | tee receipts/geometry.log
+          grep -F 'ASHFALL_PRODUCTION_GEOMETRY: PASS' receipts/geometry.log
+          if grep -E 'SCRIPT ERROR:|ERROR:' receipts/geometry.log; then exit 1; fi
       - name: Expedition ledger invariants
         id: expedition
         shell: bash
@@ -152,6 +163,7 @@ jobs:
         if: always()
         env:
           SKY: ${{ steps.sky.outcome }}
+          GEOMETRY: ${{ steps.geometry.outcome }}
           HEADLESS_IMPORT: ${{ steps.headless_import.outcome }}
           PARSE: ${{ steps.parse.outcome }}
           THREAT: ${{ steps.threat.outcome }}
@@ -165,4 +177,5 @@ jobs:
         run: |
           printf 'Audio: %s\nImport: %s\nHeadless import: %s\nParse: %s\nStartup: %s\nPhysics: %s\nLibrary: %s\nThreat: %s\nRecovery: %s\nExpedition: %s\n' "$AUDIO" "$IMPORT" "$HEADLESS_IMPORT" "$PARSE" "$STARTUP" "$LEVEL" "$LIBRARY" "$THREAT" "$RECOVERY" "$EXPEDITION"
           printf 'Sky: %s\n' "$SKY"
-          test "$SKY" = success && test "$HEADLESS_IMPORT" = success && test "$PARSE" = success && test "$THREAT" = success && test "$RECOVERY" = success && test "$EXPEDITION" = success && test "$AUDIO" = success && test "$IMPORT" = success && test "$STARTUP" = success && test "$LEVEL" = success && test "$LIBRARY" = success
+          printf 'Production geometry: %s\n' "$GEOMETRY"
+          test "$GEOMETRY" = success && test "$SKY" = success && test "$HEADLESS_IMPORT" = success && test "$PARSE" = success && test "$THREAT" = success && test "$RECOVERY" = success && test "$EXPEDITION" = success && test "$AUDIO" = success && test "$IMPORT" = success && test "$STARTUP" = success && test "$LEVEL" = success && test "$LIBRARY" = success

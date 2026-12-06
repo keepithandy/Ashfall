@@ -68,6 +68,7 @@ func _run() -> void:
     require(int(interiors.get("drainage_runs"))==22 and int(interiors.get("aged_wall_faces"))>=48 and int(interiors.get("window_repairs"))>=14,"Architectural weathering incomplete")
     require(int(interiors.get("complete_pbr_assignments"))>=48,"Incomplete matched architectural PBR texture sets")
     require(int(interiors.get("draft_houses"))==3,"Expected three restrained draft-affected households")
+    _check_production_finish(level)
     for site in PROFILE.HOMES:
         var finish := level.get_node_or_null("Houses/"+str(site["name"])+"/RealismFinish")
         require(finish!=null and int(finish.get_meta("aged_wall_faces",0))>0,"Missing grounded wall aging: "+str(site["name"]))
@@ -931,6 +932,74 @@ func _require_pbr(mat: StandardMaterial3D,source: String,scale_value: float) -> 
     require(mat.ao_enabled and mat.ao_texture!=null and mat.ao_texture.resource_path==root_path+"ao.jpg","Incorrect AO map: "+source)
     require(mat.uv1_triplanar and absf(mat.uv1_scale.x-scale_value)<0.002,"Physical texture scale incorrect: "+source)
     require(mat.normal_scale<=0.36 and mat.ao_light_affect<=0.15,"Exaggerated relief or occlusion: "+source)
+
+func _check_production_finish(level: Node3D) -> void:
+    var faces := 0
+    var planes := 0
+    var shaped := 0
+    var saved := 0
+    var source := "res://assets/materials/architecture/painted_plaster_wall/"
+    for home in level.get_node("Houses").get_children():
+        var finish := home.get_node_or_null("ProductionArchitecture") as Node3D
+        require(finish!=null,"Missing production shell: "+str(home.name))
+        if finish==null:
+            continue
+        require(finish.find_children("*","CollisionShape3D",true,false).is_empty(),"Visual shell introduced collision")
+        if home.has_node("BuiltHouse/Shell/SolidGableEnds"):
+            var caps := finish.get_node_or_null("ClosedGableEnds") as MeshInstance3D
+            require(caps!=null and caps.is_visible_in_tree(),"Missing visible gable closure: "+str(home.name))
+            if caps!=null:
+                _check_gable_faces(caps,Vector3.RIGHT if int(home.get("house_type"))==0 else Vector3.BACK)
+        var wall_surfaces := 0
+        var roof_triangles := 0
+        for child in finish.get_children():
+            var visual := child as MeshInstance3D
+            if visual==null or not visual.visible:
+                continue
+            if str(visual.name)=="ClosedGableEnds":
+                continue
+            for i in range(visual.mesh.get_surface_count()):
+                var material := visual.get_active_material(i)
+                if material is ShaderMaterial:
+                    var photo := material as ShaderMaterial
+                    var texture := photo.get_shader_parameter("albedo_map") as Texture2D
+                    require(texture!=null and texture.resource_path==source+"albedo.jpg","Production wall uses the wrong photograph")
+                    var maps := {"normal_map":"normal.jpg","roughness_map":"roughness.jpg","ao_map":"ao.jpg"}
+                    for map in maps:
+                        var map_texture := photo.get_shader_parameter(map) as Texture2D
+                        require(map_texture!=null and map_texture.resource_path==source+str(maps[map]),"Incomplete production plaster set")
+                    wall_surfaces += 1
+                elif material is StandardMaterial3D:
+                    var roof := material as StandardMaterial3D
+                    require(roof.albedo_texture!=null and ("factory_wall/" in roof.albedo_texture.resource_path or "rusty_corrugated_iron/" in roof.albedo_texture.resource_path),"Unexpected roof finish")
+                    roof_triangles += visual.mesh.get_faces().size()/3
+        require(wall_surfaces>=1 and roof_triangles>200,"Missing visible plaster or physically ribbed roof: "+str(home.name))
+        require(int(finish.get_meta("saved_furniture_draws",0))>0,"Furniture refit did not reduce static draws")
+        faces += int(finish.get_meta("wall_faces",0))
+        planes += int(finish.get_meta("roof_planes",0))
+        shaped += int(finish.get_meta("bevelled_parts",0))
+        saved += int(finish.get_meta("saved_furniture_draws",0))
+    print("CROSSROADS_PRODUCTION_FINISH: houses=12 wall_faces=",faces," roof_planes=",planes," shaped_parts=",shaped," saved_static_draws=",saved)
+
+func _check_gable_faces(caps: MeshInstance3D,axis: Vector3) -> void:
+    require(caps.mesh.get_surface_count()==2,"Gable needs exterior and interior faces")
+    for surface in range(caps.mesh.get_surface_count()):
+        var arrays := caps.mesh.surface_get_arrays(surface)
+        var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+        var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+        require(vertices.size()==18,"Gable does not cover both complete end polygons")
+        var ends := Vector2i.ZERO
+        for i in range(0,vertices.size(),3):
+            var center := (vertices[i]+vertices[i+1]+vertices[i+2])/3.0
+            var normal := normals[i]
+            var cross := (vertices[i+1]-vertices[i]).cross(vertices[i+2]-vertices[i])
+            require(cross.dot(normal)<0.0,"Gable triangle is back-facing")
+            require(normal.dot(axis)*center.dot(axis)*(1.0 if surface==0 else -1.0)>0.0,"Gable end faces the wrong side")
+            if center.dot(axis)>0:
+                ends.x += 1
+            else:
+                ends.y += 1
+        require(ends==Vector2i(3,3),"One gable end is missing")
 
 func _check_benchmark(level: Node3D) -> void:
     var home := level.get_node("Houses/SouthWhiteYard") as Node3D

@@ -1,9 +1,10 @@
-"""Bind the pass-01 review to actual Godot logs and tested source bytes."""
+"""Bind a production checkpoint to actual Godot logs and tested source bytes."""
 import argparse
 import hashlib
 import json
 import subprocess
 from pathlib import Path
+from statistics import median
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "58a91448a1faf18265ee9d6bd593dd3c9b3f8106"
@@ -11,13 +12,25 @@ OUT = ROOT / "docs/production-assets/pass-01"
 RECEIPTS = ROOT / "receipts/overhaul"
 ART = {"crossroads_interiors.gd", "crossroads_living_trees.gd",
        "crossroads_scene.gd", "crossroads_vehicles.gd"}
+CHECKPOINT = "pass-01"
+VALIDATION_DIR = "final-pass-01"
+IMPORT_LOG = "mipmap-import/import.log"
+BEFORE_CAPTURE = "baseline-benchmark"
+AFTER_CAPTURE = "after-night"
+VIEW_COUNT = 23
+
+
+def digest_bytes(data, suffix):
+    text_types = {".gd", ".gdshader", ".tres", ".tscn", ".import", ".json", ".py", ".ps1"}
+    if CHECKPOINT == "pass-02":
+        text_types |= {".md", ".yml"}
+    if suffix in text_types:
+        data = data.replace(b"\r\n", b"\n")
+    return hashlib.sha256(data).hexdigest()
 
 
 def digest(path):
-    data = path.read_bytes()
-    if path.suffix in {".gd", ".gdshader", ".tres", ".tscn", ".import", ".json", ".py", ".ps1"}:
-        data = data.replace(b"\r\n", b"\n")
-    return hashlib.sha256(data).hexdigest()
+    return digest_bytes(path.read_bytes(), path.suffix)
 
 
 def collect():
@@ -32,19 +45,26 @@ def collect():
                 "progress": "103/103 passed", "threat": "54/54 passed",
                 "editor-import": "Godot Engine"}
     for gate, marker in expected.items():
-        text = (RECEIPTS / "final-pass-01" / (gate + ".log")).read_text(encoding="utf-8")
+        text = (RECEIPTS / VALIDATION_DIR / (gate + ".log")).read_text(encoding="utf-8")
         if marker not in text or "ERROR:" in text:
             raise ValueError("Failed or incomplete gate: " + gate)
         (logs / (gate + ".log")).write_text(text, encoding="utf-8")
         gates[gate] = {"result": "pass", "required_marker": marker}
-    imported = (RECEIPTS / "mipmap-import/import.log").read_text(encoding="utf-8")
+    if CHECKPOINT == "pass-02":
+        text = (RECEIPTS / VALIDATION_DIR / "geometry.log").read_text(encoding="utf-8")
+        if "ASHFALL_PRODUCTION_GEOMETRY: PASS" not in text or "ERROR:" in text:
+            raise ValueError("Failed geometry gate")
+        (logs / "geometry.log").write_text(text, encoding="utf-8")
+        gates["geometry"] = {"result": "pass", "coverage": "winding, bounds, mixed indexed topology, operable-parent transforms"}
+    imported = (RECEIPTS / IMPORT_LOG).read_text(encoding="utf-8")
     if "ERROR:" in imported or "Editor layout ready" not in imported:
         raise ValueError("Failed headless import")
     (logs / "headless-import.log").write_text(imported, encoding="utf-8")
     gates["headless-import"] = {"result": "pass"}
-    parse_logs = sorted((RECEIPTS / "final-pass-01").glob("parse-*.log"))
+    parse_logs = sorted((RECEIPTS / VALIDATION_DIR).glob("parse-*.log"))
     scripts = list((ROOT / "scripts").rglob("*.gd")) + list((ROOT / "tests").glob("*.gd"))
-    if len(parse_logs) != len(scripts):
+    expected_parse_names = {"parse-" + path.stem + ".log" for path in scripts}
+    if len(parse_logs) != len(scripts) or {path.name for path in parse_logs} != expected_parse_names:
         raise ValueError("Parse receipts do not cover all scripts")
     combined = []
     for path in parse_logs:
@@ -54,10 +74,14 @@ def collect():
         combined.append(path.name + "\n" + text)
     (logs / "parse.log").write_text("\n".join(combined), encoding="utf-8")
     gates["parse"] = {"result": "pass", "scripts": len(scripts)}
-    for script, args in [("tests/audit_environment.py", []), ("tools/acquire_crossroads_materials.py", ["--output", "assets/materials/production", "--verify"])]:
+    commands = [("tests/audit_environment.py", []), ("tools/acquire_crossroads_materials.py", ["--output", "assets/materials/production", "--verify"])]
+    if CHECKPOINT == "pass-02":
+        commands.append(("tools/acquire_crossroads_materials.py", ["--pack", "architecture", "--output", "assets/materials/architecture", "--verify"]))
+    for script, args in commands:
         run = subprocess.run(["python", script, *args], cwd=ROOT, capture_output=True, text=True, check=True)
-        (logs / (Path(script).stem + ".log")).write_text(run.stdout + run.stderr, encoding="utf-8")
-        gates[Path(script).stem] = {"result": "pass", "receipt": run.stdout.strip()}
+        label = Path(script).stem + ("_architecture" if "--pack" in args else "")
+        (logs / (label + ".log")).write_text(run.stdout + run.stderr, encoding="utf-8")
+        gates[label] = {"result": "pass", "receipt": run.stdout.strip()}
     # Preserve diagnostic text while keeping archived console formatting
     # compatible with git diff --check. Raw engine receipts remain local.
     for path in logs.glob("*.log"):
@@ -67,6 +91,10 @@ def collect():
     files = [ROOT / "scripts/levels" / name for name in sorted(ART)]
     files += [ROOT / p for p in ["scenes/levels/crossroads.tscn", "assets/materials/crossroads_bark.tres", "assets/materials/crossroads_living_earth.tres", "assets/shaders/crossroads_living_earth.gdshader", "assets/shaders/production_floor.gdshader", "assets/shaders/production_foliage.gdshader", "tests/capture_production_assets.gd", "tests/smoke_crossroads.gd", "tests/audit_environment.py"]]
     files += [p for p in (ROOT / "assets/materials/production").rglob("*") if p.is_file() and p.suffix != ".uid"]
+    if CHECKPOINT == "pass-02":
+        files += [p for p in (ROOT / "assets/materials/architecture").rglob("*") if p.is_file() and p.suffix != ".uid"]
+        files += [ROOT / p for p in ["scripts/architecture/production_geometry.gd", "scripts/architecture/production_house_finish.gd", "assets/shaders/production_plaster.gdshader", "assets/shaders/production_painted_timber.gdshader", "tests/smoke_production_geometry.gd"]]
+        files += [ROOT / p for p in ["tools/Review-ProductionAssets.ps1", "tools/Validate-ProductionAssets.ps1", "tools/Build-ProductionReview.ps1", "tools/collect_production_evidence.py", "tools/acquire_crossroads_materials.py", ".github/workflows/environment-foundation.yml"]]
     hashes = {p.relative_to(ROOT).as_posix(): digest(p) for p in files}
     preserved = {}
     for path in sorted((ROOT / "scripts/levels").glob("*.gd")):
@@ -78,30 +106,82 @@ def collect():
             raise ValueError("Unexpected non-art script change: " + relative)
         preserved[relative] = digest(path)
     (OUT / "tested-files.json").write_text(json.dumps({"normalization": "LF for text, original bytes for images", "files": hashes, "unchanged_level_scripts_vs_baseline": preserved}, indent=2) + "\n", encoding="utf-8")
-    before = json.loads((RECEIPTS / "baseline-benchmark/capture-manifest.json").read_text())
-    after = json.loads((RECEIPTS / "after-night/capture-manifest.json").read_text())
-    summary = {"checkpoint": "pass-01", "overhaul_status": "active", "base_revision": BASE,
+    before = json.loads((RECEIPTS / BEFORE_CAPTURE / "capture-manifest.json").read_text())
+    after = json.loads((RECEIPTS / AFTER_CAPTURE / "capture-manifest.json").read_text())
+    summary = {"checkpoint": CHECKPOINT, "overhaul_status": "active", "base_revision": BASE,
                "engine": after["engine"], "renderer": after["renderer"],
                "hardware": "Windows / NVIDIA GeForce RTX 4080 SUPER / driver 610.60",
                "gates": gates, "preserved_level_scripts": len(preserved),
-               "capture_frames": 92, "views_per_mode_per_revision": 23,
+               "capture_frames": VIEW_COUNT*4, "views_per_mode_per_revision": VIEW_COUNT,
                "art_frame_sample": {"baseline": before["art_frame_sample"], "changed": after["art_frame_sample"],
                                     "baseline_draw_calls": before["views"][0]["draw_calls"], "changed_draw_calls": after["views"][0]["draw_calls"]},
-               "limitations": ["Art-only 180-frame sample, not gameplay FPS", "Increased render cost remains an open production issue", "Audio pack absent", "No new CI run, unaided mission acceptance, standalone export or owner art sign-off", "Architecture, props and interiors require further production passes"]}
+               "limitations": ["One paired art-only 180-frame sample, not gameplay FPS", "Representative gameplay performance and further draw-call optimization remain open", "Audio pack absent", "No new CI run, unaided mission acceptance, standalone export or owner art sign-off", "Public architecture, vehicles, terrain transitions, vegetation and additional interior/prop production remain open"]}
+    if CHECKPOINT == "pass-02":
+        timing = OUT / "timing"
+        timing.mkdir(exist_ok=True)
+        pairs = []
+        for run in range(1, 4):
+            pair = {"run": run}
+            views = []
+            for stage in ["before", "after"]:
+                name = f"p02-timing-{stage}-{run}"
+                manifest = (RECEIPTS / name / "capture-manifest.json").read_text(encoding="utf-8")
+                data = json.loads(manifest)
+                log = (RECEIPTS / (name + ".log")).read_text(encoding="utf-8")
+                if "ERROR:" in log or "ASHFALL_ASSET_REVIEW: PASS views=1" not in log or len(data["views"]) != 1:
+                    raise ValueError("Failed timing capture: " + name)
+                if data["art_frame_sample"].get("frames") != 180:
+                    raise ValueError("Incomplete timing sample: " + name)
+                reference = before if stage == "before" else after
+                if data["views"][0]["draw_calls"] != reference["views"][0]["draw_calls"]:
+                    raise ValueError("Stale timing geometry: " + name)
+                (timing / f"{stage}-{run}.json").write_text(manifest, encoding="utf-8")
+                (timing / f"{stage}-{run}.log").write_text("\n".join(line.rstrip() for line in log.splitlines()).rstrip()+"\n", encoding="utf-8")
+                pair[stage] = data["art_frame_sample"]
+                views.append(data["views"][0])
+            if views[0]["camera"] != views[1]["camera"] or views[0]["target"] != views[1]["target"]:
+                raise ValueError("Unmatched timing cameras")
+            pairs.append(pair)
+        summary["repeated_art_frame_samples"] = pairs
+        summary["repeated_art_summary"] = {
+            "method": "Three consecutive baseline/current pairs; median of per-run metrics, not pooled frame percentiles"}
+        for stage in ["before", "after"]:
+            summary["repeated_art_summary"][stage] = {metric: median(pair[stage][metric] for pair in pairs) for metric in ["median_ms", "p95_ms", "p99_ms"]}
+        summary["limitations"][0] = "Art-only arrival samples, frozen player/mission; three repeated pairs plus full-review samples, not gameplay FPS"
+        summary["timing_diagnostic"] = "An earlier full-review candidate sample, before furniture visibility preservation was corrected, measured 23.065/25.062 ms median/p95. Its unedited manifest is retained under timing/diagnostic-after-full.json; timing varies with the session."
     (OUT / "validation.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print(f"Evidence collected: {len(gates)} gates, {len(scripts)} scripts parsed, {len(preserved)} unchanged level scripts")
 
 
-def verify():
+def verify(revision=None):
     receipt = json.loads((OUT / "tested-files.json").read_text())
     for relative, expected in {**receipt["files"], **receipt["unchanged_level_scripts_vs_baseline"]}.items():
-        if digest(ROOT / relative) != expected:
+        if revision:
+            data = subprocess.check_output(["git", "show", revision + ":" + relative], cwd=ROOT)
+            actual = digest_bytes(data, Path(relative).suffix)
+        else:
+            actual = digest(ROOT / relative)
+        if actual != expected:
             raise ValueError("Tested bytes changed: " + relative)
-    print("PASS: all recorded tested and preserved file hashes match")
+    print("PASS: all recorded tested and preserved file hashes match" + (" in " + revision if revision else " in the worktree"))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--verify", action="store_true")
+    parser.add_argument("--revision", help="With --verify, inspect Git blobs at this revision instead of worktree files")
+    parser.add_argument("--checkpoint", choices=["pass-01", "pass-02"], default="pass-01")
     args = parser.parse_args()
-    verify() if args.verify else collect()
+    if args.revision and not args.verify:
+        parser.error("--revision requires --verify")
+    if args.checkpoint == "pass-02":
+        CHECKPOINT = args.checkpoint
+        BASE = "fe7e651348e46783836959ee879532cad4cb5fa6"
+        OUT = ROOT / "docs/production-assets/pass-02"
+        VALIDATION_DIR = "final-pass-02"
+        IMPORT_LOG = "final-pass-02/import.log"
+        BEFORE_CAPTURE = "p02-before-night"
+        AFTER_CAPTURE = "p02-after-night"
+        VIEW_COUNT = 91
+        ART.add("crossroads_realism_finish.gd")
+    verify(args.revision) if args.verify else collect()

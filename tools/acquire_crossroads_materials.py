@@ -1,4 +1,4 @@
-"""Acquire four photographic CC0 surface sets from Poly Haven.
+"""Acquire verified photographic CC0 material packs from Poly Haven.
 
 Uses the public source API, records exact original bytes and source metadata.
 Does not modify project materials, the accepted source manifest or gameplay.
@@ -17,6 +17,8 @@ from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ("bark_brown_02", "clean_asphalt", "leafy_grass", "wood_floor_worn")
+PACKS = {"surfaces": ASSETS,
+         "architecture": ("painted_plaster_wall", "factory_wall", "wood_table_001")}
 MAPS = {"diff": "albedo.jpg", "nor_gl": "normal.jpg",
         "rough": "roughness.jpg", "ao": "ao.jpg"}
 API = "https://api.polyhaven.com"
@@ -64,11 +66,11 @@ def jpeg_dimensions(data):
         p += n
     raise ValueError("JPEG dimensions not found")
 
-def verify(dest):
+def verify(dest, asset_ids=ASSETS):
     receipt = json.loads((dest / "receipt.json").read_text(encoding="utf-8"))
     if receipt.get("schema") != 1 or receipt.get("status") != "candidate":
         raise ValueError("Invalid candidate receipt")
-    if [a["id"] for a in receipt["assets"]] != list(ASSETS):
+    if [a["id"] for a in receipt["assets"]] != list(asset_ids):
         raise ValueError("Unexpected asset list")
     for asset in receipt["assets"]:
         if asset["license"] != "CC0" or not asset["authors"]:
@@ -81,12 +83,12 @@ def verify(dest):
                     or hashlib.md5(data).hexdigest() != record["md5"]
                     or jpeg_dimensions(data) != record["pixels"]):
                 raise ValueError("Candidate bytes changed: " + filename)
-    print(f"MATERIAL_CANDIDATES_VERIFIED: assets={len(ASSETS)} maps={len(ASSETS)*len(MAPS)}")
+    print(f"MATERIAL_CANDIDATES_VERIFIED: assets={len(asset_ids)} maps={len(asset_ids)*len(MAPS)}")
     return receipt
 
-def acquire(dest):
+def acquire(dest, asset_ids=ASSETS):
     if dest.exists():
-        return verify(dest)
+        return verify(dest, asset_ids)
     catalog = api("/assets?t=textures")
     dest.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=dest.parent, prefix="material-stage-") as tmp:
@@ -94,7 +96,7 @@ def acquire(dest):
         stage.mkdir()
         receipt = {"schema": 1, "status": "candidate", "source": "Poly Haven",
                    "assets": []}
-        for asset_id in ASSETS:
+        for asset_id in asset_ids:
             meta = catalog[asset_id]
             dimensions = meta["dimensions"]
             if meta["type"] != 1 or len(dimensions) != 2 or min(dimensions) <= 0:
@@ -131,21 +133,22 @@ def acquire(dest):
                 print("Acquired", asset_id, filename, pixels)
             receipt["assets"].append(record)
         (stage / "receipt.json").write_text(json.dumps(receipt, indent=2)+"\n", encoding="utf-8")
-        verify(stage)
+        verify(stage, asset_ids)
         # Copy into newly created destination directories so Windows inherits
         # the workspace ACL, not TemporaryDirectory's private 0700 ACL.
         shutil.copytree(stage, dest, copy_function=shutil.copyfile)
-    return verify(dest)
+    return verify(dest, asset_ids)
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "material-review" / "candidates")
     parser.add_argument("--verify", action="store_true")
+    parser.add_argument("--pack", choices=PACKS, default="surfaces")
     args = parser.parse_args()
     if args.verify:
-        verify(args.output)
+        verify(args.output, PACKS[args.pack])
     else:
-        acquire(args.output)
+        acquire(args.output, PACKS[args.pack])
 
 if __name__ == "__main__":
     main()

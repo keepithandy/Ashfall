@@ -1,4 +1,10 @@
-param([string]$Version = 'pass-01')
+param(
+    [string]$Version = 'pass-01',
+    [string]$BeforePrefix = 'before',
+    [string]$AfterPrefix = 'after',
+    [int]$ExpectedViews = 23,
+    [string]$BaselineRevision = '58a91448a1faf18265ee9d6bd593dd3c9b3f8106'
+)
 $ErrorActionPreference = 'Stop'
 if ($Version -notmatch '^[a-zA-Z0-9-]+$') { throw 'Invalid review version' }
 Add-Type -AssemblyName System.Drawing
@@ -7,17 +13,30 @@ $destination = Join-Path $project "docs\production-assets\$Version"
 New-Item -ItemType Directory -Force -Path $destination | Out-Null
 $font = [Drawing.Font]::new('Segoe UI',10)
 $background = [Drawing.Color]::FromArgb(23,29,29)
-$manifest = [ordered]@{ baseline = '58a91448a1faf18265ee9d6bd593dd3c9b3f8106'; sheets = @(); frames = @() }
+$manifest = [ordered]@{ baseline = $BaselineRevision; sheets = @(); frames = @() }
 foreach ($mode in @('night','day')) {
-    $before = Join-Path $project "receipts\overhaul\before-$mode"
-    $after = Join-Path $project "receipts\overhaul\after-$mode"
+    $before = Join-Path $project "receipts\overhaul\$BeforePrefix-$mode"
+    $after = Join-Path $project "receipts\overhaul\$AfterPrefix-$mode"
     $baselineCapture = Get-Content -Raw (Join-Path $before 'capture-manifest.json') | ConvertFrom-Json
     $candidateCapture = Get-Content -Raw (Join-Path $after 'capture-manifest.json') | ConvertFrom-Json
-    if ($baselineCapture.views.Count -ne 23 -or $candidateCapture.views.Count -ne 23) { throw 'Expected all 23 matched review views' }
+    if ($baselineCapture.views.Count -ne $ExpectedViews -or $candidateCapture.views.Count -ne $ExpectedViews) { throw "Expected all $ExpectedViews matched review views" }
     Copy-Item (Join-Path $before 'capture-manifest.json') (Join-Path $destination "before-$mode.json")
     Copy-Item (Join-Path $after 'capture-manifest.json') (Join-Path $destination "after-$mode.json")
-    foreach ($group in @('houses','world')) {
-        $views = @($candidateCapture.views | Where-Object { if ($group -eq 'houses') { $_.view.StartsWith('house-') } else { !$_.view.StartsWith('house-') } })
+    $groups = if ($ExpectedViews -gt 23) { @('houses','sides','rears','rooms','roofs','furniture','joinery','world') } else { @('houses','world') }
+    foreach ($group in $groups) {
+        $views = @($candidateCapture.views | Where-Object {
+            $view = $_.view
+            switch ($group) {
+                'houses' { $view.StartsWith('house-') }
+                'sides' { $view.StartsWith('side-') }
+                'rears' { $view.StartsWith('rear-') }
+                'rooms' { $view.StartsWith('interior-') -or $view.StartsWith('bathroom-') }
+                'roofs' { $view.StartsWith('roof-') }
+                'furniture' { $view.StartsWith('furniture-') }
+                'joinery' { $view.StartsWith('joinery-') }
+                'world' { if ($ExpectedViews -gt 23) { $view -match '^0[1-6]-' } else { !$view.StartsWith('house-') } }
+            }
+        })
         $rows = [int][Math]::Ceiling($views.Count/2.0)
         $sheet = [Drawing.Bitmap]::new(1600,$rows*250)
         $canvas = [Drawing.Graphics]::FromImage($sheet)
@@ -38,7 +57,7 @@ foreach ($mode in @('night','day')) {
                 $canvas.DrawImage($bitmap,[Drawing.Rectangle]::new($x,$y+25,400,225))
                 $bitmap.Dispose()
                 $manifest.frames += [ordered]@{ mode=$mode; stage=$stage; view=$name; sha256=(Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash.ToLower() }
-                if (($mode -eq 'night' -and $name -in @('01-arrival','03-woodland','02-vehicle','interior-SouthWhiteYard')) -or ($mode -eq 'day' -and $name -eq 'interior-SouthWhiteYard')) {
+                if (($mode -eq 'night' -and $name -in @('01-arrival','03-woodland','02-vehicle','interior-SouthWhiteYard','joinery-BlueSillSouth','bathroom-SouthWhiteYard')) -or ($mode -eq 'day' -and $name -in @('interior-SouthWhiteYard','roof-SouthWhiteYard','roof-BrickAndLeanTo','joinery-BlueSillSouth','joinery-SouthWhiteYard'))) {
                     Copy-Item -LiteralPath $source -Destination (Join-Path $destination "$stage-$mode-$name.png")
                 }
             }
@@ -52,4 +71,4 @@ foreach ($mode in @('night','day')) {
 }
 $font.Dispose()
 $manifest | ConvertTo-Json -Depth 10 | Set-Content -Encoding utf8 (Join-Path $destination 'review-index.json')
-Write-Output "Archived 92 frame hashes, 4 contact sheets and 10 original PNGs: $destination"
+Write-Output "Archived $($manifest.frames.Count) frame hashes and $($manifest.sheets.Count) contact sheets: $destination"

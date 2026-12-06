@@ -24,7 +24,7 @@
 ---
 
 > [!IMPORTANT]
-> **Development build — December 6, 2026.** Crossroads is an internal playable solo extraction-horror prototype. Operation 01 includes a field briefing, searchable supply cases, weighted inventory, survival condition, a sound-sensitive hostile, timed extraction, durable recovery stash, safehouse trade and permanent equipment upgrades, and failure/loss rules. Player weapons and co-op are not implemented. The first asset-overhaul checkpoint has local Windows Godot receipts and matched visual comparisons; full art acceptance, a continuous unaided Windows playtest and a standalone export remain outstanding. Environment polish continues alongside gameplay, not in place of it.
+> **Development build — December 6, 2026.** Crossroads is an internal playable solo extraction-horror prototype. Operation 01 includes a field briefing, searchable supply cases, weighted inventory, survival condition, a sound-sensitive hostile, timed extraction, durable recovery stash, safehouse trade and permanent equipment upgrades, and failure/loss rules. Player weapons and co-op are not implemented. Two asset-overhaul checkpoints have local Windows Godot receipts and matched visual comparisons; full art acceptance, a continuous unaided Windows playtest and a standalone export remain outstanding. Environment polish continues alongside gameplay, not in place of it.
 
 ## 01 · The Game
 
@@ -222,30 +222,30 @@ Quiet households     2  ██       16.7%
 
 **Legend:** 🟢 Retained foundation; 🟡 Authored candidate or open gate; ⚪ Future work. These statuses describe evidence and scope, not estimated completion percentages. No FPS, release date or overall completion figure is asserted without measurements.
 
-### Production Asset Overhaul / checkpoint 01
+### Production Asset Overhaul / checkpoint 02
 
-**Active, December 6.** The first checkpoint replaces surface and foliage assets and fixes flashlight shadow banding. Architecture, detailed props, fuller interiors, terrain transitions and further optimization remain in production. See the [visual audit and remaining requirements](docs/PRODUCTION_ASSET_OVERHAUL.md).
+**Active, December 6.** Two validated checkpoints improve surfaces, foliage, flashlight shadows and all twelve residential wall/roof/joinery assemblies. Public buildings, vehicles, detailed interior props, vegetation and terrain transitions remain in production. See the [current audit](docs/PRODUCTION_ASSET_OVERHAUL.md) and [residential pass report](docs/PRODUCTION_ASSET_PASS_02.md).
 
 | Evidence-backed scope | Current result |
 | :--- | :--- |
-| Photographic materials | 4 new CC0 sets / 16 verified 2K maps: bark, asphalt, leafy ground and worn floorboards |
-| Vegetation | Curved leaves, photographic bark, matching LOD branch layouts, close shrub detail and woodland groundcover |
-| Vehicle finish | Rounded tyre sidewalls and restrained paint variation; body/cabin refit remains open |
-| Lighting and floors | Flashlight shadows retained with corrected bias; floorboards replace flaking painted surfaces in 8 original homes |
-| Comparison coverage | 23 matched views × 2 lighting modes × before/after = 92 frames |
-| Preservation | 31 level scripts match baseline, including monster and gameplay logic; collision retained |
+| Photographic materials | 7 CC0 sets / 28 verified 2K maps across both checkpoints; new plaster, painted sheet metal and furniture timber |
+| Residential architecture | 12 homes: quieter plaster, physically ribbed roofs, bent flashings, open gutters and four corrected modular gable assemblies |
+| Furniture and joinery | Bevelled parts, framed drawer fronts, curved pulls and opaque painted trim; 792 static furnishing draws merged |
+| Vegetation and lighting | Curved leaves, photographic bark with outward faces, matching LOD scaffolds, groundcover and corrected flashlight bias |
+| Latest comparison coverage | 91 matched views × 2 lighting modes × before/after = 364 frames |
+| Preservation | 30 level scripts match the pass-02 baseline, including all monster/gameplay logic; collision and moving drawer parents retained |
 
-![Night comparisons: interiors, street, vegetation, terrain and vehicle](docs/production-assets/pass-01/night-world.png)
+![Night comparisons: all twelve residential interiors and benchmark bathroom](docs/production-assets/pass-02/night-rooms.png)
 
-[All twelve house fronts](docs/production-assets/pass-01/night-houses.png) · [Inspection-light house review](docs/production-assets/pass-01/day-houses.png) · [Inspection-light world review](docs/production-assets/pass-01/day-world.png) · [Original frames and hashes](docs/production-assets/pass-01/review-index.json)
+[House fronts](docs/production-assets/pass-02/day-houses.png) · [Roofs and gables](docs/production-assets/pass-02/day-roofs.png) · [Drawer joinery](docs/production-assets/pass-02/day-joinery.png) · [All cameras, sheets and hashes](docs/production-assets/pass-02/review-index.json) · [First checkpoint archive](docs/production-assets/pass-01/review-index.json)
 
 ```mermaid
 flowchart LR
-    A["Baseline: 23 views"] --> B["4 photographic surface sets"]
-    B --> C["Foliage, ground cover, tyre and light fixes"]
-    C --> D["Windows Godot: 12 checks passed"]
-    D --> E["Checkpoint 01: reviewed captures"]
-    E --> F["Next: architecture, props and interiors"]
+    A["Checkpoint 01: surfaces and foliage"] --> B["3 additional photographic sets"]
+    B --> C["12 residential shells and furniture refitted"]
+    C --> D["Windows Godot: 14 checks passed"]
+    D --> E["Checkpoint 02: 364 matched frames"]
+    E --> F["Public buildings, vehicles, props and landscape"]
     F --> G["Full visual and gameplay-performance acceptance"]
     classDef verified fill:#35493c,color:#fff,stroke:#859b76;
     classDef open fill:#8b6c3d,color:#fff,stroke:#d4ad69;
@@ -257,18 +257,28 @@ flowchart LR
 
 ```mermaid
 xychart-beta
-    title "Arrival art-frame sample (ms; lower is better)"
-    x-axis ["Baseline", "Checkpoint 01"]
+    title "Arrival: median of three run metrics (ms)"
+    x-axis ["Pass 02 baseline", "Checkpoint 02"]
     y-axis "Frame time (ms)" 0 --> 22
-    bar [15.987, 16.232]
-    line [17.541, 17.818]
+    bar [18.278, 16.852]
+    line [19.852, 18.334]
 ```
 
-Bars show median; line shows the 95th percentile. Baseline: **15.99 / 17.54 ms**. Checkpoint: **16.23 / 17.82 ms**. Each is one 180-frame art-only sample after 30 warm-up frames, at 1280 × 720, Compatibility, VSync disabled, RTX 4080 SUPER / driver 610.60. Player and mission processing are frozen for this sample; environment animation remains live. This is not a gameplay FPS claim or hardware requirement. Arrival draw calls increased from 15,873 to 16,153; optimization and representative gameplay measurements remain open. The first heavier foliage candidate was simplified before this checkpoint.
+Bars show the median of three per-run medians; the line shows the median of three per-run 95th percentiles. Baseline: **18.28 / 19.85 ms**. Checkpoint 02: **16.85 / 18.33 ms**. Three consecutive baseline/current pairs each use 180 art-only frames after 30 warm-up frames, at 1280 × 720, Compatibility, VSync disabled, RTX 4080 SUPER / driver 610.60. Player and mission processing are frozen; environment animation remains live. These are separate run metrics, not pooled percentiles or gameplay FPS. An earlier candidate measured **23.07 / 25.06 ms** before the furniture visibility correction; its manifest and all repeated runs remain in the [timing archive](docs/production-assets/pass-02/timing/diagnostic-after-full.json). Session timing varies.
+
+```mermaid
+xychart-beta
+    title "Arrival draw calls (lower is better)"
+    x-axis ["Pass 02 baseline", "Checkpoint 02"]
+    y-axis "Draw calls" 0 --> 18000
+    bar [16153, 14942]
+```
+
+Arrival draw calls fall **7.5%**, while submitted primitives rise **9.4%** with the new shapes. Furniture retains its original visibility range. Representative streets, rooms and woodland still need gameplay performance measurements. Earlier pass-01 measurements remain in its archived validation summary.
 
 ### Latest local Windows evidence
 
-Twelve recorded checks passed: static resource audit, material checksums, 58 script parses, headless import, graphical editor import, 39-scene library, rendered startup, sky, ledger (1,732 assertions), persistent condition (103), monster (54), and full physics/traversal/extraction. Startup sampled 91/96 lit points with 0.29044 luminance range; the continuous extraction route covered 504 m. [Receipts and limitations](docs/production-assets/pass-01/validation.json) · [Tested source hashes](docs/production-assets/pass-01/tested-files.json).
+Fourteen recorded checks passed: static audit, both material packs, 61 script parses, headless and graphical imports, 39-scene library, startup, sky, geometry, ledger (1,732 assertions), persistent condition (103), monster (54), and full physics/traversal/extraction. Geometry checks cover 10,440 triangles, original bounds, retained mixed-topology faces and moving drawer parents; level checks also verify both gable ends. Startup sampled 91/96 lit points with 0.29044 luminance range; the continuous extraction route covered 504 m. [Receipts and limitations](docs/production-assets/pass-02/validation.json) · [Tested source/tool hashes](docs/production-assets/pass-02/tested-files.json).
 
 The optional audio recordings are absent in this run; listening acceptance, a continuous unaided mission, standalone export, full art acceptance and a new CI result remain open. Earlier CI revision [637f536](https://github.com/keepithandy/Ashfall/commit/637f536e7372359e8b92542b773df7776fb61c2f), [run 47603269869](https://github.com/keepithandy/Ashfall/actions/runs/47603269869), failed graphical editor import on Linux despite its other passing checks. The new Windows result does not rewrite that historical result.
 
@@ -276,6 +286,8 @@ The optional audio recordings are absent in this run; listening acceptance, a co
 
 | Date | Change | Reference |
 | :--- | :--- | :--- |
+| Dec 6, 2026 | Twelve residential refits, joinery geometry and 364 matched render captures | [Pass 02 report](docs/PRODUCTION_ASSET_PASS_02.md) |
+| Dec 6, 2026 | First photographic surface and foliage checkpoint, committed to local main as `fe7e651` | [Pass 01 archive](docs/production-assets/pass-01/validation.json) |
 | Dec 5, 2026 | Visual realism across eight art workstreams | [PR #29](https://github.com/keepithandy/Ashfall/pull/29) |
 | Dec 5, 2026 | Signs of Life, moonlight and randomized scavenging | [PR #28](https://github.com/keepithandy/Ashfall/pull/28) |
 | Dec 5, 2026 | Living countryside, orchard and homestead candidate merged | [PR #26](https://github.com/keepithandy/Ashfall/pull/26) |
@@ -362,6 +374,7 @@ python3 tests/audit_environment.py
 | [Static audit](tests/audit_environment.py) | GLB headers, embedded texture dependencies and literal resource paths |
 | [Environment smoke](tests/smoke_environment.gd) | Reusable scene instantiation and resource validation |
 | [Crossroads smoke](tests/smoke_crossroads.gd) | Grounded houses, routes, terrain collisions and player traversal |
+| [Production geometry](tests/smoke_production_geometry.gd) | Outward faces, original bounds, retained merge topology, furniture visibility and moving parents |
 | [Startup smoke](tests/smoke_startup.gd) | Entry scene, non-uniform rendered frame, authored world details and captures |
 | [CI workflow](.github/workflows/environment-foundation.yml) | Imports, explicit script checks, smoke tests and render artifacts |
 
@@ -433,6 +446,7 @@ Development notes should identify the tested revision, changed systems, acceptan
 | Resource | Purpose |
 | :--- | :--- |
 | [Production Asset Overhaul](docs/PRODUCTION_ASSET_OVERHAUL.md) | Current visual audit, before/after evidence, validation and remaining art requirements |
+| [Residential pass 02](docs/PRODUCTION_ASSET_PASS_02.md) | Twelve house finishes, roof/gable construction, joinery and repeated arrival measurements |
 | [Safehouse and recovery economy](docs/CROSSROADS_SAFEHOUSE.md) | New preparation, trade, persistent upgrades and progression |
 | [Operation 01 — playable extraction](docs/CROSSROADS_FIRST_EXPEDITION.md) | Current mission, loot, recovery and failure rules |
 | [Production backlog](docs/CROSSROADS_PRODUCTION_BACKLOG.md) | Evidence-backed task completion and current milestone |

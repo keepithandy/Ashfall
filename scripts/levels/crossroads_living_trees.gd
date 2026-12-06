@@ -29,8 +29,8 @@ static func _branch(st: SurfaceTool,a: Vector3,b: Vector3,r0: float,r1: float,fa
         var n := axis*cos(t)+second*sin(t)
         var m := axis*cos(u)+second*sin(u)
         var color := Color(0.17,0.135,0.095).lerp(Color(0.25,0.205,0.15),float(i%3)*0.32)
-        _tri(st,a+n*r0,a+m*r0,b+n*r1,color,n)
-        _tri(st,a+m*r0,b+m*r1,b+n*r1,color,m)
+        _tri(st,a+n*r0,b+n*r1,a+m*r0,color,n)
+        _tri(st,a+m*r0,b+n*r1,b+m*r1,color,m)
 
 static func _leaf(st: SurfaceTool,at: Vector3,axis: Vector3,side: Vector3,length: float,width: float,tint: Color,far: bool) -> void:
     var n := axis.cross(side).normalized()

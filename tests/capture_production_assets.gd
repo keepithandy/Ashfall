@@ -87,6 +87,7 @@ func _run() -> void:
         torch.shadow_normal_bias = 2.0
     camera.add_child(torch)
     var day := OS.get_environment("ASHFALL_REVIEW_DAY")=="1"
+    var architecture := OS.get_environment("ASHFALL_REVIEW_ARCHITECTURE")=="1"
     if OS.get_environment("ASHFALL_REVIEW_NO_SUN_SHADOWS")=="1":
         level.get_node("OvercastDaylight").shadow_enabled = false
     if day:
@@ -105,12 +106,26 @@ func _run() -> void:
         var home := level.get_node("Houses/"+str(site["name"])) as Node3D
         var half: Vector2 = land.house_dimensions(str(site["kind"]))*0.5
         await _shot("house-"+str(home.name),home.to_global(Vector3(0.7,1.85,half.y+9)),home.to_global(Vector3(0,2.0,0)))
+        if architecture:
+            await _shot("rear-"+str(home.name),home.to_global(Vector3(-0.7,1.85,-half.y-9)),home.to_global(Vector3(0,2.0,0)))
+            await _shot("side-"+str(home.name),home.to_global(Vector3(-half.x-7,1.85,0.7)),home.to_global(Vector3(0,2.0,0)))
         if str(site["kind"]) in ["white","green","ochre","blue_sill","lane_brick"]:
             # One representative interior per design, and the benchmark.
             var idx := PROFILE.HOMES.find(site)
-            if idx<5:
+            if idx<5 or architecture:
                 var room_x := 2.45 if str(site["kind"])=="lane_brick" else -(half.x+1.4)*0.5
                 await _shot("interior-"+str(home.name),home.to_global(Vector3(room_x,1.85,half.y-1.6)),home.to_global(Vector3(room_x,0.9,-half.y+1.5)),true)
+                if architecture:
+                    await _shot("roof-"+str(home.name),home.to_global(Vector3(half.x+8,8.5,-half.y-8)),home.to_global(Vector3(0,3.3,0)))
+                    var desk := home.get_node("InteriorFinish/Furnishings/WorkTable") as Node3D
+                    await _shot("furniture-"+str(home.name),desk.to_global(Vector3(-1.4,1.30,-1.4)),desk.to_global(Vector3(0,0.70,0)),true)
+                    var cabinet := home.get_node("InteriorFinish/Furnishings/StorageCabinet") as Node3D
+                    # Stand behind the benchmark's bathroom partition, in the
+                    # cabinet aisle, so its wall does not occlude the review.
+                    var joinery_camera := Vector3(-0.75,1.45,1.0) if str(home.name)=="SouthWhiteYard" else Vector3(0.75,1.45,1.65)
+                    await _shot("joinery-"+str(home.name),cabinet.to_global(joinery_camera),cabinet.to_global(Vector3(0,0.9,0)),true)
+                    if str(home.name)=="SouthWhiteYard":
+                        await _shot("bathroom-SouthWhiteYard",home.to_global(Vector3(3.52,1.80,-0.65)),home.to_global(Vector3(3.61,0.97,-2.24)),true)
     await _shot("02-vehicle",_ground(-18.1,154.2,1.35),_ground(-21.65,150.5,0.85),true)
     await _shot("03-woodland",_ground(-58,125),_ground(-71,115,3.2),true)
     await _shot("04-verge",_ground(-9.5,161,1.15),_ground(-12.5,151,0.15),true)

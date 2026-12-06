@@ -1,11 +1,13 @@
 param(
     [Parameter(Mandatory=$true)][string]$GodotExe,
-    [ValidateSet('import','parse','library','startup','physics','ledger','progress','threat','sky','editor')][string[]]$Gates = @('import','parse','ledger','progress','threat','physics','library','startup','sky'),
-    [string]$ReceiptName = 'validation'
+    [ValidateSet('import','parse','geometry','library','startup','physics','ledger','progress','threat','sky','editor')][string[]]$Gates = @('import','parse','geometry','ledger','progress','threat','physics','library','startup','sky'),
+    [string]$ReceiptName = 'validation',
+    [string]$ProjectRoot
 )
 $ErrorActionPreference = 'Stop'
-$project = Split-Path -Parent $PSScriptRoot
-$receipt = Join-Path $project "receipts\overhaul\$ReceiptName"
+$workspace = Split-Path -Parent $PSScriptRoot
+$project = if ($ProjectRoot) { (Resolve-Path -LiteralPath $ProjectRoot).Path } else { $workspace }
+$receipt = Join-Path $workspace "receipts\overhaul\$ReceiptName"
 New-Item -ItemType Directory -Force -Path $receipt | Out-Null
 $env:ASHFALL_SCREENSHOT_DIR = $receipt
 $env:ASHFALL_EPHEMERAL_PROFILE = '1'
@@ -32,6 +34,7 @@ foreach ($gate in $Gates) {
             }
         }
         'library' { Invoke-Gate 'library' '--script res://tests/smoke_environment.gd' }
+        'geometry' { Invoke-Gate 'geometry' '--headless --script res://tests/smoke_production_geometry.gd' }
         'startup' { Invoke-Gate 'startup' '--resolution 1280x720 --script res://tests/smoke_startup.gd' }
         'sky' { Invoke-Gate 'sky' '--resolution 640x360 --script res://tests/smoke_crossroads_sky.gd' }
         'physics' { Invoke-Gate 'physics' '--headless --fixed-fps 60 --script res://tests/smoke_crossroads.gd' }

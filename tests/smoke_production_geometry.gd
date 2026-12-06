@@ -1,0 +1,86 @@
+extends SceneTree
+## Geometry contracts: outward front faces, finite normals, bounds and
+## transform-preserving merging. Independent of decorative part counters.
+const GEOMETRY = preload("res://scripts/architecture/production_geometry.gd")
+const TREES = preload("res://scripts/levels/crossroads_living_trees.gd")
+var failures: Array[String] = []
+var triangles := 0
+
+func _initialize() -> void:
+    call_deferred("_run")
+
+func require(value: bool,message: String) -> void:
+    if not value:
+        failures.append(message)
+
+func _winding(mesh: Mesh,surface: int,label: String) -> void:
+    var data := mesh.surface_get_arrays(surface)
+    var positions: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+    var normals: PackedVector3Array = data[Mesh.ARRAY_NORMAL]
+    var indices := PackedInt32Array()
+    if data[Mesh.ARRAY_INDEX]!=null:
+        indices = data[Mesh.ARRAY_INDEX]
+    var count := positions.size() if indices.is_empty() else indices.size()
+    var bad := 0
+    for i in range(0,count,3):
+        var a := i if indices.is_empty() else indices[i]
+        var b := i+1 if indices.is_empty() else indices[i+1]
+        var c := i+2 if indices.is_empty() else indices[i+2]
+        var cross := (positions[b]-positions[a]).cross(positions[c]-positions[a])
+        var normal := (normals[a]+normals[b]+normals[c]).normalized()
+        if not normal.is_finite() or not positions[a].is_finite() or cross.dot(normal)>0.00000001:
+            bad += 1
+        triangles += 1
+    require(bad==0,"Inward or invalid front faces in "+label+": "+str(bad))
+
+func _run() -> void:
+    for size in [Vector3(1.3,0.07,0.178),Vector3(0.09,0.76,0.09),Vector3(0.91,0.37,0.045)]:
+        var mesh := GEOMETRY.bevelled_box(size,0.007)
+        require(mesh.get_aabb().size.is_equal_approx(size),"Bevel changed the collision envelope: "+str(size))
+        _winding(mesh,0,"joinery "+str(size))
+    var path: Array[Vector3] = [Vector3(-0.075,0,0.247),Vector3(-0.075,0,0.258),Vector3(-0.069,0,0.265),Vector3(0.069,0,0.265),Vector3(0.075,0,0.258),Vector3(0.075,0,0.247)]
+    var pull := GEOMETRY.tube(path,0.006)
+    _winding(pull,0,"drawer pull")
+    _winding(GEOMETRY.rainwater_channel(3.4),0,"open rainwater channel")
+    require(pull.get_aabb().end.z<=0.275,"Drawer pull exceeds the original grip envelope")
+    for kind in ["pine","broadleaf","shrub"]:
+        for far in [false,true]:
+            var tree := TREES.crown(kind,far)
+            require(tree.get_surface_count()==2,"Missing separate bark and leaf surfaces")
+            _winding(tree,1,kind+" bark "+str(far))
+    var drawer := Node3D.new()
+    root.add_child(drawer)
+    var material := StandardMaterial3D.new()
+    var expected := AABB()
+    var expected_triangles := 0
+    for i in range(2):
+        var source := MeshInstance3D.new()
+        if i==0:
+            var primitive := BoxMesh.new()
+            primitive.size = Vector3(0.4,0.2,0.1)
+            source.mesh = primitive
+        else:
+            source.mesh = GEOMETRY.bevelled_box(Vector3(0.4,0.2,0.1))
+        expected_triangles += source.mesh.get_faces().size()/3
+        source.material_override = material
+        source.position.x = float(i)*0.5
+        drawer.add_child(source)
+        var bounds := source.transform*source.mesh.get_aabb()
+        expected = bounds if i==0 else expected.merge(bounds)
+    require(GEOMETRY.merge_direct(drawer,"Merged")==1,"Compatible visual parts did not merge")
+    var merged := drawer.get_child(2) as MeshInstance3D
+    require(merged!=null and merged.mesh.get_aabb().is_equal_approx(expected),"Merging changed visible bounds")
+    require(merged.visibility_range_end==0.0,"Merging introduced a furniture visibility cutoff")
+    require(merged.mesh.get_faces().size()/3==expected_triangles,"Merging lost indexed or non-indexed source triangles")
+    var before := merged.global_position
+    drawer.position.z += 0.23
+    require((merged.global_position-before).is_equal_approx(Vector3(0,0,0.23)),"Merged drawer geometry did not follow its operable parent")
+    drawer.free()
+    require(triangles>1000,"Winding checks did not inspect generated triangles")
+    if failures.is_empty():
+        print("ASHFALL_PRODUCTION_GEOMETRY: PASS triangles=",triangles)
+        quit(0)
+    else:
+        for failure in failures:
+            push_error(failure)
+        quit(1)

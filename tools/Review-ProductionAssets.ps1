@@ -2,17 +2,22 @@ param(
     [Parameter(Mandatory=$true)][ValidatePattern('^[a-zA-Z0-9-]+$')][string]$Stage,
     [Parameter(Mandatory=$true)][string]$GodotExe,
     [switch]$InspectionDay,
-    [switch]$Measure
+    [switch]$Measure,
+    [switch]$Architecture,
+    [string]$ProjectRoot,
+    [ValidatePattern('^[a-fA-F0-9]{7,40}$')][string]$SourceRevision
 )
 $ErrorActionPreference = 'Stop'
-$project = Split-Path -Parent $PSScriptRoot
-$output = Join-Path $project "receipts\overhaul\$Stage"
+$workspace = Split-Path -Parent $PSScriptRoot
+$project = if ($ProjectRoot) { (Resolve-Path -LiteralPath $ProjectRoot).Path } else { $workspace }
+$output = Join-Path $workspace "receipts\overhaul\$Stage"
 New-Item -ItemType Directory -Force -Path $output | Out-Null
 $env:ASHFALL_SCREENSHOT_DIR = $output
 $env:ASHFALL_REVIEW_DAY = if ($InspectionDay) { '1' } else { '0' }
 $env:ASHFALL_REVIEW_MEASURE = if ($Measure) { '1' } else { '0' }
-$env:ASHFALL_REVIEW_REVISION = (& git -C $project rev-parse HEAD).Trim()
-$log = Join-Path $project "receipts\overhaul\$Stage.log"
+$env:ASHFALL_REVIEW_ARCHITECTURE = if ($Architecture) { '1' } else { '0' }
+$env:ASHFALL_REVIEW_REVISION = if ($SourceRevision) { $SourceRevision } else { (& git -C $project rev-parse HEAD).Trim() }
+$log = Join-Path $workspace "receipts\overhaul\$Stage.log"
 $arguments = "--path `"$project`" --rendering-method gl_compatibility --audio-driver Dummy --resolution 1280x720 --script res://tests/capture_production_assets.gd --log-file `"$log`""
 $review = Start-Process -FilePath $GodotExe -ArgumentList $arguments -WindowStyle Hidden -PassThru
 if (!$review.WaitForExit(240000)) { throw "Godot review still running (PID $($review.Id)); inspect it before retrying." }

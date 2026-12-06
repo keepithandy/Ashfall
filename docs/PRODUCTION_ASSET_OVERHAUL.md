@@ -1,8 +1,14 @@
 # Production Asset Overhaul
 
-Active production work. Pass 01 is a validated surface and foliage checkpoint, not completion of the overhaul or release approval. The monster, mission, inventory, persistence, interaction IDs, movement and existing collision geometry are preserved.
+Active production work. Two validated checkpoints cover surfaces, foliage, residential finishes and joinery. Public architecture, vehicles, detailed interior props, vegetation and terrain still require production work. The monster, mission, inventory, persistence, interaction IDs, movement and existing collision geometry are preserved.
 
-## Visual baseline and review
+## Latest checkpoint: residential architecture and joinery
+
+[Pass 02](PRODUCTION_ASSET_PASS_02.md) refits all twelve homes with photographic painted plaster, natural furniture timber, painted joinery, physically ribbed roofs, bent ridge flashings and open rainwater channels. The four modular houses have correctly facing gable closures. Furniture edges and drawer fronts have modeled construction detail; each operable drawer remains independent.
+
+The matched review now covers 91 views in both night and neutral inspection lighting, before and after: 364 frames, sixteen comparison sheets and full camera/hash manifests. See [the review index](production-assets/pass-02/review-index.json), [Windows validation](production-assets/pass-02/validation.json) and [tested files](production-assets/pass-02/tested-files.json). The earlier checkpoint archive below remains historical evidence.
+
+## Pass 01 baseline and review
 
 Baseline: `58a91448a1faf18265ee9d6bd593dd3c9b3f8106`. Godot 4.7.2, Compatibility/OpenGL, Windows, NVIDIA GeForce RTX 4080 SUPER, driver 610.60, 1280 × 720. The same 23 camera positions and targets cover all twelve residence fronts, five representative interiors, arrival, a vehicle, woodland, verge, village services and countryside. Each was rendered in production night lighting and separate neutral inspection lighting, before and after: 92 frames total.
 
@@ -17,22 +23,22 @@ The original full-resolution frames remain in ignored `receipts/overhaul/{before
 
 ## Audit and current state
 
-| Workstream | Baseline finding | Pass 01 | Remaining requirement |
+| Workstream | Baseline finding | Validated work through pass 02 | Remaining requirement |
 | --- | --- | --- | --- |
-| Architecture | Repeated heavily distressed wall finishes, thin eaves, simple porch assemblies, uniform house silhouettes | All twelve fronts audited; existing drainage and openings retained | Review sides, backs, roofs and joints; replace unsuitable wall/roof finishes; improve construction detail across houses and public buildings |
-| Vegetation | Sparse crowns, angular foreground shrubs, smooth woodland floor, procedural striped bark | Curved leaves with restrained veins and wind; separate photographic bark; matching LOD branch layouts; cached crown meshes; close shrub tier and clustered woodland groundcover | Species-specific trunks and fuller pines, hedges, ferns and orchard review; further density and silhouette work |
-| Materials | Concrete used as asphalt; peeling paint across whole floors; flat green ground substitute | Four new complete photographic sets; actual asphalt, worn floorboards, leafy ground and bark; physical tile scales; OpenGL normals and explicit 3D mipmaps | Cleaner residential plaster, varied intact roofs, true gravel, localized wear and mapping review |
-| Props | Flat-cylinder tyres, mottled vehicle camouflage, coarse silhouettes and simple small objects | Rounded tyre sidewalls; quieter lacquer variation and roughness | Vehicle body/cabin refit, believable tread, furniture edges, sanitary/kitchen fixtures and household props |
-| Lighting | Strong flashlight shadow bands across rear walls and ceilings | Isolated directional and flashlight shadows in diagnostic renders; corrected flashlight bias with shadows retained | Inspect all rooms, contact shadows, grazing angles and practical fixtures; remaining ceiling repetition/lighting review |
+| Architecture | Repeated heavily distressed wall finishes, thin eaves, simple porch assemblies, uniform house silhouettes | Twelve homes reviewed from fronts, sides, rears and above; cleaner wall finishes, ribbed roofs, bent flashings, open gutters and closed modular gables | Public buildings, further junction/fitting detail and household architectural identity |
+| Vegetation | Sparse crowns, angular foreground shrubs, smooth woodland floor, procedural striped bark | Curved leaves with restrained veins and wind; photographic bark with corrected outward winding; matching LOD scaffolds; cached crowns, close shrubs and woodland cover | Species-specific trunks and fuller pines, hedges, ferns and orchard review; further density and silhouette work |
+| Materials | Concrete used as asphalt; peeling paint across whole floors; flat green ground substitute | Seven new complete photographic sets / 28 maps; asphalt, floorboards, leafy ground, bark, plaster, intact metal and furniture timber; physical scales and explicit 3D mipmaps | True gravel, remaining props and public-building materials; more localized wear and mapping review |
+| Props | Flat-cylinder tyres, mottled vehicle camouflage, coarse silhouettes and simple small objects | Rounded tyre sidewalls, quieter lacquer variation, bevelled residential joinery, framed drawer fronts and curved pulls | Vehicle body/cabin refit, believable tread, sanitary/kitchen fixtures and household props |
+| Lighting | Strong flashlight shadow bands across rear walls and ceilings | Corrected flashlight bias with shadows retained; bedroom, furniture and cabinet views across twelve homes plus benchmark bathroom reviewed in both light modes | Other room angles, practical fixtures, contact shadows and grazing-angle review |
 | Terrain | Broad smooth green patches; orange approaches; no convincing flattened vegetation | Photographic low cover blended with soil, new woodland grass clusters and less orange route tint; height and collision retained | More convincing route/soil transitions, edge breakup, gravel and dense cover without obscuring routes |
-| Interiors | Painted flaking timber as flooring; repetitive wall distress, sparse furnishings | Worn floorboards in eight original residences; original modular concrete retained; reduced flashlight bands | Full room-by-room furniture, wall, bathroom, kitchen, textile and personal-prop pass |
-| Preservation and validation | Prior README left current visual/Windows gates open | Ledger, persistence, monster, traversal, extraction, scene-library, startup, sky and Windows imports exercised | Repeat affected checks for later passes; continuous unaided mission, audio review, export and owner art acceptance remain separate open gates |
+| Interiors | Painted flaking timber as flooring; repetitive wall distress, sparse furnishings | Floorboards in eight original residences; original modular concrete retained; clean plaster, natural timber and painted trim across all twelve homes; 792 static furnishing draws merged | Full room-by-room bathroom, kitchen, textile and personal-prop pass; additional furnishings |
+| Preservation and validation | Prior README left current visual/Windows gates open | Fourteen local checks, 61 script parses, geometry contracts, ledger, persistence, monster, traversal, extraction, library, startup, sky and Windows imports exercised | Repeat affected checks for later passes; broader gameplay performance, unaided mission, audio, export and owner acceptance remain separate open gates |
 
 The first material import used Godot's 2D defaults and produced ground shimmer. The committed imports explicitly generate mipmaps, use 3D compression and identify normal maps. The acquisition tool now handles the provider's map-label variants, verifies exact provider MD5 plus recorded SHA-256, and copies staged files into directories inheriting workspace permissions on Windows.
 
 The initial shrub LOD implementation exposed a dummy-renderer MultiMesh duplication error. Both tiers now allocate their own buffers explicitly. The existing graphics-setting test assumed a 42 m near tier while the actual authored tier was already 36 m on the baseline. It now checks half-distance scaling, continuity and restoration against the authored ranges; runtime settings behavior was not changed. The dry-road glare guard remains enforced: no roughness texture or specular reflection on the asphalt.
 
-## Source stewardship
+## Pass 01 source stewardship
 
 All new photographs are unmodified Poly Haven 2K maps under CC0. [The acquisition receipt](../assets/materials/production/receipt.json) records authors, measured dimensions, source URLs, provider MD5, SHA-256 and exact byte lengths for all sixteen maps. Its `candidate` status describes the acquisition stage; this report records the subsequent use and validation. No runtime network access is added.
 
@@ -43,7 +49,7 @@ All new photographs are unmodified Poly Haven 2K maps under CC0. [The acquisitio
 | [Leafy Grass](https://polyhaven.com/a/leafy_grass) | Charlotte Baglioni | 2 m | Flattened ground vegetation, blended with retained earth maps |
 | [Wood Floor Worn](https://polyhaven.com/a/wood_floor_worn) | Dimitrios Savva | 2 m | Original-house floors, subdued saturation and grain-aligned normal mapping |
 
-## Validation evidence
+## Pass 01 validation evidence
 
 See [the validation summary](production-assets/pass-01/validation.json) and [tested runtime file hashes](production-assets/pass-01/tested-files.json). Logs are retained beside that summary. Runtime hashes bind the receipts to the implementation even though the captures were made in the working tree before its checkpoint commit. Capture manifests' `revision` field identifies the base revision, not a claim that uncommitted work was already present in that commit.
 
@@ -71,7 +77,7 @@ python tests/audit_environment.py
 
 ## Next production gates
 
-1. Improve the architectural assemblies and wall/roof material choices across all five house designs and public buildings; inspect front, rear, sides, eaves, seams and entry clearance.
+1. Refit public architecture and review remaining house junctions, entry assemblies, fittings and architectural variation. Pass 02 covers the residential wall/roof/joinery refit and matched front, rear, side and roof views.
 2. Replace the remaining visibly primitive vehicle, furniture, sanitary, kitchen and small-prop shapes; preserve collision envelopes and interaction IDs.
 3. Complete species/understory work, terrain transitions and interior dressing. Review light response at flashlight distance and at grazing angles.
 4. Reduce the existing very high draw-call count and measure representative streets, rooms and woodland during actual gameplay; keep performance costs visible.

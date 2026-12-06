@@ -3,6 +3,7 @@ extends Node3D
 const BENCHMARK = preload("res://scripts/levels/crossroads_benchmark_homestead.gd")
 const DETAILS = preload("res://scripts/levels/crossroads_household_details.gd")
 const REALISM = preload("res://scripts/levels/crossroads_realism_finish.gd")
+const PRODUCTION = preload("res://scripts/architecture/production_house_finish.gd")
 const FLOOR = preload("res://assets/materials/production/wood_floor.tres")
 const PHOTO_WOOD = preload("res://assets/materials/wood_peeling_paint_weathered/albedo.jpg")
 const WOOD_NORMAL = preload("res://assets/materials/wood_peeling_paint_weathered/normal.jpg")
@@ -120,6 +121,7 @@ func _finish(home: Node3D,site: Dictionary) -> void:
     drainage_runs += int(finish["drainage_runs"])
     aged_wall_faces += int(finish["aged_wall_faces"])
     window_repairs += int(finish["window_repairs"])
+    PRODUCTION.new().finish(home,kind,dimensions)
     realistic_houses += 1
     houses_finished += 1
 

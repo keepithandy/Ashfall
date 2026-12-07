@@ -6,6 +6,8 @@ const GRAVEL = preload("res://scripts/terrain/crossroads_gravel.gd")
 const WOOD = preload("res://assets/materials/shared/wood.tres")
 const CONCRETE = preload("res://assets/materials/shared/concrete.tres")
 const PUBLIC_FINISH = preload("res://scripts/architecture/production_public_finish.gd")
+const GEOMETRY = preload("res://scripts/architecture/production_geometry.gd")
+const VEHICLE_MESH = preload("res://scripts/architecture/production_vehicle_geometry.gd")
 const SITES := [
     {"name":"VillageGeneralStore","center":Vector2(18,95),"size":Vector2(10,8),"yaw":-PI*0.5,"road_x":4.5,"opening":1.8},
     {"name":"AgriculturalDepot","center":Vector2(-66,65),"size":Vector2(12,10),"yaw":-PI*0.5,"road_x":-90.0,"opening":3.2},
@@ -387,7 +389,7 @@ func _collision_envelope(root: Node3D,at: Vector3,size: Vector3) -> void:
     hit.position = at
     body.add_child(hit)
 
-func _mesh_faces(root: Node3D,label: String,faces: Array,mat: Material) -> void:
+func _mesh_faces(root: Node3D,label: String,faces: Array,mat: Material) -> MeshInstance3D:
     var st := SurfaceTool.new()
     st.begin(Mesh.PRIMITIVE_TRIANGLES)
     st.set_material(mat)
@@ -401,124 +403,81 @@ func _mesh_faces(root: Node3D,label: String,faces: Array,mat: Material) -> void:
     visual.name = label
     visual.mesh = st.commit()
     root.add_child(visual)
+    return visual
 
-func _section_shell(root: Node3D,label: String,sections: Array,mat: Material) -> void:
-    # Eight-sided transverse sections create chamfered sheet-metal corners.
-    # Varying width and elevation produces a tapered nose, not a cube car.
-    var rings: Array = []
-    for section in sections:
-        var z: float = section[0]
-        var w: float = section[1]
-        var low: float = section[2]
-        var high: float = section[3]
-        var bevel: float = section[4]
-        rings.append([Vector3(-w+bevel,low,z),Vector3(w-bevel,low,z),Vector3(w,low+bevel,z),Vector3(w,high-bevel,z),Vector3(w-bevel,high,z),Vector3(-w+bevel,high,z),Vector3(-w,high-bevel,z),Vector3(-w,low+bevel,z)])
-    var faces: Array = []
-    for i in range(rings.size()-1):
-        for j in range(8):
-            var k := (j+1)%8
-            faces.append([rings[i][j],rings[i+1][j],rings[i+1][k],rings[i][k]])
-    # Double-sided material avoids missing panels while the mesh is reviewed.
-    var coat := mat.duplicate() as StandardMaterial3D
-    coat.cull_mode = BaseMaterial3D.CULL_DISABLED
-    _mesh_faces(root,label,faces,coat)
-    for index in [0,rings.size()-1]:
-        var st := SurfaceTool.new()
-        st.begin(Mesh.PRIMITIVE_TRIANGLES)
-        st.set_material(coat)
-        var ring: Array = rings[index]
-        var center: Vector3 = (ring[0]+ring[4])*0.5
-        for j in range(8):
-            var k := (j+1)%8
-            for vertex in [center,ring[j],ring[k]]:
-                st.add_vertex(vertex)
-        st.generate_normals()
-        var cap := MeshInstance3D.new()
-        cap.name = label+"EndPanel"
-        cap.mesh = st.commit()
-        root.add_child(cap)
+func _vehicle_mesh(root: Node3D,label: String,mesh: Mesh,mat: Material,at: Vector3=Vector3.ZERO) -> MeshInstance3D:
+    var part := MeshInstance3D.new()
+    part.name = label
+    part.mesh = mesh
+    part.material_override = mat
+    part.position = at
+    root.add_child(part)
+    return part
 
 func _tyre(root: Node3D,at: Vector3,rubber: Material) -> void:
-    var tire := TorusMesh.new()
-    tire.inner_radius = 0.205
-    tire.outer_radius = 0.38
-    tire.rings = 36
-    tire.ring_segments = 14
-    var visual := MeshInstance3D.new()
-    visual.name = "PneumaticTyre"
-    visual.mesh = tire
-    visual.material_override = rubber
-    visual.rotation.z = PI*0.5
-    visual.position = at
-    root.add_child(visual)
-    _tube(root,"PressedSteelRim",at-Vector3.RIGHT*0.105,at+Vector3.RIGHT*0.105,0.212,0.212,steel,32)
-    var outward := 1.0 if at.x>0.0 else -1.0
-    var face := at+Vector3.RIGHT*outward*0.112
-    _tube(root,"HubCap",face,face+Vector3.RIGHT*outward*0.038,0.104,0.104,steel,24)
+    var outward := signf(at.x)
+    _vehicle_mesh(root,"PneumaticTyre",VEHICLE_MESH.tyre(0.38,0.23),rubber,at)
+    var face := at+Vector3.RIGHT*outward*0.123
+    var rim := _vehicle_mesh(root,"PressedSteelRim",VEHICLE_MESH.steel_rim(0.38),steel,face)
+    if outward<0:
+        rim.rotation.y = PI
+    var hub := face-Vector3.RIGHT*outward*0.022
+    _tube(root,"HubCap",hub,hub+Vector3.RIGHT*outward*0.052,0.104,0.104,steel,24)
     for i in range(5):
         var a := float(i)*TAU/5.0
-        var p := face+Vector3(0,cos(a)*0.125,sin(a)*0.125)
-        _tube(root,"WheelLug",p,p+Vector3.RIGHT*outward*0.022,0.018,0.018,dark,6)
+        var p := hub+Vector3(0,cos(a)*0.125,sin(a)*0.125)
+        _tube(root,"WheelLug",p,p+Vector3.RIGHT*outward*0.030,0.018,0.018,dark,6)
 
 func _truck(parent: Node3D,at: Vector3) -> void:
     var truck := Node3D.new()
     truck.name = "ParkedFlatbedUtilityTruck"
     truck.position = at
     parent.add_child(truck)
-    var body_paint := _mat(Color(0.36,0.43,0.39),0.54)
-    body_paint.metallic = 0.27
-    var tyre_mat := _mat(Color(0.105,0.108,0.100),0.95)
-    var window_mat := _mat(Color(0.20,0.29,0.30),0.22)
-    window_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-    var lamp := _mat(Color(0.79,0.77,0.62),0.28)
+    var body_paint := _mat(Color(0.36,0.43,0.39),0.61)
+    body_paint.metallic = 0.19
+    var tyre_mat := _mat(Color(0.091,0.095,0.088),0.92)
+    var lamp := _mat(Color(0.79,0.77,0.62),0.34)
     var rear_lamp := _mat(Color(0.40,0.11,0.07),0.44)
     _box(truck,"ChassisRails",Vector3(0,0.47,-0.15),Vector3(1.12,0.17,4.20),steel)
     for axle in [-1.48,1.27]:
         _tube(truck,"Axle",Vector3(-0.95,0.38,axle),Vector3(0.95,0.38,axle),0.075,0.075,steel)
         for side in [-1.0,1.0]:
-            _tyre(truck,Vector3(float(side)*0.89,0.38,axle),tyre_mat)
-    _section_shell(truck,"StampedCabAndBonnet",[
-        [-0.72,0.79,0.77,1.22,0.075],
-        [-0.60,0.86,0.77,1.31,0.075],
-        [0.48,0.86,0.77,1.31,0.075],
-        [0.72,0.84,0.77,1.21,0.08],
-        [1.65,0.79,0.77,1.14,0.08],
-        [1.87,0.69,0.77,1.04,0.07]
-    ],body_paint)
-    # Tapered upper cab with a raked windscreen, side glazing and solid pillars.
-    var lower_back := -0.61
-    var lower_front := 0.67
-    var upper_back := -0.52
-    var upper_front := 0.33
-    var lower_width := 0.79
-    var upper_width := 0.67
-    var base_y := 1.27
-    var top_y := 1.93
-    var bl := Vector3(-lower_width,base_y,lower_back)
-    var br := Vector3(lower_width,base_y,lower_back)
-    var fl := Vector3(-lower_width,base_y,lower_front)
-    var fr := Vector3(lower_width,base_y,lower_front)
-    var tbl := Vector3(-upper_width,top_y,upper_back)
-    var tbr := Vector3(upper_width,top_y,upper_back)
-    var tfl := Vector3(-upper_width,top_y,upper_front)
-    var tfr := Vector3(upper_width,top_y,upper_front)
-    _mesh_faces(truck,"GlazedCab",[[fl,fr,tfr,tfl],[bl,fl,tfl,tbl],[fr,br,tbr,tfr],[br,bl,tbl,tbr]],window_mat)
-    _section_shell(truck,"PressedCabRoof",[[-0.60,0.66,1.91,1.99,0.035],[-0.50,0.72,1.91,2.045,0.045],[0.29,0.72,1.91,2.045,0.045],[0.41,0.65,1.91,1.99,0.035]],body_paint)
-    for pair in [[bl,tbl],[br,tbr],[fl,tfl],[fr,tfr],[bl,br],[fl,fr],[bl,fl],[br,fr],[tbl,tbr],[tfl,tfr],[tbl,tfl],[tbr,tfr]]:
-        _tube(truck,"WindowSeal",pair[0],pair[1],0.034,0.034,body_paint,10)
-    _tube(truck,"WindscreenDivider",(fl+fr)*0.5,(tfl+tfr)*0.5,0.019,0.019,body_paint,10)
+            var wheel_at := Vector3(float(side)*0.89,0.38,axle)
+            _tyre(truck,wheel_at,tyre_mat)
+            var front: bool = axle>0
+            var fender := VEHICLE_MESH.wheel_fender(0.414,0.263,1.08 if front else 0.83)
+            _vehicle_mesh(truck,"RolledFrontWing" if front else "RolledBedMudguard",
+                fender,body_paint if front else steel,wheel_at)
+    _vehicle_mesh(truck,"LowerCab",VEHICLE_MESH.rounded_shell([
+        [-0.73,0.733,0.58,1.254,0.087],[-0.62,0.815,0.57,1.307,0.09],
+        [-0.28,0.846,0.575,1.318,0.080],[0.25,0.840,0.58,1.317,0.081],
+        [0.55,0.802,0.59,1.263,0.081],[0.70,0.681,0.68,1.235,0.087]]),body_paint)
+    _vehicle_mesh(truck,"CurvedBonnet",VEHICLE_MESH.rounded_shell([
+        [0.50,0.584,0.671,1.263,0.118],[0.70,0.586,0.671,1.252,0.129],
+        [1.11,0.542,0.672,1.207,0.121],[1.64,0.514,0.689,1.152,0.118],
+        [1.81,0.463,0.710,1.101,0.123],[1.872,0.418,0.748,1.064,0.099]]),body_paint)
+    _truck_cab(truck,body_paint)
     for side in [-1.0,1.0]:
         var s := float(side)
-        _box(truck,"DoorHandle",Vector3(s*0.867,1.19,-0.18),Vector3(0.025,0.035,0.15),steel)
-        _box(truck,"DoorSillStep",Vector3(s*0.91,0.62,0.04),Vector3(0.23,0.065,0.70),steel)
-        _tube(truck,"MirrorArm",Vector3(s*0.84,1.36,0.54),Vector3(s*1.02,1.42,0.58),0.015,0.015,steel)
-        _box(truck,"MirrorHousing",Vector3(s*1.02,1.48,0.58),Vector3(0.13,0.20,0.055),steel)
-        _tube(truck,"Headlamp",Vector3(s*0.52,0.97,1.86),Vector3(s*0.52,0.97,1.905),0.115,0.115,lamp,24)
+        _box(truck,"DoorHandle",Vector3(s*0.818,1.205,-0.18),Vector3(0.028,0.037,0.15),steel)
+        _box(truck,"DoorSillStep",Vector3(s*0.879,0.61,0.11),Vector3(0.24,0.061,0.72),steel)
+        _tube(truck,"MirrorArm",Vector3(s*0.748,1.402,0.49),Vector3(s*0.987,1.44,0.51),0.014,0.014,steel)
+        _box(truck,"MirrorHousing",Vector3(s*0.987,1.51,0.51),Vector3(0.101,0.163,0.052),dark)
+        for i in range(6):
+            _box(truck,"BonnetLouvre",Vector3(s*(0.55-float(i)*0.003),1.012,0.94+float(i)*0.075),
+                Vector3(0.017,0.087,0.019),dark,false,Vector3(-0.18,0,0))
+        var lamp_base := Vector3(s*0.67,0.92,1.63)
+        _tube(truck,"RadiatorSupport",Vector3(s*0.48,0.762,1.63),lamp_base-Vector3.UP*0.235,0.032,0.029,steel,12)
+        _tube(truck,"HeadlampBracket",lamp_base-Vector3.UP*0.235,lamp_base,0.034,0.029,steel,12)
+        _tube(truck,"HeadlampHousing",lamp_base-Vector3.BACK*0.071,lamp_base+Vector3.BACK*0.075,0.082,0.108,dark,24)
+        _tube(truck,"HeadlampLens",lamp_base+Vector3.BACK*0.068,lamp_base+Vector3.BACK*0.091,0.091,0.083,lamp,24)
         _box(truck,"RearLamp",Vector3(s*0.74,0.79,-2.29),Vector3(0.19,0.10,0.045),rear_lamp)
-    _box(truck,"GrilleRecess",Vector3(0,0.97,1.886),Vector3(0.67,0.21,0.025),tyre_mat)
-    for i in range(7):
-        _box(truck,"RadiatorSlat",Vector3(-0.28+float(i)*0.093,0.97,1.906),Vector3(0.035,0.18,0.026),steel)
-    _box(truck,"FrontBumper",Vector3(0,0.66,1.95),Vector3(1.56,0.14,0.16),steel)
+    _box(truck,"GrilleRecess",Vector3(0,0.924,1.882),Vector3(0.64,0.234,0.025),tyre_mat)
+    for i in range(9):
+        _box(truck,"RadiatorSlat",Vector3(-0.273+float(i)*0.06825,0.925,1.898),Vector3(0.017,0.20,0.015),steel)
+    _vehicle_mesh(truck,"RolledFrontBumper",VEHICLE_MESH.rounded_shell([
+        [1.750,0.806,0.565,0.689,0.037],[1.85,0.811,0.546,0.696,0.047],
+        [1.961,0.766,0.549,0.692,0.044],[2.004,0.707,0.575,0.674,0.029]]),steel)
     _box(truck,"RearBumper",Vector3(0,0.59,-2.30),Vector3(1.65,0.12,0.13),steel)
     # An open plank bed: individual boards, pressed rails and stake pockets.
     for i in range(8):
@@ -530,8 +489,54 @@ func _truck(parent: Node3D,at: Vector3) -> void:
             _box(truck,"BedSideSlat",Vector3(float(side)*0.84,float(y),-1.49),Vector3(0.045,0.155,1.61),timber)
     for y in [0.97,1.16]:
         _box(truck,"TailgateSlat",Vector3(0,float(y),-2.28),Vector3(1.69,0.15,0.045),timber)
+    var pane := truck.get_node("ClearTruckGlazing") as MeshInstance3D
+    pane.hide()
+    GEOMETRY.merge_direct(truck,"FlatbedSurfaces")
+    pane.show()
     _collision_envelope(truck,Vector3(0,1.0,-0.12),Vector3(2.10,2.0,4.35))
     trucks += 1
+
+func _truck_cab(truck: Node3D,body_paint: Material) -> void:
+    var pane_paint := _mat(Color(0.55,0.63,0.61,0.23),0.32)
+    pane_paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    pane_paint.cull_mode = BaseMaterial3D.CULL_DISABLED
+    var vinyl := _mat(Color(0.20,0.21,0.17),0.94)
+    var cloth := _mat(Color(0.31,0.29,0.23),0.98)
+    var bl := Vector3(-0.755,1.267,-0.634)
+    var br := Vector3(0.755,1.267,-0.634)
+    var fl := Vector3(-0.742,1.251,0.579)
+    var fr := Vector3(0.742,1.251,0.579)
+    var tbl := Vector3(-0.641,1.912,-0.569)
+    var tbr := Vector3(0.641,1.912,-0.569)
+    var tfl := Vector3(-0.628,1.901,0.287)
+    var tfr := Vector3(0.628,1.901,0.287)
+    var base_center := Vector3(0,1.277,0.645)
+    var top_center := Vector3(0,1.930,0.356)
+    var pane := _mesh_faces(truck,"ClearTruckGlazing",[[fl,base_center,top_center,tfl],
+        [base_center,fr,tfr,top_center],[bl,fl,tfl,tbl],[fr,br,tbr,tfr],[br,bl,tbl,tbr]],pane_paint)
+    pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    _vehicle_mesh(truck,"CrownedCabRoof",VEHICLE_MESH.rounded_shell([
+        [-0.634,0.603,1.905,1.971,0.027],[-0.555,0.685,1.896,2.006,0.043],
+        [-0.25,0.701,1.899,2.025,0.044],[0.198,0.681,1.888,2.015,0.042],
+        [0.332,0.640,1.888,1.987,0.037],[0.387,0.537,1.910,1.956,0.019]]),body_paint)
+    for pair in [[bl,tbl],[br,tbr],[fl,tfl],[fr,tfr],[bl,br],[fl,base_center],[base_center,fr],
+            [bl,fl],[br,fr],[tbl,tbr],[tfl,top_center],[top_center,tfr],[tbl,tfl],[tbr,tfr]]:
+        _tube(truck,"WindowSeal",pair[0],pair[1],0.020,0.020,body_paint,10)
+    _tube(truck,"WindscreenDivider",base_center,top_center,0.013,0.013,dark,10)
+    _box(truck,"SplitBenchCushion",Vector3(0,1.348,-0.31),Vector3(1.25,0.12,0.47),cloth)
+    _box(truck,"BenchBackrest",Vector3(0,1.562,-0.515),Vector3(1.24,0.38,0.096),cloth,false,Vector3(0.14,0,0))
+    _box(truck,"TruckDashboard",Vector3(0,1.394,0.381),Vector3(1.32,0.136,0.21),vinyl)
+    _tube(truck,"SteeringColumn",Vector3(0.37,1.40,0.318),Vector3(0.37,1.50,0.19),0.032,0.032,dark,10)
+    var ring := TorusMesh.new()
+    ring.inner_radius = 0.141
+    ring.outer_radius = 0.167
+    ring.rings = 24
+    ring.ring_segments = 8
+    var wheel := _vehicle_mesh(truck,"SteeringWheel",ring,vinyl,Vector3(0.37,1.50,0.19))
+    wheel.rotation.x = -0.59
+    _box(truck,"SteeringSpoke",Vector3(0.37,1.50,0.19),Vector3(0.30,0.042,0.03),vinyl)
+    _tube(truck,"GearLever",Vector3(0,1.316,0.05),Vector3(0,1.491,0.08),0.017,0.017,steel,10)
+    _tube(truck,"ShiftKnob",Vector3(0,1.49,0.08),Vector3(0,1.52,0.084),0.027,0.025,vinyl,12)
 
 func _workshop(root: Node3D,half: Vector2) -> void:
     _box(root,"WorkshopSignBoard",Vector3(0,3.48,half.y+0.045),Vector3(4.2,0.43,0.09),paper)

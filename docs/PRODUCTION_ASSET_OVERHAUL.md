@@ -1,6 +1,10 @@
 # Production Asset Overhaul
 
-The current build uses the **v0.3.0-playtest.1** intro and launcher. The public-building refit follows the Blue Sill hillside pass and the earlier material, foliage, residential and vehicle checkpoints. The full overhaul remains active.
+The current build uses the **v0.3.0-playtest.1** intro and launcher. The full overhaul remains active.
+
+## Parked vehicle bodies
+
+Pass 08 fits distinct body profiles to Crossroads' saloons, hatchbacks and van. It also refits the farm tractor and workshop flatbed. Godot matched all seven placements, 28 wheel centres and seven original collision shapes. The geometry, startup, hillside walk and extraction checks passed. [Vehicle report](PRODUCTION_ASSET_PASS_08.md)
 
 ## Gravel and route margins
 
@@ -92,7 +96,7 @@ python tests/audit_environment.py
 ## Next production gates
 
 1. Review remaining house junctions, service shelters, fittings and household architectural variation.
-2. Replace the remaining visibly primitive vehicle, furniture, sanitary, kitchen and small-prop shapes; preserve collision envelopes and interaction IDs.
+2. Review furniture, sanitary fittings, kitchens and small props at player eye height. Preserve collision envelopes and interaction IDs as the fittings change.
 3. Complete species/understory work, terrain transitions and interior dressing. Review light response at flashlight distance and at grazing angles.
 4. Reduce the high draw-call count on South Road and extend the walking measurements to full expeditions and other hardware.
 5. Update these requirements and the README graphs, run affected Godot checks, and commit verified changes to main. Resume visual comparisons when requested.

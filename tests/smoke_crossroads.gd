@@ -451,6 +451,10 @@ func _inspect_destinations(level: Node3D,player: CharacterBody3D) -> void:
     require(int(destinations.get("shelving_units"))==6,"Expected six stock shelving units")
     require(int(destinations.get("stock_crates"))==19,"Expected nineteen produce crates")
     require(int(destinations.get("trucks"))==1,"Expected one parked utility truck")
+    var truck := destinations.get_node("MotorRepairWorkshop/ParkedFlatbedUtilityTruck") as Node3D
+    var glazing := truck.get_node_or_null("ClearTruckGlazing") as MeshInstance3D
+    require(glazing!=null and glazing.is_visible_in_tree() and glazing.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,"Flatbed cab needs separate clear glazing")
+    require(truck.has_node("CrownedCabRoof") and truck.has_node("SteeringWheel") and truck.has_node("SplitBenchCushion"),"Flatbed cab furnishings are incomplete")
     require(int(destinations.get("repair_bays"))==1,"Expected one repair bay")
     require(int(destinations.get("utility_cabinets"))==3,"Expected three utility cabinets")
     require(int(destinations.get("equipment_racks"))==2,"Expected two equipment racks")
@@ -903,10 +907,13 @@ func _check_everyday_world(level: Node3D) -> void:
             if kind!="tractor":
                 var cabin := vehicle.get_node_or_null("DetailedCabin") as Node3D
                 require(cabin!=null,"Missing modeled cabin: "+str(vehicle.name))
+                require(vehicle.has_node("CrownedRoof") and vehicle.has_node("ShapedWindowFrames") and vehicle.has_node("CrownedDecks"),"Missing fitted cab body: "+str(vehicle.name))
                 if cabin!=null:
                     var pane := cabin.get_node("ClearGlazing") as MeshInstance3D
                     require(pane.is_visible_in_tree() and pane.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,"Vehicle glazing lost its visibility or shadow settings")
                     require(not cabin.find_children("CabinSurfaces*","MeshInstance3D",false,false).is_empty(),"Cabin surfaces missing")
+            else:
+                require(vehicle.has_node("LeftRearMudguard") and vehicle.has_node("RightRearMudguard"),"Farm tractor is missing a rear mudguard")
     var world := level.get_node("EverydayWorld")
     require(int(world.get("sheds"))==3 and int(world.get("hedges"))>=55 and int(world.get("leaf_patches"))>=100,"Everyday environmental dressing incomplete")
     require(int(world.get("bicycles"))>=2 and int(world.get("bins"))>=4,"Residential everyday prop population incomplete")
@@ -1211,7 +1218,7 @@ func _check_benchmark(level: Node3D) -> void:
         var material := pane.material_override as StandardMaterial3D
         require(material.transparency==BaseMaterial3D.TRANSPARENCY_ALPHA and material.albedo_color.a<0.35,"Benchmark cabin glazing must show interior")
         require(cabin.has_node("SteeringWheel") and cabin.has_node("Dashboard") and cabin.has_node("RearBench") and cabin.has_node("GearLever"),"Benchmark cabin furnishings incomplete")
-        require(not (saloon.get_node("PressedUpperBody") as MeshInstance3D).visible,"Opaque cabin cap still visible")
+        require(cabin.has_node("CabinFloor") and cabin.has_node("Headliner"),"Benchmark cabin boundaries are incomplete")
     require(Vector2(saloon.position.x,saloon.position.z).distance_to(Vector2(-21.65,150.5))<0.08,"Benchmark parked vehicle not in its lot")
     print("CROSSROADS_BENCHMARK_RECEIPT: grass_variants=",mesh_count.size()," pieces=",polish.get_meta("pieces",0) if polish!=null else 0)
 

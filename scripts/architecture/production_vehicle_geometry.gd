@@ -81,6 +81,34 @@ static func rounded_shell(sections: Array) -> ArrayMesh:
     cache[key] = mesh
     return mesh
 
+static func wheel_fender(radius: float,width: float,sweep: float) -> ArrayMesh:
+    var key := "fender:"+str([radius,width,sweep])
+    if cache.has(key):
+        return cache[key]
+    # The inner face clears the tyre. The ends of the cross-section turn
+    # down to form the rolled edge of the pressed mudguard.
+    var edge := width*0.5
+    var section: Array[Vector2] = [Vector2(-edge,radius+0.006),
+        Vector2(-edge+0.025,radius+0.028),Vector2(0,radius+0.047),
+        Vector2(edge-0.025,radius+0.028),Vector2(edge,radius+0.006),
+        Vector2(edge-0.008,radius),Vector2(edge-0.03,radius+0.014),
+        Vector2(0,radius+0.029),Vector2(-edge+0.03,radius+0.014),Vector2(-edge+0.008,radius)]
+    var st := SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    for i in range(28):
+        var a := lerpf(-sweep,sweep,float(i)/28.0)
+        var b := lerpf(-sweep,sweep,float(i+1)/28.0)
+        for j in range(section.size()):
+            var p := section[j]
+            var q := section[(j+1)%section.size()]
+            var n := _radial(p.y-q.y,q.x-p.x,(a+b)*0.5).normalized()
+            _quad(st,[_radial(p.x,p.y,a),_radial(q.x,q.y,a),
+                _radial(p.x,p.y,b),_radial(q.x,q.y,b)],n)
+    st.generate_tangents()
+    var mesh := st.commit()
+    cache[key] = mesh
+    return mesh
+
 static func _radial(x: float,r: float,angle: float) -> Vector3:
     return Vector3(x,cos(angle)*r,sin(angle)*r)
 

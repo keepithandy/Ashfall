@@ -134,7 +134,7 @@ An intact rural settlement in late spring or summer. Twelve homes are connected 
 | Search locations | 20 randomized + 1 fixed mission case |
 | Initial furnishings | 36 bed, cabinet and table bodies |
 | Household identities | 6 kitchen, 4 workyard, 2 quiet homes |
-| Residential details | 12 chairs, 6 ranges, 22 curtained windows |
+| Residential details | 12 chairs, 6 range and sink pairs, 12 ceiling fittings, 22 curtained windows |
 | Village services | 14 utility poles, 13 spans, 5 unpowered streetlights |
 | Landmarks | Entrance sign, bus shelter, mailboxes and household service props |
 | Vegetation targets | At least 1,800 grass clumps and 15 orchard crowns in startup acceptance |
@@ -233,6 +233,7 @@ Quiet households     2  ██       16.7%
 | Photographic materials | 12 CC0 sets and 48 verified 2K maps, including five public-building materials |
 | Residential architecture | 12 homes: quieter plaster, ribbed roofs, bent flashings, open gutters and four corrected modular gable assemblies |
 | Public architecture | 7 buildings with distinct wall finishes, fitted openings and 13 primary roof planes |
+| Residential fittings | 6 kitchens with recessed sinks and reworked ranges, plus the refitted South White Yard bathroom |
 | Terrain | South Road shoulder, Blue Sill bench and downhill return along East Back Track |
 | Furniture and joinery | Beveled parts, framed drawer fronts, curved pulls and opaque painted trim; 792 static furnishing draws merged |
 | Vehicles | 6 parked vehicles / 24 shaped wheels; tread, vented rims, quieter paint and visible modeled cabins in all 5 enclosed vehicles |
@@ -252,12 +253,13 @@ flowchart LR
     C --> D["Blue Sill hillside loop"]
     D --> E["04: seven public buildings"]
     E --> F["05: shared foliage geometry and walking timings"]
-    F --> G["Local Windows checks"]
-    G --> H["Remaining art and gameplay acceptance"]
+    F --> G["06: kitchens and washroom fittings"]
+    G --> H["Local Windows checks"]
+    H --> I["Remaining art and gameplay acceptance"]
     classDef verified fill:#35493c,color:#fff,stroke:#859b76;
     classDef open fill:#8b6c3d,color:#fff,stroke:#d4ad69;
-    class A,B,C,D,E,F,G verified;
-    class H open;
+    class A,B,C,D,E,F,G,H verified;
+    class I open;
 ```
 
 ### Player-controller walking timings
@@ -298,7 +300,7 @@ Arrival draw calls fall **7.8%**, while submitted primitives rise **3.9%** with 
 
 ### Latest local Windows evidence
 
-Pass 05 passed 64 script parses, all three material packs, headless import, the 39-scene library, intro and startup, sky, geometry, ledger (1,732 assertions), persistent condition (103), monster (54) and Crossroads physics. The player-controller check covered all twelve residences, four public-interior round trips and a continuous 504 m extraction route. Pass 04 also records the public collision comparison and graphical editor import. [Foliage checks](docs/production-assets/pass-05/validation.json) · [Public building checks](docs/production-assets/pass-04/validation.json)
+Pass 06 passed 65 script parses, headless import, the 39-scene library, intro and startup, sky, geometry, ledger (1,732 assertions), persistent condition (103), monster (54) and Crossroads physics. The player controller walked all six kitchen aisles, twenty residential entrances, sixteen original side rooms and the continuous 504 m extraction route. All 712 original home collision shapes matched the baseline. [Residential fitting checks](docs/production-assets/pass-06/validation.json) · [Public building checks](docs/production-assets/pass-04/validation.json)
 
 The optional audio recordings are absent in this run; listening acceptance, a continuous unaided mission, standalone export, full art acceptance and a new CI result remain open. Earlier CI revision [637f536](https://github.com/keepithandy/Ashfall/commit/637f536e7372359e8b92542b773df7776fb61c2f), [run 47603269869](https://github.com/keepithandy/Ashfall/actions/runs/47603269869), failed graphical editor import on Linux despite its other passing checks. The Windows result does not rewrite that historical result.
 
@@ -306,6 +308,7 @@ The optional audio recordings are absent in this run; listening acceptance, a co
 
 | Date | Change | Reference |
 | :--- | :--- | :--- |
+| Dec 7, 2026 | Six fitted kitchens, the South White Yard bathroom and all original home collision shapes checked | [Residential fittings](docs/PRODUCTION_ASSET_PASS_06.md) |
 | Dec 7, 2026 | Shared grass geometry, indexed crowns and three walking benchmarks | [Foliage report](docs/PRODUCTION_ASSET_PASS_05.md) |
 | Dec 7, 2026 | Seven public-building refits, collision comparison and Windows gameplay checks | [Public building report](docs/PRODUCTION_ASSET_PASS_04.md) |
 | Dec 6, 2026 | South Road hillside, Blue Sill bench and downhill return on East Back Track | [Hillside playtest and comparisons](docs/CROSSROADS_HILLSIDE_PLAYTEST.md) |

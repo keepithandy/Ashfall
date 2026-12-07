@@ -8,6 +8,8 @@ const ROOF = preload("res://assets/materials/crossroads/corrugated_roof.tres")
 const WOOD = preload("res://assets/materials/shared/wood.tres")
 const CONCRETE = preload("res://assets/materials/shared/concrete.tres")
 const IRON = preload("res://assets/materials/shared/iron.tres")
+const FIXTURES = preload("res://scripts/architecture/production_household_fixtures.gd")
+var fixtures = FIXTURES.new()
 var mesh_cache: Dictionary = {}
 var wood: StandardMaterial3D
 var trim: StandardMaterial3D
@@ -93,24 +95,6 @@ func _tube(root: Node3D,label: String,a: Vector3,b: Vector3,r0: float,r1: float,
     m.rings = 1
     var visual := _mesh(root,label,m,material,(a+b)*0.5)
     visual.basis = Basis(Quaternion(Vector3.UP,(b-a).normalized()))
-
-func _bowl(root: Node3D,at: Vector3,radius: float,height: float) -> void:
-    var st := SurfaceTool.new()
-    st.begin(Mesh.PRIMITIVE_TRIANGLES)
-    st.set_material(ceramic)
-    var profile: Array[Vector2] = [Vector2(0.003,0),Vector2(radius*0.58,0),Vector2(radius,height*0.8),Vector2(radius,height),Vector2(radius-0.012,height),Vector2(radius*0.55,0.02),Vector2(0.003,0.02)]
-    for i in range(profile.size()-1):
-        var a := profile[i]
-        var b := profile[i+1]
-        var normal := Vector2(b.y-a.y,a.x-b.x).normalized()
-        for j in range(24):
-            for index in [Vector2i(j,i),Vector2i(j+1,i),Vector2i(j,i+1),Vector2i(j+1,i),Vector2i(j+1,i+1),Vector2i(j,i+1)]:
-                var angle := float(index.x)*TAU/24.0
-                var p := profile[index.y]
-                st.set_normal(Vector3(cos(angle)*normal.x,normal.y,sin(angle)*normal.x))
-                st.set_uv(Vector2(float(index.x)/24.0,float(index.y)/float(profile.size()-1)))
-                st.add_vertex(Vector3(cos(angle)*p.x,p.y,sin(angle)*p.x))
-    _mesh(root,"WashBowl",st.commit(),ceramic,at)
 
 func _architecture(home: Node3D,root: Node3D) -> int:
     # Original house has inverted left/right roof pitch despite high ridge cap.
@@ -221,20 +205,20 @@ func _interior(root: Node3D) -> void:
     root.add_child(wash)
     _box(wash,"Washstand",Vector3(-4.02,0.53,-1.42),Vector3(0.48,0.74,0.65),wood,true)
     _box(wash,"CeramicTop",Vector3(-4.02,0.93,-1.42),Vector3(0.53,0.06,0.72),ceramic)
-    _bowl(wash,Vector3(-4.02,0.965,-1.42),0.19,0.12)
+    fixtures.bowl(wash,Vector3(-4.02,0.965,-1.42),0.19,0.12)
     _box(wash,"SoapDish",Vector3(-4.02,0.975,-1.68),Vector3(0.105,0.026,0.068),ceramic)
     _box(wash,"Soap",Vector3(-4.02,0.996,-1.68),Vector3(0.065,0.025,0.045),paper)
     _box(wash,"MirrorFrame",Vector3(-4.27,1.77,-1.42),Vector3(0.045,0.57,0.42),wood)
     _box(wash,"Mirror",Vector3(-4.238,1.77,-1.42),Vector3(0.018,0.48,0.34),_mat(Color(0.40,0.46,0.46),0.32))
     _tube(wash,"TowelRail",Vector3(-4.20,1.19,-0.89),Vector3(-4.20,1.19,-0.53),0.018,0.018,metal)
-    _box(wash,"HandTowel",Vector3(-4.20,1.04,-0.71),Vector3(0.055,0.30,0.26),fabric)
+    fixtures.tea_towel(wash,Vector3(-4.187,1.20,-0.71),-PI*0.5,Color(0.52,0.57,0.51))
     # Small wall-backed kitchen cupboard; no blocked aisle or new loot.
     _box(root,"KitchenSideboard",Vector3(-4.04,0.57,2.20),Vector3(0.48,0.82,1.15),wood,true)
     _box(root,"Worktop",Vector3(-4.04,1.01,2.20),Vector3(0.54,0.065,1.20),ceramic)
     for z in [1.93,2.47]:
         _box(root,"CupboardPanel",Vector3(-3.785,0.58,z),Vector3(0.035,0.66,0.49),trim)
         _box(root,"CupboardPull",Vector3(-3.75,0.72,z),Vector3(0.035,0.045,0.12),metal)
-    _bowl(root,Vector3(-4.04,1.045,2.42),0.14,0.055)
+    fixtures.bowl(root,Vector3(-4.04,1.045,2.42),0.14,0.055)
     _tube(root,"UtensilJar",Vector3(-4.07,1.045,1.87),Vector3(-4.07,1.20,1.87),0.061,0.070,ceramic)
     for i in range(3):
         _tube(root,"Utensil",Vector3(-4.07,1.12,1.84+float(i)*0.025),Vector3(-4.10+float(i)*0.025,1.38,1.84+float(i)*0.025),0.008,0.008,wood)
@@ -334,7 +318,7 @@ func _domestic_details(root: Node3D,home: Node3D) -> void:
         _box(root,"ShelfSupport",Vector3(-4.22,1.53,z),Vector3(0.15,0.23,0.045),trim)
     for i in range(3):
         var at := Vector3(-4.10,1.683,1.88+float(i)*0.30)
-        _bowl(root,at,0.082,0.085)
+        fixtures.bowl(root,at,0.082,0.085)
     var frame := _mat(Color(0.32,0.30,0.26),0.90)
     _box(root,"FamilyNoticeFrame",Vector3(1.31,1.80,2.25),Vector3(0.045,0.36,0.27),wood)
     _box(root,"NoticeBacking",Vector3(1.28,1.80,2.25),Vector3(0.019,0.31,0.22),paper)
@@ -389,30 +373,6 @@ func _rainwater(root: Node3D,home: Node3D,land) -> void:
     _tube(tank,"OverflowOutlet",Vector3(0,0.16,-0.45),Vector3(0.32,0.10,-0.45),0.025,0.025,dark)
     tank.set_meta("static_rainwater",true)
 
-func _ellipse_loft(root: Node3D,label: String,at: Vector3,profile: Array,material: Material) -> void:
-    # Profile rows are [height, x radius, z radius, z offset]. Build a
-    # continuous outer and inner ceramic wall, not a solid flattened sphere.
-    var st := SurfaceTool.new()
-    st.begin(Mesh.PRIMITIVE_TRIANGLES)
-    var finish := material.duplicate() as StandardMaterial3D
-    finish.cull_mode = BaseMaterial3D.CULL_DISABLED
-    st.set_material(finish)
-    for k in range(profile.size()-1):
-        for j in range(32):
-            var a := float(j)*TAU/32.0
-            var b := float(j+1)*TAU/32.0
-            var points: Array[Vector3] = []
-            for index in [Vector2i(k,0),Vector2i(k,1),Vector2i(k+1,0),Vector2i(k+1,1)]:
-                var row: Array = profile[index.x]
-                var angle := a if index.y==0 else b
-                points.append(Vector3(cos(angle)*float(row[1]),float(row[0]),sin(angle)*float(row[2])+float(row[3])))
-            var n := (points[2]-points[0]).cross(points[1]-points[0]).normalized()
-            for i in [0,1,2,1,3,2]:
-                st.set_normal(n)
-                st.set_uv(Vector2(float(j)/32.0,float(k)/float(profile.size()-1)))
-                st.add_vertex(points[i])
-    _mesh(root,label,st.commit(),finish,at)
-
 func _fixture_collision(root: Node3D,label: String,at: Vector3,size: Vector3) -> void:
     var body := StaticBody3D.new()
     body.name = label
@@ -443,36 +403,12 @@ func _bathroom(root: Node3D,home: Node3D) -> void:
     for x in [3.04,3.99]:
         _box(bath,"DoorCasing",Vector3(x,1.06,-0.978),Vector3(0.065,2.12,0.042),trim)
     _box(bath,"DoorHeadCasing",Vector3(3.515,2.12,-0.978),Vector3(1.01,0.065,0.042),trim)
-    # Matte existing photographed concrete under small ceramic tile faces.
-    # Ceramic faces are original material/geometry, not a newly acquired scan.
-    var grout := cement.duplicate() as StandardMaterial3D
-    grout.albedo_color = Color(0.69,0.68,0.61)
-    _box(bath,"TileBed",Vector3(3.53,0.004,-2.055),Vector3(1.46,0.008,1.84),grout)
-    var tile := _mat(Color(0.52,0.55,0.49),0.82)
-    for i in range(6):
-        for j in range(8):
-            _box(bath,"FloorTile",Vector3(2.925+float(i)*0.242,0.012,-2.86+float(j)*0.227),Vector3(0.235,0.008,0.220),tile)
-    var white_tile := _mat(Color(0.73,0.74,0.68),0.71)
-    for i in range(6):
-        for j in range(5):
-            _box(bath,"SplashbackTile",Vector3(2.925+float(i)*0.242,0.24+float(j)*0.203,-2.972),Vector3(0.237,0.197,0.014),white_tile)
+    fixtures.washroom_surfaces(bath)
     var wc := Node3D.new()
     wc.name = "CloseCoupledToilet"
     wc.position = Vector3(3.52,0.016,-2.69)
     bath.add_child(wc)
-    _ellipse_loft(wc,"CeramicPan",Vector3.ZERO,[
-        [0.0,0.105,0.15,-0.04],[0.05,0.125,0.17,-0.04],[0.23,0.12,0.14,-0.04],
-        [0.29,0.17,0.21,0.02],[0.40,0.18,0.245,0.04],[0.425,0.177,0.24,0.04],
-        [0.425,0.136,0.192,0.045],[0.36,0.12,0.16,0.045],[0.26,0.069,0.085,0.005],[0.25,0.008,0.008,0.005]],ceramic)
-    _ellipse_loft(wc,"SeatRing",Vector3.ZERO,[
-        [0.427,0.181,0.243,0.04],[0.450,0.179,0.24,0.04],[0.450,0.135,0.194,0.045],
-        [0.427,0.135,0.194,0.045],[0.427,0.181,0.243,0.04]],white_tile)
-    _box(wc,"Cistern",Vector3(0,0.63,-0.145),Vector3(0.36,0.37,0.175),ceramic)
-    _box(wc,"CisternLid",Vector3(0,0.83,-0.145),Vector3(0.375,0.035,0.19),white_tile)
-    _tube(wc,"FlushButton",Vector3(0,0.848,-0.145),Vector3(0,0.857,-0.145),0.029,0.029,metal)
-    for x in [-0.10,0.10]:
-        _box(wc,"SeatHinge",Vector3(x,0.448,-0.15),Vector3(0.07,0.04,0.05),metal)
-    _tube(wc,"SupplyPipe",Vector3(-0.12,0.08,-0.24),Vector3(-0.12,0.46,-0.24),0.012,0.012,metal)
+    fixtures.toilet(wc)
     _fixture_collision(wc,"PanCollision",Vector3(0,0.23,0.04),Vector3(0.37,0.46,0.50))
     _fixture_collision(wc,"CisternCollision",Vector3(0,0.64,-0.145),Vector3(0.36,0.40,0.18))
     # Basin fixed to the outer wall, clear of the doorway and WC.
@@ -480,15 +416,7 @@ func _bathroom(root: Node3D,home: Node3D) -> void:
     basin.name = "CompactBasin"
     basin.position = Vector3(4.105,0,-1.82)
     bath.add_child(basin)
-    _ellipse_loft(basin,"CeramicBasin",Vector3(0,0.74,0),[
-        [0.0,0.08,0.11,0],[0.045,0.14,0.17,0],[0.10,0.18,0.23,0],
-        [0.125,0.18,0.23,0],[0.125,0.145,0.195,0],[0.06,0.10,0.13,0],[0.045,0.008,0.008,0]],ceramic)
-    _tube(basin,"WastePipe",Vector3(0,0.18,0),Vector3(0,0.74,0),0.021,0.021,metal)
-    _tube(basin,"WasteWallConnection",Vector3(0,0.18,0),Vector3(0.19,0.18,0),0.021,0.021,metal)
-    _tube(basin,"FaucetRiser",Vector3(0.115,0.86,0),Vector3(0.115,1.005,0),0.018,0.018,metal)
-    _tube(basin,"FaucetSpout",Vector3(0.115,1.005,0),Vector3(-0.025,0.99,0),0.018,0.018,metal)
-    _tube(basin,"FaucetOutlet",Vector3(-0.025,0.99,0),Vector3(-0.025,0.955,0),0.018,0.018,metal)
-    _box(basin,"FaucetLever",Vector3(0.115,1.02,0),Vector3(0.10,0.026,0.04),metal)
+    fixtures.basin(basin)
     _fixture_collision(basin,"BasinCollision",Vector3(0,0.80,0),Vector3(0.36,0.15,0.46))
     _box(bath,"MirrorFrame",Vector3(4.28,1.56,-1.82),Vector3(0.055,0.56,0.44),trim)
     _box(bath,"Mirror",Vector3(4.244,1.56,-1.82),Vector3(0.02,0.48,0.36),_mat(Color(0.45,0.51,0.50),0.25))
@@ -529,10 +457,7 @@ func _garden_workstation(root: Node3D,home: Node3D,land) -> void:
     for i in range(3):
         var at := Vector3(-0.35+float(i)*0.25,0.85,-0.015)
         var radius := 0.09+float(i)*0.013
-        _ellipse_loft(station,"TerracottaPot",at,[
-            [0.0,radius*0.60,radius*0.60,0],
-            [0.15,radius,radius,0],[0.17,radius*1.05,radius*1.05,0],
-            [0.17,radius*0.87,radius*0.87,0],[0.015,radius*0.48,radius*0.48,0]],clay)
+        fixtures.planter(station,at,radius,clay)
         if i==1:
             _tube(station,"PottingSoil",at+Vector3.UP*0.11,at+Vector3.UP*0.118,radius*0.82,radius*0.82,soil)
     var can := Node3D.new()

@@ -4,6 +4,7 @@ extends SceneTree
 const GEOMETRY = preload("res://scripts/architecture/production_geometry.gd")
 const TREES = preload("res://scripts/levels/crossroads_living_trees.gd")
 const VEHICLES = preload("res://scripts/architecture/production_vehicle_geometry.gd")
+const FIXTURES = preload("res://scripts/architecture/production_household_fixtures.gd")
 var failures: Array[String] = []
 var triangles := 0
 
@@ -51,6 +52,7 @@ func _run() -> void:
     var pull := GEOMETRY.tube(path,0.006)
     _winding(pull,0,"drawer pull")
     _winding(GEOMETRY.rainwater_channel(3.4),0,"open rainwater channel")
+    _check_wash_fixtures()
     require(pull.get_aabb().end.z<=0.275,"Drawer pull exceeds the original grip envelope")
     for kind in ["pine","broadleaf","shrub"]:
         for far in [false,true]:
@@ -93,3 +95,53 @@ func _run() -> void:
         for failure in failures:
             push_error(failure)
         quit(1)
+
+func _check_wash_fixtures() -> void:
+    var fixtures = FIXTURES.new()
+    var house := Node3D.new()
+    var bath := Node3D.new()
+    var wc := Node3D.new()
+    var basin := Node3D.new()
+    root.add_child(house)
+    house.add_child(bath)
+    house.add_child(wc)
+    house.add_child(basin)
+    fixtures.kitchen_sink(house,Vector3.ZERO,0.57,"white")
+    fixtures.toilet(wc)
+    fixtures.basin(basin)
+    fixtures.washroom_surfaces(bath)
+    var sink := house.get_node("KitchenSinkCabinet") as Node3D
+    for row in [
+        [sink,"RecessedSteelBowl"],[wc,"CeramicPan"],[wc,"SeatRing"],[basin,"CeramicBasin"],
+        [bath,"CeramicFloor/CeramicTileFaces"],[bath,"BasinSplashback/CeramicTileFaces"]
+    ]:
+        var part := (row[0] as Node3D).get_node(row[1]) as MeshInstance3D
+        _winding(part.mesh,0,str(row[1]))
+    var sink_surface := _surface_y(sink,Vector3(-0.135,1.01,-0.085))
+    var drainer := _surface_y(sink,Vector3(0.21,1.01,-0.085))
+    var toilet_surface := _surface_y(wc,Vector3(0.03,0.70,0.11))
+    var basin_surface := _surface_y(basin,Vector3(0,0.99,0.093))
+    require(sink_surface>0.69 and sink_surface<0.78 and drainer>0.865,
+        "Sink recess or draining board blocked: "+str([sink_surface,drainer]))
+    require(toilet_surface>0.25 and toilet_surface<0.38,"Toilet opening blocked")
+    require(basin_surface>0.76 and basin_surface<0.835,"Basin opening blocked")
+    print("ASHFALL_FIXTURE_GEOMETRY: sink_y=",sink_surface," drainer_y=",drainer,
+        " toilet_y=",toilet_surface," basin_y=",basin_surface)
+    house.free()
+
+func _surface_y(parent: Node3D,origin: Vector3) -> float:
+    var highest := -INF
+    var start := parent.to_global(origin)
+    var down := parent.global_basis*Vector3.DOWN
+    for child in parent.find_children("*","MeshInstance3D",true,false):
+        var visual := child as MeshInstance3D
+        if not visual.is_visible_in_tree():
+            continue
+        var from := visual.to_local(start)
+        var direction := visual.global_basis.inverse()*down
+        var faces := visual.mesh.get_faces()
+        for j in range(0,faces.size(),3):
+            var found = Geometry3D.ray_intersects_triangle(from,direction,faces[j],faces[j+1],faces[j+2])
+            if found is Vector3:
+                highest = maxf(highest,parent.to_local(visual.to_global(found)).y)
+    return highest

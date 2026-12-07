@@ -45,7 +45,7 @@ def collect():
                 "ledger": "1732/1732 passed",
                 "progress": "103/103 passed", "threat": "54/54 passed",
                 "editor-import": "Godot Engine"}
-    if CHECKPOINT == "pass-05":
+    if CHECKPOINT in {"pass-05", "pass-06"}:
         expected.pop("editor-import")
     for gate, marker in expected.items():
         text = (RECEIPTS / VALIDATION_DIR / (gate + ".log")).read_text(encoding="utf-8")
@@ -80,7 +80,7 @@ def collect():
     commands = [("tests/audit_environment.py", []), ("tools/acquire_crossroads_materials.py", ["--output", "assets/materials/production", "--verify"])]
     if CHECKPOINT != "pass-01":
         commands.append(("tools/acquire_crossroads_materials.py", ["--pack", "architecture", "--output", "assets/materials/architecture", "--verify"]))
-    if CHECKPOINT in {"pass-04", "pass-05"}:
+    if CHECKPOINT in {"pass-04", "pass-05", "pass-06"}:
         commands.append(("tools/acquire_crossroads_materials.py", ["--pack", "public", "--output", "assets/materials/public", "--verify"]))
     for script, args in commands:
         run = subprocess.run(["python", script, *args], cwd=ROOT, capture_output=True, text=True, check=True)
@@ -100,10 +100,10 @@ def collect():
         files += [p for p in (ROOT / "assets/materials/architecture").rglob("*") if p.is_file() and p.suffix != ".uid"]
         files += [ROOT / p for p in ["scripts/architecture/production_geometry.gd", "scripts/architecture/production_house_finish.gd", "assets/shaders/production_plaster.gdshader", "assets/shaders/production_painted_timber.gdshader", "tests/smoke_production_geometry.gd"]]
         files += [ROOT / p for p in ["tools/Review-ProductionAssets.ps1", "tools/Validate-ProductionAssets.ps1", "tools/Build-ProductionReview.ps1", "tools/collect_production_evidence.py", "tools/acquire_crossroads_materials.py", ".github/workflows/environment-foundation.yml"]]
-    if CHECKPOINT in {"pass-03", "pass-04", "pass-05"}:
+    if CHECKPOINT in {"pass-03", "pass-04", "pass-05", "pass-06"}:
         files.append(ROOT / "scripts/architecture/production_vehicle_geometry.gd")
         files += [ROOT / p for p in ["project.godot", "scripts/levels/ashfall_startup.gd", "scenes/levels/ashfall_startup.tscn", "tests/smoke_startup.gd", "tools/Play-Ashfall.ps1"]]
-    if CHECKPOINT in {"pass-04", "pass-05"}:
+    if CHECKPOINT in {"pass-04", "pass-05", "pass-06"}:
         files += [p for p in (ROOT / "assets/materials/public").rglob("*") if p.is_file()]
         files += [ROOT / p for p in ["scripts/architecture/production_public_finish.gd",
                                      "assets/shaders/production_sheet_metal.gdshader",
@@ -112,6 +112,8 @@ def collect():
     if CHECKPOINT == "pass-05":
         files += [ROOT / p for p in ["scripts/environment/ashfall_grass_library.gd",
                                      "tests/profile_crossroads_walk.gd", "tools/Measure-CrossroadsWalk.ps1"]]
+    if CHECKPOINT == "pass-06":
+        files.append(ROOT / "scripts/architecture/production_household_fixtures.gd")
     hashes = {p.relative_to(ROOT).as_posix(): digest(p) for p in files}
     preserved = {}
     for path in sorted((ROOT / "scripts/levels").glob("*.gd")):
@@ -129,6 +131,10 @@ def collect():
         return
     if CHECKPOINT == "pass-05":
         collect_foliage_validation(logs, gates, len(preserved))
+        print(f"Evidence collected: {len(gates)} gates and {len(scripts)} scripts parsed")
+        return
+    if CHECKPOINT == "pass-06":
+        collect_residential_validation(logs, gates, len(preserved))
         print(f"Evidence collected: {len(gates)} gates and {len(scripts)} scripts parsed")
         return
     before = json.loads((RECEIPTS / BEFORE_CAPTURE / "capture-manifest.json").read_text())
@@ -263,6 +269,49 @@ def collect_foliage_validation(logs, gates, preserved_count):
     (OUT / "validation.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
 
 
+def collect_residential_validation(logs, gates, preserved_count):
+    collisions = {}
+    for stage in ("baseline", "refit"):
+        name = "p06-interior-" + stage
+        log = (RECEIPTS / (name + ".log")).read_text(encoding="utf-8")
+        if "ERROR:" in log or "INTERIOR_CONTRACT: homes=12" not in log:
+            raise ValueError("Residential contract did not finish: " + stage)
+        data = (RECEIPTS / (name + ".json")).read_text(encoding="utf-8")
+        collisions[stage] = json.loads(data)
+        (logs / (name + ".json")).write_text(data, encoding="utf-8")
+    baseline, refit = (collisions[stage] for stage in ("baseline", "refit"))
+    if len(baseline) != 12 or set(baseline) != set(refit):
+        raise ValueError("Residential comparison omitted a home")
+    new_boxes = []
+    for home, before in baseline.items():
+        after = refit[home]
+        for field in ("colliders", "sha", "search", "lights"):
+            if before[field] != after[field]:
+                raise ValueError(f"Existing {field} changed at {home}")
+        if before["sink_boxes"] or before["sink_clear"] or after["sink_clear"] or len(after["sink_boxes"]) > 1:
+            raise ValueError("Invalid sink collision placement: " + home)
+        if after["sink_boxes"]:
+            new_boxes.append(home)
+    if len(new_boxes) != 6:
+        raise ValueError("Expected one fitted sink per kitchen home")
+    if "CROSSROADS_KITCHEN_RECEIPT: round_trips=6 ceiling_fixtures=12" not in (logs / "physics.log").read_text():
+        raise ValueError("Kitchen routes were not traversed in Godot")
+    if "ASHFALL_FIXTURE_GEOMETRY:" not in (logs / "geometry.log").read_text():
+        raise ValueError("Fixture geometry was not exercised")
+    gates["residential_contract"] = {
+        "result": "pass", "existing_shapes": sum(home["colliders"] for home in baseline.values()),
+        "home_count": 12, "sink_colliders": new_boxes,
+    }
+    summary = {"checkpoint": CHECKPOINT, "overhaul_status": "active", "base_revision": BASE,
+               "engine": "4.7.2-stable (official)", "renderer": "gl_compatibility",
+               "hardware": "Windows / NVIDIA GeForce RTX 4080 SUPER / driver 610.60",
+               "gates": gates, "preserved_level_scripts": preserved_count,
+               "limitations": ["Final visual comparisons on hold",
+                               "Fixture art includes six kitchens and the existing South White Yard bathroom",
+                               "Audio recordings absent"]}
+    (OUT / "validation.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+
+
 def verify(revision=None):
     receipt = json.loads((OUT / "tested-files.json").read_text())
     for relative, expected in {**receipt["files"], **receipt["unchanged_level_scripts_vs_baseline"]}.items():
@@ -280,7 +329,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--verify", action="store_true")
     parser.add_argument("--revision", help="With --verify, inspect Git blobs at this revision instead of worktree files")
-    parser.add_argument("--checkpoint", choices=["pass-01", "pass-02", "pass-03", "pass-04", "pass-05"], default="pass-01")
+    parser.add_argument("--checkpoint", choices=["pass-01", "pass-02", "pass-03", "pass-04", "pass-05", "pass-06"], default="pass-01")
     args = parser.parse_args()
     if args.revision and not args.verify:
         parser.error("--revision requires --verify")
@@ -319,4 +368,11 @@ if __name__ == "__main__":
         VALIDATION_DIR = "final-pass-05"
         IMPORT_LOG = "final-pass-05/import.log"
         ART = {"crossroads_living_trees.gd"}
+    elif args.checkpoint == "pass-06":
+        CHECKPOINT = args.checkpoint
+        BASE = "a02a75c5016f06f82a704d84b4da8ac4481aa50b"
+        OUT = ROOT / "docs/production-assets/pass-06"
+        VALIDATION_DIR = "final-pass-06"
+        IMPORT_LOG = "final-pass-06/import.log"
+        ART = {"crossroads_benchmark_homestead.gd", "crossroads_household_details.gd"}
     verify(args.revision) if args.verify else collect()

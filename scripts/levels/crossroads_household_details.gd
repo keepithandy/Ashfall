@@ -3,6 +3,7 @@ extends RefCounted
 ## furniture. New furniture is positioned in reserved side-room pockets.
 const WOOD = preload("res://assets/materials/shared/wood.tres")
 const IRON = preload("res://assets/materials/shared/iron.tres")
+const FIXTURES = preload("res://scripts/architecture/production_household_fixtures.gd")
 const KITCHENS = ["chicken-yard","small-vegetable","vegetable","garden","well","laundry"]
 const WORKSHOPS = ["firewood","workyard","equipment","stacked-wood"]
 # Local, fictional traces of a hurried evacuation. No monster lore implied.
@@ -31,6 +32,7 @@ var metal: StandardMaterial3D
 var glass: StandardMaterial3D
 var cloth: ShaderMaterial
 var cache: Dictionary = {}
+var fixtures = FIXTURES.new()
 
 func _mat(color: Color,roughness: float,metallic: float=0.0) -> StandardMaterial3D:
     var m := StandardMaterial3D.new()
@@ -208,30 +210,10 @@ func _chair(root: Node3D,at: Vector3) -> void:
     for h in [0.63,0.86]:
         _box(body,"BackRail",Vector3(0,float(h),0.20),Vector3(0.39,0.085,0.031),timber)
 
-func _range(root: Node3D,at: Vector3) -> void:
+func _range(root: Node3D,at: Vector3,half_depth: float,kind: String) -> void:
     var body := _body(root,"EnamelCookingRange",at,Vector3(0.74,0.91,0.61))
-    # Front faces the open room (-Z). Separate enamel panels, recessed oven,
-    # burner assemblies, controls and feet rather than a featureless box.
-    _box(body,"EnamelCarcass",Vector3(0,0.46,0),Vector3(0.70,0.76,0.55),enamel)
-    for x in [-0.28,0.28]:
-        for z in [-0.22,0.22]:
-            _box(body,"Foot",Vector3(x,0.045,z),Vector3(0.08,0.09,0.08),metal)
-    _box(body,"Cooktop",Vector3(0,0.854,0),Vector3(0.74,0.038,0.61),metal)
-    for x in [-0.18,0.18]:
-        for z in [-0.14,0.14]:
-            var p := Vector3(x,0.885,z)
-            _ring(body,"CastIronBurner",p,0.052,0.081,IRON)
-            _tube(body,"BurnerCap",p,p+Vector3.UP*0.015,0.039,0.039,metal)
-            for k in range(4):
-                var a := float(k)*PI*0.5
-                _box(body,"PanSupport",p+Vector3(cos(a)*0.080,0.014,sin(a)*0.080),Vector3(0.09,0.020,0.018),IRON,Vector3(0,-a,0))
-    _box(body,"OvenDoor",Vector3(0,0.37,-0.285),Vector3(0.60,0.47,0.045),enamel)
-    _box(body,"OvenWindow",Vector3(0,0.38,-0.311),Vector3(0.37,0.22,0.012),metal)
-    _box(body,"DoorHandle",Vector3(0,0.57,-0.318),Vector3(0.42,0.032,0.035),IRON)
-    for i in range(4):
-        var x := -0.22+float(i)*0.147
-        _tube(body,"ControlKnob",Vector3(x,0.755,-0.278),Vector3(x,0.755,-0.318),0.024,0.028,metal)
-        _box(body,"KnobIndicator",Vector3(x,0.770,-0.320),Vector3(0.005,0.012,0.003),enamel)
+    fixtures.cook_range(body,kind)
+    fixtures.kitchen_sink(root,at,half_depth,kind)
 
 func _curtain(root: Node3D,x: float,z: float,top: float,window_width: float,material: ShaderMaterial) -> void:
     var mount := Node3D.new()
@@ -268,14 +250,14 @@ func dress(root: Node3D,room: Node3D,kind: String,dimensions: Vector2,y: float,s
     var identity := str(site["garden"])
     var mode := "kitchen" if identity in KITCHENS else ("workshop" if identity in WORKSHOPS else "quiet_home")
     details.set_meta("identity",mode)
+    var ceiling := 2.99 if kind in ["blue_sill","lane_brick"] else 3.07
+    fixtures.ceiling_fixture(details,Vector3(table.position.x,ceiling,table.position.z),mode)
     var table_top := table.position+Vector3.UP*0.82
     _cup(details,table_top+Vector3(-0.40,0,-0.10),enamel)
     # Everyday wash articles on the cabinet top, never on walking surfaces.
     if identity in ["laundry","well","chicken-yard"]:
         var at := cabinet.position+Vector3(0.23,1.52,0.05)
-        var basin_profile: Array[Vector2] = [Vector2(0.001,0),Vector2(0.085,0),Vector2(0.122,0.035),Vector2(0.151,0.080),Vector2(0.149,0.087),Vector2(0.141,0.080),Vector2(0.110,0.035),Vector2(0.078,0.009),Vector2(0.001,0.009)]
-        _visual(details,"EnamelWashBasin",_lathe("wash_basin",basin_profile),at,enamel)
-        _ring(details,"BasinRim",at+Vector3.UP*0.084,0.142,0.153,rim)
+        fixtures.bowl(details,at,0.151,0.087)
     if mode=="kitchen":
         _plate(details,table_top+Vector3(0.10,0,0.10))
         _plate(details,table_top+Vector3(0.38,0,-0.09))
@@ -285,7 +267,7 @@ func dress(root: Node3D,room: Node3D,kind: String,dimensions: Vector2,y: float,s
         var stove_x := -(half.x+1.4)*0.5
         if kind=="blue_sill":
             stove_x = -half.x+1.15
-        _range(details,Vector3(stove_x,y,half.y-0.82))
+        _range(details,Vector3(stove_x,y,half.y-0.82),half.y,kind)
     elif mode=="workshop":
         _tools(details,table_top+Vector3(0.10,0,0.03))
         _book(details,table_top+Vector3(0.45,0,-0.08),0.35,leather)

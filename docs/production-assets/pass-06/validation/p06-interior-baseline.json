@@ -1,0 +1,130 @@
+{
+  "BluePorchNorth": {
+    "colliders": 48,
+    "lights": [
+      "[\"PorchPool\",[[26.69656,1.56991,-46.37608],[0.06915,0.0,-0.99761],[-0.94878,0.30902,-0.06576],[0.30828,0.95106,0.02137]],0.949999988079071,\"(1.0, 0.72, 0.43, 1.0)\"]"
+    ],
+    "search": {
+      "cabinet_BluePorchNorth": "InteriorFinish/Furnishings/StorageCabinet"
+    },
+    "sha": "2d3157a4608bed4a23c576f2308f2120243d5dc9ba5444d71175d8949e29bb57",
+    "sink_boxes": [],
+    "sink_clear": []
+  },
+  "BlueSillSouth": {
+    "colliders": 48,
+    "lights": [],
+    "search": {
+      "cabinet_BlueSillSouth": "InteriorFinish/Furnishings/StorageCabinet"
+    },
+    "sha": "fe44c0aa7a0b73e63f9dd389deb689f429db74a477f9168cbc5ad64348b6fb18",
+    "sink_boxes": [],
+    "sink_clear": []
+  },
+  "BrickAndLeanTo": {
+    "colliders": 46,
+    "lights": [],
+    "search": {
+      "cabinet_BrickAndLeanTo": "InteriorFinish/Furnishings/StorageCabinet"
+    },
+    "sha": "a8cab99485d2139dd6667967d6e7f6756c2af16c52a45478bd16462321e5d56b",
+    "sink_boxes": [],
+    "sink_clear": []
+  },
+  "GreenWellsYard": {
+    "colliders": 64,
+    "lights": [
+      "[\"PorchPool\",[[28.30155,2.06829,10.10922],[-0.05077,0.0,-0.99871],[-0.94983,0.30902,0.04829],[0.30862,0.95106,-0.01569]],0.949999988079071,\"(1.0, 0.72, 0.43, 1.0)\"]"
+    ],
+    "search": {
+      "cabinet_GreenWellsYard": "InteriorFinish/Furnishings/StorageCabinet"
+    },
+    "sha": "e9a4ef4a32aea865d549715ea2a0df751515413dd9e80bd7714c7ba1124a8fd4",
+    "sink_boxes": [],
+    "sink_clear": []
+  },
+  "LastGreenCottage": {
+    "colliders": 64,
+    "lights": [],
+    "search": {
+      "cabinet_LastGreenCottage": "InteriorFinish/Furnishings/StorageCabinet"
+    },
+    "sha": "22580c285661092d259f49598c004745647d59a401250a12762b4f7ae730377b",
+    "sink_boxes": [],
+    "sink_clear": []
+  },
+  "LonghouseNorthGarden": {
+    "colliders": 63,
+    "lights": [],
+    "search": {
+      "cabinet_LonghouseNorthGarden": "InteriorFinish/Furnishings/StorageCabinet"
+    },
+    "sha": "1e2a4c74580892c1d01957d35f7ad618d06c6f36a88707db45793f0c8b74b0e5",
+    "sink_boxes": [],
+    "sink_clear": []
+  },
+  "NorthernWhiteResidence": {
+    "colliders": 63,
+    "lights": [],
+    "search": {
+      "cabinet_NorthernWhiteResidence": "InteriorFinish/Furnishings/StorageCabinet"
+    },
+    "sha": "a3d58d14d18848fdcef84a72206a314a7d27978cca90dca1e3697e13c1092953",
+    "sink_boxes": [],
+    "sink_clear": []
+  },
+  "OchreCollapsedFence": {
+    "colliders": 63,
+    "lights": [],
+    "search": {
+      "cabinet_OchreCollapsedFence": "InteriorFinish/Furnishings/StorageCabinet"
+    },
+    "sha": "ed4c8e76ec41da55b40e1f5b41d73389b522115338b776aeb0c9cf4d70c3cdce",
+    "sink_boxes": [],
+    "sink_clear": []
+  },
+  "OchreOrchard": {
+    "colliders": 63,
+    "lights": [],
+    "search": {
+      "cabinet_OchreOrchard": "InteriorFinish/Furnishings/StorageCabinet"
+    },
+    "sha": "63f02f6301db91008fef41471c78b90cc08f341bde83c5114f507a4fc9d7ac77",
+    "sink_boxes": [],
+    "sink_clear": []
+  },
+  "SouthWhiteYard": {
+    "colliders": 80,
+    "lights": [
+      "[\"PorchPool\",[[-25.74927,2.7492,142.08418],[-0.0008,0.0,1.0],[0.95106,0.30902,0.00076],[-0.30902,0.95106,-0.00025]],0.949999988079071,\"(1.0, 0.72, 0.43, 1.0)\"]"
+    ],
+    "search": {
+      "cabinet_SouthWhiteYard": "InteriorFinish/Furnishings/StorageCabinet",
+      "door_south_front": "BenchmarkPolish/ProppedFrontDoor/TimberLeafBody",
+      "door_south_rear": "BenchmarkPolish/ProppedRearDoor/TimberLeafBody"
+    },
+    "sha": "73d4cfe95f6b343619a47129a55886d8be726818d458c9c2a4ff01d614c9c967",
+    "sink_boxes": [],
+    "sink_clear": []
+  },
+  "TheOldBrick": {
+    "colliders": 46,
+    "lights": [],
+    "search": {
+      "cabinet_TheOldBrick": "InteriorFinish/Furnishings/StorageCabinet"
+    },
+    "sha": "40ee449163828d824c5c8499406f9fb6fdb6fcb4548039808883dfafa9720b85",
+    "sink_boxes": [],
+    "sink_clear": []
+  },
+  "WornWhiteHouse": {
+    "colliders": 64,
+    "lights": [],
+    "search": {
+      "cabinet_WornWhiteHouse": "InteriorFinish/Furnishings/StorageCabinet"
+    },
+    "sha": "350d091c871750f814088e0531f2f17d7edca43bd47bb3ca3c697fbe15e99abc",
+    "sink_boxes": [],
+    "sink_clear": []
+  }
+}

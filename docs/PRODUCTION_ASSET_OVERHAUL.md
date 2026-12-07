@@ -2,6 +2,10 @@
 
 The current build uses the **v0.3.0-playtest.1** intro and launcher. The public-building refit follows the Blue Sill hillside pass and the earlier material, foliage, residential and vehicle checkpoints. The full overhaul remains active.
 
+## Kitchen and washroom fittings
+
+Pass 06 fits all six kitchen homes with recessed sinks, tiled splashbacks and reworked ranges. It refits the existing South White Yard bathroom and adds unpowered ceiling fittings to all twelve homes. The six new kitchen aisles passed player-controller round trips, and all 712 original residential collision shapes matched the baseline. [Residential fittings report](PRODUCTION_ASSET_PASS_06.md)
+
 ## Foliage geometry and walking timings
 
 Pass 05 shares grass meshes and reduces distant blade triangles. The 22 indexed source meshes use about 53% fewer stored vertices while retaining their triangle data. The store walk recorded an 11% lower median frame time on the test machine. South Road and woodland median changes were small. Startup, twelve home approaches, extraction and the monster checks passed. [Foliage report](PRODUCTION_ASSET_PASS_05.md)
@@ -29,16 +33,16 @@ The original full-resolution frames remain in ignored `receipts/overhaul/{before
 
 ## Audit and current state
 
-| Workstream | Baseline finding | Work through pass 04 | Remaining requirement |
+| Workstream | Baseline finding | Work through pass 06 | Remaining requirement |
 | --- | --- | --- | --- |
 | Architecture | Repeated heavily distressed wall finishes, thin eaves, simple porch assemblies, uniform house silhouettes | Twelve residential refits and seven public shells with fitted glazing, roof panels, drainage and distinct finishes | Remaining house junctions, service shelters and final public-building art review |
 | Vegetation | Sparse crowns, angular foreground shrubs, smooth woodland floor, procedural striped bark | Curved leaves, photographic bark, woodland cover and quieter distant grass. Indexed crowns and shared grass mesh resources | Species-specific trunks and fuller pines, hedges, ferns and orchard review |
 | Materials | Concrete used as asphalt; peeling paint across whole floors; flat green ground substitute | Twelve photographic sets and 48 maps, including public brick, stone, concrete-brick, siding and steel | True gravel, remaining prop finishes and localized wear |
-| Props | Flat-cylinder tyres, mottled vehicle camouflage, coarse silhouettes and simple small objects | Rounded tyre sidewalls, quieter lacquer variation, bevelled residential joinery, framed drawer fronts and curved pulls | Vehicle body/cabin refit, believable tread, sanitary/kitchen fixtures and household props |
-| Lighting | Strong flashlight shadow bands across rear walls and ceilings | Corrected flashlight bias with shadows retained; bedroom, furniture and cabinet views across twelve homes plus benchmark bathroom reviewed in both light modes | Other room angles, practical fixtures, contact shadows and grazing-angle review |
+| Props | Flat-cylinder tyres, mottled vehicle camouflage, coarse silhouettes and simple small objects | Vehicle wheel and cabin details, bevelled joinery, six fitted ranges and sinks, shaped ceramic bowls and two refitted sanitary fixtures | Vehicle body silhouettes, other sanitary fittings and household props |
+| Lighting | Strong flashlight shadow bands across rear walls and ceilings | Corrected flashlight shadow bias and fitted unpowered residential pendants | Additional light response and grazing-angle review |
 | Terrain | Broad smooth green patches; orange approaches; flat home approaches | Photographic groundcover and woodland grass; South Road shoulder, level Blue Sill bench and graded East Back Track return | Route and soil transitions beyond the Blue Sill loop, gravel and denser cover |
-| Interiors | Painted flaking timber as flooring; repetitive wall distress, sparse furnishings | Floorboards in eight original residences; original modular concrete retained; clean plaster, natural timber and painted trim across all twelve homes; 792 static furnishing draws merged | Full room-by-room bathroom, kitchen, textile and personal-prop pass; additional furnishings |
-| Preservation and validation | Prior README left current visual/Windows gates open | Sixteen local gates, 63 script parses and exact public collision comparison alongside persistence, monster, traversal, extraction, startup and sky checks | Gameplay performance, unaided mission, audio, export and owner acceptance |
+| Interiors | Painted flaking timber as flooring; repetitive wall distress, sparse furnishings | Meter-scale floorboards and finish materials, six complete kitchen fitting sets and the tiled South White Yard bathroom | Other bathroom layouts, room-by-room textiles and personal belongings |
+| Preservation and validation | Prior README left current visual/Windows gates open | 65 script parses, residential and public collision comparisons, kitchen traversal, persistence, monster, extraction, startup and sky checks | Full-expedition performance, unaided mission, audio, export and owner acceptance |
 
 The first material import used Godot's 2D defaults and produced ground shimmer. The committed imports explicitly generate mipmaps, use 3D compression and identify normal maps. The acquisition tool now handles the provider's map-label variants, verifies exact provider MD5 plus recorded SHA-256, and copies staged files into directories inheriting workspace permissions on Windows.
 

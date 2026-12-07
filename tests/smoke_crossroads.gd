@@ -177,6 +177,7 @@ func _run() -> void:
     await _inspect_benchmark_doors(level,player)
     await _inspect_benchmark_bathroom(level,player)
     await _inspect_residences(level,player)
+    await _inspect_kitchens(level,player)
     print("CROSSROADS_STAGE: residences checked")
     await _inspect_destinations(level,player)
     await _inspect_public_interiors(level,player)
@@ -1213,6 +1214,9 @@ func _inspect_benchmark_bathroom(level: Node3D,player: CharacterBody3D) -> void:
     if bath==null:
         return
     require(bath.has_node("CloseCoupledToilet/PanCollision") and bath.has_node("CompactBasin/BasinCollision"),"Bathroom fixtures lack physical collision")
+    for surface in ["CeramicFloor","ToiletSplashback","BasinSplashback"]:
+        var face := bath.get_node_or_null(surface+"/CeramicTileFaces") as MeshInstance3D
+        require(face!=null and face.is_visible_in_tree(),"Missing fitted ceramic surface: "+surface)
     var floor_y: float = home.get_meta("interior_floor_y")
     var outside := home.to_global(Vector3(3.52,floor_y+0.04,0.0))
     var inside := home.to_global(Vector3(3.44,floor_y,-1.68))
@@ -1223,6 +1227,50 @@ func _inspect_benchmark_bathroom(level: Node3D,player: CharacterBody3D) -> void:
         require(player.is_on_floor(),"Bathroom player not grounded")
         await _capture("benchmark-bathroom")
         require(await _walk_to(player,Vector2(outside.x,outside.z),"Benchmark bathroom exit",360),"Bathroom exit blocked")
+    player.reset_arrival()
+    await _settle(24)
+
+func _inspect_kitchens(level: Node3D,player: CharacterBody3D) -> void:
+    var round_trips := 0
+    var ceiling_fixtures := 0
+    for site in PROFILE.HOMES:
+        var home := level.get_node("Houses/"+str(site["name"])) as Node3D
+        var household := home.get_node("InteriorFinish/HouseholdDetails")
+        var light := household.get_node_or_null("DomesticCeilingFixture") as Node3D
+        require(light!=null and light.find_children("*","Light3D",true,false).is_empty(),"Expected an unpowered ceiling fixture: "+str(home.name))
+        if light!=null:
+            ceiling_fixtures += 1
+        var sink := household.get_node_or_null("KitchenSinkCabinet") as StaticBody3D
+        var kitchen := str(household.get_meta("identity"))=="kitchen"
+        require((sink!=null)==kitchen,"Kitchen sink allocation is incorrect: "+str(home.name))
+        if sink==null:
+            continue
+        var stove := household.get_node("EnamelCookingRange") as StaticBody3D
+        require(sink.collision_layer==1 and sink.get_child(0) is CollisionShape3D,"Sink cabinet collision missing")
+        require(sink.has_node("RecessedSteelBowl") and sink.has_node("SinkSplashback/CeramicTileFaces"),"Missing sink bowl or splashback")
+        require(not sink.has_meta("expedition_target"),"Sink added an expedition interaction")
+        var floor_y := float(home.get_meta("interior_floor_y"))
+        var hall := home.to_global(Vector3(0,floor_y+0.055,0))
+        var counter := sink.to_global(Vector3(0,0,-0.93))
+        var aisle := home.to_global(Vector3(stove.position.x,floor_y,0))
+        var turn := home.to_global(Vector3(stove.position.x,floor_y,sink.position.z-0.93))
+        player.global_position = hall
+        player.velocity = Vector3.ZERO
+        await _settle(24)
+        var passed := true
+        for point in [aisle,turn,counter,turn,aisle,hall]:
+            if not await _walk_to(player,Vector2(point.x,point.z),str(home.name)+" kitchen aisle",380):
+                passed = false
+                break
+        if passed:
+            round_trips += 1
+        var from := sink.to_global(Vector3(0,0.42,-0.74))
+        var to := sink.to_global(Vector3(0,0.42,0))
+        var query := PhysicsRayQueryParameters3D.create(from,to,1,[player.get_rid()])
+        var hit := level.get_world_3d().direct_space_state.intersect_ray(query)
+        require(hit.get("collider")==sink,"Kitchen cabinet face and collider disagree: "+str(home.name))
+    require(round_trips==6 and ceiling_fixtures==12,"Residential fixture check did not cover all kitchens and homes")
+    print("CROSSROADS_KITCHEN_RECEIPT: round_trips=",round_trips," ceiling_fixtures=",ceiling_fixtures)
     player.reset_arrival()
     await _settle(24)
 

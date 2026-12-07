@@ -53,6 +53,7 @@ var rows: VBoxContainer
 var footer: Label
 var progress: ProgressBar
 var focus := ""
+var focus_body: Node3D
 var open_view := ""
 var opened_source := ""
 var ready_for_play := false
@@ -299,9 +300,19 @@ func _refresh_hud() -> void:
     elif focus=="safehouse_desk":
         hint = "[E]  Safehouse / trade / prepare" if ledger.phase!=STATE.Phase.ACTIVE else "Extract at the field board before trading"
     elif focus.begins_with("door_south_"):
-        hint = "[E]  Open / close door"
+        var hinge := focus_body.get_parent() if is_instance_valid(focus_body) else null
+        if hinge!=null and bool(hinge.get("moving")):
+            hint = "Door moving"
+        elif hinge!=null:
+            hint = "[E]  Close door" if bool(hinge.get("opened")) else "[E]  Open door"
+        else:
+            hint = "[E]  Open / close door"
     elif focus.begins_with("cabinet_"):
-        hint = "[E]  Search storage drawer" if ledger.phase==STATE.Phase.ACTIVE else "[E]  Open / close storage drawer"
+        var drawer_open := is_instance_valid(focus_body) and bool(focus_body.get_meta("drawer_open",false))
+        if ledger.phase==STATE.Phase.ACTIVE:
+            hint = "[E]  Inspect storage drawer" if drawer_open else "[E]  Search storage drawer"
+        else:
+            hint = "[E]  Close storage drawer" if drawer_open else "[E]  Open storage drawer"
     elif source_names.has(focus):
         if ledger.phase==STATE.Phase.ACTIVE:
             hint = "[E]  "+("Inspect " if ledger.searched.has(focus) else "Search ")+str(source_names[focus])
@@ -310,6 +321,7 @@ func _refresh_hud() -> void:
     prompt.text = hint
 
 func _ray_target() -> String:
+    focus_body = null
     if camera==null or not camera.is_current():
         return ""
     var origin := camera.global_position
@@ -321,6 +333,7 @@ func _ray_target() -> String:
     var body := hit.get("collider") as Node
     if body==null or not body.has_meta("expedition_target"):
         return ""
+    focus_body = body as Node3D
     return str(body.get_meta("expedition_target"))
 
 func _input(event: InputEvent) -> void:
@@ -434,8 +447,11 @@ func _interact(id: String) -> void:
     elif id.begins_with("door_south_"):
         var message := str(get_node("../InteriorFinishing").call("toggle_benchmark_door",id))
         _notify(message)
+        var at := focus_body.global_position if is_instance_valid(focus_body) else camera.global_position
+        if message=="Door blocked.":
+            cues.play_at("blocked",at,-22.0)
         if message=="Opening door." or message=="Closing door.":
-            cues.play_at("case",camera.global_position,-25.0)
+            cues.play_at("door",at,-20.0)
             if threat_enabled and ledger.phase==STATE.Phase.ACTIVE:
                 threat.hear(player.global_position,4.0,player)
     elif id.begins_with("cabinet_"):
@@ -452,13 +468,19 @@ func _interact(id: String) -> void:
             ledger.last_message = str(interiors.call("toggle_cabinet",id))
             _notify(ledger.last_message)
             if ledger.last_message.is_empty() or ledger.last_message=="Drawer blocked.":
+                if ledger.last_message=="Drawer blocked.":
+                    cues.play_at("blocked",body.global_position,-22.0)
                 return
-            cues.play_at("case",camera.global_position,-18.0)
+            cues.play_at("drawer",body.global_position+Vector3.UP,-17.0)
             if threat_enabled and active:
                 threat.hear(player.global_position,6.0,player)
         if active and bool(body.get_meta("drawer_open")) and ledger.inspect(id):
             opened_source = id
             _open("source")
+            # Opening a modal silences previous world cues; replay the new
+            # drawer cue after the transition so the physical action is heard.
+            if not was_open:
+                cues.play_at("drawer",body.global_position+Vector3.UP,-17.0)
     elif source_names.has(id) and ledger.inspect(id):
         var body := props.caches.get(id) as Node3D
         if body==null and SITES.SHED_KINDS.has(id):
@@ -757,7 +779,8 @@ func _show_source() -> void:
 func _take(id: String) -> void:
     if open_view!="source":
         return
-    ledger.take(opened_source,id)
+    if ledger.take(opened_source,id):
+        cues.play_at("pickup",player.global_position+Vector3.UP*1.2,-20.0)
     props.refresh_from_ledger(ledger)
     _render_panel()
 

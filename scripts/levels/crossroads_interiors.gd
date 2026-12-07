@@ -1,5 +1,6 @@
 extends Node3D
 ## Architectural interior finishing and threshold collision, placed at runtime on the existing houses.
+const DRAWER_MOTION = preload("res://scripts/levels/crossroads_drawer_motion.gd")
 const BENCHMARK = preload("res://scripts/levels/crossroads_benchmark_homestead.gd")
 const DETAILS = preload("res://scripts/levels/crossroads_household_details.gd")
 const REALISM = preload("res://scripts/levels/crossroads_realism_finish.gd")
@@ -367,6 +368,10 @@ func _cabinet(root: Node3D,at: Vector2,y: float,site_name: String) -> void:
     var id := "cabinet_"+site_name
     body.set_meta("expedition_target",id)
     body.set_meta("drawer_open",false)
+    body.set_meta("drawer_moving",false)
+    var mechanism := DRAWER_MOTION.new()
+    mechanism.name = "DrawerMotion"
+    body.add_child(mechanism)
     operable_cabinets[id] = body
 
 func _table(root: Node3D,at: Vector2,y: float) -> void:
@@ -386,23 +391,7 @@ func toggle_cabinet(id: String) -> String:
     var body := operable_cabinets.get(id) as StaticBody3D
     if body==null:
         return ""
-    var drawer := body.get_node("Drawer2") as Node3D
-    var extension := body.get_node("OpenDrawerCollision") as CollisionShape3D
-    var opened: bool = body.get_meta("drawer_open")
-    if not opened:
-        # Reject an open action if a character or furniture occupies the
-        # drawer's extension. Base cabinet collision remains unchanged.
-        var query := PhysicsShapeQueryParameters3D.new()
-        query.shape = extension.shape
-        query.transform = extension.global_transform
-        query.collision_mask = 3
-        query.exclude = [body.get_rid()]
-        if not body.get_world_3d().direct_space_state.intersect_shape(query,1).is_empty():
-            return "Drawer blocked."
-    drawer.position.z = 0.23 if not opened else 0.0
-    extension.set_deferred("disabled",opened)
-    body.set_meta("drawer_open",not opened)
-    return "Drawer closed." if opened else "Drawer open."
+    return str(body.get_node("DrawerMotion").call("request_toggle"))
 
 func _porch_lamp(root: Node3D,entry_x: float,front: float,floor_y: float) -> void:
     # Only three occupied-looking pools of light; the other homes stay dark.

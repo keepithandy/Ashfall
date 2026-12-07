@@ -312,6 +312,26 @@ func _run() -> void:
             push_error("Missing cooking range review image")
             quit(1)
             return
+    # Unlike the dummy headless renderer, this real renderer can read back
+    # MultiMesh colors. Retain the ER-03 variation gate for every residence.
+    var plots := current_scene.get_node("HomesteadBoundaries")
+    for site in PROFILE.HOMES:
+        var boards := plots.get_node_or_null("Homesteads/"+str(site["name"])+"/WeatheredBoards") as MultiMeshInstance3D
+        if boards==null or boards.multimesh==null or not boards.multimesh.use_colors or boards.multimesh.instance_count<=4:
+            push_error("ER-03 fence finish missing: "+str(site["name"]))
+            quit(1)
+            return
+        var first_color := boards.multimesh.get_instance_color(0)
+        var varied := false
+        for j in range(1,mini(boards.multimesh.instance_count,32)):
+            if not boards.multimesh.get_instance_color(j).is_equal_approx(first_color):
+                varied = true
+                break
+        if not varied:
+            push_error("ER-03 fence boards lack finish variation: "+str(site["name"]))
+            quit(1)
+            return
+    print("ASHFALL_ER03_RENDERER: PASS houses=",PROFILE.HOMES.size())
     print("ASHFALL_STARTUP_FRAME: PASS")
     var completed_scene := current_scene
     current_scene = null

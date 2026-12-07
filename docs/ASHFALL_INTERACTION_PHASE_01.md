@@ -14,3 +14,6 @@ The accepted movement controller, threat behavior, expedition ledger, inventory 
 
 ## Remaining phase work
 Validate with the production level and real playtest. Extend operability to other authored doorways and individual non-stock drawers only after checking physical clearance and targeting. Locked-door and switch behavior must have authored reasons; do not invent live power or new loot rules. Inspect actual audio quality before phase 02.
+
+## Focused acceptance
+The independent mechanical test checks blocked extension, intermediate movement, reversal, collision reservation, reopening and endpoint synchronization. The production level test also checks all six case lids animate to the open endpoint and taking a food tin does not reset the lid. The acceptance workflow requires both the new mechanical test and all existing gates. No acceptance result is claimed until the new revision runs.

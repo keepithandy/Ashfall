@@ -1,8 +1,7 @@
 @tool
 extends Node3D
 ## Crossroads countryside composition, v2.3.
-## Research basis: Ukraine's field-edge shelterbelts, small copses and
-## agricultural mosaic rather than a featureless randomly scattered plain.
+## Field-edge shelterbelts, small copses and planted margins.
 ## Everything here is visual. All vegetation meshes/materials are reused
 ## from the existing Ashfall scenes. No new collisions or game systems.
 ##
@@ -17,8 +16,6 @@ const BARE = preload("res://scenes/nature/bare_tree.tscn")
 const SHRUB = preload("res://scenes/nature/low_shrub.tscn")
 const BRAMBLE = preload("res://scenes/nature/dry_bramble.tscn")
 const GRASS = preload("res://scenes/nature/extra/dry_grass_tuft.tscn")
-const FIELD_SHADER = preload("res://assets/shaders/crossroads_field_rows.gdshader")
-const SOIL = preload("res://assets/materials/forest_ground_05/albedo.jpg")
 const CELL := 170.0
 
 const SOURCES := {
@@ -44,21 +41,20 @@ const BELTS := [
     [Vector2(-555.0, 628.0), Vector2(554.0, 639.0), 2, 19.0]
 ]
 
-# Twelve recognisable agricultural parcels. Adjacent parcels have different
-# crop/soil history and their edges are planted, not randomly scattered.
+# Existing hedgerows define the field margins across the continuous grass.
 const FIELDS := [
-    [-655.0, -307.0, -560.0, -382.0, 0],
-    [-645.0, -332.0, -319.0, -144.0, 1],
-    [-650.0, -311.0, -82.0, 124.0, 2],
-    [-652.0, -308.0, 201.0, 321.0, 0],
-    [313.0, 659.0, -570.0, -381.0, 1],
-    [319.0, 650.0, -320.0, -139.0, 0],
-    [312.0, 650.0, -81.0, 133.0, 2],
-    [306.0, 658.0, 199.0, 313.0, 1],
-    [-362.0, -40.0, -629.0, -468.0, 2],
-    [48.0, 381.0, 490.0, 631.0, 0],
-    [-379.0, -49.0, 481.0, 624.0, 1],
-    [52.0, 384.0, -638.0, -474.0, 2]
+    [-655.0, -307.0, -560.0, -382.0],
+    [-645.0, -332.0, -319.0, -144.0],
+    [-650.0, -311.0, -82.0, 124.0],
+    [-652.0, -308.0, 201.0, 321.0],
+    [313.0, 659.0, -570.0, -381.0],
+    [319.0, 650.0, -320.0, -139.0],
+    [312.0, 650.0, -81.0, 133.0],
+    [306.0, 658.0, 199.0, 313.0],
+    [-362.0, -40.0, -629.0, -468.0],
+    [48.0, 381.0, 490.0, 631.0],
+    [-379.0, -49.0, 481.0, 624.0],
+    [52.0, 384.0, -638.0, -474.0]
 ]
 
 var land = PROFILE.new()
@@ -68,8 +64,6 @@ var planted_trees := 0
 var planted_scrub := 0
 var belts_authored := 0
 var planted_groves := 0
-var field_patches := 0
-var field_triangles := 0
 var draw_batches := 0
 var road_margin_checks := 0
 var prototypes_used := 0
@@ -85,9 +79,6 @@ func build() -> void:
     var root := Node3D.new()
     root.name = "LandscapeComposition"
     add_child(root)
-    var patches := Node3D.new()
-    patches.name = "PatchworkFields"
-    root.add_child(patches)
     var vegetation := Node3D.new()
     vegetation.name = "BatchedVegetation"
     root.add_child(vegetation)
@@ -98,12 +89,9 @@ func build() -> void:
     planted_scrub = 0
     belts_authored = 0
     planted_groves = 0
-    field_patches = 0
-    field_triangles = 0
     draw_batches = 0
     road_margin_checks = 0
     prototypes_used = 0
-    _field_mosaic(patches)
     _shelterbelts()
     _small_woodlands()
     _field_margins()
@@ -251,51 +239,6 @@ func _road_edges() -> void:
                 _plant("Shrub", pos, rng.randf_range(0.7, 1.2))
             else:
                 _plant("Grass" if j % 3 else "Bramble", pos, rng.randf_range(0.9, 1.35))
-
-
-func _field_mosaic(parent: Node3D) -> void:
-    for index in range(FIELDS.size()):
-        var spec: Array = FIELDS[index]
-        var west: float = spec[0]
-        var east: float = spec[1]
-        var north: float = spec[2]
-        var south: float = spec[3]
-        var kind: int = spec[4]
-        var material := ShaderMaterial.new()
-        material.shader = FIELD_SHADER
-        material.set_shader_parameter("soil_albedo", SOIL)
-        material.set_shader_parameter("plot_type", kind)
-        material.set_shader_parameter("furrow_angle", 0.12 + 0.36 * float(index % 3))
-        var columns := maxi(2, int(ceil((east - west) / 9.0)))
-        var rows := maxi(2, int(ceil((south - north) / 9.0)))
-        var mesh := SurfaceTool.new()
-        mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
-        mesh.set_material(material)
-        for row in range(rows):
-            var z0 := lerpf(north, south, float(row) / float(rows))
-            var z1 := lerpf(north, south, float(row + 1) / float(rows))
-            for col in range(columns):
-                var x0 := lerpf(west, east, float(col) / float(columns))
-                var x1 := lerpf(west, east, float(col + 1) / float(columns))
-                var a := _plot_vertex(x0, z0)
-                var b := _plot_vertex(x1, z0)
-                var c := _plot_vertex(x0, z1)
-                var d := _plot_vertex(x1, z1)
-                for v in [a, b, c, b, d, c]:
-                    mesh.set_uv(Vector2(v.x / 5.0, v.z / 5.0))
-                    mesh.add_vertex(v)
-                field_triangles += 2
-        mesh.generate_normals()
-        var visual := MeshInstance3D.new()
-        visual.name = "HarvestedParcel_%02d" % index
-        visual.mesh = mesh.commit()
-        visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-        parent.add_child(visual)
-        field_patches += 1
-
-
-func _plot_vertex(x: float, z: float) -> Vector3:
-    return Vector3(x, _ground(x, z) + 0.066, z)
 
 
 func _build_batches(parent: Node3D) -> void:

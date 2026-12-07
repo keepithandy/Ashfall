@@ -23,9 +23,6 @@ func get_height(x: float, z: float) -> float:
 func rebuild() -> void:
     if has_node("WalkableTerrainVisual"):
         return
-    # The earth tint and route strips follow the same centerline, including bends.
-    EARTH_SURFACE.set_shader_parameter("road_points",PackedVector2Array(PROFILE.MAIN_ROAD))
-    EARTH_SURFACE.set_shader_parameter("road_point_count",PROFILE.MAIN_ROAD.size())
     var width := PROFILE.WIDTH
     var depth := PROFILE.DEPTH
     var columns := PROFILE.COLUMNS
@@ -94,8 +91,7 @@ func rebuild() -> void:
     arrays[Mesh.ARRAY_INDEX] = tris
     var mesh := ArrayMesh.new()
     mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-    # Earthy CC0 PBR textures and continuous world-space soil/grit patches.
-    # No geometry or collision edits; this fixes pale empty ground.
+    # Shared world-space grass continues across the countryside joins.
     mesh.surface_set_material(0, EARTH_SURFACE)
     var visual := MeshInstance3D.new()
     visual.name = "WalkableTerrainVisual"

@@ -18,6 +18,7 @@ const SOIL = preload("res://assets/materials/forest_ground_05/albedo.jpg")
 const WOOD = preload("res://assets/materials/shared/wood.tres")
 const BARK = preload("res://assets/materials/crossroads_bark.tres")
 const CELL := 28.0
+const GRASS_CELL := 56.0
 var land = PROFILE.new()
 var rng := RandomNumberGenerator.new()
 var grass_placements := 0
@@ -60,6 +61,7 @@ func _build() -> void:
     garden_soil.roughness = 0.96
     garden_soil.cull_mode = BaseMaterial3D.CULL_DISABLED
     _meadow()
+    _permanent_grass()
     _verge()
     _orchards()
     _yards()
@@ -208,6 +210,56 @@ func _meadow() -> void:
         var low := _batch(distance_root,label,low_meshes[cell.y],transforms,96.0)
         low.visibility_range_begin = 36.0
         grass_batches += 1
+
+func _permanent_grass() -> void:
+    var root := Node3D.new()
+    root.name = "PermanentGrass"
+    add_child(root)
+    var random := RandomNumberGenerator.new()
+    random.seed = 310847
+    var cells: Dictionary = {}
+    var village_size := Vector2(PROFILE.WIDTH,PROFILE.DEPTH)
+    _plant_grass_cover(cells,Rect2(-village_size*0.5,village_size),2.6,false,random)
+    for field in ["NorthernFields","SouthernFields","WesternFields","EasternFields"]:
+        var axes: Array = land.field_axes(field)
+        var xs: PackedFloat32Array = axes[0]
+        var zs: PackedFloat32Array = axes[1]
+        var start := Vector2(xs[0],zs[0])
+        var finish := Vector2(xs[-1],zs[-1])
+        _plant_grass_cover(cells,Rect2(start,finish-start),9.0,true,random)
+
+    var short_grass := GRASS_LIBRARY.build(0,true)
+    var clumps := 0
+    for key in cells:
+        var cell: Vector2i = key
+        var transforms: Array[Transform3D] = cells[cell]
+        var batch := _batch(root,"Grass_%d_%d" % [cell.x,cell.y],short_grass,transforms,72.0)
+        batch.visibility_range_end_margin = 8.0
+        clumps += transforms.size()
+    print("CROSSROADS_PERMANENT_GRASS: clumps=",clumps," batches=",cells.size())
+
+func _plant_grass_cover(cells: Dictionary,area: Rect2,spacing: float,countryside: bool,random: RandomNumberGenerator) -> void:
+    var columns := ceili(area.size.x/spacing)
+    var rows := ceili(area.size.y/spacing)
+    var cell_size := area.size/Vector2(columns,rows)
+    for row in range(rows):
+        for col in range(columns):
+            var offset := Vector2(col+random.randf_range(0.13,0.87),row+random.randf_range(0.13,0.87))
+            var at := area.position+offset*cell_size
+            if countryside:
+                if absf(at.x-land.main_road_x(at.y))<6.7:
+                    continue
+            elif not _grass_clear(at) or land.is_thoroughfare(at.x,at.y,0.25):
+                continue
+            var key := Vector2i(floori(at.x/GRASS_CELL),floori(at.y/GRASS_CELL))
+            if not cells.has(key):
+                var empty: Array[Transform3D] = []
+                cells[key] = empty
+            var transforms: Array[Transform3D] = cells[key]
+            var spread := random.randf_range(1.20,1.76)* (1.28 if countryside else 1.0)
+            var scale_vec := Vector3(spread,random.randf_range(0.68,1.08),spread)
+            var basis := Basis(Vector3.UP,random.randf_range(0.0,TAU)).scaled(scale_vec)
+            transforms.append(Transform3D(basis,_ground(at)-Vector3.UP*0.027))
 
 func _leaf(st: SurfaceTool,center: Vector3,axis: Vector3,width_axis: Vector3,length: float,width: float,tint: Color) -> void:
     # Six triangles follow the pointed ovate outline and folded central vein.

@@ -879,6 +879,16 @@ func _check_living_landscape(level: Node3D) -> void:
     require(int(living.get("understory_count"))>400 and int(living.get("understory_batches"))>8,"Understory generation insufficient")
     for key in ["wildflower_patches","fern_patches","mushroom_patches","reed_patches","moss_stone_patches"]:
         require(int(living.get(key))>5,"Missing habitat detail: "+key)
+    var ground := level.get_node("Terrain/WalkableTerrainVisual") as MeshInstance3D
+    var grass := ground.get_active_material(0) as ShaderMaterial
+    var grass_albedo := grass.get_shader_parameter("grass_albedo") as Texture2D
+    require(grass_albedo!=null and grass_albedo.resource_path.contains("/leafy_grass/"),"Terrain has no continuous grass texture")
+    for field in ["NorthernFields","SouthernFields","WesternFields","EasternFields"]:
+        var outer := level.get_node("Countryside/Farmland/"+field+"/FieldGround") as MeshInstance3D
+        require(outer.get_active_material(0)==grass,"Countryside grass differs from the village ground: "+field)
+    var cover := living.get_node("PermanentGrass") as Node3D
+    require(cover.get_child_count()>400,"Grass cover does not reach the wider countryside")
+    require(cover.find_children("*","CollisionShape3D",true,false).is_empty(),"Grass cover blocks traversal")
     print("CROSSROADS_NATURE_RECEIPT: pine=",pine," broadleaf=",broadleaf," dead=",bare," grass=",living.get("grass_placements")," understory=",living.get("understory_count"))
 
 func _check_everyday_world(level: Node3D) -> void:

@@ -226,7 +226,7 @@ Quiet households     2  ██       16.7%
 
 ### Production Asset Overhaul
 
-**December 7.** Crossroads now has refitted vehicle bodies, arching fern fronds, ditch sedges and leaf litter beneath the woodland stands. The **v0.3.0-playtest.1** intro and launcher remain the entry point. [Woodland report](docs/PRODUCTION_ASSET_PASS_09.md) · [Vehicle report](docs/PRODUCTION_ASSET_PASS_08.md) · [Current audit](docs/PRODUCTION_ASSET_OVERHAUL.md)
+**December 7.** Crossroads now has continuous dark-green grass across the village and countryside. The **v0.3.0-playtest.1** intro and launcher remain the entry point. [Woodland report](docs/PRODUCTION_ASSET_PASS_09.md) · [Vehicle report](docs/PRODUCTION_ASSET_PASS_08.md) · [Current audit](docs/PRODUCTION_ASSET_OVERHAUL.md)
 
 | Evidence-backed scope | Current result |
 | :--- | :--- |
@@ -237,7 +237,7 @@ Quiet households     2  ██       16.7%
 | Terrain | South Road shoulder, Blue Sill bench and downhill return, with gravel and softer margins on 23 route surfaces |
 | Furniture and joinery | Beveled parts, framed drawer fronts, curved pulls and opaque painted trim; 792 static furnishing draws merged |
 | Vehicles | 7 parked vehicles, 28 shaped wheels, 6 visible cabins and a refitted farm tractor |
-| Vegetation and lighting | Arching ferns, folded sedges, woodland leaf litter, photographic bark, shared canopy geometry and corrected flashlight bias |
+| Vegetation and lighting | Permanent dark-green grass, arching ferns, folded sedges, photographic bark, shared canopy geometry and corrected flashlight bias |
 | Intro | Version, mission, controls, recent changes, Enter Crossroads and Quit; confirmed world starts after entry |
 | Comparison archive | 148 matched pass-03 frames plus the intro. New comparison captures are on hold. |
 | Preservation | Seven vehicle colliders and 28 wheel centres match the baseline. Earlier checks covered 203 public collision shapes and registered targets. |

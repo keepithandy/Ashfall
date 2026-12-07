@@ -39,9 +39,9 @@ static func build(variant: int=1,far: bool=false) -> ArrayMesh:
         # Width is the full blade width, not a 3-5 cm ribbon.
         var w := random.randf_range(0.0035,0.0090)*(1.3 if far else 1.0)
         var bend := h*random.randf_range(0.24,0.70)
-        var tint := Color(0.18,0.20,0.12).lerp(Color(0.29,0.30,0.19),random.randf())
+        var tint := Color(0.11,0.21,0.106).lerp(Color(0.24,0.35,0.18),random.randf())
         if i%9==0:
-            tint = Color(0.34,0.30,0.19)
+            tint = Color(0.25,0.33,0.148)
         var previous: Array[Vector3] = [center-across*w*0.5,center+across*w*0.5]
         var prev_t := 0.0
         for j in segments:
@@ -61,7 +61,7 @@ static func build(variant: int=1,far: bool=false) -> ArrayMesh:
         if variant==3 and i%9==0 and not far:
             var top := center+Vector3.UP*h*1.42+outward*bend*0.44
             var bottom := center+Vector3.UP*h*0.55
-            var seed := Color(0.30,0.27,0.145)
+            var seed := Color(0.24,0.29,0.13)
             _triangle(st,[bottom-across*0.0018,top,bottom+across*0.0018],[Vector2(0,0.4),Vector2(0.5,1),Vector2(1,0.4)],seed,Vector3.UP)
             for k in range(4):
                 var point := top-Vector3.UP*float(k)*0.016

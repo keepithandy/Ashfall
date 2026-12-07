@@ -28,6 +28,8 @@ var modular_ceilings := 0
 var furniture_count := 0
 var electrical_fixtures := 0
 var operable_cabinets: Dictionary = {}
+var compartment_mechanisms: Dictionary = {}
+var unpowered_switches: Dictionary = {}
 var household_count := 0
 var chairs := 0
 var cooking_ranges := 0
@@ -103,7 +105,7 @@ func _finish(home: Node3D,site: Dictionary) -> void:
     home.set_meta("interior_floor_y",floor_y)
     home.set_meta("entry_local",Vector3(entry_x,floor_y,depth*0.5))
     _furnish(root,kind,dimensions,floor_y,str(site["name"]))
-    _electrical_details(root,kind,dimensions,floor_y,entry_x)
+    _electrical_details(root,kind,dimensions,floor_y,entry_x,str(site["name"]))
     var room := root.get_node("Furnishings") as Node3D
     var receipt: Dictionary = details.dress(root,room,kind,dimensions,floor_y,site)
     household_count += 1
@@ -357,21 +359,25 @@ func _cabinet(root: Node3D,at: Vector2,y: float,site_name: String) -> void:
         for side in [-1.0,1.0]:
             _box(drawer,"DrawerSide",Vector3(float(side)*0.41,-0.075,-0.01),Vector3(0.035,0.15,0.42),wood)
         _box(drawer,"DrawerBack",Vector3(0,-0.075,-0.215),Vector3(0.85,0.15,0.035),wood)
-    var extension := CollisionShape3D.new()
-    extension.name = "OpenDrawerCollision"
-    var shape := BoxShape3D.new()
-    shape.size = Vector3(0.91,0.37,0.23)
-    extension.shape = shape
-    extension.position = Vector3(0,1.16,0.365)
-    extension.disabled = true
-    body.add_child(extension)
     var id := "cabinet_"+site_name
     body.set_meta("expedition_target",id)
     body.set_meta("drawer_open",false)
     body.set_meta("drawer_moving",false)
-    var mechanism := DRAWER_MOTION.new()
-    mechanism.name = "DrawerMotion"
-    body.add_child(mechanism)
+    for i in range(3):
+        var extension := CollisionShape3D.new()
+        extension.name = "OpenDrawerCollision" if i==2 else "OpenDrawerCollision%d"%i
+        var shape := BoxShape3D.new()
+        shape.size = Vector3(0.91,0.37,0.23)
+        extension.shape = shape
+        extension.position = Vector3(0,0.32+float(i)*0.42,0.365)
+        extension.disabled = true
+        body.add_child(extension)
+        var mechanism := DRAWER_MOTION.new()
+        mechanism.drawer_index = i
+        mechanism.name = "DrawerMotion" if i==2 else "DrawerMotion%d"%i
+        body.add_child(mechanism)
+        if i!=2:
+            compartment_mechanisms["drawer_"+id+"_"+str(i)] = mechanism
     operable_cabinets[id] = body
 
 func _table(root: Node3D,at: Vector2,y: float) -> void:
@@ -392,6 +398,32 @@ func toggle_cabinet(id: String) -> String:
     if body==null:
         return ""
     return str(body.get_node("DrawerMotion").call("request_toggle"))
+
+func compartment_prompt(id: String) -> String:
+    var mechanism = compartment_mechanisms.get(id)
+    if mechanism==null:
+        return ""
+    var label := "lower drawer" if mechanism.drawer_index==0 else "middle drawer"
+    return "[E]  "+("Close " if mechanism.desired_open else "Open ")+label
+
+func toggle_compartment(id: String) -> String:
+    var mechanism = compartment_mechanisms.get(id)
+    if mechanism==null:
+        return ""
+    var message: String = mechanism.request_toggle()
+    if message=="Drawer open.":
+        return "Drawer open. Empty."
+    return message
+
+func toggle_unpowered_switch(id: String) -> String:
+    var body := unpowered_switches.get(id) as StaticBody3D
+    if body==null:
+        return ""
+    var switched := not bool(body.get_meta("switch_on",false))
+    body.set_meta("switch_on",switched)
+    var lever := body.get_node("Toggle") as Node3D
+    lever.rotation.x = 0.35 if switched else -0.35
+    return "Switch clicked. No power."
 
 func _porch_lamp(root: Node3D,entry_x: float,front: float,floor_y: float) -> void:
     # Only three occupied-looking pools of light; the other homes stay dark.
@@ -423,7 +455,7 @@ func _porch_lamp(root: Node3D,entry_x: float,front: float,floor_y: float) -> voi
     light.shadow_enabled = true
     lamp.add_child(light)
 
-func _electrical_details(root: Node3D,kind: String,size: Vector2,floor_y: float,entry_x: float) -> void:
+func _electrical_details(root: Node3D,kind: String,size: Vector2,floor_y: float,entry_x: float,site_name: String) -> void:
     var cream := StandardMaterial3D.new()
     cream.albedo_color = Color(0.74,0.71,0.62)
     cream.roughness = 0.65
@@ -431,7 +463,7 @@ func _electrical_details(root: Node3D,kind: String,size: Vector2,floor_y: float,
     dark.albedo_color = Color(0.17,0.18,0.16)
     dark.roughness = 0.84
     # Backplates and recessed sockets remain on walls, away from doors.
-    # Fixtures are decorative (unpowered), so they cannot alter navigation.
+    # Houses remain unpowered; the existing switch has a physical ray target.
     var wall_x := size.x*0.5-0.245
     for side in [-1.0,1.0]:
         var mount := Node3D.new()
@@ -443,13 +475,27 @@ func _electrical_details(root: Node3D,kind: String,size: Vector2,floor_y: float,
         for x in [-0.026,0.026]:
             _box(mount,"RecessedSocket",Vector3(x,0,0.014),Vector3(0.009,0.021,0.004),dark)
         electrical_fixtures += 1
-    var switch := Node3D.new()
+    var switch := StaticBody3D.new()
+    switch.collision_layer = 1
+    switch.collision_mask = 0
     switch.name = "EntryLightSwitch"
     switch.position = Vector3(entry_x+1.05,floor_y+1.22,size.y*0.5-0.245)
     switch.rotation.y = PI
     root.add_child(switch)
     _box(switch,"BakelitePlate",Vector3.ZERO,Vector3(0.075,0.11,0.024),cream)
     _box(switch,"Toggle",Vector3(0,0,0.019),Vector3(0.025,0.036,0.023),dark)
+    var lever := switch.get_node("Toggle") as Node3D
+    lever.rotation.x = -0.35
+    var hit := CollisionShape3D.new()
+    var shape := BoxShape3D.new()
+    shape.size = Vector3(0.075,0.11,0.032)
+    hit.shape = shape
+    hit.position.z = 0.014
+    switch.add_child(hit)
+    var id := "switch_"+site_name
+    switch.set_meta("expedition_target",id)
+    switch.set_meta("switch_on",false)
+    unpowered_switches[id] = switch
     electrical_fixtures += 1
 
 func _soften_house_finish(home: Node3D) -> void:

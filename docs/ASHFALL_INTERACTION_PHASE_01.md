@@ -17,3 +17,10 @@ Validate with the production level and real playtest. Extend operability to othe
 
 ## Focused acceptance
 The independent mechanical test checks blocked extension, intermediate movement, reversal, collision reservation, reopening and endpoint synchronization. The production level test also checks all six case lids animate to the open endpoint and taking a food tin does not reset the lid. The acceptance workflow requires both the new mechanical test and all existing gates. No acceptance result is claimed until the new revision runs.
+
+## Second pass: targeted compartments and unpowered switches
+All twelve existing cabinets now have three separately operable drawers: the top retains the original stock/source identity; the lower and middle drawers are empty mechanical interactions. Front-face ray hit location selects the correct drawer. Rear and side hits do not search stock. Every drawer independently reserves its existing-sized extension collision, supports reversible motion, and releases collision at the closed endpoint. No inventory or persistent state additions.
+
+The twelve existing entry light switches are now physical targets with a moving lever and quiet original click. Houses remain unpowered: the switch gives explicit no-power feedback, never generates light, loot or power state. This is a local environmental interaction, not an electrical puzzle. Modal input also consumes Space to keep jumping commands out of menus.
+
+The focused test exercises front targeting, independent lower drawer motion and preservation of the stock drawer; level acceptance tests all registries, benchmark switch toggling and a middle-drawer ray during an active run without stock or pack changes. Pending Godot and target-PC acceptance. Additional doorways and authored locks remain separate tasks; no new access restrictions were imposed.

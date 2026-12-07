@@ -454,7 +454,7 @@ func _interact(id: String) -> void:
             _open("safehouse")
     elif id.begins_with("door_south_") or id.begins_with("door_entry_"):
         var message := str(get_node("../InteriorFinishing").call("toggle_entry_door",id))
-        _notify(message)
+        _notify("Door blocked. Step back from the swing." if message=="Door blocked." else message)
         var at := focus_body.global_position if is_instance_valid(focus_body) else camera.global_position
         if message in ["Door blocked.","Door locked."]:
             cues.play_at("blocked",at,-22.0)

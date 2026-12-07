@@ -1404,8 +1404,10 @@ func _inspect_modular_doors(level: Node3D,player: CharacterBody3D) -> void:
         require(str(interiors.call("toggle_entry_door",id))=="Door locked.","Locked door opened: "+id)
         require(not bool(door.get("moving")),"Locked door changed state: "+id)
         door.set("locked",false)
-        # Reopen using the production ray and E request, not a remote toggle.
-        var stand := parent.to_global(center+Vector3(0,-1.14,1.1))
+        # Stand outside the 1.19 m swing plus player radius, still within
+        # the real 2.7 m interaction range. Do not ask the door to hit us.
+        var stand := parent.to_global(center+Vector3(0,-1.14,1.80))
+        stand.y = terrain.surface_height_at(stand.x,stand.z)+0.05
         await _aim_expedition(player,stand,parent.to_global(center))
         if await _request_expedition(controller,id):
             await _settle(48)

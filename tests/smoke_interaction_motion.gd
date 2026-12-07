@@ -1,5 +1,6 @@
 extends SceneTree
 ## Small independent physics test; no production environment assets needed.
+const DOOR = preload("res://scripts/levels/crossroads_benchmark_door.gd")
 const DRAWER = preload("res://scripts/levels/crossroads_drawer_motion.gd")
 const MOTION = preload("res://scripts/levels/crossroads_interaction_motion.gd")
 var failures: Array[String] = []
@@ -97,6 +98,43 @@ func _run() -> void:
     lower_mechanism.request_toggle()
     await _frames(24)
     check(lower_extension.disabled and is_zero_approx(lower.position.z),"Non-stock drawer failed to close")
+    # Generic metal leaf: exercise nonzero open yaw, lock and a character
+    # entering the sweep after preflight. Never alter actual game entrances.
+    var door := DOOR.new()
+    door.position = Vector3(8,0,0)
+    world.add_child(door)
+    var leaf := AnimatableBody3D.new()
+    leaf.sync_to_physics = false
+    leaf.collision_layer = 1
+    leaf.collision_mask = 0
+    door.add_child(leaf)
+    var door_hit := _shape(leaf,"CollisionShape3D",Vector3(1.19,2.32,0.07),Vector3(0.60,1.17,0))
+    door.configure_leaf(leaf,door_hit,"door_entry_Test",-1.34,0.0)
+    await _frames(4)
+    check(door.opened and is_equal_approx(door.rotation.y,-1.34),"Authored nonzero open pose lost")
+    check(str(leaf.get_meta("expedition_target"))=="door_entry_Test","Generic door ID missing")
+    blocker.position = Vector3(8.60,1.17,0)
+    await _frames(4)
+    check(door.request_toggle()=="Door blocked.","Door accepted occupied closed endpoint")
+    check(door.opened and not door.moving,"Blocked door moved")
+    blocker.position = Vector3(4,1.16,4)
+    await _frames(4)
+    check(door.request_toggle()=="Closing door.","Generic door failed to close")
+    await _frames(7)
+    check(door.rotation.y>-1.34 and door.rotation.y<0.0,"Generic door snapped instead of animating")
+    check(door.request_toggle()=="Door moving.","Moving door accepted duplicate action")
+    blocker.position = Vector3(8.60,1.17,0)
+    await _frames(48)
+    check(door.moving and door.rotation.y<0.0,"Door closed through a late obstruction")
+    blocker.position = Vector3(4,1.16,4)
+    await _frames(48)
+    check(not door.opened and not door.moving and is_zero_approx(door.rotation.y),"Door did not resume and close after obstruction cleared")
+    door.locked = true
+    check(door.request_toggle()=="Door locked." and not door.moving,"Locked closed door opened")
+    door.locked = false
+    check(door.request_toggle()=="Opening door.","Unlocked door did not open")
+    await _frames(48)
+    check(door.opened and not door.moving and is_equal_approx(door.rotation.y,-1.34),"Generic door did not restore original open pose")
     world.queue_free()
     await _frames(3)
     for failure in failures:

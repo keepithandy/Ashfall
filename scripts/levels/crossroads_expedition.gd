@@ -1,6 +1,7 @@
 extends Node3D
 ## First-person interaction and expedition controller. The ledger is the only
 ## authority for stock, weight, objective possession, and successful extraction.
+const DRAWER_TARGET = preload("res://scripts/levels/crossroads_drawer_motion.gd")
 const ECONOMY = preload("res://scripts/levels/crossroads_economy.gd")
 const RULES = preload("res://scripts/levels/crossroads_run_rules.gd")
 const OPTIONS = preload("res://scripts/levels/crossroads_options.gd")
@@ -307,6 +308,10 @@ func _refresh_hud() -> void:
             hint = "[E]  Close door" if bool(hinge.get("opened")) else "[E]  Open door"
         else:
             hint = "[E]  Open / close door"
+    elif focus.begins_with("drawer_cabinet_"):
+        hint = str(get_node("../InteriorFinishing").call("compartment_prompt",focus))
+    elif focus.begins_with("switch_"):
+        hint = "[E]  Toggle light switch"
     elif focus.begins_with("cabinet_"):
         var drawer_open := is_instance_valid(focus_body) and bool(focus_body.get_meta("drawer_open",false))
         if ledger.phase==STATE.Phase.ACTIVE:
@@ -334,7 +339,10 @@ func _ray_target() -> String:
     if body==null or not body.has_meta("expedition_target"):
         return ""
     focus_body = body as Node3D
-    return str(body.get_meta("expedition_target"))
+    var id := str(body.get_meta("expedition_target"))
+    if id.begins_with("cabinet_"):
+        return DRAWER_TARGET.target_at(id,focus_body.to_local(hit["position"]))
+    return id
 
 func _input(event: InputEvent) -> void:
     if not ready_for_play or not event is InputEventKey or not event.pressed or event.echo:
@@ -344,7 +352,7 @@ func _input(event: InputEvent) -> void:
         if key==KEY_ESCAPE or key==KEY_TAB or key==KEY_E:
             _close()
         # Suppress movement commands and arrival reset while a modal is open.
-        if key in [KEY_ESCAPE,KEY_TAB,KEY_E,KEY_R,KEY_G,KEY_F,KEY_C,KEY_W,KEY_A,KEY_S,KEY_D,KEY_SHIFT]:
+        if key in [KEY_ESCAPE,KEY_TAB,KEY_E,KEY_R,KEY_G,KEY_F,KEY_C,KEY_W,KEY_A,KEY_S,KEY_D,KEY_SHIFT,KEY_SPACE]:
             get_viewport().set_input_as_handled()
         return
     if key==KEY_ESCAPE:
@@ -454,6 +462,20 @@ func _interact(id: String) -> void:
             cues.play_at("door",at,-20.0)
             if threat_enabled and ledger.phase==STATE.Phase.ACTIVE:
                 threat.hear(player.global_position,4.0,player)
+    elif id.begins_with("drawer_cabinet_"):
+        var message := str(get_node("../InteriorFinishing").call("toggle_compartment",id))
+        if not message.is_empty():
+            _notify(message)
+            var at := focus_body.global_position+Vector3.UP*0.6 if is_instance_valid(focus_body) else camera.global_position
+            cues.play_at("blocked" if message=="Drawer blocked." else "drawer",at,-20.0)
+            if message!="Drawer blocked." and threat_enabled and ledger.phase==STATE.Phase.ACTIVE:
+                threat.hear(player.global_position,6.0,player)
+    elif id.begins_with("switch_"):
+        var message := str(get_node("../InteriorFinishing").call("toggle_unpowered_switch",id))
+        if not message.is_empty():
+            _notify(message)
+            var at := focus_body.global_position if is_instance_valid(focus_body) else camera.global_position
+            cues.play_at("switch",at,-25.0)
     elif id.begins_with("cabinet_"):
         var interiors := get_node("../InteriorFinishing")
         var drawers: Dictionary = interiors.get("operable_cabinets")

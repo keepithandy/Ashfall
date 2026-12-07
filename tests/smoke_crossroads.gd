@@ -104,6 +104,18 @@ func _run() -> void:
     require(int(interiors.get("electrical_fixtures"))==36,"Expected 36 residential electrical fixtures")
     var cabinets: Dictionary = interiors.get("operable_cabinets")
     require(cabinets.size()==12,"Expected 12 operable residential cabinets")
+    var compartments: Dictionary = interiors.get("compartment_mechanisms")
+    var switches: Dictionary = interiors.get("unpowered_switches")
+    require(compartments.size()==24,"Expected two extra compartments per cabinet")
+    require(switches.size()==12,"Expected twelve unpowered switches")
+    var entry_switch := switches.get("switch_SouthWhiteYard") as StaticBody3D
+    if entry_switch!=null:
+        require(str(interiors.call("toggle_unpowered_switch","switch_SouthWhiteYard"))=="Switch clicked. No power.","Unpowered switch feedback missing")
+        require(bool(entry_switch.get_meta("switch_on")),"Switch did not toggle")
+        interiors.call("toggle_unpowered_switch","switch_SouthWhiteYard")
+        require(not bool(entry_switch.get_meta("switch_on")),"Switch did not reset")
+    else:
+        require(false,"Benchmark switch missing")
     require(int(interiors.get("porch_lights"))==3 and int(interiors.get("abandoned_rooms"))==12,"Missing nighttime residential dressing")
     for residential_id in EXPEDITION_SITES.RESIDENTIAL_KINDS:
         require(cabinets.has(residential_id),"Residential loot furniture missing: "+str(residential_id))
@@ -681,6 +693,20 @@ func _inspect_expedition(level: Node3D,player: CharacterBody3D) -> void:
             if await _request_expedition(controller,"cabinet_SouthWhiteYard"):
                 require(ledger.remaining["cabinet_SouthWhiteYard"]==before,"Physical drawer reopened with different stock")
                 controller.call("_close")
+    if residential!=null:
+        await _settle(24)
+        var target := residential.to_global(Vector3(0,0.74,0.26))
+        var stand := residential.to_global(Vector3(0,0.03,1.10))
+        await _aim_expedition(player,stand,target)
+        var stock_before: Dictionary = ledger.remaining.duplicate(true)
+        var pack_before: Dictionary = ledger.pack.duplicate(true)
+        if await _request_expedition(controller,"drawer_cabinet_SouthWhiteYard_1"):
+            await _settle(24)
+            require(is_equal_approx((residential.get_node("Drawer1") as Node3D).position.z,0.23),"Middle drawer did not open from ray")
+            require(str(controller.get("open_view")).is_empty(),"Non-stock drawer opened a loot modal")
+            require(ledger.remaining==stock_before and ledger.pack==pack_before,"Non-stock drawer changed ledger")
+            level.get_node("InteriorFinishing").call("toggle_compartment","drawer_cabinet_SouthWhiteYard_1")
+            await _settle(24)
     require(ledger.weight_g()==1350 and ledger.objective_carried(),"Expected 1.35 kg with records and one food tin")
     await _settle(2)
     require(is_equal_approx(float(player.get("mobility_scale")),1.0-0.18*1350.0/8000.0),"Carried weight did not change actual player mobility")

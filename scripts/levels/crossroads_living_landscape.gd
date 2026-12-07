@@ -76,6 +76,9 @@ func _yard_point(site: Dictionary,offset_x: float,offset_z: float) -> Vector2:
 func _garden_site(site: Dictionary) -> bool:
     return str(site["garden"]) in ["small-vegetable","vegetable","garden","chicken-yard"]
 
+func _garden_center(site: Dictionary) -> Vector2:
+    return PROFILE.HILL_KITCHEN_GARDEN if site["name"]=="BlueSillSouth" else _yard_point(site,7.8,9.2)
+
 func _wood_site(site: Dictionary) -> bool:
     return str(site["garden"]) in ["firewood","workyard","stacked-wood","equipment"]
 
@@ -90,7 +93,7 @@ func _grass_clear(at: Vector2) -> bool:
         return false
     if land.distance_to_line(at,PROFILE.MAIN_ROAD)<5.65:
         return false
-    if land.distance_to_line(at,PROFILE.WEST_CART_TRACK)<2.25 or land.distance_to_line(at,PROFILE.EAST_FARM_LANE)<2.25:
+    if land.distance_to_line(at,PROFILE.WEST_CART_TRACK)<2.25 or land.distance_to_line(at,PROFILE.EAST_FARM_LANE)<2.25 or land.on_blue_sill_walk(at):
         return false
     for site in PROFILE.HOMES:
         var center := Vector2(float(site["x"]),float(site["z"]))
@@ -108,7 +111,7 @@ func _grass_clear(at: Vector2) -> bool:
         if land.distance_to_line(at,[land.approach_start(site),land.door_approach(site)])<1.35:
             return false
         if _garden_site(site):
-            var garden_delta := at-_yard_point(site,7.8,9.2)
+            var garden_delta := at-_garden_center(site)
             if absf(garden_delta.x)<2.2 and absf(garden_delta.y)<2.6:
                 return false
         if _wood_site(site) and at.distance_to(_yard_point(site,9.0,-10.0))<1.6:
@@ -268,7 +271,7 @@ func _cabbage_mesh() -> ArrayMesh:
     return st.commit()
 
 func _garden(parent: Node3D,site: Dictionary,plant: ArrayMesh) -> void:
-    var center := _yard_point(site,7.8,9.2)
+    var center := _garden_center(site)
     var root := Node3D.new()
     root.name = str(site["name"])+"_KitchenGarden"
     parent.add_child(root)

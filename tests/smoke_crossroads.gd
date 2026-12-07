@@ -111,7 +111,7 @@ func _run() -> void:
     require(int(plots.get("gates"))==12,"Expected twelve front gates")
     require(int(plots.get("rear_openings"))==12,"Expected twelve rear openings")
     require(int(plots.get("fence_spans"))>=300,"Homestead boundary generation insufficient")
-    require(int(level.get("route_meshes"))==15,"Expected three roads and twelve approaches")
+    require(int(level.get("route_meshes"))==17,"Expected three roads, twelve approaches and the two Blue Sill walks")
     require(int(level.get("shoulder_meshes"))==2,"Expected both road shoulders")
     require(int(level.get("pedestrian_meshes"))==2,"Expected both terrain-following sidewalks")
     require(int(level.get("sidewalk_joint_meshes"))==2 and int(level.get("crown_variants_used"))==4,"Missing sidewalk slab detail or alternate tree crowns")
@@ -170,6 +170,9 @@ func _run() -> void:
     print("CROSSROADS_STAGE: player controls and layout checks complete")
     # Walk from arrival to the first residence and return without teleporting.
     await _walkthrough(level,player)
+    player.reset_arrival()
+    await _settle(20)
+    await _walk_hillside(level,player)
     print("CROSSROADS_STAGE: southern walk complete")
     await _inspect_benchmark_doors(level,player)
     await _inspect_benchmark_bathroom(level,player)
@@ -254,7 +257,10 @@ func _walk_to(player: CharacterBody3D,target: Vector2,label: String,max_frames: 
         await physics_frame
     Input.action_release("ashfall_forward")
     await _settle(14)
-    require(reached,"Walkthrough could not reach "+label)
+    if not reached:
+        var hit := player.get_last_slide_collision()
+        var contact := str(hit.get_collider()," normal=",hit.get_normal()) if hit!=null else "none"
+        require(false,"Walkthrough could not reach %s (%s) from %s; contact %s" % [label,target,player.position,contact])
     return reached
 
 func _walkthrough(level: Node3D,player: CharacterBody3D) -> void:
@@ -277,6 +283,54 @@ func _walkthrough(level: Node3D,player: CharacterBody3D) -> void:
             await _capture("04-interior")
             player.call("toggle_flashlight")
     print("Walkthrough: southern arrival > first residence > arrival completed.")
+
+func _walk_hillside(level: Node3D,player: CharacterBody3D) -> void:
+    var site: Dictionary = PROFILE.HOMES[PROFILE.BLUE_SILL]
+    var home := level.get_node("Houses/BlueSillSouth") as Node3D
+    var entry: Vector2 = terrain.door_approach(site)
+    var gate := Vector2(terrain.plot_front_x(site,PROFILE.BLUE_SILL),entry.y)
+    var inside := home.to_global(Vector3(0,0,2.75))
+    var return_view := Vector2(terrain.east_lane_x(141.0),141.0)
+    var start := Vector2(player.spawn_position.x,player.spawn_position.z)
+    var floor_y: float = terrain.surface_height_at(start.x,start.y)
+    var return_y: float = terrain.surface_height_at(return_view.x,return_view.y)
+    require(return_y-floor_y>6.0,"The East Back Track no longer overlooks South Road")
+    var approach := Vector3(terrain.main_road_x(164.0),0,164.0)
+    approach.y = terrain.surface_height_at(approach.x,approach.z)+1.66
+    var space := level.get_world_3d().direct_space_state
+    var roof := home.to_global(Vector3(0,4.02,0))
+    var door_top := home.to_global(Vector3(0,1.8,4.12))
+    var terrain_body := level.get_node("Terrain")
+    var door_hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(approach,door_top,1))
+    var roof_hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(approach,roof,1))
+    require(door_hit.get("collider")==terrain_body and roof_hit.get("collider")!=terrain_body,"The bank should conceal the door and leave the roof visible")
+
+    var checkpoints: Array[Vector2] = []
+    for i in range(PROFILE.MAIN_ROAD.size()-1,-1,-1):
+        var p: Vector2 = PROFILE.MAIN_ROAD[i]
+        if p.y<start.y and p.y>=122.0:
+            checkpoints.append(p)
+    checkpoints.append_array([terrain.approach_start(site),gate,entry,Vector2(inside.x,inside.z),entry])
+    checkpoints.append_array(PROFILE.HILL_YARD_WALK)
+    checkpoints.append_array([PROFILE.HILL_LANE_JUNCTION,return_view])
+    for i in range(PROFILE.EAST_FARM_LANE.size()-1,-1,-1):
+        var p: Vector2 = PROFILE.EAST_FARM_LANE[i]
+        if p.y>return_view.y:
+            checkpoints.append(p)
+    checkpoints.append_array([Vector2(terrain.main_road_x(186.0),186.0),start])
+    var previous := start
+    var distance := 0.0
+    for p in checkpoints:
+        distance += previous.distance_to(p)
+        previous = p
+        if not await _walk_to(player,p,"Blue Sill loop at "+str(p),580):
+            return
+        require(player.is_on_floor(),"Player left the ground at the Blue Sill loop checkpoint "+str(p))
+        if p.is_equal_approx(Vector2(inside.x,inside.z)):
+            require(bool(level.get_node("EnvironmentalAudio").get("inside")),"Blue Sill loop did not enter the house")
+        elif p.is_equal_approx(return_view):
+            await _capture("hillside-return-walk")
+    print("CROSSROADS_HILLSIDE_LOOP: completed ",checkpoints.size()," checkpoints / ",snappedf(distance,0.1)," m; descent ",snappedf(return_y-floor_y,0.01)," m")
 
 # Localized inspection: reposition OUTSIDE each house between tests, then
 # walk through the real doorway and back out with the real player controller.

@@ -1,0 +1,43 @@
+﻿Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.60 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4080 SUPER
+
+Checking scene: res://scenes/architecture/corner_1m.tscn
+Checking scene: res://scenes/architecture/floor_4m.tscn
+Checking scene: res://scenes/architecture/metal_door.tscn
+Checking scene: res://scenes/architecture/roof_4m.tscn
+Checking scene: res://scenes/architecture/wall_door_4m.tscn
+Checking scene: res://scenes/architecture/wall_solid_2m.tscn
+Checking scene: res://scenes/architecture/wall_solid_4m.tscn
+Checking scene: res://scenes/architecture/wall_window_4m.tscn
+Checking scene: res://scenes/houses/blue_porch_cottage.tscn
+Checking scene: res://scenes/houses/blue_sill_crossroads.tscn
+Checking scene: res://scenes/houses/checkpoint_house.tscn
+Checking scene: res://scenes/houses/cottage_detail.tscn
+Checking scene: res://scenes/houses/green_longhouse.tscn
+Checking scene: res://scenes/houses/lane_brick_crossroads.tscn
+Checking scene: res://scenes/houses/ochre_workers_house.tscn
+Checking scene: res://scenes/houses/white_garden_house.tscn
+Checking scene: res://scenes/nature/extra/dry_grass_tuft.tscn
+Checking scene: res://scenes/nature/extra/mushroom_cluster.tscn
+Checking scene: res://scenes/nature/extra/stone_scatter.tscn
+Checking scene: res://scenes/nature/generators/briar_creek_forest.tscn
+Checking scene: res://scenes/nature/generators/crossroads_background_dressing.tscn
+Checking scene: res://scenes/nature/imported/exposed_roots.tscn
+Checking scene: res://scenes/nature/imported/mushroom_cluster.tscn
+Checking scene: res://scenes/nature/ashfall_grass_clump.tscn
+Checking scene: res://scenes/nature/bare_tree.tscn
+Checking scene: res://scenes/nature/dead_branch_pile.tscn
+Checking scene: res://scenes/nature/dry_bramble.tscn
+Checking scene: res://scenes/nature/fallen_log.tscn
+Checking scene: res://scenes/nature/fern_clump.tscn
+Checking scene: res://scenes/nature/forest_pine.tscn
+Checking scene: res://scenes/nature/low_shrub.tscn
+Checking scene: res://scenes/nature/mossy_boulder.tscn
+Checking scene: res://scenes/nature/reed_clump.tscn
+Checking scene: res://scenes/nature/tree_stump.tscn
+Checking scene: res://scenes/terrain/briar_creek_terrain.tscn
+Checking scene: res://scenes/terrain/crossroads_countryside.tscn
+Checking scene: res://scenes/terrain/crossroads_terrain.tscn
+Checking scene: res://scenes/terrain/natural_ground.tscn
+Checking scene: res://scenes/terrain/region_terrain.tscn
+Environment assets checked: 39

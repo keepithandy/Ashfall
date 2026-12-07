@@ -311,8 +311,7 @@ func _arrival_landmarks(parent: Node3D) -> void:
     _box(sign,"LowerTrim",Vector3(0,1.56,0.027),Vector3(1.86,0.025,0.018),painted)
     _text(sign,"VillageName","CROSSROADS",Vector3(0,1.78,0.027),0.0036)
     signs += 1
-    var shelter_z := 158.0
-    var stop := _node(parent,"SouthboundBusShelter",_ground(Vector2(land.main_road_x(shelter_z)+10.8,shelter_z)),-PI*0.5)
+    var stop := _node(parent,"SouthboundBusShelter",_ground(land.south_bus_stop()),-PI*0.5)
     # Road-facing open shelter: real posts, frame, plank bench and rolled
     # corrugations. No powered lighting or fabricated signs in the air.
     _box(stop,"RaisedSlab",Vector3(0,0.075,0),Vector3(3.16,0.15,1.65),concrete)
@@ -379,7 +378,7 @@ func _yard(site: Dictionary,offset: float,z: float) -> Vector3:
 func _mailbox(parent: Node3D,site: Dictionary,index: int) -> void:
     var side := float(site["side"])
     var z: float = land.door_approach(site).y+3.10
-    var front: float = land.main_road_x(float(site["z"]))+side*(14.0+float(index%3)*0.6)
+    var front: float = land.plot_front_x(site,index)
     var root := _node(parent,"Mailbox",_ground(Vector2(front-side*0.68,z)),side*PI*0.5)
     var paint := _mat([Color(0.28,0.39,0.34),Color(0.35,0.43,0.52),Color(0.50,0.35,0.24)][index%3],0.72,0.26)
     _beam(root,"Post",Vector3(0,-0.04,0),Vector3(0,1.13,0),0.055,0.045,timber)
@@ -547,7 +546,7 @@ static func blocks_planting(profile,at: Vector2) -> bool:
                 return true
     if at.distance_to(Vector2(profile.main_road_x(182.0)+8.0,182.0))<1.20:
         return true
-    if at.distance_to(Vector2(profile.main_road_x(158.0)+10.8,158.0))<2.05:
+    if at.distance_to(profile.south_bus_stop())<2.05:
         return true
     for i in range(PROFILE.HOMES.size()):
         var site: Dictionary = PROFILE.HOMES[i]
@@ -555,7 +554,7 @@ static func blocks_planting(profile,at: Vector2) -> bool:
         if at.distance_to(center)>25.0:
             continue
         var side := float(site["side"])
-        var front: float = profile.main_road_x(center.y)+side*(14.0+float(i%3)*0.6)
+        var front: float = profile.plot_front_x(site,i)
         var gate: Vector2 = profile.door_approach(site)
         if at.distance_to(Vector2(front-side*0.68,gate.y+3.10))<0.48:
             return true

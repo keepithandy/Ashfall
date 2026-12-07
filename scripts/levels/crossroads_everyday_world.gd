@@ -331,14 +331,14 @@ func _yards() -> void:
         var side := float(site["side"])
         var z: float = site["z"]
         var x: float = site["x"]
-        var front: float = land.main_road_x(z)+side*(14.0+float(i%3)*0.6)
+        var front: float = land.plot_front_x(site,i)
         var gate: Vector2 = land.door_approach(site)
         var shrub_transforms: Array[Transform3D] = []
         var litter_transforms: Array[Transform3D] = []
         for j in range(14):
             var dz := -11.2+float(j)*1.66
             var at := Vector2(front+side*1.1,z+dz)
-            if absf(at.y-gate.y)<3.8 or blocks_planting(at,0.65) or SERVICES.blocks_planting(land,at):
+            if absf(dz)>float(site.get("yard_half",13.0)) or absf(at.y-gate.y)<3.8 or blocks_planting(at,0.65) or SERVICES.blocks_planting(land,at):
                 continue
             if j%4!=0:
                 var scale_factor := random.randf_range(0.70,1.15)

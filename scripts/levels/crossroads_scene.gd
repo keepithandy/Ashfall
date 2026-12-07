@@ -106,11 +106,19 @@ func _build_routes() -> void:
     concrete.normal_scale = 0.42
     _route("WestSidewalk", PROFILE.MAIN_ROAD, 1.0, concrete, -4.65, 0.09, false, true)
     _route("EastSidewalk", PROFILE.MAIN_ROAD, 1.0, concrete, 4.65, 0.09, false, true)
+    # Packed grit marks the continuous walk through the cottage yard.
+    var yard_grit := _material(Color(0.55,0.50,0.43),ROAD_ALBEDO,ROAD_NORMAL)
+    yard_grit.normal_scale = 0.32
     for i in range(PROFILE.HOMES.size()):
         var site: Dictionary = PROFILE.HOMES[i]
         var door: Vector2 = land.door_approach(site)
         var road: Vector2 = land.approach_start(site)
-        _route("HouseApproach%02d" % i, [road, road.lerp(door, 0.55) + Vector2(0.0, 0.35 * sin(float(i))), door], 1.25, verge)
+        if i==PROFILE.BLUE_SILL:
+            _route("HouseApproach%02d" % i, [road,door], 1.25, yard_grit)
+        else:
+            _route("HouseApproach%02d" % i, [road,road.lerp(door,0.55)+Vector2(0.0,0.35*sin(float(i))),door], 1.25, verge)
+    _route("BlueSillYardWalk", PROFILE.HILL_YARD_WALK, 1.15, yard_grit, 0.0, 0.062)
+    _route("BlueSillTrackWalk", PROFILE.HILL_REAR_WALK, 1.35, yard_grit)
 
 func _route(label: String, path: Array, width: float, material: Material, offset: float = 0.0, elevation: float = 0.058, main_route: bool = true, pedestrian: bool = false) -> void:
     var points: Array[Vector2] = []
@@ -118,35 +126,34 @@ func _route(label: String, path: Array, width: float, material: Material, offset
     for i in range(path.size() - 1):
         var a: Vector2 = path[i]
         var b: Vector2 = path[i + 1]
-        var count := maxi(1, ceili(a.distance_to(b) / 1.0))
+        # Fit the road strips more closely to the 2 m ground triangles on the hill.
+        var step := 0.55 if minf(a.y,b.y)<172.0 and maxf(a.y,b.y)>90.0 else 1.0
+        var count := maxi(1, ceili(a.distance_to(b) / step))
         for j in range(1, count + 1):
             points.append(a.lerp(b, float(j) / float(count)))
     var st := SurfaceTool.new()
     st.begin(Mesh.PRIMITIVE_TRIANGLES)
     st.set_material(material)
     var bands := maxi(2, ceili(width / 0.9))
-    for i in range(points.size() - 1):
-        var a := points[i]
-        var b := points[i + 1]
-        var sa := _side(points, i)
-        var sb := _side(points, i + 1)
+    for i in range(points.size()):
+        var side := _side(points,i)
+        for j in range(bands+1):
+            var across := float(j)/bands-0.5
+            var p := points[i]+side*(offset+width*across)
+            var wear := 0.93+0.055*sin(p.x*0.73+p.y*0.27)+0.025*sin(p.y*1.9-p.x*1.4)
+            var gray := clampf(wear-0.30*across*across,0.78,1.0)
+            var lift := _sidewalk_lift(p.y,offset,elevation) if pedestrian else elevation
+            st.set_color(Color(gray,gray,gray*0.985))
+            st.set_uv(p/4.0)
+            st.add_vertex(Vector3(p.x,_ground(p.x,p.y)+lift,p.y))
+    var stride := bands+1
+    for i in range(points.size()-1):
         for j in range(bands):
-            var lo := offset + width * (float(j) / bands - 0.5)
-            var hi := offset + width * (float(j + 1) / bands - 0.5)
-            var va := a + sa * lo
-            var vb := a + sa * hi
-            var vc := b + sb * lo
-            var vd := b + sb * hi
-            for point in [va, vc, vb, vb, vc, vd]:
-                var p: Vector2 = point
-                var wear := 0.93+0.055*sin(p.x*0.73+p.y*0.27)+0.025*sin(p.y*1.9-p.x*1.4)
-                var lateral := lo if p==va or p==vc else hi
-                var edge := pow(clampf(absf(lateral-offset)/(width*0.5),0.0,1.0),2.0)*0.075
-                var gray := clampf(wear-edge,0.78,1.0)
-                st.set_color(Color(gray,gray,gray*0.985))
-                st.set_normal(Vector3.UP)
-                st.set_uv(p / 4.0)
-                st.add_vertex(Vector3(p.x, _ground(p.x, p.y) + elevation, p.y))
+            var a := i*stride+j
+            var c := a+stride
+            for index in [a,c,a+1,a+1,c,c+1]:
+                st.add_index(index)
+    st.generate_normals()
     st.generate_tangents()
     var mesh := MeshInstance3D.new()
     mesh.name = label
@@ -161,6 +168,12 @@ func _route(label: String, path: Array, width: float, material: Material, offset
         route_meshes += 1
     else:
         shoulder_meshes += 1
+
+func _sidewalk_lift(z: float,offset: float,standard_lift: float) -> float:
+    # The signed mesh offset points west for positive values on this route.
+    # Lower both affected driveway crossings flush to the graded approach.
+    var gate_z := 143.0 if offset>0.0 else 122.0
+    return lerpf(0.008,standard_lift,smoothstep(2.2,5.0,absf(z-gate_z)))
 
 func _sidewalk_joints(label: String,points: Array[Vector2],offset: float,elevation: float) -> void:
     # Subtle slab joints follow the same sampled ground. One mesh per walk,
@@ -184,7 +197,7 @@ func _sidewalk_joints(label: String,points: Array[Vector2],offset: float,elevati
         for corner in [middle-normal*0.495-forward*half_gap,middle-normal*0.495+forward*half_gap,middle+normal*0.495-forward*half_gap,middle+normal*0.495-forward*half_gap,middle-normal*0.495+forward*half_gap,middle+normal*0.495+forward*half_gap]:
             var at: Vector2 = corner
             st.set_normal(Vector3.UP)
-            st.add_vertex(Vector3(at.x,_ground(at.x,at.y)+elevation+0.003,at.y))
+            st.add_vertex(Vector3(at.x,_ground(at.x,at.y)+_sidewalk_lift(at.y,offset,elevation)+0.003,at.y))
         count += 1
     if count>0:
         var visual := MeshInstance3D.new()

@@ -289,6 +289,7 @@ The optional audio recordings are absent in this run; listening acceptance, a co
 
 | Date | Change | Reference |
 | :--- | :--- | :--- |
+| Dec 6, 2026 | South Road hillside, Blue Sill bench and downhill return on East Back Track | [Hillside playtest and comparisons](docs/CROSSROADS_HILLSIDE_PLAYTEST.md) |
 | Dec 6, 2026 | v0.3.0-playtest.1: versioned intro, vehicle refit and owner playtest handoff | [Pass 03 notes](docs/PRODUCTION_ASSET_PASS_03.md) |
 | Dec 6, 2026 | Twelve residential refits, joinery geometry and 364 matched render captures | [Pass 02 report](docs/PRODUCTION_ASSET_PASS_02.md) |
 | Dec 6, 2026 | First photographic surface and foliage checkpoint, committed to local main as `fe7e651` | [Pass 01 archive](docs/production-assets/pass-01/validation.json) |

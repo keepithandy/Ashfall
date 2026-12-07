@@ -23,6 +23,9 @@ func get_height(x: float, z: float) -> float:
 func rebuild() -> void:
     if has_node("WalkableTerrainVisual"):
         return
+    # The earth tint and route strips follow the same centerline, including bends.
+    EARTH_SURFACE.set_shader_parameter("road_points",PackedVector2Array(PROFILE.MAIN_ROAD))
+    EARTH_SURFACE.set_shader_parameter("road_point_count",PROFILE.MAIN_ROAD.size())
     var width := PROFILE.WIDTH
     var depth := PROFILE.DEPTH
     var columns := PROFILE.COLUMNS

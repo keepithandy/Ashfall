@@ -37,12 +37,13 @@ func _plot(root: Node3D, site: Dictionary, i: int) -> void:
     var x := float(site["x"])
     var z := float(site["z"])
     var door: Vector2 = land.door_approach(site)
-    var front := land.main_road_x(z) + side * (14.0 + float(i % 3) * 0.6)
-    var rear := x + side * (18.0 + float(i % 4) * 0.8)
-    var half := 12.5 + float(i % 4) * 0.55
+    var front: float = land.plot_front_x(site,i)
+    var rear_gate: Vector2 = site.get("rear_gate",Vector2(x+side*(18.0+float(i%4)*0.8),z+2.8))
+    var rear := rear_gate.x
+    var half := float(site.get("yard_half",12.5+float(i%4)*0.55))
     var gate_half := 2.15
     var gate := door.y
-    var rear_center := z + 2.8
+    var rear_center := rear_gate.y
     var planks: Array[Transform3D] = []
     var rails: Array[Transform3D] = []
     var body := StaticBody3D.new()

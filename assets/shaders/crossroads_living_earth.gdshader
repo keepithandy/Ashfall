@@ -23,6 +23,8 @@ uniform float soil_tile_scale : hint_range(0.03, 1.0) = 0.33;
 uniform float grit_tile_scale : hint_range(0.03, 1.0) = 0.27;
 uniform float normal_strength : hint_range(0.0, 2.0) = 0.58;
 uniform float wetness : hint_range(0.0, 1.0) = 0.20;
+uniform vec2 road_points[32];
+uniform int road_point_count = 0;
 
 varying vec3 world_location;
 varying vec3 ground_normal;
@@ -50,21 +52,17 @@ float ground_noise(vec2 p) {
 }
 
 float road_center(float z) {
-    if (z <= -730.0) { return -3.0; }
-    if (z <= -570.0) { return mix(-3.0,-5.0,clamp((z-(-730.0))/160.0,0.0,1.0)); }
-    if (z <= -390.0) { return mix(-5.0,-4.0,clamp((z-(-570.0))/180.0,0.0,1.0)); }
-    if (z <= -206.0) { return mix(-4.0,-2.0,clamp((z-(-390.0))/184.0,0.0,1.0)); }
-    if (z <= -160.0) { return mix(-2.0,-4.0,clamp((z-(-206.0))/46.0,0.0,1.0)); }
-    if (z <= -108.0) { return mix(-4.0,-1.0,clamp((z-(-160.0))/52.0,0.0,1.0)); }
-    if (z <= -55.0) { return mix(-1.0,2.0,clamp((z-(-108.0))/53.0,0.0,1.0)); }
-    if (z <= 9.0) { return mix(2.0,4.0,clamp((z-(-55.0))/64.0,0.0,1.0)); }
-    if (z <= 67.0) { return mix(4.0,2.0,clamp((z-(9.0))/58.0,0.0,1.0)); }
-    if (z <= 127.0) { return mix(2.0,-3.0,clamp((z-(67.0))/60.0,0.0,1.0)); }
-    if (z <= 206.0) { return mix(-3.0,-2.0,clamp((z-(127.0))/79.0,0.0,1.0)); }
-    if (z <= 380.0) { return mix(-2.0,1.0,clamp((z-(206.0))/174.0,0.0,1.0)); }
-    if (z <= 570.0) { return mix(1.0,-1.0,clamp((z-(380.0))/190.0,0.0,1.0)); }
-    if (z <= 730.0) { return mix(-1.0,3.0,clamp((z-(570.0))/160.0,0.0,1.0)); }
-    return 3.0;
+    if (road_point_count < 2) { return 10000.0; }
+    int lo = 0;
+    int hi = min(road_point_count, 32) - 1;
+    for (int i = 0; i < 5 && hi - lo > 1; i++) {
+        int mid = (lo + hi) / 2;
+        if (z < road_points[mid].y) { hi = mid; }
+        else { lo = mid; }
+    }
+    vec2 a = road_points[lo];
+    vec2 b = road_points[hi];
+    return mix(a.x, b.x, clamp((z - a.y) / (b.y - a.y), 0.0, 1.0));
 }
 
 void fragment() {

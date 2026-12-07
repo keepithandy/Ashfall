@@ -68,6 +68,7 @@ func _ready() -> void:
     player = get_node("../Player") as CharacterBody3D
     camera = player.get_node("Head/Camera3D") as Camera3D
     player.connect("arrival_reset",_on_arrival_reset)
+    player.connect("noise_made",_on_field_noise)
     for spec in SITES.SOURCES:
         source_names[str(spec["id"])] = str(spec["name"])
     for id in SITES.RESIDENTIAL_KINDS:
@@ -254,7 +255,7 @@ func _build_interface() -> void:
     panel.hide()
     var old_controls := get_node_or_null("../Interface/Controls") as Label
     if old_controls!=null:
-        old_controls.text = "WASD  Move    SHIFT  Sprint    C  Crouch    F  Light    E  Interact    TAB  Pack    G  Distraction    ESC  Menu"
+        old_controls.text = "WASD  Move    SHIFT  Sprint    SPACE  Jump    C  Crouch    F  Light    E  Interact    TAB  Pack    G  Distraction    ESC  Menu"
 
 func _kg(grams: int) -> String:
     return "%.2f kg" % (float(grams)/1000.0)

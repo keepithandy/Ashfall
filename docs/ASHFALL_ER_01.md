@@ -1,0 +1,25 @@
+# ER-01 — Vegetation library and Nature Painter foundation
+
+Status: implementation in review; Godot acceptance and visual review pending.
+
+## Scope
+
+- Five reusable vegetation stamps: short verge, meadow, dry grass, overgrown edge, woodland understory.
+- Shared grass, fern and sedge meshes; MultiMesh batching by species.
+- Optional central Crossroads terrain conformity, slope limits and existing thoroughfare exclusions.
+- Editable density, seed, dimensions, and local rectangular clearance masks.
+- Stable deterministic thinning and grass detail options.
+- Automated environment acceptance for scene load, nonempty geometry, deterministic placement, density thinning, masks, terrain height and road exclusion.
+
+## Completion gates
+
+1. Static package audit and Godot import/parse succeed.
+2. Reusable scene smoke test passes all 44 scenes, including five stamps.
+3. Inspect representative patches in moonlight and flashlight, on flat ground and slopes. Check clipping, visual density and performance; record results separately.
+4. Merge after automated acceptance and disclose any outstanding visual review.
+
+## Boundaries
+
+Inspector-based stamps are the foundation, not a viewport brush plugin. No automatic map-wide placement, arbitrary collision sampling, or automatic building masks. No gameplay, threat, lighting, or existing Crossroads placement changes. See [placement guide](ASHFALL_GRASS_PATCHES.md).
+
+ER-02 follows with ground debris and surface deterioration.

@@ -9,8 +9,8 @@ func _initialize() -> void:
 func _run() -> void:
     await _scan("res://scenes")
     _scan_resources("res://assets")
-    if checked != 43:
-        failures.append("Expected 43 reusable scenes, got " + str(checked))
+    if checked != 44:
+        failures.append("Expected 44 reusable scenes, got " + str(checked))
     print("Environment assets checked: ", checked)
     for failure in failures:
         push_error(failure)
@@ -86,6 +86,25 @@ func _check_patch(instance: Node, path: String) -> void:
     instance.set("low_detail", true)
     if _patch_transforms(instance, path) != before:
         failures.append("LOD changed placement: " + path)
+    instance.set("density", 0.5)
+    var thinner := _patch_transforms(instance, path)
+    if thinner.size() >= before.size():
+        failures.append("Density did not reduce patch: " + path)
+    for transform in thinner:
+        if not before.has(transform):
+            failures.append("Density reshuffled patch: " + path)
+    instance.set("density", 1.0)
+    var masks: Array[Rect2] = [Rect2(-20.0, -20.0, 40.0, 40.0)]
+    instance.set("exclusion_rects", masks)
+    if not _patch_transforms(instance, path).is_empty():
+        failures.append("Fully masked patch contains plants: " + path)
+    masks = []
+    instance.set("exclusion_rects", masks)
+    if _patch_transforms(instance, path) != before:
+        failures.append("Clearing mask did not restore patch: " + path)
+    if path.get_file() == "ashfall_grass_patch_woodland.tscn":
+        if not instance.has_node("Grass_Fern") or not instance.has_node("Grass_Sedge"):
+            failures.append("Woodland is missing mixed understory: " + path)
     if path.get_file() == "ashfall_grass_patch_meadow.tscn":
         _check_terrain_patch(instance as Node3D, path)
 

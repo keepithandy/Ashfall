@@ -4,11 +4,13 @@ extends Node3D
 ## Generated children are deliberately not saved into the packed scene.
 const LIBRARY = preload("res://scripts/environment/ashfall_grass_library.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
-const SPACING := [0.48, 0.52, 0.65, 0.48]
+const UNDERSTORY = preload("res://scripts/environment/crossroads_understory_geometry.gd")
+const SPACING := [0.48, 0.52, 0.65, 0.48, 0.78]
+const BATCH_NAMES := ["ShortVerge", "Meadow", "FenceEdge", "SeedHead", "DryGrass", "Fern", "Sedge"]
 
-@export_enum("Short verge", "Dense meadow", "Dry grass", "Overgrown edge") var preset: int = 1:
+@export_enum("Short verge", "Dense meadow", "Dry grass", "Overgrown edge", "Woodland understory") var preset: int = 1:
     set(value):
-        preset = clampi(value, 0, 3)
+        preset = clampi(value, 0, 4)
         _refresh_if_ready()
 @export_range(1.0, 20.0, 0.5) var width: float = 8.0:
     set(value):
@@ -42,6 +44,12 @@ const SPACING := [0.48, 0.52, 0.65, 0.48]
 @export var avoid_thoroughfares: bool = true:
     set(value):
         avoid_thoroughfares = value
+        _refresh_if_ready()
+
+# Local X/Z rectangles, for doors, paths, foundations and other hand-authored clearances.
+@export var exclusion_rects: Array[Rect2] = []:
+    set(value):
+        exclusion_rects = value
         _refresh_if_ready()
 
 var _profile = PROFILE.new()
@@ -90,7 +98,20 @@ func _variant(roll: float) -> int:
         1: return 1 if roll < 0.72 else (3 if roll < 0.90 else 0)
         2: return 4 if roll < 0.85 else 0
         3: return 2 if roll < 0.62 else (3 if roll < 0.82 else 1)
+        4: return 5 if roll < 0.40 else (6 if roll < 0.65 else (2 if roll < 0.82 else 4))
     return 1
+
+func _mesh_for(kind: int) -> Mesh:
+    match kind:
+        5: return UNDERSTORY.fern()
+        6: return UNDERSTORY.sedge()
+    return LIBRARY.build(kind, low_detail)
+
+func _excluded(x: float, z: float) -> bool:
+    for rectangle in exclusion_rects:
+        if rectangle.abs().has_point(Vector2(x, z)):
+            return true
+    return false
 
 func _rebuild() -> void:
     for batch in _batches:
@@ -102,7 +123,7 @@ func _rebuild() -> void:
     var spacing: float = SPACING[preset]
     var columns := maxi(1, ceili(width / spacing))
     var rows := maxi(1, ceili(depth / spacing))
-    var groups: Array = [[], [], [], [], []]
+    var groups: Array = [[], [], [], [], [], [], []]
     var phase := rng.randf_range(0.0, TAU)
     for iz in range(rows):
         for ix in range(columns):
@@ -113,22 +134,28 @@ func _rebuild() -> void:
             var radius := Vector2(nx, nz).length()
             var angle := atan2(nz, nx)
             var edge := 0.86 + 0.08 * sin(angle * 3.0 + phase) + 0.05 * cos(angle * 5.0 - phase)
-            if radius > edge or (radius > edge - 0.14 and rng.randf() < 0.25):
+            # Draw every candidate's random values before filtering so changing
+            # density, exclusions or terrain never reshuffles the other plants.
+            var edge_roll := rng.randf()
+            var dry_roll := rng.randf()
+            var density_roll := rng.randf()
+            var kind := _variant(rng.randf())
+            var scale_factor := rng.randf_range(0.78, 1.18)
+            var vertical := rng.randf_range(0.82, 1.18)
+            var yaw := rng.randf_range(0.0, TAU)
+            if radius > edge or (radius > edge - 0.14 and edge_roll < 0.25):
                 continue
-            if preset == 2 and rng.randf() < 0.18:
+            if preset == 2 and dry_roll < 0.18:
                 continue
-            if density < 1.0 and rng.randf() > density:
+            if density_roll > density or _excluded(x, z):
                 continue
             var ground := _sample_ground(Vector3(x, 0.0, z))
             if not ground.is_finite():
                 continue
-            var kind := _variant(rng.randf())
-            var scale_factor := rng.randf_range(0.78, 1.18)
-            var vertical := rng.randf_range(0.82, 1.18)
-            var basis := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(scale_factor, vertical, scale_factor))
+            var basis := Basis(Vector3.UP, yaw).scaled(Vector3(scale_factor, vertical, scale_factor))
             groups[kind].append(Transform3D(basis, ground))
-    # Guarantee a visible patch even at the minimum dimensions.
-    if terrain_mode == 0 and groups.all(func(items): return items.is_empty()):
+    # Guarantee a visible unfiltered flat stamp at minimum dimensions.
+    if terrain_mode == 0 and density == 1.0 and exclusion_rects.is_empty() and groups.all(func(items): return items.is_empty()):
         groups[_variant(0.0)].append(Transform3D.IDENTITY)
     for kind in range(groups.size()):
         var placements: Array = groups[kind]
@@ -136,12 +163,12 @@ func _rebuild() -> void:
             continue
         var mm := MultiMesh.new()
         mm.transform_format = MultiMesh.TRANSFORM_3D
-        mm.mesh = LIBRARY.build(kind, low_detail)
+        mm.mesh = _mesh_for(kind)
         mm.instance_count = placements.size()
         for i in range(placements.size()):
             mm.set_instance_transform(i, placements[i])
         var batch := MultiMeshInstance3D.new()
-        batch.name = "Grass_" + str(LIBRARY.NAMES[kind])
+        batch.name = "Grass_" + str(BATCH_NAMES[kind])
         batch.multimesh = mm
         batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
         add_child(batch)

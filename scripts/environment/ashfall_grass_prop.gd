@@ -2,7 +2,7 @@
 extends MeshInstance3D
 ## Drop this reusable scene into any map or select a different clump in Inspector.
 const LIBRARY = preload("res://scripts/environment/ashfall_grass_library.gd")
-@export_enum("Short verge","Meadow","Fence edge","Seed heads") var variant: int=1:
+@export_enum("Short verge","Meadow","Fence edge","Seed heads","Dry grass") var variant: int=1:
     set(value):
         variant = value
         if is_inside_tree():

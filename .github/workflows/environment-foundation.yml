@@ -54,7 +54,9 @@ jobs:
           mkdir -p receipts
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
           LIBGL_ALWAYS_SOFTWARE=1 timeout 420s xvfb-run -a "$GODOT" --verbose --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --path . --editor --import 2>&1 | tee receipts/import.log
-          if grep -E 'SCRIPT ERROR:|ERROR:' receipts/import.log; then exit 1; fi
+          # Known Xvfb desktop appearance probe is unrelated to asset import.
+          # Preserve the original log and reject every other engine error.
+          if grep -E 'SCRIPT ERROR:|ERROR:' receipts/import.log | grep -Fv 'ERROR: Failed to read setting org.freedesktop.appearance accent-color: The name org.freedesktop.portal.Desktop was not provided by any .service files'; then exit 1; fi
       - name: Check Crossroads GDScript dependencies
         id: parse
         continue-on-error: true
@@ -63,7 +65,7 @@ jobs:
           set -euo pipefail
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
           : > receipts/parse-check.log
-          for file in scripts/levels/*.gd scripts/architecture/production_geometry.gd scripts/architecture/production_house_finish.gd scripts/architecture/production_road_body.gd scripts/architecture/production_vehicle_geometry.gd scripts/environment/ashfall_grass_library.gd scripts/environment/ashfall_grass_prop.gd scripts/environment/crossroads_understory_geometry.gd tests/smoke_production_geometry.gd tests/capture_production_assets.gd tests/profile_crossroads_walk.gd tests/smoke_startup.gd tests/smoke_crossroads_sky.gd tests/smoke_crossroads.gd tests/smoke_expedition_state.gd tests/smoke_crossroads_progress.gd tests/smoke_crossroads_threat.gd; do
+          for file in scripts/levels/*.gd scripts/architecture/production_geometry.gd scripts/architecture/production_house_finish.gd scripts/architecture/production_road_body.gd scripts/architecture/production_vehicle_geometry.gd scripts/environment/ashfall_ground_detail.gd scripts/environment/ashfall_property_debris.gd tests/capture_er02_ground_detail.gd scripts/environment/ashfall_grass_patch.gd tests/capture_er01_vegetation.gd scripts/environment/ashfall_grass_library.gd scripts/environment/ashfall_grass_prop.gd scripts/environment/crossroads_understory_geometry.gd tests/smoke_production_geometry.gd tests/capture_production_assets.gd tests/profile_crossroads_walk.gd tests/smoke_startup.gd tests/smoke_crossroads_sky.gd tests/smoke_crossroads.gd tests/smoke_expedition_state.gd tests/smoke_crossroads_progress.gd tests/smoke_crossroads_threat.gd tests/smoke_player_movement.gd; do
             echo "Checking $file" | tee -a receipts/parse-check.log
             "$GODOT" --headless --rendering-method gl_compatibility --path . --check-only --script "res://$file" 2>&1 | tee -a receipts/parse-check.log
             if grep -E 'SCRIPT ERROR:|ERROR:' receipts/parse-check.log; then exit 1; fi
@@ -78,6 +80,16 @@ jobs:
           "$GODOT" --headless --quit-after 600 --rendering-method gl_compatibility --path . --script res://tests/smoke_production_geometry.gd 2>&1 | tee receipts/geometry.log
           grep -F 'ASHFALL_PRODUCTION_GEOMETRY: PASS' receipts/geometry.log
           if grep -E 'SCRIPT ERROR:|ERROR:' receipts/geometry.log; then exit 1; fi
+      - name: Player movement acceptance
+        id: movement
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
+          ASHFALL_HEADLESS_ACCEPTANCE=1 timeout 120s "$GODOT" --headless --rendering-method gl_compatibility --fixed-fps 60 --path . --script res://tests/smoke_player_movement.gd 2>&1 | tee receipts/movement.log
+          grep -E 'ASHFALL_MOVEMENT_ACCEPTANCE: [0-9]+/[0-9]+ passed' receipts/movement.log
+          if grep -E 'SCRIPT ERROR:|ERROR:' receipts/movement.log; then exit 1; fi
       - name: Expedition ledger invariants
         id: expedition
         shell: bash
@@ -117,6 +129,30 @@ jobs:
           ASHFALL_SCREENSHOT_DIR="$PWD/receipts/screenshots" LIBGL_ALWAYS_SOFTWARE=1 timeout 90s xvfb-run -a "$GODOT" --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --resolution 320x180 --path . --script res://tests/smoke_crossroads_sky.gd 2>&1 | tee receipts/sky.log
           grep -F 'ASHFALL_SKY_PROBE: PASS' receipts/sky.log
           if grep -E 'SCRIPT ERROR:|ERROR:' receipts/sky.log; then exit 1; fi
+      - name: ER-01 vegetation renderer review
+        id: vegetation_review
+        if: steps.renderer.outcome == 'success' && steps.headless_import.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p receipts/er01
+          GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
+          ASHFALL_SCREENSHOT_DIR="$PWD/receipts/er01" ASHFALL_REVIEW_REVISION="$(git rev-parse HEAD)" LIBGL_ALWAYS_SOFTWARE=1 timeout 180s xvfb-run -a "$GODOT" --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --resolution 640x360 --path . --script res://tests/capture_er01_vegetation.gd 2>&1 | tee receipts/er01-review.log
+          grep -F 'ASHFALL_ER01_REVIEW: PASS views=14' receipts/er01-review.log
+          if grep -E 'SCRIPT ERROR:|ERROR:' receipts/er01-review.log; then exit 1; fi
+      - name: ER-02 ground detail renderer review
+        id: ground_review
+        if: steps.renderer.outcome == 'success' && steps.headless_import.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p receipts/er02
+          GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
+          ASHFALL_SCREENSHOT_DIR="$PWD/receipts/er02" ASHFALL_REVIEW_REVISION="$(git rev-parse HEAD)" LIBGL_ALWAYS_SOFTWARE=1 timeout 180s xvfb-run -a "$GODOT" --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --resolution 640x360 --path . --script res://tests/capture_er02_ground_detail.gd 2>&1 | tee receipts/er02-review.log
+          grep -F 'ASHFALL_ER02_REVIEW: PASS views=28' receipts/er02-review.log
+          if grep -E 'SCRIPT ERROR:|ERROR:' receipts/er02-review.log; then exit 1; fi
       - name: Production startup visible frame
         id: startup
         if: steps.renderer.outcome == 'success'
@@ -164,6 +200,9 @@ jobs:
       - name: Enforce every acceptance gate
         if: always()
         env:
+          MOVEMENT: ${{ steps.movement.outcome }}
+          VEGETATION_REVIEW: ${{ steps.vegetation_review.outcome }}
+          GROUND_REVIEW: ${{ steps.ground_review.outcome }}
           SKY: ${{ steps.sky.outcome }}
           GEOMETRY: ${{ steps.geometry.outcome }}
           HEADLESS_IMPORT: ${{ steps.headless_import.outcome }}
@@ -180,4 +219,7 @@ jobs:
           printf 'Audio: %s\nImport: %s\nHeadless import: %s\nParse: %s\nStartup: %s\nPhysics: %s\nLibrary: %s\nThreat: %s\nRecovery: %s\nExpedition: %s\n' "$AUDIO" "$IMPORT" "$HEADLESS_IMPORT" "$PARSE" "$STARTUP" "$LEVEL" "$LIBRARY" "$THREAT" "$RECOVERY" "$EXPEDITION"
           printf 'Sky: %s\n' "$SKY"
           printf 'Production geometry: %s\n' "$GEOMETRY"
-          test "$GEOMETRY" = success && test "$SKY" = success && test "$HEADLESS_IMPORT" = success && test "$PARSE" = success && test "$THREAT" = success && test "$RECOVERY" = success && test "$EXPEDITION" = success && test "$AUDIO" = success && test "$IMPORT" = success && test "$STARTUP" = success && test "$LEVEL" = success && test "$LIBRARY" = success
+          printf 'ER-02 ground review: %s\n' "$GROUND_REVIEW"
+          printf 'ER-01 vegetation review: %s\n' "$VEGETATION_REVIEW"
+          printf 'Movement: %s\n' "$MOVEMENT"
+          test "$MOVEMENT" = success && test "$VEGETATION_REVIEW" = success && test "$GROUND_REVIEW" = success && test "$GEOMETRY" = success && test "$SKY" = success && test "$HEADLESS_IMPORT" = success && test "$PARSE" = success && test "$THREAT" = success && test "$RECOVERY" = success && test "$EXPEDITION" = success && test "$AUDIO" = success && test "$IMPORT" = success && test "$STARTUP" = success && test "$LEVEL" = success && test "$LIBRARY" = success

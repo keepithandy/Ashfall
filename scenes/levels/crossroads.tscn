@@ -238,7 +238,7 @@ theme_override_colors/font_color = Color(0.82, 0.84, 0.8, 0.9)
 theme_override_colors/font_shadow_color = Color(0.03, 0.04, 0.04, 0.9)
 theme_override_constants/shadow_offset_y = 2
 theme_override_font_sizes/font_size = 14
-text = "WASD  Move    SHIFT  Sprint    C  Crouch    F  Flashlight    ESC  Mouse    R  Arrival"
+text = "WASD  Move    SHIFT  Sprint    SPACE  Jump    C  Crouch    F  Flashlight    ESC  Mouse    R  Arrival"
 
 [node name="Stamina" type="ProgressBar" parent="Interface" unique_id=1068286951]
 anchors_preset = 2

@@ -72,6 +72,23 @@ func _run() -> void:
     for site in PROFILE.HOMES:
         var finish := level.get_node_or_null("Houses/"+str(site["name"])+"/RealismFinish")
         require(finish!=null and int(finish.get_meta("aged_wall_faces",0))>0,"Missing grounded wall aging: "+str(site["name"]))
+        if finish!=null:
+            var exposure := float(finish.get_meta("er03_wall_exposure",-1.0))
+            require(exposure>=0.55 and exposure<=0.96,"ER-03 wall exposure missing")
+            var overlay := finish.get_node_or_null("PlasterDampAndFlaking") as MeshInstance3D
+            require(overlay!=null and overlay.mesh.surface_get_material(0) is ShaderMaterial,"ER-03 wall material missing")
+        var fence_plot := plots.get_node_or_null("Homesteads/"+str(site["name"]))
+        if fence_plot!=null:
+            var boards := fence_plot.get_node_or_null("WeatheredBoards") as MultiMeshInstance3D
+            require(boards!=null and boards.multimesh.use_colors,"ER-03 fence finish missing")
+            if boards!=null and boards.multimesh.instance_count>4:
+                var first_color := boards.multimesh.get_instance_color(0)
+                var varied := false
+                for j in range(1,mini(boards.multimesh.instance_count,32)):
+                    if not boards.multimesh.get_instance_color(j).is_equal_approx(first_color):
+                        varied = true
+                        break
+                require(varied,"ER-03 fence boards lack finish variation")
         var bed := level.get_node_or_null("Houses/"+str(site["name"])+"/InteriorFinish/Furnishings/TimberBed")
         require(bed!=null,"Missing bed for realism inspection")
         if bed!=null:
@@ -143,6 +160,41 @@ func _run() -> void:
     _check_gravel_surfaces(level)
     _check_benchmark(level)
     require(int(level.get("vegetation_placed"))>=500,"Local vegetation generation insufficient")
+    var dressing := level.get_node_or_null("LocalNature/ER02GroundDressing")
+    require(dressing != null,"ER-02 dressing layer missing")
+    if dressing != null:
+        var count := dressing.get_child_count()
+        require(count > 0 and count <= 20,"ER-02 pilot count out of bounds")
+        require(count == int(level.get("er02_ground_stamps")),"ER-02 count mismatch")
+        require(dressing.find_children("*","CollisionObject3D",true,false).is_empty(),"ER-02 added collision")
+        for stamp in dressing.get_children():
+            var item := stamp as Node3D
+            var footprint: Vector2 = item.get_meta("er02_footprint")
+            var radius := footprint.length()*0.5+0.65
+            require(bool(level.call("_clear",item.position.x,item.position.z,radius)),"ER-02 stamp violated clearance")
+        print("ASHFALL_ER02_LEVEL: placed=",count," candidates=20")
+    var stamp_layer := level.get_node_or_null("LocalNature/ER01VegetationStamps")
+    require(stamp_layer!=null,"ER-01 production stamp layer missing")
+    if stamp_layer!=null:
+        var stamp_count := stamp_layer.get_child_count()
+        require(stamp_count>0 and stamp_count<=10,"ER-01 production stamp count outside pilot bounds")
+        require(stamp_count==int(level.get("er01_vegetation_stamps")),"ER-01 production stamp count mismatch")
+        require(stamp_layer.find_children("*","CollisionObject3D",true,false).is_empty(),"ER-01 stamps added collision")
+        for node in stamp_layer.get_children():
+            var patch := node as Node3D
+            var footprint: Vector2 = patch.get_meta("er01_footprint")
+            var radius := footprint.length()*0.5+0.85
+            require(bool(level.call("_clear",patch.position.x,patch.position.z,radius)),"ER-01 stamp violated clearance")
+            for child in patch.get_children():
+                var batch := child as MultiMeshInstance3D
+                require(batch!=null and batch.multimesh.instance_count>0,"ER-01 stamp contains empty batch")
+                if batch==null:
+                    continue
+                require(batch.visibility_range_end==65.0,"ER-01 stamp missing range limit")
+                for idx in range(batch.multimesh.instance_count):
+                    var at := batch.to_global(batch.multimesh.get_instance_transform(idx).origin)
+                    require(not terrain.is_thoroughfare(at.x,at.z,0.65),"ER-01 stamp inside road exclusion")
+        print("ASHFALL_ER01_LEVEL: placed=",stamp_count," candidates=10")
     require(player.is_on_floor(),"Player did not settle on terrain")
     var expected: float = terrain.surface_height_at(player.position.x,player.position.z)
     require(absf(player.position.y-expected)<0.20,"Player does not match terrain")

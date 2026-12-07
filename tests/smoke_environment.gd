@@ -48,7 +48,7 @@ func _scan(folder: String) -> void:
                 grass.set("variant",variant)
                 if grass.mesh==null or grass.mesh.get_aabb().size.y<0.07:
                     failures.append("Grass variant has no valid geometry: "+str(variant))
-        if path.begins_with("res://scenes/nature/ashfall_grass_patch_"):
+        if path.get_file().begins_with("ashfall_grass_patch_"):
             _check_patch(instance, path)
         root.remove_child(instance)
         await process_frame

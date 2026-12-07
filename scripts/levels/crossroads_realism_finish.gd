@@ -9,6 +9,9 @@ const GEOMETRY = preload("res://scripts/architecture/production_geometry.gd")
 var timber: StandardMaterial3D
 var metal: StandardMaterial3D
 var stain: ShaderMaterial
+var roof_variants: Dictionary = {}
+var _drip_sources: Array[Dictionary] = []
+var _drip_faces := 0
 var mesh_cache: Dictionary = {}
 
 func _init() -> void:
@@ -73,14 +76,24 @@ func _gutter(parent: Node3D,side: float,edge: Vector3,wall_x: float,wall_z: floa
     _pipe(parent,upper,Vector3(center.x,edge.y-0.14,drain_z))
     _pipe(parent,lower,lower+Vector3(side*0.18,-0.10,0))
 
+func _roof_material(home: Node3D) -> StandardMaterial3D:
+    var key := posmod(str(home.name).hash(),4)
+    if not roof_variants.has(key):
+        var material := ROOF.duplicate() as StandardMaterial3D
+        var tints := [Color(0.82,0.82,0.77),Color(0.72,0.73,0.69),Color(0.81,0.75,0.68),Color(0.76,0.79,0.76)]
+        material.albedo_color = tints[key]
+        roof_variants[key] = material
+    return roof_variants[key] as StandardMaterial3D
+
 func _roof_finish(home: Node3D,root: Node3D,kind: String,dimensions: Vector2) -> int:
     if str(home.name)=="SouthWhiteYard":
         # Benchmark already owns dimensioned drainage, roof and window repairs.
         return 0
+    var roof_material := _roof_material(home)
     if kind in ["blue_sill","lane_brick"]:
         for label in ["CorrugatedPitchedRoof","SmallPorchRoof","LeanToRoof"]:
             for child in home.find_children(label,"MeshInstance3D",true,false):
-                (child as MeshInstance3D).material_override = ROOF
+                (child as MeshInstance3D).material_override = roof_material
         var mount := Node3D.new()
         mount.name = "RoofDrainage"
         root.add_child(mount)
@@ -106,7 +119,7 @@ func _roof_finish(home: Node3D,root: Node3D,kind: String,dimensions: Vector2) ->
         var roof_box := visual.mesh as BoxMesh
         var s := signf(part.position.x)
         part.rotation.z = -s*atan2(0.80,half_x)
-        visual.material_override = ROOF
+        visual.material_override = roof_material
         var local_edge := part.transform*Vector3(s*roof_box.size.x*0.5,-roof_box.size.y*0.5,0)
         _gutter(root,s,local_edge,dimensions.x*0.5,dimensions.y*0.5,roof_box.size.z*0.5)
         count += 1
@@ -116,19 +129,69 @@ func _roof_finish(home: Node3D,root: Node3D,kind: String,dimensions: Vector2) ->
             old.hide()
         var ridge := home.get_node_or_null("RidgeCap/Surface") as MeshInstance3D
         if ridge!=null:
-            ridge.material_override = ROOF
+            ridge.material_override = roof_material
         var canopy := home.get_node_or_null("PorchCanopy/Surface") as MeshInstance3D
         if canopy!=null:
-            canopy.material_override = ROOF
+            canopy.material_override = roof_material
     return count
+
+# Pick a real sill corner projected onto a fitted wall face. The mask is
+# encoded per face, not a floating decal or shader loop over every window.
+static func runoff_mask(center: Vector3, half_across: Vector3, half_up: Vector3, normal: Vector3, sources: Array[Dictionary]) -> Vector3:
+    var span := half_across.length()
+    if span < 0.01:
+        return Vector3.ZERO
+    var tangent := half_across.normalized()
+    var best := INF
+    var result := Vector3.ZERO
+    for source in sources:
+        var at: Vector3 = source["at"]
+        var facing: Vector3 = source["normal"]
+        if normal.dot(facing) < 0.7:
+            continue
+        var delta := at-center
+        if absf(delta.dot(normal)) > 0.55:
+            continue
+        var x := delta.dot(tangent)
+        if absf(x) > span+0.12:
+            continue
+        if at.y < center.y-half_up.length()+0.05 or at.y > center.y+half_up.length()+0.95:
+            continue
+        var score := absf(x)+absf(delta.dot(normal))
+        if score < best:
+            best = score
+            result = Vector3(clampf(0.5+x/(2.0*span),0.0,1.0),at.y,clampf(0.12/(2.0*span),0.012,0.48))
+    return result
+
+func _collect_sills(home: Node3D,root: Node3D) -> void:
+    _drip_sources.clear()
+    for child in home.find_children("*","Node3D",true,false):
+        var window := child as Node3D
+        if window==null or root.is_ancestor_of(window):
+            continue
+        var original := window.has_node("WindowJamb") and window.has_node("FrameRail")
+        var modular := window.has_node("PaintedSill") and window.has_node("OldGlazing")
+        if not original and not modular:
+            continue
+        var relative := home.global_transform.affine_inverse()*window.global_transform
+        var y := -0.80 if original else 0.935
+        var half := 0.67 if original else 0.74
+        for side in [-1.0,1.0]:
+            var at := relative*Vector3(float(side)*half,y,0.0)
+            _drip_sources.append({"at":at,"normal":relative.basis.z.normalized()})
 
 func _face(st: SurfaceTool,relative: Transform3D,center: Vector3,across: Vector3,up: Vector3,normal: Vector3) -> void:
     var points: Array[Vector3] = [center-across-up,center+across-up,center-across+up,center+across+up]
-    var uvs: Array[Vector2] = [Vector2.ZERO,Vector2.RIGHT,Vector2.UP,Vector2.ONE]
+    var uvs: Array[Vector2] = [Vector2.ZERO,Vector2.RIGHT,Vector2(0,1),Vector2.ONE]
     var n := (relative.basis*normal).normalized()
+    var mask := runoff_mask(relative*center,relative.basis*across,relative.basis*up,n,_drip_sources)
+    if mask.z>0.0:
+        _drip_faces += 1
     for index in [0,1,2,1,3,2]:
         st.set_normal(n)
         st.set_uv(uvs[index])
+        st.set_uv2(Vector2(mask.x,mask.y))
+        st.set_color(Color(mask.z,0,0,1))
         st.add_vertex(relative*points[index])
 
 func _wall_age(home: Node3D,root: Node3D) -> int:
@@ -136,7 +199,13 @@ func _wall_age(home: Node3D,root: Node3D) -> int:
     # floating decal rectangles across window/door holes. One draw per house.
     var st := SurfaceTool.new()
     st.begin(Mesh.PRIMITIVE_TRIANGLES)
-    st.set_material(stain)
+    _collect_sills(home,root)
+    _drip_faces = 0
+    var surface := stain.duplicate() as ShaderMaterial
+    var exposure := 0.55+float(posmod(str(home.name).hash(),5))*0.10
+    surface.set_shader_parameter("exposure",exposure)
+    st.set_material(surface)
+    root.set_meta("er03_wall_exposure",exposure)
     var faces := 0
     var built := home.get_node_or_null("BuiltHouse")
     if built!=null:
@@ -191,6 +260,8 @@ func _wall_age(home: Node3D,root: Node3D) -> int:
         overlay.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
         overlay.visibility_range_end = 45.0
         root.add_child(overlay)
+    root.set_meta("er03_sill_sources",_drip_sources.size())
+    root.set_meta("er03_runoff_faces",_drip_faces)
     return faces
 
 func _window_finish(home: Node3D,root: Node3D) -> int:

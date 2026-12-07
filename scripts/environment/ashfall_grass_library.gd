@@ -1,7 +1,7 @@
 extends RefCounted
 ## Reusable metre-scale fine-bladed grass library. Each variant is one mesh,
 ## shared by the entire placement layer. No scene-dependent state or collision.
-const NAMES := ["ShortVerge","Meadow","FenceEdge","SeedHead"]
+const NAMES := ["ShortVerge","Meadow","FenceEdge","SeedHead","DryGrass"]
 const MATERIAL = preload("res://assets/materials/crossroads/grass_blades.tres")
 static var grass_meshes: Dictionary = {}
 
@@ -13,7 +13,7 @@ static func _triangle(st: SurfaceTool,points: Array,uvs: Array,tint: Color,n: Ve
         st.add_vertex(points[i])
 
 static func build(variant: int=1,far: bool=false) -> ArrayMesh:
-    variant = clampi(variant,0,3)
+    variant = clampi(variant,0,4)
     var key := Vector2i(variant,int(far))
     if grass_meshes.has(key):
         return grass_meshes[key] as ArrayMesh
@@ -22,8 +22,8 @@ static func build(variant: int=1,far: bool=false) -> ArrayMesh:
     var st := SurfaceTool.new()
     st.begin(Mesh.PRIMITIVE_TRIANGLES)
     st.set_material(MATERIAL)
-    var heights := [Vector2(0.055,0.19),Vector2(0.105,0.36),Vector2(0.18,0.49),Vector2(0.15,0.43)]
-    var counts := [54,60,48,45]
+    var heights := [Vector2(0.055,0.19),Vector2(0.105,0.36),Vector2(0.18,0.49),Vector2(0.15,0.43),Vector2(0.07,0.28)]
+    var counts := [54,60,48,45,42]
     var extent := 0.37 if variant==0 else 0.32
     var count: int = counts[variant]/3 if far else counts[variant]
     var height_range: Vector2 = heights[variant]
@@ -42,6 +42,8 @@ static func build(variant: int=1,far: bool=false) -> ArrayMesh:
         var tint := Color(0.11,0.21,0.106).lerp(Color(0.24,0.35,0.18),random.randf())
         if i%9==0:
             tint = Color(0.25,0.33,0.148)
+        if variant==4:
+            tint = Color(0.24,0.19,0.105).lerp(Color(0.43,0.34,0.20),random.randf())
         var previous: Array[Vector3] = [center-across*w*0.5,center+across*w*0.5]
         var prev_t := 0.0
         for j in segments:

@@ -1,6 +1,7 @@
 extends SceneTree
 ## Geometry contracts: outward front faces, finite normals, bounds and
 ## transform-preserving merging. Independent of decorative part counters.
+const WEATHERING = preload("res://scripts/levels/crossroads_realism_finish.gd")
 const GEOMETRY = preload("res://scripts/architecture/production_geometry.gd")
 const TREES = preload("res://scripts/levels/crossroads_living_trees.gd")
 const VEHICLES = preload("res://scripts/architecture/production_vehicle_geometry.gd")
@@ -49,6 +50,7 @@ func _run() -> void:
         _winding(VEHICLES.steel_rim(wheel[0],wheel[2]),0,"pressed wheel "+str(wheel[0]))
     _winding(VEHICLES.rounded_shell([[-2.225,0.71,0.765,0.93,0.025],[-2.045,0.84,0.755,1.03,0.025],[-1.15,0.84,0.755,1.03,0.025]]),0,"rolled body shell")
     _check_road_bodies()
+    _check_runoff_mask()
     for fender in [[0.776,0.445,1.06,0.74],[0.414,0.263,1.08,0.38],[0.414,0.263,0.83,0.38]]:
         var guard := VEHICLES.wheel_fender(fender[0],fender[1],fender[2])
         _winding(guard,0,"rolled mudguard "+str(fender))
@@ -190,3 +192,30 @@ func _surface_y(parent: Node3D,origin: Vector3) -> float:
             if found is Vector3:
                 highest = maxf(highest,parent.to_local(visual.to_global(found)).y)
     return highest
+
+func _check_runoff_mask() -> void:
+    var sources: Array[Dictionary] = [
+        {"at":Vector3(0.5,1.3,0.2),"normal":Vector3.BACK},
+        {"at":Vector3(-0.6,1.3,-0.2),"normal":Vector3.FORWARD},
+    ]
+    var mask := WEATHERING.runoff_mask(Vector3(0,0.7,0),Vector3.RIGHT,Vector3.UP*0.5,Vector3.BACK,sources)
+    require(absf(mask.x-0.75)<0.001 and absf(mask.y-1.3)<0.001 and mask.z>0.0,"Sill runoff failed projected corner")
+    var rear := WEATHERING.runoff_mask(Vector3(0,0.7,0),Vector3.RIGHT,Vector3.UP*0.5,Vector3.FORWARD,sources)
+    require(absf(rear.x-0.2)<0.001,"Sill runoff crossed wall orientations")
+    var distant := WEATHERING.runoff_mask(Vector3(0,0.7,2),Vector3.RIGHT,Vector3.UP*0.5,Vector3.BACK,sources)
+    require(distant==Vector3.ZERO,"Sill runoff leaked onto distant wall")
+    var high := WEATHERING.runoff_mask(Vector3(0,3.0,0),Vector3.RIGHT,Vector3.UP*0.5,Vector3.BACK,sources)
+    require(high==Vector3.ZERO,"Sill runoff reached wall above sill")
+    var weathering = WEATHERING.new()
+    weathering._drip_sources.assign(sources)
+    var st := SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    weathering._face(st,Transform3D.IDENTITY,Vector3(0,0.7,0),Vector3.RIGHT,Vector3.UP*0.5,Vector3.BACK)
+    var mesh: ArrayMesh = st.commit()
+    var data := mesh.surface_get_arrays(0)
+    var uvs: PackedVector2Array = data[Mesh.ARRAY_TEX_UV2]
+    var colors: PackedColorArray = data[Mesh.ARRAY_COLOR]
+    require(uvs.size()==6 and colors.size()==6,"Sill runoff mask attributes missing")
+    for i in range(uvs.size()):
+        require(absf(uvs[i].x-mask.x)<0.001 and absf(uvs[i].y-mask.y)<0.001,"Sill runoff attributes differ across face")
+        require(colors[i].r>0.0,"Sill runoff face lost width")

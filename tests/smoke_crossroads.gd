@@ -72,6 +72,23 @@ func _run() -> void:
     for site in PROFILE.HOMES:
         var finish := level.get_node_or_null("Houses/"+str(site["name"])+"/RealismFinish")
         require(finish!=null and int(finish.get_meta("aged_wall_faces",0))>0,"Missing grounded wall aging: "+str(site["name"]))
+        if finish!=null:
+            var exposure := float(finish.get_meta("er03_wall_exposure",-1.0))
+            require(exposure>=0.55 and exposure<=0.96,"ER-03 wall exposure missing")
+            var overlay := finish.get_node_or_null("PlasterDampAndFlaking") as MeshInstance3D
+            require(overlay!=null and overlay.mesh.surface_get_material(0) is ShaderMaterial,"ER-03 wall material missing")
+        var fence_plot := plots.get_node_or_null("Homesteads/"+str(site["name"]))
+        if fence_plot!=null:
+            var boards := fence_plot.get_node_or_null("WeatheredBoards") as MultiMeshInstance3D
+            require(boards!=null and boards.multimesh.use_colors,"ER-03 fence finish missing")
+            if boards!=null and boards.multimesh.instance_count>4:
+                var first_color := boards.multimesh.get_instance_color(0)
+                var varied := false
+                for j in range(1,mini(boards.multimesh.instance_count,32)):
+                    if not boards.multimesh.get_instance_color(j).is_equal_approx(first_color):
+                        varied = true
+                        break
+                require(varied,"ER-03 fence boards lack finish variation")
         var bed := level.get_node_or_null("Houses/"+str(site["name"])+"/InteriorFinish/Furnishings/TimberBed")
         require(bed!=null,"Missing bed for realism inspection")
         if bed!=null:

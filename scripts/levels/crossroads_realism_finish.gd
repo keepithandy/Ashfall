@@ -9,6 +9,7 @@ const GEOMETRY = preload("res://scripts/architecture/production_geometry.gd")
 var timber: StandardMaterial3D
 var metal: StandardMaterial3D
 var stain: ShaderMaterial
+var roof_variants: Dictionary = {}
 var mesh_cache: Dictionary = {}
 
 func _init() -> void:
@@ -73,14 +74,24 @@ func _gutter(parent: Node3D,side: float,edge: Vector3,wall_x: float,wall_z: floa
     _pipe(parent,upper,Vector3(center.x,edge.y-0.14,drain_z))
     _pipe(parent,lower,lower+Vector3(side*0.18,-0.10,0))
 
+func _roof_material(home: Node3D) -> StandardMaterial3D:
+    var key := posmod(str(home.name).hash(),4)
+    if not roof_variants.has(key):
+        var material := ROOF.duplicate() as StandardMaterial3D
+        var tints := [Color(0.82,0.82,0.77),Color(0.72,0.73,0.69),Color(0.81,0.75,0.68),Color(0.76,0.79,0.76)]
+        material.albedo_color = tints[key]
+        roof_variants[key] = material
+    return roof_variants[key] as StandardMaterial3D
+
 func _roof_finish(home: Node3D,root: Node3D,kind: String,dimensions: Vector2) -> int:
     if str(home.name)=="SouthWhiteYard":
         # Benchmark already owns dimensioned drainage, roof and window repairs.
         return 0
+    var roof_material := _roof_material(home)
     if kind in ["blue_sill","lane_brick"]:
         for label in ["CorrugatedPitchedRoof","SmallPorchRoof","LeanToRoof"]:
             for child in home.find_children(label,"MeshInstance3D",true,false):
-                (child as MeshInstance3D).material_override = ROOF
+                (child as MeshInstance3D).material_override = roof_material
         var mount := Node3D.new()
         mount.name = "RoofDrainage"
         root.add_child(mount)
@@ -106,7 +117,7 @@ func _roof_finish(home: Node3D,root: Node3D,kind: String,dimensions: Vector2) ->
         var roof_box := visual.mesh as BoxMesh
         var s := signf(part.position.x)
         part.rotation.z = -s*atan2(0.80,half_x)
-        visual.material_override = ROOF
+        visual.material_override = roof_material
         var local_edge := part.transform*Vector3(s*roof_box.size.x*0.5,-roof_box.size.y*0.5,0)
         _gutter(root,s,local_edge,dimensions.x*0.5,dimensions.y*0.5,roof_box.size.z*0.5)
         count += 1
@@ -116,10 +127,10 @@ func _roof_finish(home: Node3D,root: Node3D,kind: String,dimensions: Vector2) ->
             old.hide()
         var ridge := home.get_node_or_null("RidgeCap/Surface") as MeshInstance3D
         if ridge!=null:
-            ridge.material_override = ROOF
+            ridge.material_override = roof_material
         var canopy := home.get_node_or_null("PorchCanopy/Surface") as MeshInstance3D
         if canopy!=null:
-            canopy.material_override = ROOF
+            canopy.material_override = roof_material
     return count
 
 func _face(st: SurfaceTool,relative: Transform3D,center: Vector3,across: Vector3,up: Vector3,normal: Vector3) -> void:
@@ -136,7 +147,11 @@ func _wall_age(home: Node3D,root: Node3D) -> int:
     # floating decal rectangles across window/door holes. One draw per house.
     var st := SurfaceTool.new()
     st.begin(Mesh.PRIMITIVE_TRIANGLES)
-    st.set_material(stain)
+    var surface := stain.duplicate() as ShaderMaterial
+    var exposure := 0.55+float(posmod(str(home.name).hash(),5))*0.10
+    surface.set_shader_parameter("exposure",exposure)
+    st.set_material(surface)
+    root.set_meta("er03_wall_exposure",exposure)
     var faces := 0
     var built := home.get_node_or_null("BuiltHouse")
     if built!=null:

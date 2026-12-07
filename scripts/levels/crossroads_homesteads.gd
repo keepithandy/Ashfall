@@ -67,6 +67,7 @@ func _plot(root: Node3D, site: Dictionary, i: int) -> void:
     var wood := TIMBER.duplicate() as StandardMaterial3D
     var tints := [Color(0.73,0.65,0.53),Color(0.61,0.67,0.57),Color(0.79,0.73,0.61),Color(0.63,0.51,0.39)]
     wood.albedo_color = tints[i % tints.size()]
+    wood.vertex_color_use_as_albedo = true
     _batch(plot, "WeatheredBoards", planks, wood)
     var frame := wood.duplicate() as StandardMaterial3D
     frame.albedo_color = wood.albedo_color.darkened(0.17)
@@ -151,9 +152,15 @@ func _batch(parent: Node3D, label: String, items: Array[Transform3D], mat: Mater
     var mm := MultiMesh.new()
     mm.transform_format = MultiMesh.TRANSFORM_3D
     mm.mesh = mesh
+    mm.use_colors = true
     mm.instance_count = items.size()
     for i in range(items.size()):
         mm.set_instance_transform(i,items[i])
+        # Independent deterministic finish: does not advance the layout RNG.
+        var at := items[i].origin
+        var weather := 0.76+0.24*absf(sin(at.x*13.17+at.z*8.31+at.y*3.12))
+        var damp := 0.94 if at.y-land.surface_height_at(at.x,at.z)<0.65 else 1.0
+        mm.set_instance_color(i,Color(weather*damp,weather*damp,weather*damp*0.98))
     var visible := MultiMeshInstance3D.new()
     visible.name = label
     visible.multimesh = mm

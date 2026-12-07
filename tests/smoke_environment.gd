@@ -9,8 +9,8 @@ func _initialize() -> void:
 func _run() -> void:
     await _scan("res://scenes")
     _scan_resources("res://assets")
-    if checked != 39:
-        failures.append("Expected 39 reusable scenes, got " + str(checked))
+    if checked != 40:
+        failures.append("Expected 40 reusable scenes, got " + str(checked))
     print("Environment assets checked: ", checked)
     for failure in failures:
         push_error(failure)
@@ -48,6 +48,8 @@ func _scan(folder: String) -> void:
                 grass.set("variant",variant)
                 if grass.mesh==null or grass.mesh.get_aabb().size.y<0.07:
                     failures.append("Grass variant has no valid geometry: "+str(variant))
+        if path.get_file() == "ashfall_ground_detail.tscn":
+            _check_ground_detail(instance as Node3D)
         root.remove_child(instance)
         await process_frame
         instance.queue_free()
@@ -68,3 +70,31 @@ func _scan_resources(folder: String) -> void:
         var path := folder.path_join(file)
         if ResourceLoader.load(path) == null:
             failures.append("Unable to load binary resource: " + path)
+
+func _check_ground_detail(detail: Node3D) -> void:
+    for preset in range(5):
+        detail.set("preset",preset)
+        var visual := detail.get_node_or_null("GroundDetailVisual") as MeshInstance3D
+        if visual == null or visual.mesh == null or visual.mesh.get_surface_count() == 0:
+            failures.append("Ground detail preset missing geometry: "+str(preset))
+        if not detail.find_children("*","CollisionObject3D",true,false).is_empty():
+            failures.append("Ground detail unexpectedly added collision")
+    detail.set("preset",0)
+    detail.position = Vector3(75.0,0.0,120.0)
+    detail.set("terrain_mode",1)
+    var visual := detail.get_node_or_null("GroundDetailVisual") as MeshInstance3D
+    if visual == null:
+        failures.append("Crossroads ground detail missing")
+        return
+    var profile = preload("res://scripts/terrain/crossroads_profile.gd").new()
+    var arrays := visual.mesh.surface_get_arrays(0)
+    var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+    for vertex in vertices:
+        var at := visual.to_global(vertex)
+        if absf(at.y-float(profile.surface_height_at(at.x,at.z))-0.025)>0.002:
+            failures.append("Ground detail terrain vertex mismatch")
+            break
+    detail.position = Vector3(300.0,0.0,0.0)
+    detail.set("placement_seed",17)
+    if detail.has_node("GroundDetailVisual"):
+        failures.append("Out-of-bounds terrain detail was generated")

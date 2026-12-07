@@ -14,3 +14,5 @@ An earlier ER-02 library run reported a runtime typed-array assignment failure f
 
 ## Acceptance
 The integrated candidate needs its own complete acceptance run; inspect screenshots and perform a target-PC walkthrough separately. Graphical import excludes only the exact previously observed Linux desktop appearance probe, preserving the original log and all unrelated failures. No merge to main until accepted. No monsters or gameplay rules are changed.
+
+ER-03 follow-up: fitted sill runoff now uses per-face mesh attributes; no additional wall draw calls. Geometry acceptance tests exercise projection and orientation. An opt-in real-level architectural capture mode is included. The screenshot inspection remains pending.

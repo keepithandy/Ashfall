@@ -10,6 +10,8 @@ var timber: StandardMaterial3D
 var metal: StandardMaterial3D
 var stain: ShaderMaterial
 var roof_variants: Dictionary = {}
+var _drip_sources: Array[Dictionary] = []
+var _drip_faces := 0
 var mesh_cache: Dictionary = {}
 
 func _init() -> void:
@@ -133,13 +135,63 @@ func _roof_finish(home: Node3D,root: Node3D,kind: String,dimensions: Vector2) ->
             canopy.material_override = roof_material
     return count
 
+# Pick a real sill corner projected onto a fitted wall face. The mask is
+# encoded per face, not a floating decal or shader loop over every window.
+static func runoff_mask(center: Vector3, half_across: Vector3, half_up: Vector3, normal: Vector3, sources: Array[Dictionary]) -> Vector3:
+    var span := half_across.length()
+    if span < 0.01:
+        return Vector3.ZERO
+    var tangent := half_across.normalized()
+    var best := INF
+    var result := Vector3.ZERO
+    for source in sources:
+        var at: Vector3 = source["at"]
+        var facing: Vector3 = source["normal"]
+        if normal.dot(facing) < 0.7:
+            continue
+        var delta := at-center
+        if absf(delta.dot(normal)) > 0.55:
+            continue
+        var x := delta.dot(tangent)
+        if absf(x) > span+0.12:
+            continue
+        if at.y < center.y-half_up.length()+0.05 or at.y > center.y+half_up.length()+0.95:
+            continue
+        var score := absf(x)+absf(delta.dot(normal))
+        if score < best:
+            best = score
+            result = Vector3(clampf(0.5+x/(2.0*span),0.0,1.0),at.y,clampf(0.12/(2.0*span),0.012,0.48))
+    return result
+
+func _collect_sills(home: Node3D,root: Node3D) -> void:
+    _drip_sources.clear()
+    for child in home.find_children("*","Node3D",true,false):
+        var window := child as Node3D
+        if window==null or root.is_ancestor_of(window):
+            continue
+        var original := window.has_node("WindowJamb") and window.has_node("FrameRail")
+        var modular := window.has_node("PaintedSill") and window.has_node("OldGlazing")
+        if not original and not modular:
+            continue
+        var relative := home.global_transform.affine_inverse()*window.global_transform
+        var y := -0.80 if original else 0.935
+        var half := 0.67 if original else 0.74
+        for side in [-1.0,1.0]:
+            var at := relative*Vector3(float(side)*half,y,0.0)
+            _drip_sources.append({"at":at,"normal":relative.basis.z.normalized()})
+
 func _face(st: SurfaceTool,relative: Transform3D,center: Vector3,across: Vector3,up: Vector3,normal: Vector3) -> void:
     var points: Array[Vector3] = [center-across-up,center+across-up,center-across+up,center+across+up]
-    var uvs: Array[Vector2] = [Vector2.ZERO,Vector2.RIGHT,Vector2.UP,Vector2.ONE]
+    var uvs: Array[Vector2] = [Vector2.ZERO,Vector2.RIGHT,Vector2(0,1),Vector2.ONE]
     var n := (relative.basis*normal).normalized()
+    var mask := runoff_mask(relative*center,relative.basis*across,relative.basis*up,n,_drip_sources)
+    if mask.z>0.0:
+        _drip_faces += 1
     for index in [0,1,2,1,3,2]:
         st.set_normal(n)
         st.set_uv(uvs[index])
+        st.set_uv2(Vector2(mask.x,mask.y))
+        st.set_color(Color(mask.z,0,0,1))
         st.add_vertex(relative*points[index])
 
 func _wall_age(home: Node3D,root: Node3D) -> int:
@@ -147,6 +199,8 @@ func _wall_age(home: Node3D,root: Node3D) -> int:
     # floating decal rectangles across window/door holes. One draw per house.
     var st := SurfaceTool.new()
     st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    _collect_sills(home,root)
+    _drip_faces = 0
     var surface := stain.duplicate() as ShaderMaterial
     var exposure := 0.55+float(posmod(str(home.name).hash(),5))*0.10
     surface.set_shader_parameter("exposure",exposure)
@@ -206,6 +260,8 @@ func _wall_age(home: Node3D,root: Node3D) -> int:
         overlay.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
         overlay.visibility_range_end = 45.0
         root.add_child(overlay)
+    root.set_meta("er03_sill_sources",_drip_sources.size())
+    root.set_meta("er03_runoff_faces",_drip_faces)
     return faces
 
 func _window_finish(home: Node3D,root: Node3D) -> int:

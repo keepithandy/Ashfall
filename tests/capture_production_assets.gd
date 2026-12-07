@@ -151,6 +151,10 @@ func _run() -> void:
         sun.light_color = Color(1.0,0.95,0.85)
         sun.light_energy = 0.95
         level.get_node("VisibleSky").get_active_material(0).set_shader_parameter("night_mode",false)
+    if OS.get_environment("ASHFALL_REVIEW_ER03")=="1":
+        await _er03_views(day)
+        _save_manifest(day,torch)
+        return
     await _shot("01-arrival",_ground(-2.4,174),_ground(-7,128,2))
     if OS.get_environment("ASHFALL_REVIEW_MEASURE")=="1":
         await _measure()
@@ -192,3 +196,27 @@ func _run() -> void:
     await _shot("05-village-services",_ground(18,49),_ground(27,42,1.7),true)
     await _shot("06-countryside",_ground(-83,150,2),_ground(-130,40,3))
     _save_manifest(day,torch)
+
+func _er03_views(day: bool) -> void:
+    # Real Crossroads geometry; no inspection-only props are added.
+    for idx in [0,2,4,9]:
+        var site: Dictionary = PROFILE.HOMES[idx]
+        var home := level.get_node("Houses/"+str(site["name"])) as Node3D
+        var half: Vector2 = land.house_dimensions(str(site["kind"]))*0.5
+        var label := str(home.name)
+        await _shot("er03-foundation-"+label,home.to_global(Vector3(half.x+2.7,1.35,0.4)),home.to_global(Vector3(half.x,0.45,0.2)),not day)
+        await _shot("er03-roof-"+label,home.to_global(Vector3(half.x+5.0,6.6,-half.y-4.0)),home.to_global(Vector3(0,3.1,0)),not day)
+        for child in home.find_children("*","Node3D",true,false):
+            var window := child as Node3D
+            var original := window.has_node("WindowJamb") and window.has_node("FrameRail")
+            var modular := window.has_node("PaintedSill") and window.has_node("OldGlazing")
+            if not original and not modular:
+                continue
+            var y := -0.80 if original else 0.935
+            await _shot("er03-sill-"+label,window.to_global(Vector3(0.6,y+0.5,2.6)),window.to_global(Vector3(0,y-0.3,0)),not day)
+            break
+        var boards := level.get_node_or_null("HomesteadBoundaries/Homesteads/"+label+"/WeatheredBoards") as MultiMeshInstance3D
+        if boards!=null and boards.multimesh.instance_count>0:
+            var board := boards.global_transform*boards.multimesh.get_instance_transform(0)
+            var direction := board.basis.z.normalized()
+            await _shot("er03-fence-"+label,board.origin+direction*2.4+Vector3.UP*0.65,board.origin,not day)

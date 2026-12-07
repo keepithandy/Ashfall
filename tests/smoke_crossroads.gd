@@ -143,6 +143,19 @@ func _run() -> void:
     _check_gravel_surfaces(level)
     _check_benchmark(level)
     require(int(level.get("vegetation_placed"))>=500,"Local vegetation generation insufficient")
+    var dressing := level.get_node_or_null("LocalNature/ER02GroundDressing")
+    require(dressing != null,"ER-02 dressing layer missing")
+    if dressing != null:
+        var count := dressing.get_child_count()
+        require(count > 0 and count <= 20,"ER-02 pilot count out of bounds")
+        require(count == int(level.get("er02_ground_stamps")),"ER-02 count mismatch")
+        require(dressing.find_children("*","CollisionObject3D",true,false).is_empty(),"ER-02 added collision")
+        for stamp in dressing.get_children():
+            var item := stamp as Node3D
+            var footprint: Vector2 = item.get_meta("er02_footprint")
+            var radius := footprint.length()*0.5+0.65
+            require(bool(level.call("_clear",item.position.x,item.position.z,radius)),"ER-02 stamp violated clearance")
+        print("ASHFALL_ER02_LEVEL: placed=",count," candidates=20")
     require(player.is_on_floor(),"Player did not settle on terrain")
     var expected: float = terrain.surface_height_at(player.position.x,player.position.z)
     require(absf(player.position.y-expected)<0.20,"Player does not match terrain")

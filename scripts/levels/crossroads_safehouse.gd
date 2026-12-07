@@ -5,7 +5,7 @@ const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const WOOD = preload("res://assets/materials/shared/wood.tres")
 const CONCRETE = preload("res://assets/materials/shared/concrete.tres")
 const PLASTER = preload("res://assets/materials/crossroads/grey_plaster.tres")
-const ROOF = preload("res://assets/materials/crossroads/corrugated_roof.tres")
+const PUBLIC_FINISH = preload("res://scripts/architecture/production_public_finish.gd")
 const CENTER := Vector2(12.0,181.0)
 const SIZE := Vector2(6.0,4.8)
 var land = PROFILE.new()
@@ -16,7 +16,6 @@ var rations: Node3D
 var timber: StandardMaterial3D
 var stone: StandardMaterial3D
 var plaster: StandardMaterial3D
-var roof: StandardMaterial3D
 var steel: StandardMaterial3D
 var cloth: StandardMaterial3D
 var paper: StandardMaterial3D
@@ -37,6 +36,8 @@ func _box(parent: Node3D,label: String,at: Vector3,size: Vector3,material: Mater
     if solid:
         var body := StaticBody3D.new()
         body.name = label+"Collision"
+        if label in PUBLIC_FINISH.WALL_PARTS:
+            body.set_meta("public_wall",label)
         body.position = at
         body.collision_layer = 1
         body.collision_mask = 0
@@ -91,7 +92,6 @@ func build() -> void:
     stone.ao_light_affect = 0.12
     stone.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
     plaster = PLASTER.duplicate() as StandardMaterial3D
-    roof = ROOF.duplicate() as StandardMaterial3D
     steel = _mat(Color(0.37,0.40,0.35))
     cloth = _mat(Color(0.29,0.34,0.25))
     paper = _mat(Color(0.76,0.73,0.64))
@@ -101,7 +101,8 @@ func build() -> void:
         _box(self,"SideWall",Vector3(x,1.25,0),Vector3(0.16,2.5,4.80),plaster,true)
         _box(self,"FrontPier",Vector3(signf(x)*2.10,1.25,2.32),Vector3(1.80,2.5,0.16),plaster,true)
     _box(self,"FrontLintel",Vector3(0,2.31,2.32),Vector3(2.40,0.38,0.16),timber,true)
-    _box(self,"Roof",Vector3(0,2.58,0),Vector3(6.38,0.15,5.18),roof,true)
+    _box(self,"Roof",Vector3(0,2.58,0),Vector3(6.38,0.15,5.18),timber,true)
+    PUBLIC_FINISH.new().install(self,SIZE,2.5,0.0,2.40,2.12)
     # Dim self-contained task light above the recovery station.
     var diffuser := _mat(Color(0.74,0.64,0.45))
     diffuser.emission_enabled = true
@@ -117,7 +118,6 @@ func build() -> void:
     task_light.shadow_enabled = true
     add_child(task_light)
     _box(self,"CableConduit",Vector3(0,2.47,-1.16),Vector3(0.035,0.035,1.7),steel)
-    _box(self,"RoofFascia",Vector3(0,2.49,2.59),Vector3(6.38,0.14,0.09),timber)
     _box(self,"EntranceSign",Vector3(0,2.32,2.43),Vector3(1.76,0.28,0.03),paper)
     _label(self,"SOUTH ROAD  /  SAFEHOUSE",Vector3(0,2.32,2.45),0.00165)
     _entrance_lamp()
@@ -183,7 +183,7 @@ func _entrance_lamp() -> void:
     lamp.position = Vector3(1.29,2.25,2.40)
     add_child(lamp)
     _box(lamp,"BatteryHousing",Vector3(0,0,0.035),Vector3(0.19,0.24,0.07),steel)
-    _box(lamp,"RainHood",Vector3(0,0.08,0.12),Vector3(0.28,0.06,0.24),roof)
+    _box(lamp,"RainHood",Vector3(0,0.08,0.12),Vector3(0.28,0.06,0.24),steel)
     var glass := _mat(Color(0.88,0.76,0.57))
     glass.emission_enabled = true
     glass.emission = Color(1.0,0.78,0.51)

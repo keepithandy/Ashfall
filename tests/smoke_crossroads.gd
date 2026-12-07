@@ -965,8 +965,6 @@ func _check_photographic_surfaces(level: Node3D) -> void:
     var expected: Array[Dictionary] = [
         {"node":"EverydayWorld","property":"roof","source":"rusty_corrugated_iron","scale":0.5},
         {"node":"EverydayWorld","property":"cement","source":"concrete_floor_worn_001","scale":1.0/3.0},
-        {"node":"VillageDestinations","property":"plaster","source":"rough_plaster_brick_02","scale":2.0/3.0},
-        {"node":"VillageDestinations","property":"roof","source":"rusty_corrugated_iron","scale":0.5},
         {"node":"VillageDestinations","property":"concrete","source":"concrete_floor_worn_001","scale":1.0/3.0},
         {"node":"VillageInfrastructure","property":"roof_mat","source":"rusty_corrugated_iron","scale":0.5},
         {"node":"VillageInfrastructure","property":"drain_mat","source":"concrete_floor_worn_001","scale":1.0/3.0}
@@ -983,24 +981,62 @@ func _check_photographic_surfaces(level: Node3D) -> void:
             continue
         _require_pbr(material,str(row["source"]),float(row["scale"]))
         checked += 1
-    var hall_wall := level.get_node_or_null("EverydayWorld/VillageCommunityHall/RearWallCollision/RearWall") as MeshInstance3D
-    require(hall_wall!=null,"Missing hall wall visual")
-    if hall_wall!=null:
-        var material := hall_wall.get_active_material(0) as StandardMaterial3D
-        require(material!=null,"Missing hall plaster")
-        if material!=null:
-            _require_pbr(material,"grey_plaster",1.0)
-            checked += 1
-    require(checked==8,"Not all photographic material assignments were checked")
+    require(checked==5,"Not all outdoor photographic material assignments were checked")
     print("CROSSROADS_PBR_RECEIPT: checked=",checked)
+    _check_public_finish(level)
 
-func _require_pbr(mat: StandardMaterial3D,source: String,scale_value: float) -> void:
+func _check_public_finish(level: Node3D) -> void:
+    var buildings := {
+        "VillageDestinations/VillageGeneralStore": ["brick_wall_09",2.010],
+        "VillageDestinations/AgriculturalDepot": ["weathered_plank_siding",1.570],
+        "VillageDestinations/MotorRepairWorkshop": ["concrete_brick_wall_001",3.0],
+        "VillageDestinations/VillageUtilityStation": ["concrete_brick_wall_001",3.0],
+        "VillageDestinations/FarmEquipmentShed": ["box_profile_metal_sheet",2.0],
+        "EverydayWorld/VillageCommunityHall": ["brick_wall_09",2.010],
+        "FieldExpedition/ExpeditionProps/SouthRoadSafehouse": ["concrete_block_wall_02",2.005],
+    }
+    var planes := 0
+    var visible_finishes := 0
+    for path in buildings:
+        var finish := level.get_node_or_null(path+"/ProductionPublicArchitecture") as Node3D
+        require(finish!=null,"Missing public construction at "+path)
+        if finish==null:
+            continue
+        require(finish.find_children("*","CollisionShape3D",true,false).is_empty(),"Public finish introduced collision at "+path)
+        var wall := finish.get_node_or_null("FinishedWallFaces") as MeshInstance3D
+        require(wall!=null and wall.is_visible_in_tree(),"Missing rendered wall finish at "+path)
+        if wall==null:
+            continue
+        var source := "public/"+str(buildings[path][0])
+        var expected_path := "res://assets/materials/"+source+"/albedo.jpg"
+        var found := false
+        for i in range(wall.mesh.get_surface_count()):
+            var material := wall.get_active_material(i) as StandardMaterial3D
+            if material!=null and material.albedo_texture!=null and material.albedo_texture.resource_path==expected_path:
+                _require_pbr(material,source,1.0/float(buildings[path][1]),false)
+                found = true
+        require(found,"Expected photographed surface was not rendered at "+path)
+        if found:
+            visible_finishes += 1
+        var expected_planes := 1 if path.ends_with("SouthRoadSafehouse") else 2
+        var count := 0
+        for child in finish.get_children():
+            if child is MeshInstance3D and child.visible:
+                var material := child.get_active_material(0) as ShaderMaterial
+                if material!=null and material.shader.resource_path.ends_with("/production_sheet_metal.gdshader") and str(child.name)!="StoreCanopy":
+                    count += 1
+        require(count==expected_planes,"Missing profiled roof at "+path)
+        planes += count
+    require(visible_finishes==7 and planes==13,"Public architecture was incomplete")
+    print("CROSSROADS_PUBLIC_FINISH_RECEIPT: buildings=",visible_finishes," roof_planes=",planes)
+
+func _require_pbr(mat: StandardMaterial3D,source: String,scale_value: float,triplanar: bool=true) -> void:
     var root_path := "res://assets/materials/"+source+"/"
     require(mat.albedo_texture!=null and mat.albedo_texture.resource_path==root_path+"albedo.jpg","Incorrect albedo source: "+source)
     require(mat.normal_enabled and mat.normal_texture!=null and mat.normal_texture.resource_path==root_path+"normal.jpg","Incorrect normal map: "+source)
     require(mat.roughness_texture!=null and mat.roughness_texture.resource_path==root_path+"roughness.jpg","Incorrect roughness map: "+source)
     require(mat.ao_enabled and mat.ao_texture!=null and mat.ao_texture.resource_path==root_path+"ao.jpg","Incorrect AO map: "+source)
-    require(mat.uv1_triplanar and absf(mat.uv1_scale.x-scale_value)<0.002,"Physical texture scale incorrect: "+source)
+    require(mat.uv1_triplanar==triplanar and absf(mat.uv1_scale.x-scale_value)<0.002,"Physical texture scale incorrect: "+source)
     require(mat.normal_scale<=0.36 and mat.ao_light_affect<=0.15,"Exaggerated relief or occlusion: "+source)
 
 func _check_production_finish(level: Node3D) -> void:

@@ -2,14 +2,15 @@ param(
     [Parameter(Mandatory=$true)][string]$GodotExe,
     [ValidateSet('import','parse','geometry','library','startup','physics','ledger','progress','threat','sky','editor')][string[]]$Gates = @('import','parse','geometry','ledger','progress','threat','physics','library','startup','sky'),
     [string]$ReceiptName = 'validation',
-    [string]$ProjectRoot
+    [string]$ProjectRoot,
+    [switch]$SkipScreenshots
 )
 $ErrorActionPreference = 'Stop'
 $workspace = Split-Path -Parent $PSScriptRoot
 $project = if ($ProjectRoot) { (Resolve-Path -LiteralPath $ProjectRoot).Path } else { $workspace }
 $receipt = Join-Path $workspace "receipts\overhaul\$ReceiptName"
 New-Item -ItemType Directory -Force -Path $receipt | Out-Null
-$env:ASHFALL_SCREENSHOT_DIR = $receipt
+$env:ASHFALL_SCREENSHOT_DIR = if ($SkipScreenshots) { '' } else { $receipt }
 $env:ASHFALL_EPHEMERAL_PROFILE = '1'
 function Invoke-Gate([string]$label,[string]$arguments) {
     $log = Join-Path $receipt "$label.log"

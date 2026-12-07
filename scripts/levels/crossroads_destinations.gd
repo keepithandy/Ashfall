@@ -1,12 +1,10 @@
 @tool
 extends Node3D
-## Permanent-purpose rural destinations. Existing houses, road geometry
-## and terrain are not moved. All construction uses the retained materials.
+## Permanent-purpose rural destinations and their original playable footprints.
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const WOOD = preload("res://assets/materials/shared/wood.tres")
 const CONCRETE = preload("res://assets/materials/shared/concrete.tres")
-const PLASTER = preload("res://assets/materials/crossroads/masonry_plaster.tres")
-const ROOF = preload("res://assets/materials/crossroads/corrugated_roof.tres")
+const PUBLIC_FINISH = preload("res://scripts/architecture/production_public_finish.gd")
 const SITES := [
     {"name":"VillageGeneralStore","center":Vector2(18,95),"size":Vector2(10,8),"yaw":-PI*0.5,"road_x":4.5,"opening":1.8},
     {"name":"AgriculturalDepot","center":Vector2(-66,65),"size":Vector2(12,10),"yaw":-PI*0.5,"road_x":-90.0,"opening":3.2},
@@ -32,11 +30,9 @@ var service_labels := 0
 var agricultural_trailers := 0
 var detailed_roofs := 0
 var concrete: StandardMaterial3D
-var plaster: StandardMaterial3D
 var timber: StandardMaterial3D
 var dark: StandardMaterial3D
 var steel: StandardMaterial3D
-var roof: StandardMaterial3D
 var glass: StandardMaterial3D
 var paint: StandardMaterial3D
 var paper: StandardMaterial3D
@@ -76,14 +72,12 @@ func _build() -> void:
     concrete.normal_scale = 0.28
     concrete.ao_light_affect = 0.12
     concrete.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-    plaster = PLASTER.duplicate() as StandardMaterial3D
     timber = WOOD.duplicate() as StandardMaterial3D
     timber.albedo_color = Color(0.74,0.65,0.51)
     dark = WOOD.duplicate() as StandardMaterial3D
     dark.albedo_color = Color(0.47,0.39,0.29)
     steel = _mat(Color(0.28,0.33,0.30),0.65)
     steel.metallic = 0.45
-    roof = ROOF.duplicate() as StandardMaterial3D
     glass = _mat(Color(0.68,0.78,0.77,0.27),0.40)
     glass.metallic_specular = 0.16
     glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -103,6 +97,8 @@ func _box(parent: Node3D,label: String,at: Vector3,size: Vector3,material: Mater
         var body := StaticBody3D.new()
         body.collision_layer = 1
         body.collision_mask = 0
+        if label in PUBLIC_FINISH.WALL_PARTS:
+            body.set_meta("public_wall",label)
         group = body
         var hit := CollisionShape3D.new()
         var shape := BoxShape3D.new()
@@ -159,10 +155,9 @@ func _destination(site: Dictionary) -> void:
     var foundation := maxf(0.35,highest-lowest+0.28)
     _box(root,"ContinuousFoundation",Vector3(0,-foundation*0.5,0),Vector3(size.x,foundation,size.y),concrete,true)
     var height := 3.25 if store else (2.95 if utility else (3.30 if purpose=="FarmEquipmentShed" else 3.8))
-    var skin: Material = plaster if store or workshop or utility else timber
     for side in [-1.0,1.0]:
-        _box(root,"SideWall",Vector3(float(side)*(half.x-0.12),height*0.5,0),Vector3(0.24,height,size.y),skin,true)
-    _box(root,"RearWall",Vector3(0,height*0.5,-half.y+0.12),Vector3(size.x-0.48,height,0.24),skin,true)
+        _box(root,"SideWall",Vector3(float(side)*(half.x-0.12),height*0.5,0),Vector3(0.24,height,size.y),timber,true)
+    _box(root,"RearWall",Vector3(0,height*0.5,-half.y+0.12),Vector3(size.x-0.48,height,0.24),timber,true)
     var entry_height := 2.24 if store or utility else 3.10
     var front := half.y-0.12
     var segment := half.x-opening*0.5-0.24
@@ -170,27 +165,17 @@ func _destination(site: Dictionary) -> void:
         var center_x := float(side)*(opening*0.5+segment*0.5)
         if store:
             # Actual framed display windows in the storefront masonry.
-            _box(root,"WindowSillWall",Vector3(center_x,0.47,front),Vector3(segment,0.94,0.24),skin,true)
-            _box(root,"WindowHeadWall",Vector3(center_x,2.78,front),Vector3(segment,height-2.31,0.24),skin,true)
+            _box(root,"WindowSillWall",Vector3(center_x,0.47,front),Vector3(segment,0.94,0.24),timber,true)
+            _box(root,"WindowHeadWall",Vector3(center_x,2.78,front),Vector3(segment,height-2.31,0.24),timber,true)
             for edge in [-1.0,1.0]:
-                _box(root,"MasonryJamb",Vector3(center_x+float(edge)*(segment*0.5-0.19),1.625,front),Vector3(0.38,1.37,0.24),skin,true)
+                _box(root,"MasonryJamb",Vector3(center_x+float(edge)*(segment*0.5-0.19),1.625,front),Vector3(0.38,1.37,0.24),timber,true)
             var glazing_width := segment-0.76
             _box(root,"ShopWindow",Vector3(center_x,1.625,front),Vector3(glazing_width,1.37,0.07),glass,true)
-            for edge in [-1.0,1.0]:
-                _box(root,"WindowFrame",Vector3(center_x+float(edge)*(glazing_width*0.5),1.625,front+0.13),Vector3(0.07,1.42,0.08),dark)
-            for y in [0.95,1.63,2.31]:
-                _box(root,"WindowRail",Vector3(center_x,float(y),front+0.13),Vector3(glazing_width,0.065,0.08),dark)
-            _box(root,"WindowMullion",Vector3(center_x,1.625,front+0.13),Vector3(0.055,1.37,0.08),dark)
-            _box(root,"ProjectingSill",Vector3(center_x,0.92,front+0.12),Vector3(segment-0.50,0.075,0.38),concrete)
         else:
-            _box(root,"FrontWall",Vector3(center_x,height*0.5,front),Vector3(segment,height,0.24),skin,true)
-            for i in range(6):
-                _box(root,"VerticalBatten",Vector3(center_x-segment*0.42+float(i)*segment*0.168,height*0.5,front+0.14),Vector3(0.07,height,0.055),dark)
-    _box(root,"EntryLintel",Vector3(0,(height+entry_height)*0.5,front),Vector3(opening,height-entry_height,0.24),skin,true)
-    for side in [-1.0,1.0]:
-        _box(root,"DoorJamb",Vector3(float(side)*(opening*0.5+0.045),entry_height*0.5,front+0.13),Vector3(0.09,entry_height,0.12),dark)
-    _roof(root,size,height,purpose)
-    _architectural_finish(root,half,height,purpose)
+            _box(root,"FrontWall",Vector3(center_x,height*0.5,front),Vector3(segment,height,0.24),timber,true)
+    _box(root,"EntryLintel",Vector3(0,(height+entry_height)*0.5,front),Vector3(opening,height-entry_height,0.24),timber,true)
+    var rise := _roof_decks(root,size,height,purpose)
+    PUBLIC_FINISH.new().install(root,size,height,rise,opening,entry_height)
     _approach(root,site)
     match purpose:
         "VillageGeneralStore": _shop(root,half)
@@ -202,7 +187,7 @@ func _destination(site: Dictionary) -> void:
     buildings += 1
     entrances += 1
 
-func _roof(root: Node3D,size: Vector2,height: float,purpose: String) -> void:
+func _roof_decks(root: Node3D,size: Vector2,height: float,purpose: String) -> float:
     var half := size*0.5
     var rise := 1.24
     match purpose:
@@ -215,52 +200,12 @@ func _roof(root: Node3D,size: Vector2,height: float,purpose: String) -> void:
     var angle := atan2(rise,run)
     var length := Vector2(run,rise).length()
     for side in [-1.0,1.0]:
-        _box(root,"RoofDeck",Vector3(float(side)*run*0.5,height+rise*0.5-0.065,0),Vector3(length,0.10,size.y+0.65),dark,true,Vector3(0,0,-float(side)*angle))
-        # Profiled metal skin: wave runs from ridge to eave; the repeated
-        # cross-section is a continuous mesh with physical deck beneath.
-        var sheet := SurfaceTool.new()
-        sheet.begin(Mesh.PRIMITIVE_TRIANGLES)
-        sheet.set_material(roof)
-        var steps := ceili((size.y+0.65)/0.105)*8
-        for i in range(steps):
-            for index in [Vector2i(i,0),Vector2i(i+1,0),Vector2i(i,1),Vector2i(i+1,0),Vector2i(i+1,1),Vector2i(i,1)]:
-                var along := float(index.y)
-                var cross_z := -(size.y+0.65)*0.5+float(index.x)*(size.y+0.65)/float(steps)
-                var wave := 0.017*cos(cross_z*TAU/0.105)
-                sheet.set_uv(Vector2(along*length*0.55,cross_z*0.55))
-                sheet.add_vertex(Vector3(float(side)*run*along,height+rise*(1.0-along)+0.025+wave,cross_z))
-        sheet.generate_normals()
-        var visual := MeshInstance3D.new()
-        visual.name = "ContinuousCorrugatedRoof"
-        visual.mesh = sheet.commit()
-        root.add_child(visual)
+        var deck := _box(root,"RoofDeck",Vector3(float(side)*run*0.5,height+rise*0.5-0.065,0),Vector3(length,0.10,size.y+0.65),dark,true,Vector3(0,0,-float(side)*angle))
+        for child in deck.get_children():
+            if child is MeshInstance3D:
+                child.material_override = PUBLIC_FINISH.TIMBER
         detailed_roofs += 1
-        _box(root,"EaveFascia",Vector3(float(side)*run,height,0),Vector3(0.13,0.17,size.y+0.65),dark)
-    _box(root,"RidgeCap",Vector3(0,height+rise+0.07,0),Vector3(0.24,0.10,size.y+0.65),steel)
-    var st := SurfaceTool.new()
-    st.begin(Mesh.PRIMITIVE_TRIANGLES)
-    var gable_material := (timber if purpose in ["AgriculturalDepot","FarmEquipmentShed"] else plaster).duplicate() as StandardMaterial3D
-    gable_material.cull_mode = BaseMaterial3D.CULL_DISABLED
-    st.set_material(gable_material)
-    for side in [-1.0,1.0]:
-        var face_z := float(side)*half.y
-        var gable_eave := height+rise*(1.0-half.x/run)
-        var a := Vector3(-half.x,gable_eave,face_z)
-        var b := Vector3(half.x,gable_eave,face_z)
-        var peak := Vector3(0,height+rise,face_z)
-        var bottom_left := Vector3(-half.x,height,face_z)
-        var bottom_right := Vector3(half.x,height,face_z)
-        for p in ([a,peak,b,bottom_left,a,bottom_right,a,b,bottom_right] if float(side)>0.0 else [a,b,peak,bottom_left,bottom_right,a,a,bottom_right,b]):
-            st.set_uv(Vector2(p.x*0.3,p.y*0.3))
-            st.add_vertex(p)
-    st.generate_normals()
-    var gable := MeshInstance3D.new()
-    gable.name = "ClosedGableEnds"
-    gable.mesh = st.commit()
-    root.add_child(gable)
-    # Ceiling joists are visible inside, with a clear central walking zone.
-    for i in range(4):
-        _box(root,"CeilingTie",Vector3(0,height-0.13,-half.y+0.7+float(i)*(size.y-1.4)/3.0),Vector3(size.x-0.25,0.19,0.16),dark)
+    return rise
 
 func _approach(root: Node3D,site: Dictionary) -> void:
     var size: Vector2 = site["size"]
@@ -692,36 +637,6 @@ func _shed(root: Node3D,half: Vector2) -> void:
         equipment_racks += 1
     _crate(root,Vector3(-2.74,0,1.35),Vector3(0.84,0.49,0.72),true)
     _crate(root,Vector3(2.74,0,1.35),Vector3(0.84,0.49,0.72),true)
-
-func _architectural_finish(root: Node3D,half: Vector2,height: float,purpose: String) -> void:
-    # Distinct exterior details keep the five buildings from reading as clones.
-    var front := half.y+0.03
-    for side in [-1.0,1.0]:
-        var s := float(side)
-        _box(root,"FoundationEdge",Vector3(s*(half.x-0.07),0.19,0),Vector3(0.08,0.38,half.y*2.0),concrete)
-        _box(root,"ExteriorCornerTrim",Vector3(s*(half.x-0.10),height*0.5,front),Vector3(0.16,height,0.10),dark if purpose in ["AgriculturalDepot","FarmEquipmentShed"] else concrete)
-        _tube(root,"RainGutter",Vector3(s*(half.x+0.25),height-0.03,-half.y-0.30),Vector3(s*(half.x+0.25),height-0.03,half.y+0.30),0.065,0.065,steel)
-        _tube(root,"Downpipe",Vector3(s*(half.x+0.20),0.25,-half.y+0.28),Vector3(s*(half.x+0.20),height-0.06,-half.y+0.28),0.045,0.045,steel)
-    if purpose=="VillageGeneralStore":
-        _box(root,"ShopAwning",Vector3(0,2.66,front+0.48),Vector3(half.x*1.8,0.08,0.99),roof,false,Vector3(0.10,0,0))
-        for x in [-half.x+0.35,half.x-0.35]:
-            _tube(root,"AwningBrace",Vector3(x,2.36,front),Vector3(x,2.62,front+0.88),0.023,0.023,steel)
-    elif purpose=="MotorRepairWorkshop":
-        for x in [-4.10,4.10]:
-            _box(root,"HighVentFrame",Vector3(x,height-0.61,front),Vector3(1.16,0.50,0.07),dark)
-            for i in range(5):
-                _box(root,"VentBlade",Vector3(x,height-0.80+float(i)*0.09,front+0.055),Vector3(1.02,0.045,0.09),steel,false,Vector3(0.30,0,0))
-    elif purpose=="VillageUtilityStation":
-        _box(root,"RaisedMasonryPlinth",Vector3(0,0.16,-half.y+0.08),Vector3(half.x*2.0,0.32,0.08),concrete)
-        for x in [-1.92,1.92]:
-            _box(root,"WeatherproofVentFrame",Vector3(x,1.9,front),Vector3(0.88,0.72,0.07),steel)
-            for i in range(7):
-                _box(root,"VentLouvre",Vector3(x,1.62+float(i)*0.09,front+0.05),Vector3(0.75,0.052,0.08),dark,false,Vector3(0.30,0,0))
-    else:
-        for side in [-1.0,1.0]:
-            for i in range(7):
-                var z := -half.y+0.25+float(i)*(2.0*half.y-0.5)/6.0
-                _box(root,"SideWallBatten",Vector3(float(side)*(half.x+0.02),height*0.5,z),Vector3(0.065,height,0.07),dark)
 
 # Commercial dressing: compact, purposeful objects, anchored to shelves,
 # counters, or grade-sampled exterior pads. No searchable loot is simulated yet.

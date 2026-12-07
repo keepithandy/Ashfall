@@ -1,14 +1,14 @@
 # Production Asset Overhaul
 
-Current work is wrapped for **v0.3.0-playtest.1** at the owner's request. Three validated checkpoints cover surfaces, foliage, residential finishes/joinery and the current vehicle refit. The full overhaul remains unfinished. The monster, mission, inventory, persistence, interaction IDs, movement and existing collision geometry are preserved.
+The current build uses the **v0.3.0-playtest.1** intro and launcher. The public-building refit follows the Blue Sill hillside pass and the earlier material, foliage, residential and vehicle checkpoints. The full overhaul remains active.
 
-## Latest checkpoint: versioned intro and vehicle playtest
+## Public building refit
 
-[Pass 03](PRODUCTION_ASSET_PASS_03.md) adds shaped tyres/treads, vented steel wheels, quieter vehicle paint, door seams and visible modeled cabins across the five enclosed vehicles. The versioned introduction presents the mission, controls and changes, then waits for **Enter Crossroads**. Vehicle silhouettes remain a playtest candidate and still need substantial art work. Downloaded external model candidates are excluded.
+Seven Crossroads locations now have fitted roofs, drainage and materials specific to their use. The Windows collision comparison matched all 203 shapes across the public-building scope. Godot passed normal startup, traversal, safehouse recovery and the continuous extraction route. Final comparison images are on hold. [Pass 04 report](PRODUCTION_ASSET_PASS_04.md) · [Validation summary](production-assets/pass-04/validation.json)
 
-The latest matched review covers 37 views in both night and neutral inspection lighting, before and after: 148 frames and fourteen comparison sheets, plus the rendered introduction. See [the review index](production-assets/pass-03/review-index.json), [Windows validation](production-assets/pass-03/validation.json) and [tested files](production-assets/pass-03/tested-files.json).
+The hillside pass graded South Road around Blue Sill and gives East Back Track a return view over the village. The same Crossroads scene and all twelve homes remain playable. [Hillside playtest](CROSSROADS_HILLSIDE_PLAYTEST.md)
 
-[Pass 02](PRODUCTION_ASSET_PASS_02.md) retains all twelve residential wall/roof/joinery refits, four corrected modular gable assemblies, 364 matched frames and sixteen comparison sheets. Both earlier archives below remain historical evidence. Public architecture, further vehicles/props, vegetation, terrain and lighting acceptance remain open for the full overhaul.
+Pass 03 refitted tyres, rims, paint and cabins across the parked vehicles and added the versioned welcome screen. Pass 02 covers all twelve residential shells and four corrected modular gables. [Playtest and vehicles](PRODUCTION_ASSET_PASS_03.md) · [Residential architecture](PRODUCTION_ASSET_PASS_02.md)
 
 ## Pass 01 baseline and review
 
@@ -25,16 +25,16 @@ The original full-resolution frames remain in ignored `receipts/overhaul/{before
 
 ## Audit and current state
 
-| Workstream | Baseline finding | Validated work through pass 02 | Remaining requirement |
+| Workstream | Baseline finding | Work through pass 04 | Remaining requirement |
 | --- | --- | --- | --- |
-| Architecture | Repeated heavily distressed wall finishes, thin eaves, simple porch assemblies, uniform house silhouettes | Twelve homes reviewed from fronts, sides, rears and above; cleaner wall finishes, ribbed roofs, bent flashings, open gutters and closed modular gables | Public buildings, further junction/fitting detail and household architectural identity |
+| Architecture | Repeated heavily distressed wall finishes, thin eaves, simple porch assemblies, uniform house silhouettes | Twelve residential refits and seven public shells with fitted glazing, roof panels, drainage and distinct finishes | Remaining house junctions, service shelters and final public-building art review |
 | Vegetation | Sparse crowns, angular foreground shrubs, smooth woodland floor, procedural striped bark | Curved leaves with restrained veins and wind; photographic bark with corrected outward winding; matching LOD scaffolds; cached crowns, close shrubs and woodland cover | Species-specific trunks and fuller pines, hedges, ferns and orchard review; further density and silhouette work |
-| Materials | Concrete used as asphalt; peeling paint across whole floors; flat green ground substitute | Seven new complete photographic sets / 28 maps; asphalt, floorboards, leafy ground, bark, plaster, intact metal and furniture timber; physical scales and explicit 3D mipmaps | True gravel, remaining props and public-building materials; more localized wear and mapping review |
+| Materials | Concrete used as asphalt; peeling paint across whole floors; flat green ground substitute | Twelve photographic sets and 48 maps, including public brick, stone, concrete-brick, siding and steel | True gravel, remaining prop finishes and localized wear |
 | Props | Flat-cylinder tyres, mottled vehicle camouflage, coarse silhouettes and simple small objects | Rounded tyre sidewalls, quieter lacquer variation, bevelled residential joinery, framed drawer fronts and curved pulls | Vehicle body/cabin refit, believable tread, sanitary/kitchen fixtures and household props |
 | Lighting | Strong flashlight shadow bands across rear walls and ceilings | Corrected flashlight bias with shadows retained; bedroom, furniture and cabinet views across twelve homes plus benchmark bathroom reviewed in both light modes | Other room angles, practical fixtures, contact shadows and grazing-angle review |
-| Terrain | Broad smooth green patches; orange approaches; no convincing flattened vegetation | Photographic low cover blended with soil, new woodland grass clusters and less orange route tint; height and collision retained | More convincing route/soil transitions, edge breakup, gravel and dense cover without obscuring routes |
+| Terrain | Broad smooth green patches; orange approaches; flat home approaches | Photographic groundcover and woodland grass; South Road shoulder, level Blue Sill bench and graded East Back Track return | Route and soil transitions beyond the Blue Sill loop, gravel and denser cover |
 | Interiors | Painted flaking timber as flooring; repetitive wall distress, sparse furnishings | Floorboards in eight original residences; original modular concrete retained; clean plaster, natural timber and painted trim across all twelve homes; 792 static furnishing draws merged | Full room-by-room bathroom, kitchen, textile and personal-prop pass; additional furnishings |
-| Preservation and validation | Prior README left current visual/Windows gates open | Fourteen local checks, 61 script parses, geometry contracts, ledger, persistence, monster, traversal, extraction, library, startup, sky and Windows imports exercised | Repeat affected checks for later passes; broader gameplay performance, unaided mission, audio, export and owner acceptance remain separate open gates |
+| Preservation and validation | Prior README left current visual/Windows gates open | Sixteen local gates, 63 script parses and exact public collision comparison alongside persistence, monster, traversal, extraction, startup and sky checks | Gameplay performance, unaided mission, audio, export and owner acceptance |
 
 The first material import used Godot's 2D defaults and produced ground shimmer. The committed imports explicitly generate mipmaps, use 3D compression and identify normal maps. The acquisition tool now handles the provider's map-label variants, verifies exact provider MD5 plus recorded SHA-256, and copies staged files into directories inheriting workspace permissions on Windows.
 
@@ -79,8 +79,8 @@ python tests/audit_environment.py
 
 ## Next production gates
 
-1. Refit public architecture and review remaining house junctions, entry assemblies, fittings and architectural variation. Pass 02 covers the residential wall/roof/joinery refit and matched front, rear, side and roof views.
+1. Review remaining house junctions, service shelters, fittings and household architectural variation.
 2. Replace the remaining visibly primitive vehicle, furniture, sanitary, kitchen and small-prop shapes; preserve collision envelopes and interaction IDs.
 3. Complete species/understory work, terrain transitions and interior dressing. Review light response at flashlight distance and at grazing angles.
 4. Reduce the existing very high draw-call count and measure representative streets, rooms and woodland during actual gameplay; keep performance costs visible.
-5. Capture each later pass, update these requirements and the README graphs, run affected Godot checks, and commit validated changes to main. Complete the overarching goal only after every named art workstream has its own strong implementation and visual evidence.
+5. Update these requirements and the README graphs, run affected Godot checks, and commit verified changes to main. Resume visual comparisons when requested.

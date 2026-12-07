@@ -224,20 +224,22 @@ Quiet households     2  ██       16.7%
 
 **Legend:** 🟢 Retained foundation; 🟡 Authored candidate or open gate; ⚪ Future work. These statuses describe evidence and scope, not estimated completion percentages. No FPS, release date or overall completion figure is asserted without measurements.
 
-### Production Asset Overhaul / playtest checkpoint 03
+### Production Asset Overhaul / public building checkpoint
 
-**Playtest handoff, December 6.** Three checkpoints cover photographic surfaces, foliage, residential architecture/joinery and the current parked-vehicle refit. The new intro waits for confirmation before entering the world. Vehicle silhouettes remain boxy; public architecture, props, vegetation and terrain transitions still need production work. See the [current audit](docs/PRODUCTION_ASSET_OVERHAUL.md), [residential report](docs/PRODUCTION_ASSET_PASS_02.md) and [playtest/vehicle report](docs/PRODUCTION_ASSET_PASS_03.md).
+**December 7.** The public building refit follows the Blue Sill hillside playtest. The **v0.3.0-playtest.1** intro and launcher remain the entry point. [Public building report](docs/PRODUCTION_ASSET_PASS_04.md) · [Current audit](docs/PRODUCTION_ASSET_OVERHAUL.md)
 
 | Evidence-backed scope | Current result |
 | :--- | :--- |
-| Photographic materials | 7 CC0 sets / 28 verified 2K maps; plaster, sheet metal, furniture timber, bark, groundcover, road and floors |
+| Photographic materials | 12 CC0 sets and 48 verified 2K maps, including five public-building materials |
 | Residential architecture | 12 homes: quieter plaster, ribbed roofs, bent flashings, open gutters and four corrected modular gable assemblies |
+| Public architecture | 7 buildings with distinct wall finishes, fitted openings and 13 primary roof planes |
+| Terrain | South Road shoulder, Blue Sill bench and downhill return along East Back Track |
 | Furniture and joinery | Beveled parts, framed drawer fronts, curved pulls and opaque painted trim; 792 static furnishing draws merged |
 | Vehicles | 6 parked vehicles / 24 shaped wheels; tread, vented rims, quieter paint and visible modeled cabins in all 5 enclosed vehicles |
 | Vegetation and lighting | Curved leaves, photographic bark with outward faces, matching LOD scaffolds, groundcover and corrected flashlight bias |
 | Intro | Version, mission, controls, recent changes, Enter Crossroads and Quit; confirmed world starts after entry |
-| Latest comparison coverage | 37 matched views × 2 lighting modes × before/after = 148 frames, plus intro capture |
-| Preservation | 33 other level scripts match the pass-03 baseline, including all monster/gameplay logic; vehicle collision boxes retained |
+| Comparison archive | 148 matched pass-03 frames plus the intro. Final public-building comparisons are on hold. |
+| Preservation | 203 public collision shapes and registered targets match the baseline. 32 other level scripts match the hillside checkpoint. |
 
 ![Playtest introduction](docs/production-assets/pass-03/00-intro.png)
 
@@ -247,13 +249,14 @@ Quiet households     2  ██       16.7%
 flowchart LR
     A["01: surfaces and foliage"] --> B["02: twelve residential refits"]
     B --> C["03: vehicle details and versioned intro"]
-    C --> D["Local Windows checks and matched captures"]
-    D --> E["v0.3.0-playtest.1: owner playtest"]
-    E --> F["Remaining art and gameplay-performance acceptance"]
+    C --> D["Blue Sill hillside loop"]
+    D --> E["04: seven public buildings"]
+    E --> F["Local Windows checks"]
+    F --> G["Remaining art and gameplay-performance acceptance"]
     classDef verified fill:#35493c,color:#fff,stroke:#859b76;
     classDef open fill:#8b6c3d,color:#fff,stroke:#d4ad69;
-    class A,B,C,D verified;
-    class E,F open;
+    class A,B,C,D,E,F verified;
+    class G open;
 ```
 
 ### Measured art-render cost / same Windows machine
@@ -281,7 +284,7 @@ Arrival draw calls fall **7.8%**, while submitted primitives rise **3.9%** with 
 
 ### Latest local Windows evidence
 
-Fourteen recorded checks passed: static audit, both material packs, 62 script parses, headless and graphical imports, 39-scene library, rendered intro/startup, sky, geometry, ledger (1,732 assertions), persistent condition (103), monster (54), and full physics/traversal/extraction. Geometry checks cover 20,484 triangles, winding, bounds, mixed topology and moving drawer parents; the level test retains exact vehicle collision dimensions. Startup sampled 91/96 lit points with 0.29044 luminance range; the continuous automated extraction route covered 504 m. The intro/startup/import checks were rerun after adding the version. [Receipts and limitations](docs/production-assets/pass-03/validation.json) · [Tested source/tool hashes](docs/production-assets/pass-03/tested-files.json).
+Sixteen gates passed for the public building checkpoint. They cover 63 script parses, all three material packs, imports, 39 reusable scenes, intro and startup, sky, geometry, ledger (1,732 assertions), persistent condition (103), monster (54), the public collision comparison and Crossroads physics. The player-controller check covered all twelve residences and four public-interior round trips. The continuous extraction route covered 504 m. Startup sampled 92 of 96 lit points. [Validation summary](docs/production-assets/pass-04/validation.json) · [Tested source hashes](docs/production-assets/pass-04/tested-files.json)
 
 The optional audio recordings are absent in this run; listening acceptance, a continuous unaided mission, standalone export, full art acceptance and a new CI result remain open. Earlier CI revision [637f536](https://github.com/keepithandy/Ashfall/commit/637f536e7372359e8b92542b773df7776fb61c2f), [run 47603269869](https://github.com/keepithandy/Ashfall/actions/runs/47603269869), failed graphical editor import on Linux despite its other passing checks. The Windows result does not rewrite that historical result.
 
@@ -289,6 +292,7 @@ The optional audio recordings are absent in this run; listening acceptance, a co
 
 | Date | Change | Reference |
 | :--- | :--- | :--- |
+| Dec 7, 2026 | Seven public-building refits, collision comparison and Windows gameplay checks | [Public building report](docs/PRODUCTION_ASSET_PASS_04.md) |
 | Dec 6, 2026 | South Road hillside, Blue Sill bench and downhill return on East Back Track | [Hillside playtest and comparisons](docs/CROSSROADS_HILLSIDE_PLAYTEST.md) |
 | Dec 6, 2026 | v0.3.0-playtest.1: versioned intro, vehicle refit and owner playtest handoff | [Pass 03 notes](docs/PRODUCTION_ASSET_PASS_03.md) |
 | Dec 6, 2026 | Twelve residential refits, joinery geometry and 364 matched render captures | [Pass 02 report](docs/PRODUCTION_ASSET_PASS_02.md) |

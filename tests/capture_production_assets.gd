@@ -4,6 +4,7 @@ extends SceneTree
 ## inspection lighting (explicitly labelled, never used by the shipped level).
 const LEVEL = preload("res://scenes/levels/crossroads.tscn")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
+const DESTINATIONS = preload("res://scripts/levels/crossroads_destinations.gd")
 var land = PROFILE.new()
 var records: Array[Dictionary] = []
 var output: String
@@ -75,6 +76,24 @@ func _vehicle_views() -> void:
         var overhead_camera := Vector3(0,4.9,-5.8) if kind=="tractor" else Vector3(3.8,3.6,4.9)
         await _shot("vehicleoverhead-"+name,vehicle.to_global(overhead_camera),vehicle.to_global(Vector3(0,0.95,0)),true)
 
+func _public_views(day: bool) -> void:
+    var locations: Dictionary = {}
+    for site in DESTINATIONS.SITES:
+        locations[site["name"]] = level.get_node("VillageDestinations/"+site["name"])
+    locations["VillageCommunityHall"] = level.get_node("EverydayWorld/VillageCommunityHall")
+    locations["SouthRoadSafehouse"] = level.get_node("FieldExpedition/ExpeditionProps/SouthRoadSafehouse")
+    for label in locations:
+        var building := locations[label] as Node3D
+        var half: Vector2 = building.get_meta("interior_size")*0.5
+        var front := Vector2(-half.x*0.68,half.y+5.6)
+        var front_world := building.to_global(Vector3(front.x,0,front.y))
+        await _shot("public-front-"+label,_ground(front_world.x,front_world.z),building.to_global(Vector3(0,1.85,half.y)),not day)
+        var rear := building.to_global(Vector3(half.x+4.6,0,-half.y-3.8))
+        await _shot("public-rear-"+label,_ground(rear.x,rear.z),building.to_global(Vector3(half.x*0.3,1.65,-half.y*0.68)),not day)
+        await _shot("public-roof-"+label,building.to_global(Vector3(half.x+4.6,8.6,half.y+5.2)),building.to_global(Vector3(0,2.45,0)),false)
+        await _shot("public-room-"+label,building.to_global(Vector3(-half.x*0.27,1.66,half.y-0.64)),building.to_global(Vector3(half.x*0.13,1.05,-half.y*0.61)),not day)
+        await _shot("public-entry-"+label,building.to_global(Vector3(half.x*0.41,1.66,half.y+2.6)),building.to_global(Vector3(0,1.95,half.y)),not day)
+
 func _save_manifest(day: bool,torch: SpotLight3D) -> void:
     var file := FileAccess.open(output.path_join("capture-manifest.json"),FileAccess.WRITE)
     file.store_string(JSON.stringify({"engine":Engine.get_version_info().string,"renderer":RenderingServer.get_current_rendering_method(),"inspection_day":day,"sun_shadows_disabled":OS.get_environment("ASHFALL_REVIEW_NO_SUN_SHADOWS")=="1","torch_shadows_disabled":OS.get_environment("ASHFALL_REVIEW_NO_TORCH_SHADOWS")=="1","torch_bias":torch.shadow_bias,"torch_normal_bias":torch.shadow_normal_bias,"revision":OS.get_environment("ASHFALL_REVIEW_REVISION"),"resolution":[root.size.x,root.size.y],"art_frame_sample":measurements,"views":records},"  "))
@@ -118,6 +137,9 @@ func _run() -> void:
     camera.add_child(torch)
     var day := OS.get_environment("ASHFALL_REVIEW_DAY")=="1"
     var architecture := OS.get_environment("ASHFALL_REVIEW_ARCHITECTURE")=="1"
+    var public_places := OS.get_environment("ASHFALL_REVIEW_PUBLIC")=="1"
+    if public_places:
+        level.get_node("VisibleSky").get_active_material(0).set_shader_parameter("cloud_speed",0.0)
     if OS.get_environment("ASHFALL_REVIEW_NO_SUN_SHADOWS")=="1":
         level.get_node("OvercastDaylight").shadow_enabled = false
     if day:
@@ -132,6 +154,10 @@ func _run() -> void:
     await _shot("01-arrival",_ground(-2.4,174),_ground(-7,128,2))
     if OS.get_environment("ASHFALL_REVIEW_MEASURE")=="1":
         await _measure()
+    if public_places:
+        await _public_views(day)
+        _save_manifest(day,torch)
+        return
     if OS.get_environment("ASHFALL_REVIEW_VEHICLES")=="1":
         await _vehicle_views()
         _save_manifest(day,torch)

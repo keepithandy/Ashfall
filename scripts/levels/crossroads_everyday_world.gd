@@ -2,6 +2,7 @@
 extends Node3D
 ## Recently abandoned everyday rural life. Low foliage is decorative.
 ## Sheds use real solid walls and an open entrance; preserve existing routes.
+const PUBLIC_FINISH = preload("res://scripts/architecture/production_public_finish.gd")
 const SAFEHOUSE = preload("res://scripts/levels/crossroads_safehouse.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const TREES = preload("res://scripts/levels/crossroads_living_trees.gd")
@@ -96,6 +97,8 @@ func _box(root: Node3D,label: String,at: Vector3,size: Vector3,material: Materia
     if solid:
         var body := StaticBody3D.new()
         body.name = label+"Collision"
+        if label in PUBLIC_FINISH.WALL_PARTS:
+            body.set_meta("public_wall",label)
         body.position = at
         body.rotation = angle
         body.collision_layer = 1
@@ -503,20 +506,10 @@ func _public_places() -> void:
         for edge in [-1.0,1.0]:
             _box(hall,"WindowJamb",Vector3(x+float(edge)*1.06,1.60,2.88),Vector3(0.78,1.28,0.24),wall,true)
         _box(hall,"Glazing",Vector3(x,1.60,2.88),Vector3(1.34,1.28,0.045),window,true)
-        _box(hall,"Mullion",Vector3(x,1.60,3.012),Vector3(0.055,1.28,0.055),timber)
-        _box(hall,"WindowLedge",Vector3(x,0.98,3.03),Vector3(1.42,0.075,0.35),cement)
         _public_bench(hall,Vector3(s*2.72,0,-2.0),0)
     _box(hall,"EntranceLintel",Vector3(0,2.56,2.88),Vector3(2.22,0.68,0.24),wall,true)
-    _box(hall,"Ceiling",Vector3(0,2.88,0),Vector3(8,0.15,6),wall)
-    for side in [-1.0,1.0]:
-        var s := float(side)
-        _box(hall,"RoofSlope",Vector3(s*2.05,3.48,0),Vector3(4.45,0.14,6.55),roof,false,Vector3(0,0,-s*0.22))
-        _box(hall,"EaveTrim",Vector3(s*4.19,3.0,0),Vector3(0.14,0.17,6.55),timber)
-    _box(hall,"Ridge",Vector3(0,3.99,0),Vector3(0.30,0.13,6.58),roof)
-    # Close both gable ends under the pitched roof; the former open attic
-    # triangle exposed the roof underside and sky through the facade.
-    _gable(hall,2.91,wall)
-    _gable(hall,-2.91,wall)
+    _box(hall,"Ceiling",Vector3(0,2.88,0),Vector3(8,0.15,6),PUBLIC_FINISH.PLASTER)
+    PUBLIC_FINISH.new().install(hall,Vector2(8,6),2.9,0.98,2.22,2.22)
     _public_sign(hall,"COMMUNITY HALL",Vector3(0,2.56,3.05),0.0028)
     _box(hall,"MeetingTable",Vector3(0,0.79,-1.65),Vector3(1.6,0.10,0.72),timber,true)
     for x in [-0.64,0.64]:
@@ -653,18 +646,3 @@ func _entry_ramp(building: Node3D,edge: float,outer: float,half_width: float,mat
     shape.backface_collision = true
     hit.shape = shape
     body.add_child(hit)
-
-func _gable(hall: Node3D,z: float,material: Material) -> void:
-    var st := SurfaceTool.new()
-    st.begin(Mesh.PRIMITIVE_TRIANGLES)
-    var finish := material.duplicate() as StandardMaterial3D
-    finish.cull_mode = BaseMaterial3D.CULL_DISABLED
-    st.set_material(finish)
-    for p in [Vector3(-4.0,2.89,z),Vector3(4.0,2.89,z),Vector3(0,3.91,z)]:
-        st.set_normal(Vector3(0,0,signf(z)))
-        st.set_uv(Vector2(p.x,p.y))
-        st.add_vertex(p)
-    var visual := MeshInstance3D.new()
-    visual.name = "ClosedGable"
-    visual.mesh = st.commit()
-    hall.add_child(visual)

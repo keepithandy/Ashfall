@@ -2,10 +2,11 @@
 extends Node3D
 ## Visual-only surface stamp; central Crossroads terrain or a local flat surface.
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
+const DEBRIS = preload("res://scripts/environment/ashfall_property_debris.gd")
 const SHADER = preload("res://assets/shaders/ashfall_ground_detail.gdshader")
-@export_enum("Mud", "Tire impressions", "Shallow puddle", "Pavement cracks", "Leaf litter", "Moss", "Loose gravel", "Broken concrete") var preset: int = 0:
+@export_enum("Mud", "Tire impressions", "Shallow puddle", "Pavement cracks", "Leaf litter", "Moss", "Loose gravel", "Broken concrete", "Discarded bottles", "Rusted cans", "Scattered paper", "Broken bricks", "Damaged boards", "Mixed property debris") var preset: int = 0:
     set(value):
-        preset = clampi(value, 0, 7)
+        preset = clampi(value, 0, 13)
         _refresh()
 @export_range(0.5, 8.0, 0.25) var width: float = 3.0:
     set(value):
@@ -65,6 +66,8 @@ func _rebuild() -> void:
         mesh = _leaves()
     elif preset == 6 or preset == 7:
         mesh = _fragments()
+    elif preset >= 8:
+        mesh = DEBRIS.build(preset,width,depth,placement_seed,_point)
     else:
         mesh = _surface()
     if mesh == null:

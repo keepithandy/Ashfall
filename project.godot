@@ -27,6 +27,12 @@ window/size/window_width_override=1280
 window/size/window_height_override=720
 window/stretch/mode="canvas_items"
 
+[editor]
+
+; Serialize asset import to avoid suspected native editor import/teardown races.
+; Does not change runtime rendering, gameplay or the required import checks.
+import/use_multiple_threads=false
+
 [rendering]
 
 renderer/rendering_method="gl_compatibility"

@@ -86,6 +86,8 @@ func _check_patch(instance: Node, path: String) -> void:
     instance.set("low_detail", true)
     if _patch_transforms(instance, path) != before:
         failures.append("LOD changed placement: " + path)
+    if path.get_file() == "ashfall_grass_patch_meadow.tscn":
+        _check_terrain_patch(instance as Node3D, path)
 
 func _patch_transforms(instance: Node, path: String) -> Array[Transform3D]:
     var result: Array[Transform3D] = []
@@ -103,3 +105,23 @@ func _patch_transforms(instance: Node, path: String) -> Array[Transform3D]:
                 failures.append("Patch placement outside footprint: " + path)
             result.append(transform)
     return result
+
+func _check_terrain_patch(patch: Node3D, path: String) -> void:
+    var profile = preload("res://scripts/terrain/crossroads_profile.gd").new()
+    patch.position = Vector3(75.0, 0.0, 0.0)
+    patch.set("terrain_mode", 1)
+    var placements := _patch_transforms(patch, path)
+    if placements.is_empty():
+        failures.append("Terrain meadow unexpectedly empty")
+    for transform in placements:
+        var at := patch.to_global(transform.origin)
+        if absf(at.y - float(profile.surface_height_at(at.x, at.z)) + 0.025) > 0.002:
+            failures.append("Grass does not match triangulated terrain")
+        if profile.is_thoroughfare(at.x, at.z, 0.65):
+            failures.append("Grass inside road exclusion")
+    patch.set("width", 1.0)
+    patch.set("depth", 1.0)
+    patch.position = Vector3(profile.main_road_x(0.0), 0.0, 0.0)
+    patch.set("placement_seed", 7)
+    if not _patch_transforms(patch, path).is_empty():
+        failures.append("Road exclusion failed for fully excluded patch")

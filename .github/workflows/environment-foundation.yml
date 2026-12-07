@@ -63,7 +63,7 @@ jobs:
           set -euo pipefail
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
           : > receipts/parse-check.log
-          for file in scripts/levels/*.gd scripts/architecture/production_geometry.gd scripts/architecture/production_house_finish.gd scripts/architecture/production_road_body.gd scripts/architecture/production_vehicle_geometry.gd scripts/environment/ashfall_grass_library.gd scripts/environment/ashfall_grass_prop.gd tests/smoke_production_geometry.gd tests/capture_production_assets.gd tests/profile_crossroads_walk.gd tests/smoke_startup.gd tests/smoke_crossroads_sky.gd tests/smoke_crossroads.gd tests/smoke_expedition_state.gd tests/smoke_crossroads_progress.gd tests/smoke_crossroads_threat.gd; do
+          for file in scripts/levels/*.gd scripts/architecture/production_geometry.gd scripts/architecture/production_house_finish.gd scripts/architecture/production_road_body.gd scripts/architecture/production_vehicle_geometry.gd scripts/environment/ashfall_grass_library.gd scripts/environment/ashfall_grass_prop.gd scripts/environment/crossroads_understory_geometry.gd tests/smoke_production_geometry.gd tests/capture_production_assets.gd tests/profile_crossroads_walk.gd tests/smoke_startup.gd tests/smoke_crossroads_sky.gd tests/smoke_crossroads.gd tests/smoke_expedition_state.gd tests/smoke_crossroads_progress.gd tests/smoke_crossroads_threat.gd; do
             echo "Checking $file" | tee -a receipts/parse-check.log
             "$GODOT" --headless --rendering-method gl_compatibility --path . --check-only --script "res://$file" 2>&1 | tee -a receipts/parse-check.log
             if grep -E 'SCRIPT ERROR:|ERROR:' receipts/parse-check.log; then exit 1; fi

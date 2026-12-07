@@ -2,6 +2,10 @@
 
 The current build uses the **v0.3.0-playtest.1** intro and launcher. The full overhaul remains active.
 
+## Woodland floor and understory
+
+Pass 09 refits the ferns and roadside sedges and adds leaf litter beneath the existing tree stands. Godot matched all 201 tree transforms and 64 plant placement groups. The ferns and sedges together use 64 mesh batches, down from 145. [Woodland report](PRODUCTION_ASSET_PASS_09.md)
+
 ## Parked vehicle bodies
 
 Pass 08 fits distinct body profiles to Crossroads' saloons, hatchbacks and van. It also refits the farm tractor and workshop flatbed. Godot matched all seven placements, 28 wheel centres and seven original collision shapes. The geometry, startup, hillside walk and extraction checks passed. [Vehicle report](PRODUCTION_ASSET_PASS_08.md)

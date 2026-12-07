@@ -8,10 +8,9 @@ const EVERYDAY = preload("res://scripts/levels/crossroads_everyday_world.gd")
 const VEHICLES = preload("res://scripts/levels/crossroads_vehicles.gd")
 const LIVING_TREES = preload("res://scripts/levels/crossroads_living_trees.gd")
 const STYLE = preload("res://scripts/levels/crossroads_vegetation_style.gd")
-const FERN = preload("res://scenes/nature/fern_clump.tscn")
+const UNDERSTORY = preload("res://scripts/environment/crossroads_understory_geometry.gd")
 const MUSHROOMS = preload("res://scenes/nature/extra/mushroom_cluster.tscn")
 const STONE_SCATTER = preload("res://scenes/nature/extra/stone_scatter.tscn")
-const REEDS = preload("res://scenes/nature/reed_clump.tscn")
 const DESTINATIONS = preload("res://scripts/levels/crossroads_destinations.gd")
 const SERVICES = preload("res://scripts/levels/crossroads_village_services.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
@@ -449,7 +448,7 @@ func _understory() -> void:
     add_child(root)
     var random := RandomNumberGenerator.new()
     random.seed = 841532
-    var props := {"Fern":FERN,"Mushroom":MUSHROOMS,"Reed":REEDS,"Stone":STONE_SCATTER}
+    var props := {"Mushroom":MUSHROOMS,"Stone":STONE_SCATTER}
     var cell_placements: Dictionary = {}
     # Choose habitat patches then scatter neighbors within each patch. Ferns
     # and fungi favor woodland edges; low herbs and grasses favor verges.
@@ -496,9 +495,18 @@ func _understory() -> void:
     for key in cell_placements:
         var kind := str(key).get_slice("|",0)
         var transforms: Array[Transform3D] = cell_placements[key]
-        if kind=="Herb":
-            _batch(root,"Herb_"+str(key).replace("|","_"),herbs,transforms,66.0)
-            understory_batches += 1
+        var label := str(key).replace("|","_")
+        var variant := posmod(str(key).hash(),2)
+        match kind:
+            "Herb":
+                _batch(root,"Herb_"+label,herbs,transforms,66.0)
+            "Fern":
+                _batch(root,label+"_0",UNDERSTORY.fern(variant),transforms,74.0)
+            "Reed":
+                _batch(root,label+"_0",UNDERSTORY.sedge(variant),transforms,74.0)
+            _:
+                continue
+        understory_batches += 1
     for kind in props:
         var packed: PackedScene = props[kind]
         var sample := packed.instantiate() as Node3D

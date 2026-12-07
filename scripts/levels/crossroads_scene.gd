@@ -5,6 +5,7 @@ const GRASS_LIBRARY = preload("res://scripts/environment/ashfall_grass_library.g
 const EVERYDAY = preload("res://scripts/levels/crossroads_everyday_world.gd")
 const VEHICLES = preload("res://scripts/levels/crossroads_vehicles.gd")
 const LIVING_TREES = preload("res://scripts/levels/crossroads_living_trees.gd")
+const UNDERSTORY = preload("res://scripts/environment/crossroads_understory_geometry.gd")
 const VEGETATION_STYLE = preload("res://scripts/levels/crossroads_vegetation_style.gd")
 const DESTINATIONS = preload("res://scripts/levels/crossroads_destinations.gd")
 const SERVICES = preload("res://scripts/levels/crossroads_village_services.gd")
@@ -15,9 +16,9 @@ const ROAD_NORMAL = preload("res://assets/materials/concrete_floor_worn_001/norm
 const PINE = preload("res://scenes/nature/forest_pine.tscn")
 const BARE = preload("res://scenes/nature/bare_tree.tscn")
 const BATCH_SOURCES := {
-    "Grass": preload("res://scenes/nature/extra/dry_grass_tuft.tscn"),
-    "Shrub": preload("res://scenes/nature/low_shrub.tscn"),
-    "Fern": preload("res://scenes/nature/fern_clump.tscn"),
+    "Grass": null,
+    "Shrub": null,
+    "Fern": null,
     "Bramble": preload("res://scenes/nature/dry_bramble.tscn"),
     "Stones": preload("res://scenes/nature/extra/stone_scatter.tscn")
 }
@@ -292,6 +293,7 @@ func _build_nature() -> void:
         trees.add_child(tree)
         LIVING_TREES.ground_roots(tree,land)
         trees_placed += 1
+    _woodland_floor(trees)
     for i in range(2100):
         var x := rng.randf_range(-132.0, 132.0)
         var z := rng.randf_range(-202.0, 202.0)
@@ -342,21 +344,46 @@ func _build_nature() -> void:
             vegetation_placed += 1
     _create_batches()
 
+func _woodland_floor(trees: Node3D) -> void:
+    var span := Vector2(PROFILE.WIDTH,PROFILE.DEPTH)
+    var origin := Vector2(global_position.x,global_position.z)-span*0.5
+    var map := Image.create_empty(roundi(span.x),roundi(span.y),false,Image.FORMAT_R8)
+    for node in trees.get_children():
+        var tree := node as Node3D
+        var crown := tree.get_node_or_null("LivingCrown") as MeshInstance3D
+        if crown==null:
+            continue
+        var bounds := crown.mesh.get_aabb()
+        var center := Vector2(tree.global_position.x,tree.global_position.z)-origin
+        var radius := Vector2(bounds.size.x,bounds.size.z)*tree.scale.x*0.64
+        var extent := maxf(radius.x,radius.y)*1.11
+        for row in range(maxi(0,floori(center.y-extent)),mini(map.get_height(),ceili(center.y+extent))):
+            for col in range(maxi(0,floori(center.x-extent)),mini(map.get_width(),ceili(center.x+extent))):
+                var offset := (Vector2(col+0.5,row+0.5)-center).rotated(tree.rotation.y)/radius
+                var edge := 0.10*sin(offset.x*8.0+offset.y*5.0)
+                var amount := 1.0-smoothstep(0.30,1.08,offset.length()+edge)
+                if amount>map.get_pixel(col,row).r:
+                    map.set_pixel(col,row,Color(amount,0,0))
+    var terrain := $Terrain/WalkableTerrainVisual as MeshInstance3D
+    var surface := terrain.get_active_material(0) as ShaderMaterial
+    surface.set_shader_parameter("woodland_map_rect",Vector4(origin.x,origin.y,span.x,span.y))
+    surface.set_shader_parameter("woodland_mask",ImageTexture.create_from_image(map))
+
 func _create_batches() -> void:
     var parent := Node3D.new()
     parent.name = "VegetationBatches"
     $LocalNature.add_child(parent)
     var alternate_shrub := LIVING_TREES.crown("shrub",false,false,1)
+    var alternate_fern := UNDERSTORY.fern(1)
     var distant_grass := GRASS_LIBRARY.build(1,true)
+    var shared := {"Grass":GRASS_LIBRARY.build(1),"Shrub":LIVING_TREES.crown("shrub"),"Fern":UNDERSTORY.fern()}
     for kind in BATCH_SOURCES.keys():
-        var sample := (BATCH_SOURCES[kind] as PackedScene).instantiate() as Node3D
-        if kind in ["Shrub","Grass"]:
-            # Use the common grass asset and branch-connected foliage.
-            for child in sample.get_children():
-                child.free()
-            var bush := MeshInstance3D.new()
-            bush.mesh = LIVING_TREES.crown("shrub") if kind=="Shrub" else GRASS_LIBRARY.build(1)
-            sample.add_child(bush)
+        var prefab: PackedScene = BATCH_SOURCES[kind]
+        var sample := Node3D.new() if prefab==null else prefab.instantiate() as Node3D
+        if shared.has(kind):
+            var plant := MeshInstance3D.new()
+            plant.mesh = shared[kind]
+            sample.add_child(plant)
         var sources := sample.find_children("*", "MeshInstance3D", true, false)
         if sample is MeshInstance3D:
             sources.push_front(sample)
@@ -375,7 +402,12 @@ func _create_batches() -> void:
                     ancestor = ancestor.get_parent()
                 var mm := MultiMesh.new()
                 mm.transform_format = MultiMesh.TRANSFORM_3D
-                mm.mesh = alternate_shrub if kind=="Shrub" and posmod(str(key).hash(),2)==1 else source.mesh
+                mm.mesh = source.mesh
+                if posmod(str(key).hash(),2)==1:
+                    if kind=="Shrub":
+                        mm.mesh = alternate_shrub
+                    elif kind=="Fern":
+                        mm.mesh = alternate_fern
                 mm.instance_count = placements.size()
                 for j in range(placements.size()):
                     var placement: Transform3D = placements[j]

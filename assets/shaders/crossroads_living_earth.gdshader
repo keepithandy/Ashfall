@@ -15,6 +15,8 @@ uniform sampler2D grass_albedo : source_color, filter_linear_mipmap_anisotropic,
 uniform sampler2D grass_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D grass_roughness : filter_linear_mipmap, repeat_enable;
 uniform sampler2D grass_ao : filter_linear_mipmap, repeat_enable;
+uniform sampler2D woodland_mask : hint_default_black, filter_linear, repeat_disable;
+uniform vec4 woodland_map_rect = vec4(-180.0, -210.0, 360.0, 420.0);
 
 uniform vec3 dry_soil_tint : source_color = vec3(0.62, 0.59, 0.51);
 uniform vec3 roadside_mud_tint : source_color = vec3(0.50, 0.46, 0.39);
@@ -76,6 +78,10 @@ void fragment() {
     float speckle = ground_noise(ground * 0.82 + vec2(9.0, 21.0));
     float patch = clamp(broad * 0.68 + local * 0.32, 0.0, 1.0);
     float vegetation = smoothstep(0.12, 0.53, patch);
+    vec2 woodland_uv = (ground-woodland_map_rect.xy)/woodland_map_rect.zw;
+    float canopy = texture(woodland_mask, woodland_uv).r;
+    float litter = canopy * mix(0.72, 1.0, smoothstep(0.23, 0.75, local));
+    vegetation *= 1.0-litter*0.74;
     float roadside_axis = road_center(ground.y);
     float near_road = 1.0 - smoothstep(3.8, 8.5, abs(ground.x - roadside_axis));
     vegetation *= (1.0 - near_road * 0.68);
@@ -97,6 +103,7 @@ void fragment() {
     vec3 grass = mix(vec3(luminance),grass_photo,0.74)*vec3(0.86,0.87,0.80);
     grass *= mix(0.85,1.02,broad);
     vec3 soil = mix(forest * dry_soil_tint, dry_soil_tint*0.48, 0.24);
+    soil = mix(soil, forest * vec3(0.68, 0.59, 0.45), litter);
     vec3 earth = mix(soil,grass,vegetation);
     vec3 mud = mix(compacted * roadside_mud_tint,
                    forest * dry_soil_tint * 0.79, 0.48);
@@ -119,7 +126,7 @@ void fragment() {
                                 texture(concrete_roughness, grit_uv).r, gritty);
     ROUGHNESS = clamp(mix(ground_roughness,texture(grass_roughness,grass_uv).r,vegetation*(1.0-gritty)) *
                       (1.0 - damp * 0.25), 0.58, 1.0);
-    AO = mix(1.0,texture(grass_ao,grass_uv).r,vegetation*0.48);
+    AO = mix(1.0,texture(grass_ao,grass_uv).r,vegetation*0.48) * (1.0-litter*0.09);
     METALLIC = 0.0;
     SPECULAR = 0.10;
 }

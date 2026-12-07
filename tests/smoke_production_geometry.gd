@@ -5,6 +5,7 @@ const GEOMETRY = preload("res://scripts/architecture/production_geometry.gd")
 const TREES = preload("res://scripts/levels/crossroads_living_trees.gd")
 const VEHICLES = preload("res://scripts/architecture/production_vehicle_geometry.gd")
 const ROAD_BODY = preload("res://scripts/architecture/production_road_body.gd")
+const UNDERSTORY = preload("res://scripts/environment/crossroads_understory_geometry.gd")
 const FIXTURES = preload("res://scripts/architecture/production_household_fixtures.gd")
 var failures: Array[String] = []
 var triangles := 0
@@ -71,6 +72,14 @@ func _run() -> void:
             var tree := TREES.crown(kind,far)
             require(tree.get_surface_count()==2,"Missing separate bark and leaf surfaces")
             _winding(tree,1,kind+" bark "+str(far))
+    for variant in [0,1]:
+        var fern := UNDERSTORY.fern(variant)
+        var sedge := UNDERSTORY.sedge(variant)
+        _winding(fern,0,"wood fern "+str(variant))
+        _winding(sedge,0,"ditch sedge "+str(variant))
+        require(fern.get_aabb().position.y<0.0 and fern.get_aabb().end.y<0.57,"Fern root or frond height is uneven")
+        require(sedge.get_aabb().position.y<0.0 and sedge.get_aabb().end.y<1.32,"Sedge root or seed head exceeds its planting profile")
+        require(fern==UNDERSTORY.fern(variant) and sedge==UNDERSTORY.sedge(variant),"Understory geometry must be shared across batches")
     var drawer := Node3D.new()
     root.add_child(drawer)
     var material := StandardMaterial3D.new()

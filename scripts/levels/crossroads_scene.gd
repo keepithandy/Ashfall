@@ -1,6 +1,7 @@
 @tool
 extends Node3D
 ## Scene composition only: existing assets, terrain-matched routes and seeded vegetation.
+const GROUND_DRESSING = preload("res://scripts/levels/crossroads_ground_dressing.gd")
 const GRASS_LIBRARY = preload("res://scripts/environment/ashfall_grass_library.gd")
 const EVERYDAY = preload("res://scripts/levels/crossroads_everyday_world.gd")
 const VEHICLES = preload("res://scripts/levels/crossroads_vehicles.gd")
@@ -24,6 +25,7 @@ const BATCH_SOURCES := {
 }
 var land = PROFILE.new()
 var rng := RandomNumberGenerator.new()
+var er02_ground_stamps := 0
 var trees_placed := 0
 var living_pines := 0
 var living_broadleaf := 0
@@ -63,7 +65,9 @@ func _ready() -> void:
         _build_routes()
     if not $LocalNature.has_node("TreeStands"):
         _build_nature()
+    er02_ground_stamps = GROUND_DRESSING.build($LocalNature,land,_clear)
     if not Engine.is_editor_hint():
+        print("ASHFALL_ER02: ground stamps=",er02_ground_stamps)
         print("ASHFALL_STARTUP: routes and vegetation built in ",Time.get_ticks_msec()-start_ms," ms")
 
 func _ground_houses() -> void:

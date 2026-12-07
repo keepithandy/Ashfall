@@ -9,6 +9,7 @@ func _initialize() -> void:
 func _run() -> void:
     await _scan("res://scenes")
     _scan_resources("res://assets")
+    _check_ground_dressing()
     if checked != 40:
         failures.append("Expected 40 reusable scenes, got " + str(checked))
     print("Environment assets checked: ", checked)
@@ -117,3 +118,25 @@ func _check_ground_detail(detail: Node3D) -> void:
     detail.set("placement_seed",17)
     if detail.has_node("GroundDetailVisual"):
         failures.append("Out-of-bounds terrain detail was generated")
+
+func _check_ground_dressing() -> void:
+    var dressing = preload("res://scripts/levels/crossroads_ground_dressing.gd")
+    var profile = preload("res://scripts/terrain/crossroads_profile.gd").new()
+    var holder := Node3D.new()
+    root.add_child(holder)
+    var reject := func(_x: float,_z: float,_radius: float) -> bool: return false
+    if dressing.build(holder,profile,reject) != 0:
+        failures.append("ER-02 dressing ignored clearance callback")
+    var layer := holder.get_node("ER02GroundDressing")
+    holder.remove_child(layer)
+    layer.queue_free()
+    var accept := func(_x: float,_z: float,_radius: float) -> bool: return true
+    var count: int = dressing.build(holder,profile,accept)
+    if count != 20:
+        failures.append("ER-02 dressing pilot expected 20 candidates, got "+str(count))
+    if dressing.build(holder,profile,accept) != count:
+        failures.append("ER-02 dressing is not idempotent")
+    if not holder.find_children("*","CollisionObject3D",true,false).is_empty():
+        failures.append("ER-02 dressing added gameplay collision")
+    root.remove_child(holder)
+    holder.queue_free()

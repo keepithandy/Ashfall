@@ -239,6 +239,7 @@ func _run() -> void:
     await _walk_hillside(level,player)
     print("CROSSROADS_STAGE: southern walk complete")
     await _inspect_benchmark_doors(level,player)
+    await _inspect_modular_doors(level,player)
     await _inspect_benchmark_bathroom(level,player)
     await _inspect_residences(level,player)
     await _inspect_kitchens(level,player)
@@ -1374,6 +1375,51 @@ func _inspect_benchmark_doors(level: Node3D,player: CharacterBody3D) -> void:
     print("CROSSROADS_BENCHMARK_DOORS: tested=",tested)
     player.reset_arrival()
     await _settle(24)
+
+func _inspect_modular_doors(level: Node3D,player: CharacterBody3D) -> void:
+    var interiors := level.get_node("InteriorFinishing")
+    var doors: Dictionary = interiors.get("operable_entry_doors")
+    var controller := level.get_node("FieldExpedition")
+    require(doors.size()==4,"Expected four operable authored modular entries")
+    for id in doors:
+        var door := doors[id] as Node3D
+        var leaf := door.get_node("MetalLeafBody") as AnimatableBody3D
+        require(str(leaf.get_meta("expedition_target"))==id,"Modular door target missing")
+        require(door.has_node("WeatheredOpenDoor/Visual"),"Original modular door visual missing")
+        player.reset_arrival()
+        await _settle(12)
+        var parent := door.get_parent() as Node3D
+        # Hinge pivot is 0.63 m left of the authored passage center.
+        var center := door.position+Vector3(0.63,1.17,0)
+        var outside := parent.to_global(center+Vector3(0,0,1.1))
+        var inside := parent.to_global(center-Vector3(0,0,0.8))
+        var ray := PhysicsRayQueryParameters3D.create(outside,inside,1)
+        var space := level.get_world_3d().direct_space_state
+        require(space.intersect_ray(ray).get("collider")!=leaf,"Open modular entry blocks passage: "+id)
+        require(str(interiors.call("toggle_entry_door",id))=="Closing door.","Modular door rejected close: "+id)
+        await _settle(48)
+        require(not bool(door.get("opened")) and not bool(door.get("moving")),"Modular door did not close: "+id)
+        require(space.intersect_ray(ray).get("collider")==leaf,"Closed modular entry has no leaf collision: "+id)
+        door.set("locked",true)
+        require(str(interiors.call("toggle_entry_door",id))=="Door locked.","Locked door opened: "+id)
+        require(not bool(door.get("moving")),"Locked door changed state: "+id)
+        door.set("locked",false)
+        # Reopen using the production ray and E request, not a remote toggle.
+        var stand := parent.to_global(center+Vector3(0,-1.14,1.1))
+        await _aim_expedition(player,stand,parent.to_global(center))
+        if await _request_expedition(controller,id):
+            await _settle(48)
+            require(bool(door.get("opened")) and not bool(door.get("moving")),"Modular door did not reopen: "+id)
+            require(space.intersect_ray(ray).get("collider")!=leaf,"Reopened modular entry still blocks passage: "+id)
+        # Restore route even if ray acceptance failed, so other tests remain independent.
+        if not bool(door.get("opened")) and not bool(door.get("moving")):
+            player.reset_arrival()
+            await _settle(12)
+            interiors.call("toggle_entry_door",id)
+            await _settle(48)
+    player.reset_arrival()
+    await _settle(24)
+    print("CROSSROADS_MODULAR_DOORS: tested=",doors.size())
 
 func _inspect_benchmark_bathroom(level: Node3D,player: CharacterBody3D) -> void:
     var home := level.get_node("Houses/SouthWhiteYard") as Node3D

@@ -80,6 +80,11 @@ func _walls() -> void:
     if built!=null:
         for child in built.find_children("*","CollisionShape3D",true,false):
             var hit := child as CollisionShape3D
+            # An authored propped-open decorative leaf is not masonry.
+            # Never bake a moving/disabled door collider into static plaster.
+            var body := hit.get_parent() as CollisionObject3D
+            if hit.disabled or body==null or body.collision_layer==0 or body is AnimatableBody3D:
+                continue
             if hit.shape is BoxShape3D:
                 _wall_box(home.global_transform.affine_inverse()*hit.global_transform,(hit.shape as BoxShape3D).size)
     for child in home.find_children("*","MeshInstance3D",true,false):

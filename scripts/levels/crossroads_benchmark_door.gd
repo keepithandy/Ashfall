@@ -8,15 +8,27 @@ var start_angle := 0.0
 var opened := true
 var target_angle := 0.0
 var closed_angle := 0.0
+var open_angle := 0.0
+var locked := false
 var moving := false
 var leaf: CollisionObject3D
 var hit: CollisionShape3D
 
 func configure(side: float) -> void:
-    closed_angle = -side*PI*0.5
-    leaf = get_node("TimberLeafBody") as CollisionObject3D
-    hit = leaf.get_node("CollisionShape3D") as CollisionShape3D
-    leaf.set_meta("expedition_target","door_south_front" if side>0.0 else "door_south_rear")
+    var body := get_node("TimberLeafBody") as CollisionObject3D
+    var shape := body.get_node("CollisionShape3D") as CollisionShape3D
+    configure_leaf(body,shape,"door_south_front" if side>0.0 else "door_south_rear",0.0,-side*PI*0.5)
+
+## Shared hinge contract for already-authored door leaf geometry.
+func configure_leaf(body: CollisionObject3D, shape: CollisionShape3D, id: String, open_yaw: float, closed_yaw: float) -> void:
+    leaf = body
+    hit = shape
+    open_angle = open_yaw
+    closed_angle = closed_yaw
+    opened = true
+    rotation.y = open_angle
+    target_angle = open_angle
+    leaf.set_meta("expedition_target",id)
     set_physics_process(false)
 
 func _clear_at(angle: float) -> bool:
@@ -30,7 +42,9 @@ func _clear_at(angle: float) -> bool:
 func request_toggle() -> String:
     if moving:
         return "Door moving."
-    var goal := closed_angle if opened else 0.0
+    if locked and not opened:
+        return "Door locked."
+    var goal := closed_angle if opened else open_angle
     for i in range(13):
         if not _clear_at(lerpf(rotation.y,goal,float(i)/12.0)):
             return "Door blocked."
@@ -53,6 +67,6 @@ func _physics_process(delta: float) -> void:
     rotation.y = next
     if is_equal_approx(rotation.y,target_angle):
         rotation.y = target_angle
-        opened = is_zero_approx(target_angle)
+        opened = is_equal_approx(target_angle,open_angle)
         moving = false
         set_physics_process(false)

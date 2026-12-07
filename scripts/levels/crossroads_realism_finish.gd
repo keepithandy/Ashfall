@@ -215,6 +215,9 @@ func _wall_age(home: Node3D,root: Node3D) -> int:
             var hit := child as CollisionShape3D
             if hit==null or not hit.shape is BoxShape3D:
                 continue
+            var body := hit.get_parent() as CollisionObject3D
+            if hit.disabled or body==null or body.collision_layer==0 or body is AnimatableBody3D:
+                continue
             var size := (hit.shape as BoxShape3D).size
             if size.y<0.45 or minf(size.x,size.z)>0.55 or maxf(size.x,size.z)<0.55:
                 continue

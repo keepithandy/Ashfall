@@ -300,12 +300,12 @@ func _refresh_hud() -> void:
                 hint = "[E]  Extract with recovered records" if ledger.objective_carried() else "[E]  Review current assignment"
     elif focus=="safehouse_desk":
         hint = "[E]  Safehouse / trade / prepare" if ledger.phase!=STATE.Phase.ACTIVE else "Extract at the field board before trading"
-    elif focus.begins_with("door_south_"):
+    elif focus.begins_with("door_south_") or focus.begins_with("door_entry_"):
         var hinge := focus_body.get_parent() if is_instance_valid(focus_body) else null
         if hinge!=null and bool(hinge.get("moving")):
             hint = "Door moving"
         elif hinge!=null:
-            hint = "[E]  Close door" if bool(hinge.get("opened")) else "[E]  Open door"
+            hint = "[E]  Try locked door" if bool(hinge.get("locked")) and not bool(hinge.get("opened")) else ("[E]  Close door" if bool(hinge.get("opened")) else "[E]  Open door")
         else:
             hint = "[E]  Open / close door"
     elif focus.begins_with("drawer_cabinet_"):
@@ -452,11 +452,11 @@ func _interact(id: String) -> void:
             _notify("Extract at the field board before using the safehouse.")
         else:
             _open("safehouse")
-    elif id.begins_with("door_south_"):
-        var message := str(get_node("../InteriorFinishing").call("toggle_benchmark_door",id))
+    elif id.begins_with("door_south_") or id.begins_with("door_entry_"):
+        var message := str(get_node("../InteriorFinishing").call("toggle_entry_door",id))
         _notify(message)
         var at := focus_body.global_position if is_instance_valid(focus_body) else camera.global_position
-        if message=="Door blocked.":
+        if message in ["Door blocked.","Door locked."]:
             cues.play_at("blocked",at,-22.0)
         if message=="Opening door." or message=="Closing door.":
             cues.play_at("door",at,-20.0)

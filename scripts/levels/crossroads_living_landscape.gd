@@ -219,21 +219,21 @@ func _permanent_grass() -> void:
     random.seed = 310847
     var cells: Dictionary = {}
     var village_size := Vector2(PROFILE.WIDTH,PROFILE.DEPTH)
-    _plant_grass_cover(cells,Rect2(-village_size*0.5,village_size),2.6,false,random)
+    _plant_grass_cover(cells,Rect2(-village_size*0.5,village_size),2.25,false,random)
     for field in ["NorthernFields","SouthernFields","WesternFields","EasternFields"]:
         var axes: Array = land.field_axes(field)
         var xs: PackedFloat32Array = axes[0]
         var zs: PackedFloat32Array = axes[1]
         var start := Vector2(xs[0],zs[0])
         var finish := Vector2(xs[-1],zs[-1])
-        _plant_grass_cover(cells,Rect2(start,finish-start),9.0,true,random)
+        _plant_grass_cover(cells,Rect2(start,finish-start),8.0,true,random)
 
-    var short_grass := GRASS_LIBRARY.build(0,true)
+    var meadow_grass := GRASS_LIBRARY.build(1,true)
     var clumps := 0
     for key in cells:
         var cell: Vector2i = key
         var transforms: Array[Transform3D] = cells[cell]
-        var batch := _batch(root,"Grass_%d_%d" % [cell.x,cell.y],short_grass,transforms,72.0)
+        var batch := _batch(root,"Grass_%d_%d" % [cell.x,cell.y],meadow_grass,transforms,76.0)
         batch.visibility_range_end_margin = 8.0
         clumps += transforms.size()
     print("CROSSROADS_PERMANENT_GRASS: clumps=",clumps," batches=",cells.size())
@@ -256,8 +256,8 @@ func _plant_grass_cover(cells: Dictionary,area: Rect2,spacing: float,countryside
                 var empty: Array[Transform3D] = []
                 cells[key] = empty
             var transforms: Array[Transform3D] = cells[key]
-            var spread := random.randf_range(1.20,1.76)* (1.28 if countryside else 1.0)
-            var scale_vec := Vector3(spread,random.randf_range(0.68,1.08),spread)
+            var spread := random.randf_range(1.40,1.92) * (1.28 if countryside else 1.0)
+            var scale_vec := Vector3(spread,random.randf_range(0.67,1.02),spread)
             var basis := Basis(Vector3.UP,random.randf_range(0.0,TAU)).scaled(scale_vec)
             transforms.append(Transform3D(basis,_ground(at)-Vector3.UP*0.027))
 

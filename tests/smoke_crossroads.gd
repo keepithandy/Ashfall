@@ -888,6 +888,11 @@ func _check_living_landscape(level: Node3D) -> void:
         require(outer.get_active_material(0)==grass,"Countryside grass differs from the village ground: "+field)
     var cover := living.get_node("PermanentGrass") as Node3D
     require(cover.get_child_count()>400,"Grass cover does not reach the wider countryside")
+    var permanent_clumps := 0
+    for node in cover.get_children():
+        var batch := node as MultiMeshInstance3D
+        permanent_clumps += batch.multimesh.instance_count
+    require(permanent_clumps>=53000,"Permanent grass density fell below the playtest coverage")
     require(cover.find_children("*","CollisionShape3D",true,false).is_empty(),"Grass cover blocks traversal")
     print("CROSSROADS_NATURE_RECEIPT: pine=",pine," broadleaf=",broadleaf," dead=",bare," grass=",living.get("grass_placements")," understory=",living.get("understory_count"))
 

@@ -171,5 +171,7 @@ func _rebuild() -> void:
         batch.name = "Grass_" + str(BATCH_NAMES[kind])
         batch.multimesh = mm
         batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        batch.visibility_range_end = 65.0
+        batch.visibility_range_end_margin = 6.0
         add_child(batch)
         _batches.append(batch)

@@ -151,6 +151,10 @@ func _run() -> void:
         sun.light_color = Color(1.0,0.95,0.85)
         sun.light_energy = 0.95
         level.get_node("VisibleSky").get_active_material(0).set_shader_parameter("night_mode",false)
+    if OS.get_environment("ASHFALL_REVIEW_STAMPS")=="1":
+        await _stamp_views(day)
+        _save_manifest(day,torch)
+        return
     if OS.get_environment("ASHFALL_REVIEW_ER03")=="1":
         await _er03_views(day)
         _save_manifest(day,torch)
@@ -220,3 +224,15 @@ func _er03_views(day: bool) -> void:
             var board := boards.global_transform*boards.multimesh.get_instance_transform(0)
             var direction := board.basis.z.normalized()
             await _shot("er03-fence-"+label,board.origin+direction*2.4+Vector3.UP*0.65,board.origin,not day)
+
+func _stamp_views(day: bool) -> void:
+    # Sample actual placed stamps rather than arbitrary candidate positions.
+    for layer_name in ["ER01VegetationStamps","ER02GroundDressing"]:
+        var layer := level.get_node_or_null("LocalNature/"+layer_name)
+        if layer==null or layer.get_child_count()==0:
+            push_error("Missing production stamp layer "+layer_name)
+            continue
+        for stamp in layer.get_children():
+            var at: Vector3 = stamp.global_position
+            var view := _ground(at.x+2.8,at.z+2.5,1.65)
+            await _shot("stamp-"+layer_name+"-"+str(stamp.name),view,_ground(at.x,at.z,0.2),not day)

@@ -27,3 +27,5 @@ ER-02 follows with ground debris and surface deterioration.
 ## Renderer review receipts
 
 The dedicated ER-01 CI step runs before full startup acceptance and uploads 14 PNGs plus an `er01-review.json` receipt under `receipts/er01/`. It samples each preset under controlled night lighting and a camera-mounted flashlight, captures a hidden meadow baseline and reduced-detail meadow, and reviews a woodland stamp on actual Crossroads terrain. Each view records 20 frame intervals, median/p95, draw calls, primitives, batches and clump count. These are isolated software-renderer measurements, not PC gameplay benchmarks or proof of visual quality. The screenshots still require human visual inspection; the test checks successful capture and nonempty patches, not realism. The production scene remains unchanged.
+
+The integrated branch now adds a limited ten-candidate production placement pilot, with existing Crossroads clearance and ER-02 overlap rejection. See [integration notes](ASHFALL_ENVIRONMENT_REALISM_INTEGRATION.md). This supersedes the earlier no-map-placement boundary for that branch only; actual accepted count and appearance are unverified.

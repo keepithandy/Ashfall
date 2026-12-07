@@ -16,3 +16,9 @@ An earlier ER-02 library run reported a runtime typed-array assignment failure f
 The integrated candidate needs its own complete acceptance run; inspect screenshots and perform a target-PC walkthrough separately. Graphical import excludes only the exact previously observed Linux desktop appearance probe, preserving the original log and all unrelated failures. No merge to main until accepted. No monsters or gameplay rules are changed.
 
 ER-03 follow-up: fitted sill runoff now uses per-face mesh attributes; no additional wall draw calls. Geometry acceptance tests exercise projection and orientation. An opt-in real-level architectural capture mode is included. The screenshot inspection remains pending.
+
+## Production vegetation pilot
+
+Ten candidates now attempt actual Crossroads placement using the reusable ER-01 stamp scene with restrained density. Existing level clearance checks and overlap checks against ER-02 ground stamps reject unsuitable sites. Existing vegetation is unchanged; this is additive and limited, not a full replacement. The actual accepted count can be lower. Batches have a 65 m visibility cutoff with a 6 m margin; no new collision or changes to the layout RNG. The production smoke checks count, clearance, road exclusions, nonempty batches and range. Actual overlap with pre-existing vegetation remains a visual review item.
+
+The real-level asset review supports `ASHFALL_REVIEW_STAMPS=1` to inspect accepted vegetation and ground stamps at their actual coordinates. Use the existing capture script with `ASHFALL_SCREENSHOT_DIR` set; optional `ASHFALL_REVIEW_DAY=1` for inspection lighting. Real-level captures and target-PC performance remain pending.

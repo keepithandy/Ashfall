@@ -151,6 +151,8 @@ static func crown(kind: String,distant: bool=false,with_trunk: bool=false,varian
                 var a := start.lerp(end,0.27+float(j)*0.72/5.0)
                 var b := a+radial*0.17+tangent*(0.21 if j%2==0 else -0.21)+Vector3.UP*0.18
                 _spray(st,wood,random,a,b,24,0.13,false,distant)
+    st.index()
+    wood.index()
     var mesh := st.commit()
     wood.commit(mesh)
     crown_cache[cache_key] = mesh

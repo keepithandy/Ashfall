@@ -1,0 +1,84 @@
+{
+  "checkpoint": "pass-05",
+  "overhaul_status": "active",
+  "base_revision": "92f4f552e305b6812f602cf411e79edd22cb519f",
+  "engine": "4.7.2-stable (official)",
+  "renderer": "gl_compatibility",
+  "hardware": "Windows / NVIDIA GeForce RTX 4080 SUPER / driver 610.60",
+  "gates": {
+    "physics": {
+      "result": "pass",
+      "required_marker": "ASHFALL_CROSSROADS_PHYSICS: PASS"
+    },
+    "library": {
+      "result": "pass",
+      "required_marker": "Environment assets checked: 39"
+    },
+    "startup": {
+      "result": "pass",
+      "required_marker": "ASHFALL_STARTUP_FRAME: PASS"
+    },
+    "sky": {
+      "result": "pass",
+      "required_marker": "ASHFALL_SKY_PROBE: PASS"
+    },
+    "ledger": {
+      "result": "pass",
+      "required_marker": "1732/1732 passed"
+    },
+    "progress": {
+      "result": "pass",
+      "required_marker": "103/103 passed"
+    },
+    "threat": {
+      "result": "pass",
+      "required_marker": "54/54 passed"
+    },
+    "geometry": {
+      "result": "pass",
+      "coverage": "winding, bounds, mixed indexed topology, operable-parent transforms"
+    },
+    "headless-import": {
+      "result": "pass"
+    },
+    "parse": {
+      "result": "pass",
+      "scripts": 64
+    },
+    "audit_environment": {
+      "result": "pass",
+      "receipt": "PASS: 301 text resources checked; no missing literal paths or forbidden content."
+    },
+    "acquire_crossroads_materials": {
+      "result": "pass",
+      "receipt": "MATERIAL_CANDIDATES_VERIFIED: assets=4 maps=16"
+    },
+    "acquire_crossroads_materials_architecture": {
+      "result": "pass",
+      "receipt": "MATERIAL_CANDIDATES_VERIFIED: assets=3 maps=12"
+    },
+    "acquire_crossroads_materials_public": {
+      "result": "pass",
+      "receipt": "MATERIAL_CANDIDATES_VERIFIED: assets=5 maps=20"
+    },
+    "foliage_topology": {
+      "result": "pass",
+      "meshes": 22,
+      "vertices_before": 930726,
+      "vertices_after": 437959
+    },
+    "walking_profile": {
+      "result": "pass",
+      "routes": 3,
+      "runs_before": 3,
+      "runs_after": 3
+    }
+  },
+  "preserved_level_scripts": 34,
+  "limitations": [
+    "Three short controller walks per run with local starts; mission in preparation phase",
+    "Baseline runs precede refit runs",
+    "Final art comparisons are on hold",
+    "Full-mission timings and representative hardware testing remain open"
+  ]
+}

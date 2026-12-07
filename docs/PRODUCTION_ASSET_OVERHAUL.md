@@ -2,6 +2,10 @@
 
 The current build uses the **v0.3.0-playtest.1** intro and launcher. The public-building refit follows the Blue Sill hillside pass and the earlier material, foliage, residential and vehicle checkpoints. The full overhaul remains active.
 
+## Foliage geometry and walking timings
+
+Pass 05 shares grass meshes and reduces distant blade triangles. The 22 indexed source meshes use about 53% fewer stored vertices while retaining their triangle data. The store walk recorded an 11% lower median frame time on the test machine. South Road and woodland median changes were small. Startup, twelve home approaches, extraction and the monster checks passed. [Foliage report](PRODUCTION_ASSET_PASS_05.md)
+
 ## Public building refit
 
 Seven Crossroads locations now have fitted roofs, drainage and materials specific to their use. The Windows collision comparison matched all 203 shapes across the public-building scope. Godot passed normal startup, traversal, safehouse recovery and the continuous extraction route. Final comparison images are on hold. [Pass 04 report](PRODUCTION_ASSET_PASS_04.md) · [Validation summary](production-assets/pass-04/validation.json)
@@ -28,7 +32,7 @@ The original full-resolution frames remain in ignored `receipts/overhaul/{before
 | Workstream | Baseline finding | Work through pass 04 | Remaining requirement |
 | --- | --- | --- | --- |
 | Architecture | Repeated heavily distressed wall finishes, thin eaves, simple porch assemblies, uniform house silhouettes | Twelve residential refits and seven public shells with fitted glazing, roof panels, drainage and distinct finishes | Remaining house junctions, service shelters and final public-building art review |
-| Vegetation | Sparse crowns, angular foreground shrubs, smooth woodland floor, procedural striped bark | Curved leaves with restrained veins and wind; photographic bark with corrected outward winding; matching LOD scaffolds; cached crowns, close shrubs and woodland cover | Species-specific trunks and fuller pines, hedges, ferns and orchard review; further density and silhouette work |
+| Vegetation | Sparse crowns, angular foreground shrubs, smooth woodland floor, procedural striped bark | Curved leaves, photographic bark, woodland cover and quieter distant grass. Indexed crowns and shared grass mesh resources | Species-specific trunks and fuller pines, hedges, ferns and orchard review |
 | Materials | Concrete used as asphalt; peeling paint across whole floors; flat green ground substitute | Twelve photographic sets and 48 maps, including public brick, stone, concrete-brick, siding and steel | True gravel, remaining prop finishes and localized wear |
 | Props | Flat-cylinder tyres, mottled vehicle camouflage, coarse silhouettes and simple small objects | Rounded tyre sidewalls, quieter lacquer variation, bevelled residential joinery, framed drawer fronts and curved pulls | Vehicle body/cabin refit, believable tread, sanitary/kitchen fixtures and household props |
 | Lighting | Strong flashlight shadow bands across rear walls and ceilings | Corrected flashlight bias with shadows retained; bedroom, furniture and cabinet views across twelve homes plus benchmark bathroom reviewed in both light modes | Other room angles, practical fixtures, contact shadows and grazing-angle review |
@@ -82,5 +86,5 @@ python tests/audit_environment.py
 1. Review remaining house junctions, service shelters, fittings and household architectural variation.
 2. Replace the remaining visibly primitive vehicle, furniture, sanitary, kitchen and small-prop shapes; preserve collision envelopes and interaction IDs.
 3. Complete species/understory work, terrain transitions and interior dressing. Review light response at flashlight distance and at grazing angles.
-4. Reduce the existing very high draw-call count and measure representative streets, rooms and woodland during actual gameplay; keep performance costs visible.
+4. Reduce the high draw-call count on South Road and extend the walking measurements to full expeditions and other hardware.
 5. Update these requirements and the README graphs, run affected Godot checks, and commit verified changes to main. Resume visual comparisons when requested.

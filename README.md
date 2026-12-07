@@ -224,7 +224,7 @@ Quiet households     2  ██       16.7%
 
 **Legend:** 🟢 Retained foundation; 🟡 Authored candidate or open gate; ⚪ Future work. These statuses describe evidence and scope, not estimated completion percentages. No FPS, release date or overall completion figure is asserted without measurements.
 
-### Production Asset Overhaul / public building checkpoint
+### Production Asset Overhaul
 
 **December 7.** The public building refit follows the Blue Sill hillside playtest. The **v0.3.0-playtest.1** intro and launcher remain the entry point. [Public building report](docs/PRODUCTION_ASSET_PASS_04.md) · [Current audit](docs/PRODUCTION_ASSET_OVERHAUL.md)
 
@@ -251,13 +251,27 @@ flowchart LR
     B --> C["03: vehicle details and versioned intro"]
     C --> D["Blue Sill hillside loop"]
     D --> E["04: seven public buildings"]
-    E --> F["Local Windows checks"]
-    F --> G["Remaining art and gameplay-performance acceptance"]
+    E --> F["05: shared foliage geometry and walking timings"]
+    F --> G["Local Windows checks"]
+    G --> H["Remaining art and gameplay acceptance"]
     classDef verified fill:#35493c,color:#fff,stroke:#859b76;
     classDef open fill:#8b6c3d,color:#fff,stroke:#d4ad69;
-    class A,B,C,D,E,F verified;
-    class G open;
+    class A,B,C,D,E,F,G verified;
+    class H open;
 ```
+
+### Player-controller walking timings
+
+```mermaid
+xychart-beta
+    title "Pass 05: median of three run medians"
+    x-axis ["South Road", "General store", "West woodland"]
+    y-axis "Frame time (ms)" 0 --> 16
+    bar [14.051, 4.828, 9.266]
+    bar [13.925, 4.284, 9.168]
+```
+
+For each route, the first bar is the baseline and the second is the foliage refit. Three controller walks at 1280 × 720 on the same Windows test machine cover each route before and after. The general store median was 11% lower. Road and woodland changes were small. Full-expedition timings remain open. [Method and receipts](docs/PRODUCTION_ASSET_PASS_05.md)
 
 ### Measured art-render cost / same Windows machine
 
@@ -284,7 +298,7 @@ Arrival draw calls fall **7.8%**, while submitted primitives rise **3.9%** with 
 
 ### Latest local Windows evidence
 
-Sixteen gates passed for the public building checkpoint. They cover 63 script parses, all three material packs, imports, 39 reusable scenes, intro and startup, sky, geometry, ledger (1,732 assertions), persistent condition (103), monster (54), the public collision comparison and Crossroads physics. The player-controller check covered all twelve residences and four public-interior round trips. The continuous extraction route covered 504 m. Startup sampled 92 of 96 lit points. [Validation summary](docs/production-assets/pass-04/validation.json) · [Tested source hashes](docs/production-assets/pass-04/tested-files.json)
+Pass 05 passed 64 script parses, all three material packs, headless import, the 39-scene library, intro and startup, sky, geometry, ledger (1,732 assertions), persistent condition (103), monster (54) and Crossroads physics. The player-controller check covered all twelve residences, four public-interior round trips and a continuous 504 m extraction route. Pass 04 also records the public collision comparison and graphical editor import. [Foliage checks](docs/production-assets/pass-05/validation.json) · [Public building checks](docs/production-assets/pass-04/validation.json)
 
 The optional audio recordings are absent in this run; listening acceptance, a continuous unaided mission, standalone export, full art acceptance and a new CI result remain open. Earlier CI revision [637f536](https://github.com/keepithandy/Ashfall/commit/637f536e7372359e8b92542b773df7776fb61c2f), [run 47603269869](https://github.com/keepithandy/Ashfall/actions/runs/47603269869), failed graphical editor import on Linux despite its other passing checks. The Windows result does not rewrite that historical result.
 
@@ -292,6 +306,7 @@ The optional audio recordings are absent in this run; listening acceptance, a co
 
 | Date | Change | Reference |
 | :--- | :--- | :--- |
+| Dec 7, 2026 | Shared grass geometry, indexed crowns and three walking benchmarks | [Foliage report](docs/PRODUCTION_ASSET_PASS_05.md) |
 | Dec 7, 2026 | Seven public-building refits, collision comparison and Windows gameplay checks | [Public building report](docs/PRODUCTION_ASSET_PASS_04.md) |
 | Dec 6, 2026 | South Road hillside, Blue Sill bench and downhill return on East Back Track | [Hillside playtest and comparisons](docs/CROSSROADS_HILLSIDE_PLAYTEST.md) |
 | Dec 6, 2026 | v0.3.0-playtest.1: versioned intro, vehicle refit and owner playtest handoff | [Pass 03 notes](docs/PRODUCTION_ASSET_PASS_03.md) |

@@ -3,6 +3,7 @@ extends RefCounted
 ## shared by the entire placement layer. No scene-dependent state or collision.
 const NAMES := ["ShortVerge","Meadow","FenceEdge","SeedHead"]
 const MATERIAL = preload("res://assets/materials/crossroads/grass_blades.tres")
+static var grass_meshes: Dictionary = {}
 
 static func _triangle(st: SurfaceTool,points: Array,uvs: Array,tint: Color,n: Vector3) -> void:
     for i in range(3):
@@ -13,6 +14,9 @@ static func _triangle(st: SurfaceTool,points: Array,uvs: Array,tint: Color,n: Ve
 
 static func build(variant: int=1,far: bool=false) -> ArrayMesh:
     variant = clampi(variant,0,3)
+    var key := Vector2i(variant,int(far))
+    if grass_meshes.has(key):
+        return grass_meshes[key] as ArrayMesh
     var random := RandomNumberGenerator.new()
     random.seed = 870125+variant*13
     var st := SurfaceTool.new()
@@ -23,6 +27,9 @@ static func build(variant: int=1,far: bool=false) -> ArrayMesh:
     var extent := 0.37 if variant==0 else 0.32
     var count: int = counts[variant]/3 if far else counts[variant]
     var height_range: Vector2 = heights[variant]
+    # Both tiers share the tip and upper bend. Distant blades can skip the
+    # lower segment while retaining their planted position and distribution.
+    var segments := [2,3] if far else [1,2,3]
     for i in range(count):
         var angle := float(i)*2.399963+random.randf_range(-0.3,0.3)
         var outward := Vector3(cos(angle),0,sin(angle))
@@ -37,7 +44,7 @@ static func build(variant: int=1,far: bool=false) -> ArrayMesh:
             tint = Color(0.34,0.30,0.19)
         var previous: Array[Vector3] = [center-across*w*0.5,center+across*w*0.5]
         var prev_t := 0.0
-        for j in range(1,4):
+        for j in segments:
             var t := float(j)/3.0
             var point := center+Vector3.UP*h*t+outward*bend*t*t
             var half := w*0.5*(1.0-t*0.78)
@@ -59,4 +66,7 @@ static func build(variant: int=1,far: bool=false) -> ArrayMesh:
             for k in range(4):
                 var point := top-Vector3.UP*float(k)*0.016
                 _triangle(st,[point-across*0.011-Vector3.UP*0.015,point+Vector3.UP*0.016,point+across*0.011-Vector3.UP*0.015],[Vector2(0,0.8),Vector2(0.5,1),Vector2(1,0.8)],seed,Vector3.UP)
-    return st.commit()
+    st.index()
+    var mesh := st.commit()
+    grass_meshes[key] = mesh
+    return mesh

@@ -1131,9 +1131,11 @@ func _check_benchmark(level: Node3D) -> void:
     for variant in range(4):
         var near_mesh: ArrayMesh = grass_library.build(variant)
         var far_mesh: ArrayMesh = grass_library.build(variant,true)
-        var near_vertices := near_mesh.surface_get_array_len(0)
-        var far_vertices := far_mesh.surface_get_array_len(0)
-        require(near_vertices>far_vertices and far_vertices>120,"Grass detail tiers invalid")
+        var near_indices := near_mesh.surface_get_array_index_len(0)
+        var far_indices := far_mesh.surface_get_array_index_len(0)
+        var expected_far_triangles := [54,60,48,45]
+        require(near_indices>far_indices and far_indices==int(expected_far_triangles[variant])*3,"Grass detail topology invalid")
+        require(grass_library.build(variant)==near_mesh and grass_library.build(variant,true)==far_mesh,"Grass meshes must be shared across placements")
         require(near_mesh.get_aabb().size.y>0.07 and near_mesh.get_aabb().size.y<0.75,"Grass variant not metre-scale")
     var meadow := level.get_node("LivingLandscape/MeadowDetail")
     var distant_meadow := level.get_node("LivingLandscape/MeadowDistance")

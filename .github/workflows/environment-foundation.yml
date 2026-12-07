@@ -8,7 +8,9 @@ permissions:
   contents: read
 jobs:
   audit:
-    runs-on: ubuntu-latest
+    # Keep graphical acceptance on a stable LTS image rather than rolling
+    # ubuntu-latest (26.04 / Mesa 26.2.4 aborted editor shutdown and stalled startup).
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
       GODOT_SILENCE_ROOT_WARNING: "1"

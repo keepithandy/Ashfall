@@ -63,6 +63,26 @@ jobs:
             status=$?
             if [ "$status" -eq 134 ]; then
               LIBGL_ALWAYS_SOFTWARE=1 timeout 180s xvfb-run -a gdb -nx -batch -ex 'set pagination off' -ex 'set print thread-events off' -ex run -ex 'thread apply all bt' --args "$GODOT" --verbose --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --path . --editor --import 2>&1 | tee receipts/import-abort-backtrace.log || true
+              # Upstream godotengine/godot#122158: script documentation regeneration
+              # may race editor teardown. Test a fresh user cache and a normal GUI
+              # session with time to generate docs, without changing the failed gate.
+              (
+                set +e
+                export XDG_CACHE_HOME="$(mktemp -d)"
+                export XDG_CONFIG_HOME="$(mktemp -d)"
+                export XDG_DATA_HOME="$(mktemp -d)"
+                trap 'rm -rf "$XDG_CACHE_HOME" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME"' EXIT
+                echo "Project script doc cache before diagnostic:"
+                ls -l .godot/editor/editor_script_doc_cache.res
+                LIBGL_ALWAYS_SOFTWARE=1 timeout 120s xvfb-run -a "$GODOT" --verbose --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --path . --editor --import > receipts/import-fresh-user-cache.log 2>&1
+                echo "Fresh user cache import exit: $?"
+                ls -l .godot/editor/editor_script_doc_cache.res
+                LIBGL_ALWAYS_SOFTWARE=1 timeout 180s xvfb-run -a "$GODOT" --verbose --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --path . --editor --quit-after 1800 > receipts/import-doc-warmup.log 2>&1
+                echo "Normal graphical editor warmup exit: $?"
+                ls -l .godot/editor/editor_script_doc_cache.res
+                LIBGL_ALWAYS_SOFTWARE=1 timeout 120s xvfb-run -a "$GODOT" --verbose --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --path . --editor --import > receipts/import-after-doc-warmup.log 2>&1
+                echo "Post-warmup graphical import exit: $?"
+              ) > receipts/import-doc-cache-diagnostic.log 2>&1 || true
             fi
             exit "$status"
           fi

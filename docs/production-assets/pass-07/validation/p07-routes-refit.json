@@ -1,0 +1,297 @@
+{
+  "collisions": {
+    "Countryside/Farmland/EasternFields/CountryGroundCollision": {
+      "at": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]",
+      "both_sides": true,
+      "faces": 50400,
+      "sha": "b143f21a4988b38e67b629a4273ac35ed58a674bf1af45d02f40271627a2eae7"
+    },
+    "Countryside/Farmland/NorthernFields/CountryGroundCollision": {
+      "at": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]",
+      "both_sides": true,
+      "faces": 56160,
+      "sha": "e7e268ba881bd1a6109e3ea0543f8c834159d163fec26cb90f52dfcdd33deca1"
+    },
+    "Countryside/Farmland/SouthernFields/CountryGroundCollision": {
+      "at": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]",
+      "both_sides": true,
+      "faces": 56160,
+      "sha": "ee3d2b930474aff491e628e621bcbb218f172f0a75426dbc419d51a17e3ae44c"
+    },
+    "Countryside/Farmland/WesternFields/CountryGroundCollision": {
+      "at": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]",
+      "both_sides": true,
+      "faces": 50400,
+      "sha": "f41b40e3c80110d907ccc4e4ebed23559c007c42c3389b41e09cd00ed2520eb7"
+    },
+    "Roads/EastSidewalk": {
+      "at": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]",
+      "both_sides": false,
+      "faces": 19164,
+      "sha": "df331b61c3ef46124461ecf077cbcf58c4f5ceb8eaae531654a213fd1a62260c"
+    },
+    "Roads/WestSidewalk": {
+      "at": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]",
+      "both_sides": false,
+      "faces": 19164,
+      "sha": "5ee2e128e73bf0d7c7eb9f0616ad95bfa34ad78dfe8db40221a7e35121593112"
+    },
+    "Terrain/WalkableTerrainCollision": {
+      "at": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]",
+      "both_sides": true,
+      "faces": 226800,
+      "sha": "147131a42388e38190c32b09928bf8de4f6aaa96ceabae9c154ba9516241778c"
+    },
+    "VillageDestinations/AgriculturalDepot/EntranceRamp": {
+      "at": "[X: (-0.0, 0.0, 1.0), Y: (0.0, 1.0, 0.0), Z: (-1.0, 0.0, -0.0), O: (-66.0, 0.028838, 65.0)]",
+      "both_sides": true,
+      "faces": 6,
+      "sha": "6d81e3c5eb3294951849019e496d908c63932e759c7a8f99f62b927d76f8011e"
+    },
+    "VillageDestinations/FarmEquipmentShed/EntranceRamp": {
+      "at": "[X: (-0.0, 0.0, 1.0), Y: (0.0, 1.0, 0.0), Z: (-1.0, 0.0, -0.0), O: (-66.0, 0.219356, 92.0)]",
+      "both_sides": true,
+      "faces": 6,
+      "sha": "748b3fa4f5b0b1577fef6c2649c99803bd97f3555255a8421fd0f227d1eec7bb"
+    },
+    "VillageDestinations/MotorRepairWorkshop/EntranceRamp": {
+      "at": "[X: (-0.0, 0.0, 1.0), Y: (0.0, 1.0, 0.0), Z: (-1.0, 0.0, -0.0), O: (20.0, -0.321459, -20.0)]",
+      "both_sides": true,
+      "faces": 6,
+      "sha": "cf90c7f9cc9bc57f0a664f13653af2f39b5f8ae1913e17c4dec04ecf2c3278a1"
+    },
+    "VillageDestinations/VillageGeneralStore/EntranceRamp": {
+      "at": "[X: (-0.0, 0.0, 1.0), Y: (0.0, 1.0, 0.0), Z: (-1.0, 0.0, -0.0), O: (18.0, 1.411262, 95.0)]",
+      "both_sides": true,
+      "faces": 6,
+      "sha": "727371c0dc5b447b469a6179d6c8a7ccf125036ed89afaf398fb198ac9614acf"
+    },
+    "VillageDestinations/VillageUtilityStation/EntranceRamp": {
+      "at": "[X: (-0.0, 0.0, 1.0), Y: (0.0, 1.0, 0.0), Z: (-1.0, 0.0, -0.0), O: (18.0, -0.805497, -83.0)]",
+      "both_sides": true,
+      "faces": 6,
+      "sha": "8667b78531dae1e818ec40bfec2c958eeca5e5392edfdc2e7aaa8822db09b867"
+    }
+  },
+  "surfaces": {
+    "Roads/BlueSillTrackWalk": {
+      "at": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]",
+      "back_faces": 0,
+      "material": "res://assets/materials/routes/gravel_ground_01/albedo.jpg",
+      "mode": 2,
+      "triangle_sha": "57e9f6e9d0bf82134f54c5ae7efee02ba6ff2912a87ac24e174759f0efdf566c",
+      "triangles": 144
+    },
+    "Roads/BlueSillYardWalk": {
+      "at": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]",
+      "back_faces": 0,
+      "material": "res://assets/materials/routes/gravel_ground_01/albedo.jpg",
+      "mode": 2,
+      "triangle_sha": "ae1f82b4ab8b70c6b2f280d24f1167b79940a7a7d158fcb94c0330364e8ec2a1",
+      "triangles": 264
+    },
+    "Roads/EastBackTrack": {
+      "at": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]",
+      "back_faces": 4,
+      "material": "res://assets/materials/routes/gravel_ground_01/albedo.jpg",
+      "mode": 1,
+      "triangle_sha": "a907b1a9f56f2a8c1b83b8e0b8ffcafda908ea9ba745c668bd5cc618ddfe994a",
+      "triangles": 5144
+    },
+    "Roads/EastRoadShoulder": {
+      "at": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]",
+      "back_faces": 0,
+      "material": "res://assets/materials/routes/gravel_ground_01/albedo.jpg",
+      "mode": 3,
+      "triangle_sha": "e7c56202b6b82e0ed61b5e2bf4a8b9ee21ee5747f0c6f459d1695785dcf5187c",
+      "triangles": 6388
+    },
+    "Roads/EastSidewalk": {
+      "at": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]",
+      "back_faces": 6,
+      "material": "res://assets/materials/concrete_floor_worn_001/albedo.jpg",
+      "triangle_sha": "e94e493702e36cb63fba3cc39d006609b29c08d53bbf08e9c757b4502055bf6c",
+      "triangles": 6388
+    },
+    "Roads/EastSidewalkSlabJoints": {
+      "at": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]",
+      "back_faces": 0,
+      "material": "(0.19, 0.18, 0.16, 1.0)",
+      "triangle_sha": "3ba1fee2fe728f9d80adba05314ff6aa5760bdb5aa895350fed9d4288fb3bf51",
+      "triangles": 322
+    },
+    "Roads/HouseApproach00": {
+      "at": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]",
+      "back_faces": 0,
+      "material": "res://assets/materials/routes/gravel_ground_01/albedo.jpg",
+      "mode": 2,
+      "triangle_sha": "37994e6c98e06e516e0f71cb7b97a406944acbb15343c5f926d996fa6e414963",
+      "triangles": 112
+    },
+    "Roads/HouseApproach01": {
+      "at": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]",
+      "back_faces": 0,
+      "material": "res://assets/materials/routes/gravel_ground_01/albedo.jpg",
+      "mode": 2,
+      "triangle_sha": "735e7a92197dab0dce7430e00715aff35bcac01d3d7ac4192ff8094401ba532d",
+      "triangles": 168
+    },
+    "Roads/HouseApproach02": {
+      "at": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]",
+      "back_faces": 0,
+      "material": "res://assets/materials/routes/gravel_ground_01/albedo.jpg",
+      "mode": 2,
+      "triangle_sha": "c4a3f1d9ea11b1fa690139b73c89371bce7d1eab08f297c56bbb53666177b299",
+      "triangles": 188
+    },
+    "Roads/HouseApproach03": {
+      "at": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]",
+      "back_faces": 0,
+      "material": "res://assets/materials/routes/gravel_ground_01/albedo.jpg",
+      "mode": 2,
+      "triangle_sha": "b29736a75d089d3bc0fc7e8eb614600cbb0f65c0b9f086a7c2b291d399986b25",
+      "triangles": 88
+    },
+    "Roads/HouseApproach04": {
+      "at": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]",
+      "back_faces": 0,
+      "material": "res://assets/materials/routes/gravel_ground_01/albedo.jpg",
+      "mode": 2,
+      "triangle_sha": "111dbb84cba33954b35aa575c95d5a591801983ed194066cb53d5df57b582e32",
+      "triangles": 104
+    },
+    "Roads/HouseApproach05": {
+      "at": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]",
+      "back_faces": 0,
+      "material": "res://assets/materials/routes/gravel_ground_01/albedo.jpg",
+      "mode": 2,
+      "triangle_sha": "bf2c5457c5630de52829eb7cbed2b2d75babe223304fbda2a7e0292ce9f229f6",
+      "triangles": 88
+    },
+    "Roads/HouseApproach06": {
+      "at": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]",
+      "back_faces": 0,
+      "material": "res://assets/materials/routes/gravel_ground_01/albedo.jpg",
+      "mode": 2,
+      "triangle_sha": "511ace9e447cbb539f729a5c23c40244aba3688dbed1bcf75342b3113e9e7771",
+      "triangles": 100
+    },
+    "Roads/HouseApproach07": {
+      "at": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]",
+      "back_faces": 0,
+      "material": "res://assets/materials/routes/gravel_ground_01/albedo.jpg",
+      "mode": 2,
+      "triangle_sha": "b7284f758d35304ee8aa3cffb1d9be4dbdcaf902cb77a4b915c2aafbb1981e93",
+      "triangles": 88
+    },
+    "Roads/HouseApproach08": {
+      "at": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]",
+      "back_faces": 0,
+      "material": "res://assets/materials/routes/gravel_ground_01/albedo.jpg",
+      "mode": 2,
+      "triangle_sha": "aaae858e2ccf371b7ee7a62c6aecd968fe755980c8f4c9d62cfd506f2e585e20",
+      "triangles": 104
+    },
+    "Roads/HouseApproach09": {
+      "at": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]",
+      "back_faces": 0,
+      "material": "res://assets/materials/routes/gravel_ground_01/albedo.jpg",
+      "mode": 2,
+      "triangle_sha": "0bb65890494da1998d5e21cf91e4e3f352e051972e2c096b08f81e7a55638d16",
+      "triangles": 88
+    },
+    "Roads/HouseApproach10": {
+      "at": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]",
+      "back_faces": 0,
+      "material": "res://assets/materials/routes/gravel_ground_01/albedo.jpg",
+      "mode": 2,
+      "triangle_sha": "e4c49d7c281bdc058e042e41b2766cb522d7392b36944874595ca76711e177fb",
+      "triangles": 96
+    },
+    "Roads/HouseApproach11": {
+      "at": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]",
+      "back_faces": 0,
+      "material": "res://assets/materials/routes/gravel_ground_01/albedo.jpg",
+      "mode": 2,
+      "triangle_sha": "80c5d85803c076d51e772f2aea3b5235b2a5c08ebd44efd6260ea19e2f90528a",
+      "triangles": 112
+    },
+    "Roads/VillageRoad": {
+      "at": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]",
+      "back_faces": 0,
+      "material": "res://assets/materials/production/clean_asphalt/albedo.jpg",
+      "triangle_sha": "2761c766f2ec8c9edb8ec8a4c338baa99c0e005823883256bd5ab3f6f795d76b",
+      "triangles": 22358
+    },
+    "Roads/WestBackTrack": {
+      "at": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]",
+      "back_faces": 6,
+      "material": "res://assets/materials/routes/gravel_ground_01/albedo.jpg",
+      "mode": 1,
+      "triangle_sha": "c6c1f461c77406009ef9e34a459202d3082ecbde4a3d1b6b8ea8dc6632446fbd",
+      "triangles": 5336
+    },
+    "Roads/WestRoadShoulder": {
+      "at": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]",
+      "back_faces": 0,
+      "material": "res://assets/materials/routes/gravel_ground_01/albedo.jpg",
+      "mode": 3,
+      "triangle_sha": "c746c0b75e58715e030ea95983ab0d989100f55e8dfad3bb5676f6e7db89cd97",
+      "triangles": 6388
+    },
+    "Roads/WestSidewalk": {
+      "at": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]",
+      "back_faces": 4,
+      "material": "res://assets/materials/concrete_floor_worn_001/albedo.jpg",
+      "triangle_sha": "5857ee99aa91570a6d28e76fe501696e06ecaa8ba255d047af5810eb66a0b3f5",
+      "triangles": 6388
+    },
+    "Roads/WestSidewalkSlabJoints": {
+      "at": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]",
+      "back_faces": 0,
+      "material": "(0.19, 0.18, 0.16, 1.0)",
+      "triangle_sha": "d7702d242030224bd73d95e42ddf12ac108d28f0fa2111f70ade6d1fbf87bdc5",
+      "triangles": 322
+    },
+    "VillageDestinations/AgriculturalDepot/RoadsideGravelApproach": {
+      "at": "[X: (-0.0, 0.0, 1.0), Y: (0.0, 1.0, 0.0), Z: (-1.0, 0.0, -0.0), O: (-66.0, 0.028838, 65.0)]",
+      "back_faces": 32,
+      "material": "res://assets/materials/routes/gravel_floor_02/albedo.jpg",
+      "mode": 4,
+      "triangle_sha": "2e9cf848f62bd9f3868e9260c58c620a52ae1c3f7fc9ca1da0f48b7cf9602b35",
+      "triangles": 32
+    },
+    "VillageDestinations/FarmEquipmentShed/RoadsideGravelApproach": {
+      "at": "[X: (-0.0, 0.0, 1.0), Y: (0.0, 1.0, 0.0), Z: (-1.0, 0.0, -0.0), O: (-66.0, 0.219356, 92.0)]",
+      "back_faces": 36,
+      "material": "res://assets/materials/routes/gravel_floor_02/albedo.jpg",
+      "mode": 4,
+      "triangle_sha": "04c372641b1eb9dfdbe674e1f52a87b7b429ad898901286a30eeb8146199b899",
+      "triangles": 36
+    },
+    "VillageDestinations/MotorRepairWorkshop/RoadsideGravelApproach": {
+      "at": "[X: (-0.0, 0.0, 1.0), Y: (0.0, 1.0, 0.0), Z: (-1.0, 0.0, -0.0), O: (20.0, -0.321459, -20.0)]",
+      "back_faces": 14,
+      "material": "res://assets/materials/routes/gravel_floor_02/albedo.jpg",
+      "mode": 4,
+      "triangle_sha": "13f07f55df01d5ab755fc64ecb773536b75af90fed2f71a3f7bc69ade12c3e5e",
+      "triangles": 14
+    },
+    "VillageDestinations/VillageGeneralStore/RoadsideGravelApproach": {
+      "at": "[X: (-0.0, 0.0, 1.0), Y: (0.0, 1.0, 0.0), Z: (-1.0, 0.0, -0.0), O: (18.0, 1.411262, 95.0)]",
+      "back_faces": 14,
+      "material": "res://assets/materials/routes/gravel_floor_02/albedo.jpg",
+      "mode": 4,
+      "triangle_sha": "0fc986430de5626f93c7defd124a498cc84bbaaf7e03ec7067affbc7ca065bc6",
+      "triangles": 14
+    },
+    "VillageDestinations/VillageUtilityStation/RoadsideGravelApproach": {
+      "at": "[X: (-0.0, 0.0, 1.0), Y: (0.0, 1.0, 0.0), Z: (-1.0, 0.0, -0.0), O: (18.0, -0.805497, -83.0)]",
+      "back_faces": 16,
+      "material": "res://assets/materials/routes/gravel_floor_02/albedo.jpg",
+      "mode": 4,
+      "triangle_sha": "f7ab0fe90997663b97af6e119f92b9d6ceadd2e14a21311a8bf7b8659758ff97",
+      "triangles": 16
+    }
+  }
+}

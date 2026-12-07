@@ -45,7 +45,7 @@ def collect():
                 "ledger": "1732/1732 passed",
                 "progress": "103/103 passed", "threat": "54/54 passed",
                 "editor-import": "Godot Engine"}
-    if CHECKPOINT in {"pass-05", "pass-06"}:
+    if CHECKPOINT in {"pass-05", "pass-06", "pass-07"}:
         expected.pop("editor-import")
     for gate, marker in expected.items():
         text = (RECEIPTS / VALIDATION_DIR / (gate + ".log")).read_text(encoding="utf-8")
@@ -80,8 +80,10 @@ def collect():
     commands = [("tests/audit_environment.py", []), ("tools/acquire_crossroads_materials.py", ["--output", "assets/materials/production", "--verify"])]
     if CHECKPOINT != "pass-01":
         commands.append(("tools/acquire_crossroads_materials.py", ["--pack", "architecture", "--output", "assets/materials/architecture", "--verify"]))
-    if CHECKPOINT in {"pass-04", "pass-05", "pass-06"}:
+    if CHECKPOINT in {"pass-04", "pass-05", "pass-06", "pass-07"}:
         commands.append(("tools/acquire_crossroads_materials.py", ["--pack", "public", "--output", "assets/materials/public", "--verify"]))
+    if CHECKPOINT == "pass-07":
+        commands.append(("tools/acquire_crossroads_materials.py", ["--pack", "routes", "--output", "assets/materials/routes", "--verify"]))
     for script, args in commands:
         run = subprocess.run(["python", script, *args], cwd=ROOT, capture_output=True, text=True, check=True)
         label = Path(script).stem + ("_" + args[args.index("--pack") + 1] if "--pack" in args else "")
@@ -100,10 +102,10 @@ def collect():
         files += [p for p in (ROOT / "assets/materials/architecture").rglob("*") if p.is_file() and p.suffix != ".uid"]
         files += [ROOT / p for p in ["scripts/architecture/production_geometry.gd", "scripts/architecture/production_house_finish.gd", "assets/shaders/production_plaster.gdshader", "assets/shaders/production_painted_timber.gdshader", "tests/smoke_production_geometry.gd"]]
         files += [ROOT / p for p in ["tools/Review-ProductionAssets.ps1", "tools/Validate-ProductionAssets.ps1", "tools/Build-ProductionReview.ps1", "tools/collect_production_evidence.py", "tools/acquire_crossroads_materials.py", ".github/workflows/environment-foundation.yml"]]
-    if CHECKPOINT in {"pass-03", "pass-04", "pass-05", "pass-06"}:
+    if CHECKPOINT in {"pass-03", "pass-04", "pass-05", "pass-06", "pass-07"}:
         files.append(ROOT / "scripts/architecture/production_vehicle_geometry.gd")
         files += [ROOT / p for p in ["project.godot", "scripts/levels/ashfall_startup.gd", "scenes/levels/ashfall_startup.tscn", "tests/smoke_startup.gd", "tools/Play-Ashfall.ps1"]]
-    if CHECKPOINT in {"pass-04", "pass-05", "pass-06"}:
+    if CHECKPOINT in {"pass-04", "pass-05", "pass-06", "pass-07"}:
         files += [p for p in (ROOT / "assets/materials/public").rglob("*") if p.is_file()]
         files += [ROOT / p for p in ["scripts/architecture/production_public_finish.gd",
                                      "assets/shaders/production_sheet_metal.gdshader",
@@ -112,8 +114,14 @@ def collect():
     if CHECKPOINT == "pass-05":
         files += [ROOT / p for p in ["scripts/environment/ashfall_grass_library.gd",
                                      "tests/profile_crossroads_walk.gd", "tools/Measure-CrossroadsWalk.ps1"]]
-    if CHECKPOINT == "pass-06":
+    if CHECKPOINT in {"pass-06", "pass-07"}:
         files.append(ROOT / "scripts/architecture/production_household_fixtures.gd")
+    if CHECKPOINT == "pass-07":
+        files += [p for p in (ROOT / "assets/materials/routes").rglob("*") if p.is_file()]
+        files += [ROOT / p for p in ["assets/shaders/crossroads_gravel.gdshader",
+                                     "scripts/terrain/crossroads_gravel.gd",
+                                     "scripts/terrain/crossroads_terrain.gd",
+                                     "scripts/terrain/crossroads_countryside.gd"]]
     hashes = {p.relative_to(ROOT).as_posix(): digest(p) for p in files}
     preserved = {}
     for path in sorted((ROOT / "scripts/levels").glob("*.gd")):
@@ -135,6 +143,10 @@ def collect():
         return
     if CHECKPOINT == "pass-06":
         collect_residential_validation(logs, gates, len(preserved))
+        print(f"Evidence collected: {len(gates)} gates and {len(scripts)} scripts parsed")
+        return
+    if CHECKPOINT == "pass-07":
+        collect_route_validation(logs, gates, len(preserved))
         print(f"Evidence collected: {len(gates)} gates and {len(scripts)} scripts parsed")
         return
     before = json.loads((RECEIPTS / BEFORE_CAPTURE / "capture-manifest.json").read_text())
@@ -312,6 +324,50 @@ def collect_residential_validation(logs, gates, preserved_count):
     (OUT / "validation.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
 
 
+def collect_route_validation(logs, gates, preserved_count):
+    samples = {}
+    for stage in ("baseline", "refit"):
+        name = "p07-routes-" + stage
+        log = (RECEIPTS / (name + ".log")).read_text(encoding="utf-8")
+        if "ERROR:" in log or "ROUTE_SURFACE_CONTRACT: meshes=28 collision_sources=12" not in log:
+            raise ValueError("Incomplete route comparison: " + stage)
+        data = (RECEIPTS / (name + ".json")).read_text(encoding="utf-8")
+        samples[stage] = json.loads(data)
+        (logs / (name + ".json")).write_text(data, encoding="utf-8")
+    before, after = (samples[stage] for stage in ("baseline", "refit"))
+    if before["collisions"] != after["collisions"] or len(after["collisions"]) != 12:
+        raise ValueError("Road or terrain collision changed")
+    if set(before["surfaces"]) != set(after["surfaces"]) or len(after["surfaces"]) != 28:
+        raise ValueError("Incomplete route meshes")
+    treated = []
+    for path, base in before["surfaces"].items():
+        current = after["surfaces"][path]
+        for field in ("triangle_sha", "triangles", "back_faces", "at"):
+            if base[field] != current[field]:
+                raise ValueError("The route mesh changed: " + path)
+        if "/materials/routes/" in current["material"]:
+            treated.append(path)
+        elif base["material"] != current["material"]:
+            raise ValueError("Unexpected material change: " + path)
+    if len(treated) != 23:
+        raise ValueError("The gravel pass did not reach all 23 surfaces")
+    probe = (RECEIPTS / "p07-gravel-shader.log").read_text(encoding="utf-8")
+    if "ERROR:" in probe or "GRAVEL_SHADER_PROBE: PASS" not in probe:
+        raise ValueError("Gravel blend or traffic bands failed the rendered check")
+    (logs / "gravel-shader.log").write_text(probe, encoding="utf-8")
+    if "CROSSROADS_GRAVEL_RECEIPT: surfaces=23" not in (logs / "physics.log").read_text():
+        raise ValueError("Missing production gravel receipt")
+    gates["route_geometry"] = {"result": "pass", "meshes": 28, "collision_sources": 12, "surfaces_refitted": treated}
+    gates["gravel_blend"] = {"result": "pass", "coverage": "edge and end fading, both traffic bands"}
+    summary = {"checkpoint": CHECKPOINT, "overhaul_status": "active", "base_revision": BASE,
+               "engine": "4.7.2-stable (official)", "renderer": "gl_compatibility",
+               "hardware": "Windows / NVIDIA GeForce RTX 4080 SUPER / driver 610.60",
+               "gates": gates, "preserved_level_scripts": preserved_count,
+               "limitations": ["Final scene visual comparisons on hold", "Audio recordings absent",
+                               "Renderer probe isolates gravel blend with known sample colors"]}
+    (OUT / "validation.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+
+
 def verify(revision=None):
     receipt = json.loads((OUT / "tested-files.json").read_text())
     for relative, expected in {**receipt["files"], **receipt["unchanged_level_scripts_vs_baseline"]}.items():
@@ -329,7 +385,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--verify", action="store_true")
     parser.add_argument("--revision", help="With --verify, inspect Git blobs at this revision instead of worktree files")
-    parser.add_argument("--checkpoint", choices=["pass-01", "pass-02", "pass-03", "pass-04", "pass-05", "pass-06"], default="pass-01")
+    parser.add_argument("--checkpoint", choices=["pass-01", "pass-02", "pass-03", "pass-04", "pass-05", "pass-06", "pass-07"], default="pass-01")
     args = parser.parse_args()
     if args.revision and not args.verify:
         parser.error("--revision requires --verify")
@@ -375,4 +431,11 @@ if __name__ == "__main__":
         VALIDATION_DIR = "final-pass-06"
         IMPORT_LOG = "final-pass-06/import.log"
         ART = {"crossroads_benchmark_homestead.gd", "crossroads_household_details.gd"}
+    elif args.checkpoint == "pass-07":
+        CHECKPOINT = args.checkpoint
+        BASE = "f6623f673b3b98061c4a0bd922b0cb71f0003a01"
+        OUT = ROOT / "docs/production-assets/pass-07"
+        VALIDATION_DIR = "final-pass-07"
+        IMPORT_LOG = "final-pass-07/import.log"
+        ART = {"crossroads_scene.gd", "crossroads_destinations.gd"}
     verify(args.revision) if args.verify else collect()

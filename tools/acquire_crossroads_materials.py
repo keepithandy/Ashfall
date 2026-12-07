@@ -20,7 +20,8 @@ ASSETS = ("bark_brown_02", "clean_asphalt", "leafy_grass", "wood_floor_worn")
 PACKS = {"surfaces": ASSETS,
          "architecture": ("painted_plaster_wall", "factory_wall", "wood_table_001"),
          "public": ("brick_wall_09", "concrete_block_wall_02", "weathered_plank_siding",
-                    "box_profile_metal_sheet", "concrete_brick_wall_001")}
+                    "box_profile_metal_sheet", "concrete_brick_wall_001"),
+         "routes": ("gravel_ground_01", "gravel_floor_02")}
 MAPS = {"diff": "albedo.jpg", "nor_gl": "normal.jpg",
         "rough": "roughness.jpg", "ao": "ao.jpg"}
 API = "https://api.polyhaven.com"

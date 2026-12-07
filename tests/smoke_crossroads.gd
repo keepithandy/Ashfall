@@ -140,6 +140,7 @@ func _run() -> void:
             boarded += 1
     require(boarded==3,"Expected three barricaded residential window treatments")
     _check_photographic_surfaces(level)
+    _check_gravel_surfaces(level)
     _check_benchmark(level)
     require(int(level.get("vegetation_placed"))>=500,"Local vegetation generation insufficient")
     require(player.is_on_floor(),"Player did not settle on terrain")
@@ -1039,6 +1040,51 @@ func _require_pbr(mat: StandardMaterial3D,source: String,scale_value: float,trip
     require(mat.ao_enabled and mat.ao_texture!=null and mat.ao_texture.resource_path==root_path+"ao.jpg","Incorrect AO map: "+source)
     require(mat.uv1_triplanar==triplanar and absf(mat.uv1_scale.x-scale_value)<0.002,"Physical texture scale incorrect: "+source)
     require(mat.normal_scale<=0.36 and mat.ao_light_affect<=0.15,"Exaggerated relief or occlusion: "+source)
+
+func _check_gravel_surfaces(level: Node3D) -> void:
+    var routes := {
+        "Roads/WestBackTrack":1,"Roads/EastBackTrack":1,
+        "Roads/WestRoadShoulder":3,"Roads/EastRoadShoulder":3,
+        "Roads/BlueSillYardWalk":2,"Roads/BlueSillTrackWalk":2,
+    }
+    for i in range(PROFILE.HOMES.size()):
+        routes["Roads/HouseApproach%02d" % i] = 2
+    var destinations := level.get_node("VillageDestinations")
+    for building in destinations.get_children():
+        var path := "VillageDestinations/"+str(building.name)+"/RoadsideGravelApproach"
+        if level.has_node(path):
+            routes[path] = 4
+    require(routes.size()==23,"Gravel refit is missing road or service surfaces")
+    var checked := 0
+    for path in routes:
+        var mesh := level.get_node_or_null(path) as MeshInstance3D
+        var finish := mesh.get_active_material(0) as ShaderMaterial if mesh!=null else null
+        require(finish!=null and finish.shader.resource_path.ends_with("/crossroads_gravel.gdshader"),"Missing gravel surface: "+path)
+        if finish==null:
+            continue
+        var mode := int(routes[path])
+        var pack := "gravel_floor_02" if mode==4 else "gravel_ground_01"
+        var prefix := "res://assets/materials/routes/"+pack
+        for channel in ["albedo","normal","roughness","ao"]:
+            var texture := finish.get_shader_parameter("gravel_"+channel) as Texture2D
+            require(texture!=null and texture.resource_path==prefix+"/"+channel+".jpg","Incorrect "+channel+" map: "+path)
+        require(int(finish.get_shader_parameter("route_mode"))==mode and is_equal_approx(float(finish.get_shader_parameter("tile_metres")),2.0 if mode==4 else 3.0),"Gravel scale or coverage mode changed: "+path)
+        var attributes := mesh.mesh.surface_get_arrays(0)
+        var verge: PackedVector2Array = attributes[Mesh.ARRAY_TEX_UV2]
+        var edge_m := INF
+        var lo := INF
+        var hi := -INF
+        for coordinate in verge:
+            edge_m = minf(edge_m,coordinate.y)
+            lo = minf(lo,coordinate.x)
+            hi = maxf(hi,coordinate.x)
+        require(lo==-1.0 and hi==1.0 and is_zero_approx(edge_m),"Gravel margins do not reach the authored boundaries: "+path)
+        if mode==3:
+            var inward := 1.0 if path.contains("WestRoadShoulder") else -1.0
+            require(float(finish.get_shader_parameter("inward"))==inward,"Shoulder taper faces the wrong verge: "+path)
+        checked += 1
+    require(checked==23,"Gravel material checks incomplete")
+    print("CROSSROADS_GRAVEL_RECEIPT: surfaces=",checked)
 
 func _check_production_finish(level: Node3D) -> void:
     var faces := 0

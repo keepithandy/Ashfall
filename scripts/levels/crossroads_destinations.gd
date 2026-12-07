@@ -2,6 +2,7 @@
 extends Node3D
 ## Permanent-purpose rural destinations and their original playable footprints.
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
+const GRAVEL = preload("res://scripts/terrain/crossroads_gravel.gd")
 const WOOD = preload("res://assets/materials/shared/wood.tres")
 const CONCRETE = preload("res://assets/materials/shared/concrete.tres")
 const PUBLIC_FINISH = preload("res://scripts/architecture/production_public_finish.gd")
@@ -36,7 +37,7 @@ var steel: StandardMaterial3D
 var glass: StandardMaterial3D
 var paint: StandardMaterial3D
 var paper: StandardMaterial3D
-var gravel: StandardMaterial3D
+var gravel: ShaderMaterial
 var meshes: Dictionary = {}
 
 static func blocks_planting(at: Vector2,margin: float=0.0) -> bool:
@@ -83,9 +84,7 @@ func _build() -> void:
     glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
     paint = _mat(Color(0.39,0.49,0.40))
     paper = _mat(Color(0.70,0.57,0.39))
-    gravel = _mat(Color(0.68,0.61,0.50))
-    gravel.albedo_texture = preload("res://assets/materials/forest_ground_05/albedo.jpg")
-    gravel.cull_mode = BaseMaterial3D.CULL_DISABLED
+    gravel = GRAVEL.material_for(GRAVEL.Surface.SERVICE_APRON)
     for site in SITES:
         _destination(site)
     print("CROSSROADS_DESTINATIONS: buildings=",buildings," entrances=",entrances," shelves=",shelving_units," crates=",stock_crates," trucks=",trucks," repair_bays=",repair_bays," utility_cabinets=",utility_cabinets," equipment_racks=",equipment_racks)
@@ -257,8 +256,10 @@ func _approach(root: Node3D,site: Dictionary) -> void:
             var z := center.y+(float(uv.y)-0.5)*width
             var p := root.to_local(Vector3(x,_ground(Vector2(x,z))+0.04,z))
             approach.set_uv(Vector2(x,z)*0.55)
+            approach.set_uv2(Vector2(float(uv.y)*2.0-1.0,absf(x-finish_x)))
             approach.set_normal(Vector3.UP)
             approach.add_vertex(p)
+    approach.generate_tangents()
     var apron := MeshInstance3D.new()
     apron.name = "RoadsideGravelApproach"
     apron.mesh = approach.commit()

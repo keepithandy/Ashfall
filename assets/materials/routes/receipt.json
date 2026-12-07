@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "status": "candidate",
+  "source": "Poly Haven",
+  "assets": [
+    {
+      "id": "gravel_ground_01",
+      "name": "Gravel Ground 01",
+      "license": "CC0",
+      "source": "https://polyhaven.com/a/gravel_ground_01",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "dimensions_mm": [
+        3000,
+        3000
+      ],
+      "source_files_hash": "1172e523db8f69e48d18c399dd8d9eac9be73c17",
+      "maps": {
+        "albedo.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_ground_01/gravel_ground_01_diff_2k.jpg",
+          "size": 3823037,
+          "md5": "3157af7d0cb76c72efaab07061a46876",
+          "sha256": "b626c16301208b67eba976ad71860d98fd6fe82ae1c87d9d27692e70c1089cd2",
+          "pixels": [
+            2048,
+            2048
+          ]
+        },
+        "normal.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_ground_01/gravel_ground_01_nor_gl_2k.jpg",
+          "size": 5481185,
+          "md5": "9267ce17723cb3a7cac84dbef986dcbf",
+          "sha256": "571eb16b158eb8581ab5348579a26f42c3c711536941f347074795e79afe6329",
+          "pixels": [
+            2048,
+            2048
+          ]
+        },
+        "roughness.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_ground_01/gravel_ground_01_rough_2k.jpg",
+          "size": 1582667,
+          "md5": "0dec2b0888927ea575a5cb41fcc58a46",
+          "sha256": "18d0214f0b5b916d2439a24eef32ac82574f3fc34d1bef02fc92abfbf3d69fce",
+          "pixels": [
+            2048,
+            2048
+          ]
+        },
+        "ao.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_ground_01/gravel_ground_01_ao_2k.jpg",
+          "size": 1860177,
+          "md5": "a1c43a6cd46dd97b464ab4d0324dcd5b",
+          "sha256": "3b105ca28c6d8bc7821bd61eb1535dac1b98f1deb18e119370b83bee7f871c37",
+          "pixels": [
+            2048,
+            2048
+          ]
+        }
+      }
+    },
+    {
+      "id": "gravel_floor_02",
+      "name": "Gravel Floor 02",
+      "license": "CC0",
+      "source": "https://polyhaven.com/a/gravel_floor_02",
+      "authors": {
+        "Jenelle van Heerden": "Processing",
+        "Dimitrios Savva": "Photography"
+      },
+      "dimensions_mm": [
+        2000,
+        2000
+      ],
+      "source_files_hash": "410a3bd10ee2eb1b23f599b4be1b5a30034a7859",
+      "maps": {
+        "albedo.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_floor_02/gravel_floor_02_diff_2k.jpg",
+          "size": 4698557,
+          "md5": "db7865191e53523b2b9eabc85a7f73c3",
+          "sha256": "27c8953655dd2f289106106bb2c2c4845f77152bf1621b3d7091bd43b5083ffc",
+          "pixels": [
+            2048,
+            2048
+          ]
+        },
+        "normal.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_floor_02/gravel_floor_02_nor_gl_2k.jpg",
+          "size": 5894173,
+          "md5": "6d1c9823f61e798fe15388e99668be7a",
+          "sha256": "90f2f22016142f5ad725f8fc5540d8c9ad347db233b7540e2ab33f25ba9298e4",
+          "pixels": [
+            2048,
+            2048
+          ]
+        },
+        "roughness.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_floor_02/gravel_floor_02_rough_2k.jpg",
+          "size": 2698006,
+          "md5": "e523a3ce827dc5dee008d8ff7f318246",
+          "sha256": "76f84ef27c72cffb1b1906c6a5b06cb06db664d2d6cb6c0ba2ee996c04e2607d",
+          "pixels": [
+            2048,
+            2048
+          ]
+        },
+        "ao.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_floor_02/gravel_floor_02_ao_2k.jpg",
+          "size": 4279088,
+          "md5": "90923e99cfe6e2e686b8efdf82a04fa2",
+          "sha256": "f40680eaf50c5c456b72d1b7466c2c32e26e04559c2b188e92c1adf87ce614d7",
+          "pixels": [
+            2048,
+            2048
+          ]
+        }
+      }
+    }
+  ]
+}

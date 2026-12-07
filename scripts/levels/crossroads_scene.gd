@@ -9,10 +9,9 @@ const VEGETATION_STYLE = preload("res://scripts/levels/crossroads_vegetation_sty
 const DESTINATIONS = preload("res://scripts/levels/crossroads_destinations.gd")
 const SERVICES = preload("res://scripts/levels/crossroads_village_services.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
+const GRAVEL = preload("res://scripts/terrain/crossroads_gravel.gd")
 const ROAD_ALBEDO = preload("res://assets/materials/concrete_floor_worn_001/albedo.jpg")
 const ROAD_NORMAL = preload("res://assets/materials/concrete_floor_worn_001/normal.jpg")
-const SOIL_ALBEDO = preload("res://assets/materials/forest_ground_05/albedo.jpg")
-const SOIL_NORMAL = preload("res://assets/materials/forest_ground_05/normal.jpg")
 const PINE = preload("res://scenes/nature/forest_pine.tscn")
 const BARE = preload("res://scenes/nature/bare_tree.tscn")
 const BATCH_SOURCES := {
@@ -94,21 +93,19 @@ func _material(tint: Color, color_map: Texture2D, normal_map: Texture2D) -> Stan
 
 func _build_routes() -> void:
     var asphalt := preload("res://assets/materials/production/asphalt.tres")
-    var dirt := _material(Color(0.57, 0.55, 0.49), SOIL_ALBEDO, SOIL_NORMAL)
-    var verge := _material(Color(0.60, 0.58, 0.51), SOIL_ALBEDO, SOIL_NORMAL)
+    var track := GRAVEL.material_for(GRAVEL.Surface.FARM_TRACK)
     _route("VillageRoad", PROFILE.MAIN_ROAD, PROFILE.MAIN_WIDTH, asphalt, 0.0, 0.072)
-    _route("WestBackTrack", PROFILE.WEST_CART_TRACK, PROFILE.TRACK_WIDTH, dirt, 0.0, 0.052)
-    _route("EastBackTrack", PROFILE.EAST_FARM_LANE, PROFILE.TRACK_WIDTH, dirt, 0.0, 0.052)
-    _route("WestRoadShoulder", PROFILE.MAIN_ROAD, 1.30, verge, -3.48, 0.043, false)
-    _route("EastRoadShoulder", PROFILE.MAIN_ROAD, 1.30, verge, 3.48, 0.043, false)
+    _route("WestBackTrack", PROFILE.WEST_CART_TRACK, PROFILE.TRACK_WIDTH, track, 0.0, 0.052)
+    _route("EastBackTrack", PROFILE.EAST_FARM_LANE, PROFILE.TRACK_WIDTH, track, 0.0, 0.052)
+    _route("WestRoadShoulder", PROFILE.MAIN_ROAD, 1.30, GRAVEL.material_for(GRAVEL.Surface.SHOULDER,1.0), -3.48, 0.043, false)
+    _route("EastRoadShoulder", PROFILE.MAIN_ROAD, 1.30, GRAVEL.material_for(GRAVEL.Surface.SHOULDER,-1.0), 3.48, 0.043, false)
     # Keep sidewalks between the existing shoulder and roadside drainage.
     var concrete := _material(Color(0.66,0.65,0.60), ROAD_ALBEDO, ROAD_NORMAL)
     concrete.normal_scale = 0.42
     _route("WestSidewalk", PROFILE.MAIN_ROAD, 1.0, concrete, -4.65, 0.09, false, true)
     _route("EastSidewalk", PROFILE.MAIN_ROAD, 1.0, concrete, 4.65, 0.09, false, true)
     # Packed grit marks the continuous walk through the cottage yard.
-    var yard_grit := _material(Color(0.55,0.50,0.43),ROAD_ALBEDO,ROAD_NORMAL)
-    yard_grit.normal_scale = 0.32
+    var yard_grit := GRAVEL.material_for(GRAVEL.Surface.YARD_WALK)
     for i in range(PROFILE.HOMES.size()):
         var site: Dictionary = PROFILE.HOMES[i]
         var door: Vector2 = land.door_approach(site)
@@ -116,7 +113,7 @@ func _build_routes() -> void:
         if i==PROFILE.BLUE_SILL:
             _route("HouseApproach%02d" % i, [road,door], 1.25, yard_grit)
         else:
-            _route("HouseApproach%02d" % i, [road,road.lerp(door,0.55)+Vector2(0.0,0.35*sin(float(i))),door], 1.25, verge)
+            _route("HouseApproach%02d" % i, [road,road.lerp(door,0.55)+Vector2(0.0,0.35*sin(float(i))),door], 1.25, yard_grit)
     _route("BlueSillYardWalk", PROFILE.HILL_YARD_WALK, 1.15, yard_grit, 0.0, 0.062)
     _route("BlueSillTrackWalk", PROFILE.HILL_REAR_WALK, 1.35, yard_grit)
 
@@ -135,8 +132,15 @@ func _route(label: String, path: Array, width: float, material: Material, offset
     st.begin(Mesh.PRIMITIVE_TRIANGLES)
     st.set_material(material)
     var bands := maxi(2, ceili(width / 0.9))
+    var gravel := material is ShaderMaterial
+    var distances := PackedFloat32Array()
+    if gravel:
+        distances.resize(points.size())
+        for i in range(1,points.size()):
+            distances[i] = distances[i-1]+points[i-1].distance_to(points[i])
     for i in range(points.size()):
         var side := _side(points,i)
+        var to_end := minf(distances[i],distances[-1]-distances[i]) if gravel else 0.0
         for j in range(bands+1):
             var across := float(j)/bands-0.5
             var p := points[i]+side*(offset+width*across)
@@ -145,6 +149,8 @@ func _route(label: String, path: Array, width: float, material: Material, offset
             var lift := _sidewalk_lift(p.y,offset,elevation) if pedestrian else elevation
             st.set_color(Color(gray,gray,gray*0.985))
             st.set_uv(p/4.0)
+            if gravel:
+                st.set_uv2(Vector2(across*2.0,to_end))
             st.add_vertex(Vector3(p.x,_ground(p.x,p.y)+lift,p.y))
     var stride := bands+1
     for i in range(points.size()-1):

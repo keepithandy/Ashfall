@@ -20,6 +20,7 @@ jobs:
           python3 tools/acquire_crossroads_materials.py --output assets/materials/production --verify
           python3 tools/acquire_crossroads_materials.py --pack architecture --output assets/materials/architecture --verify
           python3 tools/acquire_crossroads_materials.py --pack public --output assets/materials/public --verify
+          python3 tools/acquire_crossroads_materials.py --pack routes --output assets/materials/routes --verify
           python3 -m py_compile assets/crossroads_kit/source/build_crossroads_kit.py assets/crossroads_props/source/build_nature.py
       - name: Verify and install optional audio review pack
         id: audio

@@ -2,6 +2,10 @@
 
 The current build uses the **v0.3.0-playtest.1** intro and launcher. The public-building refit follows the Blue Sill hillside pass and the earlier material, foliage, residential and vehicle checkpoints. The full overhaul remains active.
 
+## Gravel and route margins
+
+Pass 07 brings measured gravel textures and softer margins to back tracks, home approaches, road shoulders and five service aprons. The comparison matched all 28 route meshes and twelve collision sources. The rendered blend probe, Blue Sill loop and extraction check passed. [Gravel report](PRODUCTION_ASSET_PASS_07.md)
+
 ## Kitchen and washroom fittings
 
 Pass 06 fits all six kitchen homes with recessed sinks, tiled splashbacks and reworked ranges. It refits the existing South White Yard bathroom and adds unpowered ceiling fittings to all twelve homes. The six new kitchen aisles passed player-controller round trips, and all 712 original residential collision shapes matched the baseline. [Residential fittings report](PRODUCTION_ASSET_PASS_06.md)
@@ -33,14 +37,14 @@ The original full-resolution frames remain in ignored `receipts/overhaul/{before
 
 ## Audit and current state
 
-| Workstream | Baseline finding | Work through pass 06 | Remaining requirement |
+| Workstream | Baseline finding | Work through pass 07 | Remaining requirement |
 | --- | --- | --- | --- |
 | Architecture | Repeated heavily distressed wall finishes, thin eaves, simple porch assemblies, uniform house silhouettes | Twelve residential refits and seven public shells with fitted glazing, roof panels, drainage and distinct finishes | Remaining house junctions, service shelters and final public-building art review |
 | Vegetation | Sparse crowns, angular foreground shrubs, smooth woodland floor, procedural striped bark | Curved leaves, photographic bark, woodland cover and quieter distant grass. Indexed crowns and shared grass mesh resources | Species-specific trunks and fuller pines, hedges, ferns and orchard review |
-| Materials | Concrete used as asphalt; peeling paint across whole floors; flat green ground substitute | Twelve photographic sets and 48 maps, including public brick, stone, concrete-brick, siding and steel | True gravel, remaining prop finishes and localized wear |
+| Materials | Concrete used as asphalt; peeling paint across whole floors; flat green ground substitute | Fourteen photographic sets and 56 maps, including public materials and two gravel surfaces at photographed scale | Remaining prop finishes and localized wear |
 | Props | Flat-cylinder tyres, mottled vehicle camouflage, coarse silhouettes and simple small objects | Vehicle wheel and cabin details, bevelled joinery, six fitted ranges and sinks, shaped ceramic bowls and two refitted sanitary fixtures | Vehicle body silhouettes, other sanitary fittings and household props |
 | Lighting | Strong flashlight shadow bands across rear walls and ceilings | Corrected flashlight shadow bias and fitted unpowered residential pendants | Additional light response and grazing-angle review |
-| Terrain | Broad smooth green patches; orange approaches; flat home approaches | Photographic groundcover and woodland grass; South Road shoulder, level Blue Sill bench and graded East Back Track return | Route and soil transitions beyond the Blue Sill loop, gravel and denser cover |
+| Terrain | Broad smooth green patches; orange approaches; flat home approaches | Photographic groundcover, graded Blue Sill loop and gravel that tapers into the soil along 23 route surfaces | Wider field and woodland transitions, erosion detail and denser cover |
 | Interiors | Painted flaking timber as flooring; repetitive wall distress, sparse furnishings | Meter-scale floorboards and finish materials, six complete kitchen fitting sets and the tiled South White Yard bathroom | Other bathroom layouts, room-by-room textiles and personal belongings |
 | Preservation and validation | Prior README left current visual/Windows gates open | 65 script parses, residential and public collision comparisons, kitchen traversal, persistence, monster, extraction, startup and sky checks | Full-expedition performance, unaided mission, audio, export and owner acceptance |
 

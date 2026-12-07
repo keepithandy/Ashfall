@@ -3,9 +3,9 @@ extends Node3D
 ## Visual-only surface stamp; central Crossroads terrain or a local flat surface.
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const SHADER = preload("res://assets/shaders/ashfall_ground_detail.gdshader")
-@export_enum("Mud", "Tire impressions", "Shallow puddle", "Pavement cracks", "Leaf litter") var preset: int = 0:
+@export_enum("Mud", "Tire impressions", "Shallow puddle", "Pavement cracks", "Leaf litter", "Moss", "Loose gravel", "Broken concrete") var preset: int = 0:
     set(value):
-        preset = clampi(value, 0, 4)
+        preset = clampi(value, 0, 7)
         _refresh()
 @export_range(0.5, 8.0, 0.25) var width: float = 3.0:
     set(value):
@@ -63,6 +63,8 @@ func _rebuild() -> void:
     var mesh: ArrayMesh
     if preset == 4:
         mesh = _leaves()
+    elif preset == 6 or preset == 7:
+        mesh = _fragments()
     else:
         mesh = _surface()
     if mesh == null:
@@ -146,6 +148,53 @@ func _leaves() -> ArrayMesh:
         for index in [0,1,4,1,2,4,2,3,4,3,0,4]:
             st.set_color(tint.darkened(0.1) if index==4 else tint)
             st.add_vertex(verts[index])
+        accepted += 1
+    if accepted == 0:
+        return null
+    st.generate_normals()
+    return st.commit()
+
+# Low-poly angular fragments in one mesh. No physical obstacles are created.
+func _fragments() -> ArrayMesh:
+    var rng := RandomNumberGenerator.new()
+    rng.seed = placement_seed
+    var rubble := preset == 7
+    var material := StandardMaterial3D.new()
+    material.vertex_color_use_as_albedo = true
+    material.roughness = 0.95
+    material.cull_mode = BaseMaterial3D.CULL_DISABLED
+    var st := SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    st.set_material(material)
+    var count := mini(1400, ceili(width * depth * (8.0 if rubble else 65.0)))
+    var accepted := 0
+    for i in range(count):
+        var x := rng.randf_range(-width*0.5,width*0.5)
+        var z := rng.randf_range(-depth*0.5,depth*0.5)
+        if Vector2(x/(width*0.5),z/(depth*0.5)).length() > 0.88:
+            continue
+        var radius := rng.randf_range(0.035,0.105) if rubble else rng.randf_range(0.009,0.028)
+        var height := radius * rng.randf_range(0.35,0.70)
+        var yaw := rng.randf_range(0.0,TAU)
+        var tint := Color(0.26,0.25,0.22).lerp(Color(0.43,0.42,0.39),rng.randf()) if rubble else Color(0.15,0.14,0.12).lerp(Color(0.35,0.32,0.27),rng.randf())
+        var center := _point(x,z)
+        if not center.is_finite():
+            continue
+        var ring: Array[Vector3] = []
+        for j in range(5):
+            var angle := yaw + TAU*float(j)/5.0
+            var extent := radius*rng.randf_range(0.7,1.1)
+            ring.append(_point(x+cos(angle)*extent,z+sin(angle)*extent))
+        if ring.any(func(p): return not p.is_finite()):
+            continue
+        var peak := center + Vector3(rng.randf_range(-0.25,0.25)*radius,height,rng.randf_range(-0.25,0.25)*radius)
+        for j in range(5):
+            st.set_color(tint.darkened(0.18))
+            st.add_vertex(ring[j])
+            st.set_color(tint)
+            st.add_vertex(ring[(j+1)%5])
+            st.set_color(tint.lightened(0.06))
+            st.add_vertex(peak)
         accepted += 1
     if accepted == 0:
         return null

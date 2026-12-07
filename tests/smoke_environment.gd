@@ -72,13 +72,28 @@ func _scan_resources(folder: String) -> void:
             failures.append("Unable to load binary resource: " + path)
 
 func _check_ground_detail(detail: Node3D) -> void:
-    for preset in range(5):
+    for preset in range(8):
         detail.set("preset",preset)
         var visual := detail.get_node_or_null("GroundDetailVisual") as MeshInstance3D
         if visual == null or visual.mesh == null or visual.mesh.get_surface_count() == 0:
             failures.append("Ground detail preset missing geometry: "+str(preset))
         if not detail.find_children("*","CollisionObject3D",true,false).is_empty():
             failures.append("Ground detail unexpectedly added collision")
+    for preset in [4,6,7]:
+        detail.set("preset",preset)
+        var first := detail.get_node_or_null("GroundDetailVisual") as MeshInstance3D
+        if first == null:
+            continue
+        var original: PackedVector3Array = first.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+        var seed_value: int = detail.get("placement_seed")
+        detail.set("placement_seed",seed_value+1)
+        var changed := detail.get_node_or_null("GroundDetailVisual") as MeshInstance3D
+        if changed == null or changed.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] == original:
+            failures.append("Ground fragment seed did not change geometry")
+        detail.set("placement_seed",seed_value)
+        var restored := detail.get_node_or_null("GroundDetailVisual") as MeshInstance3D
+        if restored == null or restored.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] != original:
+            failures.append("Ground fragment seed is not repeatable")
     detail.set("preset",0)
     detail.position = Vector3(75.0,0.0,120.0)
     detail.set("terrain_mode",1)

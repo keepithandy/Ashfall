@@ -15,8 +15,8 @@ float noise2(vec2 p) {
 void fragment() {
     vec2 p = (UV-0.5)*2.0;
     vec2 metres = (UV-0.5)*footprint;
-    float n = noise2(metres*11.0+variation);
-    float broad = noise2(metres*2.6+variation);
+    float n = noise2(metres*11.0+vec2(variation));
+    float broad = noise2(metres*2.6+vec2(variation));
     float edge = 1.0-smoothstep(0.70,0.99,length(p)+0.13*(broad-0.5));
     float coverage = edge;
     vec3 tint = mix(vec3(0.095,0.065,0.043),vec3(0.19,0.13,0.085),n);
@@ -43,6 +43,13 @@ void fragment() {
         coverage *= line;
         tint = vec3(0.035,0.032,0.029)*(0.8+n*0.3);
         rough = 1.0;
+    } else if (preset == 5) {
+        // Fragmented moss colonies, with mottled rather than uniform coverage.
+        float colonies = noise2(metres*6.0+vec2(variation));
+        float grain = noise2(metres*42.0+vec2(variation));
+        coverage *= smoothstep(0.30,0.64,colonies*0.72+grain*0.28);
+        tint = mix(vec3(0.075,0.115,0.048),vec3(0.21,0.25,0.105),grain);
+        rough = 0.98;
     }
     ALBEDO = tint;
     ROUGHNESS = rough;

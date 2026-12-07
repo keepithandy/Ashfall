@@ -65,11 +65,21 @@ jobs:
           set -euo pipefail
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
           : > receipts/parse-check.log
-          for file in scripts/levels/*.gd scripts/architecture/production_geometry.gd scripts/architecture/production_house_finish.gd scripts/architecture/production_road_body.gd scripts/architecture/production_vehicle_geometry.gd scripts/environment/ashfall_ground_detail.gd scripts/environment/ashfall_property_debris.gd tests/capture_er02_ground_detail.gd scripts/environment/ashfall_grass_patch.gd tests/capture_er01_vegetation.gd scripts/environment/ashfall_grass_library.gd scripts/environment/ashfall_grass_prop.gd scripts/environment/crossroads_understory_geometry.gd tests/smoke_production_geometry.gd tests/capture_production_assets.gd tests/profile_crossroads_walk.gd tests/smoke_startup.gd tests/smoke_crossroads_sky.gd tests/smoke_crossroads.gd tests/smoke_expedition_state.gd tests/smoke_crossroads_progress.gd tests/smoke_crossroads_threat.gd tests/smoke_player_movement.gd; do
+          for file in scripts/levels/*.gd scripts/architecture/production_geometry.gd scripts/architecture/production_house_finish.gd scripts/architecture/production_road_body.gd scripts/architecture/production_vehicle_geometry.gd scripts/environment/ashfall_ground_detail.gd scripts/environment/ashfall_property_debris.gd tests/capture_er02_ground_detail.gd scripts/environment/ashfall_grass_patch.gd tests/capture_er01_vegetation.gd scripts/environment/ashfall_grass_library.gd scripts/environment/ashfall_grass_prop.gd scripts/environment/crossroads_understory_geometry.gd tests/smoke_production_geometry.gd tests/capture_production_assets.gd tests/profile_crossroads_walk.gd tests/smoke_startup.gd tests/smoke_crossroads_sky.gd tests/smoke_crossroads.gd tests/smoke_expedition_state.gd tests/smoke_crossroads_progress.gd tests/smoke_crossroads_threat.gd tests/smoke_player_movement.gd tests/smoke_interaction_motion.gd; do
             echo "Checking $file" | tee -a receipts/parse-check.log
             "$GODOT" --headless --rendering-method gl_compatibility --path . --check-only --script "res://$file" 2>&1 | tee -a receipts/parse-check.log
             if grep -E 'SCRIPT ERROR:|ERROR:' receipts/parse-check.log; then exit 1; fi
           done
+      - name: Mechanical interaction acceptance
+        id: interaction
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
+          timeout 60s "$GODOT" --headless --rendering-method gl_compatibility --fixed-fps 60 --path . --script res://tests/smoke_interaction_motion.gd 2>&1 | tee receipts/interaction.log
+          grep -F 'ASHFALL_INTERACTION_ACCEPTANCE: PASS' receipts/interaction.log
+          if grep -E 'SCRIPT ERROR:|ERROR:' receipts/interaction.log; then exit 1; fi
       - name: Production geometry and mixed topology
         id: geometry
         continue-on-error: true
@@ -200,6 +210,7 @@ jobs:
       - name: Enforce every acceptance gate
         if: always()
         env:
+          INTERACTION: ${{ steps.interaction.outcome }}
           MOVEMENT: ${{ steps.movement.outcome }}
           VEGETATION_REVIEW: ${{ steps.vegetation_review.outcome }}
           GROUND_REVIEW: ${{ steps.ground_review.outcome }}
@@ -222,4 +233,5 @@ jobs:
           printf 'ER-02 ground review: %s\n' "$GROUND_REVIEW"
           printf 'ER-01 vegetation review: %s\n' "$VEGETATION_REVIEW"
           printf 'Movement: %s\n' "$MOVEMENT"
-          test "$MOVEMENT" = success && test "$VEGETATION_REVIEW" = success && test "$GROUND_REVIEW" = success && test "$GEOMETRY" = success && test "$SKY" = success && test "$HEADLESS_IMPORT" = success && test "$PARSE" = success && test "$THREAT" = success && test "$RECOVERY" = success && test "$EXPEDITION" = success && test "$AUDIO" = success && test "$IMPORT" = success && test "$STARTUP" = success && test "$LEVEL" = success && test "$LIBRARY" = success
+          printf 'Interaction: %s\n' "$INTERACTION"
+          test "$INTERACTION" = success && test "$MOVEMENT" = success && test "$VEGETATION_REVIEW" = success && test "$GROUND_REVIEW" = success && test "$GEOMETRY" = success && test "$SKY" = success && test "$HEADLESS_IMPORT" = success && test "$PARSE" = success && test "$THREAT" = success && test "$RECOVERY" = success && test "$EXPEDITION" = success && test "$AUDIO" = success && test "$IMPORT" = success && test "$STARTUP" = success && test "$LEVEL" = success && test "$LIBRARY" = success

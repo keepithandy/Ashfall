@@ -8,6 +8,10 @@ var next_voice := 0
 
 func _ready() -> void:
     clips["case"] = _make("case",0.24)
+    clips["door"] = _make("door",0.55)
+    clips["drawer"] = _make("drawer",0.30)
+    clips["blocked"] = _make("blocked",0.13)
+    clips["pickup"] = _make("pickup",0.16)
     clips["stone"] = _make("stone",0.32)
     clips["warning"] = _make("warning",0.54)
     clips["injury"] = _make("injury",0.24)
@@ -40,6 +44,19 @@ func _make(kind: String,seconds: float) -> AudioStreamWAV:
                 value = (0.44*raw+0.18*sin(t*TAU*290.0))*exp(-t*34.0)
                 if t>0.10:
                     value += 0.30*raw*exp(-(t-0.10)*42.0)
+            "door":
+                # Quiet dry hinge creak and a restrained latch at the end.
+                value = (0.28*filtered+0.12*sin(TAU*(94.0*t+80.0*t*t)))*sin(PI*t/seconds)
+                if t>0.43:
+                    value += 0.15*raw*exp(-(t-0.43)*48.0)
+            "drawer":
+                value = (0.32*filtered+0.10*raw)*sin(PI*t/seconds)
+                if t>0.23:
+                    value += 0.19*raw*exp(-(t-0.23)*45.0)
+            "blocked":
+                value = (0.24*raw+0.15*sin(TAU*150.0*t))*exp(-t*43.0)
+            "pickup":
+                value = (0.34*filtered+0.06*raw)*sin(PI*t/seconds)*exp(-t*4.0)
             "stone":
                 value = (0.32*raw+0.30*sin(t*TAU*510.0))*exp(-t*30.0)
                 if t>0.13:

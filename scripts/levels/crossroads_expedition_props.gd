@@ -1,5 +1,8 @@
 extends Node3D
 ## Crossroads-only mission props. Ray targets are their real solid bodies.
+const MOTION = preload("res://scripts/levels/crossroads_interaction_motion.gd")
+const LID_DURATION := 0.38
+const LID_ANGLE := -1.70
 const SAFEHOUSE = preload("res://scripts/levels/crossroads_safehouse.gd")
 const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
 const SITES = preload("res://scripts/levels/crossroads_expedition_sites.gd")
@@ -10,6 +13,8 @@ const CONCRETE = preload("res://assets/materials/shared/concrete.tres")
 var land = PROFILE.new()
 var caches: Dictionary = {}
 var lids: Dictionary = {}
+var lid_progress: Dictionary = {}
+var lid_targets: Dictionary = {}
 var labels: Dictionary = {}
 var stock_visuals: Dictionary = {}
 var item_visual_count := 0
@@ -128,6 +133,8 @@ func _cache(parent: Node3D,spec: Dictionary) -> void:
     _stock_visuals(body,id,size)
     caches[id] = body
     lids[id] = lid
+    lid_progress[id] = 0.0
+    lid_targets[id] = false
     spawned += 1
 
 func _board() -> void:
@@ -164,8 +171,7 @@ func _board() -> void:
 func refresh_from_ledger(ledger: STATE) -> void:
     for id in caches:
         var opened := ledger.phase==STATE.Phase.ACTIVE and ledger.searched.has(id)
-        var lid := lids[id] as Node3D
-        lid.rotation.x = -1.70 if opened else 0.0
+        lid_targets[id] = opened
         var items: Dictionary = stock_visuals[id]
         var remaining: Dictionary = ledger.remaining.get(id,{})
         for item_id in items:
@@ -179,6 +185,18 @@ func refresh_from_ledger(ledger: STATE) -> void:
             label.text = "EMPTY" if stock.is_empty() else "SEARCHED"
         else:
             label.text = "RECORDS" if id=="utility_records" else ("TOOLS" if id=="workshop_tools" else "SUPPLIES")
+
+func _physics_process(delta: float) -> void:
+    # Refreshing stock or picking up an item must not restart the lid motion.
+    for id in lids:
+        var current := float(lid_progress[id])
+        var target := bool(lid_targets[id])
+        var next := MOTION.advance(current,target,LID_DURATION,delta)
+        if next==current:
+            continue
+        lid_progress[id] = next
+        var lid := lids[id] as Node3D
+        lid.rotation.x = LID_ANGLE*MOTION.eased(next)
 
 func _cylinder(root: Node3D,label: String,at: Vector3,rad: float,height: float,mat: Material) -> MeshInstance3D:
     var cylinder := CylinderMesh.new()

@@ -111,12 +111,15 @@ func _run() -> void:
     if cabinet!=null:
         var response: String = interiors.call("toggle_cabinet","cabinet_SouthWhiteYard")
         await _settle(2)
+        var mid_drawer := cabinet.get_node("Drawer2") as Node3D
+        require(mid_drawer.position.z>0.0 and mid_drawer.position.z<0.23,"Drawer movement snapped instead of animating")
+        await _settle(22)
         require(response.begins_with("Drawer open") and bool(cabinet.get_meta("drawer_open")),"Cabinet drawer did not open")
         var drawer := cabinet.get_node("Drawer2") as Node3D
         var extension := cabinet.get_node("OpenDrawerCollision") as CollisionShape3D
         require(is_equal_approx(drawer.position.z,0.23) and not extension.disabled,"Drawer geometry/collision not synchronized")
         interiors.call("toggle_cabinet","cabinet_SouthWhiteYard")
-        await _settle(2)
+        await _settle(24)
         require(is_zero_approx(drawer.position.z) and extension.disabled,"Drawer collision not closed")
     else:
         require(false,"Missing south residence cabinet")
@@ -644,9 +647,15 @@ func _inspect_expedition(level: Node3D,player: CharacterBody3D) -> void:
             continue
         require(str(controller.get("open_view"))=="source","Source modal missing: "+id)
         require(ledger.searched.has(id),"Search ledger missing: "+id)
+        var lid := body.get_node("HingedLid") as Node3D
+        await _settle(3)
+        require(lid.rotation.x<0.0 and lid.rotation.x>-1.70,"Case lid did not animate: "+id)
+        await _settle(26)
+        require(is_equal_approx(lid.rotation.x,-1.70),"Case lid did not reach open endpoint: "+id)
         if id=="store_counter":
             controller.call("_take","food_tin")
             require(int(ledger.pack.get("food_tin",0))==1 and int(ledger.remaining[id]["food_tin"])==2,"Counter transfer failed")
+            require(is_equal_approx(lid.rotation.x,-1.70),"Pickup reset case lid")
             var stock_visuals: Dictionary = props.get("stock_visuals")
             var cans: Array = stock_visuals[id]["food_tin"]
             require((cans[0] as Node3D).visible and not (cans[2] as Node3D).visible,"Case contents did not reflect stock transfer")
@@ -668,7 +677,7 @@ func _inspect_expedition(level: Node3D,player: CharacterBody3D) -> void:
             require(str(controller.get("open_view"))=="source" and ledger.searched.has("cabinet_SouthWhiteYard"),"Residential search did not open")
             var before: Dictionary = ledger.remaining["cabinet_SouthWhiteYard"].duplicate(true)
             controller.call("_close")
-            await _settle(2)
+            await _settle(24)
             if await _request_expedition(controller,"cabinet_SouthWhiteYard"):
                 require(ledger.remaining["cabinet_SouthWhiteYard"]==before,"Physical drawer reopened with different stock")
                 controller.call("_close")

@@ -1,6 +1,10 @@
 extends Node3D
 ## A single physical door leaf and its hardware rotate together.
 ## Initially propped open; refuses to move if a character occupies its sweep.
+const MOTION = preload("res://scripts/levels/crossroads_interaction_motion.gd")
+const DURATION := 0.62
+var travel := 0.0
+var start_angle := 0.0
 var opened := true
 var target_angle := 0.0
 var closed_angle := 0.0
@@ -18,19 +22,10 @@ func configure(side: float) -> void:
 func _clear_at(angle: float) -> bool:
     if leaf==null or hit==null:
         return false
-    var query := PhysicsShapeQueryParameters3D.new()
-    query.shape = hit.shape
     var local := Transform3D(Basis(Vector3.UP,angle),position)
     var parent := get_parent() as Node3D
-    query.transform = parent.global_transform*local*leaf.transform*hit.transform
-    query.collision_mask = 3
-    query.exclude = [leaf.get_rid()]
-    # Fixed architectural clearance is verified separately. Ignore the
-    # intended hinge/frame overlap but never swing through a character.
-    for item in get_world_3d().direct_space_state.intersect_shape(query,32):
-        if item.get("collider") is CharacterBody3D:
-            return false
-    return true
+    # Existing frame overlap is intentional; still reject character sweeps.
+    return MOTION.clear_shape(get_world_3d(),hit.shape,parent.global_transform*local*leaf.transform*hit.transform,leaf,true)
 
 func request_toggle() -> String:
     if moving:
@@ -40,6 +35,8 @@ func request_toggle() -> String:
         if not _clear_at(lerpf(rotation.y,goal,float(i)/12.0)):
             return "Door blocked."
     target_angle = goal
+    start_angle = rotation.y
+    travel = 0.0
     moving = true
     set_physics_process(true)
     return "Closing door." if opened else "Opening door."
@@ -47,9 +44,12 @@ func request_toggle() -> String:
 func _physics_process(delta: float) -> void:
     if not moving:
         return
-    var next := move_toward(rotation.y,target_angle,delta*2.6)
+    var next_travel := MOTION.advance(travel,true,DURATION,delta)
+    var next := lerpf(start_angle,target_angle,MOTION.eased(next_travel))
+    # Pause safely if a character steps into the sweep after it began.
     if not _clear_at(next):
         return
+    travel = next_travel
     rotation.y = next
     if is_equal_approx(rotation.y,target_angle):
         rotation.y = target_angle

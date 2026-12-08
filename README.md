@@ -24,7 +24,7 @@
 ---
 
 > [!IMPORTANT]
-> **Playtest v0.3.0-playtest.1 — December 6, 2026.** Crossroads is an internal playable solo extraction-horror prototype. The current checkout includes the mission intro, refreshed homes and public buildings, the Blue Sill hillside loop, gravel tracks and seven refitted vehicles. Operation 01 retains its sound-sensitive hostile, searchable cases, weighted pack, survival condition, timed extraction, recovery stash and safehouse trade/upgrades. The wider art overhaul, unaided mission acceptance and a standalone export remain open.
+> **Playtest v0.3.0-playtest.1 — December 6, 2026.** Crossroads is an internal playable solo extraction-horror prototype. This version includes the new mission intro, refreshed homes, roofs, timber finishes and foliage, plus a parked-vehicle refit with detailed wheels and visible cabins. Operation 01 retains its sound-sensitive hostile, searchable cases, weighted pack, survival condition, timed extraction, recovery stash and safehouse trade/upgrades. Three checkpoints have local Windows Godot receipts and matched visual comparisons. Vehicle silhouettes and the wider art overhaul still need work; unaided mission acceptance and a standalone export remain open. Player weapons and co-op are not implemented.
 
 ## 01 · The Game
 
@@ -134,7 +134,7 @@ An intact rural settlement in late spring or summer. Twelve homes are connected 
 | Search locations | 20 randomized + 1 fixed mission case |
 | Initial furnishings | 36 bed, cabinet and table bodies |
 | Household identities | 6 kitchen, 4 workyard, 2 quiet homes |
-| Residential details | 12 chairs, 6 range and sink pairs, 12 ceiling fittings, 22 curtained windows |
+| Residential details | 12 chairs, 6 ranges, 22 curtained windows |
 | Village services | 14 utility poles, 13 spans, 5 unpowered streetlights |
 | Landmarks | Entrance sign, bus shelter, mailboxes and household service props |
 | Vegetation targets | At least 1,800 grass clumps and 15 orchard crowns in startup acceptance |
@@ -226,21 +226,20 @@ Quiet households     2  ██       16.7%
 
 ### Production Asset Overhaul
 
-**December 7.** Crossroads now has continuous dark-green grass across the village and countryside. The **v0.3.0-playtest.1** intro and launcher remain the entry point. [Woodland report](docs/PRODUCTION_ASSET_PASS_09.md) · [Vehicle report](docs/PRODUCTION_ASSET_PASS_08.md) · [Current audit](docs/PRODUCTION_ASSET_OVERHAUL.md)
+**December 7.** The public building refit follows the Blue Sill hillside playtest. The **v0.3.0-playtest.1** intro and launcher remain the entry point. [Public building report](docs/PRODUCTION_ASSET_PASS_04.md) · [Current audit](docs/PRODUCTION_ASSET_OVERHAUL.md)
 
 | Evidence-backed scope | Current result |
 | :--- | :--- |
-| Photographic materials | 14 CC0 sets and 56 verified 2K maps, including public-building materials and two gravel sets |
+| Photographic materials | 12 CC0 sets and 48 verified 2K maps, including five public-building materials |
 | Residential architecture | 12 homes: quieter plaster, ribbed roofs, bent flashings, open gutters and four corrected modular gable assemblies |
 | Public architecture | 7 buildings with distinct wall finishes, fitted openings and 13 primary roof planes |
-| Residential fittings | 6 kitchens with recessed sinks and reworked ranges, plus the refitted South White Yard bathroom |
-| Terrain | South Road shoulder, Blue Sill bench and downhill return, with gravel and softer margins on 23 route surfaces |
+| Terrain | South Road shoulder, Blue Sill bench and downhill return along East Back Track |
 | Furniture and joinery | Beveled parts, framed drawer fronts, curved pulls and opaque painted trim; 792 static furnishing draws merged |
-| Vehicles | 7 parked vehicles, 28 shaped wheels, 6 visible cabins and a refitted farm tractor |
-| Vegetation and lighting | Permanent dark-green grass, arching ferns, folded sedges, photographic bark, shared canopy geometry and corrected flashlight bias |
+| Vehicles | 6 parked vehicles / 24 shaped wheels; tread, vented rims, quieter paint and visible modeled cabins in all 5 enclosed vehicles |
+| Vegetation and lighting | Curved leaves, photographic bark with outward faces, matching LOD scaffolds, groundcover and corrected flashlight bias |
 | Intro | Version, mission, controls, recent changes, Enter Crossroads and Quit; confirmed world starts after entry |
-| Comparison archive | 148 matched pass-03 frames plus the intro. New comparison captures are on hold. |
-| Preservation | Seven vehicle colliders and 28 wheel centres match the baseline. Earlier checks covered 203 public collision shapes and registered targets. |
+| Comparison archive | 148 matched pass-03 frames plus the intro. Final public-building comparisons are on hold. |
+| Preservation | 203 public collision shapes and registered targets match the baseline. 32 other level scripts match the hillside checkpoint. |
 
 ![Playtest introduction](docs/production-assets/pass-03/00-intro.png)
 
@@ -253,16 +252,12 @@ flowchart LR
     C --> D["Blue Sill hillside loop"]
     D --> E["04: seven public buildings"]
     E --> F["05: shared foliage geometry and walking timings"]
-    F --> G["06: kitchens and washroom fittings"]
-    G --> H["07: gravel and route margins"]
-    H --> I["08: parked vehicle bodies"]
-    I --> J["09 · Woodland floor and understory"]
-    J --> K["Local Windows checks"]
-    K --> L["Remaining art and gameplay acceptance"]
+    F --> G["Local Windows checks"]
+    G --> H["Remaining art and gameplay acceptance"]
     classDef verified fill:#35493c,color:#fff,stroke:#859b76;
     classDef open fill:#8b6c3d,color:#fff,stroke:#d4ad69;
-    class A,B,C,D,E,F,G,H,I,J,K verified;
-    class L open;
+    class A,B,C,D,E,F,G verified;
+    class H open;
 ```
 
 ### Player-controller walking timings
@@ -303,9 +298,7 @@ Arrival draw calls fall **7.8%**, while submitted primitives rise **3.9%** with 
 
 ### Latest local Windows evidence
 
-Pass 09 passed 68 script parses, headless import, geometry, the 39-scene library, intro and startup, sky, ledger (1,732 assertions), persistent condition (103), monster (54) and Crossroads physics. Godot matched all 201 woodland trees and 64 plant placement groups. The controller completed the 258.4 m Blue Sill loop and 504 m extraction route. [Woodland and gameplay checks](docs/production-assets/pass-09/validation.json)
-
-Pass 08 matched seven vehicle placements, 28 wheel centres and seven colliders. Pass 07 matched 28 route meshes and twelve collision sources. Pass 06 records the checks for six kitchens and 712 original home collision shapes. [Vehicle checks](docs/production-assets/pass-08/validation.json) · [Route checks](docs/production-assets/pass-07/validation.json) · [Residential fitting checks](docs/production-assets/pass-06/validation.json)
+Sixteen gates passed for the public building checkpoint. They cover 63 script parses, all three material packs, imports, 39 reusable scenes, intro and startup, sky, geometry, ledger (1,732 assertions), persistent condition (103), monster (54), the public collision comparison and Crossroads physics. The player-controller check covered all twelve residences and four public-interior round trips. The continuous extraction route covered 504 m. Startup sampled 92 of 96 lit points. [Validation summary](docs/production-assets/pass-04/validation.json) · [Tested source hashes](docs/production-assets/pass-04/tested-files.json)
 
 The optional audio recordings are absent in this run; listening acceptance, a continuous unaided mission, standalone export, full art acceptance and a new CI result remain open. Earlier CI revision [637f536](https://github.com/keepithandy/Ashfall/commit/637f536e7372359e8b92542b773df7776fb61c2f), [run 47603269869](https://github.com/keepithandy/Ashfall/actions/runs/47603269869), failed graphical editor import on Linux despite its other passing checks. The Windows result does not rewrite that historical result.
 
@@ -313,10 +306,6 @@ The optional audio recordings are absent in this run; listening acceptance, a co
 
 | Date | Change | Reference |
 | :--- | :--- | :--- |
-| Dec 7, 2026 | Woodland litter, arching ferns and ditch sedges with 81 fewer plant mesh batches | [Woodland report](docs/PRODUCTION_ASSET_PASS_09.md) |
-| Dec 7, 2026 | Seven parked vehicle bodies refitted and their colliders checked | [Vehicle report](docs/PRODUCTION_ASSET_PASS_08.md) |
-| Dec 7, 2026 | Photographed gravel and eased margins across 23 route surfaces | [Gravel report](docs/PRODUCTION_ASSET_PASS_07.md) |
-| Dec 7, 2026 | Six fitted kitchens, the South White Yard bathroom and all original home collision shapes checked | [Residential fittings](docs/PRODUCTION_ASSET_PASS_06.md) |
 | Dec 7, 2026 | Shared grass geometry, indexed crowns and three walking benchmarks | [Foliage report](docs/PRODUCTION_ASSET_PASS_05.md) |
 | Dec 7, 2026 | Seven public-building refits, collision comparison and Windows gameplay checks | [Public building report](docs/PRODUCTION_ASSET_PASS_04.md) |
 | Dec 6, 2026 | South Road hillside, Blue Sill bench and downhill return on East Back Track | [Hillside playtest and comparisons](docs/CROSSROADS_HILLSIDE_PLAYTEST.md) |

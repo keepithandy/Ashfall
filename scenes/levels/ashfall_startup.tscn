@@ -2,23 +2,22 @@
 
 [ext_resource type="Script" uid="uid://lmq5a13fcjs1" path="res://scripts/levels/ashfall_startup.gd" id="1"]
 
-[ext_resource type="FontFile" path="res://assets/ui/northline_signal.fnt" id="2_signal"]
-[ext_resource type="Texture2D" path="res://assets/ui/crossroads_dispatch.svg" id="3_backdrop"]
+[ext_resource type="Script" path="res://scripts/ui/ashfall_title_art.gd" id="2_art"]
 
 [sub_resource type="StyleBoxFlat" id="ButtonNormal"]
-bg_color = Color(0.15, 0.20, 0.19, 1)
+bg_color = Color(0.12, 0.13, 0.12, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.35, 0.45, 0.42, 1)
+border_color = Color(0.33, 0.35, 0.30, 1)
 content_margin_left = 16.0
 content_margin_right = 16.0
 content_margin_top = 9.0
 content_margin_bottom = 9.0
 
 [sub_resource type="StyleBoxFlat" id="ButtonHover"]
-bg_color = Color(0.23, 0.30, 0.27, 1)
+bg_color = Color(0.23, 0.22, 0.19, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
@@ -59,7 +58,7 @@ border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.91, 0.72, 0.42, 1)
+border_color = Color(0.82, 0.45, 0.28, 1)
 content_margin_left = 16.0
 content_margin_right = 16.0
 content_margin_top = 9.0
@@ -78,7 +77,7 @@ content_margin_top = 0.0
 content_margin_bottom = 0.0
 
 [sub_resource type="StyleBoxFlat" id="Fill"]
-bg_color = Color(0.76, 0.57, 0.32, 1)
+bg_color = Color(0.76, 0.39, 0.25, 1)
 border_width_left = 0
 border_width_top = 0
 border_width_right = 0
@@ -115,124 +114,93 @@ grow_vertical = 2
 theme = SubResource("Theme_q4s7n")
 script = ExtResource("1")
 
-[node name="Backdrop" type="ColorRect" parent="." unique_id=1060685068]
+[node name="Backdrop" type="ColorRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 mouse_filter = 2
-color = Color(0.035, 0.05, 0.055, 1)
+color = Color(0.045, 0.052, 0.048, 1)
 
-[node name="DispatchArtwork" type="TextureRect" parent="."]
+[node name="Survey" type="Control" parent="."]
 layout_mode = 1
-anchors_preset = 15
+anchor_left = 0.53
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("3_backdrop")
-expand_mode = 1
-stretch_mode = 6
+script = ExtResource("2_art")
+artwork = 1
 
 [node name="Center" type="Control" parent="." unique_id=619656469]
 layout_mode = 1
-anchor_right = 0.69
+anchor_right = 0.53
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 mouse_filter = 2
 
 [node name="Stack" type="VBoxContainer" parent="Center" unique_id=70233559]
 layout_mode = 1
-anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 80.0
-offset_top = 26.0
-offset_right = -24.0
-offset_bottom = -26.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/separation = 8
-
-[node name="Version" type="Label" parent="Center/Stack" unique_id=1226610993]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.87, 0.68, 0.42, 1)
-theme_override_font_sizes/font_size = 13
-autowrap_mode = 2
+offset_left = 48.0
+offset_top = 30.0
+offset_right = -18.0
+offset_bottom = -30.0
+theme_override_constants/separation = 10
 
 [node name="BriefingScroll" type="ScrollContainer" parent="Center/Stack"]
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 vertical_scroll_mode = 1
-follow_focus = true
 
 [node name="Content" type="VBoxContainer" parent="Center/Stack/BriefingScroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 8
+theme_override_constants/separation = 12
 
-[node name="Studio" type="Label" parent="Center/Stack/BriefingScroll/Content" unique_id=1859050666]
+[node name="Wordmark" type="Control" parent="Center/Stack/BriefingScroll/Content"]
+custom_minimum_size = Vector2(0, 140)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.65, 0.71, 0.69, 1)
-theme_override_fonts/font = ExtResource("2_signal")
-theme_override_font_sizes/font_size = 20
-text = "NORTHLINE"
+mouse_filter = 2
+script = ExtResource("2_art")
 
-[node name="Title" type="Label" parent="Center/Stack/BriefingScroll/Content" unique_id=1994293550]
+[node name="Operation" type="Label" parent="Center/Stack/BriefingScroll/Content"]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("2_signal")
-theme_override_colors/font_color = Color(0.94, 0.92, 0.84, 1)
-theme_override_font_sizes/font_size = 72
-text = "ASHFALL"
+theme_override_colors/font_color = Color(0.76, 0.39, 0.25, 1)
+theme_override_font_sizes/font_size = 14
+text = "01     CROSSROADS"
+
+[node name="Mission" type="Label" parent="Center/Stack/BriefingScroll/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Recover the utility records."
+autowrap_mode = 2
+
+[node name="Briefing" type="Label" parent="Center/Stack/BriefingScroll/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.65, 0.68, 0.62, 1)
+text = "Search the Village Utility Station. Return to the South Road field board to extract."
+autowrap_mode = 2
 
 [node name="Divider" type="HSeparator" parent="Center/Stack/BriefingScroll/Content"]
 layout_mode = 2
 
-[node name="Operation" type="Label" parent="Center/Stack/BriefingScroll/Content"]
+[node name="Controls" type="Label" parent="Center/Stack/BriefingScroll/Content"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.87, 0.68, 0.42, 1)
-theme_override_font_sizes/font_size = 15
-text = "CROSSROADS / OPERATION 01"
-
-[node name="Briefing" type="Label" parent="Center/Stack/BriefingScroll/Content" unique_id=177866391]
-layout_mode = 2
-theme_override_font_sizes/font_size = 17
-theme_override_constants/line_spacing = 2
-text = "The village is quiet. Something is still listening.\nRecover the sealed records from the Village Utility Station, then return to the South Road field board and extract."
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.58, 0.62, 0.56, 1)
+text = "WASD  Move     SHIFT  Sprint     C  Crouch\nE  Interact     F  Light     TAB  Pack     G  Distraction\nMouse  Look     ESC  Menu"
 autowrap_mode = 2
-
-[node name="Changes" type="Label" parent="Center/Stack/BriefingScroll/Content" unique_id=582220417]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.77, 0.81, 0.76, 1)
-theme_override_font_sizes/font_size = 14
-theme_override_constants/line_spacing = 2
-text = "PLAYTEST BRIEF\nRefreshed homes, roofs, timber finishes, foliage and parked vehicles."
-autowrap_mode = 2
-
-[node name="Controls" type="Label" parent="Center/Stack/BriefingScroll/Content" unique_id=954689390]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.68, 0.74, 0.72, 1)
-theme_override_font_sizes/font_size = 14
-theme_override_constants/line_spacing = 2
-text = "WASD Move  /  Mouse Look  /  Shift Sprint  /  C Crouch\nF Light  /  E Interact  /  Tab Pack  /  G Distraction  /  Esc Menu\nStart at the field board. Keep your pack light and listen."
-autowrap_mode = 2
-
-[node name="FooterDivider" type="HSeparator" parent="Center/Stack"]
-layout_mode = 2
 
 [node name="Status" type="Label" parent="Center/Stack" unique_id=230172458]
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 14
 text = "Preparing Crossroads..."
 autowrap_mode = 2
 
 [node name="Progress" type="ProgressBar" parent="Center/Stack" unique_id=630069727]
-custom_minimum_size = Vector2(0, 8)
+custom_minimum_size = Vector2(0, 5)
 layout_mode = 2
 show_percentage = false
 
@@ -242,12 +210,18 @@ theme_override_constants/separation = 12
 alignment = 0
 
 [node name="Enter" type="Button" parent="Center/Stack/Actions" unique_id=1412660568]
-custom_minimum_size = Vector2(240, 44)
+custom_minimum_size = Vector2(210, 48)
 layout_mode = 2
 disabled = true
 text = "Enter Crossroads"
 
 [node name="Quit" type="Button" parent="Center/Stack/Actions" unique_id=639935792]
-custom_minimum_size = Vector2(100, 44)
+custom_minimum_size = Vector2(90, 48)
 layout_mode = 2
 text = "Quit"
+
+[node name="Version" type="Label" parent="Center/Stack" unique_id=1226610993]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.48, 0.51, 0.46, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 2

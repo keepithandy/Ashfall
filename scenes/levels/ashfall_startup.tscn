@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://lmq5a13fcjs1" path="res://scripts/levels/ashfall_startup.gd" id="1"]
 
 [ext_resource type="Script" path="res://scripts/ui/ashfall_title_art.gd" id="2_art"]
+[ext_resource type="Texture2D" path="res://assets/ui/intro_crossroads_night.webp" id="3_landscape"]
 
 [sub_resource type="StyleBoxFlat" id="ButtonNormal"]
 bg_color = Color(0.12, 0.13, 0.12, 1)
@@ -104,6 +105,49 @@ Button/styles/focus = SubResource("ButtonFocus")
 ProgressBar/styles/background = SubResource("Track")
 ProgressBar/styles/fill = SubResource("Fill")
 
+
+[sub_resource type="StyleBoxFlat" id="DeployNormal"]
+bg_color = Color(0.40, 0.19, 0.12, 1)
+border_width_left = 1
+border_width_right = 1
+border_width_top = 1
+border_width_bottom = 1
+border_color = Color(0.72, 0.35, 0.20, 1)
+content_margin_left = 12.0
+content_margin_right = 12.0
+content_margin_top = 9.0
+content_margin_bottom = 9.0
+
+[sub_resource type="StyleBoxFlat" id="DeployHover"]
+bg_color = Color(0.57, 0.28, 0.16, 1)
+border_width_left = 1
+border_width_right = 1
+border_width_top = 1
+border_width_bottom = 1
+border_color = Color(0.94, 0.59, 0.34, 1)
+content_margin_left = 12.0
+content_margin_right = 12.0
+content_margin_top = 9.0
+content_margin_bottom = 9.0
+
+[sub_resource type="StyleBoxFlat" id="DeployPressed"]
+bg_color = Color(0.31, 0.13, 0.08, 1)
+border_width_left = 1
+border_width_right = 1
+border_width_top = 1
+border_width_bottom = 1
+border_color = Color(0.76, 0.39, 0.25, 1)
+content_margin_left = 12.0
+content_margin_right = 12.0
+content_margin_top = 9.0
+content_margin_bottom = 9.0
+
+[sub_resource type="Shader" id="LandscapeFade"]
+code = "shader_type canvas_item;\nvoid fragment(){\n    vec4 photo = texture(TEXTURE, UV);\n    float fade = smoothstep(0.0, 0.43, UV.x);\n    float bottom = mix(1.0, 0.68, smoothstep(0.65,1.0,UV.y));\n    COLOR = vec4(photo.rgb * bottom, fade);\n}"
+
+[sub_resource type="ShaderMaterial" id="LandscapeMaterial"]
+shader = SubResource("LandscapeFade")
+
 [node name="AshfallStartup" type="Control" unique_id=8199659]
 layout_mode = 3
 anchors_preset = 15
@@ -120,11 +164,23 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-color = Color(0.045, 0.052, 0.048, 1)
+color = Color(0.055, 0.057, 0.052, 1)
+
+[node name="CrossroadsLandscape" type="TextureRect" parent="."]
+material = SubResource("LandscapeMaterial")
+texture_filter = 2
+layout_mode = 1
+anchor_left = 0.43
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("3_landscape")
+expand_mode = 1
+stretch_mode = 6
 
 [node name="Center" type="Control" parent="." unique_id=619656469]
 layout_mode = 1
-anchor_right = 0.53
+anchor_right = 0.60
 anchor_bottom = 1.0
 mouse_filter = 2
 
@@ -133,9 +189,9 @@ layout_mode = 1
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 48.0
-offset_top = 30.0
+offset_top = 28.0
 offset_right = -18.0
-offset_bottom = -30.0
+offset_bottom = -26.0
 theme_override_constants/separation = 10
 
 [node name="BriefingScroll" type="ScrollContainer" parent="Center/Stack"]
@@ -150,43 +206,47 @@ size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
 [node name="Wordmark" type="Control" parent="Center/Stack/BriefingScroll/Content"]
-custom_minimum_size = Vector2(0, 140)
+custom_minimum_size = Vector2(0, 172)
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("2_art")
 
-[node name="Operation" type="Label" parent="Center/Stack/BriefingScroll/Content"]
+[node name="Operation" type="HBoxContainer" parent="Center/Stack/BriefingScroll/Content"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.76, 0.39, 0.25, 1)
-theme_override_font_sizes/font_size = 14
-text = "01     CROSSROADS"
+theme_override_constants/separation = 10
+
+[node name="Number" type="PanelContainer" parent="Center/Stack/BriefingScroll/Content/Operation"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("DeployNormal")
+
+[node name="Text" type="Label" parent="Center/Stack/BriefingScroll/Content/Operation/Number"]
+layout_mode = 2
+text = "01"
+theme_override_font_sizes/font_size = 17
+
+[node name="Sector" type="Label" parent="Center/Stack/BriefingScroll/Content/Operation"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.83, 0.78, 0.67, 1)
+theme_override_font_sizes/font_size = 17
+text = "C R O S S R O A D S"
 
 [node name="Mission" type="Label" parent="Center/Stack/BriefingScroll/Content"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 27
 text = "Recover the utility records."
 autowrap_mode = 2
 
 [node name="Briefing" type="Label" parent="Center/Stack/BriefingScroll/Content"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
-theme_override_colors/font_color = Color(0.65, 0.68, 0.62, 1)
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.72, 0.70, 0.64, 1)
 text = "Search the Village Utility Station. Return to the South Road field board to extract."
-autowrap_mode = 2
-
-[node name="Divider" type="HSeparator" parent="Center/Stack/BriefingScroll/Content"]
-layout_mode = 2
-
-[node name="Controls" type="Label" parent="Center/Stack/BriefingScroll/Content"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 13
-theme_override_colors/font_color = Color(0.58, 0.62, 0.56, 1)
-text = "WASD  Move     SHIFT  Sprint     C  Crouch\nE  Interact     F  Light     TAB  Pack     G  Distraction\nMouse  Look     ESC  Menu"
 autowrap_mode = 2
 
 [node name="Status" type="Label" parent="Center/Stack" unique_id=230172458]
 layout_mode = 2
-theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.85, 0.81, 0.72, 1)
+theme_override_font_sizes/font_size = 15
 text = "Preparing Crossroads..."
 autowrap_mode = 2
 
@@ -203,16 +263,20 @@ alignment = 0
 [node name="Enter" type="Button" parent="Center/Stack/Actions" unique_id=1412660568]
 custom_minimum_size = Vector2(210, 48)
 layout_mode = 2
+theme_override_styles/normal = SubResource("DeployNormal")
+theme_override_styles/hover = SubResource("DeployHover")
+theme_override_styles/pressed = SubResource("DeployPressed")
+theme_override_font_sizes/font_size = 17
 disabled = true
-text = "Enter Crossroads"
+text = "ENTER CROSSROADS"
 
 [node name="Quit" type="Button" parent="Center/Stack/Actions" unique_id=639935792]
 custom_minimum_size = Vector2(90, 48)
 layout_mode = 2
-text = "Quit"
+text = "QUIT"
 
 [node name="Version" type="Label" parent="Center/Stack" unique_id=1226610993]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.48, 0.51, 0.46, 1)
+theme_override_colors/font_color = Color(0.54, 0.53, 0.48, 1)
 theme_override_font_sizes/font_size = 12
 autowrap_mode = 2

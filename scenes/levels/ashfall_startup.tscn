@@ -122,15 +122,6 @@ anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.045, 0.052, 0.048, 1)
 
-[node name="Survey" type="Control" parent="."]
-layout_mode = 1
-anchor_left = 0.53
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-script = ExtResource("2_art")
-artwork = 1
-
 [node name="Center" type="Control" parent="." unique_id=619656469]
 layout_mode = 1
 anchor_right = 0.53

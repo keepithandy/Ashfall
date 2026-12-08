@@ -55,40 +55,34 @@ jobs:
           set -euo pipefail
           mkdir -p receipts
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
-          # Capture the actual editor-shutdown abort instead of guessing at its cause.
-          # A diagnostic retry cannot override the original failed acceptance result.
+          # Run 152 reproduced a cold script-documentation cache teardown crash.
+          # A normal graphical editor session completed the cache and exited 0;
+          # the following graphical --import also exited 0. Require both steps.
+          # Use isolated user directories for reproducible editor initialization.
+          export XDG_CACHE_HOME="$(mktemp -d)"
+          export XDG_CONFIG_HOME="$(mktemp -d)"
+          export XDG_DATA_HOME="$(mktemp -d)"
+          trap 'rm -rf "$XDG_CACHE_HOME" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME"' EXIT
+          check_editor_errors() {
+            # Known Xvfb desktop appearance probe is unrelated to asset import.
+            # Preserve the original log and reject every other engine error.
+            if grep -E 'SCRIPT ERROR:|ERROR:' "$1" | grep -Fv 'ERROR: Failed to read setting org.freedesktop.appearance accent-color: The name org.freedesktop.portal.Desktop was not provided by any .service files'; then return 1; fi
+          }
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 180s xvfb-run -a "$GODOT" --verbose --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --path . --editor --quit-after 1800 2>&1 | tee receipts/import-doc-warmup.log
+          check_editor_errors receipts/import-doc-warmup.log
+          test -s .godot/editor/editor_script_doc_cache.res
+          ls -l .godot/editor/editor_script_doc_cache.res
+          # The original graphical import remains mandatory; no retry can override failure.
           if LIBGL_ALWAYS_SOFTWARE=1 timeout 420s xvfb-run -a "$GODOT" --verbose --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --path . --editor --import 2>&1 | tee receipts/import.log; then
             :
           else
             status=$?
             if [ "$status" -eq 134 ]; then
               LIBGL_ALWAYS_SOFTWARE=1 timeout 180s xvfb-run -a gdb -nx -batch -ex 'set pagination off' -ex 'set print thread-events off' -ex run -ex 'thread apply all bt' --args "$GODOT" --verbose --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --path . --editor --import 2>&1 | tee receipts/import-abort-backtrace.log || true
-              # Upstream godotengine/godot#122158: script documentation regeneration
-              # may race editor teardown. Test a fresh user cache and a normal GUI
-              # session with time to generate docs, without changing the failed gate.
-              (
-                set +e
-                export XDG_CACHE_HOME="$(mktemp -d)"
-                export XDG_CONFIG_HOME="$(mktemp -d)"
-                export XDG_DATA_HOME="$(mktemp -d)"
-                trap 'rm -rf "$XDG_CACHE_HOME" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME"' EXIT
-                echo "Project script doc cache before diagnostic:"
-                ls -l .godot/editor/editor_script_doc_cache.res
-                LIBGL_ALWAYS_SOFTWARE=1 timeout 120s xvfb-run -a "$GODOT" --verbose --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --path . --editor --import > receipts/import-fresh-user-cache.log 2>&1
-                echo "Fresh user cache import exit: $?"
-                ls -l .godot/editor/editor_script_doc_cache.res
-                LIBGL_ALWAYS_SOFTWARE=1 timeout 180s xvfb-run -a "$GODOT" --verbose --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --path . --editor --quit-after 1800 > receipts/import-doc-warmup.log 2>&1
-                echo "Normal graphical editor warmup exit: $?"
-                ls -l .godot/editor/editor_script_doc_cache.res
-                LIBGL_ALWAYS_SOFTWARE=1 timeout 120s xvfb-run -a "$GODOT" --verbose --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --path . --editor --import > receipts/import-after-doc-warmup.log 2>&1
-                echo "Post-warmup graphical import exit: $?"
-              ) > receipts/import-doc-cache-diagnostic.log 2>&1 || true
             fi
             exit "$status"
           fi
-          # Known Xvfb desktop appearance probe is unrelated to asset import.
-          # Preserve the original log and reject every other engine error.
-          if grep -E 'SCRIPT ERROR:|ERROR:' receipts/import.log | grep -Fv 'ERROR: Failed to read setting org.freedesktop.appearance accent-color: The name org.freedesktop.portal.Desktop was not provided by any .service files'; then exit 1; fi
+          check_editor_errors receipts/import.log
       - name: Check Crossroads GDScript dependencies
         id: parse
         continue-on-error: true

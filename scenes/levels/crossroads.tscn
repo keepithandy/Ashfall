@@ -39,15 +39,15 @@ radiance_size = 1
 background_mode = 2
 sky = SubResource("Sky")
 ambient_light_source = 2
-ambient_light_color = Color(0.48, 0.53, 0.6, 1)
-ambient_light_sky_contribution = 0.12
-ambient_light_energy = 0.32
+ambient_light_color = Color(0.12, 0.15, 0.2, 1)
+ambient_light_sky_contribution = 0.0
+ambient_light_energy = 0.008
 reflected_light_source = 2
 tonemap_mode = 2
 fog_enabled = true
-fog_light_color = Color(0.094, 0.108, 0.129, 1)
+fog_light_color = Color(0.005, 0.007, 0.01, 1)
 fog_density = 0.0021
-fog_sky_affect = 0.16
+fog_sky_affect = 0.0
 
 [sub_resource type="ShaderMaterial" id="VisibleSkyMaterial"]
 render_priority = 0
@@ -94,9 +94,9 @@ environment = SubResource("Environment")
 [node name="OvercastDaylight" type="DirectionalLight3D" parent="." unique_id=1926716559]
 transform = Transform3D(-0.90630776, 0.21130916, -0.3659982, 0, 0.8660254, 0.5, 0.42261833, 0.45315388, -0.7848855, 0, 0, 0)
 light_color = Color(0, 0, 0, 1)
-light_energy = 0.501
-light_indirect_energy = 0.3
-light_volumetric_fog_energy = 0.872
+light_energy = 0.0
+light_indirect_energy = 0.0
+light_volumetric_fog_energy = 0.0
 shadow_enabled = true
 directional_shadow_split_1 = 0.075
 directional_shadow_split_2 = 0.22

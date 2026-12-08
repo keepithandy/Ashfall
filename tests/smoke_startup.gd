@@ -1,5 +1,5 @@
 extends SceneTree
-## Exercise the actual F5 entry path and reject a black/uniform world frame.
+## Exercise the actual F5 entry path and reject a uniform or entirely unlit world frame.
 const BOOT = preload("res://scenes/levels/ashfall_startup.tscn")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 var terrain = PROFILE.new()
@@ -88,6 +88,11 @@ func _run() -> void:
         push_error("Production nighttime sky is not enabled")
         quit(1)
         return
+    var moonlight := current_scene.get_node_or_null("OvercastDaylight") as DirectionalLight3D
+    if moonlight==null or moonlight.light_energy>0.001 or atmosphere.environment.ambient_light_energy>0.01 or atmosphere.environment.ambient_light_sky_contribution>0.001:
+        push_error("Production blackout lighting settings are not active")
+        quit(1)
+        return
     if lighting_material.shader.code.contains("TIME*"):
         push_error("Lighting cubemap has a time dependency")
         quit(1)
@@ -126,8 +131,10 @@ func _run() -> void:
             quit(1)
             return
     print("ASHFALL_STARTUP_FRAME: lit_samples=",light,"/96 range=",high-low)
-    if light<48 or high-low<0.045:
-        push_error("Startup frame is black or nearly uniform")
+    # Blackout is intentional: lit surfaces may occupy only a small portion
+    # of the view. Still reject an entirely black or nearly uniform frame.
+    if light<1 or high-low<0.045:
+        push_error("Startup frame has no visible lighting detail or is nearly uniform")
         quit(1)
         return
     var vehicles := current_scene.get_node_or_null("CivilianVehicles")

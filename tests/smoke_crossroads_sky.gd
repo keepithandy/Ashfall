@@ -93,7 +93,7 @@ func _run() -> void:
         return
     var moon := _luminance(night.get_pixelv(center))
     var night_beside := _luminance(night.get_pixel(center.x+maxi(8,floori(float(width)/12.0)),center.y))
-    check(night_beside<beside and moon>night_beside+0.035,"Night sky or visible moon incorrect")
+    check(night_beside<beside*0.35 and moon>night_beside+0.035,"Night sky must be near-black while the visible moon remains distinct")
     var foreground := MeshInstance3D.new()
     var box := BoxMesh.new()
     box.size = Vector3.ONE*0.8

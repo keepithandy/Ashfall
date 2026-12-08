@@ -15,6 +15,15 @@ func _run() -> void:
         view.add_child(boot)
         await process_frame
         await process_frame
+        var landscape := boot.get_node("CrossroadsLandscape") as TextureRect
+        if landscape.texture==null or landscape.texture.get_width()<650 or landscape.texture.get_height()<950:
+            push_error("Intro landscape missing or below approved source resolution")
+            quit(1)
+            return
+        if boot.has_node("Center/Stack/BriefingScroll/Content/Controls"):
+            push_error("Removed keyboard legend was restored")
+            quit(1)
+            return
         var bounds := Rect2(Vector2.ZERO,Vector2(dims))
         for path in ["Center/Stack/Actions/Enter","Center/Stack/Actions/Quit","Center/Stack/Status","Center/Stack/Progress","Center/Stack/Version"]:
             var control := boot.get_node(path) as Control

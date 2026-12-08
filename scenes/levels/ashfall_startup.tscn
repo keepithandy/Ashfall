@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://lmq5a13fcjs1" path="res://scripts/levels/ashfall_startup.gd" id="1"]
 
 [ext_resource type="Script" path="res://scripts/ui/ashfall_title_art.gd" id="2_art"]
-[ext_resource type="Texture2D" path="res://assets/ui/intro_crossroads_night.jpg" id="3_landscape"]
+[ext_resource type="Texture2D" path="res://assets/ui/intro_crossroads_night.webp" id="3_landscape"]
 
 [sub_resource type="StyleBoxFlat" id="ButtonNormal"]
 bg_color = Color(0.12, 0.13, 0.12, 1)
@@ -142,18 +142,6 @@ content_margin_right = 12.0
 content_margin_top = 9.0
 content_margin_bottom = 9.0
 
-[sub_resource type="StyleBoxFlat" id="Keycap"]
-bg_color = Color(0.12, 0.12, 0.11, 0.65)
-border_width_left = 1
-border_width_right = 1
-border_width_top = 1
-border_width_bottom = 1
-border_color = Color(0.47, 0.44, 0.38, 1)
-content_margin_left = 7.0
-content_margin_right = 7.0
-content_margin_top = 3.0
-content_margin_bottom = 3.0
-
 [sub_resource type="Shader" id="LandscapeFade"]
 code = "shader_type canvas_item;\nvoid fragment(){\n    vec4 photo = texture(TEXTURE, UV);\n    float fade = smoothstep(0.0, 0.43, UV.x);\n    float bottom = mix(1.0, 0.68, smoothstep(0.65,1.0,UV.y));\n    COLOR = vec4(photo.rgb * bottom, fade);\n}"
 
@@ -180,6 +168,7 @@ color = Color(0.055, 0.057, 0.052, 1)
 
 [node name="CrossroadsLandscape" type="TextureRect" parent="."]
 material = SubResource("LandscapeMaterial")
+texture_filter = 2
 layout_mode = 1
 anchor_left = 0.43
 anchor_right = 1.0
@@ -253,185 +242,6 @@ theme_override_font_sizes/font_size = 17
 theme_override_colors/font_color = Color(0.72, 0.70, 0.64, 1)
 text = "Search the Village Utility Station. Return to the South Road field board to extract."
 autowrap_mode = 2
-
-[node name="Divider" type="HSeparator" parent="Center/Stack/BriefingScroll/Content"]
-layout_mode = 2
-
-[node name="Controls" type="HFlowContainer" parent="Center/Stack/BriefingScroll/Content"]
-layout_mode = 2
-theme_override_constants/h_separation = 16
-theme_override_constants/v_separation = 8
-
-[node name="Binding0" type="HBoxContainer" parent="Center/Stack/BriefingScroll/Content/Controls"]
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="Key" type="PanelContainer" parent="Center/Stack/BriefingScroll/Content/Controls/Binding0"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("Keycap")
-
-[node name="Label" type="Label" parent="Center/Stack/BriefingScroll/Content/Controls/Binding0/Key"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 12
-text = "WASD"
-
-[node name="Action" type="Label" parent="Center/Stack/BriefingScroll/Content/Controls/Binding0"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.70, 0.67, 0.60, 1)
-theme_override_font_sizes/font_size = 14
-text = "Move"
-
-[node name="Binding1" type="HBoxContainer" parent="Center/Stack/BriefingScroll/Content/Controls"]
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="Key" type="PanelContainer" parent="Center/Stack/BriefingScroll/Content/Controls/Binding1"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("Keycap")
-
-[node name="Label" type="Label" parent="Center/Stack/BriefingScroll/Content/Controls/Binding1/Key"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 12
-text = "SHIFT"
-
-[node name="Action" type="Label" parent="Center/Stack/BriefingScroll/Content/Controls/Binding1"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.70, 0.67, 0.60, 1)
-theme_override_font_sizes/font_size = 14
-text = "Sprint"
-
-[node name="Binding2" type="HBoxContainer" parent="Center/Stack/BriefingScroll/Content/Controls"]
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="Key" type="PanelContainer" parent="Center/Stack/BriefingScroll/Content/Controls/Binding2"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("Keycap")
-
-[node name="Label" type="Label" parent="Center/Stack/BriefingScroll/Content/Controls/Binding2/Key"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 12
-text = "C"
-
-[node name="Action" type="Label" parent="Center/Stack/BriefingScroll/Content/Controls/Binding2"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.70, 0.67, 0.60, 1)
-theme_override_font_sizes/font_size = 14
-text = "Crouch"
-
-[node name="Binding3" type="HBoxContainer" parent="Center/Stack/BriefingScroll/Content/Controls"]
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="Key" type="PanelContainer" parent="Center/Stack/BriefingScroll/Content/Controls/Binding3"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("Keycap")
-
-[node name="Label" type="Label" parent="Center/Stack/BriefingScroll/Content/Controls/Binding3/Key"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 12
-text = "E"
-
-[node name="Action" type="Label" parent="Center/Stack/BriefingScroll/Content/Controls/Binding3"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.70, 0.67, 0.60, 1)
-theme_override_font_sizes/font_size = 14
-text = "Interact"
-
-[node name="Binding4" type="HBoxContainer" parent="Center/Stack/BriefingScroll/Content/Controls"]
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="Key" type="PanelContainer" parent="Center/Stack/BriefingScroll/Content/Controls/Binding4"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("Keycap")
-
-[node name="Label" type="Label" parent="Center/Stack/BriefingScroll/Content/Controls/Binding4/Key"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 12
-text = "F"
-
-[node name="Action" type="Label" parent="Center/Stack/BriefingScroll/Content/Controls/Binding4"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.70, 0.67, 0.60, 1)
-theme_override_font_sizes/font_size = 14
-text = "Light"
-
-[node name="Binding5" type="HBoxContainer" parent="Center/Stack/BriefingScroll/Content/Controls"]
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="Key" type="PanelContainer" parent="Center/Stack/BriefingScroll/Content/Controls/Binding5"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("Keycap")
-
-[node name="Label" type="Label" parent="Center/Stack/BriefingScroll/Content/Controls/Binding5/Key"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 12
-text = "TAB"
-
-[node name="Action" type="Label" parent="Center/Stack/BriefingScroll/Content/Controls/Binding5"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.70, 0.67, 0.60, 1)
-theme_override_font_sizes/font_size = 14
-text = "Pack"
-
-[node name="Binding6" type="HBoxContainer" parent="Center/Stack/BriefingScroll/Content/Controls"]
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="Key" type="PanelContainer" parent="Center/Stack/BriefingScroll/Content/Controls/Binding6"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("Keycap")
-
-[node name="Label" type="Label" parent="Center/Stack/BriefingScroll/Content/Controls/Binding6/Key"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 12
-text = "G"
-
-[node name="Action" type="Label" parent="Center/Stack/BriefingScroll/Content/Controls/Binding6"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.70, 0.67, 0.60, 1)
-theme_override_font_sizes/font_size = 14
-text = "Distraction"
-
-[node name="Binding7" type="HBoxContainer" parent="Center/Stack/BriefingScroll/Content/Controls"]
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="Key" type="PanelContainer" parent="Center/Stack/BriefingScroll/Content/Controls/Binding7"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("Keycap")
-
-[node name="Label" type="Label" parent="Center/Stack/BriefingScroll/Content/Controls/Binding7/Key"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 12
-text = "MOUSE"
-
-[node name="Action" type="Label" parent="Center/Stack/BriefingScroll/Content/Controls/Binding7"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.70, 0.67, 0.60, 1)
-theme_override_font_sizes/font_size = 14
-text = "Look"
-
-[node name="Binding8" type="HBoxContainer" parent="Center/Stack/BriefingScroll/Content/Controls"]
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="Key" type="PanelContainer" parent="Center/Stack/BriefingScroll/Content/Controls/Binding8"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("Keycap")
-
-[node name="Label" type="Label" parent="Center/Stack/BriefingScroll/Content/Controls/Binding8/Key"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 12
-text = "ESC"
-
-[node name="Action" type="Label" parent="Center/Stack/BriefingScroll/Content/Controls/Binding8"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.70, 0.67, 0.60, 1)
-theme_override_font_sizes/font_size = 14
-text = "Menu"
 
 [node name="Status" type="Label" parent="Center/Stack" unique_id=230172458]
 layout_mode = 2

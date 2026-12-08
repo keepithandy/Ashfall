@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://cqy8dnwhcrgg8"
+path="res://.godot/imported/northline_signal.fnt-f7b36b5a8c5900a0d6b9cd85cc4d29e9.fontdata"
+
+[deps]
+
+source_file="res://assets/ui/northline_signal.fnt"
+dest_files=["res://.godot/imported/northline_signal.fnt-f7b36b5a8c5900a0d6b9cd85cc4d29e9.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2

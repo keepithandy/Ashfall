@@ -72,10 +72,10 @@ border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.29, 0.35, 0.32, 1)
-content_margin_left = 16.0
-content_margin_right = 16.0
-content_margin_top = 9.0
-content_margin_bottom = 9.0
+content_margin_left = 0.0
+content_margin_right = 0.0
+content_margin_top = 0.0
+content_margin_bottom = 0.0
 
 [sub_resource type="StyleBoxFlat" id="Fill"]
 bg_color = Color(0.76, 0.57, 0.32, 1)
@@ -84,10 +84,10 @@ border_width_top = 0
 border_width_right = 0
 border_width_bottom = 0
 border_color = Color(0.76, 0.57, 0.32, 1)
-content_margin_left = 16.0
-content_margin_right = 16.0
-content_margin_top = 9.0
-content_margin_bottom = 9.0
+content_margin_left = 0.0
+content_margin_right = 0.0
+content_margin_top = 0.0
+content_margin_bottom = 0.0
 
 [sub_resource type="Theme" id="Theme_q4s7n"]
 default_font_size = 16
@@ -137,96 +137,117 @@ texture = ExtResource("3_backdrop")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Center" type="CenterContainer" parent="." unique_id=619656469]
+[node name="Center" type="Control" parent="." unique_id=619656469]
 layout_mode = 1
-anchors_preset = 15
 anchor_right = 0.69
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 
 [node name="Stack" type="VBoxContainer" parent="Center" unique_id=70233559]
-custom_minimum_size = Vector2(600, 0)
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="Studio" type="Label" parent="Center/Stack" unique_id=1859050666]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.65, 0.71, 0.69, 1)
-theme_override_fonts/font = ExtResource("2_signal")
-theme_override_font_sizes/font_size = 26
-text = "NORTHLINE"
-horizontal_alignment = 0
-
-[node name="Title" type="Label" parent="Center/Stack" unique_id=1994293550]
-layout_mode = 2
-theme_override_fonts/font = ExtResource("2_signal")
-theme_override_colors/font_color = Color(0.94, 0.92, 0.84, 1)
-theme_override_font_sizes/font_size = 100
-text = "ASHFALL"
-horizontal_alignment = 0
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 80.0
+offset_top = 26.0
+offset_right = -24.0
+offset_bottom = -26.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 8
 
 [node name="Version" type="Label" parent="Center/Stack" unique_id=1226610993]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.87, 0.68, 0.42, 1)
-theme_override_font_sizes/font_size = 14
-horizontal_alignment = 0
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 2
 
-[node name="Divider" type="HSeparator" parent="Center/Stack"]
+[node name="BriefingScroll" type="ScrollContainer" parent="Center/Stack"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 1
+follow_focus = true
+
+[node name="Content" type="VBoxContainer" parent="Center/Stack/BriefingScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Studio" type="Label" parent="Center/Stack/BriefingScroll/Content" unique_id=1859050666]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.71, 0.69, 1)
+theme_override_fonts/font = ExtResource("2_signal")
+theme_override_font_sizes/font_size = 20
+text = "NORTHLINE"
+
+[node name="Title" type="Label" parent="Center/Stack/BriefingScroll/Content" unique_id=1994293550]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_signal")
+theme_override_colors/font_color = Color(0.94, 0.92, 0.84, 1)
+theme_override_font_sizes/font_size = 72
+text = "ASHFALL"
+
+[node name="Divider" type="HSeparator" parent="Center/Stack/BriefingScroll/Content"]
 layout_mode = 2
 
-[node name="Briefing" type="Label" parent="Center/Stack" unique_id=177866391]
+[node name="Operation" type="Label" parent="Center/Stack/BriefingScroll/Content"]
 layout_mode = 2
-theme = SubResource("Theme_q4s7n")
-theme_override_font_sizes/font_size = 18
-text = "CROSSROADS / OPERATION 01
-The village is quiet. Something is still listening.
-Recover the sealed records from the Village Utility Station,
-then return to the South Road field board and extract."
-horizontal_alignment = 0
+theme_override_colors/font_color = Color(0.87, 0.68, 0.42, 1)
+theme_override_font_sizes/font_size = 15
+text = "CROSSROADS / OPERATION 01"
 
-[node name="Changes" type="Label" parent="Center/Stack" unique_id=582220417]
+[node name="Briefing" type="Label" parent="Center/Stack/BriefingScroll/Content" unique_id=177866391]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+theme_override_constants/line_spacing = 2
+text = "The village is quiet. Something is still listening.\nRecover the sealed records from the Village Utility Station, then return to the South Road field board and extract."
+autowrap_mode = 2
+
+[node name="Changes" type="Label" parent="Center/Stack/BriefingScroll/Content" unique_id=582220417]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.77, 0.81, 0.76, 1)
-theme_override_font_sizes/font_size = 15
-text = "NEW IN THIS PLAYTEST
-Refreshed homes, roofs, timber finishes and foliage.
-Refitted parked vehicles with detailed wheels and visible cabins."
-horizontal_alignment = 0
+theme_override_font_sizes/font_size = 14
+theme_override_constants/line_spacing = 2
+text = "PLAYTEST BRIEF\nRefreshed homes, roofs, timber finishes, foliage and parked vehicles."
+autowrap_mode = 2
 
-[node name="Controls" type="Label" parent="Center/Stack" unique_id=954689390]
+[node name="Controls" type="Label" parent="Center/Stack/BriefingScroll/Content" unique_id=954689390]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.68, 0.74, 0.72, 1)
 theme_override_font_sizes/font_size = 14
-text = "WASD  Move   /   Mouse  Look   /   Shift  Sprint   /   C  Crouch
-F  Light   /   E  Interact   /   Tab  Pack   /   G  Distraction   /   Esc  Menu
-Start at the field board near arrival. Keep your pack light and listen."
-horizontal_alignment = 0
+theme_override_constants/line_spacing = 2
+text = "WASD Move  /  Mouse Look  /  Shift Sprint  /  C Crouch\nF Light  /  E Interact  /  Tab Pack  /  G Distraction  /  Esc Menu\nStart at the field board. Keep your pack light and listen."
+autowrap_mode = 2
+
+[node name="FooterDivider" type="HSeparator" parent="Center/Stack"]
+layout_mode = 2
 
 [node name="Status" type="Label" parent="Center/Stack" unique_id=230172458]
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 15
 text = "Preparing Crossroads..."
-horizontal_alignment = 0
 autowrap_mode = 2
 
 [node name="Progress" type="ProgressBar" parent="Center/Stack" unique_id=630069727]
-custom_minimum_size = Vector2(0, 12)
+custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
 show_percentage = false
 
 [node name="Actions" type="HBoxContainer" parent="Center/Stack" unique_id=863963785]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 12
 alignment = 0
 
 [node name="Enter" type="Button" parent="Center/Stack/Actions" unique_id=1412660568]
-custom_minimum_size = Vector2(270, 48)
+custom_minimum_size = Vector2(240, 44)
 layout_mode = 2
 disabled = true
 text = "Enter Crossroads"
 
 [node name="Quit" type="Button" parent="Center/Stack/Actions" unique_id=639935792]
-custom_minimum_size = Vector2(110, 48)
+custom_minimum_size = Vector2(100, 44)
 layout_mode = 2
 text = "Quit"

@@ -32,15 +32,15 @@ float cloud_noise(vec2 p) {
 void fragment() {
     vec3 d = normalize(world_ray);
     float h = max(d.y,0.0);
-    vec3 horizon = night_mode ? vec3(0.006,0.009,0.015) : vec3(0.68,0.74,0.77);
-    vec3 top = night_mode ? vec3(0.001,0.002,0.004) : vec3(0.39,0.53,0.65);
+    vec3 horizon = night_mode ? vec3(0.0066,0.0099,0.0165) : vec3(0.68,0.74,0.77);
+    vec3 top = night_mode ? vec3(0.0011,0.0022,0.0044) : vec3(0.39,0.53,0.65);
     vec3 base = mix(horizon,top,pow(h,0.45));
     vec2 uv = d.xz / max(d.y+0.18,0.18);
     vec2 drift = vec2(0.92,0.39)*TIME*cloud_speed+cloud_phase;
     float broad = cloud_noise((uv-drift)*2.8+vec2(7.1,19.3));
     float fine = cloud_noise((uv-drift*1.18)*5.4+vec2(14.0,3.0));
     float clouds = smoothstep(0.25,0.70,broad*0.82+fine*0.18);
-    vec3 cloud_color = mix(night_mode ? vec3(0.002,0.003,0.005) : vec3(0.49,0.54,0.57),night_mode ? vec3(0.009,0.013,0.021) : vec3(0.82,0.84,0.83),smoothstep(0.34,0.76,broad));
+    vec3 cloud_color = mix(night_mode ? vec3(0.0022,0.0033,0.0055) : vec3(0.49,0.54,0.57),night_mode ? vec3(0.0099,0.0143,0.0231) : vec3(0.82,0.84,0.83),smoothstep(0.34,0.76,broad));
     vec3 above = mix(base,cloud_color,clouds*0.72*smoothstep(0.02,0.23,h));
     // Direction is copied from the existing scene light, not an independent sun.
     {
@@ -53,8 +53,8 @@ void fragment() {
         float lunar_detail = night_mode ? mix(0.62,1.0,cloud_noise(d.xz*480.0)) : 1.0;
         above = mix(above,sun_color*(night_mode ? 1.15 : 1.65)*lunar_detail,disc*transmission);
     }
-    vec3 sky_color = mix(night_mode ? vec3(0.001,0.002,0.003) : vec3(0.37,0.44,0.35),above,smoothstep(-0.14,0.04,d.y));
+    vec3 sky_color = mix(night_mode ? vec3(0.0011,0.0022,0.0033) : vec3(0.37,0.44,0.35),above,smoothstep(-0.14,0.04,d.y));
     // Match the previous environment sky-fog blend without fogging a quad
     // as though it were a piece of distant terrain.
-    ALBEDO = mix(sky_color,night_mode ? vec3(0.002,0.003,0.005) : vec3(0.66,0.71,0.70),0.16);
+    ALBEDO = mix(sky_color,night_mode ? vec3(0.0022,0.0033,0.0055) : vec3(0.66,0.71,0.70),0.16);
 }

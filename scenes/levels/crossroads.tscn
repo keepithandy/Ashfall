@@ -25,6 +25,7 @@
 [ext_resource type="Material" uid="uid://c4ghif2emsyv0" path="res://assets/materials/crossroads/grass_blades.tres" id="23_7fwa1"]
 [ext_resource type="PackedScene" path="res://scenes/nature/imported/mushroom_cluster.tscn" id="24_7fwa1"]
 [ext_resource type="PackedScene" path="res://scenes/nature/imported/exposed_roots.tscn" id="25_5klly"]
+[ext_resource type="Texture2D" path="res://assets/textures/sky/moon_lroc_512.jpg" id="26_moon"]
 
 [sub_resource type="ShaderMaterial" id="SkyMaterial"]
 shader = ExtResource("12")
@@ -54,7 +55,8 @@ render_priority = 0
 shader = ExtResource("19")
 shader_parameter/night_mode = true
 shader_parameter/sun_direction = Vector3(-0.3659982, 0.5, -0.7848855)
-shader_parameter/cloud_speed = 0.0042
+shader_parameter/cloud_speed = 0.0048
+shader_parameter/lunar_albedo = ExtResource("26_moon")
 shader_parameter/cloud_phase = Vector2(0, 0)
 
 [sub_resource type="QuadMesh" id="VisibleSkyQuad"]

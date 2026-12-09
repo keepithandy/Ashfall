@@ -6,6 +6,8 @@ const SOURCE := "cabinet_WornWhiteHouse"
 var cabinet_registry: Dictionary = {}
 var compartment_registry: Dictionary = {}
 var entry_registry: Dictionary = {}
+var switch_registry: Dictionary = {}
+var furniture_registry: Dictionary = {}
 
 func _ready() -> void:
     super._ready()
@@ -30,7 +32,19 @@ func _ready() -> void:
     compartment_registry = helper.compartment_mechanisms.duplicate()
     var cabinet := cabinet_registry[SOURCE] as StaticBody3D
     cabinet.rotation.y = PI
+    helper._electrical_details(built,"white",Vector2(WIDTH,DEPTH),0.0,0.0,SITE)
+    switch_registry = helper.unpowered_switches.duplicate()
+    var switch_body := switch_registry["switch_"+SITE] as StaticBody3D
+    switch_body.position = Vector3(0.76,1.22,DEPTH*0.5-0.15)
     helper.free()
+    var wardrobe := built.get_node_or_null("Bedroom/BedroomWardrobe")
+    if wardrobe!=null:
+        for label in ["LeftDoor","RightDoor"]:
+            var pivot := wardrobe.get_node(label) as Node3D
+            var leaf := pivot.get_node("Leaf") as AnimatableBody3D
+            var id := "door_entry_furniture_"+SITE+"_wardrobe_"+("left" if label=="LeftDoor" else "right")
+            leaf.set_meta("expedition_target",id)
+            furniture_registry[id] = pivot
     var kitchen := built.get_node("KitchenDining") as Node3D
     var letter := _solid(kitchen,"HouseholdLetter",Vector3(-2.98,0.809,1.57),Vector3(0.16,0.012,0.12),_material(Color(0.72,0.67,0.54),0.96))
     letter.set_meta("expedition_target","clue_home_"+SITE)
@@ -42,4 +56,4 @@ func _ready() -> void:
     set_meta("entry_local",Vector3(0,0,5.0))
 
 func interaction_registry() -> Dictionary:
-    return {"doors":entry_registry.duplicate(),"cabinets":cabinet_registry.duplicate(),"compartments":compartment_registry.duplicate()}
+    return {"doors":entry_registry.duplicate(),"cabinets":cabinet_registry.duplicate(),"compartments":compartment_registry.duplicate(),"switches":switch_registry.duplicate(),"furniture_doors":furniture_registry.duplicate()}

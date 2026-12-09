@@ -12,6 +12,7 @@ func _check() -> void:
     var cabinet = registry["cabinets"].get("cabinet_WornWhiteHouse")
     var letter := house.get_node_or_null("BuiltCottage/KitchenDining/HouseholdLetter")
     var ok: bool = registry["doors"].size()==6 and registry["compartments"].size()==2 and is_instance_valid(cabinet) and letter!=null
+    ok = ok and registry["switches"].has("switch_WornWhiteHouse") and registry["furniture_doors"].size()==2
     if ok:
         ok = str(cabinet.get_meta("expedition_target"))=="cabinet_WornWhiteHouse" and cabinet.has_node("DrawerMotion") and str(letter.get_meta("expedition_target"))=="clue_home_WornWhiteHouse"
     print("WORN_WHITE_V2_REGISTRY: ","PASS" if ok else "FAIL")

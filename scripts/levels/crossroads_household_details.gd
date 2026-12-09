@@ -2,6 +2,7 @@ extends RefCounted
 ## Crossroads-specific residential identity. All small articles sit on existing
 ## furniture. New furniture is positioned in reserved side-room pockets.
 const WOOD = preload("res://assets/materials/shared/wood.tres")
+const FURNITURE_TIMBER = preload("res://assets/materials/architecture/timber.tres")
 const IRON = preload("res://assets/materials/shared/iron.tres")
 const FIXTURES = preload("res://scripts/architecture/production_household_fixtures.gd")
 const GEOMETRY = preload("res://scripts/architecture/production_geometry.gd")
@@ -222,10 +223,17 @@ func _chair(root: Node3D,at: Vector3) -> void:
             _tube(body,"TaperedLeg",Vector3(x*1.10,0.012,z*1.10),Vector3(x,0.44,z),0.019,0.027,timber)
         _tube(body,"BackUpright",Vector3(x,0.38,0.18),Vector3(x,0.91,0.215),0.027,0.022,dark)
         _tube(body,"SideStretcher",Vector3(x,0.20,-0.19),Vector3(x,0.20,0.19),0.014,0.014,dark)
+    var seat_mat := FURNITURE_TIMBER.duplicate() as StandardMaterial3D
+    seat_mat.albedo_color = Color(0.66,0.56,0.44)
+    seat_mat.roughness = 0.96
     for i in range(3):
-        _box(body,"SeatBoard",Vector3(-0.139+float(i)*0.139,0.445,0),Vector3(0.137,0.035,0.43),timber)
+        _visual(body,"SeatBoard",GEOMETRY.bevelled_box(Vector3(0.137,0.035,0.43),0.006),Vector3(-0.139+float(i)*0.139,0.445,0),seat_mat)
     for h in [0.63,0.86]:
-        _box(body,"BackRail",Vector3(0,float(h),0.20),Vector3(0.39,0.085,0.031),timber)
+        _visual(body,"BackRail",GEOMETRY.bevelled_box(Vector3(0.39,0.085,0.031),0.006),Vector3(0,float(h),0.20),seat_mat)
+    for x in [-0.18,0.18]:
+        for z in [-0.18,0.18]:
+            _box(body,"SeatJointPeg",Vector3(x,0.463,z),Vector3(0.013,0.002,0.013),dark)
+    GEOMETRY.merge_direct(body,"ChairJoinerySurfaces")
 
 func _range(root: Node3D,at: Vector3,half_depth: float,kind: String) -> void:
     var body := _body(root,"EnamelCookingRange",at,Vector3(0.74,0.91,0.61))

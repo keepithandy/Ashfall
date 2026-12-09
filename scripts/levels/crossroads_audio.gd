@@ -17,6 +17,8 @@ var rng := RandomNumberGenerator.new()
 var last_position := Vector3.ZERO
 var travel := 0.0
 var current_surface := "soil"
+var recorded_surface := ""
+var surface_counts: Dictionary = {}
 var inside := false
 var loaded_clips := 0
 var next_foot := 0
@@ -48,6 +50,11 @@ func _ready() -> void:
     step_sets["soil_R"] = _steps(["SandR1.ogg","SandR2.ogg"])
     step_sets["stone_L"] = _steps(["StoneL1.ogg","StoneL2.ogg"])
     step_sets["stone_R"] = _steps(["StoneR1.ogg","StoneR2.ogg"])
+    # Optional real recordings may be installed independently of the review pack.
+    for surface in ["grass","gravel","asphalt","wood","concrete","metal"]:
+        for side in ["L","R"]:
+            var group := str(surface)+"_"+str(side)
+            step_sets[group] = _steps([group+"1.ogg",group+"2.ogg"])
     last_position = player.global_position
 
 func _clip(file: String, loop: bool) -> AudioStreamOggVorbis:
@@ -84,6 +91,7 @@ func _steps(files: Array) -> Array:
 func _location(p: Vector3) -> void:
     var was_inside := inside
     inside = false
+    var interior_surface := "wood"
     for site in PROFILE.HOMES:
         var home := houses.get_node_or_null(str(site["name"])) as Node3D
         if home == null:
@@ -93,6 +101,9 @@ func _location(p: Vector3) -> void:
         var floor_y: float = float(home.get_meta("interior_floor_y",0.01 if str(site["kind"]) in ["blue_sill","lane_brick"] else 0.16))
         if absf(local.x)<size.x*0.5-0.23 and absf(local.z)<size.y*0.5-0.23 and local.y>=floor_y-0.20 and local.y<3.0:
             inside = true
+            # The benchmark has a dedicated tiled bathroom.
+            if str(site["name"])=="SouthWhiteYard" and local.x>2.78 and local.x<4.32 and local.z>-3.0 and local.z< -1.10:
+                interior_surface = "concrete"
             break
     if not inside:
         var destinations := get_node_or_null("../VillageDestinations")
@@ -105,6 +116,7 @@ func _location(p: Vector3) -> void:
                 var point := building.to_local(p)
                 if absf(point.x)<building_size.x*0.5-0.23 and absf(point.z)<building_size.y*0.5-0.23 and point.y>=-0.15 and point.y<3.2:
                     inside = true
+                    interior_surface = "concrete"
                     break
     if not inside:
         var sheds := get_node_or_null("../EverydayWorld")
@@ -126,9 +138,28 @@ func _location(p: Vector3) -> void:
             inside = absf(local.x)<size.x*0.5-0.15 and absf(local.z)<size.y*0.5-0.15 and local.y>=-0.12 and local.y<2.5
     if inside != was_inside:
         indoor_transitions += 1
-    var on_road: bool = land.distance_to_line(Vector2(p.x,p.z),PROFILE.MAIN_ROAD)<PROFILE.MAIN_WIDTH*0.5
-    # Stone remains a documented stand-in until licensed wood recordings arrive.
-    current_surface = "stone" if inside or on_road else "soil"
+    current_surface = interior_surface if inside else outdoor_surface(Vector2(p.x,p.z))
+
+# Logical route classification. Road shoulders, property paths and ground
+# are estimates until physical material tags are authored across the map.
+func outdoor_surface(point: Vector2) -> String:
+    var road_distance: float = land.distance_to_line(point,PROFILE.MAIN_ROAD)
+    if road_distance<PROFILE.MAIN_WIDTH*0.5:
+        return "asphalt"
+    if absf(road_distance-4.65)<0.5:
+        return "concrete"
+    if road_distance<PROFILE.MAIN_WIDTH*0.5+1.15 or land.distance_to_line(point,PROFILE.WEST_CART_TRACK)<PROFILE.TRACK_WIDTH*0.5 or land.distance_to_line(point,PROFILE.EAST_FARM_LANE)<PROFILE.TRACK_WIDTH*0.5:
+        return "gravel"
+    if land.distance_to_line(point,PROFILE.HILL_YARD_WALK)<0.65 or land.distance_to_line(point,PROFILE.HILL_REAR_WALK)<0.65:
+        return "gravel"
+    return "grass"
+
+func _recording_group(surface: String,side: String) -> String:
+    var primary := surface+"_"+side
+    if not (step_sets.get(primary,[]) as Array).is_empty():
+        return primary
+    var fallback := "soil" if surface in ["grass","soil"] else "stone"
+    return fallback+"_"+side
 
 func _physics_process(delta: float) -> void:
     if player == null:
@@ -166,10 +197,10 @@ func _physics_process(delta: float) -> void:
     travel = fmod(travel,stride)
     # Gameplay hearing is independent of optional audio installation.
     field_noise.emit(p,THREAT_BRAIN.hearing_radius(crouched,sprinting,inside))
-    var group := current_surface+("_L" if next_foot==0 else "_R")
+    var group := _recording_group(current_surface,"L" if next_foot==0 else "R")
     var clips: Array = step_sets.get(group,[])
     if clips.is_empty():
-        group = current_surface+("_R" if next_foot==0 else "_L")
+        group = _recording_group(current_surface,"R" if next_foot==0 else "L")
         clips = step_sets.get(group,[])
     if clips.is_empty():
         return
@@ -179,7 +210,10 @@ func _physics_process(delta: float) -> void:
     last_step_by_group[group]=index
     next_foot=1-next_foot
     foot.stream=clips[index]
-    foot.pitch_scale=rng.randf_range(0.94,1.06)
+    recorded_surface = group.get_slice("_",0)
+    surface_counts[current_surface] = int(surface_counts.get(current_surface,0))+1
+    var pitch_bias := 0.94 if current_surface=="wood" else (1.06 if current_surface=="gravel" else 1.0)
+    foot.pitch_scale=rng.randf_range(0.94,1.06)*pitch_bias
     foot.volume_db=(-15.0 if crouched else (-4.0 if sprinting else -8.0))+rng.randf_range(-2.0,0.0)
     foot.play()
     played_steps += 1

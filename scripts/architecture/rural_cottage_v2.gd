@@ -11,6 +11,8 @@ const GEOMETRY = preload("res://scripts/architecture/production_geometry.gd")
 const FIXTURES = preload("res://scripts/architecture/production_household_fixtures.gd")
 const HINGE = preload("res://scripts/levels/crossroads_benchmark_door.gd")
 const FURNITURE = preload("res://scripts/levels/crossroads_benchmark_homestead.gd")
+const TABLE_FINISH = preload("res://scripts/architecture/production_table_finish.gd")
+const JOINERY = preload("res://assets/materials/architecture/timber.tres")
 const WIDTH := 9.0
 const DEPTH := 10.0
 const HEIGHT := 2.75
@@ -34,8 +36,51 @@ func _ready() -> void:
     add_child(root)
     _shell(root)
     _rooms(root)
+    _finish_shell(root,_footprint())
     set_meta("room_count",5)
     set_meta("candidate_only",true)
+
+func _footprint() -> Vector2:
+    return Vector2(WIDTH,DEPTH)
+
+func _finish_shell(root: Node3D,size: Vector2) -> void:
+    var trim := JOINERY.duplicate() as StandardMaterial3D
+    trim.albedo_color = Color(0.50,0.47,0.40)
+    var steel := IRON.duplicate() as StandardMaterial3D
+    steel.albedo_color = Color(0.52,0.55,0.50)
+    var half := size*0.5
+    # Rainwater goods and sills are outside the walkable footprint.
+    for side in [-1.0,1.0]:
+        var s := float(side)
+        _mesh(root,"EaveFascia",Vector3(s*(half.x+0.14),HEIGHT+0.025,0),Vector3(0.08,0.18,size.y+0.54),trim,0.004)
+        var gutter_points: Array[Vector3] = [Vector3(s*(half.x+0.24),HEIGHT+0.025,-half.y-0.24),Vector3(s*(half.x+0.24),HEIGHT-0.045,half.y+0.24)]
+        var gutter := MeshInstance3D.new()
+        gutter.name = "RainwaterGutter"
+        gutter.mesh = GEOMETRY.tube(gutter_points,0.055,12)
+        gutter.material_override = steel
+        root.add_child(gutter)
+        var down_points: Array[Vector3] = [gutter_points[1],Vector3(s*(half.x+0.19),HEIGHT-0.25,half.y-0.20),Vector3(s*(half.x+0.17),0.28,half.y-0.20),Vector3(s*(half.x+0.34),0.12,half.y-0.20)]
+        var downpipe := MeshInstance3D.new()
+        downpipe.name = "RainwaterDownpipe"
+        downpipe.mesh = GEOMETRY.tube(down_points,0.036,12)
+        downpipe.material_override = steel
+        root.add_child(downpipe)
+        for y in [0.65,1.55,2.35]:
+            _mesh(root,"DownpipeBracket",Vector3(s*(half.x+0.13),y,half.y-0.20),Vector3(0.12,0.035,0.075),steel,0.002)
+        for face in [-1.0,1.0]:
+            var f := float(face)
+            for window_x in [-2.69,2.69]:
+                if s*float(window_x)<0:
+                    continue
+                _mesh(root,"WindowSill",Vector3(window_x,0.965,f*(half.y+0.14)),Vector3(1.48,0.058,0.18),CONCRETE,0.005)
+                for x in [-0.73,0.73]:
+                    _mesh(root,"WindowCasing",Vector3(window_x+float(x),1.625,f*(half.y+0.145)),Vector3(0.07,1.43,0.045),trim,0.004)
+    for face in [-1.0,1.0]:
+        var f := float(face)
+        for x in [-0.58,0.58]:
+            _mesh(root,"EntryCasing",Vector3(x,1.08,f*(half.y-0.145)),Vector3(0.075,2.16,0.045),trim,0.004)
+        _mesh(root,"EntryHeadCasing",Vector3(0,2.12,f*(half.y-0.145)),Vector3(1.22,0.075,0.045),trim,0.004)
+    root.set_meta("shell_finish","rainwater_joinery_v2")
 
 func _material(color: Color,roughness: float) -> StandardMaterial3D:
     var m := StandardMaterial3D.new()
@@ -163,6 +208,12 @@ func _partition(root: Node3D,side: float,z: float,label: String) -> void:
     _solid(root,"InteriorLintel",Vector3(x,2.455,z),Vector3(0.13,0.59,1.02),PLASTER)
     _door(root,label,Vector3(x,0,gap_a+0.02),Vector3(0,1.05,0.49),Vector3(0.045,2.08,0.98),side*PI*0.5)
 
+func _dining_table(parent: Node3D,at: Vector3) -> void:
+    var body := _solid(parent,"DiningTable",at,Vector3(1.16,0.80,0.69),WOOD)
+    (body.get_child(0) as CollisionShape3D).position.y = 0.40
+    body.get_node("Surface").hide()
+    TABLE_FINISH.new().build(body,1.16,0.69,0.80)
+
 func _rooms(root: Node3D) -> void:
     var hall := _space(root,"Hall")
     var kitchen := _space(root,"KitchenDining")
@@ -183,10 +234,7 @@ func _rooms(root: Node3D) -> void:
     (stove.get_child(0) as CollisionShape3D).position.y = 0.455
     fixtures.cook_range(stove,"white")
     fixtures.kitchen_sink(kitchen,Vector3(-2.30,0,4.15),5.0,"white")
-    _solid(kitchen,"DiningTable",Vector3(-2.75,0.76,1.45),Vector3(1.16,0.08,0.69),WOOD)
-    for x in [-3.20,-2.30]:
-        for z in [1.20,1.70]:
-            _solid(kitchen,"TableLeg",Vector3(x,0.36,z),Vector3(0.07,0.72,0.07),WOOD)
+    _dining_table(kitchen,Vector3(-2.75,0,1.45))
     fixtures.bowl(kitchen,Vector3(-2.75,0.80,1.45),0.13,0.07)
     furniture.build_village_piece(living,"sofa",Vector3(3.80,0,2.45),-PI*0.5,"CottageV2",null)
     furniture.build_village_piece(living,"television",Vector3(1.42,0,3.65),PI*0.5,"CottageV2",null)

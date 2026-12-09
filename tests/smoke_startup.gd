@@ -89,7 +89,7 @@ func _run() -> void:
         quit(1)
         return
     var moonlight := current_scene.get_node_or_null("OvercastDaylight") as DirectionalLight3D
-    if moonlight==null or moonlight.light_energy>0.001 or atmosphere.environment.ambient_light_energy>0.001 or atmosphere.environment.ambient_light_sky_contribution>0.001 or atmosphere.environment.reflected_light_source!=Environment.REFLECTED_SOURCE_DISABLED:
+    if moonlight==null or moonlight.light_energy>0.001 or atmosphere.environment.ambient_light_energy>0.001 or atmosphere.environment.ambient_light_sky_contribution>0.001 or atmosphere.environment.reflected_light_source!=Environment.REFLECTION_SOURCE_DISABLED:
         push_error("Production blackout lighting settings are not active")
         quit(1)
         return

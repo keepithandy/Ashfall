@@ -544,6 +544,13 @@ func _inspect_destinations(level: Node3D,player: CharacterBody3D) -> void:
     require(int(destinations.get("buildings"))==5,"Expected five village destinations")
     require(int(destinations.get("entrances"))==5,"Expected five village entrances")
     require(int(destinations.get("shelving_units"))==6,"Expected six stock shelving units")
+    for name in ["VillageGeneralStore","AgriculturalDepot","MotorRepairWorkshop","VillageUtilityStation","FarmEquipmentShed"]:
+        var fit := destinations.get_node_or_null(name+"/CommercialInteriorFinish")
+        require(fit!=null and str(fit.get_meta("finish_revision",""))=="commercial_fitout_v1","Missing commercial interior finish: "+name)
+        if fit!=null:
+            require(int(fit.get_meta("detail_parts",0))>10,"Incomplete commercial details: "+name)
+            require(fit.find_children("*","CollisionObject3D",true,false).is_empty(),"Commercial finish added collision: "+name)
+            require(fit.find_children("*","Light3D",true,false).is_empty(),"Commercial finish changed lighting: "+name)
     require(int(destinations.get("stock_crates"))==19,"Expected nineteen produce crates")
     require(int(destinations.get("trucks"))==1,"Expected one parked utility truck")
     var truck := destinations.get_node("MotorRepairWorkshop/ParkedFlatbedUtilityTruck") as Node3D

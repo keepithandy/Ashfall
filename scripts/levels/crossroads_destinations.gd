@@ -8,6 +8,7 @@ const CONCRETE = preload("res://assets/materials/shared/concrete.tres")
 const PUBLIC_FINISH = preload("res://scripts/architecture/production_public_finish.gd")
 const GEOMETRY = preload("res://scripts/architecture/production_geometry.gd")
 const VEHICLE_MESH = preload("res://scripts/architecture/production_vehicle_geometry.gd")
+const COMMERCIAL = preload("res://scripts/architecture/production_commercial_interiors.gd")
 const SITES := [
     {"name":"VillageGeneralStore","center":Vector2(18,95),"size":Vector2(10,8),"yaw":-PI*0.5,"road_x":4.5,"opening":1.8},
     {"name":"AgriculturalDepot","center":Vector2(-66,65),"size":Vector2(12,10),"yaw":-PI*0.5,"road_x":-90.0,"opening":3.2},
@@ -185,6 +186,7 @@ func _destination(site: Dictionary) -> void:
         "VillageUtilityStation": _utility(root,half)
         "FarmEquipmentShed": _shed(root,half)
     _dress_destination(root,half,purpose)
+    COMMERCIAL.new().finish(root,half,purpose)
     buildings += 1
     entrances += 1
 

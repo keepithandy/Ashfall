@@ -466,6 +466,19 @@ func _living_and_bedroom_details(root: Node3D) -> void:
     writing.rotation.x = -PI*0.5
     writing.position.y = 0.005
     warning.add_child(writing)
+    # Paper-sized physical ray target, not a new inventory object.
+    var clue := StaticBody3D.new()
+    clue.name = "RadioWarningTarget"
+    clue.position = warning.position
+    clue.collision_layer = 1
+    clue.collision_mask = 0
+    clue.set_meta("expedition_target","clue_south_radio")
+    living.add_child(clue)
+    var hit := CollisionShape3D.new()
+    var shape := BoxShape3D.new()
+    shape.size = Vector3(0.16,0.018,0.12)
+    hit.shape = shape
+    clue.add_child(hit)
     var bedroom := Node3D.new()
     bedroom.name = "BedroomDetails"
     root.add_child(bedroom)
@@ -671,38 +684,115 @@ func _television(root: Node3D,at: Vector3) -> void:
     body.set_meta("unpowered",true)
     GEOMETRY.merge_direct(body,"TelevisionSurfaces")
 
+# Closed furniture leaves use the existing physical hinge and obstruction
+# contract. Their own collision is just in front of the fixed carcass.
+func _closed_furniture_leaf(parent: Node3D,label: String,id: String,at: Vector3,offset: Vector3,size: Vector3,open_yaw: float,mat: Material) -> AnimatableBody3D:
+    var pivot := DOOR.new()
+    pivot.name = label
+    pivot.position = at
+    parent.add_child(pivot)
+    var leaf := AnimatableBody3D.new()
+    leaf.name = "Leaf"
+    leaf.position = offset
+    leaf.sync_to_physics = false
+    leaf.collision_layer = 1
+    leaf.collision_mask = 0
+    pivot.add_child(leaf)
+    var hit := CollisionShape3D.new()
+    hit.name = "CollisionShape3D"
+    var shape := BoxShape3D.new()
+    shape.size = size
+    hit.shape = shape
+    leaf.add_child(hit)
+    _bevel(leaf,"DoorPanel",Vector3.ZERO,size,0.007,mat)
+    pivot.configure_leaf(leaf,hit,id,open_yaw,0.0)
+    pivot.rotation.y = 0.0
+    pivot.target_angle = 0.0
+    pivot.opened = false
+    return leaf
+
 func _refrigerator(root: Node3D,at: Vector3) -> void:
     var body := _furniture(root,"EnamelRefrigerator",at,PI*0.5,Vector3(0.58,1.45,0.52))
+    # Shorten the conservative static box to the cabinet depth; the two
+    # separate leaf colliders provide the front surface and physical target.
+    var fixed := body.get_child(0) as CollisionShape3D
+    (fixed.shape as BoxShape3D).size.z = 0.46
+    fixed.position.z = -0.03
     var enamel := _mat(Color(0.69,0.71,0.63),0.53)
     var gasket := _mat(Color(0.22,0.24,0.21),0.92)
     var rust := _mat(Color(0.36,0.24,0.16),0.91)
-    _bevel(body,"InsulatedCabinet",Vector3(0,0.74,-0.015),Vector3(0.56,1.40,0.46),0.025,enamel)
-    for section in [Vector2(0.47,0.77),Vector2(1.16,0.55)]:
-        _box(body,"DoorGasket",Vector3(0,section.x,0.22),Vector3(0.53,section.y,0.014),gasket)
-        _bevel(body,"EnamelDoor",Vector3(0,section.x,0.245),Vector3(0.52,section.y-0.025,0.035),0.009,enamel)
-        _tube(body,"DoorHandle",Vector3(-0.185,section.x-0.12,0.288),Vector3(-0.185,section.x+0.09,0.288),0.013,0.013,metal)
-        for y in [section.x-0.12,section.x+0.09]:
-            _tube(body,"HandleMount",Vector3(-0.185,y,0.259),Vector3(-0.185,y,0.288),0.012,0.012,metal)
+    var liner := _mat(Color(0.76,0.77,0.68),0.64)
+    _bevel(body,"InsulatedBack",Vector3(0,0.74,-0.235),Vector3(0.56,1.40,0.05),0.012,enamel)
+    for x in [-0.267,0.267]:
+        _bevel(body,"InsulatedSide",Vector3(x,0.74,-0.015),Vector3(0.045,1.40,0.46),0.009,enamel)
+    for y in [0.10,0.875,1.425]:
+        _bevel(body,"InsulatedDivider",Vector3(0,y,-0.015),Vector3(0.52,0.045,0.46),0.007,liner)
+    for y in [0.35,0.60,1.12]:
+        for x in range(10):
+            _tube(body,"WireShelf",Vector3(-0.215+float(x)*0.047,y,-0.204),Vector3(-0.215+float(x)*0.047,y,0.168),0.004,0.004,metal)
+        _tube(body,"ShelfFront",Vector3(-0.23,y,0.168),Vector3(0.23,y,0.168),0.008,0.008,metal)
+    # Non-collectible traces of spoiled provisions, with no stock/ledger changes.
+    _tube(body,"EmptyMilkBottle",Vector3(-0.14,0.365,-0.08),Vector3(-0.14,0.50,-0.08),0.038,0.030,liner)
+    _tube(body,"BottleNeck",Vector3(-0.14,0.50,-0.08),Vector3(-0.14,0.535,-0.08),0.014,0.014,liner)
+    _box(body,"DiscardedFoodCarton",Vector3(0.12,0.655,-0.08),Vector3(0.11,0.10,0.12),paper)
+    _box(body,"FreezerParcel",Vector3(0.05,1.175,-0.08),Vector3(0.18,0.09,0.14),paper)
+    for index in range(2):
+        var section := Vector2(0.487,0.73) if index==0 else Vector2(1.153,0.50)
+        var label := "FridgeDoor" if index==0 else "FreezerDoor"
+        var id := "door_south_fridge" if index==0 else "door_south_freezer"
+        var leaf := _closed_furniture_leaf(body,label,id,Vector3(0.267,section.x,0.245),Vector3(-0.267,0,0),Vector3(0.534,section.y,0.035),PI*0.5,enamel)
+        _box(leaf,"RubberGasket",Vector3(0,0,-0.021),Vector3(0.512,section.y-0.021,0.008),gasket)
+        _tube(leaf,"DoorHandle",Vector3(-0.185,-0.12,0.045),Vector3(-0.185,0.09,0.045),0.013,0.013,metal)
+        for y in [-0.12,0.09]:
+            _tube(leaf,"HandleMount",Vector3(-0.185,y,0.02),Vector3(-0.185,y,0.045),0.012,0.012,metal)
+        _box(leaf,"InnerDoorPocket",Vector3(0,-section.y*0.29,-0.045),Vector3(0.43,0.035,0.07),liner)
+        _box(leaf,"PocketLip",Vector3(0,-section.y*0.29+0.035,-0.076),Vector3(0.43,0.064,0.013),liner)
+        if index==0:
+            for j in range(5):
+                _box(leaf,"ChippedEnamel",Vector3(0.18+float(j%2)*0.025,-0.26+float(j)*0.017,0.019),Vector3(0.013+float(j%3)*0.006,0.009,0.001),rust)
+            _box(leaf,"ForgottenShoppingList",Vector3(0.07,0.14,0.02),Vector3(0.09,0.14,0.002),paper,false,Vector3(0,0,0.12))
+            _box(leaf,"ListMagnet",Vector3(0.062,0.202,0.025),Vector3(0.032,0.015,0.009),rust)
+        GEOMETRY.merge_direct(leaf,"DoorSurfaces")
     for j in range(7):
-        _box(body,"CompressorVent",Vector3(-0.19+float(j)*0.062,0.077,0.24),Vector3(0.035,0.014,0.009),gasket)
-    for j in range(5):
-        _box(body,"ChippedEnamel",Vector3(0.18+float(j%2)*0.025,0.14+float(j)*0.017,0.264),Vector3(0.013+float(j%3)*0.006,0.009,0.001),rust)
-    _box(body,"ForgottenShoppingList",Vector3(0.07,0.72,0.266),Vector3(0.09,0.14,0.002),paper,false,Vector3(0,0,0.12))
-    _box(body,"ListMagnet",Vector3(0.062,0.782,0.271),Vector3(0.032,0.015,0.009),rust)
+        _box(body,"CompressorVent",Vector3(-0.19+float(j)*0.062,0.058,0.22),Vector3(0.035,0.014,0.009),gasket)
     body.set_meta("unpowered",true)
     GEOMETRY.merge_direct(body,"RefrigeratorSurfaces")
 
 func _wardrobe(root: Node3D,at: Vector3) -> void:
     var body := _furniture(root,"BedroomWardrobe",at,0.0,Vector3(0.68,1.83,0.44))
-    _bevel(body,"Carcass",Vector3(0,0.95,0),Vector3(0.65,1.74,0.42),0.012,wood)
+    var fixed := body.get_child(0) as CollisionShape3D
+    (fixed.shape as BoxShape3D).size.z = 0.39
+    fixed.position.z = -0.025
+    _bevel(body,"BackPanel",Vector3(0,0.95,-0.195),Vector3(0.65,1.74,0.03),0.006,wood)
+    for x in [-0.319,0.319]:
+        _bevel(body,"SidePanel",Vector3(x,0.95,0),Vector3(0.038,1.74,0.42),0.006,wood)
+    for y in [0.15,1.53,1.77]:
+        _bevel(body,"Shelf",Vector3(0,y,0),Vector3(0.61,0.035,0.41),0.006,trim)
     _bevel(body,"Crown",Vector3(0,1.81,0),Vector3(0.69,0.055,0.44),0.008,trim)
-    for x in [-0.16,0.16]:
-        _bevel(body,"RecessedDoor",Vector3(x,0.96,0.217),Vector3(0.305,1.57,0.028),0.007,trim)
+    _tube(body,"ClothesRail",Vector3(-0.29,1.43,-0.03),Vector3(0.29,1.43,-0.03),0.012,0.012,metal)
+    # Flat folded linen and hanging coats: shaped volumes, no collectible stock.
+    var coats := [_mat(Color(0.33,0.34,0.29),0.98),_mat(Color(0.40,0.29,0.22),0.98)]
+    for j in range(2):
+        var x := -0.15+float(j)*0.29
+        var hanger: Array[Vector3] = [Vector3(x,1.43,-0.03),Vector3(x,1.34,-0.03),Vector3(x-0.115,1.25,-0.03),Vector3(x+0.115,1.25,-0.03),Vector3(x,1.34,-0.03)]
+        _mesh(body,"WireHanger",GEOMETRY.tube(hanger,0.005,8),metal,Vector3.ZERO)
+        var cloth_mat: Material = coats[j]
+        _bevel(body,"HangingCoat",Vector3(x,0.91,-0.03),Vector3(0.18,0.67,0.15),0.036,cloth_mat)
         for side in [-1.0,1.0]:
-            _box(body,"DoorStile",Vector3(x+float(side)*0.125,0.96,0.237),Vector3(0.046,1.52,0.014),wood)
-            _box(body,"DoorRail",Vector3(x,0.96+float(side)*0.73,0.237),Vector3(0.24,0.075,0.014),wood)
-        var hx := x-signf(x)*0.105
-        _tube(body,"WardrobePull",Vector3(hx,0.96,0.248),Vector3(hx,1.12,0.248),0.012,0.012,metal)
+            _bevel(body,"CoatSleeve",Vector3(x+float(side)*0.103,0.96,-0.03),Vector3(0.064,0.48,0.13),0.022,cloth_mat)
+        _box(body,"CoatSeam",Vector3(x,0.92,0.048),Vector3(0.006,0.59,0.003),fabric)
+    for j in range(3):
+        _bevel(body,"FoldedLinen",Vector3(-0.11,1.57+float(j)*0.04,0),Vector3(0.28,0.04,0.26),0.01,fabric)
+    for side in [-1.0,1.0]:
+        var s := float(side)
+        var label := "LeftDoor" if s<0 else "RightDoor"
+        var id := "door_south_wardrobe_left" if s<0 else "door_south_wardrobe_right"
+        var leaf := _closed_furniture_leaf(body,label,id,Vector3(s*0.322,0.96,0.217),Vector3(-s*0.158,0,0),Vector3(0.31,1.57,0.028),s*PI*0.5,trim)
+        for edge in [-1.0,1.0]:
+            _box(leaf,"DoorStile",Vector3(float(edge)*0.125,0,0.02),Vector3(0.046,1.52,0.014),wood)
+            _box(leaf,"DoorRail",Vector3(0,float(edge)*0.73,0.02),Vector3(0.24,0.075,0.014),wood)
+        _tube(leaf,"WardrobePull",Vector3(-s*0.105,0,0.031),Vector3(-s*0.105,0.16,0.031),0.012,0.012,metal)
+        GEOMETRY.merge_direct(leaf,"WardrobeDoorSurfaces")
     _box(body,"LowerPlinth",Vector3(0,0.07,0.015),Vector3(0.66,0.14,0.43),trim)
     GEOMETRY.merge_direct(body,"WardrobeSurfaces")
 

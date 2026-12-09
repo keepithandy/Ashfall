@@ -1312,6 +1312,11 @@ func _check_benchmark(level: Node3D) -> void:
         var cupboard := polish.get_node_or_null("KitchenSideboard")
         require(cupboard!=null and cupboard.has_node("LeftLeaf/CupboardLeaf") and cupboard.has_node("RightLeaf/CupboardLeaf"),"Searchable kitchen sideboard missing")
         require(polish.has_node("CompactBathroom/WetRoomShower"),"Wet-room fittings missing")
+        for path in ["EnamelRefrigerator/FridgeDoor","EnamelRefrigerator/FreezerDoor","BedroomWardrobe/LeftDoor","BedroomWardrobe/RightDoor"]:
+            var hinge := polish.get_node_or_null("ProductionFurnishings/"+path) as Node3D
+            require(hinge!=null and not bool(hinge.get("opened")) and hinge.has_node("Leaf/CollisionShape3D"),"Missing closed furniture hinge: "+path)
+        var clue := polish.get_node_or_null("LivingRoomDetails/RadioWarningTarget") as StaticBody3D
+        require(clue!=null and str(clue.get_meta("expedition_target",""))=="clue_south_radio","Inspectable domestic warning missing")
     var grass_library = preload("res://scripts/environment/ashfall_grass_library.gd")
     for variant in range(4):
         var near_mesh: ArrayMesh = grass_library.build(variant)

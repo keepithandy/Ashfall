@@ -36,6 +36,8 @@ var public_story_scenes := 0
 var shaped_bins := 0
 var bin_mesh: ArrayMesh
 var debris_pieces := 0
+var gap_clusters := 0
+var gap_shrubs := 0
 var shed_searchables: Dictionary = {}
 var waste_paper: StandardMaterial3D
 var rusted_iron: StandardMaterial3D
@@ -392,6 +394,117 @@ func _abandoned_yard(root: Node3D,site: Dictionary,front: float,gate: Vector2,in
     if placed>0:
         abandoned_yards += 1
 
+# Fill the vacant strips BETWEEN neighboring properties, rather than
+# putting another repeated structure in every occupied yard.
+func _gap_clear(at: Vector2,margin: float) -> bool:
+    if land.is_thoroughfare(at.x,at.y,margin) or blocks_planting(at,margin) or VEHICLES.blocks_planting(land,at,margin) or DESTINATIONS.blocks_planting(at,margin):
+        return false
+    for offset in [Vector2.ZERO,Vector2(margin,margin),Vector2(-margin,margin),Vector2(margin,-margin),Vector2(-margin,-margin)]:
+        if SERVICES.blocks_planting(land,at+offset):
+            return false
+    for site in PROFILE.HOMES:
+        # Respect the full existing side boundaries, including a margin
+        # outside the fenced plots, and never decorate an entrance approach.
+        if absf(at.y-float(site["z"]))<float(site.get("yard_half",13.0))+margin+0.8:
+            if at.x*float(site["side"])>0.0:
+                return false
+    return true
+
+func _gap_cluster(root: Node3D,at: Vector2,yaw: float,variant: int,wood: Material) -> void:
+    var group := Node3D.new()
+    group.name = ["AbandonedGardenSupplies","FirewoodAndPallets","RoadsideRepairSupplies"][variant]
+    group.position = _ground(at)
+    group.rotation.y = yaw
+    root.add_child(group)
+    group.set_meta("decorative_gap_cluster",true)
+    # Small solid props provide believable cover without sealing a passage.
+    match variant:
+        0:
+            for x in [-0.48,0.42]:
+                _box(group,"GardenCrate",Vector3(x,0.20,0),Vector3(0.64,0.40,0.52),wood,true)
+                for z in [-0.25,0.25]:
+                    for y in [0.11,0.25,0.37]:
+                        _box(group,"CrateSlat",Vector3(x,y,z),Vector3(0.65,0.105,0.028),timber)
+            _box(group,"FoldedSack",Vector3(0.38,0.47,0.04),Vector3(0.48,0.13,0.36),waste_paper)
+            _tube(group,"GardenToolHandle",Vector3(-0.70,0.05,0.45),Vector3(-0.49,0.87,0.06),0.018,wood)
+            _box(group,"SpadeBlade",Vector3(-0.70,0.08,0.45),Vector3(0.15,0.035,0.22),rusted_iron)
+        1:
+            for x in [-0.58,0.0,0.58]:
+                _box(group,"PalletRunner",Vector3(x,0.065,0),Vector3(0.10,0.13,0.90),wood)
+            for z in [-0.36,-0.18,0.0,0.18,0.36]:
+                _box(group,"PalletDeck",Vector3(0,0.15,z),Vector3(1.38,0.04,0.15),wood)
+            for row in range(3):
+                for j in range(4-row):
+                    var x := (float(j)-float(3-row)*0.5)*0.25
+                    var y := 0.27+float(row)*0.19
+                    _tube(group,"WeatheredLog",Vector3(x,y,-0.41),Vector3(x+0.035,y,0.42),0.106,wood)
+            # The timber stack's envelope is intentionally conservative.
+            var body := StaticBody3D.new()
+            body.name = "WoodStackCollision"
+            body.collision_layer = 1
+            body.collision_mask = 0
+            body.position = Vector3(0,0.36,0)
+            var hit := CollisionShape3D.new()
+            var shape := BoxShape3D.new()
+            shape.size = Vector3(1.15,0.72,0.87)
+            hit.shape = shape
+            body.add_child(hit)
+            group.add_child(body)
+        _:
+            _box(group,"RepairBox",Vector3(-0.40,0.25,0),Vector3(0.74,0.50,0.57),wood,true)
+            _box(group,"BoxLid",Vector3(-0.40,0.52,0),Vector3(0.80,0.05,0.61),timber)
+            for x in [-0.66,-0.14]:
+                _box(group,"MetalStrap",Vector3(x,0.55,0),Vector3(0.035,0.016,0.61),rusted_iron)
+            _tube(group,"DiscardedPipe",Vector3(0.44,0.08,-0.55),Vector3(0.54,0.08,0.55),0.055,rusted_iron)
+            for j in range(3):
+                _box(group,"FenceRepairBoard",Vector3(0.40,0.06+float(j)*0.045,0),Vector3(0.15,0.04,1.15),wood)
+    gap_clusters += 1
+
+func _between_houses() -> void:
+    var root := Node3D.new()
+    root.name = "InterPropertyDressing"
+    add_child(root)
+    var wood := preload("res://assets/materials/architecture/timber.tres").duplicate() as StandardMaterial3D
+    wood.albedo_color = Color(0.56,0.50,0.40)
+    wood.roughness = 0.95
+    var shrubs: Array[Transform3D] = []
+    var random := RandomNumberGenerator.new()
+    random.seed = 902441
+    for i in range(PROFILE.HOMES.size()-2):
+        var a: Dictionary = PROFILE.HOMES[i]
+        var b: Dictionary = PROFILE.HOMES[i+2]
+        if a["side"]!=b["side"]:
+            continue
+        var side := float(a["side"])
+        var mid := (float(a["z"])+float(b["z"]))*0.5
+        var x := (float(a["x"])+float(b["x"]))*0.5
+        # Three separated pockets per gap, leaving open corridors between.
+        for j in range(3):
+            var at := Vector2(x+side*(float(j)-1.0)*7.0,mid+random.randf_range(-1.5,1.5))
+            if not _gap_clear(at,1.8):
+                continue
+            var h := land.surface_height_at(at.x,at.y)
+            var level := true
+            for dx in [-0.8,0.8]:
+                for dz in [-0.8,0.8]:
+                    if absf(land.surface_height_at(at.x+dx,at.y+dz)-h)>0.18:
+                        level = false
+            if level:
+                _gap_cluster(root,at,random.randf_range(-PI,PI),(i+j)%3,wood)
+            # Irregular vegetation pockets outside the prop footprint.
+            for k in range(4):
+                var angle := random.randf_range(0.0,TAU)
+                var p := at+Vector2(cos(angle),sin(angle))*random.randf_range(2.1,3.0)
+                if not _gap_clear(p,0.75):
+                    continue
+                var scale_factor := random.randf_range(0.65,1.15)
+                shrubs.append(Transform3D(Basis(Vector3.UP,random.randf_range(-PI,PI)).scaled(Vector3.ONE*scale_factor),_ground(p)))
+                gap_shrubs += 1
+    _batch(root,"NaturalGapShrubs",TREES.crown("shrub",false,false,1),shrubs,95.0)
+    root.set_meta("clusters",gap_clusters)
+    root.set_meta("shrubs",gap_shrubs)
+    print("CROSSROADS_GAP_DRESSING: clusters=",gap_clusters," shrubs=",gap_shrubs)
+
 func _build() -> void:
     if get_child_count()>0:
         return
@@ -412,6 +525,7 @@ func _build() -> void:
         _shed(site)
     _yards()
     _public_places()
+    _between_houses()
     print("CROSSROADS_EVERYDAY_WORLD: sheds=",sheds," hedges=",hedges," leaf_patches=",leaf_patches," bicycles=",bicycles," bins=",bins)
 
 func _public_sign(root: Node3D,words: String,at: Vector3,pixel: float) -> void:

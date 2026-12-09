@@ -169,6 +169,15 @@ func _run() -> void:
             require(evacuation!=null and evacuation.has_meta("scene"),"Missing evacuation dressing: "+str(site["name"]))
             if evacuation!=null:
                 require(evacuation.find_children("*","CollisionObject3D",true,false).is_empty(),"Evacuation dressing introduced collision")
+                if str(evacuation.get_meta("scene"))=="packed_luggage":
+                    var luggage := evacuation.get_node_or_null("HalfPackedCase") as Node3D
+                    require(luggage!=null and str(luggage.get_meta("asset_revision",""))=="lined_travel_case_v2","Missing detailed travel case")
+                    if luggage!=null:
+                        var hinge := luggage.get_node_or_null("RearHingeLid") as Node3D
+                        require(hinge!=null and is_equal_approx(hinge.rotation.x,-1.18),"Travel case lid is not hinged")
+                        require(not luggage.find_children("LuggageSurfaces*","MeshInstance3D",false,false).is_empty(),"Travel case surfaces not batched")
+                        require(luggage.has_node("LinedFloor") and luggage.has_node("CurvedLeatherHandle") and luggage.has_node("FoldedShirt"),"Travel case details missing")
+                        require(not luggage.has_meta("expedition_target"),"Decorative case gained a loot target")
         if detail!=null and str(site["name"])!="SouthWhiteYard":
             var letter := detail.get_node_or_null("AbandonedFoldedLetter/LetterTarget") as StaticBody3D
             require(letter!=null and str(letter.get_meta("expedition_target",""))=="clue_home_"+str(site["name"]),"Missing village letter ray target")

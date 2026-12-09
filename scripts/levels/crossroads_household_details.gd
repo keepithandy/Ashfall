@@ -6,6 +6,7 @@ const FURNITURE_TIMBER = preload("res://assets/materials/architecture/timber.tre
 const IRON = preload("res://assets/materials/shared/iron.tres")
 const FIXTURES = preload("res://scripts/architecture/production_household_fixtures.gd")
 const GEOMETRY = preload("res://scripts/architecture/production_geometry.gd")
+const CASE_SURFACE = preload("res://assets/shaders/household_case_surface.gdshader")
 const KITCHENS = ["chicken-yard","small-vegetable","vegetable","garden","well","laundry"]
 const WORKSHOPS = ["firewood","workyard","equipment","stacked-wood"]
 # Local, fictional traces of a hurried evacuation. No monster lore implied.
@@ -308,6 +309,94 @@ func _domestic_trace(parent: Node3D,table_top: Vector3,mode: String,site_name: S
             _box(trace,"ClockFoot",Vector3(x,0.005,0),Vector3(0.025,0.010,0.065),metal)
     GEOMETRY.merge_direct(trace,"DomesticTraceSurfaces")
 
+func _case_material(tint: Color,woven: bool,roughness: float) -> ShaderMaterial:
+    var material := ShaderMaterial.new()
+    material.shader = CASE_SURFACE
+    material.set_shader_parameter("base_tint",tint)
+    material.set_shader_parameter("woven",woven)
+    material.set_shader_parameter("surface_roughness",roughness)
+    return material
+
+func _case_piece(root: Node3D,label: String,at: Vector3,size: Vector3,radius: float,material: Material,turn: Vector3=Vector3.ZERO) -> void:
+    _visual(root,label,GEOMETRY.bevelled_box(size,radius),at,material,turn)
+
+func _case_piping(root: Node3D,label: String,y: float,half_x: float,half_z: float,material: Material) -> void:
+    var points: Array[Vector3] = []
+    var radius := 0.018
+    for i in range(4):
+        var angle := float(i)*PI*0.5
+        var center := Vector2(signf(cos(angle+PI*0.25))*(half_x-radius),signf(sin(angle+PI*0.25))*(half_z-radius))
+        for j in range(5):
+            var a := angle+float(j)*PI/8.0
+            points.append(Vector3(center.x+cos(a)*radius,y,center.y+sin(a)*radius))
+    points.append(points[0])
+    _visual(root,label,GEOMETRY.tube(points,0.0026,8),Vector3.ZERO,material)
+
+# A real shallow travel case, open on its rear hinge. It remains a decorative
+# evacuation trace, never a search source or obstruction.
+func _packed_case(bag: Node3D,site_name: String) -> void:
+    var variant := posmod(site_name.hash(),3)
+    var shell := _case_material([Color(0.27,0.16,0.095),Color(0.23,0.155,0.105),Color(0.30,0.20,0.125)][variant],false,0.84)
+    var binding := _case_material(Color(0.115,0.075,0.05),false,0.88)
+    var liner := _case_material(Color(0.41,0.37,0.29),true,0.97)
+    var shirt := _case_material(Color(0.39,0.40,0.34),true,0.97)
+    var knit := _case_material(Color(0.20,0.265,0.30),true,0.98)
+    var hardware := _mat(Color(0.29,0.25,0.17),0.63,0.62)
+    var stitch := _mat(Color(0.46,0.37,0.25),0.98)
+    bag.set_meta("asset_revision","lined_travel_case_v2")
+    # Separate bottom and four walls; the contents actually sit in a cavity.
+    _case_piece(bag,"ShellFloor",Vector3(0,0.012,0),Vector3(0.32,0.024,0.31),0.008,shell)
+    for side in [-1.0,1.0]:
+        var sign_side := float(side)
+        _case_piece(bag,"LongShellWall",Vector3(sign_side*0.150,0.065,0),Vector3(0.020,0.102,0.31),0.005,shell)
+        _case_piece(bag,"EndShellWall",Vector3(0,0.065,sign_side*0.145),Vector3(0.28,0.102,0.020),0.005,shell)
+        _case_piece(bag,"LinedSide",Vector3(sign_side*0.138,0.065,0),Vector3(0.004,0.085,0.275),0.0008,liner)
+        _case_piece(bag,"LinedEnd",Vector3(0,0.065,sign_side*0.133),Vector3(0.276,0.085,0.004),0.0008,liner)
+    _case_piece(bag,"LinedFloor",Vector3(0,0.026,0),Vector3(0.276,0.005,0.266),0.001,liner)
+    _case_piping(bag,"BottomBinding",0.016,0.158,0.153,binding)
+    _case_piping(bag,"UpperBinding",0.117,0.158,0.153,binding)
+    # Rim stitch lines are subtle at normal gameplay distance.
+    for i in range(22):
+        var x := -0.128+float(i)*0.012
+        for z in [-0.156,0.156]:
+            _box(bag,"RimStitch",Vector3(x,0.102,z),Vector3(0.006,0.0016,0.0018),stitch)
+    var lid := Node3D.new()
+    lid.name = "RearHingeLid"
+    lid.position = Vector3(0,0.117,-0.145)
+    lid.rotation.x = -1.18
+    bag.add_child(lid)
+    _case_piece(lid,"LeatherLid",Vector3(0,0.011,0.145),Vector3(0.32,0.024,0.30),0.010,shell)
+    _case_piece(lid,"RecessedLidLining",Vector3(0,-0.003,0.145),Vector3(0.282,0.006,0.263),0.001,liner)
+    var lid_trim := Node3D.new()
+    lid_trim.position.z = 0.145
+    lid.add_child(lid_trim)
+    _case_piping(lid_trim,"LidBinding",0.0,0.158,0.148,binding)
+    _case_piece(lid,"LiningPocket",Vector3(0,-0.010,0.158),Vector3(0.235,0.011,0.14),0.003,liner)
+    _case_piece(lid,"PocketHem",Vector3(0,-0.016,0.222),Vector3(0.238,0.004,0.010),0.001,binding)
+    for x in [-0.105,0.105]:
+        _case_piece(bag,"HingeLeaf",Vector3(x,0.091,-0.157),Vector3(0.040,0.039,0.006),0.0015,hardware)
+        _tube(bag,"HingePin",Vector3(x-0.021,0.117,-0.150),Vector3(x+0.021,0.117,-0.150),0.005,0.005,hardware)
+        _case_piece(lid,"LidHingeLeaf",Vector3(x,0.013,0.018),Vector3(0.039,0.007,0.035),0.0015,hardware)
+        _case_piece(bag,"LatchBackplate",Vector3(x,0.084,0.158),Vector3(0.035,0.042,0.005),0.002,hardware)
+        _case_piece(bag,"OpenLatch",Vector3(x,0.063,0.166),Vector3(0.024,0.036,0.008),0.002,hardware,Vector3(0.40,0,0))
+        for y in [0.072,0.096]:
+            _tube(bag,"LatchRivet",Vector3(x,float(y),0.161),Vector3(x,float(y),0.164),0.0025,0.0025,hardware)
+    var handle_points: Array[Vector3] = [Vector3(-0.065,0.053,0.158),Vector3(-0.057,0.044,0.178),Vector3(-0.038,0.039,0.189),Vector3(0.038,0.039,0.189),Vector3(0.057,0.044,0.178),Vector3(0.065,0.053,0.158)]
+    _visual(bag,"CurvedLeatherHandle",GEOMETRY.tube(handle_points,0.009,10),Vector3.ZERO,binding)
+    for x in [-0.067,0.067]:
+        _case_piece(bag,"HandleMount",Vector3(x,0.052,0.159),Vector3(0.025,0.027,0.006),0.002,hardware)
+    # The fabric is rounded and layered, with a folded edge and seam.
+    _case_piece(bag,"FoldedSweater",Vector3(-0.038,0.052,0.019),Vector3(0.18,0.043,0.20),0.010,knit,Vector3(0,0.05,0))
+    _case_piece(bag,"SweaterFold",Vector3(-0.038,0.071,0.092),Vector3(0.17,0.021,0.035),0.005,knit)
+    _case_piece(bag,"FoldedShirt",Vector3(-0.040,0.092,0.012),Vector3(0.167,0.037,0.174),0.008,shirt,Vector3(0,-0.09,0))
+    _case_piece(bag,"ShirtFold",Vector3(-0.043,0.108,0.071),Vector3(0.148,0.013,0.047),0.003,shirt)
+    _case_piece(bag,"PaperDocument",Vector3(0.083,0.047,-0.012),Vector3(0.075,0.011,0.126),0.002,paper,Vector3(0,0.12,0))
+    _case_piece(bag,"DocumentCover",Vector3(0.083,0.054,-0.012),Vector3(0.079,0.004,0.130),0.001,liner,Vector3(0,0.12,0))
+    _case_piece(bag,"LuggageTag",Vector3(0.086,0.112,0.055),Vector3(0.050,0.004,0.074),0.001,paper,Vector3(0,-0.3,0))
+    GEOMETRY.merge_direct(lid_trim,"LidEdgeSurfaces")
+    GEOMETRY.merge_direct(lid,"LidSurfaces")
+    GEOMETRY.merge_direct(bag,"LuggageSurfaces")
+
 # Grounded signs of a hurried departure, attached to existing furniture.
 # No new lights, collision, loot, or threat stimuli.
 func _evacuation_trace(details: Node3D,bed: Node3D,table_top: Vector3,cabinet: Node3D,site_name: String) -> void:
@@ -326,20 +415,7 @@ func _evacuation_trace(details: Node3D,bed: Node3D,table_top: Vector3,cabinet: N
             bag.name = "HalfPackedCase"
             bag.position = bed.position+Vector3(-0.23,0.568,0.67)
             trace.add_child(bag)
-            _visual(bag,"LeatherShell",GEOMETRY.bevelled_box(Vector3(0.32,0.09,0.31),0.012),Vector3(0,0.045,0),leather)
-            _box(bag,"Lining",Vector3(0,0.092,0),Vector3(0.285,0.008,0.275),faded)
-            for x in [-0.142,0.142]:
-                _box(bag,"SideRim",Vector3(x,0.11,0),Vector3(0.023,0.045,0.30),dark)
-            for z in [-0.139,0.139]:
-                _box(bag,"EndRim",Vector3(0,0.11,z),Vector3(0.29,0.045,0.024),dark)
-            _visual(bag,"RaisedLid",GEOMETRY.bevelled_box(Vector3(0.32,0.035,0.30),0.008),Vector3(0,0.20,-0.073),leather,Vector3(0.85,0,0))
-            for j in range(3):
-                _visual(bag,"FoldedClothing",GEOMETRY.bevelled_box(Vector3(0.22,0.025,0.18),0.007),Vector3(0,0.11+float(j)*0.024,0.025),faded if j%2==0 else rim)
-            for x in [-0.095,0.095]:
-                _box(bag,"OpenLatch",Vector3(x,0.075,0.159),Vector3(0.027,0.044,0.012),metal)
-            _tube(bag,"Handle",Vector3(-0.065,0.055,0.169),Vector3(0.065,0.055,0.169),0.011,0.011,leather)
-            _box(bag,"LuggageTag",Vector3(0.112,0.183,0.045),Vector3(0.047,0.006,0.075),paper,Vector3(0,0.2,0))
-            GEOMETRY.merge_direct(bag,"LuggageSurfaces")
+            _packed_case(bag,site_name)
         "interrupted_meal":
             # Behind the existing plate and mug arrangement, not the letter.
             var at := table_top+Vector3(-0.26,0,-0.285)

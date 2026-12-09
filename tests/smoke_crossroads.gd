@@ -1566,6 +1566,8 @@ func _inspect_kitchens(level: Node3D,player: CharacterBody3D) -> void:
         var stove := household.get_node("EnamelCookingRange") as StaticBody3D
         require(sink.collision_layer==1 and sink.get_child(0) is CollisionShape3D,"Sink cabinet collision missing")
         require(sink.has_node("RecessedSteelBowl") and sink.has_node("SinkSplashback/CeramicTileFaces"),"Missing sink bowl or splashback")
+        require(str(sink.get_meta("kitchen_finish_revision",""))=="domestic_joinery_v2" and sink.has_node("KitchenFinish"),"Missing kitchen cabinetry detail")
+        require(sink.get_node("KitchenFinish").find_children("*","CollisionObject3D",true,false).is_empty(),"Kitchen dressing introduced collision")
         require(not sink.has_meta("expedition_target"),"Sink added an expedition interaction")
         var floor_y := float(home.get_meta("interior_floor_y"))
         var hall := home.to_global(Vector3(0,floor_y+0.055,0))

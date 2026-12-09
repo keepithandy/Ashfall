@@ -267,3 +267,30 @@ func _rooms(root: Node3D) -> void:
     _solid(basin,"BasinCollision",Vector3(0,0.80,0),Vector3(0.36,0.15,0.46),ceramic).get_node("Surface").hide()
     _mesh(bathroom,"Mirror",Vector3(4.32,1.48,-1.35),Vector3(0.025,0.55,0.47),glazing)
     fixtures.tea_towel(bathroom,Vector3(4.23,1.20,-0.80),-PI*0.5,Color(0.49,0.53,0.47))
+    fixtures.cottage_bathtub(tub)
+    fixtures.cottage_washroom(bathroom)
+    _room_joinery(root)
+
+
+# Skirting follows the known V2 wall plan, never a doorway or furnishing
+# collider. The wood texture is shared with existing door casing.
+func _room_joinery(root: Node3D) -> void:
+    var trim := JOINERY.duplicate() as StandardMaterial3D
+    trim.albedo_color = Color(0.58,0.50,0.40)
+    var group := Node3D.new()
+    group.name = "InteriorJoinery"
+    root.add_child(group)
+    for side in [-1.0,1.0]:
+        var s := float(side)
+        _mesh(group,"OuterSkirting",Vector3(s*4.351,0.065,0),Vector3(0.038,0.13,9.72),trim,0.003)
+        for face in [-1.0,1.0]:
+            var z := float(face)
+            _mesh(group,"EndSkirting",Vector3(s*2.467,0.065,z*4.851),Vector3(3.76,0.13,0.038),trim,0.003)
+            # Cross wall on either side of the central hall.
+            _mesh(group,"RoomDividerSkirting",Vector3(s*2.71,0.065,z*0.084),Vector3(3.53,0.13,0.038),trim,0.003)
+        for room_center in [-2.5,2.5]:
+            for span in [Vector2(float(room_center)-2.5,float(room_center)-0.51),Vector2(float(room_center)+0.51,float(room_center)+2.5)]:
+                for face in [-1.0,1.0]:
+                    _mesh(group,"HallSkirting",Vector3(s*0.93+float(face)*0.084,0.065,(span.x+span.y)*0.5),Vector3(0.038,0.13,span.y-span.x),trim,0.003)
+    GEOMETRY.merge_direct(group,"InteriorTrimSurfaces")
+    group.set_meta("finish_revision","room_joinery_v2")

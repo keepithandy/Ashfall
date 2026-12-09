@@ -247,7 +247,9 @@ func kitchen_sink(parent: Node3D,stove: Vector3,half_depth: float,kind: String) 
     _tile_course(body,"SinkSplashback",Vector3(0,1.048,0.388),Vector2(width+0.038,0.32),Vector2i(5,2),
         Color(0.68,0.70,0.64),Vector3(0,PI,0),0.56)
     tea_towel(body,Vector3(width*0.23,0.716,-0.325),0.0,Color(0.58,0.56,0.46))
+    _sink_finish(body,width,board_x,top.y)
     GEOMETRY.merge_direct(body,"SinkSurfaces")
+    body.set_meta("kitchen_finish_revision","domestic_joinery_v2")
 
 func _tap(parent: Node3D,at: Vector3,compact: bool) -> void:
     var rad := 0.012 if compact else 0.014
@@ -420,3 +422,93 @@ func ceiling_fixture(parent: Node3D,at: Vector3,mode: String) -> void:
     diffuser.rings = 8
     _mesh(fixture,"OpalBulb",diffuser,Vector3(0,-drop-0.083,0),opal)
     GEOMETRY.merge_direct(fixture,"FittingSurfaces")
+
+
+# Existing cabinet collision and appliance positions remain authoritative.
+# Detail stays on the door faces or above the draining board.
+func _sink_finish(body: Node3D,width: float,board_x: float,top_y: float) -> void:
+    var group := Node3D.new()
+    group.name = "KitchenFinish"
+    body.add_child(group)
+    var frame := TIMBER.duplicate() as StandardMaterial3D
+    frame.albedo_color = Color(0.58,0.55,0.48)
+    var inset := TIMBER.duplicate() as StandardMaterial3D
+    inset.albedo_color = Color(0.68,0.65,0.58)
+    var oxidized := _material(Color(0.30,0.29,0.24),0.74,0.42)
+    for side in [-1.0,1.0]:
+        var x := float(side)*width*0.25
+        var door_width := width*0.5-0.018
+        # Recess-like inset field framed by two narrow upright stiles.
+        _box(group,"DoorInset",Vector3(x,0.435,-0.304),Vector3(door_width-0.102,0.47,0.008),inset,0.002)
+        for edge in [-1.0,1.0]:
+            _box(group,"DoorStile",Vector3(x+float(edge)*(door_width*0.5-0.024),0.456,-0.309),Vector3(0.042,0.59,0.012),frame,0.003)
+        for y in [0.21,0.63]:
+            _box(group,"HingePlate",Vector3(x+float(side)*(door_width*0.5-0.022),float(y),-0.318),Vector3(0.026,0.044,0.005),oxidized,0.002)
+    # Soap and sponge sit against the rear edge of the draining board,
+    # never in the bowl, tap controls, or interaction approach.
+    var soap := _material(Color(0.52,0.55,0.43),0.88,0.0)
+    var sponge := _material(Color(0.48,0.43,0.25),0.99,0.0)
+    _box(group,"SoapTray",Vector3(board_x,top_y+0.016,0.205),Vector3(0.115,0.015,0.077),enamel,0.006)
+    _box(group,"WornSoap",Vector3(board_x-0.012,top_y+0.038,0.205),Vector3(0.077,0.030,0.048),soap,0.012)
+    _box(group,"WornSponge",Vector3(board_x,top_y+0.026,-0.195),Vector3(0.083,0.032,0.063),sponge,0.006)
+    GEOMETRY.merge_direct(group,"KitchenDetailSurfaces")
+
+# Hollow pressed enamel bath; existing box collision proxies are retained
+# by the caller. Rounded profile follows their 0.72 x 1.65 m footprint.
+func cottage_bathtub(tub: Node3D) -> void:
+    for child in tub.get_children():
+        if child is StaticBody3D:
+            var old := child.get_node_or_null("Surface") as MeshInstance3D
+            if old!=null:
+                old.hide()
+    for label in ["Drain","TapBlock"]:
+        var old := tub.get_node_or_null(label) as MeshInstance3D
+        if old!=null:
+            old.hide()
+    var finish := Node3D.new()
+    finish.name = "EnamelBathFinish"
+    tub.add_child(finish)
+    var pan := _loft("CottageDeepEnamelBath",[
+        Vector4(0.13,0.27,0.67,0),Vector4(0.19,0.30,0.71,0),
+        Vector4(0.43,0.345,0.805,0),Vector4(0.55,0.36,0.825,0),
+        Vector4(0.575,0.355,0.82,0),Vector4(0.575,0.31,0.775,0),
+        Vector4(0.545,0.299,0.755,0),Vector4(0.32,0.245,0.67,0.025),
+        Vector4(0.242,0.205,0.60,0.025),Vector4(0.232,0.05,0.12,0.48),
+        Vector4(0.232,0.012,0.012,0.54)
+    ],0.125)
+    _mesh(finish,"HollowEnamelBath",pan,Vector3.ZERO,enamel)
+    for x in [-0.22,0.22]:
+        for z in [-0.54,0.54]:
+            _box(finish,"BathFoot",Vector3(x,0.07,z),Vector3(0.09,0.14,0.10),iron,0.012)
+    _strainer(finish,Vector3(0,0.234,0.54),0.027)
+    _tap(finish,Vector3(0,0.575,0.785),true)
+    _cylinder(finish,"OverflowCover",Vector3(0,0.443,0.752),0.027,0.012,chrome).rotation.x=PI*0.5
+    GEOMETRY.merge_direct(finish,"EnamelBathSurfaces")
+    tub.set_meta("bath_finish_revision","pressed_enamel_v2")
+
+func cottage_washroom(bath: Node3D) -> void:
+    # Original floor remains the only floor collider; replace its visual
+    # tile slab with individually beveled tiles and real grout gaps.
+    var slab := bath.get_node_or_null("TiledFloor") as MeshInstance3D
+    if slab!=null:
+        slab.hide()
+    _tile_course(bath,"CeramicFloor",Vector3(2.70,0.008,-2.51),Vector2(3.25,4.72),Vector2i(13,19),
+        Color(0.49,0.51,0.47),Vector3(-PI*0.5,0,0),0.78)
+    _tile_course(bath,"BasinWallTiles",Vector3(4.354,0.97,-1.35),Vector2(1.06,0.84),Vector2i(5,4),
+        Color(0.70,0.72,0.66),Vector3(0,-PI*0.5,0),0.55)
+    _tile_course(bath,"BathWallTiles",Vector3(4.354,0.78,-3.78),Vector2(1.82,1.16),Vector2i(8,5),
+        Color(0.70,0.72,0.66),Vector3(0,-PI*0.5,0),0.55)
+    _tile_course(bath,"ToiletWallTiles",Vector3(2.35,0.59,-4.857),Vector2(0.90,1.08),Vector2i(4,5),
+        Color(0.70,0.72,0.66),Vector3.ZERO,0.55)
+    var trim := _material(Color(0.48,0.49,0.45),0.66,0.0)
+    _box(bath,"BathTileTopTrim",Vector3(4.344,1.374,-3.78),Vector3(0.022,0.028,1.84),trim,0.003)
+    _box(bath,"BasinTileTopTrim",Vector3(4.344,1.404,-1.35),Vector3(0.022,0.028,1.08),trim,0.003)
+    # Frame on the existing mirror, no fake live reflection or extra lights.
+    for side in [-1.0,1.0]:
+        _box(bath,"MirrorFrameEdge",Vector3(4.306,1.48,float(side)*0.25-1.35),Vector3(0.035,0.59,0.032),TIMBER,0.004)
+        _box(bath,"MirrorFrameRail",Vector3(4.306,1.48+float(side)*0.285,-1.35),Vector3(0.035,0.032,0.50),TIMBER,0.004)
+    var holder := Vector3(1.025,0.73,-4.15)
+    _tube(bath,"RollHolder",[holder,holder+Vector3(0.07,0,0),holder+Vector3(0.07,0,0.14)],0.009,iron)
+    var roll := _cylinder(bath,"PaperRoll",holder+Vector3(0.07,0,0.07),0.046,0.10,opal)
+    roll.rotation.x = PI*0.5
+    bath.set_meta("washroom_finish_revision","tiled_wet_room_v2")

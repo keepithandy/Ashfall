@@ -41,6 +41,16 @@ func _run() -> void:
         for label in ["front","rear","kitchen","living","bedroom","bathroom"]:
             var id := "door_entry_WornWhiteHouse_"+label
             require(doors.has(id) and house.is_ancestor_of(doors[id]),"Door registry missing: "+id)
+        var bath := house.get_node_or_null("BuiltCottage/Bathroom")
+        require(bath!=null and str(bath.get_meta("washroom_finish_revision",""))=="tiled_wet_room_v2","Missing detailed bathroom")
+        if bath!=null:
+            require(bath.has_node("CeramicFloor/CeramicTileFaces") and bath.has_node("BathWallTiles/CeramicTileFaces"),"Bathroom tile geometry missing")
+            var tub := bath.get_node("Bathtub")
+            require(str(tub.get_meta("bath_finish_revision",""))=="pressed_enamel_v2" and tub.has_node("EnamelBathFinish"),"Bath finish missing")
+            require(tub.get_node("EnamelBathFinish").find_children("*","CollisionObject3D",true,false).is_empty(),"Bath added collision")
+        var sink := house.get_node_or_null("BuiltCottage/KitchenDining/KitchenSinkCabinet")
+        require(sink!=null and str(sink.get_meta("kitchen_finish_revision",""))=="domestic_joinery_v2","Missing kitchen finish")
+        require(house.has_node("BuiltCottage/InteriorJoinery"),"Missing room joinery")
         var audio := level.get_node("EnvironmentalAudio")
         audio.call("_location",house.to_global(Vector3(2.4,0.02,-2.0)))
         require(bool(audio.get("inside")) and str(audio.get("current_surface"))=="concrete","Bathroom audio classification")

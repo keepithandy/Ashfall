@@ -114,10 +114,10 @@ func _dress_candidate(built: Node3D) -> void:
     # Preserve the abandoned travel-case story on the actual mattress top.
     var luggage := Node3D.new()
     luggage.name = "HalfPackedCase"
-    luggage.position = Vector3(-2.75,0.655,-3.05)
+    luggage.position = Vector3(-2.75,0.689,-3.05)
     bedroom.add_child(luggage)
     detail._packed_case(luggage,SITE)
-    detail._book(bedroom,Vector3(-2.38,0.655,-3.24),-0.16,detail.rim)
+    detail._book(bedroom,Vector3(-2.38,0.690,-3.24),-0.16,detail.rim)
     # Low-profile wall fixtures remain unpowered, with no extra lights.
     detail.fixtures.ceiling_fixture(kitchen,Vector3(-2.70,HEIGHT,2.5),"kitchen")
     detail.fixtures.ceiling_fixture(living,Vector3(2.70,HEIGHT,2.5),"quiet_home")

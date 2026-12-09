@@ -32,7 +32,7 @@ static func _cloth_point(u: float,v: float,width: float,length: float,variant: i
     var foot := smoothstep(0.77,1.0,v)
     var wrinkle := 0.004*sin(u*13.0+v*8.0+phase)+0.003*sin(u*24.0-v*17.0+phase)
     var channel := 0.0025*pow(absf(sin(v*PI*5.0)),12.0)
-    return Vector3(u*width*0.5, -0.032*edge-0.019*foot+wrinkle-channel, (v-0.5)*length)
+    return Vector3(u*width*0.5, -0.014*edge-0.008*foot+wrinkle-channel, (v-0.5)*length)
 
 static func quilt(width: float,length: float,variant: int) -> ArrayMesh:
     var key := str(width)+":"+str(length)+":"+str(variant)
@@ -76,7 +76,7 @@ static func _line(root: Node3D,label: String,points: Array[Vector3],radius: floa
 static func finish_legacy(body: Node3D,variant: int) -> void:
     var cover := body.get_node("FoldedCover") as MeshInstance3D
     cover.mesh = quilt(0.95,1.30,variant)
-    cover.position.y = 0.558
+    cover.position.y = 0.557
     var linen := (body.get_node("Mattress") as MeshInstance3D).material_override
     var detail := Node3D.new()
     detail.name = "BedroomFinish"
@@ -130,8 +130,8 @@ static func finish_cottage(bedroom: Node3D) -> void:
     blanket.name = "FoldedCover"
     blanket.mesh = quilt(0.98,1.25,1)
     blanket.material_override = textile(Color(0.32,0.36,0.31))
-    # Existing travel-case rests at y=.655. Keep the upper fabric surface below it.
-    blanket.position = Vector3(0,0.651,0.27)
+    # Mattress top is .655; quilt must sit above that surface.
+    blanket.position = Vector3(0,0.683,0.27)
     detail.add_child(blanket)
     for side in [-1.0,1.0]:
         var points: Array[Vector3] = []

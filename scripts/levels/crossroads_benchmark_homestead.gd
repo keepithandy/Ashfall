@@ -10,6 +10,7 @@ const CONCRETE = preload("res://assets/materials/shared/concrete.tres")
 const IRON = preload("res://assets/materials/shared/iron.tres")
 const FIXTURES = preload("res://scripts/architecture/production_household_fixtures.gd")
 const GEOMETRY = preload("res://scripts/architecture/production_geometry.gd")
+const BED_FINISH = preload("res://scripts/architecture/production_bedroom_finish.gd")
 var fixtures = FIXTURES.new()
 var mesh_cache: Dictionary = {}
 var wood: StandardMaterial3D
@@ -636,10 +637,10 @@ func _furniture(root: Node3D,label: String,at: Vector3,yaw: float,size: Vector3)
 
 func _upholstery(root: Node3D,at: Vector3,yaw: float,width: float,label: String,damaged: bool,tint: Color=Color(0.37,0.39,0.32),weave: Texture2D=null) -> void:
     var body := _furniture(root,label,at,yaw,Vector3(width,0.88,0.69))
-    var textile := _mat(Color(0.37,0.32,0.25) if damaged else tint,0.98)
+    var textile := BED_FINISH.textile(Color(0.37,0.32,0.25) if damaged else tint)
     if weave!=null:
         textile.albedo_texture = weave
-        textile.uv1_scale = Vector3(5,5,5)
+        textile.uv1_scale = Vector3(7,7,5)
     var seam := _mat(Color(0.24,0.23,0.18),0.99)
     var lining := _mat(Color(0.58,0.51,0.38),0.98)
     for x in [-width*0.5+0.12,width*0.5-0.12]:
@@ -654,8 +655,21 @@ func _upholstery(root: Node3D,at: Vector3,yaw: float,width: float,label: String,
         var x := -width*0.5+0.21+(float(n)+0.5)*cushion_width
         _bevel(body,"SeatCushion",Vector3(x,0.41,0.065),Vector3(cushion_width-0.016,0.15,0.48),0.054,textile)
         _bevel(body,"BackCushion",Vector3(x,0.63,-0.16),Vector3(cushion_width-0.019,0.38,0.15),0.05,textile)
-        _box(body,"SeatPiping",Vector3(x,0.415,0.303),Vector3(cushion_width-0.055,0.009,0.008),seam)
-        _box(body,"BackSeam",Vector3(x,0.65,-0.077),Vector3(cushion_width-0.06,0.008,0.003),seam)
+        # Continuous rounded welting follows the seat front and returns
+        # around its corners; subtle recessed tufting on back cushions.
+        var hw := (cushion_width-0.038)*0.5
+        var course: Array[Vector3] = [Vector3(x-hw,0.422,0.262),Vector3(x-hw+0.018,0.422,0.293),Vector3(x+hw-0.018,0.422,0.293),Vector3(x+hw,0.422,0.262)]
+        _mesh(body,"SeatWelting",GEOMETRY.tube(course,0.004,8),seam,Vector3.ZERO)
+        _box(body,"BackSeam",Vector3(x,0.65,-0.077),Vector3(cushion_width-0.06,0.005,0.003),seam)
+        for button_x in [-0.21,0.21]:
+            var px := x+float(button_x)*cushion_width
+            _bevel(body,"TuftedButton",Vector3(px,0.70,-0.081),Vector3(0.021,0.021,0.009),0.004,textile)
+        # Discrete seat-to-seat material variation instead of uniform blocks.
+        var cushion := body.get_children().filter(func(node): return str(node.name).begins_with("SeatCushion"))
+        if not cushion.is_empty():
+            var mat := textile.duplicate() as StandardMaterial3D
+            mat.albedo_color = textile.albedo_color.lightened(0.035 if n%2==0 else 0.012)
+            (cushion[-1] as MeshInstance3D).material_override = mat
     if damaged:
         # Exposed lining and frayed patch on the front apron; no added collision.
         _box(body,"TornLining",Vector3(-0.21,0.265,0.331),Vector3(0.19,0.076,0.005),lining,false,Vector3(0,0,-0.11))
@@ -663,6 +677,7 @@ func _upholstery(root: Node3D,at: Vector3,yaw: float,width: float,label: String,
             _box(body,"FrayedThread",Vector3(-0.285+float(n)*0.021,0.22+float(n%3)*0.009,0.335),Vector3(0.003,0.041,0.002),seam,false,Vector3(0,0,float(n%3-1)*0.25))
         _bevel(body,"AbandonedCushion",Vector3(0.27,0.53,0.025),Vector3(0.24,0.18,0.24),0.045,lining)
     GEOMETRY.merge_direct(body,"UpholsterySurfaces")
+    body.set_meta("upholstery_finish_revision","woven_welting_v2")
 
 func _television(root: Node3D,at: Vector3,yaw: float=-PI*0.5) -> void:
     var body := _furniture(root,"TelevisionStand",at,yaw,Vector3(0.80,1.02,0.39))

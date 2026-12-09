@@ -328,6 +328,36 @@ func _run() -> void:
                 push_error("Missing living countryside review image: "+str(view[0]))
                 quit(1)
                 return
+        # Photograph every house entrance using the gameplay flashlight pose.
+        # These are visual review receipts, not a claim of artifact detection.
+        var inspection_light := SpotLight3D.new()
+        var player_light := current_scene.get_node("Player/Head/Flashlight") as SpotLight3D
+        inspection_light.light_color = player_light.light_color
+        inspection_light.light_energy = player_light.light_energy
+        inspection_light.shadow_enabled = player_light.shadow_enabled
+        inspection_light.shadow_bias = player_light.shadow_bias
+        inspection_light.shadow_normal_bias = player_light.shadow_normal_bias
+        inspection_light.spot_range = player_light.spot_range
+        inspection_light.spot_attenuation = player_light.spot_attenuation
+        inspection_light.spot_angle = player_light.spot_angle
+        inspection_light.spot_angle_attenuation = player_light.spot_angle_attenuation
+        photo.add_child(inspection_light)
+        inspection_light.position = player_light.position
+        for site in PROFILE.HOMES:
+            var name := str(site["name"])
+            var home := current_scene.get_node("Houses/"+name) as Node3D
+            var entry: Vector3 = home.get_meta("entry_local")
+            photo.global_position = home.to_global(entry+Vector3(0,1.60,-0.50))
+            photo.look_at(home.to_global(Vector3(entry.x,entry.y+1.38,-entry.z+0.6)),Vector3.UP)
+            await process_frame
+            await RenderingServer.frame_post_draw
+            var hallway := root.get_texture().get_image()
+            if hallway==null or hallway.is_empty() or hallway.save_png(output.path_join("11-flashlight-hall-"+name+".png"))!=OK:
+                push_error("Missing flashlight hallway image: "+name)
+                quit(1)
+                return
+        photo.remove_child(inspection_light)
+        inspection_light.queue_free()
         # Three local-space compositions show the new assets in their actual
         # residential rooms. Do not interpret these as traversal evidence.
         for name in ["SouthWhiteYard","BrickAndLeanTo","OchreOrchard"]:

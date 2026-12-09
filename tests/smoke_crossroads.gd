@@ -1261,12 +1261,26 @@ func _check_production_finish(level: Node3D) -> void:
                     for map in maps:
                         var map_texture := photo.get_shader_parameter(map) as Texture2D
                         require(map_texture!=null and map_texture.resource_path==source+str(maps[map]),"Incomplete production plaster set")
+                    require(visual.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and bool(visual.get_meta("finish_only",false)),"Decorative plaster still casts duplicate shadows: "+str(home.name))
                     wall_surfaces += 1
                 elif material is StandardMaterial3D:
                     var roof := material as StandardMaterial3D
                     require(roof.albedo_texture!=null and ("factory_wall/" in roof.albedo_texture.resource_path or "rusty_corrugated_iron/" in roof.albedo_texture.resource_path),"Unexpected roof finish")
                     roof_triangles += visual.mesh.get_faces().size()/3
         require(wall_surfaces>=1 and roof_triangles>200,"Missing visible plaster or physically ribbed roof: "+str(home.name))
+        require(int(finish.get_meta("finish_only_batches",0))==wall_surfaces,"Plaster shadow isolation receipt mismatch: "+str(home.name))
+        var direct := 0
+        for child in home.find_children("*","MeshInstance3D",true,false):
+            var original := child as MeshInstance3D
+            if original==null or not original.is_visible_in_tree() or original.mesh==null or finish.is_ancestor_of(original):
+                continue
+            var surface := original.get_active_material(0) as StandardMaterial3D
+            if surface!=null and surface.albedo_texture!=null and surface.albedo_texture.resource_path==source+"albedo.jpg":
+                if original.cast_shadow!=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+                    direct += 1
+        # Lane Brick retains its original brick wall mesh and an interior skim.
+        if not home.has_node("BuiltHouse") or int(home.get("house_type"))==0:
+            require(direct>0,"Original single-surface plaster/shadow caster missing: "+str(home.name))
         require(int(finish.get_meta("saved_furniture_draws",0))>0,"Furniture refit did not reduce static draws")
         faces += int(finish.get_meta("wall_faces",0))
         planes += int(finish.get_meta("roof_planes",0))

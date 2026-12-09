@@ -19,6 +19,8 @@ var outside: ShaderMaterial
 var roof_material: Material
 var old_roof := false
 var wall_faces := 0
+var direct_plaster_surfaces := 0
+var finish_only_batches := 0
 var roof_planes := 0
 var bevelled_parts := 0
 var saved_draws := 0
@@ -51,7 +53,7 @@ func _quad(st: SurfaceTool,points: Array[Vector3],normal: Vector3,scale_uv: floa
 func _outside(point: Vector3,normal: Vector3) -> bool:
     return (absf(normal.x)>0.7 and absf(point.x)>size.x*0.5-0.44 and point.x*normal.x>0.0) or (absf(normal.z)>0.7 and absf(point.z)>size.y*0.5-0.44 and point.z*normal.z>0.0)
 
-func _wall_box(transform: Transform3D,dimensions: Vector3) -> void:
+func _wall_box(transform: Transform3D,dimensions: Vector3,exterior_only: bool=false) -> void:
     if dimensions.y<0.45 or minf(dimensions.x,dimensions.z)>0.55 or maxf(dimensions.x,dimensions.z)<0.55:
         return
     if absf(transform.basis.y.normalized().dot(Vector3.UP))<0.98:
@@ -67,7 +69,7 @@ func _wall_box(transform: Transform3D,dimensions: Vector3) -> void:
         var external := _outside(p,normal)
         # Retain exposed brick outside the two brick houses. Their room faces
         # receive the same appropriate interior skim as the other residences.
-        if external and kind=="lane_brick":
+        if (external and kind=="lane_brick") or (exterior_only and not external):
             continue
         var corners: Array[Vector3] = []
         for point in [center-across-up,center+across-up,center-across+up,center+across+up]:
@@ -86,7 +88,9 @@ func _walls() -> void:
             if hit.disabled or body==null or body.collision_layer==0 or body is AnimatableBody3D:
                 continue
             if hit.shape is BoxShape3D:
-                _wall_box(home.global_transform.affine_inverse()*hit.global_transform,(hit.shape as BoxShape3D).size)
+                # Blue Sill already has a complete textured structural mesh.
+                # Brick needs the separate interior finish to retain its exterior.
+                _wall_box(home.global_transform.affine_inverse()*hit.global_transform,(hit.shape as BoxShape3D).size,kind!="lane_brick")
     for child in home.find_children("*","MeshInstance3D",true,false):
         var visual := child as MeshInstance3D
         if visual==null or not visual.is_visible_in_tree() or output.is_ancestor_of(visual):
@@ -101,19 +105,15 @@ func _walls() -> void:
         var transform := home.global_transform.affine_inverse()*visual.global_transform
         if visual.mesh is BoxMesh and not in_built:
             var dimensions := (visual.mesh as BoxMesh).size
-            _wall_box(transform,dimensions)
-            if dimensions.y<0.20 and dimensions.x>2.0 and dimensions.z>2.0:
-                # One photographed, continuous ceiling face replaces the
-                # repeated triplanar bands; retain the original slab/node.
-                var y := -dimensions.y*0.5-0.008
-                var corners: Array[Vector3] = []
-                for p in [Vector3(-dimensions.x*0.5,y,-dimensions.z*0.5),Vector3(dimensions.x*0.5,y,-dimensions.z*0.5),Vector3(-dimensions.x*0.5,y,dimensions.z*0.5),Vector3(dimensions.x*0.5,y,dimensions.z*0.5)]:
-                    corners.append(transform*p)
-                _quad(_tool(inside),corners,-transform.basis.y.normalized())
+            # Keep interior walls and ceilings as a single opaque surface.
+            # The SKIM material already carries the complete photographic PBR set.
+            # Only weathered exterior faces need the fitted shader layer.
+            _wall_box(transform,dimensions,true)
         var label := str(visual.name).to_lower()
         var partition := in_built and visual.mesh is BoxMesh and absf(transform.origin.x)<size.x*0.5-0.44 and absf(transform.origin.z)<size.y*0.5-0.44
         if kind!="lane_brick" or partition or (in_built and ("concrete" in label or "foundation" in label)):
             visual.material_override = SKIM
+            direct_plaster_surfaces += 1
     var prior := home.get_node_or_null("RealismFinish/PlasterDampAndFlaking") as GeometryInstance3D
     if prior!=null:
         # The new opaque finish includes grade-localized wear itself.
@@ -406,7 +406,15 @@ func finish(residence: Node3D,house_kind: String,dimensions: Vector2) -> void:
         var visual := MeshInstance3D.new()
         visual.name = "ShellSurface"+str(key)
         visual.mesh = st.commit()
+        # Fitted plaster is finish-only; the original structural mesh still
+        # casts shadows. Never double-cast a wall separated by only 14 mm.
+        if int(key) in [inside.get_instance_id(),outside.get_instance_id()]:
+            visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            visual.set_meta("finish_only",true)
+            finish_only_batches += 1
         output.add_child(visual)
+    output.set_meta("direct_plaster_surfaces",direct_plaster_surfaces)
+    output.set_meta("finish_only_batches",finish_only_batches)
     output.set_meta("wall_faces",wall_faces)
     output.set_meta("roof_planes",roof_planes)
     output.set_meta("bevelled_parts",bevelled_parts)

@@ -34,7 +34,7 @@ func build(body: Node3D,width: float,depth: float,height: float) -> void:
         var px := float(sign_x)*x
         for sign_z in [-1.0,1.0]:
             var pz := float(sign_z)*z
-            _piece(body,"UpperLeg",Vector3(px,height*0.55,pz),Vector3(0.087,height*0.77,0.087),frame)
+            _piece(body,"UpperLeg",Vector3(px,(height+0.055)*0.5,pz),Vector3(0.087,height-0.165,0.087),frame)
             _piece(body,"LegFoot",Vector3(px,0.063,pz),Vector3(0.074,0.126,0.074),frame)
             _piece(body,"JointPeg",Vector3(px,height-0.003,pz),Vector3(0.018,0.006,0.018),frame,0.002)
             _piece(body,"ApronPeg",Vector3(px,height-0.15,pz+float(sign_z)*0.045),Vector3(0.015,0.015,0.007),top,0.002)

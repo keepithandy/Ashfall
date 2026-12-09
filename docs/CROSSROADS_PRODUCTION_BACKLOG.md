@@ -4,6 +4,8 @@ Owner approved work on all eleven areas. This is a production tracker, not a cla
 
 ## Acceptance model
 
+December 8 owner directive: automatic full CI and green-CI merge requirements are suspended during internal alpha; manual acceptance remains available. Implemented changes are not accepted by merge alone. Continue independent development without routine owner approvals, preserving the solo-first sequence and release gates. Residential V2 begins with a standalone cottage candidate; live replacement and other house layouts remain open.
+
 December 6 checkpoint: [Production Asset Overhaul pass 01](PRODUCTION_ASSET_OVERHAUL.md) records 92 before/after frames, four new photographic material sets, foliage and groundcover replacements, rounded tyres, corrected flashlight shadows, local Windows Godot checks and source-preservation hashes. This is an environment checkpoint on the active overhaul. The eight art workstreams and their remaining requirements are tracked in that report; broader backlog and release items below remain open unless independently accepted.
 
 - **Implemented:** code/assets authored and committed; not necessarily verified.

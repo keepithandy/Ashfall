@@ -40,9 +40,9 @@ vec3 night_stars(vec3 d, float clouds, float moon_alignment, float pixel) {
     vec3 star_dir = vec3(cos(longitude)*ring,sy,sin(longitude)*ring);
     float angular_distance = length(d-star_dir);
     float magnitude = pow(hash2(id+vec2(95.0,43.0)),3.0);
-    float radius = mix(0.00085,0.00225,magnitude);
+    float radius = mix(0.00070,0.00145,magnitude);
     float core = 1.0-smoothstep(max(radius-pixel,0.0),radius+pixel,angular_distance);
-    float brightness = mix(0.10,0.82,magnitude);
+    float brightness = mix(0.09,0.48,magnitude);
     float cloud_visibility = 1.0-smoothstep(0.35,0.85,clouds)*0.96;
     float moon_visibility = mix(1.0,0.18,smoothstep(0.92,0.995,moon_alignment));
     float horizon_visibility = smoothstep(0.015,0.12,d.y);
@@ -63,7 +63,10 @@ vec3 crossroads_sky_color(vec3 d, float cloud_time, float pixel) {
     vec3 above = mix(base,cloud_color,clouds*0.72*smoothstep(0.02,0.23,h));
     // A restrained cool-gray cloud layer is visible against a black sky.
     if (night_mode) {
-        vec3 night_cloud = vec3(0.005,0.006,0.008)*smoothstep(0.32,0.78,broad)*clouds*smoothstep(0.02,0.23,h);
+        // More visible moving cloud banks; clear gaps remain exactly black.
+        float cloud_mask = smoothstep(0.30,0.72,broad*0.78+fine*0.22);
+        float cloud_detail = mix(0.35,1.0,smoothstep(0.30,0.75,fine));
+        vec3 night_cloud = vec3(0.045,0.048,0.055)*cloud_mask*cloud_detail*smoothstep(0.02,0.18,h);
         above = night_cloud+night_stars(d,clouds,dot(d,normalize(sun_direction)),pixel);
     }
     // Direction is copied from the existing scene light, not an independent sun.

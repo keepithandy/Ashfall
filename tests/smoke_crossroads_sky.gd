@@ -104,7 +104,7 @@ func _run() -> void:
     check(moon_edge>0.035,"Large full moon is missing outside the old disk")
     var outside_offset := maxi(moon_offset+1,roundi(float(height)*tan(0.18)/(2.0*tan(deg_to_rad(camera.fov)*0.5))))
     var outside := _luminance(night.get_pixel(center.x+outside_offset,center.y))
-    check(outside<0.035 and moon_edge>outside+0.035,"Moon lacks contrast with the pitch-black sky")
+    check(outside<0.26 and moon_edge>outside+0.035,"Moon lacks contrast with the pitch-black sky")
     # Sample the star field away from the moon, with fixed cloud phase.
     # Compare actual frames with stars on/off to distinguish stars from haze.
     camera.look_at(Vector3(0.7,0.65,0.3).normalized(),Vector3.UP)
@@ -119,6 +119,8 @@ func _run() -> void:
         return
     var star_pixels := 0
     var black_pixels := 0
+    var cloud_pixels := 0
+    var brightest_cloud := 0.0
     var samples := 0
     for y in range(0,height,2):
         for x in range(0,width,2):
@@ -128,9 +130,13 @@ func _run() -> void:
                 star_pixels += 1
             if unlit<0.015:
                 black_pixels += 1
+            if unlit>0.018:
+                cloud_pixels += 1
+            brightest_cloud = maxf(brightest_cloud,unlit)
             samples += 1
     check(star_pixels>=10,"No visible fixed star field")
-    check(black_pixels>=int(samples*0.98),"Starless sky contains luminous haze")
+    check(black_pixels>=int(samples*0.02),"Night sky has no dark gaps")
+    check(cloud_pixels>=10 and brightest_cloud<0.26,"Night cloud banks absent or too bright")
     print("ASHFALL_STAR_MAP: visible_samples=",star_pixels," black_samples=",black_pixels,"/",samples)
     material.set_shader_parameter("star_strength",1.0)
     camera.look_at(sun,Vector3.UP)
@@ -153,7 +159,19 @@ func _run() -> void:
         for x in range(0,width,2):
             if _luminance(native_stars.get_pixel(x,y))>0.025:
                 native_lit+=1
-    check(native_lit>=10 and native_lit<int(samples*0.25),"Native preview star field absent or background too bright")
+    static_material.set_shader_parameter("star_strength",0.0)
+    var native_starless: Image = await _frame()
+    if native_starless==null or native_starless.is_empty():
+        push_error("Native starless frame missing")
+        quit(1)
+        return
+    var native_star_pixels := 0
+    for y in range(0,height,2):
+        for x in range(0,width,2):
+            if _luminance(native_stars.get_pixel(x,y))-_luminance(native_starless.get_pixel(x,y))>0.025:
+                native_star_pixels+=1
+    check(native_star_pixels>=10,"Native preview star field absent")
+    static_material.set_shader_parameter("star_strength",1.0)
     visible.show()
     camera.look_at(sun,Vector3.UP)
     var foreground := MeshInstance3D.new()
@@ -193,6 +211,7 @@ func _run() -> void:
     starless = null
     native_night = null
     native_stars = null
+    native_starless = null
     shifted = null
     occluded = null
     static_material = null

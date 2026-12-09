@@ -1,0 +1,125 @@
+[gd_scene load_steps=31 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/decorative_interiors/household_30/bar_stool.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/decorative_interiors/household_30/bathroom_sink.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/decorative_interiors/household_30/bed_frame.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/decorative_interiors/household_30/bedside_cabinet.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/decorative_interiors/household_30/book_stack.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/decorative_interiors/household_30/bookshelf.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/decorative_interiors/household_30/canned_food_stack.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/decorative_interiors/household_30/ceramic_vase.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/decorative_interiors/household_30/cutting_board.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://scenes/decorative_interiors/household_30/dining_chair.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://scenes/decorative_interiors/household_30/dish_drying_rack.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://scenes/decorative_interiors/household_30/floor_lamp.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://scenes/decorative_interiors/household_30/folded_blankets.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://scenes/decorative_interiors/household_30/glass_jar_cluster.tscn" id="14"]
+[ext_resource type="PackedScene" path="res://scenes/decorative_interiors/household_30/kitchen_sink.tscn" id="15"]
+[ext_resource type="PackedScene" path="res://scenes/decorative_interiors/household_30/kitchen_stove.tscn" id="16"]
+[ext_resource type="PackedScene" path="res://scenes/decorative_interiors/household_30/laundry_basket.tscn" id="17"]
+[ext_resource type="PackedScene" path="res://scenes/decorative_interiors/household_30/magazine_pile.tscn" id="18"]
+[ext_resource type="PackedScene" path="res://scenes/decorative_interiors/household_30/medicine_cabinet.tscn" id="19"]
+[ext_resource type="PackedScene" path="res://scenes/decorative_interiors/household_30/microwave.tscn" id="20"]
+[ext_resource type="PackedScene" path="res://scenes/decorative_interiors/household_30/old_radio.tscn" id="21"]
+[ext_resource type="PackedScene" path="res://scenes/decorative_interiors/household_30/refrigerator.tscn" id="22"]
+[ext_resource type="PackedScene" path="res://scenes/decorative_interiors/household_30/shoe_pair.tscn" id="23"]
+[ext_resource type="PackedScene" path="res://scenes/decorative_interiors/household_30/side_table.tscn" id="24"]
+[ext_resource type="PackedScene" path="res://scenes/decorative_interiors/household_30/table_lamp.tscn" id="25"]
+[ext_resource type="PackedScene" path="res://scenes/decorative_interiors/household_30/toilet.tscn" id="26"]
+[ext_resource type="PackedScene" path="res://scenes/decorative_interiors/household_30/towel_rack.tscn" id="27"]
+[ext_resource type="PackedScene" path="res://scenes/decorative_interiors/household_30/wall_clock.tscn" id="28"]
+[ext_resource type="PackedScene" path="res://scenes/decorative_interiors/household_30/wardrobe.tscn" id="29"]
+[ext_resource type="PackedScene" path="res://scenes/decorative_interiors/household_30/wooden_coffee_table.tscn" id="30"]
+
+[node name="Household30Gallery" type="Node3D"]
+metadata/production_status = "Standalone draft-quality visual library; not part of Crossroads"
+
+[node name="bar_stool" parent="." instance=ExtResource("1")]
+position = Vector3(0, 0, 0)
+
+[node name="bathroom_sink" parent="." instance=ExtResource("2")]
+position = Vector3(3, 0, 0)
+
+[node name="bed_frame" parent="." instance=ExtResource("3")]
+position = Vector3(6, 0, 0)
+
+[node name="bedside_cabinet" parent="." instance=ExtResource("4")]
+position = Vector3(9, 0, 0)
+
+[node name="book_stack" parent="." instance=ExtResource("5")]
+position = Vector3(12, 0, 0)
+
+[node name="bookshelf" parent="." instance=ExtResource("6")]
+position = Vector3(15, 0, 0)
+
+[node name="canned_food_stack" parent="." instance=ExtResource("7")]
+position = Vector3(0, 0, 3)
+
+[node name="ceramic_vase" parent="." instance=ExtResource("8")]
+position = Vector3(3, 0, 3)
+
+[node name="cutting_board" parent="." instance=ExtResource("9")]
+position = Vector3(6, 0, 3)
+
+[node name="dining_chair" parent="." instance=ExtResource("10")]
+position = Vector3(9, 0, 3)
+
+[node name="dish_drying_rack" parent="." instance=ExtResource("11")]
+position = Vector3(12, 0, 3)
+
+[node name="floor_lamp" parent="." instance=ExtResource("12")]
+position = Vector3(15, 0, 3)
+
+[node name="folded_blankets" parent="." instance=ExtResource("13")]
+position = Vector3(0, 0, 6)
+
+[node name="glass_jar_cluster" parent="." instance=ExtResource("14")]
+position = Vector3(3, 0, 6)
+
+[node name="kitchen_sink" parent="." instance=ExtResource("15")]
+position = Vector3(6, 0, 6)
+
+[node name="kitchen_stove" parent="." instance=ExtResource("16")]
+position = Vector3(9, 0, 6)
+
+[node name="laundry_basket" parent="." instance=ExtResource("17")]
+position = Vector3(12, 0, 6)
+
+[node name="magazine_pile" parent="." instance=ExtResource("18")]
+position = Vector3(15, 0, 6)
+
+[node name="medicine_cabinet" parent="." instance=ExtResource("19")]
+position = Vector3(0, 0, 9)
+
+[node name="microwave" parent="." instance=ExtResource("20")]
+position = Vector3(3, 0, 9)
+
+[node name="old_radio" parent="." instance=ExtResource("21")]
+position = Vector3(6, 0, 9)
+
+[node name="refrigerator" parent="." instance=ExtResource("22")]
+position = Vector3(9, 0, 9)
+
+[node name="shoe_pair" parent="." instance=ExtResource("23")]
+position = Vector3(12, 0, 9)
+
+[node name="side_table" parent="." instance=ExtResource("24")]
+position = Vector3(15, 0, 9)
+
+[node name="table_lamp" parent="." instance=ExtResource("25")]
+position = Vector3(0, 0, 12)
+
+[node name="toilet" parent="." instance=ExtResource("26")]
+position = Vector3(3, 0, 12)
+
+[node name="towel_rack" parent="." instance=ExtResource("27")]
+position = Vector3(6, 0, 12)
+
+[node name="wall_clock" parent="." instance=ExtResource("28")]
+position = Vector3(9, 0, 12)
+
+[node name="wardrobe" parent="." instance=ExtResource("29")]
+position = Vector3(12, 0, 12)
+
+[node name="wooden_coffee_table" parent="." instance=ExtResource("30")]
+position = Vector3(15, 0, 12)

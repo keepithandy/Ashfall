@@ -707,7 +707,7 @@ func _wardrobe(root: Node3D,at: Vector3) -> void:
     GEOMETRY.merge_direct(body,"WardrobeSurfaces")
 
 func _dining_chair(root: Node3D,at: Vector3) -> void:
-    var body := _furniture(root,"SecondDiningChair",at,PI*0.5,Vector3(0.42,0.86,0.43))
+    var body := _furniture(root,"SecondDiningChair",at,-PI*0.5,Vector3(0.42,0.86,0.43))
     for x in [-0.16,0.16]:
         for z in [-0.16,0.16]:
             _tube(body,"ChairLeg",Vector3(x*1.08,0,z*1.08),Vector3(x,0.43,z),0.018,0.025,wood)

@@ -308,6 +308,8 @@ func _refresh_hud() -> void:
             hint = "[E]  Try locked door" if bool(hinge.get("locked")) and not bool(hinge.get("opened")) else ("[E]  Close door" if bool(hinge.get("opened")) else "[E]  Open door")
         else:
             hint = "[E]  Open / close door"
+    elif focus=="clue_south_radio":
+        hint = "[E]  Read handwritten warning"
     elif focus.begins_with("drawer_cabinet_"):
         hint = str(get_node("../InteriorFinishing").call("compartment_prompt",focus))
     elif focus.begins_with("switch_"):
@@ -462,6 +464,8 @@ func _interact(id: String) -> void:
             cues.play_at("door",at,-20.0)
             if threat_enabled and ledger.phase==STATE.Phase.ACTIVE:
                 threat.hear(player.global_position,4.0,player)
+    elif id=="clue_south_radio":
+        _notify("Handwritten warning: NO REPLY. Do not answer knocking.")
     elif id.begins_with("drawer_cabinet_"):
         var message := str(get_node("../InteriorFinishing").call("toggle_compartment",id))
         if not message.is_empty():

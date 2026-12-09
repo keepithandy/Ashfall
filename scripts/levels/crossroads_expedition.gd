@@ -693,6 +693,10 @@ func _render_panel() -> void:
         heading.text = str(source_names.get(opened_source,"Supply case"))
         description.text = "Search result   /   "+_kg(ledger.weight_g())+" of 8.00 kg carried. Items remain in the container until taken."
         var stock: Dictionary = ledger.remaining.get(opened_source,{})
+        if not ledger.objective_carried():
+            var free: int = STATE.CAPACITY_G-ledger.weight_g()
+            var needed := int(STATE.ITEMS[STATE.OBJECTIVE]["grams"])
+            _row("Records require "+_kg(needed)+" free; currently "+_kg(free)+" available.")
         if stock.is_empty():
             _row("Container empty.")
         for id in stock:
@@ -700,6 +704,8 @@ func _render_panel() -> void:
             var available := ledger.weight_g()+int(item["grams"])<=STATE.CAPACITY_G
             _row(str(item["name"])+"   x"+str(stock[id])+"   /   "+_kg(int(item["grams"])),"Take",_take.bind(str(id)),available)
             _row(str(item["rarity"])+"  /  "+str(item["description"]))
+            if available and id!=STATE.OBJECTIVE and not ledger.objective_carried() and STATE.CAPACITY_G-ledger.weight_g()-int(item["grams"])<int(STATE.ITEMS[STATE.OBJECTIVE]["grams"]):
+                _row("Taking this leaves insufficient space for the required records.")
         _row("Manage carried supplies","Open pack",_show_pack)
     else:
         heading.text = "Field pack" if ledger.phase!=STATE.Phase.EXTRACTED else "Extraction report"
@@ -718,7 +724,8 @@ func _render_panel() -> void:
                 if str(id) in ["food_tin","water","bandage"]:
                     _row("Consume "+str(item["name"]),"Use",_use.bind(str(id)),condition.can_use(str(id)))
         if recovered:
-            _row("Required records delivered. Optional supplies saved to stash.")
+            _row("Required records delivered.")
+            _row("Optional supplies deposited: "+_kg(RULES.optional_mass(contents,STATE.ITEMS)))
             _row("Recovery payment: +%d credits  /  Balance %d" % [int(profile.data["last_reward"]),int(profile.data["credits"])])
             _row("Visit the safehouse shelter or field board to trade and upgrade.")
             _row("Optional recovery target (3 kg): "+("Met" if RULES.optional_mass(contents,STATE.ITEMS)>=3000 else "Not met"))
@@ -975,6 +982,8 @@ func _objective_guidance() -> String:
         if flat.length()<3.0:
             guidance = "Objective nearby"
     var optional_g: int = RULES.optional_mass(ledger.pack,STATE.ITEMS)
+    var destination := "Return to South Road field board" if carrying else "Recover records at Village Utility Station"
+    guidance = destination+" — "+guidance if not guidance.is_empty() else destination
     guidance += "   |   Supplies "+_kg(optional_g)+" / 3.00 kg"
     if not carrying and STATE.CAPACITY_G-ledger.weight_g()<int(STATE.ITEMS[STATE.OBJECTIVE]["grams"]):
         guidance += "\nPACK SPACE: leave 0.90 kg for records"

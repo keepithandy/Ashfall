@@ -1,0 +1,22 @@
+extends SceneTree
+const SHELTER = preload("res://scenes/props/county_transit_shelter.tscn")
+
+func _initialize() -> void:
+    call_deferred("_check")
+
+func _check() -> void:
+    var stop := SHELTER.instantiate() as Node3D
+    root.add_child(stop)
+    await physics_frame
+    await process_frame
+    var notice := stop.get_node_or_null("MissedEvacuation/EvacuationNotice") as StaticBody3D
+    var sign := stop.get_node_or_null("StopNameplate/PrintedEnamelFace") as MeshInstance3D
+    var ok := notice!=null and sign!=null and stop.has_node("SlabCollision") and stop.has_node("ShelterSeating/BenchCollision") and stop.has_node("RolledCorrugatedRoof")
+    if ok:
+        ok = str(notice.get_meta("expedition_target"))=="clue_bus_suspension" and str(notice.get_meta("clue_text")).contains("washout") and notice.has_node("CollisionShape3D") and not (sign.material_override as StandardMaterial3D).emission_enabled
+        var hit := stop.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(0.75,1.53,0.7),Vector3(0.75,1.53,-0.8),1))
+        ok = ok and hit.get("collider")==notice
+    print("COUNTY_TRANSIT_SHELTER: ","PASS" if ok else "FAIL")
+    stop.queue_free()
+    await process_frame
+    quit(0 if ok else 1)

@@ -56,6 +56,8 @@ var progress: ProgressBar
 var focus := ""
 var focus_body: Node3D
 var open_view := ""
+var notice_title := ""
+var notice_text := ""
 var opened_source := ""
 var ready_for_play := false
 var requested := false
@@ -310,6 +312,8 @@ func _refresh_hud() -> void:
             hint = "[E]  Open / close door"
     elif focus=="clue_south_radio":
         hint = "[E]  Read handwritten warning"
+    elif focus=="clue_bus_suspension":
+        hint = "[E]  Read transit notice"
     elif focus.begins_with("clue_home_"):
         hint = "[E]  Read household letter"
     elif focus.begins_with("drawer_cabinet_"):
@@ -468,6 +472,11 @@ func _interact(id: String) -> void:
                 threat.hear(player.global_position,4.0,player)
     elif id=="clue_south_radio":
         _notify("Handwritten warning: NO REPLY. Do not answer knocking.")
+    elif id=="clue_bus_suspension":
+        if is_instance_valid(focus_body) and str(focus_body.get_meta("expedition_target",""))==id:
+            notice_title = str(focus_body.get_meta("clue_title","Service suspended"))
+            notice_text = str(focus_body.get_meta("clue_text",""))
+            _open("lore_notice")
     elif id.begins_with("clue_home_"):
         if is_instance_valid(focus_body) and str(focus_body.get_meta("expedition_target",""))==id:
             _notify(str(focus_body.get_meta("clue_text","")).replace("\n"," "))
@@ -585,7 +594,12 @@ func _render_panel() -> void:
     footer.text = ledger.last_message
     if not profile.usable:
         footer.text = profile.message
-    if open_view=="safehouse":
+    if open_view=="lore_notice":
+        heading.text = notice_title
+        description.text = notice_text
+        footer.text = "Posted notice / Crossroads"
+        _row("Return to the roadside","Close",_close)
+    elif open_view=="safehouse":
         heading.text = "South Road / Safehouse"
         description.text = "Recovery credits: %d. Prepare gear, trade recovered supplies and unlock permanent field equipment. Only extracted supplies are stored." % int(profile.data["credits"])
         _row("Operation 01: Service records","Briefing",_show_briefing,profile.usable)

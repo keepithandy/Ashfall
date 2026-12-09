@@ -3,6 +3,9 @@ extends Node3D
 ## Authored Crossroads village infrastructure. Positions use the same height
 ## field and plot schedule as the roads and homesteads. No shared asset edits.
 const EXPEDITION_SITES = preload("res://scripts/levels/crossroads_expedition_sites.gd")
+const BUS_SHELTER = preload("res://scenes/props/county_transit_shelter.tscn")
+const MUNICIPAL_SIGN = preload("res://scripts/architecture/municipal_sign.gd")
+const VILLAGE_SIGN = preload("res://assets/textures/signs/crossroads_nameplate.svg")
 const WAYFINDING = preload("res://scripts/levels/crossroads_wayfinding.gd")
 const DESTINATIONS = preload("res://scripts/levels/crossroads_destinations.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
@@ -306,70 +309,15 @@ func _arrival_landmarks(parent: Node3D) -> void:
     for x in [-0.69,0.69]:
         _beam(sign,"SignPost",Vector3(x,-0.05,0),Vector3(x,2.10,0),0.052,0.052,galvanised)
         _collision(sign,"PostCollision",Vector3(x,1.0,0),Vector3(0.11,2.0,0.11))
-    _box(sign,"EnamelSignFace",Vector3(0,1.78,0),Vector3(1.86,0.46,0.045),porcelain)
-    _box(sign,"UpperTrim",Vector3(0,2.0,0.027),Vector3(1.86,0.025,0.018),painted)
-    _box(sign,"LowerTrim",Vector3(0,1.56,0.027),Vector3(1.86,0.025,0.018),painted)
-    _text(sign,"VillageName","CROSSROADS",Vector3(0,1.78,0.027),0.0036)
+    MUNICIPAL_SIGN.new().install(sign,"VillageNameplate",Vector3(0,1.78,0),Vector2(1.86,0.46),VILLAGE_SIGN)
     signs += 1
-    var stop := _node(parent,"SouthboundBusShelter",_ground(land.south_bus_stop()),-PI*0.5)
-    # Road-facing open shelter: real posts, frame, plank bench and rolled
-    # corrugations. No powered lighting or fabricated signs in the air.
-    _box(stop,"RaisedSlab",Vector3(0,0.075,0),Vector3(3.16,0.15,1.65),concrete)
-    _collision(stop,"SlabCollision",Vector3(0,0.075,0),Vector3(3.16,0.15,1.65))
-    for x in [-1.40,1.40]:
-        for dz in [-0.67,0.67]:
-            var h := 2.35 if dz<0.0 else 2.48
-            _box(stop,"SquareSteelPost",Vector3(x,h*0.5+0.10,dz),Vector3(0.075,h,0.075),steel)
-            _collision(stop,"ShelterPostCollision",Vector3(x,h*0.5+0.10,dz),Vector3(0.09,h,0.09))
-    for dz in [-0.67,0.67]:
-        _box(stop,"RoofSupport",Vector3(0,2.58+float(dz)*0.075-0.065,dz),Vector3(3.0,0.12,0.075),steel)
-    for y in [0.64,1.25,1.88]:
-        _box(stop,"BackFrame",Vector3(0,float(y),-0.66),Vector3(2.88,0.055,0.055),steel)
-    for i in range(13):
-        _box(stop,"BackBoard",Vector3(-1.29+float(i)*0.215,1.24,-0.70),Vector3(0.205,1.83,0.045),timber)
-    _collision(stop,"RearWall",Vector3(0,1.24,-0.70),Vector3(2.82,1.83,0.065))
-    # Continuous sinusoidal sheet with true corrugations and sloped fall.
-    var roof := SurfaceTool.new()
-    roof.begin(Mesh.PRIMITIVE_TRIANGLES)
-    roof.set_material(roof_mat)
-    for i in range(240):
-        for index in [Vector2i(i,0),Vector2i(i+1,0),Vector2i(i,1),Vector2i(i+1,0),Vector2i(i+1,1),Vector2i(i,1)]:
-            var x := -1.60+float(index.x)*3.20/240.0
-            var roof_z := -0.91+float(index.y)*1.82
-            var y := 2.58+roof_z*0.075+0.020*cos(x*TAU/0.107)
-            roof.set_uv(Vector2(x*1.25,roof_z*1.25))
-            roof.add_vertex(Vector3(x,y,roof_z))
-    roof.generate_normals()
-    var sheet := MeshInstance3D.new()
-    sheet.name = "RolledCorrugatedRoof"
-    sheet.mesh = roof.commit()
-    stop.add_child(sheet)
-    for edge_z in [-0.91,0.91]:
-        _box(stop,"RoofEdgeTrim",Vector3(0,2.58+float(edge_z)*0.075,edge_z),Vector3(3.22,0.055,0.036),galvanised)
-    var seating := _node(stop,"ShelterSeating",Vector3(0,0.15,-0.35),PI)
-    _bench(seating)
-    _box(stop,"StopNameplate",Vector3(0,2.25,0.70),Vector3(1.28,0.27,0.04),porcelain)
-    _text(stop,"StopName","VILLAGE STOP",Vector3(0,2.25,0.725),0.0026)
-    _evacuation_stop(stop)
+    var stop := BUS_SHELTER.instantiate() as Node3D
+    stop.name = "SouthboundBusShelter"
+    stop.position = _ground(land.south_bus_stop())
+    stop.rotation.y = -PI*0.5
+    parent.add_child(stop)
     shelters += 1
-
-func _evacuation_stop(stop: Node3D) -> void:
-    # A missed evacuation in miniature. Use the rear wall and bench ends,
-    # not the arrival road or open approach. Props have no new floor blockers.
-    var group := _node(stop,"MissedEvacuation",Vector3.ZERO)
-    var cloth := _mat(Color(0.26,0.29,0.25),0.96)
-    var paper := _mat(Color(0.65,0.59,0.46),0.93)
-    var suitcase := _node(group,"AbandonedSuitcase",Vector3(-0.94,0.15,-0.43),0.08)
-    _box(suitcase,"LeatherBody",Vector3(0,0.24,0),Vector3(0.49,0.46,0.28),cloth)
-    _box(suitcase,"Seam",Vector3(0,0.24,0.147),Vector3(0.46,0.012,0.012),steel)
-    for x in [-0.16,0.16]:
-        _box(suitcase,"MetalLatch",Vector3(x,0.32,0.151),Vector3(0.043,0.045,0.014),galvanised)
-    _beam(suitcase,"CarryHandle",Vector3(-0.08,0.49,0),Vector3(0.08,0.49,0),0.018,0.018,cloth)
-    _box(group,"EvacuationNotice",Vector3(0.68,1.46,-0.667),Vector3(0.65,0.44,0.014),paper)
-    _text(group,"EvacuationNoticeTitle","SOUTH ROAD",Vector3(0.68,1.57,-0.655),0.0023)
-    _text(group,"EvacuationNoticeBody","LAST BUS CANCELLED",Vector3(0.68,1.43,-0.655),0.00175)
-    _text(group,"EvacuationNoticeFoot","WAIT FOR FURTHER NOTICE",Vector3(0.68,1.33,-0.655),0.00125)
-    group.set_meta("story","Missed evacuation")
+    benches += 1
     evacuation_landmarks += 1
 
 func _yard(site: Dictionary,offset: float,z: float) -> Vector3:

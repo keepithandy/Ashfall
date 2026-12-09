@@ -15,7 +15,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 [application]
 
 config/name="Ashfall"
-config/version="0.3.0-playtest.3-night-sky"
+config/version="0.3.0-playtest.4-night-sky"
 run/main_scene="res://scenes/levels/ashfall_startup.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 

@@ -61,9 +61,10 @@ vec3 crossroads_sky_color(vec3 d, float cloud_time, float pixel) {
     float clouds = smoothstep(0.25,0.70,broad*0.82+fine*0.18);
     vec3 cloud_color = mix(night_mode ? vec3(0.00005,0.00007,0.00010) : vec3(0.49,0.54,0.57),night_mode ? vec3(0.00035,0.00045,0.00065) : vec3(0.82,0.84,0.83),smoothstep(0.34,0.76,broad));
     vec3 above = mix(base,cloud_color,clouds*0.72*smoothstep(0.02,0.23,h));
-    // Night clouds are dark silhouettes against stars, never luminous haze.
+    // A restrained cool-gray cloud layer is visible against a black sky.
     if (night_mode) {
-        above = night_stars(d,clouds,dot(d,normalize(sun_direction)),pixel);
+        vec3 night_cloud = vec3(0.005,0.006,0.008)*smoothstep(0.32,0.78,broad)*clouds*smoothstep(0.02,0.23,h);
+        above = night_cloud+night_stars(d,clouds,dot(d,normalize(sun_direction)),pixel);
     }
     // Direction is copied from the existing scene light, not an independent sun.
     {

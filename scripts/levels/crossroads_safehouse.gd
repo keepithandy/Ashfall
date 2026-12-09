@@ -107,14 +107,14 @@ func build() -> void:
     var diffuser := _mat(Color(0.74,0.64,0.45))
     diffuser.emission_enabled = true
     diffuser.emission = Color(0.76,0.60,0.37)
-    diffuser.emission_energy_multiplier = 0.5
+    diffuser.emission_energy_multiplier = 0.16
     _box(self,"CeilingLuminaire",Vector3(0,2.44,-0.25),Vector3(1.05,0.10,0.14),diffuser)
     var task_light := OmniLight3D.new()
     task_light.name = "RecoveryTaskLight"
     task_light.position = Vector3(0,2.30,-0.25)
     task_light.light_color = Color(1.0,0.78,0.52)
-    task_light.light_energy = 0.8
-    task_light.omni_range = 3.8
+    task_light.light_energy = 0.35
+    task_light.omni_range = 2.8
     task_light.shadow_enabled = true
     add_child(task_light)
     _box(self,"CableConduit",Vector3(0,2.47,-1.16),Vector3(0.035,0.035,1.7),steel)
@@ -187,6 +187,7 @@ func _entrance_lamp() -> void:
     var glass := _mat(Color(0.88,0.76,0.57))
     glass.emission_enabled = true
     glass.emission = Color(1.0,0.78,0.51)
+    glass.emission_energy_multiplier = 0.12
     _box(lamp,"Lens",Vector3(0,0.02,0.14),Vector3(0.17,0.06,0.11),glass)
     var light := SpotLight3D.new()
     light.name = "ThresholdLight"
@@ -194,8 +195,8 @@ func _entrance_lamp() -> void:
     lamp.add_child(light)
     light.look_at_from_position(light.global_position,to_global(Vector3(0.75,0,2.90)),Vector3.UP)
     light.light_color = glass.emission
-    light.light_energy = 2.2
-    light.spot_range = 3.2
+    light.light_energy = 0.32
+    light.spot_range = 2.4
     light.spot_angle = 42.0
 
 func _ramp() -> void:

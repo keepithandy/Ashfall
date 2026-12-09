@@ -302,7 +302,7 @@ func _domestic_trace(parent: Node3D,table_top: Vector3,mode: String,site_name: S
 
 # Grounded signs of a hurried departure, attached to existing furniture.
 # No new lights, collision, loot, or threat stimuli.
-func _evacuation_trace(details: Node3D,bed: Node3D,table_top: Vector3,cabinet: Node3D,site_name: String,scene_variant: int) -> void:
+func _evacuation_trace(details: Node3D,bed: Node3D,table_top: Vector3,cabinet: Node3D,site_name: String) -> void:
     var trace := Node3D.new()
     trace.name = "EvacuationTrace"
     details.add_child(trace)
@@ -385,7 +385,8 @@ func _evacuation_trace(details: Node3D,bed: Node3D,table_top: Vector3,cabinet: N
                 _visual(frame,"CrackedGlazing",st.commit(),Vector3.ZERO,dull_glass)
             _box(frame,"MissingCornerScar",Vector3(0.083,0.016,0.05),Vector3(0.023,0.008,0.022),faded)
     trace.set_meta("source_story",site_name)
-    GEOMETRY.merge_direct(trace,"TraceSurfaces")
+    # Preserve children of the frame, napkin and warning tag; hiding their
+    # parent meshes during batching would hide their details as well.
 
 func dress(root: Node3D,room: Node3D,kind: String,dimensions: Vector2,y: float,site: Dictionary) -> Dictionary:
     var details := Node3D.new()
@@ -487,7 +488,7 @@ func dress(root: Node3D,room: Node3D,kind: String,dimensions: Vector2,y: float,s
         _box(details,"AbandonedToyCab",toy+Vector3(0.025,0.045,0),Vector3(0.055,0.045,0.065),dark)
         for x in [-0.04,0.04]:
             _tube(details,"ToyAxle",toy+Vector3(x,-0.018,-0.052),toy+Vector3(x,-0.018,0.052),0.025,0.025,metal)
-    _evacuation_trace(details,bed,table_top,cabinet,str(site["name"]),scene_variant)
+    _evacuation_trace(details,bed,table_top,cabinet,str(site["name"]))
     var window_positions: Array[float] = [-2.3,2.3]
     var width := 1.45
     var top := 2.56

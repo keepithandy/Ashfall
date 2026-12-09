@@ -1,0 +1,182 @@
+{
+  "checkpoint": "pass-03",
+  "overhaul_status": "active",
+  "base_revision": "d4ae086039e93097044fefa6854b08e0634e901e",
+  "engine": "4.7.2-stable (official)",
+  "renderer": "gl_compatibility",
+  "hardware": "Windows / NVIDIA GeForce RTX 4080 SUPER / driver 610.60",
+  "gates": {
+    "physics": {
+      "result": "pass",
+      "required_marker": "ASHFALL_CROSSROADS_PHYSICS: PASS"
+    },
+    "library": {
+      "result": "pass",
+      "required_marker": "Environment assets checked: 39"
+    },
+    "startup": {
+      "result": "pass",
+      "required_marker": "ASHFALL_STARTUP_FRAME: PASS"
+    },
+    "sky": {
+      "result": "pass",
+      "required_marker": "ASHFALL_SKY_PROBE: PASS"
+    },
+    "ledger": {
+      "result": "pass",
+      "required_marker": "1732/1732 passed"
+    },
+    "progress": {
+      "result": "pass",
+      "required_marker": "103/103 passed"
+    },
+    "threat": {
+      "result": "pass",
+      "required_marker": "54/54 passed"
+    },
+    "editor-import": {
+      "result": "pass",
+      "required_marker": "Godot Engine"
+    },
+    "geometry": {
+      "result": "pass",
+      "coverage": "winding, bounds, mixed indexed topology, operable-parent transforms"
+    },
+    "headless-import": {
+      "result": "pass"
+    },
+    "parse": {
+      "result": "pass",
+      "scripts": 62
+    },
+    "audit_environment": {
+      "result": "pass",
+      "receipt": "PASS: 266 text resources checked; no missing literal paths or forbidden content."
+    },
+    "acquire_crossroads_materials": {
+      "result": "pass",
+      "receipt": "MATERIAL_CANDIDATES_VERIFIED: assets=4 maps=16"
+    },
+    "acquire_crossroads_materials_architecture": {
+      "result": "pass",
+      "receipt": "MATERIAL_CANDIDATES_VERIFIED: assets=3 maps=12"
+    }
+  },
+  "preserved_level_scripts": 33,
+  "capture_frames": 148,
+  "views_per_mode_per_revision": 37,
+  "art_frame_sample": {
+    "baseline": {
+      "frames": 180,
+      "median_ms": 15.028,
+      "p95_ms": 17.273,
+      "p99_ms": 18.061,
+      "scope": "art review; player and mission processing frozen",
+      "view": "01-arrival",
+      "vsync": "disabled"
+    },
+    "changed": {
+      "frames": 180,
+      "median_ms": 14.863,
+      "p95_ms": 16.707,
+      "p99_ms": 17.732,
+      "scope": "art review; player and mission processing frozen",
+      "view": "01-arrival",
+      "vsync": "disabled"
+    },
+    "baseline_draw_calls": 14942.0,
+    "changed_draw_calls": 13783.0
+  },
+  "limitations": [
+    "Art-only arrival samples, frozen player/mission; three repeated pairs plus full-review samples, not gameplay FPS",
+    "Representative gameplay performance and further draw-call optimization remain open",
+    "Audio pack absent",
+    "No new CI run, unaided mission acceptance, standalone export or owner art sign-off",
+    "Vehicle silhouettes remain a playtest candidate; public architecture, terrain transitions, vegetation and remaining interior/prop production remain open"
+  ],
+  "repeated_art_frame_samples": [
+    {
+      "run": 1,
+      "before": {
+        "frames": 180,
+        "median_ms": 15.913,
+        "p95_ms": 18.405,
+        "p99_ms": 19.561,
+        "scope": "art review; player and mission processing frozen",
+        "view": "01-arrival",
+        "vsync": "disabled"
+      },
+      "after": {
+        "frames": 180,
+        "median_ms": 14.148,
+        "p95_ms": 15.685,
+        "p99_ms": 16.76,
+        "scope": "art review; player and mission processing frozen",
+        "view": "01-arrival",
+        "vsync": "disabled"
+      }
+    },
+    {
+      "run": 2,
+      "before": {
+        "frames": 180,
+        "median_ms": 14.788,
+        "p95_ms": 16.517,
+        "p99_ms": 18.16,
+        "scope": "art review; player and mission processing frozen",
+        "view": "01-arrival",
+        "vsync": "disabled"
+      },
+      "after": {
+        "frames": 180,
+        "median_ms": 14.561,
+        "p95_ms": 17.572,
+        "p99_ms": 18.457,
+        "scope": "art review; player and mission processing frozen",
+        "view": "01-arrival",
+        "vsync": "disabled"
+      }
+    },
+    {
+      "run": 3,
+      "before": {
+        "frames": 180,
+        "median_ms": 14.918,
+        "p95_ms": 16.405,
+        "p99_ms": 17.037,
+        "scope": "art review; player and mission processing frozen",
+        "view": "01-arrival",
+        "vsync": "disabled"
+      },
+      "after": {
+        "frames": 180,
+        "median_ms": 14.269,
+        "p95_ms": 16.703,
+        "p99_ms": 17.09,
+        "scope": "art review; player and mission processing frozen",
+        "view": "01-arrival",
+        "vsync": "disabled"
+      }
+    }
+  ],
+  "repeated_art_summary": {
+    "method": "Three consecutive baseline/current pairs; median of per-run metrics, not pooled frame percentiles",
+    "before": {
+      "median_ms": 14.918,
+      "p95_ms": 16.517,
+      "p99_ms": 18.16
+    },
+    "after": {
+      "median_ms": 14.269,
+      "p95_ms": 16.703,
+      "p99_ms": 17.09
+    }
+  },
+  "playtest": {
+    "version": "0.3.0-playtest.1",
+    "intro": "00-intro.png",
+    "intro_sha256": "2804f0c0bd557f8ed1a398e5b7412bc7cb9bf715e2f37968e716618ee490095e",
+    "entry_requires_confirmation": true,
+    "delivery": "Godot project; standalone export remains open"
+  }
+}

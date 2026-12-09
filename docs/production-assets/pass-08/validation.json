@@ -1,0 +1,91 @@
+{
+  "checkpoint": "pass-08",
+  "overhaul_status": "active",
+  "base_revision": "6bb768384e7c0a2a151d830451f5f7ed3ba0b9d0",
+  "engine": "4.7.2-stable (official)",
+  "renderer": "gl_compatibility",
+  "hardware": "Windows / NVIDIA GeForce RTX 4080 SUPER / driver 610.60",
+  "gates": {
+    "physics": {
+      "result": "pass",
+      "required_marker": "ASHFALL_CROSSROADS_PHYSICS: PASS"
+    },
+    "library": {
+      "result": "pass",
+      "required_marker": "Environment assets checked: 39"
+    },
+    "startup": {
+      "result": "pass",
+      "required_marker": "ASHFALL_STARTUP_FRAME: PASS"
+    },
+    "sky": {
+      "result": "pass",
+      "required_marker": "ASHFALL_SKY_PROBE: PASS"
+    },
+    "ledger": {
+      "result": "pass",
+      "required_marker": "1732/1732 passed"
+    },
+    "progress": {
+      "result": "pass",
+      "required_marker": "103/103 passed"
+    },
+    "threat": {
+      "result": "pass",
+      "required_marker": "54/54 passed"
+    },
+    "geometry": {
+      "result": "pass",
+      "coverage": "winding, bounds, mixed indexed topology, operable-parent transforms, fitted vehicle panels and wheel clearance"
+    },
+    "headless-import": {
+      "result": "pass"
+    },
+    "parse": {
+      "result": "pass",
+      "scripts": 67
+    },
+    "audit_environment": {
+      "result": "pass",
+      "receipt": "PASS: 325 text resources checked; no missing literal paths or forbidden content."
+    },
+    "acquire_crossroads_materials": {
+      "result": "pass",
+      "receipt": "MATERIAL_CANDIDATES_VERIFIED: assets=4 maps=16"
+    },
+    "acquire_crossroads_materials_architecture": {
+      "result": "pass",
+      "receipt": "MATERIAL_CANDIDATES_VERIFIED: assets=3 maps=12"
+    },
+    "acquire_crossroads_materials_public": {
+      "result": "pass",
+      "receipt": "MATERIAL_CANDIDATES_VERIFIED: assets=5 maps=20"
+    },
+    "acquire_crossroads_materials_routes": {
+      "result": "pass",
+      "receipt": "MATERIAL_CANDIDATES_VERIFIED: assets=2 maps=8"
+    },
+    "vehicle_placement": {
+      "result": "pass",
+      "placements": 7,
+      "colliders": 7,
+      "wheel_centres": 28,
+      "mesh_totals": {
+        "baseline": {
+          "triangles": 254142,
+          "visible_meshes": 182
+        },
+        "refit": {
+          "triangles": 313274,
+          "visible_meshes": 149
+        }
+      }
+    }
+  },
+  "preserved_level_scripts": 33,
+  "limitations": [
+    "Vehicle visual comparisons on hold",
+    "Mesh totals are scene counts",
+    "Audio recordings absent"
+  ]
+}

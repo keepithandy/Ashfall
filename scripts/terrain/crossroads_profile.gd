@@ -1,0 +1,428 @@
+extends RefCounted
+## Shared map geometry and homestead dimensions for Crossroads 2.3.
+## North=-Z, east=+X. All coordinates are metres.
+## Hand-set occupancy and road points, not random city generation.
+
+const WIDTH := 360.0
+const DEPTH := 420.0
+const SPACING := 2.0
+const COLUMNS := 180
+const ROWS := 210
+const MAIN_WIDTH := 5.8
+const TRACK_WIDTH := 3.25
+const BLUE_SILL := 1
+const HILL_REAR_GATE := Vector2(46.5,120.4)
+const HILL_LANE_JUNCTION := Vector2(57.0,137.0)
+const SOUTH_STOP_Z := 158.0
+const SOUTH_STOP_OFFSET := 10.8
+
+const HOMES := [
+    {"name": "SouthWhiteYard", "x": -31.0, "z": 143.0, "kind": "white", "side": -1, "yaw": 1.57, "garden": "chicken-yard", "front_x": -16.80},
+    {"name": "BlueSillSouth", "x": 30.0, "z": 122.0, "kind": "blue_sill", "side": 1, "yaw": -1.57, "garden": "small-vegetable", "front_x": 18.0, "rear_gate": HILL_REAR_GATE, "yard_half": 10.7, "pad_y": 5.66},
+    {"name": "LonghouseNorthGarden", "x": -33.0, "z": 92.0, "kind": "green", "side": -1, "yaw": 1.53, "garden": "firewood"},
+    {"name": "OchreOrchard", "x": 31.0, "z": 66.0, "kind": "ochre", "side": 1, "yaw": -1.61, "garden": "orchard"},
+    {"name": "BrickAndLeanTo", "x": -32.0, "z": 40.0, "kind": "lane_brick", "side": -1, "yaw": 1.62, "garden": "workyard"},
+    {"name": "GreenWellsYard", "x": 32.0, "z": 9.0, "kind": "green", "side": 1, "yaw": -1.52, "garden": "well"},
+    {"name": "WornWhiteHouse", "x": -30.0, "z": -16.0, "kind": "white", "side": -1, "yaw": 1.48, "garden": "laundry"},
+    {"name": "BluePorchNorth", "x": 31.0, "z": -47.0, "kind": "blue_sill", "side": 1, "yaw": -1.64, "garden": "vegetable"},
+    {"name": "OchreCollapsedFence", "x": -32.0, "z": -73.0, "kind": "ochre", "side": -1, "yaw": 1.55, "garden": "bramble"},
+    {"name": "TheOldBrick", "x": 30.0, "z": -105.0, "kind": "lane_brick", "side": 1, "yaw": -1.50, "garden": "equipment"},
+    {"name": "LastGreenCottage", "x": -33.0, "z": -130.0, "kind": "green", "side": -1, "yaw": 1.63, "garden": "garden"},
+    {"name": "NorthernWhiteResidence", "x": 32.0, "z": -160.0, "kind": "white", "side": 1, "yaw": -1.53, "garden": "stacked-wood"}
+]
+
+const MAIN_ROAD = [
+    # Uninterrupted country road keeps going beyond the village; avoid a
+    # dead-end texture edge in the 650m camera view.
+    Vector2(-3.0, -730.0), Vector2(-5.0, -570.0),
+    Vector2(-4.0, -390.0), Vector2(-2.0, -206.0),
+    Vector2(-4.0, -160.0), Vector2(-1.0, -108.0),
+    Vector2(2.0, -55.0), Vector2(4.0, 9.0), Vector2(2.0, 67.0),
+    # South Road skirts the low side of the shoulder before turning back uphill.
+    Vector2(-0.58, 98.0), Vector2(-0.5, 104.0), Vector2(-0.15, 109.0),
+    Vector2(0.4, 114.0), Vector2(0.25, 118.0), Vector2(-0.85, 122.0),
+    Vector2(-2.55, 126.0), Vector2(-4.3, 130.0), Vector2(-5.9, 134.0),
+    Vector2(-7.0, 139.0), Vector2(-7.0, 144.0), Vector2(-6.1, 149.0),
+    Vector2(-4.4, 154.0), Vector2(-2.9, 160.0), Vector2(-2.53164557, 164.0),
+    Vector2(-2.0, 206.0),
+    Vector2(1.0, 380.0), Vector2(-1.0, 570.0), Vector2(3.0, 730.0)
+]
+const WEST_CART_TRACK = [
+    Vector2(-2.0, 198.0), Vector2(-28.0, 195.0), Vector2(-87.0, 192.0),
+    Vector2(-96.0, 128.0), Vector2(-94.0, 59.0), Vector2(-94.0, -20.0),
+    Vector2(-90.0, -98.0), Vector2(-89.0, -188.0), Vector2(-29.0, -199.0),
+    Vector2(-4.0, -205.0)
+]
+const EAST_FARM_LANE = [
+    Vector2(-2.0, 198.0), Vector2(26.0, 194.0), Vector2(28.0, 182.0),
+    Vector2(33.0, 170.0), Vector2(42.0, 158.0), Vector2(50.0, 147.0),
+    HILL_LANE_JUNCTION, Vector2(59.0, 130.0), Vector2(59.8, 122.0),
+    Vector2(61.6, 114.0), Vector2(67.0, 103.0), Vector2(76.0, 92.0),
+    Vector2(86.6, 81.0), Vector2(94.5, 66.0), Vector2(99.0, 47.0), Vector2(96.0, -32.0),
+    Vector2(94.0, -111.0), Vector2(92.0, -195.0), Vector2(25.0, -200.0),
+    Vector2(-4.0, -205.0)
+]
+const HILL_YARD_WALK = [
+    Vector2(22.5,122.625), Vector2(22.5,126.2), Vector2(23.1,128.2), Vector2(24.7,129.8),
+    Vector2(35.8,129.8), Vector2(37.2,127.4), Vector2(40.8,122.8), HILL_REAR_GATE
+]
+const HILL_REAR_WALK = [HILL_REAR_GATE, HILL_LANE_JUNCTION]
+const HILL_KITCHEN_GARDEN := Vector2(40.6,130.0)
+
+var noise: FastNoiseLite
+var _outer_axes: Dictionary = {}
+
+
+func _init() -> void:
+    noise = FastNoiseLite.new()
+    noise.seed = 233742
+    noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+    noise.frequency = 0.010
+    noise.fractal_type = FastNoiseLite.FRACTAL_FBM
+    noise.fractal_octaves = 3
+    noise.fractal_gain = 0.45
+
+
+func _smooth(a: float, b: float, value: float) -> float:
+    var f := clampf((value - a) / maxf(0.01, b - a), 0.0, 1.0)
+    return f * f * (3.0 - 2.0 * f)
+
+
+func _base(x: float, z: float) -> float:
+    var slope := 0.0045 * z + 0.003 * x
+    var undulation := 0.65 * sin(x * 0.022 + 0.6) * sin(z * 0.015 - 0.4)
+    var low_country := 0.45 * noise.get_noise_2d(x, z)
+    var raised_west := 1.8 * exp(-0.00050 * ((x + 138.0) * (x + 138.0) + (z - 95.0) * (z - 95.0)))
+    var raised_east := 1.3 * exp(-0.00062 * ((x - 142.0) * (x - 142.0) + (z + 90.0) * (z + 90.0)))
+    return slope + undulation + low_country + raised_west + raised_east
+
+
+func main_road_x(z: float) -> float:
+    return _route_x(MAIN_ROAD,z,true)
+
+
+func east_lane_x(z: float) -> float:
+    return _route_x(EAST_FARM_LANE,z,false)
+
+
+func _route_x(path: Array,z: float,ascending: bool) -> float:
+    var lo := 0
+    var hi := path.size()-1
+    while hi-lo>1:
+        var mid := (lo+hi)>>1
+        var point: Vector2 = path[mid]
+        if (point.y<=z)==ascending:
+            lo = mid
+        else:
+            hi = mid
+    var a: Vector2 = path[lo]
+    var b: Vector2 = path[hi]
+    return lerpf(a.x,b.x,clampf(inverse_lerp(a.y,b.y,z),0.0,1.0))
+
+
+func south_bus_stop() -> Vector2:
+    return Vector2(main_road_x(SOUTH_STOP_Z)+SOUTH_STOP_OFFSET,SOUTH_STOP_Z)
+
+
+func _hillside_rise(x: float,z: float) -> float:
+    if x <= -18.0 or x >= 167.0 or z <= 80.0 or z >= 188.0:
+        return 0.0
+    # The toe curls west at the southern end. A gentler band between the
+    # two rises is where the yard is cut into a bench; the meadow continues up.
+    var across := x-(1.5+0.78*(122.0-z))
+    var lower_bank := 5.4*_smooth(0.0,40.0,across)
+    var upper_meadow := 6.8*_smooth(40.0,97.0,across)
+    var apron := 1.10*_smooth(-18.0,5.0,x)*_smooth(92.0,115.0,z)
+    var south_limit := lerpf(172.0,188.0,_smooth(23.0,83.0,x))
+    var along := _smooth(80.0,111.0,z)*(1.0-_smooth(134.0,south_limit,z))
+    return (lower_bank+upper_meadow+apron)*along*(1.0-_smooth(109.0,167.0,x))
+
+
+func _yard_grade(x: float,z: float) -> float:
+    # Pitch the working yard toward the low side, away from the uphill bank.
+    return float(HOMES[BLUE_SILL]["pad_y"])+0.018*(x-30.0)-0.008*(z-122.0)
+
+
+func _hill_lane_grade(x: float,z: float) -> float:
+    # Two long climbs meet at a short shelf behind the yard. Cut/fill blends
+    # into the hill on either side, so the track can climb more gently than the field.
+    var from_north := _ease_lane_rise(z-76.0)*0.16
+    var from_south := _ease_lane_rise(193.0-z)*0.143
+    return _base(x,z)+minf(minf(from_north,from_south),8.1)
+
+
+func _ease_lane_rise(run: float) -> float:
+    # The first six metres of each climb have a gradual transition at the foot.
+    var transition := clampf(run,0.0,6.0)
+    return maxf(0.0,run-6.0)+transition*transition/12.0
+
+
+func _grade_hillside(x: float,z: float,ground: float,road_x: float,road_grade: float) -> float:
+    var base := ground
+    if x > 12.0 and x < 55.0:
+        var bench := _smooth(12.5,18.0,x)*(1.0-_smooth(46.5,55.0,x))
+        bench *= 1.0-_smooth(10.7,20.0,absf(z-122.0))
+        base = lerpf(base,_yard_grade(x,z),bench)
+    # Merge the short walk into the road bench and the front gate. The gate
+    # and door share the near-level top, with the run-up outside the fence.
+    var shoulder := road_x+5.25
+    if absf(z-122.0)<5.5 and x>shoulder and x<19.5:
+        var t := clampf(inverse_lerp(shoulder,18.0,x),0.0,1.0)
+        var walk_y := lerpf(road_grade-0.06,_yard_grade(18.0,z),lerpf(t,t*t*(3.0-2.0*t),0.3))
+        var walk := _smooth(shoulder,shoulder+1.6,x)*(1.0-_smooth(17.9,19.5,x))
+        walk *= 1.0-_smooth(1.5,5.5,absf(z-122.0))
+        base = lerpf(base,walk_y,walk)
+    var track_offset := INF
+    var track_y := ground
+    if x>21.0 and x<108.0 and z>75.0 and z<194.0:
+        var track_x := east_lane_x(z)
+        track_offset = absf(x-track_x)
+        var track := (1.0-_smooth(2.65,9.5,track_offset))*_smooth(76.0,82.0,z)*(1.0-_smooth(188.0,194.0,z))
+        if track>0.0:
+            track_y = _hill_lane_grade(track_x,z)-minf(track_offset,2.3)*0.018
+            base = lerpf(base,track_y,track)
+    if x>41.5 and x<62.0 and z>115.5 and z<142.0:
+        var axis := HILL_LANE_JUNCTION-HILL_REAR_GATE
+        var p := Vector2(x,z)-HILL_REAR_GATE
+        var t := clampf(p.dot(axis)/axis.length_squared(),0.0,1.0)
+        var spur := 1.0-_smooth(1.95,4.8,p.distance_to(axis*t))
+        # Match the adjacent lane at its current station, so the two grades
+        # meet along the full junction instead of making a step at its edge.
+        var lane_y := track_y if track_offset<9.5 else _hill_lane_grade(east_lane_x(z),z)-0.0414
+        var rise := _yard_grade(HILL_REAR_GATE.x,HILL_REAR_GATE.y)+0.205*axis.length()*t
+        var walk_y := minf(rise,lane_y)
+        base = lerpf(base,walk_y,spur*_smooth(1.40,2.7,track_offset))
+    if absf(z-SOUTH_STOP_Z)<5.5:
+        var stop := south_bus_stop()
+        var bench := (1.0-_smooth(1.6,5.0,absf(x-stop.x)))*(1.0-_smooth(2.3,5.5,absf(z-stop.y)))
+        if bench>0.0:
+            base = lerpf(base,_base(stop.x,stop.y)+0.40,bench)
+    return base
+
+
+func _site_footprint(site: Dictionary) -> Vector2:
+    # Half extents of the actual existing house foundations (or the two
+    # Crossroads modular floor plans), including a small earth apron.
+    match str(site["kind"]):
+        "white":
+            return Vector2(4.65, 5.15)
+        "green":
+            return Vector2(6.15, 3.65)
+        "ochre":
+            return Vector2(4.15, 4.15)
+        "blue_sill":
+            return Vector2(6.0, 4.0)
+        "lane_brick":
+            return Vector2(4.0, 6.0)
+    return Vector2(6.0, 6.0)
+
+
+func site_floor_height(site: Dictionary) -> float:
+    # Terrain sits slightly below the prefab's floor/foundation datum.
+    # The house itself is placed 4 cm above this pad in crossroads_village.
+    if site.has("pad_y"):
+        return float(site["pad_y"])
+    return _base(float(site["x"]), float(site["z"])) - 0.045
+
+
+func house_pad_weight(site: Dictionary, x: float, z: float) -> float:
+    var dx := x - float(site["x"])
+    var dz := z - float(site["z"])
+    var yaw := float(site["yaw"])
+    # Inverse of Node3D's yaw: local X / local Z aligned with the real walls.
+    var local_x := cos(yaw) * dx - sin(yaw) * dz
+    var local_z := sin(yaw) * dx + cos(yaw) * dz
+    var extents := _site_footprint(site)
+    var outside := maxf(absf(local_x) - extents.x, absf(local_z) - extents.y)
+    # Keep the footprint + 1.2 m of surrounding soil level, then feather
+    # naturally out over 9 m; no radial mounds beneath wall corners.
+    return 1.0 - _smooth(1.2, 10.0, maxf(0.0, outside))
+
+
+func height_at(x: float, z: float) -> float:
+    var base := _base(x,z)+_hillside_rise(x,z)
+    # Preserve a graded crown and shoulders on the main road. The asphalt
+    # uses this same physical height profile, not a raised fake collision.
+    var road_x := main_road_x(z)
+    var road_grade := _base(road_x, z) + 0.040
+    var offset := x-road_x
+    var road_blend := _smooth(3.6,11.0,absf(offset))
+    if z>93.0 and z<170.0:
+        var transition := _smooth(93.0,110.0,z)*(1.0-_smooth(160.0,170.0,z))
+        road_grade += 1.85*_smooth(93.0,123.0,z)*(1.0-_smooth(130.0,166.0,z))
+        road_blend = lerpf(road_blend,_smooth(5.65,12.25,absf(offset)),transition)
+        # Crown falls toward both verges, with the wider swale on the west.
+        road_grade -= minf(absf(offset),5.65)*0.018*transition
+    base = lerpf(road_grade,base,road_blend)
+    if z>75.0 and z<192.0 and x>-17.0 and x<108.0:
+        # A shallow cut outside the west walk connects to the lower ground
+        # south of the bend. The existing lined runoff follows this grade.
+        var swale := (1.0-_smooth(0.5,3.0,absf(offset+7.1)))*_smooth(117.0,135.0,z)*(1.0-_smooth(154.0,169.0,z))
+        base = _grade_hillside(x,z,base,road_x,road_grade)-0.25*swale
+    for site in HOMES:
+        # Most terrain samples are far from every building. A 24 m world
+        # broad-phase covers the largest rotated footprint + 10 m feather;
+        # skip expensive per-site rotation math outside that safe boundary.
+        if absf(x - float(site["x"])) > 24.0 or absf(z - float(site["z"])) > 24.0:
+            continue
+        var influence := house_pad_weight(site, x, z)
+        if influence > 0.0:
+            base = lerpf(base, site_floor_height(site), influence)
+    return base
+
+func outer_height_at(x: float, z: float) -> float:
+    # Distant open farmland connects exactly to the walkable village rim,
+    # without a cliff or black void. Physical outer-country mesh uses this
+    # same function; the main 2m settlement heightfield is unchanged.
+    var rim_x := clampf(x, -WIDTH * 0.5, WIDTH * 0.5)
+    var rim_z := clampf(z, -DEPTH * 0.5, DEPTH * 0.5)
+    var outside := maxf(
+        maxf(absf(x) - WIDTH * 0.5, 0.0),
+        maxf(absf(z) - DEPTH * 0.5, 0.0)
+    )
+    var fade := _smooth(0.0, 140.0, outside)
+    var country_roll := 3.1 * sin(x * 0.009 + 0.6) * sin(z * 0.011 - 0.3)
+    var farmland_rise := 4.5 * noise.get_noise_2d(x * 0.7, z * 0.7)
+    # Very distant low ridges, not dramatic mountains. They lift the sky
+    # silhouette behind the agricultural windbreaks. All additions fade in
+    # outside the original village and preserve the four mesh joins.
+    var west_rise := 4.8 * exp(-0.000015 * ((x + 525.0) * (x + 525.0) + (z + 130.0) * (z + 130.0)))
+    var east_rise := 5.3 * exp(-0.000014 * ((x - 545.0) * (x - 545.0) + (z - 180.0) * (z - 180.0)))
+    var northern_rise := 3.3 * exp(-0.000014 * ((x + 220.0) * (x + 220.0) + (z + 640.0) * (z + 640.0)))
+    return height_at(rim_x, rim_z) + fade * (country_roll + farmland_rise + west_rise + east_rise + northern_rise)
+
+
+func surface_height_at(x: float, z: float) -> float:
+    if absf(x) > WIDTH * 0.5 or absf(z) > DEPTH * 0.5:
+        return outer_surface_height_at(x, z)
+    # The same two triangle halves used by CrossroadsGround.
+    var dx := WIDTH / float(COLUMNS)
+    var dz := DEPTH / float(ROWS)
+    var gx := clampf((x + WIDTH * 0.5) / dx, 0.0, float(COLUMNS) - 0.000001)
+    var gz := clampf((z + DEPTH * 0.5) / dz, 0.0, float(ROWS) - 0.000001)
+    var ix := int(floor(gx))
+    var iz := int(floor(gz))
+    var tx := gx - float(ix)
+    var tz := gz - float(iz)
+    var x0 := -WIDTH * 0.5 + float(ix) * dx
+    var z0 := -DEPTH * 0.5 + float(iz) * dz
+    var h00 := height_at(x0, z0)
+    var h10 := height_at(x0 + dx, z0)
+    var h01 := height_at(x0, z0 + dz)
+    var h11 := height_at(x0 + dx, z0 + dz)
+    if tx + tz <= 1.0:
+        return h00 + (h10 - h00) * tx + (h01 - h00) * tz
+    return h11 + (h01 - h11) * (1.0 - tx) + (h10 - h11) * (1.0 - tz)
+
+
+func distance_to_line(point: Vector2, route: Array) -> float:
+    var closest := INF
+    for i in range(route.size() - 1):
+        var a: Vector2 = route[i]
+        var b: Vector2 = route[i + 1]
+        var v := b - a
+        var t := clampf((point - a).dot(v) / maxf(v.length_squared(), 0.01), 0, 1)
+        closest = minf(closest, point.distance_squared_to(a + v * t))
+    return sqrt(closest)
+
+
+func is_thoroughfare(x: float, z: float, margin: float = 0.0) -> bool:
+    var at := Vector2(x, z)
+    if distance_to_line(at, MAIN_ROAD) < MAIN_WIDTH * 0.5 + 2.6 + margin:
+        return true
+    if distance_to_line(at, WEST_CART_TRACK) < TRACK_WIDTH * 0.5 + 2.0 + margin:
+        return true
+    return on_blue_sill_walk(at,margin) or distance_to_line(at,EAST_FARM_LANE)<TRACK_WIDTH*0.5+2.0+margin
+
+
+func on_blue_sill_walk(at: Vector2,margin: float=0.0) -> bool:
+    if at.x<20.0-margin or at.x>59.0+margin or at.y<119.0-margin or at.y>139.0+margin:
+        return false
+    return distance_to_line(at,HILL_YARD_WALK)<0.9+margin or distance_to_line(at,HILL_REAR_WALK)<1.1+margin
+
+# Shared approach point for road meshes, plot gates and navigation tests.
+func door_approach(site: Dictionary) -> Vector2:
+    var x := float(site["x"])
+    var z := float(site["z"])
+    var yaw := float(site["yaw"])
+    var depth: float = house_dimensions(str(site["kind"])).y
+    var entry := -2.0 if site["kind"] == "lane_brick" else 0.0
+    return Vector2(x + sin(yaw) * (depth * 0.5 + 1.2) + cos(yaw) * entry,
+        z + cos(yaw) * (depth * 0.5 + 1.2) - sin(yaw) * entry)
+
+func approach_start(site: Dictionary) -> Vector2:
+    var door := door_approach(site)
+    return Vector2(main_road_x(door.y) + float(site["side"]) * MAIN_WIDTH * 0.49, door.y)
+
+
+func plot_front_x(site: Dictionary,index: int) -> float:
+    if site.has("front_x"):
+        return float(site["front_x"])
+    return main_road_x(float(site["z"]))+float(site["side"])*(14.0+float(index%3)*0.6)
+
+# Measured from the existing scene floors, not inferred from the old approach.
+func house_dimensions(kind: String) -> Vector2:
+    match kind:
+        "white": return Vector2(9.0,10.0)
+        "green": return Vector2(12.0,7.0)
+        "ochre": return Vector2(8.0,8.0)
+        "blue_sill": return Vector2(12.0,8.0)
+        "lane_brick": return Vector2(8.0,12.0)
+    return Vector2(8.0,8.0)
+
+func _grid(a: float,b: float,segments: int) -> PackedFloat32Array:
+    var values := PackedFloat32Array()
+    for i in range(segments+1):
+        values.append(lerpf(a,b,float(i)/float(segments)))
+    return values
+
+# Central-border coordinates are exactly the 2 m central mesh coordinates.
+# Outer bands share the same axes at their corners and retain coarse spacing.
+func field_axes(label: String) -> Array:
+    if _outer_axes.is_empty():
+        var west := _grid(-700.0,-180.0,40)
+        var core_x := _grid(-180.0,180.0,180)
+        var east := _grid(180.0,700.0,40)
+        var full_x := west.duplicate()
+        full_x.append_array(core_x.slice(1))
+        full_x.append_array(east.slice(1))
+        var core_z := _grid(-210.0,210.0,210)
+        _outer_axes = {
+            "NorthernFields":[full_x,_grid(-750.0,-210.0,36)],
+            "SouthernFields":[full_x,_grid(210.0,750.0,36)],
+            "WesternFields":[west,core_z],
+            "EasternFields":[east,core_z]
+        }
+    return _outer_axes[label]
+
+func _grid_cell(axis: PackedFloat32Array, value: float) -> int:
+    var lo := 0
+    var hi := axis.size()-1
+    while hi-lo > 1:
+        var mid := lo + ((hi-lo) >> 1)
+        if axis[mid] <= value:
+            lo = mid
+        else:
+            hi = mid
+    return lo
+
+func outer_surface_height_at(x: float,z: float) -> float:
+    var label := "WesternFields" if x < -180.0 else "EasternFields"
+    if z < -210.0:
+        label = "NorthernFields"
+    elif z > 210.0:
+        label = "SouthernFields"
+    var axes := field_axes(label)
+    var xs: PackedFloat32Array = axes[0]
+    var zs: PackedFloat32Array = axes[1]
+    var col := _grid_cell(xs,x)
+    var row := _grid_cell(zs,z)
+    var tx := clampf((x-xs[col])/(xs[col+1]-xs[col]),0.0,1.0)
+    var tz := clampf((z-zs[row])/(zs[row+1]-zs[row]),0.0,1.0)
+    var a := outer_height_at(xs[col],zs[row])
+    var b := outer_height_at(xs[col+1],zs[row])
+    var c := outer_height_at(xs[col],zs[row+1])
+    var d := outer_height_at(xs[col+1],zs[row+1])
+    if tx+tz <= 1.0:
+        return a*(1.0-tx-tz)+b*tx+c*tz
+    return d*(tx+tz-1.0)+b*(1.0-tz)+c*(1.0-tx)

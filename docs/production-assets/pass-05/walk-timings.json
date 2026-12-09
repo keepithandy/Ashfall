@@ -1,0 +1,446 @@
+{
+  "runs": {
+    "baseline": [
+      {
+        "engine": "4.7.2-stable (official)",
+        "mission_phase": 0,
+        "renderer": "gl_compatibility",
+        "res": [
+          1280,
+          720
+        ],
+        "segments": [
+          {
+            "flashlight": false,
+            "frames": 221,
+            "from": [
+              -3.65000009536743,
+              1.42433369159698,
+              157.0
+            ],
+            "median_draw_calls": 12973.0,
+            "median_ms": 14.501,
+            "median_primitives": 12469150.0,
+            "p95_ms": 15.993,
+            "section": "South Road",
+            "to": [
+              -6.46000003814697,
+              147.0
+            ]
+          },
+          {
+            "flashlight": true,
+            "frames": 352,
+            "from": [
+              15.4499998092651,
+              1.47126173973084,
+              95.0
+            ],
+            "median_draw_calls": 2427.0,
+            "median_ms": 4.968,
+            "median_primitives": 8153081.0,
+            "p95_ms": 5.717,
+            "section": "General store",
+            "to": [
+              20.75,
+              95.0
+            ]
+          },
+          {
+            "flashlight": false,
+            "frames": 332,
+            "from": [
+              -101.0,
+              -0.0985751748085022,
+              141.0
+            ],
+            "median_draw_calls": 7437.0,
+            "median_ms": 9.244,
+            "median_primitives": 11965745.0,
+            "p95_ms": 10.641,
+            "section": "West woodland",
+            "to": [
+              -101.0,
+              131.0
+            ]
+          }
+        ],
+        "vsync": "disabled"
+      },
+      {
+        "engine": "4.7.2-stable (official)",
+        "mission_phase": 0,
+        "renderer": "gl_compatibility",
+        "res": [
+          1280,
+          720
+        ],
+        "segments": [
+          {
+            "flashlight": false,
+            "frames": 227,
+            "from": [
+              -3.65000009536743,
+              1.42433369159698,
+              157.0
+            ],
+            "median_draw_calls": 12939.0,
+            "median_ms": 14.051,
+            "median_primitives": 12468990.0,
+            "p95_ms": 16.16,
+            "section": "South Road",
+            "to": [
+              -6.46000003814697,
+              147.0
+            ]
+          },
+          {
+            "flashlight": true,
+            "frames": 360,
+            "from": [
+              15.4499998092651,
+              1.47126173973084,
+              95.0
+            ],
+            "median_draw_calls": 2410.0,
+            "median_ms": 4.807,
+            "median_primitives": 8149702.0,
+            "p95_ms": 5.534,
+            "section": "General store",
+            "to": [
+              20.75,
+              95.0
+            ]
+          },
+          {
+            "flashlight": false,
+            "frames": 333,
+            "from": [
+              -101.0,
+              -0.0985751748085022,
+              141.0
+            ],
+            "median_draw_calls": 7437.0,
+            "median_ms": 9.266,
+            "median_primitives": 11965745.0,
+            "p95_ms": 10.54,
+            "section": "West woodland",
+            "to": [
+              -101.0,
+              131.0
+            ]
+          }
+        ],
+        "vsync": "disabled"
+      },
+      {
+        "engine": "4.7.2-stable (official)",
+        "mission_phase": 0,
+        "renderer": "gl_compatibility",
+        "res": [
+          1280,
+          720
+        ],
+        "segments": [
+          {
+            "flashlight": false,
+            "frames": 233,
+            "from": [
+              -3.65000009536743,
+              1.42433369159698,
+              157.0
+            ],
+            "median_draw_calls": 12939.0,
+            "median_ms": 13.654,
+            "median_primitives": 12468854.0,
+            "p95_ms": 15.485,
+            "section": "South Road",
+            "to": [
+              -6.46000003814697,
+              147.0
+            ]
+          },
+          {
+            "flashlight": true,
+            "frames": 361,
+            "from": [
+              15.4499998092651,
+              1.47126173973084,
+              95.0
+            ],
+            "median_draw_calls": 2427.0,
+            "median_ms": 4.828,
+            "median_primitives": 8153081.0,
+            "p95_ms": 5.522,
+            "section": "General store",
+            "to": [
+              20.75,
+              95.0
+            ]
+          },
+          {
+            "flashlight": false,
+            "frames": 315,
+            "from": [
+              -101.0,
+              -0.0985751748085022,
+              141.0
+            ],
+            "median_draw_calls": 7438.0,
+            "median_ms": 9.787,
+            "median_primitives": 11967079.0,
+            "p95_ms": 11.813,
+            "section": "West woodland",
+            "to": [
+              -101.0,
+              131.0
+            ]
+          }
+        ],
+        "vsync": "disabled"
+      }
+    ],
+    "refit": [
+      {
+        "engine": "4.7.2-stable (official)",
+        "mission_phase": 0,
+        "renderer": "gl_compatibility",
+        "res": [
+          1280,
+          720
+        ],
+        "segments": [
+          {
+            "flashlight": false,
+            "frames": 235,
+            "from": [
+              -3.65000009536743,
+              1.42433369159698,
+              157.0
+            ],
+            "median_draw_calls": 12939.0,
+            "median_ms": 13.688,
+            "median_primitives": 12348230.0,
+            "p95_ms": 15.68,
+            "section": "South Road",
+            "to": [
+              -6.46000003814697,
+              147.0
+            ]
+          },
+          {
+            "flashlight": true,
+            "frames": 410,
+            "from": [
+              15.4499998092651,
+              1.47126173973084,
+              95.0
+            ],
+            "median_draw_calls": 2387.0,
+            "median_ms": 4.284,
+            "median_primitives": 8058523.0,
+            "p95_ms": 5.03,
+            "section": "General store",
+            "to": [
+              20.75,
+              95.0
+            ]
+          },
+          {
+            "flashlight": false,
+            "frames": 335,
+            "from": [
+              -101.0,
+              -0.0985751748085022,
+              141.0
+            ],
+            "median_draw_calls": 7440.0,
+            "median_ms": 9.207,
+            "median_primitives": 11871945.0,
+            "p95_ms": 10.681,
+            "section": "West woodland",
+            "to": [
+              -101.0,
+              131.0
+            ]
+          }
+        ],
+        "vsync": "disabled"
+      },
+      {
+        "engine": "4.7.2-stable (official)",
+        "mission_phase": 0,
+        "renderer": "gl_compatibility",
+        "res": [
+          1280,
+          720
+        ],
+        "segments": [
+          {
+            "flashlight": false,
+            "frames": 229,
+            "from": [
+              -3.65000009536743,
+              1.42433369159698,
+              157.0
+            ],
+            "median_draw_calls": 12963.0,
+            "median_ms": 13.925,
+            "median_primitives": 12348390.0,
+            "p95_ms": 16.042,
+            "section": "South Road",
+            "to": [
+              -6.46000003814697,
+              147.0
+            ]
+          },
+          {
+            "flashlight": true,
+            "frames": 408,
+            "from": [
+              15.4499998092651,
+              1.47126173973084,
+              95.0
+            ],
+            "median_draw_calls": 2377.0,
+            "median_ms": 4.271,
+            "median_primitives": 8057779.0,
+            "p95_ms": 5.117,
+            "section": "General store",
+            "to": [
+              20.75,
+              95.0
+            ]
+          },
+          {
+            "flashlight": false,
+            "frames": 336,
+            "from": [
+              -101.0,
+              -0.0985751748085022,
+              141.0
+            ],
+            "median_draw_calls": 7437.0,
+            "median_ms": 9.168,
+            "median_primitives": 11873483.0,
+            "p95_ms": 10.591,
+            "section": "West woodland",
+            "to": [
+              -101.0,
+              131.0
+            ]
+          }
+        ],
+        "vsync": "disabled"
+      },
+      {
+        "engine": "4.7.2-stable (official)",
+        "mission_phase": 0,
+        "renderer": "gl_compatibility",
+        "res": [
+          1280,
+          720
+        ],
+        "segments": [
+          {
+            "flashlight": false,
+            "frames": 220,
+            "from": [
+              -3.65000009536743,
+              1.42433369159698,
+              157.0
+            ],
+            "median_draw_calls": 12887.0,
+            "median_ms": 14.435,
+            "median_primitives": 12347194.0,
+            "p95_ms": 16.717,
+            "section": "South Road",
+            "to": [
+              -6.46000003814697,
+              147.0
+            ]
+          },
+          {
+            "flashlight": true,
+            "frames": 400,
+            "from": [
+              15.4499998092651,
+              1.47126173973084,
+              95.0
+            ],
+            "median_draw_calls": 2387.0,
+            "median_ms": 4.34,
+            "median_primitives": 8057779.0,
+            "p95_ms": 5.586,
+            "section": "General store",
+            "to": [
+              20.75,
+              95.0
+            ]
+          },
+          {
+            "flashlight": false,
+            "frames": 339,
+            "from": [
+              -101.0,
+              -0.0985751748085022,
+              141.0
+            ],
+            "median_draw_calls": 7438.0,
+            "median_ms": 9.131,
+            "median_primitives": 11872149.0,
+            "p95_ms": 10.568,
+            "section": "West woodland",
+            "to": [
+              -101.0,
+              131.0
+            ]
+          }
+        ],
+        "vsync": "disabled"
+      }
+    ]
+  },
+  "median_run_statistics": {
+    "baseline": {
+      "South Road": {
+        "median_ms": 14.051,
+        "p95_ms": 15.993,
+        "median_draw_calls": 12939.0,
+        "median_primitives": 12468990.0
+      },
+      "General store": {
+        "median_ms": 4.828,
+        "p95_ms": 5.534,
+        "median_draw_calls": 2427.0,
+        "median_primitives": 8153081.0
+      },
+      "West woodland": {
+        "median_ms": 9.266,
+        "p95_ms": 10.641,
+        "median_draw_calls": 7437.0,
+        "median_primitives": 11965745.0
+      }
+    },
+    "refit": {
+      "South Road": {
+        "median_ms": 13.925,
+        "p95_ms": 16.042,
+        "median_draw_calls": 12939.0,
+        "median_primitives": 12348230.0
+      },
+      "General store": {
+        "median_ms": 4.284,
+        "p95_ms": 5.117,
+        "median_draw_calls": 2387.0,
+        "median_primitives": 8057779.0
+      },
+      "West woodland": {
+        "median_ms": 9.168,
+        "p95_ms": 10.591,
+        "median_draw_calls": 7438.0,
+        "median_primitives": 11872149.0
+      }
+    }
+  }
+}

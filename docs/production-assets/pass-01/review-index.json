@@ -1,0 +1,563 @@
+{
+  "baseline": "58a91448a1faf18265ee9d6bd593dd3c9b3f8106",
+  "sheets": [
+    "night-houses.png",
+    "night-world.png",
+    "day-houses.png",
+    "day-world.png"
+  ],
+  "frames": [
+    {
+      "mode": "night",
+      "stage": "before",
+      "view": "house-SouthWhiteYard",
+      "sha256": "64ec32515e5fa84d86a0f74da9a0548fafcb5d712a6cc4d34384459cfa7b7b55"
+    },
+    {
+      "mode": "night",
+      "stage": "after",
+      "view": "house-SouthWhiteYard",
+      "sha256": "5fe978b0003c343ac7fdfee950e0c276452cf39ab604028aa4ba19eb17f068f6"
+    },
+    {
+      "mode": "night",
+      "stage": "before",
+      "view": "house-BlueSillSouth",
+      "sha256": "ac926f21be1291d2bee2712e556d412f7574ea1e0535c080165d4a6963ec64f8"
+    },
+    {
+      "mode": "night",
+      "stage": "after",
+      "view": "house-BlueSillSouth",
+      "sha256": "946008be180a8461b738d2ebb0446833cbeb599ae17d91ce326664d7e76f6677"
+    },
+    {
+      "mode": "night",
+      "stage": "before",
+      "view": "house-LonghouseNorthGarden",
+      "sha256": "5664c518016b0a2fc6eccaa0e4f33875b11173866b858dd244e677d76335e749"
+    },
+    {
+      "mode": "night",
+      "stage": "after",
+      "view": "house-LonghouseNorthGarden",
+      "sha256": "18c48171503e0014ffc3ac00e601f4dd01bde3e58c46b70c660989c749ae309d"
+    },
+    {
+      "mode": "night",
+      "stage": "before",
+      "view": "house-OchreOrchard",
+      "sha256": "d5355c437af03e17876b1a8f4173ff40d5d35160e9bc108bb93965b9c371ed3a"
+    },
+    {
+      "mode": "night",
+      "stage": "after",
+      "view": "house-OchreOrchard",
+      "sha256": "293ff543afa1beffca03eac3f17d30b896f3f674e9c6eb3a68b7a4bda4491e14"
+    },
+    {
+      "mode": "night",
+      "stage": "before",
+      "view": "house-BrickAndLeanTo",
+      "sha256": "d53bd28fb59491d88ee2b6553e3e85ecd1b70b0c517a685f50f7e423d12f87e3"
+    },
+    {
+      "mode": "night",
+      "stage": "after",
+      "view": "house-BrickAndLeanTo",
+      "sha256": "8b33f5a5098a15be560450a1988246bc66b511ac6a041ecd2766b0953326dd54"
+    },
+    {
+      "mode": "night",
+      "stage": "before",
+      "view": "house-GreenWellsYard",
+      "sha256": "6b6c169aa67876e041b34fbf813cc45f01bae0f1f22a3609d2696ea7bc15bd97"
+    },
+    {
+      "mode": "night",
+      "stage": "after",
+      "view": "house-GreenWellsYard",
+      "sha256": "ec85eda18b14490d8278af4a3adeb533749ee2188fea715054532b379aaac042"
+    },
+    {
+      "mode": "night",
+      "stage": "before",
+      "view": "house-WornWhiteHouse",
+      "sha256": "df3029dd49bdeb91382b0a24b12ba5b5bf15b0e3b6dc3d633632409a9159789c"
+    },
+    {
+      "mode": "night",
+      "stage": "after",
+      "view": "house-WornWhiteHouse",
+      "sha256": "880f1ffc38a0fcad6b88acdc91c267f93d56ab3002ef65bc842f66a99d3d8c8f"
+    },
+    {
+      "mode": "night",
+      "stage": "before",
+      "view": "house-BluePorchNorth",
+      "sha256": "c48de7690eda3c5537b85316113f1bc72d77b66e456e4f0211a1b192e7b12457"
+    },
+    {
+      "mode": "night",
+      "stage": "after",
+      "view": "house-BluePorchNorth",
+      "sha256": "6e956f50e9dd9b05c6d3c19c764088ddd3853e7dc1189afecb1fa7d1d4cb3d9a"
+    },
+    {
+      "mode": "night",
+      "stage": "before",
+      "view": "house-OchreCollapsedFence",
+      "sha256": "5604144a603c5467d5ba0a8387a986466704b45d11b9a666963d29db6963864f"
+    },
+    {
+      "mode": "night",
+      "stage": "after",
+      "view": "house-OchreCollapsedFence",
+      "sha256": "995afb2290fe365784dbc7c23a32f5d7361e7332af434363691495e535b599fa"
+    },
+    {
+      "mode": "night",
+      "stage": "before",
+      "view": "house-TheOldBrick",
+      "sha256": "152c3880ad76fdc515952a74d206825992647c87415b7b4ef2d002f0ff6e737d"
+    },
+    {
+      "mode": "night",
+      "stage": "after",
+      "view": "house-TheOldBrick",
+      "sha256": "f6b564f1212cf597261ed9be8f338d47ed518a80d32cf3f3a87cee91c4beedf8"
+    },
+    {
+      "mode": "night",
+      "stage": "before",
+      "view": "house-LastGreenCottage",
+      "sha256": "ab792c1ea7dfad1da18c8e8acc3cfc7bafaeab7d76af6910b4e33ff78fd84c75"
+    },
+    {
+      "mode": "night",
+      "stage": "after",
+      "view": "house-LastGreenCottage",
+      "sha256": "4c9c532f9468f152e9afc42aa14dd7b8bd6bbcf0b835cb0bcf0961d884ec0026"
+    },
+    {
+      "mode": "night",
+      "stage": "before",
+      "view": "house-NorthernWhiteResidence",
+      "sha256": "21787d02a9baf1fdd350acd7bec224d25ab816b6e27788a5a1fbcb97069e8ec6"
+    },
+    {
+      "mode": "night",
+      "stage": "after",
+      "view": "house-NorthernWhiteResidence",
+      "sha256": "9c1c7ae3a45da3521c6aa529030a00f97fe4d08e65659b9deda0d94e7c6155ae"
+    },
+    {
+      "mode": "night",
+      "stage": "before",
+      "view": "01-arrival",
+      "sha256": "33d46d368156d77847c9888aeda216559111e82c51cdbba4e5f3475c6f805765"
+    },
+    {
+      "mode": "night",
+      "stage": "after",
+      "view": "01-arrival",
+      "sha256": "c5e5eb8efcc5eb2d2c70b26038d74157faf1548def62a7886b641f6c53c7da98"
+    },
+    {
+      "mode": "night",
+      "stage": "before",
+      "view": "interior-SouthWhiteYard",
+      "sha256": "c2ad648f7a3e22c3f79ebee5a3f02ba56417ae610bab2d48886c5c097cab6d4f"
+    },
+    {
+      "mode": "night",
+      "stage": "after",
+      "view": "interior-SouthWhiteYard",
+      "sha256": "99a2f9132b140bbda94ce2ced862c90db195a239cf1b137d5a5dbee5c1ea5725"
+    },
+    {
+      "mode": "night",
+      "stage": "before",
+      "view": "interior-BlueSillSouth",
+      "sha256": "81d4294ff9ee98b813c7797da079050fe4b866ec665f1c53eaf0687869d8d357"
+    },
+    {
+      "mode": "night",
+      "stage": "after",
+      "view": "interior-BlueSillSouth",
+      "sha256": "695580bd27fcc084c0b04bd3ecd64bad06e046a2976b285fa853ae14900cb4b3"
+    },
+    {
+      "mode": "night",
+      "stage": "before",
+      "view": "interior-LonghouseNorthGarden",
+      "sha256": "4fea4cc27c3316e971d22afe5bd4c76a93abb455678c7135dda592a768aa93b4"
+    },
+    {
+      "mode": "night",
+      "stage": "after",
+      "view": "interior-LonghouseNorthGarden",
+      "sha256": "efb58bf51da18802f0a96b033de60c63f61595f5f7d05c12c644106804c2e99d"
+    },
+    {
+      "mode": "night",
+      "stage": "before",
+      "view": "interior-OchreOrchard",
+      "sha256": "c2c8254e542ee4368a3d2dea130a1881d5bc528e1896556e5fad59af580f73b0"
+    },
+    {
+      "mode": "night",
+      "stage": "after",
+      "view": "interior-OchreOrchard",
+      "sha256": "564ceeec3a497e8855133f96a3435296a69dd997e941b7a7eaec4a017690bfc9"
+    },
+    {
+      "mode": "night",
+      "stage": "before",
+      "view": "interior-BrickAndLeanTo",
+      "sha256": "418eea6e271602d6ae2cf7d4bd97db7ee79f06ea9c19a5c5e86d313c34d97b42"
+    },
+    {
+      "mode": "night",
+      "stage": "after",
+      "view": "interior-BrickAndLeanTo",
+      "sha256": "ff16e67262a1a878b104ffe31fdc5548a6e67343e8e5d745b4a83bcb37ea7822"
+    },
+    {
+      "mode": "night",
+      "stage": "before",
+      "view": "02-vehicle",
+      "sha256": "9577bf77890add00b8a4e7a4188430e9905fc7742a7d744846569964ca82e80c"
+    },
+    {
+      "mode": "night",
+      "stage": "after",
+      "view": "02-vehicle",
+      "sha256": "31478ef0cf051fe00efd2ce7d82f400beef33a554876e92ea1712b72eb8e266b"
+    },
+    {
+      "mode": "night",
+      "stage": "before",
+      "view": "03-woodland",
+      "sha256": "a3b64c1bc1e967c6a04da3565613db6244f2a78e77373b24eb2511d265ce4800"
+    },
+    {
+      "mode": "night",
+      "stage": "after",
+      "view": "03-woodland",
+      "sha256": "cc992a64b399b769a806fc3fd9d6ff570c259bc0e6aca1c79df4b4c126f4dab8"
+    },
+    {
+      "mode": "night",
+      "stage": "before",
+      "view": "04-verge",
+      "sha256": "31e6267c4877bd8cf8e40df2167f22609db10751af872648784454b04d69c743"
+    },
+    {
+      "mode": "night",
+      "stage": "after",
+      "view": "04-verge",
+      "sha256": "54d339502f12e488d7fd5c53d27c4109a369a15a0abc56a8b4c9cbddab2c3130"
+    },
+    {
+      "mode": "night",
+      "stage": "before",
+      "view": "05-village-services",
+      "sha256": "c9f8fa0e7245e66f1b06f6d4bc0e41729f878cf24f4504698121e22d14e307a0"
+    },
+    {
+      "mode": "night",
+      "stage": "after",
+      "view": "05-village-services",
+      "sha256": "a55be580345251fbaf58d5842c0f9cf0c2995534768c10b8595d447c7a1bb972"
+    },
+    {
+      "mode": "night",
+      "stage": "before",
+      "view": "06-countryside",
+      "sha256": "0642339e8b11d247b2654b53ae1f671dd927021471ff8e486d0dc4f78eb6852a"
+    },
+    {
+      "mode": "night",
+      "stage": "after",
+      "view": "06-countryside",
+      "sha256": "69108465ff32521cbc4e2a35513018541f40483f438e190bcfc68f42c5233f91"
+    },
+    {
+      "mode": "day",
+      "stage": "before",
+      "view": "house-SouthWhiteYard",
+      "sha256": "97763acddfb26c6d124b2bd8118ac41a5e35fee5d58d5b67f67962ba7c1727a3"
+    },
+    {
+      "mode": "day",
+      "stage": "after",
+      "view": "house-SouthWhiteYard",
+      "sha256": "b94eb4694d5b7581256c61adff3e6d229fa53cd0a36e082c414d0bcd96e54ba6"
+    },
+    {
+      "mode": "day",
+      "stage": "before",
+      "view": "house-BlueSillSouth",
+      "sha256": "22e81f33e1ee334ae7f6ce98e18b0d884a0108e770aa89f03091731b970f53f4"
+    },
+    {
+      "mode": "day",
+      "stage": "after",
+      "view": "house-BlueSillSouth",
+      "sha256": "c02cb064b7e9749518d31de7f7a3e0c18e0613208a1d4ee1b4bd406d0c18d15d"
+    },
+    {
+      "mode": "day",
+      "stage": "before",
+      "view": "house-LonghouseNorthGarden",
+      "sha256": "71bd766415f2ece6a242f619de61a64edbcf4bac510d9bbed1201934784523bf"
+    },
+    {
+      "mode": "day",
+      "stage": "after",
+      "view": "house-LonghouseNorthGarden",
+      "sha256": "cf78cce4f9d4803e0314f04a64bf53d4b4edec42127a952accaa42b0c0a72c4a"
+    },
+    {
+      "mode": "day",
+      "stage": "before",
+      "view": "house-OchreOrchard",
+      "sha256": "dd2b47c41c65b0778a011afbb3833689be849806041922d9745f6ec7bfd97c4f"
+    },
+    {
+      "mode": "day",
+      "stage": "after",
+      "view": "house-OchreOrchard",
+      "sha256": "e96cebd221c53d30437075111be39c89db3818d666a79865b25a2e80010d088b"
+    },
+    {
+      "mode": "day",
+      "stage": "before",
+      "view": "house-BrickAndLeanTo",
+      "sha256": "a65fce0a12c17e1acfca8f35e24ad63efef4fbf3bbaf09c596b5be99f82256d9"
+    },
+    {
+      "mode": "day",
+      "stage": "after",
+      "view": "house-BrickAndLeanTo",
+      "sha256": "fdcc966d7862d1fbf585dd768d7df399ab077567daec1b0c2a15f6442f3f54a8"
+    },
+    {
+      "mode": "day",
+      "stage": "before",
+      "view": "house-GreenWellsYard",
+      "sha256": "e697f548fc8d1690ae30c2c6420b657784548b901bc58940ee09403237ec4d54"
+    },
+    {
+      "mode": "day",
+      "stage": "after",
+      "view": "house-GreenWellsYard",
+      "sha256": "de30ed40034704636a2921eeb9f638427dac9c31012b4465e546f09665799d85"
+    },
+    {
+      "mode": "day",
+      "stage": "before",
+      "view": "house-WornWhiteHouse",
+      "sha256": "334ee83d193526fb3c1f5f822e198bc201ac6d17e7cc94c679036661c5565f91"
+    },
+    {
+      "mode": "day",
+      "stage": "after",
+      "view": "house-WornWhiteHouse",
+      "sha256": "fbebaecfce37183273c389a27f86460db01b7542041d39711c2f203d155444f5"
+    },
+    {
+      "mode": "day",
+      "stage": "before",
+      "view": "house-BluePorchNorth",
+      "sha256": "161682b3d1d9312f344703b955404766541290796c0076d439fd55bf4f8230d7"
+    },
+    {
+      "mode": "day",
+      "stage": "after",
+      "view": "house-BluePorchNorth",
+      "sha256": "fae977ddc9deb41419a1e3e6cc35b485fe7dcc80051f1cf98521b0dd567caba1"
+    },
+    {
+      "mode": "day",
+      "stage": "before",
+      "view": "house-OchreCollapsedFence",
+      "sha256": "d6e05972922f778694265cf7911bbd5cfef4188bb587f8771b46027c0f803d8c"
+    },
+    {
+      "mode": "day",
+      "stage": "after",
+      "view": "house-OchreCollapsedFence",
+      "sha256": "e87d48ec51efd66f0c48e627cb6d338a62220bf1854d94911ea39e2870e23cfe"
+    },
+    {
+      "mode": "day",
+      "stage": "before",
+      "view": "house-TheOldBrick",
+      "sha256": "01fc0b1ac6d8ea9e24480b4ea7754e514e7abb6cb00ffcf46b88a83da7a7a348"
+    },
+    {
+      "mode": "day",
+      "stage": "after",
+      "view": "house-TheOldBrick",
+      "sha256": "55d41ed3c9aaf5a43be4d6fb5ca06c7933fb394e54cd51756531143ed4bb07a0"
+    },
+    {
+      "mode": "day",
+      "stage": "before",
+      "view": "house-LastGreenCottage",
+      "sha256": "708d357efaef66b14c58c5d0260d5685234b2f19a8298bfb65326ef50b1e8b72"
+    },
+    {
+      "mode": "day",
+      "stage": "after",
+      "view": "house-LastGreenCottage",
+      "sha256": "564789857ad7b1c2b1199a15dfb2387f1864267875bfd138a18790825164105d"
+    },
+    {
+      "mode": "day",
+      "stage": "before",
+      "view": "house-NorthernWhiteResidence",
+      "sha256": "5b07c1b056ab1889a3f294d823442de3e55bca99e51e477ae3f1edc66e6f9ef1"
+    },
+    {
+      "mode": "day",
+      "stage": "after",
+      "view": "house-NorthernWhiteResidence",
+      "sha256": "8a7a653694e1a0c24290e566025cffbbc44ea3fd403232634878becd56438e79"
+    },
+    {
+      "mode": "day",
+      "stage": "before",
+      "view": "01-arrival",
+      "sha256": "1bf0a79d00da8f1c319f317185203ff93b23a6008ee501b28e151bf1dde2d75d"
+    },
+    {
+      "mode": "day",
+      "stage": "after",
+      "view": "01-arrival",
+      "sha256": "ab815542d3540c9ce30245211bba86b7ac6aa8f371d1d9cb2e9585de0bb17f47"
+    },
+    {
+      "mode": "day",
+      "stage": "before",
+      "view": "interior-SouthWhiteYard",
+      "sha256": "529135a769989bc7669042d408ba0e696a89808e1f863c727456f854702d3261"
+    },
+    {
+      "mode": "day",
+      "stage": "after",
+      "view": "interior-SouthWhiteYard",
+      "sha256": "0348836cc58d7519a3ef06451efac2ac35f8b62dcda62742ac515e45cdcc0a47"
+    },
+    {
+      "mode": "day",
+      "stage": "before",
+      "view": "interior-BlueSillSouth",
+      "sha256": "bbde31e764a98ea348dc2554940cb200c029ab4e5f8e3113a53b57fd2e34138f"
+    },
+    {
+      "mode": "day",
+      "stage": "after",
+      "view": "interior-BlueSillSouth",
+      "sha256": "5d451218a41b65cb1e5a0d3dd2aad71ce69165c04949288983cbf5ef57aae6ea"
+    },
+    {
+      "mode": "day",
+      "stage": "before",
+      "view": "interior-LonghouseNorthGarden",
+      "sha256": "9427128227eee803b2e1ca903bbd35faa2f6aaafc83793ec82a1331c27994aa0"
+    },
+    {
+      "mode": "day",
+      "stage": "after",
+      "view": "interior-LonghouseNorthGarden",
+      "sha256": "a4f405dd673ae475e4deadc8c3b27e0c70cab518c76fd22d9f1afabede9d24cd"
+    },
+    {
+      "mode": "day",
+      "stage": "before",
+      "view": "interior-OchreOrchard",
+      "sha256": "d5c6cceb8254d902153e5a9c561a791d71e4bd68cfe64380f88ae59eecb4b6ad"
+    },
+    {
+      "mode": "day",
+      "stage": "after",
+      "view": "interior-OchreOrchard",
+      "sha256": "887e1e7d20ceb50366f3aabb15eede6295fc4fddd7249b9c01afa8a0abacc2ce"
+    },
+    {
+      "mode": "day",
+      "stage": "before",
+      "view": "interior-BrickAndLeanTo",
+      "sha256": "cd4130854193b6da1ec81c207a8d12c213182a9e4a288bd5c5cbf7f7c27718ed"
+    },
+    {
+      "mode": "day",
+      "stage": "after",
+      "view": "interior-BrickAndLeanTo",
+      "sha256": "9208851f1ae9ca0d219b4b6aa6e1e520e118dfaf3926b2257aa600275446127f"
+    },
+    {
+      "mode": "day",
+      "stage": "before",
+      "view": "02-vehicle",
+      "sha256": "3c80bc36e1db36fb2b41ff05432b6d8560eda05697a512fb6405626787b20795"
+    },
+    {
+      "mode": "day",
+      "stage": "after",
+      "view": "02-vehicle",
+      "sha256": "571032c6956b3c095e087e412b762586a39f277ceedbc673851063986540d3fe"
+    },
+    {
+      "mode": "day",
+      "stage": "before",
+      "view": "03-woodland",
+      "sha256": "bd83b6c2d79c2f3b80b370bea3d492015b1cbef2c8f8dc231b20d109924fb8d0"
+    },
+    {
+      "mode": "day",
+      "stage": "after",
+      "view": "03-woodland",
+      "sha256": "d06eee67770a0f6bc4f08d5f4b45311b4f0b4d66664382c667a3e21179642b75"
+    },
+    {
+      "mode": "day",
+      "stage": "before",
+      "view": "04-verge",
+      "sha256": "43f466622870fbf3c92dea40962356e81b8c4121a12b2e69746c40ac1ba334b7"
+    },
+    {
+      "mode": "day",
+      "stage": "after",
+      "view": "04-verge",
+      "sha256": "ee550831b47d6098a4908655e41b0a57df39ea91caea77a5b40cc7cdc907f0b4"
+    },
+    {
+      "mode": "day",
+      "stage": "before",
+      "view": "05-village-services",
+      "sha256": "01d9605e74f6f956b9e854b16137b6003824b64b62bbecfff0a25281e0c4cecc"
+    },
+    {
+      "mode": "day",
+      "stage": "after",
+      "view": "05-village-services",
+      "sha256": "5b8f20c7dbf5f79d5682347c7b91a33c421d42e71629d8918dfc72cc71c7469b"
+    },
+    {
+      "mode": "day",
+      "stage": "before",
+      "view": "06-countryside",
+      "sha256": "6237cb23e05214b0855809d37f80660a8a605c0ae8ee924470c0cc754f0ab6ab"
+    },
+    {
+      "mode": "day",
+      "stage": "after",
+      "view": "06-countryside",
+      "sha256": "de122401c2eb445c2b48b191f5d354f4b37a6424f885f12004b1bcc13f2872ec"
+    }
+  ]
+}

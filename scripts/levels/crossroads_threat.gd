@@ -1,0 +1,320 @@
+extends CharacterBody3D
+## Physical enemy for Operation 01. Navigation is bounded local steering,
+## not a full navmesh: the road patrol is authored, obstacles are queried.
+const BRAIN = preload("res://scripts/levels/crossroads_threat_brain.gd")
+const PORTAL = preload("res://scripts/levels/crossroads_threat_portal.gd")
+const MODEL = preload("res://scripts/levels/crossroads_threat_model.gd")
+const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
+const PATROL_Z: Array[float] = [-104.0,-78.0,-43.0,-18.0,-43.0,-78.0]
+const WALK_SPEED := 2.1
+const INVESTIGATE_SPEED := 2.9
+const CHASE_SPEED := 4.2
+const HOME_LIMIT_X := 55.0
+const SOUTH_LIMIT := 118.0
+const NORTH_LIMIT := -146.0
+var brain := BRAIN.new()
+var land := PROFILE.new()
+var model: MODEL
+var foot: AudioStreamPlayer3D
+var step_clips: Array[AudioStream] = []
+var active := false
+var patrol_index := 0
+var step_distance := 0.0
+var step_index := 0
+var last_damage := 0.0
+var attack_pose := 0.0
+var blocked_seconds := 0.0
+var steer_side := 1.0
+var grounded_ticks := 0
+var heard_events := 0
+var ignored_events := 0
+var footsteps := 0
+var portal_guidance_ticks := 0
+var stalled_recoveries := 0
+var slow_progress_seconds := 0.0
+var step_ups := 0
+
+func _ready() -> void:
+    collision_layer = 0
+    collision_mask = 3
+    floor_snap_length = 0.4
+    floor_max_angle = 0.9
+    var capsule := CapsuleShape3D.new()
+    capsule.radius = 0.29
+    capsule.height = 1.94
+    var hit := CollisionShape3D.new()
+    hit.shape = capsule
+    hit.position.y = 0.97
+    add_child(hit)
+    model = MODEL.new()
+    model.name = "ThreatModel"
+    add_child(model)
+    model.build()
+    foot = AudioStreamPlayer3D.new()
+    foot.name = "ThreatFootfalls"
+    foot.position.y = 0.13
+    foot.max_distance = 28.0
+    foot.unit_size = 3.0
+    add_child(foot)
+    for file in ["StoneL1.ogg","StoneR1.ogg","SandL1.ogg","SandR1.ogg"]:
+        var path := "res://assets/audio/recordings/"+str(file)
+        if ResourceLoader.exists(path):
+            var clip := ResourceLoader.load(path) as AudioStream
+            if clip!=null:
+                step_clips.append(clip)
+    hide()
+
+func _road_point(z: float) -> Vector3:
+    var x: float = land.main_road_x(z)
+    return Vector3(x,land.surface_height_at(x,z)+0.07,z)
+
+func start_patrol(run_number: int=1) -> void:
+    # Repeatable per-run variation, while the first expedition preserves the
+    # onboarding patrol used by the existing acceptance fixture.
+    var start_index := 0 if run_number<=1 else posmod(run_number-1,3)
+    patrol_index = (start_index+1)%PATROL_Z.size()
+    global_position = _road_point(PATROL_Z[start_index])
+    rotation.y = PI
+    brain.reset(global_position)
+    velocity = Vector3.ZERO
+    step_distance = 0.0
+    step_index = 0
+    attack_pose = 0.0
+    blocked_seconds = 0.0
+    steer_side = 1.0
+    grounded_ticks = 0
+    heard_events = 0
+    ignored_events = 0
+    footsteps = 0
+    last_damage = 0.0
+    portal_guidance_ticks = 0
+    stalled_recoveries = 0
+    slow_progress_seconds = 0.0
+    step_ups = 0
+    collision_layer = 1
+    active = true
+    show()
+
+func stop_patrol() -> void:
+    active = false
+    collision_layer = 0
+    velocity = Vector3.ZERO
+    last_damage = 0.0
+    if foot!=null:
+        foot.stop()
+    hide()
+
+func _in_bounds(at: Vector3) -> bool:
+    return absf(at.x)<=HOME_LIMIT_X and at.z>=NORTH_LIMIT and at.z<=SOUTH_LIMIT
+
+func _clamped(at: Vector3) -> Vector3:
+    var x := clampf(at.x,-HOME_LIMIT_X,HOME_LIMIT_X)
+    var z := clampf(at.z,NORTH_LIMIT,SOUTH_LIMIT)
+    return Vector3(x,land.surface_height_at(x,z),z)
+
+func _flat(at: Vector3) -> Vector3:
+    return Vector3(at.x,0,at.z)
+
+func _clear_ray(a: Vector3,b: Vector3,player: CharacterBody3D) -> bool:
+    var exclude: Array[RID] = [get_rid(),player.get_rid()]
+    var query := PhysicsRayQueryParameters3D.create(a,b,1,exclude)
+    return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+
+func hear(at: Vector3,radius: float,player: CharacterBody3D) -> bool:
+    if not active or not _in_bounds(at):
+        return false
+    var distance := global_position.distance_to(at)
+    if distance>radius:
+        ignored_events += 1
+        return false
+    var clear := _clear_ray(global_position+Vector3.UP*1.65,at+Vector3.UP*0.8,player)
+    if not BRAIN.audible(distance,radius,not clear):
+        ignored_events += 1
+        return false
+    brain.hear(at)
+    heard_events += 1
+    return true
+
+func can_see(player: CharacterBody3D,crouched: bool) -> bool:
+    if not active or not _in_bounds(player.global_position):
+        return false
+    var offset := _flat(player.global_position-global_position)
+    var distance := offset.length()
+    var forward := -global_basis.z
+    if not BRAIN.sight_candidate(distance,forward.dot(offset.normalized()),crouched):
+        return false
+    var eye := global_position+Vector3.UP*1.68
+    var target := player.global_position+Vector3.UP*(0.80 if crouched else 1.38)
+    return _clear_ray(eye,target,player)
+
+func _nearest_patrol() -> Vector3:
+    var best := INF
+    var selected := 0
+    for i in range(PATROL_Z.size()):
+        var distance := absf(PATROL_Z[i]-global_position.z)
+        if distance<best:
+            best = distance
+            selected = i
+    patrol_index = selected
+    return _road_point(PATROL_Z[selected])
+
+func _steer(direction: Vector3,player: CharacterBody3D) -> Vector3:
+    if direction.length_squared()<0.001:
+        return Vector3.ZERO
+    var origin := global_position+Vector3.UP*0.8
+    # Choose a local clearance corridor, including shoulder-width rays.
+    # Persistent side preference discourages oscillation at obstacles.
+    for angle in [0.0,0.55*steer_side,-0.55*steer_side,1.10*steer_side,-1.10*steer_side,1.57*steer_side,-1.57*steer_side]:
+        var candidate := direction.rotated(Vector3.UP,float(angle))
+        var sideways := candidate.cross(Vector3.UP).normalized()*0.30
+        var end := origin+candidate*1.45
+        if not _in_bounds(end):
+            continue
+        if _clear_ray(origin,end,player) and _clear_ray(origin+sideways,end+sideways,player) and _clear_ray(origin-sideways,end-sideways,player):
+            return candidate
+    return Vector3.ZERO
+
+func tick(delta: float,player: CharacterBody3D) -> float:
+    if not active or delta<=0.0:
+        return 0.0
+    var crouched: bool = player.get("crouched")
+    var visible := can_see(player,crouched)
+    var target_distance := _flat(brain.target-global_position).length()
+    brain.tick(delta,visible,player.global_position,crouched,target_distance<1.25)
+    var destination := brain.target
+    var speed := WALK_SPEED
+    match brain.mode:
+        BRAIN.Mode.PATROL:
+            destination = _road_point(PATROL_Z[patrol_index])
+            if _flat(destination-global_position).length()<1.1:
+                patrol_index = (patrol_index+1)%PATROL_Z.size()
+                destination = _road_point(PATROL_Z[patrol_index])
+        BRAIN.Mode.INVESTIGATE:
+            speed = INVESTIGATE_SPEED
+        BRAIN.Mode.PURSUE:
+            speed = CHASE_SPEED
+        BRAIN.Mode.SEARCH:
+            speed = WALK_SPEED*0.65
+            # Search around the last known location without tracking the
+            # hidden player. Begin at the known point, then sweep offsets.
+            if brain.search_time>=2.0:
+                var sweep := mini(2,floori((brain.search_time-2.0)/2.0))
+                var offsets: Array[Vector3] = [Vector3(2.4,0,1.4),Vector3(-2.4,0,-1.4),Vector3(0,0,2.6)]
+                destination = brain.target+offsets[sweep]
+        BRAIN.Mode.RETURN:
+            destination = _nearest_patrol()
+            if _flat(destination-global_position).length()<1.1:
+                brain.arrived_at_patrol()
+                patrol_index = (patrol_index+1)%PATROL_Z.size()
+    var direct_destination := destination
+    destination = _route_destination(destination)
+    var using_portal := destination.distance_to(direct_destination)>0.05
+    destination = _clamped(destination)
+    var offset := _flat(destination-global_position)
+    var distance := _flat(player.global_position-global_position).length()
+    var moving := offset.length()>(0.16 if using_portal else 0.55)
+    if brain.attack_pending or (brain.mode==BRAIN.Mode.PURSUE and distance<1.25 and visible):
+        moving = false
+    var desired := _steer(offset.normalized(),player) if moving else Vector3.ZERO
+    if moving and desired.is_zero_approx():
+        blocked_seconds += delta
+        if blocked_seconds>1.0:
+            steer_side *= -1.0
+            blocked_seconds = 0.0
+    else:
+        blocked_seconds = 0.0
+    if desired.length_squared()>0.01:
+        var yaw := atan2(-desired.x,-desired.z)
+        rotation.y = lerp_angle(rotation.y,yaw,minf(1.0,delta*7.0))
+    elif brain.mode==BRAIN.Mode.SEARCH:
+        rotation.y += delta*0.72
+    velocity.x = move_toward(velocity.x,desired.x*speed,delta*12.0)
+    velocity.z = move_toward(velocity.z,desired.z*speed,delta*12.0)
+    velocity.y = -0.1 if is_on_floor() else velocity.y-18.0*delta
+    var before := global_position
+    if is_on_floor():
+        _try_step(Vector3(velocity.x,0,velocity.z)*delta)
+    move_and_slide()
+    if is_on_floor():
+        grounded_ticks += 1
+    var travel := _flat(global_position-before).length()
+    if moving and travel<delta*0.24:
+        slow_progress_seconds += delta
+        if slow_progress_seconds>=1.25:
+            steer_side *= -1.0
+            stalled_recoveries += 1
+            slow_progress_seconds = 0.0
+    else:
+        slow_progress_seconds = 0.0
+    step_distance += travel
+    if step_distance>=0.88:
+        step_distance = fmod(step_distance,0.88)
+        footsteps += 1
+        if not step_clips.is_empty():
+            foot.stream = step_clips[step_index%step_clips.size()]
+            foot.pitch_scale = 0.78+float(step_index%3)*0.04
+            foot.volume_db = -9.0 if brain.mode==BRAIN.Mode.PURSUE else -16.0
+            foot.play()
+            step_index += 1
+    var vertical_gap := absf(player.global_position.y-global_position.y)
+    var attack_distance := _flat(player.global_position-global_position).length()
+    last_damage = brain.advance_attack(delta,attack_distance,can_see(player,crouched) and vertical_gap<1.25)
+    if last_damage>0.0:
+        attack_pose = 0.38
+    attack_pose = maxf(0.0,attack_pose-delta)
+    model.animate(delta,travel/maxf(delta,0.0001),brain.mode==BRAIN.Mode.PURSUE,attack_pose>0.0 or brain.attack_pending)
+    return last_damage
+
+func _route_destination(destination: Vector3) -> Vector3:
+    var level := get_parent().get_parent()
+    if level==null:
+        return destination
+    var buildings := level.get_node_or_null("VillageDestinations")
+    if buildings==null:
+        return destination
+    var ordered: Array[Node3D] = []
+    for child in buildings.get_children():
+        var building := child as Node3D
+        if building==null or not building.has_meta("interior_size"):
+            continue
+        var size: Vector2 = building.get_meta("interior_size")
+        if PORTAL.inside(building.to_local(global_position),size*0.5):
+            ordered.push_front(building)
+        else:
+            ordered.append(building)
+    for building in ordered:
+        if building==null or not building.has_meta("interior_size"):
+            continue
+        var size: Vector2 = building.get_meta("interior_size")
+        var opening: float = building.get_meta("entry_opening")
+        var local_from := building.to_local(global_position)
+        var local_to := building.to_local(destination)
+        # Prioritize the occupied building's exit, then the target's entrance.
+        if PORTAL.inside(local_from,size*0.5) or PORTAL.inside(local_to,size*0.5):
+            var next := PORTAL.next_point(local_from,local_to,size*0.5,opening)
+            if next.distance_to(local_to)>0.02:
+                portal_guidance_ticks += 1
+                return building.to_global(next)
+    return destination
+
+func _try_step(motion: Vector3) -> void:
+    if motion.length_squared()<0.00001:
+        return
+    var step := 0.26
+    var wall := KinematicCollision3D.new()
+    if not test_move(global_transform,motion,wall) or wall.get_normal().y>cos(floor_max_angle):
+        return
+    if test_move(global_transform,Vector3.UP*step):
+        return
+    var raised := global_transform
+    raised.origin.y += step
+    if test_move(raised,motion):
+        return
+    raised.origin += motion
+    var landing := KinematicCollision3D.new()
+    if not test_move(raised,Vector3.DOWN*(step+0.05),landing):
+        return
+    var lift := step+landing.get_travel().y+0.015
+    if landing.get_normal().y>=cos(floor_max_angle) and lift>0.035 and lift<=step:
+        global_position.y += lift
+        step_ups += 1

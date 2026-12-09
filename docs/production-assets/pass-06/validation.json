@@ -1,0 +1,84 @@
+{
+  "checkpoint": "pass-06",
+  "overhaul_status": "active",
+  "base_revision": "a02a75c5016f06f82a704d84b4da8ac4481aa50b",
+  "engine": "4.7.2-stable (official)",
+  "renderer": "gl_compatibility",
+  "hardware": "Windows / NVIDIA GeForce RTX 4080 SUPER / driver 610.60",
+  "gates": {
+    "physics": {
+      "result": "pass",
+      "required_marker": "ASHFALL_CROSSROADS_PHYSICS: PASS"
+    },
+    "library": {
+      "result": "pass",
+      "required_marker": "Environment assets checked: 39"
+    },
+    "startup": {
+      "result": "pass",
+      "required_marker": "ASHFALL_STARTUP_FRAME: PASS"
+    },
+    "sky": {
+      "result": "pass",
+      "required_marker": "ASHFALL_SKY_PROBE: PASS"
+    },
+    "ledger": {
+      "result": "pass",
+      "required_marker": "1732/1732 passed"
+    },
+    "progress": {
+      "result": "pass",
+      "required_marker": "103/103 passed"
+    },
+    "threat": {
+      "result": "pass",
+      "required_marker": "54/54 passed"
+    },
+    "geometry": {
+      "result": "pass",
+      "coverage": "winding, bounds, mixed indexed topology, operable-parent transforms"
+    },
+    "headless-import": {
+      "result": "pass"
+    },
+    "parse": {
+      "result": "pass",
+      "scripts": 65
+    },
+    "audit_environment": {
+      "result": "pass",
+      "receipt": "PASS: 305 text resources checked; no missing literal paths or forbidden content."
+    },
+    "acquire_crossroads_materials": {
+      "result": "pass",
+      "receipt": "MATERIAL_CANDIDATES_VERIFIED: assets=4 maps=16"
+    },
+    "acquire_crossroads_materials_architecture": {
+      "result": "pass",
+      "receipt": "MATERIAL_CANDIDATES_VERIFIED: assets=3 maps=12"
+    },
+    "acquire_crossroads_materials_public": {
+      "result": "pass",
+      "receipt": "MATERIAL_CANDIDATES_VERIFIED: assets=5 maps=20"
+    },
+    "residential_contract": {
+      "result": "pass",
+      "existing_shapes": 712,
+      "home_count": 12,
+      "sink_colliders": [
+        "BluePorchNorth",
+        "BlueSillSouth",
+        "GreenWellsYard",
+        "LastGreenCottage",
+        "SouthWhiteYard",
+        "WornWhiteHouse"
+      ]
+    }
+  },
+  "preserved_level_scripts": 33,
+  "limitations": [
+    "Final visual comparisons on hold",
+    "Fixture art includes six kitchens and the existing South White Yard bathroom",
+    "Audio recordings absent"
+  ]
+}

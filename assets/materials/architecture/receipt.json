@@ -1,0 +1,176 @@
+{
+  "schema": 1,
+  "status": "candidate",
+  "source": "Poly Haven",
+  "assets": [
+    {
+      "id": "painted_plaster_wall",
+      "name": "Painted Plaster Wall",
+      "license": "CC0",
+      "source": "https://polyhaven.com/a/painted_plaster_wall",
+      "authors": {
+        "Amal Kumar": "All"
+      },
+      "dimensions_mm": [
+        2000,
+        2000
+      ],
+      "source_files_hash": "77e9d68a3359a2815a60a62fd3f0eba0f2f41994",
+      "maps": {
+        "albedo.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/painted_plaster_wall/painted_plaster_wall_diff_2k.jpg",
+          "size": 3132937,
+          "md5": "32f4f4e5ded7d20e55e337004d0d9691",
+          "sha256": "6fd812ed8dd5be1873c29aeef38ce9bf1fb30a22c6d4b3a12db725e98c26a1be",
+          "pixels": [
+            2048,
+            2048
+          ]
+        },
+        "normal.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/painted_plaster_wall/painted_plaster_wall_nor_gl_2k.jpg",
+          "size": 4048392,
+          "md5": "18faf9f7949aefdb3ae7cef7195cba04",
+          "sha256": "2d601a46ed5ce2af866741c53cafa3cba472620c272e633b6484d4de16a80eb1",
+          "pixels": [
+            2048,
+            2048
+          ]
+        },
+        "roughness.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/painted_plaster_wall/painted_plaster_wall_rough_2k.jpg",
+          "size": 1595466,
+          "md5": "7cdd5fbbe56f7becb757fc5b52d11d28",
+          "sha256": "35aad595469533cc3b7cc209cc6c7e065d660211f02c867f4492d3b371b1fee1",
+          "pixels": [
+            2048,
+            2048
+          ]
+        },
+        "ao.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/painted_plaster_wall/painted_plaster_wall_ao_2k.jpg",
+          "size": 2176195,
+          "md5": "b911e43133db837371f58983f5270586",
+          "sha256": "3d89b5ea1f9d93d611ab0015d887b620ec9c6623e19effadba84ee9345c4c6fc",
+          "pixels": [
+            2048,
+            2048
+          ]
+        }
+      }
+    },
+    {
+      "id": "factory_wall",
+      "name": "Factory Wall",
+      "license": "CC0",
+      "source": "https://polyhaven.com/a/factory_wall",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "dimensions_mm": [
+        3000,
+        3000
+      ],
+      "source_files_hash": "14873f590bad05227f15bd2f197fdd730a699b3e",
+      "maps": {
+        "albedo.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/factory_wall/factory_wall_diff_2k.jpg",
+          "size": 1140576,
+          "md5": "ea55cbd02a08fb09ffaf623bc2da12d0",
+          "sha256": "243178a7f3fecb28de5d491716bbea0b8caa6ec032c46e99abf3d3043792f0ee",
+          "pixels": [
+            2048,
+            2048
+          ]
+        },
+        "normal.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/factory_wall/factory_wall_nor_gl_2k.jpg",
+          "size": 676845,
+          "md5": "59c2a76a1c88d91c36f6166e07bdd7f6",
+          "sha256": "27b5d00ced3f6aa10a781c6659c3e0d3c2d52a22344500bad786a8e4ac69e2a0",
+          "pixels": [
+            2048,
+            2048
+          ]
+        },
+        "roughness.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/factory_wall/factory_wall_rough_2k.jpg",
+          "size": 437842,
+          "md5": "6d55e6b2e77d567df440e939724d1683",
+          "sha256": "266e5124d36da00b028874a00a97b8ab3ebe4437e706df260792834fe1ef98c9",
+          "pixels": [
+            2048,
+            2048
+          ]
+        },
+        "ao.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/factory_wall/factory_wall_ao_2k.jpg",
+          "size": 1995001,
+          "md5": "3f1696ce0888ee83ab2f7e90bcb29dba",
+          "sha256": "56d110f59a4d559ce05367f99e1b74580d3df28ae6365c98e7393c7ae7219b09",
+          "pixels": [
+            2048,
+            2048
+          ]
+        }
+      }
+    },
+    {
+      "id": "wood_table_001",
+      "name": "Wood Table 001",
+      "license": "CC0",
+      "source": "https://polyhaven.com/a/wood_table_001",
+      "authors": {
+        "Dimitrios Savva": "Photography",
+        "Rico Cilliers": "Processing"
+      },
+      "dimensions_mm": [
+        1500,
+        1500.0001192092896
+      ],
+      "source_files_hash": "141bbae9092a1169e3060de60359d9631592e6a4",
+      "maps": {
+        "albedo.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_table_001/wood_table_001_diff_2k.jpg",
+          "size": 924532,
+          "md5": "a36483628b915dabf82961ab2a62a85c",
+          "sha256": "63ae5cd186197b40f18bc020fe2b652bb08df4d9fc6240c6cbf8a7e3bc32c096",
+          "pixels": [
+            2048,
+            2048
+          ]
+        },
+        "normal.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_table_001/wood_table_001_nor_gl_2k.jpg",
+          "size": 385020,
+          "md5": "50dbc9fe086df00f6bce819eae6091d1",
+          "sha256": "d56f02c911391267ddc6adc92e8a5bc29b9803196e8d57ad5b9702e6c842dc28",
+          "pixels": [
+            2048,
+            2048
+          ]
+        },
+        "roughness.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_table_001/wood_table_001_rough_2k.jpg",
+          "size": 963377,
+          "md5": "a291ec6bc35b9827175cdd1592c62e03",
+          "sha256": "c788876d80e4d96598590631f8de92447fb1b0ba1265a812514ee717d270ac3e",
+          "pixels": [
+            2048,
+            2048
+          ]
+        },
+        "ao.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_table_001/wood_table_001_ao_2k.jpg",
+          "size": 878608,
+          "md5": "81d5ec907b151953918094816e1833fa",
+          "sha256": "2f3b03a12717af4566b41c67d6f87c430464a2dc295e3267fd82e4104575f77f",
+          "pixels": [
+            2048,
+            2048
+          ]
+        }
+      }
+    }
+  ]
+}

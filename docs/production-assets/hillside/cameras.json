@@ -1,0 +1,267 @@
+﻿{
+    "baseline":  "ec369fdf8c79265faddaf1b9a7f458d06f8492e0",
+    "before":  {
+                   "engine":  "4.7.2-stable (official)",
+                   "renderer":  "gl_compatibility",
+                   "resolution":  [
+                                      1280,
+                                      720
+                                  ],
+                   "vertical_fov_deg":  78.0,
+                   "views":  [
+                                 {
+                                     "eye":  [
+                                                 -2.54999995231628,
+                                                 2.70926451683044,
+                                                 164.0
+                                             ],
+                                     "eye_above_ground_m":  1.66,
+                                     "file":  "night-approach.png",
+                                     "flashlight":  false,
+                                     "target":  [
+                                                    5.44999980926514,
+                                                    3.00926446914673,
+                                                    134.0
+                                                ]
+                                 },
+                                 {
+                                     "eye":  [
+                                                 18.0,
+                                                 2.83163356781006,
+                                                 122.0
+                                             ],
+                                     "eye_above_ground_m":  1.66,
+                                     "file":  "night-entrance.png",
+                                     "flashlight":  true,
+                                     "target":  [
+                                                    26.1000003814697,
+                                                    2.77114343643188,
+                                                    122.003105163574
+                                                ]
+                                 },
+                                 {
+                                     "eye":  [
+                                                 95.6285705566406,
+                                                 2.82713150978088,
+                                                 141.0
+                                             ],
+                                     "eye_above_ground_m":  1.66,
+                                     "file":  "night-return.png",
+                                     "flashlight":  false,
+                                     "target":  [
+                                                    -10.0,
+                                                    2.61625456809998,
+                                                    154.0
+                                                ]
+                                 },
+                                 {
+                                     "eye":  [
+                                                 -2.54999995231628,
+                                                 2.70926451683044,
+                                                 164.0
+                                             ],
+                                     "eye_above_ground_m":  1.66,
+                                     "file":  "day-approach.png",
+                                     "flashlight":  false,
+                                     "target":  [
+                                                    5.44999980926514,
+                                                    3.00926446914673,
+                                                    134.0
+                                                ]
+                                 },
+                                 {
+                                     "eye":  [
+                                                 18.0,
+                                                 2.83163356781006,
+                                                 122.0
+                                             ],
+                                     "eye_above_ground_m":  1.66,
+                                     "file":  "day-entrance.png",
+                                     "flashlight":  false,
+                                     "target":  [
+                                                    26.1000003814697,
+                                                    2.77114343643188,
+                                                    122.003105163574
+                                                ]
+                                 },
+                                 {
+                                     "eye":  [
+                                                 95.6285705566406,
+                                                 2.82713150978088,
+                                                 141.0
+                                             ],
+                                     "eye_above_ground_m":  1.66,
+                                     "file":  "day-return.png",
+                                     "flashlight":  false,
+                                     "target":  [
+                                                    -10.0,
+                                                    2.61625456809998,
+                                                    154.0
+                                                ]
+                                 }
+                             ]
+               },
+    "after":  {
+                  "engine":  "4.7.2-stable (official)",
+                  "renderer":  "gl_compatibility",
+                  "resolution":  [
+                                     1280,
+                                     720
+                                 ],
+                  "vertical_fov_deg":  78.0,
+                  "views":  [
+                                {
+                                    "eye":  [
+                                                -2.54999995231628,
+                                                2.7165539264679,
+                                                164.0
+                                            ],
+                                    "eye_above_ground_m":  1.66,
+                                    "file":  "night-approach.png",
+                                    "flashlight":  false,
+                                    "target":  [
+                                                   5.44999980926514,
+                                                   3.01655387878418,
+                                                   134.0
+                                               ]
+                                },
+                                {
+                                    "eye":  [
+                                                18.0,
+                                                7.13240003585815,
+                                                122.0
+                                            ],
+                                    "eye_above_ground_m":  1.66,
+                                    "file":  "night-entrance.png",
+                                    "flashlight":  true,
+                                    "target":  [
+                                                   26.1000003814697,
+                                                   7.34999990463257,
+                                                   122.003105163574
+                                               ]
+                                },
+                                {
+                                    "eye":  [
+                                                54.2000007629395,
+                                                10.0554103851318,
+                                                141.0
+                                            ],
+                                    "eye_above_ground_m":  1.66,
+                                    "file":  "night-return.png",
+                                    "flashlight":  false,
+                                    "target":  [
+                                                   -10.0,
+                                                   2.89097285270691,
+                                                   154.0
+                                               ]
+                                },
+                                {
+                                    "eye":  [
+                                                -2.54999995231628,
+                                                2.7165539264679,
+                                                164.0
+                                            ],
+                                    "eye_above_ground_m":  1.66,
+                                    "file":  "day-approach.png",
+                                    "flashlight":  false,
+                                    "target":  [
+                                                   5.44999980926514,
+                                                   3.01655387878418,
+                                                   134.0
+                                               ]
+                                },
+                                {
+                                    "eye":  [
+                                                18.0,
+                                                7.13240003585815,
+                                                122.0
+                                            ],
+                                    "eye_above_ground_m":  1.66,
+                                    "file":  "day-entrance.png",
+                                    "flashlight":  false,
+                                    "target":  [
+                                                   26.1000003814697,
+                                                   7.34999990463257,
+                                                   122.003105163574
+                                               ]
+                                },
+                                {
+                                    "eye":  [
+                                                54.2000007629395,
+                                                10.0554103851318,
+                                                141.0
+                                            ],
+                                    "eye_above_ground_m":  1.66,
+                                    "file":  "day-return.png",
+                                    "flashlight":  false,
+                                    "target":  [
+                                                   -10.0,
+                                                   2.89097285270691,
+                                                   154.0
+                                               ]
+                                }
+                            ]
+              },
+    "sources":  [
+                    {
+                        "stage":  "before",
+                        "file":  "day-approach.png",
+                        "sha256":  "013e254ee7bb6c8e96b72c9521751f41f2454395eafada5e03aa9c2ebbd7891c"
+                    },
+                    {
+                        "stage":  "after",
+                        "file":  "day-approach.png",
+                        "sha256":  "fb39cadf76372aeef1cada33de06da8fe259ffa71e8ce766109c2ca10b1bfa65"
+                    },
+                    {
+                        "stage":  "before",
+                        "file":  "night-approach.png",
+                        "sha256":  "2a39feec7c9dffa6cbbfd40814b2c173f117bf45a7c28ef15977e7883e21acce"
+                    },
+                    {
+                        "stage":  "after",
+                        "file":  "night-approach.png",
+                        "sha256":  "61b3a0734f8bada361da22d93ffbed5931f81092dec82113c6f1221ad9e51d67"
+                    },
+                    {
+                        "stage":  "before",
+                        "file":  "day-entrance.png",
+                        "sha256":  "c9f42c351e02a34b6bfc6d46cfd73d8dc3c4b61a0bd7817606266cbd298abf8a"
+                    },
+                    {
+                        "stage":  "after",
+                        "file":  "day-entrance.png",
+                        "sha256":  "c408d9a9c6753c338d12d93b6cfb5efd859f48e2c6ab130fa337ad6239245b41"
+                    },
+                    {
+                        "stage":  "before",
+                        "file":  "night-entrance.png",
+                        "sha256":  "7f0813403cbdd391b24da04d436f70de0aa11aecf77bf39ec2b996f3a5e5efba"
+                    },
+                    {
+                        "stage":  "after",
+                        "file":  "night-entrance.png",
+                        "sha256":  "30b2b91f7e01b029f7a19542856b28d5e69f9318e09d05a415ca5f4b4a6698c6"
+                    },
+                    {
+                        "stage":  "before",
+                        "file":  "day-return.png",
+                        "sha256":  "fe1cc4ebd663811ea80b0534611a10eb295fbfa56632a42b20fee1a9fa1283ff"
+                    },
+                    {
+                        "stage":  "after",
+                        "file":  "day-return.png",
+                        "sha256":  "eaf11b6d9abd1b85e97a6cd757f5884ff3fba06dc382c6f86a8d355fb2aa4bf0"
+                    },
+                    {
+                        "stage":  "before",
+                        "file":  "night-return.png",
+                        "sha256":  "8750309c14e6612e723bbd0120dc4ccf192fe6fd78629718c704debc79fb67c3"
+                    },
+                    {
+                        "stage":  "after",
+                        "file":  "night-return.png",
+                        "sha256":  "1dc145de5df22a6cc8386372619589a481f8af60ba69d906a50ecae64f19255c"
+                    }
+                ]
+}

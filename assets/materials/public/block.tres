@@ -1,0 +1,19 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://vc3ddtycr1uc"]
+
+[ext_resource type="Texture2D" uid="uid://urfxqekn2ysq" path="res://assets/materials/public/concrete_block_wall_02/albedo.jpg" id="1"]
+[ext_resource type="Texture2D" uid="uid://bb7pxnpguuov" path="res://assets/materials/public/concrete_block_wall_02/normal.jpg" id="2"]
+[ext_resource type="Texture2D" uid="uid://m35awnoi3nc6" path="res://assets/materials/public/concrete_block_wall_02/roughness.jpg" id="3"]
+[ext_resource type="Texture2D" uid="uid://dqaiffx5d8nes" path="res://assets/materials/public/concrete_block_wall_02/ao.jpg" id="4"]
+
+[resource]
+albedo_texture = ExtResource("1")
+metallic_specular = 0.17
+roughness_texture = ExtResource("3")
+normal_enabled = true
+normal_scale = 0.23
+normal_texture = ExtResource("2")
+ao_enabled = true
+ao_light_affect = 0.1
+ao_texture = ExtResource("4")
+uv1_scale = Vector3(0.49875313, 0.49875313, 0.49875313)
+texture_filter = 5

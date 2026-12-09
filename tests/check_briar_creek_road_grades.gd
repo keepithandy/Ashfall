@@ -1,7 +1,7 @@
 extends SceneTree
 ## Sample the collision-matched terrain, not just route control-point heights.
 ## This protects vehicle carriageways where a narrower footpath intersects.
-const PROFILE = preload("res://scripts/briar_creek/briar_creek_profile.gd")
+const PROFILE = preload("res://scripts/terrain/briar_creek_profile.gd")
 const SAMPLE_STEP := 2.0
 const MAX_VEHICLE_GRADE := 0.15
 const MAX_VEHICLE_CROSSFALL := 0.12

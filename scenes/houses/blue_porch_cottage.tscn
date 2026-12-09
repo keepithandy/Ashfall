@@ -4,31 +4,25 @@
 [ext_resource type="Texture2D" path="res://assets/materials/rough_plaster_brick_02/ao.jpg" id="2_b4ys3"]
 [ext_resource type="Texture2D" path="res://assets/materials/rough_plaster_brick_02/normal.jpg" id="3_e8p15"]
 [ext_resource type="Texture2D" path="res://assets/materials/rough_plaster_brick_02/roughness.jpg" id="4_47efu"]
-[ext_resource type="Material" path="res://assets/props/wood.tres" id="5_pp4db"]
+[ext_resource type="Material" path="res://assets/materials/shared/wood.tres" id="5_pp4db"]
 [ext_resource type="Texture2D" path="res://assets/materials/grey_plaster/albedo.jpg" id="6_as4s4"]
 [ext_resource type="Texture2D" path="res://assets/materials/grey_plaster/ao.jpg" id="7_s4xdy"]
 [ext_resource type="Texture2D" path="res://assets/materials/grey_plaster/normal.jpg" id="8_vihxe"]
 [ext_resource type="Texture2D" path="res://assets/materials/grey_plaster/roughness.jpg" id="9_0fpk6"]
-[ext_resource type="Texture2D" path="res://assets/props/reclaimed_wood.res" id="10_x8ce8"]
+[ext_resource type="Texture2D" path="res://assets/materials/shared/reclaimed_wood.res" id="10_x8ce8"]
 [ext_resource type="Texture2D" path="res://assets/materials/wood_peeling_paint_weathered/ao.jpg" id="11_dlnte"]
 [ext_resource type="Texture2D" path="res://assets/materials/wood_peeling_paint_weathered/normal.jpg" id="12_npgnb"]
 [ext_resource type="Texture2D" path="res://assets/materials/wood_peeling_paint_weathered/roughness.jpg" id="13_72wyh"]
-[ext_resource type="Material" path="res://assets/props/concrete.tres" id="14_bt0a8"]
-[ext_resource type="Material" path="res://assets/props/iron.tres" id="15_r1o2i"]
+[ext_resource type="Material" path="res://assets/materials/shared/concrete.tres" id="14_bt0a8"]
+[ext_resource type="Material" path="res://assets/materials/shared/iron.tres" id="15_r1o2i"]
 [ext_resource type="Texture2D" path="res://assets/materials/concrete_floor_worn_001/albedo.jpg" id="16_4px0b"]
 [ext_resource type="Texture2D" path="res://assets/materials/concrete_floor_worn_001/ao.jpg" id="17_bl6co"]
 [ext_resource type="Texture2D" path="res://assets/materials/concrete_floor_worn_001/normal.jpg" id="18_00x7e"]
 [ext_resource type="Texture2D" path="res://assets/materials/concrete_floor_worn_001/roughness.jpg" id="19_ugt2t"]
-[ext_resource type="Material" path="res://assets/props/rubber.tres" id="20_cyp3h"]
-[ext_resource type="PackedScene" path="res://scenes/props/field_cot.tscn" id="21_jp32k"]
-[ext_resource type="PackedScene" path="res://scenes/props/worn_mattress.tscn" id="22_0gohe"]
-[ext_resource type="PackedScene" path="res://scenes/props/wooden_bench.tscn" id="23_nhwav"]
-[ext_resource type="PackedScene" path="res://scenes/workshop/metal_chair.tscn" id="24_gt2gb"]
-[ext_resource type="PackedScene" path="res://scenes/workshop/open_wood_crate.tscn" id="25_qn2o8"]
-[ext_resource type="PackedScene" path="res://scenes/props/metal_bucket.tscn" id="26_1kram"]
+[ext_resource type="Material" path="res://assets/materials/shared/rubber.tres" id="20_cyp3h"]
 [ext_resource type="PackedScene" path="res://scenes/houses/cottage_detail.tscn" id="27_cottage_detail"]
 
-[ext_resource type="Script" path="res://scripts/authoring/house_weathering.gd" id="house_weathering"]
+[ext_resource type="Script" path="res://scripts/architecture/house_weathering.gd" id="house_weathering"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5j3sv"]
 albedo_color = Color(0.72156864, 0.6784314, 0.627451, 1)
@@ -1077,21 +1071,6 @@ size = Vector3(1, 0.35, 0.15)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_o2263"]
 size = Vector3(1, 0.35, 0.15)
-
-[sub_resource type="BoxMesh" id="BoxMesh_g8ywj"]
-size = Vector3(0.65, 0.86, 0.6)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_xjr40"]
-size = Vector3(0.65, 0.86, 0.6)
-
-[sub_resource type="BoxMesh" id="BoxMesh_ejycj"]
-size = Vector3(0.4, 0.43, 0.025)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_q7ppg"]
-top_radius = 0.065
-bottom_radius = 0.065
-height = 2.16
-radial_segments = 16
 
 [sub_resource type="BoxMesh" id="BoxMesh_o6rkb"]
 size = Vector3(0.6, 2.1, 0.62)
@@ -2333,28 +2312,6 @@ mesh = SubResource("BoxMesh_ata2w")
 [node name="@CollisionShape3D@353" type="CollisionShape3D" parent="InteriorDoorHeader" unique_id=133975784]
 shape = SubResource("BoxShape3D_o2263")
 
-[node name="CastIronStove" type="StaticBody3D" parent="." unique_id=575078879]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 0.62, 0.4)
-
-[node name="Surface" type="MeshInstance3D" parent="CastIronStove" unique_id=1890102789]
-material_override = ExtResource("20_cyp3h")
-mesh = SubResource("BoxMesh_g8ywj")
-
-[node name="@CollisionShape3D@354" type="CollisionShape3D" parent="CastIronStove" unique_id=244595386]
-shape = SubResource("BoxShape3D_xjr40")
-
-[node name="StoveDoor" type="Node3D" parent="." unique_id=241216562]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 0.65, 0.72)
-
-[node name="Surface" type="MeshInstance3D" parent="StoveDoor" unique_id=801141127]
-material_override = ExtResource("15_r1o2i")
-mesh = SubResource("BoxMesh_ejycj")
-
-[node name="Stovepipe" type="MeshInstance3D" parent="." unique_id=1494588410]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 2.12, 0.4)
-material_override = ExtResource("15_r1o2i")
-mesh = SubResource("CylinderMesh_q7ppg")
-
 [node name="BrickChimney" type="Node3D" parent="." unique_id=1875120915]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 4.35, 0.4)
 
@@ -2375,61 +2332,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 5.495, 0.4)
 [node name="Surface" type="MeshInstance3D" parent="ChimneyOpening" unique_id=22143889]
 material_override = ExtResource("20_cyp3h")
 mesh = SubResource("BoxMesh_cpdpb")
-
-[node name="DimCottageLamp" type="OmniLight3D" parent="." unique_id=533929718]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 2.55, 1.4)
-light_color = Color(0.9098039, 0.72156864, 0.4627451, 1)
-light_energy = 0.7
-shadow_enabled = true
-omni_range = 7.0
-
-[node name="FieldCot" type="StaticBody3D" parent="." unique_id=2016638369 instance=ExtResource("21_jp32k")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.3, 0.18, -2)
-metadata/prop_id = "field_cot"
-metadata/display_name = "Abandoned field cot"
-metadata/category = "Interiors"
-metadata/approximate_size_metres = Vector3(0.83, 0.72, 1.98)
-metadata/physics = "Static set dressing; small debris has no collision"
-metadata/world_text_policy = "No attached text"
-
-[node name="WornMattress" type="StaticBody3D" parent="." unique_id=1452569084 instance=ExtResource("22_0gohe")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.3, 0.63, -2)
-metadata/prop_id = "worn_mattress"
-metadata/display_name = "Worn mattress"
-metadata/category = "Interiors"
-metadata/approximate_size_metres = Vector3(0.76, 0.15, 1.86)
-metadata/physics = "Static set dressing; small debris has no collision"
-metadata/world_text_policy = "No attached text"
-
-[node name="WoodenBench" type="StaticBody3D" parent="." unique_id=1237398841 instance=ExtResource("23_nhwav")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.55, 0.18, -2.8)
-metadata/prop_id = "wooden_bench"
-metadata/display_name = "Wooden bench"
-metadata/category = "Interiors"
-metadata/approximate_size_metres = Vector3(1.7, 0.85, 0.55)
-metadata/physics = "Static set dressing; small debris has no collision"
-metadata/world_text_policy = "No attached text"
-
-[node name="MetalChair" type="StaticBody3D" parent="." unique_id=1709736415 instance=ExtResource("24_gt2gb")]
-transform = Transform3D(0.9800666, 0, 0.19866933, 0, 1, 0, -0.19866933, 0, 0.9800666, 2.45, 0.18, 1.6)
-metadata/prop_id = "metal_chair"
-metadata/approximate_size_metres = Vector3(0.5, 0.92, 0.55)
-metadata/world_text_policy = "No attached text"
-
-[node name="OpenWoodCrate" type="StaticBody3D" parent="." unique_id=443045730 instance=ExtResource("25_qn2o8")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.18, 0.1)
-metadata/prop_id = "open_wood_crate"
-metadata/approximate_size_metres = Vector3(0.7, 0.44, 0.52)
-metadata/world_text_policy = "No attached text"
-
-[node name="MetalBucket" type="StaticBody3D" parent="." unique_id=1281213523 instance=ExtResource("26_1kram")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 0.18, 2.5)
-metadata/prop_id = "metal_bucket"
-metadata/display_name = "Metal bucket"
-metadata/category = "Small objects"
-metadata/approximate_size_metres = Vector3(0.42, 0.42, 0.3)
-metadata/physics = "Static set dressing; small debris has no collision"
-metadata/world_text_policy = "No attached text"
 
 [node name="ArchitecturalWeathering" type="Node3D" parent="."]
 script = ExtResource("house_weathering")

@@ -1,0 +1,19 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://cchcw584wavgx"]
+
+[ext_resource type="Texture2D" uid="uid://bj2ytdd1dihnm" path="res://assets/materials/public/brick_wall_09/albedo.jpg" id="1"]
+[ext_resource type="Texture2D" uid="uid://ceilifs8ut3p4" path="res://assets/materials/public/brick_wall_09/normal.jpg" id="2"]
+[ext_resource type="Texture2D" uid="uid://qr2lid0rdc6r" path="res://assets/materials/public/brick_wall_09/roughness.jpg" id="3"]
+[ext_resource type="Texture2D" uid="uid://b3nmb3uona1pm" path="res://assets/materials/public/brick_wall_09/ao.jpg" id="4"]
+
+[resource]
+albedo_texture = ExtResource("1")
+metallic_specular = 0.17
+roughness_texture = ExtResource("3")
+normal_enabled = true
+normal_scale = 0.25
+normal_texture = ExtResource("2")
+ao_enabled = true
+ao_light_affect = 0.1
+ao_texture = ExtResource("4")
+uv1_scale = Vector3(0.49751243, 0.49751243, 0.49751243)
+texture_filter = 5

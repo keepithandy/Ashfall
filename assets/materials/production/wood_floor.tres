@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" load_steps=6 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/materials/production/wood_floor_worn/albedo.jpg" id="1"]
+[ext_resource type="Texture2D" path="res://assets/materials/production/wood_floor_worn/normal.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/materials/production/wood_floor_worn/roughness.jpg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/materials/production/wood_floor_worn/ao.jpg" id="4"]
+[ext_resource type="Shader" path="res://assets/shaders/production_floor.gdshader" id="5"]
+
+[resource]
+shader = ExtResource("5")
+shader_parameter/albedo_map = ExtResource("1")
+shader_parameter/normal_map = ExtResource("2")
+shader_parameter/rough_map = ExtResource("3")
+shader_parameter/ao_map = ExtResource("4")

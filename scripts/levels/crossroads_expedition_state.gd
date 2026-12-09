@@ -1,0 +1,256 @@
+extends RefCounted
+## Single-expedition ledger. Integer grams avoid float boundary errors.
+## The progression ledger settles recovery separately before this run closes.
+const LOOT = preload("res://scripts/levels/crossroads_loot.gd")
+const SITES = preload("res://scripts/levels/crossroads_expedition_sites.gd")
+const CAPACITY_G := 8000
+const OBJECTIVE := "service_records"
+const ITEMS := {
+    "food_tin":{"name":"Sealed food tin","rarity":"Common","grams":450,"description":"Shelf-stable provisions.","id":"food_tin","category":"food","trade_value":7,"stack_limit":6,"behavior":"consumable"},
+    "water":{"name":"Water bottle","rarity":"Common","grams":850,"description":"Sealed drinking water.","id":"water","category":"food","trade_value":10,"stack_limit":4,"behavior":"consumable"},
+    "bandage":{"name":"Field dressing","rarity":"Common","grams":120,"description":"Packed medical supplies.","id":"bandage","category":"medical","trade_value":12,"stack_limit":8,"behavior":"consumable"},
+    "tool_kit":{"name":"Mechanic tool kit","rarity":"Uncommon","grams":1600,"description":"Compact hand tools.","id":"tool_kit","category":"utility","trade_value":55,"stack_limit":2,"behavior":"trade_only"},
+    "spare_parts":{"name":"Mechanical parts","rarity":"Uncommon","grams":1250,"description":"Wrapped replacement parts.","id":"spare_parts","category":"mechanical","trade_value":32,"stack_limit":4,"behavior":"trade_only"},
+    "seed_sack":{"name":"Seed sample","rarity":"Common","grams":1100,"description":"Sealed agricultural stock.","id":"seed_sack","category":"household","trade_value":20,"stack_limit":3,"behavior":"trade_only"},
+    "wire_coil":{"name":"Cable coil","rarity":"Uncommon","grams":950,"description":"Insulated spare cable.","id":"wire_coil","category":"mechanical","trade_value":24,"stack_limit":4,"behavior":"trade_only"},
+    "service_records":{"name":"Sealed service records","rarity":"Objective","grams":900,"description":"Required recovery objective.","id":"service_records","category":"objective","trade_value":0,"stack_limit":1,"behavior":"mission"},
+    "canned_beans":{"id":"canned_beans","name":"Canned beans","rarity":"Common","grams":430,"description":"Sealed or packaged provisions. Trade stock; not currently consumable.","category":"food","trade_value":8,"stack_limit":6,"behavior":"trade_only"},
+    "canned_soup":{"id":"canned_soup","name":"Canned soup","rarity":"Common","grams":420,"description":"Sealed or packaged provisions. Trade stock; not currently consumable.","category":"food","trade_value":8,"stack_limit":6,"behavior":"trade_only"},
+    "canned_meat":{"id":"canned_meat","name":"Canned meat","rarity":"Uncommon","grams":340,"description":"Sealed or packaged provisions. Trade stock; not currently consumable.","category":"food","trade_value":14,"stack_limit":5,"behavior":"trade_only"},
+    "crackers":{"id":"crackers","name":"Crackers","rarity":"Common","grams":180,"description":"Sealed or packaged provisions. Trade stock; not currently consumable.","category":"food","trade_value":6,"stack_limit":6,"behavior":"trade_only"},
+    "cereal":{"id":"cereal","name":"Box of cereal","rarity":"Common","grams":320,"description":"Sealed or packaged provisions. Trade stock; not currently consumable.","category":"food","trade_value":9,"stack_limit":4,"behavior":"trade_only"},
+    "dried_fruit":{"id":"dried_fruit","name":"Dried fruit","rarity":"Uncommon","grams":150,"description":"Sealed or packaged provisions. Trade stock; not currently consumable.","category":"food","trade_value":12,"stack_limit":6,"behavior":"trade_only"},
+    "protein_bar":{"id":"protein_bar","name":"Protein bar","rarity":"Common","grams":65,"description":"Sealed or packaged provisions. Trade stock; not currently consumable.","category":"food","trade_value":7,"stack_limit":8,"behavior":"trade_only"},
+    "powdered_milk":{"id":"powdered_milk","name":"Powdered milk","rarity":"Uncommon","grams":280,"description":"Sealed or packaged provisions. Trade stock; not currently consumable.","category":"food","trade_value":15,"stack_limit":4,"behavior":"trade_only"},
+    "soda":{"id":"soda","name":"Canned soda","rarity":"Common","grams":365,"description":"Sealed or packaged provisions. Trade stock; not currently consumable.","category":"food","trade_value":6,"stack_limit":4,"behavior":"trade_only"},
+    "juice":{"id":"juice","name":"Juice carton","rarity":"Common","grams":260,"description":"Sealed or packaged provisions. Trade stock; not currently consumable.","category":"food","trade_value":7,"stack_limit":4,"behavior":"trade_only"},
+    "instant_noodles":{"id":"instant_noodles","name":"Instant noodles","rarity":"Common","grams":110,"description":"Sealed or packaged provisions. Trade stock; not currently consumable.","category":"food","trade_value":5,"stack_limit":8,"behavior":"trade_only"},
+    "emergency_rations":{"id":"emergency_rations","name":"Emergency rations","rarity":"Rare","grams":450,"description":"Sealed or packaged provisions. Trade stock; not currently consumable.","category":"food","trade_value":36,"stack_limit":3,"behavior":"trade_only"},
+    "gauze":{"id":"gauze","name":"Gauze roll","rarity":"Common","grams":45,"description":"Recovered medical stock. Trade only; no treatment action yet.","category":"medical","trade_value":8,"stack_limit":8,"behavior":"trade_only"},
+    "antiseptic":{"id":"antiseptic","name":"Antiseptic bottle","rarity":"Uncommon","grams":180,"description":"Recovered medical stock. Trade only; no treatment action yet.","category":"medical","trade_value":19,"stack_limit":4,"behavior":"trade_only"},
+    "painkillers":{"id":"painkillers","name":"Sealed painkillers","rarity":"Rare","grams":35,"description":"Recovered medical stock. Trade only; no treatment action yet.","category":"medical","trade_value":26,"stack_limit":4,"behavior":"trade_only"},
+    "medical_tape":{"id":"medical_tape","name":"Medical tape","rarity":"Common","grams":60,"description":"Recovered medical stock. Trade only; no treatment action yet.","category":"medical","trade_value":9,"stack_limit":8,"behavior":"trade_only"},
+    "first_aid_kit":{"id":"first_aid_kit","name":"First-aid kit","rarity":"Rare","grams":560,"description":"Recovered medical stock. Trade only; no treatment action yet.","category":"medical","trade_value":48,"stack_limit":2,"behavior":"trade_only"},
+    "disinfectant":{"id":"disinfectant","name":"Disinfectant","rarity":"Uncommon","grams":400,"description":"Recovered medical stock. Trade only; no treatment action yet.","category":"medical","trade_value":14,"stack_limit":3,"behavior":"trade_only"},
+    "sterile_dressing":{"id":"sterile_dressing","name":"Sterile dressing","rarity":"Uncommon","grams":55,"description":"Recovered medical stock. Trade only; no treatment action yet.","category":"medical","trade_value":16,"stack_limit":6,"behavior":"trade_only"},
+    "medical_scissors":{"id":"medical_scissors","name":"Medical scissors","rarity":"Uncommon","grams":90,"description":"Recovered medical stock. Trade only; no treatment action yet.","category":"medical","trade_value":18,"stack_limit":3,"behavior":"trade_only"},
+    "screwdriver":{"id":"screwdriver","name":"Screwdriver","rarity":"Common","grams":120,"description":"Practical equipment for recovery and trade; no use action yet.","category":"utility","trade_value":9,"stack_limit":4,"behavior":"trade_only"},
+    "wrench":{"id":"wrench","name":"Wrench","rarity":"Uncommon","grams":240,"description":"Practical equipment for recovery and trade; no use action yet.","category":"utility","trade_value":15,"stack_limit":3,"behavior":"trade_only"},
+    "pliers":{"id":"pliers","name":"Pliers","rarity":"Uncommon","grams":210,"description":"Practical equipment for recovery and trade; no use action yet.","category":"utility","trade_value":14,"stack_limit":3,"behavior":"trade_only"},
+    "hammer":{"id":"hammer","name":"Claw hammer","rarity":"Uncommon","grams":620,"description":"Practical equipment for recovery and trade; no use action yet.","category":"utility","trade_value":18,"stack_limit":2,"behavior":"trade_only"},
+    "duct_tape":{"id":"duct_tape","name":"Duct tape","rarity":"Common","grams":190,"description":"Practical equipment for recovery and trade; no use action yet.","category":"utility","trade_value":12,"stack_limit":4,"behavior":"trade_only"},
+    "rope":{"id":"rope","name":"Coiled rope","rarity":"Uncommon","grams":580,"description":"Practical equipment for recovery and trade; no use action yet.","category":"utility","trade_value":17,"stack_limit":2,"behavior":"trade_only"},
+    "batteries":{"id":"batteries","name":"Sealed batteries","rarity":"Uncommon","grams":120,"description":"Practical equipment for recovery and trade; no use action yet.","category":"utility","trade_value":18,"stack_limit":5,"behavior":"trade_only"},
+    "spare_flashlight":{"id":"spare_flashlight","name":"Spare flashlight","rarity":"Rare","grams":270,"description":"Practical equipment for recovery and trade; no use action yet.","category":"utility","trade_value":28,"stack_limit":2,"behavior":"trade_only"},
+    "lighter":{"id":"lighter","name":"Lighter","rarity":"Common","grams":25,"description":"Practical equipment for recovery and trade; no use action yet.","category":"utility","trade_value":9,"stack_limit":5,"behavior":"trade_only"},
+    "matches":{"id":"matches","name":"Box of matches","rarity":"Common","grams":20,"description":"Practical equipment for recovery and trade; no use action yet.","category":"utility","trade_value":5,"stack_limit":8,"behavior":"trade_only"},
+    "measuring_tape":{"id":"measuring_tape","name":"Measuring tape","rarity":"Common","grams":190,"description":"Practical equipment for recovery and trade; no use action yet.","category":"utility","trade_value":12,"stack_limit":3,"behavior":"trade_only"},
+    "electrical_wire":{"id":"electrical_wire","name":"Electrical wire","rarity":"Uncommon","grams":250,"description":"Practical equipment for recovery and trade; no use action yet.","category":"utility","trade_value":18,"stack_limit":4,"behavior":"trade_only"},
+    "spare_bulb":{"id":"spare_bulb","name":"Spare bulb","rarity":"Common","grams":75,"description":"Practical equipment for recovery and trade; no use action yet.","category":"utility","trade_value":10,"stack_limit":4,"behavior":"trade_only"},
+    "soap":{"id":"soap","name":"Bar of soap","rarity":"Common","grams":95,"description":"Ordinary household salvage for trade.","category":"household","trade_value":5,"stack_limit":6,"behavior":"trade_only"},
+    "towel":{"id":"towel","name":"Hand towel","rarity":"Common","grams":170,"description":"Ordinary household salvage for trade.","category":"household","trade_value":6,"stack_limit":4,"behavior":"trade_only"},
+    "cleaning_supplies":{"id":"cleaning_supplies","name":"Cleaning solution","rarity":"Common","grams":540,"description":"Ordinary household salvage for trade.","category":"household","trade_value":9,"stack_limit":2,"behavior":"trade_only"},
+    "sponge":{"id":"sponge","name":"Cleaning sponge","rarity":"Common","grams":35,"description":"Ordinary household salvage for trade.","category":"household","trade_value":3,"stack_limit":6,"behavior":"trade_only"},
+    "sewing_kit":{"id":"sewing_kit","name":"Sewing kit","rarity":"Uncommon","grams":115,"description":"Ordinary household salvage for trade.","category":"household","trade_value":14,"stack_limit":3,"behavior":"trade_only"},
+    "kitchen_utensils":{"id":"kitchen_utensils","name":"Kitchen utensils","rarity":"Common","grams":210,"description":"Ordinary household salvage for trade.","category":"household","trade_value":8,"stack_limit":3,"behavior":"trade_only"},
+    "candle":{"id":"candle","name":"Candle","rarity":"Common","grams":110,"description":"Ordinary household salvage for trade.","category":"household","trade_value":6,"stack_limit":5,"behavior":"trade_only"},
+    "blanket":{"id":"blanket","name":"Wool blanket","rarity":"Uncommon","grams":950,"description":"Ordinary household salvage for trade.","category":"household","trade_value":22,"stack_limit":2,"behavior":"trade_only"},
+    "fabric":{"id":"fabric","name":"Folded fabric","rarity":"Common","grams":240,"description":"Ordinary household salvage for trade.","category":"household","trade_value":9,"stack_limit":4,"behavior":"trade_only"},
+    "cup":{"id":"cup","name":"Enamel cup","rarity":"Common","grams":170,"description":"Ordinary household salvage for trade.","category":"household","trade_value":7,"stack_limit":4,"behavior":"trade_only"},
+    "cutlery":{"id":"cutlery","name":"Cutlery bundle","rarity":"Common","grams":160,"description":"Ordinary household salvage for trade.","category":"household","trade_value":9,"stack_limit":4,"behavior":"trade_only"},
+    "cookware":{"id":"cookware","name":"Small saucepan","rarity":"Uncommon","grams":680,"description":"Ordinary household salvage for trade.","category":"household","trade_value":19,"stack_limit":2,"behavior":"trade_only"},
+    "scrap_metal":{"id":"scrap_metal","name":"Scrap metal","rarity":"Common","grams":500,"description":"Recoverable repair material or component for trade.","category":"mechanical","trade_value":10,"stack_limit":6,"behavior":"trade_only"},
+    "screws":{"id":"screws","name":"Box of screws","rarity":"Common","grams":110,"description":"Recoverable repair material or component for trade.","category":"mechanical","trade_value":6,"stack_limit":8,"behavior":"trade_only"},
+    "bolts":{"id":"bolts","name":"Box of bolts","rarity":"Common","grams":250,"description":"Recoverable repair material or component for trade.","category":"mechanical","trade_value":10,"stack_limit":5,"behavior":"trade_only"},
+    "copper_wire":{"id":"copper_wire","name":"Copper wire","rarity":"Uncommon","grams":220,"description":"Recoverable repair material or component for trade.","category":"mechanical","trade_value":22,"stack_limit":4,"behavior":"trade_only"},
+    "fuse":{"id":"fuse","name":"Electrical fuse","rarity":"Uncommon","grams":35,"description":"Recoverable repair material or component for trade.","category":"mechanical","trade_value":14,"stack_limit":6,"behavior":"trade_only"},
+    "circuit_board":{"id":"circuit_board","name":"Circuit board","rarity":"Rare","grams":120,"description":"Recoverable repair material or component for trade.","category":"mechanical","trade_value":30,"stack_limit":4,"behavior":"trade_only"},
+    "radio_components":{"id":"radio_components","name":"Radio components","rarity":"Rare","grams":180,"description":"Recoverable repair material or component for trade.","category":"mechanical","trade_value":35,"stack_limit":3,"behavior":"trade_only"},
+    "bearing":{"id":"bearing","name":"Bearing","rarity":"Uncommon","grams":190,"description":"Recoverable repair material or component for trade.","category":"mechanical","trade_value":17,"stack_limit":4,"behavior":"trade_only"},
+    "gear":{"id":"gear","name":"Steel gear","rarity":"Uncommon","grams":360,"description":"Recoverable repair material or component for trade.","category":"mechanical","trade_value":19,"stack_limit":3,"behavior":"trade_only"},
+    "switch":{"id":"switch","name":"Electrical switch","rarity":"Common","grams":80,"description":"Recoverable repair material or component for trade.","category":"mechanical","trade_value":11,"stack_limit":5,"behavior":"trade_only"},
+    "electrical_connector":{"id":"electrical_connector","name":"Electrical connector","rarity":"Common","grams":45,"description":"Recoverable repair material or component for trade.","category":"mechanical","trade_value":8,"stack_limit":6,"behavior":"trade_only"},
+    "wristwatch":{"id":"wristwatch","name":"Wristwatch","rarity":"Rare","grams":85,"description":"Personal possession with recovery trade value.","category":"valuable","trade_value":48,"stack_limit":2,"behavior":"trade_only"},
+    "jewelry":{"id":"jewelry","name":"Jewelry pouch","rarity":"Very Rare","grams":55,"description":"Personal possession with recovery trade value.","category":"valuable","trade_value":85,"stack_limit":2,"behavior":"trade_only"},
+    "old_coins":{"id":"old_coins","name":"Old coins","rarity":"Rare","grams":75,"description":"Personal possession with recovery trade value.","category":"valuable","trade_value":55,"stack_limit":3,"behavior":"trade_only"},
+    "collectible":{"id":"collectible","name":"Vintage collectible","rarity":"Rare","grams":140,"description":"Personal possession with recovery trade value.","category":"valuable","trade_value":42,"stack_limit":2,"behavior":"trade_only"},
+    "camera":{"id":"camera","name":"Film camera","rarity":"Very Rare","grams":460,"description":"Personal possession with recovery trade value.","category":"valuable","trade_value":90,"stack_limit":1,"behavior":"trade_only"},
+    "binoculars":{"id":"binoculars","name":"Binoculars","rarity":"Rare","grams":650,"description":"Personal possession with recovery trade value.","category":"valuable","trade_value":65,"stack_limit":1,"behavior":"trade_only"},
+    "portable_radio":{"id":"portable_radio","name":"Portable radio","rarity":"Rare","grams":480,"description":"Personal possession with recovery trade value.","category":"valuable","trade_value":70,"stack_limit":1,"behavior":"trade_only"},
+    "pocket_watch":{"id":"pocket_watch","name":"Pocket watch","rarity":"Very Rare","grams":100,"description":"Personal possession with recovery trade value.","category":"valuable","trade_value":110,"stack_limit":1,"behavior":"trade_only"},
+    "silverware":{"id":"silverware","name":"Silverware set","rarity":"Rare","grams":310,"description":"Personal possession with recovery trade value.","category":"valuable","trade_value":65,"stack_limit":2,"behavior":"trade_only"},
+    "personal_letter":{"id":"personal_letter","name":"Personal letter","rarity":"Common","grams":15,"description":"Recovered paper or personal record. Trade only; no mission action.","category":"documents","trade_value":5,"stack_limit":6,"behavior":"trade_only"},
+    "photograph":{"id":"photograph","name":"Photograph","rarity":"Common","grams":10,"description":"Recovered paper or personal record. Trade only; no mission action.","category":"documents","trade_value":4,"stack_limit":6,"behavior":"trade_only"},
+    "identification_card":{"id":"identification_card","name":"Identification card","rarity":"Uncommon","grams":8,"description":"Recovered paper or personal record. Trade only; no mission action.","category":"documents","trade_value":8,"stack_limit":4,"behavior":"trade_only"},
+    "maintenance_record":{"id":"maintenance_record","name":"Maintenance note","rarity":"Uncommon","grams":30,"description":"Recovered paper or personal record. Trade only; no mission action.","category":"documents","trade_value":12,"stack_limit":4,"behavior":"trade_only"},
+    "notebook":{"id":"notebook","name":"Notebook","rarity":"Common","grams":160,"description":"Recovered paper or personal record. Trade only; no mission action.","category":"documents","trade_value":7,"stack_limit":3,"behavior":"trade_only"},
+    "local_map":{"id":"local_map","name":"Folded local map","rarity":"Uncommon","grams":45,"description":"Recovered paper or personal record. Trade only; no mission action.","category":"documents","trade_value":22,"stack_limit":2,"behavior":"trade_only"},
+    "receipt":{"id":"receipt","name":"Old receipt","rarity":"Common","grams":5,"description":"Recovered paper or personal record. Trade only; no mission action.","category":"documents","trade_value":2,"stack_limit":8,"behavior":"trade_only"},
+    "journal":{"id":"journal","name":"Personal journal","rarity":"Rare","grams":270,"description":"Recovered paper or personal record. Trade only; no mission action.","category":"documents","trade_value":28,"stack_limit":2,"behavior":"trade_only"},
+    "work_gloves":{"id":"work_gloves","name":"Work gloves","rarity":"Common","grams":160,"description":"Recovered field clothing or equipment. Trade only; not equippable.","category":"clothing","trade_value":12,"stack_limit":3,"behavior":"trade_only"},
+    "scarf":{"id":"scarf","name":"Wool scarf","rarity":"Common","grams":180,"description":"Recovered field clothing or equipment. Trade only; not equippable.","category":"clothing","trade_value":10,"stack_limit":3,"behavior":"trade_only"},
+    "jacket":{"id":"jacket","name":"Work jacket","rarity":"Uncommon","grams":850,"description":"Recovered field clothing or equipment. Trade only; not equippable.","category":"clothing","trade_value":27,"stack_limit":1,"behavior":"trade_only"},
+    "boots":{"id":"boots","name":"Work boots","rarity":"Uncommon","grams":1500,"description":"Recovered field clothing or equipment. Trade only; not equippable.","category":"clothing","trade_value":35,"stack_limit":1,"behavior":"trade_only"},
+    "protective_eyewear":{"id":"protective_eyewear","name":"Protective eyewear","rarity":"Uncommon","grams":65,"description":"Recovered field clothing or equipment. Trade only; not equippable.","category":"clothing","trade_value":17,"stack_limit":2,"behavior":"trade_only"},
+    "spare_backpack":{"id":"spare_backpack","name":"Spare backpack","rarity":"Rare","grams":760,"description":"Recovered field clothing or equipment. Trade only; not equippable.","category":"clothing","trade_value":48,"stack_limit":1,"behavior":"trade_only"},
+    "raincoat":{"id":"raincoat","name":"Raincoat","rarity":"Uncommon","grams":520,"description":"Recovered field clothing or equipment. Trade only; not equippable.","category":"clothing","trade_value":22,"stack_limit":1,"behavior":"trade_only"},
+    "wool_socks":{"id":"wool_socks","name":"Wool socks","rarity":"Common","grams":95,"description":"Recovered field clothing or equipment. Trade only; not equippable.","category":"clothing","trade_value":7,"stack_limit":4,"behavior":"trade_only"},
+    "survey_meter":{"id":"survey_meter","name":"Survey meter","rarity":"Very Rare","grams":610,"description":"Unusual recoverable stock with high trade value; no use action yet.","category":"rare","trade_value":140,"stack_limit":1,"behavior":"trade_only"},
+    "sealed_trauma_pack":{"id":"sealed_trauma_pack","name":"Sealed trauma pack","rarity":"Very Rare","grams":850,"description":"Unusual recoverable stock with high trade value; no use action yet.","category":"rare","trade_value":125,"stack_limit":1,"behavior":"trade_only"},
+    "industrial_sensor":{"id":"industrial_sensor","name":"Industrial sensor","rarity":"Very Rare","grams":280,"description":"Unusual recoverable stock with high trade value; no use action yet.","category":"rare","trade_value":92,"stack_limit":1,"behavior":"trade_only"},
+    "precision_caliper":{"id":"precision_caliper","name":"Precision caliper","rarity":"Rare","grams":220,"description":"Unusual recoverable stock with high trade value; no use action yet.","category":"rare","trade_value":78,"stack_limit":1,"behavior":"trade_only"},
+    "handheld_receiver":{"id":"handheld_receiver","name":"Handheld receiver","rarity":"Exceptional","grams":340,"description":"Unusual recoverable stock with high trade value; no use action yet.","category":"rare","trade_value":180,"stack_limit":1,"behavior":"trade_only"},
+    "emergency_beacon":{"id":"emergency_beacon","name":"Emergency beacon","rarity":"Exceptional","grams":420,"description":"Unusual recoverable stock with high trade value; no use action yet.","category":"rare","trade_value":165,"stack_limit":1,"behavior":"trade_only"},
+    "sealed_power_cell":{"id":"sealed_power_cell","name":"Sealed power cell","rarity":"Very Rare","grams":600,"description":"Unusual recoverable stock with high trade value; no use action yet.","category":"rare","trade_value":120,"stack_limit":1,"behavior":"trade_only"},
+    "optical_lens":{"id":"optical_lens","name":"Precision optical lens","rarity":"Very Rare","grams":190,"description":"Unusual recoverable stock with high trade value; no use action yet.","category":"rare","trade_value":105,"stack_limit":1,"behavior":"trade_only"},
+    "calibration_module":{"id":"calibration_module","name":"Calibration module","rarity":"Exceptional","grams":320,"description":"Unusual recoverable stock with high trade value; no use action yet.","category":"rare","trade_value":155,"stack_limit":1,"behavior":"trade_only"},
+    "archival_microfilm":{"id":"archival_microfilm","name":"Archival microfilm","rarity":"Very Rare","grams":65,"description":"Unusual recoverable stock with high trade value; no use action yet.","category":"rare","trade_value":95,"stack_limit":1,"behavior":"trade_only"},
+    "collector_medallion":{"id":"collector_medallion","name":"Collector medallion","rarity":"Exceptional","grams":90,"description":"Unusual recoverable stock with high trade value; no use action yet.","category":"rare","trade_value":185,"stack_limit":1,"behavior":"trade_only"}
+}
+const SOURCES := {
+    "store_counter":{"food_tin":3,"water":2},
+    "store_stock":{"food_tin":2,"bandage":3},
+    "depot_stock":{"seed_sack":2,"spare_parts":1},
+    "workshop_tools":{"tool_kit":1,"spare_parts":2},
+    "equipment_stock":{"wire_coil":2,"bandage":1},
+    "utility_records":{"service_records":1}
+}
+# Physical legacy stock retains its existing visual models and onboarding supply.
+# Additional contextual stock is shown in the searchable inventory panel.
+const SOURCE_KINDS := {
+    "store_counter":"general_supply",
+    "store_stock":"general_supply",
+    "depot_stock":"outdoor_storage",
+    "workshop_tools":"toolbox",
+    "equipment_stock":"utility_cabinet"
+}
+const LEGACY_IDS := ["food_tin","water","bandage","tool_kit","spare_parts","seed_sack","wire_coil","service_records"]
+enum Phase { READY, ACTIVE, EXTRACTED, ABANDONED }
+var phase := Phase.READY
+var pack: Dictionary = {}
+var remaining: Dictionary = {}
+var searched: Dictionary = {}
+var recovered: Dictionary = {}
+var recovered_grams := 0
+var run_number := 0
+var last_message := ""
+
+func begin(stock_seed: int=0) -> bool:
+    if phase==Phase.ACTIVE:
+        return false
+    pack.clear()
+    remaining = SOURCES.duplicate(true)
+    if stock_seed!=0:
+        _vary_stock(stock_seed)
+    searched.clear()
+    recovered.clear()
+    recovered_grams = 0
+    run_number += 1
+    phase = Phase.ACTIVE
+    last_message = "Expedition started. Recover the sealed service records."
+    return true
+
+func begin_live(expedition_seed: int, first_run: bool = false) -> bool:
+    # begin rejects an active run before either the stock or pack is changed.
+    if not begin(0 if first_run else expedition_seed):
+        return false
+    for source in SOURCE_KINDS:
+        var extra := LOOT.generate(expedition_seed,str(source),str(SOURCE_KINDS[source]),ITEMS,LEGACY_IDS)
+        var stock: Dictionary = remaining[source]
+        for id in extra:
+            stock[id] = int(extra[id])
+    for source in SITES.RESIDENTIAL_KINDS:
+        remaining[source] = LOOT.generate(expedition_seed,str(source),str(SITES.RESIDENTIAL_KINDS[source]),ITEMS)
+    for source in SITES.SHED_KINDS:
+        remaining[source] = LOOT.generate(expedition_seed,str(source),str(SITES.SHED_KINDS[source]),ITEMS)
+    return true
+
+func weight_g() -> int:
+    var total := 0
+    for id in pack:
+        total += int(ITEMS[id]["grams"])*int(pack[id])
+    return total
+
+func objective_carried() -> bool:
+    return int(pack.get(OBJECTIVE,0))==1
+
+func inspect(source: String) -> bool:
+    if phase!=Phase.ACTIVE or not remaining.has(source):
+        return false
+    searched[source] = true
+    return true
+
+func take(source: String,id: String) -> bool:
+    if phase!=Phase.ACTIVE or not searched.has(source) or not remaining.has(source) or not ITEMS.has(id):
+        last_message = "Search a container first."
+        return false
+    var stock: Dictionary = remaining[source]
+    if int(stock.get(id,0))<=0:
+        last_message = "Nothing remains of that item."
+        return false
+    var grams := int(ITEMS[id]["grams"])
+    if weight_g()+grams>CAPACITY_G:
+        last_message = "Pack full. Discard optional supplies to make room."
+        return false
+    stock[id] = int(stock[id])-1
+    if int(stock[id])==0:
+        stock.erase(id)
+    pack[id] = int(pack.get(id,0))+1
+    last_message = "Packed: "+str(ITEMS[id]["name"])
+    return true
+
+func discard(id: String) -> bool:
+    if phase!=Phase.ACTIVE or id==OBJECTIVE or int(pack.get(id,0))<=0:
+        last_message = "Required records cannot be discarded." if id==OBJECTIVE else "Item unavailable."
+        return false
+    pack[id] = int(pack[id])-1
+    if int(pack[id])==0:
+        pack.erase(id)
+    # Discard destroys this unit; it is never returned to its source.
+    last_message = "Discarded: "+str(ITEMS[id]["name"])
+    return true
+
+func consume(id: String) -> bool:
+    if phase!=Phase.ACTIVE or not (id in ["food_tin","water","bandage"]) or int(pack.get(id,0))<=0:
+        return false
+    pack[id] = int(pack[id])-1
+    if int(pack[id])==0:
+        pack.erase(id)
+    last_message = "Used: "+str(ITEMS[id]["name"])
+    return true
+
+func extract() -> bool:
+    if phase!=Phase.ACTIVE or not objective_carried():
+        last_message = "Recover the sealed service records before extracting."
+        return false
+    recovered = pack.duplicate(true)
+    recovered_grams = weight_g()
+    pack.clear()
+    phase = Phase.EXTRACTED
+    last_message = "Extraction successful. Recovery report available."
+    return true
+
+func abandon() -> bool:
+    if phase!=Phase.ACTIVE:
+        return false
+    pack.clear()
+    remaining.clear()
+    searched.clear()
+    recovered.clear()
+    recovered_grams = 0
+    phase = Phase.ABANDONED
+    last_message = "Expedition abandoned. Carried supplies lost."
+    return true
+
+func _vary_stock(seed_value: int) -> void:
+    # Vary only quantities already represented by physical models. Every
+    # source retains its item types and at least one unit of each.
+    # The required objective is never randomized or removed.
+    var random := RandomNumberGenerator.new()
+    random.seed = seed_value
+    for source in remaining:
+        var items: Dictionary = remaining[source]
+        for id in items:
+            var count := int(items[id])
+            if id!=OBJECTIVE and count>1 and random.randf()<0.45:
+                items[id] = count-1

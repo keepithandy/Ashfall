@@ -1,0 +1,219 @@
+extends Node3D
+## Recorded ambience and distance-based footsteps. Missing optional files remain silent.
+signal field_noise(at: Vector3, radius: float)
+const THREAT_BRAIN = preload("res://scripts/levels/crossroads_threat_brain.gd")
+const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
+const PREFIX := "res://assets/audio/recordings/"
+const NIGHT_AUDIO = preload("res://scripts/levels/crossroads_night_audio.gd")
+var land = PROFILE.new()
+var player: CharacterBody3D
+var houses: Node
+var forest: AudioStreamPlayer
+var wind: AudioStreamPlayer
+var room: AudioStreamPlayer
+var foot: AudioStreamPlayer3D
+var step_sets: Dictionary = {}
+var rng := RandomNumberGenerator.new()
+var last_position := Vector3.ZERO
+var travel := 0.0
+var current_surface := "soil"
+var inside := false
+var loaded_clips := 0
+var next_foot := 0
+var last_step_by_group: Dictionary = {}
+var played_steps := 0
+var indoor_transitions := 0
+var woodland_emitters: Array[AudioStreamPlayer3D] = []
+var night_audio: NIGHT_AUDIO
+
+func _ready() -> void:
+    player = get_node("../Player") as CharacterBody3D
+    houses = get_node("../Houses")
+    rng.seed = 120112
+    forest = _bed("forest.ogg")
+    wind = _bed("wind.ogg")
+    room = _bed("indoor.ogg")
+    _woodland_audio()
+    night_audio = NIGHT_AUDIO.new()
+    night_audio.name = "NightWorldSounds"
+    add_child(night_audio)
+    night_audio.install(houses)
+    foot = AudioStreamPlayer3D.new()
+    foot.name = "PlayerFootsteps"
+    foot.unit_size = 1.5
+    foot.max_distance = 12.0
+    foot.position = Vector3(0,-0.65,0)
+    player.get_node("Head").add_child(foot)
+    step_sets["soil_L"] = _steps(["SandL1.ogg","SandL2.ogg"])
+    step_sets["soil_R"] = _steps(["SandR1.ogg","SandR2.ogg"])
+    step_sets["stone_L"] = _steps(["StoneL1.ogg","StoneL2.ogg"])
+    step_sets["stone_R"] = _steps(["StoneR1.ogg","StoneR2.ogg"])
+    last_position = player.global_position
+
+func _clip(file: String, loop: bool) -> AudioStreamOggVorbis:
+    var path := PREFIX + file
+    if not ResourceLoader.exists(path):
+        return null
+    var stream := ResourceLoader.load(path) as AudioStreamOggVorbis
+    if stream == null:
+        push_error("Invalid audio stream: "+file)
+        return null
+    stream = stream.duplicate() as AudioStreamOggVorbis
+    stream.loop = loop
+    loaded_clips += 1
+    return stream
+
+func _bed(file: String) -> AudioStreamPlayer:
+    var bed := AudioStreamPlayer.new()
+    bed.name = file.get_basename()
+    bed.stream = _clip(file,true)
+    bed.volume_db = -55.0
+    add_child(bed)
+    if bed.stream != null:
+        bed.play()
+    return bed
+
+func _steps(files: Array) -> Array:
+    var result: Array = []
+    for file in files:
+        var stream := _clip(str(file),false)
+        if stream != null:
+            result.append(stream)
+    return result
+
+func _location(p: Vector3) -> void:
+    var was_inside := inside
+    inside = false
+    for site in PROFILE.HOMES:
+        var home := houses.get_node_or_null(str(site["name"])) as Node3D
+        if home == null:
+            continue
+        var local := home.to_local(p)
+        var size: Vector2 = land.house_dimensions(str(site["kind"]))
+        var floor_y: float = float(home.get_meta("interior_floor_y",0.01 if str(site["kind"]) in ["blue_sill","lane_brick"] else 0.16))
+        if absf(local.x)<size.x*0.5-0.23 and absf(local.z)<size.y*0.5-0.23 and local.y>=floor_y-0.20 and local.y<3.0:
+            inside = true
+            break
+    if not inside:
+        var destinations := get_node_or_null("../VillageDestinations")
+        if destinations != null:
+            for item in destinations.get_children():
+                var building := item as Node3D
+                if building == null or not building.has_meta("interior_size"):
+                    continue
+                var building_size: Vector2 = building.get_meta("interior_size")
+                var point := building.to_local(p)
+                if absf(point.x)<building_size.x*0.5-0.23 and absf(point.z)<building_size.y*0.5-0.23 and point.y>=-0.15 and point.y<3.2:
+                    inside = true
+                    break
+    if not inside:
+        var sheds := get_node_or_null("../EverydayWorld")
+        if sheds!=null:
+            for child in sheds.get_children():
+                var building := child as Node3D
+                if building==null or not building.has_meta("interior_size"):
+                    continue
+                var point := building.to_local(p)
+                var size: Vector2 = building.get_meta("interior_size")
+                if absf(point.x)<size.x*0.5-0.15 and absf(point.z)<size.y*0.5-0.15 and point.y>=-0.12 and point.y<2.1:
+                    inside = true
+                    break
+    if not inside:
+        var safehouse := get_node_or_null("../FieldExpedition/ExpeditionProps/SouthRoadSafehouse") as Node3D
+        if safehouse!=null:
+            var local := safehouse.to_local(p)
+            var size: Vector2 = safehouse.get_meta("interior_size")
+            inside = absf(local.x)<size.x*0.5-0.15 and absf(local.z)<size.y*0.5-0.15 and local.y>=-0.12 and local.y<2.5
+    if inside != was_inside:
+        indoor_transitions += 1
+    var on_road: bool = land.distance_to_line(Vector2(p.x,p.z),PROFILE.MAIN_ROAD)<PROFILE.MAIN_WIDTH*0.5
+    # Stone remains a documented stand-in until licensed wood recordings arrive.
+    current_surface = "stone" if inside or on_road else "soil"
+
+func _physics_process(delta: float) -> void:
+    if player == null:
+        return
+    var p := player.global_position
+    _location(p)
+    night_audio.advance(delta,p,inside)
+    var woodland := smoothstep(15.0,95.0,absf(p.x))
+    forest.volume_db = move_toward(forest.volume_db,-47.0 if inside else lerpf(-30.0,-19.0,woodland),delta*18.0)
+    wind.volume_db = move_toward(wind.volume_db,-43.0 if inside else lerpf(-21.0,-28.0,woodland),delta*18.0)
+    room.volume_db = move_toward(room.volume_db,-31.0 if inside else -55.0,delta*18.0)
+    for voice in woodland_emitters:
+        var near := p.distance_to(voice.global_position)<42.0
+        if near and voice.stream!=null and not voice.playing:
+            voice.play()
+        voice.volume_db = move_toward(voice.volume_db,-35.0 if near and not inside else -60.0,delta*10.0)
+        if not near and voice.volume_db<=-59.0 and voice.playing:
+            voice.stop()
+    var distance := Vector2(p.x-last_position.x,p.z-last_position.z).length()
+    var vertical := absf(p.y-last_position.y)
+    last_position = p
+    if distance > 2.0 or vertical > 1.0:
+        travel = 0.0
+        foot.stop()
+        next_foot = 0
+        return
+    if not player.is_on_floor() or distance < 0.002:
+        return
+    travel += distance
+    var crouched: bool = player.get("crouched")
+    var sprinting: bool = player.get("sprinting")
+    var stride := 0.64 if crouched else (1.22 if sprinting else 0.91)
+    if travel < stride:
+        return
+    travel = fmod(travel,stride)
+    # Gameplay hearing is independent of optional audio installation.
+    field_noise.emit(p,THREAT_BRAIN.hearing_radius(crouched,sprinting,inside))
+    var group := current_surface+("_L" if next_foot==0 else "_R")
+    var clips: Array = step_sets.get(group,[])
+    if clips.is_empty():
+        group = current_surface+("_R" if next_foot==0 else "_L")
+        clips = step_sets.get(group,[])
+    if clips.is_empty():
+        return
+    var index := rng.randi_range(0,clips.size()-1)
+    if index==int(last_step_by_group.get(group,-1)) and clips.size()>1:
+        index=(index+1)%clips.size()
+    last_step_by_group[group]=index
+    next_foot=1-next_foot
+    foot.stream=clips[index]
+    foot.pitch_scale=rng.randf_range(0.94,1.06)
+    foot.volume_db=(-15.0 if crouched else (-4.0 if sprinting else -8.0))+rng.randf_range(-2.0,0.0)
+    foot.play()
+    played_steps += 1
+
+func _woodland_audio() -> void:
+    # Reuse the licensed optional forest ambience, not a new bird recording.
+    # Local low-level emitters give direction to the existing outdoor bed.
+    for at in [Vector2(-46,135),Vector2(45,56),Vector2(-48,-58),Vector2(44,-151)]:
+        var voice := AudioStreamPlayer3D.new()
+        voice.name = "WoodlandAmbience"
+        voice.stream = forest.stream
+        voice.position = Vector3(at.x,land.surface_height_at(at.x,at.y)+2.2,at.y)
+        voice.unit_size = 9.0
+        voice.max_distance = 48.0
+        voice.volume_db = -60.0
+        add_child(voice)
+        woodland_emitters.append(voice)
+
+func shutdown_audio() -> void:
+    # Stop actual Ogg playbacks and drop stream references before tree teardown.
+    # Called explicitly by quit/acceptance while audio server is still alive.
+    set_physics_process(false)
+    for bed in [forest,wind,room]:
+        if is_instance_valid(bed):
+            bed.stop()
+            bed.stream = null
+    if is_instance_valid(foot):
+        foot.stop()
+        foot.stream = null
+    for voice in woodland_emitters:
+        if is_instance_valid(voice):
+            voice.stop()
+            voice.stream = null
+    if is_instance_valid(night_audio):
+        night_audio.shutdown()
+    step_sets.clear()
+    last_step_by_group.clear()

@@ -19,6 +19,23 @@ const SOUTH_STOP_OFFSET := 10.8
 const WESTERN_RISE_CENTER := Vector2(-70.0,-44.0)
 const WESTERN_RISE_EXTENT := Vector2(16.0,26.0)
 const WESTERN_RISE_HEIGHT := 3.2
+# Broad, overlapping countryside landforms. Coordinates are metres;
+# each Vector4 stores center X/Z and horizontal radii. Heights are
+# deliberately modest relative to the footprint (rolling farmland).
+const BACKGROUND_HILLS := [
+    [Vector4(-276,-120,94,122),9.0],
+    [Vector4(-403,54,145,155),16.0],
+    [Vector4(-539,-222,166,186),23.0],
+    [Vector4(-350,302,145,141),14.0],
+    [Vector4(-191,-407,142,156),13.0],
+    [Vector4(176,-405,139,156),14.0],
+    [Vector4(385,-490,184,168),22.0],
+    [Vector4(294,-82,106,141),11.0],
+    [Vector4(430,94,166,155),19.0],
+    [Vector4(537,316,152,190),24.0],
+    [Vector4(203,382,148,138),12.0],
+    [Vector4(-216,483,165,175),20.0]
+]
 
 const HOMES := [
     {"name": "SouthWhiteYard", "x": -31.0, "z": 143.0, "kind": "white", "side": -1, "yaw": 1.57, "garden": "chicken-yard", "front_x": -16.80},
@@ -284,6 +301,30 @@ func height_at(x: float, z: float) -> float:
             base = lerpf(base, site_floor_height(site), influence)
     return base
 
+func background_relief(x: float,z: float) -> float:
+    # Only the outer countryside receives additional relief. Smooth
+    # blending keeps both shared mesh borders and distant road grades.
+    var outside := maxf(maxf(absf(x)-WIDTH*0.5,0.0),maxf(absf(z)-DEPTH*0.5,0.0))
+    if outside<=0.0:
+        return 0.0
+    var distance_to_road := absf(x-main_road_x(z))
+    var mask := _smooth(0.0,65.0,outside)*_smooth(22.0,105.0,distance_to_road)
+    if mask<=0.0:
+        return 0.0
+    var rise := 0.0
+    for hill in BACKGROUND_HILLS:
+        var shape: Vector4 = hill[0]
+        var u := (x-shape.x)/shape.z
+        var v := (z-shape.y)/shape.w
+        var radius_squared := u*u+v*v
+        if radius_squared>=1.0:
+            continue
+        # Squared compact falloff yields a continuous slope at the edge.
+        var falloff := 1.0-radius_squared
+        rise += float(hill[1])*falloff*falloff
+    return rise*mask
+
+
 func outer_height_at(x: float, z: float) -> float:
     # Distant open farmland connects exactly to the walkable village rim,
     # without a cliff or black void. Physical outer-country mesh uses this
@@ -303,7 +344,7 @@ func outer_height_at(x: float, z: float) -> float:
     var west_rise := 4.8 * exp(-0.000015 * ((x + 525.0) * (x + 525.0) + (z + 130.0) * (z + 130.0)))
     var east_rise := 5.3 * exp(-0.000014 * ((x - 545.0) * (x - 545.0) + (z - 180.0) * (z - 180.0)))
     var northern_rise := 3.3 * exp(-0.000014 * ((x + 220.0) * (x + 220.0) + (z + 640.0) * (z + 640.0)))
-    return height_at(rim_x, rim_z) + fade * (country_roll + farmland_rise + west_rise + east_rise + northern_rise)
+    return height_at(rim_x, rim_z) + fade * (country_roll + farmland_rise + west_rise + east_rise + northern_rise) + background_relief(x,z)
 
 
 func surface_height_at(x: float, z: float) -> float:

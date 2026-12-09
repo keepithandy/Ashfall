@@ -15,6 +15,9 @@ var fields: int = 0
 var distant_trees: int = 0
 var mountain_woodland_trees := 0
 var mountain_scrub := 0
+var woodland_infill_trees := 0
+var woodland_infill_batches := 0
+var woodland_coverage_cells := 0
 
 
 func _ready() -> void:
@@ -36,6 +39,7 @@ func rebuild() -> void:
     _field(root, "EasternFields")
     _tree_belt(root)
     _woodland_patches(root)
+    _woodland_infill(root)
 
 
 func _field(parent: Node3D, label: String) -> void:
@@ -303,3 +307,124 @@ func _woodland_patches(parent: Node3D) -> void:
     woodland.set_meta("trees",mountain_woodland_trees)
     woodland.set_meta("understory",mountain_scrub)
     print("CROSSROADS_MOUNTAIN_REALISM: additional_trees=",mountain_woodland_trees," understory=",mountain_scrub)
+
+
+# Spatial buckets avoid quadratic placement checks across the whole country.
+func _forest_reserve(buckets: Dictionary,at: Vector2,spacing: float=7.0) -> bool:
+    var cell := Vector2i(floori(at.x/10.0),floori(at.y/10.0))
+    if spacing>0.0:
+        for dz in range(-1,2):
+            for dx in range(-1,2):
+                for other in buckets.get(cell+Vector2i(dx,dz),[]):
+                    if at.distance_squared_to(other)<spacing*spacing:
+                        return false
+    if not buckets.has(cell):
+        buckets[cell] = []
+    buckets[cell].append(at)
+    return true
+
+func _forest_stamp(mask: Image,at: Vector2,radius: float) -> void:
+    var center := (at+Vector2(700,750))*0.25
+    var extent := radius*0.25
+    for row in range(maxi(0,floori(center.y-extent)),mini(mask.get_height(),ceili(center.y+extent))):
+        for col in range(maxi(0,floori(center.x-extent)),mini(mask.get_width(),ceili(center.x+extent))):
+            var offset := (Vector2(col+0.5,row+0.5)-center)/extent
+            var amount := 1.0-smoothstep(0.30,1.0,offset.length())
+            if amount>mask.get_pixel(col,row).r:
+                mask.set_pixel(col,row,Color(amount,0,0))
+
+func _woodland_infill(parent: Node3D) -> void:
+    var root := Node3D.new()
+    root.name = "WoodlandInfill"
+    parent.add_child(root)
+    var mask := Image.create_empty(350,375,false,Image.FORMAT_R8)
+    var occupied: Dictionary = {}
+    # Include both previously accepted layers in the ground mask and spacing.
+    for child in parent.get_node("FarTreeLine").get_children():
+        var tree := child as Node3D
+        if tree!=null:
+            var at := Vector2(tree.position.x,tree.position.z)
+            _forest_reserve(occupied,at,0.0)
+            _forest_stamp(mask,at,6.0)
+    for group in parent.get_node("MountainWoodland").get_children():
+        for child in group.get_children():
+            var batch := child as MultiMeshInstance3D
+            if batch==null or str(batch.name) not in ["Pines","Broadleaf"]:
+                continue
+            for i in range(batch.multimesh.instance_count):
+                var at3 := batch.multimesh.get_instance_transform(i).origin
+                var at := Vector2(at3.x,at3.z)
+                _forest_reserve(occupied,at,0.0)
+                _forest_stamp(mask,at,6.0)
+    var rng := RandomNumberGenerator.new()
+    rng.seed = 561093
+    var habitat := FastNoiseLite.new()
+    habitat.seed = 91271
+    habitat.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+    habitat.frequency = 0.012
+    habitat.fractal_octaves = 3
+    var cells: Dictionary = {}
+    woodland_infill_trees = 0
+    woodland_infill_batches = 0
+    # Jittered samples form continuous stands with broad, noisy clearings.
+    # Cap each quadrant independently to preserve coverage around the valley.
+    for quadrant in range(4):
+        var count := 0
+        var sx := -1.0 if quadrant%2==0 else 1.0
+        var sz := -1.0 if quadrant<2 else 1.0
+        var candidates: Array[Vector2] = []
+        for row in range(1,62):
+            for col in range(1,57):
+                var at := Vector2(sx*(float(col)*12.0+rng.randf_range(-4.5,4.5)),sz*(float(row)*12.0+rng.randf_range(-4.5,4.5)))
+                if absf(at.x)<184.0 and absf(at.y)<214.0:
+                    continue
+                if absf(at.x)>675.0 or absf(at.y)>720.0 or absf(at.x-land.main_road_x(at.y))<40.0:
+                    continue
+                var relief := land.background_relief(at.x,at.y)
+                if relief<8.0:
+                    continue
+                var density := habitat.get_noise_2d(at.x,at.y)+clampf(relief/74.0,0.0,1.0)*0.22
+                if density<0.035:
+                    continue
+                candidates.append(at)
+        # Shuffle using the local RNG, not global random state.
+        for i in range(candidates.size()-1,0,-1):
+            var j := rng.randi_range(0,i)
+            var temp := candidates[i]
+            candidates[i] = candidates[j]
+            candidates[j] = temp
+        for at in candidates:
+            if count>=480:
+                break
+            if not _mountain_plant_clear(at,4.0) or not _forest_reserve(occupied,at):
+                continue
+            var height := rng.randf_range(0.85,1.55)
+            var width := rng.randf_range(0.74,1.38)
+            var kind := "pine" if habitat.get_noise_2d(at.x+211.0,at.y-102.0)>-0.18 else "broadleaf"
+            var variant := rng.randi_range(0,1)
+            var key := "%s|%d|%d|%d" % [kind,variant,floori(at.x/64.0),floori(at.y/64.0)]
+            if not cells.has(key):
+                var poses: Array[Transform3D] = []
+                cells[key] = poses
+            var poses: Array[Transform3D] = cells[key]
+            poses.append(_mountain_plant_pose(at,rng,width,height))
+            _forest_stamp(mask,at,6.5*width)
+            count += 1
+            woodland_infill_trees += 1
+    for key in cells:
+        var parts := str(key).split("|")
+        var kind := parts[0]
+        var variant := int(parts[1])
+        var poses: Array[Transform3D] = cells[key]
+        var label := str(key).replace("|","_")
+        _mountain_batch(root,label+"_Near",LIVING_TREES.crown(kind,true,true,variant),poses,115.0)
+        _mountain_batch(root,label+"_Distance",LIVING_TREES.woodland_crown(kind,variant),poses,690.0)
+        var far := root.get_node(label+"_Distance") as MultiMeshInstance3D
+        far.visibility_range_begin = 115.0
+        woodland_infill_batches += 2
+    woodland_coverage_cells = occupied.size()
+    root.set_meta("trees",woodland_infill_trees)
+    root.set_meta("batches",woodland_infill_batches)
+    root.set_meta("occupied_cells",woodland_coverage_cells)
+    EARTH_SURFACE.set_shader_parameter("country_woodland_mask",ImageTexture.create_from_image(mask))
+    print("CROSSROADS_WOODLAND_UPDATE: infill=",woodland_infill_trees," batches=",woodland_infill_batches," occupied_cells=",woodland_coverage_cells)

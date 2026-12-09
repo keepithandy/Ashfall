@@ -8,15 +8,24 @@ uniform sampler2D grass_roughness : filter_linear_mipmap, repeat_enable;
 uniform sampler2D grass_ao : filter_linear_mipmap, repeat_enable;
 uniform sampler2D woodland_mask : hint_default_black, filter_linear, repeat_disable;
 uniform vec4 woodland_map_rect = vec4(-180.0, -210.0, 360.0, 420.0);
+uniform sampler2D country_woodland_mask : hint_default_black, filter_linear, repeat_disable;
+uniform sampler2D forest_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D forest_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D forest_roughness : filter_linear_mipmap, repeat_enable;
+uniform sampler2D stone_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D stone_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D stone_roughness : filter_linear_mipmap, repeat_enable;
 
 uniform vec3 shade_green : source_color = vec3(0.105, 0.223, 0.118);
 uniform vec3 meadow_green : source_color = vec3(0.186, 0.322, 0.169);
 uniform vec3 moss_green : source_color = vec3(0.279, 0.373, 0.187);
 
 varying vec2 ground_position;
+varying vec3 ground_world_normal;
 
 void vertex() {
     ground_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
+    ground_world_normal = normalize(MODEL_NORMAL_MATRIX * NORMAL);
 }
 
 float ground_hash(vec2 p) {
@@ -49,13 +58,30 @@ void fragment() {
     vec3 palette = mix(shade_green, meadow_green, green_patch);
     palette = mix(palette, moss_green, smoothstep(0.59, 0.93, large_patch) * 0.78);
     vec2 woodland_uv = (ground_position - woodland_map_rect.xy) / woodland_map_rect.zw;
-    float canopy = texture(woodland_mask, woodland_uv).r;
-    palette = mix(palette, shade_green, canopy * 0.54);
-
-    // Take blade detail from the photograph and keep every patch in the green palette.
-    ALBEDO = palette * mix(0.72, 1.18, smoothstep(0.035, 0.56, detail));
-    NORMAL_MAP = mix(texture(grass_normal, uv).rgb, texture(grass_normal, offset_uv).rgb, blend);
-    NORMAL_MAP_DEPTH = 0.48;
-    ROUGHNESS = clamp(texture(grass_roughness, uv).r, 0.74, 1.0);
-    AO = mix(1.0, texture(grass_ao, uv).r, 0.37);
+    float in_village = step(0.0,woodland_uv.x)*step(woodland_uv.x,1.0)*step(0.0,woodland_uv.y)*step(woodland_uv.y,1.0);
+    vec2 country_uv = (ground_position+vec2(700.0,750.0))/vec2(1400.0,1500.0);
+    float outside = max(abs(ground_position.x)-180.0,abs(ground_position.y)-210.0);
+    float country_weight = smoothstep(0.0,18.0,outside);
+    float canopy = max(texture(woodland_mask,woodland_uv).r*in_village,texture(country_woodland_mask,country_uv).r*country_weight);
+    // Leaf litter and bare soil follow planted crowns, not an arbitrary
+    // repeating pattern. Feather to green at forest edges.
+    float litter = smoothstep(0.12,0.76,canopy*(0.72+0.28*small_patch));
+    float slope = 1.0-clamp(normalize(ground_world_normal).y,0.0,1.0);
+    float slope_patch = ground_noise(ground_position*0.081+vec2(14.2,-9.3));
+    float rock = smoothstep(0.035,0.16,slope)*smoothstep(0.38,0.82,slope_patch)*country_weight*(1.0-litter*0.65);
+    // Keep the central road corridor clear of exposed rock even in the distance.
+    rock *= smoothstep(22.0,45.0,abs(ground_position.x));
+    float soil = smoothstep(0.54,0.86,large_patch)*smoothstep(0.015,0.085,slope)*country_weight*(1.0-rock)*0.48;
+    float forest_mix = max(litter,soil);
+    vec2 forest_uv = ground_position*0.72;
+    vec2 rock_uv = ground_position*0.86;
+    vec3 grass = palette * mix(0.72,1.18,smoothstep(0.035,0.56,detail));
+    vec3 forest = texture(forest_albedo,forest_uv).rgb*vec3(0.56,0.54,0.49);
+    vec3 stone = texture(stone_albedo,rock_uv).rgb*vec3(0.62,0.61,0.57);
+    ALBEDO = mix(mix(grass,forest,forest_mix),stone,rock);
+    vec3 grass_n = mix(texture(grass_normal,uv).rgb,texture(grass_normal,offset_uv).rgb,blend);
+    NORMAL_MAP = mix(mix(grass_n,texture(forest_normal,forest_uv).rgb,forest_mix),texture(stone_normal,rock_uv).rgb,rock);
+    NORMAL_MAP_DEPTH = mix(0.48,0.62,max(forest_mix,rock));
+    ROUGHNESS = mix(mix(clamp(texture(grass_roughness,uv).r,0.74,1.0),texture(forest_roughness,forest_uv).r,forest_mix),texture(stone_roughness,rock_uv).r,rock);
+    AO = mix(1.0,texture(grass_ao,uv).r,0.37*(1.0-forest_mix));
 }

@@ -1,4 +1,4 @@
-[gd_resource type="ShaderMaterial" load_steps=6 format=3]
+[gd_resource type="ShaderMaterial" load_steps=12 format=3]
 
 [ext_resource type="Shader" path="res://assets/shaders/crossroads_living_earth.gdshader" id="1_shader"]
 [ext_resource type="Texture2D" path="res://assets/materials/production/leafy_grass/albedo.jpg" id="8_grass"]
@@ -6,9 +6,23 @@
 [ext_resource type="Texture2D" path="res://assets/materials/production/leafy_grass/roughness.jpg" id="10_grass_r"]
 [ext_resource type="Texture2D" path="res://assets/materials/production/leafy_grass/ao.jpg" id="11_grass_ao"]
 
+[ext_resource type="Texture2D" path="res://assets/materials/forest_ground_05/albedo.jpg" id="12_forest"]
+[ext_resource type="Texture2D" path="res://assets/materials/forest_ground_05/normal.jpg" id="13_forest_n"]
+[ext_resource type="Texture2D" path="res://assets/materials/forest_ground_05/roughness.jpg" id="14_forest_r"]
+[ext_resource type="Texture2D" path="res://assets/materials/routes/gravel_ground_01/albedo.jpg" id="15_stone"]
+[ext_resource type="Texture2D" path="res://assets/materials/routes/gravel_ground_01/normal.jpg" id="16_stone_n"]
+[ext_resource type="Texture2D" path="res://assets/materials/routes/gravel_ground_01/roughness.jpg" id="17_stone_r"]
+
 [resource]
 shader = ExtResource("1_shader")
 shader_parameter/grass_albedo = ExtResource("8_grass")
 shader_parameter/grass_normal = ExtResource("9_grass_n")
 shader_parameter/grass_roughness = ExtResource("10_grass_r")
 shader_parameter/grass_ao = ExtResource("11_grass_ao")
+
+shader_parameter/forest_albedo = ExtResource("12_forest")
+shader_parameter/forest_normal = ExtResource("13_forest_n")
+shader_parameter/forest_roughness = ExtResource("14_forest_r")
+shader_parameter/stone_albedo = ExtResource("15_stone")
+shader_parameter/stone_normal = ExtResource("16_stone_n")
+shader_parameter/stone_roughness = ExtResource("17_stone_r")

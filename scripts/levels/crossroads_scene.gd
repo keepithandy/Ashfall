@@ -44,6 +44,7 @@ var pedestrian_meshes := 0
 var sidewalk_joint_meshes := 0
 var crown_variants_used := 0
 var woodland_grass_placements := 0
+var village_edge_trees := 0
 var batches: Dictionary = {}
 
 func _ready() -> void:
@@ -356,6 +357,7 @@ func _build_nature() -> void:
         trees.add_child(tree)
         LIVING_TREES.ground_roots(tree,land)
         trees_placed += 1
+    _fill_village_woodland(trees,pine_crown,broadleaf_crown,pine_distance,broadleaf_distance)
     _woodland_floor(trees)
     for i in range(2100):
         var x := rng.randf_range(-132.0, 132.0)
@@ -406,6 +408,57 @@ func _build_nature() -> void:
             woodland_grass_placements += 1
             vegetation_placed += 1
     _create_batches()
+
+# Additional physical trees in the existing woodland belt, outside home
+# yards and back tracks. Separate seed preserves all previous placements.
+func _fill_village_woodland(trees: Node3D,pine: Mesh,broadleaf: Mesh,pine_far: Mesh,broadleaf_far: Mesh) -> void:
+    var random := RandomNumberGenerator.new()
+    random.seed = 867149
+    var occupied: Array[Vector2] = []
+    for child in trees.get_children():
+        occupied.append(Vector2(child.position.x,child.position.z))
+    for i in range(108):
+        var side := -1.0 if i%2==0 else 1.0
+        var x := side*random.randf_range(61.0,162.0)
+        var z := random.randf_range(-188.0,188.0)
+        if not _clear(x,z,5.5):
+            continue
+        var at := Vector2(x,z)
+        var near_existing := false
+        var overlap := false
+        for other in occupied:
+            var d := at.distance_squared_to(other)
+            if d<40.96:
+                overlap = true
+                break
+            if d<625.0:
+                near_existing = true
+        if overlap or not near_existing:
+            continue
+        var center := _ground(x,z)
+        if absf(_ground(x+2.0,z)-center)>0.8 or absf(_ground(x,z+2.0)-center)>0.8:
+            continue
+        var deciduous := i%3==0
+        var packed: PackedScene = BARE if deciduous else PINE
+        var tree := packed.instantiate() as Node3D
+        tree.name = "WoodlandInfill%03d" % i
+        tree.position = Vector3(x,center,z)
+        tree.rotation.y = random.randf_range(-PI,PI)
+        tree.scale = Vector3.ONE*random.randf_range(0.82,1.15)
+        LIVING_TREES.dress_tree(tree,broadleaf if deciduous else pine,broadleaf_far if deciduous else pine_far)
+        VEGETATION_STYLE.apply(tree)
+        trees.add_child(tree)
+        LIVING_TREES.ground_roots(tree,land)
+        occupied.append(at)
+        trees_placed += 1
+        village_edge_trees += 1
+        if deciduous:
+            living_broadleaf += 1
+        else:
+            living_pines += 1
+        if village_edge_trees>=44:
+            break
+    print("CROSSROADS_VILLAGE_WOODLAND: extra_trees=",village_edge_trees)
 
 func _woodland_floor(trees: Node3D) -> void:
     var span := Vector2(PROFILE.WIDTH,PROFILE.DEPTH)

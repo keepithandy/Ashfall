@@ -55,6 +55,27 @@ func _check() -> void:
                 ok = ok and absf(at.x-land.main_road_x(at.z))>35.0
                 actual += 1
     ok = ok and actual==trees+understory
+    var infill := country.get_node("Farmland/WoodlandInfill")
+    var infill_count := int(infill.get_meta("trees",0))
+    ok = ok and infill_count>=200 and infill_count<=1920
+    ok = ok and infill.find_children("*","CollisionObject3D",true,false).is_empty()
+    var infill_actual := 0
+    for child in infill.get_children():
+        var batch := child as MultiMeshInstance3D
+        if batch==null:
+            ok = false
+            continue
+        if str(batch.name).ends_with("_Distance"):
+            ok = ok and is_equal_approx(batch.visibility_range_begin,115.0)
+            continue
+        ok = ok and is_equal_approx(batch.visibility_range_end,115.0)
+        for i in range(batch.multimesh.instance_count):
+            var at := batch.multimesh.get_instance_transform(i).origin
+            ok = ok and absf(at.y-land.surface_height_at(at.x,at.z))<0.05
+            ok = ok and absf(at.x-land.main_road_x(at.z))>39.0
+            infill_actual += 1
+    ok = ok and infill_actual==infill_count
+    ok = ok and infill.get_child_count()==int(infill.get_meta("batches",0))
     print("CROSSROADS_BACKGROUND_RELIEF: ","PASS" if ok else "FAIL"," hill_collision_samples=",checked)
     country.queue_free()
     await process_frame

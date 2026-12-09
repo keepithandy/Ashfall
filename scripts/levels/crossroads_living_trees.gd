@@ -158,6 +158,49 @@ static func crown(kind: String,distant: bool=false,with_trunk: bool=false,varian
     crown_cache[cache_key] = mesh
     return mesh
 
+# Third distance tier: broad, irregular groups of leaves on real branches.
+# No repeated solid cones, billboard sprites or imported models.
+static func woodland_crown(kind: String,variant: int=0) -> ArrayMesh:
+    var key := "woodland:"+kind+":"+str(variant)
+    if crown_cache.has(key):
+        return crown_cache[key] as ArrayMesh
+    var st := SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    st.set_material(LEAVES)
+    var wood := SurfaceTool.new()
+    wood.begin(Mesh.PRIMITIVE_TRIANGLES)
+    wood.set_material(BARK)
+    var rng := RandomNumberGenerator.new()
+    rng.seed = 112719+variant*137+kind.hash()
+    var pine := kind=="pine"
+    var height := 8.1 if pine else 6.3
+    _branch(wood,Vector3.ZERO,Vector3(0.06,height,-0.03),0.19,0.026,true)
+    for layer in range(7):
+        var t := float(layer)/6.0
+        var y := lerpf(2.1,height-0.2,t)
+        var spread := lerpf(2.45,0.28,t) if pine else (0.8+1.42*sin(t*PI))
+        for limb in range(5):
+            var angle := float(limb)*TAU/5.0+float(layer)*1.07+rng.randf_range(-0.38,0.38)
+            var radial := Vector3(cos(angle),0,sin(angle))
+            var across := Vector3(-radial.z,0,radial.x)
+            var start := Vector3.UP*y
+            var end := start+radial*spread*rng.randf_range(0.75,1.15)+Vector3.UP*rng.randf_range(-0.15,0.35)
+            _branch(wood,start,end,0.042*(1.0-t*0.55),0.008,true)
+            for j in range(4):
+                var at := start.lerp(end,0.24+float(j)*0.23)
+                var tint := Color(0.13,0.20,0.115).lerp(Color(0.25,0.32,0.17),rng.randf())
+                var reach := minf(spread*0.7+0.14,0.92)*rng.randf_range(0.70,1.12)
+                for side in [-1.0,1.0]:
+                    var axis := (radial*0.63+across*float(side)*0.55+Vector3.UP*rng.randf_range(0.20,0.55)).normalized()
+                    _leaf(st,at,axis,axis.cross(Vector3.UP).normalized(),reach,reach*(0.64 if pine else 0.86),tint,true)
+                _leaf(st,at,(radial*0.45+Vector3.UP).normalized(),across,reach*0.82,reach*0.72,tint.darkened(0.10),true)
+    st.index()
+    wood.index()
+    var mesh := st.commit()
+    wood.commit(mesh)
+    crown_cache[key] = mesh
+    return mesh
+
 static func dress_tree(root: Node3D,mesh: Mesh,low_mesh: Mesh=null) -> void:
     for child in root.find_children("*","MeshInstance3D",true,false):
         var visual := child as MeshInstance3D

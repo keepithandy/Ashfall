@@ -282,6 +282,7 @@ func _label(root: Node3D,words: String,at: Vector3,pixel: float) -> void:
 func _shelf(root: Node3D,at: Vector3,wide: float) -> void:
     var rack := Node3D.new()
     rack.name = "StockShelf"
+    rack.set_meta("stock_shelf_width",wide)
     rack.position = at
     root.add_child(rack)
     for x in [-wide*0.5+0.035,wide*0.5-0.035]:
@@ -296,6 +297,7 @@ func _shelf(root: Node3D,at: Vector3,wide: float) -> void:
 func _crate(root: Node3D,at: Vector3,size: Vector3,solid: bool=false) -> void:
     var crate := Node3D.new()
     crate.name = "SlattedProduceCrate"
+    crate.set_meta("produce_crate_dimensions",size)
     crate.position = at
     root.add_child(crate)
     _box(crate,"CrateBase",Vector3(0,0.025,0),Vector3(size.x,0.05,size.z),timber,solid)

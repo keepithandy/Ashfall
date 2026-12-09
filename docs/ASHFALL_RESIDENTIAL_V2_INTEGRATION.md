@@ -38,3 +38,7 @@ The owner requested ordinary main-branch development without separate playtest p
 ## Bedroom production pass
 
 Shared bedroom finish now upgrades the eleven legacy residences and the default Worn White V2 cottage, using authored quilt folds and bound hems, existing photographic timber, and physical-looking rail and slat joinery. Legacy beds keep their original geometry names, material assignment, stock clearance and collision. V2 uses the existing solid frame as a collision proxy, hides its block visual, and adds a separate slatted frame and woven fabric materials. No new interactive targets or floor-plan changes. New tests assert finish presence and absence of added collision. Exact cloth intersection, appearance and runtime remain unverified; no Godot run performed.
+
+## Staged architectural joinery and commercial coverage correction
+
+Owner requested staging only while away from the PC. The next development branch upgrades the six V2 architectural door leaves with moving panel joinery and four interior window reveals; collision, hinge identifiers, room plans and lighting remain unchanged. Commercial shelf and crate fitouts now use explicit source metadata instead of runtime-generated sibling names, which can fail to identify repeated objects. Regression assertions require coverage of all six shelves and nineteen crates, plus all six doors and four window openings. No runtime test has been executed. This branch must not be merged without explicit owner authorization.

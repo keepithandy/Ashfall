@@ -1,5 +1,5 @@
 extends SceneTree
-# godot --headless --path . --script tests/smoke_residential_v2_active.gd
+# godot --headless --path . --script tests/smoke_residential_v2_preview.gd
 const LEVEL = preload("res://scenes/levels/crossroads.tscn")
 var failures: Array[String] = []
 
@@ -41,6 +41,12 @@ func _run() -> void:
         for label in ["front","rear","kitchen","living","bedroom","bathroom"]:
             var id := "door_entry_WornWhiteHouse_"+label
             require(doors.has(id) and house.is_ancestor_of(doors[id]),"Door registry missing: "+id)
+            if doors.has(id):
+                var leaf := (doors[id] as Node3D).get_node("Leaf")
+                require(str(leaf.get_meta("door_finish_revision",""))=="panel_joinery_v3" and leaf.has_node("PanelJoinery"),"Door finish missing: "+id)
+                require(leaf.get_node("PanelJoinery").find_children("*","CollisionObject3D",true,false).is_empty(),"Door detail changed collision")
+        var windows := house.get_node_or_null("BuiltCottage/InteriorWindowFinish")
+        require(windows!=null and int(windows.get_meta("window_count",0))==4,"Missing interior window reveals")
         var bath := house.get_node_or_null("BuiltCottage/Bathroom")
         require(bath!=null and str(bath.get_meta("washroom_finish_revision",""))=="tiled_wet_room_v2","Missing detailed bathroom")
         if bath!=null:

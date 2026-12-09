@@ -321,8 +321,11 @@ func background_relief(x: float,z: float) -> float:
     for hill in BACKGROUND_HILLS:
         var shape: Vector4 = hill[0]
         var delta := Vector2(x-shape.x,z-shape.y).rotated(-float(hill[2]))
-        var u := delta.x/shape.z
-        var v := delta.y/shape.w
+        var v := delta.y/(shape.w*1.045)
+        # Broad lower shoulders and gently curving spurs, rather than
+        # identical elliptical mounds. The center and main ridge are kept.
+        var shoulder := 1.0+0.09*clampf(v,-1.0,1.0)
+        var u := delta.x/(shape.z*1.07*shoulder)-0.13*v*v*signf(v)
         var radius_squared := u*u+v*v
         if radius_squared>=1.0:
             continue
@@ -331,8 +334,12 @@ func background_relief(x: float,z: float) -> float:
         rise += float(hill[1])*falloff*falloff
     # Low-frequency asymmetric contours break the perfect ellipse without
     # adding jagged noise to the coarse physical mesh.
-    var contour := 1.0+0.12*noise.get_noise_2d(x*1.6,z*1.6)
-    return rise*mask*contour
+    var contour := 1.0+0.10*noise.get_noise_2d(x*1.6,z*1.6)
+    # Shallow drainage folds running down the hillsides, at scales the
+    # existing 13–15 m outer mesh can actually resolve.
+    var folds := noise.get_noise_2d(x*3.1+314.0,z*2.4-178.0)
+    var drainage := 1.0-0.085*pow(1.0-absf(folds),2.0)*_smooth(8.0,32.0,rise)
+    return rise*mask*contour*drainage
 
 
 func outer_height_at(x: float, z: float) -> float:

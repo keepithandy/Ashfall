@@ -9,9 +9,12 @@ const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const EARTH_SURFACE = preload("res://assets/materials/crossroads_living_earth.tres")
 const BARE = preload("res://scenes/nature/bare_tree.tscn")
 const PINE = preload("res://scenes/nature/forest_pine.tscn")
+const UNDERSTORY = preload("res://scripts/environment/crossroads_understory_geometry.gd")
 var land = PROFILE.new()
 var fields: int = 0
 var distant_trees: int = 0
+var mountain_woodland_trees := 0
+var mountain_scrub := 0
 
 
 func _ready() -> void:
@@ -32,6 +35,7 @@ func rebuild() -> void:
     _field(root, "WesternFields")
     _field(root, "EasternFields")
     _tree_belt(root)
+    _woodland_patches(root)
 
 
 func _field(parent: Node3D, label: String) -> void:
@@ -177,3 +181,125 @@ func _tree_belt(parent: Node3D) -> void:
         distant_trees += 1
     forest.set_meta("ridge_trees",ridge_trees)
     print("CROSSROADS_MOUNTAIN_WOODLAND: ridge_trees=",ridge_trees," total=",distant_trees)
+
+
+# Existing trees remain in place. Add connected groups along sheltered
+# shoulders, with open pasture between groups and no new collision objects.
+func _mountain_plant_clear(at: Vector2,margin: float) -> bool:
+    if absf(at.x)>675.0 or absf(at.y)>720.0:
+        return false
+    if absf(at.x)<180.0+margin and absf(at.y)<210.0+margin:
+        return false
+    if absf(at.x-land.main_road_x(at.y))<35.0+margin:
+        return false
+    var relief := land.background_relief(at.x,at.y)
+    if relief<5.0:
+        return false
+    var dx := (land.surface_height_at(at.x+3.0,at.y)-land.surface_height_at(at.x-3.0,at.y))/6.0
+    var dz := (land.surface_height_at(at.x,at.y+3.0)-land.surface_height_at(at.x,at.y-3.0))/6.0
+    return Vector2(dx,dz).length()<0.58
+
+func _mountain_plant_pose(at: Vector2,rng: RandomNumberGenerator,width: float,height: float) -> Transform3D:
+    return Transform3D(Basis(Vector3.UP,rng.randf_range(0.0,TAU)).scaled(Vector3(width,height,width)),Vector3(at.x,land.surface_height_at(at.x,at.y)-0.035,at.y))
+
+func _mountain_batch(parent: Node3D,label: String,mesh: Mesh,poses: Array[Transform3D],distance: float) -> void:
+    if poses.is_empty():
+        return
+    var multi := MultiMesh.new()
+    multi.transform_format = MultiMesh.TRANSFORM_3D
+    multi.mesh = mesh
+    multi.instance_count = poses.size()
+    for i in range(poses.size()):
+        multi.set_instance_transform(i,poses[i])
+    var node := MultiMeshInstance3D.new()
+    node.name = label
+    node.multimesh = multi
+    node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    node.visibility_range_end = distance
+    parent.add_child(node)
+
+func _woodland_patches(parent: Node3D) -> void:
+    var woodland := Node3D.new()
+    woodland.name = "MountainWoodland"
+    parent.add_child(woodland)
+    var rng := RandomNumberGenerator.new()
+    rng.seed = 721948
+    var occupied: Array[Vector2] = []
+    for child in parent.get_node("FarTreeLine").get_children():
+        var tree := child as Node3D
+        if tree!=null:
+            occupied.append(Vector2(tree.position.x,tree.position.z))
+    mountain_woodland_trees = 0
+    mountain_scrub = 0
+    for i in range(PROFILE.BACKGROUND_HILLS.size()):
+        var hill: Array = PROFILE.BACKGROUND_HILLS[i]
+        var shape: Vector4 = hill[0]
+        var yaw := float(hill[2])
+        var origin := Vector2(shape.x,shape.y)
+        var group := Node3D.new()
+        group.name = "Woodland_%02d" % i
+        woodland.add_child(group)
+        var pines: Array[Transform3D] = []
+        var deciduous: Array[Transform3D] = []
+        var scrub: Array[Transform3D] = []
+        var ferns: Array[Transform3D] = []
+        var scrub_positions: Array[Vector2] = []
+        # Three irregular habitat pockets per landform. The last is low on
+        # the slope; upper stands are predominantly conifers.
+        for patch in range(3):
+            var angle := rng.randf_range(0.0,TAU)
+            var radial := rng.randf_range(0.36,0.69) if patch<2 else rng.randf_range(0.73,0.88)
+            var center := origin+(Vector2(cos(angle)*shape.z,sin(angle)*shape.w)*radial).rotated(yaw)
+            if not _mountain_plant_clear(center,3.0):
+                continue
+            for j in range(8):
+                var turn := rng.randf_range(0.0,TAU)
+                var at := center+Vector2(cos(turn),sin(turn))*sqrt(rng.randf())*24.0
+                if not _mountain_plant_clear(at,4.0):
+                    continue
+                var separated := true
+                for other in occupied:
+                    if at.distance_squared_to(other)<42.25:
+                        separated = false
+                        break
+                if not separated:
+                    continue
+                occupied.append(at)
+                var width := rng.randf_range(0.74,1.18)
+                var height := rng.randf_range(0.83,1.38)
+                var pose := _mountain_plant_pose(at,rng,width,height)
+                if patch<2 and rng.randf()<0.72:
+                    pines.append(pose)
+                else:
+                    deciduous.append(pose)
+            # Understory groups stay at the lower forest margins, with
+            # ferns and young shrubs at irregular spacing.
+            for j in range(15):
+                var turn := rng.randf_range(0.0,TAU)
+                var at := center+Vector2(cos(turn),sin(turn))*rng.randf_range(8.0,30.0)
+                if not _mountain_plant_clear(at,1.2):
+                    continue
+                var separated := true
+                for other in scrub_positions:
+                    if at.distance_squared_to(other)<4.0:
+                        separated = false
+                        break
+                if not separated:
+                    continue
+                scrub_positions.append(at)
+                var size := rng.randf_range(0.65,1.35)
+                if j%3==0:
+                    ferns.append(_mountain_plant_pose(at,rng,size,size))
+                else:
+                    scrub.append(_mountain_plant_pose(at,rng,size,rng.randf_range(0.7,1.25)))
+        # Shared lower-detail articulated meshes retain trunks and natural
+        # silhouettes. Batches are bounded to each landform for culling.
+        _mountain_batch(group,"Pines",LIVING_TREES.crown("pine",true,true,i%2),pines,690.0)
+        _mountain_batch(group,"Broadleaf",LIVING_TREES.crown("broadleaf",true,true,(i+1)%2),deciduous,690.0)
+        _mountain_batch(group,"Scrub",LIVING_TREES.crown("shrub",true,false,i%2),scrub,160.0)
+        _mountain_batch(group,"Ferns",UNDERSTORY.fern(i%2),ferns,90.0)
+        mountain_woodland_trees += pines.size()+deciduous.size()
+        mountain_scrub += scrub.size()+ferns.size()
+    woodland.set_meta("trees",mountain_woodland_trees)
+    woodland.set_meta("understory",mountain_scrub)
+    print("CROSSROADS_MOUNTAIN_REALISM: additional_trees=",mountain_woodland_trees," understory=",mountain_scrub)

@@ -38,6 +38,23 @@ func _check() -> void:
             checked+=1
     var forest := country.get_node("Farmland/FarTreeLine")
     ok = ok and int(forest.get_meta("ridge_trees",0))>0
+    var woodland := country.get_node("Farmland/MountainWoodland")
+    var trees := int(woodland.get_meta("trees",0))
+    var understory := int(woodland.get_meta("understory",0))
+    ok = ok and trees>0 and understory>0 and woodland.find_children("*","CollisionObject3D",true,false).is_empty()
+    var actual := 0
+    for group in woodland.get_children():
+        for child in group.get_children():
+            var batch := child as MultiMeshInstance3D
+            if batch==null:
+                ok = false
+                continue
+            for i in range(batch.multimesh.instance_count):
+                var at := batch.multimesh.get_instance_transform(i).origin
+                ok = ok and absf(at.y-land.surface_height_at(at.x,at.z))<0.05
+                ok = ok and absf(at.x-land.main_road_x(at.z))>35.0
+                actual += 1
+    ok = ok and actual==trees+understory
     print("CROSSROADS_BACKGROUND_RELIEF: ","PASS" if ok else "FAIL"," hill_collision_samples=",checked)
     country.queue_free()
     await process_frame

@@ -97,6 +97,10 @@ func _run() -> void:
         push_error("Production blackout lighting settings are not active")
         quit(1)
         return
+    if float(lighting_material.get_shader_parameter("night_moon_radius"))<0.119 or float(lighting_material.get_shader_parameter("star_strength"))<0.99:
+        push_error("Native editor/fallback sky is missing the new preset")
+        quit(1)
+        return
     if lighting_material.shader.code.contains("TIME*"):
         push_error("Lighting cubemap has a time dependency")
         quit(1)

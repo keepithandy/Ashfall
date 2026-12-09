@@ -13,9 +13,10 @@ const DESTINATIONS = preload("res://scripts/levels/crossroads_destinations.gd")
 const SERVICES = preload("res://scripts/levels/crossroads_village_services.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const NIGHT_VISUAL = preload("res://assets/shaders/crossroads_visible_sky.gdshader")
+const NIGHT_NATIVE = preload("res://assets/shaders/crossroads_static_sky.gdshader")
 const NIGHT_LUNAR = preload("res://assets/textures/sky/moon_lroc_512.jpg")
 const NIGHT_MOON_RADIUS := 0.12
-const NIGHT_SKY_REVISION := "star-map-02"
+const NIGHT_SKY_REVISION := "star-map-03"
 const GRAVEL = preload("res://scripts/terrain/crossroads_gravel.gd")
 const ROAD_ALBEDO = preload("res://assets/materials/concrete_floor_worn_001/albedo.jpg")
 const ROAD_NORMAL = preload("res://assets/materials/concrete_floor_worn_001/normal.jpg")
@@ -47,12 +48,11 @@ var batches: Dictionary = {}
 
 func _ready() -> void:
     _ground_houses()
-    # Editor previews keep the serialized scene. Live entry gets an explicit
-    # material so stale inherited/serialized uniform values cannot win.
-    if not Engine.is_editor_hint():
-        _apply_night_sky()
     if Engine.is_editor_hint() and DisplayServer.get_name() == "headless":
         return
+    # Match editor and runtime. The native sky also renders a complete night
+    # view if the animated fullscreen overlay is culled or hidden.
+    _apply_night_sky()
     var start_ms := Time.get_ticks_msec()
     var z := 174.0
     var x: float = land.main_road_x(z)
@@ -78,17 +78,17 @@ func _apply_night_sky() -> void:
     var sky_mesh := $VisibleSky as MeshInstance3D
     var moonlight := $OvercastDaylight as DirectionalLight3D
     var atmosphere := $Atmosphere as WorldEnvironment
-    var sky_material := ShaderMaterial.new()
-    sky_material.shader = NIGHT_VISUAL
-    sky_material.set_shader_parameter("night_mode",true)
-    sky_material.set_shader_parameter("night_moon_radius",NIGHT_MOON_RADIUS)
-    sky_material.set_shader_parameter("star_strength",1.0)
-    sky_material.set_shader_parameter("lunar_albedo",NIGHT_LUNAR)
-    sky_material.set_shader_parameter("sun_direction",moonlight.transform.basis.z.normalized())
-    sky_material.set_shader_parameter("cloud_speed",0.0048)
-    sky_material.set_shader_parameter("cloud_phase",Vector2.ZERO)
+    var direction := moonlight.transform.basis.z.normalized()
+    var sky_material := _night_material(NIGHT_VISUAL,direction)
     sky_mesh.material_override = sky_material
-    var env := atmosphere.environment
+    # The editor uses the native sky, avoiding fullscreen quad preview
+    # differences. The animated overlay stays enabled during gameplay.
+    sky_mesh.visible = not Engine.is_editor_hint()
+    var env := atmosphere.environment.duplicate() as Environment
+    var native := env.sky.duplicate() as Sky
+    native.sky_material = _night_material(NIGHT_NATIVE,direction)
+    env.sky = native
+    atmosphere.environment = env
     env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
     env.ambient_light_color = Color.BLACK
     env.ambient_light_energy = 0.0
@@ -100,8 +100,21 @@ func _apply_night_sky() -> void:
     moonlight.light_indirect_energy = 0.0
     moonlight.light_volumetric_fog_energy = 0.0
     var version := str(ProjectSettings.get_setting("application/config/version"))
-    DisplayServer.window_set_title("Ashfall v"+version+" | Crossroads | "+NIGHT_SKY_REVISION)
-    print("ASHFALL_SKY_REVISION: ",NIGHT_SKY_REVISION," moon_radius=",sky_material.get_shader_parameter("night_moon_radius")," stars=",sky_material.get_shader_parameter("star_strength")," scene=",scene_file_path)
+    if not Engine.is_editor_hint() and DisplayServer.get_name()!="headless":
+        DisplayServer.window_set_title("Ashfall v"+version+" | Crossroads | "+NIGHT_SKY_REVISION)
+    print("ASHFALL_SKY_REVISION: ",NIGHT_SKY_REVISION," mode=","editor" if Engine.is_editor_hint() else "game"," moon_radius=",sky_material.get_shader_parameter("night_moon_radius")," stars=",sky_material.get_shader_parameter("star_strength")," project=",ProjectSettings.globalize_path("res://")," scene=",scene_file_path)
+
+func _night_material(shader: Shader,direction: Vector3) -> ShaderMaterial:
+    var material := ShaderMaterial.new()
+    material.shader = shader
+    material.set_shader_parameter("night_mode",true)
+    material.set_shader_parameter("night_moon_radius",NIGHT_MOON_RADIUS)
+    material.set_shader_parameter("star_strength",1.0)
+    material.set_shader_parameter("lunar_albedo",NIGHT_LUNAR)
+    material.set_shader_parameter("sun_direction",direction)
+    material.set_shader_parameter("cloud_speed",0.0048)
+    material.set_shader_parameter("cloud_phase",Vector2.ZERO)
+    return material
 
 func _ground_houses() -> void:
     for site in PROFILE.HOMES:

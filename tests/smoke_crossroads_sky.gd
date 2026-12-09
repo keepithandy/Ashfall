@@ -35,6 +35,7 @@ func _run() -> void:
     sky.process_mode = Sky.PROCESS_MODE_QUALITY
     var static_material := ShaderMaterial.new()
     static_material.shader = STATIC
+    static_material.set_shader_parameter("night_mode",false)
     sky.sky_material = static_material
     environment.sky = sky
     env_node.environment = environment
@@ -51,6 +52,7 @@ func _run() -> void:
     quad.size = Vector2(2,2)
     var material := ShaderMaterial.new()
     material.shader = VISUAL
+    material.set_shader_parameter("night_mode",false)
     material.set_shader_parameter("sun_direction",sun)
     quad.material = material
     visible.mesh = quad
@@ -87,6 +89,8 @@ func _run() -> void:
     material.set_shader_parameter("lunar_albedo",preload("res://assets/textures/sky/moon_lroc_512.jpg"))
     material.set_shader_parameter("night_mode",true)
     static_material.set_shader_parameter("night_mode",true)
+    static_material.set_shader_parameter("sun_direction",sun)
+    static_material.set_shader_parameter("lunar_albedo",preload("res://assets/textures/sky/moon_lroc_512.jpg"))
     material.set_shader_parameter("star_strength",0.0)
     var night: Image = await _frame()
     if night==null or night.is_empty():
@@ -130,6 +134,28 @@ func _run() -> void:
     print("ASHFALL_STAR_MAP: visible_samples=",star_pixels," black_samples=",black_pixels,"/",samples)
     material.set_shader_parameter("star_strength",1.0)
     camera.look_at(sun,Vector3.UP)
+    # Exercise the native background independently, as used in the editor.
+    visible.hide()
+    var native_night: Image = await _frame()
+    if native_night==null or native_night.is_empty():
+        push_error("Native night sky frame missing")
+        quit(1)
+        return
+    check(_luminance(native_night.get_pixelv(center))>0.035 and _luminance(native_night.get_pixel(center.x+moon_offset,center.y))>0.035,"Native sky is missing the large full moon")
+    camera.look_at(Vector3(0.7,0.65,0.3).normalized(),Vector3.UP)
+    var native_stars: Image = await _frame()
+    if native_stars==null or native_stars.is_empty():
+        push_error("Native star map frame missing")
+        quit(1)
+        return
+    var native_lit := 0
+    for y in range(0,height,2):
+        for x in range(0,width,2):
+            if _luminance(native_stars.get_pixel(x,y))>0.025:
+                native_lit+=1
+    check(native_lit>=10 and native_lit<int(samples*0.25),"Native preview star field absent or background too bright")
+    visible.show()
+    camera.look_at(sun,Vector3.UP)
     var foreground := MeshInstance3D.new()
     var box := BoxMesh.new()
     box.size = Vector3.ONE*0.8
@@ -152,6 +178,8 @@ func _run() -> void:
         check(first.save_png(output.path_join("sky-fixture.png"))==OK,"Could not save sky fixture image")
         check(night.save_png(output.path_join("night-sky-fixture.png"))==OK,"Could not save night sky fixture image")
         check(stars.save_png(output.path_join("star-map-fixture.png"))==OK,"Could not save star map fixture image")
+        check(native_night.save_png(output.path_join("native-night-sky-fixture.png"))==OK,"Could not save native sky fixture image")
+        check(native_stars.save_png(output.path_join("native-star-map-fixture.png"))==OK,"Could not save native star fixture image")
         check(occluded.save_png(output.path_join("sky-occlusion.png"))==OK,"Could not save occlusion image")
     print("ASHFALL_SKY_PROBE: sun=",sunlight," surrounding=",beside," changed_samples=",changes)
     for failure in failures:
@@ -163,6 +191,8 @@ func _run() -> void:
     night = null
     stars = null
     starless = null
+    native_night = null
+    native_stars = null
     shifted = null
     occluded = null
     static_material = null

@@ -9,6 +9,7 @@ const REALISM = preload("res://scripts/levels/crossroads_realism_finish.gd")
 const PRODUCTION = preload("res://scripts/architecture/production_house_finish.gd")
 const FLOOR = preload("res://assets/materials/production/wood_floor.tres")
 const TABLE_FINISH = preload("res://scripts/architecture/production_table_finish.gd")
+const BED_FINISH = preload("res://scripts/architecture/production_bedroom_finish.gd")
 const PHOTO_WOOD = preload("res://assets/materials/wood_peeling_paint_weathered/albedo.jpg")
 const WOOD_NORMAL = preload("res://assets/materials/wood_peeling_paint_weathered/normal.jpg")
 const WOOD_ROUGH = preload("res://assets/materials/wood_peeling_paint_weathered/roughness.jpg")
@@ -304,6 +305,7 @@ func _furnish(root: Node3D, kind: String, dimensions: Vector2, floor_y: float, s
     var shades := [Color(0.31,0.35,0.30),Color(0.39,0.34,0.29),Color(0.33,0.36,0.39)]
     cover.albedo_color = shades[posmod(site_name.hash(),shades.size())]
     _bed(room,bed_at,floor_y,cover)
+    BED_FINISH.finish_legacy(room.get_node("TimberBed"),posmod(site_name.hash(),3))
     _cabinet(room,cabinet_at,floor_y,site_name)
     _table(room,table_at,floor_y)
     root.set_meta("furniture_count",room.get_child_count())

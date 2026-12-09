@@ -30,6 +30,10 @@ func _run() -> void:
     require(house!=null and house.has_node("BuiltCottage") and not house.has_node("InteriorFinish"),"Duplicate or missing house shell")
     if house!=null and house.has_node("BuiltCottage"):
         require(bool(house.get_meta("residential_v2_active",false)),"V2 installation receipt missing")
+        var bed := house.get_node_or_null("BuiltCottage/Bedroom/BedFrame") as StaticBody3D
+        require(bed!=null and str(bed.get_meta("bedroom_finish_revision",""))=="woven_quilt_joinery_v1","V2 bed finish missing")
+        var finish := house.get_node_or_null("BuiltCottage/Bedroom/BedroomFinish")
+        require(finish!=null and finish.find_children("*","CollisionObject3D",true,false).is_empty(),"V2 bed details missing or added collision")
         var cabinets: Dictionary = interiors.get("operable_cabinets")
         var cabinet = cabinets.get("cabinet_WornWhiteHouse")
         require(cabinets.size()==12 and is_instance_valid(cabinet) and house.is_ancestor_of(cabinet),"Residential stock registry incorrect")

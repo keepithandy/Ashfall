@@ -12,6 +12,7 @@ const FIXTURES = preload("res://scripts/architecture/production_household_fixtur
 const HINGE = preload("res://scripts/levels/crossroads_benchmark_door.gd")
 const FURNITURE = preload("res://scripts/levels/crossroads_benchmark_homestead.gd")
 const TABLE_FINISH = preload("res://scripts/architecture/production_table_finish.gd")
+const BED_FINISH = preload("res://scripts/architecture/production_bedroom_finish.gd")
 const JOINERY = preload("res://assets/materials/architecture/timber.tres")
 const WIDTH := 9.0
 const DEPTH := 10.0
@@ -242,6 +243,7 @@ func _rooms(root: Node3D) -> void:
     _solid(bedroom,"BedFrame",Vector3(-2.60,0.26,-3.72),Vector3(1.05,0.52,2.00),WOOD)
     _mesh(bedroom,"Mattress",Vector3(-2.60,0.57,-3.72),Vector3(0.98,0.17,1.88),fabric,0.05)
     _mesh(bedroom,"Pillow",Vector3(-2.60,0.69,-4.37),Vector3(0.67,0.11,0.37),ceramic,0.035)
+    BED_FINISH.finish_cottage(bedroom)
     furniture.build_village_piece(bedroom,"wardrobe",Vector3(-3.86,0,-1.32),PI*0.5,"CottageV2",null)
     # Dedicated bathroom, with a full bath, toilet, basin and open circulation.
     _mesh(bathroom,"TiledFloor",Vector3(2.70,0.006,-2.51),Vector3(3.25,0.012,4.72),ceramic)

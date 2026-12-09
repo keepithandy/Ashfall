@@ -91,6 +91,8 @@ func _run() -> void:
         var bed := level.get_node_or_null("Houses/"+str(site["name"])+"/InteriorFinish/Furnishings/TimberBed")
         require(bed!=null,"Missing bed for realism inspection")
         if bed!=null:
+            require(str(bed.get_meta("bedroom_finish_revision",""))=="woven_quilt_joinery_v1","Missing bedroom realism revision")
+            require(bed.get_node("BedroomFinish").find_children("*","CollisionObject3D",true,false).is_empty(),"Bedding added collision")
             for part in ["Mattress","Pillow","FoldedCover"]:
                 var textile := bed.get_node_or_null(part) as MeshInstance3D
                 require(textile!=null and textile.mesh is ArrayMesh,"Textile shape still a rigid primitive: "+str(site["name"])+"/"+part)

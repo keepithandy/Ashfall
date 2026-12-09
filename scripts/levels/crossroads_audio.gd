@@ -97,13 +97,17 @@ func _location(p: Vector3) -> void:
         if home == null:
             continue
         var local := home.to_local(p)
-        var size: Vector2 = land.house_dimensions(str(site["kind"]))
+        var size: Vector2 = home.get_meta("interior_size",land.house_dimensions(str(site["kind"])))
         var floor_y: float = float(home.get_meta("interior_floor_y",0.01 if str(site["kind"]) in ["blue_sill","lane_brick"] else 0.16))
         if absf(local.x)<size.x*0.5-0.23 and absf(local.z)<size.y*0.5-0.23 and local.y>=floor_y-0.20 and local.y<3.0:
             inside = true
             # The benchmark has a dedicated tiled bathroom.
             if str(site["name"])=="SouthWhiteYard" and local.x>2.78 and local.x<4.32 and local.z>-3.0 and local.z< -1.10:
                 interior_surface = "concrete"
+            elif home.has_meta("tiled_room_rect"):
+                var tile: Rect2 = home.get_meta("tiled_room_rect")
+                if tile.has_point(Vector2(local.x,local.z)):
+                    interior_surface = "concrete"
             break
     if not inside:
         var destinations := get_node_or_null("../VillageDestinations")

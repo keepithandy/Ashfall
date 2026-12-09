@@ -26,6 +26,7 @@ const IRON = preload("res://assets/materials/shared/iron.tres")
 const CONCRETE = preload("res://assets/crossroads_kit/materials/concrete.tres")
 var land = PROFILE.new()
 var houses_finished := 0
+var residential_v2_preview := false
 var ramps := 0
 var modular_ceilings := 0
 var furniture_count := 0
@@ -65,7 +66,58 @@ func _finish_all() -> void:
     for site in PROFILE.HOMES:
         var home := houses.get_node_or_null(str(site["name"])) as Node3D
         if home != null:
+            if str(site["name"])=="WornWhiteHouse" and OS.get_cmdline_user_args().has("--residential-v2"):
+                if _install_v2_preview(home):
+                    continue
+                push_warning("Worn White V2 preview rejected; keeping legacy residence.")
             _finish(home,site)
+
+# Runtime load avoids a cyclic preload: the candidate uses the legacy drawer
+# and threshold builders. Nothing changes in the default playtest.
+func _install_v2_preview(original: Node3D) -> bool:
+    var packed := load("res://scenes/houses/worn_white_house_v2_candidate.tscn") as PackedScene
+    if packed==null:
+        return false
+    var candidate := packed.instantiate() as Node3D
+    if candidate==null:
+        return false
+    var parent := original.get_parent()
+    var original_index := original.get_index()
+    candidate.name = "WornWhiteHousePreview"
+    candidate.transform = original.transform
+    parent.add_child(candidate)
+    if not candidate.has_method("prepare_site_thresholds") or not bool(candidate.call("prepare_site_thresholds")):
+        parent.remove_child(candidate)
+        candidate.queue_free()
+        return false
+    var registry: Dictionary = candidate.call("interaction_registry")
+    var valid := registry.get("doors",{}).size()==6 and registry.get("cabinets",{}).has("cabinet_WornWhiteHouse") and registry.get("compartments",{}).size()==2 and registry.get("switches",{}).has("switch_WornWhiteHouse") and registry.get("furniture_doors",{}).size()==2
+    var targets := {"doors":operable_entry_doors,"cabinets":operable_cabinets,"compartments":compartment_mechanisms,"switches":unpowered_switches,"furniture_doors":operable_furniture_doors}
+    for key in targets:
+        for id in registry.get(key,{}):
+            var node = registry[key][id]
+            if not is_instance_valid(node) or not candidate.is_ancestor_of(node) or targets[key].has(id):
+                valid = false
+    if not valid:
+        parent.remove_child(candidate)
+        candidate.queue_free()
+        return false
+    # Swap only after the new fit and interaction registry are present.
+    # Removed original cannot leave hidden colliders or duplicate ray targets.
+    parent.remove_child(original)
+    original.queue_free()
+    candidate.name = "WornWhiteHouse"
+    parent.move_child(candidate,original_index)
+    for key in targets:
+        targets[key].merge(registry[key])
+    candidate.set_meta("candidate_only",false)
+    candidate.set_meta("residential_v2_preview",true)
+    residential_v2_preview = true
+    houses_finished += 1
+    household_count += 1
+    ramps += 2
+    print("ASHFALL_RESIDENTIAL_V2_PREVIEW: WornWhiteHouse installed; legacy house removed")
+    return true
 
 func _finish(home: Node3D,site: Dictionary) -> void:
     var kind := str(site["kind"])

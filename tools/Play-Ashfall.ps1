@@ -3,9 +3,13 @@ param(
     [switch]$Update,
     [switch]$Editor,
     [switch]$PlaytestProfile,
+    [switch]$ResidentialV2,
     [string]$LogDir
 )
 $ErrorActionPreference = 'Stop'
+if ($ResidentialV2 -and $Editor) { throw 'Residential V2 preview is a game-session option; omit -Editor.' }
+if ($ResidentialV2) { $PlaytestProfile = $true }
+$PreviewArgs = if ($ResidentialV2) { ' -- --residential-v2' } else { '' }
 $Project = Split-Path -Parent $PSScriptRoot
 if (!(Test-Path (Join-Path $Project 'project.godot'))) { throw 'Missing project.godot' }
 if ($Update) {
@@ -51,7 +55,8 @@ if ($Editor) {
     Write-Host 'Editor launched. Press F5 to play.'
 } else {
     Write-Host "Opening Ashfall startup screen. Log: $GameLog"
-    $game = Start-Process -FilePath $GodotExe -ArgumentList "--path `"$Project`" --rendering-method gl_compatibility --log-file `"$GameLog`"" -Wait -PassThru
+    if ($ResidentialV2) { Write-Host "Worn White House V2 preview enabled; normal world unchanged." }
+    $game = Start-Process -FilePath $GodotExe -ArgumentList "--path `"$Project`" --rendering-method gl_compatibility --log-file `"$GameLog`"$PreviewArgs" -Wait -PassThru
     if ($game.ExitCode -ne 0) { throw "Game exited with code $($game.ExitCode). See $GameLog" }
     if (!(Test-Path -LiteralPath $GameLog -PathType Leaf)) { throw "Missing game receipt: $GameLog" }
     if (Select-String -LiteralPath $GameLog -Pattern 'SCRIPT ERROR:|ERROR:' -Quiet) { throw "Game logged errors. See $GameLog" }

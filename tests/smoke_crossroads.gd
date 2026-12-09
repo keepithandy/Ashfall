@@ -31,6 +31,9 @@ func _capture(name: String) -> void:
 
 func _run() -> void:
     OS.set_environment("ASHFALL_EPHEMERAL_PROFILE","1")
+    # This suite asserts original prefab geometry and exact legacy receipts.
+    # The default V2 world has its own integration test and startup gate.
+    OS.set_environment("ASHFALL_LEGACY_RESIDENTIAL_TEST","1")
     if DisplayServer.get_name()=="headless":
         OS.set_environment("ASHFALL_HEADLESS_ACCEPTANCE","1")
     OS.set_environment("ASHFALL_DISABLE_THREAT","1")

@@ -23,6 +23,7 @@ func _capture_first_ready_frame() -> void:
 func _run() -> void:
     RenderingServer.frame_post_draw.connect(_capture_first_ready_frame)
     OS.set_environment("ASHFALL_EPHEMERAL_PROFILE","1")
+    OS.set_environment("ASHFALL_LEGACY_RESIDENTIAL_TEST","0")
     OS.set_environment("ASHFALL_DISABLE_THREAT","1")
     var start_ms := Time.get_ticks_msec()
     var boot := BOOT.instantiate()
@@ -227,15 +228,21 @@ func _run() -> void:
     var ranges := int(interiors.get("cooking_ranges"))
     var curtains := int(interiors.get("curtained_windows"))
     print("CROSSROADS_HOUSEHOLD_RECEIPT: homes=",homes," chairs=",chairs," ranges=",ranges," windows=",curtains)
-    if homes!=12 or chairs!=12 or ranges!=6 or curtains!=22 or int(interiors.get("electrical_fixtures"))!=36 or (interiors.get("operable_cabinets") as Dictionary).size()!=12:
+    var v2 := current_scene.get_node_or_null("Houses/WornWhiteHouse")
+    if v2==null or not bool(v2.get_meta("residential_v2_active",false)) or not v2.has_node("BuiltCottage/KitchenDining/KitchenChair") or not v2.has_node("BuiltCottage/Bedroom/HalfPackedCase"):
+        push_error("Default residential V2 did not install")
+        quit(1)
+        return
+    # Legacy counts exclude the separately authored V2 house.
+    if homes!=12 or chairs!=11 or ranges!=5 or curtains<18 or int(interiors.get("electrical_fixtures"))!=33 or (interiors.get("operable_cabinets") as Dictionary).size()!=12:
         push_error("Residential identity generation incomplete")
         quit(1)
         return
-    if int(interiors.get("realistic_houses"))!=12 or int(interiors.get("rounded_textiles"))!=60 or int(interiors.get("drainage_runs"))!=22 or int(interiors.get("aged_wall_faces"))<48 or int(interiors.get("window_repairs"))<14:
+    if int(interiors.get("realistic_houses"))!=11 or int(interiors.get("rounded_textiles"))!=55 or int(interiors.get("drainage_runs"))!=20 or int(interiors.get("aged_wall_faces"))<44 or int(interiors.get("window_repairs"))<12:
         push_error("Residential realism pass incomplete")
         quit(1)
         return
-    if int(interiors.get("porch_lights"))!=3 or int(interiors.get("abandoned_rooms"))!=12:
+    if int(interiors.get("porch_lights"))!=3 or int(interiors.get("abandoned_rooms"))!=11:
         push_error("Night residential dressing incomplete")
         quit(1)
         return

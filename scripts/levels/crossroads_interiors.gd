@@ -26,7 +26,7 @@ const IRON = preload("res://assets/materials/shared/iron.tres")
 const CONCRETE = preload("res://assets/crossroads_kit/materials/concrete.tres")
 var land = PROFILE.new()
 var houses_finished := 0
-var residential_v2_preview := false
+var residential_v2_active := false
 var ramps := 0
 var modular_ceilings := 0
 var furniture_count := 0
@@ -66,15 +66,15 @@ func _finish_all() -> void:
     for site in PROFILE.HOMES:
         var home := houses.get_node_or_null(str(site["name"])) as Node3D
         if home != null:
-            if str(site["name"])=="WornWhiteHouse" and OS.get_cmdline_user_args().has("--residential-v2"):
-                if _install_v2_preview(home):
+            if str(site["name"])=="WornWhiteHouse" and not (OS.get_environment("ASHFALL_EPHEMERAL_PROFILE")=="1" and OS.get_environment("ASHFALL_LEGACY_RESIDENTIAL_TEST")=="1"):
+                if _install_v2(home):
                     continue
-                push_warning("Worn White V2 preview rejected; keeping legacy residence.")
+                push_warning("Worn White V2 installation rejected; keeping legacy residence.")
             _finish(home,site)
 
 # Runtime load avoids a cyclic preload: the candidate uses the legacy drawer
-# and threshold builders. Nothing changes in the default playtest.
-func _install_v2_preview(original: Node3D) -> bool:
+# and threshold builders. The replacement is now the default live house.
+func _install_v2(original: Node3D) -> bool:
     var packed := load("res://scenes/houses/worn_white_house_v2_candidate.tscn") as PackedScene
     if packed==null:
         return false
@@ -83,7 +83,7 @@ func _install_v2_preview(original: Node3D) -> bool:
         return false
     var parent := original.get_parent()
     var original_index := original.get_index()
-    candidate.name = "WornWhiteHousePreview"
+    candidate.name = "WornWhiteHouseReplacement"
     candidate.transform = original.transform
     parent.add_child(candidate)
     if not candidate.has_method("prepare_site_thresholds") or not bool(candidate.call("prepare_site_thresholds")):
@@ -111,12 +111,13 @@ func _install_v2_preview(original: Node3D) -> bool:
     for key in targets:
         targets[key].merge(registry[key])
     candidate.set_meta("candidate_only",false)
-    candidate.set_meta("residential_v2_preview",true)
-    residential_v2_preview = true
+    candidate.set_meta("residential_v2_active",true)
+    residential_v2_active = true
     houses_finished += 1
     household_count += 1
     ramps += 2
-    print("ASHFALL_RESIDENTIAL_V2_PREVIEW: WornWhiteHouse installed; legacy house removed")
+    # Legacy finish counters describe only houses actually using that pass.
+    print("ASHFALL_RESIDENTIAL_V2: WornWhiteHouse installed; legacy house removed")
     return true
 
 func _finish(home: Node3D,site: Dictionary) -> void:

@@ -1,5 +1,5 @@
 extends "res://scripts/architecture/rural_cottage_v2.gd"
-## Integration candidate only; no automatic live-scene swap.
+## Site-specific V2 residence; standalone gallery and live village use the same asset.
 const INTERIORS = preload("res://scripts/levels/crossroads_interiors.gd")
 const DETAILS = preload("res://scripts/levels/crossroads_household_details.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
@@ -105,6 +105,12 @@ func _dress_candidate(built: Node3D) -> void:
     var hall := built.get_node("Hall") as Node3D
     detail._cup(kitchen,Vector3(-2.38,0.80,1.38),detail.enamel)
     detail._plate(kitchen,Vector3(-2.61,0.80,1.19))
+    detail._chair(kitchen,Vector3(-2.75,0,2.15))
+    # Existing woven curtains, mounted just inside the window openings.
+    detail._curtain(kitchen,-2.69,4.80,2.35,1.38,detail.cloth)
+    detail._curtain(living,2.69,4.80,2.35,1.38,detail.cloth)
+    detail._curtain(bedroom,-2.69,-4.80,2.35,1.38,detail.cloth)
+    detail._curtain(bathroom,2.69,-4.80,2.35,1.38,detail.cloth)
     # Preserve the abandoned travel-case story on the actual mattress top.
     var luggage := Node3D.new()
     luggage.name = "HalfPackedCase"

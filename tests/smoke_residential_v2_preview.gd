@@ -1,5 +1,5 @@
 extends SceneTree
-# godot --headless --path . --script tests/smoke_residential_v2_preview.gd -- --residential-v2
+# godot --headless --path . --script tests/smoke_residential_v2_active.gd
 const LEVEL = preload("res://scenes/levels/crossroads.tscn")
 var failures: Array[String] = []
 
@@ -11,10 +11,7 @@ func require(ok: bool,message: String) -> void:
         failures.append(message)
 
 func _run() -> void:
-    if not OS.get_cmdline_user_args().has("--residential-v2"):
-        push_error("Pass -- --residential-v2 to exercise the preview")
-        quit(1)
-        return
+    OS.set_environment("ASHFALL_LEGACY_RESIDENTIAL_TEST","0")
     OS.set_environment("ASHFALL_EPHEMERAL_PROFILE","1")
     OS.set_environment("ASHFALL_DISABLE_THREAT","1")
     if DisplayServer.get_name()=="headless":
@@ -28,11 +25,11 @@ func _run() -> void:
     var house := houses.get_node_or_null("WornWhiteHouse") as Node3D
     var interiors := level.get_node("InteriorFinishing")
     require(houses.get_child_count()==12,"Residence count changed")
-    require(bool(interiors.get("residential_v2_preview")),"Preview did not install")
+    require(bool(interiors.get("residential_v2_active")),"Default V2 residence did not install")
     require(int(interiors.get("houses_finished"))==12,"Interior build incomplete")
     require(house!=null and house.has_node("BuiltCottage") and not house.has_node("InteriorFinish"),"Duplicate or missing house shell")
     if house!=null and house.has_node("BuiltCottage"):
-        require(bool(house.get_meta("residential_v2_preview",false)),"Preview receipt missing")
+        require(bool(house.get_meta("residential_v2_active",false)),"V2 installation receipt missing")
         var cabinets: Dictionary = interiors.get("operable_cabinets")
         var cabinet = cabinets.get("cabinet_WornWhiteHouse")
         require(cabinets.size()==12 and is_instance_valid(cabinet) and house.is_ancestor_of(cabinet),"Residential stock registry incorrect")
@@ -49,7 +46,7 @@ func _run() -> void:
     require(bool(level.get_node("FieldExpedition").get("ready_for_play")),"Expedition installation failed")
     for failure in failures:
         push_error(failure)
-    print("ASHFALL_RESIDENTIAL_V2_PREVIEW_TEST: ","PASS" if failures.is_empty() else "FAIL"," failures=",failures.size())
+    print("ASHFALL_RESIDENTIAL_V2_LIVE_TEST: ","PASS" if failures.is_empty() else "FAIL"," failures=",failures.size())
     level.queue_free()
     await process_frame
     quit(0 if failures.is_empty() else 1)

@@ -6,6 +6,8 @@ const PUBLIC_FINISH = preload("res://scripts/architecture/production_public_fini
 const SAFEHOUSE = preload("res://scripts/levels/crossroads_safehouse.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const TREES = preload("res://scripts/levels/crossroads_living_trees.gd")
+const GAP_GRASS = preload("res://scripts/environment/ashfall_grass_library.gd")
+const GAP_UNDERSTORY = preload("res://scripts/environment/crossroads_understory_geometry.gd")
 const VEHICLES = preload("res://scripts/levels/crossroads_vehicles.gd")
 const SERVICES = preload("res://scripts/levels/crossroads_village_services.gd")
 const DESTINATIONS = preload("res://scripts/levels/crossroads_destinations.gd")
@@ -37,6 +39,10 @@ var shaped_bins := 0
 var bin_mesh: ArrayMesh
 var debris_pieces := 0
 var gap_shrubs := 0
+var gap_grass := 0
+var gap_ferns := 0
+var gap_sedges := 0
+var gap_sites := 0
 var shed_searchables: Dictionary = {}
 var waste_paper: StandardMaterial3D
 var rusted_iron: StandardMaterial3D
@@ -393,26 +399,41 @@ func _abandoned_yard(root: Node3D,site: Dictionary,front: float,gate: Vector2,in
     if placed>0:
         abandoned_yards += 1
 
-# Natural vegetation in vacant strips between neighboring properties.
+# Pass 1: measured fence boundaries, clear routes and irregular habitat patches.
+func _gap_half(site: Dictionary,index: int) -> float:
+    # Match crossroads_homesteads.gd exactly, including the hillside yard.
+    return float(site.get("yard_half",12.5+float(index%4)*0.55))
+
 func _gap_clear(at: Vector2,margin: float) -> bool:
     if land.is_thoroughfare(at.x,at.y,margin) or blocks_planting(at,margin) or VEHICLES.blocks_planting(land,at,margin) or DESTINATIONS.blocks_planting(at,margin):
         return false
     for offset in [Vector2.ZERO,Vector2(margin,margin),Vector2(-margin,margin),Vector2(margin,-margin),Vector2(-margin,-margin)]:
         if SERVICES.blocks_planting(land,at+offset):
             return false
-    for site in PROFILE.HOMES:
-        # Respect the full existing side boundaries, including a margin
-        # outside the fenced plots, and never decorate an entrance approach.
-        if absf(at.y-float(site["z"]))<float(site.get("yard_half",13.0))+margin+0.8:
-            if at.x*float(site["side"])>0.0:
-                return false
+    for i in range(PROFILE.HOMES.size()):
+        var site: Dictionary = PROFILE.HOMES[i]
+        if at.x*float(site["side"])<=0.0:
+            continue
+        if absf(at.y-float(site["z"]))<_gap_half(site,i)+margin+0.45:
+            return false
     return true
 
+func _gap_transform(at: Vector2,random: RandomNumberGenerator,horizontal: float,height: float) -> Transform3D:
+    var basis := Basis(Vector3.UP,random.randf_range(0.0,TAU)).scaled(Vector3(horizontal,height,horizontal))
+    return Transform3D(basis,_ground(at)-Vector3.UP*0.018)
+
+func _gap_separated(at: Vector2,placed: Array[Vector2],spacing: float) -> bool:
+    for other in placed:
+        if at.distance_squared_to(other)<spacing*spacing:
+            return false
+    return true
+
+# Pass 2: layered native vegetation, patchy density and different silhouettes.
+# Keep batches local to each gap; no new colliders, trees or fabricated clutter.
 func _between_houses() -> void:
     var root := Node3D.new()
     root.name = "InterPropertyNature"
     add_child(root)
-    var shrubs: Array[Transform3D] = []
     var random := RandomNumberGenerator.new()
     random.seed = 902441
     for i in range(PROFILE.HOMES.size()-2):
@@ -421,25 +442,80 @@ func _between_houses() -> void:
         if a["side"]!=b["side"]:
             continue
         var side := float(a["side"])
-        var mid := (float(a["z"])+float(b["z"]))*0.5
+        var low := float(b["z"])+_gap_half(b,i+2)
+        var high := float(a["z"])-_gap_half(a,i)
+        if high-low<6.0:
+            continue
+        var mid := (low+high)*0.5
         var x := (float(a["x"])+float(b["x"]))*0.5
-        # Three separated pockets per gap, leaving open corridors between.
-        for j in range(3):
-            var at := Vector2(x+side*(float(j)-1.0)*7.0,mid+random.randf_range(-1.5,1.5))
-            if not _gap_clear(at,1.8):
+        var gap := Node3D.new()
+        gap.name = "Gap_"+str(a["name"])+"_"+str(b["name"])
+        root.add_child(gap)
+        var shrubs: Array[Transform3D] = []
+        var small_shrubs: Array[Transform3D] = []
+        var ferns: Array[Transform3D] = []
+        var sedges: Array[Transform3D] = []
+        var meadow: Array[Transform3D] = []
+        var dry: Array[Transform3D] = []
+        var woody_positions: Array[Vector2] = []
+        var ground_positions: Array[Vector2] = []
+        # Keep a continuous 3m-wide cross-property passage along the gap center.
+        # The vegetated shoulders grow toward the fences, not into their gates.
+        for patch in range(6):
+            var edge := -1.0 if patch%2==0 else 1.0
+            var band := (high-low)*0.5-1.1
+            var center := Vector2(x+side*(float(floori(float(patch)/2.0))-1.0)*7.5+random.randf_range(-1.4,1.4),mid+edge*lerpf(2.5,maxf(2.5,band),random.randf()))
+            if not _gap_clear(center,0.8):
                 continue
-            # Natural foliage only; no new storage, furniture or collision.
-            for k in range(4):
+            for j in range(6):
                 var angle := random.randf_range(0.0,TAU)
-                var p := at+Vector2(cos(angle),sin(angle))*random.randf_range(2.1,3.0)
-                if not _gap_clear(p,0.75):
+                var p := center+Vector2(cos(angle),sin(angle))*random.randf_range(0.3,2.7)
+                if absf(p.y-mid)<3.0 or not _gap_clear(p,1.45) or not _gap_separated(p,woody_positions,1.6):
                     continue
-                var scale_factor := random.randf_range(0.65,1.15)
-                shrubs.append(Transform3D(Basis(Vector3.UP,random.randf_range(-PI,PI)).scaled(Vector3.ONE*scale_factor),_ground(p)))
-                gap_shrubs += 1
-    _batch(root,"NaturalGapShrubs",TREES.crown("shrub",false,false,1),shrubs,95.0)
+                woody_positions.append(p)
+                var width := random.randf_range(0.60,1.10)
+                var height := random.randf_range(0.65,1.12)
+                if (j+patch)%3==0:
+                    small_shrubs.append(_gap_transform(p,random,width*0.70,height*0.64))
+                else:
+                    shrubs.append(_gap_transform(p,random,width,height))
+            for j in range(24):
+                var angle := random.randf_range(0.0,TAU)
+                var p := center+Vector2(cos(angle),sin(angle))*sqrt(random.randf())*3.6
+                if absf(p.y-mid)<2.6 or not _gap_clear(p,0.9) or not _gap_separated(p,ground_positions,0.65):
+                    continue
+                ground_positions.append(p)
+                var width := random.randf_range(0.82,1.15)
+                var height := random.randf_range(0.70,1.15)
+                match (j+patch+i)%8:
+                    0,1:
+                        ferns.append(_gap_transform(p,random,width,height))
+                    2:
+                        sedges.append(_gap_transform(p,random,width*0.8,height*0.75))
+                    3:
+                        dry.append(_gap_transform(p,random,width,height))
+                    _:
+                        meadow.append(_gap_transform(p,random,width,height))
+        _batch(gap,"MatureShrubs",TREES.crown("shrub",false,false,i%2),shrubs,95.0)
+        _batch(gap,"YoungShrubs",TREES.crown("shrub",false,false,(i+1)%2),small_shrubs,80.0)
+        _batch(gap,"Ferns",GAP_UNDERSTORY.fern(i%2),ferns,58.0)
+        _batch(gap,"Sedges",GAP_UNDERSTORY.sedge(i%2),sedges,58.0)
+        _batch(gap,"MeadowGrass",GAP_GRASS.build(2),meadow,48.0)
+        _batch(gap,"DryGrass",GAP_GRASS.build(4),dry,48.0)
+        var count := shrubs.size()+small_shrubs.size()+ferns.size()+sedges.size()+meadow.size()+dry.size()
+        if count>0:
+            gap_sites += 1
+        gap.set_meta("clear_passage_z",mid)
+        gap_shrubs += shrubs.size()+small_shrubs.size()
+        gap_ferns += ferns.size()
+        gap_sedges += sedges.size()
+        gap_grass += meadow.size()+dry.size()
     root.set_meta("shrubs",gap_shrubs)
-    print("CROSSROADS_GAP_NATURE: shrubs=",gap_shrubs)
+    root.set_meta("grass",gap_grass)
+    root.set_meta("ferns",gap_ferns)
+    root.set_meta("sedges",gap_sedges)
+    root.set_meta("populated_gaps",gap_sites)
+    print("CROSSROADS_GAP_NATURE: gaps=",gap_sites," shrubs=",gap_shrubs," grass=",gap_grass," ferns=",gap_ferns," sedges=",gap_sedges)
 
 func _build() -> void:
     if get_child_count()>0:

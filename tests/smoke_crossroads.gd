@@ -1014,6 +1014,30 @@ func _check_living_landscape(level: Node3D) -> void:
     require(cover.find_children("*","CollisionShape3D",true,false).is_empty(),"Grass cover blocks traversal")
     print("CROSSROADS_NATURE_RECEIPT: pine=",pine," broadleaf=",broadleaf," dead=",bare," grass=",living.get("grass_placements")," understory=",living.get("understory_count"))
 
+func _check_inter_property_nature(world: Node) -> void:
+    var nature := world.get_node_or_null("InterPropertyNature") as Node3D
+    require(nature!=null,"Missing inter-property natural foliage")
+    if nature==null:
+        return
+    require(nature.find_children("*","CollisionObject3D",true,false).is_empty(),"Nature pass introduced blocking props")
+    var count := 0
+    for gap in nature.get_children():
+        var mid := float(gap.get_meta("clear_passage_z"))
+        for child in gap.get_children():
+            var batch := child as MultiMeshInstance3D
+            require(batch!=null,"Unexpected non-vegetation asset in gap")
+            if batch==null:
+                continue
+            for i in range(batch.multimesh.instance_count):
+                var at := batch.global_transform*batch.multimesh.get_instance_transform(i).origin
+                require(absf(at.z-mid)>=2.6,"Vegetation encroaches on central passage")
+                require(not terrain.is_thoroughfare(at.x,at.z,0.9),"Gap vegetation on route")
+                require(absf(at.y-terrain.surface_height_at(at.x,at.z))<0.04,"Gap vegetation floating")
+                count += 1
+    require(int(nature.get_meta("populated_gaps",0))>0 and int(nature.get_meta("shrubs",0))>0 and int(nature.get_meta("grass",0))>0 and int(nature.get_meta("ferns",0))>0 and int(nature.get_meta("sedges",0))>0,"Gap nature lost vegetation diversity")
+    require(count==int(nature.get_meta("shrubs"))+int(nature.get_meta("grass"))+int(nature.get_meta("ferns"))+int(nature.get_meta("sedges")),"Gap vegetation count mismatch")
+    print("CROSSROADS_GAP_NATURE_CHECK: instances=",count)
+
 func _check_everyday_world(level: Node3D) -> void:
     var group := level.get_node("CivilianVehicles")
     require(int(group.get("vehicles"))==6 and int(group.get("wheels"))==24 and int(group.get("farm_machines"))==1,"Civilian vehicle collection incomplete")
@@ -1048,6 +1072,7 @@ func _check_everyday_world(level: Node3D) -> void:
             else:
                 require(vehicle.has_node("LeftRearMudguard") and vehicle.has_node("RightRearMudguard"),"Farm tractor is missing a rear mudguard")
     var world := level.get_node("EverydayWorld")
+    _check_inter_property_nature(world)
     require(int(world.get("sheds"))==3 and int(world.get("hedges"))>=55 and int(world.get("leaf_patches"))>=100,"Everyday environmental dressing incomplete")
     require(int(world.get("bicycles"))>=2 and int(world.get("bins"))>=4,"Residential everyday prop population incomplete")
     var capsule := CapsuleShape3D.new()

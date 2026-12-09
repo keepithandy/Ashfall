@@ -442,7 +442,7 @@ func _porch_lamp(root: Node3D,entry_x: float,front: float,floor_y: float) -> voi
     lens.albedo_color = Color(0.68,0.48,0.28)
     lens.emission_enabled = true
     lens.emission = Color(0.85,0.56,0.30)
-    lens.emission_energy_multiplier = 0.6
+    lens.emission_energy_multiplier = 0.10
     _box(lamp,"WallPlate",Vector3(0,0,-0.05),Vector3(0.14,0.20,0.07),housing)
     _box(lamp,"RainHood",Vector3(0,0.08,0.04),Vector3(0.23,0.05,0.24),housing)
     _box(lamp,"FrostedLens",Vector3(0,0,0.04),Vector3(0.16,0.11,0.16),lens)
@@ -451,8 +451,8 @@ func _porch_lamp(root: Node3D,entry_x: float,front: float,floor_y: float) -> voi
     light.position = Vector3(0,-0.07,0.11)
     light.rotation_degrees = Vector3(-72,180,0)
     light.light_color = Color(1.0,0.72,0.43)
-    light.light_energy = 0.95
-    light.spot_range = 4.4
+    light.light_energy = 0.12
+    light.spot_range = 2.4
     light.spot_angle = 48.0
     light.spot_attenuation = 1.65
     light.spot_angle_attenuation = 1.8

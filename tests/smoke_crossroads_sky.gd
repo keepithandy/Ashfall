@@ -93,10 +93,13 @@ func _run() -> void:
         quit(1)
         return
     var moon := _luminance(night.get_pixelv(center))
-    # Check a point beyond the old 0.009 radian radius, within the new disk.
-    var moon_offset := maxi(1,roundi(float(height)*tan(0.016)/(2.0*tan(deg_to_rad(camera.fov)*0.5))))
+    # The moon must extend well beyond the previous 0.024 radian radius.
+    var moon_offset := maxi(1,roundi(float(height)*tan(0.065)/(2.0*tan(deg_to_rad(camera.fov)*0.5))))
     var moon_edge := _luminance(night.get_pixel(center.x+moon_offset,center.y))
-    check(moon_edge>0.035,"Enlarged textured moon is missing outside the old disk")
+    check(moon_edge>0.035,"Large full moon is missing outside the old disk")
+    var outside_offset := maxi(moon_offset+1,roundi(float(height)*tan(0.12)/(2.0*tan(deg_to_rad(camera.fov)*0.5))))
+    var outside := _luminance(night.get_pixel(center.x+outside_offset,center.y))
+    check(outside<0.035 and moon_edge>outside+0.035,"Moon lacks contrast with the pitch-black sky")
     var night_beside := _luminance(night.get_pixel(center.x+maxi(8,floori(float(width)/12.0)),center.y))
     check(night_beside<beside*0.35 and moon>night_beside+0.035,"Night sky must be near-black while the visible moon remains distinct")
     var foreground := MeshInstance3D.new()

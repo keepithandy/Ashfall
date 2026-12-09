@@ -88,6 +88,10 @@ func _run() -> void:
         push_error("Production nighttime sky is not enabled")
         quit(1)
         return
+    if float(visual_material.get_shader_parameter("night_moon_radius"))<0.08:
+        push_error("Production full moon has reverted to the small disk")
+        quit(1)
+        return
     var moonlight := current_scene.get_node_or_null("OvercastDaylight") as DirectionalLight3D
     if moonlight==null or moonlight.light_energy>0.001 or atmosphere.environment.ambient_light_energy>0.001 or atmosphere.environment.ambient_light_sky_contribution>0.001 or atmosphere.environment.reflected_light_source!=Environment.REFLECTION_SOURCE_DISABLED:
         push_error("Production blackout lighting settings are not active")

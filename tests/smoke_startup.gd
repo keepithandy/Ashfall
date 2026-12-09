@@ -88,8 +88,8 @@ func _run() -> void:
         push_error("Production nighttime sky is not enabled")
         quit(1)
         return
-    if float(visual_material.get_shader_parameter("night_moon_radius"))<0.08:
-        push_error("Production full moon has reverted to the small disk")
+    if float(visual_material.get_shader_parameter("night_moon_radius"))<0.119 or float(visual_material.get_shader_parameter("star_strength"))<0.99:
+        push_error("Production full moon or star map has reverted")
         quit(1)
         return
     var moonlight := current_scene.get_node_or_null("OvercastDaylight") as DirectionalLight3D

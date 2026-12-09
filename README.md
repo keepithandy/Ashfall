@@ -459,6 +459,8 @@ flowchart LR
 
 ### Immediate production focus
 
+**Internal alpha policy (December 8):** Full CI is manual-only. Routine cohesive development may merge to main without a green full suite; preserve tests, report unverified runtime acceptance, and keep release gates intact. Residential architecture V2 starts with a standalone [rural cottage candidate](scenes/houses/rural_cottage_v2.tscn), not a replacement of existing live mission houses.
+
 The active milestone is a complete, understandable, repeatable Operation 01. The South Road safehouse now hosts loadout preparation, trade and permanent equipment unlocks; return after a successful extraction for credits and recovered supplies. Prioritize mission onboarding, continuous physical route testing, threatening encounters, useful loot, extraction and recovery feedback. Maintain the existing environment and fix material, collision and renderer defects that affect play. Do not require every decorative asset to be final before developing gameplay. No additional neighborhoods or co-op until the first solo mission is accepted. Release readiness and dates are not established. See [production backlog](docs/CROSSROADS_PRODUCTION_BACKLOG.md) and [Operation 01](docs/CROSSROADS_FIRST_EXPEDITION.md).
 
 ---

@@ -170,6 +170,7 @@ func _build() -> void:
 
 func _notice(parent: Node3D) -> void:
     # A thin physical target is ahead of the rear-wall collision and rails.
+    _box(parent,"NoticeMountingBoard",Vector3(0.75,1.53,-0.638),Vector3(0.57,0.66,0.062),TIMBER,0.004)
     var note := _solid(parent,"EvacuationNotice",Vector3(0.75,1.53,-0.600),Vector3(0.53,0.62,0.012))
     note.set_meta("expedition_target","clue_bus_suspension")
     note.set_meta("clue_title",NOTE_TITLE)

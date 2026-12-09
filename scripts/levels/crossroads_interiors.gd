@@ -612,9 +612,10 @@ func toggle_entry_door(id: String) -> String:
     return str(door.request_toggle()) if is_instance_valid(door) else ""
 
 func toggle_benchmark_door(id: String) -> String:
-    var name_value := "ProppedFrontDoor" if id=="door_south_front" else "ProppedRearDoor"
-    if id not in ["door_south_front","door_south_rear"]:
+    var paths := {"door_south_front":"ProppedFrontDoor","door_south_rear":"ProppedRearDoor","door_south_bathroom":"CompactBathroom/BathroomDoor"}
+    if not paths.has(id):
         return ""
+    var name_value := str(paths[id])
     var door := get_node_or_null("../Houses/SouthWhiteYard/BenchmarkPolish/"+name_value)
     if door==null:
         return ""

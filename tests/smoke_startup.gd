@@ -212,6 +212,15 @@ func _run() -> void:
         push_error("Living landscape generation incomplete")
         quit(1)
         return
+    var field_light := current_scene.get_node("Player/Head/Flashlight") as SpotLight3D
+    if root.positional_shadow_atlas_size<4096 or root.positional_shadow_atlas_16_bits or root.positional_shadow_atlas_quad_0!=Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_1:
+        push_error("Flashlight shadow atlas precision preset missing")
+        quit(1)
+        return
+    if not field_light.shadow_enabled or not is_equal_approx(field_light.shadow_bias,0.40) or not is_equal_approx(field_light.shadow_normal_bias,3.0) or not is_equal_approx(field_light.spot_range,27.0):
+        push_error("Flashlight shadow bias or range preset missing")
+        quit(1)
+        return
     var interiors := current_scene.get_node("InteriorFinishing")
     var homes := int(interiors.get("household_count"))
     var chairs := int(interiors.get("chairs"))
@@ -354,6 +363,16 @@ func _run() -> void:
             var hallway := root.get_texture().get_image()
             if hallway==null or hallway.is_empty() or hallway.save_png(output.path_join("11-flashlight-hall-"+name+".png"))!=OK:
                 push_error("Missing flashlight hallway image: "+name)
+                quit(1)
+                return
+            # Paired diagnostic only; never ship a shadowless flashlight.
+            inspection_light.shadow_enabled = false
+            await process_frame
+            await RenderingServer.frame_post_draw
+            var reference := root.get_texture().get_image()
+            inspection_light.shadow_enabled = player_light.shadow_enabled
+            if reference==null or reference.is_empty() or reference.save_png(output.path_join("12-hall-shadow-off-"+name+".png"))!=OK:
+                push_error("Missing shadow isolation reference: "+name)
                 quit(1)
                 return
         photo.remove_child(inspection_light)

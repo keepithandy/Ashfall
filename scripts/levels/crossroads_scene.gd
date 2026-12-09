@@ -62,6 +62,7 @@ func _ready() -> void:
     else:
         $Player.set_arrival(arrival, 0.0)
         $Player.get_node("Head/Camera3D").make_current()
+        _configure_positional_shadows()
         print("ASHFALL_STARTUP: arrival camera ready at ",arrival)
     if not $Roads.has_node("VillageRoad"):
         _build_routes()
@@ -73,6 +74,18 @@ func _ready() -> void:
         print("ASHFALL_ER01: vegetation stamps=",er01_vegetation_stamps)
         print("ASHFALL_ER02: ground stamps=",er02_ground_stamps)
         print("ASHFALL_STARTUP: routes and vegetation built in ",Time.get_ticks_msec()-start_ms," ms")
+
+func _configure_positional_shadows() -> void:
+    if DisplayServer.get_name()=="headless":
+        return
+    # The moving flashlight fills much of the screen. Give its shadow map
+    # a full quadrant instead of sharing all high-resolution slots.
+    # Set the game viewport only: do not rewrite project.godot or editor settings.
+    var viewport := get_viewport()
+    viewport.positional_shadow_atlas_size = maxi(viewport.positional_shadow_atlas_size,4096)
+    viewport.positional_shadow_atlas_16_bits = false
+    viewport.positional_shadow_atlas_quad_0 = Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_1
+    print("ASHFALL_FLASHLIGHT_SHADOWS: atlas=",viewport.positional_shadow_atlas_size," depth_16_bits=",viewport.positional_shadow_atlas_16_bits," large_slot=",viewport.positional_shadow_atlas_quad_0)
 
 func _apply_night_sky() -> void:
     var sky_mesh := $VisibleSky as MeshInstance3D

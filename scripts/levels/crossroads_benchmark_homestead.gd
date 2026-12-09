@@ -9,6 +9,7 @@ const WOOD = preload("res://assets/materials/shared/wood.tres")
 const CONCRETE = preload("res://assets/materials/shared/concrete.tres")
 const IRON = preload("res://assets/materials/shared/iron.tres")
 const FIXTURES = preload("res://scripts/architecture/production_household_fixtures.gd")
+const GEOMETRY = preload("res://scripts/architecture/production_geometry.gd")
 var fixtures = FIXTURES.new()
 var mesh_cache: Dictionary = {}
 var wood: StandardMaterial3D
@@ -212,12 +213,10 @@ func _interior(root: Node3D) -> void:
     _box(wash,"Mirror",Vector3(-4.238,1.77,-1.42),Vector3(0.018,0.48,0.34),_mat(Color(0.40,0.46,0.46),0.32))
     _tube(wash,"TowelRail",Vector3(-4.20,1.19,-0.89),Vector3(-4.20,1.19,-0.53),0.018,0.018,metal)
     fixtures.tea_towel(wash,Vector3(-4.187,1.20,-0.71),-PI*0.5,Color(0.52,0.57,0.51))
-    # Small wall-backed kitchen cupboard; no blocked aisle or new loot.
-    _box(root,"KitchenSideboard",Vector3(-4.04,0.57,2.20),Vector3(0.48,0.82,1.15),wood,true)
+    # Reuse the exact existing sideboard envelope; replace the solid visual
+    # with an open shelf interior and separately operable doors.
+    _searchable_sideboard(root)
     _box(root,"Worktop",Vector3(-4.04,1.01,2.20),Vector3(0.54,0.065,1.20),ceramic)
-    for z in [1.93,2.47]:
-        _box(root,"CupboardPanel",Vector3(-3.785,0.58,z),Vector3(0.035,0.66,0.49),trim)
-        _box(root,"CupboardPull",Vector3(-3.75,0.72,z),Vector3(0.035,0.045,0.12),metal)
     fixtures.bowl(root,Vector3(-4.04,1.045,2.42),0.14,0.055)
     _tube(root,"UtensilJar",Vector3(-4.07,1.045,1.87),Vector3(-4.07,1.20,1.87),0.061,0.070,ceramic)
     for i in range(3):
@@ -275,6 +274,7 @@ func build(home: Node3D,land) -> void:
     _domestic_details(root,home)
     _bathroom(root,home)
     _living_and_bedroom_details(root)
+    _furnishing_pass(root,home)
     _yard(root,home,land)
     _rainwater(root,home,land)
     _garden_workstation(root,home,land)
@@ -529,6 +529,7 @@ func _bathroom(root: Node3D,home: Node3D) -> void:
     for z in [-1.96,-1.56]:
         _tube(linen_mount,"RailBracket",Vector3(2.79,1.29,z),Vector3(2.84,1.29,z),0.013,0.013,metal)
     fixtures.tea_towel(linen_mount,Vector3(2.85,1.29,-1.76),-PI*0.5,Color(0.49,0.53,0.47))
+    _wet_room_fittings(bath)
     bath.set_meta("sanitary_fixtures",2)
 
 func _garden_workstation(root: Node3D,home: Node3D,land) -> void:
@@ -596,3 +597,208 @@ func _garden_workstation(root: Node3D,home: Node3D,land) -> void:
         _box(station,"SeedTray",Vector3(x,0.305,0),Vector3(0.32,0.08,0.28),trim)
         _box(station,"TraySoil",Vector3(x,0.352,0),Vector3(0.29,0.014,0.25),soil)
     station.set_meta("grounded_garden_workstation",true)
+
+
+# Production furnishing pass: metre-scale, existing credited timber and
+# original procedural details. All furniture bodies stay in side-room
+# pockets, never in the central hall or the z=0 side-room portals.
+func _bevel(root: Node3D,label: String,at: Vector3,size: Vector3,radius: float,mat: Material) -> MeshInstance3D:
+    return _mesh(root,label,GEOMETRY.bevelled_box(size,radius),mat,at)
+
+func _furniture(root: Node3D,label: String,at: Vector3,yaw: float,size: Vector3) -> StaticBody3D:
+    var body := StaticBody3D.new()
+    body.name = label
+    body.position = at
+    body.rotation.y = yaw
+    body.collision_layer = 1
+    body.collision_mask = 0
+    root.add_child(body)
+    var hit := CollisionShape3D.new()
+    var shape := BoxShape3D.new()
+    shape.size = size
+    hit.shape = shape
+    hit.position.y = size.y*0.5
+    body.add_child(hit)
+    return body
+
+func _upholstery(root: Node3D,at: Vector3,yaw: float,width: float,label: String,damaged: bool) -> void:
+    var body := _furniture(root,label,at,yaw,Vector3(width,0.88,0.69))
+    var textile := _mat(Color(0.37,0.32,0.25) if damaged else Color(0.37,0.39,0.32),0.98)
+    var seam := _mat(Color(0.24,0.23,0.18),0.99)
+    var lining := _mat(Color(0.58,0.51,0.38),0.98)
+    for x in [-width*0.5+0.12,width*0.5-0.12]:
+        for z in [-0.23,0.23]:
+            _bevel(body,"TaperedWoodFoot",Vector3(x,0.064,z),Vector3(0.075,0.128,0.07),0.012,wood)
+        _bevel(body,"PaddedArm",Vector3(x,0.43,0.015),Vector3(0.19,0.37,0.63),0.065,textile)
+    _bevel(body,"UpholsteredBase",Vector3(0,0.23,0),Vector3(width-0.04,0.25,0.65),0.042,textile)
+    _bevel(body,"BackFrame",Vector3(0,0.59,-0.24),Vector3(width-0.05,0.57,0.18),0.046,textile)
+    var count := 2 if width>1.0 else 1
+    var cushion_width := (width-0.42)/float(count)
+    for n in range(count):
+        var x := -width*0.5+0.21+(float(n)+0.5)*cushion_width
+        _bevel(body,"SeatCushion",Vector3(x,0.41,0.065),Vector3(cushion_width-0.016,0.15,0.48),0.054,textile)
+        _bevel(body,"BackCushion",Vector3(x,0.63,-0.16),Vector3(cushion_width-0.019,0.38,0.15),0.05,textile)
+        _box(body,"SeatPiping",Vector3(x,0.415,0.303),Vector3(cushion_width-0.055,0.009,0.008),seam)
+        _box(body,"BackSeam",Vector3(x,0.65,-0.077),Vector3(cushion_width-0.06,0.008,0.003),seam)
+    if damaged:
+        # Exposed lining and frayed patch on the front apron; no added collision.
+        _box(body,"TornLining",Vector3(-0.21,0.265,0.331),Vector3(0.19,0.076,0.005),lining,false,Vector3(0,0,-0.11))
+        for n in range(8):
+            _box(body,"FrayedThread",Vector3(-0.285+float(n)*0.021,0.22+float(n%3)*0.009,0.335),Vector3(0.003,0.041,0.002),seam,false,Vector3(0,0,float(n%3-1)*0.25))
+        _bevel(body,"AbandonedCushion",Vector3(0.27,0.53,0.025),Vector3(0.24,0.18,0.24),0.045,lining)
+    GEOMETRY.merge_direct(body,"UpholsterySurfaces")
+
+func _television(root: Node3D,at: Vector3) -> void:
+    var body := _furniture(root,"TelevisionStand",at,-PI*0.5,Vector3(0.80,1.02,0.39))
+    var cabinet := _mat(Color(0.25,0.19,0.14),0.85)
+    var bezel := _mat(Color(0.16,0.16,0.14),0.68)
+    var screen := _mat(Color(0.19,0.22,0.21),0.31)
+    for x in [-0.32,0.32]:
+        for z in [-0.14,0.14]:
+            _box(body,"StandLeg",Vector3(x,0.20,z),Vector3(0.055,0.40,0.055),wood)
+    _bevel(body,"StandTop",Vector3(0,0.42,0),Vector3(0.80,0.055,0.39),0.009,wood)
+    _box(body,"LowerShelf",Vector3(0,0.18,0),Vector3(0.69,0.035,0.29),trim)
+    _bevel(body,"CRTCase",Vector3(0,0.72,-0.01),Vector3(0.63,0.49,0.35),0.048,cabinet)
+    _bevel(body,"FaceBezel",Vector3(-0.066,0.74,0.168),Vector3(0.45,0.38,0.035),0.012,bezel)
+    _bevel(body,"CurvedGlass",Vector3(-0.066,0.74,0.188),Vector3(0.40,0.32,0.034),0.007,screen)
+    for j in range(9):
+        _box(body,"SpeakerSlot",Vector3(0.225,0.68+float(j)*0.017,0.172),Vector3(0.055,0.007,0.005),bezel)
+    for y in [0.60,0.82]:
+        _tube(body,"ChannelKnob",Vector3(0.223,y,0.17),Vector3(0.223,y,0.193),0.022,0.022,metal)
+    _tube(body,"AerialBase",Vector3(0,0.96,-0.07),Vector3(0,0.985,-0.07),0.045,0.03,metal)
+    _tube(body,"BentAerial",Vector3(0,0.985,-0.07),Vector3(-0.17,1.20,-0.08),0.005,0.004,metal)
+    _tube(body,"AerialEnd",Vector3(-0.17,1.20,-0.08),Vector3(-0.23,1.24,-0.08),0.004,0.003,metal)
+    body.set_meta("unpowered",true)
+    GEOMETRY.merge_direct(body,"TelevisionSurfaces")
+
+func _refrigerator(root: Node3D,at: Vector3) -> void:
+    var body := _furniture(root,"EnamelRefrigerator",at,PI*0.5,Vector3(0.58,1.45,0.52))
+    var enamel := _mat(Color(0.69,0.71,0.63),0.53)
+    var gasket := _mat(Color(0.22,0.24,0.21),0.92)
+    var rust := _mat(Color(0.36,0.24,0.16),0.91)
+    _bevel(body,"InsulatedCabinet",Vector3(0,0.74,-0.015),Vector3(0.56,1.40,0.46),0.025,enamel)
+    for section in [Vector2(0.47,0.77),Vector2(1.16,0.55)]:
+        _box(body,"DoorGasket",Vector3(0,section.x,0.22),Vector3(0.53,section.y,0.014),gasket)
+        _bevel(body,"EnamelDoor",Vector3(0,section.x,0.245),Vector3(0.52,section.y-0.025,0.035),0.009,enamel)
+        _tube(body,"DoorHandle",Vector3(-0.185,section.x-0.12,0.288),Vector3(-0.185,section.x+0.09,0.288),0.013,0.013,metal)
+        for y in [section.x-0.12,section.x+0.09]:
+            _tube(body,"HandleMount",Vector3(-0.185,y,0.259),Vector3(-0.185,y,0.288),0.012,0.012,metal)
+    for j in range(7):
+        _box(body,"CompressorVent",Vector3(-0.19+float(j)*0.062,0.077,0.24),Vector3(0.035,0.014,0.009),gasket)
+    for j in range(5):
+        _box(body,"ChippedEnamel",Vector3(0.18+float(j%2)*0.025,0.14+float(j)*0.017,0.264),Vector3(0.013+float(j%3)*0.006,0.009,0.001),rust)
+    _box(body,"ForgottenShoppingList",Vector3(0.07,0.72,0.266),Vector3(0.09,0.14,0.002),paper,false,Vector3(0,0,0.12))
+    _box(body,"ListMagnet",Vector3(0.062,0.782,0.271),Vector3(0.032,0.015,0.009),rust)
+    body.set_meta("unpowered",true)
+    GEOMETRY.merge_direct(body,"RefrigeratorSurfaces")
+
+func _wardrobe(root: Node3D,at: Vector3) -> void:
+    var body := _furniture(root,"BedroomWardrobe",at,0.0,Vector3(0.68,1.83,0.44))
+    _bevel(body,"Carcass",Vector3(0,0.95,0),Vector3(0.65,1.74,0.42),0.012,wood)
+    _bevel(body,"Crown",Vector3(0,1.81,0),Vector3(0.69,0.055,0.44),0.008,trim)
+    for x in [-0.16,0.16]:
+        _bevel(body,"RecessedDoor",Vector3(x,0.96,0.217),Vector3(0.305,1.57,0.028),0.007,trim)
+        for side in [-1.0,1.0]:
+            _box(body,"DoorStile",Vector3(x+float(side)*0.125,0.96,0.237),Vector3(0.046,1.52,0.014),wood)
+            _box(body,"DoorRail",Vector3(x,0.96+float(side)*0.73,0.237),Vector3(0.24,0.075,0.014),wood)
+        var hx := x-signf(x)*0.105
+        _tube(body,"WardrobePull",Vector3(hx,0.96,0.248),Vector3(hx,1.12,0.248),0.012,0.012,metal)
+    _box(body,"LowerPlinth",Vector3(0,0.07,0.015),Vector3(0.66,0.14,0.43),trim)
+    GEOMETRY.merge_direct(body,"WardrobeSurfaces")
+
+func _dining_chair(root: Node3D,at: Vector3) -> void:
+    var body := _furniture(root,"SecondDiningChair",at,-PI*0.5,Vector3(0.42,0.86,0.43))
+    for x in [-0.16,0.16]:
+        for z in [-0.16,0.16]:
+            _tube(body,"ChairLeg",Vector3(x*1.08,0,z*1.08),Vector3(x,0.43,z),0.018,0.025,wood)
+        _tube(body,"BackUpright",Vector3(x,0.40,-0.17),Vector3(x,0.86,-0.20),0.025,0.023,wood)
+    _bevel(body,"Seat",Vector3(0,0.44,0),Vector3(0.42,0.045,0.40),0.008,wood)
+    for y in [0.64,0.80]:
+        _box(body,"BackRail",Vector3(0,y,-0.18),Vector3(0.34,0.065,0.032),trim)
+    GEOMETRY.merge_direct(body,"ChairSurfaces")
+
+func _searchable_sideboard(root: Node3D) -> void:
+    var cupboard := Node3D.new()
+    cupboard.name = "KitchenSideboard"
+    root.add_child(cupboard)
+    # Keep the original conservative body collision, but expose the shelves
+    # visually. The moving leaf is outside the carcass, so it wins a front ray.
+    _fixture_collision(cupboard,"CarcassCollision",Vector3(-4.04,0.57,2.20),Vector3(0.48,0.82,1.15))
+    _box(cupboard,"Back",Vector3(-4.265,0.57,2.20),Vector3(0.03,0.82,1.15),wood)
+    for z in [1.64,2.76]:
+        _box(cupboard,"End",Vector3(-4.04,0.57,z),Vector3(0.48,0.82,0.035),wood)
+    for y in [0.18,0.54,0.97]:
+        _box(cupboard,"Shelf",Vector3(-4.04,y,2.20),Vector3(0.48,0.035,1.12),wood)
+    _box(cupboard,"Divider",Vector3(-4.04,0.57,2.20),Vector3(0.47,0.78,0.035),wood)
+    for j in range(3):
+        fixtures.bowl(cupboard,Vector3(-3.99,0.557+float(j)*0.016,1.91),0.11,0.042)
+    _box(cupboard,"AbandonedTin",Vector3(-4.06,0.655,2.47),Vector3(0.16,0.18,0.18),metal)
+    _box(cupboard,"TinPaperLabel",Vector3(-3.977,0.655,2.47),Vector3(0.003,0.10,0.12),paper)
+    for s in [-1.0,1.0]:
+        var side := float(s)
+        var pivot := DOOR.new()
+        pivot.name = "LeftLeaf" if side>0 else "RightLeaf"
+        pivot.position = Vector3(-3.772,0.58,1.675 if side>0 else 2.725)
+        cupboard.add_child(pivot)
+        var leaf := AnimatableBody3D.new()
+        leaf.name = "CupboardLeaf"
+        leaf.position = Vector3(0,0,side*0.247)
+        leaf.sync_to_physics = false
+        leaf.collision_layer = 1
+        leaf.collision_mask = 0
+        pivot.add_child(leaf)
+        var size := Vector3(0.035,0.66,0.49)
+        _bevel(leaf,"PaintedPanel",Vector3.ZERO,size,0.006,trim)
+        var hit := CollisionShape3D.new()
+        hit.name = "CollisionShape3D"
+        var shape := BoxShape3D.new()
+        shape.size = size
+        hit.shape = shape
+        leaf.add_child(hit)
+        _box(leaf,"CupboardPull",Vector3(0.034,0.14,side*0.16),Vector3(0.035,0.04,0.10),metal)
+        for y in [-0.25,0.25]:
+            _tube(leaf,"Hinge",Vector3(0,y-0.025,-side*0.242),Vector3(0,y+0.025,-side*0.242),0.009,0.009,metal)
+        var id := "door_south_cupboard_left" if side>0 else "door_south_cupboard_right"
+        pivot.configure_leaf(leaf,hit,id,side*PI*0.5,0.0)
+        # Unlike the passage doors, cupboard leaves start closed.
+        pivot.rotation.y = 0.0
+        pivot.target_angle = 0.0
+        pivot.opened = false
+    cupboard.set_meta("decorative_contents",true)
+
+func _wet_room_fittings(bath: Node3D) -> void:
+    var shower := Node3D.new()
+    shower.name = "WetRoomShower"
+    bath.add_child(shower)
+    # Wall-mounted hand shower and shallow floor drain; no tub or additional
+    # obstruction in the already narrow toilet/basin walking aisle.
+    _tube(shower,"MountingRail",Vector3(2.83,1.12,-2.21),Vector3(2.83,2.12,-2.21),0.012,0.012,metal)
+    for y in [1.13,2.11]:
+        _tube(shower,"RailBracket",Vector3(2.78,y,-2.21),Vector3(2.83,y,-2.21),0.016,0.016,metal)
+    _tube(shower,"Handset",Vector3(2.86,1.83,-2.21),Vector3(2.89,2.02,-2.21),0.017,0.024,metal)
+    _tube(shower,"SprayFace",Vector3(2.89,2.02,-2.21),Vector3(2.93,1.99,-2.21),0.040,0.039,metal)
+    _box(shower,"MixerPlate",Vector3(2.81,1.10,-2.21),Vector3(0.04,0.09,0.18),metal)
+    var hose: Array[Vector3] = [Vector3(2.85,1.06,-2.21),Vector3(2.87,0.83,-2.21),Vector3(2.88,0.76,-2.12),Vector3(2.88,0.90,-2.03),Vector3(2.88,1.57,-2.03),Vector3(2.86,1.83,-2.21)]
+    _mesh(shower,"FlexibleHose",GEOMETRY.tube(hose,0.009,10),metal,Vector3.ZERO)
+    _box(shower,"DrainGrate",Vector3(3.20,0.022,-2.18),Vector3(0.14,0.007,0.14),metal)
+    for j in range(6):
+        _box(shower,"DrainSlot",Vector3(3.20,0.026,-2.23+float(j)*0.019),Vector3(0.105,0.001,0.008),fabric)
+    shower.set_meta("unpowered",true)
+    GEOMETRY.merge_direct(shower,"ShowerSurfaces")
+
+func _furnishing_pass(root: Node3D,home: Node3D) -> void:
+    var group := Node3D.new()
+    group.name = "ProductionFurnishings"
+    root.add_child(group)
+    var y := float(home.get_meta("interior_floor_y",0.16))
+    # Living room: sofa faces the TV across a reserved central aisle.
+    _upholstery(group,Vector3(1.82,y,2.12),PI*0.5,1.36,"WornTwoSeatSofa",true)
+    _upholstery(group,Vector3(3.91,y,0.94),-PI*0.5,0.70,"Armchair",false)
+    _television(group,Vector3(4.04,y,2.72))
+    # Kitchen appliance fits between the existing sideboard and sink run.
+    _refrigerator(group,Vector3(-4.01,y,3.26))
+    # Bedroom storage remains beside the bed, outside its access side.
+    _wardrobe(group,Vector3(-3.95,y,-4.78))
+    var table := home.get_node("InteriorFinish/Furnishings/WorkTable") as Node3D
+    _dining_chair(group,Vector3(4.01,y,table.position.z))
+    group.set_meta("furniture_count",6)

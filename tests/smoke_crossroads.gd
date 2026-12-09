@@ -1303,6 +1303,15 @@ func _check_benchmark(level: Node3D) -> void:
             require(absf(ground.y-terrain.surface_height_at(ground.x,ground.z))<0.05,"Rainwater tank not grounded")
         require(polish.has_node("ProppedFrontDoor") and polish.has_node("ProppedRearDoor") and polish.has_node("WashCorner"),"Benchmark domestic detailing missing")
         require(polish.has_node("LivingRoomDetails/DeadRadio") and polish.has_node("BedroomDetails/BedsideWallLamp"),"Benchmark living or bedroom detailing missing")
+        var furnishings := polish.get_node_or_null("ProductionFurnishings")
+        require(furnishings!=null,"Production furnishings missing")
+        if furnishings!=null:
+            for label in ["WornTwoSeatSofa","Armchair","TelevisionStand","EnamelRefrigerator","BedroomWardrobe","SecondDiningChair"]:
+                var piece := furnishings.get_node_or_null(label) as StaticBody3D
+                require(piece!=null and piece.get_child(0) is CollisionShape3D,"Missing physical furniture: "+label)
+        var cupboard := polish.get_node_or_null("KitchenSideboard")
+        require(cupboard!=null and cupboard.has_node("LeftLeaf/CupboardLeaf") and cupboard.has_node("RightLeaf/CupboardLeaf"),"Searchable kitchen sideboard missing")
+        require(polish.has_node("CompactBathroom/WetRoomShower"),"Wet-room fittings missing")
     var grass_library = preload("res://scripts/environment/ashfall_grass_library.gd")
     for variant in range(4):
         var near_mesh: ArrayMesh = grass_library.build(variant)

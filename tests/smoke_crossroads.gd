@@ -164,6 +164,11 @@ func _run() -> void:
     for site in PROFILE.HOMES:
         var detail := level.get_node_or_null("Houses/"+str(site["name"])+"/InteriorFinish/HouseholdDetails")
         require(detail!=null and detail.has_meta("story_note"),"Missing property-specific story note")
+        if detail!=null:
+            var evacuation := detail.get_node_or_null("EvacuationTrace") as Node3D
+            require(evacuation!=null and evacuation.has_meta("scene"),"Missing evacuation dressing: "+str(site["name"]))
+            if evacuation!=null:
+                require(evacuation.find_children("*","CollisionObject3D",true,false).is_empty(),"Evacuation dressing introduced collision")
         if detail!=null and str(site["name"])!="SouthWhiteYard":
             var letter := detail.get_node_or_null("AbandonedFoldedLetter/LetterTarget") as StaticBody3D
             require(letter!=null and str(letter.get_meta("expedition_target",""))=="clue_home_"+str(site["name"]),"Missing village letter ray target")

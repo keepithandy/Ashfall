@@ -15,6 +15,10 @@ const HILL_REAR_GATE := Vector2(46.5,120.4)
 const HILL_LANE_JUNCTION := Vector2(57.0,137.0)
 const SOUTH_STOP_Z := 158.0
 const SOUTH_STOP_OFFSET := 10.8
+# Wooded rise behind the western homesteads, inside the cart track.
+const WESTERN_RISE_CENTER := Vector2(-70.0,-44.0)
+const WESTERN_RISE_EXTENT := Vector2(16.0,26.0)
+const WESTERN_RISE_HEIGHT := 3.2
 
 const HOMES := [
     {"name": "SouthWhiteYard", "x": -31.0, "z": 143.0, "kind": "white", "side": -1, "yaw": 1.57, "garden": "chicken-yard", "front_x": -16.80},
@@ -138,6 +142,16 @@ func _hillside_rise(x: float,z: float) -> float:
     return (lower_bank+upper_meadow+apron)*along*(1.0-_smooth(109.0,167.0,x))
 
 
+func western_rise(x: float,z: float) -> float:
+    # An elongated, smoothly feathered landform rather than a separate mesh.
+    # Its compact footprint leaves the western track and house pads untouched.
+    var delta := (Vector2(x,z)-WESTERN_RISE_CENTER)/WESTERN_RISE_EXTENT
+    if absf(delta.x)>=1.0 or absf(delta.y)>=1.0:
+        return 0.0
+    var radius := delta.length()
+    return WESTERN_RISE_HEIGHT*(1.0-_smooth(0.0,1.0,radius))
+
+
 func _yard_grade(x: float,z: float) -> float:
     # Pitch the working yard toward the low side, away from the uphill bank.
     return float(HOMES[BLUE_SILL]["pad_y"])+0.018*(x-30.0)-0.008*(z-122.0)
@@ -240,7 +254,7 @@ func house_pad_weight(site: Dictionary, x: float, z: float) -> float:
 
 
 func height_at(x: float, z: float) -> float:
-    var base := _base(x,z)+_hillside_rise(x,z)
+    var base := _base(x,z)+_hillside_rise(x,z)+western_rise(x,z)
     # Preserve a graded crown and shoulders on the main road. The asphalt
     # uses this same physical height profile, not a raised fake collision.
     var road_x := main_road_x(z)

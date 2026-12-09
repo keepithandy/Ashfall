@@ -1,0 +1,24 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://c4ghif2emsyv0"]
+
+[sub_resource type="Shader" id="Shader_grass"]
+code = "shader_type spatial;
+render_mode cull_disabled, specular_disabled;
+void vertex(){
+    vec3 p=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
+    float tip=UV.y*UV.y;
+    float gust=0.60+0.40*sin(TIME*0.31+p.z*0.16-p.x*0.08);
+    VERTEX.x+=sin(TIME*1.10+p.x*0.36+p.z*0.19)*tip*0.020*gust;
+    VERTEX.z+=cos(TIME*0.78+p.z*0.32)*tip*0.010*gust;
+}
+void fragment(){
+    ALBEDO=COLOR.rgb;
+    ROUGHNESS=1.0;
+    METALLIC=0.0;
+    SPECULAR=0.0;
+    NORMAL=FRONT_FACING?NORMAL:-NORMAL;
+}
+"
+
+[resource]
+render_priority = 0
+shader = SubResource("Shader_grass")

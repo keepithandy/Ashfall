@@ -1,0 +1,17 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.60 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4080 SUPER
+
+ASHFALL_STARTUP: arrival camera ready at (-2.405063, 1.079506, 174.0)
+ASHFALL_STARTUP: routes and vegetation built in 2944 ms
+CROSSROADS_BENCHMARK: site=SouthWhiteYard roof_slopes=2 windows=4 pieces=325
+CROSSROADS_UNDERSTORY: herbs=737 ferns=146 fungi=72 reeds=65 stones=61 batches=120
+CROSSROADS_LIVING: grass=11180 batches=216 orchard=19 gardens=4 wood_stores=4
+CROSSROADS_WAYFINDING: posts=4 panels=6 boards=1 homes_on_map=12 destinations_on_map=5 notices=1
+CROSSROADS_SERVICES: poles=14 spans=13 drains=116 mailboxes=12 benches=4 barrels=4 wells=1 clotheslines=1 wheelbarrows=2 shelters=1 signs=1
+CROSSROADS_DESTINATIONS: buildings=5 entrances=5 shelves=6 crates=19 trucks=1 repair_bays=1 utility_cabinets=3 equipment_racks=2
+CROSSROADS_VEHICLES: vehicles=6 wheels=24 farm=1
+CROSSROADS_PUBLIC_SPACES: buildings=1 spaces=2 paths=4 benches=5
+CROSSROADS_EVERYDAY_WORLD: sheds=3 hedges=73 leaf_patches=216 bicycles=4 bins=6
+CROSSROADS_EXPEDITION_READY: sources=6 capacity_g=8000
+ASHFALL_ASSET_REVIEW: captured 01-arrival
+ASHFALL_ASSET_REVIEW: PASS views=1 inspection_day=false

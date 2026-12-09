@@ -1,0 +1,59 @@
+﻿Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ASHFALL_STARTUP: arrival camera ready at (-2.405063, 1.079506, 174.0)
+ASHFALL_STARTUP: routes and vegetation built in 1730 ms
+CROSSROADS_BENCHMARK: site=SouthWhiteYard roof_slopes=2 windows=4 pieces=325
+CROSSROADS_UNDERSTORY: herbs=731 ferns=150 fungi=69 reeds=69 stones=62 batches=119
+CROSSROADS_LIVING: grass=11193 batches=212 orchard=19 gardens=4 wood_stores=4
+CROSSROADS_WAYFINDING: posts=4 panels=6 boards=1 homes_on_map=12 destinations_on_map=5 notices=1
+CROSSROADS_SERVICES: poles=14 spans=13 drains=116 mailboxes=12 benches=4 barrels=4 wells=1 clotheslines=1 wheelbarrows=2 shelters=1 signs=1
+CROSSROADS_DESTINATIONS: buildings=5 entrances=5 shelves=6 crates=19 trucks=1 repair_bays=1 utility_cabinets=3 equipment_racks=2
+CROSSROADS_VEHICLES: vehicles=6 wheels=24 farm=1
+CROSSROADS_PUBLIC_SPACES: buildings=1 spaces=2 paths=4 benches=5
+CROSSROADS_EVERYDAY_WORLD: sheds=3 hedges=73 leaf_patches=216 bicycles=4 bins=6
+CROSSROADS_EXPEDITION_READY: sources=6 capacity_g=8000
+CROSSROADS_PRODUCTION_FINISH: houses=12 wall_faces=610 roof_planes=37 shaped_parts=1641 saved_static_draws=792
+CROSSROADS_HOUSE_ROAD_RECEIPT: original=8 modular=4 matte_road=true
+CROSSROADS_NATURE_RECEIPT: pine=62 broadleaf=131 dead=8 grass=11193 understory=1081
+CROSSROADS_EVERYDAY_RECEIPT: vehicles=6 sheds=3 hedges=73 leaf_patches=216 bicycles=4 bins=6
+CROSSROADS_PBR_RECEIPT: checked=8
+CROSSROADS_BENCHMARK_RECEIPT: grass_variants=4 pieces=325
+CROSSROADS_STAGE: player controls and layout checks complete
+Walkthrough: southern arrival > first residence > arrival completed.
+CROSSROADS_HILLSIDE_LOOP: completed 33 checkpoints / 258.4 m; descent 7.4 m
+CROSSROADS_STAGE: southern walk complete
+CROSSROADS_BENCHMARK_DOORS: tested=2
+Residence inspection: SouthWhiteYard front entry=true exit=true indoor=true outdoor=true
+Residence inspection: SouthWhiteYard rear entry=true exit=true indoor=true outdoor=true
+Residence inspection: BlueSillSouth front entry=true exit=true indoor=true outdoor=true
+Residence inspection: LonghouseNorthGarden front entry=true exit=true indoor=true outdoor=true
+Residence inspection: LonghouseNorthGarden rear entry=true exit=true indoor=true outdoor=true
+Residence inspection: OchreOrchard front entry=true exit=true indoor=true outdoor=true
+Residence inspection: OchreOrchard rear entry=true exit=true indoor=true outdoor=true
+Residence inspection: BrickAndLeanTo front entry=true exit=true indoor=true outdoor=true
+Residence inspection: GreenWellsYard front entry=true exit=true indoor=true outdoor=true
+Residence inspection: GreenWellsYard rear entry=true exit=true indoor=true outdoor=true
+Residence inspection: WornWhiteHouse front entry=true exit=true indoor=true outdoor=true
+Residence inspection: WornWhiteHouse rear entry=true exit=true indoor=true outdoor=true
+Residence inspection: BluePorchNorth front entry=true exit=true indoor=true outdoor=true
+Residence inspection: OchreCollapsedFence front entry=true exit=true indoor=true outdoor=true
+Residence inspection: OchreCollapsedFence rear entry=true exit=true indoor=true outdoor=true
+Residence inspection: TheOldBrick front entry=true exit=true indoor=true outdoor=true
+Residence inspection: LastGreenCottage front entry=true exit=true indoor=true outdoor=true
+Residence inspection: LastGreenCottage rear entry=true exit=true indoor=true outdoor=true
+Residence inspection: NorthernWhiteResidence front entry=true exit=true indoor=true outdoor=true
+Residence inspection: NorthernWhiteResidence rear entry=true exit=true indoor=true outdoor=true
+Residence inspection totals: homes=12 entrances=20 side_rooms=16
+CROSSROADS_STAGE: residences checked
+CROSSROADS_PUBLIC_WALK_RECEIPT: round_trips=4
+CROSSROADS_STAGE: destinations checked
+Audio receipts: clips=0 footsteps=0 zone_transitions=64
+CROSSROADS_STAGE: expedition interaction checks
+CROSSROADS_DISTRACTION_RECEIPT: used=3 remaining=0
+CROSSROADS_EXPEDITION_WALKTHROUGH: phase=3 extractions=1 interactions=13
+CROSSROADS_SAFEHOUSE_WALKTHROUGH: credits=48
+CROSSROADS_THREAT_INTEGRATION: hits=2 phase=3
+CROSSROADS_CONTINUOUS_EXPEDITION: PASS direct_road_round_trip_m=504.0
+CROSSROADS_STAGE: threat integration checked
+Crossroads: houses=12 routes=17 shoulders=2 gates=12 fences=591 trees=201 plants=12848
+ASHFALL_CROSSROADS_PHYSICS: PASS

@@ -1,6 +1,6 @@
 # Ashfall — Household Interior Expansion (30)
 
-Extends the existing decorative_interiors pack. All 30 are original static Godot 4 scene-based **first-pass geometry**, not finished Blender GLBs or photorealistic assets. No interactions, loot, scripts, or scene placement. Existing pack remains untouched.
+Retains the legacy standalone household prop collection. The earlier 16-family pack is not part of the current main branch. All 30 are original static Godot 4 scene-based **first-pass geometry**, not finished Blender GLBs or photorealistic assets. No interactions, loot, scripts, or scene placement. Existing pack remains untouched.
 
 - `wooden_coffee_table` — living
 - `side_table` — living

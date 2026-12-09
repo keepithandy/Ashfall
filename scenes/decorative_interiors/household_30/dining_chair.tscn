@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=11 format=3]
 
 [sub_resource type="StandardMaterial3D" id="mat_0"]
 albedo_color = Color(0.32, 0.245, 0.17, 1)
@@ -46,17 +46,17 @@ position = Vector3(-0.183, 0.365, -0.178)
 mesh = SubResource("mesh_1")
 surface_material_override/0 = SubResource("mat_0")
 
-[node name="Leg" type="MeshInstance3D" parent="."]
+[node name="Leg_2" type="MeshInstance3D" parent="."]
 position = Vector3(-0.183, 0.365, 0.178)
 mesh = SubResource("mesh_2")
 surface_material_override/0 = SubResource("mat_0")
 
-[node name="Leg" type="MeshInstance3D" parent="."]
+[node name="Leg_3" type="MeshInstance3D" parent="."]
 position = Vector3(0.183, 0.365, -0.178)
 mesh = SubResource("mesh_3")
 surface_material_override/0 = SubResource("mat_0")
 
-[node name="Leg" type="MeshInstance3D" parent="."]
+[node name="Leg_4" type="MeshInstance3D" parent="."]
 position = Vector3(0.183, 0.365, 0.178)
 mesh = SubResource("mesh_4")
 surface_material_override/0 = SubResource("mat_0")

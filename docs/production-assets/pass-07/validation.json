@@ -1,0 +1,109 @@
+{
+  "checkpoint": "pass-07",
+  "overhaul_status": "active",
+  "base_revision": "f6623f673b3b98061c4a0bd922b0cb71f0003a01",
+  "engine": "4.7.2-stable (official)",
+  "renderer": "gl_compatibility",
+  "hardware": "Windows / NVIDIA GeForce RTX 4080 SUPER / driver 610.60",
+  "gates": {
+    "physics": {
+      "result": "pass",
+      "required_marker": "ASHFALL_CROSSROADS_PHYSICS: PASS"
+    },
+    "library": {
+      "result": "pass",
+      "required_marker": "Environment assets checked: 39"
+    },
+    "startup": {
+      "result": "pass",
+      "required_marker": "ASHFALL_STARTUP_FRAME: PASS"
+    },
+    "sky": {
+      "result": "pass",
+      "required_marker": "ASHFALL_SKY_PROBE: PASS"
+    },
+    "ledger": {
+      "result": "pass",
+      "required_marker": "1732/1732 passed"
+    },
+    "progress": {
+      "result": "pass",
+      "required_marker": "103/103 passed"
+    },
+    "threat": {
+      "result": "pass",
+      "required_marker": "54/54 passed"
+    },
+    "geometry": {
+      "result": "pass",
+      "coverage": "winding, bounds, mixed indexed topology, operable-parent transforms"
+    },
+    "headless-import": {
+      "result": "pass"
+    },
+    "parse": {
+      "result": "pass",
+      "scripts": 66
+    },
+    "audit_environment": {
+      "result": "pass",
+      "receipt": "PASS: 320 text resources checked; no missing literal paths or forbidden content."
+    },
+    "acquire_crossroads_materials": {
+      "result": "pass",
+      "receipt": "MATERIAL_CANDIDATES_VERIFIED: assets=4 maps=16"
+    },
+    "acquire_crossroads_materials_architecture": {
+      "result": "pass",
+      "receipt": "MATERIAL_CANDIDATES_VERIFIED: assets=3 maps=12"
+    },
+    "acquire_crossroads_materials_public": {
+      "result": "pass",
+      "receipt": "MATERIAL_CANDIDATES_VERIFIED: assets=5 maps=20"
+    },
+    "acquire_crossroads_materials_routes": {
+      "result": "pass",
+      "receipt": "MATERIAL_CANDIDATES_VERIFIED: assets=2 maps=8"
+    },
+    "route_geometry": {
+      "result": "pass",
+      "meshes": 28,
+      "collision_sources": 12,
+      "surfaces_refitted": [
+        "Roads/BlueSillTrackWalk",
+        "Roads/BlueSillYardWalk",
+        "Roads/EastBackTrack",
+        "Roads/EastRoadShoulder",
+        "Roads/HouseApproach00",
+        "Roads/HouseApproach01",
+        "Roads/HouseApproach02",
+        "Roads/HouseApproach03",
+        "Roads/HouseApproach04",
+        "Roads/HouseApproach05",
+        "Roads/HouseApproach06",
+        "Roads/HouseApproach07",
+        "Roads/HouseApproach08",
+        "Roads/HouseApproach09",
+        "Roads/HouseApproach10",
+        "Roads/HouseApproach11",
+        "Roads/WestBackTrack",
+        "Roads/WestRoadShoulder",
+        "VillageDestinations/AgriculturalDepot/RoadsideGravelApproach",
+        "VillageDestinations/FarmEquipmentShed/RoadsideGravelApproach",
+        "VillageDestinations/MotorRepairWorkshop/RoadsideGravelApproach",
+        "VillageDestinations/VillageGeneralStore/RoadsideGravelApproach",
+        "VillageDestinations/VillageUtilityStation/RoadsideGravelApproach"
+      ]
+    },
+    "gravel_blend": {
+      "result": "pass",
+      "coverage": "edge and end fading, both traffic bands"
+    }
+  },
+  "preserved_level_scripts": 33,
+  "limitations": [
+    "Final scene visual comparisons on hold",
+    "Audio recordings absent",
+    "Renderer probe isolates gravel blend with known sample colors"
+  ]
+}

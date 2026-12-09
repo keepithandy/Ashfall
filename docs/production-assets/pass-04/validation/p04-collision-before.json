@@ -1,0 +1,56 @@
+{
+  "EverydayWorld/HallEntranceRamp": {
+    "count": 1,
+    "digest": "b5759c993a32fa84b5b86c9e5dd6bc068b14245559d217f4701a3555994ff17d",
+    "expedition_targets": []
+  },
+  "EverydayWorld/VillageCommunityHall": {
+    "count": 18,
+    "digest": "ee39c26fc51a644b9bfde163424963250ad8464eab6e655c77a7a7db9f61bfff",
+    "expedition_targets": []
+  },
+  "FieldExpedition/ExpeditionProps/SouthRoadSafehouse": {
+    "count": 14,
+    "digest": "c11e5f916c411ebc83343fdceadf5e4c01de793ba072e9a76f33f6e7bf203158",
+    "expedition_targets": [
+      "safehouse_desk",
+      "safehouse_desk"
+    ]
+  },
+  "VillageDestinations/AgriculturalDepot": {
+    "count": 60,
+    "digest": "b447829721c3a2bb64c69d143045a621c126f4b17fa257383e10acf819fc3f2e",
+    "expedition_targets": [
+      "depot_stock"
+    ]
+  },
+  "VillageDestinations/FarmEquipmentShed": {
+    "count": 17,
+    "digest": "b7de7ffa5be1c51fe33058b9cd0f3d2724948895bcfaea38e112da0608609196",
+    "expedition_targets": [
+      "equipment_stock"
+    ]
+  },
+  "VillageDestinations/MotorRepairWorkshop": {
+    "count": 22,
+    "digest": "be5f2914452e37acdd4b9030f6f674a9cca0eb332b99ef43455de9bfcdf6acd9",
+    "expedition_targets": [
+      "workshop_tools"
+    ]
+  },
+  "VillageDestinations/VillageGeneralStore": {
+    "count": 34,
+    "digest": "ffd4dff5fd4dd26fd0f1d057864d0f3e3a5fde8532e88052c018989128a6a815",
+    "expedition_targets": [
+      "store_counter",
+      "store_stock"
+    ]
+  },
+  "VillageDestinations/VillageUtilityStation": {
+    "count": 37,
+    "digest": "b2881559723fb9ce7cdb27a7487aed839391161f1f3f3850599410d39b7e6153",
+    "expedition_targets": [
+      "utility_records"
+    ]
+  }
+}

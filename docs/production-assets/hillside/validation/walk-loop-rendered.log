@@ -1,0 +1,28 @@
+﻿Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.60 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4080 SUPER
+
+ASHFALL_BUILD: 0.3.0-playtest.1
+ASHFALL_STARTUP: loading Crossroads resources
+ASHFALL_STARTUP: constructing Crossroads
+ASHFALL_STARTUP: arrival camera ready at (-2.405063, 1.079506, 174.0)
+ASHFALL_STARTUP: routes and vegetation built in 1771 ms
+CROSSROADS_BENCHMARK: site=SouthWhiteYard roof_slopes=2 windows=4 pieces=325
+CROSSROADS_UNDERSTORY: herbs=731 ferns=150 fungi=69 reeds=69 stones=62 batches=119
+CROSSROADS_LIVING: grass=11193 batches=212 orchard=19 gardens=4 wood_stores=4
+CROSSROADS_WAYFINDING: posts=4 panels=6 boards=1 homes_on_map=12 destinations_on_map=5 notices=1
+CROSSROADS_SERVICES: poles=14 spans=13 drains=116 mailboxes=12 benches=4 barrels=4 wells=1 clotheslines=1 wheelbarrows=2 shelters=1 signs=1
+CROSSROADS_DESTINATIONS: buildings=5 entrances=5 shelves=6 crates=19 trucks=1 repair_bays=1 utility_cabinets=3 equipment_racks=2
+CROSSROADS_VEHICLES: vehicles=6 wheels=24 farm=1
+CROSSROADS_PUBLIC_SPACES: buildings=1 spaces=2 paths=4 benches=5
+CROSSROADS_EVERYDAY_WORLD: sheds=3 hedges=73 leaf_patches=216 bicycles=4 bins=6
+CROSSROADS_EXPEDITION_READY: sources=6 capacity_g=8000
+HILLSIDE_SURFACE VillageRoad samples=3039 gap_m=0.065..0.075 min_at=(-3.974361, 1.488759, 155.1332)
+HILLSIDE_SURFACE WestSidewalk samples=872 gap_m=0.0..0.113 min_at=(4.871624, 2.837194, 119.988)
+HILLSIDE_SURFACE EastSidewalk samples=866 gap_m=-0.007..0.096 min_at=(-11.98333, 1.983852, 144.125)
+HILLSIDE_SURFACE EastBackTrack samples=1875 gap_m=0.013..0.067 min_at=(58.01093, 9.169853, 129.0033)
+HILLSIDE_SURFACE HouseApproach00 samples=112 gap_m=0.054..0.067 min_at=(-10.02482, 2.244588, 142.7966)
+HILLSIDE_SURFACE HouseApproach01 samples=168 gap_m=0.045..0.07 min_at=(17.92087, 5.50671, 121.5875)
+HILLSIDE_SURFACE BlueSillYardWalk samples=264 gap_m=0.057..0.078 min_at=(46.01542, 6.140591, 121.02)
+HILLSIDE_SURFACE BlueSillTrackWalk samples=144 gap_m=0.044..0.07 min_at=(55.72753, 9.27338, 134.1465)
+CROSSROADS_HILLSIDE_LOOP: completed 33 checkpoints / 258.4 m; descent 7.4 m
+HILLSIDE_PLAYER_WALK: PASS mode=loop rendering=Windows threat_enabled=true final=(-2.399873, 1.000195, 174.1556)

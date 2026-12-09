@@ -1,0 +1,126 @@
+{
+  "format": 1,
+  "assets": [
+    {
+      "file": "forest.ogg",
+      "repository": "BrenoBertucci/Terrarium",
+      "commit": "aadc04b5cba78c555f367887a6ecfddae8224f93",
+      "path": "assets/audio/forest.ogg",
+      "git_blob": "2ab1cb6f62b2e8aae9f560648d4f0f44fc97fe98",
+      "size": 379536,
+      "author": "TinyWorlds",
+      "source": "https://opengameart.org/content/forest-ambience",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "wind.ogg",
+      "repository": "BrenoBertucci/Terrarium",
+      "commit": "aadc04b5cba78c555f367887a6ecfddae8224f93",
+      "path": "assets/audio/wind.ogg",
+      "git_blob": "2025cb481e33d668a044a76ee801868235d6e35c",
+      "size": 308327,
+      "author": "Luke.RUSTLTD",
+      "source": "https://opengameart.org/content/wind1",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "indoor.ogg",
+      "repository": "BrenoBertucci/Terrarium",
+      "commit": "aadc04b5cba78c555f367887a6ecfddae8224f93",
+      "path": "assets/audio/indoor.ogg",
+      "git_blob": "57324043245e2bacf65d769c9cdd31415246dd7c",
+      "size": 308315,
+      "author": "Littleboot",
+      "source": "https://freesound.org/people/Littleboot/sounds/147300/",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "SandL1.ogg",
+      "repository": "petroulacl/fps-asset-kit",
+      "commit": "a19b7458a593598211c95ec46ef4eb4b6d1f94d7",
+      "path": "sfx/footsteps/Fantozzi-footsteps/ogg/Fantozzi-SandL1.ogg",
+      "git_blob": "a88b52d20d967c37a521814ab7365149c0e264db",
+      "size": 10440,
+      "author": "Fantozzi",
+      "source": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "SandR1.ogg",
+      "repository": "petroulacl/fps-asset-kit",
+      "commit": "a19b7458a593598211c95ec46ef4eb4b6d1f94d7",
+      "path": "sfx/footsteps/Fantozzi-footsteps/ogg/Fantozzi-SandR1.ogg",
+      "git_blob": "d019d7904dd8dcd05087e497d8405c5f2bd7d07a",
+      "size": 9796,
+      "author": "Fantozzi",
+      "source": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "SandL2.ogg",
+      "repository": "petroulacl/fps-asset-kit",
+      "commit": "a19b7458a593598211c95ec46ef4eb4b6d1f94d7",
+      "path": "sfx/footsteps/Fantozzi-footsteps/ogg/Fantozzi-SandL2.ogg",
+      "git_blob": "830a5bf850f8eb84f6eb54a3d16d9fe406653657",
+      "size": 8922,
+      "author": "Fantozzi",
+      "source": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "SandR2.ogg",
+      "repository": "petroulacl/fps-asset-kit",
+      "commit": "a19b7458a593598211c95ec46ef4eb4b6d1f94d7",
+      "path": "sfx/footsteps/Fantozzi-footsteps/ogg/Fantozzi-SandR2.ogg",
+      "git_blob": "ad5cf71a01d5c0ce5e130c346d002a30e449adc8",
+      "size": 8716,
+      "author": "Fantozzi",
+      "source": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "StoneL1.ogg",
+      "repository": "petroulacl/fps-asset-kit",
+      "commit": "a19b7458a593598211c95ec46ef4eb4b6d1f94d7",
+      "path": "sfx/footsteps/Fantozzi-footsteps/ogg/Fantozzi-StoneL1.ogg",
+      "git_blob": "69bbc44f20453a96e256f0e8a93f7e0bd5370389",
+      "size": 8889,
+      "author": "Fantozzi",
+      "source": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "StoneR1.ogg",
+      "repository": "petroulacl/fps-asset-kit",
+      "commit": "a19b7458a593598211c95ec46ef4eb4b6d1f94d7",
+      "path": "sfx/footsteps/Fantozzi-footsteps/ogg/Fantozzi-StoneR1.ogg",
+      "git_blob": "826916dedfb15c22546adb1409585077521e1aa8",
+      "size": 8855,
+      "author": "Fantozzi",
+      "source": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "StoneL2.ogg",
+      "repository": "petroulacl/fps-asset-kit",
+      "commit": "a19b7458a593598211c95ec46ef4eb4b6d1f94d7",
+      "path": "sfx/footsteps/Fantozzi-footsteps/ogg/Fantozzi-StoneL2.ogg",
+      "git_blob": "3598190c5220d4a8b927aa1e5e71e3c11b012f6d",
+      "size": 8516,
+      "author": "Fantozzi",
+      "source": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "StoneR2.ogg",
+      "repository": "petroulacl/fps-asset-kit",
+      "commit": "a19b7458a593598211c95ec46ef4eb4b6d1f94d7",
+      "path": "sfx/footsteps/Fantozzi-footsteps/ogg/Fantozzi-StoneR2.ogg",
+      "git_blob": "88f3e99f5cb14aa12ab47a2559b94b0416849fbf",
+      "size": 8346,
+      "author": "Fantozzi",
+      "source": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+      "license": "CC0-1.0"
+    }
+  ]
+}

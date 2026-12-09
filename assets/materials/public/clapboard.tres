@@ -1,0 +1,19 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://6wwtl5esil2f"]
+
+[ext_resource type="Texture2D" uid="uid://7aitrijoi35c" path="res://assets/materials/public/weathered_plank_siding/albedo.jpg" id="1"]
+[ext_resource type="Texture2D" uid="uid://b7kuc57rr4ytf" path="res://assets/materials/public/weathered_plank_siding/normal.jpg" id="2"]
+[ext_resource type="Texture2D" uid="uid://dd5nratf8mpr8" path="res://assets/materials/public/weathered_plank_siding/roughness.jpg" id="3"]
+[ext_resource type="Texture2D" uid="uid://bo1o67o2kl4gb" path="res://assets/materials/public/weathered_plank_siding/ao.jpg" id="4"]
+
+[resource]
+albedo_texture = ExtResource("1")
+metallic_specular = 0.17
+roughness_texture = ExtResource("3")
+normal_enabled = true
+normal_scale = 0.28
+normal_texture = ExtResource("2")
+ao_enabled = true
+ao_light_affect = 0.1
+ao_texture = ExtResource("4")
+uv1_scale = Vector3(0.6369427, 0.6369427, 0.6369427)
+texture_filter = 5

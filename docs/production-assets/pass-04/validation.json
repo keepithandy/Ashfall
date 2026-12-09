@@ -1,0 +1,82 @@
+{
+  "checkpoint": "pass-04",
+  "overhaul_status": "active",
+  "base_revision": "87a84e1118ee03701b67bf6fb00daf2000bcfed1",
+  "engine": "4.7.2-stable (official)",
+  "renderer": "gl_compatibility",
+  "hardware": "Windows / NVIDIA GeForce RTX 4080 SUPER / driver 610.60",
+  "gates": {
+    "physics": {
+      "result": "pass",
+      "required_marker": "ASHFALL_CROSSROADS_PHYSICS: PASS"
+    },
+    "library": {
+      "result": "pass",
+      "required_marker": "Environment assets checked: 39"
+    },
+    "startup": {
+      "result": "pass",
+      "required_marker": "ASHFALL_STARTUP_FRAME: PASS"
+    },
+    "sky": {
+      "result": "pass",
+      "required_marker": "ASHFALL_SKY_PROBE: PASS"
+    },
+    "ledger": {
+      "result": "pass",
+      "required_marker": "1732/1732 passed"
+    },
+    "progress": {
+      "result": "pass",
+      "required_marker": "103/103 passed"
+    },
+    "threat": {
+      "result": "pass",
+      "required_marker": "54/54 passed"
+    },
+    "editor-import": {
+      "result": "pass",
+      "required_marker": "Godot Engine"
+    },
+    "geometry": {
+      "result": "pass",
+      "coverage": "winding, bounds, mixed indexed topology, operable-parent transforms"
+    },
+    "headless-import": {
+      "result": "pass"
+    },
+    "parse": {
+      "result": "pass",
+      "scripts": 63
+    },
+    "audit_environment": {
+      "result": "pass",
+      "receipt": "PASS: 300 text resources checked; no missing literal paths or forbidden content."
+    },
+    "acquire_crossroads_materials": {
+      "result": "pass",
+      "receipt": "MATERIAL_CANDIDATES_VERIFIED: assets=4 maps=16"
+    },
+    "acquire_crossroads_materials_architecture": {
+      "result": "pass",
+      "receipt": "MATERIAL_CANDIDATES_VERIFIED: assets=3 maps=12"
+    },
+    "acquire_crossroads_materials_public": {
+      "result": "pass",
+      "receipt": "MATERIAL_CANDIDATES_VERIFIED: assets=5 maps=20"
+    },
+    "public_collision": {
+      "result": "pass",
+      "scope_entries": 8,
+      "shapes": 203
+    }
+  },
+  "preserved_level_scripts": 32,
+  "art_review": "Baseline and first candidate reviewed in day and night. Final image comparisons are paused.",
+  "limitations": [
+    "Audio recordings absent",
+    "Local Windows checks",
+    "One graphical editor access violation after scene construction. A subsequent editor import passed.",
+    "Gameplay performance, unaided mission, export and owner acceptance remain open"
+  ]
+}

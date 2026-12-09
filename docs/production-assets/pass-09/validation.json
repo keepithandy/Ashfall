@@ -1,0 +1,119 @@
+{
+  "checkpoint": "pass-09",
+  "overhaul_status": "active",
+  "base_revision": "b07ba12ac3daa656d1df83b52c34067a612a030b",
+  "engine": "4.7.2-stable (official)",
+  "renderer": "gl_compatibility",
+  "hardware": "Windows / NVIDIA GeForce RTX 4080 SUPER / driver 610.60",
+  "gates": {
+    "physics": {
+      "result": "pass",
+      "required_marker": "ASHFALL_CROSSROADS_PHYSICS: PASS"
+    },
+    "library": {
+      "result": "pass",
+      "required_marker": "Environment assets checked: 39"
+    },
+    "startup": {
+      "result": "pass",
+      "required_marker": "ASHFALL_STARTUP_FRAME: PASS"
+    },
+    "sky": {
+      "result": "pass",
+      "required_marker": "ASHFALL_SKY_PROBE: PASS"
+    },
+    "ledger": {
+      "result": "pass",
+      "required_marker": "1732/1732 passed"
+    },
+    "progress": {
+      "result": "pass",
+      "required_marker": "103/103 passed"
+    },
+    "threat": {
+      "result": "pass",
+      "required_marker": "54/54 passed"
+    },
+    "geometry": {
+      "result": "pass",
+      "coverage": "winding, bounds, mixed indexed topology, operable-parent transforms, fern and sedge bounds, winding and mesh sharing"
+    },
+    "headless-import": {
+      "result": "pass"
+    },
+    "parse": {
+      "result": "pass",
+      "scripts": 68
+    },
+    "audit_environment": {
+      "result": "pass",
+      "receipt": "PASS: 330 text resources checked; no missing literal paths or forbidden content."
+    },
+    "acquire_crossroads_materials": {
+      "result": "pass",
+      "receipt": "MATERIAL_CANDIDATES_VERIFIED: assets=4 maps=16"
+    },
+    "acquire_crossroads_materials_architecture": {
+      "result": "pass",
+      "receipt": "MATERIAL_CANDIDATES_VERIFIED: assets=3 maps=12"
+    },
+    "acquire_crossroads_materials_public": {
+      "result": "pass",
+      "receipt": "MATERIAL_CANDIDATES_VERIFIED: assets=5 maps=20"
+    },
+    "acquire_crossroads_materials_routes": {
+      "result": "pass",
+      "receipt": "MATERIAL_CANDIDATES_VERIFIED: assets=2 maps=8"
+    },
+    "understory_placement": {
+      "result": "pass",
+      "woodland_trees": 201,
+      "plant_groups": 64,
+      "geometry": {
+        "baseline": {
+          "Fern": {
+            "batches": 94,
+            "triangles": 389712
+          },
+          "Reed": {
+            "batches": 51,
+            "triangles": 147936
+          }
+        },
+        "refit": {
+          "Fern": {
+            "batches": 47,
+            "triangles": 261926
+          },
+          "Reed": {
+            "batches": 17,
+            "triangles": 39054
+          }
+        }
+      }
+    },
+    "woodland_floor": {
+      "result": "pass",
+      "centres": 194,
+      "max_litter": 1.0,
+      "open_road": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rendered_litter_delta": 0.168278511315584,
+      "rendered_road_delta": 0.0
+    }
+  },
+  "preserved_level_scripts": 33,
+  "limitations": [
+    "New comparison captures on hold",
+    "Mesh totals aggregate all plant placements",
+    "Ground probe uses a fixed neutral light",
+    "Audio recordings absent"
+  ]
+}

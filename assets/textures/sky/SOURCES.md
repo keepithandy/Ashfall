@@ -1,0 +1,3 @@
+# Lunar surface texture
+
+`moon_lroc_512.jpg` is a 512-pixel-wide equirectangular derivative of NASA's Scientific Visualization Studio CGI Moon Kit lunar color map (LRO/LROC imagery; NASA/GSFC/Arizona State University). Public domain. Original source: https://svs.gsfc.nasa.gov/4720/ . Retrieved from https://github.com/WeebLabs/Nightscape/blob/main/assets/moon-lroc-512.jpg (source Git blob d1856a6f5be965197af929ca16fcbbb41cd9b6a5). The file is copied unchanged; Ashfall projects its near-side hemisphere in the visible sky shader. The displayed angular size is deliberately stylized for horror atmosphere, not astronomically accurate.

@@ -1,0 +1,453 @@
+@tool
+extends Node3D
+## Scene composition only: existing assets, terrain-matched routes and seeded vegetation.
+const VEGETATION_STAMPS = preload("res://scripts/levels/crossroads_vegetation_stamps.gd")
+const GROUND_DRESSING = preload("res://scripts/levels/crossroads_ground_dressing.gd")
+const GRASS_LIBRARY = preload("res://scripts/environment/ashfall_grass_library.gd")
+const EVERYDAY = preload("res://scripts/levels/crossroads_everyday_world.gd")
+const VEHICLES = preload("res://scripts/levels/crossroads_vehicles.gd")
+const LIVING_TREES = preload("res://scripts/levels/crossroads_living_trees.gd")
+const UNDERSTORY = preload("res://scripts/environment/crossroads_understory_geometry.gd")
+const VEGETATION_STYLE = preload("res://scripts/levels/crossroads_vegetation_style.gd")
+const DESTINATIONS = preload("res://scripts/levels/crossroads_destinations.gd")
+const SERVICES = preload("res://scripts/levels/crossroads_village_services.gd")
+const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
+const GRAVEL = preload("res://scripts/terrain/crossroads_gravel.gd")
+const ROAD_ALBEDO = preload("res://assets/materials/concrete_floor_worn_001/albedo.jpg")
+const ROAD_NORMAL = preload("res://assets/materials/concrete_floor_worn_001/normal.jpg")
+const PINE = preload("res://scenes/nature/forest_pine.tscn")
+const BARE = preload("res://scenes/nature/bare_tree.tscn")
+const BATCH_SOURCES := {
+    "Grass": null,
+    "Shrub": null,
+    "Fern": null,
+    "Bramble": preload("res://scenes/nature/dry_bramble.tscn"),
+    "Stones": preload("res://scenes/nature/extra/stone_scatter.tscn")
+}
+var land = PROFILE.new()
+var rng := RandomNumberGenerator.new()
+var er01_vegetation_stamps := 0
+var er02_ground_stamps := 0
+var trees_placed := 0
+var living_pines := 0
+var living_broadleaf := 0
+var bare_trees := 0
+var vegetation_placed := 0
+var route_meshes := 0
+var shoulder_meshes := 0
+var pedestrian_meshes := 0
+var sidewalk_joint_meshes := 0
+var crown_variants_used := 0
+var woodland_grass_placements := 0
+var batches: Dictionary = {}
+
+func _ready() -> void:
+    _ground_houses()
+    # The directional light remains the single source of the visible moon.
+    # Keep the existing node ID and shader parameter for scene compatibility.
+    var sky_mesh := get_node_or_null("VisibleSky") as MeshInstance3D
+    var daylight := get_node_or_null("OvercastDaylight") as DirectionalLight3D
+    if sky_mesh!=null and daylight!=null:
+        var sky_material := sky_mesh.get_active_material(0) as ShaderMaterial
+        if sky_material!=null:
+            sky_material.set_shader_parameter("sun_direction",daylight.transform.basis.z.normalized())
+    if Engine.is_editor_hint() and DisplayServer.get_name() == "headless":
+        return
+    var start_ms := Time.get_ticks_msec()
+    var z := 174.0
+    var x: float = land.main_road_x(z)
+    var arrival := Vector3(x, land.surface_height_at(x, z) + 0.08, z)
+    if Engine.is_editor_hint():
+        $Player.position = arrival
+    else:
+        $Player.set_arrival(arrival, 0.0)
+        $Player.get_node("Head/Camera3D").make_current()
+        print("ASHFALL_STARTUP: arrival camera ready at ",arrival)
+    if not $Roads.has_node("VillageRoad"):
+        _build_routes()
+    if not $LocalNature.has_node("TreeStands"):
+        _build_nature()
+    er02_ground_stamps = GROUND_DRESSING.build($LocalNature,land,_clear)
+    er01_vegetation_stamps = VEGETATION_STAMPS.build($LocalNature,_clear)
+    if not Engine.is_editor_hint():
+        print("ASHFALL_ER01: vegetation stamps=",er01_vegetation_stamps)
+        print("ASHFALL_ER02: ground stamps=",er02_ground_stamps)
+        print("ASHFALL_STARTUP: routes and vegetation built in ",Time.get_ticks_msec()-start_ms," ms")
+
+func _ground_houses() -> void:
+    for site in PROFILE.HOMES:
+        var house := $Houses.get_node_or_null(str(site["name"])) as Node3D
+        if house == null:
+            push_error("Crossroads residence missing: " + str(site["name"]))
+            continue
+        house.position.y = land.site_floor_height(site) + 0.04
+
+func _material(tint: Color, color_map: Texture2D, normal_map: Texture2D) -> StandardMaterial3D:
+    var mat := StandardMaterial3D.new()
+    mat.albedo_color = tint
+    mat.albedo_texture = color_map
+    mat.vertex_color_use_as_albedo = true
+    mat.normal_enabled = true
+    mat.normal_texture = normal_map
+    mat.normal_scale = 0.65
+    # Dry roads and paths must not behave like polished concrete. The
+    # texture provides grain, not a variable low-roughness reflection mask.
+    mat.roughness = 0.96
+    mat.metallic = 0.0
+    mat.metallic_specular = 0.0
+    mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+    mat.clearcoat_enabled = false
+    mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+    return mat
+
+func _build_routes() -> void:
+    var asphalt := preload("res://assets/materials/production/asphalt.tres")
+    var track := GRAVEL.material_for(GRAVEL.Surface.FARM_TRACK)
+    _route("VillageRoad", PROFILE.MAIN_ROAD, PROFILE.MAIN_WIDTH, asphalt, 0.0, 0.072)
+    _route("WestBackTrack", PROFILE.WEST_CART_TRACK, PROFILE.TRACK_WIDTH, track, 0.0, 0.052)
+    _route("EastBackTrack", PROFILE.EAST_FARM_LANE, PROFILE.TRACK_WIDTH, track, 0.0, 0.052)
+    _route("WestRoadShoulder", PROFILE.MAIN_ROAD, 1.30, GRAVEL.material_for(GRAVEL.Surface.SHOULDER,1.0), -3.48, 0.043, false)
+    _route("EastRoadShoulder", PROFILE.MAIN_ROAD, 1.30, GRAVEL.material_for(GRAVEL.Surface.SHOULDER,-1.0), 3.48, 0.043, false)
+    # Keep sidewalks between the existing shoulder and roadside drainage.
+    var concrete := _material(Color(0.66,0.65,0.60), ROAD_ALBEDO, ROAD_NORMAL)
+    concrete.normal_scale = 0.42
+    _route("WestSidewalk", PROFILE.MAIN_ROAD, 1.0, concrete, -4.65, 0.09, false, true)
+    _route("EastSidewalk", PROFILE.MAIN_ROAD, 1.0, concrete, 4.65, 0.09, false, true)
+    # Packed grit marks the continuous walk through the cottage yard.
+    var yard_grit := GRAVEL.material_for(GRAVEL.Surface.YARD_WALK)
+    for i in range(PROFILE.HOMES.size()):
+        var site: Dictionary = PROFILE.HOMES[i]
+        var door: Vector2 = land.door_approach(site)
+        var road: Vector2 = land.approach_start(site)
+        if i==PROFILE.BLUE_SILL:
+            _route("HouseApproach%02d" % i, [road,door], 1.25, yard_grit)
+        else:
+            _route("HouseApproach%02d" % i, [road,road.lerp(door,0.55)+Vector2(0.0,0.35*sin(float(i))),door], 1.25, yard_grit)
+    _route("BlueSillYardWalk", PROFILE.HILL_YARD_WALK, 1.15, yard_grit, 0.0, 0.062)
+    _route("BlueSillTrackWalk", PROFILE.HILL_REAR_WALK, 1.35, yard_grit)
+
+func _route(label: String, path: Array, width: float, material: Material, offset: float = 0.0, elevation: float = 0.058, main_route: bool = true, pedestrian: bool = false) -> void:
+    var points: Array[Vector2] = []
+    points.append(path[0])
+    for i in range(path.size() - 1):
+        var a: Vector2 = path[i]
+        var b: Vector2 = path[i + 1]
+        # Fit the road strips more closely to the 2 m ground triangles on the hill.
+        var step := 0.55 if minf(a.y,b.y)<172.0 and maxf(a.y,b.y)>90.0 else 1.0
+        var count := maxi(1, ceili(a.distance_to(b) / step))
+        for j in range(1, count + 1):
+            points.append(a.lerp(b, float(j) / float(count)))
+    var st := SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    st.set_material(material)
+    var bands := maxi(2, ceili(width / 0.9))
+    var gravel := material is ShaderMaterial
+    var distances := PackedFloat32Array()
+    if gravel:
+        distances.resize(points.size())
+        for i in range(1,points.size()):
+            distances[i] = distances[i-1]+points[i-1].distance_to(points[i])
+    for i in range(points.size()):
+        var side := _side(points,i)
+        var to_end := minf(distances[i],distances[-1]-distances[i]) if gravel else 0.0
+        for j in range(bands+1):
+            var across := float(j)/bands-0.5
+            var p := points[i]+side*(offset+width*across)
+            var wear := 0.93+0.055*sin(p.x*0.73+p.y*0.27)+0.025*sin(p.y*1.9-p.x*1.4)
+            var gray := clampf(wear-0.30*across*across,0.78,1.0)
+            var lift := _sidewalk_lift(p.y,offset,elevation) if pedestrian else elevation
+            st.set_color(Color(gray,gray,gray*0.985))
+            st.set_uv(p/4.0)
+            if gravel:
+                st.set_uv2(Vector2(across*2.0,to_end))
+            st.add_vertex(Vector3(p.x,_ground(p.x,p.y)+lift,p.y))
+    var stride := bands+1
+    for i in range(points.size()-1):
+        for j in range(bands):
+            var a := i*stride+j
+            var c := a+stride
+            for index in [a,c,a+1,a+1,c,c+1]:
+                st.add_index(index)
+    st.generate_normals()
+    st.generate_tangents()
+    var mesh := MeshInstance3D.new()
+    mesh.name = label
+    mesh.mesh = st.commit()
+    mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    $Roads.add_child(mesh)
+    if pedestrian:
+        mesh.create_trimesh_collision()
+        pedestrian_meshes += 1
+        _sidewalk_joints(label,points,offset,elevation)
+    elif main_route:
+        route_meshes += 1
+    else:
+        shoulder_meshes += 1
+
+func _sidewalk_lift(z: float,offset: float,standard_lift: float) -> float:
+    # The signed mesh offset points west for positive values on this route.
+    # Lower both affected driveway crossings flush to the graded approach.
+    var gate_z := 143.0 if offset>0.0 else 122.0
+    return lerpf(0.008,standard_lift,smoothstep(2.2,5.0,absf(z-gate_z)))
+
+func _sidewalk_joints(label: String,points: Array[Vector2],offset: float,elevation: float) -> void:
+    # Subtle slab joints follow the same sampled ground. One mesh per walk,
+    # no new colliders and no raised curb across accessible entrances.
+    var seam := StandardMaterial3D.new()
+    seam.albedo_color = Color(0.19,0.18,0.16)
+    seam.roughness = 1.0
+    seam.cull_mode = BaseMaterial3D.CULL_DISABLED
+    var st := SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    st.set_material(seam)
+    var count := 0
+    for i in range(1,points.size()-1):
+        var p := points[i]
+        if absf(p.y)>185.0 or i%3!=0:
+            continue
+        var normal := _side(points,i)
+        var forward := (points[i+1]-points[i-1]).normalized()
+        var middle := p+normal*offset
+        var half_gap := 0.009+0.005*absf(sin(float(i)*0.77))
+        for corner in [middle-normal*0.495-forward*half_gap,middle-normal*0.495+forward*half_gap,middle+normal*0.495-forward*half_gap,middle+normal*0.495-forward*half_gap,middle-normal*0.495+forward*half_gap,middle+normal*0.495+forward*half_gap]:
+            var at: Vector2 = corner
+            st.set_normal(Vector3.UP)
+            st.add_vertex(Vector3(at.x,_ground(at.x,at.y)+_sidewalk_lift(at.y,offset,elevation)+0.003,at.y))
+        count += 1
+    if count>0:
+        var visual := MeshInstance3D.new()
+        visual.name = label+"SlabJoints"
+        visual.mesh = st.commit()
+        visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        visual.visibility_range_end = 65.0
+        $Roads.add_child(visual)
+        sidewalk_joint_meshes += 1
+
+func _side(points: Array[Vector2], i: int) -> Vector2:
+    var a := (points[i] - points[maxi(i - 1, 0)]).normalized()
+    var b := (points[mini(i + 1, points.size() - 1)] - points[i]).normalized()
+    if a.is_zero_approx():
+        a = b
+    if b.is_zero_approx():
+        b = a
+    var left := Vector2(-a.y, a.x)
+    var right := Vector2(-b.y, b.x)
+    var joined := (left + right).normalized()
+    return right if joined.is_zero_approx() else joined * minf(1.3, 1.0 / maxf(0.7, joined.dot(right)))
+
+func _clear(x: float, z: float, margin: float) -> bool:
+    if land.distance_to_line(Vector2(x,z),PROFILE.MAIN_ROAD)<5.65+margin:
+        return false
+    if EVERYDAY.blocks_planting(Vector2(x,z),margin):
+        return false
+    if VEHICLES.blocks_planting(land,Vector2(x,z),margin):
+        return false
+    if DESTINATIONS.blocks_planting(Vector2(x,z),margin):
+        return false
+    if SERVICES.blocks_planting(land,Vector2(x,z)):
+        return false
+    if land.is_thoroughfare(x, z, margin):
+        return false
+    for site in PROFILE.HOMES:
+        var hx := float(site["x"])
+        var hz := float(site["z"])
+        if Vector2(x - hx, z - hz).length() < 10.0 + margin:
+            return false
+        # Keep the full front approach open, not just the front door.
+        if absf(z - hz) < 3.3 + margin and x * float(site["side"]) > 0.0 and absf(x) < absf(hx):
+            return false
+    return true
+
+func _build_nature() -> void:
+    rng.seed = 120519
+    var trees := Node3D.new()
+    trees.name = "TreeStands"
+    $LocalNature.add_child(trees)
+    var pine_crown := LIVING_TREES.crown("pine")
+    var broadleaf_crown := LIVING_TREES.crown("broadleaf")
+    var pine_distance := LIVING_TREES.crown("pine",true)
+    var broadleaf_distance := LIVING_TREES.crown("broadleaf",true)
+    var pine_variant := LIVING_TREES.crown("pine",false,false,1)
+    var broadleaf_variant := LIVING_TREES.crown("broadleaf",false,false,1)
+    var pine_variant_far := LIVING_TREES.crown("pine",true,false,1)
+    var broadleaf_variant_far := LIVING_TREES.crown("broadleaf",true,false,1)
+    crown_variants_used = 4
+    for i in range(232):
+        var side := -1.0 if i % 2 == 0 else 1.0
+        var x := side * rng.randf_range(52.0, 153.0)
+        var z := rng.randf_range(-194.0, 194.0)
+        if not _clear(x, z, 2.5):
+            continue
+        var dead := i%29==0
+        var deciduous := not dead and i%3!=0
+        var packed: PackedScene = BARE if dead or deciduous else PINE
+        var tree := packed.instantiate() as Node3D
+        tree.name = "WoodlandTree%03d" % i
+        tree.position = Vector3(x, _ground(x, z), z)
+        tree.rotation.y = rng.randf_range(-PI, PI)
+        tree.scale = Vector3.ONE * rng.randf_range(0.85, 1.35)
+        if not dead:
+            var alternate := i%5<2
+            var near_mesh := (broadleaf_variant if deciduous else pine_variant) if alternate else (broadleaf_crown if deciduous else pine_crown)
+            var far_mesh := (broadleaf_variant_far if deciduous else pine_variant_far) if alternate else (broadleaf_distance if deciduous else pine_distance)
+            LIVING_TREES.dress_tree(tree,near_mesh,far_mesh)
+            if deciduous:
+                living_broadleaf += 1
+            else:
+                living_pines += 1
+        else:
+            bare_trees += 1
+        VEGETATION_STYLE.apply(tree)
+        trees.add_child(tree)
+        LIVING_TREES.ground_roots(tree,land)
+        trees_placed += 1
+    _woodland_floor(trees)
+    for i in range(2100):
+        var x := rng.randf_range(-132.0, 132.0)
+        var z := rng.randf_range(-202.0, 202.0)
+        if i % 3 != 0:
+            var side := -1.0 if i % 2 == 0 else 1.0
+            x = land.main_road_x(z) + side * rng.randf_range(6.2, 24.0)
+        if not _clear(x, z, 0.25):
+            continue
+        var kind := "Grass"
+        if i % 11 == 0:
+            kind = "Stones"
+        elif i % 7 == 0:
+            kind = "Fern"
+        elif i % 17 == 0:
+            kind = "Shrub"
+        elif i % 3 == 0:
+            kind = "Shrub"
+        var cell := Vector2i(floori(x / 55.0), floori(z / 55.0))
+        var key := "%s|%d|%d" % [kind, cell.x, cell.y]
+        if not batches.has(key):
+            batches[key] = []
+        var transforms: Array = batches[key]
+        var basis := Basis(Vector3.UP, rng.randf_range(-PI, PI)).scaled(Vector3.ONE * rng.randf_range(0.7, 1.3))
+        transforms.append(Transform3D(basis, Vector3(x, _ground(x, z) - 0.015, z)))
+        vegetation_placed += 1
+    # Cluster low growth beneath actual woodland crowns instead of leaving
+    # widely spaced shrubs on an otherwise smooth bare plane. Separate RNG
+    # keeps the original tree positions, collisions and sightlines stable.
+    var cover_rng := RandomNumberGenerator.new()
+    cover_rng.seed = 160612
+    for tree in trees.get_children():
+        for i in range(56):
+            var angle := cover_rng.randf_range(-PI,PI)
+            var radius := sqrt(cover_rng.randf())*4.5
+            var x: float = tree.position.x+cos(angle)*radius
+            var z: float = tree.position.z+sin(angle)*radius
+            if not _clear(x,z,0.25):
+                continue
+            var cell := Vector2i(floori(x/55.0),floori(z/55.0))
+            var key := "Grass|%d|%d" % [cell.x,cell.y]
+            if not batches.has(key):
+                batches[key] = []
+            var transforms: Array = batches[key]
+            var size := cover_rng.randf_range(0.7,1.35)
+            var basis := Basis(Vector3.UP,angle).scaled(Vector3(size,cover_rng.randf_range(0.7,1.2),size))
+            transforms.append(Transform3D(basis,Vector3(x,_ground(x,z)-0.015,z)))
+            woodland_grass_placements += 1
+            vegetation_placed += 1
+    _create_batches()
+
+func _woodland_floor(trees: Node3D) -> void:
+    var span := Vector2(PROFILE.WIDTH,PROFILE.DEPTH)
+    var origin := Vector2(global_position.x,global_position.z)-span*0.5
+    var map := Image.create_empty(roundi(span.x),roundi(span.y),false,Image.FORMAT_R8)
+    for node in trees.get_children():
+        var tree := node as Node3D
+        var crown := tree.get_node_or_null("LivingCrown") as MeshInstance3D
+        if crown==null:
+            continue
+        var bounds := crown.mesh.get_aabb()
+        var center := Vector2(tree.global_position.x,tree.global_position.z)-origin
+        var radius := Vector2(bounds.size.x,bounds.size.z)*tree.scale.x*0.64
+        var extent := maxf(radius.x,radius.y)*1.11
+        for row in range(maxi(0,floori(center.y-extent)),mini(map.get_height(),ceili(center.y+extent))):
+            for col in range(maxi(0,floori(center.x-extent)),mini(map.get_width(),ceili(center.x+extent))):
+                var offset := (Vector2(col+0.5,row+0.5)-center).rotated(tree.rotation.y)/radius
+                var edge := 0.10*sin(offset.x*8.0+offset.y*5.0)
+                var amount := 1.0-smoothstep(0.30,1.08,offset.length()+edge)
+                if amount>map.get_pixel(col,row).r:
+                    map.set_pixel(col,row,Color(amount,0,0))
+    var terrain := $Terrain/WalkableTerrainVisual as MeshInstance3D
+    var surface := terrain.get_active_material(0) as ShaderMaterial
+    surface.set_shader_parameter("woodland_map_rect",Vector4(origin.x,origin.y,span.x,span.y))
+    surface.set_shader_parameter("woodland_mask",ImageTexture.create_from_image(map))
+
+func _create_batches() -> void:
+    var parent := Node3D.new()
+    parent.name = "VegetationBatches"
+    $LocalNature.add_child(parent)
+    var alternate_shrub := LIVING_TREES.crown("shrub",false,false,1)
+    var alternate_fern := UNDERSTORY.fern(1)
+    var distant_grass := GRASS_LIBRARY.build(1,true)
+    var shared := {"Grass":GRASS_LIBRARY.build(1),"Shrub":LIVING_TREES.crown("shrub"),"Fern":UNDERSTORY.fern()}
+    for kind in BATCH_SOURCES.keys():
+        var prefab: PackedScene = BATCH_SOURCES[kind]
+        var sample := Node3D.new() if prefab==null else prefab.instantiate() as Node3D
+        if shared.has(kind):
+            var plant := MeshInstance3D.new()
+            plant.mesh = shared[kind]
+            sample.add_child(plant)
+        var sources := sample.find_children("*", "MeshInstance3D", true, false)
+        if sample is MeshInstance3D:
+            sources.push_front(sample)
+        for key in batches.keys():
+            if not str(key).begins_with(str(kind) + "|"):
+                continue
+            var placements: Array = batches[key]
+            for i in range(sources.size()):
+                var source := sources[i] as MeshInstance3D
+                if source.mesh == null:
+                    continue
+                var local := source.transform
+                var ancestor := source.get_parent()
+                while ancestor is Node3D and ancestor != sample:
+                    local = (ancestor as Node3D).transform * local
+                    ancestor = ancestor.get_parent()
+                var mm := MultiMesh.new()
+                mm.transform_format = MultiMesh.TRANSFORM_3D
+                mm.mesh = source.mesh
+                if posmod(str(key).hash(),2)==1:
+                    if kind=="Shrub":
+                        mm.mesh = alternate_shrub
+                    elif kind=="Fern":
+                        mm.mesh = alternate_fern
+                mm.instance_count = placements.size()
+                for j in range(placements.size()):
+                    var placement: Transform3D = placements[j]
+                    mm.set_instance_transform(j, placement * local)
+                var visual := MultiMeshInstance3D.new()
+                visual.name = "%s_%d" % [str(key).replace("|", "_"), i]
+                visual.multimesh = mm
+                if source.material_override != null:
+                    visual.material_override = VEGETATION_STYLE.material_for(source.material_override)
+                visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+                visual.visibility_range_end = 96.0 if kind=="Grass" else 175.0
+                parent.add_child(visual)
+                if kind in ["Shrub","Grass"]:
+                    visual.visibility_range_end = 32.0
+                    var low := MultiMeshInstance3D.new()
+                    low.name = str(visual.name)+"Distance"
+                    # Explicit allocation also works with the headless dummy
+                    # renderer, whose MultiMesh buffer cannot be duplicated.
+                    var low_mm := MultiMesh.new()
+                    low_mm.transform_format = MultiMesh.TRANSFORM_3D
+                    low_mm.mesh = LIVING_TREES.crown("shrub",true,false,posmod(str(key).hash(),2)) if kind=="Shrub" else distant_grass
+                    low_mm.instance_count = placements.size()
+                    for j in range(placements.size()):
+                        var placement: Transform3D = placements[j]
+                        low_mm.set_instance_transform(j,placement*local)
+                    low.multimesh = low_mm
+                    low.visibility_range_begin = 32.0
+                    low.visibility_range_end = 175.0 if kind=="Shrub" else 96.0
+                    low.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+                    parent.add_child(low)
+        sample.free()
+
+func _ground(x: float, z: float) -> float:
+    return land.surface_height_at(x,z)
+

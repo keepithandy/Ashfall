@@ -1,0 +1,231 @@
+{
+  "schema": 1,
+  "status": "candidate",
+  "source": "Poly Haven",
+  "assets": [
+    {
+      "id": "bark_brown_02",
+      "name": "Bark Brown 02",
+      "license": "CC0",
+      "source": "https://polyhaven.com/a/bark_brown_02",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "dimensions_mm": [
+        999.9990463256836,
+        999.998927116394
+      ],
+      "source_files_hash": "6791070915dfc329106f7427d305d13b87984763",
+      "maps": {
+        "albedo.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_brown_02/bark_brown_02_diff_2k.jpg",
+          "size": 2356592,
+          "md5": "11a2a6039bb5b93f12dcf1689838545b",
+          "sha256": "285051e34826ace29f4ab438ad35cc1201b2aae0a6157a5f3c0bf6667bbc539e",
+          "pixels": [
+            2048,
+            2048
+          ]
+        },
+        "normal.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_brown_02/bark_brown_02_nor_gl_2k.jpg",
+          "size": 3707907,
+          "md5": "39db6c4574fb58de1ad164442e9d6287",
+          "sha256": "aaba4529c3167a7811b4dbf5b4327d054a166c2fc8ea08ebd249a2692adace41",
+          "pixels": [
+            2048,
+            2048
+          ]
+        },
+        "roughness.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_brown_02/bark_brown_02_rough_2k.jpg",
+          "size": 1236654,
+          "md5": "1c17004a7262d26d3867198a8fd0e8c1",
+          "sha256": "adafcab150c1ca99150c77198329e251437dc00fa1f66019f75624366926996e",
+          "pixels": [
+            2048,
+            2048
+          ]
+        },
+        "ao.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_brown_02/bark_brown_02_ao_2k.jpg",
+          "size": 1919982,
+          "md5": "17656666d7bc41f21899e710007101c3",
+          "sha256": "7efd7e23faf79d17cd906e542028020fac0aed0e0ef7f7b996ab3f980a417951",
+          "pixels": [
+            2048,
+            2048
+          ]
+        }
+      }
+    },
+    {
+      "id": "clean_asphalt",
+      "name": "Clean Asphalt",
+      "license": "CC0",
+      "source": "https://polyhaven.com/a/clean_asphalt",
+      "authors": {
+        "Dimitrios Savva": "All"
+      },
+      "dimensions_mm": [
+        2099.9999046325684,
+        2099.9999046325684
+      ],
+      "source_files_hash": "402035bf9077d331e5de76b938c8b6d818aed6a0",
+      "maps": {
+        "albedo.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/clean_asphalt/clean_asphalt_diff_2k.jpg",
+          "size": 3314999,
+          "md5": "d3afa117daf0846a743bbf5b4eb2464d",
+          "sha256": "9d58f263b695c268e391aa39ea2f6b30ab9f36d279715cc78593a4d43368039c",
+          "pixels": [
+            2048,
+            2048
+          ]
+        },
+        "normal.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/clean_asphalt/clean_asphalt_nor_gl_2k.jpg",
+          "size": 3923727,
+          "md5": "f9d4e1b14ac5b231748b600dcd59f20e",
+          "sha256": "ee6e217a75851a73ab0ce54501e787b63707e0cf8dfd7293989adf7d3e325162",
+          "pixels": [
+            2048,
+            2048
+          ]
+        },
+        "roughness.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/clean_asphalt/clean_asphalt_rough_2k.jpg",
+          "size": 2898463,
+          "md5": "b2dfdcd35bd5462dd8b275c6adc68d74",
+          "sha256": "3b5afbcee7e27fa8908b0e191dd7eda5d4239bbfe68f9ce0b84e4f55f708d2e7",
+          "pixels": [
+            2048,
+            2048
+          ]
+        },
+        "ao.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/clean_asphalt/clean_asphalt_ao_2k.jpg",
+          "size": 3141137,
+          "md5": "72b00076439b3aff9819e51ad6a8dbf9",
+          "sha256": "581a6b5a1d40b599d1ce73a9eb1125acaa5ac09cb4dbaf33c5e0b1bcfdc8dae3",
+          "pixels": [
+            2048,
+            2048
+          ]
+        }
+      }
+    },
+    {
+      "id": "leafy_grass",
+      "name": "Leafy Grass",
+      "license": "CC0",
+      "source": "https://polyhaven.com/a/leafy_grass",
+      "authors": {
+        "Charlotte Baglioni": "All"
+      },
+      "dimensions_mm": [
+        2000,
+        2000
+      ],
+      "source_files_hash": "90fd49a21ddface404d32d9956c3a9f3ca8e0679",
+      "maps": {
+        "albedo.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/leafy_grass/leafy_grass_diff_2k.jpg",
+          "size": 4766204,
+          "md5": "8014f4dace676a62ed71b3dd76119dae",
+          "sha256": "8e1c6d21365d4b89bc5a35ab664da98a78dbc3ab9ba6100474881c8619a5b113",
+          "pixels": [
+            2048,
+            2048
+          ]
+        },
+        "normal.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/leafy_grass/leafy_grass_nor_gl_2k.jpg",
+          "size": 6047262,
+          "md5": "ea5e91abe01dc5e5d7028c68c3bc9194",
+          "sha256": "df0cf0ce96e653f033e5b934d5b12995464bda027aa53bd12e329be889aa9f45",
+          "pixels": [
+            2048,
+            2048
+          ]
+        },
+        "roughness.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/leafy_grass/leafy_grass_rough_2k.jpg",
+          "size": 2274652,
+          "md5": "b5c551ed91162aab5afbfb03b73ae3f5",
+          "sha256": "34e1733bf4064b6950a575ff57e78c8b7ff71b63749eb48a49221bd65de6fb4f",
+          "pixels": [
+            2048,
+            2048
+          ]
+        },
+        "ao.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/leafy_grass/leafy_grass_ao_2k.jpg",
+          "size": 4175463,
+          "md5": "f25065162a26693b29a10587582df688",
+          "sha256": "bcce4368f6a1affe11b4a643e14cfed7dfb46abf6bb9e6a28a3b87c2de2ddb11",
+          "pixels": [
+            2048,
+            2048
+          ]
+        }
+      }
+    },
+    {
+      "id": "wood_floor_worn",
+      "name": "Wood Floor Worn",
+      "license": "CC0",
+      "source": "https://polyhaven.com/a/wood_floor_worn",
+      "authors": {
+        "Dimitrios Savva": "All"
+      },
+      "dimensions_mm": [
+        1999.9996423721313,
+        1999.9996423721313
+      ],
+      "source_files_hash": "275a525261d4c4d1f488b870ee610448a96201cc",
+      "maps": {
+        "albedo.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_floor_worn/wood_floor_worn_diff_2k.jpg",
+          "size": 2531019,
+          "md5": "980427517934e2e6441da8915b0b2283",
+          "sha256": "aff7c4037c3d4d900d2702d9f676ea86338099e98f69fc91b3e3c5de9f488cbf",
+          "pixels": [
+            2048,
+            2048
+          ]
+        },
+        "normal.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_floor_worn/wood_floor_worn_nor_gl_2k.jpg",
+          "size": 2894278,
+          "md5": "e45c1601f170ea0eb4cd9bb10240899f",
+          "sha256": "f9b32fe92b13b4a1de3041408f5cc2fd8d9f6caae1a2dbfea780e141982760e0",
+          "pixels": [
+            2048,
+            2048
+          ]
+        },
+        "roughness.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_floor_worn/wood_floor_worn_rough_2k.jpg",
+          "size": 1316403,
+          "md5": "089661983973885fd8df6dca05953ff4",
+          "sha256": "05bd5421169324f2d5103370f416f09aaf96a93fce70df2b32524cfd424feadb",
+          "pixels": [
+            2048,
+            2048
+          ]
+        },
+        "ao.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_floor_worn/wood_floor_worn_ao_2k.jpg",
+          "size": 3165198,
+          "md5": "95b4c6251382d57c67c3d7dafbe8d5cb",
+          "sha256": "a1eb32afa4cba06e7a201b3a24c258aa7fc1ce557a2b9f6dea2ba42269206c0d",
+          "pixels": [
+            2048,
+            2048
+          ]
+        }
+      }
+    }
+  ]
+}

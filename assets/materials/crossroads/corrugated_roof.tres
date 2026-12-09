@@ -1,0 +1,24 @@
+[gd_resource type="StandardMaterial3D" load_steps=5 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/materials/rusty_corrugated_iron/albedo.jpg" id="1"]
+[ext_resource type="Texture2D" path="res://assets/materials/rusty_corrugated_iron/normal.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/materials/rusty_corrugated_iron/roughness.jpg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/materials/rusty_corrugated_iron/ao.jpg" id="4"]
+
+[resource]
+albedo_color = Color(0.82, 0.82, 0.77, 1)
+metallic = 0.10
+metallic_specular = 0.10
+roughness = 1.0
+normal_scale = 0.34
+ao_light_affect = 0.12
+cull_mode = 2
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+albedo_texture = ExtResource("1")
+normal_enabled = true
+normal_texture = ExtResource("2")
+roughness_texture = ExtResource("3")
+ao_enabled = true
+ao_texture = ExtResource("4")
+texture_filter = 5

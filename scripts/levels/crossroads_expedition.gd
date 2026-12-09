@@ -1,0 +1,1017 @@
+extends Node3D
+## First-person interaction and expedition controller. The ledger is the only
+## authority for stock, weight, objective possession, and successful extraction.
+const DRAWER_TARGET = preload("res://scripts/levels/crossroads_drawer_motion.gd")
+const ECONOMY = preload("res://scripts/levels/crossroads_economy.gd")
+const RULES = preload("res://scripts/levels/crossroads_run_rules.gd")
+const OPTIONS = preload("res://scripts/levels/crossroads_options.gd")
+const CUES = preload("res://scripts/levels/crossroads_field_cues.gd")
+const THREAT = preload("res://scripts/levels/crossroads_threat.gd")
+const THREAT_BRAIN = preload("res://scripts/levels/crossroads_threat_brain.gd")
+const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
+const SITES = preload("res://scripts/levels/crossroads_expedition_sites.gd")
+const PROFILE_STORE = preload("res://scripts/levels/crossroads_progress.gd")
+const CONDITION = preload("res://scripts/levels/crossroads_field_condition.gd")
+const PROPS = preload("res://scripts/levels/crossroads_expedition_props.gd")
+var ledger := STATE.new()
+var profile := PROFILE_STORE.new()
+var condition := CONDITION.new()
+var selected_loadout: Dictionary = {}
+var recovery_commits := 0
+var options := OPTIONS.new()
+var cues: CUES
+var selected_tier := 1
+var run_tier := 1
+var distractions := 3
+var distraction_requested := false
+var distraction_wait := 0.0
+var distraction_count := 0
+var previously_winding := false
+var meadow_ranges: Dictionary = {}
+var diagnostic_label: Label
+var notice_label: Label
+var notice_seconds := 0.0
+var diagnostic_elapsed := 0.0
+var failure_reason := ""
+var threat: THREAT
+var threat_enabled := true
+var damage_flash := 0.0
+var warning_label: Label
+var damage_overlay: ColorRect
+var last_damage_time := -100.0
+var threat_hits := 0
+var props: PROPS
+var player: CharacterBody3D
+var camera: Camera3D
+var ui: CanvasLayer
+var status: Label
+var prompt: Label
+var dot: Label
+var panel: PanelContainer
+var heading: Label
+var description: Label
+var rows: VBoxContainer
+var footer: Label
+var progress: ProgressBar
+var focus := ""
+var focus_body: Node3D
+var open_view := ""
+var opened_source := ""
+var ready_for_play := false
+var requested := false
+var extract_elapsed := 0.0
+var extracting := false
+var successful_extractions := 0
+var interaction_checks := 0
+var blocked_interactions := 0
+var source_names: Dictionary = {}
+
+func _ready() -> void:
+    player = get_node("../Player") as CharacterBody3D
+    camera = player.get_node("Head/Camera3D") as Camera3D
+    player.connect("arrival_reset",_on_arrival_reset)
+    player.connect("noise_made",_on_field_noise)
+    for spec in SITES.SOURCES:
+        source_names[str(spec["id"])] = str(spec["name"])
+    for id in SITES.RESIDENTIAL_KINDS:
+        source_names[id] = "Residential storage drawer"
+    for id in SITES.SHED_KINDS:
+        source_names[id] = "Shed storage box"
+    # Destination scripts enqueue their builds before this node is ready.
+    call_deferred("_install")
+
+func _install() -> void:
+    props = PROPS.new()
+    props.name = "ExpeditionProps"
+    add_child(props)
+    ready_for_play = props.build(get_parent() as Node3D)
+    if not ready_for_play:
+        push_error("Crossroads expedition setup incomplete")
+        return
+    var drawers: Dictionary = get_node("../InteriorFinishing").get("operable_cabinets")
+    for id in SITES.RESIDENTIAL_KINDS:
+        if not drawers.has(id):
+            ready_for_play = false
+            push_error("Missing residential loot furniture: "+str(id))
+            return
+    var shed_boxes: Dictionary = get_node("../EverydayWorld").get("shed_searchables")
+    for id in SITES.SHED_KINDS:
+        if not shed_boxes.has(id):
+            ready_for_play = false
+            push_error("Missing shed storage: "+str(id))
+            return
+    var profile_path := "user://crossroads_playtest_progress_v1" if OS.get_environment("ASHFALL_PLAYTEST_PROFILE")=="1" else "user://crossroads_progress_v1"
+    profile.open_profile(profile_path,OS.get_environment("ASHFALL_EPHEMERAL_PROFILE")=="1")
+    ledger.last_message = profile.message
+    props.safehouse.refresh(profile.data)
+    threat_enabled = OS.get_environment("ASHFALL_DISABLE_THREAT")!="1"
+    threat = THREAT.new()
+    threat.name = "RoadPatroller"
+    add_child(threat)
+    get_node("../EnvironmentalAudio").connect("field_noise",_on_field_noise)
+    cues = CUES.new()
+    cues.name = "FieldCues"
+    add_child(cues)
+    options.load_options(profile.ephemeral or OS.get_environment("ASHFALL_PLAYTEST_PROFILE")=="1")
+    _build_interface()
+    _apply_options()
+    _refresh_hud()
+    print("CROSSROADS_EXPEDITION_READY: sources=",props.spawned," capacity_g=",STATE.CAPACITY_G)
+
+func _label(text: String,size: int,color: Color=Color(0.88,0.89,0.84)) -> Label:
+    var value := Label.new()
+    value.text = text
+    value.add_theme_font_size_override("font_size",size)
+    value.add_theme_color_override("font_color",color)
+    value.add_theme_color_override("font_shadow_color",Color(0.02,0.03,0.02,0.90))
+    value.add_theme_constant_override("shadow_offset_y",2)
+    value.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    return value
+
+func _style(color: Color,border: Color=Color(0.39,0.45,0.39)) -> StyleBoxFlat:
+    var style := StyleBoxFlat.new()
+    style.bg_color = color
+    style.border_color = border
+    style.set_border_width_all(1)
+    style.set_corner_radius_all(3)
+    style.content_margin_left = 16
+    style.content_margin_right = 16
+    style.content_margin_top = 9
+    style.content_margin_bottom = 9
+    return style
+
+func _build_interface() -> void:
+    ui = CanvasLayer.new()
+    ui.name = "FieldInterface"
+    ui.layer = 5
+    add_child(ui)
+    var screen := Control.new()
+    screen.name = "FieldScreen"
+    screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    ui.add_child(screen)
+    screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    damage_overlay = ColorRect.new()
+    damage_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    damage_overlay.color = Color(0.39,0.065,0.035,0.0)
+    screen.add_child(damage_overlay)
+    damage_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    warning_label = _label("",16,Color(0.94,0.73,0.56))
+    screen.add_child(warning_label)
+    warning_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+    warning_label.offset_left = -310
+    warning_label.offset_right = 310
+    warning_label.offset_top = 24
+    warning_label.offset_bottom = 53
+    warning_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    diagnostic_label = _label("",12,Color(0.76,0.83,0.72))
+    screen.add_child(diagnostic_label)
+    diagnostic_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+    diagnostic_label.offset_left = -290
+    diagnostic_label.offset_right = -20
+    diagnostic_label.offset_top = 55
+    diagnostic_label.offset_bottom = 120
+    diagnostic_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+    diagnostic_label.hide()
+    notice_label = _label("",15,Color(0.93,0.88,0.72))
+    screen.add_child(notice_label)
+    notice_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+    notice_label.offset_left = -340
+    notice_label.offset_right = 340
+    notice_label.offset_top = 110
+    notice_label.offset_bottom = 155
+    notice_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    notice_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    notice_label.hide()
+    status = _label("",16)
+    status.position = Vector2(24,56)
+    screen.add_child(status)
+    dot = _label("+",21,Color(0.87,0.89,0.81,0.8))
+    screen.add_child(dot)
+    dot.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+    dot.offset_left = -8
+    dot.offset_right = 8
+    dot.offset_top = -15
+    dot.offset_bottom = 15
+    dot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    prompt = _label("",17)
+    screen.add_child(prompt)
+    prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+    prompt.offset_left = -350
+    prompt.offset_right = 350
+    prompt.offset_top = 34
+    prompt.offset_bottom = 82
+    prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    progress = ProgressBar.new()
+    progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    progress.max_value = SITES.EXTRACT_SECONDS
+    progress.show_percentage = false
+    progress.add_theme_stylebox_override("background",_style(Color(0.10,0.13,0.11,0.85)))
+    progress.add_theme_stylebox_override("fill",_style(Color(0.52,0.63,0.43)))
+    screen.add_child(progress)
+    progress.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+    progress.offset_left = -115
+    progress.offset_right = 115
+    progress.offset_top = 86
+    progress.offset_bottom = 96
+    progress.hide()
+    panel = PanelContainer.new()
+    panel.name = "FieldPanel"
+    panel.add_theme_stylebox_override("panel",_style(Color(0.055,0.078,0.065,0.97)))
+    screen.add_child(panel)
+    panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+    panel.offset_left = -290
+    panel.offset_right = 290
+    panel.offset_top = -245
+    panel.offset_bottom = 245
+    var column := VBoxContainer.new()
+    column.add_theme_constant_override("separation",8)
+    panel.add_child(column)
+    var kicker := _label("NORTHLINE  /  FIELD OPERATIONS",13,Color(0.65,0.73,0.60))
+    column.add_child(kicker)
+    heading = _label("",25)
+    column.add_child(heading)
+    description = _label("",15,Color(0.80,0.84,0.78))
+    description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    description.custom_minimum_size.x = 490
+    column.add_child(description)
+    var rule := HSeparator.new()
+    column.add_child(rule)
+    var scroll := ScrollContainer.new()
+    scroll.custom_minimum_size.y = 180
+    scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+    column.add_child(scroll)
+    rows = VBoxContainer.new()
+    rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    rows.add_theme_constant_override("separation",6)
+    scroll.add_child(rows)
+    footer = _label("",14,Color(0.75,0.82,0.70))
+    footer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    column.add_child(footer)
+    var close := Button.new()
+    close.text = "Return to field   [Esc]"
+    close.custom_minimum_size.y = 35
+    close.pressed.connect(_close)
+    column.add_child(close)
+    panel.hide()
+    var old_controls := get_node_or_null("../Interface/Controls") as Label
+    if old_controls!=null:
+        old_controls.text = "WASD  Move    SHIFT  Sprint    SPACE  Jump    C  Crouch    F  Light    E  Interact    TAB  Pack    G  Distraction    ESC  Menu"
+
+func _kg(grams: int) -> String:
+    return "%.2f kg" % (float(grams)/1000.0)
+
+func _phase_message() -> String:
+    match ledger.phase:
+        STATE.Phase.READY: return "SOUTH ROAD SAFEHOUSE\nVisit the shelter or briefing board to prepare an expedition."
+        STATE.Phase.ACTIVE:
+            if ledger.objective_carried():
+                return "RETURN TO SOUTH ROAD\nService records secured   /   Pack "+_kg(ledger.weight_g())+" of 8.00 kg"
+            return "RECOVER SEALED SERVICE RECORDS\nVillage Utility Station   /   Pack "+_kg(ledger.weight_g())+" of 8.00 kg"
+        STATE.Phase.EXTRACTED: return "EXTRACTION COMPLETE\n"+_kg(ledger.recovered_grams)+" recovered   /   TAB for report"
+        STATE.Phase.ABANDONED: return "EXPEDITION ABANDONED\nReturn to the safehouse or field board to prepare again."
+    return ""
+
+func _refresh_hud() -> void:
+    if not ready_for_play or status==null:
+        return
+    status.text = _phase_message()
+    warning_label.text = "INJURED   /   BREAK CONTACT" if damage_flash>0.0 else ""
+    warning_label.visible = open_view.is_empty()
+    damage_overlay.color.a = 0.0 if options.reduced_flash else minf(0.18,damage_flash*0.18)
+    if ledger.phase==STATE.Phase.ACTIVE:
+        status.text += "\n"+_objective_guidance()
+        status.text += "\nHEALTH %d  /  WATER %d  /  ENERGY %d  /  STONES %d" % [ceili(condition.health),ceili(condition.hydration),ceili(condition.energy),distractions]
+    elif not profile.usable:
+        status.text += "\nRecovery save unavailable"
+    notice_label.visible = notice_seconds>0.0 and open_view.is_empty()
+    dot.visible = open_view.is_empty()
+    progress.visible = extracting and open_view.is_empty()
+    progress.value = extract_elapsed
+    prompt.visible = open_view.is_empty()
+    var hint := ""
+    if extracting:
+        hint = "Extracting... remain at the field board"
+    elif focus=="field_board":
+        match ledger.phase:
+            STATE.Phase.READY, STATE.Phase.ABANDONED, STATE.Phase.EXTRACTED: hint = "[E]  Field briefing"
+            STATE.Phase.ACTIVE:
+                hint = "[E]  Extract with recovered records" if ledger.objective_carried() else "[E]  Review current assignment"
+    elif focus=="safehouse_desk":
+        hint = "[E]  Safehouse / trade / prepare" if ledger.phase!=STATE.Phase.ACTIVE else "Extract at the field board before trading"
+    elif focus.begins_with("door_south_") or focus.begins_with("door_entry_"):
+        var hinge := focus_body.get_parent() if is_instance_valid(focus_body) else null
+        if hinge!=null and bool(hinge.get("moving")):
+            hint = "Door moving"
+        elif hinge!=null:
+            hint = "[E]  Try locked door" if bool(hinge.get("locked")) and not bool(hinge.get("opened")) else ("[E]  Close door" if bool(hinge.get("opened")) else "[E]  Open door")
+        else:
+            hint = "[E]  Open / close door"
+    elif focus=="clue_south_radio":
+        hint = "[E]  Read handwritten warning"
+    elif focus.begins_with("clue_home_"):
+        hint = "[E]  Read household letter"
+    elif focus.begins_with("drawer_cabinet_"):
+        hint = str(get_node("../InteriorFinishing").call("compartment_prompt",focus))
+    elif focus.begins_with("switch_"):
+        hint = "[E]  Toggle light switch"
+    elif focus.begins_with("cabinet_"):
+        var drawer_open := is_instance_valid(focus_body) and bool(focus_body.get_meta("drawer_open",false))
+        if ledger.phase==STATE.Phase.ACTIVE:
+            hint = "[E]  Inspect storage drawer" if drawer_open else "[E]  Search storage drawer"
+        else:
+            hint = "[E]  Close storage drawer" if drawer_open else "[E]  Open storage drawer"
+    elif source_names.has(focus):
+        if ledger.phase==STATE.Phase.ACTIVE:
+            hint = "[E]  "+("Inspect " if ledger.searched.has(focus) else "Search ")+str(source_names[focus])
+        else:
+            hint = "Accept a field assignment first"
+    prompt.text = hint
+
+func _ray_target() -> String:
+    focus_body = null
+    if camera==null or not camera.is_current():
+        return ""
+    var origin := camera.global_position
+    var end := origin-camera.global_basis.z*SITES.INTERACT_DISTANCE
+    var query := PhysicsRayQueryParameters3D.create(origin,end,1,[player.get_rid()])
+    var hit := get_world_3d().direct_space_state.intersect_ray(query)
+    if hit.is_empty():
+        return ""
+    var body := hit.get("collider") as Node
+    if body==null or not body.has_meta("expedition_target"):
+        return ""
+    focus_body = body as Node3D
+    var id := str(body.get_meta("expedition_target"))
+    if id.begins_with("cabinet_"):
+        return DRAWER_TARGET.target_at(id,focus_body.to_local(hit["position"]))
+    return id
+
+func _input(event: InputEvent) -> void:
+    if not ready_for_play or not event is InputEventKey or not event.pressed or event.echo:
+        return
+    var key: int = event.physical_keycode
+    if not open_view.is_empty():
+        if key==KEY_ESCAPE or key==KEY_TAB or key==KEY_E:
+            _close()
+        # Suppress movement commands and arrival reset while a modal is open.
+        if key in [KEY_ESCAPE,KEY_TAB,KEY_E,KEY_R,KEY_G,KEY_F,KEY_C,KEY_W,KEY_A,KEY_S,KEY_D,KEY_SHIFT,KEY_SPACE]:
+            get_viewport().set_input_as_handled()
+        return
+    if key==KEY_ESCAPE:
+        _open("pause")
+        get_viewport().set_input_as_handled()
+    elif key==KEY_R:
+        if ledger.phase==STATE.Phase.ACTIVE:
+            _open("abandon_confirm")
+        else:
+            player.call("reset_arrival")
+        get_viewport().set_input_as_handled()
+    elif key==KEY_G and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
+        distraction_requested = true
+        get_viewport().set_input_as_handled()
+    elif key==KEY_TAB and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
+        _open("pack")
+        get_viewport().set_input_as_handled()
+    elif key==KEY_E and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
+        requested = true
+        get_viewport().set_input_as_handled()
+
+func _physics_process(delta: float) -> void:
+    if not ready_for_play:
+        return
+    focus = _ray_target() if open_view.is_empty() else ""
+    if requested:
+        requested = false
+        _interact(focus)
+    damage_flash = maxf(0.0,damage_flash-delta*1.8)
+    distraction_wait = maxf(0.0,distraction_wait-delta)
+    notice_seconds = maxf(0.0,notice_seconds-delta)
+    _apply_encumbrance()
+    if distraction_requested:
+        distraction_requested = false
+        _throw_distraction()
+    diagnostic_elapsed += delta
+    if diagnostic_elapsed>=0.5:
+        diagnostic_elapsed = 0.0
+        _refresh_diagnostics()
+    if ledger.phase==STATE.Phase.ACTIVE and open_view.is_empty():
+        condition.advance(delta,bool(player.get("sprinting")),RULES.drain_scale(run_tier)*ECONOMY.drain_multiplier(profile.data["upgrades"]))
+        if threat_enabled and threat.active:
+            var harm := threat.tick(delta,player)
+            if threat.brain.attack_pending and not previously_winding:
+                cues.play_at("warning",threat.global_position+Vector3.UP*1.55,-10.0)
+            previously_winding = threat.brain.attack_pending
+            if harm>0.0:
+                condition.health = maxf(0.0,condition.health-harm*RULES.damage_scale(run_tier))
+                cues.play_at("injury",player.global_position+Vector3.UP*1.0,-9.0)
+                damage_flash = 1.0
+                threat_hits += 1
+                last_damage_time = condition.elapsed
+                ledger.last_message = "Injured by hostile contact. Break line of sight and use a dressing when safe."
+        if condition.health<=0.0:
+            failure_reason = "Fatal hostile contact." if condition.elapsed-last_damage_time<2.0 else "Field condition collapsed."
+            player.call("reset_arrival")
+            ledger.last_message = (failure_reason+" Carried supplies lost.") if not bool(profile.data["active"]) else profile.message
+            _open("failure")
+    if extracting:
+        if focus!="field_board" or not open_view.is_empty() or not bool(player.call("field_input_active")) or not ledger.objective_carried():
+            extracting = false
+            extract_elapsed = 0.0
+            ledger.last_message = "Extraction interrupted. Return to the field board."
+        else:
+            extract_elapsed += delta
+            if extract_elapsed>=SITES.EXTRACT_SECONDS:
+                extracting = false
+                extract_elapsed = 0.0
+                if profile.settle(ledger.pack):
+                    if ledger.extract():
+                        threat.stop_patrol()
+                        props.safehouse.refresh(profile.data)
+                        recovery_commits += 1
+                        successful_extractions += 1
+                        ledger.last_message = "Recovery saved. +%d credits; supplies deposited." % int(profile.data["last_reward"])
+                        props.refresh_from_ledger(ledger)
+                        _open("pack")
+                else:
+                    ledger.last_message = profile.message
+                    _open("pack")
+    _refresh_hud()
+
+func _interact(id: String) -> void:
+    interaction_checks += 1
+    # This is called only after a fresh physics ray. No remote interaction.
+    if id.is_empty():
+        blocked_interactions += 1
+        return
+    if id=="field_board":
+        if ledger.phase==STATE.Phase.ACTIVE and ledger.objective_carried():
+            extracting = not extracting
+            extract_elapsed = 0.0
+            return
+        _open("briefing")
+    elif id=="safehouse_desk":
+        if ledger.phase==STATE.Phase.ACTIVE:
+            _notify("Extract at the field board before using the safehouse.")
+        else:
+            _open("safehouse")
+    elif id.begins_with("door_south_") or id.begins_with("door_entry_"):
+        var message := str(get_node("../InteriorFinishing").call("toggle_entry_door",id))
+        _notify("Door blocked. Step back from the swing." if message=="Door blocked." else message)
+        var at := focus_body.global_position if is_instance_valid(focus_body) else camera.global_position
+        if message in ["Door blocked.","Door locked."]:
+            cues.play_at("blocked",at,-22.0)
+        if message=="Opening door." or message=="Closing door.":
+            cues.play_at("door",at,-20.0)
+            if threat_enabled and ledger.phase==STATE.Phase.ACTIVE:
+                threat.hear(player.global_position,4.0,player)
+    elif id=="clue_south_radio":
+        _notify("Handwritten warning: NO REPLY. Do not answer knocking.")
+    elif id.begins_with("clue_home_"):
+        if is_instance_valid(focus_body) and str(focus_body.get_meta("expedition_target",""))==id:
+            _notify(str(focus_body.get_meta("clue_text","")).replace("\n"," "))
+    elif id.begins_with("drawer_cabinet_"):
+        var message := str(get_node("../InteriorFinishing").call("toggle_compartment",id))
+        if not message.is_empty():
+            _notify(message)
+            var at := focus_body.global_position+Vector3.UP*0.6 if is_instance_valid(focus_body) else camera.global_position
+            cues.play_at("blocked" if message=="Drawer blocked." else "drawer",at,-20.0)
+            if message!="Drawer blocked." and threat_enabled and ledger.phase==STATE.Phase.ACTIVE:
+                threat.hear(player.global_position,6.0,player)
+    elif id.begins_with("switch_"):
+        var message := str(get_node("../InteriorFinishing").call("toggle_unpowered_switch",id))
+        if not message.is_empty():
+            _notify(message)
+            var at := focus_body.global_position if is_instance_valid(focus_body) else camera.global_position
+            cues.play_at("switch",at,-25.0)
+    elif id.begins_with("cabinet_"):
+        var interiors := get_node("../InteriorFinishing")
+        var drawers: Dictionary = interiors.get("operable_cabinets")
+        var body := drawers.get(id) as StaticBody3D
+        if body==null:
+            return
+        # During a run an already-open drawer can be inspected again without
+        # changing stock. Outside a run retain the normal open/close action.
+        var active := ledger.phase==STATE.Phase.ACTIVE
+        var was_open := bool(body.get_meta("drawer_open"))
+        if not active or not was_open:
+            ledger.last_message = str(interiors.call("toggle_cabinet",id))
+            _notify(ledger.last_message)
+            if ledger.last_message.is_empty() or ledger.last_message=="Drawer blocked.":
+                if ledger.last_message=="Drawer blocked.":
+                    cues.play_at("blocked",body.global_position,-22.0)
+                return
+            cues.play_at("drawer",body.global_position+Vector3.UP,-17.0)
+            if threat_enabled and active:
+                threat.hear(player.global_position,6.0,player)
+        if active and bool(body.get_meta("drawer_open")) and ledger.inspect(id):
+            opened_source = id
+            _open("source")
+            # Opening a modal silences previous world cues; replay the new
+            # drawer cue after the transition so the physical action is heard.
+            if not was_open:
+                cues.play_at("drawer",body.global_position+Vector3.UP,-17.0)
+    elif source_names.has(id) and ledger.inspect(id):
+        var body := props.caches.get(id) as Node3D
+        if body==null and SITES.SHED_KINDS.has(id):
+            var boxes: Dictionary = get_node("../EverydayWorld").get("shed_searchables")
+            body = boxes.get(id) as Node3D
+        if body!=null:
+            if threat_enabled:
+                threat.hear(body.global_position,THREAT_BRAIN.CASE_HEARING,player)
+        props.refresh_from_ledger(ledger)
+        opened_source = id
+        _open("source")
+        if body!=null:
+            cues.play_at("case",body.global_position,-14.0)
+    else:
+        blocked_interactions += 1
+
+func _open(view: String) -> void:
+    extracting = false
+    extract_elapsed = 0.0
+    open_view = view
+    if threat!=null and threat.foot!=null:
+        threat.foot.stop()
+    if cues!=null:
+        cues.silence()
+    player.velocity.x = 0.0
+    player.velocity.z = 0.0
+    player.set("controls_locked",true)
+    Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+    panel.show()
+    _render_panel()
+    _refresh_hud()
+
+func _close() -> void:
+    if opened_source.begins_with("cabinet_"):
+        var interiors := get_node("../InteriorFinishing")
+        var drawers: Dictionary = interiors.get("operable_cabinets")
+        var body := drawers.get(opened_source) as StaticBody3D
+        if body!=null and bool(body.get_meta("drawer_open")):
+            interiors.call("toggle_cabinet",opened_source)
+    open_view = ""
+    opened_source = ""
+    panel.hide()
+    player.set("controls_locked",false)
+    Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+    _refresh_hud()
+
+func _row(label: String,action: String="",callback: Callable=Callable(),enabled: bool=true) -> void:
+    var row := HBoxContainer.new()
+    row.add_theme_constant_override("separation",10)
+    rows.add_child(row)
+    var title := _label(label,15)
+    title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    title.custom_minimum_size.x = 320.0
+    row.add_child(title)
+    if not action.is_empty():
+        var button := Button.new()
+        button.text = action
+        button.custom_minimum_size = Vector2(120,32)
+        button.disabled = not enabled
+        button.add_theme_stylebox_override("normal",_style(Color(0.15,0.20,0.15)))
+        button.add_theme_stylebox_override("hover",_style(Color(0.24,0.31,0.23)))
+        button.add_theme_stylebox_override("pressed",_style(Color(0.10,0.15,0.10)))
+        button.pressed.connect(callback)
+        row.add_child(button)
+
+func _render_panel() -> void:
+    for child in rows.get_children():
+        rows.remove_child(child)
+        child.queue_free()
+    footer.text = ledger.last_message
+    if not profile.usable:
+        footer.text = profile.message
+    if open_view=="safehouse":
+        heading.text = "South Road / Safehouse"
+        description.text = "Recovery credits: %d. Prepare gear, trade recovered supplies and unlock permanent field equipment. Only extracted supplies are stored." % int(profile.data["credits"])
+        _row("Operation 01: Service records","Briefing",_show_briefing,profile.usable)
+        _row("Persistent stash and selected loadout","Loadout",_show_stash,profile.usable)
+        _row("Buy provisions or sell recovered salvage","Trade",_show_market,profile.usable)
+        _row("Permanent field equipment","Upgrades",_show_upgrades,profile.usable)
+        _row("Last extraction: +%d credits" % int(profile.data["last_reward"]))
+    elif open_view=="market":
+        heading.text = "Safehouse / Recovery exchange"
+        description.text = "%d credits. Purchases go to your stash, not your active pack. Sale prices are below purchase prices." % int(profile.data["credits"])
+        var stock: Dictionary = profile.data["stash"]
+        for id in ECONOMY.BUY:
+            var price := int(ECONOMY.BUY[id])
+            _row("%s  /  %d credits  /  stored %d" % [STATE.ITEMS[id]["name"],price,int(stock.get(id,0))],"Buy",_market.bind("buy",str(id)),profile.usable and int(profile.data["credits"])>=price)
+        for id in ECONOMY.SELL:
+            var count := int(stock.get(id,0))-int(selected_loadout.get(id,0))
+            if count>0:
+                _row("Sell %s  /  %d available  /  +%d credits" % [STATE.ITEMS[id]["name"],count,int(ECONOMY.SELL[id])],"Sell",_market.bind("sell",str(id)),profile.usable)
+        _row("Return to safehouse","Back",_show_safehouse)
+    elif open_view=="upgrades":
+        heading.text = "Safehouse / Field equipment"
+        description.text = "%d credits. Equipment is permanent, automatically fitted at deployment, and not lost when a run fails." % int(profile.data["credits"])
+        for id in ECONOMY.UPGRADES:
+            var upgrade: Dictionary = ECONOMY.UPGRADES[id]
+            var owned: bool = profile.data["upgrades"].has(id)
+            _row(str(upgrade["name"])+": "+str(upgrade["description"]))
+            _row("Installed" if owned else "%d credits" % int(upgrade["cost"]),"Unlock",_market.bind("upgrade",str(id)),profile.usable and not owned and int(profile.data["credits"])>=int(upgrade["cost"]))
+        _row("Return to safehouse","Back",_show_safehouse)
+    elif open_view=="briefing":
+        heading.text = "Operation 01  /  Service records"
+        description.text = "Recover the sealed service records from the Village Utility Station north of the repair workshop. Return here, to the South Road field board, to extract. Search other supply cases if desired; your pack holds 8 kg."
+        _row("Primary objective: sealed service records")
+        _row("Optional objective: extract with at least 3 kg of supplies")
+        _row("Follow the village road north to the signed utility station.")
+        _row("Leave 0.90 kg free for the required records.")
+        _row("Hostile activity reported along the northern road.")
+        _row("Crouch to reduce footstep noise; break sight using cover.")
+        _row("Extraction: interact here and remain in sight for 3 seconds")
+        _row("R opens abandonment confirmation; closing the game forfeits the run.")
+        _row("G throws a limited stone distraction toward nearby terrain.")
+        if ledger.phase!=STATE.Phase.ACTIVE:
+            _row("Successful return pays 60 credits.")
+            _row("Safehouse: %d credits" % int(profile.data["credits"]),"Prepare",_show_safehouse,profile.usable)
+            _row("Difficulty: "+str(RULES.NAMES[selected_tier]),"Change",_cycle_difficulty)
+            _row("Stored supplies: "+_kg(profile.mass(profile.data["stash"])),"Loadout",_show_stash,profile.usable)
+            _row("Completed: %d   /   Abandoned: %d" % [int(profile.data["completed"]),int(profile.data["abandoned"])])
+            if not (profile.data["last_report"] as Dictionary).is_empty():
+                _row("Last saved recovery","Report",_show_history)
+            if bool(profile.data["active"]):
+                _row("Unsettled abandoned run","Retry",_retry_abandon,profile.usable)
+            else:
+                _row("Selected loadout: "+_kg(profile.mass(selected_loadout)),"Accept",_accept,profile.usable)
+        else:
+            _row("Assignment already active")
+    elif open_view=="pause":
+        heading.text = "Field menu"
+        description.text = "Simulation is paused while the field menu is open."
+        _row("Resume expedition","Resume",_close)
+        _row("Display, audio and controls","Settings",_show_options)
+        if ledger.phase==STATE.Phase.ACTIVE:
+            _row("Forfeit this expedition","Abandon",_show_abandon)
+        _row("Quit to desktop","Quit",_show_quit)
+    elif open_view=="options":
+        heading.text = "Settings"
+        description.text = "Presentation preferences. Changes apply immediately. Playtest preferences are isolated from the regular profile."
+        _row("Mouse sensitivity: %.2fx" % options.sensitivity,"Change",_cycle_option.bind("sensitivity"))
+        _row("Master volume: %d%%" % roundi(options.volume*100),"Change",_cycle_option.bind("volume"))
+        _row("Field of view: %d degrees" % roundi(options.fov),"Change",_cycle_option.bind("fov"))
+        _row("Meadow render distance: %d%%" % roundi(options.grass_range*100),"Change",_cycle_option.bind("grass"))
+        _row("Reduced injury flash: "+("On" if options.reduced_flash else "Off"),"Toggle",_cycle_option.bind("flash"))
+        _row("Performance overlay: "+("On" if options.telemetry else "Off"),"Toggle",_cycle_option.bind("telemetry"))
+        _row("Return to field menu","Back",_show_pause)
+    elif open_view=="abandon_confirm" or open_view=="quit_confirm":
+        var quitting := open_view=="quit_confirm"
+        heading.text = "Quit Ashfall?" if quitting else "Abandon expedition?"
+        description.text = "An active expedition will be forfeited. Carried supplies are lost; previously secured supplies remain. This action cannot be undone."
+        _row("Cancel","Back",_show_pause)
+        _row("Confirm","Quit" if quitting else "Abandon",_confirm_quit if quitting else _confirm_abandon)
+    elif open_view=="failure":
+        heading.text = "Expedition failed"
+        description.text = failure_reason+" Carried supplies were lost. Previously secured supplies are unchanged."
+        _row("Return to arrival","Continue",_close)
+    elif open_view=="stash":
+        heading.text = "Recovery stash / loadout"
+        description.text = "Stored supplies persist on disk. Select up to 7.10 kg to take on the next expedition; 0.90 kg is reserved for the required records. Selected items leave the stash when you accept the run."
+        var stash: Dictionary = profile.data["stash"]
+        if stash.is_empty():
+            _row("No recovered supplies stored yet.")
+        for id in stash:
+            var item: Dictionary = STATE.ITEMS[id]
+            var selected := int(selected_loadout.get(id,0))
+            _row(str(item["name"])+"   "+str(selected)+" / "+str(stash[id])+"   "+_kg(int(item["grams"])),"Add",_select_loadout.bind(str(id),1),selected<int(stash[id]) and profile.mass(selected_loadout)+int(item["grams"])<=7100)
+            if selected>0:
+                _row("Selected: "+str(item["name"]),"Remove",_select_loadout.bind(str(id),-1))
+        _row("Loadout: "+_kg(profile.mass(selected_loadout))+" / 7.10 kg","Back",_show_safehouse)
+    elif open_view=="history":
+        heading.text = "Last saved extraction"
+        var report: Dictionary = profile.data["last_report"]
+        description.text = "Expedition %d   /   %s recovered. Required records delivered; optional items deposited in recovery stash." % [int(profile.data["last_run"]),_kg(profile.mass(report))]
+        for id in report:
+            var item: Dictionary = STATE.ITEMS[id]
+            _row(str(item["name"])+"   x"+str(report[id]))
+        _row("Return to field briefing","Back",_show_briefing)
+    elif open_view=="source":
+        heading.text = str(source_names.get(opened_source,"Supply case"))
+        description.text = "Search result   /   "+_kg(ledger.weight_g())+" of 8.00 kg carried. Items remain in the container until taken."
+        var stock: Dictionary = ledger.remaining.get(opened_source,{})
+        if not ledger.objective_carried():
+            var free: int = STATE.CAPACITY_G-ledger.weight_g()
+            var needed := int(STATE.ITEMS[STATE.OBJECTIVE]["grams"])
+            _row("Records require "+_kg(needed)+" free; currently "+_kg(free)+" available.")
+        if stock.is_empty():
+            _row("Container empty.")
+        for id in stock:
+            var item: Dictionary = STATE.ITEMS[id]
+            var available := ledger.weight_g()+int(item["grams"])<=STATE.CAPACITY_G
+            _row(str(item["name"])+"   x"+str(stock[id])+"   /   "+_kg(int(item["grams"])),"Take",_take.bind(str(id)),available)
+            _row(str(item["rarity"])+"  /  "+str(item["description"]))
+            if available and id!=STATE.OBJECTIVE and not ledger.objective_carried() and STATE.CAPACITY_G-ledger.weight_g()-int(item["grams"])<int(STATE.ITEMS[STATE.OBJECTIVE]["grams"]):
+                _row("Taking this leaves insufficient space for the required records.")
+        _row("Manage carried supplies","Open pack",_show_pack)
+    else:
+        heading.text = "Field pack" if ledger.phase!=STATE.Phase.EXTRACTED else "Extraction report"
+        var recovered: bool = ledger.phase==STATE.Phase.EXTRACTED
+        var contents: Dictionary = ledger.recovered if recovered else ledger.pack
+        description.text = ("Saved recovery: "+_kg(ledger.recovered_grams)) if recovered else ("Carried weight: "+_kg(ledger.weight_g())+" / 8.00 kg. Health %d / Water %d / Energy %d. Discarded items are lost." % [ceili(condition.health),ceili(condition.hydration),ceili(condition.energy)])
+        if contents.is_empty():
+            _row("No items carried.")
+        for id in contents:
+            var item: Dictionary = STATE.ITEMS[id]
+            var label := str(item["name"])+"   x"+str(contents[id])+"   /   "+_kg(int(item["grams"])*int(contents[id]))
+            if recovered or id==STATE.OBJECTIVE:
+                _row(label+("   [REQUIRED]" if id==STATE.OBJECTIVE else ""))
+            else:
+                _row(label,"Discard",_discard.bind(str(id)))
+                if str(id) in ["food_tin","water","bandage"]:
+                    _row("Consume "+str(item["name"]),"Use",_use.bind(str(id)),condition.can_use(str(id)))
+        if recovered:
+            _row("Required records delivered.")
+            _row("Optional supplies deposited: "+_kg(RULES.optional_mass(contents,STATE.ITEMS)))
+            _row("Recovery payment: +%d credits  /  Balance %d" % [int(profile.data["last_reward"]),int(profile.data["credits"])])
+            _row("Visit the safehouse shelter or field board to trade and upgrade.")
+            _row("Optional recovery target (3 kg): "+("Met" if RULES.optional_mass(contents,STATE.ITEMS)>=3000 else "Not met"))
+            _row("Return to the field board to begin another run.")
+        elif ledger.phase==STATE.Phase.ACTIVE and not opened_source.is_empty():
+            _row("Return to container","Back",_show_source)
+
+func _accept() -> void:
+    if open_view!="briefing" or ledger.phase==STATE.Phase.ACTIVE:
+        return
+    if not profile.begin_run(selected_loadout):
+        ledger.last_message = profile.message
+        _render_panel()
+        return
+    # Durable run number seeds contextual loot once. Preserve modeled
+    # onboarding supplies on the first expedition; never reroll on opening.
+    var run_number: int = int(profile.data["started"])
+    if ledger.begin_live(run_number*73939,run_number==1):
+        ledger.pack = selected_loadout.duplicate(true)
+        selected_loadout.clear()
+        condition.reset()
+        run_tier = selected_tier
+        distractions = 3
+        distraction_requested = false
+        distraction_wait = 0.0
+        distraction_count = 0
+        previously_winding = false
+        failure_reason = ""
+        damage_flash = 0.0
+        last_damage_time = -100.0
+        threat_hits = 0
+        if threat_enabled:
+            threat.start_patrol(run_number)
+        props.refresh_from_ledger(ledger)
+        _close()
+
+func _show_stash() -> void:
+    if open_view in ["briefing","safehouse"] and ledger.phase!=STATE.Phase.ACTIVE:
+        open_view = "stash"
+        _render_panel()
+
+func _show_history() -> void:
+    if open_view=="briefing" and ledger.phase!=STATE.Phase.ACTIVE:
+        open_view = "history"
+        _render_panel()
+
+func _show_briefing() -> void:
+    open_view = "briefing"
+    _render_panel()
+
+func _select_loadout(id: String,delta: int) -> void:
+    if open_view!="stash" or not STATE.ITEMS.has(id) or id==STATE.OBJECTIVE:
+        return
+    var stash: Dictionary = profile.data["stash"]
+    var count := int(selected_loadout.get(id,0))+delta
+    if count<0 or count>int(stash.get(id,0)):
+        return
+    if delta>0 and profile.mass(selected_loadout)+int(STATE.ITEMS[id]["grams"])>7100:
+        return
+    if count==0:
+        selected_loadout.erase(id)
+    else:
+        selected_loadout[id] = count
+    _render_panel()
+
+func _retry_abandon() -> void:
+    if open_view=="briefing" and ledger.phase!=STATE.Phase.ACTIVE and bool(profile.data["active"]):
+        if profile.abandon_active():
+            ledger.last_message = "Abandoned expedition recorded."
+        else:
+            ledger.last_message = profile.message
+        _render_panel()
+
+func _use(id: String) -> void:
+    if open_view=="pack" and condition.use(ledger,id):
+        _render_panel()
+        _refresh_hud()
+
+
+func _show_pack() -> void:
+    open_view = "pack"
+    _render_panel()
+
+func _show_source() -> void:
+    if not opened_source.is_empty():
+        open_view = "source"
+        _render_panel()
+
+func _take(id: String) -> void:
+    if open_view!="source":
+        return
+    if ledger.take(opened_source,id):
+        cues.play_at("pickup",player.global_position+Vector3.UP*1.2,-20.0)
+    props.refresh_from_ledger(ledger)
+    _render_panel()
+
+func _discard(id: String) -> void:
+    if open_view!="pack":
+        return
+    ledger.discard(id)
+    _render_panel()
+
+func _on_arrival_reset() -> void:
+    if not ready_for_play:
+        return
+    if ledger.abandon():
+        threat.stop_patrol()
+        _apply_encumbrance()
+        if not profile.abandon_active():
+            ledger.last_message = profile.message
+        selected_loadout.clear()
+        extracting = false
+        extract_elapsed = 0.0
+        requested = false
+        props.refresh_from_ledger(ledger)
+        if not open_view.is_empty():
+            _close()
+        _refresh_hud()
+
+func _on_field_noise(at: Vector3,radius: float) -> void:
+    if ready_for_play and threat_enabled and ledger.phase==STATE.Phase.ACTIVE and open_view.is_empty():
+        threat.hear(at,radius,player)
+
+func _apply_encumbrance() -> void:
+    var grams: int = ledger.weight_g() if ledger.phase==STATE.Phase.ACTIVE else 0
+    player.set("mobility_scale",RULES.mobility(grams))
+    var equipment_scale := ECONOMY.stamina_multiplier(profile.data.get("upgrades",{})) if ledger.phase==STATE.Phase.ACTIVE else 1.0
+    player.set("sprint_cost_scale",RULES.stamina_cost(grams)*equipment_scale)
+
+func _cycle_difficulty() -> void:
+    if open_view=="briefing" and ledger.phase!=STATE.Phase.ACTIVE:
+        selected_tier = (selected_tier+1)%RULES.NAMES.size()
+        _render_panel()
+
+func _show_pause() -> void:
+    open_view = "pause"
+    _render_panel()
+
+func _show_options() -> void:
+    open_view = "options"
+    _render_panel()
+
+func _show_abandon() -> void:
+    open_view = "abandon_confirm"
+    _render_panel()
+
+func _show_quit() -> void:
+    open_view = "quit_confirm"
+    _render_panel()
+
+func _confirm_abandon() -> void:
+    if open_view!="abandon_confirm":
+        return
+    player.call("reset_arrival")
+    if not open_view.is_empty():
+        _close()
+
+func _confirm_quit() -> void:
+    if open_view!="quit_confirm":
+        return
+    if ledger.phase==STATE.Phase.ACTIVE:
+        player.call("reset_arrival")
+    var environment_audio := get_node_or_null("../EnvironmentalAudio")
+    if environment_audio!=null:
+        environment_audio.call("shutdown_audio")
+    if cues!=null:
+        cues.silence()
+    await get_tree().process_frame
+    get_tree().quit()
+
+func _cycle_option(key: String) -> void:
+    if open_view!="options":
+        return
+    match key:
+        "sensitivity": options.sensitivity = 0.5 if options.sensitivity>=1.99 else options.sensitivity+0.25
+        "volume": options.volume = 0.0 if options.volume>=0.99 else minf(1.0,options.volume+0.2)
+        "fov": options.fov = 65.0 if options.fov>=94.9 else minf(95.0,options.fov+5.0)
+        "grass": options.grass_range = 0.5 if options.grass_range>=0.99 else minf(1.0,options.grass_range+0.25)
+        "flash": options.reduced_flash = not options.reduced_flash
+        "telemetry": options.telemetry = not options.telemetry
+    _apply_options()
+    if not options.save_options():
+        ledger.last_message = "Settings applied for this session; settings file could not be saved."
+    _render_panel()
+
+func _apply_options() -> void:
+    player.set("look_scale",options.sensitivity)
+    camera.fov = options.fov
+    AudioServer.set_bus_mute(0,options.volume<=0.0)
+    AudioServer.set_bus_volume_db(0,linear_to_db(maxf(0.001,options.volume)))
+    for path in ["../LivingLandscape/MeadowDetail","../LivingLandscape/MeadowDistance"]:
+        var meadow := get_node_or_null(path)
+        if meadow==null:
+            continue
+        for child in meadow.get_children():
+            var batch := child as MultiMeshInstance3D
+            if batch==null:
+                continue
+            var id := batch.get_instance_id()
+            if not meadow_ranges.has(id):
+                meadow_ranges[id] = Vector2(batch.visibility_range_begin,batch.visibility_range_end)
+            var ranges: Vector2 = meadow_ranges[id]
+            batch.visibility_range_begin = ranges.x*options.grass_range
+            batch.visibility_range_end = ranges.y*options.grass_range
+    _refresh_diagnostics()
+
+func _refresh_diagnostics() -> void:
+    if diagnostic_label==null:
+        return
+    diagnostic_label.visible = options.telemetry
+    if options.telemetry:
+        diagnostic_label.text = "FPS %d  /  %d draws\nStatic memory %.0f MiB" % [Engine.get_frames_per_second(),int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),Performance.get_monitor(Performance.MEMORY_STATIC)/1048576.0]
+
+func _throw_distraction() -> void:
+    if ledger.phase!=STATE.Phase.ACTIVE or not open_view.is_empty() or distraction_wait>0.0:
+        return
+    if distractions<=0:
+        _notify("No stone distractions remaining.")
+        return
+    var origin := camera.global_position
+    var end := origin-camera.global_basis.z*12.0
+    var query := PhysicsRayQueryParameters3D.create(origin,end,1,[player.get_rid(),threat.get_rid()])
+    var hit := get_world_3d().direct_space_state.intersect_ray(query)
+    if hit.is_empty():
+        _notify("Aim at nearby ground or a surface before throwing.")
+        return
+    var impact: Vector3 = hit["position"]
+    if origin.distance_to(impact)<1.2:
+        return
+    distractions -= 1
+    distraction_count += 1
+    distraction_wait = 1.0
+    _notify("Stone thrown. "+str(distractions)+" remaining.")
+    cues.play_at("stone",impact,-9.0)
+    if threat_enabled:
+        threat.hear(impact,20.0,player)
+
+func _notify(words: String) -> void:
+    notice_label.text = words
+    notice_seconds = 2.5
+
+func _objective_guidance() -> String:
+    if ledger.phase!=STATE.Phase.ACTIVE:
+        return ""
+    var carrying: bool = ledger.objective_carried()
+    var target: Node3D = props.board if carrying else get_node_or_null("../VillageDestinations/VillageUtilityStation") as Node3D
+    var guidance := ""
+    if target!=null:
+        var delta := target.global_position-player.global_position
+        var flat := Vector2(delta.x,delta.z)
+        var compass := ["N","NE","E","SE","S","SW","W","NW"]
+        var sector := posmod(roundi(atan2(flat.x,-flat.y)/(PI*0.25)),8)
+        guidance = "%d m %s (direct)" % [roundi(flat.length()),compass[sector]]
+        if flat.length()<3.0:
+            guidance = "Objective nearby"
+    var optional_g: int = RULES.optional_mass(ledger.pack,STATE.ITEMS)
+    var destination := "Return to South Road field board" if carrying else "Recover records at Village Utility Station"
+    guidance = destination+" — "+guidance if not guidance.is_empty() else destination
+    guidance += "   |   Supplies "+_kg(optional_g)+" / 3.00 kg"
+    if not carrying and STATE.CAPACITY_G-ledger.weight_g()<int(STATE.ITEMS[STATE.OBJECTIVE]["grams"]):
+        guidance += "\nPACK SPACE: leave 0.90 kg for records"
+    return guidance
+
+func _show_safehouse() -> void:
+    if ledger.phase!=STATE.Phase.ACTIVE and open_view in ["briefing","safehouse","market","upgrades","stash"]:
+        open_view = "safehouse"
+        _render_panel()
+
+func _show_market() -> void:
+    if open_view=="safehouse" and ledger.phase!=STATE.Phase.ACTIVE:
+        open_view = "market"
+        _render_panel()
+
+func _show_upgrades() -> void:
+    if open_view=="safehouse" and ledger.phase!=STATE.Phase.ACTIVE:
+        open_view = "upgrades"
+        _render_panel()
+
+func _market(action: String,id: String) -> void:
+    if ledger.phase==STATE.Phase.ACTIVE or (action=="upgrade" and open_view!="upgrades") or (action in ["buy","sell"] and open_view!="market"):
+        return
+    if action=="sell" and int(profile.data["stash"].get(id,0))<=int(selected_loadout.get(id,0)):
+        ledger.last_message = "Remove the selected item from your next loadout before selling."
+    elif profile.market(action,id):
+        ledger.last_message = "Safehouse transaction saved."
+        props.safehouse.refresh(profile.data)
+    else:
+        ledger.last_message = profile.message
+    _render_panel()

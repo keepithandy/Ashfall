@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" load_steps=6 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/crossroads_living_earth.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/materials/production/leafy_grass/albedo.jpg" id="8_grass"]
+[ext_resource type="Texture2D" path="res://assets/materials/production/leafy_grass/normal.jpg" id="9_grass_n"]
+[ext_resource type="Texture2D" path="res://assets/materials/production/leafy_grass/roughness.jpg" id="10_grass_r"]
+[ext_resource type="Texture2D" path="res://assets/materials/production/leafy_grass/ao.jpg" id="11_grass_ao"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/grass_albedo = ExtResource("8_grass")
+shader_parameter/grass_normal = ExtResource("9_grass_n")
+shader_parameter/grass_roughness = ExtResource("10_grass_r")
+shader_parameter/grass_ao = ExtResource("11_grass_ao")

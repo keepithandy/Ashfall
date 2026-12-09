@@ -7,7 +7,7 @@ func _initialize() -> void:
 
 func _check() -> void:
     var land := PROFILE.new()
-    var ok := PROFILE.BACKGROUND_HILLS.size()==12
+    var ok := PROFILE.BACKGROUND_HILLS.size()==18
     for hill in PROFILE.BACKGROUND_HILLS:
         var shape: Vector4 = hill[0]
         ok = ok and land.background_relief(shape.x,shape.y)>float(hill[1])*0.65
@@ -29,13 +29,15 @@ func _check() -> void:
     for hill in PROFILE.BACKGROUND_HILLS:
         var shape: Vector4 = hill[0]
         var h := land.surface_height_at(shape.x,shape.y)
-        var hit := country.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(shape.x,h+40,shape.y),Vector3(shape.x,h-40,shape.y),1))
+        var hit := country.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(shape.x,h+100,shape.y),Vector3(shape.x,h-100,shape.y),1))
         if hit.is_empty():
             ok = false
         else:
             var point: Vector3 = hit["position"]
             ok = ok and absf(point.y-h)<0.05
             checked+=1
+    var forest := country.get_node("Farmland/FarTreeLine")
+    ok = ok and int(forest.get_meta("ridge_trees",0))>0
     print("CROSSROADS_BACKGROUND_RELIEF: ","PASS" if ok else "FAIL"," hill_collision_samples=",checked)
     country.queue_free()
     await process_frame

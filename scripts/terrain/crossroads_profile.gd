@@ -19,22 +19,28 @@ const SOUTH_STOP_OFFSET := 10.8
 const WESTERN_RISE_CENTER := Vector2(-70.0,-44.0)
 const WESTERN_RISE_EXTENT := Vector2(16.0,26.0)
 const WESTERN_RISE_HEIGHT := 3.2
-# Broad, overlapping countryside landforms. Coordinates are metres;
-# each Vector4 stores center X/Z and horizontal radii. Heights are
-# deliberately modest relative to the footprint (rolling farmland).
+# Original mountain-valley terrain, inspired by wooded Central European
+# uplands. Each entry has center X/Z, horizontal radii, relief and yaw.
+# Long overlapping spurs form connected ridges instead of round mounds.
 const BACKGROUND_HILLS := [
-    [Vector4(-276,-120,94,122),9.0],
-    [Vector4(-403,54,145,155),16.0],
-    [Vector4(-539,-222,166,186),23.0],
-    [Vector4(-350,302,145,141),14.0],
-    [Vector4(-191,-407,142,156),13.0],
-    [Vector4(176,-405,139,156),14.0],
-    [Vector4(385,-490,184,168),22.0],
-    [Vector4(294,-82,106,141),11.0],
-    [Vector4(430,94,166,155),19.0],
-    [Vector4(537,316,152,190),24.0],
-    [Vector4(203,382,148,138),12.0],
-    [Vector4(-216,483,165,175),20.0]
+    [Vector4(-272,-124,82,145),27.0,0.2],
+    [Vector4(-393,38,115,208),49.0,-0.34],
+    [Vector4(-529,-221,143,201),72.0,0.48],
+    [Vector4(-355,301,135,176),45.0,-0.35],
+    [Vector4(-192,-408,129,174),39.0,-0.46],
+    [Vector4(175,-405,129,180),43.0,0.48],
+    [Vector4(385,-490,156,218),68.0,-0.39],
+    [Vector4(278,-82,89,146),30.0,-0.32],
+    [Vector4(424,94,125,211),58.0,0.3],
+    [Vector4(532,316,133,201),74.0,-0.35],
+    [Vector4(204,382,138,167),36.0,0.44],
+    [Vector4(-216,483,157,178),57.0,-0.3],
+    [Vector4(-290,-285,85,134),22.0,0.67],
+    [Vector4(-450,207,100,140),26.0,-0.48],
+    [Vector4(310,243,95,138),24.0,0.66],
+    [Vector4(312,-265,96,140),26.0,-0.48],
+    [Vector4(-362,530,108,148),32.0,0.4],
+    [Vector4(391,524,116,163),40.0,-0.55]
 ]
 
 const HOMES := [
@@ -314,15 +320,19 @@ func background_relief(x: float,z: float) -> float:
     var rise := 0.0
     for hill in BACKGROUND_HILLS:
         var shape: Vector4 = hill[0]
-        var u := (x-shape.x)/shape.z
-        var v := (z-shape.y)/shape.w
+        var delta := Vector2(x-shape.x,z-shape.y).rotated(-float(hill[2]))
+        var u := delta.x/shape.z
+        var v := delta.y/shape.w
         var radius_squared := u*u+v*v
         if radius_squared>=1.0:
             continue
         # Squared compact falloff yields a continuous slope at the edge.
         var falloff := 1.0-radius_squared
         rise += float(hill[1])*falloff*falloff
-    return rise*mask
+    # Low-frequency asymmetric contours break the perfect ellipse without
+    # adding jagged noise to the coarse physical mesh.
+    var contour := 1.0+0.12*noise.get_noise_2d(x*1.6,z*1.6)
+    return rise*mask*contour
 
 
 func outer_height_at(x: float, z: float) -> float:

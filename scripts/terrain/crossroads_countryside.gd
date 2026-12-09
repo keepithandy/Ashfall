@@ -106,7 +106,9 @@ func _tree_belt(parent: Node3D) -> void:
     distant_trees = 0
     var pine_crown := LIVING_TREES.crown("pine",true)
     var broadleaf_crown := LIVING_TREES.crown("broadleaf",true)
-    for i in range(125):
+    var ridge_trees := 0
+    var ridge_positions: Array[Vector2] = []
+    for i in range(185):
         # Long staggered belts outside individual village fences. Avoid
         # blocking the main-road vanishing point to the north and south.
         var at_x := 0.0
@@ -115,9 +117,37 @@ func _tree_belt(parent: Node3D) -> void:
             var side := -1.0 if i % 2 == 0 else 1.0
             at_x = side * rng.randf_range(205.0, 490.0)
             at_z = rng.randf_range(-600.0, 600.0)
-        else:
+        elif i<125:
             at_x = rng.randf_range(-590.0, 590.0)
             at_z = (-1.0 if i % 2 == 0 else 1.0) * rng.randf_range(252.0, 590.0)
+        else:
+            # Natural groups on the lower and middle ridges, not uniform
+            # trees on every summit. Keep the original far tree belt too.
+            var hill: Array = PROFILE.BACKGROUND_HILLS[(i-125)%PROFILE.BACKGROUND_HILLS.size()]
+            var shape: Vector4 = hill[0]
+            var angle := rng.randf_range(0.0,TAU)
+            var radial := rng.randf_range(0.28,0.78)
+            var offset := Vector2(cos(angle)*shape.z,sin(angle)*shape.w)*radial
+            var at := Vector2(shape.x,shape.y)+offset.rotated(float(hill[2]))
+            at_x = at.x
+            at_z = at.y
+            if absf(at_x)>670.0 or absf(at_z)>710.0 or (absf(at_x)<180.0 and absf(at_z)<210.0):
+                continue
+            if absf(at_x-land.main_road_x(at_z))<35.0 or land.background_relief(at_x,at_z)<12.0:
+                continue
+            var slope_x := (land.surface_height_at(at_x+3.0,at_z)-land.surface_height_at(at_x-3.0,at_z))/6.0
+            var slope_z := (land.surface_height_at(at_x,at_z+3.0)-land.surface_height_at(at_x,at_z-3.0))/6.0
+            if Vector2(slope_x,slope_z).length()>0.65:
+                continue
+            var separated := true
+            for other in ridge_positions:
+                if at.distance_squared_to(other)<144.0:
+                    separated = false
+                    break
+            if not separated:
+                continue
+            ridge_positions.append(at)
+            ridge_trees += 1
         if absf(at_x) < 24.0:
             continue
         var dead := i%37==0
@@ -145,3 +175,5 @@ func _tree_belt(parent: Node3D) -> void:
             mesh_item.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
             mesh_item.visibility_range_end = 740.0
         distant_trees += 1
+    forest.set_meta("ridge_trees",ridge_trees)
+    print("CROSSROADS_MOUNTAIN_WOODLAND: ridge_trees=",ridge_trees," total=",distant_trees)

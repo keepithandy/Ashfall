@@ -84,6 +84,7 @@ func _run() -> void:
     check(changes>=5,"Visible cloud phase did not change the rendered sky")
     # Production uses the night palette. Verify it darkens the surrounding sky
     # without erasing the directional moon; keep all original day checks.
+    material.set_shader_parameter("lunar_albedo",preload("res://assets/textures/sky/moon_lroc_512.jpg"))
     material.set_shader_parameter("night_mode",true)
     static_material.set_shader_parameter("night_mode",true)
     var night: Image = await _frame()
@@ -92,8 +93,12 @@ func _run() -> void:
         quit(1)
         return
     var moon := _luminance(night.get_pixelv(center))
+    # Check a point beyond the old 0.009 radian radius, within the new disk.
+    var moon_offset := maxi(1,roundi(float(height)*tan(0.016)/(2.0*tan(deg_to_rad(camera.fov)*0.5))))
+    var moon_edge := _luminance(night.get_pixel(center.x+moon_offset,center.y))
+    check(moon_edge>0.035,"Enlarged textured moon is missing outside the old disk")
     var night_beside := _luminance(night.get_pixel(center.x+maxi(8,floori(float(width)/12.0)),center.y))
-    check(night_beside<beside and moon>night_beside+0.035,"Night sky or visible moon incorrect")
+    check(night_beside<beside*0.35 and moon>night_beside+0.035,"Night sky must be near-black while the visible moon remains distinct")
     var foreground := MeshInstance3D.new()
     var box := BoxMesh.new()
     box.size = Vector3.ONE*0.8

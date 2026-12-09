@@ -159,6 +159,14 @@ func _run() -> void:
     check(live_b.abandon() and live_b.begin_live(147878),"Residential repeat run failed")
     for source in SITES.RESIDENTIAL_KINDS:
         check(live_b.remaining[source]==LOOT.generate(147878,str(source),str(SITES.RESIDENTIAL_KINDS[source]),STATE.ITEMS),"Residential next run used stale contents")
+    var reserve := STATE.new()
+    check(reserve.begin_live(100,false,false) and not reserve.remaining.has(STATE.WORKSHOP_RESERVE),"Reserve accessible without recovery authorization")
+    check(not reserve.inspect(STATE.WORKSHOP_RESERVE),"Locked reserve inspected")
+    check(reserve.abandon() and reserve.begin_live(200,false,true),"Authorized return did not start")
+    check(reserve.remaining[STATE.WORKSHOP_RESERVE]==STATE.RESERVE_STOCK,"Authorized reserve stock mismatch")
+    check(reserve.inspect(STATE.WORKSHOP_RESERVE) and reserve.take(STATE.WORKSHOP_RESERVE,"radio_components"),"Reserve pickup failed")
+    check(reserve.inspect(STATE.WORKSHOP_RESERVE) and not reserve.remaining[STATE.WORKSHOP_RESERVE].has("radio_components"),"Reserve rerolled on inspection")
+    check(not reserve.begin_live(201,false,true),"Active reserve regenerated")
     variant_a = null
     variant_b = null
     print("ASHFALL_EXPEDITION_LEDGER: ",checks-failures.size(),"/",checks," passed; stock=",units," mass_g=",grams," capacity_g=",STATE.CAPACITY_G)

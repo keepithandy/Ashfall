@@ -15,6 +15,10 @@ Status: three standalone candidates; live replacement is not approved by evidenc
 5. Only promote verified sites one at a time. Manual focused structural checks are available in tests/smoke_rural_cottage_v2.gd and tests/smoke_residential_large_v2.gd; these are not substitutes for traversal or visual acceptance.
 
 ## Drafts
-PR #19 is a deferred Briar Creek road-grade candidate (campaign milestone, not current Crossroads scope). PR #20 is a first-pass primitive prop library draft, pending visual review; reuse or refine individual assets only when suitable. Neither is merged by this pass.
+PR #19 and #20 have been reconciled and merged as internal alpha candidates. Briar Creek grading uses the current terrain path and standalone test; the 30 household scenes remain a standalone draft-quality library. No obsolete automatic workflows were restored.
 
 No runtime check or Windows playtest is claimed for the new variants.
+
+## Worn White House integration candidate
+
+`scenes/houses/worn_white_house_v2_candidate.tscn` extends the matching 9 × 10 m cottage. It carries site-qualified door identifiers, the existing bathroom cabinet source ID and a readable household letter. Its registry exposes the cabinet, compartment mechanisms and architectural hinges for a future live adapter. It does not change the active Crossroads scene. Switch, threshold/floor alignment, household detail and audio-zone integration plus continuous traversal and ray validation remain open.

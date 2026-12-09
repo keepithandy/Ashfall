@@ -589,6 +589,7 @@ func _render_panel() -> void:
         heading.text = "South Road / Safehouse"
         description.text = "Recovery credits: %d. Prepare gear, trade recovered supplies and unlock permanent field equipment. Only extracted supplies are stored." % int(profile.data["credits"])
         _row("Operation 01: Service records","Briefing",_show_briefing,profile.usable)
+        _row("Workshop reserve: "+("Access authorized — return to the repair workshop" if int(profile.data["completed"])>0 else "Locked until first successful recovery"))
         _row("Persistent stash and selected loadout","Loadout",_show_stash,profile.usable)
         _row("Buy provisions or sell recovered salvage","Trade",_show_market,profile.usable)
         _row("Permanent field equipment","Upgrades",_show_upgrades,profile.usable)
@@ -622,6 +623,8 @@ func _render_panel() -> void:
         _row("Follow the village road north to the signed utility station.")
         _row("Leave 0.90 kg free for the required records.")
         _row("Hostile activity reported along the northern road.")
+        if int(profile.data["completed"])>0:
+            _row("Recovered records authorize the workshop reserve compartment. Search the mechanic’s tool case on this run.")
         _row("Crouch to reduce footstep noise; break sight using cover.")
         _row("Extraction: interact here and remain in sight for 3 seconds")
         _row("R opens abandonment confirmation; closing the game forfeits the run.")
@@ -690,7 +693,7 @@ func _render_panel() -> void:
             _row(str(item["name"])+"   x"+str(report[id]))
         _row("Return to field briefing","Back",_show_briefing)
     elif open_view=="source":
-        heading.text = str(source_names.get(opened_source,"Supply case"))
+        heading.text = "Workshop reserve compartment" if opened_source==STATE.WORKSHOP_RESERVE else str(source_names.get(opened_source,"Supply case"))
         description.text = "Search result   /   "+_kg(ledger.weight_g())+" of 8.00 kg carried. Items remain in the container until taken."
         var stock: Dictionary = ledger.remaining.get(opened_source,{})
         if not ledger.objective_carried():
@@ -706,6 +709,10 @@ func _render_panel() -> void:
             _row(str(item["rarity"])+"  /  "+str(item["description"]))
             if available and id!=STATE.OBJECTIVE and not ledger.objective_carried() and STATE.CAPACITY_G-ledger.weight_g()-int(item["grams"])<int(STATE.ITEMS[STATE.OBJECTIVE]["grams"]):
                 _row("Taking this leaves insufficient space for the required records.")
+        if opened_source=="workshop_tools":
+            _row("Reserve compartment authorized" if ledger.remaining.has(STATE.WORKSHOP_RESERVE) else "Reserve locked: complete a recovery first","Inspect",_show_workshop_reserve,ledger.remaining.has(STATE.WORKSHOP_RESERVE))
+        elif opened_source==STATE.WORKSHOP_RESERVE:
+            _row("Mechanic’s tool case","Back",_show_workshop_tools)
         _row("Manage carried supplies","Open pack",_show_pack)
     else:
         heading.text = "Field pack" if ledger.phase!=STATE.Phase.EXTRACTED else "Extraction report"
@@ -729,6 +736,7 @@ func _render_panel() -> void:
             _row("Recovery payment: +%d credits  /  Balance %d" % [int(profile.data["last_reward"]),int(profile.data["credits"])])
             _row("Visit the safehouse shelter or field board to trade and upgrade.")
             _row("Optional recovery target (3 kg): "+("Met" if RULES.optional_mass(contents,STATE.ITEMS)>=3000 else "Not met"))
+            _row("Workshop reserve access is now permanent. Search the mechanic’s tool case on a later run.")
             _row("Return to the field board to begin another run.")
         elif ledger.phase==STATE.Phase.ACTIVE and not opened_source.is_empty():
             _row("Return to container","Back",_show_source)
@@ -743,7 +751,7 @@ func _accept() -> void:
     # Durable run number seeds contextual loot once. Preserve modeled
     # onboarding supplies on the first expedition; never reroll on opening.
     var run_number: int = int(profile.data["started"])
-    if ledger.begin_live(run_number*73939,run_number==1):
+    if ledger.begin_live(run_number*73939,run_number==1,int(profile.data["completed"])>0):
         ledger.pack = selected_loadout.duplicate(true)
         selected_loadout.clear()
         condition.reset()
@@ -808,6 +816,20 @@ func _use(id: String) -> void:
 func _show_pack() -> void:
     open_view = "pack"
     _render_panel()
+
+# The reserve is a separate stock ledger reached only from the physical
+# mechanic's case modal. It cannot be searched from a remote menu.
+func _show_workshop_reserve() -> void:
+    if open_view!="source" or opened_source!="workshop_tools" or not ledger.searched.has("workshop_tools"):
+        return
+    if ledger.inspect(STATE.WORKSHOP_RESERVE):
+        opened_source = STATE.WORKSHOP_RESERVE
+        _render_panel()
+
+func _show_workshop_tools() -> void:
+    if open_view=="source" and opened_source==STATE.WORKSHOP_RESERVE and ledger.searched.has("workshop_tools"):
+        opened_source = "workshop_tools"
+        _render_panel()
 
 func _show_source() -> void:
     if not opened_source.is_empty():

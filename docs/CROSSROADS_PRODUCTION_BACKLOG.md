@@ -77,7 +77,7 @@ The approved immediate backlog is retained below. An item stays open until imple
 - [ ] Improve forest density and tree variety.
 - [ ] Refine distant landscape.
 - [ ] Add abandoned civilian vehicles.
-- [ ] Add roadside debris and deterioration.
+- [ ] Add roadside debris and deterioration. Includes the archived 16-prop expansion specification in [Decorative world prop backlog](ASHFALL_DECORATIVE_WORLD_PROP_BACKLOG.md) (former issue #3); implementation and asset-quality acceptance remain open.
 - [ ] Improve commercial entrances.
 - [ ] Add accessible exterior storage structures.
 - [ ] Improve window reflection/transparency.

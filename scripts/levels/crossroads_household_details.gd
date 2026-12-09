@@ -335,7 +335,12 @@ func dress(root: Node3D,room: Node3D,kind: String,dimensions: Vector2,y: float,s
     var scene_variant := posmod(str(site["name"]).hash(),3)
     var cover := leather if scene_variant==0 else (rim if scene_variant==1 else dark)
     _book(details,bed.position+Vector3(-0.22,0.59,0.29),0.42,cover)
-    var note := _box(details,"AbandonedFoldedLetter",bed.position+Vector3(0.12,0.58,-0.04),Vector3(0.16,0.009,0.12),paper,Vector3(0,-0.38,0))
+    # The benchmark keeps its existing bedside letter. Other homes put the
+    # letter on the clear front-left tabletop, above the table collision.
+    var note_at := bed.position+Vector3(0.12,0.58,-0.04)
+    if str(site["name"])!="SouthWhiteYard":
+        note_at = table_top+Vector3(-0.28,0.010,0.21)
+    var note := _box(details,"AbandonedFoldedLetter",note_at,Vector3(0.16,0.009,0.12),paper,Vector3(0,-0.38,0))
     _box(note,"FoldSeam",Vector3(0,0.005,0),Vector3(0.15,0.001,0.002),dark)
     var writing := Label3D.new()
     writing.name = "HouseholdNote"
@@ -346,8 +351,23 @@ func dress(root: Node3D,room: Node3D,kind: String,dimensions: Vector2,y: float,s
     writing.outline_size = 0
     writing.rotation.x = -PI*0.5
     writing.position.y = 0.0065
+    writing.shaded = true
     note.add_child(writing)
     details.set_meta("story_note",writing.text)
+    if str(site["name"])!="SouthWhiteYard":
+        var clue := StaticBody3D.new()
+        clue.name = "LetterTarget"
+        clue.position.y = 0.006
+        clue.collision_layer = 1
+        clue.collision_mask = 0
+        clue.set_meta("expedition_target","clue_home_"+str(site["name"]))
+        clue.set_meta("clue_text",writing.text)
+        note.add_child(clue)
+        var hit := CollisionShape3D.new()
+        var shape := BoxShape3D.new()
+        shape.size = Vector3(0.16,0.014,0.12)
+        hit.shape = shape
+        clue.add_child(hit)
     if scene_variant==0:
         # A half-packed cloth bundle at the foot of the bed.
         _box(details,"UnfinishedPacking",bed.position+Vector3(-0.22,0.62,0.69),Vector3(0.30,0.13,0.25),leather,Vector3(0,0.12,0))

@@ -4,6 +4,7 @@ const DOOR_MOTION = preload("res://scripts/levels/crossroads_benchmark_door.gd")
 const DRAWER_MOTION = preload("res://scripts/levels/crossroads_drawer_motion.gd")
 const BENCHMARK = preload("res://scripts/levels/crossroads_benchmark_homestead.gd")
 const DETAILS = preload("res://scripts/levels/crossroads_household_details.gd")
+const VILLAGE_FURNISHINGS = preload("res://scripts/levels/crossroads_village_furnishings.gd")
 const REALISM = preload("res://scripts/levels/crossroads_realism_finish.gd")
 const PRODUCTION = preload("res://scripts/architecture/production_house_finish.gd")
 const FLOOR = preload("res://assets/materials/production/wood_floor.tres")
@@ -32,6 +33,9 @@ var operable_cabinets: Dictionary = {}
 var compartment_mechanisms: Dictionary = {}
 var unpowered_switches: Dictionary = {}
 var operable_entry_doors: Dictionary = {}
+var operable_furniture_doors: Dictionary = {}
+var village_furnishings = VILLAGE_FURNISHINGS.new()
+var village_furniture_count := 0
 var household_count := 0
 var chairs := 0
 var cooking_ranges := 0
@@ -122,6 +126,10 @@ func _finish(home: Node3D,site: Dictionary) -> void:
         porch_lights += 1
     if str(home.name)==BENCHMARK.NAME:
         BENCHMARK.new().build(home,land)
+    else:
+        var expansion: Dictionary = village_furnishings.dress(home,root,kind,dimensions,floor_y,site,str(receipt["identity"]),(furniture_materials["linen"] as StandardMaterial3D).albedo_texture)
+        village_furniture_count += int(expansion["count"])
+        operable_furniture_doors.merge(expansion["doors"])
     var finish: Dictionary = realism.finish(home,kind,dimensions)
     drainage_runs += int(finish["drainage_runs"])
     aged_wall_faces += int(finish["aged_wall_faces"])
@@ -608,7 +616,7 @@ func _install_modular_entry(home: Node3D) -> void:
 func toggle_entry_door(id: String) -> String:
     if id.begins_with("door_south_"):
         return toggle_benchmark_door(id)
-    var door = operable_entry_doors.get(id)
+    var door = operable_entry_doors.get(id,operable_furniture_doors.get(id))
     return str(door.request_toggle()) if is_instance_valid(door) else ""
 
 func toggle_benchmark_door(id: String) -> String:

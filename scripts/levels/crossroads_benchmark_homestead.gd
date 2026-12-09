@@ -634,9 +634,12 @@ func _furniture(root: Node3D,label: String,at: Vector3,yaw: float,size: Vector3)
     body.add_child(hit)
     return body
 
-func _upholstery(root: Node3D,at: Vector3,yaw: float,width: float,label: String,damaged: bool) -> void:
+func _upholstery(root: Node3D,at: Vector3,yaw: float,width: float,label: String,damaged: bool,tint: Color=Color(0.37,0.39,0.32),weave: Texture2D=null) -> void:
     var body := _furniture(root,label,at,yaw,Vector3(width,0.88,0.69))
-    var textile := _mat(Color(0.37,0.32,0.25) if damaged else Color(0.37,0.39,0.32),0.98)
+    var textile := _mat(Color(0.37,0.32,0.25) if damaged else tint,0.98)
+    if weave!=null:
+        textile.albedo_texture = weave
+        textile.uv1_scale = Vector3(5,5,5)
     var seam := _mat(Color(0.24,0.23,0.18),0.99)
     var lining := _mat(Color(0.58,0.51,0.38),0.98)
     for x in [-width*0.5+0.12,width*0.5-0.12]:
@@ -661,8 +664,8 @@ func _upholstery(root: Node3D,at: Vector3,yaw: float,width: float,label: String,
         _bevel(body,"AbandonedCushion",Vector3(0.27,0.53,0.025),Vector3(0.24,0.18,0.24),0.045,lining)
     GEOMETRY.merge_direct(body,"UpholsterySurfaces")
 
-func _television(root: Node3D,at: Vector3) -> void:
-    var body := _furniture(root,"TelevisionStand",at,-PI*0.5,Vector3(0.80,1.02,0.39))
+func _television(root: Node3D,at: Vector3,yaw: float=-PI*0.5) -> void:
+    var body := _furniture(root,"TelevisionStand",at,yaw,Vector3(0.80,1.02,0.39))
     var cabinet := _mat(Color(0.25,0.19,0.14),0.85)
     var bezel := _mat(Color(0.16,0.16,0.14),0.68)
     var screen := _mat(Color(0.19,0.22,0.21),0.31)
@@ -758,8 +761,8 @@ func _refrigerator(root: Node3D,at: Vector3) -> void:
     body.set_meta("unpowered",true)
     GEOMETRY.merge_direct(body,"RefrigeratorSurfaces")
 
-func _wardrobe(root: Node3D,at: Vector3) -> void:
-    var body := _furniture(root,"BedroomWardrobe",at,0.0,Vector3(0.68,1.83,0.44))
+func _wardrobe(root: Node3D,at: Vector3,yaw: float=0.0,id_prefix: String="door_south_wardrobe") -> void:
+    var body := _furniture(root,"BedroomWardrobe",at,yaw,Vector3(0.68,1.83,0.44))
     var fixed := body.get_child(0) as CollisionShape3D
     (fixed.shape as BoxShape3D).size.z = 0.39
     fixed.position.z = -0.025
@@ -786,7 +789,7 @@ func _wardrobe(root: Node3D,at: Vector3) -> void:
     for side in [-1.0,1.0]:
         var s := float(side)
         var label := "LeftDoor" if s<0 else "RightDoor"
-        var id := "door_south_wardrobe_left" if s<0 else "door_south_wardrobe_right"
+        var id := id_prefix+("_left" if s<0 else "_right")
         var leaf := _closed_furniture_leaf(body,label,id,Vector3(s*0.322,0.96,0.217),Vector3(-s*0.158,0,0),Vector3(0.31,1.57,0.028),s*PI*0.5,trim)
         for edge in [-1.0,1.0]:
             _box(leaf,"DoorStile",Vector3(float(edge)*0.125,0,0.02),Vector3(0.046,1.52,0.014),wood)
@@ -892,3 +895,33 @@ func _furnishing_pass(root: Node3D,home: Node3D) -> void:
     var table := home.get_node("InteriorFinish/Furnishings/WorkTable") as Node3D
     _dining_chair(group,Vector3(4.01,y,table.position.z))
     group.set_meta("furniture_count",6)
+
+
+# Reusable production furnishing API. The village placer owns site clearance.
+func build_village_piece(parent: Node3D,kind: String,at: Vector3,yaw: float,site: String,weave: Texture2D) -> Node3D:
+    var before := parent.get_child_count()
+    var shades := [Color(0.38,0.40,0.32),Color(0.44,0.35,0.30),Color(0.32,0.37,0.40),Color(0.45,0.43,0.34)]
+    var tint: Color = shades[posmod(site.hash(),shades.size())]
+    match kind:
+        "sofa":
+            _upholstery(parent,at,yaw,1.36,"WornTwoSeatSofa",site=="OchreCollapsedFence",tint,weave)
+        "armchair":
+            _upholstery(parent,at,yaw,0.70,"Armchair",false,tint,weave)
+        "television":
+            _television(parent,at,yaw)
+        "wardrobe":
+            _wardrobe(parent,at,yaw,"door_entry_furniture_"+site+"_wardrobe")
+        "work_chest":
+            var body := _furniture(parent,"CarpenterChest",at,yaw,Vector3(0.76,0.48,0.40))
+            _bevel(body,"ChestBody",Vector3(0,0.24,0),Vector3(0.72,0.43,0.37),0.009,wood)
+            _bevel(body,"Lid",Vector3(0,0.47,0),Vector3(0.76,0.04,0.40),0.006,trim)
+            for x in [-0.25,0.25]:
+                _box(body,"IronStrap",Vector3(x,0.29,0.189),Vector3(0.035,0.34,0.012),metal)
+                _box(body,"LidStrap",Vector3(x,0.493,0),Vector3(0.035,0.006,0.39),metal)
+            _box(body,"Hasp",Vector3(0,0.42,0.202),Vector3(0.065,0.095,0.018),metal)
+            _tube(body,"CarryHandle",Vector3(-0.08,0.33,0.209),Vector3(0.08,0.33,0.209),0.008,0.008,metal)
+            _box(body,"ForgottenWorkshopRag",Vector3(0.14,0.51,-0.02),Vector3(0.23,0.036,0.20),fabric)
+            GEOMETRY.merge_direct(body,"ChestSurfaces")
+    if parent.get_child_count()==before:
+        return null
+    return parent.get_child(before) as Node3D

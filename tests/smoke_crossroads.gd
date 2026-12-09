@@ -164,6 +164,13 @@ func _run() -> void:
     for site in PROFILE.HOMES:
         var detail := level.get_node_or_null("Houses/"+str(site["name"])+"/InteriorFinish/HouseholdDetails")
         require(detail!=null and detail.has_meta("story_note"),"Missing property-specific story note")
+        if detail!=null and str(site["name"])!="SouthWhiteYard":
+            var letter := detail.get_node_or_null("AbandonedFoldedLetter/LetterTarget") as StaticBody3D
+            require(letter!=null and str(letter.get_meta("expedition_target",""))=="clue_home_"+str(site["name"]),"Missing village letter ray target")
+            var expanded := detail.get_parent().get_node_or_null("VillageFurnishings") as Node3D
+            require(expanded!=null,"Village furniture placement receipt missing")
+            if expanded!=null:
+                require(int(expanded.get_meta("placed_count",-1))==expanded.get_child_count(),"Village furniture receipt count mismatch")
         if detail!=null:
             var trace := detail.get_node_or_null("DomesticTrace") as Node3D
             require(trace!=null and trace.has_meta("kind"),"Missing domestic tabletop detail")

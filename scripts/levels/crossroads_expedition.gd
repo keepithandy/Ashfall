@@ -310,6 +310,8 @@ func _refresh_hud() -> void:
             hint = "[E]  Open / close door"
     elif focus=="clue_south_radio":
         hint = "[E]  Read handwritten warning"
+    elif focus.begins_with("clue_home_"):
+        hint = "[E]  Read household letter"
     elif focus.begins_with("drawer_cabinet_"):
         hint = str(get_node("../InteriorFinishing").call("compartment_prompt",focus))
     elif focus.begins_with("switch_"):
@@ -466,6 +468,9 @@ func _interact(id: String) -> void:
                 threat.hear(player.global_position,4.0,player)
     elif id=="clue_south_radio":
         _notify("Handwritten warning: NO REPLY. Do not answer knocking.")
+    elif id.begins_with("clue_home_"):
+        if is_instance_valid(focus_body) and str(focus_body.get_meta("expedition_target",""))==id:
+            _notify(str(focus_body.get_meta("clue_text","")).replace("\n"," "))
     elif id.begins_with("drawer_cabinet_"):
         var message := str(get_node("../InteriorFinishing").call("toggle_compartment",id))
         if not message.is_empty():

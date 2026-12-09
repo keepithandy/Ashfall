@@ -19,3 +19,7 @@ When the hostile brushes the loose gate, let it knock twice. From inside the kit
 ## The return desk
 
 Show the extraction payout, the items deposited and the new balance as separate entries. Show sale proceeds when the player trades. On the following trip, use the stretch from a recognizable porch to the extraction turnoff to judge whether the field harness changes where a player stops to rest. For the ration kit, observe whether a longer salvage detour saves a supply. Use those observations to decide whether either price or effect needs tuning.
+
+## Implemented return milestone — workshop reserve
+
+The first durably successful recovery authorizes the mechanic's tool case reserve on future expeditions, derived from the existing persisted completed count. It is reached from the physical tool-case search panel, with a separate stock ledger of radio components, circuit board and bearing. Stock is finite during a run and resets on a subsequent authorized run. Failure does not revoke previous authorization. Items use existing mass, trade and recovery rules. No new save fields, physical lock/key, or workshop-door changes yet; this is an initial return incentive, not the full key proposal. Runtime acceptance pending.

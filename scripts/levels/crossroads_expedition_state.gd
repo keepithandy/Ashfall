@@ -4,6 +4,8 @@ extends RefCounted
 const LOOT = preload("res://scripts/levels/crossroads_loot.gd")
 const SITES = preload("res://scripts/levels/crossroads_expedition_sites.gd")
 const CAPACITY_G := 8000
+const WORKSHOP_RESERVE := "workshop_reserve"
+const RESERVE_STOCK := {"radio_components":1,"circuit_board":1,"bearing":1}
 const OBJECTIVE := "service_records"
 const ITEMS := {
     "food_tin":{"name":"Sealed food tin","rarity":"Common","grams":450,"description":"Shelf-stable provisions.","id":"food_tin","category":"food","trade_value":7,"stack_limit":6,"behavior":"consumable"},
@@ -150,7 +152,7 @@ func begin(stock_seed: int=0) -> bool:
     last_message = "Expedition started. Recover the sealed service records."
     return true
 
-func begin_live(expedition_seed: int, first_run: bool = false) -> bool:
+func begin_live(expedition_seed: int, first_run: bool = false, reserve_authorized: bool = false) -> bool:
     # begin rejects an active run before either the stock or pack is changed.
     if not begin(0 if first_run else expedition_seed):
         return false
@@ -163,6 +165,9 @@ func begin_live(expedition_seed: int, first_run: bool = false) -> bool:
         remaining[source] = LOOT.generate(expedition_seed,str(source),str(SITES.RESIDENTIAL_KINDS[source]),ITEMS)
     for source in SITES.SHED_KINDS:
         remaining[source] = LOOT.generate(expedition_seed,str(source),str(SITES.SHED_KINDS[source]),ITEMS)
+    # Access follows a previously durably completed extraction, never a run number.
+    if reserve_authorized:
+        remaining[WORKSHOP_RESERVE] = RESERVE_STOCK.duplicate(true)
     return true
 
 func weight_g() -> int:

@@ -274,6 +274,7 @@ func build(home: Node3D,land) -> void:
     _interior(root)
     _domestic_details(root,home)
     _bathroom(root,home)
+    _living_and_bedroom_details(root)
     _yard(root,home,land)
     _rainwater(root,home,land)
     _garden_workstation(root,home,land)
@@ -307,9 +308,8 @@ func _domestic_details(root: Node3D,home: Node3D) -> void:
     # Finish existing surfaces rather than occupying more walkable floor.
     var table := home.get_node("InteriorFinish/Furnishings/WorkTable") as Node3D
     var top := table.position+Vector3.UP*0.82
-    _box(root,"FoldedTableCloth",top+Vector3(0.27,0.009,0.18),Vector3(0.40,0.018,0.20),fabric)
-    for i in range(3):
-        _box(root,"ClothFold",top+Vector3(0.27,0.024,0.12+float(i)*0.055),Vector3(0.38,0.010,0.035),fabric)
+    # HouseholdDetails now supplies the folded kitchen linen. Do not stack
+    # a second overlapping cloth on the same table.
     _box(root,"LetterEnvelope",top+Vector3(-0.30,0.006,0.22),Vector3(0.18,0.008,0.11),paper,false,Vector3(0,0.22,0))
     _box(root,"EnvelopeFlap",top+Vector3(-0.30,0.013,0.22),Vector3(0.17,0.004,0.045),paper,false,Vector3(0,0.22,0))
     # Wall-backed shelf above the existing kitchen sideboard.
@@ -386,6 +386,100 @@ func _fixture_collision(root: Node3D,label: String,at: Vector3,size: Vector3) ->
     hit.shape = shape
     body.add_child(hit)
 
+# Fit the existing 0.97 m opening. The leaf opens into the bathroom along
+# its left jamb, leaving the original entry centre and fixture aisle clear.
+func _bathroom_door(bath: Node3D) -> void:
+    var pivot := DOOR.new()
+    pivot.name = "BathroomDoor"
+    pivot.position = Vector3(3.06,0,-1.07)
+    bath.add_child(pivot)
+    var body := AnimatableBody3D.new()
+    body.name = "TimberLeafBody"
+    body.position = Vector3(0.455,1.057,0)
+    body.sync_to_physics = false
+    body.collision_layer = 1
+    body.collision_mask = 0
+    pivot.add_child(body)
+    var size := Vector3(0.91,2.08,0.044)
+    _box(body,"PaintedTimberLeaf",Vector3.ZERO,size,trim)
+    var hit := CollisionShape3D.new()
+    hit.name = "CollisionShape3D"
+    var shape := BoxShape3D.new()
+    shape.size = size
+    hit.shape = shape
+    body.add_child(hit)
+    for face in [-1.0,1.0]:
+        var s := float(face)
+        for x in [-0.397,0.397]:
+            _box(body,"DoorStile",Vector3(x,0,s*0.026),Vector3(0.085,1.99,0.012),wood)
+        for y in [-0.91,-0.02,0.91]:
+            _box(body,"DoorRail",Vector3(0,y,s*0.026),Vector3(0.73,0.105,0.012),wood)
+        for y in [-0.47,0.46]:
+            _box(body,"PanelField",Vector3(0,y,s*0.023),Vector3(0.64,0.72,0.009),trim)
+        _box(body,"HandleBackplate",Vector3(0.335,-0.04,s*0.028),Vector3(0.065,0.135,0.014),metal)
+        _tube(body,"HandleSpindle",Vector3(0.335,-0.04,s*0.030),Vector3(0.335,-0.04,s*0.069),0.014,0.014,metal)
+        _tube(body,"LeverGrip",Vector3(0.335,-0.04,s*0.069),Vector3(0.248,-0.04,s*0.069),0.014,0.012,metal)
+    for y in [-0.77,0.75]:
+        _tube(body,"HingeBarrel",Vector3(-0.453,y-0.045,0),Vector3(-0.453,y+0.045,0),0.012,0.012,metal)
+    pivot.configure_leaf(body,hit,"door_south_bathroom",PI*0.5,0.0)
+
+# Wall-backed furnishings and a domestic narrative; no simulated mains power
+# or new stock. The radio and bedside lamp remain silent and unpowered.
+func _living_and_bedroom_details(root: Node3D) -> void:
+    var living := Node3D.new()
+    living.name = "LivingRoomDetails"
+    root.add_child(living)
+    # A shallow shelf against the right outside wall, clear of the hall,
+    # table/chair and bathroom entrance.
+    _box(living,"RadioShelf",Vector3(4.12,1.35,1.65),Vector3(0.39,0.055,0.76),wood)
+    for z in [1.38,1.92]:
+        _box(living,"ShelfBracket",Vector3(4.24,1.24,z),Vector3(0.11,0.19,0.04),metal)
+    var radio := Node3D.new()
+    radio.name = "DeadRadio"
+    radio.position = Vector3(4.13,1.38,1.65)
+    radio.rotation.y = -PI*0.5
+    living.add_child(radio)
+    var bakelite := _mat(Color(0.24,0.16,0.105),0.62)
+    var dial := _mat(Color(0.63,0.58,0.43),0.85)
+    _box(radio,"BakeliteCabinet",Vector3(0,0.115,0),Vector3(0.32,0.23,0.155),bakelite)
+    _box(radio,"SpeakerCloth",Vector3(0,0.15,0.081),Vector3(0.28,0.105,0.008),fabric)
+    for i in range(12):
+        _box(radio,"SpeakerGrille",Vector3(-0.125+float(i)*0.023,0.15,0.087),Vector3(0.005,0.103,0.008),metal)
+    _box(radio,"TuningScale",Vector3(0,0.061,0.081),Vector3(0.19,0.033,0.008),dial)
+    for i in range(9):
+        _box(radio,"ScaleTick",Vector3(-0.08+float(i)*0.02,0.064,0.087),Vector3(0.0018,0.014,0.002),bakelite)
+    for x in [-0.125,0.125]:
+        _tube(radio,"Knob",Vector3(x,0.06,0.08),Vector3(x,0.06,0.097),0.015,0.015,metal)
+    _tube(radio,"BentAerial",Vector3(0.12,0.23,-0.05),Vector3(0.05,0.37,-0.05),0.004,0.004,metal)
+    _tube(radio,"AerialTip",Vector3(0.05,0.37,-0.05),Vector3(-0.07,0.40,-0.05),0.003,0.003,metal)
+    radio.set_meta("unpowered",true)
+    # Written warning rests on the shelf, lit only by available scene light.
+    var warning := _box(living,"RadioWarning",Vector3(4.11,1.385,1.89),Vector3(0.16,0.007,0.12),paper)
+    var writing := Label3D.new()
+    writing.name = "HandwrittenWarning"
+    writing.text = "NO REPLY\nDo not answer knocking."
+    writing.font_size = 36
+    writing.pixel_size = 0.00020
+    writing.modulate = Color(0.13,0.10,0.08)
+    writing.outline_size = 0
+    writing.shaded = true
+    writing.rotation.x = -PI*0.5
+    writing.position.y = 0.005
+    warning.add_child(writing)
+    var bedroom := Node3D.new()
+    bedroom.name = "BedroomDetails"
+    root.add_child(bedroom)
+    # Unpowered wall lamp above the bedside, out of the bed's collision.
+    var lamp := Node3D.new()
+    lamp.name = "BedsideWallLamp"
+    lamp.position = Vector3(-4.23,1.82,-3.52)
+    bedroom.add_child(lamp)
+    _box(lamp,"Mount",Vector3.ZERO,Vector3(0.07,0.19,0.14),wood)
+    _tube(lamp,"Arm",Vector3(0.03,0,0),Vector3(0.18,0.08,0),0.012,0.012,metal)
+    _tube(lamp,"EnamelShade",Vector3(0.18,0.035,0),Vector3(0.18,0.19,0),0.105,0.045,ceramic)
+    _tube(lamp,"Bulb",Vector3(0.18,0.018,0),Vector3(0.18,0.059,0),0.026,0.026,ceramic)
+    lamp.set_meta("unpowered",true)
+
 func _bathroom(root: Node3D,home: Node3D) -> void:
     var bath := Node3D.new()
     bath.name = "CompactBathroom"
@@ -404,6 +498,7 @@ func _bathroom(root: Node3D,home: Node3D) -> void:
         _box(bath,"DoorCasing",Vector3(x,1.06,-0.978),Vector3(0.065,2.12,0.042),trim)
     _box(bath,"DoorHeadCasing",Vector3(3.515,2.12,-0.978),Vector3(1.01,0.065,0.042),trim)
     fixtures.washroom_surfaces(bath)
+    _bathroom_door(bath)
     var wc := Node3D.new()
     wc.name = "CloseCoupledToilet"
     wc.position = Vector3(3.52,0.016,-2.69)

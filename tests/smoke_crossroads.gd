@@ -1302,6 +1302,7 @@ func _check_benchmark(level: Node3D) -> void:
             var ground := tank.global_position
             require(absf(ground.y-terrain.surface_height_at(ground.x,ground.z))<0.05,"Rainwater tank not grounded")
         require(polish.has_node("ProppedFrontDoor") and polish.has_node("ProppedRearDoor") and polish.has_node("WashCorner"),"Benchmark domestic detailing missing")
+        require(polish.has_node("LivingRoomDetails/DeadRadio") and polish.has_node("BedroomDetails/BedsideWallLamp"),"Benchmark living or bedroom detailing missing")
     var grass_library = preload("res://scripts/environment/ashfall_grass_library.gd")
     for variant in range(4):
         var near_mesh: ArrayMesh = grass_library.build(variant)
@@ -1438,6 +1439,23 @@ func _inspect_benchmark_bathroom(level: Node3D,player: CharacterBody3D) -> void:
     for surface in ["CeramicFloor","ToiletSplashback","BasinSplashback"]:
         var face := bath.get_node_or_null(surface+"/CeramicTileFaces") as MeshInstance3D
         require(face!=null and face.is_visible_in_tree(),"Missing fitted ceramic surface: "+surface)
+    var door := bath.get_node_or_null("BathroomDoor") as Node3D
+    require(door!=null,"Bathroom lacks physical door")
+    if door!=null:
+        var body := door.get_node("TimberLeafBody") as AnimatableBody3D
+        require(str(body.get_meta("expedition_target"))=="door_south_bathroom","Bathroom door target missing")
+        var interiors := level.get_node("InteriorFinishing")
+        player.reset_arrival()
+        await _settle(12)
+        var ray := PhysicsRayQueryParameters3D.create(bath.to_global(Vector3(3.52,1.2,-0.55)),bath.to_global(Vector3(3.52,1.2,-1.55)),1)
+        var space := level.get_world_3d().direct_space_state
+        require(space.intersect_ray(ray).get("collider")!=body,"Open bathroom door blocks passage")
+        require(str(interiors.call("toggle_entry_door","door_south_bathroom"))=="Closing door.","Bathroom door rejected closure")
+        await _settle(48)
+        require(not bool(door.get("opened")) and space.intersect_ray(ray).get("collider")==body,"Closed bathroom door lacks physical collision")
+        require(str(interiors.call("toggle_entry_door","door_south_bathroom"))=="Opening door.","Bathroom door rejected reopening")
+        await _settle(48)
+        require(bool(door.get("opened")) and space.intersect_ray(ray).get("collider")!=body,"Reopened bathroom door blocks passage")
     var floor_y: float = home.get_meta("interior_floor_y")
     var outside := home.to_global(Vector3(3.52,floor_y+0.04,0.0))
     var inside := home.to_global(Vector3(3.44,floor_y,-1.68))

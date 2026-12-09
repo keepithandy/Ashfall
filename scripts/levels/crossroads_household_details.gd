@@ -34,6 +34,22 @@ var glass: StandardMaterial3D
 var cloth: ShaderMaterial
 var cache: Dictionary = {}
 var fixtures = FIXTURES.new()
+# Deliberately authored scenes rather than random clutter. Each property has
+# a different sign of interruption, tied to its existing written story.
+const EVACUATION_SCENES := {
+    "SouthWhiteYard":"interrupted_meal",
+    "BlueSillSouth":"packed_luggage",
+    "LonghouseNorthGarden":"abandoned_repair",
+    "OchreOrchard":"interrupted_meal",
+    "BrickAndLeanTo":"abandoned_repair",
+    "GreenWellsYard":"water_warning",
+    "WornWhiteHouse":"packed_luggage",
+    "BluePorchNorth":"packed_luggage",
+    "OchreCollapsedFence":"broken_frame",
+    "TheOldBrick":"abandoned_repair",
+    "LastGreenCottage":"interrupted_meal",
+    "NorthernWhiteResidence":"broken_frame",
+}
 
 func _mat(color: Color,roughness: float,metallic: float=0.0) -> StandardMaterial3D:
     var m := StandardMaterial3D.new()
@@ -284,6 +300,94 @@ func _domestic_trace(parent: Node3D,table_top: Vector3,mode: String,site_name: S
             _box(trace,"ClockFoot",Vector3(x,0.005,0),Vector3(0.025,0.010,0.065),metal)
     GEOMETRY.merge_direct(trace,"DomesticTraceSurfaces")
 
+# Grounded signs of a hurried departure, attached to existing furniture.
+# No new lights, collision, loot, or threat stimuli.
+func _evacuation_trace(details: Node3D,bed: Node3D,table_top: Vector3,cabinet: Node3D,site_name: String) -> void:
+    var trace := Node3D.new()
+    trace.name = "EvacuationTrace"
+    details.add_child(trace)
+    var scene: String = EVACUATION_SCENES[site_name]
+    trace.set_meta("scene",scene)
+    var soot := _mat(Color(0.19,0.17,0.13),0.98)
+    var faded := _mat(Color(0.48,0.43,0.34),0.94)
+    var dull_glass := _mat(Color(0.40,0.43,0.40),0.45)
+    match scene:
+        "packed_luggage":
+            # Bed-foot left pocket; replaces the earlier unfinished bundle.
+            var bag := Node3D.new()
+            bag.name = "HalfPackedCase"
+            bag.position = bed.position+Vector3(-0.23,0.568,0.67)
+            trace.add_child(bag)
+            _visual(bag,"LeatherShell",GEOMETRY.bevelled_box(Vector3(0.32,0.09,0.31),0.012),Vector3(0,0.045,0),leather)
+            _box(bag,"Lining",Vector3(0,0.092,0),Vector3(0.285,0.008,0.275),faded)
+            for x in [-0.142,0.142]:
+                _box(bag,"SideRim",Vector3(x,0.11,0),Vector3(0.023,0.045,0.30),dark)
+            for z in [-0.139,0.139]:
+                _box(bag,"EndRim",Vector3(0,0.11,z),Vector3(0.29,0.045,0.024),dark)
+            _visual(bag,"RaisedLid",GEOMETRY.bevelled_box(Vector3(0.32,0.035,0.30),0.008),Vector3(0,0.20,-0.073),leather,Vector3(0.85,0,0))
+            for j in range(3):
+                _visual(bag,"FoldedClothing",GEOMETRY.bevelled_box(Vector3(0.22,0.025,0.18),0.007),Vector3(0,0.11+float(j)*0.024,0.025),faded if j%2==0 else rim)
+            for x in [-0.095,0.095]:
+                _box(bag,"OpenLatch",Vector3(x,0.075,0.159),Vector3(0.027,0.044,0.012),metal)
+            _tube(bag,"Handle",Vector3(-0.065,0.055,0.169),Vector3(0.065,0.055,0.169),0.011,0.011,leather)
+            _box(bag,"LuggageTag",Vector3(0.112,0.183,0.045),Vector3(0.047,0.006,0.075),paper,Vector3(0,0.2,0))
+            GEOMETRY.merge_direct(bag,"LuggageSurfaces")
+        "interrupted_meal":
+            # Behind the existing plate and mug arrangement, not the letter.
+            var at := table_top+Vector3(-0.26,0,-0.285)
+            var napkin := _box(trace,"CrumpledNapkin",at+Vector3(0,0.011,0),Vector3(0.12,0.022,0.10),faded,Vector3(0,-0.28,0))
+            for j in range(3):
+                _box(napkin,"Crease",Vector3(-0.041+float(j)*0.035,0.013,0),Vector3(0.009,0.007,0.08),paper,Vector3(0,0.18,0))
+            # A simple chipped spoon beside the napkin.
+            _tube(trace,"SpoonHandle",at+Vector3(0.092,0.009,-0.015),at+Vector3(0.17,0.009,-0.015),0.005,0.006,metal)
+            var bowl_mesh := SphereMesh.new()
+            bowl_mesh.radius = 0.018
+            bowl_mesh.height = 0.036
+            bowl_mesh.radial_segments = 12
+            bowl_mesh.rings = 6
+            var spoon := _visual(trace,"SpoonBowl",bowl_mesh,at+Vector3(0.183,0.009,-0.015),metal)
+            spoon.scale = Vector3(1.3,0.15,0.70)
+        "abandoned_repair":
+            # A cabinet-top maintenance scene, isolated from drawer pulls.
+            var at := cabinet.position+Vector3(-0.24,1.52,0.145)
+            _box(trace,"DisconnectedFuse",at+Vector3(0,0.013,0),Vector3(0.075,0.026,0.029),ceramic)
+            for x in [-0.036,0.036]:
+                _box(trace,"FuseContact",at+Vector3(x,0.013,0),Vector3(0.009,0.027,0.030),metal)
+            _box(trace,"FrayedInsulation",at+Vector3(0.12,0.013,0),Vector3(0.085,0.019,0.031),soot,Vector3(0,-0.34,0))
+            for j in range(4):
+                _tube(trace,"ExposedWire",at+Vector3(0.155,0.012,float(j)*0.004-0.007),at+Vector3(0.195,0.013,float(j)*0.008-0.013),0.0014,0.0014,metal)
+        "water_warning":
+            # Label the existing washing bowl; no real liquid simulation.
+            var at := cabinet.position+Vector3(0.17,1.527,-0.16)
+            var tag := _box(trace,"WaterWarningTag",at,Vector3(0.13,0.007,0.09),paper)
+            var warning := Label3D.new()
+            warning.name = "DoNotDrink"
+            warning.text = "DO NOT DRINK"
+            warning.font_size = 36
+            warning.pixel_size = 0.00019
+            warning.modulate = Color(0.23,0.12,0.09)
+            warning.outline_size = 0
+            warning.shaded = true
+            warning.rotation.x = -PI*0.5
+            warning.position.y = 0.005
+            tag.add_child(warning)
+        "broken_frame":
+            # Reuse the back edge of the bed rather than litter the floor.
+            var at := bed.position+Vector3(0.23,0.57,0.32)
+            var frame := _box(trace,"BrokenPhotoFrame",at,Vector3(0.18,0.023,0.13),dark,Vector3(0,0.27,0))
+            _box(frame,"FadedBacking",Vector3(0,0.014,0),Vector3(0.145,0.004,0.098),paper)
+            for j in range(3):
+                var st := SurfaceTool.new()
+                st.begin(Mesh.PRIMITIVE_TRIANGLES)
+                for p in [Vector3(-0.064+float(j)*0.043,0.018,-0.04),Vector3(-0.021+float(j)*0.043,0.018,-0.031),Vector3(-0.05+float(j)*0.043,0.018,0.029)]:
+                    st.set_normal(Vector3.UP)
+                    st.add_vertex(p)
+                _visual(frame,"CrackedGlazing",st.commit(),Vector3.ZERO,dull_glass)
+            _box(frame,"MissingCornerScar",Vector3(0.083,0.016,0.05),Vector3(0.023,0.008,0.022),faded)
+    trace.set_meta("source_story",site_name)
+    # Preserve children of the frame, napkin and warning tag; hiding their
+    # parent meshes during batching would hide their details as well.
+
 func dress(root: Node3D,room: Node3D,kind: String,dimensions: Vector2,y: float,site: Dictionary) -> Dictionary:
     var details := Node3D.new()
     details.name = "HouseholdDetails"
@@ -368,22 +472,23 @@ func dress(root: Node3D,room: Node3D,kind: String,dimensions: Vector2,y: float,s
         shape.size = Vector3(0.16,0.014,0.12)
         hit.shape = shape
         clue.add_child(hit)
-    if scene_variant==0:
+    if scene_variant==0 and EVACUATION_SCENES[str(site["name"])]!="packed_luggage":
         # A half-packed cloth bundle at the foot of the bed.
         _box(details,"UnfinishedPacking",bed.position+Vector3(-0.22,0.62,0.69),Vector3(0.30,0.13,0.25),leather,Vector3(0,0.12,0))
         _box(details,"BundleFold",bed.position+Vector3(-0.22,0.69,0.69),Vector3(0.27,0.025,0.10),timber)
-    elif scene_variant==1:
+    elif scene_variant==1 and EVACUATION_SCENES[str(site["name"])]!="broken_frame":
         # A fallen photograph frame, placed flat on the table at its back edge.
         var frame := table_top+Vector3(0.05,0.018,-0.29)
         _box(details,"DiscardedPhotoFrame",frame,Vector3(0.13,0.025,0.18),dark,Vector3(0,0.25,0))
         _box(details,"FadedPhotograph",frame+Vector3.UP*0.014,Vector3(0.10,0.003,0.14),paper,Vector3(0,0.25,0))
-    else:
+    elif scene_variant==2:
         # Small wooden toy left on the bed; no added floor obstacles.
         var toy := bed.position+Vector3(-0.25,0.61,0.02)
         _box(details,"AbandonedToyBody",toy,Vector3(0.12,0.055,0.07),timber)
         _box(details,"AbandonedToyCab",toy+Vector3(0.025,0.045,0),Vector3(0.055,0.045,0.065),dark)
         for x in [-0.04,0.04]:
             _tube(details,"ToyAxle",toy+Vector3(x,-0.018,-0.052),toy+Vector3(x,-0.018,0.052),0.025,0.025,metal)
+    _evacuation_trace(details,bed,table_top,cabinet,str(site["name"]))
     var window_positions: Array[float] = [-2.3,2.3]
     var width := 1.45
     var top := 2.56
@@ -414,5 +519,8 @@ func dress(root: Node3D,room: Node3D,kind: String,dimensions: Vector2,y: float,s
             var board := _box(barricade,"SalvagedBoard",Vector3(0,-0.31+float(i)*0.31,0),Vector3(width+0.18,0.15,0.045),dark,Vector3(0,0,0.08 if i==1 else -0.035))
             for side in [-1.0,1.0]:
                 _box(board,"IronFastener",Vector3(float(side)*(width*0.5-0.05),0,-0.026),Vector3(0.015,0.015,0.006),metal)
+        # Uneven boards, loose fasteners and a split repair splint stay on the window plane.
+        _box(barricade,"SplinteredRepair",Vector3(-width*0.29,-0.12,-0.034),Vector3(0.09,0.36,0.025),timber,Vector3(0,0,-0.29))
+        _box(barricade,"LooseFastener",Vector3(width*0.21,0.20,-0.042),Vector3(0.008,0.047,0.008),metal,Vector3(0,0,0.22))
         details.set_meta("barricaded",true)
     return {"identity":mode,"chairs":1,"ranges":1 if mode=="kitchen" else 0,"curtains":window_positions.size(),"abandoned":1}

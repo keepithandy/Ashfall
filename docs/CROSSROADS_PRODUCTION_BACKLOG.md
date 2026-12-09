@@ -85,7 +85,7 @@ The approved immediate backlog is retained below. An item stays open until imple
 
 - [ ] Expand furniture.
 - [ ] Improve kitchens, bedrooms and living spaces.
-- [ ] Add realistic bathrooms.
+- [ ] Add realistic bathrooms. Owner observation (December 8, 2026): several existing homes lack bathrooms. Prioritize new house-model floor plans with dedicated bathroom, kitchen, bedroom and living spaces; validate access and fixture placement before replacing existing shells. South White Yard wet-room is a candidate only, not village-wide completion.
 - [ ] Add electrical outlets, switches and fixtures.
 - [ ] Add working doors.
 - [x] Add functional cabinets and drawers.

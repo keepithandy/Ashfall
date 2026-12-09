@@ -87,6 +87,7 @@ func _run() -> void:
     material.set_shader_parameter("lunar_albedo",preload("res://assets/textures/sky/moon_lroc_512.jpg"))
     material.set_shader_parameter("night_mode",true)
     static_material.set_shader_parameter("night_mode",true)
+    material.set_shader_parameter("star_strength",0.0)
     var night: Image = await _frame()
     if night==null or night.is_empty():
         push_error("Night sky fixture produced no image")
@@ -94,14 +95,41 @@ func _run() -> void:
         return
     var moon := _luminance(night.get_pixelv(center))
     # The moon must extend well beyond the previous 0.024 radian radius.
-    var moon_offset := maxi(1,roundi(float(height)*tan(0.065)/(2.0*tan(deg_to_rad(camera.fov)*0.5))))
+    var moon_offset := maxi(1,roundi(float(height)*tan(0.10)/(2.0*tan(deg_to_rad(camera.fov)*0.5))))
     var moon_edge := _luminance(night.get_pixel(center.x+moon_offset,center.y))
     check(moon_edge>0.035,"Large full moon is missing outside the old disk")
-    var outside_offset := maxi(moon_offset+1,roundi(float(height)*tan(0.12)/(2.0*tan(deg_to_rad(camera.fov)*0.5))))
+    var outside_offset := maxi(moon_offset+1,roundi(float(height)*tan(0.18)/(2.0*tan(deg_to_rad(camera.fov)*0.5))))
     var outside := _luminance(night.get_pixel(center.x+outside_offset,center.y))
     check(outside<0.035 and moon_edge>outside+0.035,"Moon lacks contrast with the pitch-black sky")
-    var night_beside := _luminance(night.get_pixel(center.x+maxi(8,floori(float(width)/12.0)),center.y))
-    check(night_beside<beside*0.35 and moon>night_beside+0.035,"Night sky must be near-black while the visible moon remains distinct")
+    # Sample the star field away from the moon, with fixed cloud phase.
+    # Compare actual frames with stars on/off to distinguish stars from haze.
+    camera.look_at(Vector3(0.7,0.65,0.3).normalized(),Vector3.UP)
+    material.set_shader_parameter("cloud_speed",0.0)
+    material.set_shader_parameter("star_strength",1.0)
+    var stars: Image = await _frame()
+    material.set_shader_parameter("star_strength",0.0)
+    var starless: Image = await _frame()
+    if stars==null or starless==null or stars.is_empty() or starless.is_empty():
+        push_error("Star map fixture frames missing")
+        quit(1)
+        return
+    var star_pixels := 0
+    var black_pixels := 0
+    var samples := 0
+    for y in range(0,height,2):
+        for x in range(0,width,2):
+            var lit := _luminance(stars.get_pixel(x,y))
+            var unlit := _luminance(starless.get_pixel(x,y))
+            if lit-unlit>0.025:
+                star_pixels += 1
+            if unlit<0.015:
+                black_pixels += 1
+            samples += 1
+    check(star_pixels>=10,"No visible fixed star field")
+    check(black_pixels>=int(samples*0.98),"Starless sky contains luminous haze")
+    print("ASHFALL_STAR_MAP: visible_samples=",star_pixels," black_samples=",black_pixels,"/",samples)
+    material.set_shader_parameter("star_strength",1.0)
+    camera.look_at(sun,Vector3.UP)
     var foreground := MeshInstance3D.new()
     var box := BoxMesh.new()
     box.size = Vector3.ONE*0.8
@@ -123,6 +151,7 @@ func _run() -> void:
     if not output.is_empty():
         check(first.save_png(output.path_join("sky-fixture.png"))==OK,"Could not save sky fixture image")
         check(night.save_png(output.path_join("night-sky-fixture.png"))==OK,"Could not save night sky fixture image")
+        check(stars.save_png(output.path_join("star-map-fixture.png"))==OK,"Could not save star map fixture image")
         check(occluded.save_png(output.path_join("sky-occlusion.png"))==OK,"Could not save occlusion image")
     print("ASHFALL_SKY_PROBE: sun=",sunlight," surrounding=",beside," changed_samples=",changes)
     for failure in failures:
@@ -132,6 +161,8 @@ func _run() -> void:
     fixture.queue_free()
     first = null
     night = null
+    stars = null
+    starless = null
     shifted = null
     occluded = null
     static_material = null

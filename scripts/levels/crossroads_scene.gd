@@ -12,6 +12,10 @@ const VEGETATION_STYLE = preload("res://scripts/levels/crossroads_vegetation_sty
 const DESTINATIONS = preload("res://scripts/levels/crossroads_destinations.gd")
 const SERVICES = preload("res://scripts/levels/crossroads_village_services.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
+const NIGHT_VISUAL = preload("res://assets/shaders/crossroads_visible_sky.gdshader")
+const NIGHT_LUNAR = preload("res://assets/textures/sky/moon_lroc_512.jpg")
+const NIGHT_MOON_RADIUS := 0.12
+const NIGHT_SKY_REVISION := "star-map-02"
 const GRAVEL = preload("res://scripts/terrain/crossroads_gravel.gd")
 const ROAD_ALBEDO = preload("res://assets/materials/concrete_floor_worn_001/albedo.jpg")
 const ROAD_NORMAL = preload("res://assets/materials/concrete_floor_worn_001/normal.jpg")
@@ -43,14 +47,10 @@ var batches: Dictionary = {}
 
 func _ready() -> void:
     _ground_houses()
-    # The directional light remains the single source of the visible moon.
-    # Keep the existing node ID and shader parameter for scene compatibility.
-    var sky_mesh := get_node_or_null("VisibleSky") as MeshInstance3D
-    var daylight := get_node_or_null("OvercastDaylight") as DirectionalLight3D
-    if sky_mesh!=null and daylight!=null:
-        var sky_material := sky_mesh.get_active_material(0) as ShaderMaterial
-        if sky_material!=null:
-            sky_material.set_shader_parameter("sun_direction",daylight.transform.basis.z.normalized())
+    # Editor previews keep the serialized scene. Live entry gets an explicit
+    # material so stale inherited/serialized uniform values cannot win.
+    if not Engine.is_editor_hint():
+        _apply_night_sky()
     if Engine.is_editor_hint() and DisplayServer.get_name() == "headless":
         return
     var start_ms := Time.get_ticks_msec()
@@ -73,6 +73,35 @@ func _ready() -> void:
         print("ASHFALL_ER01: vegetation stamps=",er01_vegetation_stamps)
         print("ASHFALL_ER02: ground stamps=",er02_ground_stamps)
         print("ASHFALL_STARTUP: routes and vegetation built in ",Time.get_ticks_msec()-start_ms," ms")
+
+func _apply_night_sky() -> void:
+    var sky_mesh := $VisibleSky as MeshInstance3D
+    var moonlight := $OvercastDaylight as DirectionalLight3D
+    var atmosphere := $Atmosphere as WorldEnvironment
+    var sky_material := ShaderMaterial.new()
+    sky_material.shader = NIGHT_VISUAL
+    sky_material.set_shader_parameter("night_mode",true)
+    sky_material.set_shader_parameter("night_moon_radius",NIGHT_MOON_RADIUS)
+    sky_material.set_shader_parameter("star_strength",1.0)
+    sky_material.set_shader_parameter("lunar_albedo",NIGHT_LUNAR)
+    sky_material.set_shader_parameter("sun_direction",moonlight.transform.basis.z.normalized())
+    sky_material.set_shader_parameter("cloud_speed",0.0048)
+    sky_material.set_shader_parameter("cloud_phase",Vector2.ZERO)
+    sky_mesh.material_override = sky_material
+    var env := atmosphere.environment
+    env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+    env.ambient_light_color = Color.BLACK
+    env.ambient_light_energy = 0.0
+    env.ambient_light_sky_contribution = 0.0
+    env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+    env.fog_light_color = Color.BLACK
+    env.fog_sky_affect = 0.0
+    moonlight.light_energy = 0.0
+    moonlight.light_indirect_energy = 0.0
+    moonlight.light_volumetric_fog_energy = 0.0
+    var version := str(ProjectSettings.get_setting("application/config/version"))
+    DisplayServer.window_set_title("Ashfall v"+version+" | Crossroads | "+NIGHT_SKY_REVISION)
+    print("ASHFALL_SKY_REVISION: ",NIGHT_SKY_REVISION," moon_radius=",sky_material.get_shader_parameter("night_moon_radius")," stars=",sky_material.get_shader_parameter("star_strength")," scene=",scene_file_path)
 
 func _ground_houses() -> void:
     for site in PROFILE.HOMES:

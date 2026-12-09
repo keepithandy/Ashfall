@@ -164,6 +164,11 @@ func _run() -> void:
     for site in PROFILE.HOMES:
         var detail := level.get_node_or_null("Houses/"+str(site["name"])+"/InteriorFinish/HouseholdDetails")
         require(detail!=null and detail.has_meta("story_note"),"Missing property-specific story note")
+        if detail!=null:
+            var trace := detail.get_node_or_null("DomesticTrace") as Node3D
+            require(trace!=null and trace.has_meta("kind"),"Missing domestic tabletop detail")
+            if trace!=null:
+                require(trace.find_children("*","CollisionObject3D",true,false).is_empty(),"Domestic trace added collision")
         if detail!=null and bool(detail.get_meta("barricaded",false)):
             boarded += 1
     require(boarded==3,"Expected three barricaded residential window treatments")

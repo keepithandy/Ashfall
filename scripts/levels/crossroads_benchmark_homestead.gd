@@ -425,6 +425,15 @@ func _bathroom(root: Node3D,home: Node3D) -> void:
     _box(bath,"VentGrille",Vector3(3.53,2.35,-2.966),Vector3(0.24,0.18,0.035),metal)
     for i in range(5):
         _box(bath,"VentSlot",Vector3(3.53,2.285+float(i)*0.032,-2.944),Vector3(0.19,0.012,0.008),fabric)
+    # Wall-mounted wash linen, above the existing side-wall envelope.
+    # Keep the entrance and floor clear; no new collision or interactable.
+    var linen_mount := Node3D.new()
+    linen_mount.name = "BathroomHandTowel"
+    bath.add_child(linen_mount)
+    _tube(linen_mount,"Rail",Vector3(2.84,1.29,-1.96),Vector3(2.84,1.29,-1.56),0.012,0.012,metal)
+    for z in [-1.96,-1.56]:
+        _tube(linen_mount,"RailBracket",Vector3(2.79,1.29,z),Vector3(2.84,1.29,z),0.013,0.013,metal)
+    fixtures.tea_towel(linen_mount,Vector3(2.85,1.29,-1.76),-PI*0.5,Color(0.49,0.53,0.47))
     bath.set_meta("sanitary_fixtures",2)
 
 func _garden_workstation(root: Node3D,home: Node3D,land) -> void:

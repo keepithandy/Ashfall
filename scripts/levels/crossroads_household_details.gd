@@ -4,6 +4,7 @@ extends RefCounted
 const WOOD = preload("res://assets/materials/shared/wood.tres")
 const IRON = preload("res://assets/materials/shared/iron.tres")
 const FIXTURES = preload("res://scripts/architecture/production_household_fixtures.gd")
+const GEOMETRY = preload("res://scripts/architecture/production_geometry.gd")
 const KITCHENS = ["chicken-yard","small-vegetable","vegetable","garden","well","laundry"]
 const WORKSHOPS = ["firewood","workyard","equipment","stacked-wood"]
 # Local, fictional traces of a hurried evacuation. No monster lore implied.
@@ -240,6 +241,49 @@ func _curtain(root: Node3D,x: float,z: float,top: float,window_width: float,mate
             var px := float(side)*window_width*(0.54-float(i)*0.075)
             _ring(mount,"CurtainRing",Vector3(px,-0.012,0),0.011,0.015,metal,Vector3(0,0,PI*0.5))
 
+# Compact domestic objects occupy the clear front-right corner of the
+# existing 1.30 x 0.72 m tabletop. No new physics or expedition targets.
+func _domestic_trace(parent: Node3D,table_top: Vector3,mode: String,site_name: String) -> void:
+    var trace := Node3D.new()
+    trace.name = "DomesticTrace"
+    trace.position = table_top+Vector3(0.47,0,0.23)
+    parent.add_child(trace)
+    var variant := posmod(site_name.hash(),4)
+    if mode=="kitchen":
+        trace.set_meta("kind","folded_kitchen_cloth")
+        var tint := [Color(0.48,0.49,0.42),Color(0.49,0.40,0.35),Color(0.36,0.44,0.43),Color(0.57,0.53,0.44)]
+        var textile := _mat(tint[variant],0.99)
+        for i in range(3):
+            _visual(trace,"FoldedLayer",GEOMETRY.bevelled_box(Vector3(0.19-float(i)*0.009,0.013,0.15),0.005),Vector3(0,0.0065+float(i)*0.012,0),textile)
+        for x in [-0.066,0.066]:
+            _box(trace,"WovenBorder",Vector3(x,0.037,0),Vector3(0.008,0.001,0.135),paper)
+    elif mode=="workshop":
+        trace.set_meta("kind","folding_rule")
+        for i in range(3):
+            _visual(trace,"RuleSegment",GEOMETRY.bevelled_box(Vector3(0.18,0.008,0.023),0.002),Vector3(0,0.004+float(i)*0.008,float(i)*0.006),timber)
+        for i in range(9):
+            var length := 0.012 if i%4==0 else 0.007
+            _box(trace,"Graduation",Vector3(-0.075+float(i)*0.018,0.024,0.011),Vector3(0.001,0.001,length),dark)
+        _tube(trace,"BrassPivot",Vector3(-0.078,0.023,0.012),Vector3(-0.078,0.027,0.012),0.005,0.005,metal)
+    else:
+        trace.set_meta("kind","stopped_clock")
+        _visual(trace,"ClockCase",GEOMETRY.bevelled_box(Vector3(0.17,0.13,0.075),0.015),Vector3(0,0.075,0),dark)
+        _tube(trace,"ClockBezel",Vector3(0,0.079,0.036),Vector3(0,0.079,0.044),0.055,0.055,metal)
+        _tube(trace,"Dial",Vector3(0,0.079,0.044),Vector3(0,0.079,0.046),0.048,0.048,ceramic)
+        for i in range(12):
+            var angle := float(i)*TAU/12.0
+            var offset := Vector3(sin(angle)*0.040,cos(angle)*0.040,0)
+            _box(trace,"HourMark",Vector3(0,0.079,0.047)+offset,Vector3(0.002,0.007,0.001),dark,Vector3(0,0,-angle))
+        var hour_angle := 1.6+float(variant)*0.42
+        var minute_angle := 4.3-float(variant)*0.31
+        for hand in [Vector2(hour_angle,0.023),Vector2(minute_angle,0.034)]:
+            var a := Vector3(0,0.079,0.049)
+            var b := a+Vector3(sin(hand.x)*hand.y,cos(hand.x)*hand.y,0)
+            _tube(trace,"StoppedHand",a,b,0.0015,0.0015,dark)
+        for x in [-0.055,0.055]:
+            _box(trace,"ClockFoot",Vector3(x,0.005,0),Vector3(0.025,0.010,0.065),metal)
+    GEOMETRY.merge_direct(trace,"DomesticTraceSurfaces")
+
 func dress(root: Node3D,room: Node3D,kind: String,dimensions: Vector2,y: float,site: Dictionary) -> Dictionary:
     var details := Node3D.new()
     details.name = "HouseholdDetails"
@@ -276,6 +320,7 @@ func dress(root: Node3D,room: Node3D,kind: String,dimensions: Vector2,y: float,s
         _book(details,table_top+Vector3(0.16,0,0.10),-0.28,rim)
         _book(details,cabinet.position+Vector3(0.10,1.52,0),0.20,leather)
         _jar(details,cabinet.position+Vector3(-0.20,1.52,0.04))
+    _domestic_trace(details,table_top,mode,str(site["name"]))
     _chair(details,Vector3(table.position.x,y,table.position.z+0.73))
     if str(site["name"])!="SouthWhiteYard":
         var keys := table_top+Vector3(-0.51,0.012,0.18)

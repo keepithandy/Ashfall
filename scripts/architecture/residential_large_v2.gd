@@ -17,6 +17,9 @@ func _ready() -> void:
     set_meta("footprint",Vector2(span_width,span_depth))
     set_meta("layout_id","farmhouse_v2" if layout==1 else "family_v2")
 
+func _footprint() -> Vector2:
+    return Vector2(span_width,span_depth)
+
 func _shell(root: Node3D) -> void:
     var w := span_width
     var dep := span_depth
@@ -130,10 +133,7 @@ func _furnish_room(room: Node3D,label: String,side: float,z: float,step: float) 
         (stove.get_child(0) as CollisionShape3D).position.y = 0.455
         fixtures.cook_range(stove,"white")
         fixtures.kitchen_sink(room,stove_at,z+step*0.5,"white")
-        _solid(room,"DiningTable",Vector3(center,0.76,z-0.70),Vector3(1.16,0.08,0.69),WOOD)
-        for dx in [-0.45,0.45]:
-            for dz in [-0.25,0.25]:
-                _solid(room,"TableLeg",Vector3(center+dx,0.36,z-0.70+dz),Vector3(0.07,0.72,0.07),WOOD)
+        _dining_table(room,Vector3(center,0,z-0.70))
         fixtures.bowl(room,Vector3(center,0.80,z-0.70),0.13,0.07)
     elif label=="LivingRoom":
         furniture.build_village_piece(room,"sofa",Vector3(wall,0,z+0.60),-side*PI*0.5,label+str(layout),null)

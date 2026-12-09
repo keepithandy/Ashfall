@@ -8,6 +8,7 @@ const VILLAGE_FURNISHINGS = preload("res://scripts/levels/crossroads_village_fur
 const REALISM = preload("res://scripts/levels/crossroads_realism_finish.gd")
 const PRODUCTION = preload("res://scripts/architecture/production_house_finish.gd")
 const FLOOR = preload("res://assets/materials/production/wood_floor.tres")
+const TABLE_FINISH = preload("res://scripts/architecture/production_table_finish.gd")
 const PHOTO_WOOD = preload("res://assets/materials/wood_peeling_paint_weathered/albedo.jpg")
 const WOOD_NORMAL = preload("res://assets/materials/wood_peeling_paint_weathered/normal.jpg")
 const WOOD_ROUGH = preload("res://assets/materials/wood_peeling_paint_weathered/roughness.jpg")
@@ -394,16 +395,7 @@ func _cabinet(root: Node3D,at: Vector2,y: float,site_name: String) -> void:
 
 func _table(root: Node3D,at: Vector2,y: float) -> void:
     var body := _furniture_body(root,"WorkTable",at,y,Vector3(1.30,0.82,0.72))
-    var wood: Material = furniture_materials["timber"]
-    var dark: Material = furniture_materials["dark"]
-    for x in [-0.54,0.54]:
-        for z in [-0.25,0.25]:
-            _box(body,"TableLeg",Vector3(x,0.38,z),Vector3(0.09,0.76,0.09),dark)
-        _box(body,"EndApron",Vector3(x,0.68,0),Vector3(0.065,0.12,0.51),wood)
-    for z in [-0.25,0.25]:
-        _box(body,"SideApron",Vector3(0,0.68,z),Vector3(1.10,0.12,0.065),wood)
-    for i in range(4):
-        _box(body,"TopPlank",Vector3(0,0.785,-0.27+float(i)*0.18),Vector3(1.30,0.07,0.178),wood)
+    TABLE_FINISH.new().build(body,1.30,0.72,0.82)
 
 func toggle_cabinet(id: String) -> String:
     var body := operable_cabinets.get(id) as StaticBody3D

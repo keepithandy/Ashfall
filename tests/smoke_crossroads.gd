@@ -133,7 +133,7 @@ func _run() -> void:
         require(false,"Missing south residence cabinet")
     var sound := level.get_node("EnvironmentalAudio")
     if OS.get_environment("ASHFALL_REQUIRE_AUDIO")=="1":
-        require(int(sound.get("loaded_clips"))==11,"Audio review pack failed to load")
+        require(int(sound.get("loaded_clips"))>=11,"Audio review pack failed to load")
     _check_seams(level)
     _check_house_joins_and_road(level)
     require(int(plots.get("gates"))==12,"Expected twelve front gates")

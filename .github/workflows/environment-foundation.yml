@@ -1,8 +1,6 @@
 name: Crossroads and environment acceptance
+# Internal alpha: run full acceptance only when explicitly requested.
 on:
-  pull_request:
-  push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read

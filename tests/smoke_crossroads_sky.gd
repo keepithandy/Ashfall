@@ -87,6 +87,7 @@ func _run() -> void:
     material.set_shader_parameter("lunar_albedo",preload("res://assets/textures/sky/moon_lroc_512.jpg"))
     material.set_shader_parameter("night_mode",true)
     static_material.set_shader_parameter("night_mode",true)
+    material.set_shader_parameter("star_strength",0.0)
     var night: Image = await _frame()
     if night==null or night.is_empty():
         push_error("Night sky fixture produced no image")
@@ -160,6 +161,8 @@ func _run() -> void:
     fixture.queue_free()
     first = null
     night = null
+    stars = null
+    starless = null
     shifted = null
     occluded = null
     static_material = null

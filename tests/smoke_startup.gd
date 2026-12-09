@@ -135,12 +135,39 @@ func _run() -> void:
             quit(1)
             return
     print("ASHFALL_STARTUP_FRAME: lit_samples=",light,"/96 range=",high-low)
-    # Blackout is intentional: lit surfaces may occupy only a small portion
-    # of the view. Still reject an entirely black or nearly uniform frame.
+    # Intentional total darkness is allowed with the flashlight off. Still
+    # require a real, nonuniform illuminated view from the active player.
     if light<1 or high-low<0.045:
-        push_error("Startup frame has no visible lighting detail or is nearly uniform")
-        quit(1)
-        return
+        var flashlight := current_scene.get_node("Player/Head/Flashlight") as SpotLight3D
+        var was_visible := flashlight.visible
+        flashlight.visible = true
+        await process_frame
+        await RenderingServer.frame_post_draw
+        var lit_frame := root.get_texture().get_image()
+        flashlight.visible = was_visible
+        if lit_frame==null or lit_frame.is_empty():
+            push_error("Flashlight probe produced no frame")
+            quit(1)
+            return
+        var lit_low := 1.0
+        var lit_high := 0.0
+        var increased := 0
+        for row in range(1,9):
+            for col in range(1,13):
+                var x := int(lit_frame.get_width()*float(col)/13.0)
+                var y := int(lit_frame.get_height()*float(row)/9.0)
+                var p := lit_frame.get_pixel(x,y)
+                var value := p.get_luminance()
+                lit_low=minf(lit_low,value)
+                lit_high=maxf(lit_high,value)
+                if value-image.get_pixel(x,y).get_luminance()>0.02:
+                    increased+=1
+        if lit_high-lit_low<0.045 or increased<1:
+            push_error("Blackout flashlight probe did not reveal visible world detail")
+            quit(1)
+            return
+        print("ASHFALL_FLASHLIGHT_PROBE: increased_samples=",increased)
+        lit_frame = null
     var vehicles := current_scene.get_node_or_null("CivilianVehicles")
     var everyday := current_scene.get_node_or_null("EverydayWorld")
     if vehicles==null or everyday==null or int(vehicles.get("vehicles"))!=6 or int(everyday.get("sheds"))!=3:

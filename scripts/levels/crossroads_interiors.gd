@@ -1,5 +1,6 @@
 extends Node3D
 ## Architectural interior finishing and threshold collision, placed at runtime on the existing houses.
+const DOOR_MOTION = preload("res://scripts/levels/crossroads_benchmark_door.gd")
 const DRAWER_MOTION = preload("res://scripts/levels/crossroads_drawer_motion.gd")
 const BENCHMARK = preload("res://scripts/levels/crossroads_benchmark_homestead.gd")
 const DETAILS = preload("res://scripts/levels/crossroads_household_details.gd")
@@ -30,6 +31,7 @@ var electrical_fixtures := 0
 var operable_cabinets: Dictionary = {}
 var compartment_mechanisms: Dictionary = {}
 var unpowered_switches: Dictionary = {}
+var operable_entry_doors: Dictionary = {}
 var household_count := 0
 var chairs := 0
 var cooking_ranges := 0
@@ -125,6 +127,8 @@ func _finish(home: Node3D,site: Dictionary) -> void:
     aged_wall_faces += int(finish["aged_wall_faces"])
     window_repairs += int(finish["window_repairs"])
     PRODUCTION.new().finish(home,kind,dimensions)
+    if modular:
+        _install_modular_entry(home)
     realistic_houses += 1
     houses_finished += 1
 
@@ -559,6 +563,53 @@ func _soften_house_finish(home: Node3D) -> void:
         if assigned.albedo_texture!=null and assigned.normal_enabled and assigned.normal_texture!=null and assigned.roughness_texture!=null and assigned.ao_enabled and assigned.ao_texture!=null:
             complete_pbr_assignments += 1
         softened_surfaces += 1
+
+# Convert the existing metal door only after static architectural finishing.
+# Preserve its authored open pose and actual kit visual; replace its disabled
+# static collider with an animatable leaf, not a second door mesh.
+func _install_modular_entry(home: Node3D) -> void:
+    var source := home.get_node_or_null("BuiltHouse/ExteriorDetails/WeatheredOpenDoor") as Node3D
+    if source==null:
+        push_error("Missing authored modular door: "+str(home.name))
+        return
+    var old_body := source.get_node_or_null("Collision") as StaticBody3D
+    if old_body==null:
+        push_error("Missing authored modular door collision: "+str(home.name))
+        return
+    var old_hit := old_body.get_node_or_null("Shape0") as CollisionShape3D
+    if old_hit==null or old_hit.shape==null or old_body.collision_layer!=0:
+        push_error("Unexpected authored modular door collider: "+str(home.name))
+        return
+    var pivot := DOOR_MOTION.new()
+    pivot.name = "OperableEntryDoor"
+    pivot.transform = source.transform
+    source.get_parent().add_child(pivot)
+    var open_yaw := pivot.rotation.y
+    source.reparent(pivot,true)
+    source.transform = Transform3D.IDENTITY
+    var body := AnimatableBody3D.new()
+    body.name = "MetalLeafBody"
+    body.sync_to_physics = false
+    body.collision_layer = 1
+    body.collision_mask = 0
+    body.transform = old_body.transform
+    pivot.add_child(body)
+    var hit := CollisionShape3D.new()
+    hit.name = "CollisionShape3D"
+    hit.shape = old_hit.shape.duplicate() as Shape3D
+    hit.transform = old_hit.transform
+    body.add_child(hit)
+    source.remove_child(old_body)
+    old_body.queue_free()
+    var id := "door_entry_"+str(home.name)
+    pivot.configure_leaf(body,hit,id,open_yaw,0.0)
+    operable_entry_doors[id] = pivot
+
+func toggle_entry_door(id: String) -> String:
+    if id.begins_with("door_south_"):
+        return toggle_benchmark_door(id)
+    var door = operable_entry_doors.get(id)
+    return str(door.request_toggle()) if is_instance_valid(door) else ""
 
 func toggle_benchmark_door(id: String) -> String:
     var name_value := "ProppedFrontDoor" if id=="door_south_front" else "ProppedRearDoor"

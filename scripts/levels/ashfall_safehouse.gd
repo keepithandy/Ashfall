@@ -1,6 +1,7 @@
 extends Node3D
 ## Standalone architectural preview. No production profile is opened or
 ## modified here; the existing Crossroads entry and extraction remain intact.
+const SAFEHOUSE_AUDIO = preload("res://scripts/levels/safehouse_audio.gd")
 const STATIONS := {
     "stash":["Recovery storage","Organize recovered supplies, inspect stock and prepare a deployment loadout. Persistent inventory integration follows in V7.1."],
     "workshop":["Equipment workshop","Maintain and fit recovered field equipment. Existing permanent upgrade transactions will be connected in a later pass."],
@@ -22,8 +23,14 @@ var control_kind := ""
 var feedback: Label
 var feedback_seconds := 0.0
 var active_station := ""
+var sound: Node3D
+var furniture: Array[Node3D] = []
 
 func _ready() -> void:
+    sound = SAFEHOUSE_AUDIO.new()
+    sound.name = "SafehouseAudio"
+    add_child(sound)
+    _collect_furniture(self)
     var layer := CanvasLayer.new()
     add_child(layer)
     var screen := Control.new()
@@ -31,7 +38,7 @@ func _ready() -> void:
     layer.add_child(screen)
     screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var header := Label.new()
-    header.text = "NORTHLINE / SAFEHOUSE V7.0.2  •  INTERACTIVE SAFEHOUSE PREVIEW"
+    header.text = "NORTHLINE / SAFEHOUSE V7.0.3  •  INTERACTIVE SAFEHOUSE PREVIEW"
     header.position = Vector2(24,20)
     screen.add_child(header)
     room_indicator = Label.new()
@@ -88,7 +95,15 @@ func _ready() -> void:
     column.add_child(close)
     panel.hide()
 
+func _collect_furniture(node: Node) -> void:
+    if node is Node3D and node.has_method("occupied") and node.has_method("toggle"):
+        furniture.append(node as Node3D)
+    for child in node.get_children():
+        _collect_furniture(child)
+
 func _physics_process(delta: float) -> void:
+    for item in furniture:
+        item.call("advance",delta,player.global_position)
     for room in $RoomControls.get_children():
         room.call("advance",delta,player.global_position)
     feedback_seconds = maxf(0.0,feedback_seconds-delta)
@@ -112,7 +127,12 @@ func _refresh_focus() -> void:
         if kind in ["door","light"] and body.get_parent().has_method("action_label"):
             control_focus = body.get_parent() as Node3D
             control_kind = kind
-    if control_focus!=null:
+        elif kind=="furniture" and body.get_parent().has_method("toggle"):
+            control_focus = body.get_parent() as Node3D
+            control_kind = kind
+    if control_focus!=null and control_kind=="furniture":
+        prompt.text = "E  /  "+str(control_focus.call("action_label"))
+    elif control_focus!=null:
         prompt.text = "E  /  "+str(control_focus.call("action_label",control_kind))
     elif not focus.is_empty():
         prompt.text = "E  /  "+str(STATIONS[focus][0])
@@ -158,11 +178,16 @@ func _input(event: InputEvent) -> void:
         # Use the latest physics-tick ray result rather than querying physics
         # from input. No action is available when nothing is in reach.
         if is_instance_valid(control_focus):
-            # _operate_control refreshes on the next physics tick.
+            var cue := "switch"
             if control_kind=="door":
                 feedback.text = str(control_focus.call("toggle_door",player.global_position))
+                cue = "blocked" if feedback.text.begins_with("Doorway occupied") else "door"
             elif control_kind=="light":
                 feedback.text = str(control_focus.call("toggle_light"))
+            elif control_kind=="furniture":
+                feedback.text = str(control_focus.call("toggle",player.global_position))
+                cue = "blocked" if feedback.text.begins_with("Furniture blocked") else "drawer"
+            sound.call("play_interaction",cue,control_focus.global_position)
             feedback_seconds = 2.5
         elif not focus.is_empty():
             _open_station(focus)

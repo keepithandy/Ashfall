@@ -6,6 +6,9 @@
 [ext_resource type="Material" path="res://assets/materials/shared/concrete.tres" id="4"]
 [ext_resource type="Material" path="res://assets/materials/crossroads/grey_plaster.tres" id="5"]
 [ext_resource type="PackedScene" path="res://scenes/levels/safehouse_room_controls.tscn" id="6_controls"]
+[ext_resource type="Script" path="res://scripts/levels/safehouse_furniture.gd" id="7_furniture"]
+[ext_resource type="Material" path="res://assets/materials/shared/iron.tres" id="8_iron"]
+[ext_resource type="Material" path="res://assets/materials/shared/rust.tres" id="9_rust"]
 
 [sub_resource type="StandardMaterial3D" id="steel"]
 albedo_color = Color(0.23, 0.27, 0.25, 1)
@@ -2011,6 +2014,656 @@ size = Vector3(0.81, 0.045, 0.13)
 material = SubResource("steel")
 size = Vector3(0.05, 0.05, 4.55)
 
+[sub_resource type="BoxShape3D" id="MovingShape1"]
+size = Vector3(1.04, 0.18, 0.09)
+
+[sub_resource type="BoxMesh" id="Real2"]
+material = ExtResource("8_iron")
+size = Vector3(1.04, 0.18, 0.035)
+
+[sub_resource type="BoxMesh" id="Real3"]
+material = SubResource("dark")
+size = Vector3(0.22, 0.035, 0.05)
+
+[sub_resource type="BoxMesh" id="Real4"]
+material = SubResource("steel")
+size = Vector3(0.95, 0.035, 0.34)
+
+[sub_resource type="BoxMesh" id="Real5"]
+material = SubResource("steel")
+size = Vector3(0.035, 0.12, 0.34)
+
+[sub_resource type="BoxMesh" id="Real6"]
+material = SubResource("steel")
+size = Vector3(0.035, 0.12, 0.34)
+
+[sub_resource type="BoxMesh" id="Real7"]
+material = ExtResource("8_iron")
+size = Vector3(0.12, 0.34, 0.72)
+
+[sub_resource type="BoxMesh" id="Real8"]
+material = SubResource("dark")
+size = Vector3(0.025, 0.018, 0.6)
+
+[sub_resource type="BoxMesh" id="Real9"]
+material = SubResource("dark")
+size = Vector3(0.025, 0.018, 0.6)
+
+[sub_resource type="BoxMesh" id="Real10"]
+material = SubResource("dark")
+size = Vector3(0.025, 0.018, 0.6)
+
+[sub_resource type="BoxMesh" id="Real11"]
+material = SubResource("dark")
+size = Vector3(0.025, 0.018, 0.6)
+
+[sub_resource type="BoxMesh" id="Real12"]
+material = SubResource("dark")
+size = Vector3(0.025, 0.018, 0.6)
+
+[sub_resource type="BoxMesh" id="Real13"]
+material = SubResource("dark")
+size = Vector3(0.025, 0.018, 0.6)
+
+[sub_resource type="BoxMesh" id="Real14"]
+material = ExtResource("3")
+size = Vector3(0.045, 0.15, 4.2)
+
+[sub_resource type="BoxMesh" id="Real15"]
+material = ExtResource("8_iron")
+size = Vector3(0.12, 0.19, 0.2)
+
+[sub_resource type="BoxMesh" id="Real16"]
+material = ExtResource("9_rust")
+size = Vector3(0.24, 0.005, 1.4)
+
+[sub_resource type="BoxShape3D" id="MovingShape17"]
+size = Vector3(1.04, 0.18, 0.09)
+
+[sub_resource type="BoxMesh" id="Real18"]
+material = ExtResource("8_iron")
+size = Vector3(1.04, 0.18, 0.035)
+
+[sub_resource type="BoxMesh" id="Real19"]
+material = SubResource("dark")
+size = Vector3(0.22, 0.035, 0.05)
+
+[sub_resource type="BoxMesh" id="Real20"]
+material = SubResource("steel")
+size = Vector3(0.95, 0.035, 0.34)
+
+[sub_resource type="BoxMesh" id="Real21"]
+material = SubResource("steel")
+size = Vector3(0.035, 0.12, 0.34)
+
+[sub_resource type="BoxMesh" id="Real22"]
+material = SubResource("steel")
+size = Vector3(0.035, 0.12, 0.34)
+
+[sub_resource type="BoxMesh" id="Real23"]
+material = ExtResource("8_iron")
+size = Vector3(0.12, 0.34, 0.72)
+
+[sub_resource type="BoxMesh" id="Real24"]
+material = SubResource("dark")
+size = Vector3(0.025, 0.018, 0.6)
+
+[sub_resource type="BoxMesh" id="Real25"]
+material = SubResource("dark")
+size = Vector3(0.025, 0.018, 0.6)
+
+[sub_resource type="BoxMesh" id="Real26"]
+material = SubResource("dark")
+size = Vector3(0.025, 0.018, 0.6)
+
+[sub_resource type="BoxMesh" id="Real27"]
+material = SubResource("dark")
+size = Vector3(0.025, 0.018, 0.6)
+
+[sub_resource type="BoxMesh" id="Real28"]
+material = SubResource("dark")
+size = Vector3(0.025, 0.018, 0.6)
+
+[sub_resource type="BoxMesh" id="Real29"]
+material = SubResource("dark")
+size = Vector3(0.025, 0.018, 0.6)
+
+[sub_resource type="BoxMesh" id="Real30"]
+material = ExtResource("3")
+size = Vector3(0.045, 0.15, 4.2)
+
+[sub_resource type="BoxMesh" id="Real31"]
+material = ExtResource("8_iron")
+size = Vector3(0.12, 0.19, 0.2)
+
+[sub_resource type="BoxMesh" id="Real32"]
+material = ExtResource("9_rust")
+size = Vector3(0.24, 0.005, 1.4)
+
+[sub_resource type="BoxShape3D" id="MovingShape33"]
+size = Vector3(1.04, 0.18, 0.09)
+
+[sub_resource type="BoxMesh" id="Real34"]
+material = ExtResource("8_iron")
+size = Vector3(1.04, 0.18, 0.035)
+
+[sub_resource type="BoxMesh" id="Real35"]
+material = SubResource("dark")
+size = Vector3(0.22, 0.035, 0.05)
+
+[sub_resource type="BoxMesh" id="Real36"]
+material = SubResource("steel")
+size = Vector3(0.95, 0.035, 0.34)
+
+[sub_resource type="BoxMesh" id="Real37"]
+material = SubResource("steel")
+size = Vector3(0.035, 0.12, 0.34)
+
+[sub_resource type="BoxMesh" id="Real38"]
+material = SubResource("steel")
+size = Vector3(0.035, 0.12, 0.34)
+
+[sub_resource type="BoxMesh" id="Real39"]
+material = ExtResource("8_iron")
+size = Vector3(0.12, 0.34, 0.72)
+
+[sub_resource type="BoxMesh" id="Real40"]
+material = SubResource("dark")
+size = Vector3(0.025, 0.018, 0.6)
+
+[sub_resource type="BoxMesh" id="Real41"]
+material = SubResource("dark")
+size = Vector3(0.025, 0.018, 0.6)
+
+[sub_resource type="BoxMesh" id="Real42"]
+material = SubResource("dark")
+size = Vector3(0.025, 0.018, 0.6)
+
+[sub_resource type="BoxMesh" id="Real43"]
+material = SubResource("dark")
+size = Vector3(0.025, 0.018, 0.6)
+
+[sub_resource type="BoxMesh" id="Real44"]
+material = SubResource("dark")
+size = Vector3(0.025, 0.018, 0.6)
+
+[sub_resource type="BoxMesh" id="Real45"]
+material = SubResource("dark")
+size = Vector3(0.025, 0.018, 0.6)
+
+[sub_resource type="BoxMesh" id="Real46"]
+material = ExtResource("3")
+size = Vector3(0.045, 0.15, 4.2)
+
+[sub_resource type="BoxMesh" id="Real47"]
+material = ExtResource("8_iron")
+size = Vector3(0.12, 0.19, 0.2)
+
+[sub_resource type="BoxMesh" id="Real48"]
+material = ExtResource("9_rust")
+size = Vector3(0.24, 0.005, 1.4)
+
+[sub_resource type="BoxShape3D" id="MovingShape49"]
+size = Vector3(1.04, 0.18, 0.09)
+
+[sub_resource type="BoxMesh" id="Real50"]
+material = ExtResource("8_iron")
+size = Vector3(1.04, 0.18, 0.035)
+
+[sub_resource type="BoxMesh" id="Real51"]
+material = SubResource("dark")
+size = Vector3(0.22, 0.035, 0.05)
+
+[sub_resource type="BoxMesh" id="Real52"]
+material = SubResource("steel")
+size = Vector3(0.95, 0.035, 0.34)
+
+[sub_resource type="BoxMesh" id="Real53"]
+material = SubResource("steel")
+size = Vector3(0.035, 0.12, 0.34)
+
+[sub_resource type="BoxMesh" id="Real54"]
+material = SubResource("steel")
+size = Vector3(0.035, 0.12, 0.34)
+
+[sub_resource type="BoxMesh" id="Real55"]
+material = ExtResource("8_iron")
+size = Vector3(0.12, 0.34, 0.72)
+
+[sub_resource type="BoxMesh" id="Real56"]
+material = SubResource("dark")
+size = Vector3(0.025, 0.018, 0.6)
+
+[sub_resource type="BoxMesh" id="Real57"]
+material = SubResource("dark")
+size = Vector3(0.025, 0.018, 0.6)
+
+[sub_resource type="BoxMesh" id="Real58"]
+material = SubResource("dark")
+size = Vector3(0.025, 0.018, 0.6)
+
+[sub_resource type="BoxMesh" id="Real59"]
+material = SubResource("dark")
+size = Vector3(0.025, 0.018, 0.6)
+
+[sub_resource type="BoxMesh" id="Real60"]
+material = SubResource("dark")
+size = Vector3(0.025, 0.018, 0.6)
+
+[sub_resource type="BoxMesh" id="Real61"]
+material = SubResource("dark")
+size = Vector3(0.025, 0.018, 0.6)
+
+[sub_resource type="BoxMesh" id="Real62"]
+material = ExtResource("3")
+size = Vector3(0.045, 0.15, 4.2)
+
+[sub_resource type="BoxMesh" id="Real63"]
+material = ExtResource("8_iron")
+size = Vector3(0.12, 0.19, 0.2)
+
+[sub_resource type="BoxMesh" id="Real64"]
+material = ExtResource("9_rust")
+size = Vector3(0.24, 0.005, 1.4)
+
+[sub_resource type="BoxShape3D" id="MovingShape65"]
+size = Vector3(1.04, 0.18, 0.09)
+
+[sub_resource type="BoxMesh" id="Real66"]
+material = ExtResource("8_iron")
+size = Vector3(1.04, 0.18, 0.035)
+
+[sub_resource type="BoxMesh" id="Real67"]
+material = SubResource("dark")
+size = Vector3(0.22, 0.035, 0.05)
+
+[sub_resource type="BoxMesh" id="Real68"]
+material = SubResource("steel")
+size = Vector3(0.95, 0.035, 0.34)
+
+[sub_resource type="BoxMesh" id="Real69"]
+material = SubResource("steel")
+size = Vector3(0.035, 0.12, 0.34)
+
+[sub_resource type="BoxMesh" id="Real70"]
+material = SubResource("steel")
+size = Vector3(0.035, 0.12, 0.34)
+
+[sub_resource type="BoxMesh" id="Real71"]
+material = ExtResource("8_iron")
+size = Vector3(0.12, 0.34, 0.72)
+
+[sub_resource type="BoxMesh" id="Real72"]
+material = SubResource("dark")
+size = Vector3(0.025, 0.018, 0.6)
+
+[sub_resource type="BoxMesh" id="Real73"]
+material = SubResource("dark")
+size = Vector3(0.025, 0.018, 0.6)
+
+[sub_resource type="BoxMesh" id="Real74"]
+material = SubResource("dark")
+size = Vector3(0.025, 0.018, 0.6)
+
+[sub_resource type="BoxMesh" id="Real75"]
+material = SubResource("dark")
+size = Vector3(0.025, 0.018, 0.6)
+
+[sub_resource type="BoxMesh" id="Real76"]
+material = SubResource("dark")
+size = Vector3(0.025, 0.018, 0.6)
+
+[sub_resource type="BoxMesh" id="Real77"]
+material = SubResource("dark")
+size = Vector3(0.025, 0.018, 0.6)
+
+[sub_resource type="BoxMesh" id="Real78"]
+material = ExtResource("3")
+size = Vector3(0.045, 0.15, 4.2)
+
+[sub_resource type="BoxMesh" id="Real79"]
+material = ExtResource("8_iron")
+size = Vector3(0.12, 0.19, 0.2)
+
+[sub_resource type="BoxMesh" id="Real80"]
+material = ExtResource("9_rust")
+size = Vector3(0.24, 0.005, 1.4)
+
+[sub_resource type="BoxShape3D" id="MovingShape81"]
+size = Vector3(1.04, 0.18, 0.09)
+
+[sub_resource type="BoxMesh" id="Real82"]
+material = ExtResource("8_iron")
+size = Vector3(1.04, 0.18, 0.035)
+
+[sub_resource type="BoxMesh" id="Real83"]
+material = SubResource("dark")
+size = Vector3(0.22, 0.035, 0.05)
+
+[sub_resource type="BoxMesh" id="Real84"]
+material = SubResource("steel")
+size = Vector3(0.95, 0.035, 0.34)
+
+[sub_resource type="BoxMesh" id="Real85"]
+material = SubResource("steel")
+size = Vector3(0.035, 0.12, 0.34)
+
+[sub_resource type="BoxMesh" id="Real86"]
+material = SubResource("steel")
+size = Vector3(0.035, 0.12, 0.34)
+
+[sub_resource type="BoxMesh" id="Real87"]
+material = ExtResource("8_iron")
+size = Vector3(0.12, 0.34, 0.72)
+
+[sub_resource type="BoxMesh" id="Real88"]
+material = SubResource("dark")
+size = Vector3(0.025, 0.018, 0.6)
+
+[sub_resource type="BoxMesh" id="Real89"]
+material = SubResource("dark")
+size = Vector3(0.025, 0.018, 0.6)
+
+[sub_resource type="BoxMesh" id="Real90"]
+material = SubResource("dark")
+size = Vector3(0.025, 0.018, 0.6)
+
+[sub_resource type="BoxMesh" id="Real91"]
+material = SubResource("dark")
+size = Vector3(0.025, 0.018, 0.6)
+
+[sub_resource type="BoxMesh" id="Real92"]
+material = SubResource("dark")
+size = Vector3(0.025, 0.018, 0.6)
+
+[sub_resource type="BoxMesh" id="Real93"]
+material = SubResource("dark")
+size = Vector3(0.025, 0.018, 0.6)
+
+[sub_resource type="BoxMesh" id="Real94"]
+material = ExtResource("3")
+size = Vector3(0.045, 0.15, 4.2)
+
+[sub_resource type="BoxMesh" id="Real95"]
+material = ExtResource("8_iron")
+size = Vector3(0.12, 0.19, 0.2)
+
+[sub_resource type="BoxMesh" id="Real96"]
+material = ExtResource("9_rust")
+size = Vector3(0.24, 0.005, 1.4)
+
+[sub_resource type="BoxMesh" id="Real97"]
+material = ExtResource("8_iron")
+size = Vector3(0.9, 1.82, 0.08)
+
+[sub_resource type="BoxShape3D" id="ShapeReal97"]
+size = Vector3(0.9, 1.82, 0.08)
+
+[sub_resource type="BoxMesh" id="Real98"]
+material = SubResource("steel")
+size = Vector3(0.07, 1.82, 0.44)
+
+[sub_resource type="BoxShape3D" id="ShapeReal98"]
+size = Vector3(0.07, 1.82, 0.44)
+
+[sub_resource type="BoxMesh" id="Real99"]
+material = SubResource("steel")
+size = Vector3(0.07, 1.82, 0.44)
+
+[sub_resource type="BoxShape3D" id="ShapeReal99"]
+size = Vector3(0.07, 1.82, 0.44)
+
+[sub_resource type="BoxMesh" id="Real100"]
+material = SubResource("steel")
+size = Vector3(0.9, 0.07, 0.43)
+
+[sub_resource type="BoxShape3D" id="ShapeReal100"]
+size = Vector3(0.9, 0.07, 0.43)
+
+[sub_resource type="BoxMesh" id="Real101"]
+material = SubResource("steel")
+size = Vector3(0.9, 0.07, 0.43)
+
+[sub_resource type="BoxShape3D" id="ShapeReal101"]
+size = Vector3(0.9, 0.07, 0.43)
+
+[sub_resource type="BoxMesh" id="Real102"]
+material = SubResource("steel")
+size = Vector3(0.9, 0.07, 0.43)
+
+[sub_resource type="BoxShape3D" id="ShapeReal102"]
+size = Vector3(0.9, 0.07, 0.43)
+
+[sub_resource type="BoxMesh" id="Real103"]
+material = ExtResource("8_iron")
+size = Vector3(0.432, 1.7, 0.055)
+
+[sub_resource type="BoxShape3D" id="ShapeReal103"]
+size = Vector3(0.432, 1.7, 0.055)
+
+[sub_resource type="BoxShape3D" id="MovingShape104"]
+size = Vector3(0.432, 1.7, 0.055)
+
+[sub_resource type="BoxMesh" id="Real105"]
+material = SubResource("steel")
+size = Vector3(0.432, 1.7, 0.055)
+
+[sub_resource type="BoxMesh" id="Real106"]
+material = SubResource("dark")
+size = Vector3(0.06, 0.15, 0.05)
+
+[sub_resource type="BoxMesh" id="Real107"]
+material = ExtResource("8_iron")
+size = Vector3(0.7, 1.3, 0.08)
+
+[sub_resource type="BoxShape3D" id="ShapeReal107"]
+size = Vector3(0.7, 1.3, 0.08)
+
+[sub_resource type="BoxMesh" id="Real108"]
+material = SubResource("steel")
+size = Vector3(0.07, 1.3, 0.44)
+
+[sub_resource type="BoxShape3D" id="ShapeReal108"]
+size = Vector3(0.07, 1.3, 0.44)
+
+[sub_resource type="BoxMesh" id="Real109"]
+material = SubResource("steel")
+size = Vector3(0.07, 1.3, 0.44)
+
+[sub_resource type="BoxShape3D" id="ShapeReal109"]
+size = Vector3(0.07, 1.3, 0.44)
+
+[sub_resource type="BoxMesh" id="Real110"]
+material = SubResource("steel")
+size = Vector3(0.7, 0.07, 0.43)
+
+[sub_resource type="BoxShape3D" id="ShapeReal110"]
+size = Vector3(0.7, 0.07, 0.43)
+
+[sub_resource type="BoxMesh" id="Real111"]
+material = SubResource("steel")
+size = Vector3(0.7, 0.07, 0.43)
+
+[sub_resource type="BoxShape3D" id="ShapeReal111"]
+size = Vector3(0.7, 0.07, 0.43)
+
+[sub_resource type="BoxMesh" id="Real112"]
+material = SubResource("steel")
+size = Vector3(0.7, 0.07, 0.43)
+
+[sub_resource type="BoxShape3D" id="ShapeReal112"]
+size = Vector3(0.7, 0.07, 0.43)
+
+[sub_resource type="BoxMesh" id="Real113"]
+material = ExtResource("8_iron")
+size = Vector3(0.336, 1.18, 0.055)
+
+[sub_resource type="BoxShape3D" id="ShapeReal113"]
+size = Vector3(0.336, 1.18, 0.055)
+
+[sub_resource type="BoxShape3D" id="MovingShape114"]
+size = Vector3(0.336, 1.18, 0.055)
+
+[sub_resource type="BoxMesh" id="Real115"]
+material = SubResource("steel")
+size = Vector3(0.336, 1.18, 0.055)
+
+[sub_resource type="BoxMesh" id="Real116"]
+material = SubResource("dark")
+size = Vector3(0.06, 0.15, 0.05)
+
+[sub_resource type="BoxMesh" id="Real117"]
+material = ExtResource("3")
+size = Vector3(0.46, 0.07, 0.44)
+
+[sub_resource type="BoxShape3D" id="ShapeReal117"]
+size = Vector3(0.46, 0.07, 0.44)
+
+[sub_resource type="BoxMesh" id="Real118"]
+material = ExtResource("8_iron")
+size = Vector3(0.045, 0.44, 0.045)
+
+[sub_resource type="BoxShape3D" id="ShapeReal118"]
+size = Vector3(0.045, 0.44, 0.045)
+
+[sub_resource type="BoxMesh" id="Real119"]
+material = ExtResource("8_iron")
+size = Vector3(0.045, 0.44, 0.045)
+
+[sub_resource type="BoxShape3D" id="ShapeReal119"]
+size = Vector3(0.045, 0.44, 0.045)
+
+[sub_resource type="BoxMesh" id="Real120"]
+material = ExtResource("8_iron")
+size = Vector3(0.045, 0.44, 0.045)
+
+[sub_resource type="BoxShape3D" id="ShapeReal120"]
+size = Vector3(0.045, 0.44, 0.045)
+
+[sub_resource type="BoxMesh" id="Real121"]
+material = ExtResource("8_iron")
+size = Vector3(0.045, 0.44, 0.045)
+
+[sub_resource type="BoxShape3D" id="ShapeReal121"]
+size = Vector3(0.045, 0.44, 0.045)
+
+[sub_resource type="BoxMesh" id="Real122"]
+material = ExtResource("3")
+size = Vector3(0.43, 0.43, 0.06)
+
+[sub_resource type="BoxShape3D" id="ShapeReal122"]
+size = Vector3(0.43, 0.43, 0.06)
+
+[sub_resource type="BoxMesh" id="Real123"]
+material = ExtResource("3")
+size = Vector3(0.46, 0.07, 0.44)
+
+[sub_resource type="BoxShape3D" id="ShapeReal123"]
+size = Vector3(0.46, 0.07, 0.44)
+
+[sub_resource type="BoxMesh" id="Real124"]
+material = ExtResource("8_iron")
+size = Vector3(0.045, 0.44, 0.045)
+
+[sub_resource type="BoxShape3D" id="ShapeReal124"]
+size = Vector3(0.045, 0.44, 0.045)
+
+[sub_resource type="BoxMesh" id="Real125"]
+material = ExtResource("8_iron")
+size = Vector3(0.045, 0.44, 0.045)
+
+[sub_resource type="BoxShape3D" id="ShapeReal125"]
+size = Vector3(0.045, 0.44, 0.045)
+
+[sub_resource type="BoxMesh" id="Real126"]
+material = ExtResource("8_iron")
+size = Vector3(0.045, 0.44, 0.045)
+
+[sub_resource type="BoxShape3D" id="ShapeReal126"]
+size = Vector3(0.045, 0.44, 0.045)
+
+[sub_resource type="BoxMesh" id="Real127"]
+material = ExtResource("8_iron")
+size = Vector3(0.045, 0.44, 0.045)
+
+[sub_resource type="BoxShape3D" id="ShapeReal127"]
+size = Vector3(0.045, 0.44, 0.045)
+
+[sub_resource type="BoxMesh" id="Real128"]
+material = ExtResource("3")
+size = Vector3(0.43, 0.43, 0.06)
+
+[sub_resource type="BoxShape3D" id="ShapeReal128"]
+size = Vector3(0.43, 0.43, 0.06)
+
+[sub_resource type="BoxMesh" id="Real129"]
+material = ExtResource("8_iron")
+size = Vector3(0.78, 0.89, 0.12)
+
+[sub_resource type="BoxMesh" id="Real130"]
+material = SubResource("steel")
+size = Vector3(0.65, 0.74, 0.035)
+
+[sub_resource type="BoxMesh" id="Real131"]
+material = SubResource("dark")
+size = Vector3(0.13, 0.18, 0.06)
+
+[sub_resource type="BoxMesh" id="Real132"]
+material = SubResource("dark")
+size = Vector3(0.13, 0.18, 0.06)
+
+[sub_resource type="BoxMesh" id="Real133"]
+material = SubResource("dark")
+size = Vector3(0.13, 0.18, 0.06)
+
+[sub_resource type="BoxMesh" id="Real134"]
+material = SubResource("dark")
+size = Vector3(0.13, 0.18, 0.06)
+
+[sub_resource type="BoxMesh" id="Real135"]
+material = SubResource("dark")
+size = Vector3(0.13, 0.18, 0.06)
+
+[sub_resource type="BoxMesh" id="Real136"]
+material = SubResource("dark")
+size = Vector3(0.13, 0.18, 0.06)
+
+[sub_resource type="BoxMesh" id="Real137"]
+material = ExtResource("8_iron")
+size = Vector3(0.05, 1.13, 0.05)
+
+[sub_resource type="BoxMesh" id="Real138"]
+material = ExtResource("8_iron")
+size = Vector3(0.8, 0.59, 0.15)
+
+[sub_resource type="BoxMesh" id="Real139"]
+material = SubResource("dark")
+size = Vector3(0.65, 0.025, 0.035)
+
+[sub_resource type="BoxMesh" id="Real140"]
+material = SubResource("dark")
+size = Vector3(0.65, 0.025, 0.035)
+
+[sub_resource type="BoxMesh" id="Real141"]
+material = SubResource("dark")
+size = Vector3(0.65, 0.025, 0.035)
+
+[sub_resource type="BoxMesh" id="Real142"]
+material = SubResource("dark")
+size = Vector3(0.65, 0.025, 0.035)
+
+[sub_resource type="BoxMesh" id="Real143"]
+material = SubResource("dark")
+size = Vector3(0.65, 0.025, 0.035)
+
+[sub_resource type="BoxMesh" id="Real144"]
+material = SubResource("dark")
+size = Vector3(0.65, 0.025, 0.035)
+
+[sub_resource type="BoxMesh" id="Real145"]
+material = SubResource("dark")
+size = Vector3(0.65, 0.025, 0.035)
+
 [node name="AshfallSafehouse" type="Node3D"]
 script = ExtResource("1")
 
@@ -3613,14 +4266,6 @@ position = Vector3(-6.4, 0.04, -4.6667)
 position = Vector3(0, 0.95, 0)
 mesh = SubResource("Detail11")
 
-[node name="DrawerFace" type="MeshInstance3D" parent="Rooms/Storage/Station"]
-position = Vector3(0, 0.73, 0.386)
-mesh = SubResource("Detail12")
-
-[node name="DrawerHandle" type="MeshInstance3D" parent="Rooms/Storage/Station"]
-position = Vector3(0, 0.73, 0.415)
-mesh = SubResource("Detail13")
-
 [node name="BoardFrame" type="MeshInstance3D" parent="Rooms/Storage/Station"]
 position = Vector3(0, 1.16, 0.015)
 mesh = SubResource("Detail14")
@@ -3849,14 +4494,6 @@ position = Vector3(6.4, 0.04, -4.6667)
 position = Vector3(0, 0.95, 0)
 mesh = SubResource("Detail65")
 
-[node name="DrawerFace" type="MeshInstance3D" parent="Rooms/Workshop/Station"]
-position = Vector3(0, 0.73, 0.386)
-mesh = SubResource("Detail66")
-
-[node name="DrawerHandle" type="MeshInstance3D" parent="Rooms/Workshop/Station"]
-position = Vector3(0, 0.73, 0.415)
-mesh = SubResource("Detail67")
-
 [node name="BoardFrame" type="MeshInstance3D" parent="Rooms/Workshop/Station"]
 position = Vector3(0, 1.16, 0.015)
 mesh = SubResource("Detail68")
@@ -4037,14 +4674,6 @@ position = Vector3(-6.4, 0.04, 0)
 position = Vector3(0, 0.95, 0)
 mesh = SubResource("Detail107")
 
-[node name="DrawerFace" type="MeshInstance3D" parent="Rooms/Trade/Station"]
-position = Vector3(0, 0.73, 0.386)
-mesh = SubResource("Detail108")
-
-[node name="DrawerHandle" type="MeshInstance3D" parent="Rooms/Trade/Station"]
-position = Vector3(0, 0.73, 0.415)
-mesh = SubResource("Detail109")
-
 [node name="BoardFrame" type="MeshInstance3D" parent="Rooms/Trade/Station"]
 position = Vector3(0, 1.16, 0.015)
 mesh = SubResource("Detail110")
@@ -4220,14 +4849,6 @@ position = Vector3(6.4, 0.04, 0)
 [node name="WorkSurface" type="MeshInstance3D" parent="Rooms/Medical/Station"]
 position = Vector3(0, 0.95, 0)
 mesh = SubResource("Detail148")
-
-[node name="DrawerFace" type="MeshInstance3D" parent="Rooms/Medical/Station"]
-position = Vector3(0, 0.73, 0.386)
-mesh = SubResource("Detail149")
-
-[node name="DrawerHandle" type="MeshInstance3D" parent="Rooms/Medical/Station"]
-position = Vector3(0, 0.73, 0.415)
-mesh = SubResource("Detail150")
 
 [node name="BoardFrame" type="MeshInstance3D" parent="Rooms/Medical/Station"]
 position = Vector3(0, 1.16, 0.015)
@@ -4408,14 +5029,6 @@ position = Vector3(-6.4, 0.04, 4.6667)
 position = Vector3(0, 0.95, 0)
 mesh = SubResource("Detail188")
 
-[node name="DrawerFace" type="MeshInstance3D" parent="Rooms/Quarters/Station"]
-position = Vector3(0, 0.73, 0.386)
-mesh = SubResource("Detail189")
-
-[node name="DrawerHandle" type="MeshInstance3D" parent="Rooms/Quarters/Station"]
-position = Vector3(0, 0.73, 0.415)
-mesh = SubResource("Detail190")
-
 [node name="BoardFrame" type="MeshInstance3D" parent="Rooms/Quarters/Station"]
 position = Vector3(0, 1.16, 0.015)
 mesh = SubResource("Detail191")
@@ -4547,14 +5160,6 @@ position = Vector3(6.4, 0.04, 4.6667)
 [node name="WorkSurface" type="MeshInstance3D" parent="Rooms/Operations/Station"]
 position = Vector3(0, 0.95, 0)
 mesh = SubResource("Detail218")
-
-[node name="DrawerFace" type="MeshInstance3D" parent="Rooms/Operations/Station"]
-position = Vector3(0, 0.73, 0.386)
-mesh = SubResource("Detail219")
-
-[node name="DrawerHandle" type="MeshInstance3D" parent="Rooms/Operations/Station"]
-position = Vector3(0, 0.73, 0.415)
-mesh = SubResource("Detail220")
 
 [node name="BoardFrame" type="MeshInstance3D" parent="Rooms/Operations/Station"]
 position = Vector3(0, 1.16, 0.015)
@@ -4721,3 +5326,956 @@ room_id = "dispatch"
 room_name = "Operations"
 task_light_path = NodePath("../../Rooms/Operations/TaskLight")
 luminaire_path = NodePath("../../Rooms/Operations/Luminaire")
+
+[node name="Realism" type="Node3D" parent="."]
+
+
+[node name="Drawer" type="Node3D" parent="Rooms/Storage/Station"]
+script = ExtResource("7_furniture")
+position = Vector3(0, 0.73, 0.38)
+furniture_name = "station drawer"
+travel = 0.30
+half_width = 0.52
+lower_y = -0.16
+upper_y = 0.16
+motion_axis = Vector3(0, 0, 1)
+
+[node name="Moving" type="AnimatableBody3D" parent="Rooms/Storage/Station/Drawer"]
+position = Vector3(0, 0, 0.045)
+collision_layer = 1
+collision_mask = 0
+sync_to_physics = false
+metadata/safehouse_control = "furniture"
+
+[node name="Collision" type="CollisionShape3D" parent="Rooms/Storage/Station/Drawer/Moving"]
+shape = SubResource("MovingShape1")
+
+[node name="Front" type="MeshInstance3D" parent="Rooms/Storage/Station/Drawer/Moving"]
+position = Vector3(0, 0, 0.01)
+mesh = SubResource("Real2")
+
+[node name="Pull" type="MeshInstance3D" parent="Rooms/Storage/Station/Drawer/Moving"]
+position = Vector3(0, 0, 0.055)
+mesh = SubResource("Real3")
+
+[node name="Tray" type="MeshInstance3D" parent="Rooms/Storage/Station/Drawer/Moving"]
+position = Vector3(0, -0.067, -0.17)
+mesh = SubResource("Real4")
+
+[node name="Side0" type="MeshInstance3D" parent="Rooms/Storage/Station/Drawer/Moving"]
+position = Vector3(-0.46, 0, -0.17)
+mesh = SubResource("Real5")
+
+[node name="Side2" type="MeshInstance3D" parent="Rooms/Storage/Station/Drawer/Moving"]
+position = Vector3(0.46, 0, -0.17)
+mesh = SubResource("Real6")
+
+[node name="StorageVentFrame" type="MeshInstance3D" parent="Realism"]
+position = Vector3(-1.95, 2.68, -3.0667)
+mesh = SubResource("Real7")
+
+[node name="StorageVentSlat0" type="MeshInstance3D" parent="Realism"]
+position = Vector3(-2.024, 2.55, -3.0667)
+mesh = SubResource("Real8")
+
+[node name="StorageVentSlat1" type="MeshInstance3D" parent="Realism"]
+position = Vector3(-2.024, 2.6, -3.0667)
+mesh = SubResource("Real9")
+
+[node name="StorageVentSlat2" type="MeshInstance3D" parent="Realism"]
+position = Vector3(-2.024, 2.65, -3.0667)
+mesh = SubResource("Real10")
+
+[node name="StorageVentSlat3" type="MeshInstance3D" parent="Realism"]
+position = Vector3(-2.024, 2.7, -3.0667)
+mesh = SubResource("Real11")
+
+[node name="StorageVentSlat4" type="MeshInstance3D" parent="Realism"]
+position = Vector3(-2.024, 2.75, -3.0667)
+mesh = SubResource("Real12")
+
+[node name="StorageVentSlat5" type="MeshInstance3D" parent="Realism"]
+position = Vector3(-2.024, 2.8, -3.0667)
+mesh = SubResource("Real13")
+
+[node name="StorageBaseboard" type="MeshInstance3D" parent="Realism"]
+position = Vector3(-8.83, 0.075, -4.6667)
+mesh = SubResource("Real14")
+
+[node name="StorageConduitJunction" type="MeshInstance3D" parent="Realism"]
+position = Vector3(-1.98, 2.72, -6.2167)
+mesh = SubResource("Real15")
+
+[node name="StorageThresholdWear" type="MeshInstance3D" parent="Realism"]
+position = Vector3(-1.8, 0.039, -4.6667)
+mesh = SubResource("Real16")
+
+[node name="Drawer" type="Node3D" parent="Rooms/Workshop/Station"]
+script = ExtResource("7_furniture")
+position = Vector3(0, 0.73, 0.38)
+furniture_name = "station drawer"
+travel = 0.30
+half_width = 0.52
+lower_y = -0.16
+upper_y = 0.16
+motion_axis = Vector3(0, 0, 1)
+
+[node name="Moving" type="AnimatableBody3D" parent="Rooms/Workshop/Station/Drawer"]
+position = Vector3(0, 0, 0.045)
+collision_layer = 1
+collision_mask = 0
+sync_to_physics = false
+metadata/safehouse_control = "furniture"
+
+[node name="Collision" type="CollisionShape3D" parent="Rooms/Workshop/Station/Drawer/Moving"]
+shape = SubResource("MovingShape17")
+
+[node name="Front" type="MeshInstance3D" parent="Rooms/Workshop/Station/Drawer/Moving"]
+position = Vector3(0, 0, 0.01)
+mesh = SubResource("Real18")
+
+[node name="Pull" type="MeshInstance3D" parent="Rooms/Workshop/Station/Drawer/Moving"]
+position = Vector3(0, 0, 0.055)
+mesh = SubResource("Real19")
+
+[node name="Tray" type="MeshInstance3D" parent="Rooms/Workshop/Station/Drawer/Moving"]
+position = Vector3(0, -0.067, -0.17)
+mesh = SubResource("Real20")
+
+[node name="Side0" type="MeshInstance3D" parent="Rooms/Workshop/Station/Drawer/Moving"]
+position = Vector3(-0.46, 0, -0.17)
+mesh = SubResource("Real21")
+
+[node name="Side2" type="MeshInstance3D" parent="Rooms/Workshop/Station/Drawer/Moving"]
+position = Vector3(0.46, 0, -0.17)
+mesh = SubResource("Real22")
+
+[node name="WorkshopVentFrame" type="MeshInstance3D" parent="Realism"]
+position = Vector3(1.95, 2.68, -3.0667)
+mesh = SubResource("Real23")
+
+[node name="WorkshopVentSlat0" type="MeshInstance3D" parent="Realism"]
+position = Vector3(2.024, 2.55, -3.0667)
+mesh = SubResource("Real24")
+
+[node name="WorkshopVentSlat1" type="MeshInstance3D" parent="Realism"]
+position = Vector3(2.024, 2.6, -3.0667)
+mesh = SubResource("Real25")
+
+[node name="WorkshopVentSlat2" type="MeshInstance3D" parent="Realism"]
+position = Vector3(2.024, 2.65, -3.0667)
+mesh = SubResource("Real26")
+
+[node name="WorkshopVentSlat3" type="MeshInstance3D" parent="Realism"]
+position = Vector3(2.024, 2.7, -3.0667)
+mesh = SubResource("Real27")
+
+[node name="WorkshopVentSlat4" type="MeshInstance3D" parent="Realism"]
+position = Vector3(2.024, 2.75, -3.0667)
+mesh = SubResource("Real28")
+
+[node name="WorkshopVentSlat5" type="MeshInstance3D" parent="Realism"]
+position = Vector3(2.024, 2.8, -3.0667)
+mesh = SubResource("Real29")
+
+[node name="WorkshopBaseboard" type="MeshInstance3D" parent="Realism"]
+position = Vector3(8.83, 0.075, -4.6667)
+mesh = SubResource("Real30")
+
+[node name="WorkshopConduitJunction" type="MeshInstance3D" parent="Realism"]
+position = Vector3(1.98, 2.72, -6.2167)
+mesh = SubResource("Real31")
+
+[node name="WorkshopThresholdWear" type="MeshInstance3D" parent="Realism"]
+position = Vector3(1.8, 0.039, -4.6667)
+mesh = SubResource("Real32")
+
+[node name="Drawer" type="Node3D" parent="Rooms/Trade/Station"]
+script = ExtResource("7_furniture")
+position = Vector3(0, 0.73, 0.38)
+furniture_name = "station drawer"
+travel = 0.30
+half_width = 0.52
+lower_y = -0.16
+upper_y = 0.16
+motion_axis = Vector3(0, 0, 1)
+
+[node name="Moving" type="AnimatableBody3D" parent="Rooms/Trade/Station/Drawer"]
+position = Vector3(0, 0, 0.045)
+collision_layer = 1
+collision_mask = 0
+sync_to_physics = false
+metadata/safehouse_control = "furniture"
+
+[node name="Collision" type="CollisionShape3D" parent="Rooms/Trade/Station/Drawer/Moving"]
+shape = SubResource("MovingShape33")
+
+[node name="Front" type="MeshInstance3D" parent="Rooms/Trade/Station/Drawer/Moving"]
+position = Vector3(0, 0, 0.01)
+mesh = SubResource("Real34")
+
+[node name="Pull" type="MeshInstance3D" parent="Rooms/Trade/Station/Drawer/Moving"]
+position = Vector3(0, 0, 0.055)
+mesh = SubResource("Real35")
+
+[node name="Tray" type="MeshInstance3D" parent="Rooms/Trade/Station/Drawer/Moving"]
+position = Vector3(0, -0.067, -0.17)
+mesh = SubResource("Real36")
+
+[node name="Side0" type="MeshInstance3D" parent="Rooms/Trade/Station/Drawer/Moving"]
+position = Vector3(-0.46, 0, -0.17)
+mesh = SubResource("Real37")
+
+[node name="Side2" type="MeshInstance3D" parent="Rooms/Trade/Station/Drawer/Moving"]
+position = Vector3(0.46, 0, -0.17)
+mesh = SubResource("Real38")
+
+[node name="TradeVentFrame" type="MeshInstance3D" parent="Realism"]
+position = Vector3(-1.95, 2.68, 1.6)
+mesh = SubResource("Real39")
+
+[node name="TradeVentSlat0" type="MeshInstance3D" parent="Realism"]
+position = Vector3(-2.024, 2.55, 1.6)
+mesh = SubResource("Real40")
+
+[node name="TradeVentSlat1" type="MeshInstance3D" parent="Realism"]
+position = Vector3(-2.024, 2.6, 1.6)
+mesh = SubResource("Real41")
+
+[node name="TradeVentSlat2" type="MeshInstance3D" parent="Realism"]
+position = Vector3(-2.024, 2.65, 1.6)
+mesh = SubResource("Real42")
+
+[node name="TradeVentSlat3" type="MeshInstance3D" parent="Realism"]
+position = Vector3(-2.024, 2.7, 1.6)
+mesh = SubResource("Real43")
+
+[node name="TradeVentSlat4" type="MeshInstance3D" parent="Realism"]
+position = Vector3(-2.024, 2.75, 1.6)
+mesh = SubResource("Real44")
+
+[node name="TradeVentSlat5" type="MeshInstance3D" parent="Realism"]
+position = Vector3(-2.024, 2.8, 1.6)
+mesh = SubResource("Real45")
+
+[node name="TradeBaseboard" type="MeshInstance3D" parent="Realism"]
+position = Vector3(-8.83, 0.075, 0)
+mesh = SubResource("Real46")
+
+[node name="TradeConduitJunction" type="MeshInstance3D" parent="Realism"]
+position = Vector3(-1.98, 2.72, -1.55)
+mesh = SubResource("Real47")
+
+[node name="TradeThresholdWear" type="MeshInstance3D" parent="Realism"]
+position = Vector3(-1.8, 0.039, 0)
+mesh = SubResource("Real48")
+
+[node name="Drawer" type="Node3D" parent="Rooms/Medical/Station"]
+script = ExtResource("7_furniture")
+position = Vector3(0, 0.73, 0.38)
+furniture_name = "station drawer"
+travel = 0.30
+half_width = 0.52
+lower_y = -0.16
+upper_y = 0.16
+motion_axis = Vector3(0, 0, 1)
+
+[node name="Moving" type="AnimatableBody3D" parent="Rooms/Medical/Station/Drawer"]
+position = Vector3(0, 0, 0.045)
+collision_layer = 1
+collision_mask = 0
+sync_to_physics = false
+metadata/safehouse_control = "furniture"
+
+[node name="Collision" type="CollisionShape3D" parent="Rooms/Medical/Station/Drawer/Moving"]
+shape = SubResource("MovingShape49")
+
+[node name="Front" type="MeshInstance3D" parent="Rooms/Medical/Station/Drawer/Moving"]
+position = Vector3(0, 0, 0.01)
+mesh = SubResource("Real50")
+
+[node name="Pull" type="MeshInstance3D" parent="Rooms/Medical/Station/Drawer/Moving"]
+position = Vector3(0, 0, 0.055)
+mesh = SubResource("Real51")
+
+[node name="Tray" type="MeshInstance3D" parent="Rooms/Medical/Station/Drawer/Moving"]
+position = Vector3(0, -0.067, -0.17)
+mesh = SubResource("Real52")
+
+[node name="Side0" type="MeshInstance3D" parent="Rooms/Medical/Station/Drawer/Moving"]
+position = Vector3(-0.46, 0, -0.17)
+mesh = SubResource("Real53")
+
+[node name="Side2" type="MeshInstance3D" parent="Rooms/Medical/Station/Drawer/Moving"]
+position = Vector3(0.46, 0, -0.17)
+mesh = SubResource("Real54")
+
+[node name="MedicalVentFrame" type="MeshInstance3D" parent="Realism"]
+position = Vector3(1.95, 2.68, 1.6)
+mesh = SubResource("Real55")
+
+[node name="MedicalVentSlat0" type="MeshInstance3D" parent="Realism"]
+position = Vector3(2.024, 2.55, 1.6)
+mesh = SubResource("Real56")
+
+[node name="MedicalVentSlat1" type="MeshInstance3D" parent="Realism"]
+position = Vector3(2.024, 2.6, 1.6)
+mesh = SubResource("Real57")
+
+[node name="MedicalVentSlat2" type="MeshInstance3D" parent="Realism"]
+position = Vector3(2.024, 2.65, 1.6)
+mesh = SubResource("Real58")
+
+[node name="MedicalVentSlat3" type="MeshInstance3D" parent="Realism"]
+position = Vector3(2.024, 2.7, 1.6)
+mesh = SubResource("Real59")
+
+[node name="MedicalVentSlat4" type="MeshInstance3D" parent="Realism"]
+position = Vector3(2.024, 2.75, 1.6)
+mesh = SubResource("Real60")
+
+[node name="MedicalVentSlat5" type="MeshInstance3D" parent="Realism"]
+position = Vector3(2.024, 2.8, 1.6)
+mesh = SubResource("Real61")
+
+[node name="MedicalBaseboard" type="MeshInstance3D" parent="Realism"]
+position = Vector3(8.83, 0.075, 0)
+mesh = SubResource("Real62")
+
+[node name="MedicalConduitJunction" type="MeshInstance3D" parent="Realism"]
+position = Vector3(1.98, 2.72, -1.55)
+mesh = SubResource("Real63")
+
+[node name="MedicalThresholdWear" type="MeshInstance3D" parent="Realism"]
+position = Vector3(1.8, 0.039, 0)
+mesh = SubResource("Real64")
+
+[node name="Drawer" type="Node3D" parent="Rooms/Quarters/Station"]
+script = ExtResource("7_furniture")
+position = Vector3(0, 0.73, 0.38)
+furniture_name = "station drawer"
+travel = 0.30
+half_width = 0.52
+lower_y = -0.16
+upper_y = 0.16
+motion_axis = Vector3(0, 0, 1)
+
+[node name="Moving" type="AnimatableBody3D" parent="Rooms/Quarters/Station/Drawer"]
+position = Vector3(0, 0, 0.045)
+collision_layer = 1
+collision_mask = 0
+sync_to_physics = false
+metadata/safehouse_control = "furniture"
+
+[node name="Collision" type="CollisionShape3D" parent="Rooms/Quarters/Station/Drawer/Moving"]
+shape = SubResource("MovingShape65")
+
+[node name="Front" type="MeshInstance3D" parent="Rooms/Quarters/Station/Drawer/Moving"]
+position = Vector3(0, 0, 0.01)
+mesh = SubResource("Real66")
+
+[node name="Pull" type="MeshInstance3D" parent="Rooms/Quarters/Station/Drawer/Moving"]
+position = Vector3(0, 0, 0.055)
+mesh = SubResource("Real67")
+
+[node name="Tray" type="MeshInstance3D" parent="Rooms/Quarters/Station/Drawer/Moving"]
+position = Vector3(0, -0.067, -0.17)
+mesh = SubResource("Real68")
+
+[node name="Side0" type="MeshInstance3D" parent="Rooms/Quarters/Station/Drawer/Moving"]
+position = Vector3(-0.46, 0, -0.17)
+mesh = SubResource("Real69")
+
+[node name="Side2" type="MeshInstance3D" parent="Rooms/Quarters/Station/Drawer/Moving"]
+position = Vector3(0.46, 0, -0.17)
+mesh = SubResource("Real70")
+
+[node name="QuartersVentFrame" type="MeshInstance3D" parent="Realism"]
+position = Vector3(-1.95, 2.68, 6.2667)
+mesh = SubResource("Real71")
+
+[node name="QuartersVentSlat0" type="MeshInstance3D" parent="Realism"]
+position = Vector3(-2.024, 2.55, 6.2667)
+mesh = SubResource("Real72")
+
+[node name="QuartersVentSlat1" type="MeshInstance3D" parent="Realism"]
+position = Vector3(-2.024, 2.6, 6.2667)
+mesh = SubResource("Real73")
+
+[node name="QuartersVentSlat2" type="MeshInstance3D" parent="Realism"]
+position = Vector3(-2.024, 2.65, 6.2667)
+mesh = SubResource("Real74")
+
+[node name="QuartersVentSlat3" type="MeshInstance3D" parent="Realism"]
+position = Vector3(-2.024, 2.7, 6.2667)
+mesh = SubResource("Real75")
+
+[node name="QuartersVentSlat4" type="MeshInstance3D" parent="Realism"]
+position = Vector3(-2.024, 2.75, 6.2667)
+mesh = SubResource("Real76")
+
+[node name="QuartersVentSlat5" type="MeshInstance3D" parent="Realism"]
+position = Vector3(-2.024, 2.8, 6.2667)
+mesh = SubResource("Real77")
+
+[node name="QuartersBaseboard" type="MeshInstance3D" parent="Realism"]
+position = Vector3(-8.83, 0.075, 4.6667)
+mesh = SubResource("Real78")
+
+[node name="QuartersConduitJunction" type="MeshInstance3D" parent="Realism"]
+position = Vector3(-1.98, 2.72, 3.1167)
+mesh = SubResource("Real79")
+
+[node name="QuartersThresholdWear" type="MeshInstance3D" parent="Realism"]
+position = Vector3(-1.8, 0.039, 4.6667)
+mesh = SubResource("Real80")
+
+[node name="Drawer" type="Node3D" parent="Rooms/Operations/Station"]
+script = ExtResource("7_furniture")
+position = Vector3(0, 0.73, 0.38)
+furniture_name = "station drawer"
+travel = 0.30
+half_width = 0.52
+lower_y = -0.16
+upper_y = 0.16
+motion_axis = Vector3(0, 0, 1)
+
+[node name="Moving" type="AnimatableBody3D" parent="Rooms/Operations/Station/Drawer"]
+position = Vector3(0, 0, 0.045)
+collision_layer = 1
+collision_mask = 0
+sync_to_physics = false
+metadata/safehouse_control = "furniture"
+
+[node name="Collision" type="CollisionShape3D" parent="Rooms/Operations/Station/Drawer/Moving"]
+shape = SubResource("MovingShape81")
+
+[node name="Front" type="MeshInstance3D" parent="Rooms/Operations/Station/Drawer/Moving"]
+position = Vector3(0, 0, 0.01)
+mesh = SubResource("Real82")
+
+[node name="Pull" type="MeshInstance3D" parent="Rooms/Operations/Station/Drawer/Moving"]
+position = Vector3(0, 0, 0.055)
+mesh = SubResource("Real83")
+
+[node name="Tray" type="MeshInstance3D" parent="Rooms/Operations/Station/Drawer/Moving"]
+position = Vector3(0, -0.067, -0.17)
+mesh = SubResource("Real84")
+
+[node name="Side0" type="MeshInstance3D" parent="Rooms/Operations/Station/Drawer/Moving"]
+position = Vector3(-0.46, 0, -0.17)
+mesh = SubResource("Real85")
+
+[node name="Side2" type="MeshInstance3D" parent="Rooms/Operations/Station/Drawer/Moving"]
+position = Vector3(0.46, 0, -0.17)
+mesh = SubResource("Real86")
+
+[node name="OperationsVentFrame" type="MeshInstance3D" parent="Realism"]
+position = Vector3(1.95, 2.68, 6.2667)
+mesh = SubResource("Real87")
+
+[node name="OperationsVentSlat0" type="MeshInstance3D" parent="Realism"]
+position = Vector3(2.024, 2.55, 6.2667)
+mesh = SubResource("Real88")
+
+[node name="OperationsVentSlat1" type="MeshInstance3D" parent="Realism"]
+position = Vector3(2.024, 2.6, 6.2667)
+mesh = SubResource("Real89")
+
+[node name="OperationsVentSlat2" type="MeshInstance3D" parent="Realism"]
+position = Vector3(2.024, 2.65, 6.2667)
+mesh = SubResource("Real90")
+
+[node name="OperationsVentSlat3" type="MeshInstance3D" parent="Realism"]
+position = Vector3(2.024, 2.7, 6.2667)
+mesh = SubResource("Real91")
+
+[node name="OperationsVentSlat4" type="MeshInstance3D" parent="Realism"]
+position = Vector3(2.024, 2.75, 6.2667)
+mesh = SubResource("Real92")
+
+[node name="OperationsVentSlat5" type="MeshInstance3D" parent="Realism"]
+position = Vector3(2.024, 2.8, 6.2667)
+mesh = SubResource("Real93")
+
+[node name="OperationsBaseboard" type="MeshInstance3D" parent="Realism"]
+position = Vector3(8.83, 0.075, 4.6667)
+mesh = SubResource("Real94")
+
+[node name="OperationsConduitJunction" type="MeshInstance3D" parent="Realism"]
+position = Vector3(1.98, 2.72, 3.1167)
+mesh = SubResource("Real95")
+
+[node name="OperationsThresholdWear" type="MeshInstance3D" parent="Realism"]
+position = Vector3(1.8, 0.039, 4.6667)
+mesh = SubResource("Real96")
+
+[node name="Locker" type="Node3D" parent="Rooms/Quarters/Detail"]
+script = ExtResource("7_furniture")
+position = Vector3(-8.48, 0, 3.55)
+rotation = Vector3(0, 1.5708, 0)
+furniture_name = "storage locker"
+travel = 0.423
+half_width = 0.45
+motion_axis = Vector3(1, 0, 0)
+upper_y = 1.82
+
+[node name="Back" type="StaticBody3D" parent="Rooms/Quarters/Detail/Locker"]
+position = Vector3(0, 0.91, -0.22)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/Quarters/Detail/Locker/Back"]
+mesh = SubResource("Real97")
+
+[node name="Collision" type="CollisionShape3D" parent="Rooms/Quarters/Detail/Locker/Back"]
+shape = SubResource("ShapeReal97")
+
+[node name="Side0" type="StaticBody3D" parent="Rooms/Quarters/Detail/Locker"]
+position = Vector3(-0.415, 0.91, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/Quarters/Detail/Locker/Side0"]
+mesh = SubResource("Real98")
+
+[node name="Collision" type="CollisionShape3D" parent="Rooms/Quarters/Detail/Locker/Side0"]
+shape = SubResource("ShapeReal98")
+
+[node name="Side2" type="StaticBody3D" parent="Rooms/Quarters/Detail/Locker"]
+position = Vector3(0.415, 0.91, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/Quarters/Detail/Locker/Side2"]
+mesh = SubResource("Real99")
+
+[node name="Collision" type="CollisionShape3D" parent="Rooms/Quarters/Detail/Locker/Side2"]
+shape = SubResource("ShapeReal99")
+
+[node name="Shelf0" type="StaticBody3D" parent="Rooms/Quarters/Detail/Locker"]
+position = Vector3(0, 0.06, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/Quarters/Detail/Locker/Shelf0"]
+mesh = SubResource("Real100")
+
+[node name="Collision" type="CollisionShape3D" parent="Rooms/Quarters/Detail/Locker/Shelf0"]
+shape = SubResource("ShapeReal100")
+
+[node name="Shelf1" type="StaticBody3D" parent="Rooms/Quarters/Detail/Locker"]
+position = Vector3(0, 0.91, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/Quarters/Detail/Locker/Shelf1"]
+mesh = SubResource("Real101")
+
+[node name="Collision" type="CollisionShape3D" parent="Rooms/Quarters/Detail/Locker/Shelf1"]
+shape = SubResource("ShapeReal101")
+
+[node name="Shelf2" type="StaticBody3D" parent="Rooms/Quarters/Detail/Locker"]
+position = Vector3(0, 1.78, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/Quarters/Detail/Locker/Shelf2"]
+mesh = SubResource("Real102")
+
+[node name="Collision" type="CollisionShape3D" parent="Rooms/Quarters/Detail/Locker/Shelf2"]
+shape = SubResource("ShapeReal102")
+
+[node name="FixedFront" type="StaticBody3D" parent="Rooms/Quarters/Detail/Locker"]
+position = Vector3(0.216, 0.91, 0.21)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/Quarters/Detail/Locker/FixedFront"]
+mesh = SubResource("Real103")
+
+[node name="Collision" type="CollisionShape3D" parent="Rooms/Quarters/Detail/Locker/FixedFront"]
+shape = SubResource("ShapeReal103")
+
+[node name="Moving" type="AnimatableBody3D" parent="Rooms/Quarters/Detail/Locker"]
+position = Vector3(-0.216, 0.91, 0.275)
+collision_layer = 1
+collision_mask = 0
+sync_to_physics = false
+metadata/safehouse_control = "furniture"
+
+[node name="Collision" type="CollisionShape3D" parent="Rooms/Quarters/Detail/Locker/Moving"]
+shape = SubResource("MovingShape104")
+
+[node name="Panel" type="MeshInstance3D" parent="Rooms/Quarters/Detail/Locker/Moving"]
+position = Vector3(0, 0, 0)
+mesh = SubResource("Real105")
+
+[node name="Pull" type="MeshInstance3D" parent="Rooms/Quarters/Detail/Locker/Moving"]
+position = Vector3(0.117, 0, 0.05)
+mesh = SubResource("Real106")
+
+[node name="InventoryNotice" type="Label3D" parent="Rooms/Quarters/Detail/Locker"]
+position = Vector3(0, 1.93, 0.22)
+rotation = Vector3(0, 0, 0)
+text = "DISPLAY ONLY"
+font_size = 36
+pixel_size = 0.0015
+outline_size = 2
+modulate = Color(0.82, 0.82, 0.72, 1)
+
+[node name="MedicalCabinet" type="Node3D" parent="Rooms/Medical/Detail"]
+script = ExtResource("7_furniture")
+position = Vector3(8.48, 0, -1)
+rotation = Vector3(0, -1.5708, 0)
+furniture_name = "medical cabinet"
+travel = 0.32899999999999996
+half_width = 0.35
+motion_axis = Vector3(1, 0, 0)
+upper_y = 1.3
+
+[node name="Back" type="StaticBody3D" parent="Rooms/Medical/Detail/MedicalCabinet"]
+position = Vector3(0, 0.65, -0.22)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/Medical/Detail/MedicalCabinet/Back"]
+mesh = SubResource("Real107")
+
+[node name="Collision" type="CollisionShape3D" parent="Rooms/Medical/Detail/MedicalCabinet/Back"]
+shape = SubResource("ShapeReal107")
+
+[node name="Side0" type="StaticBody3D" parent="Rooms/Medical/Detail/MedicalCabinet"]
+position = Vector3(-0.315, 0.65, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/Medical/Detail/MedicalCabinet/Side0"]
+mesh = SubResource("Real108")
+
+[node name="Collision" type="CollisionShape3D" parent="Rooms/Medical/Detail/MedicalCabinet/Side0"]
+shape = SubResource("ShapeReal108")
+
+[node name="Side2" type="StaticBody3D" parent="Rooms/Medical/Detail/MedicalCabinet"]
+position = Vector3(0.315, 0.65, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/Medical/Detail/MedicalCabinet/Side2"]
+mesh = SubResource("Real109")
+
+[node name="Collision" type="CollisionShape3D" parent="Rooms/Medical/Detail/MedicalCabinet/Side2"]
+shape = SubResource("ShapeReal109")
+
+[node name="Shelf0" type="StaticBody3D" parent="Rooms/Medical/Detail/MedicalCabinet"]
+position = Vector3(0, 0.06, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/Medical/Detail/MedicalCabinet/Shelf0"]
+mesh = SubResource("Real110")
+
+[node name="Collision" type="CollisionShape3D" parent="Rooms/Medical/Detail/MedicalCabinet/Shelf0"]
+shape = SubResource("ShapeReal110")
+
+[node name="Shelf1" type="StaticBody3D" parent="Rooms/Medical/Detail/MedicalCabinet"]
+position = Vector3(0, 0.65, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/Medical/Detail/MedicalCabinet/Shelf1"]
+mesh = SubResource("Real111")
+
+[node name="Collision" type="CollisionShape3D" parent="Rooms/Medical/Detail/MedicalCabinet/Shelf1"]
+shape = SubResource("ShapeReal111")
+
+[node name="Shelf2" type="StaticBody3D" parent="Rooms/Medical/Detail/MedicalCabinet"]
+position = Vector3(0, 1.26, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/Medical/Detail/MedicalCabinet/Shelf2"]
+mesh = SubResource("Real112")
+
+[node name="Collision" type="CollisionShape3D" parent="Rooms/Medical/Detail/MedicalCabinet/Shelf2"]
+shape = SubResource("ShapeReal112")
+
+[node name="FixedFront" type="StaticBody3D" parent="Rooms/Medical/Detail/MedicalCabinet"]
+position = Vector3(0.168, 0.65, 0.21)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/Medical/Detail/MedicalCabinet/FixedFront"]
+mesh = SubResource("Real113")
+
+[node name="Collision" type="CollisionShape3D" parent="Rooms/Medical/Detail/MedicalCabinet/FixedFront"]
+shape = SubResource("ShapeReal113")
+
+[node name="Moving" type="AnimatableBody3D" parent="Rooms/Medical/Detail/MedicalCabinet"]
+position = Vector3(-0.168, 0.65, 0.275)
+collision_layer = 1
+collision_mask = 0
+sync_to_physics = false
+metadata/safehouse_control = "furniture"
+
+[node name="Collision" type="CollisionShape3D" parent="Rooms/Medical/Detail/MedicalCabinet/Moving"]
+shape = SubResource("MovingShape114")
+
+[node name="Panel" type="MeshInstance3D" parent="Rooms/Medical/Detail/MedicalCabinet/Moving"]
+position = Vector3(0, 0, 0)
+mesh = SubResource("Real115")
+
+[node name="Pull" type="MeshInstance3D" parent="Rooms/Medical/Detail/MedicalCabinet/Moving"]
+position = Vector3(0.091, 0, 0.05)
+mesh = SubResource("Real116")
+
+[node name="InventoryNotice" type="Label3D" parent="Rooms/Medical/Detail/MedicalCabinet"]
+position = Vector3(0, 1.41, 0.22)
+rotation = Vector3(0, 0, 0)
+text = "DISPLAY ONLY"
+font_size = 36
+pixel_size = 0.0015
+outline_size = 2
+modulate = Color(0.82, 0.82, 0.72, 1)
+
+[node name="ExchangeChair" type="Node3D" parent="Rooms/Trade/Detail"]
+position = Vector3(-5.1, 0, -2.02)
+
+[node name="Seat" type="StaticBody3D" parent="Rooms/Trade/Detail/ExchangeChair"]
+position = Vector3(0, 0.46, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/Trade/Detail/ExchangeChair/Seat"]
+mesh = SubResource("Real117")
+
+[node name="Collision" type="CollisionShape3D" parent="Rooms/Trade/Detail/ExchangeChair/Seat"]
+shape = SubResource("ShapeReal117")
+
+[node name="Leg0_0" type="StaticBody3D" parent="Rooms/Trade/Detail/ExchangeChair"]
+position = Vector3(-0.18, 0.22, -0.17)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/Trade/Detail/ExchangeChair/Leg0_0"]
+mesh = SubResource("Real118")
+
+[node name="Collision" type="CollisionShape3D" parent="Rooms/Trade/Detail/ExchangeChair/Leg0_0"]
+shape = SubResource("ShapeReal118")
+
+[node name="Leg0_2" type="StaticBody3D" parent="Rooms/Trade/Detail/ExchangeChair"]
+position = Vector3(-0.18, 0.22, 0.17)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/Trade/Detail/ExchangeChair/Leg0_2"]
+mesh = SubResource("Real119")
+
+[node name="Collision" type="CollisionShape3D" parent="Rooms/Trade/Detail/ExchangeChair/Leg0_2"]
+shape = SubResource("ShapeReal119")
+
+[node name="Leg2_0" type="StaticBody3D" parent="Rooms/Trade/Detail/ExchangeChair"]
+position = Vector3(0.18, 0.22, -0.17)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/Trade/Detail/ExchangeChair/Leg2_0"]
+mesh = SubResource("Real120")
+
+[node name="Collision" type="CollisionShape3D" parent="Rooms/Trade/Detail/ExchangeChair/Leg2_0"]
+shape = SubResource("ShapeReal120")
+
+[node name="Leg2_2" type="StaticBody3D" parent="Rooms/Trade/Detail/ExchangeChair"]
+position = Vector3(0.18, 0.22, 0.17)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/Trade/Detail/ExchangeChair/Leg2_2"]
+mesh = SubResource("Real121")
+
+[node name="Collision" type="CollisionShape3D" parent="Rooms/Trade/Detail/ExchangeChair/Leg2_2"]
+shape = SubResource("ShapeReal121")
+
+[node name="Back" type="StaticBody3D" parent="Rooms/Trade/Detail/ExchangeChair"]
+position = Vector3(0, 0.76, 0.2)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/Trade/Detail/ExchangeChair/Back"]
+mesh = SubResource("Real122")
+
+[node name="Collision" type="CollisionShape3D" parent="Rooms/Trade/Detail/ExchangeChair/Back"]
+shape = SubResource("ShapeReal122")
+
+[node name="DispatchChair" type="Node3D" parent="Rooms/Operations/Detail"]
+position = Vector3(5, 0, 2.75)
+
+[node name="Seat" type="StaticBody3D" parent="Rooms/Operations/Detail/DispatchChair"]
+position = Vector3(0, 0.46, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/Operations/Detail/DispatchChair/Seat"]
+mesh = SubResource("Real123")
+
+[node name="Collision" type="CollisionShape3D" parent="Rooms/Operations/Detail/DispatchChair/Seat"]
+shape = SubResource("ShapeReal123")
+
+[node name="Leg0_0" type="StaticBody3D" parent="Rooms/Operations/Detail/DispatchChair"]
+position = Vector3(-0.18, 0.22, -0.17)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/Operations/Detail/DispatchChair/Leg0_0"]
+mesh = SubResource("Real124")
+
+[node name="Collision" type="CollisionShape3D" parent="Rooms/Operations/Detail/DispatchChair/Leg0_0"]
+shape = SubResource("ShapeReal124")
+
+[node name="Leg0_2" type="StaticBody3D" parent="Rooms/Operations/Detail/DispatchChair"]
+position = Vector3(-0.18, 0.22, 0.17)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/Operations/Detail/DispatchChair/Leg0_2"]
+mesh = SubResource("Real125")
+
+[node name="Collision" type="CollisionShape3D" parent="Rooms/Operations/Detail/DispatchChair/Leg0_2"]
+shape = SubResource("ShapeReal125")
+
+[node name="Leg2_0" type="StaticBody3D" parent="Rooms/Operations/Detail/DispatchChair"]
+position = Vector3(0.18, 0.22, -0.17)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/Operations/Detail/DispatchChair/Leg2_0"]
+mesh = SubResource("Real126")
+
+[node name="Collision" type="CollisionShape3D" parent="Rooms/Operations/Detail/DispatchChair/Leg2_0"]
+shape = SubResource("ShapeReal126")
+
+[node name="Leg2_2" type="StaticBody3D" parent="Rooms/Operations/Detail/DispatchChair"]
+position = Vector3(0.18, 0.22, 0.17)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/Operations/Detail/DispatchChair/Leg2_2"]
+mesh = SubResource("Real127")
+
+[node name="Collision" type="CollisionShape3D" parent="Rooms/Operations/Detail/DispatchChair/Leg2_2"]
+shape = SubResource("ShapeReal127")
+
+[node name="Back" type="StaticBody3D" parent="Rooms/Operations/Detail/DispatchChair"]
+position = Vector3(0, 0.76, 0.2)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/Operations/Detail/DispatchChair/Back"]
+mesh = SubResource("Real128")
+
+[node name="Collision" type="CollisionShape3D" parent="Rooms/Operations/Detail/DispatchChair/Back"]
+shape = SubResource("ShapeReal128")
+
+[node name="ElectricalPanel" type="MeshInstance3D" parent="Realism"]
+position = Vector3(-0.98, 1.42, -6.8)
+mesh = SubResource("Real129")
+
+[node name="PanelInset" type="MeshInstance3D" parent="Realism"]
+position = Vector3(-0.98, 1.42, -6.725)
+mesh = SubResource("Real130")
+
+[node name="Breaker0" type="MeshInstance3D" parent="Realism"]
+position = Vector3(-1.2, 1.58, -6.69)
+mesh = SubResource("Real131")
+
+[node name="Breaker1" type="MeshInstance3D" parent="Realism"]
+position = Vector3(-0.98, 1.58, -6.69)
+mesh = SubResource("Real132")
+
+[node name="Breaker2" type="MeshInstance3D" parent="Realism"]
+position = Vector3(-0.76, 1.58, -6.69)
+mesh = SubResource("Real133")
+
+[node name="Breaker3" type="MeshInstance3D" parent="Realism"]
+position = Vector3(-1.2, 1.31, -6.69)
+mesh = SubResource("Real134")
+
+[node name="Breaker4" type="MeshInstance3D" parent="Realism"]
+position = Vector3(-0.98, 1.31, -6.69)
+mesh = SubResource("Real135")
+
+[node name="Breaker5" type="MeshInstance3D" parent="Realism"]
+position = Vector3(-0.76, 1.31, -6.69)
+mesh = SubResource("Real136")
+
+[node name="ElectricalLabel" type="Label3D" parent="Realism"]
+position = Vector3(-0.98, 1.93, -6.7)
+rotation = Vector3(0, 0, 0)
+text = "UTILITY / DISTRIBUTION"
+font_size = 36
+pixel_size = 0.0018
+outline_size = 2
+modulate = Color(0.82, 0.82, 0.72, 1)
+
+[node name="PanelConduit" type="MeshInstance3D" parent="Realism"]
+position = Vector3(-0.98, 2.48, -6.81)
+mesh = SubResource("Real137")
+
+[node name="ExhaustHousing" type="MeshInstance3D" parent="Realism"]
+position = Vector3(0.94, 2.55, -6.8)
+mesh = SubResource("Real138")
+
+[node name="ExhaustSlat0" type="MeshInstance3D" parent="Realism"]
+position = Vector3(0.94, 2.32, -6.7)
+mesh = SubResource("Real139")
+
+[node name="ExhaustSlat1" type="MeshInstance3D" parent="Realism"]
+position = Vector3(0.94, 2.393, -6.7)
+mesh = SubResource("Real140")
+
+[node name="ExhaustSlat2" type="MeshInstance3D" parent="Realism"]
+position = Vector3(0.94, 2.466, -6.7)
+mesh = SubResource("Real141")
+
+[node name="ExhaustSlat3" type="MeshInstance3D" parent="Realism"]
+position = Vector3(0.94, 2.539, -6.7)
+mesh = SubResource("Real142")
+
+[node name="ExhaustSlat4" type="MeshInstance3D" parent="Realism"]
+position = Vector3(0.94, 2.612, -6.7)
+mesh = SubResource("Real143")
+
+[node name="ExhaustSlat5" type="MeshInstance3D" parent="Realism"]
+position = Vector3(0.94, 2.685, -6.7)
+mesh = SubResource("Real144")
+
+[node name="ExhaustSlat6" type="MeshInstance3D" parent="Realism"]
+position = Vector3(0.94, 2.758, -6.7)
+mesh = SubResource("Real145")
+
+[node name="ExhaustLabel" type="Label3D" parent="Realism"]
+position = Vector3(0.94, 2.13, -6.7)
+rotation = Vector3(0, 0, 0)
+text = "VENT / KEEP CLEAR"
+font_size = 36
+pixel_size = 0.0018
+outline_size = 2
+modulate = Color(0.82, 0.82, 0.72, 1)
+
+[node name="QuietNotice" type="Label3D" parent="Realism"]
+position = Vector3(0, 1.62, 6.84)
+rotation = Vector3(0, 3.1416, 0)
+text = "KEEP THE CORRIDOR CLEAR"
+font_size = 36
+pixel_size = 0.0023
+outline_size = 2
+modulate = Color(0.82, 0.82, 0.72, 1)
+
+[node name="StorageLog" type="Label3D" parent="Rooms/Storage/Detail"]
+position = Vector3(-8.14, 1.72, -5.72)
+rotation = Vector3(0, 1.5708, 0)
+text = "CHECK STOCK BEFORE DEPARTURE"
+font_size = 36
+pixel_size = 0.0014
+outline_size = 2
+modulate = Color(0.82, 0.82, 0.72, 1)

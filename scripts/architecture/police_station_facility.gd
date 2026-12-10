@@ -23,6 +23,8 @@ const TITLES := {
 }
 var tier := 0
 var repaired := false
+var permanently_repaired := false
+var supplied := true
 var targets: Dictionary = {}
 var signs: Dictionary = {}
 var installations: Array[Node3D] = []
@@ -149,6 +151,7 @@ func _box(parent: Node3D,node_name: String,at: Vector3,dimensions: Vector3,mater
 
 func refresh(data: Dictionary) -> void:
     tier = recovery_tier(data)
+    permanently_repaired = bool(data.get("upgrades",{}).get("station_task_lamp",false))
     for i in range(installations.size()):
         installations[i].visible = tier>=i+1
     var stash: Dictionary = data.get("stash",{})
@@ -162,12 +165,16 @@ func refresh(data: Dictionary) -> void:
     _sync_maintenance()
 
 func _sync_maintenance() -> void:
-    task_lamp.visible = repaired
-    lamp_lens.material_override = lens_on if repaired else lens_dark
-    maintenance_sign.text = "TASK LAMP: SERVICED" if repaired else "TASK LAMP: INSPECTION DUE"
+    task_lamp.visible = supplied and (repaired or permanently_repaired)
+    lamp_lens.material_override = lens_on if task_lamp.visible else lens_dark
+    maintenance_sign.text = "TASK LAMP: RESTORED" if permanently_repaired else ("TASK LAMP: SERVICED" if repaired else "TASK LAMP: INSPECTION DUE")
+
+func set_supply(value: bool) -> void:
+    supplied = value
+    _sync_maintenance()
 
 func service_lamp() -> bool:
-    if tier<1 or repaired:
+    if tier<1 or repaired or permanently_repaired:
         return false
     repaired = true
     _sync_maintenance()

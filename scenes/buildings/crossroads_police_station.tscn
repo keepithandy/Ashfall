@@ -20,6 +20,7 @@
 [ext_resource type="Script" path="res://scripts/architecture/police_station_stock.gd" id="PS4_stock"]
 [ext_resource type="Script" path="res://scripts/architecture/police_station_ambience.gd" id="PS4_ambience"]
 [ext_resource type="Script" path="res://scripts/architecture/police_station_facility.gd" id="PS5_facility"]
+[ext_resource type="Script" path="res://scripts/architecture/police_station_infrastructure.gd" id="PS6_infrastructure"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_trim"]
 albedo_color = Color(0.54, 0.55, 0.48, 1)
@@ -7204,3 +7205,6 @@ shape = SubResource("PS4Shell12")
 
 [node name="FacilityServices" type="Node3D" parent="."]
 script = ExtResource("PS5_facility")
+
+[node name="Infrastructure" type="Node3D" parent="."]
+script = ExtResource("PS6_infrastructure")

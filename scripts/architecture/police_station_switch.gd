@@ -8,6 +8,7 @@ extends Node3D
 @onready var button: MeshInstance3D = $Body/Rocker
 @onready var indicator: MeshInstance3D = $Body/Indicator
 var enabled := true
+var supplied := true
 var lit: StandardMaterial3D
 var unlit: StandardMaterial3D
 var green: StandardMaterial3D
@@ -30,15 +31,21 @@ func _ready() -> void:
     _apply()
 
 func _apply() -> void:
-    lamp.visible = enabled
-    lens.material_override = lit if enabled else unlit
+    lamp.visible = enabled and supplied
+    lens.material_override = lit if lamp.visible else unlit
     button.rotation.x = -0.15 if enabled else 0.15
-    indicator.material_override = green if enabled else dark
+    indicator.material_override = green if enabled and supplied else dark
+
+func set_supply(value: bool) -> void:
+    if supplied==value:
+        return
+    supplied = value
+    _apply()
 
 func request_toggle() -> String:
     enabled = not enabled
     _apply()
-    return room_name+(" lights on." if enabled else " lights off.")
+    return room_name+(" lights on." if enabled else " lights off.") if supplied else room_name+" switch set. No power."
 
 func fixture_prompt() -> String:
     return "[E] Turn off "+room_name+" lights" if enabled else "[E] Turn on "+room_name+" lights"

@@ -10,7 +10,8 @@ var feedback_time := 0.0
 var prompt: Label
 var night_review := false
 var preview_tier := 0
-const REVIEW_VERSION := "PS V5 — Facility Progression"
+const REVIEW_VERSION := "PS V6 — Facility Infrastructure"
+const INFRASTRUCTURE = preload("res://scripts/architecture/police_station_infrastructure.gd")
 const FACILITY = preload("res://scripts/architecture/police_station_facility.gd")
 const CUES = preload("res://scripts/levels/crossroads_field_cues.gd")
 var cues: Node3D
@@ -52,6 +53,12 @@ func _physics_process(delta: float) -> void:
     if pending:
         pending = false
         if is_instance_valid(requested) and requested==focus and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
+            if focus.has_meta("police_utility"):
+                feedback = str($PoliceStation/Infrastructure.call("request",str(focus.get_meta("expedition_target"))))
+                cues.call("play_at","switch",focus.global_position,-25.0)
+                feedback_time = 1.8
+                requested = null
+                return
             if focus.has_meta("police_service"):
                 feedback = str(FACILITY.TITLES.get(str(focus.get_meta("expedition_target")),"Facility"))+" — live Crossroads only."
                 feedback_time = 1.8
@@ -70,16 +77,19 @@ func _physics_process(delta: float) -> void:
     if feedback_time>0.0:
         prompt.text = feedback
     elif is_instance_valid(focus):
-        prompt.text = "[E] Inspect "+str(FACILITY.TITLES.get(str(focus.get_meta("expedition_target")),"Facility")) if focus.has_meta("police_service") else str(focus.call("fixture_prompt"))
+        if focus.has_meta("police_utility"):
+            prompt.text = str($PoliceStation/Infrastructure.call("prompt_for",str(focus.get_meta("expedition_target"))))
+        else:
+            prompt.text = "[E] Inspect "+str(FACILITY.TITLES.get(str(focus.get_meta("expedition_target")),"Facility")) if focus.has_meta("police_service") else str(focus.call("fixture_prompt"))
     else:
-        prompt.text = "PS V5  |  "+FACILITY.tier_name(preview_tier)+" (DEMO)  |  E Interact / N Day-Night / P Progression"
+        prompt.text = "PS V6  |  "+FACILITY.tier_name(preview_tier)+" (DEMO)  |  E Interact / N Day-Night / P Progression"
 
 func _door_at_ray() -> Node3D:
     var start := camera.global_position
     var query := PhysicsRayQueryParameters3D.create(start,start-camera.global_basis.z*2.8,1,[player.get_rid()])
     var hit := get_world_3d().direct_space_state.intersect_ray(query)
     var body := hit.get("collider") as Node3D
-    if body!=null and body.has_meta("police_service"):
+    if body!=null and (body.has_meta("police_service") or body.has_meta("police_utility")):
         return body
     if body!=null and body.has_meta("police_fixture") and body.get_parent().has_method("fixture_prompt"):
         return body.get_parent() as Node3D
@@ -91,7 +101,9 @@ func set_preview_tier(level: int) -> void:
     if preview_tier>0:
         sample["stash"] = {"food_tin":preview_tier,"water":preview_tier,"bandage":preview_tier}
     # Synthetic display data exists only in the F6 review scene.
+    sample["upgrades"] = {"station_distribution":true} if preview_tier==1 else ({"station_distribution":true,"station_water":true,"station_task_lamp":true} if preview_tier==2 else {})
     $PoliceStation/FacilityServices.call("refresh",sample)
+    $PoliceStation/Infrastructure.call("refresh",sample)
     $PoliceStation/Interiors/RecordsEvidence/RecoveryStockDisplay.call("refresh",sample["stash"])
 
 func set_night_review(enabled: bool) -> void:

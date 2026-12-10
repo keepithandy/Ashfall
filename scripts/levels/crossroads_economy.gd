@@ -13,6 +13,34 @@ const UPGRADES := {
     "ration_kit":{"name":"Field ration kit","cost":180,"description":"10% slower energy and hydration drain."}
 }
 
+# Building-only installations use recovered components rather than credits.
+# They share the existing durable upgrades dictionary but never field tuning.
+const FACILITY_UPGRADES := {
+    "station_distribution":{"name":"Restore distribution","returns":1,"requires":"","parts":{"wire_coil":1,"fuse":1}},
+    "station_water":{"name":"Restore water pump","returns":1,"requires":"station_distribution","parts":{"spare_parts":1,"duct_tape":1}},
+    "station_task_lamp":{"name":"Permanent task lamp repair","returns":1,"requires":"station_distribution","parts":{"spare_bulb":1,"electrical_wire":1}}
+}
+
+static func facility_repair_error(data: Dictionary,id: String,selected: Dictionary={},protected: Dictionary={}) -> String:
+    if not FACILITY_UPGRADES.has(id):
+        return "Unknown facility installation."
+    if bool(data.get("active",true)):
+        return "Facility installation unavailable during an expedition."
+    var spec: Dictionary = FACILITY_UPGRADES[id]
+    var upgrades: Dictionary = data.get("upgrades",{})
+    if upgrades.has(id):
+        return "Installation already completed."
+    if int(data.get("completed",0))<int(spec["returns"]):
+        return "Complete a successful recovery first."
+    var dependency := str(spec["requires"])
+    if not dependency.is_empty() and not bool(upgrades.get(dependency,false)):
+        return "Restore the distribution system first."
+    var stash: Dictionary = data.get("stash",{})
+    for part in spec["parts"]:
+        if protected.has(part) or int(stash.get(part,0))-int(selected.get(part,0))<int(spec["parts"][part]):
+            return "Missing unselected, unlocked repair materials."
+    return ""
+
 # Potential safehouse sale proceeds, not a guaranteed extraction reward.
 static func salvage_value(items: Dictionary) -> int:
     var value := 0

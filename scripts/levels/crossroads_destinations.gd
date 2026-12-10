@@ -1,6 +1,7 @@
 @tool
 extends Node3D
 const CARDBOARD = preload("res://scripts/architecture/cardboard_box.gd")
+const CASH_REGISTER = preload("res://scenes/props/retail_cash_register.tscn")
 ## Permanent-purpose rural destinations and their original playable footprints.
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const GRAVEL = preload("res://scripts/terrain/crossroads_gravel.gd")
@@ -726,22 +727,11 @@ func _notice(root: Node3D,at: Vector3,title: String,lines: String,yaw: float=0.0
 
 func _dress_store(root: Node3D,half: Vector2) -> void:
     var top := Vector3(-3.58,1.063,0.52)
-    var till := Node3D.new()
+    var till := CASH_REGISTER.instantiate() as Node3D
     till.name = "MechanicalCashRegister"
     till.position = top+Vector3(0,0,0.57)
     till.rotation.y = PI*0.5
     root.add_child(till)
-    var casing := _mat(Color(0.38,0.43,0.37),0.61)
-    _box(till,"CashDrawer",Vector3(0,0.052,0),Vector3(0.38,0.104,0.36),steel)
-    _box(till,"DrawerFace",Vector3(0,0.052,0.186),Vector3(0.35,0.078,0.015),casing)
-    _box(till,"PullHandle",Vector3(0,0.052,0.201),Vector3(0.12,0.026,0.025),steel)
-    _box(till,"SlopingKeyDeck",Vector3(0,0.142,0.04),Vector3(0.35,0.10,0.26),casing,false,Vector3(-0.22,0,0))
-    for row in range(4):
-        for col in range(5):
-            _tube(till,"MechanicalKey",Vector3(-0.11+float(col)*0.055,0.198+float(row)*0.012,0.117-float(row)*0.048),Vector3(-0.11+float(col)*0.055,0.209+float(row)*0.012,0.117-float(row)*0.048),0.018,0.018,paper,12)
-    _box(till,"DisplayHousing",Vector3(0,0.252,-0.106),Vector3(0.35,0.11,0.11),casing)
-    _box(till,"DisplayGlass",Vector3(0,0.255,-0.047),Vector3(0.27,0.063,0.008),dark)
-    _small_label(till,"0.00",Vector3(0,0.255,-0.040),0.00055,Color(0.80,0.80,0.70))
     # Stock occupies the existing shelf boards, not floor or door space.
     for rack in range(3):
         var x := -3.12+float(rack)*3.12

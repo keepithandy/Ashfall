@@ -1776,8 +1776,12 @@ func _inspect_safehouse(level: Node3D,player: CharacterBody3D) -> void:
     require(hub!=null and hub.has_node("PoliceStation/Interiors/PublicLobby/ReceptionCounter") and hub.has_node("RampCollision"),"Police station physical fixtures missing")
     if hub==null:
         return
-    var station := hub.get_node("PoliceStation") as Node3D
-    var desk := station.get_node("Interiors/PublicLobby/ReceptionCounter") as StaticBody3D
+    var station := hub.get_node_or_null("PoliceStation") as Node3D
+    if station==null:
+        return
+    var desk := station.get_node_or_null("Interiors/PublicLobby/ReceptionCounter") as StaticBody3D
+    if desk==null:
+        return
     var outside := hub.to_global(Vector3(0,0,8.6))
     var inside := hub.to_global(Vector3(0,0,4.0))
     var reception := hub.to_global(Vector3(3.75,0,4.0))
@@ -1786,6 +1790,23 @@ func _inspect_safehouse(level: Node3D,player: CharacterBody3D) -> void:
     await _settle(24)
     if not await _walk_to(player,Vector2(outside.x,outside.z),"Safehouse outside approach",550):
         return
+    var door_approach := hub.to_global(Vector3(0,0,6.15))
+    if not await _walk_to(player,Vector2(door_approach.x,door_approach.z),"Police entrance",550):
+        return
+    var hinge := station.get_node("EntranceDetails/FrontWest") as Node3D
+    var leaf := hinge.get_node("Leaf") as Node3D
+    var original_credits := int(store.data["credits"])
+    _aim_player(player,leaf.global_position)
+    await _settle(2)
+    if await _request_expedition(controller,"police_door_frontwest"):
+        await _settle(60)
+        require(not bool(hinge.get("opened")),"Police entrance did not close through live dispatcher")
+        _aim_player(player,leaf.global_position)
+        await _settle(2)
+        if await _request_expedition(controller,"police_door_frontwest"):
+            await _settle(60)
+            require(bool(hinge.get("opened")),"Police entrance did not reopen through live dispatcher")
+    require(int(store.data["credits"])==original_credits,"Door use changed recovery credits")
     if not await _walk_to(player,Vector2(inside.x,inside.z),"Safehouse indoor approach",550):
         return
     require(player.is_on_floor() and bool(level.get_node("EnvironmentalAudio").get("inside")),"Safehouse ground or indoor audio missing")
@@ -1810,7 +1831,24 @@ func _inspect_safehouse(level: Node3D,player: CharacterBody3D) -> void:
         require(str(controller.get("open_view"))=="upgrades","Upgrade interface unavailable")
         await _capture("safehouse-upgrades")
         controller.call("_close")
-    require(await _walk_to(player,Vector2(inside.x,inside.z),"Police lobby return",550),"Lobby route blocked")
+    if not await _walk_to(player,Vector2(inside.x,inside.z),"Police lobby return",550):
+        return
+    var corridor := hub.to_global(Vector3(0,0,0.05))
+    var evidence_approach := hub.to_global(Vector3(-3.0,0,0.05))
+    if not await _walk_to(player,Vector2(corridor.x,corridor.z),"Police staff corridor",550):
+        return
+    if not await _walk_to(player,Vector2(evidence_approach.x,evidence_approach.z),"Police evidence room",550):
+        return
+    var evidence := station.get_node("Interiors/RecordsEvidence/EvidenceDesk") as Node3D
+    var snapshot: Dictionary = store.data.duplicate(true)
+    _aim_player(player,evidence.to_global(Vector3(0,0.45,-0.24)))
+    await _settle(2)
+    if await _request_expedition(controller,"safehouse_storage"):
+        require(str(controller.get("open_view"))=="stash","Evidence room did not open existing stash")
+        require(store.data==snapshot,"Opening evidence storage mutated recovery snapshot")
+        controller.call("_close")
+    require(await _walk_to(player,Vector2(corridor.x,corridor.z),"Return from evidence room",550),"Evidence room exit blocked")
+    require(await _walk_to(player,Vector2(inside.x,inside.z),"Return to lobby",550),"Lobby return blocked")
     require(await _walk_to(player,Vector2(outside.x,outside.z),"Safehouse exit",550),"Safehouse exit blocked")
     player.reset_arrival()
     _reset_test_look(player)

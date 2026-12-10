@@ -169,6 +169,7 @@ func _run() -> void:
     check(not reserve.begin_live(201,false,true),"Active reserve regenerated")
     _test_bulk_scavenging()
     _test_valuable_scavenging()
+    _test_inventory_organization()
     variant_a = null
     variant_b = null
     print("ASHFALL_EXPEDITION_LEDGER: ",checks-failures.size(),"/",checks," passed; stock=",units," mass_g=",grams," capacity_g=",STATE.CAPACITY_G)
@@ -255,3 +256,19 @@ func _test_valuable_scavenging() -> void:
     tie.pack = {"food_tin":12,"bandage":10}
     tie.remaining["store_counter"] = {"food_tin":1,"protein_bar":1}
     check(tie.valuable_plan("store_counter")=={"protein_bar":1},"Equal-value outcome did not prefer lighter load")
+
+func _test_inventory_organization() -> void:
+    var stock := {"food_tin":2,"camera":1,"bandage":3,STATE.OBJECTIVE:1}
+    var before := stock.duplicate(true)
+    check(STATE.ordered_items(stock,0)==[STATE.OBJECTIVE,"bandage","camera","food_tin"],"Alphabetical order incorrect")
+    check(STATE.ordered_items(stock,1)==[STATE.OBJECTIVE,"camera","bandage","food_tin"],"Sale order incorrect")
+    check(STATE.ordered_items(stock,2)==[STATE.OBJECTIVE,"bandage","food_tin","camera"],"Mass order incorrect")
+    check(STATE.ordered_items(stock,3)==[STATE.OBJECTIVE,"camera","bandage","food_tin"],"Rarity order incorrect")
+    check(stock==before,"Sorting mutated inventory")
+    var stash := {"food_tin":9,"water":1,"bandage":8,"camera":2}
+    var saved := stash.duplicate(true)
+    check(STATE.preset_loadout(stash,"light")=={"food_tin":1,"water":1,"bandage":1},"Light kit wrong")
+    check(STATE.preset_loadout(stash,"extended")=={"food_tin":2,"water":1,"bandage":2},"Partial extended kit wrong")
+    check(STATE.preset_loadout({"camera":4},"light").is_empty(),"Kit generated unowned supplies")
+    check(STATE.preset_loadout(stash,"unknown").is_empty(),"Unknown kit accepted")
+    check(stash==saved,"Kit preview changed stash")

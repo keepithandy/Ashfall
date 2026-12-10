@@ -17,6 +17,7 @@ var ledger := STATE.new()
 var profile := PROFILE_STORE.new()
 var condition := CONDITION.new()
 var selected_loadout: Dictionary = {}
+var inventory_sort := 0
 var recovery_commits := 0
 var options := OPTIONS.new()
 var cues: CUES
@@ -641,13 +642,23 @@ func _render_panel() -> void:
         heading.text = "Safehouse / Recovery exchange"
         description.text = "%d credits. Purchases go to your stash, not your active pack. Sale prices are below purchase prices." % int(profile.data["credits"])
         var stock: Dictionary = profile.data["stash"]
-        for id in ECONOMY.BUY:
+        _row("Order: "+STATE.INVENTORY_SORTS[inventory_sort],"Sort",_cycle_inventory_sort)
+        for id in STATE.ordered_items(ECONOMY.BUY,inventory_sort):
             var price := int(ECONOMY.BUY[id])
-            _row("%s  /  %d credits  /  stored %d" % [STATE.ITEMS[id]["name"],price,int(stock.get(id,0))],"Buy",_market.bind("buy",str(id)),profile.usable and int(profile.data["credits"])>=price)
-        for id in ECONOMY.SELL:
-            var count := int(stock.get(id,0))-int(selected_loadout.get(id,0))
+            var affordable := mini(floori(float(profile.data["credits"])/float(price)),PROFILE_STORE.MAX_COUNT-int(stock.get(id,0)))
+            _row("%s  /  %d credits  /  stored %d" % [STATE.ITEMS[id]["name"],price,int(stock.get(id,0))],"Buy 1",_market.bind("buy",id),profile.usable and affordable>=1)
+            if affordable>=3:
+                _row("Purchase three units / %d credits" % (price*3),"Buy 3",_market.bind("buy",id,3),profile.usable)
+        for id in STATE.ordered_items(stock,inventory_sort):
+            if not ECONOMY.SELL.has(id):
+                continue
+            var price := int(ECONOMY.SELL[id])
+            var count := int(stock[id])-int(selected_loadout.get(id,0))
+            var sellable := mini(count,floori(float(ECONOMY.MAX_CREDITS-int(profile.data["credits"]))/float(price)))
             if count>0:
-                _row("Sell %s  /  %d available  /  +%d credits" % [STATE.ITEMS[id]["name"],count,int(ECONOMY.SELL[id])],"Sell",_market.bind("sell",str(id)),profile.usable)
+                _row("Sell %s  /  %d unselected  /  +%d credits" % [STATE.ITEMS[id]["name"],count,price],"Sell 1",_market.bind("sell",id),profile.usable and sellable>=1)
+                if sellable>1:
+                    _row("Sell %d unselected units / +%d credits" % [sellable,sellable*price],"Sell %d" % sellable,_market.bind("sell",id,sellable),profile.usable)
         _row("Return to safehouse","Back",_show_safehouse)
     elif open_view=="upgrades":
         heading.text = "Safehouse / Field equipment"
@@ -720,7 +731,14 @@ func _render_panel() -> void:
         var stash: Dictionary = profile.data["stash"]
         if stash.is_empty():
             _row("No recovered supplies stored yet.")
-        for id in stash:
+        _row("Order: "+STATE.INVENTORY_SORTS[inventory_sort],"Sort",_cycle_inventory_sort)
+        for preset in ["light","extended"]:
+            var kit: Dictionary = STATE.preset_loadout(stash,preset)
+            var label := "Light kit" if preset=="light" else "Extended kit"
+            var kit_text := "%s: %d food / %d water / %d dressings" % [label,int(kit.get("food_tin",0)),int(kit.get("water",0)),int(kit.get("bandage",0))]
+            _row(kit_text+" / "+_kg(profile.mass(kit)),"Select kit",_select_preset.bind(str(preset)),profile.usable and not kit.is_empty())
+        _row("Selecting a kit replaces your next loadout; only owned supplies are selected.")
+        for id in STATE.ordered_items(stash,inventory_sort):
             var item: Dictionary = STATE.ITEMS[id]
             var selected := int(selected_loadout.get(id,0))
             _row(str(item["name"])+"   "+str(selected)+" / "+str(stash[id])+"   "+_kg(int(item["grams"])),"Add",_select_loadout.bind(str(id),1),selected<int(stash[id]) and profile.mass(selected_loadout)+int(item["grams"])<=7100)
@@ -757,9 +775,8 @@ func _render_panel() -> void:
             _row("Records require "+_kg(needed)+" free; currently "+_kg(free)+" available.")
         if stock.is_empty():
             _row("Container empty.")
-        var stock_ids: Array = stock.keys()
-        stock_ids.sort()
-        for id in stock_ids:
+        _row("Order: "+STATE.INVENTORY_SORTS[inventory_sort],"Sort",_cycle_inventory_sort)
+        for id in STATE.ordered_items(stock,inventory_sort):
             var item: Dictionary = STATE.ITEMS[id]
             var available := ledger.weight_g()+int(item["grams"])<=STATE.CAPACITY_G
             var fitting: int = ledger.fitting_quantity(opened_source,str(id))
@@ -783,7 +800,8 @@ func _render_panel() -> void:
             _row("No items carried.")
         else:
             _row("Potential sale value: %d credits (excluding mission payment)" % ECONOMY.salvage_value(contents))
-        for id in contents:
+        _row("Order: "+STATE.INVENTORY_SORTS[inventory_sort],"Sort",_cycle_inventory_sort)
+        for id in STATE.ordered_items(contents,inventory_sort):
             var item: Dictionary = STATE.ITEMS[id]
             var label := str(item["name"])+"   x"+str(contents[id])+"   /   "+_kg(int(item["grams"])*int(contents[id]))
             if recovered or id==STATE.OBJECTIVE:
@@ -859,6 +877,22 @@ func _select_loadout(id: String,delta: int) -> void:
         selected_loadout.erase(id)
     else:
         selected_loadout[id] = count
+    _render_panel()
+
+func _cycle_inventory_sort() -> void:
+    if not open_view in ["source","pack","stash","market"]:
+        return
+    inventory_sort = (inventory_sort+1)%STATE.INVENTORY_SORTS.size()
+    _render_panel()
+
+func _select_preset(preset: String) -> void:
+    if open_view!="stash" or not profile.usable or bool(profile.data["active"]) or not STATE.LOADOUT_PRESETS.has(preset):
+        return
+    var kit: Dictionary = STATE.preset_loadout(profile.data["stash"],preset)
+    if kit.is_empty():
+        return
+    selected_loadout = kit
+    ledger.last_message = "Loadout selected. Supplies remain stored until deployment."
     _render_panel()
 
 func _clear_loadout() -> void:
@@ -1118,12 +1152,12 @@ func _show_upgrades() -> void:
         open_view = "upgrades"
         _render_panel()
 
-func _market(action: String,id: String) -> void:
+func _market(action: String,id: String,quantity: int=1) -> void:
     if ledger.phase==STATE.Phase.ACTIVE or (action=="upgrade" and open_view!="upgrades") or (action in ["buy","sell"] and open_view!="market"):
         return
-    if action=="sell" and int(profile.data["stash"].get(id,0))<=int(selected_loadout.get(id,0)):
-        ledger.last_message = "Remove the selected item from your next loadout before selling."
-    elif profile.market(action,id):
+    if action=="sell" and quantity>int(profile.data["stash"].get(id,0))-int(selected_loadout.get(id,0)):
+        ledger.last_message = "Selected loadout supplies are protected from sale."
+    elif profile.market(action,id,quantity):
         ledger.last_message = "Safehouse transaction saved."
         props.safehouse.refresh(profile.data)
     else:

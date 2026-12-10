@@ -171,6 +171,64 @@ func begin_live(expedition_seed: int, first_run: bool = false, reserve_authorize
         remaining[WORKSHOP_RESERVE] = RESERVE_STOCK.duplicate(true)
     return true
 
+# Presentation-only ordering. Required records stay first; ties use IDs.
+const INVENTORY_SORTS := ["Name","Sale value","Weight","Rarity"]
+const LOADOUT_PRESETS := {
+    "light":{"food_tin":1,"water":1,"bandage":1},
+    "extended":{"food_tin":2,"water":2,"bandage":2}
+}
+
+static func ordered_items(items: Dictionary,mode: int=0) -> Array[String]:
+    var ids: Array[String] = []
+    for id in items:
+        if ITEMS.has(id) and int(items[id])>0:
+            ids.append(str(id))
+    ids.sort_custom(func(a: String,b: String) -> bool:
+        if a==OBJECTIVE or b==OBJECTIVE:
+            return a==OBJECTIVE and b!=OBJECTIVE
+        var left: Dictionary = ITEMS[a]
+        var right: Dictionary = ITEMS[b]
+        match mode:
+            1:
+                var av := int(ECONOMY.SELL.get(a,0))
+                var bv := int(ECONOMY.SELL.get(b,0))
+                if av!=bv:
+                    return av>bv
+            2:
+                var ag := int(left["grams"])
+                var bg := int(right["grams"])
+                if ag!=bg:
+                    return ag<bg
+            3:
+                var ar := LOOT.RARITIES.find(str(left["rarity"]))
+                var br := LOOT.RARITIES.find(str(right["rarity"]))
+                if ar!=br:
+                    return ar>br
+            _:
+                var an := str(left["name"]).to_lower()
+                var bn := str(right["name"]).to_lower()
+                if an!=bn:
+                    return an<bn
+        return a<b
+    )
+    return ids
+
+# Build a fresh selection from actual stored consumables. No save changes,
+# purchases or generated supplies. A partial kit is legitimate and visible.
+static func preset_loadout(stash: Dictionary,preset: String) -> Dictionary:
+    var selected: Dictionary = {}
+    if not LOADOUT_PRESETS.has(preset):
+        return selected
+    var requested: Dictionary = LOADOUT_PRESETS[preset]
+    var free := CAPACITY_G-int(ITEMS[OBJECTIVE]["grams"])
+    for id in ["bandage","water","food_tin"]:
+        var grams := int(ITEMS[id]["grams"])
+        var quantity := mini(int(requested[id]),mini(maxi(0,int(stash.get(id,0))),floori(float(free)/float(grams))))
+        if quantity>0:
+            selected[id] = quantity
+            free -= quantity*grams
+    return selected
+
 func weight_g() -> int:
     var total := 0
     for id in pack:

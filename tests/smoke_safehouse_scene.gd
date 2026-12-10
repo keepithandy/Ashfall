@@ -118,13 +118,22 @@ func _run() -> void:
         var hit := level.call("_look_body") as Node3D
         check(hit!=null and str(hit.get_meta("safehouse_utility",""))==str(pair[2]),"Utility ray missed: "+str(pair[2]))
     utility.call("toggle","flush")
+    check(bool(level.get_node("SafehouseAudio").get("flush_active")),"Flush audio state not synchronized")
     check(float(utility.get("flush_remaining"))>0.0 and (level.get_node("Infrastructure/Washroom/FlushWater") as MeshInstance3D).visible,"Flush failed")
     var flush_before := float(utility.get("flush_remaining"))
     check(str(utility.call("toggle","flush")).begins_with("Flush already") and is_equal_approx(float(utility.get("flush_remaining")),flush_before),"Flush retrigger accepted")
     utility.call("toggle","pump")
     check(is_zero_approx(float(utility.get("flush_remaining"))) and not (level.get_node("Infrastructure/Washroom/FlushWater") as MeshInstance3D).visible,"Pump loss did not stop flush")
+    check(not bool(level.get_node("SafehouseAudio").get("flush_active")),"Pump loss did not stop flush audio")
     utility.call("toggle","pump")
     check(is_zero_approx(float(utility.get("flush_remaining"))),"Flush restarted on pump restore")
+    utility.call("toggle","flush")
+    utility.call("_physics_process",3.0)
+    check(is_zero_approx(float(utility.get("flush_remaining"))) and not bool(level.get_node("SafehouseAudio").get("flush_active")),"Timed flush did not finish")
+    for note_id in ["note_arrival","note_quarters","note_operations","note_utility"]:
+        level.call("_open_station",note_id)
+        check(str(level.get("active_station"))==note_id,"Readable note panel failed: "+note_id)
+        level.call("_close_station")
     var items: Array = level.get("furniture")
     check(items.size()==10,"Expected six drawers and four cabinets")
     for item in items:

@@ -38,6 +38,7 @@ func _ready() -> void:
     add_child(sound)
     infrastructure.connect("ventilation_changed",Callable(sound,"set_ventilation"))
     infrastructure.connect("water_changed",Callable(sound,"set_water"))
+    infrastructure.connect("flush_changed",Callable(sound,"set_flush"))
     sound.call("set_ventilation",bool(infrastructure.call("fan_running")))
     sound.call("set_water",false,false)
     _collect_furniture(self)
@@ -200,9 +201,7 @@ func _input(event: InputEvent) -> void:
         # from input. No action is available when nothing is in reach.
         if not utility_kind.is_empty():
             feedback.text = str(infrastructure.call("toggle",utility_kind))
-            if not bool(infrastructure.call("pump_running")):
-                sound.call("stop_flush")
-            var utility_cue := "blocked" if feedback.text.begins_with("Water unavailable") or feedback.text.begins_with("Flush already") else ("flush" if utility_kind=="flush" else "switch")
+            var utility_cue := "blocked" if feedback.text.begins_with("Water unavailable") or feedback.text.begins_with("Flush already") else "switch"
             sound.call("play_interaction",utility_cue,player.global_position)
             feedback_seconds = 2.5
         elif is_instance_valid(control_focus):

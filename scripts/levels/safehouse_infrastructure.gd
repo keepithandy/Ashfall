@@ -3,6 +3,7 @@ extends Node3D
 ## Emergency corridor/arrival lighting and mechanical doors remain usable.
 signal ventilation_changed(running: bool)
 signal water_changed(wash_running: bool,kitchen_running: bool)
+signal flush_changed(running: bool)
 var power_on := true
 var fan_requested := true
 var pump_requested := true
@@ -98,12 +99,15 @@ func _apply() -> void:
     $Utility/PumpIndicator.material_override = active_indicator if pump_running() else inactive_indicator
     ventilation_changed.emit(fan_running())
     water_changed.emit(pump_running() and wash_tap,pump_running() and kitchen_tap)
+    flush_changed.emit(flush_remaining>0.0)
 
 func _physics_process(delta: float) -> void:
     if flush_remaining>0.0:
         flush_remaining = maxf(0.0,flush_remaining-delta)
         $Washroom/FlushWater.visible = flush_remaining>0.0
         $Washroom/FlushWater.scale = Vector3(0.88+0.12*sin(flush_remaining*9.0),1.0,0.88+0.12*sin(flush_remaining*9.0))
+        if flush_remaining<=0.0:
+            flush_changed.emit(false)
     if fan_running():
         $Utility/FanRotor.rotate_x(delta*5.0)
     if wash_tap or kitchen_tap:

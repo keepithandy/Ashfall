@@ -18,6 +18,7 @@ var has_position := false
 var walked := 0.0
 var flush_clip: AudioStreamWAV
 var flush_voice: AudioStreamPlayer3D
+var flush_active := false
 
 func _ready() -> void:
     cues = CUES.new()
@@ -48,7 +49,7 @@ func _ready() -> void:
     flush_voice.unit_size = 1.4
     flush_voice.volume_db = -20.0
     flush_clip = _water_loop()
-    flush_clip.loop_mode = AudioStreamWAV.LOOP_DISABLED
+    flush_clip.loop_mode = AudioStreamWAV.LOOP_FORWARD
     flush_voice.stream = flush_clip
     add_child(flush_voice)
     var water_stream := _water_loop()
@@ -122,9 +123,11 @@ func set_water(wash_running: bool,kitchen_running: bool) -> void:
     _set_loop(wash_water,wash_running)
     _set_loop(kitchen_water,kitchen_running)
 
-func stop_flush() -> void:
-    if is_instance_valid(flush_voice):
-        flush_voice.stop()
+func set_flush(running: bool) -> void:
+    if running==flush_active:
+        return
+    flush_active = running
+    _set_loop(flush_voice,running)
 
 func _set_loop(emitter: AudioStreamPlayer3D,running: bool) -> void:
     if not is_instance_valid(emitter):
@@ -198,10 +201,6 @@ func update_walk(at: Vector3,grounded: bool,enabled: bool,delta: float) -> void:
     footsteps += 1
 
 func play_interaction(kind: String,at: Vector3) -> void:
-    if kind=="flush" and is_instance_valid(flush_voice):
-        flush_voice.play()
-        played += 1
-        return
     if is_instance_valid(cues):
         cues.call("play_at",kind,at,-17.0)
         played += 1
@@ -216,8 +215,7 @@ func silence() -> void:
     set_water(false,false)
     if is_instance_valid(foot):
         foot.stop()
-    if is_instance_valid(flush_voice):
-        flush_voice.stop()
+    set_flush(false)
 
 func _exit_tree() -> void:
     silence()

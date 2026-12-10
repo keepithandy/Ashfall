@@ -74,6 +74,9 @@
 [ext_resource type="Texture2D" path="res://assets/materials/rusty_corrugated_iron/roughness.jpg" id="PS10_rust_roughness"]
 [ext_resource type="Texture2D" path="res://assets/materials/rusty_corrugated_iron/ao.jpg" id="PS10_rust_ao"]
 
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/police_station_rounded_seat.obj" id="PS10_seat"]
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/police_station_rounded_back.obj" id="PS10_back"]
+
 [sub_resource type="StandardMaterial3D" id="PS10WindowPaint"]
 albedo_color = Color(0.68, 0.68, 0.59, 1)
 albedo_texture = ExtResource("PS8_timber_albedo")
@@ -4765,7 +4768,7 @@ collision_layer = 1
 collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/PublicLobby/WaitingSeat0/Seat"]
-mesh = SubResource("Mesh121")
+mesh = ExtResource("PS10_seat")
 material_override = SubResource("PS9WearVariant26")
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/PublicLobby/WaitingSeat0/Seat"]
@@ -4798,8 +4801,9 @@ collision_layer = 1
 collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/PublicLobby/WaitingSeat0/Back"]
-mesh = SubResource("Mesh124")
+mesh = ExtResource("PS10_back")
 material_override = SubResource("PS9WearVariant27")
+rotation = Vector3(1.570796, 0, 0)
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/PublicLobby/WaitingSeat0/Back"]
 shape = SubResource("Shape125")
@@ -4814,7 +4818,7 @@ collision_layer = 1
 collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/PublicLobby/WaitingSeat1/Seat"]
-mesh = SubResource("Mesh121")
+mesh = ExtResource("PS10_seat")
 material_override = SubResource("PS9WearVariant28")
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/PublicLobby/WaitingSeat1/Seat"]
@@ -4847,8 +4851,9 @@ collision_layer = 1
 collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/PublicLobby/WaitingSeat1/Back"]
-mesh = SubResource("Mesh124")
+mesh = ExtResource("PS10_back")
 material_override = SubResource("PS9WearVariant29")
+rotation = Vector3(1.570796, 0, 0)
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/PublicLobby/WaitingSeat1/Back"]
 shape = SubResource("Shape125")
@@ -4863,7 +4868,7 @@ collision_layer = 1
 collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/PublicLobby/WaitingSeat2/Seat"]
-mesh = SubResource("Mesh121")
+mesh = ExtResource("PS10_seat")
 material_override = SubResource("PS9WearVariant30")
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/PublicLobby/WaitingSeat2/Seat"]
@@ -4896,8 +4901,9 @@ collision_layer = 1
 collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/PublicLobby/WaitingSeat2/Back"]
-mesh = SubResource("Mesh124")
+mesh = ExtResource("PS10_back")
 material_override = SubResource("PS9WearVariant31")
+rotation = Vector3(1.570796, 0, 0)
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/PublicLobby/WaitingSeat2/Back"]
 shape = SubResource("Shape125")
@@ -5206,7 +5212,7 @@ collision_layer = 1
 collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/DispatchOffice/DispatchChair/Seat"]
-mesh = SubResource("Mesh121")
+mesh = ExtResource("PS10_seat")
 material_override = SubResource("PS9WearVariant32")
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/DispatchOffice/DispatchChair/Seat"]
@@ -5239,8 +5245,9 @@ collision_layer = 1
 collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/DispatchOffice/DispatchChair/Back"]
-mesh = SubResource("Mesh124")
+mesh = ExtResource("PS10_back")
 material_override = SubResource("PS9WearVariant33")
+rotation = Vector3(1.570796, 0, 0)
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/DispatchOffice/DispatchChair/Back"]
 shape = SubResource("Shape125")
@@ -5357,7 +5364,7 @@ collision_layer = 1
 collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/BreakChair/Seat"]
-mesh = SubResource("Mesh121")
+mesh = ExtResource("PS10_seat")
 material_override = SubResource("PS9WearVariant34")
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/StaffBreakRoom/BreakChair/Seat"]
@@ -5390,8 +5397,9 @@ collision_layer = 1
 collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/BreakChair/Back"]
-mesh = SubResource("Mesh124")
+mesh = ExtResource("PS10_back")
 material_override = SubResource("PS9WearVariant35")
+rotation = Vector3(1.570796, 0, 0)
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/StaffBreakRoom/BreakChair/Back"]
 shape = SubResource("Shape125")

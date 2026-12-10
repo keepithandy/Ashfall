@@ -53,6 +53,8 @@ func _run() -> void:
         check(authenticity.get_node_or_null("WindowJoinery/FrontGlass0InBeadV1") is MeshInstance3D,"Window joinery missing")
     check(building.get_node_or_null("EntranceDetails/FrontWest/Leaf/PS10EscutcheonFront") is MeshInstance3D,"Door hardware does not follow leaf")
     check((building.get_node("EntranceDetails/RoofGutter0") as MeshInstance3D).mesh is ArrayMesh,"Open gutter mesh missing")
+    check((building.get_node("Interiors/PublicLobby/WaitingSeat0/Seat/Mesh") as MeshInstance3D).mesh is ArrayMesh,"Rounded seat model missing")
+    check((building.get_node("Interiors/StaffBreakRoom/BreakChair/Back/Mesh") as MeshInstance3D).mesh is ArrayMesh,"Rounded backrest model missing")
     var blocker := CharacterBody3D.new()
     blocker.collision_layer = 2
     blocker.collision_mask = 1

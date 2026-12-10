@@ -959,6 +959,73 @@ func _render_companion() -> void:
         card.add_child(label)
     _refresh_transfer_preview()
 
+func _can_stage_loadout() -> bool:
+    return open_view=="stash" and ledger.phase!=STATE.Phase.ACTIVE and profile.usable and not bool(profile.data.get("active",true))
+
+func _set_exact_loadout(id: String,quantity: int) -> void:
+    if not _can_stage_loadout() or not STATE.ITEMS.has(id) or id==STATE.OBJECTIVE:
+        return
+    var delta := quantity-int(selected_loadout.get(id,0))
+    if delta!=0:
+        _select_loadout(id,delta)
+
+func _exact_loadout_row(id: String,maximum: int) -> void:
+    var line := HBoxContainer.new()
+    rows.add_child(line)
+    var title := _label("Stage exact quantity",13)
+    title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    line.add_child(title)
+    var quantity := SpinBox.new()
+    quantity.min_value = 0
+    quantity.max_value = maximum
+    quantity.step = 1
+    quantity.value = int(selected_loadout.get(id,0))
+    quantity.editable = _can_stage_loadout()
+    quantity.custom_minimum_size.x = 88
+    quantity.tooltip_text = "Total staged units; stored stock is unchanged until deployment."
+    line.add_child(quantity)
+    var apply := Button.new()
+    apply.text = "Stage"
+    apply.disabled = not _can_stage_loadout()
+    apply.pressed.connect(func() -> void: _set_exact_loadout(id,int(quantity.value)))
+    line.add_child(apply)
+
+func _render_staged_loadout() -> void:
+    var title := _label("NEXT EXPEDITION / STAGED",17,Color(0.75,0.83,0.68))
+    companion_rows.add_child(title)
+    var limit := STATE.CAPACITY_G-int(STATE.ITEMS[STATE.OBJECTIVE]["grams"])
+    var used := profile.mass(selected_loadout)
+    var capacity := _label("%s / %s  |  %s free" % [_kg(used),_kg(limit),_kg(maxi(0,limit-used))],14)
+    capacity.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    companion_rows.add_child(capacity)
+    var note := _label("Reserved from sale and facility repairs. Not withdrawn until mission acceptance.",13)
+    note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    companion_rows.add_child(note)
+    if selected_loadout.is_empty():
+        companion_rows.add_child(_label("No supplies staged.",14))
+    for id in STATE.ordered_items(selected_loadout,inventory_sort):
+        var item: Dictionary = STATE.ITEMS[id]
+        var card := _item_card(companion_rows,id)
+        var count := int(selected_loadout[id])
+        var label := _label("%s ×%d / %s" % [item["name"],count,_kg(int(item["grams"])*count)],14,_rarity_tint(id))
+        label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+        label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        card.add_child(label)
+        var remove := Button.new()
+        remove.text = "Remove"
+        remove.disabled = not _can_stage_loadout()
+        remove.pressed.connect(_set_exact_loadout.bind(id,0))
+        card.add_child(remove)
+    var clear := Button.new()
+    clear.text = "Clear staged loadout"
+    clear.disabled = selected_loadout.is_empty() or not _can_stage_loadout()
+    clear.pressed.connect(_clear_loadout)
+    companion_rows.add_child(clear)
+    var back := Button.new()
+    back.text = "Safehouse"
+    back.pressed.connect(_show_safehouse)
+    companion_rows.add_child(back)
+
 func _inspect_inventory_item(id: String) -> void:
     var items: Dictionary = {}
     match open_view:
@@ -1012,7 +1079,8 @@ func _layout_inventory() -> void:
         return
     var viewport_size := get_viewport().get_visible_rect().size
     var source_open := open_view=="source"
-    var wide := source_open and viewport_size.x>=1000.0
+    var split_open := source_open or open_view=="stash"
+    var wide := split_open and viewport_size.x>=1000.0
     var half_width := minf(480.0 if wide else 350.0,maxf(220.0,(viewport_size.x-32.0)*0.5))
     var half_height := minf(365.0,maxf(245.0,(viewport_size.y-24.0)*0.5))
     panel.offset_left = -half_width
@@ -1021,9 +1089,9 @@ func _layout_inventory() -> void:
     panel.offset_bottom = half_height
     description.custom_minimum_size.x = 0
     inventory_columns.vertical = not wide
-    inventory_scroll.custom_minimum_size.y = 100 if source_open and not wide else 120
-    companion_scroll.custom_minimum_size = Vector2(300 if wide else 0,100 if source_open and not wide else 0)
-    companion_scroll.visible = source_open
+    inventory_scroll.custom_minimum_size.y = 100 if split_open and not wide else 120
+    companion_scroll.custom_minimum_size = Vector2(300 if wide else 0,100 if split_open and not wide else 0)
+    companion_scroll.visible = split_open
     transfer_strip.visible = source_open
 
 func _render_panel() -> void:
@@ -1054,8 +1122,10 @@ func _render_panel() -> void:
     if show_weight:
         var used := profile.mass(selected_loadout) if open_view=="stash" else (ledger.recovered_grams if ledger.phase==STATE.Phase.EXTRACTED else ledger.weight_g())
         var reserve := int(STATE.ITEMS[STATE.OBJECTIVE]["grams"]) if open_view=="stash" or (ledger.phase==STATE.Phase.ACTIVE and not ledger.objective_carried()) else 0
+        var limit := STATE.CAPACITY_G-reserve
+        pack_meter.max_value = limit
         pack_meter.value = used
-        pack_meter_label.text = "%s / %s  |  %s free%s" % [_kg(used),_kg(STATE.CAPACITY_G),_kg(maxi(0,STATE.CAPACITY_G-used)),("  |  "+_kg(reserve)+" mission reserve") if reserve>0 else ""]
+        pack_meter_label.text = "%s / %s  |  %s usable free%s" % [_kg(used),_kg(limit),_kg(maxi(0,limit-used)),("  |  "+_kg(reserve)+" mission reserve") if reserve>0 else ""]
     if not profile.usable:
         footer.text = profile.message
     if open_view=="lore_notice":
@@ -1172,9 +1242,14 @@ func _render_panel() -> void:
         description.text = failure_reason+" Carried supplies were lost. Previously secured supplies are unchanged."
         _row("Return to arrival","Continue",_close)
     elif open_view=="stash":
-        heading.text = "Recovery stash / loadout"
-        description.text = "Stored supplies persist on disk. Select up to 7.10 kg to take on the next expedition; 0.90 kg is reserved for the required records. Selected items leave the stash when you accept the run."
+        heading.text = "Recovery storage / loadout"
+        description.text = "Owned supplies remain stored until you accept the next expedition. Stage a kit or exact quantities; 0.90 kg is reserved for records."
         var stash: Dictionary = profile.data["stash"]
+        var stock_summary := _label("STORED STOCK  /  %s  /  %d CR salvage" % [_kg(profile.mass(stash)),ECONOMY.salvage_value(stash)],17,Color(0.75,0.83,0.68))
+        stock_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+        rows.add_child(stock_summary)
+        if not _can_stage_loadout():
+            _row("Preparation unavailable until the recovery profile is usable and the previous run is settled.")
         if stash.is_empty():
             _row("No recovered supplies stored yet.")
         _row("Order: "+STATE.INVENTORY_SORTS[inventory_sort],"Sort",_cycle_inventory_sort)
@@ -1182,26 +1257,19 @@ func _render_panel() -> void:
             var kit: Dictionary = STATE.preset_loadout(stash,preset)
             var label := "Light kit" if preset=="light" else "Extended kit"
             var kit_text := "%s: %d food / %d water / %d dressings" % [label,int(kit.get("food_tin",0)),int(kit.get("water",0)),int(kit.get("bandage",0))]
-            _row(kit_text+" / "+_kg(profile.mass(kit)),"Select kit",_select_preset.bind(str(preset)),profile.usable and not kit.is_empty())
+            _row(kit_text+" / "+_kg(profile.mass(kit)),"Select kit",_select_preset.bind(str(preset)),_can_stage_loadout() and not kit.is_empty())
         _row("Selecting a kit replaces your next loadout; only owned supplies are selected.")
         if not stash.is_empty() and _visible_inventory(stash).is_empty():
             _row("No stored items match this category.")
         for id in _visible_inventory(stash):
             var item: Dictionary = STATE.ITEMS[id]
             var selected := int(selected_loadout.get(id,0))
-            var available_mass := STATE.CAPACITY_G-int(STATE.ITEMS[STATE.OBJECTIVE]["grams"])-profile.mass(selected_loadout)
-            var fitting := mini(int(stash[id])-selected,floori(float(maxi(0,available_mass))/float(item["grams"])))
-            _row(str(item["name"])+"   "+str(selected)+" / "+str(stash[id])+"   "+_kg(int(item["grams"])),"Add 1",_select_loadout.bind(id,1),profile.usable and fitting>=1,_rarity_tint(id),id)
+            var maximum := STATE.max_loadout_quantity(stash,selected_loadout,id)
+            _row("%s  /  owned %d  /  staged %d  /  free %d" % [item["name"],int(stash[id]),selected,maxi(0,int(stash[id])-selected)],"Add 1",_select_loadout.bind(id,1),_can_stage_loadout() and maximum>selected,_rarity_tint(id),id)
+            _exact_loadout_row(id,maximum)
             _item_details(id,int(stash[id]))
             _protection_row(id)
-            if fitting>1:
-                _row("Add %d fitting units / %s" % [fitting,_kg(fitting*int(item["grams"]))],"Add %d" % fitting,_select_loadout.bind(id,fitting),profile.usable)
-            if selected>0:
-                _row("Selected: "+str(item["name"]),"Remove 1",_select_loadout.bind(id,-1))
-                if selected>1:
-                    _row("Return all %d selected units to unselected stock" % selected,"Remove all",_select_loadout.bind(id,-selected))
-        _row("Loadout: "+_kg(profile.mass(selected_loadout))+" / 7.10 kg","Clear",_clear_loadout,not selected_loadout.is_empty())
-        _row("Return to safehouse","Back",_show_safehouse)
+        _render_staged_loadout()
     elif open_view=="history":
         heading.text = "Last saved extraction"
         var report: Dictionary = profile.data["last_report"]
@@ -1335,7 +1403,7 @@ func _show_briefing() -> void:
     _render_panel()
 
 func _select_loadout(id: String,delta: int) -> void:
-    if open_view!="stash" or not profile.usable or bool(profile.data["active"]):
+    if not _can_stage_loadout():
         return
     var candidate: Variant = STATE.edit_loadout(profile.data["stash"],selected_loadout,id,delta)
     if not candidate is Dictionary:
@@ -1352,7 +1420,7 @@ func _cycle_inventory_sort() -> void:
     _render_panel()
 
 func _select_preset(preset: String) -> void:
-    if open_view!="stash" or not profile.usable or bool(profile.data["active"]) or not STATE.LOADOUT_PRESETS.has(preset):
+    if not _can_stage_loadout() or not STATE.LOADOUT_PRESETS.has(preset):
         return
     var kit: Dictionary = STATE.preset_loadout(profile.data["stash"],preset)
     if kit.is_empty():
@@ -1362,7 +1430,7 @@ func _select_preset(preset: String) -> void:
     _render_panel()
 
 func _clear_loadout() -> void:
-    if open_view!="stash":
+    if not _can_stage_loadout():
         return
     selected_loadout.clear()
     _render_panel()

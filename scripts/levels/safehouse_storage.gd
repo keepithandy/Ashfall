@@ -42,9 +42,7 @@ func available(id: String) -> int:
 func max_quantity(id: String) -> int:
     if not can_prepare() or not STATE.ITEMS.has(id) or id==STATE.OBJECTIVE:
         return 0
-    var current := int(selected.get(id,0))
-    var grams := int(STATE.ITEMS[id]["grams"])
-    return current+mini(available(id),maxi(0,floori(float(limit_g()-selected_g())/float(grams))))
+    return STATE.max_loadout_quantity(stash(),selected,id)
 
 func set_quantity(id: String,quantity: int) -> bool:
     if not can_prepare() or not STATE.ITEMS.has(id) or id==STATE.OBJECTIVE or quantity<0:

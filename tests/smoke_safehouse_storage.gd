@@ -21,6 +21,7 @@ func _run() -> void:
     check(storage.refresh(prefix) and storage.can_prepare(),"Read-only storage open failed")
     check(storage.stash()==expected["stash"],"Persistent stock mismatch")
     check(storage.preset("light") and storage.selected=={"food_tin":1,"water":1,"bandage":1},"Light kit wrong")
+    check(storage.max_quantity("water")==3 and STATE.max_loadout_quantity(expected["stash"],storage.selected,STATE.OBJECTIVE)==0,"Shared quantity limit incorrect")
     check(storage.set_quantity("water",3),"Exact quantity rejected")
     check(storage.selected_g()==3120,"Selection weight wrong")
     var selection := storage.selected.duplicate(true)

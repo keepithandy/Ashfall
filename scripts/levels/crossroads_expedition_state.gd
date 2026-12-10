@@ -242,6 +242,20 @@ static func recovery_summary(items: Dictionary) -> Dictionary:
 
 # Exact selection edits are pure; the persistent profile is not touched.
 # Return a distinct candidate dictionary on success, null on rejection.
+# Maximum total quantity for one staged item, leaving the mission reserve intact.
+# Both the live inventory and the legacy read-only preview use these rules.
+static func max_loadout_quantity(stash: Dictionary,selected: Dictionary,id: String) -> int:
+    if not ITEMS.has(id) or id==OBJECTIVE:
+        return 0
+    var remaining := CAPACITY_G-int(ITEMS[OBJECTIVE]["grams"])
+    for other in selected:
+        if other==id:
+            continue
+        if not ITEMS.has(other) or other==OBJECTIVE or not selected[other] is int or int(selected[other])<=0 or int(selected[other])>int(stash.get(other,0)):
+            return 0
+        remaining -= int(ITEMS[other]["grams"])*int(selected[other])
+    return mini(maxi(0,int(stash.get(id,0))),floori(float(maxi(0,remaining))/float(ITEMS[id]["grams"])))
+
 static func edit_loadout(stash: Dictionary,selected: Dictionary,id: String,delta: int) -> Variant:
     if not ITEMS.has(id) or id==OBJECTIVE or delta==0:
         return null

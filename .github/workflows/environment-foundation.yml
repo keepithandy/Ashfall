@@ -104,6 +104,7 @@ jobs:
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
           timeout 150s "$GODOT" --headless --rendering-method gl_compatibility --fixed-fps 60 --path . --script res://tests/smoke_police_station_asset.gd 2>&1 | tee receipts/police-station-smoke.log
           if grep -E 'SCRIPT ERROR:|ERROR:' receipts/police-station-smoke.log; then exit 1; fi
+          grep -Fx 'POLICE_STATION_SMOKE_PASS' receipts/police-station-smoke.log
       - name: Mechanical interaction acceptance
         id: interaction
         continue-on-error: true

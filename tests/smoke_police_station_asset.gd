@@ -217,7 +217,15 @@ func _run() -> void:
     check(preview.get_node_or_null("PoliceStation/BuildingShell")!=null,"Review does not instance building")
     check(preview.is_physics_processing(),"Review startup disabled physics due to failed dependencies")
     check(preview.get_node_or_null("Player/Head/Camera3D") is Camera3D,"Review camera missing")
-    check(FACILITY.can_instantiate() and FACILITY.tier_name(0)=="Emergency shelter","Facility script failed to initialize")
+    # Validate the actual scene instance, not an instance method on a class constant.
+    var preview_services := preview.get_node_or_null("PoliceStation/FacilityServices")
+    check(preview_services != null and preview_services.has_method("refresh") and preview_services.has_method("service_lamp"),"Facility instance failed to initialize")
+    if preview_services == null or not preview_services.has_method("refresh"):
+        preview.queue_free()
+        await process_frame
+        quit(1)
+        return
+    check(int(preview_services.get("tier"))==0 and FACILITY.tier_name(0)=="Emergency shelter","Initial facility tier incorrect")
     check((preview.get_node("Player") as Node3D).position.z>5.0,"Review spawn not outside")
     preview.call("set_preview_tier",2)
     check(int(preview.get_node("PoliceStation/FacilityServices").get("tier"))==2,"Preview progression not applied")

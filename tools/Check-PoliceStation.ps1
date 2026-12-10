@@ -66,6 +66,8 @@ function Invoke-StationGate([string]$name, [string[]]$extraArgs) {
 Invoke-StationGate 'import' @('--editor', '--import')
 Invoke-StationGate 'preview-parse' @('--check-only', '--script',
     'res://scripts/levels/police_station_review.gd')
+Invoke-StationGate 'smoke-parse' @('--check-only', '--script',
+    'res://tests/smoke_police_station_asset.gd')
 Invoke-StationGate 'station-smoke' @('--script',
     'res://tests/smoke_police_station_asset.gd')
 Write-Host 'POLICE STATION RELEASE GATES: PASS' -ForegroundColor Green

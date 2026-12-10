@@ -2099,6 +2099,7 @@ position = Vector3(-5.5, 2.88, -4.6667)
 mesh = SubResource("B30")
 
 [node name="RoomSign" type="Label3D" parent="Rooms/Storage"]
+visible = false
 position = Vector3(-1.59, 2.52, -4.6667)
 rotation = Vector3(0, 1.5708, 0)
 text = "01 / RECOVERY STORAGE"
@@ -2119,6 +2120,7 @@ position = Vector3(0, 1.16, 0)
 mesh = SubResource("B32")
 
 [node name="StationSign" type="Label3D" parent="Rooms/Storage/Station"]
+visible = false
 position = Vector3(0, 1.18, 0.08)
 rotation = Vector3(0, 0, 0)
 text = "STASH"
@@ -2332,6 +2334,7 @@ position = Vector3(5.5, 2.88, -4.6667)
 mesh = SubResource("B30")
 
 [node name="RoomSign" type="Label3D" parent="Rooms/Workshop"]
+visible = false
 position = Vector3(1.59, 2.52, -4.6667)
 rotation = Vector3(0, -1.5708, 0)
 text = "02 / WORKSHOP"
@@ -2352,6 +2355,7 @@ position = Vector3(0, 1.16, 0)
 mesh = SubResource("B32")
 
 [node name="StationSign" type="Label3D" parent="Rooms/Workshop/Station"]
+visible = false
 position = Vector3(0, 1.18, 0.08)
 rotation = Vector3(0, 0, 0)
 text = "EQUIPMENT"
@@ -2535,6 +2539,7 @@ position = Vector3(-5.5, 2.88, 0)
 mesh = SubResource("B30")
 
 [node name="RoomSign" type="Label3D" parent="Rooms/Trade"]
+visible = false
 position = Vector3(-1.59, 2.52, 0)
 rotation = Vector3(0, 1.5708, 0)
 text = "03 / RECOVERY EXCHANGE"
@@ -2555,6 +2560,7 @@ position = Vector3(0, 1.16, 0)
 mesh = SubResource("B32")
 
 [node name="StationSign" type="Label3D" parent="Rooms/Trade/Station"]
+visible = false
 position = Vector3(0, 1.18, 0.08)
 rotation = Vector3(0, 0, 0)
 text = "TRADE"
@@ -2718,6 +2724,7 @@ position = Vector3(5.5, 2.88, 0)
 mesh = SubResource("B30")
 
 [node name="RoomSign" type="Label3D" parent="Rooms/Medical"]
+visible = false
 position = Vector3(1.59, 2.52, 0)
 rotation = Vector3(0, -1.5708, 0)
 text = "04 / MEDICAL"
@@ -2738,6 +2745,7 @@ position = Vector3(0, 1.16, 0)
 mesh = SubResource("B32")
 
 [node name="StationSign" type="Label3D" parent="Rooms/Medical/Station"]
+visible = false
 position = Vector3(0, 1.18, 0.08)
 rotation = Vector3(0, 0, 0)
 text = "MEDICAL"
@@ -2879,6 +2887,7 @@ position = Vector3(-5.5, 2.88, 4.6667)
 mesh = SubResource("B30")
 
 [node name="RoomSign" type="Label3D" parent="Rooms/Quarters"]
+visible = false
 position = Vector3(-1.59, 2.52, 4.6667)
 rotation = Vector3(0, 1.5708, 0)
 text = "05 / LIVING QUARTERS"
@@ -2899,6 +2908,7 @@ position = Vector3(0, 1.16, 0)
 mesh = SubResource("B32")
 
 [node name="StationSign" type="Label3D" parent="Rooms/Quarters/Station"]
+visible = false
 position = Vector3(0, 1.18, 0.08)
 rotation = Vector3(0, 0, 0)
 text = "REST"
@@ -3049,6 +3059,7 @@ position = Vector3(5.5, 2.88, 4.6667)
 mesh = SubResource("B30")
 
 [node name="RoomSign" type="Label3D" parent="Rooms/Operations"]
+visible = false
 position = Vector3(1.59, 2.52, 4.6667)
 rotation = Vector3(0, -1.5708, 0)
 text = "06 / OPERATIONS"
@@ -3069,6 +3080,7 @@ position = Vector3(0, 1.16, 0)
 mesh = SubResource("B32")
 
 [node name="StationSign" type="Label3D" parent="Rooms/Operations/Station"]
+visible = false
 position = Vector3(0, 1.18, 0.08)
 rotation = Vector3(0, 0, 0)
 text = "DISPATCH"
@@ -3250,6 +3262,7 @@ shadow_bias = 0.035
 shadow_normal_bias = 0.7
 omni_attenuation = 1.15
 [node name="HallNorthSign" type="Label3D" parent="."]
+visible = false
 position = Vector3(0, 2.15, -6.83)
 rotation = Vector3(0, 0, 0)
 text = "NORTHLINE / SOUTH ROAD"
@@ -4351,6 +4364,7 @@ position = Vector3(0, 2.95, 4.7)
 mesh = SubResource("Detail240")
 
 [node name="DirectoryNorth" type="Label3D" parent="ArchitecturalDetail"]
+visible = false
 position = Vector3(0, 1.9, -6.83)
 rotation = Vector3(0, 0, 0)
 text = "01 STORAGE   |   02 WORKSHOP"
@@ -4360,6 +4374,7 @@ outline_size = 2
 modulate = Color(0.85, 0.82, 0.71, 1)
 
 [node name="DirectorySouth" type="Label3D" parent="ArchitecturalDetail"]
+visible = false
 position = Vector3(0, 2.70, 6.83)
 rotation = Vector3(0, 3.1416, 0)
 text = "05 QUARTERS   |   06 OPERATIONS"
@@ -5000,6 +5015,7 @@ position = Vector3(0.117, 0, 0.05)
 mesh = SubResource("Real106")
 
 [node name="InventoryNotice" type="Label3D" parent="Rooms/Quarters/Detail/Locker"]
+visible = false
 position = Vector3(0, 1.93, 0.22)
 rotation = Vector3(0, 0, 0)
 text = "DISPLAY ONLY"
@@ -5114,6 +5130,7 @@ position = Vector3(0.091, 0, 0.05)
 mesh = SubResource("Real106")
 
 [node name="InventoryNotice" type="Label3D" parent="Rooms/Medical/Detail/MedicalCabinet"]
+visible = false
 position = Vector3(0, 1.41, 0.22)
 rotation = Vector3(0, 0, 0)
 text = "DISPLAY ONLY"
@@ -5293,6 +5310,7 @@ position = Vector3(-0.76, 1.31, -6.69)
 mesh = SubResource("Real131")
 
 [node name="ElectricalLabel" type="Label3D" parent="Realism"]
+visible = false
 position = Vector3(-0.98, 1.93, -6.7)
 rotation = Vector3(0, 0, 0)
 text = "UTILITY / DISTRIBUTION"
@@ -5338,6 +5356,7 @@ position = Vector3(0.94, 2.758, -6.7)
 mesh = SubResource("Real139")
 
 [node name="ExhaustLabel" type="Label3D" parent="Realism"]
+visible = false
 position = Vector3(0.94, 2.13, -6.7)
 rotation = Vector3(0, 0, 0)
 text = "VENT / KEEP CLEAR"
@@ -5347,6 +5366,7 @@ outline_size = 2
 modulate = Color(0.82, 0.82, 0.72, 1)
 
 [node name="QuietNotice" type="Label3D" parent="Realism"]
+visible = false
 position = Vector3(0, 2.29, 12.57)
 rotation = Vector3(0, 3.1416, 0)
 text = "KEEP THE CORRIDOR CLEAR"
@@ -5356,6 +5376,7 @@ outline_size = 2
 modulate = Color(0.82, 0.82, 0.72, 1)
 
 [node name="StorageLog" type="Label3D" parent="Rooms/Storage/Detail"]
+visible = false
 position = Vector3(-8.14, 1.72, -5.72)
 rotation = Vector3(0, 1.5708, 0)
 text = "CHECK STOCK BEFORE DEPARTURE"
@@ -5945,6 +5966,7 @@ material_override = ExtResource("V6_wall")
 shape = SubResource("S16")
 
 [node name="UtilitySign" type="Label3D" parent="Infrastructure/Extension"]
+visible = false
 position = Vector3(-1.63, 2.49, 10)
 rotation = Vector3(0, 1.5708, 0)
 text = "07 / UTILITIES"
@@ -5959,6 +5981,7 @@ rotation = Vector3(0, 0, 0)
 mesh = SubResource("Infra25")
 
 [node name="WashroomSign" type="Label3D" parent="Infrastructure/Extension"]
+visible = false
 position = Vector3(1.63, 2.49, 8.5)
 rotation = Vector3(0, -1.5708, 0)
 text = "08 / WASHROOM"
@@ -5973,6 +5996,7 @@ rotation = Vector3(0, 0, 0)
 mesh = SubResource("Infra25")
 
 [node name="KitchenSign" type="Label3D" parent="Infrastructure/Extension"]
+visible = false
 position = Vector3(1.63, 2.49, 11.5)
 rotation = Vector3(0, -1.5708, 0)
 text = "09 / KITCHENETTE"
@@ -6062,6 +6086,7 @@ mesh = SubResource("Infra33")
 
 material_override = ExtResource("V6_metal")
 [node name="GateNotice" type="Label3D" parent="Infrastructure/Vestibule"]
+visible = false
 position = Vector3(0, 1.55, 12.6)
 rotation = Vector3(0, 3.1416, 0)
 text = "FIELD EXIT / SEALED FOR PREVIEW"
@@ -6071,6 +6096,7 @@ outline_size = 2
 modulate = Color(0.83, 0.86, 0.76, 1)
 
 [node name="ArrivalSign" type="Label3D" parent="Infrastructure/Vestibule"]
+visible = false
 position = Vector3(0, 2.45, 7.17)
 rotation = Vector3(0, 0, 0)
 text = "NORTHLINE / ARRIVAL"
@@ -6217,6 +6243,7 @@ rotation = Vector3(0, 0, 0)
 mesh = SubResource("Infra53")
 
 [node name="ControlLabel0" type="Label3D" parent="Infrastructure/Utility"]
+visible = false
 position = Vector3(-8.31, 1.55, 11.52)
 rotation = Vector3(0, 1.5708, 0)
 text = "POWER"
@@ -6244,6 +6271,7 @@ rotation = Vector3(0, 0, 0)
 mesh = SubResource("Infra53")
 
 [node name="ControlLabel1" type="Label3D" parent="Infrastructure/Utility"]
+visible = false
 position = Vector3(-8.31, 1.55, 12)
 rotation = Vector3(0, 1.5708, 0)
 text = "FAN"
@@ -6271,6 +6299,7 @@ rotation = Vector3(0, 0, 0)
 mesh = SubResource("Infra53")
 
 [node name="ControlLabel2" type="Label3D" parent="Infrastructure/Utility"]
+visible = false
 position = Vector3(-8.31, 1.55, 12.48)
 rotation = Vector3(0, 1.5708, 0)
 text = "PUMP"
@@ -6280,6 +6309,7 @@ outline_size = 2
 modulate = Color(0.83, 0.86, 0.76, 1)
 
 [node name="PowerStatus" type="Label3D" parent="Infrastructure/Utility"]
+visible = false
 position = Vector3(-8.3, 1.96, 11.52)
 rotation = Vector3(0, 1.5708, 0)
 text = "ROOM POWER: ON"
@@ -6289,6 +6319,7 @@ outline_size = 2
 modulate = Color(0.83, 0.86, 0.76, 1)
 
 [node name="FanStatus" type="Label3D" parent="Infrastructure/Utility"]
+visible = false
 position = Vector3(-8.3, 2.14, 11.52)
 rotation = Vector3(0, 1.5708, 0)
 text = "VENTILATION: RUNNING"
@@ -6298,6 +6329,7 @@ outline_size = 2
 modulate = Color(0.83, 0.86, 0.76, 1)
 
 [node name="PumpStatus" type="Label3D" parent="Infrastructure/Utility"]
+visible = false
 position = Vector3(-8.3, 2.32, 11.52)
 rotation = Vector3(0, 1.5708, 0)
 text = "WATER PUMP: RUNNING"
@@ -6499,6 +6531,7 @@ mesh = SubResource("Infra85")
 shape = SubResource("ShapeInfra85")
 
 [node name="WashNotice" type="Label3D" parent="Infrastructure/Washroom"]
+visible = false
 position = Vector3(8.77, 2.16, 8.6)
 rotation = Vector3(0, -1.5708, 0)
 text = "WASH WATER / NOT DRINKABLE"
@@ -6662,6 +6695,7 @@ rotation = Vector3(0, 0, 0)
 mesh = SubResource("Infra107")
 
 [node name="KitchenNotice" type="Label3D" parent="Infrastructure/Kitchen"]
+visible = false
 position = Vector3(8.77, 2.15, 11.1)
 rotation = Vector3(0, -1.5708, 0)
 text = "PREPARATION / NO FREE SUPPLIES"
@@ -6761,6 +6795,7 @@ omni_range = 3.1
 shadow_enabled = false
 
 [node name="EmergencyNotice" type="Label3D" parent="Infrastructure/Immersion"]
+visible = false
 position = Vector3(0, 2.38, 12.57)
 rotation = Vector3(0, 3.1416, 0)
 text = "BACKUP CIRCUIT / STANDBY"
@@ -6770,6 +6805,7 @@ outline_size = 2
 modulate = Color(0.84, 0.83, 0.73, 1)
 
 [node name="MainDirectory" type="Label3D" parent="Infrastructure/Immersion"]
+visible = false
 position = Vector3(0, 2.58, 6.84)
 rotation = Vector3(0, 3.1416, 0)
 text = "01 STORAGE | 02 WORKSHOP | 03 EXCHANGE | 04 MEDICAL"
@@ -6779,6 +6815,7 @@ outline_size = 2
 modulate = Color(0.84, 0.83, 0.73, 1)
 
 [node name="UtilityDirection" type="Label3D" parent="Infrastructure/Immersion"]
+visible = false
 position = Vector3(-1.48, 2.1, 9)
 rotation = Vector3(0, 1.5708, 0)
 text = "07 UTILITIES"
@@ -6788,6 +6825,7 @@ outline_size = 2
 modulate = Color(0.84, 0.83, 0.73, 1)
 
 [node name="KitchenDirection" type="Label3D" parent="Infrastructure/Immersion"]
+visible = false
 position = Vector3(1.48, 2.1, 10.45)
 rotation = Vector3(0, -1.5708, 0)
 text = "08 WASHROOM / 09 KITCHEN"
@@ -6797,9 +6835,10 @@ outline_size = 2
 modulate = Color(0.84, 0.83, 0.73, 1)
 
 [node name="ArrivalChecklist" type="StaticBody3D" parent="Infrastructure/Vestibule"]
+visible = false
 position = Vector3(-0.85, 1.5, 12.55)
 rotation = Vector3(0, 3.1416, 0)
-collision_layer = 1
+collision_layer = 0
 collision_mask = 0
 metadata/safehouse_station = "note_arrival"
 
@@ -6810,6 +6849,7 @@ mesh = SubResource("Immersion9")
 shape = SubResource("ShapeImmersion9")
 
 [node name="ArrivalChecklistTitle" type="Label3D" parent="Infrastructure/Vestibule"]
+visible = false
 position = Vector3(-0.85, 1.5, 12.524)
 rotation = Vector3(0, 3.1416, 0)
 text = "ARRIVAL CHECKLIST"
@@ -6819,9 +6859,10 @@ outline_size = 2
 modulate = Color(0.84, 0.83, 0.73, 1)
 
 [node name="BunkNote" type="StaticBody3D" parent="Rooms/Quarters/Detail"]
+visible = false
 position = Vector3(-3.7, 1.35, 2.45)
 rotation = Vector3(0, 0, 0)
-collision_layer = 1
+collision_layer = 0
 collision_mask = 0
 metadata/safehouse_station = "note_quarters"
 
@@ -6832,6 +6873,7 @@ mesh = SubResource("Immersion9")
 shape = SubResource("ShapeImmersion9")
 
 [node name="BunkNoteTitle" type="Label3D" parent="Rooms/Quarters/Detail"]
+visible = false
 position = Vector3(-3.7, 1.35, 2.476)
 rotation = Vector3(0, 0, 0)
 text = "NIGHT WATCH"
@@ -6841,9 +6883,10 @@ outline_size = 2
 modulate = Color(0.84, 0.83, 0.73, 1)
 
 [node name="DispatchNote" type="StaticBody3D" parent="Rooms/Operations/Detail"]
+visible = false
 position = Vector3(5, 1.55, 2.49)
 rotation = Vector3(0, 0, 0)
-collision_layer = 1
+collision_layer = 0
 collision_mask = 0
 metadata/safehouse_station = "note_operations"
 
@@ -6854,6 +6897,7 @@ mesh = SubResource("Immersion9")
 shape = SubResource("ShapeImmersion9")
 
 [node name="DispatchNoteTitle" type="Label3D" parent="Rooms/Operations/Detail"]
+visible = false
 position = Vector3(5, 1.55, 2.516)
 rotation = Vector3(0, 0, 0)
 text = "DISPATCH LOG"
@@ -6863,9 +6907,10 @@ outline_size = 2
 modulate = Color(0.84, 0.83, 0.73, 1)
 
 [node name="UtilityNote" type="StaticBody3D" parent="Infrastructure/Utility"]
+visible = false
 position = Vector3(-5.6, 1.65, 12.84)
 rotation = Vector3(0, 3.1416, 0)
-collision_layer = 1
+collision_layer = 0
 collision_mask = 0
 metadata/safehouse_station = "note_utility"
 
@@ -6876,6 +6921,7 @@ mesh = SubResource("Immersion9")
 shape = SubResource("ShapeImmersion9")
 
 [node name="UtilityNoteTitle" type="Label3D" parent="Infrastructure/Utility"]
+visible = false
 position = Vector3(-5.6, 1.65, 12.814)
 rotation = Vector3(0, 3.1416, 0)
 text = "MAINTENANCE LOG"

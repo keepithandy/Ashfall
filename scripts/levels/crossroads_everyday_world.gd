@@ -710,6 +710,7 @@ func _story_text(parent: Node3D,label: String,words: String,at: Vector3,pixel: f
     text.outline_size = 0
     text.modulate = Color(0.18,0.15,0.12)
     text.position = at
+    text.hide()
     parent.add_child(text)
 
 func _abandoned_meeting(hall: Node3D) -> void:
@@ -725,6 +726,7 @@ func _abandoned_meeting(hall: Node3D) -> void:
     _tube(scene,"UnfinishedTea",Vector3(-0.64,0.85,-1.87),Vector3(-0.64,0.95,-1.87),0.044,iron)
     # Grounded sign mounted on the existing wall board.
     _box(scene,"MeetingNotice",Vector3(0,1.75,-2.642),Vector3(0.70,0.44,0.016),waste_paper)
+    (scene.get_node("MeetingNotice") as Node3D).hide()
     _story_text(scene,"MeetingTitle","RESIDENT ROLL CALL",Vector3(0,1.88,-2.630),0.0022)
     _story_text(scene,"MeetingBody","REPORT MISSING HOUSEHOLDS\nDO NOT WAIT ALONE",Vector3(0,1.72,-2.630),0.0016)
     scene.set_meta("story","Interrupted village meeting")
@@ -739,6 +741,7 @@ func _north_waiting_area(stop: Node3D) -> void:
     _tube(scene,"BagHandle",Vector3(-0.53,0.79,-0.40),Vector3(-0.33,0.79,-0.40),0.018,iron)
     _box(scene,"DiscardedTicket",Vector3(0.31,0.551,-0.37),Vector3(0.12,0.006,0.07),waste_paper)
     _box(scene,"WaitingNotice",Vector3(0.54,1.36,-0.662),Vector3(0.58,0.32,0.015),waste_paper)
+    (scene.get_node("WaitingNotice") as Node3D).hide()
     _story_text(scene,"WaitingNoticeText","NO SERVICE NORTH\nRETURN TO VILLAGE",Vector3(0.54,1.36,-0.650),0.00155)
     scene.set_meta("story","Last waiting passenger")
     public_story_scenes += 1

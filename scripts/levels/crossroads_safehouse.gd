@@ -61,6 +61,8 @@ func _label(node_name: String,words: String,at: Vector3,pixel: float,yaw: float=
     label.pixel_size = pixel
     label.modulate = Color(0.83,0.82,0.73)
     label.outline_size = 2
+    # Temporary asset review: suppress floating recovery labels, not the desk.
+    label.hide()
     add_child(label)
     return label
 

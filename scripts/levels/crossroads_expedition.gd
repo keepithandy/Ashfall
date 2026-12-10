@@ -547,6 +547,8 @@ func _open(view: String) -> void:
     extracting = false
     extract_elapsed = 0.0
     open_view = view
+    requested = false
+    distraction_requested = false
     if threat!=null and threat.foot!=null:
         threat.foot.stop()
     if cues!=null:
@@ -703,7 +705,8 @@ func _render_panel() -> void:
             _row(str(item["name"])+"   "+str(selected)+" / "+str(stash[id])+"   "+_kg(int(item["grams"])),"Add",_select_loadout.bind(str(id),1),selected<int(stash[id]) and profile.mass(selected_loadout)+int(item["grams"])<=7100)
             if selected>0:
                 _row("Selected: "+str(item["name"]),"Remove",_select_loadout.bind(str(id),-1))
-        _row("Loadout: "+_kg(profile.mass(selected_loadout))+" / 7.10 kg","Back",_show_safehouse)
+        _row("Loadout: "+_kg(profile.mass(selected_loadout))+" / 7.10 kg","Clear",_clear_loadout,not selected_loadout.is_empty())
+        _row("Return to safehouse","Back",_show_safehouse)
     elif open_view=="history":
         heading.text = "Last saved extraction"
         var report: Dictionary = profile.data["last_report"]
@@ -714,19 +717,31 @@ func _render_panel() -> void:
         _row("Return to field briefing","Back",_show_briefing)
     elif open_view=="source":
         heading.text = "Workshop reserve compartment" if opened_source==STATE.WORKSHOP_RESERVE else str(source_names.get(opened_source,"Supply case"))
-        description.text = "Search result   /   "+_kg(ledger.weight_g())+" of 8.00 kg carried. Items remain in the container until taken."
+        description.text = "Search result   /   "+_kg(ledger.weight_g())+" of 8.00 kg carried. Items remain until taken. Bulk pickup reserves room for required records."
         var stock: Dictionary = ledger.remaining.get(opened_source,{})
+        var plan: Dictionary = ledger.fitting_plan(opened_source)
+        var fitting_units := 0
+        for id in plan:
+            fitting_units += int(plan[id])
+        _row("Container salvage value: %d credits" % ECONOMY.salvage_value(stock))
+        if not stock.is_empty():
+            _row("%d items fit with mission space reserved" % fitting_units,"Take fitting",_take_fitting,fitting_units>0)
         if not ledger.objective_carried():
             var free: int = STATE.CAPACITY_G-ledger.weight_g()
             var needed := int(STATE.ITEMS[STATE.OBJECTIVE]["grams"])
             _row("Records require "+_kg(needed)+" free; currently "+_kg(free)+" available.")
         if stock.is_empty():
             _row("Container empty.")
-        for id in stock:
+        var stock_ids: Array = stock.keys()
+        stock_ids.sort()
+        for id in stock_ids:
             var item: Dictionary = STATE.ITEMS[id]
             var available := ledger.weight_g()+int(item["grams"])<=STATE.CAPACITY_G
-            _row(str(item["name"])+"   x"+str(stock[id])+"   /   "+_kg(int(item["grams"])),"Take",_take.bind(str(id)),available)
-            _row(str(item["rarity"])+"  /  "+str(item["description"]))
+            var fitting: int = ledger.fitting_quantity(opened_source,str(id))
+            _row(str(item["name"])+"   x"+str(stock[id])+"   /   "+_kg(int(item["grams"])),"Take 1",_take.bind(str(id)),available)
+            _row(str(item["rarity"])+"  /  "+str(item["description"])+("  /  %d credits each" % int(ECONOMY.SELL[id]) if ECONOMY.SELL.has(id) else ""))
+            if fitting>1:
+                _row("%d units fit with mission space reserved" % fitting,"Take %d" % fitting,_take_quantity.bind(str(id),fitting))
             if available and id!=STATE.OBJECTIVE and not ledger.objective_carried() and STATE.CAPACITY_G-ledger.weight_g()-int(item["grams"])<int(STATE.ITEMS[STATE.OBJECTIVE]["grams"]):
                 _row("Taking this leaves insufficient space for the required records.")
         if opened_source=="workshop_tools":
@@ -741,6 +756,8 @@ func _render_panel() -> void:
         description.text = ("Saved recovery: "+_kg(ledger.recovered_grams)) if recovered else ("Carried weight: "+_kg(ledger.weight_g())+" / 8.00 kg. Health %d / Water %d / Energy %d. Discarded items are lost." % [ceili(condition.health),ceili(condition.hydration),ceili(condition.energy)])
         if contents.is_empty():
             _row("No items carried.")
+        else:
+            _row("Potential sale value: %d credits (excluding mission payment)" % ECONOMY.salvage_value(contents))
         for id in contents:
             var item: Dictionary = STATE.ITEMS[id]
             var label := str(item["name"])+"   x"+str(contents[id])+"   /   "+_kg(int(item["grams"])*int(contents[id]))
@@ -819,6 +836,12 @@ func _select_loadout(id: String,delta: int) -> void:
         selected_loadout[id] = count
     _render_panel()
 
+func _clear_loadout() -> void:
+    if open_view!="stash":
+        return
+    selected_loadout.clear()
+    _render_panel()
+
 func _retry_abandon() -> void:
     if open_view=="briefing" and ledger.phase!=STATE.Phase.ACTIVE and bool(profile.data["active"]):
         if profile.abandon_active():
@@ -860,6 +883,22 @@ func _take(id: String) -> void:
     if open_view!="source":
         return
     if ledger.take(opened_source,id):
+        cues.play_at("pickup",player.global_position+Vector3.UP*1.2,-20.0)
+    props.refresh_from_ledger(ledger)
+    _render_panel()
+
+func _take_quantity(id: String,quantity: int) -> void:
+    if open_view!="source" or quantity<=0 or quantity>ledger.fitting_quantity(opened_source,id):
+        return
+    if ledger.take_many(opened_source,id,quantity):
+        cues.play_at("pickup",player.global_position+Vector3.UP*1.2,-20.0)
+    props.refresh_from_ledger(ledger)
+    _render_panel()
+
+func _take_fitting() -> void:
+    if open_view!="source":
+        return
+    if ledger.take_fitting(opened_source)>0:
         cues.play_at("pickup",player.global_position+Vector3.UP*1.2,-20.0)
     props.refresh_from_ledger(ledger)
     _render_panel()

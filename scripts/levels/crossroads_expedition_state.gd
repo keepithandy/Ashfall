@@ -185,24 +185,90 @@ func inspect(source: String) -> bool:
     searched[source] = true
     return true
 
+func _searched_source(source: String) -> bool:
+    return phase==Phase.ACTIVE and searched.has(source) and remaining.has(source)
+
 func take(source: String,id: String) -> bool:
-    if phase!=Phase.ACTIVE or not searched.has(source) or not remaining.has(source) or not ITEMS.has(id):
+    return take_many(source,id,1)
+
+# Exact-quantity transfer: reject the entire request before mutating either
+# dictionary. Individual pickup retains its original capacity behavior.
+func take_many(source: String,id: String,quantity: int) -> bool:
+    if not _searched_source(source) or not ITEMS.has(id):
         last_message = "Search a container first."
         return false
     var stock: Dictionary = remaining[source]
-    if int(stock.get(id,0))<=0:
-        last_message = "Nothing remains of that item."
+    if quantity<=0 or quantity>int(stock.get(id,0)):
+        last_message = "Requested quantity unavailable."
+        return false
+    if id==OBJECTIVE and (quantity!=1 or int(pack.get(OBJECTIVE,0))!=0):
+        last_message = "Required records already carried or invalid."
         return false
     var grams := int(ITEMS[id]["grams"])
-    if weight_g()+grams>CAPACITY_G:
+    if quantity>(CAPACITY_G-weight_g())/grams:
         last_message = "Pack full. Discard optional supplies to make room."
         return false
-    stock[id] = int(stock[id])-1
+    stock[id] = int(stock[id])-quantity
     if int(stock[id])==0:
         stock.erase(id)
-    pack[id] = int(pack.get(id,0))+1
-    last_message = "Packed: "+str(ITEMS[id]["name"])
+    pack[id] = int(pack.get(id,0))+quantity
+    last_message = "Packed: "+str(ITEMS[id]["name"]) if quantity==1 else "Packed: %s x%d" % [ITEMS[id]["name"],quantity]
     return true
+
+# Bulk convenience deliberately reserves the objective's weight until it is
+# recovered. Single-item pickup is unchanged for players choosing otherwise.
+func fitting_quantity(source: String,id: String) -> int:
+    if not _searched_source(source) or not ITEMS.has(id):
+        return 0
+    var stock: Dictionary = remaining[source]
+    var free := CAPACITY_G-weight_g()
+    if id==OBJECTIVE:
+        return 1 if int(pack.get(OBJECTIVE,0))==0 and int(stock.get(id,0))>0 and free>=int(ITEMS[id]["grams"]) else 0
+    if not objective_carried():
+        free -= int(ITEMS[OBJECTIVE]["grams"])
+    return mini(int(stock.get(id,0)),floori(float(maxi(0,free))/float(ITEMS[id]["grams"])))
+
+# Deterministic preview, records first and then item IDs in ascending order.
+# Does not mutate the pack, searched state, stock or random generator.
+func fitting_plan(source: String) -> Dictionary:
+    var plan: Dictionary = {}
+    if not _searched_source(source):
+        return plan
+    var stock: Dictionary = remaining[source]
+    var free := CAPACITY_G-weight_g()
+    if fitting_quantity(source,OBJECTIVE)>0:
+        plan[OBJECTIVE] = 1
+        free -= int(ITEMS[OBJECTIVE]["grams"])
+    elif not objective_carried():
+        free -= int(ITEMS[OBJECTIVE]["grams"])
+    var ids: Array = stock.keys()
+    ids.sort()
+    for id in ids:
+        if id==OBJECTIVE or not ITEMS.has(id):
+            continue
+        var grams := int(ITEMS[id]["grams"])
+        var count := mini(int(stock[id]),floori(float(maxi(0,free))/float(grams)))
+        if count>0:
+            plan[id] = count
+            free -= count*grams
+    return plan
+
+func take_fitting(source: String) -> int:
+    var plan := fitting_plan(source)
+    if plan.is_empty():
+        last_message = "Nothing fits while reserving space for the records."
+        return 0
+    var units := 0
+    # The plan is computed synchronously from the same stock/pack. Apply
+    # through the exact transfer path; no UI or asynchronous yield intervenes.
+    for id in plan:
+        if not take_many(source,str(id),int(plan[id])):
+            push_error("Fitting transfer invariant violated: "+str(id))
+            break
+        units += int(plan[id])
+    if units>0:
+        last_message = "Packed %d items. %s remaining." % [units,"%.2f kg" % (float(CAPACITY_G-weight_g())/1000.0)]
+    return units
 
 func discard(id: String) -> bool:
     if phase!=Phase.ACTIVE or id==OBJECTIVE or int(pack.get(id,0))<=0:

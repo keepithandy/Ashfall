@@ -5,6 +5,7 @@ var sensitivity := 1.0
 var volume := 0.8
 var fov := 78.0
 var grass_range := 1.0
+var reduced_motion := false
 var reduced_flash := false
 var telemetry := false
 var memory_only := false
@@ -20,6 +21,8 @@ func load_options(isolated: bool) -> void:
     volume = _bounded(config.get_value("options","volume",0.8),0.0,1.0,0.8)
     fov = _bounded(config.get_value("options","fov",78.0),65.0,95.0,78.0)
     grass_range = _bounded(config.get_value("options","grass_range",1.0),0.5,1.0,1.0)
+    var motion: Variant = config.get_value("options","reduced_motion",false)
+    reduced_motion = motion if motion is bool else false
     var flash: Variant = config.get_value("options","reduced_flash",false)
     reduced_flash = flash if flash is bool else false
 
@@ -36,5 +39,6 @@ func save_options() -> bool:
     config.set_value("options","volume",volume)
     config.set_value("options","fov",fov)
     config.set_value("options","grass_range",grass_range)
+    config.set_value("options","reduced_motion",reduced_motion)
     config.set_value("options","reduced_flash",reduced_flash)
     return config.save(SAVE_PATH)==OK

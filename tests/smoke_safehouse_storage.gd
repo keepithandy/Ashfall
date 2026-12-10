@@ -51,7 +51,7 @@ func _run() -> void:
     var recheck := PROGRESS.new()
     check(recheck.open_profile(prefix,false,true) and recheck.data==active,"Disk snapshot changed during inspection")
     for suffix in [".0.json",".1.json",".0.json.tmp",".1.json.tmp"]:
-        var path := prefix+suffix
+        var path := prefix+str(suffix)
         if FileAccess.file_exists(path):
             DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
     var corrupt := prefix+"_corrupt"

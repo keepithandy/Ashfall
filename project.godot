@@ -33,6 +33,10 @@ window/stretch/mode="canvas_items"
 ; Does not change runtime rendering, gameplay or the required import checks.
 import/use_multiple_threads=false
 
+[gui]
+
+theme/custom="res://assets/ui/field_theme.tres"
+
 [rendering]
 
 renderer/rendering_method="gl_compatibility"

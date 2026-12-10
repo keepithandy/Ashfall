@@ -69,9 +69,20 @@ var player: CharacterBody3D
 var camera: Camera3D
 var ui: CanvasLayer
 var status: Label
+const INTERFACE_SOUNDS := {
+    "select": preload("res://assets/ui/audio/select.wav"),
+    "open": preload("res://assets/ui/audio/open.wav"),
+    "settled": preload("res://assets/ui/audio/settled.wav"),
+    "denied": preload("res://assets/ui/audio/denied.wav"),
+    "transfer": preload("res://assets/ui/audio/transfer.wav"),
+}
+var interface_player := AudioStreamPlayer.new()
+var panel_transition: Tween
+var hud_update_elapsed := 0.0
 var survival_hud: PanelContainer
 var survival_meters: Dictionary = {}
 var survival_values: Dictionary = {}
+var survival_header: Label
 var survival_supplies: Label
 var survival_alert: Label
 var legacy_stamina: ProgressBar
@@ -184,6 +195,7 @@ func _style(color: Color,border: Color=Color(0.39,0.45,0.39)) -> StyleBoxFlat:
     return style
 
 func _build_interface() -> void:
+    add_child(interface_player)
     ui = CanvasLayer.new()
     ui.name = "FieldInterface"
     ui.layer = 5
@@ -416,23 +428,24 @@ func _build_survival_hud(screen: Control) -> void:
     screen.add_child(survival_hud)
     survival_hud.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
     survival_hud.offset_left = 24
-    survival_hud.offset_right = 312
-    survival_hud.offset_top = -245
-    survival_hud.offset_bottom = -72
+    survival_hud.offset_right = 374
+    survival_hud.offset_top = -222
+    survival_hud.offset_bottom = -56
     var column := VBoxContainer.new()
     column.mouse_filter = Control.MOUSE_FILTER_IGNORE
     column.add_theme_constant_override("separation",4)
     survival_hud.add_child(column)
-    column.add_child(_label("FIELD CONDITION",13,Color(0.76,0.84,0.70)))
+    survival_header = _label("",16,Color("#c7d4ba"))
+    column.add_child(survival_header)
     _add_survival_meter(column,"health","Health",Color(0.69,0.39,0.34),100.0)
     _add_survival_meter(column,"water","Hydration",Color(0.40,0.61,0.74),100.0)
     _add_survival_meter(column,"energy","Energy",Color(0.72,0.61,0.34),100.0)
     _add_survival_meter(column,"stamina","Stamina",Color(0.53,0.68,0.43),100.0)
     _add_survival_meter(column,"pack","Pack",Color(0.55,0.64,0.54),float(STATE.CAPACITY_G))
-    survival_supplies = _label("",12)
+    survival_supplies = _label("",14)
     survival_supplies.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     column.add_child(survival_supplies)
-    survival_alert = _label("",12,Color(0.97,0.75,0.45))
+    survival_alert = _label("",14,Color(0.97,0.75,0.45))
     survival_alert.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     column.add_child(survival_alert)
     survival_hud.hide()
@@ -442,7 +455,7 @@ func _add_survival_meter(parent: VBoxContainer,id: String,title_text: String,tin
     line.mouse_filter = Control.MOUSE_FILTER_IGNORE
     line.add_theme_constant_override("separation",6)
     parent.add_child(line)
-    var name_label := _label(title_text,12)
+    var name_label := _label(title_text,14)
     name_label.custom_minimum_size.x = 67
     line.add_child(name_label)
     var meter := ProgressBar.new()
@@ -460,7 +473,7 @@ func _add_survival_meter(parent: VBoxContainer,id: String,title_text: String,tin
     meter.add_theme_stylebox_override("background",background)
     meter.add_theme_stylebox_override("fill",fill)
     line.add_child(meter)
-    var value_label := _label("",12)
+    var value_label := _label("",14)
     value_label.custom_minimum_size.x = 82
     value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
     line.add_child(value_label)
@@ -484,6 +497,8 @@ func _refresh_survival_hud() -> void:
         legacy_controls.visible = field_visible
     if not survival_hud.visible:
         return
+    var torch := player.get("flashlight") as SpotLight3D
+    survival_header.text = "FIELD CONDITION    /    LIGHT "+("ON" if torch.visible else "OFF")
     var stamina := float(player.get("stamina"))
     var grams: int = ledger.weight_g()
     var reserve := 0 if ledger.objective_carried() else int(STATE.ITEMS[STATE.OBJECTIVE]["grams"])
@@ -534,7 +549,7 @@ func _refresh_hud() -> void:
     warning_label.visible = open_view.is_empty()
     damage_overlay.color.a = 0.0 if options.reduced_flash else minf(0.18,damage_flash*0.18)
     if ledger.phase==STATE.Phase.ACTIVE:
-        status.text += "\n"+_objective_guidance()
+        status.text = ("EXTRACT" if ledger.objective_carried() else "PRIMARY OBJECTIVE")+"\n"+_objective_guidance()
     elif not profile.usable:
         status.text += "\nRecovery save unavailable"
     notice_label.visible = notice_seconds>0.0 and open_view.is_empty()
@@ -758,7 +773,10 @@ func _physics_process(delta: float) -> void:
                 else:
                     ledger.last_message = profile.message
                     _open("pack")
-    _refresh_hud()
+    hud_update_elapsed += delta
+    if hud_update_elapsed>=0.08 or extracting or damage_flash>0.0:
+        hud_update_elapsed = 0.0
+        _refresh_hud()
 
 func _police_request_matches() -> bool:
     return not requested_police_fixture or (is_instance_valid(requested_police_body) and requested_police_body==focus_body and not focus.is_empty())
@@ -905,6 +923,10 @@ func _interact(id: String) -> void:
     else:
         blocked_interactions += 1
 
+func _interface_sound(cue: String) -> void:
+    interface_player.stream = INTERFACE_SOUNDS[cue]
+    interface_player.play()
+
 func _open(view: String) -> void:
     extracting = false
     extract_elapsed = 0.0
@@ -922,6 +944,14 @@ func _open(view: String) -> void:
     player.set("controls_locked",true)
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
     panel.show()
+    _interface_sound("settled" if ledger.phase==STATE.Phase.EXTRACTED and view=="pack" else "open")
+    if panel_transition:
+        panel_transition.kill()
+    panel.modulate.a = 1.0
+    if not options.reduced_motion and not options.reduced_flash:
+        panel.modulate.a = 0.78
+        panel_transition = create_tween()
+        panel_transition.tween_property(panel,"modulate:a",1.0,0.10)
     _render_panel()
     _refresh_hud()
 
@@ -1085,10 +1115,13 @@ func _inventory_view_items() -> Dictionary:
         "stash": return profile.data["stash"]
         "history": return profile.data["last_report"]
         "market":
-            var stock: Dictionary = profile.data["stash"].duplicate()
-            for id in ECONOMY.BUY:
-                stock[id] = maxi(1,int(stock.get(id,0)))
-            return stock
+            if exchange_side=="buy":
+                return ECONOMY.BUY
+            var sale_stock: Dictionary = {}
+            for id in profile.data["stash"]:
+                if ECONOMY.SELL.has(id):
+                    sale_stock[id] = profile.data["stash"][id]
+            return sale_stock
     return {}
 
 func _visible_inventory(items: Dictionary) -> Array[String]:
@@ -1302,10 +1335,37 @@ func _exact_loadout_row(id: String,maximum: int) -> void:
     apply.disabled = not _can_stage_loadout()
     apply.pressed.connect(func() -> void: _set_exact_loadout(id,int(quantity.value)))
     line.add_child(apply)
+    apply.tooltip_text = "Stage the entered total, or drag this control onto the loadout tray."
+    apply.set_drag_forwarding(_stage_drag.bind(id,quantity,apply),Callable(),Callable())
+
+func _stage_drag(_position: Vector2,id: String,quantity: SpinBox,source: Control) -> Variant:
+    if not _can_stage_loadout():
+        return null
+    var preview := _label("%s  ×%d" % [STATE.ITEMS[id]["name"],int(quantity.value)],16)
+    source.set_drag_preview(preview)
+    return {"source":source,"item":id,"quantity":int(quantity.value)}
+
+func _stage_drop_allowed(_position: Vector2,data: Variant) -> bool:
+    if not _can_stage_loadout() or not data is Dictionary:
+        return false
+    var source: Variant = data.get("source")
+    if not is_instance_valid(source) or not source is Button or not rows.is_ancestor_of(source):
+        return false
+    var id: Variant = data.get("item")
+    var quantity: Variant = data.get("quantity")
+    return id is String and STATE.ITEMS.has(id) and id!=STATE.OBJECTIVE and quantity is int and quantity>=0 and quantity<=STATE.max_loadout_quantity(profile.data["stash"],selected_loadout,id)
+
+func _stage_drop(position: Vector2,data: Variant) -> void:
+    if _stage_drop_allowed(position,data):
+        _set_exact_loadout(data.item,data.quantity)
 
 func _render_staged_loadout() -> void:
     var title := _label("NEXT EXPEDITION / STAGED",17,Color(0.75,0.83,0.68))
     companion_rows.add_child(title)
+    var tray := PanelContainer.new()
+    tray.set_drag_forwarding(Callable(),_stage_drop_allowed,_stage_drop)
+    tray.add_child(_label("Drop staged quantity here",14))
+    companion_rows.add_child(tray)
     var limit := STATE.CAPACITY_G-int(STATE.ITEMS[STATE.OBJECTIVE]["grams"])
     var used := profile.mass(selected_loadout)
     var capacity := _label("%s / %s  |  %s free" % [_kg(used),_kg(limit),_kg(maxi(0,limit-used))],14)
@@ -1359,6 +1419,7 @@ func _inspect_inventory_item(id: String) -> void:
         _: return
     if not id in _visible_inventory(items):
         return
+    _interface_sound("select")
     inspected_item = "" if inspected_item==id else id
     _render_panel()
 
@@ -1490,7 +1551,7 @@ func _render_panel() -> void:
         var view_items := _inventory_view_items()
         if not inspected_item.is_empty() and not inspected_item in _visible_inventory(view_items):
             inspected_item = ""
-        inventory_results.text = "%d of %d item types  |  %s" % [_visible_inventory(view_items).size(),STATE.ordered_items(view_items).size(),"Buy / stored stock" if open_view=="market" else "Required records remain visible when present"]
+        inventory_results.text = "%d of %d item types  |  %s" % [_visible_inventory(view_items).size(),STATE.ordered_items(view_items).size(),("Requisitions" if exchange_side=="buy" else "Saleable stock") if open_view=="market" else "Required records remain visible when present"]
     for child in rows.get_children():
         rows.remove_child(child)
         child.queue_free()
@@ -1534,34 +1595,7 @@ func _render_panel() -> void:
         _row("Facility: "+FACILITY.tier_name(FACILITY.recovery_tier(profile.data)))
         _row("Visit dispatch for preparation, washroom for first aid, and staff room for rest and maintenance.")
     elif open_view=="market":
-        heading.text = "Safehouse / Recovery exchange"
-        description.text = "%d credits. Purchases go to your stash, not your active pack. Sale prices are below purchase prices." % int(profile.data["credits"])
-        var stock: Dictionary = profile.data["stash"]
-        for id in _visible_inventory(ECONOMY.BUY):
-            var price := int(ECONOMY.BUY[id])
-            var affordable := mini(floori(float(profile.data["credits"])/float(price)),PROFILE_STORE.MAX_COUNT-int(stock.get(id,0)))
-            _row("%s  /  %d credits  /  stored %d" % [STATE.ITEMS[id]["name"],price,int(stock.get(id,0))],"Buy 1",_market.bind("buy",id),profile.usable and affordable>=1,_rarity_tint(id),id)
-            _item_details(id,int(stock.get(id,0)))
-            if affordable>=3:
-                _row("Purchase three units / %d credits" % (price*3),"Buy 3",_market.bind("buy",id,3),profile.usable)
-        for id in _visible_inventory(stock):
-            if not ECONOMY.SELL.has(id):
-                continue
-            var price := int(ECONOMY.SELL[id])
-            var count := int(stock[id])-int(selected_loadout.get(id,0))
-            var sellable := mini(count,floori(float(ECONOMY.MAX_CREDITS-int(profile.data["credits"]))/float(price)))
-            if count>0:
-                _row("Sell %s  /  %d unselected  /  +%d credits" % [STATE.ITEMS[id]["name"],count,price],"Sell 1",_market.bind("sell",id),profile.usable and sellable>=1 and not protected_items.has(id),_rarity_tint(id),id)
-                if sellable>1:
-                    _row("Sell %d unselected units / +%d credits" % [sellable,sellable*price],"Sell %d" % sellable,_market.bind("sell",id,sellable),profile.usable and not protected_items.has(id))
-            else:
-                _row(str(STATE.ITEMS[id]["name"])+"  /  all stored units selected for deployment","",Callable(),true,_rarity_tint(id),id)
-            if not ECONOMY.BUY.has(id):
-                _item_details(id,int(stock[id]))
-            _protection_row(id)
-        if _visible_inventory(ECONOMY.BUY).is_empty() and _visible_inventory(stock).is_empty():
-            _row("No items match this category.")
-        _row("Return to safehouse","Back",_show_safehouse)
+        _render_exchange()
     elif open_view=="upgrades":
         heading.text = "Safehouse / Field equipment"
         description.text = "%d credits. Equipment is permanent, automatically fitted at deployment, and not lost when a run fails." % int(profile.data["credits"])
@@ -1614,6 +1648,7 @@ func _render_panel() -> void:
         _row("Master volume: %d%%" % roundi(options.volume*100),"Change",_cycle_option.bind("volume"))
         _row("Field of view: %d degrees" % roundi(options.fov),"Change",_cycle_option.bind("fov"))
         _row("Meadow render distance: %d%%" % roundi(options.grass_range*100),"Change",_cycle_option.bind("grass"))
+        _row("Reduced motion: "+("On" if options.reduced_motion else "Off"),"Toggle",_cycle_option.bind("motion"))
         _row("Reduced injury flash: "+("On" if options.reduced_flash else "Off"),"Toggle",_cycle_option.bind("flash"))
         _row("Performance overlay: "+("On" if options.telemetry else "Off"),"Toggle",_cycle_option.bind("telemetry"))
         _row("Return to field menu","Back",_show_pause)
@@ -1713,6 +1748,13 @@ func _render_panel() -> void:
         var recovered: bool = ledger.phase==STATE.Phase.EXTRACTED
         var contents: Dictionary = ledger.recovered if recovered else ledger.pack
         description.text = ("Saved recovery: "+_kg(ledger.recovered_grams)) if recovered else ("Carried weight: "+_kg(ledger.weight_g())+" / 8.00 kg. Health %d / Water %d / Energy %d. Discarded items are lost." % [ceili(condition.health),ceili(condition.hydration),ceili(condition.energy)])
+        if recovered:
+            _pack_section_header(rows,"Recovery settlement")
+            _row("Service records delivered   /   +%d CR paid" % int(profile.data["last_reward"]))
+            _row("Optional supply target   /   "+("Met" if RULES.optional_mass(contents,STATE.ITEMS)>=3000 else "Missed"))
+            _row("Recovered cargo   /   %s   /   %d CR estimated resale" % [_kg(ledger.recovered_grams),ECONOMY.salvage_value(contents)])
+            _row("Career   /   %d returns   /   %d abandoned   /   %d CR balance" % [int(profile.data["completed"]),int(profile.data["abandoned"]),int(profile.data["credits"])])
+            _pack_section_header(rows,"Returned manifest")
         if contents.is_empty():
             _row("No items carried.")
         elif not recovered:
@@ -1741,9 +1783,7 @@ func _render_panel() -> void:
             _render_equipment(companion_rows,false)
         if recovered:
             _summary_rows(contents)
-            _row("Recovery payment: +%d credits  /  Balance %d" % [int(profile.data["last_reward"]),int(profile.data["credits"])])
             _row("Visit the police station reception or field board to trade and upgrade.")
-            _row("Optional recovery target (3 kg): "+("Met" if RULES.optional_mass(contents,STATE.ITEMS)>=3000 else "Not met"))
             _row("Workshop reserve access is now permanent. Search the mechanic’s tool case on a later run.")
             _row("Return to the field board to begin another run.")
         elif ledger.phase==STATE.Phase.ACTIVE and not opened_source.is_empty():
@@ -1875,6 +1915,7 @@ func _take_quantity(id: String,quantity: int) -> void:
     if open_view!="source" or quantity<=0 or quantity>ledger.fitting_quantity(opened_source,id):
         return
     if ledger.take_many(opened_source,id,quantity):
+        _interface_sound("transfer")
         source_selection.clear()
         cues.play_at("pickup",player.global_position+Vector3.UP*1.2,-20.0)
     props.refresh_from_ledger(ledger)
@@ -1983,6 +2024,7 @@ func _cycle_option(key: String) -> void:
         "volume": options.volume = 0.0 if options.volume>=0.99 else minf(1.0,options.volume+0.2)
         "fov": options.fov = 65.0 if options.fov>=94.9 else minf(95.0,options.fov+5.0)
         "grass": options.grass_range = 0.5 if options.grass_range>=0.99 else minf(1.0,options.grass_range+0.25)
+        "motion": options.reduced_motion = not options.reduced_motion
         "flash": options.reduced_flash = not options.reduced_flash
         "telemetry": options.telemetry = not options.telemetry
     _apply_options()
@@ -2191,6 +2233,73 @@ func _show_safehouse() -> void:
         open_view = "safehouse"
         _render_panel()
 
+var exchange_side := "buy"
+
+func _switch_exchange() -> void:
+    exchange_side = "sell" if exchange_side=="buy" else "buy"
+    inspected_item = ""
+    _render_panel()
+
+func _render_exchange() -> void:
+    var buying := exchange_side=="buy"
+    var credits := int(profile.data["credits"])
+    var stock: Dictionary = profile.data["stash"]
+    heading.text = "Recovery exchange / "+("Requisitions" if buying else "Salvage sales")
+    description.text = "%d credits available. %s" % [credits,"Purchases are delivered to storage." if buying else "Reserved supplies and locked items stay in storage."]
+    _row("Exchange counter","Sell salvage" if buying else "Buy supplies",_switch_exchange)
+    var offers := _visible_inventory(_inventory_view_items())
+    if offers.is_empty():
+        _row("No matching provisions." if buying else "No matching salvage in storage.")
+    for id in offers:
+        var count := int(stock.get(id,0))
+        var price := int(ECONOMY.BUY[id] if buying else ECONOMY.SELL[id])
+        var limit := mini(PROFILE_STORE.MAX_COUNT-count,floori(float(credits)/price)) if buying else mini(count-int(selected_loadout.get(id,0)),floori(float(ECONOMY.MAX_CREDITS-credits)/price))
+        var reason := ""
+        if not profile.usable:
+            reason = "Storage unavailable"
+        elif not buying and protected_items.has(id):
+            reason = "Locked against sale"
+        elif limit<1:
+            reason = ("Storage full" if count>=PROFILE_STORE.MAX_COUNT else "Insufficient credits") if buying else ("Reserved for deployment" if count<=int(selected_loadout.get(id,0)) else "Credit limit reached")
+        var summary := "%s  /  %d CR each  /  %d stored" % [STATE.ITEMS[id]["name"],price,count]
+        if not reason.is_empty():
+            summary += "  /  "+reason
+        _row(summary,"",Callable(),true,_rarity_tint(id),id)
+        _item_details(id,count)
+        if inspected_item==id and reason.is_empty():
+            _exchange_order(id,price,limit)
+        if not buying:
+            _protection_row(id)
+    _row("Return to safehouse","Back",_show_safehouse)
+
+func _exchange_order(id: String,price: int,limit: int) -> void:
+    var line := HFlowContainer.new()
+    rows.add_child(line)
+    var quantity := SpinBox.new()
+    quantity.min_value = 1
+    quantity.max_value = limit
+    quantity.value = 1
+    quantity.tooltip_text = "Number of units to trade"
+    line.add_child(quantity)
+    var maximum := Button.new()
+    maximum.text = "Max"
+    maximum.pressed.connect(func(): quantity.value = limit)
+    line.add_child(maximum)
+    var confirm := Button.new()
+    line.add_child(confirm)
+    var side := exchange_side
+    var preview := func(value: float):
+        var total := price*int(value)
+        var balance := int(profile.data["credits"])+(-total if side=="buy" else total)
+        confirm.text = "Confirm %s / %d CR" % [side,total]
+        confirm.tooltip_text = "%d units  /  balance after trade %d CR" % [int(value),balance]
+    quantity.value_changed.connect(preview)
+    preview.call(quantity.value)
+    confirm.pressed.connect(func():
+        if line.is_inside_tree() and exchange_side==side:
+            _market(side,id,int(quantity.value))
+    )
+
 func _show_market() -> void:
     if open_view=="safehouse" and ledger.phase!=STATE.Phase.ACTIVE:
         open_view = "market"
@@ -2205,12 +2314,16 @@ func _market(action: String,id: String,quantity: int=1) -> void:
     if ledger.phase==STATE.Phase.ACTIVE or (action=="upgrade" and open_view!="upgrades") or (action in ["buy","sell"] and open_view!="market"):
         return
     if action=="sell" and protected_items.has(id):
+        _interface_sound("denied")
         ledger.last_message = "Unlock this item before selling."
     elif action=="sell" and quantity>int(profile.data["stash"].get(id,0))-int(selected_loadout.get(id,0)):
+        _interface_sound("denied")
         ledger.last_message = "Selected loadout supplies are protected from sale."
     elif profile.market(action,id,quantity):
+        _interface_sound("settled")
         ledger.last_message = "Safehouse transaction saved."
         props.safehouse.refresh(profile.data)
     else:
+        _interface_sound("denied")
         ledger.last_message = profile.message
     _render_panel()

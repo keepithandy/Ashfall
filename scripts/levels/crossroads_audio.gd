@@ -140,6 +140,8 @@ func _location(p: Vector3) -> void:
             var local := safehouse.to_local(p)
             var size: Vector2 = safehouse.get_meta("interior_size")
             inside = absf(local.x)<size.x*0.5-0.15 and absf(local.z)<size.y*0.5-0.15 and local.y>=-0.12 and local.y<2.5
+            if inside:
+                interior_surface = "concrete"
     if inside != was_inside:
         indoor_transitions += 1
     current_surface = interior_surface if inside else outdoor_surface(Vector2(p.x,p.z))

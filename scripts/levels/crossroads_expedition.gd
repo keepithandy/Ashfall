@@ -80,6 +80,8 @@ var notice_text := ""
 var opened_source := ""
 var ready_for_play := false
 var requested := false
+var requested_police_fixture := false
+var requested_police_body: Node3D
 var extract_elapsed := 0.0
 var extracting := false
 var successful_extractions := 0
@@ -485,6 +487,8 @@ func _input(event: InputEvent) -> void:
         _open("pack")
         get_viewport().set_input_as_handled()
     elif key==KEY_E and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
+        requested_police_fixture = is_instance_valid(focus_body) and focus_body.has_meta("police_fixture")
+        requested_police_body = focus_body if requested_police_fixture else null
         requested = true
         get_viewport().set_input_as_handled()
 
@@ -494,7 +498,12 @@ func _physics_process(delta: float) -> void:
     focus = _ray_target() if open_view.is_empty() else ""
     if requested:
         requested = false
-        _interact(focus)
+        if _police_request_matches():
+            _interact(focus)
+        else:
+            blocked_interactions += 1
+        requested_police_fixture = false
+        requested_police_body = null
     damage_flash = maxf(0.0,damage_flash-delta*1.8)
     distraction_wait = maxf(0.0,distraction_wait-delta)
     notice_seconds = maxf(0.0,notice_seconds-delta)
@@ -548,6 +557,9 @@ func _physics_process(delta: float) -> void:
                     ledger.last_message = profile.message
                     _open("pack")
     _refresh_hud()
+
+func _police_request_matches() -> bool:
+    return not requested_police_fixture or (is_instance_valid(requested_police_body) and requested_police_body==focus_body and not focus.is_empty())
 
 func _interact(id: String) -> void:
     interaction_checks += 1
@@ -681,6 +693,8 @@ func _open(view: String) -> void:
     extract_elapsed = 0.0
     open_view = view
     requested = false
+    requested_police_fixture = false
+    requested_police_body = null
     distraction_requested = false
     if threat!=null and threat.foot!=null:
         threat.foot.stop()

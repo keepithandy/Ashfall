@@ -56,6 +56,20 @@ func _run() -> void:
         check(str(hinge.call("request_toggle"))=="Opening door.","Interior open rejected")
         hinge.call("_physics_process",1.0)
         check(bool(hinge.get("opened")),"Interior failed to reopen")
+    var drawer_blocker := CharacterBody3D.new()
+    drawer_blocker.collision_layer = 2
+    drawer_blocker.collision_mask = 1
+    drawer_blocker.position = Vector3(-6.33,0.05,1.18)
+    var drawer_hit := CollisionShape3D.new()
+    drawer_hit.shape = capsule
+    drawer_hit.position.y = 0.89
+    drawer_blocker.add_child(drawer_hit)
+    root.add_child(drawer_blocker)
+    await physics_frame
+    var blocked_drawer := building.get_node("Interiors/RecordsEvidence/FileCabinet/Drawer1")
+    check(str(blocked_drawer.call("request_toggle"))=="Drawer blocked.","Drawer accepted occupied sweep")
+    drawer_blocker.queue_free()
+    await process_frame
     for i in range(4):
         var drawer := building.get_node("Interiors/RecordsEvidence/FileCabinet/Drawer"+str(i))
         var leaf := drawer.get_node("Leaf") as Node3D
@@ -85,10 +99,10 @@ func _run() -> void:
         check(lamp.visible and (lens.material_override as StandardMaterial3D).emission_enabled,"Switch failed to restore "+name)
     var display := building.get_node("Interiors/RecordsEvidence/RecoveryStockDisplay")
     display.call("refresh",{"food_tin":9,"water":1,"bandage":0})
-    check(display.get_node("food_tin/Count").text=="FOOD  x9","Exact stock count missing")
-    check(display.get_node("food_tin/Unit3").visible and display.get_node("water/Unit0").visible and not display.get_node("water/Unit1").visible,"Stock display wrong")
+    check((display.get_node("food_tin/Count") as Label3D).text=="FOOD  x9","Exact stock count missing")
+    check((display.get_node("food_tin/Unit3") as Node3D).visible and (display.get_node("water/Unit0") as Node3D).visible and not (display.get_node("water/Unit1") as Node3D).visible,"Stock display wrong")
     display.call("refresh",{})
-    check(not display.get_node("food_tin/Unit0").visible,"Empty stock still displayed")
+    check(not (display.get_node("food_tin/Unit0") as Node3D).visible,"Empty stock still displayed")
     building.queue_free()
     await process_frame
     var preview := PREVIEW.instantiate()

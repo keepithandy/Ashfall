@@ -1252,6 +1252,7 @@ func _accept() -> void:
         ledger.last_message = profile.message
         _render_panel()
         return
+    props.safehouse.refresh(profile.data)
     # Durable run number seeds contextual loot once. Preserve modeled
     # onboarding supplies on the first expedition; never reroll on opening.
     var run_number: int = int(profile.data["started"])

@@ -47,6 +47,48 @@ func _run() -> void:
         check(str(hinge.call("request_toggle"))=="Opening door.","Door open rejected: "+name)
         hinge.call("_physics_process",1.0)
         check(bool(hinge.get("opened")),"Door did not reopen: "+name)
+    for name in ["Records","Dispatch","Staff","Wash"]:
+        var hinge := building.get_node("Interiors/PS4Operations/InteriorDoors/"+name) as Node3D
+        check(bool(hinge.get("opened")),"Interior door not initially open: "+name)
+        check(str(hinge.call("request_toggle"))=="Closing door.","Interior close rejected: "+name)
+        hinge.call("_physics_process",1.0)
+        check(not bool(hinge.get("opened")) and is_equal_approx(hinge.rotation.y,float(hinge.get("shut_yaw"))),"Interior did not close")
+        check(str(hinge.call("request_toggle"))=="Opening door.","Interior open rejected")
+        hinge.call("_physics_process",1.0)
+        check(bool(hinge.get("opened")),"Interior failed to reopen")
+    for i in range(4):
+        var drawer := building.get_node("Interiors/RecordsEvidence/FileCabinet/Drawer"+str(i))
+        var leaf := drawer.get_node("Leaf") as Node3D
+        var start := leaf.position
+        check(str(drawer.call("request_toggle"))=="Opening drawer.","Drawer open rejected")
+        drawer.call("_physics_process",1.0)
+        check(bool(drawer.get("opened")) and is_equal_approx(leaf.position.z-start.z,0.44),"Drawer travel wrong")
+        check(str(drawer.call("request_toggle"))=="Closing drawer.","Drawer close rejected")
+        drawer.call("_physics_process",1.0)
+        check(leaf.position.is_equal_approx(start),"Drawer did not return")
+    for path in ["StaffBreakRoom/Locker/Locker0","StaffBreakRoom/Locker/Locker1","WashroomUtility/UtilityCabinet/Service"]:
+        var cabinet := building.get_node("Interiors/"+path)
+        check(not bool(cabinet.get("opened")),"Cabinet not initially closed")
+        check(str(cabinet.call("request_toggle"))=="Opening door.","Cabinet open rejected")
+        cabinet.call("_physics_process",1.0)
+        check(bool(cabinet.get("opened")),"Cabinet did not open")
+        cabinet.call("request_toggle")
+        cabinet.call("_physics_process",1.0)
+        check(not bool(cabinet.get("opened")),"Cabinet did not close")
+    for name in ["Lobby","Corridor","Records","Dispatch","Staff","Wash"]:
+        var control := building.get_node("Interiors/PS4Operations/Switches/"+name)
+        var lamp := building.get_node("Lighting/"+name+"TaskLight") as OmniLight3D
+        var lens := building.get_node("Lighting/"+name+"LightLens") as MeshInstance3D
+        control.call("request_toggle")
+        check(not lamp.visible and not (lens.material_override as StandardMaterial3D).emission_enabled,"Switch failed to extinguish "+name)
+        control.call("request_toggle")
+        check(lamp.visible and (lens.material_override as StandardMaterial3D).emission_enabled,"Switch failed to restore "+name)
+    var display := building.get_node("Interiors/RecordsEvidence/RecoveryStockDisplay")
+    display.call("refresh",{"food_tin":9,"water":1,"bandage":0})
+    check(display.get_node("food_tin/Count").text=="FOOD  x9","Exact stock count missing")
+    check(display.get_node("food_tin/Unit3").visible and display.get_node("water/Unit0").visible and not display.get_node("water/Unit1").visible,"Stock display wrong")
+    display.call("refresh",{})
+    check(not display.get_node("food_tin/Unit0").visible,"Empty stock still displayed")
     building.queue_free()
     await process_frame
     var preview := PREVIEW.instantiate()

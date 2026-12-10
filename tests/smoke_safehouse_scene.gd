@@ -18,6 +18,11 @@ func _run() -> void:
     for path in ["Rooms/Medical/CotMattress/Mesh","Rooms/Quarters/BunkAMattress/Mesh","Rooms/Quarters/BunkAPillow","Rooms/Quarters/BunkABlanket"]:
         var visual := level.get_node_or_null(path) as MeshInstance3D
         check(visual!=null and visual.mesh is ArrayMesh and visual.material_override!=null,"Production bedding mesh/material missing: "+path)
+    var refinement := level.get_node_or_null("FidelityRefinement")
+    check(refinement!=null and refinement.get_child_count()>=20,"Fidelity structure missing")
+    for path in ["Rooms/Medical/CotFrame/Mesh","Rooms/Quarters/Detail/PersonalMug","Rooms/Quarters/Detail/Thermos","Rooms/Quarters/Detail/CanvasKitBag","Rooms/Operations/Radio"]:
+        var detail_mesh := level.get_node_or_null(path) as MeshInstance3D
+        check(detail_mesh!=null and detail_mesh.mesh is ArrayMesh and detail_mesh.material_override!=null,"Fidelity model missing: "+path)
     var player := level.get_node("Player") as CharacterBody3D
     var camera := player.get_node("Head/Camera3D") as Camera3D
     check(level.call("room_at",Vector3.ZERO)=="CENTRAL CORRIDOR","Corridor identification failed")

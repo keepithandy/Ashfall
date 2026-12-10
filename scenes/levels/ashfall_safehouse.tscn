@@ -20,6 +20,11 @@
 [ext_resource type="ArrayMesh" path="res://assets/models/safehouse/field_mattress.obj" id="V6_mattress"]
 [ext_resource type="ArrayMesh" path="res://assets/models/safehouse/field_pillow.obj" id="V6_pillow"]
 [ext_resource type="ArrayMesh" path="res://assets/models/safehouse/folded_cover.obj" id="V6_blanket"]
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/field_radio_shell.obj" id="Refine_field_radio_shell"]
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/canvas_kit_bag.obj" id="Refine_canvas_kit_bag"]
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/enamel_mug.obj" id="Refine_enamel_mug"]
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/field_thermos.obj" id="Refine_field_thermos"]
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/open_bed_frame.obj" id="Refine_open_bed_frame"]
 
 [sub_resource type="StandardMaterial3D" id="steel"]
 albedo_color = Color(0.23, 0.27, 0.25, 1)
@@ -1580,6 +1585,170 @@ size = Vector3(0.09, 0.009, 0.014)
 material = SubResource("cream")
 size = Vector3(1.1, 0.075, 0.15)
 
+[sub_resource type="StandardMaterial3D" id="RefineMat_scuff"]
+albedo_color = Color(0.24, 0.25, 0.22, 1)
+roughness = 0.94
+
+[sub_resource type="StandardMaterial3D" id="RefineMat_scratch"]
+albedo_color = Color(0.47, 0.48, 0.44, 1)
+roughness = 0.94
+
+[sub_resource type="StandardMaterial3D" id="RefineMat_damp"]
+albedo_color = Color(0.27, 0.29, 0.25, 1)
+roughness = 0.94
+
+[sub_resource type="StandardMaterial3D" id="RefineMat_brass"]
+albedo_color = Color(0.45, 0.38, 0.23, 1)
+roughness = 0.94
+
+[sub_resource type="BoxMesh" id="Refinement1"]
+material = ExtResource("V6_metal")
+size = Vector3(0.035, 2.78, 0.065)
+
+[sub_resource type="BoxMesh" id="Refinement2"]
+material = SubResource("dark")
+size = Vector3(0.08, 0.16, 4.5)
+
+[sub_resource type="BoxMesh" id="Refinement3"]
+material = SubResource("dark")
+size = Vector3(0.08, 0.16, 5.7)
+
+[sub_resource type="BoxMesh" id="Refinement4"]
+material = SubResource("dark")
+size = Vector3(3.31, 0.025, 0.055)
+
+[sub_resource type="BoxMesh" id="Refinement5"]
+material = SubResource("RefineMat_scratch")
+size = Vector3(0.09, 0.012, 0.003)
+
+[sub_resource type="BoxMesh" id="Refinement6"]
+material = SubResource("RefineMat_scratch")
+size = Vector3(0.117, 0.012, 0.003)
+
+[sub_resource type="BoxMesh" id="Refinement7"]
+material = SubResource("RefineMat_scratch")
+size = Vector3(0.144, 0.012, 0.003)
+
+[sub_resource type="BoxMesh" id="Refinement8"]
+material = SubResource("dark")
+size = Vector3(0.048, 0.018, 0.27)
+
+[sub_resource type="BoxMesh" id="Refinement9"]
+material = ExtResource("8_iron")
+size = Vector3(0.065, 0.025, 0.042)
+
+[sub_resource type="BoxMesh" id="Refinement10"]
+material = SubResource("dark")
+size = Vector3(0.19, 0.034, 0.038)
+
+[sub_resource type="TorusMesh" id="Refinement11"]
+material = ExtResource("V6_ceramic")
+inner_radius = 0.028
+outer_radius = 0.044
+rings = 16
+ring_segments = 10
+
+[sub_resource type="CylinderMesh" id="Refinement12"]
+material = SubResource("rubber")
+top_radius = 0.061
+bottom_radius = 0.061
+height = 0.093
+radial_segments = 16
+
+[sub_resource type="CylinderMesh" id="Refinement13"]
+material = ExtResource("8_iron")
+top_radius = 0.046
+bottom_radius = 0.046
+height = 0.025
+radial_segments = 16
+
+[sub_resource type="BoxMesh" id="Refinement14"]
+material = SubResource("dark")
+size = Vector3(0.137, 0.17, 0.006)
+
+[sub_resource type="BoxMesh" id="Refinement15"]
+material = SubResource("paper")
+size = Vector3(0.127, 0.16, 0.003)
+
+[sub_resource type="BoxMesh" id="Refinement16"]
+material = SubResource("dark")
+size = Vector3(0.12, 0.064, 0.012)
+
+[sub_resource type="BoxMesh" id="Refinement17"]
+material = SubResource("steel")
+size = Vector3(0.105, 0.003, 0.005)
+
+[sub_resource type="BoxMesh" id="Refinement18"]
+material = SubResource("dark")
+size = Vector3(0.105, 0.032, 0.008)
+
+[sub_resource type="BoxMesh" id="Refinement19"]
+material = SubResource("paper")
+size = Vector3(0.002, 0.018, 0.002)
+
+[sub_resource type="BoxMesh" id="Refinement20"]
+material = SubResource("rubber")
+size = Vector3(0.2, 0.026, 0.038)
+
+[sub_resource type="BoxMesh" id="Refinement21"]
+material = ExtResource("8_iron")
+size = Vector3(0.025, 0.05, 0.035)
+
+[sub_resource type="CylinderMesh" id="Refinement22"]
+material = ExtResource("V6_metal")
+top_radius = 0.1825
+bottom_radius = 0.1825
+height = 0.009
+radial_segments = 16
+
+[sub_resource type="BoxMesh" id="Refinement23"]
+material = ExtResource("8_iron")
+size = Vector3(0.095, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="Refinement24"]
+material = SubResource("rubber")
+size = Vector3(0.027, 0.31, 0.027)
+
+[sub_resource type="CylinderMesh" id="Refinement25"]
+material = ExtResource("8_iron")
+top_radius = 0.06
+bottom_radius = 0.06
+height = 0.09
+radial_segments = 16
+
+[sub_resource type="CylinderMesh" id="Refinement26"]
+material = SubResource("paper")
+top_radius = 0.048
+bottom_radius = 0.048
+height = 0.012
+radial_segments = 16
+
+[sub_resource type="BoxMesh" id="Refinement27"]
+material = SubResource("dark")
+size = Vector3(0.005, 0.055, 0.006)
+
+[sub_resource type="BoxMesh" id="Refinement28"]
+material = ExtResource("9_rust")
+size = Vector3(0.004, 0.075, 0.022)
+
+[sub_resource type="CylinderMesh" id="Refinement29"]
+material = ExtResource("8_iron")
+top_radius = 0.0525
+bottom_radius = 0.0525
+height = 0.025
+radial_segments = 16
+
+[sub_resource type="CylinderMesh" id="Refinement30"]
+material = ExtResource("8_iron")
+top_radius = 0.026
+bottom_radius = 0.026
+height = 0.034
+radial_segments = 16
+
+[sub_resource type="BoxMesh" id="Refinement31"]
+material = SubResource("RefineMat_scuff")
+size = Vector3(0.033, 0.002, 0.009)
+
 [node name="AshfallSafehouse" type="Node3D"]
 script = ExtResource("1")
 
@@ -1922,6 +2091,9 @@ light_energy = 0.92
 omni_range = 5.0
 shadow_enabled = true
 
+shadow_bias = 0.035
+shadow_normal_bias = 0.7
+omni_attenuation = 1.15
 [node name="Luminaire" type="MeshInstance3D" parent="Rooms/Storage"]
 position = Vector3(-5.5, 2.88, -4.6667)
 mesh = SubResource("B30")
@@ -2152,6 +2324,9 @@ light_energy = 1.05
 omni_range = 5.0
 shadow_enabled = true
 
+shadow_bias = 0.035
+shadow_normal_bias = 0.7
+omni_attenuation = 1.15
 [node name="Luminaire" type="MeshInstance3D" parent="Rooms/Workshop"]
 position = Vector3(5.5, 2.88, -4.6667)
 mesh = SubResource("B30")
@@ -2352,6 +2527,9 @@ light_energy = 0.92
 omni_range = 5.0
 shadow_enabled = true
 
+shadow_bias = 0.035
+shadow_normal_bias = 0.7
+omni_attenuation = 1.15
 [node name="Luminaire" type="MeshInstance3D" parent="Rooms/Trade"]
 position = Vector3(-5.5, 2.88, 0)
 mesh = SubResource("B30")
@@ -2532,6 +2710,9 @@ light_energy = 1.05
 omni_range = 5.0
 shadow_enabled = true
 
+shadow_bias = 0.035
+shadow_normal_bias = 0.7
+omni_attenuation = 1.15
 [node name="Luminaire" type="MeshInstance3D" parent="Rooms/Medical"]
 position = Vector3(5.5, 2.88, 0)
 mesh = SubResource("B30")
@@ -2571,7 +2752,7 @@ collision_layer = 1
 collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Rooms/Medical/CotFrame"]
-mesh = SubResource("B90")
+mesh = ExtResource("Refine_open_bed_frame")
 
 material_override = ExtResource("V6_metal")
 [node name="Collision" type="CollisionShape3D" parent="Rooms/Medical/CotFrame"]
@@ -2690,6 +2871,9 @@ light_energy = 0.92
 omni_range = 5.0
 shadow_enabled = true
 
+shadow_bias = 0.035
+shadow_normal_bias = 0.7
+omni_attenuation = 1.15
 [node name="Luminaire" type="MeshInstance3D" parent="Rooms/Quarters"]
 position = Vector3(-5.5, 2.88, 4.6667)
 mesh = SubResource("B30")
@@ -2729,7 +2913,7 @@ collision_layer = 1
 collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Rooms/Quarters/BunkAFrame"]
-mesh = SubResource("B90")
+mesh = ExtResource("Refine_open_bed_frame")
 
 material_override = ExtResource("V6_metal")
 [node name="Collision" type="CollisionShape3D" parent="Rooms/Quarters/BunkAFrame"]
@@ -2763,7 +2947,7 @@ collision_layer = 1
 collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Rooms/Quarters/BunkBFrame"]
-mesh = SubResource("B90")
+mesh = ExtResource("Refine_open_bed_frame")
 
 material_override = ExtResource("V6_metal")
 [node name="Collision" type="CollisionShape3D" parent="Rooms/Quarters/BunkBFrame"]
@@ -2861,6 +3045,9 @@ light_energy = 0.92
 omni_range = 5.0
 shadow_enabled = true
 
+shadow_bias = 0.035
+shadow_normal_bias = 0.7
+omni_attenuation = 1.15
 [node name="Luminaire" type="MeshInstance3D" parent="Rooms/Operations"]
 position = Vector3(5.5, 2.88, 4.6667)
 mesh = SubResource("B30")
@@ -2956,8 +3143,9 @@ mesh = SubResource("B127")
 
 [node name="Radio" type="MeshInstance3D" parent="Rooms/Operations"]
 position = Vector3(5.7, 1.09, 3.3167)
-mesh = SubResource("B128")
+mesh = ExtResource("Refine_field_radio_shell")
 
+material_override = ExtResource("V6_metal")
 [node name="DispatchShelfBack" type="StaticBody3D" parent="Rooms/Operations"]
 position = Vector3(8.55, 1.04, 5.7667)
 collision_layer = 1
@@ -3042,6 +3230,9 @@ light_energy = 0.6
 omni_range = 4.7
 shadow_enabled = true
 
+shadow_bias = 0.035
+shadow_normal_bias = 0.7
+omni_attenuation = 1.15
 [node name="HallLight1" type="OmniLight3D" parent="."]
 position = Vector3(0, 2.65, 0)
 light_color = Color(0.87, 0.91, 0.83, 1)
@@ -3049,6 +3240,9 @@ light_energy = 0.6
 omni_range = 4.7
 shadow_enabled = true
 
+shadow_bias = 0.035
+shadow_normal_bias = 0.7
+omni_attenuation = 1.15
 [node name="HallLight2" type="OmniLight3D" parent="."]
 position = Vector3(0, 2.65, 4.7)
 light_color = Color(0.87, 0.91, 0.83, 1)
@@ -3056,6 +3250,9 @@ light_energy = 0.6
 omni_range = 4.7
 shadow_enabled = true
 
+shadow_bias = 0.035
+shadow_normal_bias = 0.7
+omni_attenuation = 1.15
 [node name="HallNorthSign" type="Label3D" parent="."]
 position = Vector3(0, 2.15, -6.83)
 rotation = Vector3(0, 0, 0)
@@ -3982,8 +4179,9 @@ mesh = SubResource("Detail114")
 
 [node name="Thermos" type="MeshInstance3D" parent="Rooms/Quarters/Detail"]
 position = Vector3(-7.36, 1.1, 6.3267)
-mesh = SubResource("Detail206")
+mesh = ExtResource("Refine_field_thermos")
 
+material_override = ExtResource("V6_metal")
 [node name="ThermosCap" type="MeshInstance3D" parent="Rooms/Quarters/Detail"]
 position = Vector3(-7.36, 1.24, 6.3267)
 mesh = SubResource("Detail207")
@@ -5801,6 +5999,9 @@ light_energy = 0.92
 omni_range = 5.0
 shadow_enabled = true
 
+shadow_bias = 0.035
+shadow_normal_bias = 0.7
+omni_attenuation = 1.15
 [node name="Luminaire" type="MeshInstance3D" parent="Infrastructure/Vestibule"]
 position = Vector3(0, 2.89, 10.2)
 rotation = Vector3(0, 0, 0)
@@ -5899,6 +6100,9 @@ light_energy = 0.92
 omni_range = 5.0
 shadow_enabled = true
 
+shadow_bias = 0.035
+shadow_normal_bias = 0.7
+omni_attenuation = 1.15
 [node name="Luminaire" type="MeshInstance3D" parent="Infrastructure/Utility"]
 position = Vector3(-5.6, 2.89, 10)
 rotation = Vector3(0, 0, 0)
@@ -6151,6 +6355,9 @@ light_energy = 0.92
 omni_range = 5.0
 shadow_enabled = true
 
+shadow_bias = 0.035
+shadow_normal_bias = 0.7
+omni_attenuation = 1.15
 [node name="TileFloor" type="MeshInstance3D" parent="Infrastructure/Washroom"]
 position = Vector3(5.4, 0.012, 8.5)
 rotation = Vector3(0, 0, 0)
@@ -6316,6 +6523,9 @@ light_energy = 0.92
 omni_range = 5.0
 shadow_enabled = true
 
+shadow_bias = 0.035
+shadow_normal_bias = 0.7
+omni_attenuation = 1.15
 [node name="SinkBase" type="StaticBody3D" parent="Infrastructure/Kitchen"]
 position = Vector3(8.22, 0.43, 11.1)
 rotation = Vector3(0, 0, 0)
@@ -6745,8 +6955,9 @@ mesh = SubResource("Immersion24")
 [node name="PersonalMug" type="MeshInstance3D" parent="Rooms/Quarters/Detail"]
 position = Vector3(-7.55, 1.06, 6.12)
 rotation = Vector3(0, 0, 0)
-mesh = SubResource("Immersion25")
+mesh = ExtResource("Refine_enamel_mug")
 
+material_override = ExtResource("V6_ceramic")
 [node name="Boot0" type="MeshInstance3D" parent="Rooms/Quarters/Detail"]
 position = Vector3(-3.4, 0.032, 2.55)
 rotation = Vector3(0, 0, 0)
@@ -8201,3 +8412,528 @@ mesh = SubResource("ProductionFixtureLens")
 [node name="Luminaire" type="MeshInstance3D" parent="Infrastructure/Kitchen"]
 position = Vector3(5.5, 2.89, 11.5)
 mesh = SubResource("ProductionFixtureLens")
+
+[node name="FidelityRefinement" type="Node3D" parent="."]
+
+
+[node name="WallJointWM4_67" type="MeshInstance3D" parent="FidelityRefinement"]
+position = Vector3(-8.84, 1.48, -6.63)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement1")
+
+[node name="FloorCoveWM4_67" type="MeshInstance3D" parent="FidelityRefinement"]
+position = Vector3(-8.84, 0.09, -4.67)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement2")
+
+[node name="WallJointW0" type="MeshInstance3D" parent="FidelityRefinement"]
+position = Vector3(-8.84, 1.48, -1.96)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement1")
+
+[node name="FloorCoveW0" type="MeshInstance3D" parent="FidelityRefinement"]
+position = Vector3(-8.84, 0.09, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement2")
+
+[node name="WallJointW4_67" type="MeshInstance3D" parent="FidelityRefinement"]
+position = Vector3(-8.84, 1.48, 2.71)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement1")
+
+[node name="FloorCoveW4_67" type="MeshInstance3D" parent="FidelityRefinement"]
+position = Vector3(-8.84, 0.09, 4.67)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement2")
+
+[node name="WallJointW10" type="MeshInstance3D" parent="FidelityRefinement"]
+position = Vector3(-8.84, 1.48, 8.04)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement1")
+
+[node name="FloorCoveW10" type="MeshInstance3D" parent="FidelityRefinement"]
+position = Vector3(-8.84, 0.09, 10)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement3")
+
+[node name="WallJointEM4_67" type="MeshInstance3D" parent="FidelityRefinement"]
+position = Vector3(8.84, 1.48, -6.63)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement1")
+
+[node name="FloorCoveEM4_67" type="MeshInstance3D" parent="FidelityRefinement"]
+position = Vector3(8.84, 0.09, -4.67)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement2")
+
+[node name="WallJointE0" type="MeshInstance3D" parent="FidelityRefinement"]
+position = Vector3(8.84, 1.48, -1.96)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement1")
+
+[node name="FloorCoveE0" type="MeshInstance3D" parent="FidelityRefinement"]
+position = Vector3(8.84, 0.09, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement2")
+
+[node name="WallJointE4_67" type="MeshInstance3D" parent="FidelityRefinement"]
+position = Vector3(8.84, 1.48, 2.71)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement1")
+
+[node name="FloorCoveE4_67" type="MeshInstance3D" parent="FidelityRefinement"]
+position = Vector3(8.84, 0.09, 4.67)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement2")
+
+[node name="WallJointE10" type="MeshInstance3D" parent="FidelityRefinement"]
+position = Vector3(8.84, 1.48, 8.04)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement1")
+
+[node name="FloorCoveE10" type="MeshInstance3D" parent="FidelityRefinement"]
+position = Vector3(8.84, 0.09, 10)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement3")
+
+[node name="CeilingJoint0" type="MeshInstance3D" parent="FidelityRefinement"]
+position = Vector3(0, 2.96, -4.67)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement4")
+
+[node name="CeilingJoint1" type="MeshInstance3D" parent="FidelityRefinement"]
+position = Vector3(0, 2.96, -1.49)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement4")
+
+[node name="CeilingJoint2" type="MeshInstance3D" parent="FidelityRefinement"]
+position = Vector3(0, 2.96, 1.69)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement4")
+
+[node name="CeilingJoint3" type="MeshInstance3D" parent="FidelityRefinement"]
+position = Vector3(0, 2.96, 4.87)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement4")
+
+[node name="CeilingJoint4" type="MeshInstance3D" parent="FidelityRefinement"]
+position = Vector3(0, 2.96, 8.05)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement4")
+
+[node name="CeilingJoint5" type="MeshInstance3D" parent="FidelityRefinement"]
+position = Vector3(0, 2.96, 11.23)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement4")
+
+[node name="GateScuff0" type="MeshInstance3D" parent="Infrastructure/Vestibule"]
+position = Vector3(-0.645, 0.34, 12.746)
+rotation = Vector3(0, 0, -0.38)
+mesh = SubResource("Refinement5")
+
+[node name="GateScuff1" type="MeshInstance3D" parent="Infrastructure/Vestibule"]
+position = Vector3(-0.215, 0.34, 12.746)
+rotation = Vector3(0, 0, -0.19)
+mesh = SubResource("Refinement6")
+
+[node name="GateScuff2" type="MeshInstance3D" parent="Infrastructure/Vestibule"]
+position = Vector3(0.215, 0.34, 12.746)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement7")
+
+[node name="GateScuff3" type="MeshInstance3D" parent="Infrastructure/Vestibule"]
+position = Vector3(0.645, 0.34, 12.746)
+rotation = Vector3(0, 0, 0.19)
+mesh = SubResource("Refinement5")
+
+[node name="GateScuff4" type="MeshInstance3D" parent="Infrastructure/Vestibule"]
+position = Vector3(-0.645, 1.03, 12.746)
+rotation = Vector3(0, 0, 0.38)
+mesh = SubResource("Refinement6")
+
+[node name="GateScuff5" type="MeshInstance3D" parent="Infrastructure/Vestibule"]
+position = Vector3(-0.215, 1.03, 12.746)
+rotation = Vector3(0, 0, -0.38)
+mesh = SubResource("Refinement7")
+
+[node name="GateScuff6" type="MeshInstance3D" parent="Infrastructure/Vestibule"]
+position = Vector3(0.215, 1.03, 12.746)
+rotation = Vector3(0, 0, -0.19)
+mesh = SubResource("Refinement5")
+
+[node name="GateScuff7" type="MeshInstance3D" parent="Infrastructure/Vestibule"]
+position = Vector3(0.645, 1.03, 12.746)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement6")
+
+[node name="GateScuff8" type="MeshInstance3D" parent="Infrastructure/Vestibule"]
+position = Vector3(-0.645, 1.72, 12.746)
+rotation = Vector3(0, 0, 0.19)
+mesh = SubResource("Refinement7")
+
+[node name="GateScuff9" type="MeshInstance3D" parent="Infrastructure/Vestibule"]
+position = Vector3(-0.215, 1.72, 12.746)
+rotation = Vector3(0, 0, 0.38)
+mesh = SubResource("Refinement5")
+
+[node name="GateScuff10" type="MeshInstance3D" parent="Infrastructure/Vestibule"]
+position = Vector3(0.215, 1.72, 12.746)
+rotation = Vector3(0, 0, -0.38)
+mesh = SubResource("Refinement6")
+
+[node name="GateScuff11" type="MeshInstance3D" parent="Infrastructure/Vestibule"]
+position = Vector3(0.645, 1.72, 12.746)
+rotation = Vector3(0, 0, -0.19)
+mesh = SubResource("Refinement7")
+
+[node name="CanvasKitBag" type="MeshInstance3D" parent="Rooms/Quarters/Detail"]
+position = Vector3(-7.33, 1.12, 5.99)
+mesh = ExtResource("Refine_canvas_kit_bag")
+material_override = ExtResource("V6_fabric")
+
+[node name="KitStrap0" type="MeshInstance3D" parent="Rooms/Quarters/Detail"]
+position = Vector3(-7.49, 1.272, 5.99)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement8")
+
+[node name="KitBuckle0" type="MeshInstance3D" parent="Rooms/Quarters/Detail"]
+position = Vector3(-7.49, 1.27, 5.87)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement9")
+
+[node name="KitStrap1" type="MeshInstance3D" parent="Rooms/Quarters/Detail"]
+position = Vector3(-7.17, 1.272, 5.99)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement8")
+
+[node name="KitBuckle1" type="MeshInstance3D" parent="Rooms/Quarters/Detail"]
+position = Vector3(-7.17, 1.27, 5.87)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement9")
+
+[node name="KitHandle" type="MeshInstance3D" parent="Rooms/Quarters/Detail"]
+position = Vector3(-7.33, 1.302, 5.99)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement10")
+
+[node name="MugHandle" type="MeshInstance3D" parent="Rooms/Quarters/Detail"]
+position = Vector3(-7.478, 1.06, 6.12)
+rotation = Vector3(1.570796, 0, 0)
+mesh = SubResource("Refinement11")
+
+[node name="ThermosGrip" type="MeshInstance3D" parent="Rooms/Quarters/Detail"]
+position = Vector3(-7.36, 1.09, 6.3267)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement12")
+
+[node name="ThermosNeck" type="MeshInstance3D" parent="Rooms/Quarters/Detail"]
+position = Vector3(-7.36, 1.232, 6.3267)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement13")
+
+[node name="FramePrintBorder" type="MeshInstance3D" parent="Rooms/Quarters/Detail"]
+position = Vector3(-7.05, 1.18, 6.383)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement14")
+
+[node name="FramePrintCard" type="MeshInstance3D" parent="Rooms/Quarters/Detail"]
+position = Vector3(-7.05, 1.18, 6.378)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement15")
+
+[node name="FramePrintHeader" type="Label3D" parent="Rooms/Quarters/Detail"]
+position = Vector3(-7.05, 1.226, 6.375)
+rotation = Vector3(0, 3.141593, 0)
+text = "NORTHLINE"
+font_size = 32
+pixel_size = 0.00065
+outline_size = 2
+modulate = Color(0.80,0.79,0.67,1)
+
+[node name="FramePrintID" type="Label3D" parent="Rooms/Quarters/Detail"]
+position = Vector3(-7.05, 1.172, 6.375)
+rotation = Vector3(0, 3.141593, 0)
+text = "SOUTH ROAD"
+font_size = 32
+pixel_size = 0.0006
+outline_size = 2
+modulate = Color(0.80,0.79,0.67,1)
+
+[node name="FramePrintFooter" type="Label3D" parent="Rooms/Quarters/Detail"]
+position = Vector3(-7.05, 1.125, 6.375)
+rotation = Vector3(0, 3.141593, 0)
+text = "CREW 04"
+font_size = 32
+pixel_size = 0.00065
+outline_size = 2
+modulate = Color(0.80,0.79,0.67,1)
+
+[node name="RadioSpeakerFace" type="MeshInstance3D" parent="Rooms/Operations/Detail"]
+position = Vector3(5.63, 1.13, 3.426)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement16")
+
+[node name="RadioGrille0" type="MeshInstance3D" parent="Rooms/Operations/Detail"]
+position = Vector3(5.63, 1.104, 3.434)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement17")
+
+[node name="RadioGrille1" type="MeshInstance3D" parent="Rooms/Operations/Detail"]
+position = Vector3(5.63, 1.115, 3.434)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement17")
+
+[node name="RadioGrille2" type="MeshInstance3D" parent="Rooms/Operations/Detail"]
+position = Vector3(5.63, 1.126, 3.434)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement17")
+
+[node name="RadioGrille3" type="MeshInstance3D" parent="Rooms/Operations/Detail"]
+position = Vector3(5.63, 1.137, 3.434)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement17")
+
+[node name="RadioGrille4" type="MeshInstance3D" parent="Rooms/Operations/Detail"]
+position = Vector3(5.63, 1.148, 3.434)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement17")
+
+[node name="RadioTuningWindow" type="MeshInstance3D" parent="Rooms/Operations/Detail"]
+position = Vector3(5.755, 1.171, 3.427)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement18")
+
+[node name="RadioScaleTick0" type="MeshInstance3D" parent="Rooms/Operations/Detail"]
+position = Vector3(5.715, 1.171, 3.433)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement19")
+
+[node name="RadioScaleTick1" type="MeshInstance3D" parent="Rooms/Operations/Detail"]
+position = Vector3(5.735, 1.171, 3.433)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement19")
+
+[node name="RadioScaleTick2" type="MeshInstance3D" parent="Rooms/Operations/Detail"]
+position = Vector3(5.755, 1.171, 3.433)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement19")
+
+[node name="RadioScaleTick3" type="MeshInstance3D" parent="Rooms/Operations/Detail"]
+position = Vector3(5.775, 1.171, 3.433)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement19")
+
+[node name="RadioScaleTick4" type="MeshInstance3D" parent="Rooms/Operations/Detail"]
+position = Vector3(5.795, 1.171, 3.433)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement19")
+
+[node name="RadioCarryGrip" type="MeshInstance3D" parent="Rooms/Operations/Detail"]
+position = Vector3(5.7, 1.245, 3.3167)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement20")
+
+[node name="RadioGripPost0" type="MeshInstance3D" parent="Rooms/Operations/Detail"]
+position = Vector3(5.61, 1.22, 3.3167)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement21")
+
+[node name="RadioGripPost1" type="MeshInstance3D" parent="Rooms/Operations/Detail"]
+position = Vector3(5.79, 1.22, 3.3167)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement21")
+
+[node name="MotorCoolingFin0" type="MeshInstance3D" parent="Infrastructure/Utility"]
+position = Vector3(-8, 0.966, 11.15)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement22")
+
+[node name="MotorCoolingFin1" type="MeshInstance3D" parent="Infrastructure/Utility"]
+position = Vector3(-8, 0.992, 11.15)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement22")
+
+[node name="MotorCoolingFin2" type="MeshInstance3D" parent="Infrastructure/Utility"]
+position = Vector3(-8, 1.018, 11.15)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement22")
+
+[node name="MotorCoolingFin3" type="MeshInstance3D" parent="Infrastructure/Utility"]
+position = Vector3(-8, 1.044, 11.15)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement22")
+
+[node name="MotorCoolingFin4" type="MeshInstance3D" parent="Infrastructure/Utility"]
+position = Vector3(-8, 1.07, 11.15)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement22")
+
+[node name="MotorCoolingFin5" type="MeshInstance3D" parent="Infrastructure/Utility"]
+position = Vector3(-8, 1.096, 11.15)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement22")
+
+[node name="MotorCoolingFin6" type="MeshInstance3D" parent="Infrastructure/Utility"]
+position = Vector3(-8, 1.122, 11.15)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement22")
+
+[node name="MotorCoolingFin7" type="MeshInstance3D" parent="Infrastructure/Utility"]
+position = Vector3(-8, 1.148, 11.15)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement22")
+
+[node name="MotorCoolingFin8" type="MeshInstance3D" parent="Infrastructure/Utility"]
+position = Vector3(-8, 1.174, 11.15)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement22")
+
+[node name="MotorTerminalBox" type="MeshInstance3D" parent="Infrastructure/Utility"]
+position = Vector3(-7.81, 1.08, 11.15)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement23")
+
+[node name="MotorCable" type="MeshInstance3D" parent="Infrastructure/Utility"]
+position = Vector3(-7.79, 0.91, 11.23)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement24")
+
+[node name="GaugeMount0" type="MeshInstance3D" parent="Infrastructure/Utility"]
+position = Vector3(-7.44, 1.79, 8.25)
+rotation = Vector3(0, 0, 1.570796)
+mesh = SubResource("Refinement25")
+
+[node name="GaugeFace0" type="MeshInstance3D" parent="Infrastructure/Utility"]
+position = Vector3(-7.39, 1.79, 8.25)
+rotation = Vector3(0, 0, 1.570796)
+mesh = SubResource("Refinement26")
+
+[node name="GaugeNeedle0" type="MeshInstance3D" parent="Infrastructure/Utility"]
+position = Vector3(-7.381, 1.79, 8.25)
+rotation = Vector3(0.6, 0, 0)
+mesh = SubResource("Refinement27")
+
+[node name="TankWear0_0" type="MeshInstance3D" parent="Infrastructure/Utility"]
+position = Vector3(-7.443, 0.48, 8.17)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement28")
+
+[node name="TankWear0_1" type="MeshInstance3D" parent="Infrastructure/Utility"]
+position = Vector3(-7.443, 0.7, 8.37)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement28")
+
+[node name="TankWear0_2" type="MeshInstance3D" parent="Infrastructure/Utility"]
+position = Vector3(-7.443, 0.92, 8.17)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement28")
+
+[node name="TankWear0_3" type="MeshInstance3D" parent="Infrastructure/Utility"]
+position = Vector3(-7.443, 1.14, 8.37)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement28")
+
+[node name="TankWear0_4" type="MeshInstance3D" parent="Infrastructure/Utility"]
+position = Vector3(-7.443, 1.36, 8.17)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement28")
+
+[node name="GaugeMount1" type="MeshInstance3D" parent="Infrastructure/Utility"]
+position = Vector3(-7.44, 1.79, 9.63)
+rotation = Vector3(0, 0, 1.570796)
+mesh = SubResource("Refinement25")
+
+[node name="GaugeFace1" type="MeshInstance3D" parent="Infrastructure/Utility"]
+position = Vector3(-7.39, 1.79, 9.63)
+rotation = Vector3(0, 0, 1.570796)
+mesh = SubResource("Refinement26")
+
+[node name="GaugeNeedle1" type="MeshInstance3D" parent="Infrastructure/Utility"]
+position = Vector3(-7.381, 1.79, 9.63)
+rotation = Vector3(0.6, 0, 0)
+mesh = SubResource("Refinement27")
+
+[node name="TankWear1_0" type="MeshInstance3D" parent="Infrastructure/Utility"]
+position = Vector3(-7.443, 0.48, 9.55)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement28")
+
+[node name="TankWear1_1" type="MeshInstance3D" parent="Infrastructure/Utility"]
+position = Vector3(-7.443, 0.7, 9.75)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement28")
+
+[node name="TankWear1_2" type="MeshInstance3D" parent="Infrastructure/Utility"]
+position = Vector3(-7.443, 0.92, 9.55)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement28")
+
+[node name="TankWear1_3" type="MeshInstance3D" parent="Infrastructure/Utility"]
+position = Vector3(-7.443, 1.14, 9.75)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement28")
+
+[node name="TankWear1_4" type="MeshInstance3D" parent="Infrastructure/Utility"]
+position = Vector3(-7.443, 1.36, 9.55)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement28")
+
+[node name="FaucetBaseRing" type="MeshInstance3D" parent="Infrastructure/Washroom"]
+position = Vector3(8.39, 0.917, 8.6)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement29")
+
+[node name="FaucetAerator" type="MeshInstance3D" parent="Infrastructure/Washroom"]
+position = Vector3(8.165, 1.226, 8.6)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement30")
+
+[node name="BasinWear0" type="MeshInstance3D" parent="Infrastructure/Washroom"]
+position = Vector3(8.1, 0.878, 8.33)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement31")
+
+[node name="BasinWear1" type="MeshInstance3D" parent="Infrastructure/Washroom"]
+position = Vector3(8.18, 0.878, 8.33)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement31")
+
+[node name="BasinWear2" type="MeshInstance3D" parent="Infrastructure/Washroom"]
+position = Vector3(8.26, 0.878, 8.33)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement31")
+
+[node name="BasinWear3" type="MeshInstance3D" parent="Infrastructure/Washroom"]
+position = Vector3(8.34, 0.878, 8.33)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement31")
+
+[node name="FaucetBaseRing" type="MeshInstance3D" parent="Infrastructure/Kitchen"]
+position = Vector3(8.39, 0.917, 11.1)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement29")
+
+[node name="FaucetAerator" type="MeshInstance3D" parent="Infrastructure/Kitchen"]
+position = Vector3(8.165, 1.226, 11.1)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement30")
+
+[node name="BasinWear0" type="MeshInstance3D" parent="Infrastructure/Kitchen"]
+position = Vector3(8.1, 0.878, 10.83)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement31")
+
+[node name="BasinWear1" type="MeshInstance3D" parent="Infrastructure/Kitchen"]
+position = Vector3(8.18, 0.878, 10.83)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement31")
+
+[node name="BasinWear2" type="MeshInstance3D" parent="Infrastructure/Kitchen"]
+position = Vector3(8.26, 0.878, 10.83)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement31")
+
+[node name="BasinWear3" type="MeshInstance3D" parent="Infrastructure/Kitchen"]
+position = Vector3(8.34, 0.878, 10.83)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Refinement31")

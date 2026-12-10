@@ -56,7 +56,7 @@ func _ready() -> void:
     layer.add_child(screen)
     screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var header := Label.new()
-    header.text = "NORTHLINE / SAFEHOUSE V7.0.6  •  VISUAL PRODUCTION"
+    header.text = "NORTHLINE / SAFEHOUSE V7.0.6.1  •  VISUAL FIDELITY"
     header.position = Vector2(24,20)
     screen.add_child(header)
     room_indicator = Label.new()

@@ -34,7 +34,7 @@ light_energy = 0.85
 shadow_enabled = true
 
 [node name="ReviewGround" type="StaticBody3D" parent="."]
-position = Vector3(0, -0.1, 0)
+position = Vector3(0, -0.14, 0)
 collision_layer = 1
 collision_mask = 0
 

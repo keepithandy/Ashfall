@@ -721,6 +721,118 @@ size = Vector3(1.16, 0.09, 0.19)
 material = SubResource("Mat_lamp")
 size = Vector3(1.07, 0.045, 0.13)
 
+[sub_resource type="BoxMesh" id="Finish1"]
+material = ExtResource("wall")
+size = Vector3(1.725, 2.85, 0.012)
+
+[sub_resource type="BoxMesh" id="Finish2"]
+material = ExtResource("wall")
+size = Vector3(2.05, 0.93, 0.012)
+
+[sub_resource type="BoxMesh" id="Finish3"]
+material = ExtResource("wall")
+size = Vector3(2.05, 0.67, 0.012)
+
+[sub_resource type="BoxMesh" id="Finish4"]
+material = ExtResource("wall")
+size = Vector3(2.3, 2.85, 0.012)
+
+[sub_resource type="BoxMesh" id="Finish5"]
+material = ExtResource("wall")
+size = Vector3(1.85, 0.55, 0.012)
+
+[sub_resource type="BoxMesh" id="Finish6"]
+material = ExtResource("wall")
+size = Vector3(1.775, 2.85, 0.012)
+
+[sub_resource type="BoxMesh" id="Finish7"]
+material = ExtResource("wall")
+size = Vector3(1.65, 1.08, 0.012)
+
+[sub_resource type="BoxMesh" id="Finish8"]
+material = ExtResource("wall")
+size = Vector3(1.65, 0.68, 0.012)
+
+[sub_resource type="BoxMesh" id="Finish9"]
+material = ExtResource("wall")
+size = Vector3(2.85, 2.85, 0.012)
+
+[sub_resource type="BoxMesh" id="Finish10"]
+material = ExtResource("wall")
+size = Vector3(1.45, 0.6, 0.012)
+
+[sub_resource type="BoxMesh" id="Finish11"]
+material = ExtResource("wall")
+size = Vector3(3.1, 2.85, 0.012)
+
+[sub_resource type="BoxMesh" id="Finish12"]
+material = ExtResource("wall")
+size = Vector3(1.35, 1.25, 0.012)
+
+[sub_resource type="BoxMesh" id="Finish13"]
+material = ExtResource("wall")
+size = Vector3(1.35, 0.65, 0.012)
+
+[sub_resource type="BoxMesh" id="Finish14"]
+material = ExtResource("wall")
+size = Vector3(1.825, 2.85, 0.012)
+
+[sub_resource type="BoxMesh" id="Finish15"]
+material = ExtResource("wall")
+size = Vector3(0.785, 2.85, 0.012)
+
+[sub_resource type="BoxMesh" id="Finish16"]
+material = ExtResource("wall")
+size = Vector3(1.45, 1.05, 0.012)
+
+[sub_resource type="BoxMesh" id="Finish17"]
+material = ExtResource("wall")
+size = Vector3(1.45, 0.67, 0.012)
+
+[sub_resource type="BoxMesh" id="Finish18"]
+material = ExtResource("wall")
+size = Vector3(1.75, 2.85, 0.012)
+
+[sub_resource type="BoxMesh" id="Finish19"]
+material = ExtResource("wall")
+size = Vector3(1.65, 1.05, 0.012)
+
+[sub_resource type="BoxMesh" id="Finish20"]
+material = ExtResource("wall")
+size = Vector3(1.65, 0.67, 0.012)
+
+[sub_resource type="BoxMesh" id="Finish21"]
+material = ExtResource("wall")
+size = Vector3(1.65, 2.85, 0.012)
+
+[sub_resource type="BoxMesh" id="Finish22"]
+material = ExtResource("wall")
+size = Vector3(1.45, 0.93, 0.012)
+
+[sub_resource type="BoxMesh" id="Finish23"]
+material = ExtResource("metal")
+size = Vector3(1.03, 0.84, 0.08)
+
+[sub_resource type="BoxMesh" id="Finish24"]
+material = ExtResource("metal")
+size = Vector3(0.09, 1.32, 0.08)
+
+[sub_resource type="BoxMesh" id="Finish25"]
+material = ExtResource("metal")
+size = Vector3(0.85, 0.11, 0.08)
+
+[sub_resource type="BoxMesh" id="Finish26"]
+material = ExtResource("metal")
+size = Vector3(0.85, 0.09, 0.08)
+
+[sub_resource type="BoxMesh" id="Finish27"]
+material = SubResource("Mat_glass")
+size = Vector3(0.85, 0.69, 0.026)
+
+[sub_resource type="BoxMesh" id="Finish28"]
+material = ExtResource("iron")
+size = Vector3(0.05, 0.21, 0.065)
+
 [node name="CrossroadsPoliceStation" type="Node3D"]
 metadata/interior_size = Vector2(14, 10)
 metadata/entry_edge = 5.0
@@ -1826,16 +1938,8 @@ rotation = Vector3(0, 1.5708, 0)
 collision_layer = 1
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="EntranceDetails/OpenFrontDoor"]
-mesh = SubResource("Mesh93")
-
 [node name="Collision" type="CollisionShape3D" parent="EntranceDetails/OpenFrontDoor"]
 shape = SubResource("Shape94")
-
-[node name="FrontDoorGlass" type="MeshInstance3D" parent="EntranceDetails"]
-position = Vector3(0.873, 1.48, 4.38)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Mesh95")
 
 [node name="OpenRearDoor" type="StaticBody3D" parent="EntranceDetails"]
 position = Vector3(-0.72, 1.05, -4.4)
@@ -3146,3 +3250,228 @@ position = Vector3(2.1, 0.04, -3.15)
 
 [node name="RearExit" type="Marker3D" parent="PlacementMarkers"]
 position = Vector3(0, 0.04, -5.85)
+
+[node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/FrontPier0"]
+position = Vector3(0, 0, -0.126)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish1")
+
+[node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/FrontSill0"]
+position = Vector3(0, 0, -0.126)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish2")
+
+[node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/FrontLintel0"]
+position = Vector3(0, 0, -0.126)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish3")
+
+[node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/FrontPier1"]
+position = Vector3(0, 0, -0.126)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish4")
+
+[node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/FrontLintel1"]
+position = Vector3(0, 0, -0.126)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish5")
+
+[node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/FrontPier2"]
+position = Vector3(0, 0, -0.126)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish4")
+
+[node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/FrontSill2"]
+position = Vector3(0, 0, -0.126)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish2")
+
+[node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/FrontLintel2"]
+position = Vector3(0, 0, -0.126)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish3")
+
+[node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/FrontEnd"]
+position = Vector3(0, 0, -0.126)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish1")
+
+[node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/RearPier0"]
+position = Vector3(0, 0, 0.126)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish6")
+
+[node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/RearSill0"]
+position = Vector3(0, 0, 0.126)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish7")
+
+[node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/RearLintel0"]
+position = Vector3(0, 0, 0.126)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish8")
+
+[node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/RearPier1"]
+position = Vector3(0, 0, 0.126)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish9")
+
+[node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/RearLintel1"]
+position = Vector3(0, 0, 0.126)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish10")
+
+[node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/RearPier2"]
+position = Vector3(0, 0, 0.126)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish11")
+
+[node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/RearSill2"]
+position = Vector3(0, 0, 0.126)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish12")
+
+[node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/RearLintel2"]
+position = Vector3(0, 0, 0.126)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish13")
+
+[node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/RearEnd"]
+position = Vector3(0, 0, 0.126)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish14")
+
+[node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/WestPier0"]
+position = Vector3(0, 0, 0.126)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish15")
+
+[node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/WestSill0"]
+position = Vector3(0, 0, 0.126)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish16")
+
+[node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/WestLintel0"]
+position = Vector3(0, 0, 0.126)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish17")
+
+[node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/WestPier1"]
+position = Vector3(0, 0, 0.126)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish18")
+
+[node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/WestSill1"]
+position = Vector3(0, 0, 0.126)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish19")
+
+[node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/WestLintel1"]
+position = Vector3(0, 0, 0.126)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish20")
+
+[node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/WestPier2"]
+position = Vector3(0, 0, 0.126)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish21")
+
+[node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/WestSill2"]
+position = Vector3(0, 0, 0.126)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish22")
+
+[node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/WestLintel2"]
+position = Vector3(0, 0, 0.126)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish17")
+
+[node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/WestEnd"]
+position = Vector3(0, 0, 0.126)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish15")
+
+[node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/EastPier0"]
+position = Vector3(0, 0, -0.126)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish15")
+
+[node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/EastSill0"]
+position = Vector3(0, 0, -0.126)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish16")
+
+[node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/EastLintel0"]
+position = Vector3(0, 0, -0.126)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish17")
+
+[node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/EastPier1"]
+position = Vector3(0, 0, -0.126)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish18")
+
+[node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/EastSill1"]
+position = Vector3(0, 0, -0.126)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish19")
+
+[node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/EastLintel1"]
+position = Vector3(0, 0, -0.126)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish20")
+
+[node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/EastPier2"]
+position = Vector3(0, 0, -0.126)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish21")
+
+[node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/EastSill2"]
+position = Vector3(0, 0, -0.126)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish22")
+
+[node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/EastLintel2"]
+position = Vector3(0, 0, -0.126)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish17")
+
+[node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/EastEnd"]
+position = Vector3(0, 0, -0.126)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish15")
+
+[node name="LowerPanel" type="MeshInstance3D" parent="EntranceDetails/OpenFrontDoor"]
+position = Vector3(0, -0.66, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish23")
+
+[node name="StileL" type="MeshInstance3D" parent="EntranceDetails/OpenFrontDoor"]
+position = Vector3(-0.47, 0.42, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish24")
+
+[node name="StileR" type="MeshInstance3D" parent="EntranceDetails/OpenFrontDoor"]
+position = Vector3(0.47, 0.42, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish24")
+
+[node name="TopRail" type="MeshInstance3D" parent="EntranceDetails/OpenFrontDoor"]
+position = Vector3(0, 1.025, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish25")
+
+[node name="MidRail" type="MeshInstance3D" parent="EntranceDetails/OpenFrontDoor"]
+position = Vector3(0, 0.2, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish26")
+
+[node name="VisionGlass" type="MeshInstance3D" parent="EntranceDetails/OpenFrontDoor"]
+position = Vector3(0, 0.635, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish27")
+
+[node name="PullHandle" type="MeshInstance3D" parent="EntranceDetails/OpenFrontDoor"]
+position = Vector3(0.36, -0.05, 0.064)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Finish28")

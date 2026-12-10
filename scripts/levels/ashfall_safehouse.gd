@@ -28,6 +28,8 @@ var feedback: Label
 var feedback_seconds := 0.0
 var active_station := ""
 var utility_kind := ""
+var interaction_requested := false
+var focused_body: Node3D
 @onready var infrastructure: Node3D = $Infrastructure
 var sound: Node3D
 var furniture: Array[Node3D] = []
@@ -44,6 +46,7 @@ func _ready() -> void:
     sound.call("set_power",bool(infrastructure.get("power_on")))
     sound.call("set_water",false,false)
     _collect_furniture(self)
+    player.connect("arrival_reset",_clear_interaction)
     var layer := CanvasLayer.new()
     add_child(layer)
     var screen := Control.new()
@@ -51,7 +54,7 @@ func _ready() -> void:
     layer.add_child(screen)
     screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var header := Label.new()
-    header.text = "NORTHLINE / SAFEHOUSE V7.0.5  •  SAFEHOUSE IMMERSION"
+    header.text = "NORTHLINE / SAFEHOUSE V7.0.5.1  •  IMMERSION REFINEMENT"
     header.position = Vector2(24,20)
     screen.add_child(header)
     room_indicator = Label.new()
@@ -115,7 +118,7 @@ func _collect_furniture(node: Node) -> void:
         _collect_furniture(child)
 
 func _physics_process(delta: float) -> void:
-    sound.call("update_walk",player.global_position,player.is_on_floor(),not bool(player.get("controls_locked")) and active_station.is_empty(),delta)
+    sound.call("update_walk",player.global_position,player.is_on_floor(),not bool(player.get("controls_locked")) and active_station.is_empty(),delta,float(player.call("stride_length")),bool(player.get("crouched")),bool(player.get("sprinting")))
     for item in furniture:
         item.call("advance",delta,player.global_position)
     for room in $RoomControls.get_children():
@@ -124,9 +127,26 @@ func _physics_process(delta: float) -> void:
     if feedback_seconds<=0.0:
         feedback.text = ""
     if not active_station.is_empty():
+        interaction_requested = false
         return
     room_indicator.text = "LOCATION / "+room_at(player.global_position)
     _refresh_focus()
+    if interaction_requested:
+        interaction_requested = false
+        if Input.mouse_mode==Input.MOUSE_MODE_CAPTURED and not bool(player.get("controls_locked")):
+            _activate_focus()
+
+func _clear_interaction() -> void:
+    interaction_requested = false
+    focus = ""
+    control_focus = null
+    focused_body = null
+    control_kind = ""
+    utility_kind = ""
+    if is_instance_valid(prompt):
+        prompt.text = "+"
+    if is_instance_valid(sound):
+        sound.call("reset_walk")
 
 func _refresh_focus() -> void:
     focus = ""
@@ -134,6 +154,7 @@ func _refresh_focus() -> void:
     control_kind = ""
     utility_kind = ""
     var body := _look_body()
+    focused_body = body
     if body!=null:
         var id := str(body.get_meta("safehouse_station",""))
         if STATIONS.has(id):
@@ -187,46 +208,54 @@ func _station_at_look() -> String:
     var id := str(body.get_meta("safehouse_station",""))
     return id if STATIONS.has(id) else ""
 
-# Handle modal keys before the shared player controller's unhandled input.
+# Resolve the actual hit in the physics tick, never use a stale target from
+# the previous frame. Input only queues one request.
 func _input(event: InputEvent) -> void:
     if not event is InputEventKey or not event.pressed or event.echo:
         return
     if event.physical_keycode==KEY_ESCAPE:
+        _clear_interaction()
         if not active_station.is_empty():
             _close_station()
         else:
             Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if Input.mouse_mode==Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
             player.set("controls_locked",Input.mouse_mode!=Input.MOUSE_MODE_CAPTURED)
         get_viewport().set_input_as_handled()
-    elif event.physical_keycode==KEY_E and active_station.is_empty() and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
-        # Use the latest physics-tick ray result rather than querying physics
-        # from input. No action is available when nothing is in reach.
-        if not utility_kind.is_empty():
-            feedback.text = str(infrastructure.call("toggle",utility_kind))
-            var utility_cue := "blocked" if feedback.text.begins_with("Water unavailable") or feedback.text.begins_with("Flush already") else "switch"
-            sound.call("play_interaction",utility_cue,player.global_position)
-            feedback_seconds = 2.5
-        elif is_instance_valid(control_focus):
-            var cue := "switch"
-            if control_kind=="door":
-                feedback.text = str(control_focus.call("toggle_door",player.global_position))
-                cue = "blocked" if feedback.text.begins_with("Doorway occupied") else "door"
-            elif control_kind=="light":
-                feedback.text = str(control_focus.call("toggle_light"))
-            elif control_kind=="furniture":
-                feedback.text = str(control_focus.call("toggle",player.global_position))
-                cue = "blocked" if feedback.text.begins_with("Furniture blocked") else "drawer"
-            sound.call("play_interaction",cue,control_focus.global_position)
-            feedback_seconds = 2.5
-        elif not focus.is_empty():
-            _open_station(focus)
+    elif event.physical_keycode==KEY_E and active_station.is_empty() and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED and not bool(player.get("controls_locked")):
+        interaction_requested = true
         get_viewport().set_input_as_handled()
+
+func _activate_focus() -> void:
+    if not is_instance_valid(focused_body):
+        return
+    var source_position := focused_body.global_position
+    if not utility_kind.is_empty():
+        feedback.text = str(infrastructure.call("toggle",utility_kind))
+        var utility_cue := "blocked" if feedback.text.begins_with("Water unavailable") or feedback.text.begins_with("Flush already") else "switch"
+        sound.call("play_interaction",utility_cue,source_position)
+        feedback_seconds = 2.5
+    elif is_instance_valid(control_focus):
+        var cue := "switch"
+        if control_kind=="door":
+            feedback.text = str(control_focus.call("toggle_door",player.global_position))
+            cue = "blocked" if feedback.text.begins_with("Doorway occupied") else "door"
+        elif control_kind=="light":
+            feedback.text = str(control_focus.call("toggle_light"))
+        elif control_kind=="furniture":
+            feedback.text = str(control_focus.call("toggle",player.global_position))
+            cue = "blocked" if feedback.text.begins_with("Furniture blocked") else "drawer"
+        sound.call("play_interaction",cue,source_position)
+        feedback_seconds = 2.5
+    elif not focus.is_empty():
+        _open_station(focus)
 
 func _open_station(id: String) -> void:
     if not STATIONS.has(id):
         return
+    _clear_interaction()
     active_station = id
     feedback.text = ""
+    feedback_seconds = 0.0
     title.text = str(STATIONS[id][0])
     detail.text = str(STATIONS[id][1])
     player.set("controls_locked",true)
@@ -236,6 +265,7 @@ func _open_station(id: String) -> void:
     panel.show()
 
 func _close_station() -> void:
+    _clear_interaction()
     active_station = ""
     panel.hide()
     prompt.show()

@@ -46,8 +46,10 @@ func advance(delta: float,player_position: Vector3) -> void:
     # reverses, so approaching a shut room never opens it automatically.
     if not target_open and fraction>0.0 and doorway_occupied(player_position):
         target_open = true
-    fraction = move_toward(fraction,1.0 if target_open else 0.0,maxf(0.0,delta)*SPEED)
-    _apply_leaves()
+    var next := move_toward(fraction,1.0 if target_open else 0.0,maxf(0.0,delta)*SPEED)
+    if next!=fraction:
+        fraction = next
+        _apply_leaves()
 
 func _apply_leaves() -> void:
     left.position.z = -0.41-TRAVEL*fraction
@@ -59,6 +61,8 @@ func toggle_light() -> String:
     return room_name+" lights "+("on" if light_on else "off")+(" (room power unavailable)" if not power_available else "")
 
 func set_power(available: bool) -> void:
+    if available==power_available:
+        return
     power_available = available
     if is_node_ready():
         _apply_light()

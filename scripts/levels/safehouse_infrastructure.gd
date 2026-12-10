@@ -13,6 +13,11 @@ var kitchen_tap := false
 var flow_phase := 0.0
 var flush_remaining := 0.0
 const FLUSH_TIME := 2.4
+const BACKUP_STANDBY := 0.18
+const BACKUP_ACTIVE := 0.58
+const BACKUP_RAMP := 1.6
+var backup_energy := BACKUP_STANDBY
+var backup_target := BACKUP_STANDBY
 var active_indicator: StandardMaterial3D
 var inactive_indicator: StandardMaterial3D
 
@@ -90,8 +95,8 @@ func _apply() -> void:
     $Kitchen/WaterFlow.visible = pump_running() and kitchen_tap
     $Washroom/FlushWater.visible = flush_remaining>0.0
     $Immersion/EmergencyNotice.text = "BACKUP CIRCUIT / "+("STANDBY" if power_on else "ACTIVE")
-    for light in $Immersion/EmergencyLights.get_children():
-        light.light_energy = 0.18 if power_on else 0.58
+    backup_target = BACKUP_STANDBY if power_on else BACKUP_ACTIVE
+    # The always-on corridor circuit remains available during the ramp.
     $Utility/PowerStatus.text = "ROOM POWER: "+status_for("power")
     $Utility/FanStatus.text = "VENTILATION: "+status_for("fan")
     $Utility/PumpStatus.text = "WATER PUMP: "+status_for("pump")
@@ -104,6 +109,10 @@ func _apply() -> void:
     flush_changed.emit(flush_remaining>0.0)
 
 func _physics_process(delta: float) -> void:
+    if not is_equal_approx(backup_energy,backup_target):
+        backup_energy = move_toward(backup_energy,backup_target,maxf(delta,0.0)*BACKUP_RAMP)
+        for light in $Immersion/EmergencyLights.get_children():
+            light.light_energy = backup_energy
     if flush_remaining>0.0:
         flush_remaining = maxf(0.0,flush_remaining-delta)
         $Washroom/FlushWater.visible = flush_remaining>0.0

@@ -30,9 +30,10 @@ func toggle(player_position: Vector3) -> String:
 
 func advance(delta: float,player_position: Vector3) -> void:
     # Freeze travel when the player enters the swept volume, never push.
-    if occupied(player_position):
+    var next := move_toward(fraction,1.0 if target_open else 0.0,maxf(0.0,delta)*2.8)
+    if next==fraction or occupied(player_position):
         return
-    fraction = move_toward(fraction,1.0 if target_open else 0.0,maxf(0.0,delta)*2.8)
+    fraction = next
     moving.position = rest+motion_axis*travel*fraction
 
 func action_label() -> String:

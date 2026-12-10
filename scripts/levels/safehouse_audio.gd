@@ -14,6 +14,9 @@ var played := 0
 var foot: AudioStreamPlayer3D
 var foot_clips: Dictionary = {}
 var step_index := 0
+var surface_indices: Dictionary = {}
+var last_step_surface := ""
+var last_step_variant := -1
 var footsteps := 0
 var last_position := Vector3.ZERO
 var has_position := false
@@ -206,7 +209,13 @@ func _step_clip(surface: String,variant: int) -> AudioStreamWAV:
     clip.data = data
     return clip
 
-func update_walk(at: Vector3,grounded: bool,enabled: bool,delta: float) -> void:
+func reset_walk() -> void:
+    has_position = false
+    walked = 0.0
+    if is_instance_valid(foot):
+        foot.stop()
+
+func update_walk(at: Vector3,grounded: bool,enabled: bool,delta: float,stride_length: float=0.91,crouched: bool=false,sprinting: bool=false) -> void:
     if not has_position:
         has_position = true
         last_position = at
@@ -220,15 +229,21 @@ func update_walk(at: Vector3,grounded: bool,enabled: bool,delta: float) -> void:
     if distance<0.001:
         return
     walked += distance
-    var stride := 0.67 if distance/maxf(delta,0.001)>4.0 else 0.49
+    var stride := clampf(stride_length,0.4,1.5)
     if walked<stride:
         return
     walked = fmod(walked,stride)
     var variants: Array = foot_clips[surface_at(at)]
-    foot.stream = variants[step_index%variants.size()]
+    var surface := surface_at(at)
+    var variant := int(surface_indices.get(surface,0))%variants.size()
+    surface_indices[surface] = (variant+1)%variants.size()
+    last_step_surface = surface
+    last_step_variant = variant
+    foot.stream = variants[variant]
     step_index += 1
     foot.global_position = at+Vector3(0,0.08,0)
-    foot.volume_db = -21.0
+    foot.volume_db = -29.0 if crouched else (-17.0 if sprinting else -21.0)
+    foot.pitch_scale = 0.96 if crouched else (1.06 if sprinting else 1.0)
     foot.play()
     footsteps += 1
 
@@ -246,8 +261,7 @@ func silence() -> void:
         indoor.stop()
     set_water(false,false)
     set_power(false)
-    if is_instance_valid(foot):
-        foot.stop()
+    reset_walk()
     set_flush(false)
 
 func _exit_tree() -> void:

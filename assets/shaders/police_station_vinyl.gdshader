@@ -3,7 +3,7 @@ render_mode diffuse_burley;
 // Aged institutional vinyl, not painted timber. Three separately authored
 // seat finishes preserve the original furniture dimensions and collision.
 uniform vec3 vinyl_color : source_color = vec3(0.20,0.22,0.16);
-instance uniform float wear = 0.45;
+uniform float wear = 0.45;
 varying vec3 point;
 varying vec3 face;
 float h(vec2 p) {

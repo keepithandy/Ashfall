@@ -112,6 +112,6 @@ func set_night_review(enabled: bool) -> void:
     var sun := $Daylight as DirectionalLight3D
     sky.environment.background_color = Color(0.012,0.018,0.029) if enabled else Color(0.23,0.27,0.29)
     sky.environment.ambient_light_color = Color(0.40,0.49,0.65) if enabled else Color(0.70,0.75,0.77)
-    sky.environment.ambient_light_energy = 0.095 if enabled else 0.50
+    sky.environment.ambient_light_energy = 0.080 if enabled else 0.50
     sun.light_color = Color(0.48,0.61,0.83) if enabled else Color(0.91,0.93,0.86)
     sun.light_energy = 0.12 if enabled else 0.65

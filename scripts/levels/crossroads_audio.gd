@@ -140,6 +140,8 @@ func _location(p: Vector3) -> void:
             var local := safehouse.to_local(p)
             var size: Vector2 = safehouse.get_meta("interior_size")
             inside = absf(local.x)<size.x*0.5-0.15 and absf(local.z)<size.y*0.5-0.15 and local.y>=-0.12 and local.y<2.5
+            if inside:
+                interior_surface = "concrete"
     if inside != was_inside:
         indoor_transitions += 1
     current_surface = interior_surface if inside else outdoor_surface(Vector2(p.x,p.z))
@@ -148,6 +150,8 @@ func _location(p: Vector3) -> void:
 # are estimates until physical material tags are authored across the map.
 func outdoor_surface(point: Vector2) -> String:
     var road_distance: float = land.distance_to_line(point,PROFILE.MAIN_ROAD)
+    if point.x>=2.8 and point.x<=7.15 and absf(point.y-PROFILE.POLICE_STATION_CENTER.y)<1.10:
+        return "concrete"
     if road_distance<PROFILE.MAIN_WIDTH*0.5:
         return "asphalt"
     if absf(road_distance-4.65)<0.5:

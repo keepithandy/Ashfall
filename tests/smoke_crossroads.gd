@@ -1250,7 +1250,6 @@ func _check_public_finish(level: Node3D) -> void:
         "VillageDestinations/VillageUtilityStation": ["concrete_brick_wall_001",3.0],
         "VillageDestinations/FarmEquipmentShed": ["box_profile_metal_sheet",2.0],
         "EverydayWorld/VillageCommunityHall": ["brick_wall_09",2.010],
-        "FieldExpedition/ExpeditionProps/SouthRoadSafehouse": ["concrete_block_wall_02",2.005],
     }
     var planes := 0
     var visible_finishes := 0
@@ -1275,7 +1274,7 @@ func _check_public_finish(level: Node3D) -> void:
         require(found,"Expected photographed surface was not rendered at "+path)
         if found:
             visible_finishes += 1
-        var expected_planes := 1 if path.ends_with("SouthRoadSafehouse") else 2
+        var expected_planes := 2
         var count := 0
         for child in finish.get_children():
             if child is MeshInstance3D and child.visible:
@@ -1284,7 +1283,17 @@ func _check_public_finish(level: Node3D) -> void:
                     count += 1
         require(count==expected_planes,"Missing profiled roof at "+path)
         planes += count
-    require(visible_finishes==7 and planes==13,"Public architecture was incomplete")
+    require(visible_finishes==6 and planes==12,"Public architecture was incomplete")
+    var station := level.get_node_or_null("FieldExpedition/ExpeditionProps/SouthRoadSafehouse/PoliceStation") as Node3D
+    require(station!=null,"Police station missing")
+    if station!=null:
+        var brick := station.get_node_or_null("BuildingShell/FrontPier0/Mesh") as MeshInstance3D
+        require(brick!=null,"Police station masonry missing")
+        if brick!=null:
+            var material := brick.get_active_material(0) as StandardMaterial3D
+            require(material!=null and material.albedo_texture!=null,"Police station brick texture missing")
+            if material!=null:
+                _require_pbr(material,"public/brick_wall_09",1.0/2.010,false)
     print("CROSSROADS_PUBLIC_FINISH_RECEIPT: buildings=",visible_finishes," roof_planes=",planes)
 
 func _require_pbr(mat: StandardMaterial3D,source: String,scale_value: float,triplanar: bool=true) -> void:
@@ -1764,20 +1773,46 @@ func _inspect_safehouse(level: Node3D,player: CharacterBody3D) -> void:
     var store = controller.get("profile")
     var props = controller.get("props")
     var hub := props.safehouse as Node3D
-    require(hub!=null and hub.has_node("RecoveryDesk") and hub.has_node("RampCollision"),"Safehouse physical fixtures missing")
+    require(hub!=null and hub.has_node("PoliceStation/Interiors/PublicLobby/ReceptionCounter") and hub.has_node("RampCollision"),"Police station physical fixtures missing")
     if hub==null:
         return
-    var desk := hub.get_node("RecoveryDesk") as StaticBody3D
-    var outside := hub.to_global(Vector3(0,0,4.9))
-    var inside := hub.to_global(Vector3(0,0,0.35))
+    var station := hub.get_node_or_null("PoliceStation") as Node3D
+    if station==null:
+        return
+    var desk := station.get_node_or_null("Interiors/PublicLobby/ReceptionCounter") as StaticBody3D
+    if desk==null:
+        return
+    var outside := hub.to_global(Vector3(0,0,8.6))
+    var inside := hub.to_global(Vector3(0,0,4.0))
+    var reception := hub.to_global(Vector3(3.75,0,4.0))
+    require(station.get_node_or_null("Player")==null and station.get_node_or_null("WorldEnvironment")==null,"Station duplicated world or player")
     player.reset_arrival()
     await _settle(24)
     if not await _walk_to(player,Vector2(outside.x,outside.z),"Safehouse outside approach",550):
         return
+    var door_approach := hub.to_global(Vector3(0,0,6.15))
+    if not await _walk_to(player,Vector2(door_approach.x,door_approach.z),"Police entrance",550):
+        return
+    var hinge := station.get_node("EntranceDetails/FrontWest") as Node3D
+    var leaf := hinge.get_node("Leaf") as Node3D
+    var original_credits := int(store.data["credits"])
+    _aim_player(player,leaf.global_position)
+    await _settle(2)
+    if await _request_expedition(controller,"police_door_frontwest"):
+        await _settle(60)
+        require(not bool(hinge.get("opened")),"Police entrance did not close through live dispatcher")
+        _aim_player(player,leaf.global_position)
+        await _settle(2)
+        if await _request_expedition(controller,"police_door_frontwest"):
+            await _settle(60)
+            require(bool(hinge.get("opened")),"Police entrance did not reopen through live dispatcher")
+    require(int(store.data["credits"])==original_credits,"Door use changed recovery credits")
     if not await _walk_to(player,Vector2(inside.x,inside.z),"Safehouse indoor approach",550):
         return
     require(player.is_on_floor() and bool(level.get_node("EnvironmentalAudio").get("inside")),"Safehouse ground or indoor audio missing")
-    _aim_player(player,desk.to_global(Vector3(0,1.24,-0.20)))
+    if not await _walk_to(player,Vector2(reception.x,reception.z),"Police reception",550):
+        return
+    _aim_player(player,desk.to_global(Vector3(0,0.55,0.40)))
     await _settle(2)
     if await _request_expedition(controller,"safehouse_desk"):
         require(str(controller.get("open_view"))=="safehouse","Safehouse panel unavailable")
@@ -1796,6 +1831,58 @@ func _inspect_safehouse(level: Node3D,player: CharacterBody3D) -> void:
         require(str(controller.get("open_view"))=="upgrades","Upgrade interface unavailable")
         await _capture("safehouse-upgrades")
         controller.call("_close")
+    if not await _walk_to(player,Vector2(inside.x,inside.z),"Police lobby return",550):
+        return
+    var corridor := hub.to_global(Vector3(0,0,0.05))
+    var evidence_approach := hub.to_global(Vector3(-3.0,0,0.05))
+    if not await _walk_to(player,Vector2(corridor.x,corridor.z),"Police staff corridor",550):
+        return
+    if not await _walk_to(player,Vector2(evidence_approach.x,evidence_approach.z),"Police evidence room",550):
+        return
+    var evidence := station.get_node("Interiors/RecordsEvidence/EvidenceDesk") as Node3D
+    var snapshot: Dictionary = store.data.duplicate(true)
+    _aim_player(player,evidence.to_global(Vector3(0,0.45,-0.24)))
+    await _settle(2)
+    if await _request_expedition(controller,"safehouse_storage"):
+        require(str(controller.get("open_view"))=="stash","Evidence room did not open existing stash")
+        require(store.data==snapshot,"Opening evidence storage mutated recovery snapshot")
+        controller.call("_close")
+    # Controller-level service isolation, independent of the asset ray test.
+    var field = controller.get("condition")
+    var old_health: float = field.health
+    var old_energy: float = field.energy
+    var old_water: float = field.hydration
+    var old_selection: Dictionary = controller.get("selected_loadout").duplicate(true)
+    var durable: Dictionary = store.data.duplicate(true)
+    field.health = 42.0
+    field.energy = 37.0
+    field.hydration = 23.0
+    controller.call("_open","facility_medical")
+    controller.call("_facility_recover","health")
+    require(field.health==100.0 and field.energy==37.0 and field.hydration==23.0,"First aid changed unrelated condition")
+    controller.call("_facility_top_up",{"bandage":99})
+    require(controller.get("selected_loadout")==old_selection,"Invalid facility kit mutated selected loadout")
+    controller.call("_close")
+    controller.call("_open","facility_rest")
+    controller.call("_facility_recover","rest")
+    require(field.energy==100.0 and field.hydration==100.0,"Rest did not restore inactive condition")
+    controller.call("_close")
+    var field_ledger = controller.get("ledger")
+    var old_phase: int = field_ledger.phase
+    field_ledger.phase = EXPEDITION_STATE.Phase.ACTIVE
+    field.health = 41.0
+    controller.call("_open","facility_medical")
+    controller.call("_facility_recover","health")
+    controller.call("_facility_top_up",{"bandage":1})
+    require(field.health==41.0 and controller.get("selected_loadout")==old_selection,"Active expedition accessed facility recovery")
+    field_ledger.phase = old_phase
+    controller.call("_close")
+    field.health = old_health
+    field.energy = old_energy
+    field.hydration = old_water
+    require(store.data==durable,"Facility inspection or inactive recovery changed durable profile")
+    require(await _walk_to(player,Vector2(corridor.x,corridor.z),"Return from evidence room",550),"Evidence room exit blocked")
+    require(await _walk_to(player,Vector2(inside.x,inside.z),"Return to lobby",550),"Lobby return blocked")
     require(await _walk_to(player,Vector2(outside.x,outside.z),"Safehouse exit",550),"Safehouse exit blocked")
     player.reset_arrival()
     _reset_test_look(player)

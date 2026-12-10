@@ -67,8 +67,14 @@ func _valid(value: Variant) -> bool:
         if int(d["last_reward"]) not in [0,ECONOMY.REWARD] or (int(d["completed"])==0 and int(d["last_reward"])!=0):
             return false
         for id in d["upgrades"]:
-            if not ECONOMY.UPGRADES.has(id) or not d["upgrades"][id] is bool or not bool(d["upgrades"][id]):
+            if not (ECONOMY.UPGRADES.has(id) or ECONOMY.FACILITY_UPGRADES.has(id)) or not d["upgrades"][id] is bool or not bool(d["upgrades"][id]):
                 return false
+        for id in ECONOMY.FACILITY_UPGRADES:
+            if d["upgrades"].has(id):
+                var spec: Dictionary = ECONOMY.FACILITY_UPGRADES[id]
+                var dependency := str(spec["requires"])
+                if int(d["completed"])<int(spec["returns"]) or (not dependency.is_empty() and not d["upgrades"].has(dependency)):
+                    return false
         transactions = int(d["market_transactions"])
     else:
         for key in ["credits","market_transactions","upgrades","last_reward"]:
@@ -307,5 +313,25 @@ func market(action: String,id: String,quantity: int=1) -> bool:
         _:
             message = "Unknown safehouse transaction."
             return false
+    next["market_transactions"] = int(next["market_transactions"])+1
+    return _commit(next)
+
+# Consume the exact recipe and grant the permanent installation in one
+# snapshot. Selected/locked items are excluded; no credit or reward changes.
+func repair_facility(id: String,selected: Dictionary={},protected: Dictionary={}) -> bool:
+    if not usable or read_only:
+        message = "Recovery profile is unavailable or read-only."
+        return false
+    message = ECONOMY.facility_repair_error(data,id,selected,protected)
+    if not message.is_empty():
+        return false
+    var next := data.duplicate(true)
+    var stash: Dictionary = next["stash"]
+    var parts: Dictionary = ECONOMY.FACILITY_UPGRADES[id]["parts"]
+    for part in parts:
+        stash[part] = int(stash[part])-int(parts[part])
+        if int(stash[part])==0:
+            stash.erase(part)
+    next["upgrades"][id] = true
     next["market_transactions"] = int(next["market_transactions"])+1
     return _commit(next)

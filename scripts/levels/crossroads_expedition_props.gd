@@ -85,7 +85,8 @@ func build(level: Node3D) -> bool:
     safehouse = SAFEHOUSE.new()
     safehouse.name = "SouthRoadSafehouse"
     add_child(safehouse)
-    safehouse.build()
+    if not safehouse.build():
+        return false
     return spawned==SITES.SOURCES.size() and board!=null
 
 func _cache(parent: Node3D,spec: Dictionary) -> void:

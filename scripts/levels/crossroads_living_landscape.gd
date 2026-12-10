@@ -442,7 +442,7 @@ func _verge() -> void:
         var side := -1.0 if i%2==0 else 1.0
         var x: float = land.main_road_x(z)+side*random.randf_range(3.08,4.05)
         var at := Vector2(x,z)
-        if DESTINATIONS.blocks_planting(at) or SERVICES.blocks_planting(land,at):
+        if PROFILE.police_station_excludes_planting(at,0.15) or DESTINATIONS.blocks_planting(at) or SERVICES.blocks_planting(land,at):
             continue
         var on_approach := false
         for site in PROFILE.HOMES:

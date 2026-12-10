@@ -1,5 +1,5 @@
 extends SceneTree
-const LEVEL = preload("res://scenes/levels/ashfall_safehouse.tscn")
+const LEVEL = preload("res://scenes/levels/ashfall_safehouse_legacy_hub.tscn")
 var failures := 0
 func _initialize() -> void:
     call_deferred("_run")

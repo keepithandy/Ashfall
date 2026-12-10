@@ -15,6 +15,23 @@ const HILL_REAR_GATE := Vector2(46.5,120.4)
 const HILL_LANE_JUNCTION := Vector2(57.0,137.0)
 const SOUTH_STOP_Z := 158.0
 const SOUTH_STOP_OFFSET := 10.8
+const POLICE_STATION_CENTER := Vector2(12.0,181.0)
+const POLICE_STATION_YAW := -PI*0.5
+const POLICE_SIGN_Z := 172.0
+
+# Keep the road/sidewalk vertices outside the municipal grading mask.
+static func police_station_excludes_planting(at: Vector2,margin: float=0.0) -> bool:
+    var building := at.x>=5.2-margin and at.x<=18.7+margin and absf(at.y-POLICE_STATION_CENTER.y)<=7.8+margin
+    var access := at.x>=1.8-margin and at.x<=7.5+margin and absf(at.y-POLICE_STATION_CENTER.y)<=1.35+margin
+    return building or access
+
+func police_station_pad_height() -> float:
+    return _base(main_road_x(POLICE_STATION_CENTER.y),POLICE_STATION_CENTER.y)+0.040
+
+func police_station_grade_weight(x: float,z: float) -> float:
+    if x<=3.0 or x>=22.0 or absf(z-POLICE_STATION_CENTER.y)>=13.0:
+        return 0.0
+    return _smooth(3.0,4.0,x)*(1.0-_smooth(18.0,22.0,x))*(1.0-_smooth(9.0,13.0,absf(z-POLICE_STATION_CENTER.y)))
 # Wooded rise behind the western homesteads, inside the cart track.
 const WESTERN_RISE_CENTER := Vector2(-70.0,-44.0)
 const WESTERN_RISE_EXTENT := Vector2(16.0,26.0)
@@ -305,6 +322,9 @@ func height_at(x: float, z: float) -> float:
         var influence := house_pad_weight(site, x, z)
         if influence > 0.0:
             base = lerpf(base, site_floor_height(site), influence)
+    var station_weight := police_station_grade_weight(x,z)
+    if station_weight>0.0:
+        base = lerpf(base,police_station_pad_height(),station_weight)
     return base
 
 func background_relief(x: float,z: float) -> float:

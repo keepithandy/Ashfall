@@ -195,3 +195,6 @@ V7.1.1 unified controls are already part of the PR #59 base on main (e02ee10); t
 
 ## V7.1.6 — Field HUD and survival indicators (staged)
 PR #59 merged with owner approval at 377fb82; V7.1.4 remains deferred. The next PR builds a compact field-condition panel once, with live health, hydration, energy, stamina and carried-weight meters, actual supply/distraction counts, and readable critical-condition, exhaustion and objective-reserve warnings. It replaces the redundant active-run text and legacy stamina presentation without changing movement, difficulty, condition drain, extraction or inventory authority. The panel hides during modal views and outside active expeditions; existing controls and non-active stamina presentation remain. Added live assertions for value updates, warning recovery and pause visibility, plus a rendered capture target. No engine execution or visual acceptance claimed. No full CI dispatch.
+
+## V7.1 visual quality workstream (proposed)
+Owner requested a dedicated look-and-feel roadmap. See [HUD & UI visual quality roadmap](ASHFALL_UI_QUALITY_ROADMAP.md). Quality passes Q01–Q08 remain within V7.1; V7.1.6 functional HUD remains staged on PR #60. No visual implementation or acceptance claimed by this planning commit.

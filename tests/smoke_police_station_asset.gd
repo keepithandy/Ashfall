@@ -20,6 +20,12 @@ func _run() -> void:
     for path in ["EntranceDetails/PS2Exterior","Interiors/PS2Finishes","Interiors/PublicLobby/PS2Furnishings","Interiors/RecordsEvidence/PS2Furnishings","Interiors/DispatchOffice/PS2Furnishings","Interiors/StaffBreakRoom/PS2Furnishings","Interiors/WashroomUtility/PS2Furnishings"]:
         var details := building.get_node_or_null(path)
         check(details!=null and details.get_child_count()>=5,"PS V2 detailing missing: "+path)
+    var polish := building.get_node_or_null("PS7Abandonment")
+    check(polish!=null and polish.find_children("*","CollisionObject3D",true,false).is_empty(),"PS V7 added collision or missing detail group")
+    if polish!=null:
+        check(polish.get_node_or_null("Lobby/OriginalTaskNote") is MeshInstance3D,"Original operation note missing")
+        check(polish.get_node_or_null("Windows/Curtain0") is MeshInstance3D,"Folded curtain missing")
+    check((building.get_node("BuildingShell/FrontPier0/Mesh") as MeshInstance3D).mesh.surface_get_material(0) is ShaderMaterial,"Station weathering shader not assigned")
     var blocker := CharacterBody3D.new()
     blocker.collision_layer = 2
     blocker.collision_mask = 1

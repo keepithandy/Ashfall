@@ -1,0 +1,23 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/materials/concrete_floor_worn_001/albedo.jpg" id="1"]
+[ext_resource type="Texture2D" path="res://assets/materials/concrete_floor_worn_001/normal.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/materials/concrete_floor_worn_001/roughness.jpg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/materials/concrete_floor_worn_001/ao.jpg" id="4"]
+
+[resource]
+albedo_color = Color(0.78, 0.8, 0.75, 1)
+albedo_texture = ExtResource("1")
+metallic = 0
+roughness = 0.85
+roughness_texture = ExtResource("3")
+normal_enabled = true
+normal_scale = 0.45
+normal_texture = ExtResource("2")
+ao_enabled = true
+ao_light_affect = 0.25
+ao_texture = ExtResource("4")
+uv1_scale = Vector3(0.55, 0.55, 0.55)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5

@@ -13,6 +13,11 @@ func _run() -> void:
     await physics_frame
     await physics_frame
     check(level.get_node_or_null("Player/Head/Camera3D") is Camera3D,"Safehouse camera missing")
+    var production := level.get_node_or_null("VisualProduction")
+    check(production!=null and production.get_child_count()>=60,"Visual production detailing missing")
+    for path in ["Rooms/Medical/CotMattress/Mesh","Rooms/Quarters/BunkAMattress/Mesh","Rooms/Quarters/BunkAPillow","Rooms/Quarters/BunkABlanket"]:
+        var visual := level.get_node_or_null(path) as MeshInstance3D
+        check(visual!=null and visual.mesh is ArrayMesh and visual.material_override!=null,"Production bedding mesh/material missing: "+path)
     var player := level.get_node("Player") as CharacterBody3D
     var camera := player.get_node("Head/Camera3D") as Camera3D
     check(level.call("room_at",Vector3.ZERO)=="CENTRAL CORRIDOR","Corridor identification failed")

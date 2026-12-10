@@ -37,7 +37,7 @@ static func facility_repair_error(data: Dictionary,id: String,selected: Dictiona
         return "Restore the distribution system first."
     var stash: Dictionary = data.get("stash",{})
     for part in spec["parts"]:
-        if protected.has(part) or int(stash.get(part,0))-int(selected.get(part,0))<int(spec["parts"][part]):
+        if protected.has(part) or int(stash.get(part,0))-maxi(0,int(selected.get(part,0)))<int(spec["parts"][part]):
             return "Missing unselected, unlocked repair materials."
     return ""
 

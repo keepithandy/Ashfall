@@ -133,6 +133,43 @@ func _run() -> void:
     var result := FACILITY.top_up(owned,prior,{"food_tin":2,"water":2,"bandage":3})
     check(result=={"tool_kit":1,"food_tin":2,"water":1,"bandage":3} and prior=={"tool_kit":1,"food_tin":1} and owned["bandage"]==3,"Top-up changed stock or selection, or created supplies")
     check(FACILITY.top_up({}, {}, {"bandage":3}).is_empty(),"Top-up created stock")
+    var utility := building.get_node("Infrastructure")
+    var utility_cells := {
+        "police_utility_breaker":Vector3(-4.5,1.62,-3.5),
+        "police_utility_pump":Vector3(3.4,1.62,-3.6),
+        "police_utility_tap":Vector3(5.7,1.62,-3.4),
+        "police_utility_flush":Vector3(5.9,1.62,-2.9)
+    }
+    await physics_frame
+    for id in utility_cells:
+        var body := utility.get("controls")[id] as StaticBody3D
+        var ray := PhysicsRayQueryParameters3D.create(utility_cells[id],body.global_position,1)
+        check(body.get_world_3d().direct_space_state.intersect_ray(ray).get("collider")==body,"Utility control ray obstructed: "+id)
+    var staff_switch := building.get_node("Interiors/PS4Operations/Switches/Staff")
+    var staff_lamp := building.get_node("Lighting/StaffTaskLight") as OmniLight3D
+    staff_switch.call("request_toggle")
+    check(not staff_lamp.visible,"Staff preference not disabled")
+    check(str(utility.call("request","police_utility_pump")).contains("unavailable"),"Faulted pump started")
+    utility.call("request","police_utility_breaker")
+    check(not (building.get_node("Lighting/LobbyTaskLight") as OmniLight3D).visible and (utility.get_node("EmergencyCorridorLamp") as OmniLight3D).visible,"Breaker did not isolate lights")
+    utility.call("request","police_utility_breaker")
+    check(not staff_lamp.visible and (building.get_node("Lighting/LobbyTaskLight") as OmniLight3D).visible,"Breaker lost room preferences")
+    staff_switch.call("request_toggle")
+    var repair_data := {"completed":1,"upgrades":{"station_distribution":true,"station_water":true,"station_task_lamp":true}}
+    services.call("refresh",repair_data)
+    utility.call("refresh",repair_data)
+    check(bool(services.get("permanently_repaired")) and (services.get_node("ServiceTaskLamp") as OmniLight3D).visible,"Permanent lamp not restored")
+    utility.call("request","police_utility_pump")
+    utility.call("request","police_utility_tap")
+    utility.call("request","police_utility_flush")
+    check(bool(utility.call("water_available")) and (utility.get_node("TapFlow") as Node3D).visible and (utility.get_node("FlushFlow") as Node3D).visible,"Water controls did not start")
+    check(str(utility.call("request","police_utility_flush")).contains("already"),"Repeated flush extended operation")
+    utility.call("_process",3.0)
+    check(not (utility.get_node("FlushFlow") as Node3D).visible and (utility.get_node("TapFlow") as Node3D).visible,"Timed flush affected tap")
+    utility.call("request","police_utility_breaker")
+    check(not bool(utility.get("pump_on")) and not bool(utility.get("tap_on")) and not (services.get_node("ServiceTaskLamp") as OmniLight3D).visible,"Power loss failed to stop equipment")
+    utility.call("request","police_utility_breaker")
+    check(not bool(utility.call("water_available")) and not (utility.get_node("TapFlow") as Node3D).visible,"Power restart reopened tap")
     building.queue_free()
     await process_frame
     var preview := PREVIEW.instantiate()

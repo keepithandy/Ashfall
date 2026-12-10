@@ -25,6 +25,9 @@ var dark: StandardMaterial3D
 var water_mat: StandardMaterial3D
 var cabinet: Node3D
 var repaired_details: Node3D
+var pump_details: Node3D
+var damage_details: Node3D
+var emergency_lens: MeshInstance3D
 
 func _ready() -> void:
     var station := get_parent()
@@ -33,7 +36,7 @@ func _ready() -> void:
     dark = _material(Color(0.12,0.13,0.13))
     water_mat = _material(Color(0.55,0.70,0.74))
     water_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-    water_mat.albedo_color.a = 0.48
+    water_mat.albedo_color = Color(0.55,0.70,0.74,0.48)
     var switch_root := station.get_node("Interiors/PS4Operations/Switches")
     for control in switch_root.get_children():
         if control.has_method("set_supply"):
@@ -47,16 +50,16 @@ func _ready() -> void:
         _box(cabinet,"Terminal"+str(i),Vector3(-5.78+i*0.12,1.66,-4.49),Vector3(0.045,0.06,0.025),STEEL)
     _box(cabinet,"Conduit",Vector3(-5.86,2.10,-4.65),Vector3(0.045,0.75,0.045),STEEL)
     _make_control("police_utility_breaker",Vector3(-5.60,1.51,-4.46),Vector3(0.22,0.18,0.09))
-    _make_control("police_utility_pump",Vector3(3.45,1.58,-4.48),Vector3(0.30,0.22,0.12))
+    _make_control("police_utility_pump",Vector3(3.45,1.86,-4.35),Vector3(0.30,0.22,0.12))
     _make_control("police_utility_tap",Vector3(5.73,1.24,-4.29),Vector3(0.16,0.13,0.12))
     # Reuse the physical cistern instead of inserting a new obstruction.
     var cistern := station.get_node("Interiors/WashroomUtility/ToiletCistern") as StaticBody3D
     cistern.set_meta("expedition_target","police_utility_flush")
     cistern.set_meta("police_utility",true)
     controls["police_utility_flush"] = cistern
-    _box(self,"PumpCase",Vector3(3.45,1.34,-4.59),Vector3(0.50,0.22,0.14),STEEL)
+    _box(self,"PumpCase",Vector3(3.45,1.80,-4.47),Vector3(0.50,0.26,0.14),STEEL)
     _box(self,"SupplyPipe",Vector3(4.42,1.20,-4.66),Vector3(1.54,0.045,0.045),STEEL)
-    _box(self,"SupplyRiser",Vector3(3.65,1.38,-4.66),Vector3(0.045,0.32,0.045),STEEL)
+    _box(self,"SupplyRiser",Vector3(3.65,1.57,-4.66),Vector3(0.045,0.70,0.045),STEEL)
     _box(self,"ReturnPipe",Vector3(5.42,1.07,-4.65),Vector3(0.045,0.27,0.045),STEEL)
     repaired_details = Node3D.new()
     repaired_details.name = "RestoredDistribution"
@@ -64,6 +67,18 @@ func _ready() -> void:
     for i in range(3):
         _box(repaired_details,"NewFuse"+str(i),Vector3(-5.74+i*0.14,1.68,-4.46),Vector3(0.065,0.08,0.035),green)
     _box(repaired_details,"ReplacementCover",Vector3(-5.60,1.31,-4.52),Vector3(0.44,0.06,0.035),STEEL)
+    damage_details = Node3D.new()
+    damage_details.name = "UnrestoredCabinetWear"
+    add_child(damage_details)
+    var rust := _material(Color(0.32,0.19,0.11))
+    for i in range(7):
+        _box(damage_details,"Corrosion"+str(i),Vector3(-5.82+i*0.034,1.35+(i%3)*0.017,-4.50),Vector3(0.028,0.012+0.008*(i%3),0.003),rust)
+    pump_details = Node3D.new()
+    pump_details.name = "RestoredPump"
+    add_child(pump_details)
+    _box(pump_details,"NewCoupling",Vector3(3.70,1.77,-4.56),Vector3(0.12,0.11,0.12),STEEL)
+    _box(pump_details,"PressureGauge",Vector3(3.67,1.97,-4.43),Vector3(0.12,0.12,0.055),dark)
+    _box(pump_details,"GaugeMarker",Vector3(3.67,1.97,-4.395),Vector3(0.012,0.064,0.01),green)
     emergency = OmniLight3D.new()
     emergency.name = "EmergencyCorridorLamp"
     emergency.position = Vector3(0,2.55,0.0)
@@ -72,7 +87,7 @@ func _ready() -> void:
     emergency.omni_range = 4.0
     emergency.shadow_enabled = false
     add_child(emergency)
-    _box(self,"EmergencyLens",Vector3(0,2.69,0),Vector3(0.24,0.055,0.13),amber)
+    emergency_lens = _box(self,"EmergencyLens",Vector3(0,2.69,0),Vector3(0.24,0.055,0.13),amber)
     flow = _stream("TapFlow",Vector3(5.73,1.07,-4.19),0.14,0.012)
     flush_flow = _stream("FlushFlow",Vector3(5.92,0.54,-2.20),0.12,0.035)
     pump_voice = _voice("PumpMotor",Vector3(3.45,1.35,-4.46),false)
@@ -188,7 +203,10 @@ func _sync() -> void:
         control.call("set_supply",breaker_on)
     get_parent().get_node("FacilityServices").call("set_supply",breaker_on)
     emergency.visible = not breaker_on
+    emergency_lens.material_override = amber if emergency.visible else dark
     repaired_details.visible = distribution_repaired
+    damage_details.visible = not distribution_repaired
+    pump_details.visible = water_repaired
     _status("police_utility_breaker","POWER OFF" if not breaker_on else ("MAIN ONLINE" if distribution_repaired else "LIMITED SUPPLY"),green if breaker_on and distribution_repaired else amber)
     _status("police_utility_pump","PUMP ON" if pump_on else ("PUMP OFF" if water_repaired else "PUMP FAULT"),green if pump_on else amber)
     _status("police_utility_tap","FLOW" if tap_on else "TAP",green if tap_on else dark)

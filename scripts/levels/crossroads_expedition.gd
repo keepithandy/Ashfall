@@ -850,7 +850,11 @@ func _visible_inventory(items: Dictionary) -> Array[String]:
 
 func _item_tooltip(id: String) -> String:
     var item: Dictionary = STATE.ITEMS[id]
-    return "%s / %s / %s each\n%s" % [item["rarity"],_kg(int(item["grams"])),"%d CR" % int(ECONOMY.SELL.get(id,0)) if ECONOMY.SELL.has(id) else "Not for sale",item["description"]]
+    var details := "%s / %s / %s each\n%s" % [item["rarity"],_kg(int(item["grams"])),"%d CR" % int(ECONOMY.SELL.get(id,0)) if ECONOMY.SELL.has(id) else "Not for sale",item["description"]]
+    for upgrade in ECONOMY.FACILITY_UPGRADES.values():
+        if upgrade["parts"].has(id):
+            details += "\nFacility repair: "+str(upgrade["name"])
+    return details
 
 func _toggle_item_protection(id: String) -> void:
     if id==STATE.OBJECTIVE or not STATE.ITEMS.has(id):
@@ -876,7 +880,7 @@ func _protection_row(id: String) -> void:
     if id==STATE.OBJECTIVE:
         return
     var locked := protected_items.has(id)
-    _row("Protected from discard and sale (session)" if locked else "Optional item protection (session)","Unlock" if locked else "Protect",_toggle_item_protection.bind(id))
+    _row("Protected from discard, sale and facility use (session)" if locked else "Optional item protection (session)","Unlock" if locked else "Protect",_toggle_item_protection.bind(id))
 
 func _selection_quantity(value: float,id: String) -> void:
     if open_view!="source" or not ledger.searched.has(opened_source):

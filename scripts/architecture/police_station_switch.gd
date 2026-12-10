@@ -48,4 +48,6 @@ func request_toggle() -> String:
     return room_name+(" lights on." if enabled else " lights off.") if supplied else room_name+" switch set. No power."
 
 func fixture_prompt() -> String:
+    if not supplied:
+        return "[E] Set "+room_name+" switch (no power)"
     return "[E] Turn off "+room_name+" lights" if enabled else "[E] Turn on "+room_name+" lights"

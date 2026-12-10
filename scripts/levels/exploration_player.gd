@@ -96,6 +96,7 @@ var controls_locked := false
 var mobility_scale := 1.0
 var sprint_cost_scale := 1.0
 var look_scale := 1.0
+var invert_mouse_y := false
 
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera3D
@@ -253,6 +254,8 @@ func _unhandled_input(event: InputEvent) -> void:
         Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
     if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
         var turn: Vector2 = event.relative * MOUSE_SENSITIVITY * look_scale
+        if invert_mouse_y:
+            turn.y = -turn.y
         rotation.y -= turn.x
         pitch = clampf(pitch - turn.y,-1.42,1.42)
         head.rotation.x = pitch

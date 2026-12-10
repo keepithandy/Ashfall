@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/police_station_archive_carton.obj" id="shared_carton_mesh"]
+[ext_resource type="Material" path="res://assets/materials/shared/cardboard_box.tres" id="shared_cardboard"]
+
 [ext_resource type="Script" path="res://scripts/levels/ashfall_safehouse.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/levels/exploration_player.gd" id="2"]
 [ext_resource type="Material" path="res://assets/materials/shared/wood.tres" id="3"]
@@ -3813,75 +3816,21 @@ mesh = SubResource("Detail119")
 
 [node name="ExchangeBox0" type="MeshInstance3D" parent="Rooms/Trade/Detail"]
 position = Vector3(-8.26, 0.95, 0.57)
-mesh = SubResource("Detail120")
-
-[node name="ExchangeBox0Band0" type="MeshInstance3D" parent="Rooms/Trade/Detail"]
-position = Vector3(-8.3871, 0.95, 0.798)
-mesh = SubResource("Detail121")
-
-[node name="ExchangeBox0TopBand0" type="MeshInstance3D" parent="Rooms/Trade/Detail"]
-position = Vector3(-8.3871, 1.083, 0.57)
-mesh = SubResource("Detail122")
-
-[node name="ExchangeBox0Band2" type="MeshInstance3D" parent="Rooms/Trade/Detail"]
-position = Vector3(-8.1329, 0.95, 0.798)
-mesh = SubResource("Detail121")
-
-[node name="ExchangeBox0TopBand2" type="MeshInstance3D" parent="Rooms/Trade/Detail"]
-position = Vector3(-8.1329, 1.083, 0.57)
-mesh = SubResource("Detail122")
-
-[node name="ExchangeBox0Tag" type="MeshInstance3D" parent="Rooms/Trade/Detail"]
-position = Vector3(-8.26, 0.995, 0.802)
-mesh = SubResource("Detail125")
+scale = Vector3(0.9318181818181818, 0.8333333333333334, 1.1282051282051282)
+mesh = ExtResource("shared_carton_mesh")
+material_override = ExtResource("shared_cardboard")
 
 [node name="ExchangeBox1" type="MeshInstance3D" parent="Rooms/Trade/Detail"]
 position = Vector3(-8.26, 0.95, 1.1)
-mesh = SubResource("Detail120")
-
-[node name="ExchangeBox1Band0" type="MeshInstance3D" parent="Rooms/Trade/Detail"]
-position = Vector3(-8.3871, 0.95, 1.328)
-mesh = SubResource("Detail121")
-
-[node name="ExchangeBox1TopBand0" type="MeshInstance3D" parent="Rooms/Trade/Detail"]
-position = Vector3(-8.3871, 1.083, 1.1)
-mesh = SubResource("Detail122")
-
-[node name="ExchangeBox1Band2" type="MeshInstance3D" parent="Rooms/Trade/Detail"]
-position = Vector3(-8.1329, 0.95, 1.328)
-mesh = SubResource("Detail121")
-
-[node name="ExchangeBox1TopBand2" type="MeshInstance3D" parent="Rooms/Trade/Detail"]
-position = Vector3(-8.1329, 1.083, 1.1)
-mesh = SubResource("Detail122")
-
-[node name="ExchangeBox1Tag" type="MeshInstance3D" parent="Rooms/Trade/Detail"]
-position = Vector3(-8.26, 0.995, 1.332)
-mesh = SubResource("Detail125")
+scale = Vector3(0.9318181818181818, 0.8333333333333334, 1.1282051282051282)
+mesh = ExtResource("shared_carton_mesh")
+material_override = ExtResource("shared_cardboard")
 
 [node name="ExchangeBox2" type="MeshInstance3D" parent="Rooms/Trade/Detail"]
 position = Vector3(-8.26, 0.95, 1.63)
-mesh = SubResource("Detail120")
-
-[node name="ExchangeBox2Band0" type="MeshInstance3D" parent="Rooms/Trade/Detail"]
-position = Vector3(-8.3871, 0.95, 1.858)
-mesh = SubResource("Detail121")
-
-[node name="ExchangeBox2TopBand0" type="MeshInstance3D" parent="Rooms/Trade/Detail"]
-position = Vector3(-8.3871, 1.083, 1.63)
-mesh = SubResource("Detail122")
-
-[node name="ExchangeBox2Band2" type="MeshInstance3D" parent="Rooms/Trade/Detail"]
-position = Vector3(-8.1329, 0.95, 1.858)
-mesh = SubResource("Detail121")
-
-[node name="ExchangeBox2TopBand2" type="MeshInstance3D" parent="Rooms/Trade/Detail"]
-position = Vector3(-8.1329, 1.083, 1.63)
-mesh = SubResource("Detail122")
-
-[node name="ExchangeBox2Tag" type="MeshInstance3D" parent="Rooms/Trade/Detail"]
-position = Vector3(-8.26, 0.995, 1.862)
-mesh = SubResource("Detail125")
+scale = Vector3(0.9318181818181818, 0.8333333333333334, 1.1282051282051282)
+mesh = ExtResource("shared_carton_mesh")
+material_override = ExtResource("shared_cardboard")
 
 [node name="MedicalSignBack" type="MeshInstance3D" parent="ArchitecturalDetail"]
 position = Vector3(1.66, 2.52, 0)

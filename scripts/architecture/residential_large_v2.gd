@@ -1,4 +1,5 @@
 extends "res://scripts/architecture/rural_cottage_v2.gd"
+const CARDBOARD = preload("res://scripts/architecture/cardboard_box.gd")
 ## Family and farmhouse variants. Standalone until site and ledger integration
 ## is validated. All positions use house-local metres and a floor at y=0.
 @export_enum("Family residence","Farmhouse") var layout: int = 0
@@ -146,4 +147,4 @@ func _furnish_room(room: Node3D,label: String,side: float,z: float,step: float) 
             _mesh(room,"ShelfBoard",Vector3(center,h,z-step*0.5+0.31),Vector3(1.10,0.04,0.42),WOOD)
         for dx in [-0.53,0.53]:
             _mesh(room,"ShelfEnd",Vector3(center+dx,0.99,z-step*0.5+0.31),Vector3(0.04,1.98,0.42),WOOD)
-        _mesh(room,"StoredCarton",Vector3(center,0.91,z-step*0.5+0.31),Vector3(0.25,0.27,0.24),fabric)
+        CARDBOARD.apply_to(_mesh(room,"StoredCarton",Vector3(center,0.91,z-step*0.5+0.31),Vector3(0.25,0.27,0.24),fabric),Vector3(0.25,0.27,0.24))

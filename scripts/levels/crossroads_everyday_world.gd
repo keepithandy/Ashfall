@@ -1,5 +1,6 @@
 @tool
 extends Node3D
+const CARDBOARD = preload("res://scripts/architecture/cardboard_box.gd")
 ## Recently abandoned everyday rural life. Low foliage is decorative.
 ## Sheds use real solid walls and an open entrance; preserve existing routes.
 const PUBLIC_FINISH = preload("res://scripts/architecture/production_public_finish.gd")
@@ -126,6 +127,8 @@ func _box(root: Node3D,label: String,at: Vector3,size: Vector3,material: Materia
     part.name = label
     part.mesh = mesh_cache[key] as Mesh
     part.material_override = material
+    if label == "ShelfBox" and not solid:
+        CARDBOARD.apply_to(part,size)
     if not solid:
         part.position = at
         part.rotation = angle

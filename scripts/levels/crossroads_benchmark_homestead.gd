@@ -1,4 +1,5 @@
 extends RefCounted
+const CARDBOARD = preload("res://scripts/architecture/cardboard_box.gd")
 ## Site-specific finishing only; preserves shared house prefabs and all mission IDs.
 const NAME := "SouthWhiteYard"
 const DOOR = preload("res://scripts/levels/crossroads_benchmark_door.gd")
@@ -754,8 +755,8 @@ func _refrigerator(root: Node3D,at: Vector3) -> void:
     # Non-collectible traces of spoiled provisions, with no stock/ledger changes.
     _tube(body,"EmptyMilkBottle",Vector3(-0.14,0.365,-0.08),Vector3(-0.14,0.50,-0.08),0.038,0.030,liner)
     _tube(body,"BottleNeck",Vector3(-0.14,0.50,-0.08),Vector3(-0.14,0.535,-0.08),0.014,0.014,liner)
-    _box(body,"DiscardedFoodCarton",Vector3(0.12,0.655,-0.08),Vector3(0.11,0.10,0.12),paper)
-    _box(body,"FreezerParcel",Vector3(0.05,1.175,-0.08),Vector3(0.18,0.09,0.14),paper)
+    CARDBOARD.apply_to(_box(body,"DiscardedFoodCarton",Vector3(0.12,0.655,-0.08),Vector3(0.11,0.10,0.12),paper),Vector3(0.11,0.10,0.12))
+    CARDBOARD.apply_to(_box(body,"FreezerParcel",Vector3(0.05,1.175,-0.08),Vector3(0.18,0.09,0.14),paper),Vector3(0.18,0.09,0.14))
     for index in range(2):
         var section := Vector2(0.487,0.73) if index==0 else Vector2(1.153,0.50)
         var label := "FridgeDoor" if index==0 else "FreezerDoor"

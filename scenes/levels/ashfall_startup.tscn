@@ -270,6 +270,11 @@ theme_override_font_sizes/font_size = 17
 disabled = true
 text = "ENTER CROSSROADS"
 
+[node name="Settings" type="Button" parent="Center/Stack/Actions"]
+custom_minimum_size = Vector2(110, 48)
+layout_mode = 2
+text = "SETTINGS"
+
 [node name="Quit" type="Button" parent="Center/Stack/Actions" unique_id=639935792]
 custom_minimum_size = Vector2(90, 48)
 layout_mode = 2

@@ -1,5 +1,6 @@
 @tool
 extends Node3D
+const CARDBOARD = preload("res://scripts/architecture/cardboard_box.gd")
 ## Permanent-purpose rural destinations and their original playable footprints.
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const GRAVEL = preload("res://scripts/terrain/crossroads_gravel.gd")
@@ -121,6 +122,8 @@ func _box(parent: Node3D,label: String,at: Vector3,size: Vector3,material: Mater
     var visual := MeshInstance3D.new()
     visual.mesh = meshes[key] as Mesh
     visual.material_override = material
+    if label == "CardboardCarton":
+        CARDBOARD.apply_to(visual,size)
     group.add_child(visual)
     return group
 
@@ -339,7 +342,6 @@ func _shop(root: Node3D,half: Vector2) -> void:
     _box(root,"PackingTable",Vector3(3.70,0.44,1.25),Vector3(1.05,0.88,1.85),timber,true)
     for i in range(3):
         _box(root,"CardboardCarton",Vector3(3.70,0.995,0.72+float(i)*0.50),Vector3(0.38,0.23,0.37),paper)
-        _box(root,"PackingTape",Vector3(3.70,1.113,0.72+float(i)*0.50),Vector3(0.07,0.004,0.37),dark)
 
 func _depot(root: Node3D,half: Vector2) -> void:
     _box(root,"DepotSign",Vector3(0,3.48,half.y+0.04),Vector3(3.80,0.40,0.08),paper)

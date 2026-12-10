@@ -1297,6 +1297,54 @@ size = Vector3(5.34, 0.006, 0.012)
 material = ExtResource("ceramic")
 size = Vector3(5.34, 0.004, 2.96)
 
+[sub_resource type="BoxMesh" id="PS2Join1"]
+material = ExtResource("metal")
+size = Vector3(0.055, 0.88, 0.055)
+
+[sub_resource type="BoxMesh" id="PS2Join2"]
+material = ExtResource("metal")
+size = Vector3(1.6, 0.12, 0.045)
+
+[sub_resource type="BoxMesh" id="PS2Join3"]
+material = ExtResource("metal")
+size = Vector3(0.43, 0.35, 0.51)
+
+[sub_resource type="BoxMesh" id="PS2Join4"]
+material = ExtResource("metal")
+size = Vector3(0.44, 0.22, 0.04)
+
+[sub_resource type="BoxMesh" id="PS2Join5"]
+material = ExtResource("iron")
+size = Vector3(0.16, 0.035, 0.045)
+
+[sub_resource type="BoxMesh" id="PS2Join6"]
+material = ExtResource("metal")
+size = Vector3(2.1, 0.12, 0.045)
+
+[sub_resource type="BoxMesh" id="PS2Join7"]
+material = ExtResource("metal")
+size = Vector3(0.43, 0.35, 0.56)
+
+[sub_resource type="BoxMesh" id="PS2Join8"]
+material = ExtResource("metal")
+size = Vector3(1.15, 0.12, 0.045)
+
+[sub_resource type="BoxMesh" id="PS2Join9"]
+material = ExtResource("metal")
+size = Vector3(0.1, 0.9, 0.8)
+
+[sub_resource type="BoxMesh" id="PS2Join10"]
+material = ExtResource("wood")
+size = Vector3(3.25, 0.71, 0.075)
+
+[sub_resource type="BoxMesh" id="PS2Join11"]
+material = ExtResource("metal")
+size = Vector3(0.48, 0.36, 0.62)
+
+[sub_resource type="BoxMesh" id="PS2Join12"]
+material = ExtResource("iron")
+size = Vector3(0.17, 0.035, 0.045)
+
 [node name="CrossroadsPoliceStation" type="Node3D"]
 metadata/interior_size = Vector2(14, 10)
 metadata/entry_edge = 5.0
@@ -2653,35 +2701,22 @@ shape = SubResource("Shape112")
 
 
 [node name="ReceptionCounter" type="StaticBody3D" parent="Interiors/PublicLobby"]
-position = Vector3(3.75, 0.45, 2.3)
+position = Vector3(3.75, 0.45, 3)
 rotation = Vector3(0, 0, 0)
 collision_layer = 1
 collision_mask = 0
 metadata/expedition_target = "safehouse_desk"
 
-[node name="Mesh" type="MeshInstance3D" parent="Interiors/PublicLobby/ReceptionCounter"]
-mesh = SubResource("Mesh113")
-
 [node name="Collision" type="CollisionShape3D" parent="Interiors/PublicLobby/ReceptionCounter"]
 shape = SubResource("Shape114")
 
 [node name="ReceptionCounterTop" type="MeshInstance3D" parent="Interiors/PublicLobby"]
-position = Vector3(3.75, 0.925, 2.3)
+position = Vector3(3.75, 0.925, 3)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Mesh115")
 
-[node name="ReceptionCounterDrawer" type="MeshInstance3D" parent="Interiors/PublicLobby"]
-position = Vector3(4.17, 0.66, 2.65)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Mesh116")
-
-[node name="ReceptionCounterHandle" type="MeshInstance3D" parent="Interiors/PublicLobby"]
-position = Vector3(4.17, 0.66, 2.686)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Mesh117")
-
 [node name="CounterFront" type="MeshInstance3D" parent="Interiors/PublicLobby"]
-position = Vector3(3.75, 0.55, 2.76)
+position = Vector3(3.75, 0.55, 3.46)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Mesh118")
 
@@ -3121,9 +3156,6 @@ rotation = Vector3(0, 0, 0)
 collision_layer = 1
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Interiors/RecordsEvidence/EvidenceDesk"]
-mesh = SubResource("Mesh137")
-
 [node name="Collision" type="CollisionShape3D" parent="Interiors/RecordsEvidence/EvidenceDesk"]
 shape = SubResource("Shape138")
 
@@ -3131,16 +3163,6 @@ shape = SubResource("Shape138")
 position = Vector3(-4.6, 0.925, 0.97)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Mesh139")
-
-[node name="EvidenceDeskDrawer" type="MeshInstance3D" parent="Interiors/RecordsEvidence"]
-position = Vector3(-4.18, 0.66, 1.32)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Mesh116")
-
-[node name="EvidenceDeskHandle" type="MeshInstance3D" parent="Interiors/RecordsEvidence"]
-position = Vector3(-4.18, 0.66, 1.356)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Mesh117")
 
 [node name="FileCabinet" type="StaticBody3D" parent="Interiors/RecordsEvidence"]
 position = Vector3(-6.33, 0.86, 0.4)
@@ -3200,9 +3222,6 @@ rotation = Vector3(0, 0, 0)
 collision_layer = 1
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Interiors/DispatchOffice/DispatchDesk"]
-mesh = SubResource("Mesh144")
-
 [node name="Collision" type="CollisionShape3D" parent="Interiors/DispatchOffice/DispatchDesk"]
 shape = SubResource("Shape145")
 
@@ -3210,16 +3229,6 @@ shape = SubResource("Shape145")
 position = Vector3(4.6, 0.925, -0.91)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Mesh146")
-
-[node name="DispatchDeskDrawer" type="MeshInstance3D" parent="Interiors/DispatchOffice"]
-position = Vector3(5.02, 0.66, -0.56)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Mesh116")
-
-[node name="DispatchDeskHandle" type="MeshInstance3D" parent="Interiors/DispatchOffice"]
-position = Vector3(5.02, 0.66, -0.524)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Mesh117")
 
 [node name="DispatchChair" type="Node3D" parent="Interiors/DispatchOffice"]
 
@@ -3362,9 +3371,6 @@ rotation = Vector3(0, 0, 0)
 collision_layer = 1
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/BreakTable"]
-mesh = SubResource("Mesh160")
-
 [node name="Collision" type="CollisionShape3D" parent="Interiors/StaffBreakRoom/BreakTable"]
 shape = SubResource("Shape161")
 
@@ -3372,16 +3378,6 @@ shape = SubResource("Shape161")
 position = Vector3(-4.55, 0.925, -2.48)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Mesh162")
-
-[node name="BreakTableDrawer" type="MeshInstance3D" parent="Interiors/StaffBreakRoom"]
-position = Vector3(-4.13, 0.66, -2.13)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Mesh116")
-
-[node name="BreakTableHandle" type="MeshInstance3D" parent="Interiors/StaffBreakRoom"]
-position = Vector3(-4.13, 0.66, -2.094)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Mesh117")
 
 [node name="BreakChair" type="Node3D" parent="Interiors/StaffBreakRoom"]
 
@@ -3667,7 +3663,7 @@ position = Vector3(0, 0.04, 7)
 position = Vector3(0, 0.04, 3.45)
 
 [node name="Reception" type="Marker3D" parent="PlacementMarkers"]
-position = Vector3(3.75, 0.04, 3.3)
+position = Vector3(3.75, 0.04, 4)
 
 [node name="Records" type="Marker3D" parent="PlacementMarkers"]
 position = Vector3(-2.1, 0.04, 0.05)
@@ -4554,157 +4550,157 @@ mesh = SubResource("PS2Mesh25")
 
 
 [node name="ReceptionMonitorStand" type="MeshInstance3D" parent="Interiors/PublicLobby/PS2Furnishings"]
-position = Vector3(4.85, 0.99, 2.15)
+position = Vector3(4.85, 0.99, 3.15)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh26")
 
 [node name="ReceptionMonitorStem" type="MeshInstance3D" parent="Interiors/PublicLobby/PS2Furnishings"]
-position = Vector3(4.85, 1.16, 2.15)
+position = Vector3(4.85, 1.16, 3.15)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh27")
 
 [node name="ReceptionMonitor" type="MeshInstance3D" parent="Interiors/PublicLobby/PS2Furnishings"]
-position = Vector3(4.85, 1.36, 2.15)
+position = Vector3(4.85, 1.36, 3.15)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh28")
 
 [node name="ReceptionMonitorScreen" type="MeshInstance3D" parent="Interiors/PublicLobby/PS2Furnishings"]
-position = Vector3(4.85, 1.36, 2.196)
+position = Vector3(4.85, 1.36, 3.104)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh29")
 
 [node name="ReceptionMonitorLED" type="MeshInstance3D" parent="Interiors/PublicLobby/PS2Furnishings"]
-position = Vector3(5.045, 1.23, 2.199)
+position = Vector3(4.655, 1.23, 3.101)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh30")
 
 [node name="ReceptionKeyboard" type="MeshInstance3D" parent="Interiors/PublicLobby/PS2Furnishings"]
-position = Vector3(4.85, 0.983, 2.48)
+position = Vector3(4.85, 0.983, 2.82)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh31")
 
 [node name="ReceptionKeyboardKeyRow0" type="MeshInstance3D" parent="Interiors/PublicLobby/PS2Furnishings"]
-position = Vector3(4.85, 1.005, 2.428)
+position = Vector3(4.85, 1.005, 2.872)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh32")
 
 [node name="ReceptionKeyboardKeyRow1" type="MeshInstance3D" parent="Interiors/PublicLobby/PS2Furnishings"]
-position = Vector3(4.85, 1.005, 2.462)
+position = Vector3(4.85, 1.005, 2.838)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh32")
 
 [node name="ReceptionKeyboardKeyRow2" type="MeshInstance3D" parent="Interiors/PublicLobby/PS2Furnishings"]
-position = Vector3(4.85, 1.005, 2.496)
+position = Vector3(4.85, 1.005, 2.804)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh32")
 
 [node name="ReceptionKeyboardKeyRow3" type="MeshInstance3D" parent="Interiors/PublicLobby/PS2Furnishings"]
-position = Vector3(4.85, 1.005, 2.53)
+position = Vector3(4.85, 1.005, 2.77)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh32")
 
 [node name="ReceptionKeyboardSpace" type="MeshInstance3D" parent="Interiors/PublicLobby/PS2Furnishings"]
-position = Vector3(4.85, 1.007, 2.544)
+position = Vector3(4.85, 1.007, 2.756)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh33")
 
 [node name="DeskPhone" type="MeshInstance3D" parent="Interiors/PublicLobby/PS2Furnishings"]
-position = Vector3(2.5, 1, 2.3)
+position = Vector3(2.5, 1, 3)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh34")
 
 [node name="DeskPhoneHandset" type="MeshInstance3D" parent="Interiors/PublicLobby/PS2Furnishings"]
-position = Vector3(2.448, 1.065, 2.3)
+position = Vector3(2.448, 1.065, 3)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh35")
 
 [node name="DeskPhoneKey0_0" type="MeshInstance3D" parent="Interiors/PublicLobby/PS2Furnishings"]
-position = Vector3(2.52, 1.048, 2.237)
+position = Vector3(2.52, 1.048, 2.937)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh36")
 
 [node name="DeskPhoneKey0_1" type="MeshInstance3D" parent="Interiors/PublicLobby/PS2Furnishings"]
-position = Vector3(2.546, 1.048, 2.237)
+position = Vector3(2.546, 1.048, 2.937)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh36")
 
 [node name="DeskPhoneKey0_2" type="MeshInstance3D" parent="Interiors/PublicLobby/PS2Furnishings"]
-position = Vector3(2.572, 1.048, 2.237)
+position = Vector3(2.572, 1.048, 2.937)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh36")
 
 [node name="DeskPhoneKey1_0" type="MeshInstance3D" parent="Interiors/PublicLobby/PS2Furnishings"]
-position = Vector3(2.52, 1.048, 2.271)
+position = Vector3(2.52, 1.048, 2.971)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh36")
 
 [node name="DeskPhoneKey1_1" type="MeshInstance3D" parent="Interiors/PublicLobby/PS2Furnishings"]
-position = Vector3(2.546, 1.048, 2.271)
+position = Vector3(2.546, 1.048, 2.971)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh36")
 
 [node name="DeskPhoneKey1_2" type="MeshInstance3D" parent="Interiors/PublicLobby/PS2Furnishings"]
-position = Vector3(2.572, 1.048, 2.271)
+position = Vector3(2.572, 1.048, 2.971)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh36")
 
 [node name="DeskPhoneKey2_0" type="MeshInstance3D" parent="Interiors/PublicLobby/PS2Furnishings"]
-position = Vector3(2.52, 1.048, 2.305)
+position = Vector3(2.52, 1.048, 3.005)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh36")
 
 [node name="DeskPhoneKey2_1" type="MeshInstance3D" parent="Interiors/PublicLobby/PS2Furnishings"]
-position = Vector3(2.546, 1.048, 2.305)
+position = Vector3(2.546, 1.048, 3.005)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh36")
 
 [node name="DeskPhoneKey2_2" type="MeshInstance3D" parent="Interiors/PublicLobby/PS2Furnishings"]
-position = Vector3(2.572, 1.048, 2.305)
+position = Vector3(2.572, 1.048, 3.005)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh36")
 
 [node name="DeskPhoneKey3_0" type="MeshInstance3D" parent="Interiors/PublicLobby/PS2Furnishings"]
-position = Vector3(2.52, 1.048, 2.339)
+position = Vector3(2.52, 1.048, 3.039)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh36")
 
 [node name="DeskPhoneKey3_1" type="MeshInstance3D" parent="Interiors/PublicLobby/PS2Furnishings"]
-position = Vector3(2.546, 1.048, 2.339)
+position = Vector3(2.546, 1.048, 3.039)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh36")
 
 [node name="DeskPhoneKey3_2" type="MeshInstance3D" parent="Interiors/PublicLobby/PS2Furnishings"]
-position = Vector3(2.572, 1.048, 2.339)
+position = Vector3(2.572, 1.048, 3.039)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh36")
 
 [node name="IncidentRegister" type="MeshInstance3D" parent="Interiors/PublicLobby/PS2Furnishings"]
-position = Vector3(3.5, 0.988, 2.39)
+position = Vector3(3.5, 0.988, 3.09)
 rotation = Vector3(0, 0.08, 0)
 mesh = SubResource("PS2Mesh37")
 
 [node name="IncidentRegisterPages" type="MeshInstance3D" parent="Interiors/PublicLobby/PS2Furnishings"]
-position = Vector3(3.5, 1.012, 2.39)
+position = Vector3(3.5, 1.012, 3.09)
 rotation = Vector3(0, 0.08, 0)
 mesh = SubResource("PS2Mesh38")
 
 [node name="PenTray" type="MeshInstance3D" parent="Interiors/PublicLobby/PS2Furnishings"]
-position = Vector3(3.1, 0.986, 2.26)
+position = Vector3(3.1, 0.986, 2.96)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh39")
 
 [node name="Pen0" type="MeshInstance3D" parent="Interiors/PublicLobby/PS2Furnishings"]
-position = Vector3(3.06, 1.013, 2.26)
+position = Vector3(3.06, 1.013, 2.96)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh40")
 
 [node name="Pen1" type="MeshInstance3D" parent="Interiors/PublicLobby/PS2Furnishings"]
-position = Vector3(3.105, 1.013, 2.26)
+position = Vector3(3.105, 1.013, 2.96)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh40")
 
 [node name="Pen2" type="MeshInstance3D" parent="Interiors/PublicLobby/PS2Furnishings"]
-position = Vector3(3.15, 1.013, 2.26)
+position = Vector3(3.15, 1.013, 2.96)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh40")
 
@@ -4794,12 +4790,12 @@ rotation = Vector3(0, 0.13, 0)
 mesh = SubResource("PS2Mesh46")
 
 [node name="PublicCounterSign" type="MeshInstance3D" parent="Interiors/PublicLobby/PS2Furnishings"]
-position = Vector3(3.7, 1.055, 2.69)
+position = Vector3(3.7, 1.055, 3.39)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh47")
 
 [node name="PublicCounterText" type="Label3D" parent="Interiors/PublicLobby/PS2Furnishings"]
-position = Vector3(3.7, 1.055, 2.717)
+position = Vector3(3.7, 1.055, 3.417)
 rotation = Vector3(0, 0, 0)
 text = "ENQUIRIES"
 font_size = 36
@@ -4808,63 +4804,43 @@ outline_size = 0
 modulate = Color(0.83, 0.83, 0.75, 1)
 
 [node name="EvidenceFolder0" type="MeshInstance3D" parent="Interiors/RecordsEvidence/PS2Furnishings"]
-position = Vector3(-5.25, 0.987, 0.96)
+position = Vector3(-5.34, 0.987, 0.96)
 rotation = Vector3(0, -0.04, 0)
 mesh = SubResource("PS2Mesh37")
 
 [node name="EvidenceFolder0Pages" type="MeshInstance3D" parent="Interiors/RecordsEvidence/PS2Furnishings"]
-position = Vector3(-5.25, 1.011, 0.96)
+position = Vector3(-5.34, 1.011, 0.96)
 rotation = Vector3(0, -0.04, 0)
 mesh = SubResource("PS2Mesh38")
 
 [node name="EvidenceFolder1" type="MeshInstance3D" parent="Interiors/RecordsEvidence/PS2Furnishings"]
-position = Vector3(-5.02, 0.987, 0.96)
+position = Vector3(-5.05, 0.987, 0.96)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh37")
 
 [node name="EvidenceFolder1Pages" type="MeshInstance3D" parent="Interiors/RecordsEvidence/PS2Furnishings"]
-position = Vector3(-5.02, 1.011, 0.96)
+position = Vector3(-5.05, 1.011, 0.96)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh38")
 
 [node name="EvidenceFolder2" type="MeshInstance3D" parent="Interiors/RecordsEvidence/PS2Furnishings"]
-position = Vector3(-4.79, 0.987, 0.96)
+position = Vector3(-4.76, 0.987, 0.96)
 rotation = Vector3(0, 0.04, 0)
 mesh = SubResource("PS2Mesh37")
 
 [node name="EvidenceFolder2Pages" type="MeshInstance3D" parent="Interiors/RecordsEvidence/PS2Furnishings"]
-position = Vector3(-4.79, 1.011, 0.96)
+position = Vector3(-4.76, 1.011, 0.96)
 rotation = Vector3(0, 0.04, 0)
 mesh = SubResource("PS2Mesh38")
 
 [node name="EvidenceFolder3" type="MeshInstance3D" parent="Interiors/RecordsEvidence/PS2Furnishings"]
-position = Vector3(-4.56, 0.987, 0.96)
+position = Vector3(-4.47, 0.987, 0.96)
 rotation = Vector3(0, -0.04, 0)
 mesh = SubResource("PS2Mesh37")
 
 [node name="EvidenceFolder3Pages" type="MeshInstance3D" parent="Interiors/RecordsEvidence/PS2Furnishings"]
-position = Vector3(-4.56, 1.011, 0.96)
+position = Vector3(-4.47, 1.011, 0.96)
 rotation = Vector3(0, -0.04, 0)
-mesh = SubResource("PS2Mesh38")
-
-[node name="EvidenceFolder4" type="MeshInstance3D" parent="Interiors/RecordsEvidence/PS2Furnishings"]
-position = Vector3(-4.33, 0.987, 0.96)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("PS2Mesh37")
-
-[node name="EvidenceFolder4Pages" type="MeshInstance3D" parent="Interiors/RecordsEvidence/PS2Furnishings"]
-position = Vector3(-4.33, 1.011, 0.96)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("PS2Mesh38")
-
-[node name="EvidenceFolder5" type="MeshInstance3D" parent="Interiors/RecordsEvidence/PS2Furnishings"]
-position = Vector3(-4.1, 0.987, 0.96)
-rotation = Vector3(0, 0.04, 0)
-mesh = SubResource("PS2Mesh37")
-
-[node name="EvidenceFolder5Pages" type="MeshInstance3D" parent="Interiors/RecordsEvidence/PS2Furnishings"]
-position = Vector3(-4.1, 1.011, 0.96)
-rotation = Vector3(0, 0.04, 0)
 mesh = SubResource("PS2Mesh38")
 
 [node name="EvidenceTray" type="MeshInstance3D" parent="Interiors/RecordsEvidence/PS2Furnishings"]
@@ -5169,82 +5145,82 @@ rotation = Vector3(0, 0, 0.02)
 mesh = SubResource("PS2Mesh58")
 
 [node name="DispatchClockRim" type="MeshInstance3D" parent="Interiors/DispatchOffice/PS2Furnishings"]
-position = Vector3(5.98, 2.26, 1.49)
+position = Vector3(5.98, 2.26, -1.46)
 rotation = Vector3(1.5708, 0, 0)
 mesh = SubResource("PS2Mesh41")
 
 [node name="DispatchClockFace" type="MeshInstance3D" parent="Interiors/DispatchOffice/PS2Furnishings"]
-position = Vector3(5.98, 2.26, 1.523)
+position = Vector3(5.98, 2.26, -1.427)
 rotation = Vector3(1.5708, 0, 0)
 mesh = SubResource("PS2Mesh42")
 
 [node name="DispatchClockTick0" type="MeshInstance3D" parent="Interiors/DispatchOffice/PS2Furnishings"]
-position = Vector3(5.98, 2.376, 1.531)
+position = Vector3(5.98, 2.376, -1.419)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh43")
 
 [node name="DispatchClockTick1" type="MeshInstance3D" parent="Interiors/DispatchOffice/PS2Furnishings"]
-position = Vector3(6.038, 2.36046, 1.531)
+position = Vector3(6.038, 2.36046, -1.419)
 rotation = Vector3(0, 0, -0.5236)
 mesh = SubResource("PS2Mesh43")
 
 [node name="DispatchClockTick2" type="MeshInstance3D" parent="Interiors/DispatchOffice/PS2Furnishings"]
-position = Vector3(6.08046, 2.318, 1.531)
+position = Vector3(6.08046, 2.318, -1.419)
 rotation = Vector3(0, 0, -1.0472)
 mesh = SubResource("PS2Mesh43")
 
 [node name="DispatchClockTick3" type="MeshInstance3D" parent="Interiors/DispatchOffice/PS2Furnishings"]
-position = Vector3(6.096, 2.26, 1.531)
+position = Vector3(6.096, 2.26, -1.419)
 rotation = Vector3(0, 0, -1.5708)
 mesh = SubResource("PS2Mesh43")
 
 [node name="DispatchClockTick4" type="MeshInstance3D" parent="Interiors/DispatchOffice/PS2Furnishings"]
-position = Vector3(6.08046, 2.202, 1.531)
+position = Vector3(6.08046, 2.202, -1.419)
 rotation = Vector3(0, 0, -2.0944)
 mesh = SubResource("PS2Mesh43")
 
 [node name="DispatchClockTick5" type="MeshInstance3D" parent="Interiors/DispatchOffice/PS2Furnishings"]
-position = Vector3(6.038, 2.15954, 1.531)
+position = Vector3(6.038, 2.15954, -1.419)
 rotation = Vector3(0, 0, -2.61799)
 mesh = SubResource("PS2Mesh43")
 
 [node name="DispatchClockTick6" type="MeshInstance3D" parent="Interiors/DispatchOffice/PS2Furnishings"]
-position = Vector3(5.98, 2.144, 1.531)
+position = Vector3(5.98, 2.144, -1.419)
 rotation = Vector3(0, 0, -3.14159)
 mesh = SubResource("PS2Mesh43")
 
 [node name="DispatchClockTick7" type="MeshInstance3D" parent="Interiors/DispatchOffice/PS2Furnishings"]
-position = Vector3(5.922, 2.15954, 1.531)
+position = Vector3(5.922, 2.15954, -1.419)
 rotation = Vector3(0, 0, -3.66519)
 mesh = SubResource("PS2Mesh43")
 
 [node name="DispatchClockTick8" type="MeshInstance3D" parent="Interiors/DispatchOffice/PS2Furnishings"]
-position = Vector3(5.87954, 2.202, 1.531)
+position = Vector3(5.87954, 2.202, -1.419)
 rotation = Vector3(0, 0, -4.18879)
 mesh = SubResource("PS2Mesh43")
 
 [node name="DispatchClockTick9" type="MeshInstance3D" parent="Interiors/DispatchOffice/PS2Furnishings"]
-position = Vector3(5.864, 2.26, 1.531)
+position = Vector3(5.864, 2.26, -1.419)
 rotation = Vector3(0, 0, -4.71239)
 mesh = SubResource("PS2Mesh43")
 
 [node name="DispatchClockTick10" type="MeshInstance3D" parent="Interiors/DispatchOffice/PS2Furnishings"]
-position = Vector3(5.87954, 2.318, 1.531)
+position = Vector3(5.87954, 2.318, -1.419)
 rotation = Vector3(0, 0, -5.23599)
 mesh = SubResource("PS2Mesh43")
 
 [node name="DispatchClockTick11" type="MeshInstance3D" parent="Interiors/DispatchOffice/PS2Furnishings"]
-position = Vector3(5.922, 2.36046, 1.531)
+position = Vector3(5.922, 2.36046, -1.419)
 rotation = Vector3(0, 0, -5.75959)
 mesh = SubResource("PS2Mesh43")
 
 [node name="DispatchClockHour" type="MeshInstance3D" parent="Interiors/DispatchOffice/PS2Furnishings"]
-position = Vector3(5.955, 2.283, 1.534)
+position = Vector3(5.955, 2.283, -1.416)
 rotation = Vector3(0, 0, 0.8)
 mesh = SubResource("PS2Mesh44")
 
 [node name="DispatchClockMinute" type="MeshInstance3D" parent="Interiors/DispatchOffice/PS2Furnishings"]
-position = Vector3(6.019, 2.285, 1.536)
+position = Vector3(6.019, 2.285, -1.414)
 rotation = Vector3(0, 0, -1)
 mesh = SubResource("PS2Mesh45")
 
@@ -5510,3 +5486,110 @@ mesh = SubResource("PS2Mesh83")
 position = Vector3(4.05, 0.002, -3.15)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh84")
+
+[node name="EvidenceDeskLeg0_0" type="MeshInstance3D" parent="Interiors/RecordsEvidence"]
+position = Vector3(-5.4, 0.44, 0.715)
+mesh = SubResource("PS2Join1")
+
+[node name="EvidenceDeskLeg0_2" type="MeshInstance3D" parent="Interiors/RecordsEvidence"]
+position = Vector3(-5.4, 0.44, 1.225)
+mesh = SubResource("PS2Join1")
+
+[node name="EvidenceDeskLeg2_0" type="MeshInstance3D" parent="Interiors/RecordsEvidence"]
+position = Vector3(-3.8, 0.44, 0.715)
+mesh = SubResource("PS2Join1")
+
+[node name="EvidenceDeskLeg2_2" type="MeshInstance3D" parent="Interiors/RecordsEvidence"]
+position = Vector3(-3.8, 0.44, 1.225)
+mesh = SubResource("PS2Join1")
+
+[node name="EvidenceDeskRearRail" type="MeshInstance3D" parent="Interiors/RecordsEvidence"]
+position = Vector3(-4.6, 0.79, 0.685)
+mesh = SubResource("PS2Join2")
+
+[node name="EvidenceDeskDrawerBody" type="MeshInstance3D" parent="Interiors/RecordsEvidence"]
+position = Vector3(-4.02, 0.68, 0.97)
+mesh = SubResource("PS2Join3")
+
+[node name="EvidenceDeskDrawerFace" type="MeshInstance3D" parent="Interiors/RecordsEvidence"]
+position = Vector3(-4.02, 0.71, 1.265)
+mesh = SubResource("PS2Join4")
+
+[node name="EvidenceDeskDrawerPull" type="MeshInstance3D" parent="Interiors/RecordsEvidence"]
+position = Vector3(-4.02, 0.71, 1.3)
+mesh = SubResource("PS2Join5")
+
+[node name="DispatchDeskLeg0_0" type="MeshInstance3D" parent="Interiors/DispatchOffice"]
+position = Vector3(3.55, 0.44, -1.19)
+mesh = SubResource("PS2Join1")
+
+[node name="DispatchDeskLeg0_2" type="MeshInstance3D" parent="Interiors/DispatchOffice"]
+position = Vector3(3.55, 0.44, -0.63)
+mesh = SubResource("PS2Join1")
+
+[node name="DispatchDeskLeg2_0" type="MeshInstance3D" parent="Interiors/DispatchOffice"]
+position = Vector3(5.65, 0.44, -1.19)
+mesh = SubResource("PS2Join1")
+
+[node name="DispatchDeskLeg2_2" type="MeshInstance3D" parent="Interiors/DispatchOffice"]
+position = Vector3(5.65, 0.44, -0.63)
+mesh = SubResource("PS2Join1")
+
+[node name="DispatchDeskRearRail" type="MeshInstance3D" parent="Interiors/DispatchOffice"]
+position = Vector3(4.6, 0.79, -1.22)
+mesh = SubResource("PS2Join6")
+
+[node name="DispatchDeskDrawerBody" type="MeshInstance3D" parent="Interiors/DispatchOffice"]
+position = Vector3(5.43, 0.68, -0.91)
+mesh = SubResource("PS2Join7")
+
+[node name="DispatchDeskDrawerFace" type="MeshInstance3D" parent="Interiors/DispatchOffice"]
+position = Vector3(5.43, 0.71, -0.59)
+mesh = SubResource("PS2Join4")
+
+[node name="DispatchDeskDrawerPull" type="MeshInstance3D" parent="Interiors/DispatchOffice"]
+position = Vector3(5.43, 0.71, -0.555)
+mesh = SubResource("PS2Join5")
+
+[node name="BreakTableLeg0_0" type="MeshInstance3D" parent="Interiors/StaffBreakRoom"]
+position = Vector3(-5.125, 0.44, -2.75)
+mesh = SubResource("PS2Join1")
+
+[node name="BreakTableLeg0_2" type="MeshInstance3D" parent="Interiors/StaffBreakRoom"]
+position = Vector3(-5.125, 0.44, -2.21)
+mesh = SubResource("PS2Join1")
+
+[node name="BreakTableLeg2_0" type="MeshInstance3D" parent="Interiors/StaffBreakRoom"]
+position = Vector3(-3.975, 0.44, -2.75)
+mesh = SubResource("PS2Join1")
+
+[node name="BreakTableLeg2_2" type="MeshInstance3D" parent="Interiors/StaffBreakRoom"]
+position = Vector3(-3.975, 0.44, -2.21)
+mesh = SubResource("PS2Join1")
+
+[node name="BreakTableRearRail" type="MeshInstance3D" parent="Interiors/StaffBreakRoom"]
+position = Vector3(-4.55, 0.79, -2.78)
+mesh = SubResource("PS2Join8")
+
+[node name="ReceptionEndPanel0" type="MeshInstance3D" parent="Interiors/PublicLobby"]
+position = Vector3(2.1, 0.45, 3)
+mesh = SubResource("PS2Join9")
+
+[node name="ReceptionEndPanel2" type="MeshInstance3D" parent="Interiors/PublicLobby"]
+position = Vector3(5.4, 0.45, 3)
+mesh = SubResource("PS2Join9")
+
+[node name="ReceptionModestyPanel" type="MeshInstance3D" parent="Interiors/PublicLobby"]
+position = Vector3(3.75, 0.51, 3.35)
+mesh = SubResource("PS2Join10")
+
+[node name="ReceptionClerkDrawer" type="MeshInstance3D" parent="Interiors/PublicLobby"]
+position = Vector3(4.94, 0.69, 3)
+mesh = SubResource("PS2Join11")
+
+[node name="ClerkDrawerHandle" type="MeshInstance3D" parent="Interiors/PublicLobby"]
+position = Vector3(4.94, 0.71, 2.66)
+mesh = SubResource("PS2Join12")
+
+[node name="ReceptionStaff" type="Marker3D" parent="PlacementMarkers"]
+position = Vector3(3.75, 0.04, 2.13)

@@ -58,6 +58,20 @@
 
 [ext_resource type="Script" path="res://scripts/architecture/police_station_overgrowth.gd" id="PS8_overgrowth"]
 
+[ext_resource type="Shader" path="res://assets/shaders/police_station_vinyl.gdshader" id="PS9_vinyl"]
+
+[sub_resource type="ShaderMaterial" id="PS9VinylLobby"]
+shader = ExtResource("PS9_vinyl")
+shader_parameter/vinyl_color = Color(0.2, 0.22, 0.16, 1)
+
+[sub_resource type="ShaderMaterial" id="PS9VinylDispatch"]
+shader = ExtResource("PS9_vinyl")
+shader_parameter/vinyl_color = Color(0.14, 0.18, 0.17, 1)
+
+[sub_resource type="ShaderMaterial" id="PS9VinylStaff"]
+shader = ExtResource("PS9_vinyl")
+shader_parameter/vinyl_color = Color(0.26, 0.2, 0.15, 1)
+
 [sub_resource type="ShaderMaterial" id="PS8Floor"]
 shader = ExtResource("PS8_surfaces")
 shader_parameter/albedo_map = ExtResource("PS8_concrete_albedo")
@@ -2421,6 +2435,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="BuildingShell/FrontPier0"]
 mesh = SubResource("Mesh9")
+instance_shader_parameters/room_wear = 0.47
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="BuildingShell/FrontPier0"]
 shape = SubResource("Shape10")
@@ -2433,6 +2449,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="BuildingShell/FrontSill0"]
 mesh = SubResource("Mesh11")
+instance_shader_parameters/room_wear = 0.47
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="BuildingShell/FrontSill0"]
 shape = SubResource("Shape12")
@@ -2445,6 +2463,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="BuildingShell/FrontLintel0"]
 mesh = SubResource("Mesh13")
+instance_shader_parameters/room_wear = 0.47
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="BuildingShell/FrontLintel0"]
 shape = SubResource("Shape14")
@@ -2499,6 +2519,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="BuildingShell/FrontPier1"]
 mesh = SubResource("Mesh20")
+instance_shader_parameters/room_wear = 0.47
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="BuildingShell/FrontPier1"]
 shape = SubResource("Shape21")
@@ -2511,6 +2533,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="BuildingShell/FrontLintel1"]
 mesh = SubResource("Mesh22")
+instance_shader_parameters/room_wear = 0.47
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="BuildingShell/FrontLintel1"]
 shape = SubResource("Shape23")
@@ -2538,6 +2562,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="BuildingShell/FrontPier2"]
 mesh = SubResource("Mesh20")
+instance_shader_parameters/room_wear = 0.47
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="BuildingShell/FrontPier2"]
 shape = SubResource("Shape21")
@@ -2550,6 +2576,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="BuildingShell/FrontSill2"]
 mesh = SubResource("Mesh11")
+instance_shader_parameters/room_wear = 0.47
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="BuildingShell/FrontSill2"]
 shape = SubResource("Shape12")
@@ -2562,6 +2590,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="BuildingShell/FrontLintel2"]
 mesh = SubResource("Mesh13")
+instance_shader_parameters/room_wear = 0.47
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="BuildingShell/FrontLintel2"]
 shape = SubResource("Shape14")
@@ -2616,6 +2646,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="BuildingShell/FrontEnd"]
 mesh = SubResource("Mesh9")
+instance_shader_parameters/room_wear = 0.68
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="BuildingShell/FrontEnd"]
 shape = SubResource("Shape10")
@@ -2628,6 +2660,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="BuildingShell/RearPier0"]
 mesh = SubResource("Mesh26")
+instance_shader_parameters/room_wear = 0.85
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="BuildingShell/RearPier0"]
 shape = SubResource("Shape27")
@@ -2640,6 +2674,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="BuildingShell/RearSill0"]
 mesh = SubResource("Mesh28")
+instance_shader_parameters/room_wear = 0.85
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="BuildingShell/RearSill0"]
 shape = SubResource("Shape29")
@@ -2652,6 +2688,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="BuildingShell/RearLintel0"]
 mesh = SubResource("Mesh30")
+instance_shader_parameters/room_wear = 0.85
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="BuildingShell/RearLintel0"]
 shape = SubResource("Shape31")
@@ -2706,6 +2744,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="BuildingShell/RearPier1"]
 mesh = SubResource("Mesh37")
+instance_shader_parameters/room_wear = 0.85
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="BuildingShell/RearPier1"]
 shape = SubResource("Shape38")
@@ -2718,6 +2758,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="BuildingShell/RearLintel1"]
 mesh = SubResource("Mesh39")
+instance_shader_parameters/room_wear = 0.85
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="BuildingShell/RearLintel1"]
 shape = SubResource("Shape40")
@@ -2745,6 +2787,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="BuildingShell/RearPier2"]
 mesh = SubResource("Mesh43")
+instance_shader_parameters/room_wear = 0.85
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="BuildingShell/RearPier2"]
 shape = SubResource("Shape44")
@@ -2757,6 +2801,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="BuildingShell/RearSill2"]
 mesh = SubResource("Mesh45")
+instance_shader_parameters/room_wear = 0.85
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="BuildingShell/RearSill2"]
 shape = SubResource("Shape46")
@@ -2769,6 +2815,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="BuildingShell/RearLintel2"]
 mesh = SubResource("Mesh47")
+instance_shader_parameters/room_wear = 0.85
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="BuildingShell/RearLintel2"]
 shape = SubResource("Shape48")
@@ -2823,6 +2871,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="BuildingShell/RearEnd"]
 mesh = SubResource("Mesh54")
+instance_shader_parameters/room_wear = 0.85
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="BuildingShell/RearEnd"]
 shape = SubResource("Shape55")
@@ -2835,6 +2885,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="BuildingShell/WestPier0"]
 mesh = SubResource("Mesh56")
+instance_shader_parameters/room_wear = 0.85
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="BuildingShell/WestPier0"]
 shape = SubResource("Shape57")
@@ -2847,6 +2899,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="BuildingShell/WestSill0"]
 mesh = SubResource("Mesh58")
+instance_shader_parameters/room_wear = 0.47
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="BuildingShell/WestSill0"]
 shape = SubResource("Shape59")
@@ -2859,6 +2913,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="BuildingShell/WestLintel0"]
 mesh = SubResource("Mesh60")
+instance_shader_parameters/room_wear = 0.47
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="BuildingShell/WestLintel0"]
 shape = SubResource("Shape61")
@@ -2913,6 +2969,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="BuildingShell/WestPier1"]
 mesh = SubResource("Mesh67")
+instance_shader_parameters/room_wear = 0.47
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="BuildingShell/WestPier1"]
 shape = SubResource("Shape68")
@@ -2925,6 +2983,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="BuildingShell/WestSill1"]
 mesh = SubResource("Mesh69")
+instance_shader_parameters/room_wear = 0.47
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="BuildingShell/WestSill1"]
 shape = SubResource("Shape70")
@@ -2937,6 +2997,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="BuildingShell/WestLintel1"]
 mesh = SubResource("Mesh71")
+instance_shader_parameters/room_wear = 0.47
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="BuildingShell/WestLintel1"]
 shape = SubResource("Shape72")
@@ -2991,6 +3053,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="BuildingShell/WestPier2"]
 mesh = SubResource("Mesh75")
+instance_shader_parameters/room_wear = 0.47
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="BuildingShell/WestPier2"]
 shape = SubResource("Shape76")
@@ -3003,6 +3067,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="BuildingShell/WestSill2"]
 mesh = SubResource("Mesh77")
+instance_shader_parameters/room_wear = 0.47
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="BuildingShell/WestSill2"]
 shape = SubResource("Shape78")
@@ -3015,6 +3081,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="BuildingShell/WestLintel2"]
 mesh = SubResource("Mesh60")
+instance_shader_parameters/room_wear = 0.47
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="BuildingShell/WestLintel2"]
 shape = SubResource("Shape61")
@@ -3069,6 +3137,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="BuildingShell/WestEnd"]
 mesh = SubResource("Mesh56")
+instance_shader_parameters/room_wear = 0.47
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="BuildingShell/WestEnd"]
 shape = SubResource("Shape57")
@@ -3081,6 +3151,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="BuildingShell/EastPier0"]
 mesh = SubResource("Mesh56")
+instance_shader_parameters/room_wear = 0.85
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="BuildingShell/EastPier0"]
 shape = SubResource("Shape57")
@@ -3093,6 +3165,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="BuildingShell/EastSill0"]
 mesh = SubResource("Mesh58")
+instance_shader_parameters/room_wear = 0.68
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="BuildingShell/EastSill0"]
 shape = SubResource("Shape59")
@@ -3105,6 +3179,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="BuildingShell/EastLintel0"]
 mesh = SubResource("Mesh60")
+instance_shader_parameters/room_wear = 0.68
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="BuildingShell/EastLintel0"]
 shape = SubResource("Shape61")
@@ -3159,6 +3235,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="BuildingShell/EastPier1"]
 mesh = SubResource("Mesh67")
+instance_shader_parameters/room_wear = 0.68
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="BuildingShell/EastPier1"]
 shape = SubResource("Shape68")
@@ -3171,6 +3249,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="BuildingShell/EastSill1"]
 mesh = SubResource("Mesh69")
+instance_shader_parameters/room_wear = 0.68
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="BuildingShell/EastSill1"]
 shape = SubResource("Shape70")
@@ -3183,6 +3263,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="BuildingShell/EastLintel1"]
 mesh = SubResource("Mesh71")
+instance_shader_parameters/room_wear = 0.68
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="BuildingShell/EastLintel1"]
 shape = SubResource("Shape72")
@@ -3237,6 +3319,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="BuildingShell/EastPier2"]
 mesh = SubResource("Mesh75")
+instance_shader_parameters/room_wear = 0.68
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="BuildingShell/EastPier2"]
 shape = SubResource("Shape76")
@@ -3249,6 +3333,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="BuildingShell/EastSill2"]
 mesh = SubResource("Mesh77")
+instance_shader_parameters/room_wear = 0.68
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="BuildingShell/EastSill2"]
 shape = SubResource("Shape78")
@@ -3261,6 +3347,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="BuildingShell/EastLintel2"]
 mesh = SubResource("Mesh60")
+instance_shader_parameters/room_wear = 0.68
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="BuildingShell/EastLintel2"]
 shape = SubResource("Shape61")
@@ -3315,6 +3403,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="BuildingShell/EastEnd"]
 mesh = SubResource("Mesh56")
+instance_shader_parameters/room_wear = 0.68
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="BuildingShell/EastEnd"]
 shape = SubResource("Shape57")
@@ -3466,6 +3556,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/LobbyWest"]
 mesh = SubResource("Mesh98")
+instance_shader_parameters/room_wear = 0.43
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/LobbyWest"]
 shape = SubResource("Shape99")
@@ -3478,6 +3570,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/LobbyEast"]
 mesh = SubResource("Mesh98")
+instance_shader_parameters/room_wear = 0.43
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/LobbyEast"]
 shape = SubResource("Shape99")
@@ -3490,6 +3584,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/StaffDoorLintel"]
 mesh = SubResource("Mesh100")
+instance_shader_parameters/room_wear = 0.43
+instance_shader_parameters/height_correction = -0.05
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/StaffDoorLintel"]
 shape = SubResource("Shape101")
@@ -3502,6 +3598,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/WestCorridorPart0"]
 mesh = SubResource("Mesh102")
+instance_shader_parameters/room_wear = 0.73
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/WestCorridorPart0"]
 shape = SubResource("Shape103")
@@ -3514,6 +3612,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/WestCorridorPart1"]
 mesh = SubResource("Mesh104")
+instance_shader_parameters/room_wear = 0.53
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/WestCorridorPart1"]
 shape = SubResource("Shape105")
@@ -3526,6 +3626,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/WestCorridorPart2"]
 mesh = SubResource("Mesh106")
+instance_shader_parameters/room_wear = 0.53
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/WestCorridorPart2"]
 shape = SubResource("Shape107")
@@ -3538,6 +3640,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/WestCorridorHeader0"]
 mesh = SubResource("Mesh108")
+instance_shader_parameters/room_wear = 0.73
+instance_shader_parameters/height_correction = -0.05
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/WestCorridorHeader0"]
 shape = SubResource("Shape109")
@@ -3560,6 +3664,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/WestCorridorHeader1"]
 mesh = SubResource("Mesh108")
+instance_shader_parameters/room_wear = 0.53
+instance_shader_parameters/height_correction = -0.05
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/WestCorridorHeader1"]
 shape = SubResource("Shape109")
@@ -3582,6 +3688,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/EastCorridorPart0"]
 mesh = SubResource("Mesh102")
+instance_shader_parameters/room_wear = 0.92
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/EastCorridorPart0"]
 shape = SubResource("Shape103")
@@ -3594,6 +3702,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/EastCorridorPart1"]
 mesh = SubResource("Mesh104")
+instance_shader_parameters/room_wear = 0.36
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/EastCorridorPart1"]
 shape = SubResource("Shape105")
@@ -3606,6 +3716,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/EastCorridorPart2"]
 mesh = SubResource("Mesh106")
+instance_shader_parameters/room_wear = 0.36
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/EastCorridorPart2"]
 shape = SubResource("Shape107")
@@ -3618,6 +3730,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/EastCorridorHeader0"]
 mesh = SubResource("Mesh108")
+instance_shader_parameters/room_wear = 0.92
+instance_shader_parameters/height_correction = -0.05
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/EastCorridorHeader0"]
 shape = SubResource("Shape109")
@@ -3640,6 +3754,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/EastCorridorHeader1"]
 mesh = SubResource("Mesh108")
+instance_shader_parameters/room_wear = 0.36
+instance_shader_parameters/height_correction = -0.05
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/EastCorridorHeader1"]
 shape = SubResource("Shape109")
@@ -3662,6 +3778,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/WestRoomDivider"]
 mesh = SubResource("Mesh111")
+instance_shader_parameters/room_wear = 0.53
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/WestRoomDivider"]
 shape = SubResource("Shape112")
@@ -3674,6 +3792,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/EastRoomDivider"]
 mesh = SubResource("Mesh111")
+instance_shader_parameters/room_wear = 0.36
+instance_shader_parameters/height_correction = 0
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/EastRoomDivider"]
 shape = SubResource("Shape112")
@@ -3753,7 +3873,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/PublicLobby/WaitingSeat0/Seat"]
 mesh = SubResource("Mesh121")
-material_override = SubResource("PS8PaintedWood")
+material_override = SubResource("PS9VinylLobby")
+instance_shader_parameters/wear = 0.58
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/PublicLobby/WaitingSeat0/Seat"]
 shape = SubResource("Shape122")
@@ -3786,7 +3907,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/PublicLobby/WaitingSeat0/Back"]
 mesh = SubResource("Mesh124")
-material_override = SubResource("PS8PaintedWood")
+material_override = SubResource("PS9VinylLobby")
+instance_shader_parameters/wear = 0.394
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/PublicLobby/WaitingSeat0/Back"]
 shape = SubResource("Shape125")
@@ -3802,7 +3924,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/PublicLobby/WaitingSeat1/Seat"]
 mesh = SubResource("Mesh121")
-material_override = SubResource("PS8PaintedWood")
+material_override = SubResource("PS9VinylLobby")
+instance_shader_parameters/wear = 0.83
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/PublicLobby/WaitingSeat1/Seat"]
 shape = SubResource("Shape122")
@@ -3835,7 +3958,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/PublicLobby/WaitingSeat1/Back"]
 mesh = SubResource("Mesh124")
-material_override = SubResource("PS8PaintedWood")
+material_override = SubResource("PS9VinylLobby")
+instance_shader_parameters/wear = 0.564
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/PublicLobby/WaitingSeat1/Back"]
 shape = SubResource("Shape125")
@@ -3851,7 +3975,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/PublicLobby/WaitingSeat2/Seat"]
 mesh = SubResource("Mesh121")
-material_override = SubResource("PS8PaintedWood")
+material_override = SubResource("PS9VinylLobby")
+instance_shader_parameters/wear = 0.46
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/PublicLobby/WaitingSeat2/Seat"]
 shape = SubResource("Shape122")
@@ -3884,7 +4009,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/PublicLobby/WaitingSeat2/Back"]
 mesh = SubResource("Mesh124")
-material_override = SubResource("PS8PaintedWood")
+material_override = SubResource("PS9VinylLobby")
+instance_shader_parameters/wear = 0.313
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/PublicLobby/WaitingSeat2/Back"]
 shape = SubResource("Shape125")
@@ -4194,7 +4320,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/DispatchOffice/DispatchChair/Seat"]
 mesh = SubResource("Mesh121")
-material_override = SubResource("PS8PaintedWood")
+material_override = SubResource("PS9VinylDispatch")
+instance_shader_parameters/wear = 0.39
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/DispatchOffice/DispatchChair/Seat"]
 shape = SubResource("Shape122")
@@ -4227,7 +4354,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/DispatchOffice/DispatchChair/Back"]
 mesh = SubResource("Mesh124")
-material_override = SubResource("PS8PaintedWood")
+material_override = SubResource("PS9VinylDispatch")
+instance_shader_parameters/wear = 0.265
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/DispatchOffice/DispatchChair/Back"]
 shape = SubResource("Shape125")
@@ -4345,7 +4473,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/BreakChair/Seat"]
 mesh = SubResource("Mesh121")
-material_override = SubResource("PS8PaintedWood")
+material_override = SubResource("PS9VinylStaff")
+instance_shader_parameters/wear = 0.76
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/StaffBreakRoom/BreakChair/Seat"]
 shape = SubResource("Shape122")
@@ -4378,7 +4507,8 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/BreakChair/Back"]
 mesh = SubResource("Mesh124")
-material_override = SubResource("PS8PaintedWood")
+material_override = SubResource("PS9VinylStaff")
+instance_shader_parameters/wear = 0.517
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/StaffBreakRoom/BreakChair/Back"]
 shape = SubResource("Shape125")
@@ -4629,191 +4759,267 @@ position = Vector3(0, 0.04, -5.85)
 position = Vector3(0, 0, -0.126)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Finish1")
+instance_shader_parameters/room_wear = 0.64
+instance_shader_parameters/height_correction = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/FrontSill0"]
 position = Vector3(0, 0, -0.126)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Finish2")
+instance_shader_parameters/room_wear = 0.64
+instance_shader_parameters/height_correction = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/FrontLintel0"]
 position = Vector3(0, 0, -0.126)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Finish3")
+instance_shader_parameters/room_wear = 0.64
+instance_shader_parameters/height_correction = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/FrontPier1"]
 position = Vector3(0, 0, -0.126)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Finish4")
+instance_shader_parameters/room_wear = 0.64
+instance_shader_parameters/height_correction = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/FrontLintel1"]
 position = Vector3(0, 0, -0.126)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Finish5")
+instance_shader_parameters/room_wear = 0.64
+instance_shader_parameters/height_correction = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/FrontPier2"]
 position = Vector3(0, 0, -0.126)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Finish4")
+instance_shader_parameters/room_wear = 0.64
+instance_shader_parameters/height_correction = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/FrontSill2"]
 position = Vector3(0, 0, -0.126)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Finish2")
+instance_shader_parameters/room_wear = 0.64
+instance_shader_parameters/height_correction = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/FrontLintel2"]
 position = Vector3(0, 0, -0.126)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Finish3")
+instance_shader_parameters/room_wear = 0.64
+instance_shader_parameters/height_correction = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/FrontEnd"]
 position = Vector3(0, 0, -0.126)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Finish1")
+instance_shader_parameters/room_wear = 0.64
+instance_shader_parameters/height_correction = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/RearPier0"]
 position = Vector3(0, 0, 0.126)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Finish6")
+instance_shader_parameters/room_wear = 0.73
+instance_shader_parameters/height_correction = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/RearSill0"]
 position = Vector3(0, 0, 0.126)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Finish7")
+instance_shader_parameters/room_wear = 0.73
+instance_shader_parameters/height_correction = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/RearLintel0"]
 position = Vector3(0, 0, 0.126)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Finish8")
+instance_shader_parameters/room_wear = 0.73
+instance_shader_parameters/height_correction = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/RearPier1"]
 position = Vector3(0, 0, 0.126)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Finish9")
+instance_shader_parameters/room_wear = 0.73
+instance_shader_parameters/height_correction = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/RearLintel1"]
 position = Vector3(0, 0, 0.126)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Finish10")
+instance_shader_parameters/room_wear = 0.43
+instance_shader_parameters/height_correction = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/RearPier2"]
 position = Vector3(0, 0, 0.126)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Finish11")
+instance_shader_parameters/room_wear = 0.92
+instance_shader_parameters/height_correction = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/RearSill2"]
 position = Vector3(0, 0, 0.126)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Finish12")
+instance_shader_parameters/room_wear = 0.92
+instance_shader_parameters/height_correction = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/RearLintel2"]
 position = Vector3(0, 0, 0.126)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Finish13")
+instance_shader_parameters/room_wear = 0.92
+instance_shader_parameters/height_correction = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/RearEnd"]
 position = Vector3(0, 0, 0.126)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Finish14")
+instance_shader_parameters/room_wear = 0.92
+instance_shader_parameters/height_correction = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/WestPier0"]
 position = Vector3(0, 0, 0.126)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Finish15")
+instance_shader_parameters/room_wear = 0.73
+instance_shader_parameters/height_correction = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/WestSill0"]
 position = Vector3(0, 0, 0.126)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Finish16")
+instance_shader_parameters/room_wear = 0.73
+instance_shader_parameters/height_correction = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/WestLintel0"]
 position = Vector3(0, 0, 0.126)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Finish17")
+instance_shader_parameters/room_wear = 0.73
+instance_shader_parameters/height_correction = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/WestPier1"]
 position = Vector3(0, 0, 0.126)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Finish18")
+instance_shader_parameters/room_wear = 0.53
+instance_shader_parameters/height_correction = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/WestSill1"]
 position = Vector3(0, 0, 0.126)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Finish19")
+instance_shader_parameters/room_wear = 0.53
+instance_shader_parameters/height_correction = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/WestLintel1"]
 position = Vector3(0, 0, 0.126)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Finish20")
+instance_shader_parameters/room_wear = 0.53
+instance_shader_parameters/height_correction = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/WestPier2"]
 position = Vector3(0, 0, 0.126)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Finish21")
+instance_shader_parameters/room_wear = 0.64
+instance_shader_parameters/height_correction = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/WestSill2"]
 position = Vector3(0, 0, 0.126)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Finish22")
+instance_shader_parameters/room_wear = 0.64
+instance_shader_parameters/height_correction = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/WestLintel2"]
 position = Vector3(0, 0, 0.126)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Finish17")
+instance_shader_parameters/room_wear = 0.64
+instance_shader_parameters/height_correction = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/WestEnd"]
 position = Vector3(0, 0, 0.126)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Finish15")
+instance_shader_parameters/room_wear = 0.64
+instance_shader_parameters/height_correction = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/EastPier0"]
 position = Vector3(0, 0, -0.126)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Finish15")
+instance_shader_parameters/room_wear = 0.92
+instance_shader_parameters/height_correction = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/EastSill0"]
 position = Vector3(0, 0, -0.126)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Finish16")
+instance_shader_parameters/room_wear = 0.92
+instance_shader_parameters/height_correction = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/EastLintel0"]
 position = Vector3(0, 0, -0.126)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Finish17")
+instance_shader_parameters/room_wear = 0.92
+instance_shader_parameters/height_correction = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/EastPier1"]
 position = Vector3(0, 0, -0.126)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Finish18")
+instance_shader_parameters/room_wear = 0.92
+instance_shader_parameters/height_correction = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/EastSill1"]
 position = Vector3(0, 0, -0.126)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Finish19")
+instance_shader_parameters/room_wear = 0.36
+instance_shader_parameters/height_correction = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/EastLintel1"]
 position = Vector3(0, 0, -0.126)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Finish20")
+instance_shader_parameters/room_wear = 0.36
+instance_shader_parameters/height_correction = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/EastPier2"]
 position = Vector3(0, 0, -0.126)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Finish21")
+instance_shader_parameters/room_wear = 0.36
+instance_shader_parameters/height_correction = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/EastSill2"]
 position = Vector3(0, 0, -0.126)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Finish22")
+instance_shader_parameters/room_wear = 0.64
+instance_shader_parameters/height_correction = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/EastLintel2"]
 position = Vector3(0, 0, -0.126)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Finish17")
+instance_shader_parameters/room_wear = 0.64
+instance_shader_parameters/height_correction = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/EastEnd"]
 position = Vector3(0, 0, -0.126)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Finish15")
+instance_shader_parameters/room_wear = 0.64
+instance_shader_parameters/height_correction = 0
 
 [node name="FrontWest" type="Node3D" parent="EntranceDetails"]
 position = Vector3(-0.845, 0, 4.88)

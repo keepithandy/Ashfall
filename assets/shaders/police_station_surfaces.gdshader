@@ -43,7 +43,11 @@ void fragment() {
                    stain(p,vec2(5.5,-3.9),vec2(0.76,0.60),0.25));
         float tracked = (1.0-smoothstep(0.35,1.02,abs(p.x)))*smoothstep(2.0,4.9,p.y);
         finish *= 1.0-0.19*rim*(0.5+0.5*coarse)-0.16*tracked*dust;
-        finish *= mix(0.92,1.05,coarse);
+        // Worn thresholds and dirt islands, not a uniform grime overlay.
+        float records = stain(p,vec2(-5.8,0.65),vec2(0.67,0.55),0.35);
+        float staff = stain(p,vec2(-5.35,-3.65),vec2(0.95,0.48),0.32);
+        float entry = stain(p,vec2(0.15,4.45),vec2(0.65,0.30),0.25);
+        finish *= mix(0.92,1.05,coarse)*(1.0-0.13*records*dust-0.24*staff*dust-0.19*entry*dust);
     } else if (surface_kind==1) {
         vec2 tile = p/0.23;
         vec2 f = fract(tile);

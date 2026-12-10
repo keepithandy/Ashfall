@@ -292,7 +292,8 @@ func _build_interface() -> void:
     scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     column.add_child(scroll)
-    inventory_columns = VBoxContainer.new()
+    inventory_columns = BoxContainer.new()
+    inventory_columns.vertical = true
     inventory_columns.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     inventory_columns.add_theme_constant_override("separation",16)
     scroll.add_child(inventory_columns)

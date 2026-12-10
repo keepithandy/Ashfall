@@ -112,6 +112,15 @@ func _run() -> void:
     for id in FACILITY.TARGETS:
         var target := building.get_node(FACILITY.TARGETS[id])
         check(target.get_meta("expedition_target","")==id and target.has_meta("police_service"),"Missing service target: "+id)
+    # Real physics rays from four candidate clear standing cells. Static
+    # box projection found these; engine validation still must run.
+    var service_approaches := {"facility_prepare":Vector3(5.2,1.62,-0.2),"facility_medical":Vector3(5.7,1.62,-3.4),"facility_rest":Vector3(-4.5,1.62,-3.2),"facility_maintenance":Vector3(-4.5,1.62,-3.5)}
+    await physics_frame
+    for id in service_approaches:
+        var target := building.get_node(FACILITY.TARGETS[id]) as Node3D
+        var ray := PhysicsRayQueryParameters3D.create(service_approaches[id],target.global_position,1)
+        var hit_result := target.get_world_3d().direct_space_state.intersect_ray(ray)
+        check(hit_result.get("collider")==target,"Service ray blocked: "+id)
     check(FACILITY.recovery_tier({"completed":0})==0 and FACILITY.recovery_tier({"completed":1})==1 and FACILITY.recovery_tier({"completed":2})==1 and FACILITY.recovery_tier({"completed":3})==2,"Facility milestone boundaries wrong")
     check(not bool(services.call("service_lamp")),"Unqualified maintenance accepted")
     services.call("refresh",{"completed":1,"stash":{"bandage":2}})
@@ -131,6 +140,10 @@ func _run() -> void:
     await physics_frame
     check(preview.get_node_or_null("PoliceStation/BuildingShell")!=null,"Review does not instance building")
     check((preview.get_node("Player") as Node3D).position.z>5.0,"Review spawn not outside")
+    preview.call("set_preview_tier",2)
+    check(int(preview.get_node("PoliceStation/FacilityServices").get("tier"))==2,"Preview progression not applied")
+    preview.call("set_preview_tier",0)
+    check(not (preview.get_node("PoliceStation/FacilityServices/EquipmentInstallation") as Node3D).visible,"Preview progression not reversible")
     preview.call("set_night_review",true)
     check(is_equal_approx((preview.get_node("Daylight") as DirectionalLight3D).light_energy,0.10),"Night review failed")
     preview.call("set_night_review",false)

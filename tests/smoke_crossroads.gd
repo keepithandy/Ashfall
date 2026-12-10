@@ -1847,6 +1847,40 @@ func _inspect_safehouse(level: Node3D,player: CharacterBody3D) -> void:
         require(str(controller.get("open_view"))=="stash","Evidence room did not open existing stash")
         require(store.data==snapshot,"Opening evidence storage mutated recovery snapshot")
         controller.call("_close")
+    # Controller-level service isolation, independent of the asset ray test.
+    var field = controller.get("condition")
+    var old_health: float = field.health
+    var old_energy: float = field.energy
+    var old_water: float = field.hydration
+    var old_selection: Dictionary = controller.get("selected_loadout").duplicate(true)
+    var durable: Dictionary = store.data.duplicate(true)
+    field.health = 42.0
+    field.energy = 37.0
+    field.hydration = 23.0
+    controller.call("_open","facility_medical")
+    controller.call("_facility_recover","health")
+    require(field.health==100.0 and field.energy==37.0 and field.hydration==23.0,"First aid changed unrelated condition")
+    controller.call("_facility_top_up",{"bandage":99})
+    require(controller.get("selected_loadout")==old_selection,"Invalid facility kit mutated selected loadout")
+    controller.call("_close")
+    controller.call("_open","facility_rest")
+    controller.call("_facility_recover","rest")
+    require(field.energy==100.0 and field.hydration==100.0,"Rest did not restore inactive condition")
+    controller.call("_close")
+    var field_ledger = controller.get("ledger")
+    var old_phase: int = field_ledger.phase
+    field_ledger.phase = EXPEDITION_STATE.Phase.ACTIVE
+    field.health = 41.0
+    controller.call("_open","facility_medical")
+    controller.call("_facility_recover","health")
+    controller.call("_facility_top_up",{"bandage":1})
+    require(field.health==41.0 and controller.get("selected_loadout")==old_selection,"Active expedition accessed facility recovery")
+    field_ledger.phase = old_phase
+    controller.call("_close")
+    field.health = old_health
+    field.energy = old_energy
+    field.hydration = old_water
+    require(store.data==durable,"Facility inspection or inactive recovery changed durable profile")
     require(await _walk_to(player,Vector2(corridor.x,corridor.z),"Return from evidence room",550),"Evidence room exit blocked")
     require(await _walk_to(player,Vector2(inside.x,inside.z),"Return to lobby",550),"Lobby return blocked")
     require(await _walk_to(player,Vector2(outside.x,outside.z),"Safehouse exit",550),"Safehouse exit blocked")

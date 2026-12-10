@@ -29,6 +29,9 @@ var installations: Array[Node3D] = []
 var stock_sign: Label3D
 var task_lamp: OmniLight3D
 var maintenance_sign: Label3D
+var lamp_lens: MeshInstance3D
+var lens_dark: StandardMaterial3D
+var lens_on: StandardMaterial3D
 var supply_models: Array[Node3D] = []
 
 static func recovery_tier(data: Dictionary) -> int:
@@ -97,6 +100,18 @@ func _ready() -> void:
     for i in range(4):
         _box(equipped,"SparePart"+str(i),Vector3(-5.98+i*0.067,1.01,-4.18),Vector3(0.042,0.06,0.12),WOOD)
     installations.append(equipped)
+    _box(self,"TaskLampHousing",Vector3(-5.6,1.85,-4.28),Vector3(0.44,0.09,0.16),STEEL)
+    _box(self,"TaskLampBracket",Vector3(-5.6,1.78,-4.35),Vector3(0.10,0.14,0.08),STEEL)
+    lens_dark = StandardMaterial3D.new()
+    lens_dark.albedo_color = Color(0.38,0.37,0.31)
+    lens_dark.roughness = 0.8
+    lens_on = lens_dark.duplicate() as StandardMaterial3D
+    lens_on.emission_enabled = true
+    lens_on.emission = Color(0.92,0.78,0.52)
+    lens_on.emission_energy_multiplier = 0.45
+    lamp_lens = _box(self,"TaskLampLens",Vector3(-5.6,1.795,-4.26),Vector3(0.35,0.018,0.12),lens_dark)
+    var note := _sign("MaintenanceLog","SERVICE LOG\nLAMP FAILED — CHECK AFTER RETURN",Vector3(-5.25,1.57,-4.05))
+    note.font_size = 32
     task_lamp = OmniLight3D.new()
     task_lamp.name = "ServiceTaskLamp"
     task_lamp.position = Vector3(-5.6,1.82,-4.06)
@@ -148,6 +163,7 @@ func refresh(data: Dictionary) -> void:
 
 func _sync_maintenance() -> void:
     task_lamp.visible = repaired
+    lamp_lens.material_override = lens_on if repaired else lens_dark
     maintenance_sign.text = "TASK LAMP: SERVICED" if repaired else "TASK LAMP: INSPECTION DUE"
 
 func service_lamp() -> bool:

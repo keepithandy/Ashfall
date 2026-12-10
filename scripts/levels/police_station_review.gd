@@ -9,6 +9,7 @@ var feedback := ""
 var feedback_time := 0.0
 var prompt: Label
 var night_review := false
+var preview_tier := 0
 const REVIEW_VERSION := "PS V5 — Facility Progression"
 const FACILITY = preload("res://scripts/architecture/police_station_facility.gd")
 const CUES = preload("res://scripts/levels/crossroads_field_cues.gd")
@@ -33,6 +34,10 @@ func _ready() -> void:
     prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 func _input(event: InputEvent) -> void:
+    if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_P:
+        set_preview_tier((preview_tier+1)%3)
+        get_viewport().set_input_as_handled()
+        return
     if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_N:
         set_night_review(not night_review)
         get_viewport().set_input_as_handled()
@@ -67,7 +72,7 @@ func _physics_process(delta: float) -> void:
     elif is_instance_valid(focus):
         prompt.text = "[E] Inspect "+str(FACILITY.TITLES.get(str(focus.get_meta("expedition_target")),"Facility")) if focus.has_meta("police_service") else str(focus.call("fixture_prompt"))
     else:
-        prompt.text = "PS V5  |  WASD Move  /  E Interact  /  F Flashlight  /  N Day-Night"
+        prompt.text = "PS V5  |  "+FACILITY.tier_name(preview_tier)+" (DEMO)  |  E Interact / N Day-Night / P Progression"
 
 func _door_at_ray() -> Node3D:
     var start := camera.global_position
@@ -79,6 +84,15 @@ func _door_at_ray() -> Node3D:
     if body!=null and body.has_meta("police_fixture") and body.get_parent().has_method("fixture_prompt"):
         return body.get_parent() as Node3D
     return null
+
+func set_preview_tier(level: int) -> void:
+    preview_tier = clampi(level,0,2)
+    var sample := {"completed":[0,1,3][preview_tier],"stash":{}}
+    if preview_tier>0:
+        sample["stash"] = {"food_tin":preview_tier,"water":preview_tier,"bandage":preview_tier}
+    # Synthetic display data exists only in the F6 review scene.
+    $PoliceStation/FacilityServices.call("refresh",sample)
+    $PoliceStation/Interiors/RecordsEvidence/RecoveryStockDisplay.call("refresh",sample["stash"])
 
 func set_night_review(enabled: bool) -> void:
     night_review = enabled

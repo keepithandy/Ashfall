@@ -1,4 +1,5 @@
 extends SceneTree
+const INVENTORY_ICONS = preload("res://scripts/levels/crossroads_inventory_icons.gd")
 const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
 const LOOT = preload("res://scripts/levels/crossroads_loot.gd")
 const ECONOMY = preload("res://scripts/levels/crossroads_economy.gd")
@@ -172,6 +173,7 @@ func _run() -> void:
     _test_inventory_organization()
     _test_inventory_presentation()
     _test_exact_selection()
+    _test_inventory_icons()
     variant_a = null
     variant_b = null
     print("ASHFALL_EXPEDITION_LEDGER: ",checks-failures.size(),"/",checks," passed; stock=",units," mass_g=",grams," capacity_g=",STATE.CAPACITY_G)
@@ -320,3 +322,17 @@ func _test_exact_selection() -> void:
     var found := STATE.ordered_items({STATE.OBJECTIVE:1,"food_tin":2,"water":1},0,"all","  FOOD  ")
     check(found==[STATE.OBJECTIVE,"food_tin"],"Search failed or hid mission records")
     check(STATE.ordered_items({"water":1},0,"medical","water").is_empty(),"Search bypassed category")
+
+func _test_inventory_icons() -> void:
+    var keys: Dictionary = {}
+    for id in STATE.ITEMS:
+        var category := str(STATE.ITEMS[id]["category"])
+        var key := INVENTORY_ICONS.icon_key(str(id),category)
+        check(INVENTORY_ICONS.SHAPES.has(key),"Missing icon mapping: "+str(id))
+        keys[key] = true
+    check(keys.size()>=20,"Inventory icon variants missing")
+    check(INVENTORY_ICONS.icon_key("camera","valuable")!=INVENTORY_ICONS.icon_key("silverware","valuable"),"Distinct camera icon missing")
+    for key in keys:
+        var bitmap := Image.new()
+        check(bitmap.load_svg_from_string(INVENTORY_ICONS.svg_for(str(key)))==OK and bitmap.get_size()==Vector2i(48,48),"Icon SVG invalid: "+str(key))
+    check(INVENTORY_ICONS.icon_key("unknown","unknown")=="household","Icon fallback missing")

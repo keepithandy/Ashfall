@@ -3,6 +3,7 @@ extends Node3D
 ## authority for stock, weight, objective possession, and successful extraction.
 const DRAWER_TARGET = preload("res://scripts/levels/crossroads_drawer_motion.gd")
 const ECONOMY = preload("res://scripts/levels/crossroads_economy.gd")
+const INVENTORY_ICONS = preload("res://scripts/levels/crossroads_inventory_icons.gd")
 const RULES = preload("res://scripts/levels/crossroads_run_rules.gd")
 const OPTIONS = preload("res://scripts/levels/crossroads_options.gd")
 const CUES = preload("res://scripts/levels/crossroads_field_cues.gd")
@@ -284,6 +285,8 @@ func _build_interface() -> void:
     inventory_search = LineEdit.new()
     inventory_search.name = "InventorySearch"
     inventory_search.placeholder_text = "Search item names..."
+    inventory_search.add_theme_stylebox_override("normal",_compact_style(Color(0.08,0.11,0.09),Color(0.32,0.41,0.32)))
+    inventory_search.add_theme_stylebox_override("focus",_compact_style(Color(0.10,0.14,0.11),Color(0.65,0.75,0.54)))
     inventory_search.clear_button_enabled = true
     inventory_search.text_changed.connect(_set_inventory_query)
     column.add_child(inventory_search)
@@ -330,6 +333,9 @@ func _build_interface() -> void:
     transfer_button.text = "Transfer selected to pack"
     transfer_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     transfer_button.custom_minimum_size.y = 36
+    transfer_button.add_theme_stylebox_override("normal",_compact_style(Color(0.24,0.34,0.22),Color(0.57,0.69,0.49)))
+    transfer_button.add_theme_stylebox_override("hover",_compact_style(Color(0.34,0.45,0.29),Color(0.72,0.81,0.61)))
+    transfer_button.add_theme_stylebox_override("disabled",_compact_style(Color(0.12,0.16,0.13),Color(0.29,0.35,0.28)))
     transfer_button.pressed.connect(_transfer_selected)
     transfer_actions.add_child(transfer_button)
     var clear := Button.new()
@@ -671,23 +677,68 @@ func _close() -> void:
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
     _refresh_hud()
 
-func _row(label: String,action: String="",callback: Callable=Callable(),enabled: bool=true,tint: Color=Color(0.88,0.89,0.84)) -> void:
+func _compact_style(background: Color,border: Color) -> StyleBoxFlat:
+    var style := StyleBoxFlat.new()
+    style.bg_color = background
+    style.border_color = border
+    style.set_border_width_all(1)
+    style.set_corner_radius_all(3)
+    style.content_margin_left = 7
+    style.content_margin_right = 7
+    style.content_margin_top = 5
+    style.content_margin_bottom = 5
+    return style
+
+func _inventory_icon(id: String) -> TextureRect:
+    var item: Dictionary = STATE.ITEMS[id]
+    var icon := TextureRect.new()
+    icon.texture = INVENTORY_ICONS.texture_for(id,str(item["category"]))
+    icon.custom_minimum_size = Vector2(30,30)
+    icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    icon.modulate = _rarity_tint(id)
+    icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    return icon
+
+func _item_card(parent: VBoxContainer,id: String) -> HBoxContainer:
+    var card := PanelContainer.new()
+    card.set_meta("item_id",id)
+    var tint := _rarity_tint(id)
+    card.add_theme_stylebox_override("panel",_compact_style(Color(0.10,0.135,0.115),Color(tint.r*0.44,tint.g*0.44,tint.b*0.44)))
+    card.tooltip_text = _item_tooltip(id)
+    parent.add_child(card)
     var row := HBoxContainer.new()
-    row.add_theme_constant_override("separation",10)
-    rows.add_child(row)
+    row.add_theme_constant_override("separation",8)
+    card.add_child(row)
+    row.add_child(_inventory_icon(id))
+    return row
+
+func _row(label: String,action: String="",callback: Callable=Callable(),enabled: bool=true,tint: Color=Color(0.88,0.89,0.84),item_id: String="") -> void:
+    var row: HBoxContainer
+    if STATE.ITEMS.has(item_id):
+        row = _item_card(rows,item_id)
+    else:
+        row = HBoxContainer.new()
+        row.add_theme_constant_override("separation",10)
+        rows.add_child(row)
     var title := _label(label,15,tint)
     title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     title.custom_minimum_size.x = 100.0
+    if STATE.ITEMS.has(item_id):
+        title.tooltip_text = _item_tooltip(item_id)
+        title.mouse_filter = Control.MOUSE_FILTER_STOP
     row.add_child(title)
     if not action.is_empty():
         var button := Button.new()
         button.text = action
-        button.custom_minimum_size = Vector2(120,32)
+        button.custom_minimum_size = Vector2(104,32)
         button.disabled = not enabled
-        button.add_theme_stylebox_override("normal",_style(Color(0.15,0.20,0.15)))
-        button.add_theme_stylebox_override("hover",_style(Color(0.24,0.31,0.23)))
-        button.add_theme_stylebox_override("pressed",_style(Color(0.10,0.15,0.10)))
+        button.add_theme_stylebox_override("normal",_compact_style(Color(0.15,0.20,0.15),Color(0.39,0.45,0.39)))
+        button.add_theme_stylebox_override("hover",_compact_style(Color(0.24,0.31,0.23),Color(0.62,0.72,0.55)))
+        button.add_theme_stylebox_override("pressed",_compact_style(Color(0.10,0.15,0.10),Color(0.62,0.72,0.55)))
+        button.add_theme_stylebox_override("disabled",_compact_style(Color(0.09,0.12,0.10),Color(0.23,0.29,0.24)))
+        button.add_theme_stylebox_override("focus",_compact_style(Color(0.15,0.20,0.15),Color(0.79,0.85,0.65)))
         button.pressed.connect(callback)
         row.add_child(button)
 
@@ -823,7 +874,9 @@ func _render_companion() -> void:
         label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
         label.tooltip_text = _item_tooltip(id)
         label.mouse_filter = Control.MOUSE_FILTER_STOP
-        companion_rows.add_child(label)
+        label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        var card := _item_card(companion_rows,id)
+        card.add_child(label)
     _refresh_transfer_preview()
 
 func _inspect_inventory_item(id: String) -> void:
@@ -947,7 +1000,7 @@ func _render_panel() -> void:
         for id in _visible_inventory(ECONOMY.BUY):
             var price := int(ECONOMY.BUY[id])
             var affordable := mini(floori(float(profile.data["credits"])/float(price)),PROFILE_STORE.MAX_COUNT-int(stock.get(id,0)))
-            _row("%s  /  %d credits  /  stored %d" % [STATE.ITEMS[id]["name"],price,int(stock.get(id,0))],"Buy 1",_market.bind("buy",id),profile.usable and affordable>=1,_rarity_tint(id))
+            _row("%s  /  %d credits  /  stored %d" % [STATE.ITEMS[id]["name"],price,int(stock.get(id,0))],"Buy 1",_market.bind("buy",id),profile.usable and affordable>=1,_rarity_tint(id),id)
             _item_details(id,maxi(1,int(stock.get(id,0))))
             if affordable>=3:
                 _row("Purchase three units / %d credits" % (price*3),"Buy 3",_market.bind("buy",id,3),profile.usable)
@@ -958,11 +1011,11 @@ func _render_panel() -> void:
             var count := int(stock[id])-int(selected_loadout.get(id,0))
             var sellable := mini(count,floori(float(ECONOMY.MAX_CREDITS-int(profile.data["credits"]))/float(price)))
             if count>0:
-                _row("Sell %s  /  %d unselected  /  +%d credits" % [STATE.ITEMS[id]["name"],count,price],"Sell 1",_market.bind("sell",id),profile.usable and sellable>=1 and not protected_items.has(id),_rarity_tint(id))
+                _row("Sell %s  /  %d unselected  /  +%d credits" % [STATE.ITEMS[id]["name"],count,price],"Sell 1",_market.bind("sell",id),profile.usable and sellable>=1 and not protected_items.has(id),_rarity_tint(id),id)
                 if sellable>1:
                     _row("Sell %d unselected units / +%d credits" % [sellable,sellable*price],"Sell %d" % sellable,_market.bind("sell",id,sellable),profile.usable and not protected_items.has(id))
             else:
-                _row(str(STATE.ITEMS[id]["name"])+"  /  all stored units selected for deployment","",Callable(),true,_rarity_tint(id))
+                _row(str(STATE.ITEMS[id]["name"])+"  /  all stored units selected for deployment","",Callable(),true,_rarity_tint(id),id)
             if not ECONOMY.BUY.has(id):
                 _item_details(id,int(stock[id]))
             _protection_row(id)
@@ -1054,7 +1107,7 @@ func _render_panel() -> void:
             var selected := int(selected_loadout.get(id,0))
             var available_mass := STATE.CAPACITY_G-int(STATE.ITEMS[STATE.OBJECTIVE]["grams"])-profile.mass(selected_loadout)
             var fitting := mini(int(stash[id])-selected,floori(float(maxi(0,available_mass))/float(item["grams"])))
-            _row(str(item["name"])+"   "+str(selected)+" / "+str(stash[id])+"   "+_kg(int(item["grams"])),"Add 1",_select_loadout.bind(id,1),profile.usable and fitting>=1,_rarity_tint(id))
+            _row(str(item["name"])+"   "+str(selected)+" / "+str(stash[id])+"   "+_kg(int(item["grams"])),"Add 1",_select_loadout.bind(id,1),profile.usable and fitting>=1,_rarity_tint(id),id)
             _item_details(id,int(stash[id]))
             _protection_row(id)
             if fitting>1:
@@ -1075,7 +1128,7 @@ func _render_panel() -> void:
             _row("No recovered items match this category.")
         for id in _visible_inventory(report):
             var item: Dictionary = STATE.ITEMS[id]
-            _row(str(item["name"])+"   x"+str(report[id]),"",Callable(),true,_rarity_tint(id))
+            _row(str(item["name"])+"   x"+str(report[id]),"",Callable(),true,_rarity_tint(id),id)
             _item_details(id,int(report[id]))
         _row("Return to field briefing","Back",_show_briefing)
     elif open_view=="source":
@@ -1086,7 +1139,7 @@ func _render_panel() -> void:
         var fitting_units := 0
         for id in plan:
             fitting_units += int(plan[id])
-        _row("Container salvage value: %d credits" % ECONOMY.salvage_value(stock))
+        _row("CONTAINER  /  %d item types  /  %d CR" % [stock.size(),ECONOMY.salvage_value(stock)],"",Callable(),true,Color(0.75,0.83,0.68))
         if not stock.is_empty():
             _row("%d items fit / %s / %d credits" % [fitting_units,_kg(profile.mass(plan)),ECONOMY.salvage_value(plan)],"Take fitting",_take_fitting,fitting_units>0)
             var valuable: Dictionary = ledger.valuable_plan(opened_source)
@@ -1100,13 +1153,14 @@ func _render_panel() -> void:
         if stock.is_empty():
             _row("Container empty.")
         _row("Order: "+STATE.INVENTORY_SORTS[inventory_sort],"Sort",_cycle_inventory_sort)
+        _row("%d of %d item types shown" % [_visible_inventory(stock).size(),stock.size()])
         if not stock.is_empty() and _visible_inventory(stock).is_empty():
-            _row("No items match this category.")
+            _row("No items match your search or category.")
         for id in _visible_inventory(stock):
             var item: Dictionary = STATE.ITEMS[id]
             var available := ledger.weight_g()+int(item["grams"])<=STATE.CAPACITY_G
             var fitting: int = ledger.fitting_quantity(opened_source,str(id))
-            _row(str(item["name"])+"   x"+str(stock[id])+"   /   "+_kg(int(item["grams"])),"Take 1",_take.bind(str(id)),available,_rarity_tint(id))
+            _row(str(item["name"])+"   x"+str(stock[id])+"   /   "+_kg(int(item["grams"])),"Take 1",_take.bind(str(id)),available,_rarity_tint(id),id)
             _item_details(id,int(stock[id]))
             _selection_row(id,int(stock[id]))
             if fitting>1:
@@ -1135,9 +1189,9 @@ func _render_panel() -> void:
             var item: Dictionary = STATE.ITEMS[id]
             var label := str(item["name"])+"   x"+str(contents[id])+"   /   "+_kg(int(item["grams"])*int(contents[id]))
             if recovered or id==STATE.OBJECTIVE:
-                _row(label+("   [REQUIRED]" if id==STATE.OBJECTIVE else ""),"",Callable(),true,_rarity_tint(id))
+                _row(label+("   [REQUIRED]" if id==STATE.OBJECTIVE else ""),"",Callable(),true,_rarity_tint(id),id)
             else:
-                _row(label,"Discard",_discard.bind(str(id)),not protected_items.has(id),_rarity_tint(id))
+                _row(label,"Discard",_discard.bind(str(id)),not protected_items.has(id),_rarity_tint(id),id)
                 _protection_row(id)
                 if str(id) in ["food_tin","water","bandage"]:
                     _row("Consume "+str(item["name"]),"Use",_use.bind(str(id)),condition.can_use(str(id)))

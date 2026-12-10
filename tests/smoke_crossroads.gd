@@ -740,6 +740,12 @@ func _inspect_expedition(level: Node3D,player: CharacterBody3D) -> void:
             var stock_visuals: Dictionary = props.get("stock_visuals")
             var cans: Array = stock_visuals[id]["food_tin"]
             require((cans[0] as Node3D).visible and not (cans[2] as Node3D).visible,"Case contents did not reflect stock transfer")
+            var item_cards := 0
+            var source_rows := controller.get("rows") as VBoxContainer
+            for child in source_rows.get_children():
+                if child.has_meta("item_id"):
+                    item_cards += 1
+            require(item_cards>=2,"Source item cards missing")
             await _capture("expedition-container")
             controller.call("_set_inventory_query","food")
             require(str(controller.get("inventory_query"))=="food","Inventory search did not update")

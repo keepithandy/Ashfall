@@ -8,6 +8,7 @@ const ECONOMY = preload("res://scripts/levels/crossroads_economy.gd")
 const INVENTORY_ICONS = preload("res://scripts/levels/crossroads_inventory_icons.gd")
 const RULES = preload("res://scripts/levels/crossroads_run_rules.gd")
 const OPTIONS = preload("res://scripts/levels/crossroads_options.gd")
+const SETTINGS_PANEL = preload("res://scripts/ui/ashfall_settings_panel.gd")
 const CUES = preload("res://scripts/levels/crossroads_field_cues.gd")
 const THREAT = preload("res://scripts/levels/crossroads_threat.gd")
 const THREAT_BRAIN = preload("res://scripts/levels/crossroads_threat_brain.gd")
@@ -43,6 +44,7 @@ var transfer_preview: Label
 var transfer_button: Button
 var recovery_commits := 0
 var options := OPTIONS.new()
+var settings_overlay: SETTINGS_PANEL
 var cues: CUES
 var selected_tier := 1
 var run_tier := 1
@@ -148,7 +150,11 @@ func _install() -> void:
     cues = CUES.new()
     cues.name = "FieldCues"
     add_child(cues)
-    options.load_options(profile.ephemeral or OS.get_environment("ASHFALL_PLAYTEST_PROFILE")=="1")
+    options.load_options(profile.ephemeral or DisplayServer.get_name()=="headless")
+    if get_tree().has_meta("ashfall_session_options"):
+        options.assign_values(get_tree().get_meta("ashfall_session_options"))
+    elif not options.memory_only:
+        options.apply_display()
     _build_interface()
     _apply_options()
     _refresh_hud()
@@ -502,6 +508,11 @@ func _input(event: InputEvent) -> void:
     if not ready_for_play or not event is InputEventKey or not event.pressed or event.echo:
         return
     var key: int = event.physical_keycode
+    if is_instance_valid(settings_overlay):
+        if key==KEY_ESCAPE:
+            get_viewport().set_input_as_handled()
+            settings_overlay.cancel_or_back()
+        return
     if not open_view.is_empty():
         # Text and quantity entry must receive ordinary typing; player
         # controls remain locked by the modal. Escape still exits it.
@@ -810,6 +821,11 @@ func _open(view: String) -> void:
     _refresh_hud()
 
 func _close() -> void:
+    if is_instance_valid(settings_overlay):
+        settings_overlay.discard_preview()
+        settings_overlay.hide()
+        settings_overlay.queue_free()
+        settings_overlay = null
     if opened_source.begins_with("cabinet_"):
         var interiors := get_node("../InteriorFinishing")
         var drawers: Dictionary = interiors.get("operable_cabinets")
@@ -1493,14 +1509,7 @@ func _render_panel() -> void:
         _row("Quit to desktop","Quit",_show_quit)
     elif open_view=="options":
         heading.text = "Settings"
-        description.text = "Presentation preferences. Changes apply immediately. Playtest preferences are isolated from the regular profile."
-        _row("Mouse sensitivity: %.2fx" % options.sensitivity,"Change",_cycle_option.bind("sensitivity"))
-        _row("Master volume: %d%%" % roundi(options.volume*100),"Change",_cycle_option.bind("volume"))
-        _row("Field of view: %d degrees" % roundi(options.fov),"Change",_cycle_option.bind("fov"))
-        _row("Meadow render distance: %d%%" % roundi(options.grass_range*100),"Change",_cycle_option.bind("grass"))
-        _row("Reduced injury flash: "+("On" if options.reduced_flash else "Off"),"Toggle",_cycle_option.bind("flash"))
-        _row("Performance overlay: "+("On" if options.telemetry else "Off"),"Toggle",_cycle_option.bind("telemetry"))
-        _row("Return to field menu","Back",_show_pause)
+        description.text = "Settings are open in the dedicated display and controls panel."
     elif open_view=="abandon_confirm" or open_view=="quit_confirm":
         var quitting := open_view=="quit_confirm"
         heading.text = "Quit Ashfall?" if quitting else "Abandon expedition?"
@@ -1828,8 +1837,26 @@ func _show_pause() -> void:
     _render_panel()
 
 func _show_options() -> void:
+    if is_instance_valid(settings_overlay):
+        return
     open_view = "options"
-    _render_panel()
+    panel.hide()
+    settings_overlay = SETTINGS_PANEL.new()
+    ui.add_child(settings_overlay)
+    settings_overlay.configure(options,_commit_settings,_hide_settings)
+
+func _commit_settings(values: Dictionary) -> bool:
+    options.assign_values(values)
+    _apply_options()
+    get_tree().set_meta("ashfall_session_options",options.snapshot())
+    return options.save_options()
+
+func _hide_settings() -> void:
+    settings_overlay.hide()
+    settings_overlay.queue_free()
+    settings_overlay = null
+    panel.show()
+    _show_pause()
 
 func _show_abandon() -> void:
     open_view = "abandon_confirm"
@@ -1876,9 +1903,9 @@ func _cycle_option(key: String) -> void:
 
 func _apply_options() -> void:
     player.set("look_scale",options.sensitivity)
+    player.set("invert_mouse_y",options.invert_y)
     camera.fov = options.fov
-    AudioServer.set_bus_mute(0,options.volume<=0.0)
-    AudioServer.set_bus_volume_db(0,linear_to_db(maxf(0.001,options.volume)))
+    options.apply_global(get_tree().root)
     for path in ["../LivingLandscape/MeadowDetail","../LivingLandscape/MeadowDistance"]:
         var meadow := get_node_or_null(path)
         if meadow==null:

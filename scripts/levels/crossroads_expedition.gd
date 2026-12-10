@@ -28,6 +28,9 @@ var source_selection: Dictionary = {}
 var protected_items: Dictionary = {}
 var inventory_columns: BoxContainer
 var companion_rows: VBoxContainer
+var inventory_scroll: ScrollContainer
+var companion_scroll: ScrollContainer
+var transfer_strip: VBoxContainer
 var transfer_preview: Label
 var transfer_button: Button
 var recovery_commits := 0
@@ -287,25 +290,54 @@ func _build_interface() -> void:
     inventory_search.hide()
     var rule := HSeparator.new()
     column.add_child(rule)
-    var scroll := ScrollContainer.new()
-    scroll.custom_minimum_size.y = 180
-    scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-    scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-    column.add_child(scroll)
     inventory_columns = BoxContainer.new()
     inventory_columns.vertical = true
     inventory_columns.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    inventory_columns.add_theme_constant_override("separation",16)
-    scroll.add_child(inventory_columns)
+    inventory_columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    inventory_columns.add_theme_constant_override("separation",12)
+    column.add_child(inventory_columns)
+    inventory_scroll = ScrollContainer.new()
+    inventory_scroll.name = "InventoryContents"
+    inventory_scroll.custom_minimum_size.y = 120
+    inventory_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    inventory_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    inventory_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+    inventory_columns.add_child(inventory_scroll)
     rows = VBoxContainer.new()
     rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     rows.add_theme_constant_override("separation",6)
-    inventory_columns.add_child(rows)
+    inventory_scroll.add_child(rows)
+    companion_scroll = ScrollContainer.new()
+    companion_scroll.name = "CarriedContents"
+    companion_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    companion_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    companion_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+    inventory_columns.add_child(companion_scroll)
     companion_rows = VBoxContainer.new()
     companion_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     companion_rows.add_theme_constant_override("separation",6)
-    inventory_columns.add_child(companion_rows)
-    companion_rows.hide()
+    companion_scroll.add_child(companion_rows)
+    companion_scroll.hide()
+    transfer_strip = VBoxContainer.new()
+    transfer_strip.name = "TransferStrip"
+    column.add_child(transfer_strip)
+    transfer_preview = _label("",14,Color(0.75,0.83,0.68))
+    transfer_preview.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    transfer_strip.add_child(transfer_preview)
+    var transfer_actions := HBoxContainer.new()
+    transfer_strip.add_child(transfer_actions)
+    transfer_button = Button.new()
+    transfer_button.text = "Transfer selected to pack"
+    transfer_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    transfer_button.custom_minimum_size.y = 36
+    transfer_button.pressed.connect(_transfer_selected)
+    transfer_actions.add_child(transfer_button)
+    var clear := Button.new()
+    clear.text = "Clear selection"
+    clear.pressed.connect(_clear_source_selection)
+    transfer_actions.add_child(clear)
+    transfer_strip.hide()
+    get_viewport().size_changed.connect(_layout_inventory)
     footer = _label("",14,Color(0.75,0.82,0.70))
     footer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     column.add_child(footer)
@@ -631,6 +663,9 @@ func _close() -> void:
     inventory_query = ""
     source_selection.clear()
     inspected_item = ""
+    var focused := get_viewport().gui_get_focus_owner()
+    if focused!=null and panel.is_ancestor_of(focused):
+        focused.release_focus()
     panel.hide()
     player.set("controls_locked",false)
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -643,7 +678,7 @@ func _row(label: String,action: String="",callback: Callable=Callable(),enabled:
     var title := _label(label,15,tint)
     title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    title.custom_minimum_size.x = 320.0
+    title.custom_minimum_size.x = 100.0
     row.add_child(title)
     if not action.is_empty():
         var button := Button.new()
@@ -730,12 +765,13 @@ func _selection_quantity(value: float,id: String) -> void:
     _refresh_transfer_preview()
 
 func _refresh_transfer_preview() -> void:
-    if not is_instance_valid(transfer_preview) or not is_instance_valid(transfer_button):
+    if open_view!="source" or not is_instance_valid(transfer_preview) or not is_instance_valid(transfer_button):
         return
     var preview: Dictionary = ledger.bulk_preview(opened_source,source_selection)
     transfer_preview.text = "%d selected / +%s / %d CR\nProjected pack: %s / %s" % [int(preview["units"]),_kg(int(preview["grams"])),int(preview["sale_value"]),_kg(int(preview["projected"])),_kg(int(preview["limit"]))]
-    if not bool(preview["valid"]):
-        transfer_preview.text += "\n"+str(preview["reason"])
+    if not bool(preview["valid"]) and not source_selection.is_empty():
+        transfer_preview.text += "  |  "+str(preview["reason"])
+    transfer_preview.modulate = Color(1.0,0.72,0.63) if not bool(preview["valid"]) and not source_selection.is_empty() else Color.WHITE
     transfer_button.disabled = not bool(preview["valid"])
 
 func _transfer_selected() -> void:
@@ -788,19 +824,6 @@ func _render_companion() -> void:
         label.tooltip_text = _item_tooltip(id)
         label.mouse_filter = Control.MOUSE_FILTER_STOP
         companion_rows.add_child(label)
-    companion_rows.add_child(HSeparator.new())
-    transfer_preview = _label("",14,Color(0.75,0.83,0.68))
-    transfer_preview.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    companion_rows.add_child(transfer_preview)
-    transfer_button = Button.new()
-    transfer_button.text = "Transfer selected to pack"
-    transfer_button.custom_minimum_size.y = 36
-    transfer_button.pressed.connect(_transfer_selected)
-    companion_rows.add_child(transfer_button)
-    var clear := Button.new()
-    clear.text = "Clear selection"
-    clear.pressed.connect(_clear_source_selection)
-    companion_rows.add_child(clear)
     _refresh_transfer_preview()
 
 func _inspect_inventory_item(id: String) -> void:
@@ -851,6 +874,25 @@ func _summary_rows(items: Dictionary) -> void:
     for category in keys:
         _row(str(category).capitalize()+": "+str(categories[category])+" units")
 
+func _layout_inventory() -> void:
+    if not is_instance_valid(panel):
+        return
+    var viewport_size := get_viewport().get_visible_rect().size
+    var source_open := open_view=="source"
+    var wide := source_open and viewport_size.x>=1000.0
+    var half_width := minf(480.0 if wide else 350.0,maxf(220.0,(viewport_size.x-32.0)*0.5))
+    var half_height := minf(365.0,maxf(245.0,(viewport_size.y-24.0)*0.5))
+    panel.offset_left = -half_width
+    panel.offset_right = half_width
+    panel.offset_top = -half_height
+    panel.offset_bottom = half_height
+    description.custom_minimum_size.x = 0
+    inventory_columns.vertical = not wide
+    inventory_scroll.custom_minimum_size.y = 100 if source_open and not wide else 120
+    companion_scroll.custom_minimum_size = Vector2(300 if wide else 0,100 if source_open and not wide else 0)
+    companion_scroll.visible = source_open
+    transfer_strip.visible = source_open
+
 func _render_panel() -> void:
     var context := open_view+":"+opened_source if open_view=="source" else open_view
     if context!=inventory_context:
@@ -860,17 +902,12 @@ func _render_panel() -> void:
         inventory_search.text = ""
         source_selection.clear()
         inspected_item = ""
-    var wide := open_view=="source" and get_viewport().get_visible_rect().size.x>=1000.0
-    panel.offset_left = -480 if wide else -290
-    panel.offset_right = 480 if wide else 290
-    inventory_columns.vertical = not wide
-    companion_rows.visible = open_view=="source"
-    companion_rows.custom_minimum_size.x = 315 if wide else 0
+        inventory_scroll.scroll_vertical = 0
+        companion_scroll.scroll_vertical = 0
+    _layout_inventory()
     for child in companion_rows.get_children():
         companion_rows.remove_child(child)
         child.queue_free()
-    transfer_preview = null
-    transfer_button = null
     inventory_search.visible = open_view in ["source","pack","stash","market","history"]
     filter_control.visible = inventory_search.visible
     filter_control.select(STATE.INVENTORY_FILTERS.find(inventory_filter))

@@ -745,11 +745,17 @@ func _inspect_expedition(level: Node3D,player: CharacterBody3D) -> void:
             require(str(controller.get("inventory_query"))=="food","Inventory search did not update")
             controller.call("_selection_quantity",2.0,"food_tin")
             require((controller.get("source_selection") as Dictionary)=={"food_tin":2},"Exact source selection failed")
+            var transfer_strip := controller.get("transfer_strip") as VBoxContainer
+            var transfer_button := controller.get("transfer_button") as Button
+            require(transfer_strip.visible and not transfer_button.disabled,"Valid selection not available in pinned transfer strip")
+            controller.call("_layout_inventory")
+            require((controller.get("source_selection") as Dictionary)=={"food_tin":2},"Layout refresh discarded selection")
             controller.call("_transfer_selected")
             require((controller.get("source_selection") as Dictionary).is_empty(),"Successful transfer retained stale selection")
             require(int(ledger.pack.get("food_tin",0))==3 and not ledger.remaining[id].has("food_tin"),"Selected counter transfer failed")
             require(not (cans[0] as Node3D).visible and not (cans[1] as Node3D).visible,"Bulk pickup left modeled stock visible")
             controller.call("_show_pack")
+            require(not transfer_strip.visible,"Transfer strip leaked into pack")
             require(str(controller.get("inspected_item")).is_empty() and str(controller.get("inventory_filter"))=="all","Source presentation state leaked into pack")
             var before_bulk: Dictionary = ledger.pack.duplicate(true)
             controller.call("_take_fitting")

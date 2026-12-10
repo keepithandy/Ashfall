@@ -171,6 +171,7 @@ func _run() -> void:
     _test_valuable_scavenging()
     _test_inventory_organization()
     _test_inventory_presentation()
+    _test_exact_selection()
     variant_a = null
     variant_b = null
     print("ASHFALL_EXPEDITION_LEDGER: ",checks-failures.size(),"/",checks," passed; stock=",units," mass_g=",grams," capacity_g=",STATE.CAPACITY_G)
@@ -300,3 +301,22 @@ func _test_inventory_presentation() -> void:
     check(summary["categories"]=={"food":3,"valuable":1,"medical":3},"Recovery category totals wrong")
     check(STATE.recovery_summary({})["sale_value"]==0 and not STATE.recovery_summary({})["records"],"Empty recovery summary incorrect")
     check(items==before,"Presentation mutated inventory")
+
+func _test_exact_selection() -> void:
+    var run := STATE.new()
+    check(run.begin() and run.inspect("store_counter"),"Selected transfer setup failed")
+    var stock_before := run.remaining.duplicate(true)
+    var plan := {"food_tin":2,"water":1}
+    var preview := run.bulk_preview("store_counter",plan)
+    check(bool(preview["valid"]) and int(preview["units"])==3 and int(preview["grams"])==1750 and int(preview["sale_value"])==24,"Selected preview arithmetic incorrect")
+    check(run.remaining==stock_before and run.pack.is_empty(),"Preview mutated stock")
+    check(not bool(run.bulk_preview("depot_stock",plan)["valid"]),"Unsearched selection preview allowed")
+    check(run.take_selected("store_counter",{"food_tin":2,"water":3})==0,"Invalid selection transferred")
+    check(run.remaining==stock_before and run.pack.is_empty(),"Invalid selection partially transferred")
+    check(run.take_selected("store_counter",plan)==3 and run.weight_g()==1750,"Selected transfer failed")
+    check(run.remaining["store_counter"]=={"food_tin":1,"water":1},"Selected transfer stock incorrect")
+    check(run.take_selected("store_counter",plan)==0,"Stale selection succeeded")
+    check(run.weight_g()==1750,"Stale selection altered pack")
+    var found := STATE.ordered_items({STATE.OBJECTIVE:1,"food_tin":2,"water":1},0,"all","  FOOD  ")
+    check(found==[STATE.OBJECTIVE,"food_tin"],"Search failed or hid mission records")
+    check(STATE.ordered_items({"water":1},0,"medical","water").is_empty(),"Search bypassed category")

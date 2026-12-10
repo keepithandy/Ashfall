@@ -22,6 +22,14 @@ var inventory_filter := "all"
 var inspected_item := ""
 var filter_control: OptionButton
 var inventory_context := ""
+var inventory_query := ""
+var inventory_search: LineEdit
+var source_selection: Dictionary = {}
+var protected_items: Dictionary = {}
+var inventory_columns: BoxContainer
+var companion_rows: VBoxContainer
+var transfer_preview: Label
+var transfer_button: Button
 var recovery_commits := 0
 var options := OPTIONS.new()
 var cues: CUES
@@ -270,6 +278,13 @@ func _build_interface() -> void:
     filter_control.item_selected.connect(_set_inventory_filter)
     column.add_child(filter_control)
     filter_control.hide()
+    inventory_search = LineEdit.new()
+    inventory_search.name = "InventorySearch"
+    inventory_search.placeholder_text = "Search item names..."
+    inventory_search.clear_button_enabled = true
+    inventory_search.text_changed.connect(_set_inventory_query)
+    column.add_child(inventory_search)
+    inventory_search.hide()
     var rule := HSeparator.new()
     column.add_child(rule)
     var scroll := ScrollContainer.new()
@@ -277,10 +292,19 @@ func _build_interface() -> void:
     scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     column.add_child(scroll)
+    inventory_columns = VBoxContainer.new()
+    inventory_columns.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    inventory_columns.add_theme_constant_override("separation",16)
+    scroll.add_child(inventory_columns)
     rows = VBoxContainer.new()
     rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     rows.add_theme_constant_override("separation",6)
-    scroll.add_child(rows)
+    inventory_columns.add_child(rows)
+    companion_rows = VBoxContainer.new()
+    companion_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    companion_rows.add_theme_constant_override("separation",6)
+    inventory_columns.add_child(companion_rows)
+    companion_rows.hide()
     footer = _label("",14,Color(0.75,0.82,0.70))
     footer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     column.add_child(footer)
@@ -390,6 +414,10 @@ func _input(event: InputEvent) -> void:
         return
     var key: int = event.physical_keycode
     if not open_view.is_empty():
+        # Text and quantity entry must receive ordinary typing; player
+        # controls remain locked by the modal. Escape still exits it.
+        if get_viewport().gui_get_focus_owner() is LineEdit and key!=KEY_ESCAPE:
+            return
         if key==KEY_ESCAPE or key==KEY_TAB or key==KEY_E:
             _close()
         # Suppress movement commands and arrival reset while a modal is open.
@@ -599,6 +627,8 @@ func _close() -> void:
     opened_source = ""
     inventory_context = ""
     inventory_filter = "all"
+    inventory_query = ""
+    source_selection.clear()
     inspected_item = ""
     panel.hide()
     player.set("controls_locked",false)
@@ -631,6 +661,7 @@ func _set_inventory_filter(index: int) -> void:
     if not open_view in ["source","pack","stash","market","history"] or index<0 or index>=STATE.INVENTORY_FILTERS.size():
         return
     inventory_filter = str(STATE.INVENTORY_FILTERS[index])
+    source_selection.clear()
     inspected_item = ""
     _render_panel()
 
@@ -643,8 +674,133 @@ func _rarity_tint(id: String) -> Color:
         "Objective": return Color(0.95,0.85,0.59)
     return Color(0.88,0.89,0.84)
 
+func _set_inventory_query(query: String) -> void:
+    if not open_view in ["source","pack","stash","market","history"] or query==inventory_query:
+        return
+    inventory_query = query
+    source_selection.clear()
+    inspected_item = ""
+    _render_panel()
+
 func _visible_inventory(items: Dictionary) -> Array[String]:
-    return STATE.ordered_items(items,inventory_sort,inventory_filter)
+    return STATE.ordered_items(items,inventory_sort,inventory_filter,inventory_query)
+
+func _item_tooltip(id: String) -> String:
+    var item: Dictionary = STATE.ITEMS[id]
+    return "%s / %s / %s each\n%s" % [item["rarity"],_kg(int(item["grams"])),"%d CR" % int(ECONOMY.SELL.get(id,0)) if ECONOMY.SELL.has(id) else "Not for sale",item["description"]]
+
+func _toggle_item_protection(id: String) -> void:
+    if id==STATE.OBJECTIVE or not STATE.ITEMS.has(id):
+        return
+    var stock: Dictionary = {}
+    if open_view=="pack" and ledger.phase==STATE.Phase.ACTIVE:
+        stock = ledger.pack
+    elif open_view=="stash" or open_view=="market":
+        if ledger.phase==STATE.Phase.ACTIVE or not profile.usable:
+            return
+        stock = profile.data["stash"]
+    else:
+        return
+    if int(stock.get(id,0))<=0:
+        return
+    if protected_items.has(id):
+        protected_items.erase(id)
+    else:
+        protected_items[id] = true
+    _render_panel()
+
+func _protection_row(id: String) -> void:
+    if id==STATE.OBJECTIVE:
+        return
+    var locked := protected_items.has(id)
+    _row("Protected from discard and sale (session)" if locked else "Optional item protection (session)","Unlock" if locked else "Protect",_toggle_item_protection.bind(id))
+
+func _selection_quantity(value: float,id: String) -> void:
+    if open_view!="source" or not ledger.searched.has(opened_source):
+        return
+    var stock: Dictionary = ledger.remaining.get(opened_source,{})
+    if not id in _visible_inventory(stock):
+        return
+    var count := clampi(roundi(value),0,int(stock.get(id,0)))
+    if count==0:
+        source_selection.erase(id)
+    else:
+        source_selection[id] = count
+    _refresh_transfer_preview()
+
+func _refresh_transfer_preview() -> void:
+    if not is_instance_valid(transfer_preview) or not is_instance_valid(transfer_button):
+        return
+    var preview: Dictionary = ledger.bulk_preview(opened_source,source_selection)
+    transfer_preview.text = "%d selected / +%s / %d CR\nProjected pack: %s / %s" % [int(preview["units"]),_kg(int(preview["grams"])),int(preview["sale_value"]),_kg(int(preview["projected"])),_kg(int(preview["limit"]))]
+    if not bool(preview["valid"]):
+        transfer_preview.text += "\n"+str(preview["reason"])
+    transfer_button.disabled = not bool(preview["valid"])
+
+func _transfer_selected() -> void:
+    if open_view!="source":
+        return
+    if ledger.take_selected(opened_source,source_selection)>0:
+        source_selection.clear()
+        cues.play_at("pickup",player.global_position+Vector3.UP*1.2,-20.0)
+        props.refresh_from_ledger(ledger)
+    _render_panel()
+
+func _clear_source_selection() -> void:
+    if open_view=="source":
+        source_selection.clear()
+        _render_panel()
+
+func _selection_row(id: String,count: int) -> void:
+    var line := HBoxContainer.new()
+    rows.add_child(line)
+    var title := _label("Select quantity",13)
+    title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    line.add_child(title)
+    var quantity := SpinBox.new()
+    quantity.min_value = 0
+    quantity.max_value = count
+    quantity.step = 1
+    quantity.value = int(source_selection.get(id,0))
+    quantity.tooltip_text = _item_tooltip(id)
+    quantity.custom_minimum_size.x = 96
+    quantity.value_changed.connect(_selection_quantity.bind(id))
+    line.add_child(quantity)
+    var all := Button.new()
+    all.text = "Stack"
+    all.tooltip_text = "Select all available units; capacity is checked before transfer."
+    all.pressed.connect(func() -> void: quantity.value = count)
+    line.add_child(all)
+
+func _render_companion() -> void:
+    var title := _label("FIELD PACK",17,Color(0.75,0.83,0.68))
+    companion_rows.add_child(title)
+    var capacity := _label("%s / %s  |  %d CR" % [_kg(ledger.weight_g()),_kg(STATE.CAPACITY_G),ECONOMY.salvage_value(ledger.pack)],14)
+    capacity.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    companion_rows.add_child(capacity)
+    if ledger.pack.is_empty():
+        companion_rows.add_child(_label("No items carried",14))
+    for id in STATE.ordered_items(ledger.pack,inventory_sort):
+        var item: Dictionary = STATE.ITEMS[id]
+        var label := _label("%s ×%d / %s%s" % [item["name"],int(ledger.pack[id]),_kg(int(item["grams"])*int(ledger.pack[id]))," [PROTECTED]" if protected_items.has(id) or id==STATE.OBJECTIVE else ""],14,_rarity_tint(id))
+        label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+        label.tooltip_text = _item_tooltip(id)
+        label.mouse_filter = Control.MOUSE_FILTER_STOP
+        companion_rows.add_child(label)
+    companion_rows.add_child(HSeparator.new())
+    transfer_preview = _label("",14,Color(0.75,0.83,0.68))
+    transfer_preview.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    companion_rows.add_child(transfer_preview)
+    transfer_button = Button.new()
+    transfer_button.text = "Transfer selected to pack"
+    transfer_button.custom_minimum_size.y = 36
+    transfer_button.pressed.connect(_transfer_selected)
+    companion_rows.add_child(transfer_button)
+    var clear := Button.new()
+    clear.text = "Clear selection"
+    clear.pressed.connect(_clear_source_selection)
+    companion_rows.add_child(clear)
+    _refresh_transfer_preview()
 
 func _inspect_inventory_item(id: String) -> void:
     var items: Dictionary = {}
@@ -699,8 +855,23 @@ func _render_panel() -> void:
     if context!=inventory_context:
         inventory_context = context
         inventory_filter = "all"
+        inventory_query = ""
+        inventory_search.text = ""
+        source_selection.clear()
         inspected_item = ""
-    filter_control.visible = open_view in ["source","pack","stash","market","history"]
+    var wide := open_view=="source" and get_viewport().get_visible_rect().size.x>=1000.0
+    panel.offset_left = -480 if wide else -290
+    panel.offset_right = 480 if wide else 290
+    inventory_columns.vertical = not wide
+    companion_rows.visible = open_view=="source"
+    companion_rows.custom_minimum_size.x = 315 if wide else 0
+    for child in companion_rows.get_children():
+        companion_rows.remove_child(child)
+        child.queue_free()
+    transfer_preview = null
+    transfer_button = null
+    inventory_search.visible = open_view in ["source","pack","stash","market","history"]
+    filter_control.visible = inventory_search.visible
     filter_control.select(STATE.INVENTORY_FILTERS.find(inventory_filter))
     for child in rows.get_children():
         rows.remove_child(child)
@@ -749,13 +920,14 @@ func _render_panel() -> void:
             var count := int(stock[id])-int(selected_loadout.get(id,0))
             var sellable := mini(count,floori(float(ECONOMY.MAX_CREDITS-int(profile.data["credits"]))/float(price)))
             if count>0:
-                _row("Sell %s  /  %d unselected  /  +%d credits" % [STATE.ITEMS[id]["name"],count,price],"Sell 1",_market.bind("sell",id),profile.usable and sellable>=1,_rarity_tint(id))
+                _row("Sell %s  /  %d unselected  /  +%d credits" % [STATE.ITEMS[id]["name"],count,price],"Sell 1",_market.bind("sell",id),profile.usable and sellable>=1 and not protected_items.has(id),_rarity_tint(id))
                 if sellable>1:
-                    _row("Sell %d unselected units / +%d credits" % [sellable,sellable*price],"Sell %d" % sellable,_market.bind("sell",id,sellable),profile.usable)
+                    _row("Sell %d unselected units / +%d credits" % [sellable,sellable*price],"Sell %d" % sellable,_market.bind("sell",id,sellable),profile.usable and not protected_items.has(id))
             else:
                 _row(str(STATE.ITEMS[id]["name"])+"  /  all stored units selected for deployment","",Callable(),true,_rarity_tint(id))
             if not ECONOMY.BUY.has(id):
                 _item_details(id,int(stock[id]))
+            _protection_row(id)
         if _visible_inventory(ECONOMY.BUY).is_empty() and _visible_inventory(stock).is_empty():
             _row("No items match this category.")
         _row("Return to safehouse","Back",_show_safehouse)
@@ -846,6 +1018,7 @@ func _render_panel() -> void:
             var fitting := mini(int(stash[id])-selected,floori(float(maxi(0,available_mass))/float(item["grams"])))
             _row(str(item["name"])+"   "+str(selected)+" / "+str(stash[id])+"   "+_kg(int(item["grams"])),"Add 1",_select_loadout.bind(id,1),profile.usable and fitting>=1,_rarity_tint(id))
             _item_details(id,int(stash[id]))
+            _protection_row(id)
             if fitting>1:
                 _row("Add %d fitting units / %s" % [fitting,_kg(fitting*int(item["grams"]))],"Add %d" % fitting,_select_loadout.bind(id,fitting),profile.usable)
             if selected>0:
@@ -897,6 +1070,7 @@ func _render_panel() -> void:
             var fitting: int = ledger.fitting_quantity(opened_source,str(id))
             _row(str(item["name"])+"   x"+str(stock[id])+"   /   "+_kg(int(item["grams"])),"Take 1",_take.bind(str(id)),available,_rarity_tint(id))
             _item_details(id,int(stock[id]))
+            _selection_row(id,int(stock[id]))
             if fitting>1:
                 _row("%d units fit with mission space reserved" % fitting,"Take %d" % fitting,_take_quantity.bind(str(id),fitting))
             if available and id!=STATE.OBJECTIVE and not ledger.objective_carried() and STATE.CAPACITY_G-ledger.weight_g()-int(item["grams"])<int(STATE.ITEMS[STATE.OBJECTIVE]["grams"]):
@@ -906,6 +1080,7 @@ func _render_panel() -> void:
         elif opened_source==STATE.WORKSHOP_RESERVE:
             _row("Mechanic’s tool case","Back",_show_workshop_tools)
         _row("Manage carried supplies","Open pack",_show_pack)
+        _render_companion()
     else:
         heading.text = "Field pack" if ledger.phase!=STATE.Phase.EXTRACTED else "Extraction report"
         var recovered: bool = ledger.phase==STATE.Phase.EXTRACTED
@@ -924,7 +1099,8 @@ func _render_panel() -> void:
             if recovered or id==STATE.OBJECTIVE:
                 _row(label+("   [REQUIRED]" if id==STATE.OBJECTIVE else ""),"",Callable(),true,_rarity_tint(id))
             else:
-                _row(label,"Discard",_discard.bind(str(id)),true,_rarity_tint(id))
+                _row(label,"Discard",_discard.bind(str(id)),not protected_items.has(id),_rarity_tint(id))
+                _protection_row(id)
                 if str(id) in ["food_tin","water","bandage"]:
                     _row("Consume "+str(item["name"]),"Use",_use.bind(str(id)),condition.can_use(str(id)))
             _item_details(id,int(contents[id]))
@@ -1055,6 +1231,7 @@ func _take(id: String) -> void:
     if open_view!="source":
         return
     if ledger.take(opened_source,id):
+        source_selection.clear()
         cues.play_at("pickup",player.global_position+Vector3.UP*1.2,-20.0)
     props.refresh_from_ledger(ledger)
     _render_panel()
@@ -1063,6 +1240,7 @@ func _take_quantity(id: String,quantity: int) -> void:
     if open_view!="source" or quantity<=0 or quantity>ledger.fitting_quantity(opened_source,id):
         return
     if ledger.take_many(opened_source,id,quantity):
+        source_selection.clear()
         cues.play_at("pickup",player.global_position+Vector3.UP*1.2,-20.0)
     props.refresh_from_ledger(ledger)
     _render_panel()
@@ -1071,6 +1249,7 @@ func _take_fitting() -> void:
     if open_view!="source":
         return
     if ledger.take_fitting(opened_source)>0:
+        source_selection.clear()
         cues.play_at("pickup",player.global_position+Vector3.UP*1.2,-20.0)
     props.refresh_from_ledger(ledger)
     _render_panel()
@@ -1079,6 +1258,7 @@ func _take_valuable() -> void:
     if open_view!="source":
         return
     if ledger.take_valuable(opened_source)>0:
+        source_selection.clear()
         cues.play_at("pickup",player.global_position+Vector3.UP*1.2,-20.0)
     props.refresh_from_ledger(ledger)
     _render_panel()
@@ -1086,7 +1266,10 @@ func _take_valuable() -> void:
 func _discard(id: String) -> void:
     if open_view!="pack":
         return
-    ledger.discard(id)
+    if protected_items.has(id):
+        ledger.last_message = "Unlock this item before discarding."
+    else:
+        ledger.discard(id)
     _render_panel()
 
 func _on_arrival_reset() -> void:
@@ -1268,7 +1451,9 @@ func _show_upgrades() -> void:
 func _market(action: String,id: String,quantity: int=1) -> void:
     if ledger.phase==STATE.Phase.ACTIVE or (action=="upgrade" and open_view!="upgrades") or (action in ["buy","sell"] and open_view!="market"):
         return
-    if action=="sell" and quantity>int(profile.data["stash"].get(id,0))-int(selected_loadout.get(id,0)):
+    if action=="sell" and protected_items.has(id):
+        ledger.last_message = "Unlock this item before selling."
+    elif action=="sell" and quantity>int(profile.data["stash"].get(id,0))-int(selected_loadout.get(id,0)):
         ledger.last_message = "Selected loadout supplies are protected from sale."
     elif profile.market(action,id,quantity):
         ledger.last_message = "Safehouse transaction saved."

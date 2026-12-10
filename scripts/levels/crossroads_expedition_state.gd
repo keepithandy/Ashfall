@@ -180,10 +180,13 @@ const LOADOUT_PRESETS := {
     "extended":{"food_tin":2,"water":2,"bandage":2}
 }
 
-static func ordered_items(items: Dictionary,mode: int=0,category: String="all") -> Array[String]:
+static func ordered_items(items: Dictionary,mode: int=0,category: String="all",query: String="") -> Array[String]:
     var ids: Array[String] = []
+    var needle := query.strip_edges().to_lower()
     for id in items:
-        if ITEMS.has(id) and int(items[id])>0 and (category=="all" or id==OBJECTIVE or str(ITEMS[id]["category"])==category):
+        if not ITEMS.has(id) or int(items[id])<=0:
+            continue
+        if id==OBJECTIVE or ((category=="all" or str(ITEMS[id]["category"])==category) and (needle.is_empty() or needle in str(ITEMS[id]["name"]).to_lower() or needle in str(id).to_lower())):
             ids.append(str(id))
     ids.sort_custom(func(a: String,b: String) -> bool:
         if a==OBJECTIVE or b==OBJECTIVE:
@@ -419,37 +422,59 @@ func valuable_plan(source: String) -> Dictionary:
 
 # A bulk command commits the entire validated plan or nothing. The UI
 # cannot supply its own plan; both entry points recompute against live stock.
-func _apply_bulk(source: String,plan: Dictionary) -> int:
+func bulk_preview(source: String,plan: Dictionary) -> Dictionary:
+    var preview := {"valid":false,"units":0,"grams":0,"projected":weight_g(),"sale_value":0,"limit":CAPACITY_G,"reason":"Select items from a searched container."}
     if not _searched_source(source) or plan.is_empty():
-        last_message = "No eligible items fit."
-        return 0
+        return preview
     var stock: Dictionary = remaining[source]
     var added_mass := 0
     var units := 0
     for id in plan:
         if not ITEMS.has(id) or not plan[id] is int:
-            return 0
+            preview["reason"] = "Invalid item selection."
+            return preview
         var count := int(plan[id])
         if count<=0 or count>int(stock.get(id,0)):
-            return 0
+            preview["reason"] = "Selected quantity is no longer available."
+            return preview
         if id==OBJECTIVE and (count!=1 or int(pack.get(OBJECTIVE,0))!=0):
-            return 0
+            preview["reason"] = "Required records already carried or invalid."
+            return preview
         added_mass += count*int(ITEMS[id]["grams"])
         units += count
     var limit := CAPACITY_G
     if not objective_carried() and not plan.has(OBJECTIVE):
         limit -= int(ITEMS[OBJECTIVE]["grams"])
-    if added_mass+weight_g()>limit:
-        last_message = "Bulk pickup would exceed available mission capacity."
+    preview["units"] = units
+    preview["grams"] = added_mass
+    preview["projected"] = weight_g()+added_mass
+    preview["sale_value"] = ECONOMY.salvage_value(plan)
+    preview["limit"] = limit
+    if int(preview["projected"])>limit:
+        preview["reason"] = "Selection exceeds available mission capacity."
+        return preview
+    preview["valid"] = true
+    preview["reason"] = ""
+    return preview
+
+func _apply_bulk(source: String,plan: Dictionary) -> int:
+    var preview := bulk_preview(source,plan)
+    if not bool(preview["valid"]):
+        last_message = str(preview["reason"])
         return 0
+    var stock: Dictionary = remaining[source]
     for id in plan:
         var count := int(plan[id])
         stock[id] = int(stock[id])-count
         if int(stock[id])==0:
             stock.erase(id)
         pack[id] = int(pack.get(id,0))+count
+    var units := int(preview["units"])
     last_message = "Packed %d items. %s remaining." % [units,"%.2f kg" % (float(CAPACITY_G-weight_g())/1000.0)]
     return units
+
+func take_selected(source: String,plan: Dictionary) -> int:
+    return _apply_bulk(source,plan)
 
 func take_fitting(source: String) -> int:
     return _apply_bulk(source,fitting_plan(source))

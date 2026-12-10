@@ -34,3 +34,31 @@ Top-left: compact objective and direct guidance. Center: subtle crosshair and co
 One existing expedition controller, profile and inventory ledger. No loot, monster, movement, survival balance, reward, capacity or save-schema changes solely for visual quality. Preserve the V11.5 police station baseline. Prefer reusable theme/components and original or verified licensed assets over hardcoded restyling across every screen. Do not introduce a parallel interface system. No manual full CI dispatch during routine internal alpha unless requested; keep release gates and distinguish authored, verified and visually accepted states.
 
 Next proposed implementation: Q01 theme foundation and HUD audit on PR #60, then Q02 polish using real captures. V7.1.4 is still deferred, V7.1.7–9 remain open. This document does not implement any UI or establish visual acceptance.
+
+## Field interface implementation on PR #60
+
+The development branch incorporates main through `bcdb494`. V7.1.4 implements exact exchange orders. V7.1.6 adds contextual field readings and V7.1.7 adds recovery and loss manifests. The following Q01 work is available for review.
+
+| Area | Implementation |
+| --- | --- |
+| Q01.0–3 | Field direction, charcoal surfaces, olive operational accents, warm focus outlines, Barlow Semi Condensed typography, and a project-wide Godot theme. |
+| Q01.4–8 | Button states, editable fields, panel and progress styles, 100 explicit catalog art assignments, reusable equipment slots and inventory inspection. |
+| Q01.9–12 | Short modal fades, saved reduced-motion preference, synthesized interface cues, acquisition and assignment feedback, aligned paired inventories. |
+| Q01.13–16 | Canvas scaling with ultrawide expansion, labeled conditions, keyboard focus, throttled HUD text updates, and an independent interactive review scene. |
+| Q01.17–18 | Godot walkthroughs, exact-resolution showcase rendering and in-engine inspection of the operational screens. Human playtest acceptance remains open. |
+
+### Design references and provenance
+
+Crytek describes how side-by-side loadout comparisons reduce the amount a player must remember. Ashfall keeps reservations and owned quantities in view during staging. Motive's accessibility discussion informed the choice to keep warnings readable in words and to make presentation effects optional. [Crytek developer insight](https://www.huntshowdown.com/news/developer-insight-upcoming-ui-improvements) · [Motive on accessibility](https://www.ea.com/games/starwars/jedi/news/accessibility-and-player-choice-in-dead-space)
+
+Barlow Semi Condensed Medium is distributed under SIL OFL 1.1. Its license ships beside the font. The additional inventory pictograms were drawn for Ashfall in the existing vector icon library. Related items share silhouettes. The five new interface cues were synthesized for this implementation. [Font source](https://github.com/google/fonts/tree/main/ofl/barlowsemicondensed)
+
+### Local review
+
+Run `tools/Review-FieldUI.ps1` with `GODOT_EXE` set, or pass `-GodotExe`. The showcase creates no recovery store. Its purchase controls use simulated credits. For gameplay use the existing `tools/Play-Ashfall.ps1 -PlaytestProfile` launcher. At the exchange, inspect an item, set the quantity, review the total and confirm. In storage, set the desired total and press Stage or drag Stage onto the tray.
+
+### Verification
+
+Godot 4.7.2 on Windows with the compatibility renderer and an RTX 4080 SUPER. Focused tests cover expedition inventory and art (2,096 checks), recovery persistence and condition (146), safehouse staging, title layout, modal search, cancelled and stale drops, and trade settlement. The live expedition regression exercised 14 interactions and one extraction. The showcase rendered at 960×540, 1280×720, 1920×1080, 2560×1440, 3440×1440 and 3840×2160 using offscreen framebuffers. Operational captures are 1280×720. The frame-size run verifies the showcase controls and framebuffers. It does not measure frame times for a complete expedition.
+
+[Showcase](screenshots/field-ui/field-review.png) · [Stable HUD](screenshots/field-ui/field-hud.png) · [Critical HUD](screenshots/field-ui/critical-hud.png) · [Container](screenshots/field-ui/expedition-container.png) · [Staging](screenshots/field-ui/staging.png) · [Exchange](screenshots/field-ui/exchange.png) · [Extraction](screenshots/field-ui/expedition-extracted.png)

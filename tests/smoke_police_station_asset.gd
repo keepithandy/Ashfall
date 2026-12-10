@@ -36,6 +36,17 @@ func _run() -> void:
         check(realism.get_node_or_null("OldHeating/RadiatorFin0_0") is MeshInstance3D,"Station old heating detail missing")
     check((building.get_node("BuildingShell/Foundation/Mesh") as MeshInstance3D).mesh.surface_get_material(0) is ShaderMaterial,"Worn foundation material missing")
     check((building.get_node("BuildingShell/Ceiling/Mesh") as MeshInstance3D).mesh.surface_get_material(0) is ShaderMaterial,"Damp ceiling material missing")
+    var horror := building.get_node_or_null("PS9QuietHorror")
+    check(horror!=null and horror.find_children("*","CollisionObject3D",true,false).is_empty(),"PS V9 introduced collision or missing visual group")
+    if horror!=null:
+        check(horror.get_node_or_null("StaffRoom/AbandonedCoat") is MeshInstance3D,"Draped garment missing")
+        check(horror.get_node_or_null("WaitingRoom/ForgottenScarf") is MeshInstance3D,"Waiting room scarf missing")
+        var litter := horror.get_node_or_null("GroundLitter")
+        check(litter!=null and litter.get_child_count()==2,"Litter did not batch into two meshes")
+        if litter!=null:
+            check(int(litter.get("leaf_triangles"))==456 and int(litter.get("chip_triangles"))==30,"Litter triangle budget changed")
+    var seat := building.get_node("Interiors/PublicLobby/WaitingSeat0/Seat/Mesh") as MeshInstance3D
+    check(seat.material_override is ShaderMaterial,"Aged vinyl material missing")
     var blocker := CharacterBody3D.new()
     blocker.collision_layer = 2
     blocker.collision_mask = 1

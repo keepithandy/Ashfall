@@ -60,6 +60,11 @@
 
 [ext_resource type="Shader" path="res://assets/shaders/police_station_vinyl.gdshader" id="PS9_vinyl"]
 
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/police_station_draped_coat.obj" id="PS9_coat"]
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/police_station_folded_scarf.obj" id="PS9_scarf"]
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/police_station_curled_paper.obj" id="PS9_paper"]
+[ext_resource type="Script" path="res://scripts/architecture/police_station_litter.gd" id="PS9_litter"]
+
 [sub_resource type="ShaderMaterial" id="PS9VinylLobby"]
 shader = ExtResource("PS9_vinyl")
 shader_parameter/vinyl_color = Color(0.2, 0.22, 0.16, 1)
@@ -2351,6 +2356,108 @@ size = Vector3(0.015, 0.44, 0.29)
 [sub_resource type="BoxMesh" id="PS8Detail33"]
 material = SubResource("PS7Rust")
 size = Vector3(0.04, 0.022, 0.09)
+
+[sub_resource type="StandardMaterial3D" id="PS9Coat"]
+albedo_color = Color(0.22, 0.25, 0.2, 1)
+roughness = 0.96
+cull_mode = 2
+normal_enabled = true
+normal_texture = SubResource("PS7ClothNormal")
+normal_scale = 0.19
+uv1_scale = Vector3(4, 4, 4)
+
+[sub_resource type="StandardMaterial3D" id="PS9Scarf"]
+albedo_color = Color(0.32, 0.27, 0.23, 1)
+roughness = 0.96
+cull_mode = 2
+normal_enabled = true
+normal_texture = SubResource("PS7ClothNormal")
+normal_scale = 0.19
+uv1_scale = Vector3(4, 4, 4)
+
+[sub_resource type="StandardMaterial3D" id="PS9Paper"]
+albedo_color = Color(0.66, 0.63, 0.54, 1)
+roughness = 0.97
+cull_mode = 2
+
+[sub_resource type="BoxMesh" id="PS9Detail1"]
+material = SubResource("PS7Paper")
+size = Vector3(0.092, 0.004, 0.056)
+
+[sub_resource type="BoxMesh" id="PS9Detail2"]
+material = SubResource("PS7Ink")
+size = Vector3(0.055, 0.001, 0.002)
+
+[sub_resource type="BoxMesh" id="PS9Detail3"]
+material = SubResource("PS7Paper")
+size = Vector3(0.32, 0.21, 0.008)
+
+[sub_resource type="BoxMesh" id="PS9Detail4"]
+material = SubResource("PS7Rust")
+size = Vector3(0.011, 0.008, 0.008)
+
+[sub_resource type="CylinderMesh" id="PS9Detail5"]
+material = SubResource("PS9Paper")
+top_radius = 0.024
+bottom_radius = 0.024
+height = 0.19
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="PS9Detail6"]
+material = SubResource("PS7Ink")
+top_radius = 0.025
+bottom_radius = 0.025
+height = 0.013
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="PS9Detail7"]
+material = SubResource("PS7Ink")
+top_radius = 0.0045
+bottom_radius = 0.0045
+height = 0.054
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="PS9Detail8"]
+material = SubResource("PS7Ink")
+top_radius = 0.0045
+bottom_radius = 0.0045
+height = 0.031
+radial_segments = 12
+
+[sub_resource type="BoxMesh" id="PS9Detail9"]
+material = SubResource("PS7Paper")
+size = Vector3(0.035, 0.002, 0.012)
+
+[sub_resource type="BoxMesh" id="PS9Detail10"]
+material = SubResource("PS7Paper")
+size = Vector3(0.042, 0.002, 0.016)
+
+[sub_resource type="BoxMesh" id="PS9Detail11"]
+material = SubResource("PS7Paper")
+size = Vector3(0.035, 0.002, 0.02)
+
+[sub_resource type="BoxMesh" id="PS9Detail12"]
+material = SubResource("PS7Paper")
+size = Vector3(0.042, 0.002, 0.012)
+
+[sub_resource type="BoxMesh" id="PS9Detail13"]
+material = SubResource("PS7Paper")
+size = Vector3(0.035, 0.002, 0.016)
+
+[sub_resource type="BoxMesh" id="PS9Detail14"]
+material = SubResource("PS7Paper")
+size = Vector3(0.042, 0.002, 0.02)
+
+[sub_resource type="BoxMesh" id="PS9Detail15"]
+material = SubResource("PS8Steel")
+size = Vector3(0.31, 0.24, 0.013)
+
+[sub_resource type="CylinderMesh" id="PS9Detail16"]
+material = SubResource("PS7Rust")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.008
+radial_segments = 12
 
 [node name="CrossroadsPoliceStation" type="Node3D"]
 metadata/interior_size = Vector2(14, 10)
@@ -9583,4 +9690,208 @@ cast_shadow = 0
 position = Vector3(7.035, 2.5, -1.92)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS8Detail33")
+cast_shadow = 0
+
+[node name="PS9QuietHorror" type="Node3D" parent="."]
+
+[node name="WaitingRoom" type="Node3D" parent="PS9QuietHorror"]
+
+[node name="StaffRoom" type="Node3D" parent="PS9QuietHorror"]
+
+[node name="Dispatch" type="Node3D" parent="PS9QuietHorror"]
+
+[node name="Records" type="Node3D" parent="PS9QuietHorror"]
+
+[node name="Washroom" type="Node3D" parent="PS9QuietHorror"]
+
+[node name="Exterior" type="Node3D" parent="PS9QuietHorror"]
+
+[node name="GroundLitter" type="Node3D" parent="PS9QuietHorror"]
+script = ExtResource("PS9_litter")
+
+[node name="AbandonedCoat" type="MeshInstance3D" parent="PS9QuietHorror/StaffRoom"]
+position = Vector3(-5.1, 0, -3.39)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+mesh = ExtResource("PS9_coat")
+material_override = SubResource("PS9Coat")
+cast_shadow = 1
+
+[node name="ForgottenScarf" type="MeshInstance3D" parent="PS9QuietHorror/WaitingRoom"]
+position = Vector3(-4.99, 0.493, 3.9)
+rotation = Vector3(0, -0.18, 0)
+scale = Vector3(1, 1, 1)
+mesh = ExtResource("PS9_scarf")
+material_override = SubResource("PS9Scarf")
+cast_shadow = 1
+
+[node name="CurledForm" type="MeshInstance3D" parent="PS9QuietHorror/Dispatch"]
+position = Vector3(4.75, 0.966, -0.76)
+rotation = Vector3(0, 0.17, 0)
+scale = Vector3(0.91, 0.85, 0.91)
+mesh = ExtResource("PS9_paper")
+material_override = SubResource("PS9Paper")
+cast_shadow = 0
+
+[node name="CurledArchivePage" type="MeshInstance3D" parent="PS9QuietHorror/Records"]
+position = Vector3(-4.93, 0.965, 0.88)
+rotation = Vector3(0, -0.36, 0)
+scale = Vector3(0.9, 1, 0.9)
+mesh = ExtResource("PS9_paper")
+material_override = SubResource("PS9Paper")
+cast_shadow = 0
+
+[node name="OldLetter" type="MeshInstance3D" parent="PS9QuietHorror/WaitingRoom"]
+position = Vector3(-3.25, 0.622, 3.95)
+rotation = Vector3(0, 0.23, 0)
+scale = Vector3(0.8, 1, 0.8)
+mesh = ExtResource("PS9_paper")
+material_override = SubResource("PS9Paper")
+cast_shadow = 0
+
+[node name="WaitingTicket" type="MeshInstance3D" parent="PS9QuietHorror/WaitingRoom"]
+position = Vector3(-3.35, 0.625, 3.84)
+rotation = Vector3(0, -0.21, 0)
+mesh = SubResource("PS9Detail1")
+cast_shadow = 0
+
+[node name="TicketInk0" type="MeshInstance3D" parent="PS9QuietHorror/WaitingRoom"]
+position = Vector3(-3.35, 0.628, 3.84)
+rotation = Vector3(0, -0.21, 0)
+mesh = SubResource("PS9Detail2")
+cast_shadow = 0
+
+[node name="InterruptedNotice" type="MeshInstance3D" parent="PS9QuietHorror/Dispatch"]
+position = Vector3(5.9, 1.98, 1.488)
+rotation = Vector3(0, 0, 0.022)
+mesh = SubResource("PS9Detail3")
+cast_shadow = 0
+
+[node name="InterruptedNoticeText" type="Label3D" parent="PS9QuietHorror/Dispatch"]
+position = Vector3(5.9, 1.98, 1.477)
+rotation = Vector3(0, 3.141593, 0)
+text = "ЧЕРГОВИЙ НЕ ВІДПОВІДАЄ\n23:40"
+font_size = 36
+pixel_size = 0.00056
+outline_size = 0
+modulate = Color(0.22, 0.19, 0.16, 1)
+
+[node name="NoticePin0" type="MeshInstance3D" parent="PS9QuietHorror/Dispatch"]
+position = Vector3(5.78, 2.068, 1.478)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS9Detail4")
+cast_shadow = 0
+
+[node name="NoticePin1" type="MeshInstance3D" parent="PS9QuietHorror/Dispatch"]
+position = Vector3(6.02, 2.068, 1.478)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS9Detail4")
+cast_shadow = 0
+
+[node name="RolledForm" type="MeshInstance3D" parent="PS9QuietHorror/WaitingRoom"]
+position = Vector3(3.08, 0.987, 3.13)
+rotation = Vector3(0, 0, 1.570796)
+mesh = SubResource("PS9Detail5")
+cast_shadow = 0
+
+[node name="RollBand" type="MeshInstance3D" parent="PS9QuietHorror/WaitingRoom"]
+position = Vector3(3.08, 0.987, 3.13)
+rotation = Vector3(0, 0, 1.570796)
+mesh = SubResource("PS9Detail6")
+cast_shadow = 0
+
+[node name="PencilStubA" type="MeshInstance3D" parent="PS9QuietHorror/Records"]
+position = Vector3(-4.43, 0.97, 0.74)
+rotation = Vector3(1.570796, 0, 0.48)
+mesh = SubResource("PS9Detail7")
+cast_shadow = 0
+
+[node name="PencilStubB" type="MeshInstance3D" parent="PS9QuietHorror/Records"]
+position = Vector3(-4.39, 0.97, 0.75)
+rotation = Vector3(1.570796, 0, -0.48)
+mesh = SubResource("PS9Detail8")
+cast_shadow = 0
+
+[node name="Limescale0" type="MeshInstance3D" parent="PS9QuietHorror/Washroom"]
+position = Vector3(5.4, 0.908, -4.37)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS9Detail9")
+cast_shadow = 0
+
+[node name="Limescale1" type="MeshInstance3D" parent="PS9QuietHorror/Washroom"]
+position = Vector3(5.468, 0.908, -4.354462)
+rotation = Vector3(0, 0.17, 0)
+mesh = SubResource("PS9Detail10")
+cast_shadow = 0
+
+[node name="Limescale2" type="MeshInstance3D" parent="PS9QuietHorror/Washroom"]
+position = Vector3(5.536, 0.908, -4.385688)
+rotation = Vector3(0, 0.34, 0)
+mesh = SubResource("PS9Detail11")
+cast_shadow = 0
+
+[node name="Limescale3" type="MeshInstance3D" parent="PS9QuietHorror/Washroom"]
+position = Vector3(5.604, 0.908, -4.369697)
+rotation = Vector3(0, 0.51, 0)
+mesh = SubResource("PS9Detail12")
+cast_shadow = 0
+
+[node name="Limescale4" type="MeshInstance3D" parent="PS9QuietHorror/Washroom"]
+position = Vector3(5.672, 0.908, -4.354617)
+rotation = Vector3(0, 0.68, 0)
+mesh = SubResource("PS9Detail13")
+cast_shadow = 0
+
+[node name="Limescale5" type="MeshInstance3D" parent="PS9QuietHorror/Washroom"]
+position = Vector3(5.74, 0.908, -4.385835)
+rotation = Vector3(0, 0.85, 0)
+mesh = SubResource("PS9Detail14")
+cast_shadow = 0
+
+[node name="Limescale6" type="MeshInstance3D" parent="PS9QuietHorror/Washroom"]
+position = Vector3(5.808, 0.908, -4.369395)
+rotation = Vector3(0, 1.02, 0)
+mesh = SubResource("PS9Detail9")
+cast_shadow = 0
+
+[node name="Limescale7" type="MeshInstance3D" parent="PS9QuietHorror/Washroom"]
+position = Vector3(5.876, 0.908, -4.354777)
+rotation = Vector3(0, 1.19, 0)
+mesh = SubResource("PS9Detail10")
+cast_shadow = 0
+
+[node name="Limescale8" type="MeshInstance3D" parent="PS9QuietHorror/Washroom"]
+position = Vector3(5.944, 0.908, -4.385976)
+rotation = Vector3(0, 1.36, 0)
+mesh = SubResource("PS9Detail11")
+cast_shadow = 0
+
+[node name="FacadeRepairPlate" type="MeshInstance3D" parent="PS9QuietHorror/Exterior"]
+position = Vector3(-6.44, 2.58, 5.006)
+rotation = Vector3(0, 0, 0.04)
+mesh = SubResource("PS9Detail15")
+cast_shadow = 0
+
+[node name="PlateRivet0" type="MeshInstance3D" parent="PS9QuietHorror/Exterior"]
+position = Vector3(-6.55, 2.5, 5.015)
+rotation = Vector3(1.570796, 0, 0)
+mesh = SubResource("PS9Detail16")
+cast_shadow = 0
+
+[node name="PlateRivet1" type="MeshInstance3D" parent="PS9QuietHorror/Exterior"]
+position = Vector3(-6.33, 2.5, 5.015)
+rotation = Vector3(1.570796, 0, 0)
+mesh = SubResource("PS9Detail16")
+cast_shadow = 0
+
+[node name="PlateRivet2" type="MeshInstance3D" parent="PS9QuietHorror/Exterior"]
+position = Vector3(-6.55, 2.66, 5.015)
+rotation = Vector3(1.570796, 0, 0)
+mesh = SubResource("PS9Detail16")
+cast_shadow = 0
+
+[node name="PlateRivet3" type="MeshInstance3D" parent="PS9QuietHorror/Exterior"]
+position = Vector3(-6.33, 2.66, 5.015)
+rotation = Vector3(1.570796, 0, 0)
+mesh = SubResource("PS9Detail16")
 cast_shadow = 0

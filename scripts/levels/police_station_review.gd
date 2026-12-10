@@ -10,7 +10,7 @@ var feedback_time := 0.0
 var prompt: Label
 var night_review := false
 var preview_tier := 0
-const REVIEW_VERSION := "PS V8 — Environmental Realism"
+const REVIEW_VERSION := "PS V9 — Photorealistic Horror Pass"
 const INFRASTRUCTURE = preload("res://scripts/architecture/police_station_infrastructure.gd")
 const FACILITY = preload("res://scripts/architecture/police_station_facility.gd")
 const CUES = preload("res://scripts/levels/crossroads_field_cues.gd")
@@ -82,7 +82,7 @@ func _physics_process(delta: float) -> void:
         else:
             prompt.text = "[E] Inspect "+str(FACILITY.TITLES.get(str(focus.get_meta("expedition_target")),"Facility")) if focus.has_meta("police_service") else str(focus.call("fixture_prompt"))
     else:
-        prompt.text = "PS V8  |  "+FACILITY.tier_name(preview_tier)+" (DEMO)  |  E Interact / N Day-Night / P Progression"
+        prompt.text = "PS V9  |  "+FACILITY.tier_name(preview_tier)+" (DEMO)  |  E Interact / N Day-Night / P Progression"
 
 func _door_at_ray() -> Node3D:
     var start := camera.global_position

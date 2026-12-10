@@ -4,6 +4,8 @@
 [ext_resource type="Script" path="res://scripts/levels/exploration_player.gd" id="2"]
 [ext_resource type="Material" path="res://assets/materials/production/asphalt.tres" id="3"]
 
+[ext_resource type="Script" path="res://scripts/levels/police_station_review.gd" id="4"]
+
 [sub_resource type="CapsuleShape3D" id="Capsule"]
 radius = 0.32
 height = 1.78
@@ -23,6 +25,7 @@ size = Vector3(34, 0.20, 28)
 size = Vector3(34, 0.20, 28)
 
 [node name="PoliceStationReview" type="Node3D"]
+script = ExtResource("4")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("ReviewEnvironment")

@@ -14,6 +14,7 @@
 [ext_resource type="ArrayMesh" path="res://assets/models/safehouse/canvas_kit_bag.obj" id="bag"]
 [ext_resource type="ArrayMesh" path="res://assets/models/safehouse/field_radio_shell.obj" id="radio"]
 [ext_resource type="ArrayMesh" path="res://assets/models/safehouse/enamel_mug.obj" id="mug"]
+[ext_resource type="Script" path="res://scripts/architecture/police_station_door.gd" id="door_hinge"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_trim"]
 albedo_color = Color(0.54, 0.55, 0.48, 1)
@@ -832,6 +833,86 @@ size = Vector3(0.85, 0.69, 0.026)
 [sub_resource type="BoxMesh" id="Finish28"]
 material = ExtResource("iron")
 size = Vector3(0.05, 0.21, 0.065)
+
+[sub_resource type="BoxShape3D" id="FrontWestShape"]
+size = Vector3(0.837, 2.16, 0.07)
+
+[sub_resource type="BoxMesh" id="StationDetail1"]
+material = ExtResource("metal")
+size = Vector3(0.837, 0.98, 0.065)
+
+[sub_resource type="BoxMesh" id="StationDetail2"]
+material = ExtResource("metal")
+size = Vector3(0.09, 1.18, 0.065)
+
+[sub_resource type="BoxMesh" id="StationDetail3"]
+material = ExtResource("metal")
+size = Vector3(0.657, 0.09, 0.065)
+
+[sub_resource type="BoxMesh" id="StationDetail4"]
+material = ExtResource("metal")
+size = Vector3(0.657, 0.11, 0.065)
+
+[sub_resource type="BoxMesh" id="StationDetail5"]
+material = SubResource("Mat_glass")
+size = Vector3(0.657, 0.95, 0.028)
+
+[sub_resource type="BoxMesh" id="StationDetail6"]
+material = ExtResource("iron")
+size = Vector3(0.055, 0.23, 0.07)
+
+[sub_resource type="BoxMesh" id="StationDetail7"]
+material = ExtResource("iron")
+size = Vector3(0.055, 0.09, 0.09)
+
+[sub_resource type="BoxShape3D" id="FrontEastShape"]
+size = Vector3(0.837, 2.16, 0.07)
+
+[sub_resource type="BoxShape3D" id="RearShape"]
+size = Vector3(1.29, 2.12, 0.07)
+
+[sub_resource type="BoxMesh" id="StationDetail8"]
+material = ExtResource("metal")
+size = Vector3(1.29, 2.12, 0.065)
+
+[sub_resource type="BoxMesh" id="StationDetail9"]
+material = ExtResource("floor")
+size = Vector3(6.02, 0.32, 0.075)
+
+[sub_resource type="BoxMesh" id="StationDetail10"]
+material = ExtResource("floor")
+size = Vector3(0.075, 0.32, 9.76)
+
+[sub_resource type="BoxMesh" id="StationDetail11"]
+material = ExtResource("metal")
+size = Vector3(0.14, 0.12, 10.48)
+
+[sub_resource type="BoxMesh" id="StationDetail12"]
+material = ExtResource("metal")
+size = Vector3(0.12, 0.21, 0.12)
+
+[sub_resource type="BoxMesh" id="StationDetail13"]
+material = ExtResource("iron")
+size = Vector3(0.12, 0.14, 0.95)
+
+[sub_resource type="BoxMesh" id="StationDetail14"]
+material = SubResource("Mat_dark")
+size = Vector3(1.58, 0.014, 0.7)
+
+[sub_resource type="BoxMesh" id="StationDetail15"]
+material = ExtResource("iron")
+size = Vector3(1.65, 0.024, 0.23)
+
+[sub_resource type="BoxMesh" id="StationDetail16"]
+material = ExtResource("floor")
+size = Vector3(2.2, 0.14, 1.12)
+
+[sub_resource type="BoxShape3D" id="StationDetail16Shape"]
+size = Vector3(2.2, 0.14, 1.12)
+
+[sub_resource type="BoxMesh" id="StationDetail17"]
+material = ExtResource("iron")
+size = Vector3(1.29, 0.024, 0.22)
 
 [node name="CrossroadsPoliceStation" type="Node3D"]
 metadata/interior_size = Vector2(14, 10)
@@ -1931,27 +2012,6 @@ mesh = SubResource("Mesh91")
 
 [node name="Collision" type="CollisionShape3D" parent="EntranceDetails/RearLanding"]
 shape = SubResource("Shape92")
-
-[node name="OpenFrontDoor" type="StaticBody3D" parent="EntranceDetails"]
-position = Vector3(0.92, 1.08, 4.38)
-rotation = Vector3(0, 1.5708, 0)
-collision_layer = 1
-collision_mask = 0
-
-[node name="Collision" type="CollisionShape3D" parent="EntranceDetails/OpenFrontDoor"]
-shape = SubResource("Shape94")
-
-[node name="OpenRearDoor" type="StaticBody3D" parent="EntranceDetails"]
-position = Vector3(-0.72, 1.05, -4.4)
-rotation = Vector3(0, 1.5708, 0)
-collision_layer = 1
-collision_mask = 0
-
-[node name="Mesh" type="MeshInstance3D" parent="EntranceDetails/OpenRearDoor"]
-mesh = SubResource("Mesh96")
-
-[node name="Collision" type="CollisionShape3D" parent="EntranceDetails/OpenRearDoor"]
-shape = SubResource("Shape97")
 
 [node name="PublicEntry" type="Label3D" parent="EntranceDetails"]
 position = Vector3(1.23, 1.63, 5.025)
@@ -3441,37 +3501,225 @@ position = Vector3(0, 0, -0.126)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Finish15")
 
-[node name="LowerPanel" type="MeshInstance3D" parent="EntranceDetails/OpenFrontDoor"]
-position = Vector3(0, -0.66, 0)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish23")
+[node name="FrontWest" type="Node3D" parent="EntranceDetails"]
+position = Vector3(-0.845, 0, 4.88)
+rotation = Vector3(0, 1.5708, 0)
+script = ExtResource("door_hinge")
+door_id = "police_door_frontwest"
+initial_open_yaw = 1.5707963267948966
 
-[node name="StileL" type="MeshInstance3D" parent="EntranceDetails/OpenFrontDoor"]
-position = Vector3(-0.47, 0.42, 0)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish24")
+[node name="Leaf" type="AnimatableBody3D" parent="EntranceDetails/FrontWest"]
+position = Vector3(0.4185, 1.105, 0)
+collision_layer = 1
+collision_mask = 0
+sync_to_physics = false
 
-[node name="StileR" type="MeshInstance3D" parent="EntranceDetails/OpenFrontDoor"]
-position = Vector3(0.47, 0.42, 0)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish24")
+[node name="Collision" type="CollisionShape3D" parent="EntranceDetails/FrontWest/Leaf"]
+shape = SubResource("FrontWestShape")
 
-[node name="TopRail" type="MeshInstance3D" parent="EntranceDetails/OpenFrontDoor"]
-position = Vector3(0, 1.025, 0)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish25")
+[node name="LowerPanel" type="MeshInstance3D" parent="EntranceDetails/FrontWest/Leaf"]
+position = Vector3(0, -0.59, 0)
+mesh = SubResource("StationDetail1")
 
-[node name="MidRail" type="MeshInstance3D" parent="EntranceDetails/OpenFrontDoor"]
-position = Vector3(0, 0.2, 0)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish26")
+[node name="Stile0" type="MeshInstance3D" parent="EntranceDetails/FrontWest/Leaf"]
+position = Vector3(-0.3735, 0.49, 0)
+mesh = SubResource("StationDetail2")
 
-[node name="VisionGlass" type="MeshInstance3D" parent="EntranceDetails/OpenFrontDoor"]
-position = Vector3(0, 0.635, 0)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish27")
+[node name="Stile2" type="MeshInstance3D" parent="EntranceDetails/FrontWest/Leaf"]
+position = Vector3(0.3735, 0.49, 0)
+mesh = SubResource("StationDetail2")
 
-[node name="PullHandle" type="MeshInstance3D" parent="EntranceDetails/OpenFrontDoor"]
-position = Vector3(0.36, -0.05, 0.064)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish28")
+[node name="TopRail" type="MeshInstance3D" parent="EntranceDetails/FrontWest/Leaf"]
+position = Vector3(0, 1.04, 0)
+mesh = SubResource("StationDetail3")
+
+[node name="MidRail" type="MeshInstance3D" parent="EntranceDetails/FrontWest/Leaf"]
+position = Vector3(0, -0.045, 0)
+mesh = SubResource("StationDetail4")
+
+[node name="Glass" type="MeshInstance3D" parent="EntranceDetails/FrontWest/Leaf"]
+position = Vector3(0, 0.49, 0)
+mesh = SubResource("StationDetail5")
+
+[node name="Handle0" type="MeshInstance3D" parent="EntranceDetails/FrontWest/Leaf"]
+position = Vector3(0.2785, -0.025, -0.065)
+mesh = SubResource("StationDetail6")
+
+[node name="Handle2" type="MeshInstance3D" parent="EntranceDetails/FrontWest/Leaf"]
+position = Vector3(0.2785, -0.025, 0.065)
+mesh = SubResource("StationDetail6")
+
+[node name="HingeKnuckle0" type="MeshInstance3D" parent="EntranceDetails/FrontWest/Leaf"]
+position = Vector3(-0.3925, -0.71, 0)
+mesh = SubResource("StationDetail7")
+
+[node name="HingeKnuckle1" type="MeshInstance3D" parent="EntranceDetails/FrontWest/Leaf"]
+position = Vector3(-0.3925, -0.01, 0)
+mesh = SubResource("StationDetail7")
+
+[node name="HingeKnuckle2" type="MeshInstance3D" parent="EntranceDetails/FrontWest/Leaf"]
+position = Vector3(-0.3925, 0.69, 0)
+mesh = SubResource("StationDetail7")
+
+[node name="FrontEast" type="Node3D" parent="EntranceDetails"]
+position = Vector3(0.845, 0, 4.88)
+rotation = Vector3(0, -1.5708, 0)
+script = ExtResource("door_hinge")
+door_id = "police_door_fronteast"
+initial_open_yaw = -1.5707963267948966
+
+[node name="Leaf" type="AnimatableBody3D" parent="EntranceDetails/FrontEast"]
+position = Vector3(-0.4185, 1.105, 0)
+collision_layer = 1
+collision_mask = 0
+sync_to_physics = false
+
+[node name="Collision" type="CollisionShape3D" parent="EntranceDetails/FrontEast/Leaf"]
+shape = SubResource("FrontEastShape")
+
+[node name="LowerPanel" type="MeshInstance3D" parent="EntranceDetails/FrontEast/Leaf"]
+position = Vector3(0, -0.59, 0)
+mesh = SubResource("StationDetail1")
+
+[node name="Stile0" type="MeshInstance3D" parent="EntranceDetails/FrontEast/Leaf"]
+position = Vector3(-0.3735, 0.49, 0)
+mesh = SubResource("StationDetail2")
+
+[node name="Stile2" type="MeshInstance3D" parent="EntranceDetails/FrontEast/Leaf"]
+position = Vector3(0.3735, 0.49, 0)
+mesh = SubResource("StationDetail2")
+
+[node name="TopRail" type="MeshInstance3D" parent="EntranceDetails/FrontEast/Leaf"]
+position = Vector3(0, 1.04, 0)
+mesh = SubResource("StationDetail3")
+
+[node name="MidRail" type="MeshInstance3D" parent="EntranceDetails/FrontEast/Leaf"]
+position = Vector3(0, -0.045, 0)
+mesh = SubResource("StationDetail4")
+
+[node name="Glass" type="MeshInstance3D" parent="EntranceDetails/FrontEast/Leaf"]
+position = Vector3(0, 0.49, 0)
+mesh = SubResource("StationDetail5")
+
+[node name="Handle0" type="MeshInstance3D" parent="EntranceDetails/FrontEast/Leaf"]
+position = Vector3(-0.2785, -0.025, -0.065)
+mesh = SubResource("StationDetail6")
+
+[node name="Handle2" type="MeshInstance3D" parent="EntranceDetails/FrontEast/Leaf"]
+position = Vector3(-0.2785, -0.025, 0.065)
+mesh = SubResource("StationDetail6")
+
+[node name="HingeKnuckle0" type="MeshInstance3D" parent="EntranceDetails/FrontEast/Leaf"]
+position = Vector3(0.3925, -0.71, 0)
+mesh = SubResource("StationDetail7")
+
+[node name="HingeKnuckle1" type="MeshInstance3D" parent="EntranceDetails/FrontEast/Leaf"]
+position = Vector3(0.3925, -0.01, 0)
+mesh = SubResource("StationDetail7")
+
+[node name="HingeKnuckle2" type="MeshInstance3D" parent="EntranceDetails/FrontEast/Leaf"]
+position = Vector3(0.3925, 0.69, 0)
+mesh = SubResource("StationDetail7")
+
+[node name="Rear" type="Node3D" parent="EntranceDetails"]
+position = Vector3(-0.645, 0, -4.88)
+rotation = Vector3(0, -1.5708, 0)
+script = ExtResource("door_hinge")
+door_id = "police_door_rear"
+initial_open_yaw = -1.5707963267948966
+
+[node name="Leaf" type="AnimatableBody3D" parent="EntranceDetails/Rear"]
+position = Vector3(0.645, 1.085, 0)
+collision_layer = 1
+collision_mask = 0
+sync_to_physics = false
+
+[node name="Collision" type="CollisionShape3D" parent="EntranceDetails/Rear/Leaf"]
+shape = SubResource("RearShape")
+
+[node name="Panel" type="MeshInstance3D" parent="EntranceDetails/Rear/Leaf"]
+position = Vector3(0, 0, 0)
+mesh = SubResource("StationDetail8")
+
+[node name="Handle0" type="MeshInstance3D" parent="EntranceDetails/Rear/Leaf"]
+position = Vector3(0.505, -0.025, -0.065)
+mesh = SubResource("StationDetail6")
+
+[node name="Handle2" type="MeshInstance3D" parent="EntranceDetails/Rear/Leaf"]
+position = Vector3(0.505, -0.025, 0.065)
+mesh = SubResource("StationDetail6")
+
+[node name="HingeKnuckle0" type="MeshInstance3D" parent="EntranceDetails/Rear/Leaf"]
+position = Vector3(-0.619, -0.71, 0)
+mesh = SubResource("StationDetail7")
+
+[node name="HingeKnuckle1" type="MeshInstance3D" parent="EntranceDetails/Rear/Leaf"]
+position = Vector3(-0.619, -0.01, 0)
+mesh = SubResource("StationDetail7")
+
+[node name="HingeKnuckle2" type="MeshInstance3D" parent="EntranceDetails/Rear/Leaf"]
+position = Vector3(-0.619, 0.69, 0)
+mesh = SubResource("StationDetail7")
+
+[node name="FrontBaseCourse0" type="MeshInstance3D" parent="EntranceDetails"]
+position = Vector3(-3.99, 0.16, 5.012)
+mesh = SubResource("StationDetail9")
+
+[node name="SideBaseCourse0" type="MeshInstance3D" parent="EntranceDetails"]
+position = Vector3(-7.012, 0.16, 0)
+mesh = SubResource("StationDetail10")
+
+[node name="RoofGutter0" type="MeshInstance3D" parent="EntranceDetails"]
+position = Vector3(-7.29, 3, 0)
+mesh = SubResource("StationDetail11")
+
+[node name="GutterOutlet0" type="MeshInstance3D" parent="EntranceDetails"]
+position = Vector3(-7.24, 2.86, 5.02)
+mesh = SubResource("StationDetail12")
+
+[node name="CanopyBrace0" type="MeshInstance3D" parent="EntranceDetails"]
+position = Vector3(-1.52, 2.37, 5.7)
+mesh = SubResource("StationDetail13")
+
+[node name="FrontBaseCourse2" type="MeshInstance3D" parent="EntranceDetails"]
+position = Vector3(3.99, 0.16, 5.012)
+mesh = SubResource("StationDetail9")
+
+[node name="SideBaseCourse2" type="MeshInstance3D" parent="EntranceDetails"]
+position = Vector3(7.012, 0.16, 0)
+mesh = SubResource("StationDetail10")
+
+[node name="RoofGutter2" type="MeshInstance3D" parent="EntranceDetails"]
+position = Vector3(7.29, 3, 0)
+mesh = SubResource("StationDetail11")
+
+[node name="GutterOutlet2" type="MeshInstance3D" parent="EntranceDetails"]
+position = Vector3(7.24, 2.86, 5.02)
+mesh = SubResource("StationDetail12")
+
+[node name="CanopyBrace2" type="MeshInstance3D" parent="EntranceDetails"]
+position = Vector3(1.52, 2.37, 5.7)
+mesh = SubResource("StationDetail13")
+
+[node name="EntranceMat" type="MeshInstance3D" parent="EntranceDetails"]
+position = Vector3(0, 0.007, 4.2)
+mesh = SubResource("StationDetail14")
+
+[node name="ThresholdStrip" type="MeshInstance3D" parent="EntranceDetails"]
+position = Vector3(0, 0.012, 4.88)
+mesh = SubResource("StationDetail15")
+
+[node name="ApproachPaving" type="StaticBody3D" parent="EntranceDetails"]
+position = Vector3(0, -0.07, 7.11)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="EntranceDetails/ApproachPaving"]
+mesh = SubResource("StationDetail16")
+
+[node name="Collision" type="CollisionShape3D" parent="EntranceDetails/ApproachPaving"]
+shape = SubResource("StationDetail16Shape")
+
+[node name="RearThreshold" type="MeshInstance3D" parent="EntranceDetails"]
+position = Vector3(0, 0.012, -4.88)
+mesh = SubResource("StationDetail17")

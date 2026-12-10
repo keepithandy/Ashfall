@@ -16,6 +16,16 @@ func _run() -> void:
     check(building.get_node_or_null("Interiors/PublicLobby/ReceptionCounter") is StaticBody3D,"Reception missing")
     for name in ["FrontApproach","Lobby","Reception","Records","Dispatch","Staff","Washroom","RearExit"]:
         check(building.get_node_or_null("PlacementMarkers/"+name) is Marker3D,"Missing approach "+name)
+    for name in ["FrontWest","FrontEast","Rear"]:
+        var hinge := building.get_node("EntranceDetails/"+name) as Node3D
+        check(hinge.has_method("request_toggle") and bool(hinge.get("opened")),"Door not initialized: "+name)
+        await physics_frame
+        check(str(hinge.call("request_toggle"))=="Closing door.","Door close rejected: "+name)
+        hinge.call("_physics_process",1.0)
+        check(not bool(hinge.get("opened")) and is_zero_approx(hinge.rotation.y),"Door did not close: "+name)
+        check(str(hinge.call("request_toggle"))=="Opening door.","Door open rejected: "+name)
+        hinge.call("_physics_process",1.0)
+        check(bool(hinge.get("opened")),"Door did not reopen: "+name)
     building.queue_free()
     await process_frame
     var preview := PREVIEW.instantiate()

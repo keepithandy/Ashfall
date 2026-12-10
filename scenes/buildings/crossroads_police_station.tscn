@@ -22,6 +22,236 @@
 [ext_resource type="Script" path="res://scripts/architecture/police_station_facility.gd" id="PS5_facility"]
 [ext_resource type="Script" path="res://scripts/architecture/police_station_infrastructure.gd" id="PS6_infrastructure"]
 
+[ext_resource type="Shader" path="res://assets/shaders/police_station_weathered.gdshader" id="PS7_weather"]
+[ext_resource type="Texture2D" path="res://assets/materials/public/brick_wall_09/albedo.jpg" id="PS7_brick_albedo"]
+[ext_resource type="Texture2D" path="res://assets/materials/public/brick_wall_09/normal.jpg" id="PS7_brick_normal"]
+[ext_resource type="Texture2D" path="res://assets/materials/public/brick_wall_09/roughness.jpg" id="PS7_brick_roughness"]
+[ext_resource type="Texture2D" path="res://assets/materials/public/brick_wall_09/ao.jpg" id="PS7_brick_ao"]
+[ext_resource type="Texture2D" path="res://assets/materials/grey_plaster/albedo.jpg" id="PS7_wall_albedo"]
+[ext_resource type="Texture2D" path="res://assets/materials/grey_plaster/normal.jpg" id="PS7_wall_normal"]
+[ext_resource type="Texture2D" path="res://assets/materials/grey_plaster/roughness.jpg" id="PS7_wall_roughness"]
+[ext_resource type="Texture2D" path="res://assets/materials/grey_plaster/ao.jpg" id="PS7_wall_ao"]
+
+[sub_resource type="ShaderMaterial" id="PS7_brick_1_425"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_brick_albedo")
+shader_parameter/normal_map = ExtResource("PS7_brick_normal")
+shader_parameter/roughness_map = ExtResource("PS7_brick_roughness")
+shader_parameter/ao_map = ExtResource("PS7_brick_ao")
+shader_parameter/center_height = 1.425
+shader_parameter/exterior = 1.0
+shader_parameter/tile_scale = 0.50
+
+[sub_resource type="ShaderMaterial" id="PS7_brick_0_465"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_brick_albedo")
+shader_parameter/normal_map = ExtResource("PS7_brick_normal")
+shader_parameter/roughness_map = ExtResource("PS7_brick_roughness")
+shader_parameter/ao_map = ExtResource("PS7_brick_ao")
+shader_parameter/center_height = 0.465
+shader_parameter/exterior = 1.0
+shader_parameter/tile_scale = 0.50
+
+[sub_resource type="ShaderMaterial" id="PS7_brick_2_515"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_brick_albedo")
+shader_parameter/normal_map = ExtResource("PS7_brick_normal")
+shader_parameter/roughness_map = ExtResource("PS7_brick_roughness")
+shader_parameter/ao_map = ExtResource("PS7_brick_ao")
+shader_parameter/center_height = 2.515
+shader_parameter/exterior = 1.0
+shader_parameter/tile_scale = 0.50
+
+[sub_resource type="ShaderMaterial" id="PS7_brick_2_575"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_brick_albedo")
+shader_parameter/normal_map = ExtResource("PS7_brick_normal")
+shader_parameter/roughness_map = ExtResource("PS7_brick_roughness")
+shader_parameter/ao_map = ExtResource("PS7_brick_ao")
+shader_parameter/center_height = 2.575
+shader_parameter/exterior = 1.0
+shader_parameter/tile_scale = 0.50
+
+[sub_resource type="ShaderMaterial" id="PS7_brick_0_54"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_brick_albedo")
+shader_parameter/normal_map = ExtResource("PS7_brick_normal")
+shader_parameter/roughness_map = ExtResource("PS7_brick_roughness")
+shader_parameter/ao_map = ExtResource("PS7_brick_ao")
+shader_parameter/center_height = 0.54
+shader_parameter/exterior = 1.0
+shader_parameter/tile_scale = 0.50
+
+[sub_resource type="ShaderMaterial" id="PS7_brick_2_51"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_brick_albedo")
+shader_parameter/normal_map = ExtResource("PS7_brick_normal")
+shader_parameter/roughness_map = ExtResource("PS7_brick_roughness")
+shader_parameter/ao_map = ExtResource("PS7_brick_ao")
+shader_parameter/center_height = 2.51
+shader_parameter/exterior = 1.0
+shader_parameter/tile_scale = 0.50
+
+[sub_resource type="ShaderMaterial" id="PS7_brick_2_55"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_brick_albedo")
+shader_parameter/normal_map = ExtResource("PS7_brick_normal")
+shader_parameter/roughness_map = ExtResource("PS7_brick_roughness")
+shader_parameter/ao_map = ExtResource("PS7_brick_ao")
+shader_parameter/center_height = 2.55
+shader_parameter/exterior = 1.0
+shader_parameter/tile_scale = 0.50
+
+[sub_resource type="ShaderMaterial" id="PS7_brick_0_625"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_brick_albedo")
+shader_parameter/normal_map = ExtResource("PS7_brick_normal")
+shader_parameter/roughness_map = ExtResource("PS7_brick_roughness")
+shader_parameter/ao_map = ExtResource("PS7_brick_ao")
+shader_parameter/center_height = 0.625
+shader_parameter/exterior = 1.0
+shader_parameter/tile_scale = 0.50
+
+[sub_resource type="ShaderMaterial" id="PS7_brick_2_525"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_brick_albedo")
+shader_parameter/normal_map = ExtResource("PS7_brick_normal")
+shader_parameter/roughness_map = ExtResource("PS7_brick_roughness")
+shader_parameter/ao_map = ExtResource("PS7_brick_ao")
+shader_parameter/center_height = 2.525
+shader_parameter/exterior = 1.0
+shader_parameter/tile_scale = 0.50
+
+[sub_resource type="ShaderMaterial" id="PS7_brick_0_525"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_brick_albedo")
+shader_parameter/normal_map = ExtResource("PS7_brick_normal")
+shader_parameter/roughness_map = ExtResource("PS7_brick_roughness")
+shader_parameter/ao_map = ExtResource("PS7_brick_ao")
+shader_parameter/center_height = 0.525
+shader_parameter/exterior = 1.0
+shader_parameter/tile_scale = 0.50
+
+[sub_resource type="ShaderMaterial" id="PS7_wall_1_4"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
+shader_parameter/normal_map = ExtResource("PS7_wall_normal")
+shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
+shader_parameter/ao_map = ExtResource("PS7_wall_ao")
+shader_parameter/center_height = 1.4
+shader_parameter/exterior = 0.0
+shader_parameter/tile_scale = 0.70
+
+[sub_resource type="ShaderMaterial" id="PS7_wall_2_57"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
+shader_parameter/normal_map = ExtResource("PS7_wall_normal")
+shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
+shader_parameter/ao_map = ExtResource("PS7_wall_ao")
+shader_parameter/center_height = 2.57
+shader_parameter/exterior = 0.0
+shader_parameter/tile_scale = 0.70
+
+[sub_resource type="ShaderMaterial" id="PS7_wall_1_425"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
+shader_parameter/normal_map = ExtResource("PS7_wall_normal")
+shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
+shader_parameter/ao_map = ExtResource("PS7_wall_ao")
+shader_parameter/center_height = 1.425
+shader_parameter/exterior = 0.0
+shader_parameter/tile_scale = 0.70
+
+[sub_resource type="ShaderMaterial" id="PS7_wall_0_465"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
+shader_parameter/normal_map = ExtResource("PS7_wall_normal")
+shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
+shader_parameter/ao_map = ExtResource("PS7_wall_ao")
+shader_parameter/center_height = 0.465
+shader_parameter/exterior = 0.0
+shader_parameter/tile_scale = 0.70
+
+[sub_resource type="ShaderMaterial" id="PS7_wall_2_515"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
+shader_parameter/normal_map = ExtResource("PS7_wall_normal")
+shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
+shader_parameter/ao_map = ExtResource("PS7_wall_ao")
+shader_parameter/center_height = 2.515
+shader_parameter/exterior = 0.0
+shader_parameter/tile_scale = 0.70
+
+[sub_resource type="ShaderMaterial" id="PS7_wall_2_575"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
+shader_parameter/normal_map = ExtResource("PS7_wall_normal")
+shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
+shader_parameter/ao_map = ExtResource("PS7_wall_ao")
+shader_parameter/center_height = 2.575
+shader_parameter/exterior = 0.0
+shader_parameter/tile_scale = 0.70
+
+[sub_resource type="ShaderMaterial" id="PS7_wall_0_54"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
+shader_parameter/normal_map = ExtResource("PS7_wall_normal")
+shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
+shader_parameter/ao_map = ExtResource("PS7_wall_ao")
+shader_parameter/center_height = 0.54
+shader_parameter/exterior = 0.0
+shader_parameter/tile_scale = 0.70
+
+[sub_resource type="ShaderMaterial" id="PS7_wall_2_51"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
+shader_parameter/normal_map = ExtResource("PS7_wall_normal")
+shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
+shader_parameter/ao_map = ExtResource("PS7_wall_ao")
+shader_parameter/center_height = 2.51
+shader_parameter/exterior = 0.0
+shader_parameter/tile_scale = 0.70
+
+[sub_resource type="ShaderMaterial" id="PS7_wall_2_55"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
+shader_parameter/normal_map = ExtResource("PS7_wall_normal")
+shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
+shader_parameter/ao_map = ExtResource("PS7_wall_ao")
+shader_parameter/center_height = 2.55
+shader_parameter/exterior = 0.0
+shader_parameter/tile_scale = 0.70
+
+[sub_resource type="ShaderMaterial" id="PS7_wall_0_625"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
+shader_parameter/normal_map = ExtResource("PS7_wall_normal")
+shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
+shader_parameter/ao_map = ExtResource("PS7_wall_ao")
+shader_parameter/center_height = 0.625
+shader_parameter/exterior = 0.0
+shader_parameter/tile_scale = 0.70
+
+[sub_resource type="ShaderMaterial" id="PS7_wall_2_525"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
+shader_parameter/normal_map = ExtResource("PS7_wall_normal")
+shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
+shader_parameter/ao_map = ExtResource("PS7_wall_ao")
+shader_parameter/center_height = 2.525
+shader_parameter/exterior = 0.0
+shader_parameter/tile_scale = 0.70
+
+[sub_resource type="ShaderMaterial" id="PS7_wall_0_525"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
+shader_parameter/normal_map = ExtResource("PS7_wall_normal")
+shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
+shader_parameter/ao_map = ExtResource("PS7_wall_ao")
+shader_parameter/center_height = 0.525
+shader_parameter/exterior = 0.0
+shader_parameter/tile_scale = 0.70
+
 [sub_resource type="StandardMaterial3D" id="Mat_trim"]
 albedo_color = Color(0.54, 0.55, 0.48, 1)
 roughness = 0.86
@@ -43,8 +273,8 @@ albedo_color = Color(0.3, 0.33, 0.29, 1)
 roughness = 0.86
 
 [sub_resource type="StandardMaterial3D" id="Mat_glass"]
-albedo_color = Color(0.37, 0.49, 0.51, 0.27)
-roughness = 0.24
+albedo_color = Color(0.42, 0.46, 0.43, 0.31)
+roughness = 0.39
 transparency = 1
 cull_mode = 2
 
@@ -97,21 +327,21 @@ material = SubResource("Mat_trim")
 size = Vector3(14.55, 0.31, 0.15)
 
 [sub_resource type="BoxMesh" id="Mesh9"]
-material = ExtResource("brick")
+material = SubResource("PS7_brick_1_425")
 size = Vector3(1.725, 2.85, 0.24)
 
 [sub_resource type="BoxShape3D" id="Shape10"]
 size = Vector3(1.725, 2.85, 0.24)
 
 [sub_resource type="BoxMesh" id="Mesh11"]
-material = ExtResource("brick")
+material = SubResource("PS7_brick_0_465")
 size = Vector3(2.05, 0.93, 0.24)
 
 [sub_resource type="BoxShape3D" id="Shape12"]
 size = Vector3(2.05, 0.93, 0.24)
 
 [sub_resource type="BoxMesh" id="Mesh13"]
-material = ExtResource("brick")
+material = SubResource("PS7_brick_2_515")
 size = Vector3(2.05, 0.67, 0.24)
 
 [sub_resource type="BoxShape3D" id="Shape14"]
@@ -137,14 +367,14 @@ material = ExtResource("floor")
 size = Vector3(2.21, 0.085, 0.4)
 
 [sub_resource type="BoxMesh" id="Mesh20"]
-material = ExtResource("brick")
+material = SubResource("PS7_brick_1_425")
 size = Vector3(2.3, 2.85, 0.24)
 
 [sub_resource type="BoxShape3D" id="Shape21"]
 size = Vector3(2.3, 2.85, 0.24)
 
 [sub_resource type="BoxMesh" id="Mesh22"]
-material = ExtResource("brick")
+material = SubResource("PS7_brick_2_575")
 size = Vector3(1.85, 0.55, 0.24)
 
 [sub_resource type="BoxShape3D" id="Shape23"]
@@ -159,21 +389,21 @@ material = SubResource("Mat_trim")
 size = Vector3(1.85, 0.08, 0.29)
 
 [sub_resource type="BoxMesh" id="Mesh26"]
-material = ExtResource("brick")
+material = SubResource("PS7_brick_1_425")
 size = Vector3(1.775, 2.85, 0.24)
 
 [sub_resource type="BoxShape3D" id="Shape27"]
 size = Vector3(1.775, 2.85, 0.24)
 
 [sub_resource type="BoxMesh" id="Mesh28"]
-material = ExtResource("brick")
+material = SubResource("PS7_brick_0_54")
 size = Vector3(1.65, 1.08, 0.24)
 
 [sub_resource type="BoxShape3D" id="Shape29"]
 size = Vector3(1.65, 1.08, 0.24)
 
 [sub_resource type="BoxMesh" id="Mesh30"]
-material = ExtResource("brick")
+material = SubResource("PS7_brick_2_51")
 size = Vector3(1.65, 0.68, 0.24)
 
 [sub_resource type="BoxShape3D" id="Shape31"]
@@ -199,14 +429,14 @@ material = ExtResource("floor")
 size = Vector3(1.81, 0.085, 0.4)
 
 [sub_resource type="BoxMesh" id="Mesh37"]
-material = ExtResource("brick")
+material = SubResource("PS7_brick_1_425")
 size = Vector3(2.85, 2.85, 0.24)
 
 [sub_resource type="BoxShape3D" id="Shape38"]
 size = Vector3(2.85, 2.85, 0.24)
 
 [sub_resource type="BoxMesh" id="Mesh39"]
-material = ExtResource("brick")
+material = SubResource("PS7_brick_2_55")
 size = Vector3(1.45, 0.6, 0.24)
 
 [sub_resource type="BoxShape3D" id="Shape40"]
@@ -221,21 +451,21 @@ material = SubResource("Mat_trim")
 size = Vector3(1.45, 0.08, 0.29)
 
 [sub_resource type="BoxMesh" id="Mesh43"]
-material = ExtResource("brick")
+material = SubResource("PS7_brick_1_425")
 size = Vector3(3.1, 2.85, 0.24)
 
 [sub_resource type="BoxShape3D" id="Shape44"]
 size = Vector3(3.1, 2.85, 0.24)
 
 [sub_resource type="BoxMesh" id="Mesh45"]
-material = ExtResource("brick")
+material = SubResource("PS7_brick_0_625")
 size = Vector3(1.35, 1.25, 0.24)
 
 [sub_resource type="BoxShape3D" id="Shape46"]
 size = Vector3(1.35, 1.25, 0.24)
 
 [sub_resource type="BoxMesh" id="Mesh47"]
-material = ExtResource("brick")
+material = SubResource("PS7_brick_2_525")
 size = Vector3(1.35, 0.65, 0.24)
 
 [sub_resource type="BoxShape3D" id="Shape48"]
@@ -261,28 +491,28 @@ material = ExtResource("floor")
 size = Vector3(1.51, 0.085, 0.4)
 
 [sub_resource type="BoxMesh" id="Mesh54"]
-material = ExtResource("brick")
+material = SubResource("PS7_brick_1_425")
 size = Vector3(1.825, 2.85, 0.24)
 
 [sub_resource type="BoxShape3D" id="Shape55"]
 size = Vector3(1.825, 2.85, 0.24)
 
 [sub_resource type="BoxMesh" id="Mesh56"]
-material = ExtResource("brick")
+material = SubResource("PS7_brick_1_425")
 size = Vector3(0.785, 2.85, 0.24)
 
 [sub_resource type="BoxShape3D" id="Shape57"]
 size = Vector3(0.785, 2.85, 0.24)
 
 [sub_resource type="BoxMesh" id="Mesh58"]
-material = ExtResource("brick")
+material = SubResource("PS7_brick_0_525")
 size = Vector3(1.45, 1.05, 0.24)
 
 [sub_resource type="BoxShape3D" id="Shape59"]
 size = Vector3(1.45, 1.05, 0.24)
 
 [sub_resource type="BoxMesh" id="Mesh60"]
-material = ExtResource("brick")
+material = SubResource("PS7_brick_2_515")
 size = Vector3(1.45, 0.67, 0.24)
 
 [sub_resource type="BoxShape3D" id="Shape61"]
@@ -308,21 +538,21 @@ material = ExtResource("floor")
 size = Vector3(1.61, 0.085, 0.4)
 
 [sub_resource type="BoxMesh" id="Mesh67"]
-material = ExtResource("brick")
+material = SubResource("PS7_brick_1_425")
 size = Vector3(1.75, 2.85, 0.24)
 
 [sub_resource type="BoxShape3D" id="Shape68"]
 size = Vector3(1.75, 2.85, 0.24)
 
 [sub_resource type="BoxMesh" id="Mesh69"]
-material = ExtResource("brick")
+material = SubResource("PS7_brick_0_525")
 size = Vector3(1.65, 1.05, 0.24)
 
 [sub_resource type="BoxShape3D" id="Shape70"]
 size = Vector3(1.65, 1.05, 0.24)
 
 [sub_resource type="BoxMesh" id="Mesh71"]
-material = ExtResource("brick")
+material = SubResource("PS7_brick_2_515")
 size = Vector3(1.65, 0.67, 0.24)
 
 [sub_resource type="BoxShape3D" id="Shape72"]
@@ -336,14 +566,14 @@ size = Vector3(1.54, 1.02, 0.045)
 size = Vector3(1.54, 1.02, 0.045)
 
 [sub_resource type="BoxMesh" id="Mesh75"]
-material = ExtResource("brick")
+material = SubResource("PS7_brick_1_425")
 size = Vector3(1.65, 2.85, 0.24)
 
 [sub_resource type="BoxShape3D" id="Shape76"]
 size = Vector3(1.65, 2.85, 0.24)
 
 [sub_resource type="BoxMesh" id="Mesh77"]
-material = ExtResource("brick")
+material = SubResource("PS7_brick_0_465")
 size = Vector3(1.45, 0.93, 0.24)
 
 [sub_resource type="BoxShape3D" id="Shape78"]
@@ -419,42 +649,42 @@ size = Vector3(0.91, 2.1, 0.08)
 size = Vector3(0.91, 2.1, 0.08)
 
 [sub_resource type="BoxMesh" id="Mesh98"]
-material = ExtResource("wall")
+material = SubResource("PS7_wall_1_4")
 size = Vector3(5.45, 2.8, 0.12)
 
 [sub_resource type="BoxShape3D" id="Shape99"]
 size = Vector3(5.45, 2.8, 0.12)
 
 [sub_resource type="BoxMesh" id="Mesh100"]
-material = ExtResource("wall")
+material = SubResource("PS7_wall_2_57")
 size = Vector3(2.85, 0.56, 0.12)
 
 [sub_resource type="BoxShape3D" id="Shape101"]
 size = Vector3(2.85, 0.56, 0.12)
 
 [sub_resource type="BoxMesh" id="Mesh102"]
-material = ExtResource("wall")
+material = SubResource("PS7_wall_1_4")
 size = Vector3(0.13, 2.8, 0.89)
 
 [sub_resource type="BoxShape3D" id="Shape103"]
 size = Vector3(0.13, 2.8, 0.89)
 
 [sub_resource type="BoxMesh" id="Mesh104"]
-material = ExtResource("wall")
+material = SubResource("PS7_wall_1_4")
 size = Vector3(0.13, 2.8, 1.76)
 
 [sub_resource type="BoxShape3D" id="Shape105"]
 size = Vector3(0.13, 2.8, 1.76)
 
 [sub_resource type="BoxMesh" id="Mesh106"]
-material = ExtResource("wall")
+material = SubResource("PS7_wall_1_4")
 size = Vector3(0.13, 2.8, 0.82)
 
 [sub_resource type="BoxShape3D" id="Shape107"]
 size = Vector3(0.13, 2.8, 0.82)
 
 [sub_resource type="BoxMesh" id="Mesh108"]
-material = ExtResource("wall")
+material = SubResource("PS7_wall_2_57")
 size = Vector3(0.13, 0.56, 1.44)
 
 [sub_resource type="BoxShape3D" id="Shape109"]
@@ -465,7 +695,7 @@ material = SubResource("Mat_trim")
 size = Vector3(0.18, 2.24, 0.055)
 
 [sub_resource type="BoxMesh" id="Mesh111"]
-material = ExtResource("wall")
+material = SubResource("PS7_wall_1_4")
 size = Vector3(5.62, 2.8, 0.12)
 
 [sub_resource type="BoxShape3D" id="Shape112"]
@@ -729,91 +959,91 @@ material = SubResource("Mat_lamp")
 size = Vector3(1.07, 0.045, 0.13)
 
 [sub_resource type="BoxMesh" id="Finish1"]
-material = ExtResource("wall")
+material = SubResource("PS7_wall_1_425")
 size = Vector3(1.725, 2.85, 0.012)
 
 [sub_resource type="BoxMesh" id="Finish2"]
-material = ExtResource("wall")
+material = SubResource("PS7_wall_0_465")
 size = Vector3(2.05, 0.93, 0.012)
 
 [sub_resource type="BoxMesh" id="Finish3"]
-material = ExtResource("wall")
+material = SubResource("PS7_wall_2_515")
 size = Vector3(2.05, 0.67, 0.012)
 
 [sub_resource type="BoxMesh" id="Finish4"]
-material = ExtResource("wall")
+material = SubResource("PS7_wall_1_425")
 size = Vector3(2.3, 2.85, 0.012)
 
 [sub_resource type="BoxMesh" id="Finish5"]
-material = ExtResource("wall")
+material = SubResource("PS7_wall_2_575")
 size = Vector3(1.85, 0.55, 0.012)
 
 [sub_resource type="BoxMesh" id="Finish6"]
-material = ExtResource("wall")
+material = SubResource("PS7_wall_1_425")
 size = Vector3(1.775, 2.85, 0.012)
 
 [sub_resource type="BoxMesh" id="Finish7"]
-material = ExtResource("wall")
+material = SubResource("PS7_wall_0_54")
 size = Vector3(1.65, 1.08, 0.012)
 
 [sub_resource type="BoxMesh" id="Finish8"]
-material = ExtResource("wall")
+material = SubResource("PS7_wall_2_51")
 size = Vector3(1.65, 0.68, 0.012)
 
 [sub_resource type="BoxMesh" id="Finish9"]
-material = ExtResource("wall")
+material = SubResource("PS7_wall_1_425")
 size = Vector3(2.85, 2.85, 0.012)
 
 [sub_resource type="BoxMesh" id="Finish10"]
-material = ExtResource("wall")
+material = SubResource("PS7_wall_2_55")
 size = Vector3(1.45, 0.6, 0.012)
 
 [sub_resource type="BoxMesh" id="Finish11"]
-material = ExtResource("wall")
+material = SubResource("PS7_wall_1_425")
 size = Vector3(3.1, 2.85, 0.012)
 
 [sub_resource type="BoxMesh" id="Finish12"]
-material = ExtResource("wall")
+material = SubResource("PS7_wall_0_625")
 size = Vector3(1.35, 1.25, 0.012)
 
 [sub_resource type="BoxMesh" id="Finish13"]
-material = ExtResource("wall")
+material = SubResource("PS7_wall_2_525")
 size = Vector3(1.35, 0.65, 0.012)
 
 [sub_resource type="BoxMesh" id="Finish14"]
-material = ExtResource("wall")
+material = SubResource("PS7_wall_1_425")
 size = Vector3(1.825, 2.85, 0.012)
 
 [sub_resource type="BoxMesh" id="Finish15"]
-material = ExtResource("wall")
+material = SubResource("PS7_wall_1_425")
 size = Vector3(0.785, 2.85, 0.012)
 
 [sub_resource type="BoxMesh" id="Finish16"]
-material = ExtResource("wall")
+material = SubResource("PS7_wall_0_525")
 size = Vector3(1.45, 1.05, 0.012)
 
 [sub_resource type="BoxMesh" id="Finish17"]
-material = ExtResource("wall")
+material = SubResource("PS7_wall_2_515")
 size = Vector3(1.45, 0.67, 0.012)
 
 [sub_resource type="BoxMesh" id="Finish18"]
-material = ExtResource("wall")
+material = SubResource("PS7_wall_1_425")
 size = Vector3(1.75, 2.85, 0.012)
 
 [sub_resource type="BoxMesh" id="Finish19"]
-material = ExtResource("wall")
+material = SubResource("PS7_wall_0_525")
 size = Vector3(1.65, 1.05, 0.012)
 
 [sub_resource type="BoxMesh" id="Finish20"]
-material = ExtResource("wall")
+material = SubResource("PS7_wall_2_515")
 size = Vector3(1.65, 0.67, 0.012)
 
 [sub_resource type="BoxMesh" id="Finish21"]
-material = ExtResource("wall")
+material = SubResource("PS7_wall_1_425")
 size = Vector3(1.65, 2.85, 0.012)
 
 [sub_resource type="BoxMesh" id="Finish22"]
-material = ExtResource("wall")
+material = SubResource("PS7_wall_0_465")
 size = Vector3(1.45, 0.93, 0.012)
 
 [sub_resource type="BoxMesh" id="Finish23"]
@@ -2594,9 +2824,9 @@ mesh = SubResource("Mesh81")
 [node name="DepartmentName" type="Label3D" parent="EntranceDetails"]
 position = Vector3(0, 2.58, 5.059)
 rotation = Vector3(0, 0, 0)
-text = "CROSSROADS POLICE DEPARTMENT"
+text = "ПОЛІЦЕЙСЬКА СТАНЦІЯ"
 font_size = 44
-pixel_size = 0.0027
+pixel_size = 0.0022
 outline_size = 0
 modulate = Color(0.83, 0.83, 0.74, 1)
 
@@ -2641,8 +2871,8 @@ mesh = SubResource("Mesh88")
 
 [node name="PorchLamp0" type="OmniLight3D" parent="Lighting"]
 position = Vector3(-1.17, 2.23, 5.28)
-light_color = Color(1, 0.8, 0.55, 1)
-light_energy = 0.32
+light_color = Color(0.89, 0.69, 0.43, 1)
+light_energy = 0.16
 omni_range = 3
 shadow_enabled = false
 
@@ -2675,8 +2905,8 @@ mesh = SubResource("Mesh88")
 
 [node name="PorchLamp2" type="OmniLight3D" parent="Lighting"]
 position = Vector3(1.17, 2.23, 5.28)
-light_color = Color(1, 0.8, 0.55, 1)
-light_energy = 0.32
+light_color = Color(0.89, 0.69, 0.43, 1)
+light_energy = 0.09
 omni_range = 3
 shadow_enabled = false
 
@@ -2707,7 +2937,7 @@ shape = SubResource("Shape92")
 [node name="PublicEntry" type="Label3D" parent="EntranceDetails"]
 position = Vector3(1.23, 1.63, 5.025)
 rotation = Vector3(0, 0, 0)
-text = "PUBLIC ENTRY"
+text = "ВХІД"
 font_size = 44
 pixel_size = 0.0013
 outline_size = 0
@@ -2716,7 +2946,7 @@ modulate = Color(0.83, 0.83, 0.74, 1)
 [node name="StaffExit" type="Label3D" parent="EntranceDetails"]
 position = Vector3(0, 2.48, -5.025)
 rotation = Vector3(0, 3.14159, 0)
-text = "STAFF EXIT"
+text = "СЛУЖБОВИЙ ВИХІД"
 font_size = 44
 pixel_size = 0.0016
 outline_size = 0
@@ -2983,7 +3213,7 @@ mesh = SubResource("Mesh118")
 [node name="ReceptionSign" type="Label3D" parent="Interiors/PublicLobby"]
 position = Vector3(3.75, 1.48, 1.77)
 rotation = Vector3(0, 0, 0)
-text = "RECEPTION / REPORTS"
+text = "ЧЕРГОВА ЧАСТИНА"
 font_size = 44
 pixel_size = 0.0023
 outline_size = 0
@@ -3190,7 +3420,7 @@ mesh = SubResource("Mesh129")
 [node name="PublicNoticeTitle" type="Label3D" parent="Interiors/PublicLobby"]
 position = Vector3(-4.7, 2.11, 1.79)
 rotation = Vector3(0, 0, 0)
-text = "COMMUNITY NOTICES"
+text = "ОГОЛОШЕННЯ"
 font_size = 44
 pixel_size = 0.0017
 outline_size = 0
@@ -3529,7 +3759,7 @@ mesh = SubResource("Mesh152")
 [node name="MapTitle" type="Label3D" parent="Interiors/DispatchOffice"]
 position = Vector3(4.65, 2.05, 1.493)
 rotation = Vector3(0, 3.14159, 0)
-text = "CROSSROADS / PATROL"
+text = "СХЕМА ДІЛЬНИЦІ"
 font_size = 44
 pixel_size = 0.0012
 outline_size = 0
@@ -3723,7 +3953,7 @@ collision_mask = 0
 [node name="RecordsRoomSign" type="Label3D" parent="Interiors/Partitions"]
 position = Vector3(-1.13, 2.46, 0.05)
 rotation = Vector3(0, 1.5708, 0)
-text = "RECORDS / EVIDENCE"
+text = "АРХІВ"
 font_size = 44
 pixel_size = 0.00145
 outline_size = 0
@@ -3732,7 +3962,7 @@ modulate = Color(0.83, 0.83, 0.74, 1)
 [node name="DispatchRoomSign" type="Label3D" parent="Interiors/Partitions"]
 position = Vector3(1.13, 2.46, 0.05)
 rotation = Vector3(0, -1.5708, 0)
-text = "DISPATCH / REPORTS"
+text = "ЧЕРГОВА"
 font_size = 44
 pixel_size = 0.00145
 outline_size = 0
@@ -3741,16 +3971,16 @@ modulate = Color(0.83, 0.83, 0.74, 1)
 [node name="StaffRoomSign" type="Label3D" parent="Interiors/Partitions"]
 position = Vector3(-1.13, 2.46, -3.15)
 rotation = Vector3(0, 1.5708, 0)
-text = "STAFF BREAK ROOM"
+text = "КІМНАТА ВІДПОЧИНКУ"
 font_size = 44
-pixel_size = 0.00145
+pixel_size = 0.00115
 outline_size = 0
 modulate = Color(0.83, 0.83, 0.74, 1)
 
 [node name="WashRoomSign" type="Label3D" parent="Interiors/Partitions"]
 position = Vector3(1.13, 2.46, -3.15)
 rotation = Vector3(0, -1.5708, 0)
-text = "WASHROOM / UTILITY"
+text = "САНВУЗОЛ"
 font_size = 44
 pixel_size = 0.00145
 outline_size = 0
@@ -3768,8 +3998,8 @@ mesh = SubResource("Mesh181")
 
 [node name="LobbyTaskLight" type="OmniLight3D" parent="Lighting"]
 position = Vector3(0, 2.58, 3.25)
-light_color = Color(1, 0.86, 0.67, 1)
-light_energy = 0.85
+light_color = Color(0.88, 0.83, 0.68, 1)
+light_energy = 0.55
 omni_range = 4.3
 shadow_enabled = true
 
@@ -3785,8 +4015,8 @@ mesh = SubResource("Mesh181")
 
 [node name="RecordsTaskLight" type="OmniLight3D" parent="Lighting"]
 position = Vector3(-4.1, 2.58, 0.05)
-light_color = Color(0.9, 0.94, 0.85, 1)
-light_energy = 0.63
+light_color = Color(0.78, 0.85, 0.77, 1)
+light_energy = 0.39
 omni_range = 4.3
 shadow_enabled = true
 
@@ -3802,8 +4032,8 @@ mesh = SubResource("Mesh181")
 
 [node name="DispatchTaskLight" type="OmniLight3D" parent="Lighting"]
 position = Vector3(4.1, 2.58, 0.05)
-light_color = Color(0.94, 0.95, 1, 1)
-light_energy = 0.75
+light_color = Color(0.82, 0.87, 0.85, 1)
+light_energy = 0.49
 omni_range = 4.3
 shadow_enabled = true
 
@@ -3819,8 +4049,8 @@ mesh = SubResource("Mesh181")
 
 [node name="StaffTaskLight" type="OmniLight3D" parent="Lighting"]
 position = Vector3(-4.1, 2.58, -3.15)
-light_color = Color(1, 0.84, 0.65, 1)
-light_energy = 0.62
+light_color = Color(0.91, 0.79, 0.57, 1)
+light_energy = 0.38
 omni_range = 4.3
 shadow_enabled = true
 
@@ -3836,8 +4066,8 @@ mesh = SubResource("Mesh181")
 
 [node name="WashTaskLight" type="OmniLight3D" parent="Lighting"]
 position = Vector3(4.1, 2.58, -3.15)
-light_color = Color(0.89, 0.94, 1, 1)
-light_energy = 0.68
+light_color = Color(0.76, 0.83, 0.78, 1)
+light_energy = 0.35
 omni_range = 4.3
 shadow_enabled = true
 
@@ -3853,8 +4083,8 @@ mesh = SubResource("Mesh181")
 
 [node name="CorridorTaskLight" type="OmniLight3D" parent="Lighting"]
 position = Vector3(0, 2.58, -1.6)
-light_color = Color(0.85, 0.91, 0.79, 1)
-light_energy = 0.45
+light_color = Color(0.82, 0.85, 0.7, 1)
+light_energy = 0.29
 omni_range = 4.3
 shadow_enabled = true
 
@@ -5077,7 +5307,7 @@ mesh = SubResource("PS2Mesh47")
 [node name="PublicCounterText" type="Label3D" parent="Interiors/PublicLobby/PS2Furnishings"]
 position = Vector3(3.7, 1.055, 3.417)
 rotation = Vector3(0, 0, 0)
-text = "ENQUIRIES"
+text = "ПРИЙОМ ГРОМАДЯН"
 font_size = 36
 pixel_size = 0.0012
 outline_size = 0
@@ -5540,7 +5770,7 @@ mesh = SubResource("PS2Mesh69")
 [node name="ShiftTitle" type="Label3D" parent="Interiors/StaffBreakRoom/PS2Furnishings"]
 position = Vector3(-4.4, 2.12, -1.65)
 rotation = Vector3(0, 3.14159, 0)
-text = "DUTY ROSTER"
+text = "ГРАФІК ЧЕРГУВАНЬ"
 font_size = 36
 pixel_size = 0.0012
 outline_size = 0
@@ -6134,7 +6364,7 @@ cast_shadow = 0
 [node name="IndexText" type="Label3D" parent="Interiors/RecordsEvidence/FileCabinet/Drawer0/Leaf"]
 position = Vector3(0, 0.085, 0.049)
 rotation = Vector3(0, 0, 0)
-text = "FILE 1"
+text = "СПРАВА 1"
 font_size = 36
 pixel_size = 0.00085
 outline_size = 2
@@ -6199,7 +6429,7 @@ cast_shadow = 0
 [node name="IndexText" type="Label3D" parent="Interiors/RecordsEvidence/FileCabinet/Drawer1/Leaf"]
 position = Vector3(0, 0.085, 0.049)
 rotation = Vector3(0, 0, 0)
-text = "FILE 2"
+text = "СПРАВА 2"
 font_size = 36
 pixel_size = 0.00085
 outline_size = 2
@@ -6264,7 +6494,7 @@ cast_shadow = 0
 [node name="IndexText" type="Label3D" parent="Interiors/RecordsEvidence/FileCabinet/Drawer2/Leaf"]
 position = Vector3(0, 0.085, 0.049)
 rotation = Vector3(0, 0, 0)
-text = "FILE 3"
+text = "СПРАВА 3"
 font_size = 36
 pixel_size = 0.00085
 outline_size = 2
@@ -6329,7 +6559,7 @@ cast_shadow = 0
 [node name="IndexText" type="Label3D" parent="Interiors/RecordsEvidence/FileCabinet/Drawer3/Leaf"]
 position = Vector3(0, 0.085, 0.049)
 rotation = Vector3(0, 0, 0)
-text = "FILE 4"
+text = "СПРАВА 4"
 font_size = 36
 pixel_size = 0.00085
 outline_size = 2
@@ -6815,7 +7045,7 @@ mesh = SubResource("PS4Mesh39")
 [node name="ShiftHeading" type="Label3D" parent="Interiors/PS4Operations/StationNotices"]
 position = Vector3(-2.8, 2.02, 1.762)
 rotation = Vector3(0, 0, 0)
-text = "LAST SHIFT"
+text = "ОСТАННЯ ЗМІНА"
 font_size = 36
 pixel_size = 0.001
 outline_size = 2
@@ -6824,7 +7054,7 @@ modulate = Color(0.81, 0.81, 0.72, 1)
 [node name="ShiftMessage" type="Label3D" parent="Interiors/PS4Operations/StationNotices"]
 position = Vector3(-2.8, 1.84, 1.762)
 rotation = Vector3(0, 0, 0)
-text = "NO RELIEF RECEIVED"
+text = "ЗМІНА НЕ ПРИБУЛА"
 font_size = 36
 pixel_size = 0.00085
 outline_size = 2
@@ -6837,7 +7067,7 @@ mesh = SubResource("PS4Mesh40")
 [node name="EvidenceWords" type="Label3D" parent="Interiors/PS4Operations/StationNotices"]
 position = Vector3(-2.8, 1.8, -1.46)
 rotation = Vector3(0, 0, 0)
-text = "RECOVERY STOCK ONLY"
+text = "СЛУЖБОВІ МАТЕРІАЛИ"
 font_size = 36
 pixel_size = 0.0009
 outline_size = 2

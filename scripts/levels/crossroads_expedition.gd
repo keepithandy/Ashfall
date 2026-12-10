@@ -90,7 +90,13 @@ func _install() -> void:
     if not ready_for_play:
         push_error("Crossroads expedition setup incomplete")
         return
-    var drawers: Dictionary = get_node("../InteriorFinishing").get("operable_cabinets")
+    var interior := get_node_or_null("../InteriorFinishing")
+    var drawer_registry: Variant = interior.get("operable_cabinets") if interior!=null else null
+    if not drawer_registry is Dictionary:
+        ready_for_play = false
+        push_error("Crossroads expedition setup incomplete: residential interior registry unavailable")
+        return
+    var drawers: Dictionary = drawer_registry
     for id in SITES.RESIDENTIAL_KINDS:
         if not drawers.has(id):
             ready_for_play = false

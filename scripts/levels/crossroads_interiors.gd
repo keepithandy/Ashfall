@@ -93,7 +93,7 @@ func _install_v2(original: Node3D) -> bool:
         candidate.queue_free()
         return false
     var registry: Dictionary = candidate.call("interaction_registry")
-    var valid := registry.get("doors",{}).size()==6 and registry.get("cabinets",{}).has("cabinet_WornWhiteHouse") and registry.get("compartments",{}).size()==2 and registry.get("switches",{}).has("switch_WornWhiteHouse") and registry.get("furniture_doors",{}).size()==2
+    var valid: bool = registry.get("doors",{}).size()==6 and registry.get("cabinets",{}).has("cabinet_WornWhiteHouse") and registry.get("compartments",{}).size()==2 and registry.get("switches",{}).has("switch_WornWhiteHouse") and registry.get("furniture_doors",{}).size()==2
     var targets := {"doors":operable_entry_doors,"cabinets":operable_cabinets,"compartments":compartment_mechanisms,"switches":unpowered_switches,"furniture_doors":operable_furniture_doors}
     for key in targets:
         for id in registry.get(key,{}):

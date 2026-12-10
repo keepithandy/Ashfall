@@ -78,7 +78,12 @@ void fragment() {
     vec3 grass = palette * mix(0.72,1.18,smoothstep(0.035,0.56,detail));
     vec3 forest = texture(forest_albedo,forest_uv).rgb*vec3(0.56,0.54,0.49);
     vec3 stone = texture(stone_albedo,rock_uv).rgb*vec3(0.62,0.61,0.57);
-    ALBEDO = mix(mix(grass,forest,forest_mix),stone,rock);
+    // Mud and wet leaf litter track the authored creek center, fading at ends.
+    float creek_x = -130.0+5.0*sin(ground_position.y*0.032)+3.0*sin(ground_position.y*0.061);
+    float creek_wet = (1.0-smoothstep(3.1,7.3,abs(ground_position.x-creek_x)))*(1.0-smoothstep(188.0,208.0,abs(ground_position.y)));
+    forest_mix = max(forest_mix,creek_wet*0.85);
+    rock = max(rock,smoothstep(0.05,0.19,slope)*smoothstep(0.45,0.85,slope_patch)*creek_wet*0.32);
+    ALBEDO = mix(mix(grass,forest,forest_mix),stone,rock)*mix(1.0,0.64,creek_wet);
     vec3 grass_n = mix(texture(grass_normal,uv).rgb,texture(grass_normal,offset_uv).rgb,blend);
     NORMAL_MAP = mix(mix(grass_n,texture(forest_normal,forest_uv).rgb,forest_mix),texture(stone_normal,rock_uv).rgb,rock);
     NORMAL_MAP_DEPTH = mix(0.48,0.62,max(forest_mix,rock));

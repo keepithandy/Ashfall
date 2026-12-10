@@ -51,6 +51,10 @@ Visual realism audit: restored matched albedo/normal/roughness/AO sets on archit
 
 Visual refinement follow-up: selected three non-barricaded households receive restrained shader-driven curtain movement, anchored at the rod and limited to a 2.2 cm maximum hem displacement. No physics, sound or threat stimulus changes. README reconciled with current night setting, item scope, realism dashboard and verified historical baseline. Existing acceptance gates retained; current renderer and Windows art approval remain open.
 
+## Western creek and village landscape candidate (December 10)
+
+Environment workstream 02 continuation: six compact local ridge landforms, gentle bends on the western back track retaining its original anchor coordinates, a terrain-carved seasonal creek, bank and water materials, a walkable timber crossing and two footpaths, plus targeted wooded ridge and meadow growth. Existing civic/mission buildings and the main road are not relocated. See [Creek district](CROSSROADS_CREEK_DISTRICT.md). Implementation candidate; exact-head import, collision, frame time and Windows art review remain open. This is not a release gate sign-off.
+
 ## Backlog inventory
 
 The approved immediate backlog is retained below. An item stays open until implementation AND its appropriate verification/owner acceptance are complete. Checked items below are narrowly scoped implemented mechanics or production foundations with automated evidence on the named earlier revision, not final polish or an exact-head release sign-off. Broader visual, balance and manual acceptance items remain open. Reopen an item if subsequent tests regress.

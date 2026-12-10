@@ -84,6 +84,8 @@ func _wood_site(site: Dictionary) -> bool:
     return str(site["garden"]) in ["firewood","workyard","stacked-wood","equipment"]
 
 func _grass_clear(at: Vector2) -> bool:
+    if land.creek_excludes_planting(at,0.25) or land.creek_walk(at,0.25):
+        return false
     if EVERYDAY.blocks_planting(at,0.15):
         return false
     if VEHICLES.blocks_planting(land,at,0.15):
@@ -202,6 +204,31 @@ func _meadow() -> void:
         grass_placements += 1
         if i>=13600:
             verge_growth_placements += 1
+    # Dedicated independent RNG for the far meadow skirts. Both existing LOD
+    # tiers share identical transforms; settings continue to govern range.
+    var ridge_rng := RandomNumberGenerator.new()
+    ridge_rng.seed = 386113
+    for i in range(2800):
+        var ridge: Vector4 = PROFILE.LOCAL_RIDGES[i%PROFILE.LOCAL_RIDGES.size()]
+        var x := ridge.x+ridge_rng.randf_range(-ridge.z,ridge.z)
+        var z := ridge.y+ridge_rng.randf_range(-ridge.w,ridge.w)
+        var at := Vector2(x,z)
+        if absf(x)>177.0 or absf(z)>207.0 or not _grass_clear(at):
+            continue
+        if land.noise.get_noise_2d(x*6.0,z*6.0)<-0.24:
+            continue
+        var cell_x := floori(x/CELL)
+        var cell_z := floori(z/CELL)
+        var variant := posmod(cell_x*17+cell_z*31,meshes.size())
+        var key := Vector3i(cell_x,variant,cell_z)
+        if not cells.has(key):
+            var empty: Array[Transform3D] = []
+            cells[key] = empty
+        var transforms: Array[Transform3D] = cells[key]
+        var factor := ridge_rng.randf_range(0.62,1.30)
+        var basis := Basis(Vector3.UP,ridge_rng.randf_range(0.0,TAU)).scaled(Vector3(factor,ridge_rng.randf_range(0.65,1.13),factor))
+        transforms.append(Transform3D(basis,_ground(at)-Vector3.UP*0.025))
+        grass_placements += 1
     for key in cells:
         var cell: Vector3i = key
         var transforms: Array[Transform3D] = cells[key]

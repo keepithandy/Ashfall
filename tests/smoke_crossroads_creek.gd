@@ -1,0 +1,41 @@
+extends SceneTree
+const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
+const TERRAIN = preload("res://scripts/terrain/crossroads_terrain.gd")
+const CREEK = preload("res://scripts/levels/crossroads_creek.gd")
+const AUDIO = preload("res://scripts/levels/crossroads_audio.gd")
+
+func _initialize() -> void:
+    call_deferred("_run")
+
+func _run() -> void:
+    var land := PROFILE.new()
+    var ok := true
+    for z in range(-180,181,10):
+        var x := land.creek_x(float(z))
+        var water := land.creek_water_y(float(z))
+        ok = ok and land.surface_height_at(x,float(z))<water-0.35
+        ok = ok and land.creek_excludes_planting(Vector2(x,float(z)))
+        ok = ok and land.creek_water_y(float(z)+1.0)>water
+    for z in range(-200,201,10):
+        ok = ok and is_zero_approx(land.local_ridge_relief(land.main_road_x(float(z)),float(z)))
+        ok = ok and is_zero_approx(land.local_ridge_relief(180.0,float(z)))
+    var terrain := TERRAIN.new()
+    root.add_child(terrain)
+    var creek := CREEK.new()
+    root.add_child(creek)
+    await physics_frame
+    await physics_frame
+    ok = ok and creek.water_segments>600 and creek.bank_clumps>200
+    var center: Vector3 = creek.bridge_center
+    var hit := terrain.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(center+Vector3.UP*3.0,center-Vector3.UP*3.0,1))
+    if hit.is_empty():
+        ok = false
+    else:
+        var point: Vector3 = hit["position"]
+        ok = ok and absf(point.y-center.y)<0.05
+    var audio := AUDIO.new()
+    ok = ok and audio.outdoor_surface(Vector2(center.x,center.z))=="wood"
+    ok = ok and audio.outdoor_surface(Vector2(-109,-24))=="gravel"
+    audio.free()
+    print("CROSSROADS_CREEK_SMOKE: ","PASS" if ok else "FAIL"," segments=",creek.water_segments," clumps=",creek.bank_clumps)
+    quit(0 if ok else 1)

@@ -18,6 +18,16 @@ const SOUTH_STOP_OFFSET := 10.8
 const POLICE_STATION_CENTER := Vector2(12.0,181.0)
 const POLICE_STATION_YAW := -PI*0.5
 const POLICE_SIGN_Z := 172.0
+# Western drainage corridor: no occupied plot, mission case or main road is moved.
+const CREEK_BRIDGE_Z := -20.0
+const CREEK_BRIDGE_HALF_SPAN := 8.0
+const CREEK_TRAIL = [Vector2(-94,-20),Vector2(-101,-21),Vector2(-109,-24),Vector2(-117,-23),Vector2(-127.8033,-20)]
+const CREEK_OVERLOOK = [Vector2(-143.8033,-20),Vector2(-148,-22),Vector2(-154,-28),Vector2(-157,-36)]
+const LOCAL_RIDGES = [
+    Vector4(-158,112,19,65),Vector4(-156,-79,19,61),
+    Vector4(145,62,32,43),Vector4(148,-89,29,53),
+    Vector4(143,-157,24,30),Vector4(-151,166,23,24)]
+const LOCAL_RIDGE_HEIGHTS = [5.0,6.5,5.8,7.2,3.8,2.8]
 
 # Keep the road/sidewalk vertices outside the municipal grading mask.
 static func police_station_excludes_planting(at: Vector2,margin: float=0.0) -> bool:
@@ -93,8 +103,8 @@ const MAIN_ROAD = [
 ]
 const WEST_CART_TRACK = [
     Vector2(-2.0, 198.0), Vector2(-28.0, 195.0), Vector2(-87.0, 192.0),
-    Vector2(-96.0, 128.0), Vector2(-94.0, 59.0), Vector2(-94.0, -20.0),
-    Vector2(-90.0, -98.0), Vector2(-89.0, -188.0), Vector2(-29.0, -199.0),
+    Vector2(-96.0, 128.0), Vector2(-98.0, 99.0), Vector2(-96.0, 76.0), Vector2(-94.0, 59.0), Vector2(-91.0, 34.0), Vector2(-92.0, 7.0), Vector2(-94.0, -20.0),
+    Vector2(-97.0, -46.0), Vector2(-95.0, -71.0), Vector2(-90.0, -98.0), Vector2(-87.0, -128.0), Vector2(-91.0, -157.0), Vector2(-89.0, -188.0), Vector2(-29.0, -199.0),
     Vector2(-4.0, -205.0)
 ]
 const EAST_FARM_LANE = [
@@ -293,8 +303,55 @@ func house_pad_weight(site: Dictionary, x: float, z: float) -> float:
     return 1.0 - _smooth(1.2, 10.0, maxf(0.0, outside))
 
 
+# Height is evaluated on the existing physical 2 m terrain grid.
+func local_ridge_relief(x: float,z: float) -> float:
+    if absf(x)<112.0 or absf(x)>=180.0 or absf(z)>=210.0:
+        return 0.0
+    var relief := 0.0
+    for i in range(LOCAL_RIDGES.size()):
+        var ridge: Vector4 = LOCAL_RIDGES[i]
+        var u := (x-ridge.x)/ridge.z
+        var v := (z-ridge.y)/ridge.w
+        var r := u*u+v*v
+        if r<1.0:
+            relief += float(LOCAL_RIDGE_HEIGHTS[i])*(1.0-r)*(1.0-r)
+    return relief*_smooth(112.0,126.0,absf(x))*(1.0-_smooth(168.0,180.0,absf(x)))*(1.0-_smooth(196.0,210.0,absf(z)))
+
+func creek_x(z: float) -> float:
+    return -130.0+5.0*sin(z*0.032)+3.0*sin(z*0.061)
+
+func creek_water_y(z: float) -> float:
+    # Falls northward; shallow drainage rather than a flat decorative pond.
+    return -0.65+0.0045*z
+
+func creek_strength(z: float) -> float:
+    return 1.0-_smooth(188.0,208.0,absf(z))
+
+func creek_excludes_planting(at: Vector2,margin: float=0.0) -> bool:
+    return absf(at.y)<205.0 and absf(at.x-creek_x(at.y))<5.8+margin
+
+func creek_walk(at: Vector2,margin: float=0.0) -> bool:
+    if at.x>-90.0+margin or at.x<-160.0-margin or absf(at.y-CREEK_BRIDGE_Z)>20.0+margin:
+        return false
+    return distance_to_line(at,CREEK_TRAIL)<0.85+margin or distance_to_line(at,CREEK_OVERLOOK)<0.85+margin or creek_bridge(at,margin)
+
+func creek_bridge(at: Vector2,margin: float=0.0) -> bool:
+    return absf(at.y-CREEK_BRIDGE_Z)<0.83+margin and absf(at.x-creek_x(CREEK_BRIDGE_Z))<CREEK_BRIDGE_HALF_SPAN+margin
+
+func _creek_grade(x: float,z: float,ground: float) -> float:
+    if x>-110.0 or x<-150.0 or absf(z)>=208.0:
+        return ground
+    var d := absf(x-creek_x(z))
+    if d>=9.0:
+        return ground
+    # Broad submerged bed tolerates 2 m triangle interpolation; soft banks
+    # and a gradual outer blend keep the original landform walkable.
+    var bank := lerpf(creek_water_y(z)-0.75,creek_water_y(z)+0.58,_smooth(2.8,6.0,d))
+    return lerpf(ground,bank,(1.0-_smooth(6.0,9.0,d))*creek_strength(z))
+
 func height_at(x: float, z: float) -> float:
-    var base := _base(x,z)+_hillside_rise(x,z)+western_rise(x,z)
+    var base := _base(x,z)+_hillside_rise(x,z)+western_rise(x,z)+local_ridge_relief(x,z)
+    base = _creek_grade(x,z,base)
     # Preserve a graded crown and shoulders on the main road. The asphalt
     # uses this same physical height profile, not a raised fake collision.
     var road_x := main_road_x(z)
@@ -420,6 +477,8 @@ func distance_to_line(point: Vector2, route: Array) -> float:
 
 func is_thoroughfare(x: float, z: float, margin: float = 0.0) -> bool:
     var at := Vector2(x, z)
+    if creek_walk(at,margin):
+        return true
     if distance_to_line(at, MAIN_ROAD) < MAIN_WIDTH * 0.5 + 2.6 + margin:
         return true
     if distance_to_line(at, WEST_CART_TRACK) < TRACK_WIDTH * 0.5 + 2.0 + margin:

@@ -889,7 +889,7 @@ size = Vector3(14.65, 0.22, 10.65)
 
 [sub_resource type="BoxMesh" id="Mesh7"]
 material = SubResource("Mat_trim")
-size = Vector3(0.13, 0.31, 10.7)
+size = Vector3(0.13, 0.31, 10.4)
 
 [sub_resource type="BoxMesh" id="Mesh8"]
 material = SubResource("Mat_trim")
@@ -1756,19 +1756,19 @@ roughness = 0.87
 
 [sub_resource type="BoxMesh" id="PS2Mesh1"]
 material = SubResource("Mat_trim")
-size = Vector3(0.24, 0.28, 10.12)
+size = Vector3(0.24, 0.28, 9.82)
 
 [sub_resource type="BoxMesh" id="PS2Mesh2"]
 material = ExtResource("metal")
-size = Vector3(0.35, 0.055, 10.22)
+size = Vector3(0.35, 0.055, 9.70)
 
 [sub_resource type="BoxMesh" id="PS2Mesh3"]
 material = SubResource("Mat_trim")
-size = Vector3(13.9, 0.28, 0.22)
+size = Vector3(14.34, 0.28, 0.22)
 
 [sub_resource type="BoxMesh" id="PS2Mesh4"]
 material = ExtResource("metal")
-size = Vector3(14.3, 0.055, 0.34)
+size = Vector3(14.45, 0.055, 0.34)
 
 [sub_resource type="BoxMesh" id="PS2Mesh5"]
 material = ExtResource("metal")
@@ -3332,13 +3332,13 @@ mesh = SubResource("Mesh7")
 material_override = SubResource("PS10RoofZinc")
 
 [node name="EndFasciaN" type="MeshInstance3D" parent="BuildingShell"]
-position = Vector3(0, 3.08, -5.25)
+position = Vector3(0, 3.08, -5.275)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Mesh8")
 material_override = SubResource("PS10RoofZinc")
 
 [node name="EndFasciaS" type="MeshInstance3D" parent="BuildingShell"]
-position = Vector3(0, 3.08, 5.25)
+position = Vector3(0, 3.08, 5.275)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Mesh8")
 material_override = SubResource("PS10RoofZinc")

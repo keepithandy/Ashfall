@@ -12,6 +12,7 @@ func check(ok: bool,message: String) -> void:
 func _run() -> void:
     var building := BUILDING.instantiate()
     root.add_child(building)
+    _check_roof_surface_separation(building)
     check(building.get_node_or_null("Player")==null and building.get_node_or_null("WorldEnvironment")==null,"Placeable asset owns player or world")
     check(building.get_script()==null,"Building owns gameplay controller")
     check(building.get_node_or_null("Interiors/PublicLobby/ReceptionCounter") is StaticBody3D,"Reception missing")
@@ -229,3 +230,36 @@ func _run() -> void:
     preview.queue_free()
     await process_frame
     quit(0 if failures==0 else 1)
+
+# Roof surfaces are axis-aligned in the standalone station. Detect overlapping
+# same-facing box planes, not the intentional perpendicular/contact joints.
+func _check_roof_surface_separation(building: Node3D) -> void:
+    var paths: Array[String] = [
+        "BuildingShell/RoofDeck/Mesh",
+        "BuildingShell/SideFasciaW", "BuildingShell/SideFasciaE",
+        "BuildingShell/EndFasciaN", "BuildingShell/EndFasciaS"
+    ]
+    for suffix in ["0","2"]:
+        for part in ["SideParapet","EndParapet","SideCoping","EndCoping"]:
+            paths.append("EntranceDetails/PS2Exterior/"+part+suffix)
+    for i in range(7):
+        paths.append("EntranceDetails/PS2Exterior/RoofStandingSeam"+str(i))
+    var bounds: Array[AABB] = []
+    for path in paths:
+        var part := building.get_node_or_null(path) as MeshInstance3D
+        if part==null:
+            check(false,"Roof visual missing: "+path)
+            return
+        bounds.append(part.global_transform * part.get_aabb())
+    for i in range(bounds.size()):
+        for j in range(i+1,bounds.size()):
+            var a := bounds[i]
+            var b := bounds[j]
+            for axis in range(3):
+                var u := (axis+1)%3
+                var v := (axis+2)%3
+                var overlap_u := minf(a.end[u],b.end[u])-maxf(a.position[u],b.position[u])
+                var overlap_v := minf(a.end[v],b.end[v])-maxf(a.position[v],b.position[v])
+                if overlap_u>0.0001 and overlap_v>0.0001:
+                    var same_plane := absf(a.position[axis]-b.position[axis])<0.0001 or absf(a.end[axis]-b.end[axis])<0.0001
+                    check(not same_plane,"Coplanar roof surfaces: "+paths[i]+" / "+paths[j])

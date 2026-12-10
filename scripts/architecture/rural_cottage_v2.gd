@@ -160,6 +160,7 @@ func _door(parent: Node3D,label: String,at: Vector3,offset: Vector3,size: Vector
     hit.shape = shape
     leaf.add_child(hit)
     _mesh(leaf,"TimberPanel",Vector3.ZERO,size,WOOD,0.008)
+    _finish_door_leaf(leaf,size,label)
     # Hardware follows the actual moving leaf on both sides.
     if size.x>size.z:
         for face in [-1.0,1.0]:
@@ -270,6 +271,7 @@ func _rooms(root: Node3D) -> void:
     fixtures.cottage_bathtub(tub)
     fixtures.cottage_washroom(bathroom)
     _room_joinery(root)
+    _interior_window_finish(root)
 
 
 # Skirting follows the known V2 wall plan, never a doorway or furnishing
@@ -294,3 +296,53 @@ func _room_joinery(root: Node3D) -> void:
                     _mesh(group,"HallSkirting",Vector3(s*0.93+float(face)*0.084,0.065,(span.x+span.y)*0.5),Vector3(0.038,0.13,span.y-span.x),trim,0.003)
     GEOMETRY.merge_direct(group,"InteriorTrimSurfaces")
     group.set_meta("finish_revision","room_joinery_v2")
+
+
+# Raised panel joinery on both faces of each actual moving leaf. The
+# hinge, interaction body and collision dimensions remain untouched.
+func _finish_door_leaf(leaf: AnimatableBody3D,size: Vector3,label: String) -> void:
+    var detail := Node3D.new()
+    detail.name = "PanelJoinery"
+    leaf.add_child(detail)
+    var front_axis := Vector3.BACK if size.x>size.z else Vector3.RIGHT
+    var across := Vector3.RIGHT if size.x>size.z else Vector3.BACK
+    var width := maxf(size.x,size.z)
+    var thickness := minf(size.x,size.z)
+    var finish := JOINERY.duplicate() as StandardMaterial3D
+    finish.albedo_color = Color(0.53,0.44,0.34) if label in ["Front","Rear"] else Color(0.68,0.61,0.51)
+    var inset := finish.duplicate() as StandardMaterial3D
+    inset.albedo_color = finish.albedo_color.darkened(0.14)
+    for side in [-1.0,1.0]:
+        var face := front_axis*float(side)*(thickness*0.5+0.003)
+        for y in [-0.43,0.43]:
+            var dims := Vector3(width-0.17,0.68,0.005) if size.x>size.z else Vector3(0.005,0.68,width-0.17)
+            _mesh(detail,"RecessedPanel",face+Vector3.UP*float(y),dims,inset,0.002)
+        for x in [-width*0.5+0.043,width*0.5-0.043]:
+            var dims := Vector3(0.065,size.y-0.06,0.009) if size.x>size.z else Vector3(0.009,size.y-0.06,0.065)
+            _mesh(detail,"DoorStile",face+across*float(x),dims,finish,0.002)
+        for y in [-size.y*0.5+0.055,0.0,size.y*0.5-0.055]:
+            var dims := Vector3(width-0.11,0.085,0.009) if size.x>size.z else Vector3(0.009,0.085,width-0.11)
+            _mesh(detail,"DoorRail",face+Vector3.UP*float(y),dims,finish,0.002)
+    GEOMETRY.merge_direct(detail,"DoorJoinerySurfaces")
+    leaf.set_meta("door_finish_revision","panel_joinery_v3")
+
+# Fitted interior reveals and sill boards at the four existing openings.
+# These are separate visual pieces, not new wall layers or shadow casters.
+func _interior_window_finish(root: Node3D) -> void:
+    var trim := JOINERY.duplicate() as StandardMaterial3D
+    trim.albedo_color = Color(0.66,0.60,0.51)
+    var group := Node3D.new()
+    group.name = "InteriorWindowFinish"
+    root.add_child(group)
+    for side in [-1.0,1.0]:
+        var s := float(side)
+        for x in [-2.69,2.69]:
+            _mesh(group,"InnerSill",Vector3(x,0.987,s*4.82),Vector3(1.50,0.052,0.18),trim,0.005)
+            for edge in [-0.72,0.72]:
+                _mesh(group,"InnerJamb",Vector3(float(x)+float(edge),1.625,s*4.849),Vector3(0.063,1.35,0.043),trim,0.003)
+            _mesh(group,"InnerHead",Vector3(x,2.30,s*4.849),Vector3(1.50,0.070,0.043),trim,0.003)
+    GEOMETRY.merge_direct(group,"WindowRevealSurfaces")
+    for child in group.get_children():
+        if child is MeshInstance3D:
+            child.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    group.set_meta("window_count",4)

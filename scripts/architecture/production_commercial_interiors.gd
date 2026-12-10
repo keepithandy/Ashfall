@@ -94,19 +94,9 @@ func _shelves(building: Node3D,root: Node3D) -> void:
     var index := 0
     for item in building.get_children():
         var rack := item as Node3D
-        if rack==null or not str(rack.name).begins_with("StockShelf"):
+        if rack==null or not rack.has_meta("stock_shelf_width"):
             continue
-        var shelf: Node3D = null
-        for child in rack.get_children():
-            if str(child.name).begins_with("TimberShelf"):
-                shelf = child as Node3D
-                break
-        if shelf==null:
-            continue
-        var visual := shelf.get_child(shelf.get_child_count()-1) as MeshInstance3D
-        if visual==null or not visual.mesh is BoxMesh:
-            continue
-        var width := (visual.mesh as BoxMesh).size.x
+        var width := float(rack.get_meta("stock_shelf_width"))
         var group := _group(root,"ShelfFitting%02d"%index,rack.position)
         index += 1
         # Rear diagonal bracing and footplates stay within the rack volume.
@@ -121,20 +111,15 @@ func _shelves(building: Node3D,root: Node3D) -> void:
                 var x := -width*0.38+float(slot)*width*0.25
                 _box(group,"StockTag",Vector3(x,float(y),0.280),Vector3(0.105,0.025,0.004),paper,0.001)
         GEOMETRY.merge_direct(group,"ShelfDetailSurfaces")
+    root.set_meta("shelves_fitted",index)
 
 func _crates(building: Node3D,root: Node3D) -> void:
     var index := 0
     for item in building.get_children():
         var crate := item as Node3D
-        if crate==null or not str(crate.name).begins_with("SlattedProduceCrate"):
+        if crate==null or not crate.has_meta("produce_crate_dimensions"):
             continue
-        var base := crate.get_node_or_null("CrateBase")
-        if base==null:
-            continue
-        var mesh := base.get_child(base.get_child_count()-1) as MeshInstance3D
-        if mesh==null or not mesh.mesh is BoxMesh:
-            continue
-        var dims := (mesh.mesh as BoxMesh).size
+        var dims: Vector3 = crate.get_meta("produce_crate_dimensions")
         var group := _group(root,"CrateFitting%02d"%index,crate.position)
         index += 1
         # Fastener heads and maker's plate on the existing front slat.
@@ -142,6 +127,7 @@ func _crates(building: Node3D,root: Node3D) -> void:
             _box(group,"Fastener",Vector3(x,0.043,dims.z*0.5-0.001),Vector3(0.009,0.009,0.004),steel,0.001)
         _box(group,"InventoryPlate",Vector3(0,0.043,dims.z*0.5+0.001),Vector3(minf(0.13,dims.x*0.35),0.038,0.004),paper,0.001)
         GEOMETRY.merge_direct(group,"CrateDetailSurfaces")
+    root.set_meta("crates_fitted",index)
 
 func _store(root: Node3D,half: Vector2) -> void:
     var counter := _group(root,"ShopCounterFinish",Vector3(-3.58,0,0.52))

@@ -169,18 +169,21 @@ func _run() -> void:
         check(not bool(level.get("interaction_requested")) and level.get("focused_body")==null,"Modal retained queued interaction")
         check(str(level.get("active_station"))==note_id,"Readable note panel failed: "+note_id)
         level.call("_close_station")
-    # The arrival checklist has a clear line from the authored spawn.
+    # The arrival checklist is retained but hidden and cannot capture a ray.
     player.set("controls_locked",true)
     player.global_position = Vector3(0,0.05,11.5)
     player.velocity = Vector3.ZERO
     await physics_frame
     camera.look_at(Vector3(-0.85,1.5,12.55),Vector3.UP)
     level.call("_refresh_focus")
-    check(str(level.get("focus"))=="note_arrival","Arrival note focus missing")
-    var note_body := level.get("focused_body") as Node3D
-    level.set("requested_body",note_body)
+    var note_body := level.get_node("Infrastructure/Vestibule/ArrivalChecklist") as StaticBody3D
+    check(not note_body.visible and note_body.collision_layer==0,"Arrival note still visible or targetable")
+    check(str(level.get("focus"))!="note_arrival","Hidden arrival note captured focus")
+    var switch_body := level.get_node("Infrastructure/Utility/UtilitySwitch0") as Node3D
+    level.set("requested_body",switch_body)
+    level.set("focused_body",switch_body)
     check(bool(level.call("_same_requested_target")),"Valid queued target rejected")
-    level.set("focused_body",level.get_node("Infrastructure/Utility/UtilitySwitch0"))
+    level.set("requested_body",note_body)
     check(not bool(level.call("_same_requested_target")),"Different physical switch accepted")
     # Looking away before the queued action is resolved must not open the old note.
     camera.look_at(camera.global_position+Vector3.UP+Vector3(0,0,0.1),Vector3.UP)

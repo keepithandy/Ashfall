@@ -4749,6 +4749,7 @@ mesh = ExtResource("PS11_reception_fascia")
 material_override = SubResource("PS8Steel")
 
 [node name="ReceptionSign" type="Label3D" parent="Interiors/PublicLobby"]
+visible = false
 position = Vector3(3.75, 1.48, 1.77)
 rotation = Vector3(0, 0, 0)
 text = "ЧЕРГОВА ЧАСТИНА"
@@ -4763,16 +4764,19 @@ rotation = Vector3(0, 0, 0)
 mesh = SubResource("Mesh119")
 
 [node name="Notice0" type="MeshInstance3D" parent="Interiors/PublicLobby"]
+visible = false
 position = Vector3(3.15, 1.66, 1.772)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Mesh120")
 
 [node name="Notice1" type="MeshInstance3D" parent="Interiors/PublicLobby"]
+visible = false
 position = Vector3(3.7, 1.66, 1.772)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Mesh120")
 
 [node name="Notice2" type="MeshInstance3D" parent="Interiors/PublicLobby"]
+visible = false
 position = Vector3(4.25, 1.66, 1.772)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Mesh120")
@@ -4940,6 +4944,7 @@ mesh = SubResource("Mesh126")
 shape = SubResource("Shape127")
 
 [node name="PublicNotice" type="MeshInstance3D" parent="Interiors/PublicLobby"]
+visible = false
 position = Vector3(-4.7, 1.6, 1.74)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Mesh128")
@@ -4965,6 +4970,7 @@ rotation = Vector3(0, 0, 0)
 mesh = SubResource("Mesh129")
 
 [node name="PublicNoticeTitle" type="Label3D" parent="Interiors/PublicLobby"]
+visible = false
 position = Vector3(-4.7, 2.11, 1.79)
 rotation = Vector3(0, 0, 0)
 text = "ОГОЛОШЕННЯ"
@@ -5532,6 +5538,7 @@ collision_layer = 1
 collision_mask = 0
 
 [node name="RecordsRoomSign" type="Label3D" parent="Interiors/Partitions"]
+visible = false
 position = Vector3(-1.13, 2.46, 0.05)
 rotation = Vector3(0, 1.5708, 0)
 text = "АРХІВ"
@@ -5541,6 +5548,7 @@ outline_size = 0
 modulate = Color(0.83, 0.83, 0.74, 1)
 
 [node name="DispatchRoomSign" type="Label3D" parent="Interiors/Partitions"]
+visible = false
 position = Vector3(1.13, 2.46, 0.05)
 rotation = Vector3(0, -1.5708, 0)
 text = "ЧЕРГОВА"
@@ -5550,6 +5558,7 @@ outline_size = 0
 modulate = Color(0.83, 0.83, 0.74, 1)
 
 [node name="StaffRoomSign" type="Label3D" parent="Interiors/Partitions"]
+visible = false
 position = Vector3(-1.13, 2.46, -3.15)
 rotation = Vector3(0, 1.5708, 0)
 text = "КІМНАТА ВІДПОЧИНКУ"
@@ -5559,6 +5568,7 @@ outline_size = 0
 modulate = Color(0.83, 0.83, 0.74, 1)
 
 [node name="WashRoomSign" type="Label3D" parent="Interiors/Partitions"]
+visible = false
 position = Vector3(1.13, 2.46, -3.15)
 rotation = Vector3(0, -1.5708, 0)
 text = "САНВУЗОЛ"
@@ -7400,21 +7410,25 @@ rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh64")
 
 [node name="StaffNotice" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/PS2Furnishings"]
+visible = false
 position = Vector3(-4.4, 1.88, -1.622)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh68")
 
 [node name="ShiftPaper0" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/PS2Furnishings"]
+visible = false
 position = Vector3(-4.65, 1.88, -1.646)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh69")
 
 [node name="ShiftPaper1" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/PS2Furnishings"]
+visible = false
 position = Vector3(-4.18, 1.88, -1.646)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh69")
 
 [node name="ShiftTitle" type="Label3D" parent="Interiors/StaffBreakRoom/PS2Furnishings"]
+visible = false
 position = Vector3(-4.4, 2.12, -1.65)
 rotation = Vector3(0, 3.14159, 0)
 text = "ГРАФІК ЧЕРГУВАНЬ"
@@ -8730,10 +8744,12 @@ position = Vector3(-2.8, 1.85, 1.735)
 mesh = SubResource("PS4Mesh38")
 
 [node name="ShiftSheet" type="MeshInstance3D" parent="Interiors/PS4Operations/StationNotices"]
+visible = false
 position = Vector3(-2.8, 1.85, 1.753)
 mesh = SubResource("PS4Mesh39")
 
 [node name="ShiftHeading" type="Label3D" parent="Interiors/PS4Operations/StationNotices"]
+visible = false
 position = Vector3(-2.8, 2.02, 1.762)
 rotation = Vector3(0, 0, 0)
 text = "ОСТАННЯ ЗМІНА"
@@ -8743,6 +8759,7 @@ outline_size = 2
 modulate = Color(0.81, 0.81, 0.72, 1)
 
 [node name="ShiftMessage" type="Label3D" parent="Interiors/PS4Operations/StationNotices"]
+visible = false
 position = Vector3(-2.8, 1.84, 1.762)
 rotation = Vector3(0, 0, 0)
 text = "ЗМІНА НЕ ПРИБУЛА"
@@ -8752,10 +8769,12 @@ outline_size = 2
 modulate = Color(0.81, 0.81, 0.72, 1)
 
 [node name="EvidenceNotice" type="MeshInstance3D" parent="Interiors/PS4Operations/StationNotices"]
+visible = false
 position = Vector3(-2.8, 1.8, -1.475)
 mesh = SubResource("PS4Mesh40")
 
 [node name="EvidenceWords" type="Label3D" parent="Interiors/PS4Operations/StationNotices"]
+visible = false
 position = Vector3(-2.8, 1.8, -1.46)
 rotation = Vector3(0, 0, 0)
 text = "СЛУЖБОВІ МАТЕРІАЛИ"
@@ -8782,6 +8801,7 @@ mesh = SubResource("PS4Stock2")
 cast_shadow = 0
 
 [node name="Count" type="Label3D" parent="Interiors/RecordsEvidence/RecoveryStockDisplay/food_tin"]
+visible = false
 position = Vector3(0,0.06,0.231)
 text = "FOOD  x0"
 font_size = 32
@@ -8880,6 +8900,7 @@ mesh = SubResource("PS4Stock7")
 cast_shadow = 0
 
 [node name="Count" type="Label3D" parent="Interiors/RecordsEvidence/RecoveryStockDisplay/water"]
+visible = false
 position = Vector3(0,0.06,0.231)
 text = "WATER  x0"
 font_size = 32
@@ -8978,6 +8999,7 @@ mesh = SubResource("PS4Stock7")
 cast_shadow = 0
 
 [node name="Count" type="Label3D" parent="Interiors/RecordsEvidence/RecoveryStockDisplay/bandage"]
+visible = false
 position = Vector3(0,0.06,0.231)
 text = "DRESSINGS  x0"
 font_size = 32
@@ -9257,12 +9279,14 @@ mesh = SubResource("PS7Detail9")
 cast_shadow = 0
 
 [node name="OriginalTaskNote" type="MeshInstance3D" parent="PS7Abandonment/Lobby"]
+visible = false
 position = Vector3(4.91, 1.63, 1.779)
 rotation = Vector3(0, 0, -0.035)
 mesh = SubResource("PS7Detail13")
 cast_shadow = 0
 
 [node name="OriginalTaskHeading" type="Label3D" parent="PS7Abandonment/Lobby"]
+visible = false
 position = Vector3(4.91, 1.7, 1.79)
 rotation = Vector3(0, 0, 0)
 text = "SERVICE RECORDS"
@@ -9272,6 +9296,7 @@ outline_size = 1
 modulate = Color(0.16, 0.18, 0.15, 1)
 
 [node name="OriginalTaskDirection" type="Label3D" parent="PS7Abandonment/Lobby"]
+visible = false
 position = Vector3(4.91, 1.6, 1.79)
 rotation = Vector3(0, 0, 0)
 text = "Briefing & return:\nSouth Road field board"
@@ -9335,12 +9360,14 @@ mesh = SubResource("PS7Detail17")
 cast_shadow = 0
 
 [node name="WaitingAreaNotice" type="MeshInstance3D" parent="PS7Abandonment/Lobby"]
+visible = false
 position = Vector3(-4.65, 1.94, 1.777)
 rotation = Vector3(0, 0, 0.04)
 mesh = SubResource("PS7Detail18")
 cast_shadow = 0
 
 [node name="WaitingAreaText" type="Label3D" parent="PS7Abandonment/Lobby"]
+visible = false
 position = Vector3(-4.65, 1.94, 1.789)
 rotation = Vector3(0, 0, 0)
 text = "ПРИЙОМ\nПРИЗУПИНЕНО"
@@ -9512,12 +9539,14 @@ mesh = SubResource("PS7Detail21")
 cast_shadow = 0
 
 [node name="DispatchNoticeCard" type="MeshInstance3D" parent="PS7Abandonment/Dispatch"]
+visible = false
 position = Vector3(5.52, 1.67, 1.49)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS7Detail22")
 cast_shadow = 0
 
 [node name="DispatchNote" type="Label3D" parent="PS7Abandonment/Dispatch"]
+visible = false
 position = Vector3(5.52, 1.67, 1.48)
 rotation = Vector3(0, 3.141593, 0)
 text = "ЗВ’ЯЗОК ВІДСУТНІЙ"
@@ -9527,12 +9556,14 @@ outline_size = 1
 modulate = Color(0.17, 0.19, 0.16, 1)
 
 [node name="DutyLedgerCard" type="MeshInstance3D" parent="PS7Abandonment/Staff"]
+visible = false
 position = Vector3(-4.4, 1.92, -1.655)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS7Detail23")
 cast_shadow = 0
 
 [node name="DutyLedgerNote" type="Label3D" parent="PS7Abandonment/Staff"]
+visible = false
 position = Vector3(-4.4, 1.92, -1.666)
 rotation = Vector3(0, 3.141593, 0)
 text = "ЗМІНА НЕ ПРИБУЛА"
@@ -9560,12 +9591,14 @@ mesh = SubResource("PS7Detail26")
 cast_shadow = 0
 
 [node name="CleaningCard" type="MeshInstance3D" parent="PS7Abandonment/Washroom"]
+visible = false
 position = Vector3(4.26, 1.91, -4.736)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS7Detail27")
 cast_shadow = 0
 
 [node name="CleaningCardTitle" type="Label3D" parent="PS7Abandonment/Washroom"]
+visible = false
 position = Vector3(4.26, 2.02, -4.725)
 rotation = Vector3(0, 0, 0)
 text = "ПРИБИРАННЯ"
@@ -10151,6 +10184,7 @@ mesh = SubResource("PS8Detail12")
 cast_shadow = 0
 
 [node name="CalendarHeader" type="Label3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
+visible = false
 position = Vector3(-2.25, 2.055, 1.786)
 rotation = Vector3(0, 0, 0)
 text = "ЛИСТОПАД"
@@ -10535,12 +10569,14 @@ mesh = SubResource("PS9Detail2")
 cast_shadow = 0
 
 [node name="InterruptedNotice" type="MeshInstance3D" parent="PS9QuietHorror/Dispatch"]
+visible = false
 position = Vector3(5.9, 1.98, 1.488)
 rotation = Vector3(0, 0, 0.022)
 mesh = SubResource("PS9Detail3")
 cast_shadow = 0
 
 [node name="InterruptedNoticeText" type="Label3D" parent="PS9QuietHorror/Dispatch"]
+visible = false
 position = Vector3(5.9, 1.98, 1.477)
 rotation = Vector3(0, 3.141593, 0)
 text = "ЧЕРГОВИЙ НЕ ВІДПОВІДАЄ\n23:40"
@@ -10550,12 +10586,14 @@ outline_size = 0
 modulate = Color(0.22, 0.19, 0.16, 1)
 
 [node name="NoticePin0" type="MeshInstance3D" parent="PS9QuietHorror/Dispatch"]
+visible = false
 position = Vector3(5.78, 2.068, 1.478)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS9Detail4")
 cast_shadow = 0
 
 [node name="NoticePin1" type="MeshInstance3D" parent="PS9QuietHorror/Dispatch"]
+visible = false
 position = Vector3(6.02, 2.068, 1.478)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS9Detail4")

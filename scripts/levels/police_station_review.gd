@@ -88,7 +88,7 @@ func _physics_process(delta: float) -> void:
         else:
             prompt.text = "[E] Inspect "+str(FACILITY.TITLES.get(str(focus.get_meta("expedition_target")),"Facility")) if focus.has_meta("police_service") else str(focus.call("fixture_prompt"))
     else:
-        prompt.text = "PS V11.3  |  "+FACILITY.tier_name(preview_tier)+" (DEMO)  |  E Interact / N Day-Night / P Progression"
+        prompt.text = ""
 
 func _door_at_ray() -> Node3D:
     if not is_instance_valid(camera) or not is_instance_valid(player):

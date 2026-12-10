@@ -467,11 +467,13 @@ func _living_and_bedroom_details(root: Node3D) -> void:
     writing.rotation.x = -PI*0.5
     writing.position.y = 0.005
     warning.add_child(writing)
+    # Temporary asset review: hide the note and disable its dedicated ray target.
+    warning.hide()
     # Paper-sized physical ray target, not a new inventory object.
     var clue := StaticBody3D.new()
     clue.name = "RadioWarningTarget"
     clue.position = warning.position
-    clue.collision_layer = 1
+    clue.collision_layer = 0
     clue.collision_mask = 0
     clue.set_meta("expedition_target","clue_south_radio")
     living.add_child(clue)

@@ -772,8 +772,18 @@ func _inspect_expedition(level: Node3D,player: CharacterBody3D) -> void:
             require(str(controller.get("inventory_query")).is_empty() and (controller.get("source_selection") as Dictionary)=={"food_tin":2},"Filter reset changed pending transfer")
             controller.call("_set_inventory_sort",2)
             require((controller.get("inventory_sort_control") as OptionButton).selected==2,"Sort selector not synchronized")
-            controller.call("_transfer_selected")
+            var transfer_key := InputEventKey.new()
+            transfer_key.physical_keycode = KEY_ENTER
+            transfer_key.pressed = true
+            transfer_key.ctrl_pressed = true
+            (controller.get("inventory_search") as LineEdit).release_focus()
+            require(bool(controller.call("_inventory_shortcut",transfer_key)),"Transfer shortcut not handled")
             require((controller.get("source_selection") as Dictionary).is_empty(),"Successful transfer retained stale selection")
+            var after_transfer: Dictionary = ledger.pack.duplicate(true)
+            transfer_key.echo = true
+            require(not bool(controller.call("_inventory_shortcut",transfer_key)) and ledger.pack==after_transfer,"Repeated shortcut transferred stock")
+            transfer_key.echo = false
+            require(bool(controller.call("_inventory_shortcut",transfer_key)) and ledger.pack==after_transfer,"Empty transfer shortcut mutated pack")
             require(int(ledger.pack.get("food_tin",0))==3 and not ledger.remaining[id].has("food_tin"),"Selected counter transfer failed")
             require(not (cans[0] as Node3D).visible and not (cans[1] as Node3D).visible,"Bulk pickup left modeled stock visible")
             controller.call("_show_pack")
@@ -903,8 +913,14 @@ func _inspect_expedition(level: Node3D,player: CharacterBody3D) -> void:
             require(int(ledger.pack.get("food_tin",0))==1 and not progress_store.data["stash"].has("food_tin"),"Selected loadout not transferred exactly once")
             field_condition.advance(100.0,false)
             controller.call("_open","pack")
-            controller.call("_use","food_tin")
+            var food_key := InputEventKey.new()
+            food_key.physical_keycode = KEY_1
+            food_key.pressed = true
+            food_key.ctrl_pressed = true
+            (controller.get("inventory_search") as LineEdit).release_focus()
+            require(bool(controller.call("_inventory_shortcut",food_key)),"Ready-use shortcut not handled")
             require(not ledger.pack.has("food_tin") and is_equal_approx(field_condition.energy,100.0),"Pack consumable use failed")
+            require(bool(controller.call("_inventory_shortcut",food_key)) and not ledger.pack.has("food_tin"),"Empty ready-use slot changed inventory")
             controller.call("_close")
             controller.call("_open","abandon_confirm")
             require(ledger.phase==EXPEDITION_STATE.Phase.ACTIVE and bool(progress_store.data["active"]),"Opening confirmation forfeited run prematurely")

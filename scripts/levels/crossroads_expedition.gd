@@ -28,6 +28,7 @@ var inventory_toolbar: HFlowContainer
 var inventory_sort_control: OptionButton
 var inventory_results: Label
 var inventory_reset: Button
+var inventory_shortcuts: Label
 var inventory_context := ""
 var inventory_query := ""
 var inventory_search: LineEdit
@@ -323,6 +324,11 @@ func _build_interface() -> void:
     inventory_results.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     column.add_child(inventory_results)
     inventory_results.hide()
+    inventory_shortcuts = _label("",12,Color(0.70,0.77,0.67))
+    inventory_shortcuts.name = "InventoryShortcuts"
+    inventory_shortcuts.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    column.add_child(inventory_shortcuts)
+    inventory_shortcuts.hide()
     var rule := HSeparator.new()
     column.add_child(rule)
     inventory_columns = BoxContainer.new()
@@ -501,6 +507,11 @@ func _input(event: InputEvent) -> void:
         # controls remain locked by the modal. Escape still exits it.
         if get_viewport().gui_get_focus_owner() is LineEdit and key!=KEY_ESCAPE:
             return
+        if event.ctrl_pressed and _inventory_shortcut(event):
+            get_viewport().set_input_as_handled()
+            return
+        if event.ctrl_pressed or event.alt_pressed or event.meta_pressed:
+            return
         if key==KEY_ESCAPE or key==KEY_TAB or key==KEY_E:
             _close()
         # Suppress movement commands and arrival reset while a modal is open.
@@ -527,6 +538,45 @@ func _input(event: InputEvent) -> void:
         requested_police_body = focus_body if requested_police_fixture else null
         requested = true
         get_viewport().set_input_as_handled()
+
+# Modal-only shortcuts use the same validated action paths as the buttons.
+# No shortcut can open remote storage, trade, discard, or deploy.
+func _inventory_shortcut(event: InputEventKey) -> bool:
+    if not ready_for_play or not event.pressed or event.echo or not event.ctrl_pressed or event.alt_pressed or event.shift_pressed or event.meta_pressed:
+        return false
+    if not open_view in ["source","pack","stash","market","history"]:
+        return false
+    if get_viewport().gui_get_focus_owner() is LineEdit:
+        return false
+    var key: int = event.physical_keycode if event.physical_keycode!=0 else event.keycode
+    match key:
+        KEY_F:
+            inventory_search.grab_focus()
+            inventory_search.select_all()
+            return true
+        KEY_R:
+            _reset_inventory_filters()
+            return true
+        KEY_T:
+            _cycle_inventory_sort()
+            return true
+        KEY_ENTER, KEY_KP_ENTER:
+            if open_view=="source":
+                var preview: Dictionary = ledger.bulk_preview(opened_source,source_selection)
+                if bool(preview["valid"]):
+                    _transfer_selected()
+                else:
+                    _notify("Select a valid quantity before transferring.")
+                return true
+        KEY_1, KEY_2, KEY_3:
+            if open_view=="pack" and ledger.phase==STATE.Phase.ACTIVE:
+                var id: String = STATE.READY_USE_IDS[key-KEY_1]
+                if int(ledger.pack.get(id,0))>0 and condition.can_use(id):
+                    _use(id)
+                else:
+                    _notify("No usable "+str(STATE.ITEMS[id]["name"])+" available or not needed.")
+                return true
+    return false
 
 func _physics_process(delta: float) -> void:
     if not ready_for_play:
@@ -1310,6 +1360,13 @@ func _render_panel() -> void:
     inventory_search.visible = inventory_open
     filter_control.visible = inventory_open
     inventory_results.visible = inventory_open
+    inventory_shortcuts.visible = inventory_open
+    if inventory_open:
+        inventory_shortcuts.text = "Ctrl+F Search  /  Ctrl+R Reset filters  /  Ctrl+T Sort"
+        if open_view=="source":
+            inventory_shortcuts.text += "  /  Ctrl+Enter Transfer selected"
+        elif open_view=="pack" and ledger.phase==STATE.Phase.ACTIVE:
+            inventory_shortcuts.text += "  /  Ctrl+1 Food  /  Ctrl+2 Water  /  Ctrl+3 Dressing"
     filter_control.select(STATE.INVENTORY_FILTERS.find(inventory_filter))
     inventory_sort_control.select(inventory_sort)
     inventory_reset.disabled = inventory_filter=="all" and inventory_query.is_empty()

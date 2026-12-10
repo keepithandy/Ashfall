@@ -816,6 +816,8 @@ func _inspect_expedition(level: Node3D,player: CharacterBody3D) -> void:
             controller.call("_select_preset","light")
             require((controller.get("selected_loadout") as Dictionary)=={"food_tin":1},"Owned-only light kit selection failed")
             require(int(progress_store.data["stash"].get("food_tin",0))==1,"Preset withdrew stash before deployment")
+            controller.call("_select_loadout","food_tin",2)
+            require((controller.get("selected_loadout") as Dictionary)=={"food_tin":1},"Invalid batch loadout edited selection")
             var previous_sort: int = int(controller.get("inventory_sort"))
             controller.call("_cycle_inventory_sort")
             require(int(controller.get("inventory_sort"))!=(previous_sort),"Inventory sort did not cycle")

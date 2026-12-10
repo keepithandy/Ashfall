@@ -741,9 +741,15 @@ func _render_panel() -> void:
         for id in STATE.ordered_items(stash,inventory_sort):
             var item: Dictionary = STATE.ITEMS[id]
             var selected := int(selected_loadout.get(id,0))
-            _row(str(item["name"])+"   "+str(selected)+" / "+str(stash[id])+"   "+_kg(int(item["grams"])),"Add",_select_loadout.bind(str(id),1),selected<int(stash[id]) and profile.mass(selected_loadout)+int(item["grams"])<=7100)
+            var available_mass := STATE.CAPACITY_G-int(STATE.ITEMS[STATE.OBJECTIVE]["grams"])-profile.mass(selected_loadout)
+            var fitting := mini(int(stash[id])-selected,floori(float(maxi(0,available_mass))/float(item["grams"])))
+            _row(str(item["name"])+"   "+str(selected)+" / "+str(stash[id])+"   "+_kg(int(item["grams"])),"Add 1",_select_loadout.bind(id,1),profile.usable and fitting>=1)
+            if fitting>1:
+                _row("Add %d fitting units / %s" % [fitting,_kg(fitting*int(item["grams"]))],"Add %d" % fitting,_select_loadout.bind(id,fitting),profile.usable)
             if selected>0:
-                _row("Selected: "+str(item["name"]),"Remove",_select_loadout.bind(str(id),-1))
+                _row("Selected: "+str(item["name"]),"Remove 1",_select_loadout.bind(id,-1))
+                if selected>1:
+                    _row("Return all %d selected units to unselected stock" % selected,"Remove all",_select_loadout.bind(id,-selected))
         _row("Loadout: "+_kg(profile.mass(selected_loadout))+" / 7.10 kg","Clear",_clear_loadout,not selected_loadout.is_empty())
         _row("Return to safehouse","Back",_show_safehouse)
     elif open_view=="history":
@@ -865,18 +871,14 @@ func _show_briefing() -> void:
     _render_panel()
 
 func _select_loadout(id: String,delta: int) -> void:
-    if open_view!="stash" or not STATE.ITEMS.has(id) or id==STATE.OBJECTIVE:
+    if open_view!="stash" or not profile.usable or bool(profile.data["active"]):
         return
-    var stash: Dictionary = profile.data["stash"]
-    var count := int(selected_loadout.get(id,0))+delta
-    if count<0 or count>int(stash.get(id,0)):
-        return
-    if delta>0 and profile.mass(selected_loadout)+int(STATE.ITEMS[id]["grams"])>7100:
-        return
-    if count==0:
-        selected_loadout.erase(id)
+    var candidate: Variant = STATE.edit_loadout(profile.data["stash"],selected_loadout,id,delta)
+    if not candidate is Dictionary:
+        ledger.last_message = "Loadout change exceeds stored quantity or mission capacity."
     else:
-        selected_loadout[id] = count
+        selected_loadout = candidate
+        ledger.last_message = "Loadout updated. Stored supplies are not yet withdrawn."
     _render_panel()
 
 func _cycle_inventory_sort() -> void:

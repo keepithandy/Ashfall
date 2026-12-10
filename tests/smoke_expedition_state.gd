@@ -272,3 +272,14 @@ func _test_inventory_organization() -> void:
     check(STATE.preset_loadout({"camera":4},"light").is_empty(),"Kit generated unowned supplies")
     check(STATE.preset_loadout(stash,"unknown").is_empty(),"Unknown kit accepted")
     check(stash==saved,"Kit preview changed stash")
+    var bulk_stash := {"water":20,"food_tin":10}
+    var selection := {"water":7}
+    var bulk_before := bulk_stash.duplicate(true)
+    var selection_before := selection.duplicate(true)
+    check(STATE.edit_loadout(bulk_stash,selection,"water",2)==null,"Bulk edit exceeded reserved mass")
+    check(STATE.edit_loadout(bulk_stash,selection,"water",14)==null,"Bulk edit exceeded stored quantity")
+    check(STATE.edit_loadout(bulk_stash,selection,"water",-8)==null,"Bulk edit removed unavailable units")
+    check(STATE.edit_loadout(bulk_stash,selection,STATE.OBJECTIVE,1)==null,"Bulk edit selected required records")
+    check(STATE.edit_loadout(bulk_stash,selection,"water",1)=={"water":8},"Valid bulk edit rejected")
+    check(STATE.edit_loadout(bulk_stash,selection,"water",-7)=={},"Remove all failed")
+    check(selection==selection_before and bulk_stash==bulk_before,"Selection edit changed its inputs")

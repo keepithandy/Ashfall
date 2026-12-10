@@ -213,6 +213,28 @@ static func ordered_items(items: Dictionary,mode: int=0) -> Array[String]:
     )
     return ids
 
+# Exact selection edits are pure; the persistent profile is not touched.
+# Return a distinct candidate dictionary on success, null on rejection.
+static func edit_loadout(stash: Dictionary,selected: Dictionary,id: String,delta: int) -> Variant:
+    if not ITEMS.has(id) or id==OBJECTIVE or delta==0:
+        return null
+    var count := int(selected.get(id,0))+delta
+    if count<0 or count>int(stash.get(id,0)):
+        return null
+    var candidate := selected.duplicate(true)
+    if count==0:
+        candidate.erase(id)
+    else:
+        candidate[id] = count
+    var grams := 0
+    for item_id in candidate:
+        if not ITEMS.has(item_id) or item_id==OBJECTIVE or not candidate[item_id] is int or int(candidate[item_id])<=0 or int(candidate[item_id])>int(stash.get(item_id,0)):
+            return null
+        grams += int(ITEMS[item_id]["grams"])*int(candidate[item_id])
+    if grams>CAPACITY_G-int(ITEMS[OBJECTIVE]["grams"]):
+        return null
+    return candidate
+
 # Build a fresh selection from actual stored consumables. No save changes,
 # purchases or generated supplies. A partial kit is legitimate and visible.
 static func preset_loadout(stash: Dictionary,preset: String) -> Dictionary:

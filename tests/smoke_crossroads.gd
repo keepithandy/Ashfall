@@ -778,6 +778,16 @@ func _inspect_expedition(level: Node3D,player: CharacterBody3D) -> void:
             require(not (cans[0] as Node3D).visible and not (cans[1] as Node3D).visible,"Bulk pickup left modeled stock visible")
             controller.call("_show_pack")
             require(not transfer_strip.visible,"Transfer strip leaked into pack")
+            require((controller.get("companion_scroll") as ScrollContainer).visible,"Equipment pane not visible")
+            var ready_slots := 0
+            var fitted_slots := 0
+            for child in (controller.get("companion_rows") as VBoxContainer).get_children():
+                if child.has_meta("ready_use_id"):
+                    ready_slots += 1
+                if child.has_meta("equipment_slot"):
+                    fitted_slots += 1
+            require(ready_slots==3 and fitted_slots==4,"Equipment or ready-use slot layout incorrect")
+            require(ledger.pack.get("food_tin",0)==3,"Equipment presentation changed carried stock")
             require(str(controller.get("inspected_item")).is_empty() and str(controller.get("inventory_filter"))=="all","Source presentation state leaked into pack")
             var before_bulk: Dictionary = ledger.pack.duplicate(true)
             controller.call("_take_fitting")

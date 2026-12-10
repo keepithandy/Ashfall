@@ -1027,6 +1027,61 @@ func _selection_row(id: String,count: int) -> void:
     all.pressed.connect(func() -> void: quantity.value = count)
     line.add_child(all)
 
+# Equipment is already installed automatically by the recovery ledger.
+# Do not treat recovered clothing/backpacks as equipped or add their mass twice.
+func _equipment_slot(parent: VBoxContainer,title_text: String,detail_text: String,installed: bool) -> void:
+    var card := PanelContainer.new()
+    card.set_meta("equipment_slot",title_text)
+    card.add_theme_stylebox_override("panel",_compact_style(Color(0.10,0.14,0.11),Color(0.39,0.49,0.36) if installed else Color(0.28,0.31,0.27)))
+    parent.add_child(card)
+    var content := VBoxContainer.new()
+    card.add_child(content)
+    var title := _label(title_text+" / "+("FITTED" if installed else "LOCKED"),14,Color(0.79,0.86,0.72) if installed else Color(0.66,0.69,0.63))
+    title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    content.add_child(title)
+    var detail := _label(detail_text,12)
+    detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    content.add_child(detail)
+
+func _render_equipment(parent: VBoxContainer,preparing: bool) -> void:
+    parent.add_child(_label("FIELD EQUIPMENT",17,Color(0.75,0.83,0.68)))
+    var upgrades: Dictionary = profile.data.get("upgrades",{})
+    _equipment_slot(parent,"Standard backpack","8.00 kg total; mission reserve shares this capacity.",true)
+    _equipment_slot(parent,"Flashlight","Existing field light / F",true)
+    _equipment_slot(parent,"Field harness","15% lower sprint stamina cost when unlocked.",bool(upgrades.get("field_harness",false)))
+    _equipment_slot(parent,"Ration kit","10% slower energy and hydration drain when unlocked.",bool(upgrades.get("ration_kit",false)))
+    var notice := _label("Permanent equipment is automatically fitted. Recovered clothing and spare packs remain salvage.",12)
+    notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    parent.add_child(notice)
+    if preparing:
+        return
+    parent.add_child(_label("READY-USE SLOTS",17,Color(0.75,0.83,0.68)))
+    for id in STATE.READY_USE_IDS:
+        var item: Dictionary = STATE.ITEMS[id]
+        var count := int(ledger.pack.get(id,0))
+        var card := PanelContainer.new()
+        card.set_meta("ready_use_id",id)
+        card.add_theme_stylebox_override("panel",_compact_style(Color(0.10,0.135,0.115),Color(0.36,0.45,0.34)))
+        parent.add_child(card)
+        var row := HBoxContainer.new()
+        card.add_child(row)
+        row.add_child(_inventory_icon(id))
+        var label := _label("%s ×%d" % [item["name"],count],13)
+        label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+        row.add_child(label)
+        var use := Button.new()
+        use.text = "Use"
+        use.disabled = ledger.phase!=STATE.Phase.ACTIVE or count<=0 or not condition.can_use(id)
+        use.pressed.connect(_use.bind(id))
+        row.add_child(use)
+
+func _pack_section_header(parent: VBoxContainer,section: String) -> void:
+    var title := _label(section.to_upper(),14,Color(0.75,0.83,0.68))
+    title.set_meta("pack_section",section)
+    title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    parent.add_child(title)
+
 func _render_companion() -> void:
     var title := _label("FIELD PACK",17,Color(0.75,0.83,0.68))
     companion_rows.add_child(title)
@@ -1035,7 +1090,12 @@ func _render_companion() -> void:
     companion_rows.add_child(capacity)
     if ledger.pack.is_empty():
         companion_rows.add_child(_label("No items carried",14))
-    for id in STATE.ordered_items(ledger.pack,inventory_sort):
+    var last_section := ""
+    for id in STATE.organized_pack(ledger.pack,inventory_sort):
+        var section := STATE.pack_section(id)
+        if section!=last_section:
+            _pack_section_header(companion_rows,section)
+            last_section = section
         var item: Dictionary = STATE.ITEMS[id]
         var label := _label("%s ×%d / %s%s" % [item["name"],int(ledger.pack[id]),_kg(int(item["grams"])*int(ledger.pack[id]))," [PROTECTED]" if protected_items.has(id) or id==STATE.OBJECTIVE else ""],14,_rarity_tint(id))
         label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1090,7 +1150,12 @@ func _render_staged_loadout() -> void:
     companion_rows.add_child(note)
     if selected_loadout.is_empty():
         companion_rows.add_child(_label("No supplies staged.",14))
-    for id in STATE.ordered_items(selected_loadout,inventory_sort):
+    var last_section := ""
+    for id in STATE.organized_pack(selected_loadout,inventory_sort):
+        var section := STATE.pack_section(id)
+        if section!=last_section:
+            _pack_section_header(companion_rows,section)
+            last_section = section
         var item: Dictionary = STATE.ITEMS[id]
         var card := _item_card(companion_rows,id)
         var count := int(selected_loadout[id])
@@ -1112,6 +1177,7 @@ func _render_staged_loadout() -> void:
     back.text = "Safehouse"
     back.pressed.connect(_show_safehouse)
     companion_rows.add_child(back)
+    _render_equipment(companion_rows,true)
 
 func _inspect_inventory_item(id: String) -> void:
     var items: Dictionary = {}
@@ -1209,7 +1275,7 @@ func _layout_inventory() -> void:
         return
     var viewport_size := get_viewport().get_visible_rect().size
     var source_open := open_view=="source"
-    var split_open := source_open or open_view=="stash"
+    var split_open := source_open or open_view=="stash" or (open_view=="pack" and ledger.phase!=STATE.Phase.EXTRACTED)
     var wide := split_open and viewport_size.x>=1000.0
     var half_width := minf(480.0 if wide else 350.0,maxf(220.0,(viewport_size.x-32.0)*0.5))
     var half_height := minf(365.0,maxf(245.0,(viewport_size.y-24.0)*0.5))
@@ -1480,7 +1546,14 @@ func _render_panel() -> void:
             _row("Potential sale value: %d credits (excluding mission payment)" % ECONOMY.salvage_value(contents))
         if not contents.is_empty() and _visible_inventory(contents).is_empty():
             _row("No carried items match this category.")
-        for id in _visible_inventory(contents):
+        var pack_ids := _visible_inventory(contents) if recovered else STATE.organized_pack(contents,inventory_sort,inventory_filter,inventory_query)
+        var last_section := ""
+        for id in pack_ids:
+            if not recovered:
+                var section := STATE.pack_section(id)
+                if section!=last_section:
+                    _pack_section_header(rows,section)
+                    last_section = section
             var item: Dictionary = STATE.ITEMS[id]
             var label := str(item["name"])+"   x"+str(contents[id])+"   /   "+_kg(int(item["grams"])*int(contents[id]))
             if recovered or id==STATE.OBJECTIVE:
@@ -1491,6 +1564,8 @@ func _render_panel() -> void:
                 if str(id) in ["food_tin","water","bandage"]:
                     _row("Consume "+str(item["name"]),"Use",_use.bind(str(id)),condition.can_use(str(id)))
             _item_details(id,int(contents[id]))
+        if not recovered:
+            _render_equipment(companion_rows,false)
         if recovered:
             _summary_rows(contents)
             _row("Recovery payment: +%d credits  /  Balance %d" % [int(profile.data["last_reward"]),int(profile.data["credits"])])

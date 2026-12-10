@@ -218,6 +218,26 @@ static func ordered_items(items: Dictionary,mode: int=0,category: String="all",q
     )
     return ids
 
+# Backpack sections are presentation only, not separate inventories or weight pools.
+const PACK_SECTIONS := ["Mission documents","Ready-use supplies","Recovered salvage"]
+const READY_USE_IDS := ["food_tin","water","bandage"]
+
+static func pack_section(id: String) -> String:
+    if id==OBJECTIVE:
+        return PACK_SECTIONS[0]
+    if id in READY_USE_IDS:
+        return PACK_SECTIONS[1]
+    return PACK_SECTIONS[2]
+
+static func organized_pack(items: Dictionary,mode: int=0,category: String="all",query: String="") -> Array[String]:
+    var ordered := ordered_items(items,mode,category,query)
+    var result: Array[String] = []
+    for section in PACK_SECTIONS:
+        for id in ordered:
+            if pack_section(id)==section:
+                result.append(id)
+    return result
+
 # Read-only report computed from the actual item ledger, including returned
 # loadout. Sale estimates are never a deposit or a second mission reward.
 static func recovery_summary(items: Dictionary) -> Dictionary:

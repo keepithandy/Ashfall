@@ -9,6 +9,8 @@ func check(ok: bool,message: String) -> void:
         push_error(message)
 func _run() -> void:
     var level := LEVEL.instantiate()
+    # Never open or mutate the real player profile in smoke tests.
+    level.set("recovery_path","user://safehouse_scene_smoke_"+str(Time.get_ticks_usec()))
     root.add_child(level)
     await physics_frame
     await physics_frame

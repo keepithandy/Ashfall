@@ -1,9 +1,14 @@
 extends Node3D
-## Standalone architectural preview. No production profile is opened or
-## modified here; the existing Crossroads entry and extraction remain intact.
+## Standalone safehouse. V7.1.0 reads the existing recovery profile without
+## changing it; deployment and economy transactions remain disconnected.
 const SAFEHOUSE_AUDIO = preload("res://scripts/levels/safehouse_audio.gd")
+const STORAGE = preload("res://scripts/levels/safehouse_storage.gd")
+const STORAGE_PANEL = preload("res://scripts/levels/safehouse_storage_panel.gd")
+@export var recovery_path := "user://crossroads_progress_v1"
+var storage := STORAGE.new()
+var storage_panel: VBoxContainer
 const STATIONS := {
-    "stash":["Recovery storage","Organize recovered supplies, inspect stock and prepare a deployment loadout. Persistent inventory integration follows in V7.1."],
+    "stash":["Recovery storage","Inspect durable recovery stock and stage a loadout. Staging does not remove items from storage."],
     "workshop":["Equipment workshop","Maintain and fit recovered field equipment. Existing permanent upgrade transactions will be connected in a later pass."],
     "trade":["Recovery exchange","A dedicated exchange counter for buying supplies and selling salvage. No transactions occur in this scene preview."],
     "medical":["Medical / rest","A quiet recovery room with a cot and medical storage. No health or resource effects in this architectural pass."],
@@ -56,7 +61,7 @@ func _ready() -> void:
     layer.add_child(screen)
     screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var header := Label.new()
-    header.text = "NORTHLINE / SAFEHOUSE V7.0.6.1  •  VISUAL FIDELITY"
+    header.text = "NORTHLINE / SAFEHOUSE V7.1.0  •  RECOVERY STORAGE"
     header.position = Vector2(24,20)
     screen.add_child(header)
     room_indicator = Label.new()
@@ -107,6 +112,11 @@ func _ready() -> void:
     detail = Label.new()
     detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     column.add_child(detail)
+    storage_panel = STORAGE_PANEL.new()
+    storage_panel.storage = storage
+    column.add_child(storage_panel)
+    storage_panel.refresh_requested.connect(_refresh_storage)
+    storage_panel.hide()
     var close := Button.new()
     close.text = "Return to safehouse"
     close.pressed.connect(_close_station)
@@ -276,13 +286,35 @@ func _open_station(id: String) -> void:
     feedback_seconds = 0.0
     title.text = str(STATIONS[id][0])
     detail.text = str(STATIONS[id][1])
+    storage_panel.visible = id=="stash"
+    if id=="stash":
+        panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+        panel.offset_left = 24
+        panel.offset_top = 64
+        panel.offset_right = -24
+        panel.offset_bottom = -52
+        _refresh_storage()
+    else:
+        panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+        panel.offset_left = -260
+        panel.offset_right = 260
+        panel.offset_top = -120
+        panel.offset_bottom = 120
     player.set("controls_locked",true)
     player.velocity = Vector3.ZERO
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
     prompt.hide()
     panel.show()
 
+func _refresh_storage() -> void:
+    storage.refresh(recovery_path)
+    storage_panel.render()
+
 func _close_station() -> void:
+    var focused := get_viewport().gui_get_focus_owner()
+    if focused!=null and panel.is_ancestor_of(focused):
+        focused.release_focus()
+    storage_panel.hide()
     _clear_interaction()
     active_station = ""
     panel.hide()

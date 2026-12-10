@@ -10,6 +10,7 @@ const MAX_RUNS := 1000000
 var data: Dictionary = {}
 var prefix := "user://crossroads_progress_v1"
 var ephemeral := false
+var read_only := false
 var active_slot := -1
 var usable := false
 var message := ""
@@ -127,7 +128,8 @@ func _read(path: String) -> Dictionary:
             counts[id] = int(counts[id])
     return normalized
 
-func open_profile(path: String="user://crossroads_progress_v1",memory_only: bool=false) -> bool:
+func open_profile(path: String="user://crossroads_progress_v1",memory_only: bool=false,inspect_only: bool=false) -> bool:
+    read_only = inspect_only
     prefix = path
     ephemeral = memory_only
     active_slot = -1
@@ -156,6 +158,9 @@ func open_profile(path: String="user://crossroads_progress_v1",memory_only: bool
         active_slot = 1
     if (first.is_empty() and FileAccess.file_exists(_path(0))) or (second.is_empty() and FileAccess.file_exists(_path(1))):
         message = "One recovery snapshot was unreadable; using the surviving valid snapshot."
+    if bool(data["active"]) and read_only:
+        message = "An expedition is active or interrupted. Storage preparation is disabled until the normal recovery flow resolves it."
+        return true
     if bool(data["active"]):
         # Never restore an unfinished run at a different position or restore
         # consumed loadout. Record the lost expedition before accepting another.
@@ -166,6 +171,9 @@ func open_profile(path: String="user://crossroads_progress_v1",memory_only: bool
     return true
 
 func _commit(next: Dictionary) -> bool:
+    if read_only:
+        message = "Read-only recovery profile. No transaction applied."
+        return false
     if not usable:
         return false
     next["revision"] = int(data["revision"])+1
@@ -260,26 +268,34 @@ func abandon_active() -> bool:
     next["abandoned"] = int(next["abandoned"])+1
     return _commit(next)
 
-func market(action: String,id: String) -> bool:
+# Quantity purchases/sales are one durable transaction, not a series of
+# partially completed purchases. One-unit legacy callers are unchanged.
+func market(action: String,id: String,quantity: int=1) -> bool:
     if not usable or bool(data.get("active",true)):
         message = "Safehouse transactions are unavailable during an expedition."
+        return false
+    if quantity<=0 or quantity>MAX_COUNT or (action=="upgrade" and quantity!=1):
+        message = "Invalid transaction quantity."
         return false
     var next := data.duplicate(true)
     var stash: Dictionary = next["stash"]
     var credits := int(next["credits"])
     match action:
         "buy":
-            if not ECONOMY.BUY.has(id) or credits<int(ECONOMY.BUY[id]) or int(stash.get(id,0))>=MAX_COUNT:
-                message = "Purchase unavailable."
+            if not ECONOMY.BUY.has(id) or credits<int(ECONOMY.BUY[id])*quantity or int(stash.get(id,0))+quantity>MAX_COUNT:
+                message = "Purchase unavailable at this quantity."
                 return false
-            next["credits"] = credits-int(ECONOMY.BUY[id])
-            stash[id] = int(stash.get(id,0))+1
+            next["credits"] = credits-int(ECONOMY.BUY[id])*quantity
+            stash[id] = int(stash.get(id,0))+quantity
         "sell":
-            if not ECONOMY.SELL.has(id) or int(stash.get(id,0))<=0:
-                message = "No stored item to sell."
+            if not ECONOMY.SELL.has(id) or int(stash.get(id,0))<quantity:
+                message = "Insufficient stored items for sale."
                 return false
-            next["credits"] = credits+int(ECONOMY.SELL[id])
-            stash[id] = int(stash[id])-1
+            if credits+int(ECONOMY.SELL[id])*quantity>ECONOMY.MAX_CREDITS:
+                message = "Sale exceeds recovery credit limit."
+                return false
+            next["credits"] = credits+int(ECONOMY.SELL[id])*quantity
+            stash[id] = int(stash[id])-quantity
             if int(stash[id])==0:
                 stash.erase(id)
         "upgrade":

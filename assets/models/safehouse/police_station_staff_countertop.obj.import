@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://btqvv85bu65nl"
+path="res://.godot/imported/police_station_staff_countertop.obj-c6f5b6df5e65fe9fa51ed77ea4092812.mesh"
+
+[deps]
+
+files=["res://.godot/imported/police_station_staff_countertop.obj-c6f5b6df5e65fe9fa51ed77ea4092812.mesh"]
+
+source_file="res://assets/models/safehouse/police_station_staff_countertop.obj"
+dest_files=["res://.godot/imported/police_station_staff_countertop.obj-c6f5b6df5e65fe9fa51ed77ea4092812.mesh", "res://.godot/imported/police_station_staff_countertop.obj-c6f5b6df5e65fe9fa51ed77ea4092812.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

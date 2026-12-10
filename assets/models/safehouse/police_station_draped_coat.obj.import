@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://dp6xd5ngxxc1c"
+path="res://.godot/imported/police_station_draped_coat.obj-6ef0b2aedc4b67aad4c313fe5ba1bf81.mesh"
+
+[deps]
+
+files=["res://.godot/imported/police_station_draped_coat.obj-6ef0b2aedc4b67aad4c313fe5ba1bf81.mesh"]
+
+source_file="res://assets/models/safehouse/police_station_draped_coat.obj"
+dest_files=["res://.godot/imported/police_station_draped_coat.obj-6ef0b2aedc4b67aad4c313fe5ba1bf81.mesh", "res://.godot/imported/police_station_draped_coat.obj-6ef0b2aedc4b67aad4c313fe5ba1bf81.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

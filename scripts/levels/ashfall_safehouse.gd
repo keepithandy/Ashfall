@@ -1,0 +1,123 @@
+extends Node3D
+## Standalone architectural preview. No production profile is opened or
+## modified here; the existing Crossroads entry and extraction remain intact.
+const STATIONS := {
+    "stash":["Recovery storage","Organize recovered supplies, inspect stock and prepare a deployment loadout. Persistent inventory integration follows in V7.1."],
+    "workshop":["Equipment workshop","Maintain and fit recovered field equipment. Existing permanent upgrade transactions will be connected in a later pass."],
+    "trade":["Recovery exchange","A dedicated exchange counter for buying supplies and selling salvage. No transactions occur in this scene preview."],
+    "medical":["Medical / rest","A quiet recovery room with a cot and medical storage. No health or resource effects in this architectural pass."],
+    "quarters":["Living quarters","Sleeping, eating and personal space. No time skip or free supplies in this preview."],
+    "dispatch":["Operations / deployment","The dispatch station will own mission preparation and departure; live scene transitions are deliberately not enabled yet."]
+}
+@onready var player: CharacterBody3D = $Player
+@onready var camera: Camera3D = $Player/Head/Camera3D
+var prompt: Label
+var panel: PanelContainer
+var title: Label
+var detail: Label
+var focus := ""
+var active_station := ""
+
+func _ready() -> void:
+    var layer := CanvasLayer.new()
+    add_child(layer)
+    var screen := Control.new()
+    screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    layer.add_child(screen)
+    screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    var header := Label.new()
+    header.text = "NORTHLINE / SAFEHOUSE V7.0.0  •  ARCHITECTURAL PREVIEW"
+    header.position = Vector2(24,20)
+    screen.add_child(header)
+    prompt = Label.new()
+    prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    screen.add_child(prompt)
+    prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+    prompt.offset_left = -330
+    prompt.offset_right = 330
+    prompt.offset_top = 22
+    prompt.offset_bottom = 60
+    var controls := Label.new()
+    controls.text = "WASD Move   F Flashlight   E Inspect station   Esc Close / release mouse"
+    screen.add_child(controls)
+    controls.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+    controls.offset_left = -340
+    controls.offset_right = 340
+    controls.offset_top = -38
+    controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    panel = PanelContainer.new()
+    screen.add_child(panel)
+    panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+    panel.offset_left = -260
+    panel.offset_right = 260
+    panel.offset_top = -120
+    panel.offset_bottom = 120
+    var style := StyleBoxFlat.new()
+    style.bg_color = Color(0.06,0.09,0.07,0.98)
+    style.set_content_margin_all(16)
+    panel.add_theme_stylebox_override("panel",style)
+    var column := VBoxContainer.new()
+    panel.add_child(column)
+    title = Label.new()
+    title.add_theme_font_size_override("font_size",24)
+    column.add_child(title)
+    detail = Label.new()
+    detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    column.add_child(detail)
+    var close := Button.new()
+    close.text = "Return to safehouse"
+    close.pressed.connect(_close_station)
+    column.add_child(close)
+    panel.hide()
+
+func _physics_process(_delta: float) -> void:
+    if not active_station.is_empty():
+        return
+    focus = _station_at_look()
+    prompt.text = "+" if focus.is_empty() else "E  /  "+str(STATIONS[focus][0])
+
+func _station_at_look() -> String:
+    var start := camera.global_position
+    var query := PhysicsRayQueryParameters3D.create(start,start-camera.global_transform.basis.z*2.8,1,[player.get_rid()])
+    var hit := get_world_3d().direct_space_state.intersect_ray(query)
+    if hit.is_empty():
+        return ""
+    var body := hit.get("collider") as Node
+    if body==null:
+        return ""
+    var id := str(body.get_meta("safehouse_station",""))
+    return id if STATIONS.has(id) else ""
+
+func _unhandled_key_input(event: InputEvent) -> void:
+    if not event is InputEventKey or not event.pressed or event.echo:
+        return
+    if event.physical_keycode==KEY_ESCAPE:
+        if not active_station.is_empty():
+            _close_station()
+        else:
+            Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if Input.mouse_mode==Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
+            player.set("controls_locked",Input.mouse_mode!=Input.MOUSE_MODE_CAPTURED)
+        get_viewport().set_input_as_handled()
+    elif event.physical_keycode==KEY_E and active_station.is_empty() and not focus.is_empty():
+        _open_station(focus)
+        get_viewport().set_input_as_handled()
+
+func _open_station(id: String) -> void:
+    if not STATIONS.has(id):
+        return
+    active_station = id
+    title.text = str(STATIONS[id][0])
+    detail.text = str(STATIONS[id][1])
+    player.set("controls_locked",true)
+    player.velocity = Vector3.ZERO
+    Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+    prompt.hide()
+    panel.show()
+
+func _close_station() -> void:
+    active_station = ""
+    panel.hide()
+    prompt.show()
+    player.set("controls_locked",false)
+    if DisplayServer.get_name()!="headless":
+        Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

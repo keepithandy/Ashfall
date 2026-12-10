@@ -1,0 +1,26 @@
+# Ashfall — Safehouse V7.x.x
+
+## V7.0.0 — standalone architectural foundation
+
+The original 6 × 4.8 m shelter is embedded in Crossroads. This independent candidate is an 18 × 14 m enclosed facility with a central corridor, six accessible rooms, textured existing materials, collision, warm task lighting, furniture, labeled stations and the existing first-person controller. It is an editor-visible authored scene, not a change to the expedition map.
+
+| Room | Planned function |
+| --- | --- |
+| Recovery storage | Persistent stash, dual-panel loadout preparation |
+| Equipment workshop | Existing equipment upgrades, future station upgrades |
+| Recovery exchange | Existing buy/sell economy and bulk trade |
+| Medical / rest | Recovery and medical storage; no new effects yet |
+| Living quarters | Rest area, personal belongings, environmental storytelling |
+| Operations | Mission board, deployment and debriefing |
+
+Open `res://scenes/levels/ashfall_safehouse.tscn` and run the current scene (F6). WASD movement, F flashlight, E on a station, Esc close/release mouse. The current interaction panels identify each station and explicitly state preview limits. No save access, new rewards, free stock, mission transitions or startup changes. Existing shelter and PR #56 remain intact. This is a playable-scene candidate, not a claim of runtime acceptance.
+
+## Roadmap
+
+- V7.0.1: validate collision, room reachability, lighting, station rays and scale; replace block-built furnishings with detailed production props and add believable clutter.
+- V7.1.x: integrate inventory UI from PR #56 after reconciliation, one persistent profile owner, actual stash and loadout stations, trade and upgrades using the same recovery ledger.
+- V7.2.x: implement startup-to-safehouse, explicit mission departure, transition loading, durable extraction return, abandon/quit handling, save compatibility and no duplicate payout. Keep the original entry until tests pass.
+- V7.3.x: furnishing, real material/weathering pass, ambient audio, utility lighting, environmental storytelling and visible upgrade displays.
+- V7.4.x: safehouse upgrades and expansion only after stable core loop; tests and Windows acceptance. No monster changes in this track.
+
+Acceptance: independent editor scene; room door clearances; collision and camera navigation; all station rays; no unauthorized production-profile access; eventually exact-once deployment/settlement/return and inventory regressions. No Godot or Windows execution in this commit.

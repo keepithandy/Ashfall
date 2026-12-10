@@ -269,6 +269,10 @@ func _test_inventory_organization() -> void:
     check(STATE.ordered_items(stock,2)==[STATE.OBJECTIVE,"bandage","food_tin","camera"],"Mass order incorrect")
     check(STATE.ordered_items(stock,3)==[STATE.OBJECTIVE,"camera","bandage","food_tin"],"Rarity order incorrect")
     check(stock==before,"Sorting mutated inventory")
+    check(STATE.organized_pack(stock,1)==[STATE.OBJECTIVE,"bandage","food_tin","camera"],"Backpack section order or within-section sort incorrect")
+    check(STATE.organized_pack(stock,0,"medical")==[STATE.OBJECTIVE,"bandage"],"Backpack organization hid required objective or ignored filter")
+    check(STATE.pack_section("spare_backpack")=="Recovered salvage" and STATE.pack_section("bandage")=="Ready-use supplies","Salvage misclassified as equipped or ready-use")
+    check(stock==before,"Backpack organization changed item counts")
     var stash := {"food_tin":9,"water":1,"bandage":8,"camera":2}
     var saved := stash.duplicate(true)
     check(STATE.preset_loadout(stash,"light")=={"food_tin":1,"water":1,"bandage":1},"Light kit wrong")

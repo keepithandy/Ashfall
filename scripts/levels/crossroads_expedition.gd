@@ -651,7 +651,11 @@ func _inspect_inventory_item(id: String) -> void:
     match open_view:
         "source": items = ledger.remaining.get(opened_source,{}) if ledger.searched.has(opened_source) and ledger.phase==STATE.Phase.ACTIVE else {}
         "pack": items = ledger.recovered if ledger.phase==STATE.Phase.EXTRACTED else ledger.pack
-        "stash","market": items = profile.data["stash"]
+        "stash": items = profile.data["stash"]
+        "market":
+            items = profile.data["stash"].duplicate()
+            for offered in ECONOMY.BUY:
+                items[offered] = maxi(1,int(items.get(offered,0)))
         "history": items = profile.data["last_report"]
         _: return
     if not id in _visible_inventory(items):
@@ -676,6 +680,8 @@ func _item_details(id: String,count: int) -> void:
     _row(behavior+"  /  "+_kg(int(item["grams"]))+" each")
     if ECONOMY.SELL.has(id):
         _row("Potential sale: %d CR each / %d CR for %d" % [int(ECONOMY.SELL[id]),int(ECONOMY.SELL[id])*count,count])
+    if open_view=="market" and ECONOMY.BUY.has(id):
+        _row("Purchase price: %d CR per unit" % int(ECONOMY.BUY[id]))
 
 func _summary_rows(items: Dictionary) -> void:
     var summary := STATE.recovery_summary(items)
@@ -732,7 +738,8 @@ func _render_panel() -> void:
         for id in _visible_inventory(ECONOMY.BUY):
             var price := int(ECONOMY.BUY[id])
             var affordable := mini(floori(float(profile.data["credits"])/float(price)),PROFILE_STORE.MAX_COUNT-int(stock.get(id,0)))
-            _row("%s  /  %d credits  /  stored %d" % [STATE.ITEMS[id]["name"],price,int(stock.get(id,0))],"Buy 1",_market.bind("buy",id),profile.usable and affordable>=1)
+            _row("%s  /  %d credits  /  stored %d" % [STATE.ITEMS[id]["name"],price,int(stock.get(id,0))],"Buy 1",_market.bind("buy",id),profile.usable and affordable>=1,_rarity_tint(id))
+            _item_details(id,maxi(1,int(stock.get(id,0))))
             if affordable>=3:
                 _row("Purchase three units / %d credits" % (price*3),"Buy 3",_market.bind("buy",id,3),profile.usable)
         for id in _visible_inventory(stock):
@@ -742,9 +749,12 @@ func _render_panel() -> void:
             var count := int(stock[id])-int(selected_loadout.get(id,0))
             var sellable := mini(count,floori(float(ECONOMY.MAX_CREDITS-int(profile.data["credits"]))/float(price)))
             if count>0:
-                _row("Sell %s  /  %d unselected  /  +%d credits" % [STATE.ITEMS[id]["name"],count,price],"Sell 1",_market.bind("sell",id),profile.usable and sellable>=1)
+                _row("Sell %s  /  %d unselected  /  +%d credits" % [STATE.ITEMS[id]["name"],count,price],"Sell 1",_market.bind("sell",id),profile.usable and sellable>=1,_rarity_tint(id))
                 if sellable>1:
                     _row("Sell %d unselected units / +%d credits" % [sellable,sellable*price],"Sell %d" % sellable,_market.bind("sell",id,sellable),profile.usable)
+            else:
+                _row(str(STATE.ITEMS[id]["name"])+"  /  all stored units selected for deployment","",Callable(),true,_rarity_tint(id))
+            if not ECONOMY.BUY.has(id):
                 _item_details(id,int(stock[id]))
         if _visible_inventory(ECONOMY.BUY).is_empty() and _visible_inventory(stock).is_empty():
             _row("No items match this category.")
@@ -903,7 +913,7 @@ func _render_panel() -> void:
         description.text = ("Saved recovery: "+_kg(ledger.recovered_grams)) if recovered else ("Carried weight: "+_kg(ledger.weight_g())+" / 8.00 kg. Health %d / Water %d / Energy %d. Discarded items are lost." % [ceili(condition.health),ceili(condition.hydration),ceili(condition.energy)])
         if contents.is_empty():
             _row("No items carried.")
-        else:
+        elif not recovered:
             _row("Potential sale value: %d credits (excluding mission payment)" % ECONOMY.salvage_value(contents))
         _row("Order: "+STATE.INVENTORY_SORTS[inventory_sort],"Sort",_cycle_inventory_sort)
         if not contents.is_empty() and _visible_inventory(contents).is_empty():

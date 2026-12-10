@@ -5,6 +5,7 @@
 [ext_resource type="Material" path="res://assets/materials/production/asphalt.tres" id="3"]
 
 [ext_resource type="Script" path="res://scripts/levels/police_station_review.gd" id="4"]
+[ext_resource type="Material" path="res://assets/materials/safehouse/worn_concrete.tres" id="5"]
 
 [sub_resource type="CapsuleShape3D" id="Capsule"]
 radius = 0.32
@@ -17,12 +18,40 @@ ambient_light_source = 2
 ambient_light_color = Color(0.75, 0.80, 0.83, 1)
 ambient_light_energy = 0.60
 
+[sub_resource type="StandardMaterial3D" id="LotGround"]
+albedo_color = Color(0.18, 0.23, 0.15, 1)
+roughness = 1.0
+
 [sub_resource type="BoxMesh" id="GroundMesh"]
-material = ExtResource("3")
+material = SubResource("LotGround")
 size = Vector3(34, 0.20, 28)
 
 [sub_resource type="BoxShape3D" id="GroundShape"]
 size = Vector3(34, 0.20, 28)
+
+[sub_resource type="BoxMesh" id="StreetMesh"]
+material = ExtResource("3")
+size = Vector3(34, 0.03, 5.8)
+
+[sub_resource type="BoxMesh" id="ForecourtMesh"]
+material = ExtResource("3")
+size = Vector3(15.2, 0.03, 3.0)
+
+[sub_resource type="BoxMesh" id="PathMesh"]
+material = ExtResource("5")
+size = Vector3(2.2, 0.035, 2.3)
+
+[sub_resource type="StandardMaterial3D" id="PaintMark"]
+albedo_color = Color(0.63, 0.62, 0.52, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="ParkingMarkMesh"]
+material = SubResource("PaintMark")
+size = Vector3(0.085, 0.005, 2.35)
+
+[sub_resource type="BoxMesh" id="KerbMesh"]
+material = ExtResource("5")
+size = Vector3(10.6, 0.06, 0.13)
 
 [node name="PoliceStationReview" type="Node3D"]
 script = ExtResource("4")
@@ -79,3 +108,41 @@ spot_range = 27.0
 spot_angle = 33.0
 shadow_enabled = true
 
+
+[node name="ReviewLot" type="Node3D" parent="."]
+
+[node name="Road" type="MeshInstance3D" parent="ReviewLot"]
+position = Vector3(0, -0.022, 11.1)
+mesh = SubResource("StreetMesh")
+
+[node name="Forecourt" type="MeshInstance3D" parent="ReviewLot"]
+position = Vector3(0, -0.023, 7.2)
+mesh = SubResource("ForecourtMesh")
+
+[node name="Footpath" type="MeshInstance3D" parent="ReviewLot"]
+position = Vector3(0, -0.005, 8.75)
+mesh = SubResource("PathMesh")
+
+[node name="KerbWest" type="MeshInstance3D" parent="ReviewLot"]
+position = Vector3(-6.45, -0.005, 9.05)
+mesh = SubResource("KerbMesh")
+
+[node name="KerbEast" type="MeshInstance3D" parent="ReviewLot"]
+position = Vector3(6.45, -0.005, 9.05)
+mesh = SubResource("KerbMesh")
+
+[node name="ParkingMark0" type="MeshInstance3D" parent="ReviewLot"]
+position = Vector3(-7, -0.005, 7.45)
+mesh = SubResource("ParkingMarkMesh")
+
+[node name="ParkingMark1" type="MeshInstance3D" parent="ReviewLot"]
+position = Vector3(-4.5, -0.005, 7.45)
+mesh = SubResource("ParkingMarkMesh")
+
+[node name="ParkingMark2" type="MeshInstance3D" parent="ReviewLot"]
+position = Vector3(4.5, -0.005, 7.45)
+mesh = SubResource("ParkingMarkMesh")
+
+[node name="ParkingMark3" type="MeshInstance3D" parent="ReviewLot"]
+position = Vector3(7, -0.005, 7.45)
+mesh = SubResource("ParkingMarkMesh")

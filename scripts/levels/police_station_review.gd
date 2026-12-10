@@ -8,6 +8,7 @@ var pending := false
 var feedback := ""
 var feedback_time := 0.0
 var prompt: Label
+var night_review := false
 
 func _ready() -> void:
     var layer := CanvasLayer.new()
@@ -26,6 +27,10 @@ func _ready() -> void:
     prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 func _input(event: InputEvent) -> void:
+    if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_N:
+        set_night_review(not night_review)
+        get_viewport().set_input_as_handled()
+        return
     if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_E and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
         requested = focus
         pending = true
@@ -45,7 +50,7 @@ func _physics_process(delta: float) -> void:
     elif is_instance_valid(focus):
         prompt.text = "Door moving" if bool(focus.get("moving")) else ("[E] Close door" if bool(focus.get("opened")) else "[E] Open door")
     else:
-        prompt.text = "WASD Move  /  E Doors  /  F Flashlight"
+        prompt.text = "WASD Move  /  E Doors  /  F Flashlight  /  N Day-Night"
 
 func _door_at_ray() -> Node3D:
     var start := camera.global_position
@@ -55,3 +60,13 @@ func _door_at_ray() -> Node3D:
     if body!=null and bool(body.get_meta("police_station_door",false)):
         return body.get_parent() as Node3D
     return null
+
+func set_night_review(enabled: bool) -> void:
+    night_review = enabled
+    var sky := $WorldEnvironment as WorldEnvironment
+    var sun := $Daylight as DirectionalLight3D
+    sky.environment.background_color = Color(0.022,0.029,0.043) if enabled else Color(0.26,0.30,0.33)
+    sky.environment.ambient_light_color = Color(0.47,0.55,0.69) if enabled else Color(0.75,0.80,0.83)
+    sky.environment.ambient_light_energy = 0.13 if enabled else 0.60
+    sun.light_color = Color(0.55,0.65,0.83) if enabled else Color(1,0.95,0.86)
+    sun.light_energy = 0.10 if enabled else 0.85

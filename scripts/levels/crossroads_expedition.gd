@@ -56,6 +56,7 @@ var diagnostic_label: Label
 var notice_label: Label
 var notice_seconds := 0.0
 var diagnostic_elapsed := 0.0
+var failure_manifest: Dictionary = {}
 var failure_reason := ""
 var threat: THREAT
 var threat_enabled := true
@@ -77,6 +78,7 @@ const INTERFACE_SOUNDS := {
     "transfer": preload("res://assets/ui/audio/transfer.wav"),
 }
 var interface_player := AudioStreamPlayer.new()
+var return_to_field: Button
 var panel_transition: Tween
 var hud_update_elapsed := 0.0
 var survival_hud: PanelContainer
@@ -85,6 +87,7 @@ var survival_values: Dictionary = {}
 var survival_header: Label
 var survival_supplies: Label
 var survival_alert: Label
+var field_overlay: CanvasLayer
 var legacy_stamina: ProgressBar
 var legacy_controls: Label
 var prompt: Label
@@ -238,6 +241,15 @@ func _build_interface() -> void:
     notice_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     notice_label.hide()
     status = _label("",16)
+    var objective_surface := StyleBoxFlat.new()
+    objective_surface.bg_color = Color(0.045,0.06,0.05,0.86)
+    objective_surface.border_color = Color("#92a584")
+    objective_surface.border_width_left = 2
+    objective_surface.content_margin_left = 9
+    objective_surface.content_margin_right = 9
+    objective_surface.content_margin_top = 4
+    objective_surface.content_margin_bottom = 4
+    status.add_theme_stylebox_override("normal",objective_surface)
     status.position = Vector2(24,56)
     status.size.x = 460
     status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -408,11 +420,13 @@ func _build_interface() -> void:
     footer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     column.add_child(footer)
     var close := Button.new()
+    return_to_field = close
     close.text = "Return to field   [Esc]"
     close.custom_minimum_size.y = 35
     close.pressed.connect(_close)
     column.add_child(close)
     panel.hide()
+    field_overlay = get_node_or_null("../Interface") as CanvasLayer
     legacy_controls = get_node_or_null("../Interface/Controls") as Label
     legacy_stamina = get_node_or_null("../Interface/Stamina") as ProgressBar
     if legacy_controls!=null:
@@ -429,7 +443,8 @@ func _build_survival_hud(screen: Control) -> void:
     survival_hud.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
     survival_hud.offset_left = 24
     survival_hud.offset_right = 374
-    survival_hud.offset_top = -222
+    survival_hud.grow_vertical = Control.GROW_DIRECTION_BEGIN
+    survival_hud.offset_top = -56
     survival_hud.offset_bottom = -56
     var column := VBoxContainer.new()
     column.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -491,6 +506,8 @@ func _refresh_survival_hud() -> void:
     var active := ledger.phase==STATE.Phase.ACTIVE
     var field_visible := open_view.is_empty()
     survival_hud.visible = active and field_visible
+    if field_overlay!=null:
+        field_overlay.visible = field_visible
     if legacy_stamina!=null:
         legacy_stamina.self_modulate.a = 1.0 if field_visible and not active else 0.0
     if legacy_controls!=null:
@@ -508,6 +525,12 @@ func _refresh_survival_hud() -> void:
     _set_survival_meter("energy",condition.energy,"%d%%" % ceili(condition.energy),condition.energy<=25.0)
     _set_survival_meter("stamina",stamina,"%d%%" % ceili(stamina),bool(player.get("exhausted")))
     _set_survival_meter("pack",float(grams),"%.2f / 8 kg" % (grams/1000.0),free<reserve)
+    # Healthy supplies and stamina occupy one line until a reading needs attention.
+    var quiet := condition.health>85.0 and condition.hydration>85.0 and condition.energy>85.0 and stamina>=99.0 and free>=reserve and not extracting and damage_flash<=0.0
+    for id in ["water","energy","stamina"]:
+        (survival_meters[id] as Control).get_parent().visible = not quiet
+    survival_header.text += "   /   STABLE" if quiet else ""
+    survival_hud.offset_top = survival_hud.offset_bottom-survival_hud.get_combined_minimum_size().y
     survival_supplies.text = "Food %d  /  Water %d  /  Dressings %d  /  Stones %d" % [int(ledger.pack.get("food_tin",0)),int(ledger.pack.get("water",0)),int(ledger.pack.get("bandage",0)),distractions]
     var alerts: Array[String] = []
     if condition.health<=25.0:
@@ -723,7 +746,8 @@ func _physics_process(delta: float) -> void:
         requested_police_body = null
     damage_flash = maxf(0.0,damage_flash-delta*1.8)
     distraction_wait = maxf(0.0,distraction_wait-delta)
-    notice_seconds = maxf(0.0,notice_seconds-delta)
+    if open_view.is_empty():
+        notice_seconds = maxf(0.0,notice_seconds-delta)
     _apply_encumbrance()
     if distraction_requested:
         distraction_requested = false
@@ -747,6 +771,7 @@ func _physics_process(delta: float) -> void:
                 last_damage_time = condition.elapsed
                 ledger.last_message = "Injured by hostile contact. Break line of sight and use a dressing when safe."
         if condition.health<=0.0:
+            failure_manifest = ledger.pack.duplicate()
             failure_reason = "Fatal hostile contact." if condition.elapsed-last_damage_time<2.0 else "Field condition collapsed."
             player.call("reset_arrival")
             ledger.last_message = (failure_reason+" Carried supplies lost.") if not bool(profile.data["active"]) else profile.message
@@ -953,6 +978,7 @@ func _open(view: String) -> void:
         panel_transition = create_tween()
         panel_transition.tween_property(panel,"modulate:a",1.0,0.10)
     _render_panel()
+    return_to_field.grab_focus()
     _refresh_hud()
 
 func _close() -> void:
@@ -1196,6 +1222,8 @@ func _transfer_selected() -> void:
         return
     if ledger.take_selected(opened_source,source_selection)>0:
         source_selection.clear()
+        _interface_sound("transfer")
+        _notify(ledger.last_message)
         cues.play_at("pickup",player.global_position+Vector3.UP*1.2,-20.0)
         props.refresh_from_ledger(ledger)
     _render_panel()
@@ -1229,18 +1257,9 @@ func _selection_row(id: String,count: int) -> void:
 # Equipment is already installed automatically by the recovery ledger.
 # Do not treat recovered clothing/backpacks as equipped or add their mass twice.
 func _equipment_slot(parent: VBoxContainer,title_text: String,detail_text: String,installed: bool) -> void:
-    var card := PanelContainer.new()
-    card.set_meta("equipment_slot",title_text)
-    card.add_theme_stylebox_override("panel",_compact_style(Color(0.10,0.14,0.11),Color(0.39,0.49,0.36) if installed else Color(0.28,0.31,0.27)))
+    var card := preload("res://scripts/ui/field_equipment_slot.gd").new()
+    card.configure(title_text,detail_text,installed)
     parent.add_child(card)
-    var content := VBoxContainer.new()
-    card.add_child(content)
-    var title := _label(title_text+" / "+("FITTED" if installed else "LOCKED"),14,Color(0.79,0.86,0.72) if installed else Color(0.66,0.69,0.63))
-    title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    content.add_child(title)
-    var detail := _label(detail_text,12)
-    detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    content.add_child(detail)
 
 func _render_equipment(parent: VBoxContainer,preparing: bool) -> void:
     parent.add_child(_label("FIELD EQUIPMENT",17,Color(0.75,0.83,0.68)))
@@ -1318,7 +1337,7 @@ func _set_exact_loadout(id: String,quantity: int) -> void:
 func _exact_loadout_row(id: String,maximum: int) -> void:
     var line := HBoxContainer.new()
     rows.add_child(line)
-    var title := _label("Stage exact quantity",13)
+    var title := _label("Stage exact quantity",14)
     title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     line.add_child(title)
     var quantity := SpinBox.new()
@@ -1336,6 +1355,7 @@ func _exact_loadout_row(id: String,maximum: int) -> void:
     apply.pressed.connect(func() -> void: _set_exact_loadout(id,int(quantity.value)))
     line.add_child(apply)
     apply.tooltip_text = "Stage the entered total, or drag this control onto the loadout tray."
+    apply.set_meta("staging_item",id)
     apply.set_drag_forwarding(_stage_drag.bind(id,quantity,apply),Callable(),Callable())
 
 func _stage_drag(_position: Vector2,id: String,quantity: SpinBox,source: Control) -> Variant:
@@ -1349,11 +1369,11 @@ func _stage_drop_allowed(_position: Vector2,data: Variant) -> bool:
     if not _can_stage_loadout() or not data is Dictionary:
         return false
     var source: Variant = data.get("source")
-    if not is_instance_valid(source) or not source is Button or not rows.is_ancestor_of(source):
+    if not source is Button or not is_instance_valid(source) or not rows.is_ancestor_of(source):
         return false
     var id: Variant = data.get("item")
     var quantity: Variant = data.get("quantity")
-    return id is String and STATE.ITEMS.has(id) and id!=STATE.OBJECTIVE and quantity is int and quantity>=0 and quantity<=STATE.max_loadout_quantity(profile.data["stash"],selected_loadout,id)
+    return id is String and source.get_meta("staging_item","")==id and STATE.ITEMS.has(id) and id!=STATE.OBJECTIVE and quantity is int and quantity>=0 and quantity<=STATE.max_loadout_quantity(profile.data["stash"],selected_loadout,id)
 
 func _stage_drop(position: Vector2,data: Variant) -> void:
     if _stage_drop_allowed(position,data):
@@ -1406,17 +1426,9 @@ func _render_staged_loadout() -> void:
     _render_equipment(companion_rows,true)
 
 func _inspect_inventory_item(id: String) -> void:
-    var items: Dictionary = {}
-    match open_view:
-        "source": items = ledger.remaining.get(opened_source,{}) if ledger.searched.has(opened_source) and ledger.phase==STATE.Phase.ACTIVE else {}
-        "pack": items = ledger.recovered if ledger.phase==STATE.Phase.EXTRACTED else ledger.pack
-        "stash": items = profile.data["stash"]
-        "market":
-            items = profile.data["stash"].duplicate()
-            for offered in ECONOMY.BUY:
-                items[offered] = maxi(1,int(items.get(offered,0)))
-        "history": items = profile.data["last_report"]
-        _: return
+    if open_view=="source" and (not ledger.searched.has(opened_source) or ledger.phase!=STATE.Phase.ACTIVE):
+        return
+    var items := _inventory_view_items()
     if not id in _visible_inventory(items):
         return
     _interface_sound("select")
@@ -1661,6 +1673,12 @@ func _render_panel() -> void:
     elif open_view=="failure":
         heading.text = "Expedition failed"
         description.text = failure_reason+" Carried supplies were lost. Previously secured supplies are unchanged."
+        _row("Primary objective incomplete   /   0 CR earned")
+        _pack_section_header(rows,"Lost field supplies")
+        if failure_manifest.is_empty():
+            _row("Pack was empty.")
+        for id in STATE.ordered_items(failure_manifest):
+            _row("%s   ×%d" % [STATE.ITEMS[id]["name"],failure_manifest[id]],"",Callable(),true,_rarity_tint(id),id)
         _row("Return to arrival","Continue",_close)
     elif open_view=="stash":
         heading.text = "Recovery storage / loadout"
@@ -1810,6 +1828,7 @@ func _accept() -> void:
         distraction_wait = 0.0
         distraction_count = 0
         previously_winding = false
+        failure_manifest.clear()
         failure_reason = ""
         damage_flash = 0.0
         last_damage_time = -100.0
@@ -1817,6 +1836,7 @@ func _accept() -> void:
         if threat_enabled:
             threat.start_patrol(run_number)
         props.refresh_from_ledger(ledger)
+        _notify("Assignment accepted   /   Recover the service records")
         _close()
 
 func _show_stash() -> void:
@@ -1907,6 +1927,8 @@ func _take(id: String) -> void:
         return
     if ledger.take(opened_source,id):
         source_selection.clear()
+        _interface_sound("transfer")
+        _notify(ledger.last_message)
         cues.play_at("pickup",player.global_position+Vector3.UP*1.2,-20.0)
     props.refresh_from_ledger(ledger)
     _render_panel()
@@ -1915,8 +1937,9 @@ func _take_quantity(id: String,quantity: int) -> void:
     if open_view!="source" or quantity<=0 or quantity>ledger.fitting_quantity(opened_source,id):
         return
     if ledger.take_many(opened_source,id,quantity):
-        _interface_sound("transfer")
         source_selection.clear()
+        _interface_sound("transfer")
+        _notify(ledger.last_message)
         cues.play_at("pickup",player.global_position+Vector3.UP*1.2,-20.0)
     props.refresh_from_ledger(ledger)
     _render_panel()
@@ -1926,6 +1949,8 @@ func _take_fitting() -> void:
         return
     if ledger.take_fitting(opened_source)>0:
         source_selection.clear()
+        _interface_sound("transfer")
+        _notify(ledger.last_message)
         cues.play_at("pickup",player.global_position+Vector3.UP*1.2,-20.0)
     props.refresh_from_ledger(ledger)
     _render_panel()
@@ -1935,6 +1960,8 @@ func _take_valuable() -> void:
         return
     if ledger.take_valuable(opened_source)>0:
         source_selection.clear()
+        _interface_sound("transfer")
+        _notify(ledger.last_message)
         cues.play_at("pickup",player.global_position+Vector3.UP*1.2,-20.0)
     props.refresh_from_ledger(ledger)
     _render_panel()
@@ -2276,6 +2303,7 @@ func _exchange_order(id: String,price: int,limit: int) -> void:
     var line := HFlowContainer.new()
     rows.add_child(line)
     var quantity := SpinBox.new()
+    quantity.update_on_text_changed = true
     quantity.min_value = 1
     quantity.max_value = limit
     quantity.value = 1
@@ -2296,7 +2324,7 @@ func _exchange_order(id: String,price: int,limit: int) -> void:
     quantity.value_changed.connect(preview)
     preview.call(quantity.value)
     confirm.pressed.connect(func():
-        if line.is_inside_tree() and exchange_side==side:
+        if line.is_inside_tree() and not line.is_queued_for_deletion() and exchange_side==side:
             _market(side,id,int(quantity.value))
     )
 

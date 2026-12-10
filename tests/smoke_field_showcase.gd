@@ -13,6 +13,16 @@ func _run() -> void:
             quit(1)
             return
     review._show_state(0)
+    await process_frame
+    await process_frame
+    var visible_area := root.get_visible_rect()
+    for button in review.find_children("*","BaseButton",true,false):
+        var bounds: Rect2 = button.get_global_rect()
+        if bounds.position.x < -1 or bounds.end.x > visible_area.end.x+1:
+            push_error("Horizontal clipping: "+button.text)
+            quit(1)
+            return
+    print("Window ",root.size,"  /  canvas ",visible_area.size)
     var args := OS.get_cmdline_user_args()
     if not args.is_empty():
         await RenderingServer.frame_post_draw

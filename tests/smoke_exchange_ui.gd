@@ -34,6 +34,11 @@ func _run() -> void:
     field._accept()
     field._refresh_hud()
     await capture("field-hud")
+    field.condition.health = 18.0
+    field.condition.hydration = 20.0
+    field._refresh_hud()
+    check(field.survival_alert.visible and field.survival_meters.water.get_parent().visible,"Critical readings hidden")
+    await capture("critical-hud")
     field.profile.abandon_active()
     field.ledger.abandon()
     field.profile.data.credits = 100
@@ -62,6 +67,33 @@ func _run() -> void:
     check(field.profile.data.credits==44 and field.profile.data.stash.water==2,"Sale settlement incorrect")
     field._open("stash")
     await capture("staging")
+    var stage: Button
+    for button in field.rows.find_children("*","Button",true,false):
+        if button.has_meta("staging_item"):
+            stage = button
+            break
+    if stage==null:
+        failures.append("Missing drag source")
+    else:
+        var data := {"source":stage,"item":"water","quantity":1}
+        stage.force_drag(data,null)
+        root.gui_cancel_drag()
+        check(field.selected_loadout.water==2 and field.profile.data.stash.water==2,"Cancelled drag changed stock")
+        field._stage_drop(Vector2.ZERO,{"source":stage,"item":"water","quantity":3})
+        check(field.selected_loadout.water==2,"Oversized drop accepted")
+        field._stage_drop(Vector2.ZERO,data)
+        check(field.selected_loadout.water==1 and field.profile.data.stash.water==2,"Split reservation changed owned stock")
+        field._stage_drop(Vector2.ZERO,data)
+        check(field.selected_loadout.water==1,"Stale drop changed reservation")
+    var shortcut := InputEventKey.new()
+    shortcut.pressed = true
+    shortcut.ctrl_pressed = true
+    shortcut.keycode = KEY_F
+    check(field._inventory_shortcut(shortcut) and field.inventory_search.has_focus(),"Inventory search shortcut failed")
+    field._open("options")
+    field._cycle_option("motion")
+    check(field.options.reduced_motion,"Reduced motion toggle failed")
+    field._close()
     for failure in failures:
         push_error(failure)
     print("ASHFALL_EXCHANGE_UI: ", "PASS" if failures.is_empty() else "FAIL")

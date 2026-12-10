@@ -7,6 +7,14 @@ var condition := ProgressBar.new()
 var alert := Label.new()
 var manifest := VBoxContainer.new()
 var detail := Label.new()
+var workspaces := GridContainer.new()
+var balance := 100
+var stored := 0
+var order := SpinBox.new()
+var confirm := Button.new()
+var receipt := Label.new()
+var reduced := CheckButton.new()
+var fade: Tween
 
 func _label(parent: Control, caption: String, points: int) -> Label:
     var label := Label.new()
@@ -54,14 +62,82 @@ func _ready() -> void:
     body.add_child(condition)
     condition.custom_minimum_size.y = 12
     condition.show_percentage = false
-    _label(column, "Carried supplies", 28)
-    column.add_child(manifest)
-    column.add_child(detail)
+    column.add_child(workspaces)
+    workspaces.add_theme_constant_override("h_separation",16)
+    workspaces.add_theme_constant_override("v_separation",12)
+    resized.connect(_layout)
+    _layout()
+    var pack := _workspace("Carried supplies")
+    pack.add_child(manifest)
+    detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    pack.add_child(detail)
+    var equipment := _workspace("Equipment")
+    for item in [["Standard backpack","8.00 kg capacity",true],["Field harness","Reduces sprint stamina cost by 15%.",false]]:
+        var slot := preload("res://scripts/ui/field_equipment_slot.gd").new()
+        slot.configure(item[0],item[1],item[2])
+        equipment.add_child(slot)
+    var exchange := _workspace("Recovery exchange")
+    _label(exchange,"Water bottle   /   22 CR each",18)
+    order.min_value = 1
+    order.max_value = 4
+    exchange.add_child(order)
+    exchange.add_child(confirm)
+    receipt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    exchange.add_child(receipt)
+    order.value_changed.connect(_quote)
+    confirm.pressed.connect(_purchase)
+    _quote(1)
+    receipt.text = "100 CR available   /   0 stored"
+    var palette := HFlowContainer.new()
+    column.add_child(palette)
+    for token in [["Surface","#19211d"],["Ready","#9cae88"],["Hydration","#7da4b6"],["Warning","#e5bc81"],["Critical","#d58d7e"]]:
+        var sample := HBoxContainer.new()
+        palette.add_child(sample)
+        var swatch := ColorRect.new()
+        swatch.color = Color(token[1])
+        swatch.custom_minimum_size = Vector2(20,12)
+        swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+        sample.add_child(swatch)
+        var caption := Label.new()
+        caption.text = token[0]+"  "
+        sample.add_child(caption)
+    reduced.text = "Reduce interface motion"
+    column.add_child(reduced)
     _show_state(0)
 
+func _workspace(title: String) -> VBoxContainer:
+    var body := VBoxContainer.new()
+    body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    workspaces.add_child(body)
+    _label(body,title,26)
+    return body
+
+func _layout() -> void:
+    workspaces.columns = 3 if size.x>=950 else (2 if size.x>=650 else 1)
+
+func _quote(value: float) -> void:
+    confirm.text = "Confirm purchase   /   %d CR" % (int(value)*22)
+    confirm.disabled = int(value)*22>balance
+
+func _purchase() -> void:
+    var units := int(order.value)
+    if units<1 or units*22>balance:
+        return
+    balance -= units*22
+    stored += units
+    order.max_value = maxi(1,floori(balance/22.0))
+    _quote(order.value)
+    receipt.text = "Purchase confirmed   /   %d CR left   /   %d stored" % [balance,stored]
+
 func _show_state(index: int) -> void:
+    if fade:
+        fade.kill()
+    alert.modulate.a = 1
     alert.text = HEADLINES[index]
     alert.modulate = Color("#f2b88d") if index in [1, 2] else Color("#c6d6af")
+    if not reduced.button_pressed:
+        fade = create_tween()
+        fade.tween_property(alert,"modulate:a",1.0,0.12).from(0.72)
     condition.value = [86, 14, 100, 0, 100][index]
     for child in manifest.get_children():
         manifest.remove_child(child)

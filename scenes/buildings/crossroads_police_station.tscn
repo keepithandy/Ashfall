@@ -65,6 +65,15 @@
 [ext_resource type="ArrayMesh" path="res://assets/models/safehouse/police_station_curled_paper.obj" id="PS9_paper"]
 [ext_resource type="Script" path="res://scripts/architecture/police_station_litter.gd" id="PS9_litter"]
 
+[ext_resource type="Shader" path="res://assets/shaders/police_station_document.gdshader" id="PS9_document"]
+[ext_resource type="Shader" path="res://assets/shaders/police_station_basin.gdshader" id="PS9_basin"]
+
+[sub_resource type="ShaderMaterial" id="PS9PrintedForm"]
+shader = ExtResource("PS9_document")
+
+[sub_resource type="ShaderMaterial" id="PS9MineralBasin"]
+shader = ExtResource("PS9_basin")
+
 [sub_resource type="ShaderMaterial" id="PS9VinylLobby"]
 shader = ExtResource("PS9_vinyl")
 shader_parameter/vinyl_color = Color(0.2, 0.22, 0.16, 1)
@@ -7127,6 +7136,7 @@ mesh = SubResource("PS2Mesh71")
 position = Vector3(5.73, 0.905, -4.15)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh72")
+material_override = SubResource("PS9MineralBasin")
 
 [node name="BasinDrain" type="MeshInstance3D" parent="Interiors/WashroomUtility/PS2Furnishings"]
 position = Vector3(5.73, 0.921, -4.15)
@@ -10219,7 +10229,7 @@ material_override = SubResource("PS9Coat")
 cast_shadow = 1
 
 [node name="ForgottenScarf" type="MeshInstance3D" parent="PS9QuietHorror/WaitingRoom"]
-position = Vector3(-4.99, 0.493, 3.9)
+position = Vector3(-4.99, 0.496, 3.9)
 rotation = Vector3(0, -0.18, 0)
 scale = Vector3(1, 1, 1)
 mesh = ExtResource("PS9_scarf")
@@ -10231,7 +10241,7 @@ position = Vector3(4.75, 0.966, -0.76)
 rotation = Vector3(0, 0.17, 0)
 scale = Vector3(0.91, 0.85, 0.91)
 mesh = ExtResource("PS9_paper")
-material_override = SubResource("PS9Paper")
+material_override = SubResource("PS9PrintedForm")
 cast_shadow = 0
 
 [node name="CurledArchivePage" type="MeshInstance3D" parent="PS9QuietHorror/Records"]
@@ -10239,7 +10249,7 @@ position = Vector3(-4.93, 0.965, 0.88)
 rotation = Vector3(0, -0.36, 0)
 scale = Vector3(0.9, 1, 0.9)
 mesh = ExtResource("PS9_paper")
-material_override = SubResource("PS9Paper")
+material_override = SubResource("PS9PrintedForm")
 cast_shadow = 0
 
 [node name="OldLetter" type="MeshInstance3D" parent="PS9QuietHorror/WaitingRoom"]
@@ -10247,7 +10257,7 @@ position = Vector3(-3.25, 0.622, 3.95)
 rotation = Vector3(0, 0.23, 0)
 scale = Vector3(0.8, 1, 0.8)
 mesh = ExtResource("PS9_paper")
-material_override = SubResource("PS9Paper")
+material_override = SubResource("PS9PrintedForm")
 cast_shadow = 0
 
 [node name="WaitingTicket" type="MeshInstance3D" parent="PS9QuietHorror/WaitingRoom"]
@@ -10311,60 +10321,6 @@ cast_shadow = 0
 position = Vector3(-4.39, 0.97, 0.75)
 rotation = Vector3(1.570796, 0, -0.48)
 mesh = SubResource("PS9Detail8")
-cast_shadow = 0
-
-[node name="Limescale0" type="MeshInstance3D" parent="PS9QuietHorror/Washroom"]
-position = Vector3(5.4, 0.908, -4.37)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("PS9Detail9")
-cast_shadow = 0
-
-[node name="Limescale1" type="MeshInstance3D" parent="PS9QuietHorror/Washroom"]
-position = Vector3(5.468, 0.908, -4.354462)
-rotation = Vector3(0, 0.17, 0)
-mesh = SubResource("PS9Detail10")
-cast_shadow = 0
-
-[node name="Limescale2" type="MeshInstance3D" parent="PS9QuietHorror/Washroom"]
-position = Vector3(5.536, 0.908, -4.385688)
-rotation = Vector3(0, 0.34, 0)
-mesh = SubResource("PS9Detail11")
-cast_shadow = 0
-
-[node name="Limescale3" type="MeshInstance3D" parent="PS9QuietHorror/Washroom"]
-position = Vector3(5.604, 0.908, -4.369697)
-rotation = Vector3(0, 0.51, 0)
-mesh = SubResource("PS9Detail12")
-cast_shadow = 0
-
-[node name="Limescale4" type="MeshInstance3D" parent="PS9QuietHorror/Washroom"]
-position = Vector3(5.672, 0.908, -4.354617)
-rotation = Vector3(0, 0.68, 0)
-mesh = SubResource("PS9Detail13")
-cast_shadow = 0
-
-[node name="Limescale5" type="MeshInstance3D" parent="PS9QuietHorror/Washroom"]
-position = Vector3(5.74, 0.908, -4.385835)
-rotation = Vector3(0, 0.85, 0)
-mesh = SubResource("PS9Detail14")
-cast_shadow = 0
-
-[node name="Limescale6" type="MeshInstance3D" parent="PS9QuietHorror/Washroom"]
-position = Vector3(5.808, 0.908, -4.369395)
-rotation = Vector3(0, 1.02, 0)
-mesh = SubResource("PS9Detail9")
-cast_shadow = 0
-
-[node name="Limescale7" type="MeshInstance3D" parent="PS9QuietHorror/Washroom"]
-position = Vector3(5.876, 0.908, -4.354777)
-rotation = Vector3(0, 1.19, 0)
-mesh = SubResource("PS9Detail10")
-cast_shadow = 0
-
-[node name="Limescale8" type="MeshInstance3D" parent="PS9QuietHorror/Washroom"]
-position = Vector3(5.944, 0.908, -4.385976)
-rotation = Vector3(0, 1.36, 0)
-mesh = SubResource("PS9Detail11")
 cast_shadow = 0
 
 [node name="FacadeRepairPlate" type="MeshInstance3D" parent="PS9QuietHorror/Exterior"]

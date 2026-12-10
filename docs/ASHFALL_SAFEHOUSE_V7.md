@@ -34,3 +34,5 @@ Static navigation cross-check: projected standing-height collision boxes onto a 
 ## V7.0.2 — interactive rooms
 
 Six reusable paired pocket-door assemblies, each with physical controls on both sides of the opening and room-specific light switches. E uses the existing short-range occlusion-aware ray. Doors start open, retract into the partitions, and reject closing while the player is in the guarded threshold; a closing door reverses when the player enters the safety zone. The six room lights and corresponding fixture material toggle independently; corridor lighting remains on. The HUD describes the current action and gives short feedback. No save, economy, health, mission or Crossroads changes. Added regression cases for open/close, occupied doorway, automatic reversal and individual room lights. Runtime engine and rendered acceptance remain outstanding.
+
+Door-state follow-up: fully closed doors remain closed until deliberately opened; obstruction reversal applies only to an in-progress closing motion. Smoke coverage explicitly distinguishes these cases.

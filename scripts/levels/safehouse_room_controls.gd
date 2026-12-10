@@ -41,7 +41,9 @@ func toggle_door(player_position: Vector3) -> String:
     return "Opening "+room_name if target_open else "Closing "+room_name
 
 func advance(delta: float,player_position: Vector3) -> void:
-    if not target_open and doorway_occupied(player_position):
+    # An already closed door stays closed. Only an in-flight closing leaf
+    # reverses, so approaching a shut room never opens it automatically.
+    if not target_open and fraction>0.0 and doorway_occupied(player_position):
         target_open = true
     fraction = move_toward(fraction,1.0 if target_open else 0.0,maxf(0.0,delta)*SPEED)
     _apply_leaves()

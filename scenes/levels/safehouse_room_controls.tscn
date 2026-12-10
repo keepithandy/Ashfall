@@ -125,6 +125,7 @@ position = Vector3(-0.05, 0.065, 0)
 mesh = SubResource("Lamp")
 
 [node name="Label" type="Label3D" parent="WestDoor"]
+visible = false
 position = Vector3(-0.059, 0.19, 0)
 rotation = Vector3(0, -1.5707963267948966, 0)
 text = "DOOR"
@@ -153,6 +154,7 @@ position = Vector3(-0.05, 0.065, 0)
 mesh = SubResource("Lamp")
 
 [node name="Label" type="Label3D" parent="WestLight"]
+visible = false
 position = Vector3(-0.059, 0.19, 0)
 rotation = Vector3(0, -1.5707963267948966, 0)
 text = "LIGHT"
@@ -181,6 +183,7 @@ position = Vector3(0.05, 0.065, 0)
 mesh = SubResource("Lamp")
 
 [node name="Label" type="Label3D" parent="EastDoor"]
+visible = false
 position = Vector3(0.059, 0.19, 0)
 rotation = Vector3(0, 1.5707963267948966, 0)
 text = "DOOR"
@@ -209,6 +212,7 @@ position = Vector3(0.05, 0.065, 0)
 mesh = SubResource("Lamp")
 
 [node name="Label" type="Label3D" parent="EastLight"]
+visible = false
 position = Vector3(0.059, 0.19, 0)
 rotation = Vector3(0, 1.5707963267948966, 0)
 text = "LIGHT"

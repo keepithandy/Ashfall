@@ -190,7 +190,7 @@ func _run() -> void:
                         require(not luggage.has_meta("expedition_target"),"Decorative case gained a loot target")
         if detail!=null and str(site["name"])!="SouthWhiteYard":
             var letter := detail.get_node_or_null("AbandonedFoldedLetter/LetterTarget") as StaticBody3D
-            require(letter!=null and str(letter.get_meta("expedition_target",""))=="clue_home_"+str(site["name"]),"Missing village letter ray target")
+            require(letter!=null and str(letter.get_meta("expedition_target",""))=="clue_home_"+str(site["name"]) and letter.collision_layer==0 and not letter.is_visible_in_tree(),"Village letter should be retained, hidden and not targetable")
             var expanded := detail.get_parent().get_node_or_null("VillageFurnishings") as Node3D
             require(expanded!=null,"Village furniture placement receipt missing")
             if expanded!=null:
@@ -1535,7 +1535,9 @@ func _check_benchmark(level: Node3D) -> void:
             var hinge := polish.get_node_or_null("ProductionFurnishings/"+path) as Node3D
             require(hinge!=null and not bool(hinge.get("opened")) and hinge.has_node("Leaf/CollisionShape3D"),"Missing closed furniture hinge: "+path)
         var clue := polish.get_node_or_null("LivingRoomDetails/RadioWarningTarget") as StaticBody3D
-        require(clue!=null and str(clue.get_meta("expedition_target",""))=="clue_south_radio","Inspectable domestic warning missing")
+        require(clue!=null and str(clue.get_meta("expedition_target",""))=="clue_south_radio" and clue.collision_layer==0,"Domestic warning should be retained but not targetable")
+        var warning := polish.get_node_or_null("LivingRoomDetails/RadioWarning") as Node3D
+        require(warning!=null and not warning.visible,"Domestic warning is still visible")
     var grass_library = preload("res://scripts/environment/ashfall_grass_library.gd")
     for variant in range(4):
         var near_mesh: ArrayMesh = grass_library.build(variant)

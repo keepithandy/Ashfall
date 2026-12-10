@@ -455,6 +455,7 @@ func _evacuation_trace(details: Node3D,bed: Node3D,table_top: Vector3,cabinet: N
             warning.rotation.x = -PI*0.5
             warning.position.y = 0.005
             tag.add_child(warning)
+            tag.hide()
         "broken_frame":
             # Reuse the back edge of the bed rather than litter the floor.
             var at := bed.position+Vector3(0.23,0.57,0.32)
@@ -541,12 +542,14 @@ func dress(root: Node3D,room: Node3D,kind: String,dimensions: Vector2,y: float,s
     writing.position.y = 0.0065
     writing.shaded = true
     note.add_child(writing)
+    # Retain lore text and the original prop for later restoration.
+    note.hide()
     details.set_meta("story_note",writing.text)
     if str(site["name"])!="SouthWhiteYard":
         var clue := StaticBody3D.new()
         clue.name = "LetterTarget"
         clue.position.y = 0.006
-        clue.collision_layer = 1
+        clue.collision_layer = 0
         clue.collision_mask = 0
         clue.set_meta("expedition_target","clue_home_"+str(site["name"]))
         clue.set_meta("clue_text",writing.text)

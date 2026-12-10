@@ -24,6 +24,10 @@ var inventory_sort := 0
 var inventory_filter := "all"
 var inspected_item := ""
 var filter_control: OptionButton
+var inventory_toolbar: HFlowContainer
+var inventory_sort_control: OptionButton
+var inventory_results: Label
+var inventory_reset: Button
 var inventory_context := ""
 var inventory_query := ""
 var inventory_search: LineEdit
@@ -277,6 +281,11 @@ func _build_interface() -> void:
     column.add_child(pack_meter)
     pack_meter.hide()
     pack_meter_label.hide()
+    inventory_toolbar = HFlowContainer.new()
+    inventory_toolbar.name = "InventoryToolbar"
+    inventory_toolbar.add_theme_constant_override("h_separation",8)
+    inventory_toolbar.add_theme_constant_override("v_separation",5)
+    column.add_child(inventory_toolbar)
     filter_control = OptionButton.new()
     filter_control.name = "InventoryCategory"
     filter_control.custom_minimum_size.y = 32
@@ -284,7 +293,7 @@ func _build_interface() -> void:
         filter_control.add_item(str(name_text))
     filter_control.select(0)
     filter_control.item_selected.connect(_set_inventory_filter)
-    column.add_child(filter_control)
+    inventory_toolbar.add_child(filter_control)
     filter_control.hide()
     inventory_search = LineEdit.new()
     inventory_search.name = "InventorySearch"
@@ -293,8 +302,27 @@ func _build_interface() -> void:
     inventory_search.add_theme_stylebox_override("focus",_compact_style(Color(0.10,0.14,0.11),Color(0.65,0.75,0.54)))
     inventory_search.clear_button_enabled = true
     inventory_search.text_changed.connect(_set_inventory_query)
-    column.add_child(inventory_search)
+    inventory_search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    inventory_search.custom_minimum_size.x = 140
+    inventory_toolbar.add_child(inventory_search)
     inventory_search.hide()
+    inventory_sort_control = OptionButton.new()
+    inventory_sort_control.name = "InventorySort"
+    inventory_sort_control.custom_minimum_size.y = 32
+    for sort_name in STATE.INVENTORY_SORTS:
+        inventory_sort_control.add_item(str(sort_name))
+    inventory_sort_control.tooltip_text = "Sort inventory items"
+    inventory_sort_control.item_selected.connect(_set_inventory_sort)
+    inventory_toolbar.add_child(inventory_sort_control)
+    inventory_reset = Button.new()
+    inventory_reset.text = "Reset filters"
+    inventory_reset.pressed.connect(_reset_inventory_filters)
+    inventory_toolbar.add_child(inventory_reset)
+    inventory_toolbar.hide()
+    inventory_results = _label("",13,Color(0.76,0.83,0.72))
+    inventory_results.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    column.add_child(inventory_results)
+    inventory_results.hide()
     var rule := HSeparator.new()
     column.add_child(rule)
     inventory_columns = BoxContainer.new()
@@ -824,7 +852,6 @@ func _set_inventory_filter(index: int) -> void:
     if not open_view in ["source","pack","stash","market","history"] or index<0 or index>=STATE.INVENTORY_FILTERS.size():
         return
     inventory_filter = str(STATE.INVENTORY_FILTERS[index])
-    source_selection.clear()
     inspected_item = ""
     _render_panel()
 
@@ -841,9 +868,36 @@ func _set_inventory_query(query: String) -> void:
     if not open_view in ["source","pack","stash","market","history"] or query==inventory_query:
         return
     inventory_query = query
-    source_selection.clear()
     inspected_item = ""
     _render_panel()
+
+func _set_inventory_sort(index: int) -> void:
+    if not open_view in ["source","pack","stash","market","history"] or index<0 or index>=STATE.INVENTORY_SORTS.size():
+        return
+    inventory_sort = index
+    _render_panel()
+
+func _reset_inventory_filters() -> void:
+    if not open_view in ["source","pack","stash","market","history"]:
+        return
+    inventory_filter = "all"
+    inventory_query = ""
+    inspected_item = ""
+    inventory_search.text = ""
+    _render_panel()
+
+func _inventory_view_items() -> Dictionary:
+    match open_view:
+        "source": return ledger.remaining.get(opened_source,{})
+        "pack": return ledger.recovered if ledger.phase==STATE.Phase.EXTRACTED else ledger.pack
+        "stash": return profile.data["stash"]
+        "history": return profile.data["last_report"]
+        "market":
+            var stock: Dictionary = profile.data["stash"].duplicate()
+            for id in ECONOMY.BUY:
+                stock[id] = maxi(1,int(stock.get(id,0)))
+            return stock
+    return {}
 
 func _visible_inventory(items: Dictionary) -> Array[String]:
     return STATE.ordered_items(items,inventory_sort,inventory_filter,inventory_query)
@@ -900,6 +954,13 @@ func _refresh_transfer_preview() -> void:
         return
     var preview: Dictionary = ledger.bulk_preview(opened_source,source_selection)
     transfer_preview.text = "%d selected / +%s / %d CR\nProjected pack: %s / %s" % [int(preview["units"]),_kg(int(preview["grams"])),int(preview["sale_value"]),_kg(int(preview["projected"])),_kg(int(preview["limit"]))]
+    var visible := _visible_inventory(ledger.remaining.get(opened_source,{}))
+    var hidden := 0
+    for id in source_selection:
+        if not id in visible:
+            hidden += int(source_selection[id])
+    if hidden>0:
+        transfer_preview.text += "  |  %d selected units hidden by filters (included)" % hidden
     if not bool(preview["valid"]) and not source_selection.is_empty():
         transfer_preview.text += "  |  "+str(preview["reason"])
     transfer_preview.modulate = Color(1.0,0.72,0.63) if not bool(preview["valid"]) and not source_selection.is_empty() else Color.WHITE
@@ -1109,9 +1170,17 @@ func _render_panel() -> void:
     for child in companion_rows.get_children():
         companion_rows.remove_child(child)
         child.queue_free()
-    inventory_search.visible = open_view in ["source","pack","stash","market","history"]
-    filter_control.visible = inventory_search.visible
+    var inventory_open := open_view in ["source","pack","stash","market","history"]
+    inventory_toolbar.visible = inventory_open
+    inventory_search.visible = inventory_open
+    filter_control.visible = inventory_open
+    inventory_results.visible = inventory_open
     filter_control.select(STATE.INVENTORY_FILTERS.find(inventory_filter))
+    inventory_sort_control.select(inventory_sort)
+    inventory_reset.disabled = inventory_filter=="all" and inventory_query.is_empty()
+    if inventory_open:
+        var view_items := _inventory_view_items()
+        inventory_results.text = "%d of %d item types  |  %s" % [_visible_inventory(view_items).size(),STATE.ordered_items(view_items).size(),"Buy / stored stock" if open_view=="market" else "Required records remain visible when present"]
     for child in rows.get_children():
         rows.remove_child(child)
         child.queue_free()
@@ -1123,9 +1192,17 @@ func _render_panel() -> void:
         var used := profile.mass(selected_loadout) if open_view=="stash" else (ledger.recovered_grams if ledger.phase==STATE.Phase.EXTRACTED else ledger.weight_g())
         var reserve := int(STATE.ITEMS[STATE.OBJECTIVE]["grams"]) if open_view=="stash" or (ledger.phase==STATE.Phase.ACTIVE and not ledger.objective_carried()) else 0
         var limit := STATE.CAPACITY_G-reserve
-        pack_meter.max_value = limit
+        pack_meter.max_value = limit if open_view=="stash" else STATE.CAPACITY_G
         pack_meter.value = used
-        pack_meter_label.text = "%s / %s  |  %s usable free%s" % [_kg(used),_kg(limit),_kg(maxi(0,limit-used)),("  |  "+_kg(reserve)+" mission reserve") if reserve>0 else ""]
+        pack_meter_label.text = "%s / %s  |  %s usable free%s" % [_kg(used),_kg(int(pack_meter.max_value)),_kg(maxi(0,limit-used)),("  |  "+_kg(reserve)+" mission reserve") if reserve>0 else ""]
+        if used>limit:
+            pack_meter_label.text += "  |  Not enough room for records"
+        var fill_color := Color(0.52,0.63,0.43)
+        if used>limit:
+            fill_color = Color(0.75,0.34,0.26)
+        elif used>=limit*0.85:
+            fill_color = Color(0.75,0.60,0.32)
+        pack_meter.add_theme_stylebox_override("fill",_style(fill_color))
     if not profile.usable:
         footer.text = profile.message
     if open_view=="lore_notice":
@@ -1150,7 +1227,6 @@ func _render_panel() -> void:
         heading.text = "Safehouse / Recovery exchange"
         description.text = "%d credits. Purchases go to your stash, not your active pack. Sale prices are below purchase prices." % int(profile.data["credits"])
         var stock: Dictionary = profile.data["stash"]
-        _row("Order: "+STATE.INVENTORY_SORTS[inventory_sort],"Sort",_cycle_inventory_sort)
         for id in _visible_inventory(ECONOMY.BUY):
             var price := int(ECONOMY.BUY[id])
             var affordable := mini(floori(float(profile.data["credits"])/float(price)),PROFILE_STORE.MAX_COUNT-int(stock.get(id,0)))
@@ -1252,7 +1328,6 @@ func _render_panel() -> void:
             _row("Preparation unavailable until the recovery profile is usable and the previous run is settled.")
         if stash.is_empty():
             _row("No recovered supplies stored yet.")
-        _row("Order: "+STATE.INVENTORY_SORTS[inventory_sort],"Sort",_cycle_inventory_sort)
         for preset in ["light","extended"]:
             var kit: Dictionary = STATE.preset_loadout(stash,preset)
             var label := "Light kit" if preset=="light" else "Extended kit"
@@ -1275,7 +1350,6 @@ func _render_panel() -> void:
         var report: Dictionary = profile.data["last_report"]
         description.text = "Expedition %d   /   %s recovered. Required records delivered; optional items deposited in recovery stash." % [int(profile.data["last_run"]),_kg(profile.mass(report))]
         _summary_rows(report)
-        _row("Order: "+STATE.INVENTORY_SORTS[inventory_sort],"Sort",_cycle_inventory_sort)
         if not report.is_empty() and _visible_inventory(report).is_empty():
             _row("No recovered items match this category.")
         for id in _visible_inventory(report):
@@ -1304,7 +1378,6 @@ func _render_panel() -> void:
             _row("Records require "+_kg(needed)+" free; currently "+_kg(free)+" available.")
         if stock.is_empty():
             _row("Container empty.")
-        _row("Order: "+STATE.INVENTORY_SORTS[inventory_sort],"Sort",_cycle_inventory_sort)
         _row("%d of %d item types shown" % [_visible_inventory(stock).size(),stock.size()])
         if not stock.is_empty() and _visible_inventory(stock).is_empty():
             _row("No items match your search or category.")
@@ -1334,7 +1407,6 @@ func _render_panel() -> void:
             _row("No items carried.")
         elif not recovered:
             _row("Potential sale value: %d credits (excluding mission payment)" % ECONOMY.salvage_value(contents))
-        _row("Order: "+STATE.INVENTORY_SORTS[inventory_sort],"Sort",_cycle_inventory_sort)
         if not contents.is_empty() and _visible_inventory(contents).is_empty():
             _row("No carried items match this category.")
         for id in _visible_inventory(contents):
@@ -1416,8 +1488,7 @@ func _select_loadout(id: String,delta: int) -> void:
 func _cycle_inventory_sort() -> void:
     if not open_view in ["source","pack","stash","market","history"]:
         return
-    inventory_sort = (inventory_sort+1)%STATE.INVENTORY_SORTS.size()
-    _render_panel()
+    _set_inventory_sort((inventory_sort+1)%STATE.INVENTORY_SORTS.size())
 
 func _select_preset(preset: String) -> void:
     if not _can_stage_loadout() or not STATE.LOADOUT_PRESETS.has(preset):

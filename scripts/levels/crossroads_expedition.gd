@@ -398,7 +398,9 @@ func _refresh_hud() -> void:
                 hint = "[E]  Extract with recovered records" if ledger.objective_carried() else "[E]  Review current assignment"
     elif focus=="safehouse_desk":
         hint = "[E]  Safehouse / trade / prepare" if ledger.phase!=STATE.Phase.ACTIVE else "Extract at the field board before trading"
-    elif focus.begins_with("door_south_") or focus.begins_with("door_entry_"):
+    elif focus=="safehouse_storage":
+        hint = "[E]  Recovery storage" if ledger.phase!=STATE.Phase.ACTIVE else "Extract at the field board before accessing storage"
+    elif focus.begins_with("door_south_") or focus.begins_with("door_entry_") or focus.begins_with("police_door_"):
         var hinge := focus_body.get_parent() if is_instance_valid(focus_body) else null
         if hinge!=null and bool(hinge.get("moving")):
             hint = "Door moving"
@@ -560,8 +562,24 @@ func _interact(id: String) -> void:
             _notify("Extract at the field board before using the safehouse.")
         else:
             _open("safehouse")
-    elif id.begins_with("door_south_") or id.begins_with("door_entry_"):
-        var message := str(get_node("../InteriorFinishing").call("toggle_entry_door",id))
+    elif id=="safehouse_storage":
+        if ledger.phase==STATE.Phase.ACTIVE:
+            _notify("Extract at the field board before accessing storage.")
+        else:
+            _open("stash")
+    elif id.begins_with("door_south_") or id.begins_with("door_entry_") or id.begins_with("police_door_"):
+        var message := ""
+        if id.begins_with("police_door_"):
+            if not is_instance_valid(focus_body) or not bool(focus_body.get_meta("police_station_door",false)) or str(focus_body.get_meta("expedition_target",""))!=id:
+                blocked_interactions += 1
+                return
+            var hinge := focus_body.get_parent()
+            if hinge==null or not hinge.has_method("request_toggle"):
+                blocked_interactions += 1
+                return
+            message = str(hinge.call("request_toggle"))
+        else:
+            message = str(get_node("../InteriorFinishing").call("toggle_entry_door",id))
         _notify("Door blocked. Step back from the swing." if message=="Door blocked." else message)
         var at := focus_body.global_position if is_instance_valid(focus_body) else camera.global_position
         if message in ["Door blocked.","Door locked."]:
@@ -1199,7 +1217,7 @@ func _render_panel() -> void:
         if recovered:
             _summary_rows(contents)
             _row("Recovery payment: +%d credits  /  Balance %d" % [int(profile.data["last_reward"]),int(profile.data["credits"])])
-            _row("Visit the safehouse shelter or field board to trade and upgrade.")
+            _row("Visit the police station reception or field board to trade and upgrade.")
             _row("Optional recovery target (3 kg): "+("Met" if RULES.optional_mass(contents,STATE.ITEMS)>=3000 else "Not met"))
             _row("Workshop reserve access is now permanent. Search the mechanic’s tool case on a later run.")
             _row("Return to the field board to begin another run.")

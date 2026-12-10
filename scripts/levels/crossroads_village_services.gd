@@ -304,7 +304,7 @@ func _text(root: Node3D,label: String,words: String,at: Vector3,pixel: float) ->
     root.add_child(sign)
 
 func _arrival_landmarks(parent: Node3D) -> void:
-    var sign_z := 182.0
+    var sign_z := PROFILE.POLICE_SIGN_Z
     var sign := _node(parent,"SouthVillageNameplate",_ground(Vector2(land.main_road_x(sign_z)+8.0,sign_z)),0.0)
     for x in [-0.69,0.69]:
         _beam(sign,"SignPost",Vector3(x,-0.05,0),Vector3(x,2.10,0),0.052,0.052,galvanised)
@@ -492,7 +492,7 @@ static func blocks_planting(profile,at: Vector2) -> bool:
         for z in POLE_Z:
             if absf(at.y-z)<0.70 and absf(at.x-(profile.main_road_x(z)-8.5))<0.70:
                 return true
-    if at.distance_to(Vector2(profile.main_road_x(182.0)+8.0,182.0))<1.20:
+    if at.distance_to(Vector2(profile.main_road_x(PROFILE.POLICE_SIGN_Z)+8.0,PROFILE.POLICE_SIGN_Z))<1.20:
         return true
     if at.distance_to(profile.south_bus_stop())<2.05:
         return true

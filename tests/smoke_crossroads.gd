@@ -1250,7 +1250,6 @@ func _check_public_finish(level: Node3D) -> void:
         "VillageDestinations/VillageUtilityStation": ["concrete_brick_wall_001",3.0],
         "VillageDestinations/FarmEquipmentShed": ["box_profile_metal_sheet",2.0],
         "EverydayWorld/VillageCommunityHall": ["brick_wall_09",2.010],
-        "FieldExpedition/ExpeditionProps/SouthRoadSafehouse": ["concrete_block_wall_02",2.005],
     }
     var planes := 0
     var visible_finishes := 0
@@ -1275,7 +1274,7 @@ func _check_public_finish(level: Node3D) -> void:
         require(found,"Expected photographed surface was not rendered at "+path)
         if found:
             visible_finishes += 1
-        var expected_planes := 1 if path.ends_with("SouthRoadSafehouse") else 2
+        var expected_planes := 2
         var count := 0
         for child in finish.get_children():
             if child is MeshInstance3D and child.visible:
@@ -1284,7 +1283,17 @@ func _check_public_finish(level: Node3D) -> void:
                     count += 1
         require(count==expected_planes,"Missing profiled roof at "+path)
         planes += count
-    require(visible_finishes==7 and planes==13,"Public architecture was incomplete")
+    require(visible_finishes==6 and planes==12,"Public architecture was incomplete")
+    var station := level.get_node_or_null("FieldExpedition/ExpeditionProps/SouthRoadSafehouse/PoliceStation") as Node3D
+    require(station!=null,"Police station missing")
+    if station!=null:
+        var brick := station.get_node_or_null("BuildingShell/FrontPier0/Mesh") as MeshInstance3D
+        require(brick!=null,"Police station masonry missing")
+        if brick!=null:
+            var material := brick.get_active_material(0) as StandardMaterial3D
+            require(material!=null and material.albedo_texture!=null,"Police station brick texture missing")
+            if material!=null:
+                _require_pbr(material,"public/brick_wall_09",1.0/2.010,false)
     print("CROSSROADS_PUBLIC_FINISH_RECEIPT: buildings=",visible_finishes," roof_planes=",planes)
 
 func _require_pbr(mat: StandardMaterial3D,source: String,scale_value: float,triplanar: bool=true) -> void:
@@ -1764,12 +1773,15 @@ func _inspect_safehouse(level: Node3D,player: CharacterBody3D) -> void:
     var store = controller.get("profile")
     var props = controller.get("props")
     var hub := props.safehouse as Node3D
-    require(hub!=null and hub.has_node("RecoveryDesk") and hub.has_node("RampCollision"),"Safehouse physical fixtures missing")
+    require(hub!=null and hub.has_node("PoliceStation/Interiors/PublicLobby/ReceptionCounter") and hub.has_node("RampCollision"),"Police station physical fixtures missing")
     if hub==null:
         return
-    var desk := hub.get_node("RecoveryDesk") as StaticBody3D
-    var outside := hub.to_global(Vector3(0,0,4.9))
-    var inside := hub.to_global(Vector3(0,0,0.35))
+    var station := hub.get_node("PoliceStation") as Node3D
+    var desk := station.get_node("Interiors/PublicLobby/ReceptionCounter") as StaticBody3D
+    var outside := hub.to_global(Vector3(0,0,8.6))
+    var inside := hub.to_global(Vector3(0,0,4.0))
+    var reception := hub.to_global(Vector3(3.75,0,4.0))
+    require(station.get_node_or_null("Player")==null and station.get_node_or_null("WorldEnvironment")==null,"Station duplicated world or player")
     player.reset_arrival()
     await _settle(24)
     if not await _walk_to(player,Vector2(outside.x,outside.z),"Safehouse outside approach",550):
@@ -1777,7 +1789,9 @@ func _inspect_safehouse(level: Node3D,player: CharacterBody3D) -> void:
     if not await _walk_to(player,Vector2(inside.x,inside.z),"Safehouse indoor approach",550):
         return
     require(player.is_on_floor() and bool(level.get_node("EnvironmentalAudio").get("inside")),"Safehouse ground or indoor audio missing")
-    _aim_player(player,desk.to_global(Vector3(0,1.24,-0.20)))
+    if not await _walk_to(player,Vector2(reception.x,reception.z),"Police reception",550):
+        return
+    _aim_player(player,desk.to_global(Vector3(0,0.55,0.40)))
     await _settle(2)
     if await _request_expedition(controller,"safehouse_desk"):
         require(str(controller.get("open_view"))=="safehouse","Safehouse panel unavailable")
@@ -1796,6 +1810,7 @@ func _inspect_safehouse(level: Node3D,player: CharacterBody3D) -> void:
         require(str(controller.get("open_view"))=="upgrades","Upgrade interface unavailable")
         await _capture("safehouse-upgrades")
         controller.call("_close")
+    require(await _walk_to(player,Vector2(inside.x,inside.z),"Police lobby return",550),"Lobby route blocked")
     require(await _walk_to(player,Vector2(outside.x,outside.z),"Safehouse exit",550),"Safehouse exit blocked")
     player.reset_arrival()
     _reset_test_look(player)

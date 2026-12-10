@@ -148,6 +148,8 @@ func _location(p: Vector3) -> void:
 # are estimates until physical material tags are authored across the map.
 func outdoor_surface(point: Vector2) -> String:
     var road_distance: float = land.distance_to_line(point,PROFILE.MAIN_ROAD)
+    if point.x>=2.8 and point.x<=5.5 and absf(point.y-PROFILE.POLICE_STATION_CENTER.y)<1.10:
+        return "concrete"
     if road_distance<PROFILE.MAIN_WIDTH*0.5:
         return "asphalt"
     if absf(road_distance-4.65)<0.5:

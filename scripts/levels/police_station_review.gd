@@ -9,7 +9,8 @@ var feedback := ""
 var feedback_time := 0.0
 var prompt: Label
 var night_review := false
-const REVIEW_VERSION := "PS V4 — Operational Police Station"
+const REVIEW_VERSION := "PS V5 — Facility Progression"
+const FACILITY = preload("res://scripts/architecture/police_station_facility.gd")
 const CUES = preload("res://scripts/levels/crossroads_field_cues.gd")
 var cues: Node3D
 
@@ -46,6 +47,11 @@ func _physics_process(delta: float) -> void:
     if pending:
         pending = false
         if is_instance_valid(requested) and requested==focus and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
+            if focus.has_meta("police_service"):
+                feedback = str(FACILITY.TITLES.get(str(focus.get_meta("expedition_target")),"Facility"))+" — live Crossroads only."
+                feedback_time = 1.8
+                requested = null
+                return
             feedback = str(focus.call("request_toggle"))
             var body := focus.get_node_or_null("Leaf") as Node3D
             if body==null:
@@ -59,15 +65,17 @@ func _physics_process(delta: float) -> void:
     if feedback_time>0.0:
         prompt.text = feedback
     elif is_instance_valid(focus):
-        prompt.text = str(focus.call("fixture_prompt"))
+        prompt.text = "[E] Inspect "+str(FACILITY.TITLES.get(str(focus.get_meta("expedition_target")),"Facility")) if focus.has_meta("police_service") else str(focus.call("fixture_prompt"))
     else:
-        prompt.text = "PS V4  |  WASD Move  /  E Interact  /  F Flashlight  /  N Day-Night"
+        prompt.text = "PS V5  |  WASD Move  /  E Interact  /  F Flashlight  /  N Day-Night"
 
 func _door_at_ray() -> Node3D:
     var start := camera.global_position
     var query := PhysicsRayQueryParameters3D.create(start,start-camera.global_basis.z*2.8,1,[player.get_rid()])
     var hit := get_world_3d().direct_space_state.intersect_ray(query)
     var body := hit.get("collider") as Node3D
+    if body!=null and body.has_meta("police_service"):
+        return body
     if body!=null and body.has_meta("police_fixture") and body.get_parent().has_method("fixture_prompt"):
         return body.get_parent() as Node3D
     return null

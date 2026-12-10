@@ -1,5 +1,6 @@
 extends SceneTree
 const BUILDING = preload("res://scenes/buildings/crossroads_police_station.tscn")
+const FACILITY = preload("res://scripts/architecture/police_station_facility.gd")
 const PREVIEW = preload("res://scenes/levels/ashfall_safehouse.tscn")
 var failures := 0
 func _initialize() -> void:
@@ -107,6 +108,22 @@ func _run() -> void:
     check((display.get_node("food_tin/Unit3") as Node3D).visible and (display.get_node("water/Unit0") as Node3D).visible and not (display.get_node("water/Unit1") as Node3D).visible,"Stock display wrong")
     display.call("refresh",{})
     check(not (display.get_node("food_tin/Unit0") as Node3D).visible,"Empty stock still displayed")
+    var services := building.get_node("FacilityServices")
+    for id in FACILITY.TARGETS:
+        var target := building.get_node(FACILITY.TARGETS[id])
+        check(target.get_meta("expedition_target","")==id and target.has_meta("police_service"),"Missing service target: "+id)
+    check(FACILITY.recovery_tier({"completed":0})==0 and FACILITY.recovery_tier({"completed":1})==1 and FACILITY.recovery_tier({"completed":2})==1 and FACILITY.recovery_tier({"completed":3})==2,"Facility milestone boundaries wrong")
+    check(not bool(services.call("service_lamp")),"Unqualified maintenance accepted")
+    services.call("refresh",{"completed":1,"stash":{"bandage":2}})
+    check((services.get_node("RecoveryInstallation") as Node3D).visible and not (services.get_node("EquipmentInstallation") as Node3D).visible,"First recovery installation wrong")
+    check(bool(services.call("service_lamp")) and not bool(services.call("service_lamp")) and (services.get_node("ServiceTaskLamp") as OmniLight3D).visible,"Maintenance not idempotent")
+    services.call("refresh",{"completed":3,"stash":{"bandage":2}})
+    check((services.get_node("EquipmentInstallation") as Node3D).visible and (services.get_node("EquipmentInstallation/Dressing1") as Node3D).visible and not (services.get_node("EquipmentInstallation/Dressing2") as Node3D).visible,"Equipment/medical display wrong")
+    var owned := {"food_tin":2,"water":1,"bandage":3,"tool_kit":1}
+    var prior := {"tool_kit":1,"food_tin":1}
+    var result := FACILITY.top_up(owned,prior,{"food_tin":2,"water":2,"bandage":3})
+    check(result=={"tool_kit":1,"food_tin":2,"water":1,"bandage":3} and prior=={"tool_kit":1,"food_tin":1} and owned["bandage"]==3,"Top-up changed stock or selection, or created supplies")
+    check(FACILITY.top_up({}, {}, {"bandage":3}).is_empty(),"Top-up created stock")
     building.queue_free()
     await process_frame
     var preview := PREVIEW.instantiate()

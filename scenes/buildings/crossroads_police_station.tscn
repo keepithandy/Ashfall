@@ -19,6 +19,7 @@
 [ext_resource type="Script" path="res://scripts/architecture/police_station_switch.gd" id="PS4_switch"]
 [ext_resource type="Script" path="res://scripts/architecture/police_station_stock.gd" id="PS4_stock"]
 [ext_resource type="Script" path="res://scripts/architecture/police_station_ambience.gd" id="PS4_ambience"]
+[ext_resource type="Script" path="res://scripts/architecture/police_station_facility.gd" id="PS5_facility"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_trim"]
 albedo_color = Color(0.54, 0.55, 0.48, 1)
@@ -7200,3 +7201,6 @@ shape = SubResource("PS4Shell12")
 [node name="Shelf1Collision" type="CollisionShape3D" parent="Interiors/WashroomUtility/UtilityCabinet"]
 position = Vector3(0, 0.32, 0)
 shape = SubResource("PS4Shell12")
+
+[node name="FacilityServices" type="Node3D" parent="."]
+script = ExtResource("PS5_facility")

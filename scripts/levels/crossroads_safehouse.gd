@@ -126,6 +126,9 @@ func refresh(data: Dictionary) -> void:
     var display := station.get_node_or_null("Interiors/RecordsEvidence/RecoveryStockDisplay")
     if display!=null:
         display.call("refresh",data.get("stash",{}))
+    var facility := station.get_node_or_null("FacilityServices")
+    if facility!=null:
+        facility.call("refresh",data)
     var upgrades: Dictionary = data.get("upgrades",{})
     harness.visible = bool(upgrades.get("field_harness",false))
     rations.visible = bool(upgrades.get("ration_kit",false))

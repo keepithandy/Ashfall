@@ -75,7 +75,7 @@ flowchart LR
 <tr><td>Godot 4.7.2<br>GDScript / Godot scenes<br>Compatibility (OpenGL)<br>1280 × 720 default viewport</td><td>Single-player extraction prototype<br>First-person movement<br>Southern road arrival and field briefing<br>One hostile; no player weapons</td></tr>
 </table>
 
-**Current local playtest: v0.3.0-playtest.1.** Open `project.godot` in Godot 4.7.2, press **F5**, and choose **Enter Crossroads**. The updated intro shows the version, objective, controls and recent changes. For a separate persistent save profile, use `tools/Play-Ashfall.ps1 -PlaytestProfile`. See the [playtest notes](docs/PRODUCTION_ASSET_PASS_03.md). This checkpoint is a Godot project; no standalone executable is included.
+**Current local playtest: v0.3.0-playtest.1.** Open `project.godot` in Godot 4.7.2, press **F5**, and choose **ENTER SAFEHOUSE** (current live police mission entry). The updated intro shows the version, objective, controls and recent changes. For a separate persistent save profile, use `tools/Play-Ashfall.ps1 -PlaytestProfile`. See the [playtest notes](docs/PRODUCTION_ASSET_PASS_03.md). This checkpoint is a Godot project; no standalone executable is included.
 
 ### Windows — recommended
 
@@ -435,6 +435,8 @@ The documented target includes 20 entrance round trips, 12 residences, 16 origin
 
 ## 07 · Production Roadmap
 
+**Active environmental development direction — Crossroads Village Masterplan V3 (December 10):** [MP-00–MP-09 production roadmap](docs/CROSSROADS_VILLAGE_MASTERPLAN_V3.md). Owner-approved concept; proposed scope and measured in-engine acceptance remain distinct. Begin with the existing western creek candidate and preserve the live police mission while developing the terrain, route network and districts in staged batches.
+
 ```mermaid
 flowchart LR
     P0["00 / Foundation cleanup"] --> P1["01 / Crossroads walkthrough"] --> P2["02 / First solo extraction"]
@@ -459,11 +461,11 @@ flowchart LR
 
 ### Immediate production focus
 
-**Phase 01 — Woodland Update:** Consolidate Crossroads landscape quality before the next residential integration pass. Mountain forests, irregular woodland edges, photographic ground transitions and village-edge vegetation are implemented as a candidate; visual, traversal and performance acceptance remain open. See [Woodland Update](docs/CROSSROADS_WOODLAND_UPDATE.md). The existing solo extraction remains playable scope; no new neighborhoods are introduced.
+**Phase 01 — Woodland Update:** Consolidate Crossroads landscape quality before the next residential integration pass. Mountain forests, irregular woodland edges, photographic ground transitions and village-edge vegetation are implemented as a candidate; visual, traversal and performance acceptance remain open. See [Woodland Update](docs/CROSSROADS_WOODLAND_UPDATE.md). The existing solo extraction remains playable scope; this historical woodland slice introduces no new neighborhoods.
 
 **Internal alpha policy (December 8):** Full CI is manual-only. Routine cohesive development may merge to main without a green full suite; preserve tests, report unverified runtime acceptance, and keep release gates intact. Residential architecture V2 starts with a standalone [rural cottage candidate](scenes/houses/rural_cottage_v2.tscn), not a replacement of existing live mission houses.
 
-The active milestone is a complete, understandable, repeatable Operation 01. The South Road safehouse now hosts loadout preparation, trade and permanent equipment unlocks; return after a successful extraction for credits and recovered supplies. Prioritize mission onboarding, continuous physical route testing, threatening encounters, useful loot, extraction and recovery feedback. Maintain the existing environment and fix material, collision and renderer defects that affect play. Do not require every decorative asset to be final before developing gameplay. No additional neighborhoods or co-op until the first solo mission is accepted. Release readiness and dates are not established. See [production backlog](docs/CROSSROADS_PRODUCTION_BACKLOG.md) and [Operation 01](docs/CROSSROADS_FIRST_EXPEDITION.md).
+The active milestone is a complete, understandable, repeatable Operation 01. The South Road safehouse now hosts loadout preparation, trade and permanent equipment unlocks; return after a successful extraction for credits and recovered supplies. Prioritize mission onboarding, continuous physical route testing, threatening encounters, useful loot, extraction and recovery feedback. Maintain the existing environment and fix material, collision and renderer defects that affect play. Do not require every decorative asset to be final before developing gameplay. The December 10 masterplan authorizes staged Crossroads district development while protecting Operation 01; additional areas and co-op remain deferred until solo acceptance. Release readiness and dates are not established. See [production backlog](docs/CROSSROADS_PRODUCTION_BACKLOG.md) and [Operation 01](docs/CROSSROADS_FIRST_EXPEDITION.md).
 
 ---
 

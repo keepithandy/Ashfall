@@ -1,6 +1,6 @@
 # Crossroads production backlog — approved scope
 
-Owner approved work on all eleven areas. This is a production tracker, not a claim that all 114 tasks have been completed. Crossroads is the only level under active modification. Final art, audio, UX and balance decisions are reserved for Windows playtesting. Main is the owner-authorized internal playtest branch. It is not a release-approved build; defer additional village expansion until the first solo mission has passed acceptance. Gameplay implementation and environment stabilization proceed in parallel.
+Owner approved work on all eleven areas. This is a production tracker, not a claim that all 114 tasks have been completed. Crossroads is the only level under active modification. Final art, audio, UX and balance decisions are reserved for Windows playtesting. Main is the owner-authorized internal playtest branch. It is not a release-approved build; the December 10 owner-approved [Village Masterplan V3](CROSSROADS_VILLAGE_MASTERPLAN_V3.md) authorizes staged Crossroads environment planning and development alongside solo mission stabilization; preserve playable main and existing release gates. Area 02 remains deferred until the first solo mission has passed acceptance. Gameplay implementation and environment stabilization proceed in parallel.
 
 ## Acceptance model
 
@@ -52,6 +52,8 @@ Visual realism audit: restored matched albedo/normal/roughness/AO sets on archit
 Visual refinement follow-up: selected three non-barricaded households receive restrained shader-driven curtain movement, anchored at the rod and limited to a 2.2 cm maximum hem displacement. No physics, sound or threat stimulus changes. README reconciled with current night setting, item scope, realism dashboard and verified historical baseline. Existing acceptance gates retained; current renderer and Windows art approval remain open.
 
 ## Western creek and village landscape candidate (December 10)
+
+The owner approved the illustrated V3 village direction. The [Village Masterplan V3 roadmap](CROSSROADS_VILLAGE_MASTERPLAN_V3.md) now governs staged expansion of terrain, hydrology, roads, districts, residential growth and environment quality under workstream 02, with explicit technical and gameplay acceptance gates. Start with MP-00 and stabilize the existing PR #63 candidate; no existing backlog item is marked complete by this plan.
 
 Environment workstream 02 continuation: six compact local ridge landforms, gentle bends on the western back track retaining its original anchor coordinates, a terrain-carved seasonal creek, bank and water materials, a walkable timber crossing and two footpaths, plus targeted wooded ridge and meadow growth. Existing civic/mission buildings and the main road are not relocated. See [Creek district](CROSSROADS_CREEK_DISTRICT.md). Implementation candidate; exact-head import, collision, frame time and Windows art review remain open. This is not a release gate sign-off.
 

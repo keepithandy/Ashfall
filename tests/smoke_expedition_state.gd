@@ -168,6 +168,7 @@ func _run() -> void:
     check(reserve.inspect(STATE.WORKSHOP_RESERVE) and not reserve.remaining[STATE.WORKSHOP_RESERVE].has("radio_components"),"Reserve rerolled on inspection")
     check(not reserve.begin_live(201,false,true),"Active reserve regenerated")
     _test_bulk_scavenging()
+    _test_valuable_scavenging()
     variant_a = null
     variant_b = null
     print("ASHFALL_EXPEDITION_LEDGER: ",checks-failures.size(),"/",checks," passed; stock=",units," mass_g=",grams," capacity_g=",STATE.CAPACITY_G)
@@ -220,3 +221,36 @@ func _test_bulk_scavenging() -> void:
     check(constrained.take("store_counter","food_tin"),"Manual pickup no longer allows deliberate use of reserved space")
     check(constrained.abandon() and constrained.begin(),"Bulk reset fixture failed")
     check(constrained.pack.is_empty() and constrained.fitting_plan("store_counter").is_empty(),"Bulk source state survived new run")
+
+func _test_valuable_scavenging() -> void:
+    var run := STATE.new()
+    check(run.begin() and run.inspect("store_counter"),"Value fixture setup failed")
+    # 6200 g carried, 900 g of optional capacity after mission reserve.
+    # Two tins are worth 14; a camera (460 g, 90 credits) plus one
+    # 310 g silverware set (65 credits) beats the greedy fitting order.
+    run.pack = {"water":6,"seed_sack":1}
+    run.remaining["store_counter"] = {"food_tin":2,"camera":1,"silverware":1}
+    var before: Dictionary = run.remaining.duplicate(true)
+    var carried: Dictionary = run.pack.duplicate(true)
+    var plan := run.valuable_plan("store_counter")
+    check(plan=={"camera":1,"silverware":1},"Value planner missed optimal bounded combination")
+    check(ECONOMY.salvage_value(plan)==155,"Value preview total incorrect")
+    check(run.valuable_plan("store_counter")==plan and run.remaining==before and run.pack==carried,"Value preview mutated state")
+    check(run.valuable_plan("depot_stock").is_empty(),"Value preview exposed unsearched stock")
+    check(run._apply_bulk("store_counter",{"camera":1,"silverware":2})==0,"Invalid bulk plan committed")
+    check(run.remaining==before and run.pack==carried,"Invalid bulk plan partially transferred")
+    check(run._apply_bulk("store_counter",{"food_tin":2,"camera":1})==0,"Bulk plan violated mission reserve")
+    check(run.remaining==before and run.pack==carried,"Overweight bulk plan mutated stock")
+    check(run.take_valuable("store_counter")==2 and run.weight_g()==6970,"Optimal bulk transfer mass incorrect")
+    check(run.remaining["store_counter"]=={"food_tin":2},"Optimal transfer removed unfitting stock")
+    check(run.take_valuable("store_counter")==0,"Value pickup exceeded reserve")
+    check(run.inspect("utility_records") and run.take_valuable("utility_records")==1,"Value pickup failed to prioritize objective")
+    check(run.objective_carried() and run.weight_g()==7870,"Objective mass incorrect")
+    check(run.extract() and run.take_valuable("store_counter")==0,"Value pickup allowed after extraction")
+    var tie := STATE.new()
+    check(tie.begin() and tie.inspect("store_counter"),"Tie fixture setup failed")
+    # Same unit sale price (7) but protein bar is lighter than a food tin.
+    tie.pack = {"water":8}
+    tie.remaining["store_counter"] = {"food_tin":1,"protein_bar":1,"candle":1}
+    # 300 g remains: only the bar and candle can fit, never the tin.
+    check(tie.valuable_plan("store_counter").get("food_tin",0)==0,"Planner selected overweight item")

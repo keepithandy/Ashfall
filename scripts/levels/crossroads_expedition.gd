@@ -53,6 +53,8 @@ var description: Label
 var rows: VBoxContainer
 var footer: Label
 var progress: ProgressBar
+var pack_meter: ProgressBar
+var pack_meter_label: Label
 var focus := ""
 var focus_body: Node3D
 var open_view := ""
@@ -243,6 +245,17 @@ func _build_interface() -> void:
     description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     description.custom_minimum_size.x = 490
     column.add_child(description)
+    pack_meter_label = _label("",13,Color(0.76,0.83,0.72))
+    column.add_child(pack_meter_label)
+    pack_meter = ProgressBar.new()
+    pack_meter.max_value = STATE.CAPACITY_G
+    pack_meter.show_percentage = false
+    pack_meter.custom_minimum_size.y = 9
+    pack_meter.add_theme_stylebox_override("background",_style(Color(0.10,0.13,0.11,0.85)))
+    pack_meter.add_theme_stylebox_override("fill",_style(Color(0.52,0.63,0.43)))
+    column.add_child(pack_meter)
+    pack_meter.hide()
+    pack_meter_label.hide()
     var rule := HSeparator.new()
     column.add_child(rule)
     var scroll := ScrollContainer.new()
@@ -600,6 +613,14 @@ func _render_panel() -> void:
         rows.remove_child(child)
         child.queue_free()
     footer.text = ledger.last_message
+    var show_weight := open_view in ["source","pack","stash"]
+    pack_meter.visible = show_weight
+    pack_meter_label.visible = show_weight
+    if show_weight:
+        var used := profile.mass(selected_loadout) if open_view=="stash" else (ledger.recovered_grams if ledger.phase==STATE.Phase.EXTRACTED else ledger.weight_g())
+        var reserve := int(STATE.ITEMS[STATE.OBJECTIVE]["grams"]) if open_view=="stash" or (ledger.phase==STATE.Phase.ACTIVE and not ledger.objective_carried()) else 0
+        pack_meter.value = used
+        pack_meter_label.text = "%s / %s  |  %s free%s" % [_kg(used),_kg(STATE.CAPACITY_G),_kg(maxi(0,STATE.CAPACITY_G-used)),("  |  "+_kg(reserve)+" mission reserve") if reserve>0 else ""]
     if not profile.usable:
         footer.text = profile.message
     if open_view=="lore_notice":
@@ -725,7 +746,11 @@ func _render_panel() -> void:
             fitting_units += int(plan[id])
         _row("Container salvage value: %d credits" % ECONOMY.salvage_value(stock))
         if not stock.is_empty():
-            _row("%d items fit with mission space reserved" % fitting_units,"Take fitting",_take_fitting,fitting_units>0)
+            _row("%d items fit / %s / %d credits" % [fitting_units,_kg(profile.mass(plan)),ECONOMY.salvage_value(plan)],"Take fitting",_take_fitting,fitting_units>0)
+            var valuable: Dictionary = ledger.valuable_plan(opened_source)
+            if valuable!=plan and not valuable.is_empty():
+                _row("Best sale value / %s / %d credits" % [_kg(profile.mass(valuable)),ECONOMY.salvage_value(valuable)],"Take valuable",_take_valuable)
+            _row("Bulk pickup reserves mission space. Sale value is not the extraction reward.")
         if not ledger.objective_carried():
             var free: int = STATE.CAPACITY_G-ledger.weight_g()
             var needed := int(STATE.ITEMS[STATE.OBJECTIVE]["grams"])
@@ -899,6 +924,14 @@ func _take_fitting() -> void:
     if open_view!="source":
         return
     if ledger.take_fitting(opened_source)>0:
+        cues.play_at("pickup",player.global_position+Vector3.UP*1.2,-20.0)
+    props.refresh_from_ledger(ledger)
+    _render_panel()
+
+func _take_valuable() -> void:
+    if open_view!="source":
+        return
+    if ledger.take_valuable(opened_source)>0:
         cues.play_at("pickup",player.global_position+Vector3.UP*1.2,-20.0)
     props.refresh_from_ledger(ledger)
     _render_panel()

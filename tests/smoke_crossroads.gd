@@ -739,14 +739,15 @@ func _inspect_expedition(level: Node3D,player: CharacterBody3D) -> void:
             controller.call("_show_pack")
             var before_bulk: Dictionary = ledger.pack.duplicate(true)
             controller.call("_take_fitting")
+            controller.call("_take_valuable")
             require(ledger.pack==before_bulk,"Bulk pickup escaped source modal")
             controller.call("_discard","food_tin")
             controller.call("_discard","food_tin")
             controller.call("_show_source")
             require(int(ledger.pack.get("food_tin",0))==1 and not ledger.remaining[id].has("food_tin"),"Bulk discard restored source stock")
         if id=="utility_records":
-            controller.call("_take_fitting")
-            require(ledger.objective_carried(),"Records case bulk transfer failed")
+            controller.call("_take_valuable")
+            require(ledger.objective_carried(),"Records case value transfer failed")
         if not str(controller.get("open_view")).is_empty():
             controller.call("_close")
     require(ledger.searched.size()==6,"Not all six cases are reachable")

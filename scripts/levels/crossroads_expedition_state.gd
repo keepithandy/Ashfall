@@ -2,6 +2,7 @@ extends RefCounted
 ## Single-expedition ledger. Integer grams avoid float boundary errors.
 ## The progression ledger settles recovery separately before this run closes.
 const LOOT = preload("res://scripts/levels/crossroads_loot.gd")
+const ECONOMY = preload("res://scripts/levels/crossroads_economy.gd")
 const SITES = preload("res://scripts/levels/crossroads_expedition_sites.gd")
 const CAPACITY_G := 8000
 const WORKSHOP_RESERVE := "workshop_reserve"
@@ -253,22 +254,104 @@ func fitting_plan(source: String) -> Dictionary:
             free -= count*grams
     return plan
 
-func take_fitting(source: String) -> int:
-    var plan := fitting_plan(source)
-    if plan.is_empty():
-        last_message = "Nothing fits while reserving space for the records."
+# Exact bounded knapsack: maximize potential sale proceeds from this
+# searched container, never sacrifice required records or reserved space.
+# Equal-value outcomes prefer the lighter load; sorted IDs resolve other ties.
+func valuable_plan(source: String) -> Dictionary:
+    var plan: Dictionary = {}
+    if not _searched_source(source):
+        return plan
+    var stock: Dictionary = remaining[source]
+    var free := CAPACITY_G-weight_g()
+    if fitting_quantity(source,OBJECTIVE)>0:
+        plan[OBJECTIVE] = 1
+        free -= int(ITEMS[OBJECTIVE]["grams"])
+    elif not objective_carried():
+        free -= int(ITEMS[OBJECTIVE]["grams"])
+    if free<=0:
+        return plan
+    var ids: Array = stock.keys()
+    ids.sort()
+    var units: Array[String] = []
+    for id in ids:
+        if id==OBJECTIVE or not ITEMS.has(id) or not ECONOMY.SELL.has(id):
+            continue
+        var grams := int(ITEMS[id]["grams"])
+        var count := mini(int(stock[id]),floori(float(free)/float(grams)))
+        for i in range(count):
+            units.append(str(id))
+    if units.is_empty():
+        return plan
+    # Each unit is considered once, in descending capacity order. Record
+    # each stage's choice so reconstruction cannot accidentally reuse stock.
+    var best := PackedInt32Array()
+    best.resize(free+1)
+    best.fill(-1)
+    best[0] = 0
+    var choices: Array[PackedByteArray] = []
+    for id in units:
+        var grams := int(ITEMS[id]["grams"])
+        var value := int(ECONOMY.SELL[id])
+        var chosen := PackedByteArray()
+        chosen.resize(free+1)
+        for weight in range(free,grams-1,-1):
+            if best[weight-grams]<0:
+                continue
+            var candidate := best[weight-grams]+value
+            if candidate>best[weight]:
+                best[weight] = candidate
+                chosen[weight] = 1
+        choices.append(chosen)
+    var weight := 0
+    for i in range(1,free+1):
+        if best[i]>best[weight]:
+            weight = i
+    for i in range(units.size()-1,-1,-1):
+        if choices[i][weight]==1:
+            var id: String = units[i]
+            plan[id] = int(plan.get(id,0))+1
+            weight -= int(ITEMS[id]["grams"])
+    return plan
+
+# A bulk command commits the entire validated plan or nothing. The UI
+# cannot supply its own plan; both entry points recompute against live stock.
+func _apply_bulk(source: String,plan: Dictionary) -> int:
+    if not _searched_source(source) or plan.is_empty():
+        last_message = "No eligible items fit."
         return 0
+    var stock: Dictionary = remaining[source]
+    var added_mass := 0
     var units := 0
-    # The plan is computed synchronously from the same stock/pack. Apply
-    # through the exact transfer path; no UI or asynchronous yield intervenes.
     for id in plan:
-        if not take_many(source,str(id),int(plan[id])):
-            push_error("Fitting transfer invariant violated: "+str(id))
-            break
-        units += int(plan[id])
-    if units>0:
-        last_message = "Packed %d items. %s remaining." % [units,"%.2f kg" % (float(CAPACITY_G-weight_g())/1000.0)]
+        if not ITEMS.has(id) or not plan[id] is int:
+            return 0
+        var count := int(plan[id])
+        if count<=0 or count>int(stock.get(id,0)):
+            return 0
+        if id==OBJECTIVE and (count!=1 or int(pack.get(OBJECTIVE,0))!=0):
+            return 0
+        added_mass += count*int(ITEMS[id]["grams"])
+        units += count
+    var limit := CAPACITY_G
+    if not objective_carried() and not plan.has(OBJECTIVE):
+        limit -= int(ITEMS[OBJECTIVE]["grams"])
+    if added_mass+weight_g()>limit:
+        last_message = "Bulk pickup would exceed available mission capacity."
+        return 0
+    for id in plan:
+        var count := int(plan[id])
+        stock[id] = int(stock[id])-count
+        if int(stock[id])==0:
+            stock.erase(id)
+        pack[id] = int(pack.get(id,0))+count
+    last_message = "Packed %d items. %s remaining." % [units,"%.2f kg" % (float(CAPACITY_G-weight_g())/1000.0)]
     return units
+
+func take_fitting(source: String) -> int:
+    return _apply_bulk(source,fitting_plan(source))
+
+func take_valuable(source: String) -> int:
+    return _apply_bulk(source,valuable_plan(source))
 
 func discard(id: String) -> bool:
     if phase!=Phase.ACTIVE or id==OBJECTIVE or int(pack.get(id,0))<=0:

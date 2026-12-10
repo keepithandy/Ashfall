@@ -24,6 +24,10 @@ var walked := 0.0
 var flush_clip: AudioStreamWAV
 var flush_voice: AudioStreamPlayer3D
 var flush_active := false
+const SILENT_DB := -60.0
+const FADE_RATE := 96.0
+var loop_targets: Dictionary = {}
+var loop_nominal: Dictionary = {}
 
 func _ready() -> void:
     cues = CUES.new()
@@ -36,7 +40,6 @@ func _ready() -> void:
     vent.volume_db = -26.0
     vent.stream = _hum()
     add_child(vent)
-    vent.play()
     electrical = AudioStreamPlayer3D.new()
     electrical.name = "DistributionHum"
     electrical.position = Vector3(-8.35,1.45,12.0)
@@ -167,18 +170,24 @@ func set_flush(running: bool) -> void:
 func _set_loop(emitter: AudioStreamPlayer3D,running: bool) -> void:
     if not is_instance_valid(emitter):
         return
+    if not loop_nominal.has(emitter):
+        loop_nominal[emitter] = emitter.volume_db
+    loop_targets[emitter] = float(loop_nominal[emitter]) if running else SILENT_DB
     if running and not emitter.playing:
+        emitter.volume_db = SILENT_DB
         emitter.play()
-    elif not running and emitter.playing:
-        emitter.stop()
+
+func _process(delta: float) -> void:
+    for emitter in loop_targets:
+        if not is_instance_valid(emitter) or not emitter.playing:
+            continue
+        var target := float(loop_targets[emitter])
+        emitter.volume_db = move_toward(emitter.volume_db,target,maxf(delta,0.0)*FADE_RATE)
+        if is_equal_approx(target,SILENT_DB) and is_equal_approx(emitter.volume_db,SILENT_DB):
+            emitter.stop()
 
 func set_ventilation(running: bool) -> void:
-    if not is_instance_valid(vent):
-        return
-    if running and not vent.playing:
-        vent.play()
-    elif not running and vent.playing:
-        vent.stop()
+    _set_loop(vent,running)
 
 static func surface_at(at: Vector3) -> String:
     if at.x>1.9 and at.z>7.1 and at.z<9.9:
@@ -255,14 +264,18 @@ func play_interaction(kind: String,at: Vector3) -> void:
 func silence() -> void:
     if is_instance_valid(cues):
         cues.call("silence")
-    if is_instance_valid(vent):
-        vent.stop()
+    for emitter in [vent,electrical,wash_water,kitchen_water,flush_voice]:
+        if is_instance_valid(emitter):
+            emitter.stop()
+            if loop_nominal.has(emitter):
+                emitter.volume_db = float(loop_nominal[emitter])
+    loop_targets.clear()
+    loop_nominal.clear()
+    electrical_active = false
+    flush_active = false
     if is_instance_valid(indoor):
         indoor.stop()
-    set_water(false,false)
-    set_power(false)
     reset_walk()
-    set_flush(false)
 
 func _exit_tree() -> void:
     silence()

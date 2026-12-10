@@ -44,7 +44,7 @@ func action_label(kind: String) -> String:
         "pump": return "Switch "+("off" if pump_requested else "on")+" water pump"
         "wash_tap": return ("Close" if wash_tap else "Open")+" washroom tap"
         "kitchen_tap": return ("Close" if kitchen_tap else "Open")+" kitchen tap"
-        "flush": return "Flush toilet"
+        "flush": return "Flush in progress" if flush_remaining>0.0 else ("Flush toilet" if pump_running() else "Flush / water unavailable")
     return ""
 
 func toggle(kind: String) -> String:

@@ -30,6 +30,8 @@ var active_station := ""
 var utility_kind := ""
 var interaction_requested := false
 var focused_body: Node3D
+var requested_body: Node3D
+var controls_hint: Label
 @onready var infrastructure: Node3D = $Infrastructure
 var sound: Node3D
 var furniture: Array[Node3D] = []
@@ -54,7 +56,7 @@ func _ready() -> void:
     layer.add_child(screen)
     screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var header := Label.new()
-    header.text = "NORTHLINE / SAFEHOUSE V7.0.5.1  •  IMMERSION REFINEMENT"
+    header.text = "NORTHLINE / SAFEHOUSE V7.0.5.2  •  IMMERSION REFINEMENT"
     header.position = Vector2(24,20)
     screen.add_child(header)
     room_indicator = Label.new()
@@ -69,14 +71,14 @@ func _ready() -> void:
     prompt.offset_right = 330
     prompt.offset_top = 22
     prompt.offset_bottom = 60
-    var controls := Label.new()
-    controls.text = "WASD Move   F Flashlight   E Interact   Esc Close / release mouse"
-    screen.add_child(controls)
-    controls.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-    controls.offset_left = -340
-    controls.offset_right = 340
-    controls.offset_top = -38
-    controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    controls_hint = Label.new()
+    controls_hint.text = "WASD Move   F Flashlight   E Interact   Esc Close / release mouse"
+    screen.add_child(controls_hint)
+    controls_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+    controls_hint.offset_left = -340
+    controls_hint.offset_right = 340
+    controls_hint.offset_top = -38
+    controls_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     feedback = Label.new()
     feedback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     feedback.modulate = Color(0.87,0.80,0.59)
@@ -133,11 +135,15 @@ func _physics_process(delta: float) -> void:
     _refresh_focus()
     if interaction_requested:
         interaction_requested = false
-        if Input.mouse_mode==Input.MOUSE_MODE_CAPTURED and not bool(player.get("controls_locked")):
+        # Require the same body under the fresh ray: a turn between input
+        # and physics must not activate a different nearby switch.
+        if Input.mouse_mode==Input.MOUSE_MODE_CAPTURED and not bool(player.get("controls_locked")) and is_instance_valid(requested_body) and requested_body==focused_body:
             _activate_focus()
+        requested_body = null
 
 func _clear_interaction() -> void:
     interaction_requested = false
+    requested_body = null
     focus = ""
     control_focus = null
     focused_body = null
@@ -211,6 +217,13 @@ func _station_at_look() -> String:
 # Resolve the actual hit in the physics tick, never use a stale target from
 # the previous frame. Input only queues one request.
 func _input(event: InputEvent) -> void:
+    if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT and active_station.is_empty() and Input.mouse_mode!=Input.MOUSE_MODE_CAPTURED:
+        Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+        player.set("controls_locked",false)
+        _clear_interaction()
+        controls_hint.text = "WASD Move   F Flashlight   E Interact   Esc Close / release mouse"
+        get_viewport().set_input_as_handled()
+        return
     if not event is InputEventKey or not event.pressed or event.echo:
         return
     if event.physical_keycode==KEY_ESCAPE:
@@ -220,9 +233,11 @@ func _input(event: InputEvent) -> void:
         else:
             Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if Input.mouse_mode==Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
             player.set("controls_locked",Input.mouse_mode!=Input.MOUSE_MODE_CAPTURED)
+            controls_hint.text = "Click or press Esc to resume" if bool(player.get("controls_locked")) else "WASD Move   F Flashlight   E Interact   Esc Close / release mouse"
         get_viewport().set_input_as_handled()
     elif event.physical_keycode==KEY_E and active_station.is_empty() and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED and not bool(player.get("controls_locked")):
         interaction_requested = true
+        requested_body = focused_body
         get_viewport().set_input_as_handled()
 
 func _activate_focus() -> void:

@@ -205,7 +205,7 @@ func take_many(source: String,id: String,quantity: int) -> bool:
         last_message = "Required records already carried or invalid."
         return false
     var grams := int(ITEMS[id]["grams"])
-    if quantity>(CAPACITY_G-weight_g())/grams:
+    if quantity*grams>CAPACITY_G-weight_g():
         last_message = "Pack full. Discard optional supplies to make room."
         return false
     stock[id] = int(stock[id])-quantity

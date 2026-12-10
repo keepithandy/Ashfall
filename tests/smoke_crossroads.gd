@@ -734,6 +734,15 @@ func _inspect_expedition(level: Node3D,player: CharacterBody3D) -> void:
             controller.call("_set_inventory_filter",0)
             controller.call("_inspect_inventory_item","food_tin")
             require(str(controller.get("inspected_item"))=="food_tin" and ledger.remaining==before_filter,"Item inspection mutated source or failed")
+            var opened_inspection := 0
+            for child in (controller.get("rows") as VBoxContainer).get_children():
+                if child.get_meta("inspection_open",false):
+                    opened_inspection += 1
+                    require(child.get_meta("inspection_id","")=="food_tin","Wrong item inspector opened")
+            require(opened_inspection==1,"Item inspection panel missing or duplicated")
+            controller.call("_inspect_inventory_item","food_tin")
+            require(str(controller.get("inspected_item")).is_empty(),"Inspection did not close")
+            controller.call("_inspect_inventory_item","food_tin")
             controller.call("_take","food_tin")
             require(int(ledger.pack.get("food_tin",0))==1 and int(ledger.remaining[id]["food_tin"])==2,"Counter transfer failed")
             require(is_equal_approx(lid.rotation.x,-1.70),"Pickup reset case lid")

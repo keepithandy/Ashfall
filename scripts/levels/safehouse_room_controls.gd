@@ -16,6 +16,7 @@ const SAFETY_Z := 1.29
 var fraction := 1.0
 var target_open := true
 var light_on := true
+var power_available := true
 var lamp_on: StandardMaterial3D
 var lamp_off: StandardMaterial3D
 
@@ -55,11 +56,17 @@ func _apply_leaves() -> void:
 func toggle_light() -> String:
     light_on = not light_on
     _apply_light()
-    return room_name+" lights "+("on" if light_on else "off")
+    return room_name+" lights "+("on" if light_on else "off")+(" (room power unavailable)" if not power_available else "")
+
+func set_power(available: bool) -> void:
+    power_available = available
+    if is_node_ready():
+        _apply_light()
 
 func _apply_light() -> void:
-    task_light.visible = light_on
-    luminaire.material_override = lamp_on if light_on else lamp_off
+    var lit := light_on and power_available
+    task_light.visible = lit
+    luminaire.material_override = lamp_on if lit else lamp_off
 
 func action_label(kind: String) -> String:
     if kind=="door":

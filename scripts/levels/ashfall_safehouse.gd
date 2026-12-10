@@ -23,6 +23,8 @@ var control_kind := ""
 var feedback: Label
 var feedback_seconds := 0.0
 var active_station := ""
+var utility_kind := ""
+@onready var infrastructure: Node3D = $Infrastructure
 var sound: Node3D
 var furniture: Array[Node3D] = []
 
@@ -30,6 +32,7 @@ func _ready() -> void:
     sound = SAFEHOUSE_AUDIO.new()
     sound.name = "SafehouseAudio"
     add_child(sound)
+    sound.call("set_ventilation",bool(infrastructure.call("fan_running")))
     _collect_furniture(self)
     var layer := CanvasLayer.new()
     add_child(layer)
@@ -38,7 +41,7 @@ func _ready() -> void:
     layer.add_child(screen)
     screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var header := Label.new()
-    header.text = "NORTHLINE / SAFEHOUSE V7.0.3  •  INTERACTIVE SAFEHOUSE PREVIEW"
+    header.text = "NORTHLINE / SAFEHOUSE V7.0.4  •  INFRASTRUCTURE PREVIEW"
     header.position = Vector2(24,20)
     screen.add_child(header)
     room_indicator = Label.new()
@@ -118,11 +121,13 @@ func _refresh_focus() -> void:
     focus = ""
     control_focus = null
     control_kind = ""
+    utility_kind = ""
     var body := _look_body()
     if body!=null:
         var id := str(body.get_meta("safehouse_station",""))
         if STATIONS.has(id):
             focus = id
+        utility_kind = str(body.get_meta("safehouse_utility",""))
         var kind := str(body.get_meta("safehouse_control",""))
         if kind in ["door","light"] and body.get_parent().has_method("action_label"):
             control_focus = body.get_parent() as Node3D
@@ -130,7 +135,9 @@ func _refresh_focus() -> void:
         elif kind=="furniture" and body.get_parent().has_method("toggle"):
             control_focus = body.get_parent() as Node3D
             control_kind = kind
-    if control_focus!=null and control_kind=="furniture":
+    if not utility_kind.is_empty():
+        prompt.text = "E  /  "+str(infrastructure.call("action_label",utility_kind))
+    elif control_focus!=null and control_kind=="furniture":
         prompt.text = "E  /  "+str(control_focus.call("action_label"))
     elif control_focus!=null:
         prompt.text = "E  /  "+str(control_focus.call("action_label",control_kind))
@@ -140,6 +147,12 @@ func _refresh_focus() -> void:
         prompt.text = "+"
 
 static func room_at(at: Vector3) -> String:
+    if at.z>7.0:
+        if absf(at.x)<=1.8:
+            return "ARRIVAL VESTIBULE"
+        if at.x<0.0:
+            return "UTILITY ROOM"
+        return "WASHROOM" if at.z<10.0 else "KITCHENETTE"
     if absf(at.x)<=1.8:
         return "CENTRAL CORRIDOR"
     if at.z< -7.0/3.0:
@@ -177,7 +190,12 @@ func _input(event: InputEvent) -> void:
     elif event.physical_keycode==KEY_E and active_station.is_empty() and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
         # Use the latest physics-tick ray result rather than querying physics
         # from input. No action is available when nothing is in reach.
-        if is_instance_valid(control_focus):
+        if not utility_kind.is_empty():
+            feedback.text = str(infrastructure.call("toggle",utility_kind))
+            sound.call("set_ventilation",bool(infrastructure.call("fan_running")))
+            sound.call("play_interaction","blocked" if feedback.text.begins_with("Water unavailable") else "switch",player.global_position)
+            feedback_seconds = 2.5
+        elif is_instance_valid(control_focus):
             var cue := "switch"
             if control_kind=="door":
                 feedback.text = str(control_focus.call("toggle_door",player.global_position))

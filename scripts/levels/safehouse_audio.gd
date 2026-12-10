@@ -13,7 +13,7 @@ func _ready() -> void:
     add_child(cues)
     vent = AudioStreamPlayer3D.new()
     vent.name = "VentilationHum"
-    vent.position = Vector3(0,2.7,-5.8)
+    vent.position = Vector3(-8.1,2.4,10.8)
     vent.max_distance = 12.0
     vent.unit_size = 2.0
     vent.volume_db = -26.0
@@ -48,6 +48,14 @@ func _hum() -> AudioStreamWAV:
     wave.loop_begin = 0
     wave.loop_end = samples
     return wave
+
+func set_ventilation(running: bool) -> void:
+    if not is_instance_valid(vent):
+        return
+    if running and not vent.playing:
+        vent.play()
+    elif not running and vent.playing:
+        vent.stop()
 
 func play_interaction(kind: String,at: Vector3) -> void:
     if is_instance_valid(cues):

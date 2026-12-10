@@ -56,6 +56,8 @@
 [ext_resource type="Texture2D" path="res://assets/materials/architecture/factory_wall/roughness.jpg" id="PS8_steel_roughness"]
 [ext_resource type="Texture2D" path="res://assets/materials/architecture/factory_wall/ao.jpg" id="PS8_steel_ao"]
 
+[ext_resource type="Script" path="res://scripts/architecture/police_station_overgrowth.gd" id="PS8_overgrowth"]
+
 [sub_resource type="ShaderMaterial" id="PS8Floor"]
 shader = ExtResource("PS8_surfaces")
 shader_parameter/albedo_map = ExtResource("PS8_concrete_albedo")
@@ -2182,6 +2184,159 @@ size = Vector3(0.8, 0.04, 0.6)
 
 [sub_resource type="BoxShape3D" id="PS4Shell12"]
 size = Vector3(0.73, 0.035, 0.55)
+
+[sub_resource type="BoxMesh" id="PS8Detail1"]
+material = SubResource("PS8Steel")
+size = Vector3(0.083, 0.46, 0.093)
+
+[sub_resource type="CylinderMesh" id="PS8Detail2"]
+material = SubResource("PS8Steel")
+top_radius = 0.034
+bottom_radius = 0.034
+height = 1.2
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="PS8Detail3"]
+material = SubResource("PS7Rust")
+top_radius = 0.019
+bottom_radius = 0.019
+height = 0.76
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="PS8Detail4"]
+material = SubResource("PS7Grey")
+top_radius = 0.044
+bottom_radius = 0.044
+height = 0.03
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="PS8Detail5"]
+material = SubResource("PS7Rust")
+top_radius = 0.018
+bottom_radius = 0.018
+height = 0.22
+radial_segments = 12
+
+[sub_resource type="BoxMesh" id="PS8Detail6"]
+material = SubResource("PS7Paper")
+size = Vector3(0.035, 0.009, 0.004)
+
+[sub_resource type="BoxMesh" id="PS8Detail7"]
+material = SubResource("PS7Paper")
+size = Vector3(0.053, 0.015, 0.004)
+
+[sub_resource type="BoxMesh" id="PS8Detail8"]
+material = SubResource("PS7Paper")
+size = Vector3(0.071, 0.009, 0.004)
+
+[sub_resource type="BoxMesh" id="PS8Detail9"]
+material = SubResource("PS7Paper")
+size = Vector3(0.035, 0.015, 0.004)
+
+[sub_resource type="BoxMesh" id="PS8Detail10"]
+material = SubResource("PS7Paper")
+size = Vector3(0.053, 0.009, 0.004)
+
+[sub_resource type="BoxMesh" id="PS8Detail11"]
+material = SubResource("PS7Paper")
+size = Vector3(0.071, 0.015, 0.004)
+
+[sub_resource type="BoxMesh" id="PS8Detail12"]
+material = SubResource("PS7Paper")
+size = Vector3(0.28, 0.36, 0.008)
+
+[sub_resource type="BoxMesh" id="PS8Detail13"]
+material = SubResource("PS7Ink")
+size = Vector3(0.23, 0.0015, 0.0015)
+
+[sub_resource type="BoxMesh" id="PS8Detail14"]
+material = SubResource("PS7Ink")
+size = Vector3(0.0015, 0.18, 0.0015)
+
+[sub_resource type="BoxMesh" id="PS8Detail15"]
+material = SubResource("PS7Rust")
+size = Vector3(0.027, 0.027, 0.002)
+
+[sub_resource type="CylinderMesh" id="PS8Detail16"]
+material = SubResource("PS7Rust")
+top_radius = 0.13
+bottom_radius = 0.13
+height = 0.025
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="PS8Detail17"]
+material = SubResource("PS7Paper")
+top_radius = 0.113
+bottom_radius = 0.113
+height = 0.008
+radial_segments = 12
+
+[sub_resource type="BoxMesh" id="PS8Detail18"]
+material = SubResource("PS7Ink")
+size = Vector3(0.003, 0.012, 0.002)
+
+[sub_resource type="BoxMesh" id="PS8Detail19"]
+material = SubResource("PS7Ink")
+size = Vector3(0.005, 0.05, 0.003)
+
+[sub_resource type="BoxMesh" id="PS8Detail20"]
+material = SubResource("PS7Ink")
+size = Vector3(0.004, 0.078, 0.003)
+
+[sub_resource type="BoxMesh" id="PS8Detail21"]
+material = SubResource("PS7Blue")
+size = Vector3(0.16, 0.023, 0.2)
+
+[sub_resource type="BoxMesh" id="PS8Detail22"]
+material = SubResource("PS7Paper")
+size = Vector3(0.143, 0.008, 0.187)
+
+[sub_resource type="CylinderMesh" id="PS8Detail23"]
+material = SubResource("PS7Zinc")
+top_radius = 0.019
+bottom_radius = 0.019
+height = 0.006
+radial_segments = 12
+
+[sub_resource type="BoxMesh" id="PS8Detail24"]
+material = SubResource("PS7Zinc")
+size = Vector3(0.009, 0.004, 0.035)
+
+[sub_resource type="BoxMesh" id="PS8Detail25"]
+material = SubResource("PS7Paper")
+size = Vector3(0.22, 0.027, 0.29)
+
+[sub_resource type="BoxMesh" id="PS8Detail26"]
+material = SubResource("PS7Ink")
+size = Vector3(0.012, 0.003, 0.29)
+
+[sub_resource type="BoxMesh" id="PS8Detail27"]
+material = SubResource("PS7Grey")
+size = Vector3(0.09, 0.016, 0.006)
+
+[sub_resource type="BoxMesh" id="PS8Detail28"]
+material = SubResource("PS7Grey")
+size = Vector3(0.115, 0.028, 0.006)
+
+[sub_resource type="BoxMesh" id="PS8Detail29"]
+material = SubResource("PS7Grey")
+size = Vector3(0.14, 0.016, 0.006)
+
+[sub_resource type="BoxMesh" id="PS8Detail30"]
+material = SubResource("PS7Grey")
+size = Vector3(0.09, 0.028, 0.006)
+
+[sub_resource type="BoxMesh" id="PS8Detail31"]
+material = SubResource("PS7Grey")
+size = Vector3(0.115, 0.016, 0.006)
+
+[sub_resource type="BoxMesh" id="PS8Detail32"]
+material = SubResource("PS8Steel")
+size = Vector3(0.015, 0.44, 0.29)
+
+[sub_resource type="BoxMesh" id="PS8Detail33"]
+material = SubResource("PS7Rust")
+size = Vector3(0.04, 0.022, 0.09)
 
 [node name="CrossroadsPoliceStation" type="Node3D"]
 metadata/interior_size = Vector2(14, 10)
@@ -8564,4 +8719,662 @@ cast_shadow = 0
 position = Vector3(-1.116, 2.55, -1.55)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS7Detail41")
+cast_shadow = 0
+
+[node name="PS8EnvironmentalRealism" type="Node3D" parent="."]
+
+[node name="OldHeating" type="Node3D" parent="PS8EnvironmentalRealism"]
+
+[node name="AbandonedBelongings" type="Node3D" parent="PS8EnvironmentalRealism"]
+
+[node name="FurnitureWear" type="Node3D" parent="PS8EnvironmentalRealism"]
+
+[node name="FacadeDetails" type="Node3D" parent="PS8EnvironmentalRealism"]
+
+[node name="FoundationOvergrowth" type="Node3D" parent="PS8EnvironmentalRealism"]
+script = ExtResource("PS8_overgrowth")
+
+[node name="RadiatorFin0_0" type="MeshInstance3D" parent="PS8EnvironmentalRealism/OldHeating"]
+position = Vector3(-4.76, 0.42, 4.68)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail1")
+cast_shadow = 0
+
+[node name="RadiatorFin0_1" type="MeshInstance3D" parent="PS8EnvironmentalRealism/OldHeating"]
+position = Vector3(-4.647, 0.42, 4.68)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail1")
+cast_shadow = 0
+
+[node name="RadiatorFin0_2" type="MeshInstance3D" parent="PS8EnvironmentalRealism/OldHeating"]
+position = Vector3(-4.534, 0.42, 4.68)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail1")
+cast_shadow = 0
+
+[node name="RadiatorFin0_3" type="MeshInstance3D" parent="PS8EnvironmentalRealism/OldHeating"]
+position = Vector3(-4.421, 0.42, 4.68)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail1")
+cast_shadow = 0
+
+[node name="RadiatorFin0_4" type="MeshInstance3D" parent="PS8EnvironmentalRealism/OldHeating"]
+position = Vector3(-4.308, 0.42, 4.68)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail1")
+cast_shadow = 0
+
+[node name="RadiatorFin0_5" type="MeshInstance3D" parent="PS8EnvironmentalRealism/OldHeating"]
+position = Vector3(-4.195, 0.42, 4.68)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail1")
+cast_shadow = 0
+
+[node name="RadiatorFin0_6" type="MeshInstance3D" parent="PS8EnvironmentalRealism/OldHeating"]
+position = Vector3(-4.082, 0.42, 4.68)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail1")
+cast_shadow = 0
+
+[node name="RadiatorFin0_7" type="MeshInstance3D" parent="PS8EnvironmentalRealism/OldHeating"]
+position = Vector3(-3.969, 0.42, 4.68)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail1")
+cast_shadow = 0
+
+[node name="RadiatorFin0_8" type="MeshInstance3D" parent="PS8EnvironmentalRealism/OldHeating"]
+position = Vector3(-3.856, 0.42, 4.68)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail1")
+cast_shadow = 0
+
+[node name="RadiatorFin0_9" type="MeshInstance3D" parent="PS8EnvironmentalRealism/OldHeating"]
+position = Vector3(-3.743, 0.42, 4.68)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail1")
+cast_shadow = 0
+
+[node name="RadiatorHeader0_0" type="MeshInstance3D" parent="PS8EnvironmentalRealism/OldHeating"]
+position = Vector3(-4.25, 0.21, 4.68)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("PS8Detail2")
+cast_shadow = 0
+
+[node name="RadiatorHeader0_1" type="MeshInstance3D" parent="PS8EnvironmentalRealism/OldHeating"]
+position = Vector3(-4.25, 0.63, 4.68)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("PS8Detail2")
+cast_shadow = 0
+
+[node name="RadiatorFeed0" type="MeshInstance3D" parent="PS8EnvironmentalRealism/OldHeating"]
+position = Vector3(-3.61, 0.4, 4.68)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail3")
+cast_shadow = 0
+
+[node name="RadiatorValve0" type="MeshInstance3D" parent="PS8EnvironmentalRealism/OldHeating"]
+position = Vector3(-3.61, 0.65, 4.615)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("PS8Detail4")
+cast_shadow = 0
+
+[node name="RadiatorReturn0" type="MeshInstance3D" parent="PS8EnvironmentalRealism/OldHeating"]
+position = Vector3(-4.89, 0.13, 4.68)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail5")
+cast_shadow = 0
+
+[node name="RadiatorFin1_0" type="MeshInstance3D" parent="PS8EnvironmentalRealism/OldHeating"]
+position = Vector3(3.74, 0.42, 4.68)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail1")
+cast_shadow = 0
+
+[node name="RadiatorFin1_1" type="MeshInstance3D" parent="PS8EnvironmentalRealism/OldHeating"]
+position = Vector3(3.853, 0.42, 4.68)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail1")
+cast_shadow = 0
+
+[node name="RadiatorFin1_2" type="MeshInstance3D" parent="PS8EnvironmentalRealism/OldHeating"]
+position = Vector3(3.966, 0.42, 4.68)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail1")
+cast_shadow = 0
+
+[node name="RadiatorFin1_3" type="MeshInstance3D" parent="PS8EnvironmentalRealism/OldHeating"]
+position = Vector3(4.079, 0.42, 4.68)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail1")
+cast_shadow = 0
+
+[node name="RadiatorFin1_4" type="MeshInstance3D" parent="PS8EnvironmentalRealism/OldHeating"]
+position = Vector3(4.192, 0.42, 4.68)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail1")
+cast_shadow = 0
+
+[node name="RadiatorFin1_5" type="MeshInstance3D" parent="PS8EnvironmentalRealism/OldHeating"]
+position = Vector3(4.305, 0.42, 4.68)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail1")
+cast_shadow = 0
+
+[node name="RadiatorFin1_6" type="MeshInstance3D" parent="PS8EnvironmentalRealism/OldHeating"]
+position = Vector3(4.418, 0.42, 4.68)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail1")
+cast_shadow = 0
+
+[node name="RadiatorFin1_7" type="MeshInstance3D" parent="PS8EnvironmentalRealism/OldHeating"]
+position = Vector3(4.531, 0.42, 4.68)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail1")
+cast_shadow = 0
+
+[node name="RadiatorFin1_8" type="MeshInstance3D" parent="PS8EnvironmentalRealism/OldHeating"]
+position = Vector3(4.644, 0.42, 4.68)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail1")
+cast_shadow = 0
+
+[node name="RadiatorFin1_9" type="MeshInstance3D" parent="PS8EnvironmentalRealism/OldHeating"]
+position = Vector3(4.757, 0.42, 4.68)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail1")
+cast_shadow = 0
+
+[node name="RadiatorHeader1_0" type="MeshInstance3D" parent="PS8EnvironmentalRealism/OldHeating"]
+position = Vector3(4.25, 0.21, 4.68)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("PS8Detail2")
+cast_shadow = 0
+
+[node name="RadiatorHeader1_1" type="MeshInstance3D" parent="PS8EnvironmentalRealism/OldHeating"]
+position = Vector3(4.25, 0.63, 4.68)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("PS8Detail2")
+cast_shadow = 0
+
+[node name="RadiatorFeed1" type="MeshInstance3D" parent="PS8EnvironmentalRealism/OldHeating"]
+position = Vector3(4.89, 0.4, 4.68)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail3")
+cast_shadow = 0
+
+[node name="RadiatorValve1" type="MeshInstance3D" parent="PS8EnvironmentalRealism/OldHeating"]
+position = Vector3(4.89, 0.65, 4.615)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("PS8Detail4")
+cast_shadow = 0
+
+[node name="RadiatorReturn1" type="MeshInstance3D" parent="PS8EnvironmentalRealism/OldHeating"]
+position = Vector3(3.61, 0.13, 4.68)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail5")
+cast_shadow = 0
+
+[node name="VeneerChip0_0" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FurnitureWear"]
+position = Vector3(2.2536, 0.932, 3.4335)
+rotation = Vector3(0, 0, -0.12)
+mesh = SubResource("PS8Detail6")
+cast_shadow = 0
+
+[node name="VeneerChip0_1" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FurnitureWear"]
+position = Vector3(2.75105, 0.932, 3.4335)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail7")
+cast_shadow = 0
+
+[node name="VeneerChip0_2" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FurnitureWear"]
+position = Vector3(3.32582, 0.932, 3.4335)
+rotation = Vector3(0, 0, 0.12)
+mesh = SubResource("PS8Detail8")
+cast_shadow = 0
+
+[node name="VeneerChip0_3" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FurnitureWear"]
+position = Vector3(3.8117, 0.932, 3.4335)
+rotation = Vector3(0, 0, -0.12)
+mesh = SubResource("PS8Detail9")
+cast_shadow = 0
+
+[node name="VeneerChip0_4" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FurnitureWear"]
+position = Vector3(4.32246, 0.932, 3.4335)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail10")
+cast_shadow = 0
+
+[node name="VeneerChip0_5" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FurnitureWear"]
+position = Vector3(4.8935, 0.932, 3.4335)
+rotation = Vector3(0, 0, 0.12)
+mesh = SubResource("PS8Detail11")
+cast_shadow = 0
+
+[node name="VeneerChip1_0" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FurnitureWear"]
+position = Vector3(-5.4084, 0.932, 1.3305)
+rotation = Vector3(0, 0, -0.12)
+mesh = SubResource("PS8Detail6")
+cast_shadow = 0
+
+[node name="VeneerChip1_1" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FurnitureWear"]
+position = Vector3(-5.15095, 0.932, 1.3305)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail7")
+cast_shadow = 0
+
+[node name="VeneerChip1_2" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FurnitureWear"]
+position = Vector3(-4.81618, 0.932, 1.3305)
+rotation = Vector3(0, 0, 0.12)
+mesh = SubResource("PS8Detail8")
+cast_shadow = 0
+
+[node name="VeneerChip1_3" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FurnitureWear"]
+position = Vector3(-4.5703, 0.932, 1.3305)
+rotation = Vector3(0, 0, -0.12)
+mesh = SubResource("PS8Detail9")
+cast_shadow = 0
+
+[node name="VeneerChip1_4" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FurnitureWear"]
+position = Vector3(-4.29954, 0.932, 1.3305)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail10")
+cast_shadow = 0
+
+[node name="VeneerChip1_5" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FurnitureWear"]
+position = Vector3(-3.9685, 0.932, 1.3305)
+rotation = Vector3(0, 0, 0.12)
+mesh = SubResource("PS8Detail11")
+cast_shadow = 0
+
+[node name="VeneerChip2_0" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FurnitureWear"]
+position = Vector3(3.5766, 0.932, -0.5245)
+rotation = Vector3(0, 0, -0.12)
+mesh = SubResource("PS8Detail6")
+cast_shadow = 0
+
+[node name="VeneerChip2_1" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FurnitureWear"]
+position = Vector3(3.90905, 0.932, -0.5245)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail7")
+cast_shadow = 0
+
+[node name="VeneerChip2_2" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FurnitureWear"]
+position = Vector3(4.31882, 0.932, -0.5245)
+rotation = Vector3(0, 0, 0.12)
+mesh = SubResource("PS8Detail8")
+cast_shadow = 0
+
+[node name="VeneerChip2_3" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FurnitureWear"]
+position = Vector3(4.6397, 0.932, -0.5245)
+rotation = Vector3(0, 0, -0.12)
+mesh = SubResource("PS8Detail9")
+cast_shadow = 0
+
+[node name="VeneerChip2_4" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FurnitureWear"]
+position = Vector3(4.98546, 0.932, -0.5245)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail10")
+cast_shadow = 0
+
+[node name="VeneerChip2_5" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FurnitureWear"]
+position = Vector3(5.3915, 0.932, -0.5245)
+rotation = Vector3(0, 0, 0.12)
+mesh = SubResource("PS8Detail11")
+cast_shadow = 0
+
+[node name="VeneerChip3_0" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FurnitureWear"]
+position = Vector3(-5.1649, 0.932, -2.1035)
+rotation = Vector3(0, 0, -0.12)
+mesh = SubResource("PS8Detail6")
+cast_shadow = 0
+
+[node name="VeneerChip3_1" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FurnitureWear"]
+position = Vector3(-4.97495, 0.932, -2.1035)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail7")
+cast_shadow = 0
+
+[node name="VeneerChip3_2" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FurnitureWear"]
+position = Vector3(-4.70768, 0.932, -2.1035)
+rotation = Vector3(0, 0, 0.12)
+mesh = SubResource("PS8Detail8")
+cast_shadow = 0
+
+[node name="VeneerChip3_3" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FurnitureWear"]
+position = Vector3(-4.5293, 0.932, -2.1035)
+rotation = Vector3(0, 0, -0.12)
+mesh = SubResource("PS8Detail9")
+cast_shadow = 0
+
+[node name="VeneerChip3_4" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FurnitureWear"]
+position = Vector3(-4.32604, 0.932, -2.1035)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail10")
+cast_shadow = 0
+
+[node name="VeneerChip3_5" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FurnitureWear"]
+position = Vector3(-4.0625, 0.932, -2.1035)
+rotation = Vector3(0, 0, 0.12)
+mesh = SubResource("PS8Detail11")
+cast_shadow = 0
+
+[node name="CalendarBoard" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
+position = Vector3(-2.25, 1.92, 1.779)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail12")
+cast_shadow = 0
+
+[node name="CalendarHeader" type="Label3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
+position = Vector3(-2.25, 2.055, 1.786)
+rotation = Vector3(0, 0, 0)
+text = "ЛИСТОПАД"
+font_size = 36
+pixel_size = 0.00065
+outline_size = 0
+modulate = Color(0.22, 0.22, 0.18, 1)
+
+[node name="CalendarRule0" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
+position = Vector3(-2.25, 2.002, 1.786)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail13")
+cast_shadow = 0
+
+[node name="CalendarRule1" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
+position = Vector3(-2.25, 1.967, 1.786)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail13")
+cast_shadow = 0
+
+[node name="CalendarRule2" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
+position = Vector3(-2.25, 1.932, 1.786)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail13")
+cast_shadow = 0
+
+[node name="CalendarRule3" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
+position = Vector3(-2.25, 1.897, 1.786)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail13")
+cast_shadow = 0
+
+[node name="CalendarRule4" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
+position = Vector3(-2.25, 1.862, 1.786)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail13")
+cast_shadow = 0
+
+[node name="CalendarRule5" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
+position = Vector3(-2.25, 1.827, 1.786)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail13")
+cast_shadow = 0
+
+[node name="CalendarColumn0" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
+position = Vector3(-2.345, 1.915, 1.786)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail14")
+cast_shadow = 0
+
+[node name="CalendarColumn1" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
+position = Vector3(-2.307, 1.915, 1.786)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail14")
+cast_shadow = 0
+
+[node name="CalendarColumn2" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
+position = Vector3(-2.269, 1.915, 1.786)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail14")
+cast_shadow = 0
+
+[node name="CalendarColumn3" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
+position = Vector3(-2.231, 1.915, 1.786)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail14")
+cast_shadow = 0
+
+[node name="CalendarColumn4" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
+position = Vector3(-2.193, 1.915, 1.786)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail14")
+cast_shadow = 0
+
+[node name="CalendarColumn5" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
+position = Vector3(-2.155, 1.915, 1.786)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail14")
+cast_shadow = 0
+
+[node name="PinnedCalendarDay" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
+position = Vector3(-2.29, 1.932, 1.788)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail15")
+cast_shadow = 0
+
+[node name="WallClockRim" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
+position = Vector3(-3, 2.31, 1.782)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("PS8Detail16")
+cast_shadow = 0
+
+[node name="WallClockFace" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
+position = Vector3(-3, 2.31, 1.797)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("PS8Detail17")
+cast_shadow = 0
+
+[node name="ClockTick0" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
+position = Vector3(-3, 2.405, 1.803)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail18")
+cast_shadow = 0
+
+[node name="ClockTick1" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
+position = Vector3(-2.9525, 2.39227, 1.803)
+rotation = Vector3(0, 0, -0.5236)
+mesh = SubResource("PS8Detail18")
+cast_shadow = 0
+
+[node name="ClockTick2" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
+position = Vector3(-2.91773, 2.3575, 1.803)
+rotation = Vector3(0, 0, -1.0472)
+mesh = SubResource("PS8Detail18")
+cast_shadow = 0
+
+[node name="ClockTick3" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
+position = Vector3(-2.905, 2.31, 1.803)
+rotation = Vector3(0, 0, -1.5708)
+mesh = SubResource("PS8Detail18")
+cast_shadow = 0
+
+[node name="ClockTick4" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
+position = Vector3(-2.91773, 2.2625, 1.803)
+rotation = Vector3(0, 0, -2.0944)
+mesh = SubResource("PS8Detail18")
+cast_shadow = 0
+
+[node name="ClockTick5" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
+position = Vector3(-2.9525, 2.22773, 1.803)
+rotation = Vector3(0, 0, -2.61799)
+mesh = SubResource("PS8Detail18")
+cast_shadow = 0
+
+[node name="ClockTick6" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
+position = Vector3(-3, 2.215, 1.803)
+rotation = Vector3(0, 0, -3.14159)
+mesh = SubResource("PS8Detail18")
+cast_shadow = 0
+
+[node name="ClockTick7" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
+position = Vector3(-3.0475, 2.22773, 1.803)
+rotation = Vector3(0, 0, -3.66519)
+mesh = SubResource("PS8Detail18")
+cast_shadow = 0
+
+[node name="ClockTick8" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
+position = Vector3(-3.08227, 2.2625, 1.803)
+rotation = Vector3(0, 0, -4.18879)
+mesh = SubResource("PS8Detail18")
+cast_shadow = 0
+
+[node name="ClockTick9" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
+position = Vector3(-3.095, 2.31, 1.803)
+rotation = Vector3(0, 0, -4.71239)
+mesh = SubResource("PS8Detail18")
+cast_shadow = 0
+
+[node name="ClockTick10" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
+position = Vector3(-3.08227, 2.3575, 1.803)
+rotation = Vector3(0, 0, -5.23599)
+mesh = SubResource("PS8Detail18")
+cast_shadow = 0
+
+[node name="ClockTick11" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
+position = Vector3(-3.0475, 2.39227, 1.803)
+rotation = Vector3(0, 0, -5.75959)
+mesh = SubResource("PS8Detail18")
+cast_shadow = 0
+
+[node name="ClockHourHand" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
+position = Vector3(-3.017, 2.292, 1.805)
+rotation = Vector3(0, 0, -2.42)
+mesh = SubResource("PS8Detail19")
+cast_shadow = 0
+
+[node name="ClockMinuteHand" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
+position = Vector3(-2.974, 2.339, 1.805)
+rotation = Vector3(0, 0, -0.73)
+mesh = SubResource("PS8Detail20")
+cast_shadow = 0
+
+[node name="StaffNotebook" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
+position = Vector3(-4.82, 0.967, -2.64)
+rotation = Vector3(0, -0.23, 0)
+mesh = SubResource("PS8Detail21")
+cast_shadow = 0
+
+[node name="NotebookPages" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
+position = Vector3(-4.82, 0.98, -2.64)
+rotation = Vector3(0, -0.23, 0)
+mesh = SubResource("PS8Detail22")
+cast_shadow = 0
+
+[node name="StaffKeysRing" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
+position = Vector3(-4.25, 0.969, -2.31)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail23")
+cast_shadow = 0
+
+[node name="StaffKey0" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
+position = Vector3(-4.24, 0.971, -2.285)
+rotation = Vector3(0, -0.325, 0)
+mesh = SubResource("PS8Detail24")
+cast_shadow = 0
+
+[node name="StaffKey1" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
+position = Vector3(-4.224, 0.971, -2.285)
+rotation = Vector3(0, 0.325, 0)
+mesh = SubResource("PS8Detail24")
+cast_shadow = 0
+
+[node name="EvidenceTiedFolder" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
+position = Vector3(-4.2, 0.975, 0.99)
+rotation = Vector3(0, -0.11, 0)
+mesh = SubResource("PS8Detail25")
+cast_shadow = 0
+
+[node name="FolderBinding" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
+position = Vector3(-4.2, 0.991, 0.99)
+rotation = Vector3(0, -0.11, 0)
+mesh = SubResource("PS8Detail26")
+cast_shadow = 0
+
+[node name="SillSpallW0" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FacadeDetails"]
+position = Vector3(-3.45, 0.82, 5.004)
+rotation = Vector3(0, 0, -0.12)
+mesh = SubResource("PS8Detail27")
+cast_shadow = 0
+
+[node name="SillSpallW1" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FacadeDetails"]
+position = Vector3(-3.7, 0.844, 5.004)
+rotation = Vector3(0, 0, -0.06)
+mesh = SubResource("PS8Detail28")
+cast_shadow = 0
+
+[node name="SillSpallW2" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FacadeDetails"]
+position = Vector3(-3.95, 0.82, 5.004)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail29")
+cast_shadow = 0
+
+[node name="SillSpallW3" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FacadeDetails"]
+position = Vector3(-4.2, 0.844, 5.004)
+rotation = Vector3(0, 0, 0.06)
+mesh = SubResource("PS8Detail30")
+cast_shadow = 0
+
+[node name="SillSpallW4" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FacadeDetails"]
+position = Vector3(-4.45, 0.82, 5.004)
+rotation = Vector3(0, 0, 0.12)
+mesh = SubResource("PS8Detail31")
+cast_shadow = 0
+
+[node name="SillSpallE0" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FacadeDetails"]
+position = Vector3(3.45, 0.82, 5.004)
+rotation = Vector3(0, 0, -0.12)
+mesh = SubResource("PS8Detail27")
+cast_shadow = 0
+
+[node name="SillSpallE1" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FacadeDetails"]
+position = Vector3(3.7, 0.844, 5.004)
+rotation = Vector3(0, 0, -0.06)
+mesh = SubResource("PS8Detail28")
+cast_shadow = 0
+
+[node name="SillSpallE2" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FacadeDetails"]
+position = Vector3(3.95, 0.82, 5.004)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail29")
+cast_shadow = 0
+
+[node name="SillSpallE3" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FacadeDetails"]
+position = Vector3(4.2, 0.844, 5.004)
+rotation = Vector3(0, 0, 0.06)
+mesh = SubResource("PS8Detail30")
+cast_shadow = 0
+
+[node name="SillSpallE4" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FacadeDetails"]
+position = Vector3(4.45, 0.82, 5.004)
+rotation = Vector3(0, 0, 0.12)
+mesh = SubResource("PS8Detail31")
+cast_shadow = 0
+
+[node name="MeterMountRepair" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FacadeDetails"]
+position = Vector3(7.002, 1.43, -1.92)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail32")
+cast_shadow = 0
+
+[node name="ConduitClamp0" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FacadeDetails"]
+position = Vector3(7.035, 1.78, -1.92)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail33")
+cast_shadow = 0
+
+[node name="ConduitClamp1" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FacadeDetails"]
+position = Vector3(7.035, 2.02, -1.92)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail33")
+cast_shadow = 0
+
+[node name="ConduitClamp2" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FacadeDetails"]
+position = Vector3(7.035, 2.26, -1.92)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail33")
+cast_shadow = 0
+
+[node name="ConduitClamp3" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FacadeDetails"]
+position = Vector3(7.035, 2.5, -1.92)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("PS8Detail33")
 cast_shadow = 0

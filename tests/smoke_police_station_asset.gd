@@ -26,6 +26,16 @@ func _run() -> void:
         check(polish.get_node_or_null("Lobby/OriginalTaskNote") is MeshInstance3D,"Original operation note missing")
         check(polish.get_node_or_null("Windows/Curtain0") is MeshInstance3D,"Folded curtain missing")
     check((building.get_node("BuildingShell/FrontPier0/Mesh") as MeshInstance3D).mesh.surface_get_material(0) is ShaderMaterial,"Station weathering shader not assigned")
+    var realism := building.get_node_or_null("PS8EnvironmentalRealism")
+    check(realism!=null and realism.find_children("*","CollisionObject3D",true,false).is_empty(),"PS V8 visuals added collision or missing")
+    if realism!=null:
+        var vegetation := realism.get_node_or_null("FoundationOvergrowth")
+        check(vegetation!=null and vegetation.get_child_count()==2,"Station overgrowth did not batch into two meshes")
+        if vegetation!=null:
+            check(int(vegetation.get("grass_triangles"))>0 and int(vegetation.get("dry_triangles"))>0,"Station overgrowth is empty")
+        check(realism.get_node_or_null("OldHeating/RadiatorFin0_0") is MeshInstance3D,"Station old heating detail missing")
+    check((building.get_node("BuildingShell/Foundation/Mesh") as MeshInstance3D).mesh.surface_get_material(0) is ShaderMaterial,"Worn foundation material missing")
+    check((building.get_node("BuildingShell/Ceiling/Mesh") as MeshInstance3D).mesh.surface_get_material(0) is ShaderMaterial,"Damp ceiling material missing")
     var blocker := CharacterBody3D.new()
     blocker.collision_layer = 2
     blocker.collision_mask = 1

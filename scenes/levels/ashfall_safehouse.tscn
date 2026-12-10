@@ -53,17 +53,17 @@ tonemap_mode = 2
 
 [sub_resource type="BoxMesh" id="B1"]
 material = ExtResource("4")
-size = Vector3(18.4, 0.26, 14.4)
+size = Vector3(18.4, 0.26, 14)
 
 [sub_resource type="BoxShape3D" id="S1"]
-size = Vector3(18.4, 0.26, 14.4)
+size = Vector3(18.4, 0.26, 14)
 
 [sub_resource type="BoxMesh" id="B2"]
 material = ExtResource("4")
-size = Vector3(18.4, 0.18, 14.4)
+size = Vector3(18.4, 0.18, 14)
 
 [sub_resource type="BoxShape3D" id="S2"]
-size = Vector3(18.4, 0.18, 14.4)
+size = Vector3(18.4, 0.18, 14)
 
 [sub_resource type="BoxMesh" id="B3"]
 material = ExtResource("5")
@@ -3323,6 +3323,10 @@ top_radius = 0.065
 bottom_radius = 0.065
 height = 0.15
 radial_segments = 24
+
+[sub_resource type="BoxMesh" id="UtilityIndicatorMesh"]
+material = SubResource("steel")
+size = Vector3(0.045, 0.075, 0.10)
 
 [node name="AshfallSafehouse" type="Node3D"]
 script = ExtResource("1")
@@ -8157,3 +8161,15 @@ position = Vector3(7.12, 0.04, 11.1)
 
 [node name="Approach" type="Marker3D" parent="Infrastructure/Vestibule"]
 position = Vector3(0, 0.04, 11.5)
+
+[node name="PowerIndicator" type="MeshInstance3D" parent="Infrastructure/Utility"]
+position = Vector3(-8.30, 1.43, 11.52)
+mesh = SubResource("UtilityIndicatorMesh")
+
+[node name="FanIndicator" type="MeshInstance3D" parent="Infrastructure/Utility"]
+position = Vector3(-8.30, 1.43, 12)
+mesh = SubResource("UtilityIndicatorMesh")
+
+[node name="PumpIndicator" type="MeshInstance3D" parent="Infrastructure/Utility"]
+position = Vector3(-8.30, 1.43, 12.48)
+mesh = SubResource("UtilityIndicatorMesh")

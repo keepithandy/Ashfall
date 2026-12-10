@@ -32,7 +32,10 @@ func _ready() -> void:
     sound = SAFEHOUSE_AUDIO.new()
     sound.name = "SafehouseAudio"
     add_child(sound)
+    infrastructure.connect("ventilation_changed",Callable(sound,"set_ventilation"))
+    infrastructure.connect("water_changed",Callable(sound,"set_water"))
     sound.call("set_ventilation",bool(infrastructure.call("fan_running")))
+    sound.call("set_water",false,false)
     _collect_furniture(self)
     var layer := CanvasLayer.new()
     add_child(layer)
@@ -192,7 +195,6 @@ func _input(event: InputEvent) -> void:
         # from input. No action is available when nothing is in reach.
         if not utility_kind.is_empty():
             feedback.text = str(infrastructure.call("toggle",utility_kind))
-            sound.call("set_ventilation",bool(infrastructure.call("fan_running")))
             sound.call("play_interaction","blocked" if feedback.text.begins_with("Water unavailable") else "switch",player.global_position)
             feedback_seconds = 2.5
         elif is_instance_valid(control_focus):

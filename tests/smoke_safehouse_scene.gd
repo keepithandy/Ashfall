@@ -66,8 +66,11 @@ func _run() -> void:
     check(level.call("room_at",Vector3(-5,0,10))=="UTILITY ROOM","Utility room missing")
     check(level.call("room_at",Vector3(5,0,8.5))=="WASHROOM","Washroom missing")
     check(level.call("room_at",Vector3(5,0,11.5))=="KITCHENETTE","Kitchen missing")
+    var storage_controls := level.get_node("RoomControls/Storage")
+    storage_controls.call("toggle_light")
     utility.call("toggle","wash_tap")
     utility.call("toggle","kitchen_tap")
+    check((level.get_node("Infrastructure/Washroom/WaterFlow") as MeshInstance3D).visible and (level.get_node("Infrastructure/Kitchen/WaterFlow") as MeshInstance3D).visible,"Water flow indicators missing")
     check(bool(utility.get("wash_tap")) and bool(utility.get("kitchen_tap")),"Independent taps failed")
     utility.call("toggle","power")
     check(not bool(utility.call("fan_running")) and not bool(utility.call("pump_running")),"Power did not disable utilities")
@@ -78,7 +81,9 @@ func _run() -> void:
     check(not bool(utility.get("wash_tap")),"Unpowered tap accepted")
     utility.call("toggle","power")
     check(bool(utility.call("fan_running")) and bool(utility.call("pump_running")),"Power restore failed")
-    check((level.get_node("Rooms/Storage/TaskLight") as OmniLight3D).visible,"Room lights did not restore")
+    check(not (level.get_node("Rooms/Storage/TaskLight") as OmniLight3D).visible,"Local light switch preference was lost")
+    check((level.get_node("Rooms/Workshop/TaskLight") as OmniLight3D).visible,"Room lights did not restore")
+    storage_controls.call("toggle_light")
     check(not bool(utility.get("wash_tap")),"Tap restarted automatically")
     utility.call("toggle","pump")
     check(not bool(utility.call("pump_running")),"Pump failed to switch off")
@@ -87,6 +92,31 @@ func _run() -> void:
     check(not bool(utility.call("fan_running")),"Fan failed to switch off")
     utility.call("toggle","fan")
     check(bool(arrival.get("target_open")),"Arrival gate did not start open")
+    var gate := arrival as Node3D
+    var gate_away := gate.to_global(Vector3(2,0,0))
+    gate.call("toggle_door",gate_away)
+    gate.call("advance",1.0,gate_away)
+    check(is_zero_approx(float(gate.get("fraction"))),"Arrival gate failed to close")
+    gate.call("toggle_door",gate_away)
+    gate.call("advance",1.0,gate_away)
+    check(is_equal_approx(float(gate.get("fraction")),1.0),"Arrival gate failed to reopen")
+    # Inspect actual physical control hit bodies, not only state methods.
+    for pair in [
+        ["Infrastructure/Utility/Approach","Infrastructure/Utility/UtilitySwitch0","power"],
+        ["Infrastructure/Utility/Approach","Infrastructure/Utility/UtilitySwitch1","fan"],
+        ["Infrastructure/Utility/Approach","Infrastructure/Utility/UtilitySwitch2","pump"],
+        ["Infrastructure/Washroom/Approach","Infrastructure/Washroom/Tap","wash_tap"],
+        ["Infrastructure/Kitchen/Approach","Infrastructure/Kitchen/Tap","kitchen_tap"]
+    ]:
+        var marker := level.get_node(str(pair[0])) as Marker3D
+        var target := level.get_node(str(pair[1])) as StaticBody3D
+        player.set("controls_locked",true)
+        player.global_position = marker.global_position
+        player.velocity = Vector3.ZERO
+        await physics_frame
+        camera.look_at(target.global_position,Vector3.UP)
+        var hit := level.call("_look_body") as Node3D
+        check(hit!=null and str(hit.get_meta("safehouse_utility",""))==str(pair[2]),"Utility ray missed: "+str(pair[2]))
     var items: Array = level.get("furniture")
     check(items.size()==8,"Expected six drawers and two cabinets")
     for item in items:

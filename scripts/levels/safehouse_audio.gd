@@ -6,6 +6,8 @@ const RATE := 22050
 var cues: Node3D
 var vent: AudioStreamPlayer3D
 var indoor: AudioStreamPlayer
+var wash_water: AudioStreamPlayer3D
+var kitchen_water: AudioStreamPlayer3D
 var played := 0
 
 func _ready() -> void:
@@ -20,6 +22,9 @@ func _ready() -> void:
     vent.stream = _hum()
     add_child(vent)
     vent.play()
+    var water_stream := _water_loop()
+    wash_water = _water_emitter("WashroomWater",Vector3(8.22,1.05,8.6),water_stream)
+    kitchen_water = _water_emitter("KitchenWater",Vector3(8.22,1.05,11.1),water_stream)
     var path := "res://assets/audio/recordings/indoor.ogg"
     if ResourceLoader.exists(path):
         var stream := ResourceLoader.load(path) as AudioStreamOggVorbis
@@ -49,6 +54,53 @@ func _hum() -> AudioStreamWAV:
     wave.loop_end = samples
     return wave
 
+func _water_loop() -> AudioStreamWAV:
+    # Original quiet running-water noise, not an imported recording.
+    var wave := AudioStreamWAV.new()
+    wave.format = AudioStreamWAV.FORMAT_16_BITS
+    wave.mix_rate = RATE
+    var samples := RATE*2
+    var data := PackedByteArray()
+    data.resize(samples*2)
+    var rng := RandomNumberGenerator.new()
+    rng.seed = 71384
+    var filtered := 0.0
+    for i in range(samples):
+        var t := float(i)/float(RATE)
+        var raw := rng.randf_range(-1.0,1.0)
+        filtered = lerpf(filtered,raw,0.14)
+        var fade := minf(1.0,minf(t,2.0-t)*120.0)
+        var value := (0.09*raw+0.20*filtered)*fade
+        data.encode_s16(i*2,roundi(value*32767.0))
+    wave.data = data
+    wave.loop_mode = AudioStreamWAV.LOOP_FORWARD
+    wave.loop_begin = 0
+    wave.loop_end = samples
+    return wave
+
+func _water_emitter(label: String,at: Vector3,stream: AudioStreamWAV) -> AudioStreamPlayer3D:
+    var emitter := AudioStreamPlayer3D.new()
+    emitter.name = label
+    emitter.position = at
+    emitter.max_distance = 6.0
+    emitter.unit_size = 1.0
+    emitter.volume_db = -25.0
+    emitter.stream = stream
+    add_child(emitter)
+    return emitter
+
+func set_water(wash_running: bool,kitchen_running: bool) -> void:
+    _set_loop(wash_water,wash_running)
+    _set_loop(kitchen_water,kitchen_running)
+
+func _set_loop(emitter: AudioStreamPlayer3D,running: bool) -> void:
+    if not is_instance_valid(emitter):
+        return
+    if running and not emitter.playing:
+        emitter.play()
+    elif not running and emitter.playing:
+        emitter.stop()
+
 func set_ventilation(running: bool) -> void:
     if not is_instance_valid(vent):
         return
@@ -69,6 +121,7 @@ func silence() -> void:
         vent.stop()
     if is_instance_valid(indoor):
         indoor.stop()
+    set_water(false,false)
 
 func _exit_tree() -> void:
     silence()

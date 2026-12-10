@@ -114,6 +114,7 @@ var requested_police_fixture := false
 var requested_police_body: Node3D
 var extract_elapsed := 0.0
 var extracting := false
+var extraction_target := "field_board"
 var successful_extractions := 0
 var interaction_checks := 0
 var blocked_interactions := 0
@@ -178,6 +179,10 @@ func _install() -> void:
         options.apply_display()
     _build_interface()
     _apply_options()
+    if get_tree().has_meta("ashfall_start_at_police"):
+        get_tree().remove_meta("ashfall_start_at_police")
+        player.call("set_arrival",props.safehouse.arrival_position(),props.safehouse.arrival_yaw())
+        _notify("Police safehouse / Look at reception and press E to prepare.")
     _refresh_hud()
     print("CROSSROADS_EXPEDITION_READY: sources=",props.spawned," capacity_g=",STATE.CAPACITY_G)
 
@@ -559,7 +564,7 @@ func _kg(grams: int) -> String:
 
 func _phase_message() -> String:
     match ledger.phase:
-        STATE.Phase.READY: return "SOUTH ROAD SAFEHOUSE\nVisit the shelter or briefing board to prepare an expedition."
+        STATE.Phase.READY: return "SOUTH ROAD SAFEHOUSE\nVisit police reception or the field board to prepare an expedition."
         STATE.Phase.ACTIVE:
             if ledger.objective_carried():
                 return "RETURN TO SOUTH ROAD\nService records secured   /   Pack "+_kg(ledger.weight_g())+" of 8.00 kg"
@@ -588,16 +593,19 @@ func _refresh_hud() -> void:
     prompt.visible = open_view.is_empty()
     var hint := ""
     if extracting:
-        hint = "Extracting... remain at the field board"
+        hint = "Extracting... remain at reception" if extraction_target=="safehouse_desk" else "Extracting... remain at the field board"
     elif focus=="field_board":
         match ledger.phase:
             STATE.Phase.READY, STATE.Phase.ABANDONED, STATE.Phase.EXTRACTED: hint = "[E]  Field briefing"
             STATE.Phase.ACTIVE:
                 hint = "[E]  Extract with recovered records" if ledger.objective_carried() else "[E]  Review current assignment"
     elif focus=="safehouse_desk":
-        hint = "[E]  Safehouse / trade / prepare" if ledger.phase!=STATE.Phase.ACTIVE else "Extract at the field board before trading"
+        if ledger.phase==STATE.Phase.ACTIVE:
+            hint = "[E]  Extract with recovered records" if ledger.objective_carried() else "Recover the service records before trading"
+        else:
+            hint = "[E]  Safehouse / trade / prepare"
     elif focus=="safehouse_storage":
-        hint = "[E]  Recovery storage" if ledger.phase!=STATE.Phase.ACTIVE else "Extract at the field board before accessing storage"
+        hint = "[E]  Recovery storage" if ledger.phase!=STATE.Phase.ACTIVE else "Extract at reception or the field board before accessing storage"
     elif focus in INFRASTRUCTURE.IDS:
         var infrastructure := _infrastructure_component()
         if infrastructure!=null:
@@ -788,10 +796,10 @@ func _physics_process(delta: float) -> void:
             ledger.last_message = (failure_reason+" Carried supplies lost.") if not bool(profile.data["active"]) else profile.message
             _open("failure")
     if extracting:
-        if focus!="field_board" or not open_view.is_empty() or not bool(player.call("field_input_active")) or not ledger.objective_carried():
+        if focus!=extraction_target or not open_view.is_empty() or not bool(player.call("field_input_active")) or not ledger.objective_carried():
             extracting = false
             extract_elapsed = 0.0
-            ledger.last_message = "Extraction interrupted. Return to the field board."
+            ledger.last_message = "Extraction interrupted. Return to reception or the field board."
         else:
             extract_elapsed += delta
             if extract_elapsed>=SITES.EXTRACT_SECONDS:
@@ -823,20 +831,21 @@ func _interact(id: String) -> void:
     if id.is_empty():
         blocked_interactions += 1
         return
+    if id in ["field_board","safehouse_desk"] and ledger.phase==STATE.Phase.ACTIVE and ledger.objective_carried():
+        extracting = not extracting or extraction_target!=id
+        extraction_target = id
+        extract_elapsed = 0.0
+        return
     if id=="field_board":
-        if ledger.phase==STATE.Phase.ACTIVE and ledger.objective_carried():
-            extracting = not extracting
-            extract_elapsed = 0.0
-            return
         _open("briefing")
     elif id=="safehouse_desk":
         if ledger.phase==STATE.Phase.ACTIVE:
-            _notify("Extract at the field board before using the safehouse.")
+            _notify("Recover the service records before using the safehouse.")
         else:
             _open("safehouse")
     elif id=="safehouse_storage":
         if ledger.phase==STATE.Phase.ACTIVE:
-            _notify("Extract at the field board before accessing storage.")
+            _notify("Extract at reception or the field board before accessing storage.")
         else:
             _open("stash")
     elif id in INFRASTRUCTURE.IDS:
@@ -1612,7 +1621,7 @@ func _render_panel() -> void:
     elif FACILITY.TARGETS.has(open_view):
         _render_facility()
     elif open_view=="safehouse":
-        heading.text = "South Road / Safehouse"
+        heading.text = "South Road / Police safehouse"
         description.text = "Recovery credits: %d. Prepare gear, trade recovered supplies and unlock permanent field equipment. Only extracted supplies are stored." % int(profile.data["credits"])
         _row("Operation 01: Service records","Briefing",_show_briefing,profile.usable)
         _row("Workshop reserve: "+("Access authorized — return to the repair workshop" if int(profile.data["completed"])>0 else "Locked until first successful recovery"))
@@ -1635,7 +1644,7 @@ func _render_panel() -> void:
         _row("Return to safehouse","Back",_show_safehouse)
     elif open_view=="briefing":
         heading.text = "Operation 01  /  Service records"
-        description.text = "Recover the sealed service records from the Village Utility Station north of the repair workshop. Return here, to the South Road field board, to extract. Search other supply cases if desired; your pack holds 8 kg."
+        description.text = "Recover the sealed service records from the Village Utility Station north of the repair workshop. Return to police reception or the South Road field board to extract. Search other supply cases if desired; your pack holds 8 kg."
         _row("Primary objective: sealed service records")
         _row("Optional objective: extract with at least 3 kg of supplies")
         _row("Follow the village road north to the signed utility station.")
@@ -1644,7 +1653,7 @@ func _render_panel() -> void:
         if int(profile.data["completed"])>0:
             _row("Recovered records authorize the workshop reserve compartment. Search the mechanic’s tool case on this run.")
         _row("Crouch to reduce footstep noise; break sight using cover.")
-        _row("Extraction: interact here and remain in sight for 3 seconds")
+        _row("Extraction: interact with police reception or the field board and remain in sight for 3 seconds")
         _row("R opens abandonment confirmation; closing the game forfeits the run.")
         _row("G throws a limited stone distraction toward nearby terrain.")
         if ledger.phase!=STATE.Phase.ACTIVE:
@@ -1811,7 +1820,7 @@ func _render_panel() -> void:
             _summary_rows(contents)
             _row("Visit the police station reception or field board to trade and upgrade.")
             _row("Workshop reserve access is now permanent. Search the mechanic’s tool case on a later run.")
-            _row("Return to the field board to begin another run.")
+            _row("Return to police reception or the field board to begin another run.")
         elif ledger.phase==STATE.Phase.ACTIVE and not opened_source.is_empty():
             _row("Return to container","Back",_show_source)
 
@@ -2145,7 +2154,7 @@ func _objective_guidance() -> String:
     if ledger.phase!=STATE.Phase.ACTIVE:
         return ""
     var carrying: bool = ledger.objective_carried()
-    var target: Node3D = props.board if carrying else get_node_or_null("../VillageDestinations/VillageUtilityStation") as Node3D
+    var target: Node3D = props.safehouse.desk if carrying else get_node_or_null("../VillageDestinations/VillageUtilityStation") as Node3D
     var guidance := ""
     if target!=null:
         var delta := target.global_position-player.global_position
@@ -2156,7 +2165,7 @@ func _objective_guidance() -> String:
         if flat.length()<3.0:
             guidance = "Objective nearby"
     var optional_g: int = RULES.optional_mass(ledger.pack,STATE.ITEMS)
-    var destination := "Return to South Road field board" if carrying else "Recover records at Village Utility Station"
+    var destination := "Return to police reception (or field board)" if carrying else "Recover records at Village Utility Station"
     guidance = destination+" — "+guidance if not guidance.is_empty() else destination
     guidance += "   |   Supplies "+_kg(optional_g)+" / 3.00 kg"
     if not carrying and STATE.CAPACITY_G-ledger.weight_g()<int(STATE.ITEMS[STATE.OBJECTIVE]["grams"]):
@@ -2195,6 +2204,7 @@ func _render_facility() -> void:
     _row("Next installation: "+("After 1 successful recovery" if tier==0 else ("After 3 successful recoveries" if tier==1 else "All current facility installations complete")))
     match open_view:
         "facility_prepare":
+            _row("Operation 01: Service records","Briefing",_show_briefing,available)
             _row("Selected loadout: "+_kg(profile.mass(selected_loadout))+" / 7.10 kg")
             _row("Top up owned provisions without removing other selected items. Stock stays in the stash until deployment.")
             var desired := {"food_tin":1,"water":1,"bandage":1}

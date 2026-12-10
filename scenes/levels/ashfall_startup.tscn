@@ -240,7 +240,7 @@ autowrap_mode = 2
 layout_mode = 2
 theme_override_font_sizes/font_size = 17
 theme_override_colors/font_color = Color(0.72, 0.70, 0.64, 1)
-text = "Search the Village Utility Station. Return to the South Road field board to extract."
+text = "Prepare at the police safehouse. Recover records from the Village Utility Station and return to reception to extract."
 autowrap_mode = 2
 
 [node name="Status" type="Label" parent="Center/Stack" unique_id=230172458]
@@ -268,7 +268,7 @@ theme_override_styles/hover = SubResource("DeployHover")
 theme_override_styles/pressed = SubResource("DeployPressed")
 theme_override_font_sizes/font_size = 17
 disabled = true
-text = "ENTER CROSSROADS"
+text = "ENTER SAFEHOUSE"
 
 [node name="Settings" type="Button" parent="Center/Stack/Actions"]
 custom_minimum_size = Vector2(110, 48)

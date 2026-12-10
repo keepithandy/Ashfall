@@ -8,6 +8,8 @@ const BAG = preload("res://assets/models/safehouse/canvas_kit_bag.obj")
 const FABRIC = preload("res://assets/materials/safehouse/field_fabric.tres")
 const CENTER := PROFILE.POLICE_STATION_CENTER
 const SIZE := Vector2(14.0,10.0)
+# Reception approach used by the live walkthrough, facing the desk.
+const ARRIVAL_LOCAL := Vector3(3.75,0.08,4.0)
 var land = PROFILE.new()
 var station: Node3D
 var desk: StaticBody3D
@@ -50,6 +52,12 @@ func build() -> bool:
         review_paving.queue_free()
     _approach()
     return true
+
+func arrival_position() -> Vector3:
+    return to_global(ARRIVAL_LOCAL)
+
+func arrival_yaw() -> float:
+    return global_rotation.y
 
 func _label(node_name: String,words: String,at: Vector3,pixel: float,yaw: float=0.0) -> Label3D:
     var label := Label3D.new()

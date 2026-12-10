@@ -51,7 +51,7 @@ func _process(_delta: float) -> void:
     if prepared_level == null:
         _fail("Crossroads scene is not a PackedScene")
         return
-    status.text = "Ready. Enter Crossroads when you are prepared."
+    status.text = "Ready. Enter the police safehouse to prepare your expedition."
     progress.value = 100.0
     enter_button.disabled = false
     if not is_instance_valid(settings_overlay):
@@ -70,7 +70,11 @@ func _enter_level() -> void:
 
 func _change_level() -> void:
     print("ASHFALL_STARTUP: constructing Crossroads")
+    # Normal launch uses the live station, not the isolated F6 review.
+    get_tree().set_meta("ashfall_start_at_police",true)
     var error := get_tree().change_scene_to_packed(prepared_level)
+    if error != OK:
+        get_tree().remove_meta("ashfall_start_at_police")
     if error != OK:
         _fail("Could not enter Crossroads: "+str(error))
 

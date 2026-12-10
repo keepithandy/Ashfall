@@ -1,5 +1,6 @@
 param(
-    [string]$GodotExe = $env:GODOT_EXE
+    [string]$GodotExe = $env:GODOT_EXE,
+    [ValidateRange(10,3600)][int]$TimeoutSeconds = 300
 )
 
 # Standalone PS release gate: validates with the real project-pinned engine.
@@ -34,8 +35,20 @@ function Invoke-StationGate([string]$name, [string[]]$extraArgs) {
     $argsForGodot = @('--headless', '--rendering-method', 'gl_compatibility',
         '--path', $project, '--log-file', $log) + $extraArgs
     Write-Host "PS CHECK: $name" -ForegroundColor Cyan
-    & $GodotExe @argsForGodot
-    $exitCode = $LASTEXITCODE
+    # GUI executables may return immediately when invoked with & on Windows.
+    # Explicitly wait for the process, with a bounded timeout.
+    $quotedArgs = ($argsForGodot | ForEach-Object { '"' + $_ + '"' }) -join ' '
+    $process = Start-Process -FilePath $GodotExe -ArgumentList $quotedArgs -PassThru
+    try {
+        if (-not $process.WaitForExit($TimeoutSeconds * 1000)) {
+            $process.Kill()
+            $process.WaitForExit()
+            throw "PS CHECK TIMED OUT: $name. See $log"
+        }
+        $exitCode = $process.ExitCode
+    } finally {
+        $process.Dispose()
+    }
     if (-not (Test-Path -LiteralPath $log -PathType Leaf)) {
         throw "Godot did not create the $name log: $log"
     }
@@ -44,6 +57,9 @@ function Invoke-StationGate([string]$name, [string[]]$extraArgs) {
         Get-Content -LiteralPath $log -Tail 35 | Write-Host
         throw "PS CHECK FAILED: $name (exit $exitCode). See $log"
     }
+    if ($name -eq 'station-smoke' -and -not (Select-String -LiteralPath $log -SimpleMatch 'POLICE_STATION_SMOKE_PASS' -Quiet)) {
+        throw "PS CHECK FAILED: smoke did not reach successful completion. See $log"
+    }
     Write-Host "PS CHECK PASSED: $name" -ForegroundColor Green
 }
 
@@ -51,5 +67,5 @@ Invoke-StationGate 'import' @('--editor', '--import')
 Invoke-StationGate 'preview-parse' @('--check-only', '--script',
     'res://scripts/levels/police_station_review.gd')
 Invoke-StationGate 'station-smoke' @('--script',
-    'res://tests/smoke_police_station_asset.gd', '--quit-after', '600')
+    'res://tests/smoke_police_station_asset.gd')
 Write-Host 'POLICE STATION RELEASE GATES: PASS' -ForegroundColor Green

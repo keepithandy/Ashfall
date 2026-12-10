@@ -229,6 +229,8 @@ func _run() -> void:
     check(is_equal_approx((preview.get_node("Daylight") as DirectionalLight3D).light_energy,0.65),"Day review restore failed")
     preview.queue_free()
     await process_frame
+    if failures == 0:
+        print("POLICE_STATION_SMOKE_PASS")
     quit(0 if failures==0 else 1)
 
 # Roof surfaces are axis-aligned in the standalone station. Detect overlapping

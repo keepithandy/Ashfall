@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Material" path="res://assets/materials/shared/cardboard_box.tres" id="shared_cardboard"]
+
 [ext_resource type="Material" path="res://assets/materials/public/brick.tres" id="brick"]
 [ext_resource type="Material" path="res://assets/materials/safehouse/worn_concrete.tres" id="floor"]
 [ext_resource type="Material" path="res://assets/materials/crossroads/grey_plaster.tres" id="wall"]
@@ -5077,25 +5079,25 @@ shape = SubResource("Shape135")
 position = Vector3(-5.835, 0.94, -1.11)
 rotation = Vector3(0, 0, 0)
 mesh = ExtResource("PS11_archive_carton")
-material_override = SubResource("Mat_paper")
+material_override = ExtResource("shared_cardboard")
 
 [node name="ArchiveBox1" type="MeshInstance3D" parent="Interiors/RecordsEvidence/RecordsShelfA"]
 position = Vector3(-5.265, 0.94, -1.11)
 rotation = Vector3(0, 0, 0)
 mesh = ExtResource("PS11_archive_carton")
-material_override = SubResource("Mat_paper")
+material_override = ExtResource("shared_cardboard")
 
 [node name="ArchiveBox2" type="MeshInstance3D" parent="Interiors/RecordsEvidence/RecordsShelfA"]
 position = Vector3(-5.835, 1.47, -1.11)
 rotation = Vector3(0, 0, 0)
 mesh = ExtResource("PS11_archive_carton")
-material_override = SubResource("Mat_paper")
+material_override = ExtResource("shared_cardboard")
 
 [node name="ArchiveBox3" type="MeshInstance3D" parent="Interiors/RecordsEvidence/RecordsShelfA"]
 position = Vector3(-5.265, 1.47, -1.11)
 rotation = Vector3(0, 0, 0)
 mesh = ExtResource("PS11_archive_carton")
-material_override = SubResource("Mat_paper")
+material_override = ExtResource("shared_cardboard")
 
 [node name="RecordsShelfB" type="Node3D" parent="Interiors/RecordsEvidence"]
 
@@ -5195,25 +5197,25 @@ shape = SubResource("Shape135")
 position = Vector3(-3.835, 0.94, -1.11)
 rotation = Vector3(0, 0, 0)
 mesh = ExtResource("PS11_archive_carton")
-material_override = SubResource("Mat_paper")
+material_override = ExtResource("shared_cardboard")
 
 [node name="ArchiveBox1" type="MeshInstance3D" parent="Interiors/RecordsEvidence/RecordsShelfB"]
 position = Vector3(-3.265, 0.94, -1.11)
 rotation = Vector3(0, 0, 0)
 mesh = ExtResource("PS11_archive_carton")
-material_override = SubResource("Mat_paper")
+material_override = ExtResource("shared_cardboard")
 
 [node name="ArchiveBox2" type="MeshInstance3D" parent="Interiors/RecordsEvidence/RecordsShelfB"]
 position = Vector3(-3.835, 1.47, -1.11)
 rotation = Vector3(0, 0, 0)
 mesh = ExtResource("PS11_archive_carton")
-material_override = SubResource("Mat_paper")
+material_override = ExtResource("shared_cardboard")
 
 [node name="ArchiveBox3" type="MeshInstance3D" parent="Interiors/RecordsEvidence/RecordsShelfB"]
 position = Vector3(-3.265, 1.47, -1.11)
 rotation = Vector3(0, 0, 0)
 mesh = ExtResource("PS11_archive_carton")
-material_override = SubResource("Mat_paper")
+material_override = ExtResource("shared_cardboard")
 
 [node name="EvidenceDesk" type="StaticBody3D" parent="Interiors/RecordsEvidence"]
 position = Vector3(-4.6, 0.45, 0.97)

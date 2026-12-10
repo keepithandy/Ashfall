@@ -1,0 +1,8 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/police_station_archive_carton.obj" id="1"]
+[ext_resource type="Material" path="res://assets/materials/shared/cardboard_box.tres" id="2"]
+
+[node name="CardboardBox" type="MeshInstance3D"]
+mesh = ExtResource("1")
+material_override = ExtResource("2")

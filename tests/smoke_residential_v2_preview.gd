@@ -57,6 +57,17 @@ func _run() -> void:
         var sink := house.get_node_or_null("BuiltCottage/KitchenDining/KitchenSinkCabinet")
         require(sink!=null and str(sink.get_meta("kitchen_finish_revision",""))=="domestic_joinery_v2","Missing kitchen finish")
         require(house.has_node("BuiltCottage/InteriorJoinery"),"Missing room joinery")
+        var built := house.get_node("BuiltCottage")
+        require(str(built.get_meta("room_finish_revision",""))=="five_room_surfaces_v1","Room material refit missing")
+        var faces: Dictionary = built.get_meta("room_finish_faces",{})
+        for room in ["hall","kitchen","living","bedroom","bathroom"]:
+            require(int(faces.get(room,0))>0,"No finished wall faces for "+room)
+        require(int(built.get_meta("room_finish_walls",0))>=20,"Incomplete wall surface coverage")
+        for node in built.find_children("*","MeshInstance3D",true,false):
+            var wall := node as MeshInstance3D
+            if bool(wall.get_meta("room_surface_finish",false)):
+                require(wall.mesh is ArrayMesh and wall.material_override==null,"Wall surface is not structural")
+                require(wall.get_parent() is StaticBody3D and wall.get_parent().get_child(0) is CollisionShape3D,"Original wall collision lost")
         var audio := level.get_node("EnvironmentalAudio")
         audio.call("_location",house.to_global(Vector3(2.4,0.02,-2.0)))
         require(bool(audio.get("inside")) and str(audio.get("current_surface"))=="concrete","Bathroom audio classification")

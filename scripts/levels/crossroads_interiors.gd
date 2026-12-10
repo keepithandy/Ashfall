@@ -10,6 +10,7 @@ const PRODUCTION = preload("res://scripts/architecture/production_house_finish.g
 const FLOOR = preload("res://assets/materials/production/wood_floor.tres")
 const TABLE_FINISH = preload("res://scripts/architecture/production_table_finish.gd")
 const BED_FINISH = preload("res://scripts/architecture/production_bedroom_finish.gd")
+const ROOM_FINISH = preload("res://scripts/architecture/production_room_surfaces.gd")
 const PHOTO_WOOD = preload("res://assets/materials/wood_peeling_paint_weathered/albedo.jpg")
 const WOOD_NORMAL = preload("res://assets/materials/wood_peeling_paint_weathered/normal.jpg")
 const WOOD_ROUGH = preload("res://assets/materials/wood_peeling_paint_weathered/roughness.jpg")
@@ -190,6 +191,8 @@ func _finish(home: Node3D,site: Dictionary) -> void:
     aged_wall_faces += int(finish["aged_wall_faces"])
     window_repairs += int(finish["window_repairs"])
     PRODUCTION.new().finish(home,kind,dimensions)
+    if not modular:
+        ROOM_FINISH.new().finish_legacy(home,root,floor_y)
     if modular:
         _install_modular_entry(home)
     realistic_houses += 1

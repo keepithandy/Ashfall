@@ -88,6 +88,11 @@ func _run() -> void:
             # readback. Actual instance variation is required in smoke_startup.
             if boards!=null:
                 require(boards.multimesh.instance_count>4,"ER-03 fence boards missing instances")
+        if str(site["kind"]) not in ["blue_sill","lane_brick"]:
+            var trim := level.get_node_or_null("Houses/"+str(site["name"])+"/InteriorFinish/PartitionJoinery")
+            require(trim!=null and int(trim.get_meta("pieces",0))==8,"Original partition trim missing")
+            if trim!=null:
+                require(trim.find_children("*","CollisionObject3D",true,false).is_empty(),"Partition trim added collision")
         var bed := level.get_node_or_null("Houses/"+str(site["name"])+"/InteriorFinish/Furnishings/TimberBed")
         require(bed!=null,"Missing bed for realism inspection")
         if bed!=null:

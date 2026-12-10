@@ -13,6 +13,7 @@ const HINGE = preload("res://scripts/levels/crossroads_benchmark_door.gd")
 const FURNITURE = preload("res://scripts/levels/crossroads_benchmark_homestead.gd")
 const TABLE_FINISH = preload("res://scripts/architecture/production_table_finish.gd")
 const BED_FINISH = preload("res://scripts/architecture/production_bedroom_finish.gd")
+const ROOM_FINISH = preload("res://scripts/architecture/production_room_surfaces.gd")
 const JOINERY = preload("res://assets/materials/architecture/timber.tres")
 const WIDTH := 9.0
 const DEPTH := 10.0
@@ -272,6 +273,7 @@ func _rooms(root: Node3D) -> void:
     fixtures.cottage_washroom(bathroom)
     _room_joinery(root)
     _interior_window_finish(root)
+    ROOM_FINISH.new().finish_cottage(root,Vector2(WIDTH,DEPTH)*0.5,HEIGHT)
 
 
 # Skirting follows the known V2 wall plan, never a doorway or furnishing

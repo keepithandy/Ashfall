@@ -21,17 +21,21 @@ var pack_scroll: ScrollContainer
 var stash_rows: VBoxContainer
 var pack_rows: VBoxContainer
 var buttons: Array[Button] = []
+var toolbar: FlowContainer
+var action_bar: FlowContainer
 
 func _ready() -> void:
     size_flags_vertical = Control.SIZE_EXPAND_FILL
     add_theme_constant_override("separation",8)
     summary = _label("",15)
+    summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     add_child(summary)
     meter = ProgressBar.new()
     meter.show_percentage = false
     meter.custom_minimum_size.y = 14
     add_child(meter)
-    var filters := HBoxContainer.new()
+    var filters := HFlowContainer.new()
+    toolbar = filters
     add_child(filters)
     search = LineEdit.new()
     search.placeholder_text = "Search stored items"
@@ -49,7 +53,8 @@ func _ready() -> void:
         sorts.add_item(name)
     filters.add_child(sorts)
     sorts.item_selected.connect(_sort)
-    var actions := HBoxContainer.new()
+    var actions := HFlowContainer.new()
+    action_bar = actions
     add_child(actions)
     for entry in [["Light kit","light"],["Extended kit","extended"],["Clear loadout","clear"]]:
         var button := Button.new()
@@ -77,7 +82,8 @@ func _ready() -> void:
     resized.connect(_layout)
 
 func _layout() -> void:
-    panes.columns = 2 if size.x>=760.0 else 1
+    if is_instance_valid(panes):
+        panes.columns = 2 if size.x>=760.0 else 1
 
 func _label(value: String,point_size: int=14) -> Label:
     var label := Label.new()
@@ -208,9 +214,10 @@ func render() -> void:
     var selected: Dictionary = storage.get("selected")
     var stats: Dictionary = STATE.recovery_summary(stock)
     var profile: RefCounted = storage.get("profile")
+    var data: Dictionary = profile.get("data")
     var grams := int(storage.call("selected_g"))
     var limit := int(storage.call("limit_g"))
-    summary.text = "%d stored units / %.2f kg / %d CR balance\nStaged %.2f / %.2f kg • %.2f kg mission reserve" % [stats["units"],float(stats["grams"])/1000.0,int(profile.get("data").get("credits",0)),grams/1000.0,limit/1000.0,float(STATE.CAPACITY_G-limit)/1000.0]
+    summary.text = "%d stored units / %.2f kg / %d CR balance\nStaged %.2f / %.2f kg • %.2f kg mission reserve" % [stats["units"],float(stats["grams"])/1000.0,int(data.get("credits",0)),grams/1000.0,limit/1000.0,float(STATE.CAPACITY_G-limit)/1000.0]
     meter.max_value = limit
     meter.value = grams
     status.text = str(storage.get("message"))

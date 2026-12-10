@@ -113,9 +113,9 @@ func _ready() -> void:
     detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     column.add_child(detail)
     storage_panel = STORAGE_PANEL.new()
-    storage_panel.storage = storage
+    storage_panel.set("storage",storage)
     column.add_child(storage_panel)
-    storage_panel.refresh_requested.connect(_refresh_storage)
+    storage_panel.connect("refresh_requested",_refresh_storage)
     storage_panel.hide()
     var close := Button.new()
     close.text = "Return to safehouse"
@@ -308,7 +308,7 @@ func _open_station(id: String) -> void:
 
 func _refresh_storage() -> void:
     storage.refresh(recovery_path)
-    storage_panel.render()
+    storage_panel.call("render")
 
 func _close_station() -> void:
     var focused := get_viewport().gui_get_focus_owner()

@@ -37,9 +37,11 @@ func _ready() -> void:
     sound.name = "SafehouseAudio"
     add_child(sound)
     infrastructure.connect("ventilation_changed",Callable(sound,"set_ventilation"))
+    infrastructure.connect("power_changed",Callable(sound,"set_power"))
     infrastructure.connect("water_changed",Callable(sound,"set_water"))
     infrastructure.connect("flush_changed",Callable(sound,"set_flush"))
     sound.call("set_ventilation",bool(infrastructure.call("fan_running")))
+    sound.call("set_power",bool(infrastructure.get("power_on")))
     sound.call("set_water",false,false)
     _collect_furniture(self)
     var layer := CanvasLayer.new()

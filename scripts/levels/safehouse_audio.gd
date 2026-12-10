@@ -5,6 +5,8 @@ const CUES = preload("res://scripts/levels/crossroads_field_cues.gd")
 const RATE := 22050
 var cues: Node3D
 var vent: AudioStreamPlayer3D
+var electrical: AudioStreamPlayer3D
+var electrical_active := false
 var indoor: AudioStreamPlayer
 var wash_water: AudioStreamPlayer3D
 var kitchen_water: AudioStreamPlayer3D
@@ -32,6 +34,14 @@ func _ready() -> void:
     vent.stream = _hum()
     add_child(vent)
     vent.play()
+    electrical = AudioStreamPlayer3D.new()
+    electrical.name = "DistributionHum"
+    electrical.position = Vector3(-8.35,1.45,12.0)
+    electrical.max_distance = 5.0
+    electrical.unit_size = 0.9
+    electrical.volume_db = -34.0
+    electrical.stream = _electrical_loop()
+    add_child(electrical)
     foot = AudioStreamPlayer3D.new()
     foot.name = "IndoorFootsteps"
     foot.max_distance = 9.0
@@ -83,6 +93,28 @@ func _hum() -> AudioStreamWAV:
     wave.loop_begin = 0
     wave.loop_end = samples
     return wave
+
+func _electrical_loop() -> AudioStreamWAV:
+    # Restrained original transformer tone; periodic over the loop interval.
+    var wave := AudioStreamWAV.new()
+    wave.format = AudioStreamWAV.FORMAT_16_BITS
+    wave.mix_rate = RATE
+    var samples := RATE*2
+    var data := PackedByteArray()
+    data.resize(samples*2)
+    for j in range(samples):
+        var time := float(j)/float(RATE)
+        var value := 0.055*sin(TAU*60.0*time)+0.027*sin(TAU*120.0*time)+0.012*sin(TAU*180.0*time)
+        data.encode_s16(j*2,roundi(value*32767.0))
+    wave.data = data
+    wave.loop_mode = AudioStreamWAV.LOOP_FORWARD
+    wave.loop_begin = 0
+    wave.loop_end = samples
+    return wave
+
+func set_power(running: bool) -> void:
+    electrical_active = running
+    _set_loop(electrical,running)
 
 func _water_loop() -> AudioStreamWAV:
     # Original quiet running-water noise, not an imported recording.
@@ -213,6 +245,7 @@ func silence() -> void:
     if is_instance_valid(indoor):
         indoor.stop()
     set_water(false,false)
+    set_power(false)
     if is_instance_valid(foot):
         foot.stop()
     set_flush(false)

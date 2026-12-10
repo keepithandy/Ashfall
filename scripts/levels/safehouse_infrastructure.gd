@@ -2,6 +2,7 @@ extends Node3D
 ## Local environmental controls only; no consumables, progression or saves.
 ## Emergency corridor/arrival lighting and mechanical doors remain usable.
 signal ventilation_changed(running: bool)
+signal power_changed(running: bool)
 signal water_changed(wash_running: bool,kitchen_running: bool)
 signal flush_changed(running: bool)
 var power_on := true
@@ -97,6 +98,7 @@ func _apply() -> void:
     $Utility/PowerIndicator.material_override = active_indicator if power_on else inactive_indicator
     $Utility/FanIndicator.material_override = active_indicator if fan_running() else inactive_indicator
     $Utility/PumpIndicator.material_override = active_indicator if pump_running() else inactive_indicator
+    power_changed.emit(power_on)
     ventilation_changed.emit(fan_running())
     water_changed.emit(pump_running() and wash_tap,pump_running() and kitchen_tap)
     flush_changed.emit(flush_remaining>0.0)

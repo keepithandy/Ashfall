@@ -16,6 +16,9 @@ func _run() -> void:
     check(building.get_node_or_null("Interiors/PublicLobby/ReceptionCounter") is StaticBody3D,"Reception missing")
     for name in ["FrontApproach","Lobby","Reception","Records","Dispatch","Staff","Washroom","RearExit"]:
         check(building.get_node_or_null("PlacementMarkers/"+name) is Marker3D,"Missing approach "+name)
+    for path in ["EntranceDetails/PS2Exterior","Interiors/PS2Finishes","Interiors/PublicLobby/PS2Furnishings","Interiors/RecordsEvidence/PS2Furnishings","Interiors/DispatchOffice/PS2Furnishings","Interiors/StaffBreakRoom/PS2Furnishings","Interiors/WashroomUtility/PS2Furnishings"]:
+        var details := building.get_node_or_null(path)
+        check(details!=null and details.get_child_count()>=5,"PS V2 detailing missing: "+path)
     var blocker := CharacterBody3D.new()
     blocker.collision_layer = 2
     blocker.collision_mask = 1

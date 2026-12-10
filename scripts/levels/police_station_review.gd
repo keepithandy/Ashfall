@@ -9,6 +9,7 @@ var feedback := ""
 var feedback_time := 0.0
 var prompt: Label
 var night_review := false
+const REVIEW_VERSION := "PS V2 — Architectural and Interior Production"
 
 func _ready() -> void:
     var layer := CanvasLayer.new()
@@ -50,7 +51,7 @@ func _physics_process(delta: float) -> void:
     elif is_instance_valid(focus):
         prompt.text = "Door moving" if bool(focus.get("moving")) else ("[E] Close door" if bool(focus.get("opened")) else "[E] Open door")
     else:
-        prompt.text = "WASD Move  /  E Doors  /  F Flashlight  /  N Day-Night"
+        prompt.text = "PS V2  |  WASD Move  /  E Doors  /  F Flashlight  /  N Day-Night"
 
 func _door_at_ray() -> Node3D:
     var start := camera.global_position

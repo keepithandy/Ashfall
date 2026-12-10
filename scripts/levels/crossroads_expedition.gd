@@ -400,6 +400,10 @@ func _refresh_hud() -> void:
         hint = "[E]  Safehouse / trade / prepare" if ledger.phase!=STATE.Phase.ACTIVE else "Extract at the field board before trading"
     elif focus=="safehouse_storage":
         hint = "[E]  Recovery storage" if ledger.phase!=STATE.Phase.ACTIVE else "Extract at the field board before accessing storage"
+    elif focus.begins_with("police_") and is_instance_valid(focus_body) and focus_body.has_meta("police_fixture"):
+        var fixture := focus_body.get_parent()
+        if fixture!=null and fixture.has_method("fixture_prompt"):
+            hint = str(fixture.call("fixture_prompt"))
     elif focus.begins_with("door_south_") or focus.begins_with("door_entry_") or focus.begins_with("police_door_"):
         var hinge := focus_body.get_parent() if is_instance_valid(focus_body) else null
         if hinge!=null and bool(hinge.get("moving")):
@@ -567,6 +571,23 @@ func _interact(id: String) -> void:
             _notify("Extract at the field board before accessing storage.")
         else:
             _open("stash")
+    elif id.begins_with("police_") and not id.begins_with("police_door_"):
+        if not is_instance_valid(focus_body) or str(focus_body.get_meta("expedition_target",""))!=id or not focus_body.has_meta("police_fixture"):
+            blocked_interactions += 1
+            return
+        var fixture := focus_body.get_parent()
+        if fixture==null or not fixture.has_method("request_toggle"):
+            blocked_interactions += 1
+            return
+        var result := str(fixture.call("request_toggle"))
+        var kind := str(focus_body.get_meta("police_fixture"))
+        _notify(result)
+        if result.contains("blocked"):
+            cues.play_at("blocked",focus_body.global_position,-23.0)
+        elif not result.contains("moving"):
+            cues.play_at("switch" if kind=="switch" else "drawer",focus_body.global_position,-22.0)
+            if threat_enabled and ledger.phase==STATE.Phase.ACTIVE and kind!="switch":
+                threat.hear(player.global_position,4.0,player)
     elif id.begins_with("door_south_") or id.begins_with("door_entry_") or id.begins_with("police_door_"):
         var message := ""
         if id.begins_with("police_door_"):

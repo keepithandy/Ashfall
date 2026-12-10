@@ -118,3 +118,7 @@ PS V3 follow-up: extended live walkthrough source with ray-driven entrance close
 ### Proposed PS V4 — Operational police station
 
 After PS V3 visual/runtime acceptance: ordinary functional interior doors, evidence locker and cabinet interaction, in-world supply displays, localized room lighting controls and richer police-station atmosphere. Keep recovery transactions on the single existing ledger; do not change extraction rules, startup or monster behavior. No PS V4 work started.
+
+## PS V4 — Operational Police Station
+
+Four hinged interior room doors, initially open to preserve navigation, four sliding filing drawers, two staff locker doors and a utility cabinet door. All use physical animatable bodies with character-sweep obstruction checks and pause on moving obstruction. Six independent switches change actual task lights, fixture lenses, switch rocker and status indicators. Existing live ray dispatcher and standalone review both support fixtures; no fixture grants loot or writes the recovery ledger. Original procedural cues reused, not new field recordings. Cabinet carcass conservative collision retained for now (open fronts and drawers have their own collision). Initial static scene pass only; engine acceptance pending.

@@ -9,9 +9,13 @@ var feedback := ""
 var feedback_time := 0.0
 var prompt: Label
 var night_review := false
-const REVIEW_VERSION := "PS V2 — Architectural and Interior Production"
+const REVIEW_VERSION := "PS V4 — Operational Police Station"
+const CUES = preload("res://scripts/levels/crossroads_field_cues.gd")
+var cues: Node3D
 
 func _ready() -> void:
+    cues = CUES.new()
+    add_child(cues)
     var layer := CanvasLayer.new()
     add_child(layer)
     prompt = Label.new()
@@ -43,22 +47,28 @@ func _physics_process(delta: float) -> void:
         pending = false
         if is_instance_valid(requested) and requested==focus and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
             feedback = str(focus.call("request_toggle"))
+            var body := focus.get_node_or_null("Leaf") as Node3D
+            if body==null:
+                body = focus.get_node_or_null("Body") as Node3D
+            if body!=null and not feedback.contains("moving"):
+                var kind := str(body.get_meta("police_fixture","door"))
+                cues.call("play_at","blocked" if feedback.contains("blocked") else ("switch" if kind=="switch" else ("door" if kind=="door" else "drawer")),body.global_position,-22.0)
             feedback_time = 1.8
         requested = null
     feedback_time = maxf(0.0,feedback_time-delta)
     if feedback_time>0.0:
         prompt.text = feedback
     elif is_instance_valid(focus):
-        prompt.text = "Door moving" if bool(focus.get("moving")) else ("[E] Close door" if bool(focus.get("opened")) else "[E] Open door")
+        prompt.text = str(focus.call("fixture_prompt"))
     else:
-        prompt.text = "PS V2  |  WASD Move  /  E Doors  /  F Flashlight  /  N Day-Night"
+        prompt.text = "PS V4  |  WASD Move  /  E Interact  /  F Flashlight  /  N Day-Night"
 
 func _door_at_ray() -> Node3D:
     var start := camera.global_position
     var query := PhysicsRayQueryParameters3D.create(start,start-camera.global_basis.z*2.8,1,[player.get_rid()])
     var hit := get_world_3d().direct_space_state.intersect_ray(query)
     var body := hit.get("collider") as Node3D
-    if body!=null and bool(body.get_meta("police_station_door",false)):
+    if body!=null and body.has_meta("police_fixture") and body.get_parent().has_method("fixture_prompt"):
         return body.get_parent() as Node3D
     return null
 

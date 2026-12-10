@@ -2664,6 +2664,44 @@ size = Vector3(0.65, 0.025, 0.035)
 material = SubResource("dark")
 size = Vector3(0.65, 0.025, 0.035)
 
+[sub_resource type="BoxShape3D" id="DeskShellShapeLowerBody"]
+size = Vector3(1.18, 0.59, 0.75)
+
+[sub_resource type="BoxMesh" id="DeskShellMeshLowerBody"]
+material = ExtResource("3")
+size = Vector3(1.18, 0.59, 0.75)
+
+[sub_resource type="BoxShape3D" id="DeskShellShapeLeftUpright"]
+size = Vector3(0.06, 0.32, 0.75)
+
+[sub_resource type="BoxMesh" id="DeskShellMeshLeftUpright"]
+material = ExtResource("3")
+size = Vector3(0.06, 0.32, 0.75)
+
+[sub_resource type="BoxShape3D" id="DeskShellShapeRightUpright"]
+size = Vector3(0.06, 0.32, 0.75)
+
+[sub_resource type="BoxMesh" id="DeskShellMeshRightUpright"]
+material = ExtResource("3")
+size = Vector3(0.06, 0.32, 0.75)
+
+[sub_resource type="BoxShape3D" id="DeskShellShapeRearPanel"]
+size = Vector3(1.06, 0.32, 0.06)
+
+[sub_resource type="BoxMesh" id="DeskShellMeshRearPanel"]
+material = ExtResource("3")
+size = Vector3(1.06, 0.32, 0.06)
+
+[sub_resource type="BoxShape3D" id="DeskShellShapeDrawerRoof"]
+size = Vector3(1.18, 0.06, 0.75)
+
+[sub_resource type="BoxMesh" id="DeskShellMeshDrawerRoof"]
+material = ExtResource("3")
+size = Vector3(1.18, 0.06, 0.75)
+
+[sub_resource type="BoxShape3D" id="DeskShellShapeBoardHit"]
+size = Vector3(0.74, 0.44, 0.15)
+
 [node name="AshfallSafehouse" type="Node3D"]
 script = ExtResource("1")
 
@@ -3018,14 +3056,6 @@ collision_layer = 1
 collision_mask = 0
 metadata/safehouse_station = "stash"
 
-[node name="Desk" type="MeshInstance3D" parent="Rooms/Storage/Station"]
-position = Vector3(0, 0.46, 0)
-mesh = SubResource("B31")
-
-[node name="Collision" type="CollisionShape3D" parent="Rooms/Storage/Station"]
-position = Vector3(0, 0.725, 0)
-shape = SubResource("StationStorage")
-
 [node name="Board" type="MeshInstance3D" parent="Rooms/Storage/Station"]
 position = Vector3(0, 1.16, 0)
 mesh = SubResource("B32")
@@ -3256,14 +3286,6 @@ collision_layer = 1
 collision_mask = 0
 metadata/safehouse_station = "workshop"
 
-[node name="Desk" type="MeshInstance3D" parent="Rooms/Workshop/Station"]
-position = Vector3(0, 0.46, 0)
-mesh = SubResource("B51")
-
-[node name="Collision" type="CollisionShape3D" parent="Rooms/Workshop/Station"]
-position = Vector3(0, 0.725, 0)
-shape = SubResource("StationWorkshop")
-
 [node name="Board" type="MeshInstance3D" parent="Rooms/Workshop/Station"]
 position = Vector3(0, 1.16, 0)
 mesh = SubResource("B52")
@@ -3463,14 +3485,6 @@ collision_layer = 1
 collision_mask = 0
 metadata/safehouse_station = "trade"
 
-[node name="Desk" type="MeshInstance3D" parent="Rooms/Trade/Station"]
-position = Vector3(0, 0.46, 0)
-mesh = SubResource("B72")
-
-[node name="Collision" type="CollisionShape3D" parent="Rooms/Trade/Station"]
-position = Vector3(0, 0.725, 0)
-shape = SubResource("StationTrade")
-
 [node name="Board" type="MeshInstance3D" parent="Rooms/Trade/Station"]
 position = Vector3(0, 1.16, 0)
 mesh = SubResource("B73")
@@ -3650,14 +3664,6 @@ collision_layer = 1
 collision_mask = 0
 metadata/safehouse_station = "medical"
 
-[node name="Desk" type="MeshInstance3D" parent="Rooms/Medical/Station"]
-position = Vector3(0, 0.46, 0)
-mesh = SubResource("B88")
-
-[node name="Collision" type="CollisionShape3D" parent="Rooms/Medical/Station"]
-position = Vector3(0, 0.725, 0)
-shape = SubResource("StationMedical")
-
 [node name="Board" type="MeshInstance3D" parent="Rooms/Medical/Station"]
 position = Vector3(0, 1.16, 0)
 mesh = SubResource("B89")
@@ -3811,14 +3817,6 @@ rotation = Vector3(0, 1.5708, 0)
 collision_layer = 1
 collision_mask = 0
 metadata/safehouse_station = "quarters"
-
-[node name="Desk" type="MeshInstance3D" parent="Rooms/Quarters/Station"]
-position = Vector3(0, 0.46, 0)
-mesh = SubResource("B103")
-
-[node name="Collision" type="CollisionShape3D" parent="Rooms/Quarters/Station"]
-position = Vector3(0, 0.725, 0)
-shape = SubResource("StationQuarters")
 
 [node name="Board" type="MeshInstance3D" parent="Rooms/Quarters/Station"]
 position = Vector3(0, 1.16, 0)
@@ -3981,14 +3979,6 @@ rotation = Vector3(0, -1.5708, 0)
 collision_layer = 1
 collision_mask = 0
 metadata/safehouse_station = "dispatch"
-
-[node name="Desk" type="MeshInstance3D" parent="Rooms/Operations/Station"]
-position = Vector3(0, 0.46, 0)
-mesh = SubResource("B120")
-
-[node name="Collision" type="CollisionShape3D" parent="Rooms/Operations/Station"]
-position = Vector3(0, 0.725, 0)
-shape = SubResource("StationOperations")
 
 [node name="Board" type="MeshInstance3D" parent="Rooms/Operations/Station"]
 position = Vector3(0, 1.16, 0)
@@ -6279,3 +6269,267 @@ font_size = 36
 pixel_size = 0.0014
 outline_size = 2
 modulate = Color(0.82, 0.82, 0.72, 1)
+
+[node name="LowerBodyCollision" type="CollisionShape3D" parent="Rooms/Storage/Station"]
+position = Vector3(0, 0.295, 0)
+shape = SubResource("DeskShellShapeLowerBody")
+
+[node name="LowerBody" type="MeshInstance3D" parent="Rooms/Storage/Station"]
+position = Vector3(0, 0.295, 0)
+mesh = SubResource("DeskShellMeshLowerBody")
+
+[node name="LeftUprightCollision" type="CollisionShape3D" parent="Rooms/Storage/Station"]
+position = Vector3(-0.56, 0.75, 0)
+shape = SubResource("DeskShellShapeLeftUpright")
+
+[node name="LeftUpright" type="MeshInstance3D" parent="Rooms/Storage/Station"]
+position = Vector3(-0.56, 0.75, 0)
+mesh = SubResource("DeskShellMeshLeftUpright")
+
+[node name="RightUprightCollision" type="CollisionShape3D" parent="Rooms/Storage/Station"]
+position = Vector3(0.56, 0.75, 0)
+shape = SubResource("DeskShellShapeRightUpright")
+
+[node name="RightUpright" type="MeshInstance3D" parent="Rooms/Storage/Station"]
+position = Vector3(0.56, 0.75, 0)
+mesh = SubResource("DeskShellMeshRightUpright")
+
+[node name="RearPanelCollision" type="CollisionShape3D" parent="Rooms/Storage/Station"]
+position = Vector3(0, 0.75, -0.345)
+shape = SubResource("DeskShellShapeRearPanel")
+
+[node name="RearPanel" type="MeshInstance3D" parent="Rooms/Storage/Station"]
+position = Vector3(0, 0.75, -0.345)
+mesh = SubResource("DeskShellMeshRearPanel")
+
+[node name="DrawerRoofCollision" type="CollisionShape3D" parent="Rooms/Storage/Station"]
+position = Vector3(0, 0.89, 0)
+shape = SubResource("DeskShellShapeDrawerRoof")
+
+[node name="DrawerRoof" type="MeshInstance3D" parent="Rooms/Storage/Station"]
+position = Vector3(0, 0.89, 0)
+mesh = SubResource("DeskShellMeshDrawerRoof")
+
+[node name="BoardHitCollision" type="CollisionShape3D" parent="Rooms/Storage/Station"]
+position = Vector3(0, 1.16, 0)
+shape = SubResource("DeskShellShapeBoardHit")
+
+[node name="LowerBodyCollision" type="CollisionShape3D" parent="Rooms/Workshop/Station"]
+position = Vector3(0, 0.295, 0)
+shape = SubResource("DeskShellShapeLowerBody")
+
+[node name="LowerBody" type="MeshInstance3D" parent="Rooms/Workshop/Station"]
+position = Vector3(0, 0.295, 0)
+mesh = SubResource("DeskShellMeshLowerBody")
+
+[node name="LeftUprightCollision" type="CollisionShape3D" parent="Rooms/Workshop/Station"]
+position = Vector3(-0.56, 0.75, 0)
+shape = SubResource("DeskShellShapeLeftUpright")
+
+[node name="LeftUpright" type="MeshInstance3D" parent="Rooms/Workshop/Station"]
+position = Vector3(-0.56, 0.75, 0)
+mesh = SubResource("DeskShellMeshLeftUpright")
+
+[node name="RightUprightCollision" type="CollisionShape3D" parent="Rooms/Workshop/Station"]
+position = Vector3(0.56, 0.75, 0)
+shape = SubResource("DeskShellShapeRightUpright")
+
+[node name="RightUpright" type="MeshInstance3D" parent="Rooms/Workshop/Station"]
+position = Vector3(0.56, 0.75, 0)
+mesh = SubResource("DeskShellMeshRightUpright")
+
+[node name="RearPanelCollision" type="CollisionShape3D" parent="Rooms/Workshop/Station"]
+position = Vector3(0, 0.75, -0.345)
+shape = SubResource("DeskShellShapeRearPanel")
+
+[node name="RearPanel" type="MeshInstance3D" parent="Rooms/Workshop/Station"]
+position = Vector3(0, 0.75, -0.345)
+mesh = SubResource("DeskShellMeshRearPanel")
+
+[node name="DrawerRoofCollision" type="CollisionShape3D" parent="Rooms/Workshop/Station"]
+position = Vector3(0, 0.89, 0)
+shape = SubResource("DeskShellShapeDrawerRoof")
+
+[node name="DrawerRoof" type="MeshInstance3D" parent="Rooms/Workshop/Station"]
+position = Vector3(0, 0.89, 0)
+mesh = SubResource("DeskShellMeshDrawerRoof")
+
+[node name="BoardHitCollision" type="CollisionShape3D" parent="Rooms/Workshop/Station"]
+position = Vector3(0, 1.16, 0)
+shape = SubResource("DeskShellShapeBoardHit")
+
+[node name="LowerBodyCollision" type="CollisionShape3D" parent="Rooms/Trade/Station"]
+position = Vector3(0, 0.295, 0)
+shape = SubResource("DeskShellShapeLowerBody")
+
+[node name="LowerBody" type="MeshInstance3D" parent="Rooms/Trade/Station"]
+position = Vector3(0, 0.295, 0)
+mesh = SubResource("DeskShellMeshLowerBody")
+
+[node name="LeftUprightCollision" type="CollisionShape3D" parent="Rooms/Trade/Station"]
+position = Vector3(-0.56, 0.75, 0)
+shape = SubResource("DeskShellShapeLeftUpright")
+
+[node name="LeftUpright" type="MeshInstance3D" parent="Rooms/Trade/Station"]
+position = Vector3(-0.56, 0.75, 0)
+mesh = SubResource("DeskShellMeshLeftUpright")
+
+[node name="RightUprightCollision" type="CollisionShape3D" parent="Rooms/Trade/Station"]
+position = Vector3(0.56, 0.75, 0)
+shape = SubResource("DeskShellShapeRightUpright")
+
+[node name="RightUpright" type="MeshInstance3D" parent="Rooms/Trade/Station"]
+position = Vector3(0.56, 0.75, 0)
+mesh = SubResource("DeskShellMeshRightUpright")
+
+[node name="RearPanelCollision" type="CollisionShape3D" parent="Rooms/Trade/Station"]
+position = Vector3(0, 0.75, -0.345)
+shape = SubResource("DeskShellShapeRearPanel")
+
+[node name="RearPanel" type="MeshInstance3D" parent="Rooms/Trade/Station"]
+position = Vector3(0, 0.75, -0.345)
+mesh = SubResource("DeskShellMeshRearPanel")
+
+[node name="DrawerRoofCollision" type="CollisionShape3D" parent="Rooms/Trade/Station"]
+position = Vector3(0, 0.89, 0)
+shape = SubResource("DeskShellShapeDrawerRoof")
+
+[node name="DrawerRoof" type="MeshInstance3D" parent="Rooms/Trade/Station"]
+position = Vector3(0, 0.89, 0)
+mesh = SubResource("DeskShellMeshDrawerRoof")
+
+[node name="BoardHitCollision" type="CollisionShape3D" parent="Rooms/Trade/Station"]
+position = Vector3(0, 1.16, 0)
+shape = SubResource("DeskShellShapeBoardHit")
+
+[node name="LowerBodyCollision" type="CollisionShape3D" parent="Rooms/Medical/Station"]
+position = Vector3(0, 0.295, 0)
+shape = SubResource("DeskShellShapeLowerBody")
+
+[node name="LowerBody" type="MeshInstance3D" parent="Rooms/Medical/Station"]
+position = Vector3(0, 0.295, 0)
+mesh = SubResource("DeskShellMeshLowerBody")
+
+[node name="LeftUprightCollision" type="CollisionShape3D" parent="Rooms/Medical/Station"]
+position = Vector3(-0.56, 0.75, 0)
+shape = SubResource("DeskShellShapeLeftUpright")
+
+[node name="LeftUpright" type="MeshInstance3D" parent="Rooms/Medical/Station"]
+position = Vector3(-0.56, 0.75, 0)
+mesh = SubResource("DeskShellMeshLeftUpright")
+
+[node name="RightUprightCollision" type="CollisionShape3D" parent="Rooms/Medical/Station"]
+position = Vector3(0.56, 0.75, 0)
+shape = SubResource("DeskShellShapeRightUpright")
+
+[node name="RightUpright" type="MeshInstance3D" parent="Rooms/Medical/Station"]
+position = Vector3(0.56, 0.75, 0)
+mesh = SubResource("DeskShellMeshRightUpright")
+
+[node name="RearPanelCollision" type="CollisionShape3D" parent="Rooms/Medical/Station"]
+position = Vector3(0, 0.75, -0.345)
+shape = SubResource("DeskShellShapeRearPanel")
+
+[node name="RearPanel" type="MeshInstance3D" parent="Rooms/Medical/Station"]
+position = Vector3(0, 0.75, -0.345)
+mesh = SubResource("DeskShellMeshRearPanel")
+
+[node name="DrawerRoofCollision" type="CollisionShape3D" parent="Rooms/Medical/Station"]
+position = Vector3(0, 0.89, 0)
+shape = SubResource("DeskShellShapeDrawerRoof")
+
+[node name="DrawerRoof" type="MeshInstance3D" parent="Rooms/Medical/Station"]
+position = Vector3(0, 0.89, 0)
+mesh = SubResource("DeskShellMeshDrawerRoof")
+
+[node name="BoardHitCollision" type="CollisionShape3D" parent="Rooms/Medical/Station"]
+position = Vector3(0, 1.16, 0)
+shape = SubResource("DeskShellShapeBoardHit")
+
+[node name="LowerBodyCollision" type="CollisionShape3D" parent="Rooms/Quarters/Station"]
+position = Vector3(0, 0.295, 0)
+shape = SubResource("DeskShellShapeLowerBody")
+
+[node name="LowerBody" type="MeshInstance3D" parent="Rooms/Quarters/Station"]
+position = Vector3(0, 0.295, 0)
+mesh = SubResource("DeskShellMeshLowerBody")
+
+[node name="LeftUprightCollision" type="CollisionShape3D" parent="Rooms/Quarters/Station"]
+position = Vector3(-0.56, 0.75, 0)
+shape = SubResource("DeskShellShapeLeftUpright")
+
+[node name="LeftUpright" type="MeshInstance3D" parent="Rooms/Quarters/Station"]
+position = Vector3(-0.56, 0.75, 0)
+mesh = SubResource("DeskShellMeshLeftUpright")
+
+[node name="RightUprightCollision" type="CollisionShape3D" parent="Rooms/Quarters/Station"]
+position = Vector3(0.56, 0.75, 0)
+shape = SubResource("DeskShellShapeRightUpright")
+
+[node name="RightUpright" type="MeshInstance3D" parent="Rooms/Quarters/Station"]
+position = Vector3(0.56, 0.75, 0)
+mesh = SubResource("DeskShellMeshRightUpright")
+
+[node name="RearPanelCollision" type="CollisionShape3D" parent="Rooms/Quarters/Station"]
+position = Vector3(0, 0.75, -0.345)
+shape = SubResource("DeskShellShapeRearPanel")
+
+[node name="RearPanel" type="MeshInstance3D" parent="Rooms/Quarters/Station"]
+position = Vector3(0, 0.75, -0.345)
+mesh = SubResource("DeskShellMeshRearPanel")
+
+[node name="DrawerRoofCollision" type="CollisionShape3D" parent="Rooms/Quarters/Station"]
+position = Vector3(0, 0.89, 0)
+shape = SubResource("DeskShellShapeDrawerRoof")
+
+[node name="DrawerRoof" type="MeshInstance3D" parent="Rooms/Quarters/Station"]
+position = Vector3(0, 0.89, 0)
+mesh = SubResource("DeskShellMeshDrawerRoof")
+
+[node name="BoardHitCollision" type="CollisionShape3D" parent="Rooms/Quarters/Station"]
+position = Vector3(0, 1.16, 0)
+shape = SubResource("DeskShellShapeBoardHit")
+
+[node name="LowerBodyCollision" type="CollisionShape3D" parent="Rooms/Operations/Station"]
+position = Vector3(0, 0.295, 0)
+shape = SubResource("DeskShellShapeLowerBody")
+
+[node name="LowerBody" type="MeshInstance3D" parent="Rooms/Operations/Station"]
+position = Vector3(0, 0.295, 0)
+mesh = SubResource("DeskShellMeshLowerBody")
+
+[node name="LeftUprightCollision" type="CollisionShape3D" parent="Rooms/Operations/Station"]
+position = Vector3(-0.56, 0.75, 0)
+shape = SubResource("DeskShellShapeLeftUpright")
+
+[node name="LeftUpright" type="MeshInstance3D" parent="Rooms/Operations/Station"]
+position = Vector3(-0.56, 0.75, 0)
+mesh = SubResource("DeskShellMeshLeftUpright")
+
+[node name="RightUprightCollision" type="CollisionShape3D" parent="Rooms/Operations/Station"]
+position = Vector3(0.56, 0.75, 0)
+shape = SubResource("DeskShellShapeRightUpright")
+
+[node name="RightUpright" type="MeshInstance3D" parent="Rooms/Operations/Station"]
+position = Vector3(0.56, 0.75, 0)
+mesh = SubResource("DeskShellMeshRightUpright")
+
+[node name="RearPanelCollision" type="CollisionShape3D" parent="Rooms/Operations/Station"]
+position = Vector3(0, 0.75, -0.345)
+shape = SubResource("DeskShellShapeRearPanel")
+
+[node name="RearPanel" type="MeshInstance3D" parent="Rooms/Operations/Station"]
+position = Vector3(0, 0.75, -0.345)
+mesh = SubResource("DeskShellMeshRearPanel")
+
+[node name="DrawerRoofCollision" type="CollisionShape3D" parent="Rooms/Operations/Station"]
+position = Vector3(0, 0.89, 0)
+shape = SubResource("DeskShellShapeDrawerRoof")
+
+[node name="DrawerRoof" type="MeshInstance3D" parent="Rooms/Operations/Station"]
+position = Vector3(0, 0.89, 0)
+mesh = SubResource("DeskShellMeshDrawerRoof")
+
+[node name="BoardHitCollision" type="CollisionShape3D" parent="Rooms/Operations/Station"]
+position = Vector3(0, 1.16, 0)
+shape = SubResource("DeskShellShapeBoardHit")

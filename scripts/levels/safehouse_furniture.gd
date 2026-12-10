@@ -17,7 +17,10 @@ func _ready() -> void:
 func occupied(player_position: Vector3) -> bool:
     var p := to_local(player_position)
     # Conservative full swept volume, including standing player radius.
-    return absf(p.x)<=half_width+travel+0.37 and p.z>= -0.12 and p.z<=0.38+travel+0.37 and p.y<upper_y and p.y+1.78>lower_y
+    var sideways := absf(motion_axis.x)>0.5
+    var x_limit := half_width+0.37+(travel if sideways else 0.0)
+    var z_limit := (0.35 if sideways else 0.09+travel)+0.37
+    return absf(p.x)<=x_limit and p.z>= -0.37 and p.z<=z_limit and p.y<upper_y and p.y+1.78>lower_y
 
 func toggle(player_position: Vector3) -> String:
     if occupied(player_position):

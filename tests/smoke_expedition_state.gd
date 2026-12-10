@@ -170,6 +170,7 @@ func _run() -> void:
     _test_bulk_scavenging()
     _test_valuable_scavenging()
     _test_inventory_organization()
+    _test_inventory_presentation()
     variant_a = null
     variant_b = null
     print("ASHFALL_EXPEDITION_LEDGER: ",checks-failures.size(),"/",checks," passed; stock=",units," mass_g=",grams," capacity_g=",STATE.CAPACITY_G)
@@ -283,3 +284,19 @@ func _test_inventory_organization() -> void:
     check(STATE.edit_loadout(bulk_stash,selection,"water",1)=={"water":8},"Valid bulk edit rejected")
     check(STATE.edit_loadout(bulk_stash,selection,"water",-7)=={},"Remove all failed")
     check(selection==selection_before and bulk_stash==bulk_before,"Selection edit changed its inputs")
+
+func _test_inventory_presentation() -> void:
+    var items := {STATE.OBJECTIVE:1,"food_tin":2,"water":1,"camera":1,"bandage":3}
+    var before := items.duplicate(true)
+    check(STATE.ordered_items(items,0,"medical")==[STATE.OBJECTIVE,"bandage"],"Medical filter missed records or dressing")
+    check(STATE.ordered_items(items,1,"food")==[STATE.OBJECTIVE,"water","food_tin"],"Food filter failed value ordering")
+    check(STATE.ordered_items(items,0,"mechanical")==[STATE.OBJECTIVE],"Filter hid required records")
+    check(STATE.ordered_items({"camera":1},0,"medical").is_empty(),"Filter displayed unrelated stock")
+    check(STATE.ordered_items(items,0,"all").size()==5,"All filter lost inventory")
+    var summary := STATE.recovery_summary(items)
+    check(int(summary["units"])==8 and int(summary["optional_units"])==7,"Recovery count mismatch")
+    check(int(summary["grams"])==3470 and int(summary["optional_grams"])==2570,"Recovery mass mismatch")
+    check(int(summary["sale_value"])==150 and bool(summary["records"]),"Recovery value/objective mismatch")
+    check(summary["categories"]=={"food":3,"valuable":1,"medical":3},"Recovery category totals wrong")
+    check(STATE.recovery_summary({})["sale_value"]==0 and not STATE.recovery_summary({})["records"],"Empty recovery summary incorrect")
+    check(items==before,"Presentation mutated inventory")

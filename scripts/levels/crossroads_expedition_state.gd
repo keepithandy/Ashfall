@@ -173,15 +173,17 @@ func begin_live(expedition_seed: int, first_run: bool = false, reserve_authorize
 
 # Presentation-only ordering. Required records stay first; ties use IDs.
 const INVENTORY_SORTS := ["Name","Sale value","Weight","Rarity"]
+const INVENTORY_FILTERS := ["all","food","medical","utility","mechanical","household","valuable","documents","clothing","rare","objective"]
+const FILTER_NAMES := ["All items","Food and drink","Medical","Utility","Mechanical","Household","Valuables","Documents","Clothing","Rare equipment","Mission records"]
 const LOADOUT_PRESETS := {
     "light":{"food_tin":1,"water":1,"bandage":1},
     "extended":{"food_tin":2,"water":2,"bandage":2}
 }
 
-static func ordered_items(items: Dictionary,mode: int=0) -> Array[String]:
+static func ordered_items(items: Dictionary,mode: int=0,category: String="all") -> Array[String]:
     var ids: Array[String] = []
     for id in items:
-        if ITEMS.has(id) and int(items[id])>0:
+        if ITEMS.has(id) and int(items[id])>0 and (category=="all" or id==OBJECTIVE or str(ITEMS[id]["category"])==category):
             ids.append(str(id))
     ids.sort_custom(func(a: String,b: String) -> bool:
         if a==OBJECTIVE or b==OBJECTIVE:
@@ -212,6 +214,28 @@ static func ordered_items(items: Dictionary,mode: int=0) -> Array[String]:
         return a<b
     )
     return ids
+
+# Read-only report computed from the actual item ledger, including returned
+# loadout. Sale estimates are never a deposit or a second mission reward.
+static func recovery_summary(items: Dictionary) -> Dictionary:
+    var result := {"units":0,"grams":0,"optional_units":0,"optional_grams":0,"sale_value":0,"categories":{},"records":false}
+    var categories: Dictionary = result["categories"]
+    for id in items:
+        if not ITEMS.has(id) or int(items[id])<=0:
+            continue
+        var count := int(items[id])
+        var mass := count*int(ITEMS[id]["grams"])
+        result["units"] += count
+        result["grams"] += mass
+        if id==OBJECTIVE:
+            result["records"] = count==1
+            continue
+        result["optional_units"] += count
+        result["optional_grams"] += mass
+        result["sale_value"] += count*int(ECONOMY.SELL.get(id,0))
+        var category := str(ITEMS[id]["category"])
+        categories[category] = int(categories.get(category,0))+count
+    return result
 
 # Exact selection edits are pure; the persistent profile is not touched.
 # Return a distinct candidate dictionary on success, null on rejection.

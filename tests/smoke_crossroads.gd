@@ -691,12 +691,30 @@ func _inspect_expedition(level: Node3D,player: CharacterBody3D) -> void:
     require(ledger.phase==EXPEDITION_STATE.Phase.ACTIVE,"Field assignment not accepted")
     require(not bool(player.get("controls_locked")),"Controls locked after briefing")
     require(int(controller.get("run_tier"))==1,"Standard difficulty was not retained")
+    controller.call("_refresh_hud")
+    var survival := controller.get("survival_hud") as PanelContainer
+    var meters: Dictionary = controller.get("survival_meters")
+    require(survival.visible and meters.size()==5,"Active field condition HUD missing")
+    var old_hud_health: float = field_condition.health
+    var old_hud_water: float = field_condition.hydration
+    field_condition.health = 20.0
+    field_condition.hydration = 15.0
+    controller.call("_refresh_hud")
+    require(is_equal_approx((meters["health"] as ProgressBar).value,20.0) and is_equal_approx((meters["water"] as ProgressBar).value,15.0),"HUD did not reflect actual condition")
+    require((controller.get("survival_alert") as Label).text.contains("LOW HEALTH") and (controller.get("survival_alert") as Label).text.contains("LOW WATER"),"Low condition warning missing")
+    field_condition.health = old_hud_health
+    field_condition.hydration = old_hud_water
+    controller.call("_refresh_hud")
+    require(not (controller.get("survival_alert") as Label).visible,"Recovered condition warning persisted")
+    await _capture("expedition-survival-hud")
     await _check_distractions(player,controller)
     var elapsed_before: float = field_condition.elapsed
     controller.call("_open","pause")
+    require(not survival.visible,"Survival HUD overlapped pause menu")
     await _settle(12)
     require(is_equal_approx(float(field_condition.elapsed),elapsed_before),"Field condition advanced in pause menu")
     controller.call("_close")
+    require(survival.visible,"Survival HUD did not restore after closing menu")
     # No extraction without the primary record.
     await _aim_expedition(player,eye_at,board_center)
     if await _request_expedition(controller,"field_board"):

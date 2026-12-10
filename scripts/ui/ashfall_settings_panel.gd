@@ -119,6 +119,7 @@ func _build() -> void:
     _label(controls,"W A S D  Move    Shift  Sprint    Space  Jump    C  Crouch\nE  Interact    F  Flashlight    Tab  Inventory    G  Distraction\nEsc  Field menu",16,true)
     var access := _page("Accessibility")
     _label(access,"Visual comfort",21)
+    _toggle(access,"reduced_motion","Reduce interface motion")
     _toggle(access,"reduced_flash","Reduce injury screen flash")
     _label(access,"Suppresses the injury damage overlay. The game may still contain dark environments and other light changes.",15,true)
     confirm_box = VBoxContainer.new()

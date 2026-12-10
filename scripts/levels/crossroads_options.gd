@@ -5,7 +5,7 @@ const PLAYTEST_PATH := "user://crossroads_playtest_options_v1.cfg"
 const DEFAULTS := {
     "width":1280,"height":720,"window_mode":0,"vsync":true,"fps_limit":0,"msaa":2,
     "sensitivity":1.0,"invert_y":false,"volume":0.8,"mute":false,"fov":78.0,
-    "grass_range":1.0,"reduced_flash":false,"telemetry":false
+    "grass_range":1.0,"reduced_motion":false,"reduced_flash":false,"telemetry":false
 }
 const FPS_LIMITS := [0,30,60,90,120,144,165,240]
 var width := 1280
@@ -20,6 +20,7 @@ var volume := 0.8
 var mute := false
 var fov := 78.0
 var grass_range := 1.0
+var reduced_motion := false
 var reduced_flash := false
 var telemetry := false
 var memory_only := false
@@ -62,6 +63,7 @@ func assign_values(values: Dictionary) -> void:
     mute = _flag(values.get("mute"),false)
     fov = _bounded(values.get("fov"),65.0,95.0,78.0)
     grass_range = _bounded(values.get("grass_range"),0.5,1.0,1.0)
+    reduced_motion = _flag(values.get("reduced_motion"),false)
     reduced_flash = _flag(values.get("reduced_flash"),false)
     telemetry = _flag(values.get("telemetry"),false)
 

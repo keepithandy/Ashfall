@@ -333,8 +333,9 @@ func _test_inventory_icons() -> void:
         var category := str(STATE.ITEMS[id]["category"])
         var key := INVENTORY_ICONS.icon_key(str(id),category)
         check(INVENTORY_ICONS.SHAPES.has(key),"Missing icon mapping: "+str(id))
+        check(INVENTORY_ICONS.ITEM_OVERRIDES.has(id),"Missing catalog art assignment: "+str(id))
         keys[key] = true
-    check(keys.size()>=20,"Inventory icon variants missing")
+    check(keys.size()>=50,"Inventory icon variants missing")
     check(INVENTORY_ICONS.icon_key("camera","valuable")!=INVENTORY_ICONS.icon_key("silverware","valuable"),"Distinct camera icon missing")
     for key in keys:
         var bitmap := Image.new()

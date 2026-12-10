@@ -1,4 +1,5 @@
 extends SceneTree
+const INVENTORY_ICONS = preload("res://scripts/levels/crossroads_inventory_icons.gd")
 const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
 const LOOT = preload("res://scripts/levels/crossroads_loot.gd")
 const ECONOMY = preload("res://scripts/levels/crossroads_economy.gd")
@@ -167,9 +168,171 @@ func _run() -> void:
     check(reserve.inspect(STATE.WORKSHOP_RESERVE) and reserve.take(STATE.WORKSHOP_RESERVE,"radio_components"),"Reserve pickup failed")
     check(reserve.inspect(STATE.WORKSHOP_RESERVE) and not reserve.remaining[STATE.WORKSHOP_RESERVE].has("radio_components"),"Reserve rerolled on inspection")
     check(not reserve.begin_live(201,false,true),"Active reserve regenerated")
+    _test_bulk_scavenging()
+    _test_valuable_scavenging()
+    _test_inventory_organization()
+    _test_inventory_presentation()
+    _test_exact_selection()
+    _test_inventory_icons()
     variant_a = null
     variant_b = null
     print("ASHFALL_EXPEDITION_LEDGER: ",checks-failures.size(),"/",checks," passed; stock=",units," mass_g=",grams," capacity_g=",STATE.CAPACITY_G)
     for failure in failures:
         push_error(failure)
     quit(0 if failures.is_empty() else 1)
+
+func _test_bulk_scavenging() -> void:
+    var run := STATE.new()
+    check(run.begin(),"Bulk fixture start failed")
+    check(run.fitting_plan("store_counter").is_empty(),"Unsearched bulk preview exposed stock")
+    check(run.take_fitting("store_counter")==0,"Unsearched bulk transfer succeeded")
+    check(run.inspect("store_counter"),"Bulk fixture search failed")
+    var initial: Dictionary = run.remaining.duplicate(true)
+    var preview := run.fitting_plan("store_counter")
+    check(preview==run.fitting_plan("store_counter") and run.remaining==initial and run.pack.is_empty(),"Bulk preview mutated stock or was nondeterministic")
+    check(not run.take_many("store_counter","food_tin",0),"Zero quantity accepted")
+    check(not run.take_many("store_counter","food_tin",-1),"Negative quantity accepted")
+    check(not run.take_many("store_counter","food_tin",4),"Overstock transfer accepted")
+    check(not run.take_many("store_counter","bogus",1),"Unknown item accepted in batch")
+    check(run.remaining==initial and run.pack.is_empty(),"Invalid batch mutated stock")
+    check(run.take_many("store_counter","food_tin",2),"Exact batch failed")
+    check(int(run.pack.get("food_tin",0))==2 and int(run.remaining["store_counter"]["food_tin"])==1,"Batch conservation failed")
+    check(run.take_fitting("store_counter")==3,"Remaining fitting batch count incorrect")
+    check(run.remaining["store_counter"].is_empty() and run.weight_g()==3050,"Bulk source did not conserve stock and mass")
+    check(run.take_fitting("store_counter")==0,"Empty source duplicated stock")
+    check(run.inspect("depot_stock"),"Depot fixture search failed")
+    run.take_fitting("depot_stock")
+    check(run.weight_g()<=7100,"Bulk pickup used reserved mission space")
+    check(run.inspect("workshop_tools"),"Workshop fixture search failed")
+    var before: Dictionary = run.remaining.duplicate(true)
+    var pack_before: Dictionary = run.pack.duplicate(true)
+    check(not run.take_many("workshop_tools","tool_kit",1),"Overweight exact transfer succeeded")
+    check(run.remaining==before and run.pack==pack_before,"Overweight batch mutated inventory")
+    run.take_fitting("workshop_tools")
+    check(run.weight_g()<=7100,"Bulk partial transfer consumed mission reserve")
+    check(run.inspect("utility_records") and run.fitting_quantity("utility_records",STATE.OBJECTIVE)==1,"Reserved space cannot fit objective")
+    check(run.take_fitting("utility_records")==1 and run.objective_carried(),"Bulk objective recovery failed")
+    check(run.take_fitting("utility_records")==0,"Bulk duplicated objective")
+    check(run.extract(),"Bulk extraction failed")
+    check(run.take_fitting("depot_stock")==0,"Completed expedition allowed bulk pickup")
+    check(ECONOMY.salvage_value({"food_tin":2,"water":1,STATE.OBJECTIVE:1})==24,"Salvage valuation included objective or wrong quantity")
+    check(ECONOMY.salvage_value({})==0,"Empty salvage has value")
+    var constrained := STATE.new()
+    check(constrained.begin() and constrained.inspect("store_counter"),"Constrained bulk fixture start failed")
+    # 15 food tins = 6750 g; just 350 g remains before the record reserve.
+    constrained.pack = {"food_tin":15}
+    check(constrained.fitting_quantity("store_counter","food_tin")==0,"Bulk stack used record reserve")
+    check(constrained.fitting_plan("store_counter").is_empty(),"Bulk plan used record reserve")
+    check(constrained.take("store_counter","food_tin"),"Manual pickup no longer allows deliberate use of reserved space")
+    check(constrained.abandon() and constrained.begin(),"Bulk reset fixture failed")
+    check(constrained.pack.is_empty() and constrained.fitting_plan("store_counter").is_empty(),"Bulk source state survived new run")
+
+func _test_valuable_scavenging() -> void:
+    var run := STATE.new()
+    check(run.begin() and run.inspect("store_counter"),"Value fixture setup failed")
+    # 6200 g carried, 900 g of optional capacity after mission reserve.
+    # Alphabetical bulk takes two dressings and a camera (114 credits).
+    # Optimal bulk takes one dressing, a camera and silverware (167).
+    run.pack = {"water":6,"seed_sack":1}
+    run.remaining["store_counter"] = {"bandage":2,"camera":1,"silverware":1}
+    var before: Dictionary = run.remaining.duplicate(true)
+    var carried: Dictionary = run.pack.duplicate(true)
+    var plan := run.valuable_plan("store_counter")
+    check(plan=={"bandage":1,"camera":1,"silverware":1},"Value planner missed optimal bounded combination")
+    check(ECONOMY.salvage_value(run.fitting_plan("store_counter"))==114,"Fitting comparison fixture incorrect")
+    check(ECONOMY.salvage_value(plan)==167,"Value preview total incorrect")
+    check(run.valuable_plan("store_counter")==plan and run.remaining==before and run.pack==carried,"Value preview mutated state")
+    check(run.valuable_plan("depot_stock").is_empty(),"Value preview exposed unsearched stock")
+    check(run._apply_bulk("store_counter",{"camera":1,"silverware":2})==0,"Invalid bulk plan committed")
+    check(run.remaining==before and run.pack==carried,"Invalid bulk plan partially transferred")
+    check(run._apply_bulk("store_counter",{"bandage":2,"camera":1,"silverware":1})==0,"Bulk plan violated mission reserve")
+    check(run.remaining==before and run.pack==carried,"Overweight bulk plan mutated stock")
+    check(run.take_valuable("store_counter")==3 and run.weight_g()==7090,"Optimal bulk transfer mass incorrect")
+    check(run.remaining["store_counter"]=={"bandage":1},"Optimal transfer removed unfitting stock")
+    check(run.take_valuable("store_counter")==0,"Value pickup exceeded reserve")
+    check(run.inspect("utility_records") and run.take_valuable("utility_records")==1,"Value pickup failed to prioritize objective")
+    check(run.objective_carried() and run.weight_g()==7990,"Objective mass incorrect")
+    check(run.extract() and run.take_valuable("store_counter")==0,"Value pickup allowed after extraction")
+    var tie := STATE.new()
+    check(tie.begin() and tie.inspect("store_counter"),"Tie fixture setup failed")
+    # 6600 g carried leaves 500 g; both items sell for 7 credits,
+    # but cannot fit together. The 65 g bar wins over the 450 g tin.
+    tie.pack = {"food_tin":12,"bandage":10}
+    tie.remaining["store_counter"] = {"food_tin":1,"protein_bar":1}
+    check(tie.valuable_plan("store_counter")=={"protein_bar":1},"Equal-value outcome did not prefer lighter load")
+
+func _test_inventory_organization() -> void:
+    var stock := {"food_tin":2,"camera":1,"bandage":3,STATE.OBJECTIVE:1}
+    var before := stock.duplicate(true)
+    check(STATE.ordered_items(stock,0)==[STATE.OBJECTIVE,"bandage","camera","food_tin"],"Alphabetical order incorrect")
+    check(STATE.ordered_items(stock,1)==[STATE.OBJECTIVE,"camera","bandage","food_tin"],"Sale order incorrect")
+    check(STATE.ordered_items(stock,2)==[STATE.OBJECTIVE,"bandage","food_tin","camera"],"Mass order incorrect")
+    check(STATE.ordered_items(stock,3)==[STATE.OBJECTIVE,"camera","bandage","food_tin"],"Rarity order incorrect")
+    check(stock==before,"Sorting mutated inventory")
+    var stash := {"food_tin":9,"water":1,"bandage":8,"camera":2}
+    var saved := stash.duplicate(true)
+    check(STATE.preset_loadout(stash,"light")=={"food_tin":1,"water":1,"bandage":1},"Light kit wrong")
+    check(STATE.preset_loadout(stash,"extended")=={"food_tin":2,"water":1,"bandage":2},"Partial extended kit wrong")
+    check(STATE.preset_loadout({"camera":4},"light").is_empty(),"Kit generated unowned supplies")
+    check(STATE.preset_loadout(stash,"unknown").is_empty(),"Unknown kit accepted")
+    check(stash==saved,"Kit preview changed stash")
+    var bulk_stash := {"water":20,"food_tin":10}
+    var selection := {"water":7}
+    var bulk_before := bulk_stash.duplicate(true)
+    var selection_before := selection.duplicate(true)
+    check(STATE.edit_loadout(bulk_stash,selection,"water",2)==null,"Bulk edit exceeded reserved mass")
+    check(STATE.edit_loadout(bulk_stash,selection,"water",14)==null,"Bulk edit exceeded stored quantity")
+    check(STATE.edit_loadout(bulk_stash,selection,"water",-8)==null,"Bulk edit removed unavailable units")
+    check(STATE.edit_loadout(bulk_stash,selection,STATE.OBJECTIVE,1)==null,"Bulk edit selected required records")
+    check(STATE.edit_loadout(bulk_stash,selection,"water",1)=={"water":8},"Valid bulk edit rejected")
+    check(STATE.edit_loadout(bulk_stash,selection,"water",-7)=={},"Remove all failed")
+    check(selection==selection_before and bulk_stash==bulk_before,"Selection edit changed its inputs")
+
+func _test_inventory_presentation() -> void:
+    var items := {STATE.OBJECTIVE:1,"food_tin":2,"water":1,"camera":1,"bandage":3}
+    var before := items.duplicate(true)
+    check(STATE.ordered_items(items,0,"medical")==[STATE.OBJECTIVE,"bandage"],"Medical filter missed records or dressing")
+    check(STATE.ordered_items(items,1,"food")==[STATE.OBJECTIVE,"water","food_tin"],"Food filter failed value ordering")
+    check(STATE.ordered_items(items,0,"mechanical")==[STATE.OBJECTIVE],"Filter hid required records")
+    check(STATE.ordered_items({"camera":1},0,"medical").is_empty(),"Filter displayed unrelated stock")
+    check(STATE.ordered_items(items,0,"all").size()==5,"All filter lost inventory")
+    var summary := STATE.recovery_summary(items)
+    check(int(summary["units"])==8 and int(summary["optional_units"])==7,"Recovery count mismatch")
+    check(int(summary["grams"])==3470 and int(summary["optional_grams"])==2570,"Recovery mass mismatch")
+    check(int(summary["sale_value"])==150 and bool(summary["records"]),"Recovery value/objective mismatch")
+    check(summary["categories"]=={"food":3,"valuable":1,"medical":3},"Recovery category totals wrong")
+    check(STATE.recovery_summary({})["sale_value"]==0 and not STATE.recovery_summary({})["records"],"Empty recovery summary incorrect")
+    check(items==before,"Presentation mutated inventory")
+
+func _test_exact_selection() -> void:
+    var run := STATE.new()
+    check(run.begin() and run.inspect("store_counter"),"Selected transfer setup failed")
+    var stock_before := run.remaining.duplicate(true)
+    var plan := {"food_tin":2,"water":1}
+    var preview := run.bulk_preview("store_counter",plan)
+    check(bool(preview["valid"]) and int(preview["units"])==3 and int(preview["grams"])==1750 and int(preview["sale_value"])==24,"Selected preview arithmetic incorrect")
+    check(run.remaining==stock_before and run.pack.is_empty(),"Preview mutated stock")
+    check(not bool(run.bulk_preview("depot_stock",plan)["valid"]),"Unsearched selection preview allowed")
+    check(run.take_selected("store_counter",{"food_tin":2,"water":3})==0,"Invalid selection transferred")
+    check(run.remaining==stock_before and run.pack.is_empty(),"Invalid selection partially transferred")
+    check(run.take_selected("store_counter",plan)==3 and run.weight_g()==1750,"Selected transfer failed")
+    check(run.remaining["store_counter"]=={"food_tin":1,"water":1},"Selected transfer stock incorrect")
+    check(run.take_selected("store_counter",plan)==0,"Stale selection succeeded")
+    check(run.weight_g()==1750,"Stale selection altered pack")
+    var found := STATE.ordered_items({STATE.OBJECTIVE:1,"food_tin":2,"water":1},0,"all","  FOOD  ")
+    check(found==[STATE.OBJECTIVE,"food_tin"],"Search failed or hid mission records")
+    check(STATE.ordered_items({"water":1},0,"medical","water").is_empty(),"Search bypassed category")
+
+func _test_inventory_icons() -> void:
+    var keys: Dictionary = {}
+    for id in STATE.ITEMS:
+        var category := str(STATE.ITEMS[id]["category"])
+        var key := INVENTORY_ICONS.icon_key(str(id),category)
+        check(INVENTORY_ICONS.SHAPES.has(key),"Missing icon mapping: "+str(id))
+        keys[key] = true
+    check(keys.size()>=20,"Inventory icon variants missing")
+    check(INVENTORY_ICONS.icon_key("camera","valuable")!=INVENTORY_ICONS.icon_key("silverware","valuable"),"Distinct camera icon missing")
+    for key in keys:
+        var bitmap := Image.new()
+        check(bitmap.load_svg_from_string(INVENTORY_ICONS.svg_for(str(key)))==OK and bitmap.get_size()==Vector2i(48,48),"Icon SVG invalid: "+str(key))
+    check(INVENTORY_ICONS.icon_key("unknown","unknown")=="household","Icon fallback missing")

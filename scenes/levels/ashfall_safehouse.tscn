@@ -3031,10 +3031,6 @@ mesh = SubResource("B54")
 [node name="Collision" type="CollisionShape3D" parent="Rooms/Quarters/MealTableLeg3"]
 shape = SubResource("S54")
 
-[node name="Cup" type="MeshInstance3D" parent="Rooms/Quarters"]
-position = Vector3(-7.6, 1.01, 6.1167)
-mesh = SubResource("B118")
-
 [node name="Operations" type="Node3D" parent="Rooms"]
 metadata/zone = "dispatch"
 
@@ -4166,15 +4162,15 @@ position = Vector3(-5.3, 0.735, 4.2767)
 mesh = SubResource("Detail195")
 
 [node name="PersonalNotebook" type="MeshInstance3D" parent="Rooms/Quarters/Detail"]
-position = Vector3(-7.05, 0.993, 6.1167)
+position = Vector3(-6.83, 0.993, 6.2367)
 mesh = SubResource("Detail112")
 
 [node name="PersonalNotebookSpine" type="MeshInstance3D" parent="Rooms/Quarters/Detail"]
-position = Vector3(-7.162, 0.993, 6.1167)
+position = Vector3(-6.942, 0.993, 6.2367)
 mesh = SubResource("Detail113")
 
 [node name="PersonalNotebookPages" type="MeshInstance3D" parent="Rooms/Quarters/Detail"]
-position = Vector3(-7.043, 0.997, 6.2727)
+position = Vector3(-6.823, 0.997, 6.3927)
 mesh = SubResource("Detail114")
 
 [node name="Thermos" type="MeshInstance3D" parent="Rooms/Quarters/Detail"]
@@ -6953,7 +6949,7 @@ rotation = Vector3(0, 0, 0)
 mesh = SubResource("Immersion24")
 
 [node name="PersonalMug" type="MeshInstance3D" parent="Rooms/Quarters/Detail"]
-position = Vector3(-7.55, 1.06, 6.12)
+position = Vector3(-7.73, 1.04, 6.23)
 rotation = Vector3(0, 0, 0)
 mesh = ExtResource("Refine_enamel_mug")
 
@@ -8617,7 +8613,7 @@ rotation = Vector3(0, 0, 0)
 mesh = SubResource("Refinement10")
 
 [node name="MugHandle" type="MeshInstance3D" parent="Rooms/Quarters/Detail"]
-position = Vector3(-7.478, 1.06, 6.12)
+position = Vector3(-7.658, 1.04, 6.23)
 rotation = Vector3(1.570796, 0, 0)
 mesh = SubResource("Refinement11")
 

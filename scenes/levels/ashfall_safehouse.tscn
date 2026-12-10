@@ -3210,7 +3210,7 @@ position = Vector3(-3.7, 0.69, 3.8267)
 mesh = SubResource("B108")
 
 [node name="BunkBFrame" type="StaticBody3D" parent="Rooms/Quarters"]
-position = Vector3(-6.1, 0.25, 5.8167)
+position = Vector3(-5.3, 0.25, 3.5667)
 collision_layer = 1
 collision_mask = 0
 
@@ -3221,7 +3221,7 @@ mesh = SubResource("B109")
 shape = SubResource("S109")
 
 [node name="BunkBMattress" type="StaticBody3D" parent="Rooms/Quarters"]
-position = Vector3(-6.1, 0.57, 5.8167)
+position = Vector3(-5.3, 0.57, 3.5667)
 collision_layer = 1
 collision_mask = 0
 
@@ -3232,11 +3232,11 @@ mesh = SubResource("B110")
 shape = SubResource("S110")
 
 [node name="BunkBPillow" type="MeshInstance3D" parent="Rooms/Quarters"]
-position = Vector3(-6.1, 0.7, 5.1767)
+position = Vector3(-5.3, 0.7, 2.9267)
 mesh = SubResource("B111")
 
 [node name="BunkBBlanket" type="MeshInstance3D" parent="Rooms/Quarters"]
-position = Vector3(-6.1, 0.69, 6.1467)
+position = Vector3(-5.3, 0.69, 3.8967)
 mesh = SubResource("B112")
 
 [node name="MealTableTop" type="StaticBody3D" parent="Rooms/Quarters"]
@@ -3606,7 +3606,7 @@ mesh = SubResource("Detail10")
 
 
 [node name="Approach" type="Marker3D" parent="Rooms/Storage"]
-position = Vector3(-5.9, 0.04, -4.6667)
+position = Vector3(-6.4, 0.04, -4.6667)
 
 [node name="WorkSurface" type="MeshInstance3D" parent="Rooms/Storage/Station"]
 position = Vector3(0, 0.95, 0)
@@ -3842,7 +3842,7 @@ mesh = SubResource("Detail64")
 
 
 [node name="Approach" type="Marker3D" parent="Rooms/Workshop"]
-position = Vector3(5.9, 0.04, -4.6667)
+position = Vector3(6.4, 0.04, -4.6667)
 
 [node name="WorkSurface" type="MeshInstance3D" parent="Rooms/Workshop/Station"]
 position = Vector3(0, 0.95, 0)
@@ -4030,7 +4030,7 @@ mesh = SubResource("Detail106")
 
 
 [node name="Approach" type="Marker3D" parent="Rooms/Trade"]
-position = Vector3(-5.9, 0.04, 0)
+position = Vector3(-6.4, 0.04, 0)
 
 [node name="WorkSurface" type="MeshInstance3D" parent="Rooms/Trade/Station"]
 position = Vector3(0, 0.95, 0)
@@ -4214,7 +4214,7 @@ mesh = SubResource("Detail147")
 
 
 [node name="Approach" type="Marker3D" parent="Rooms/Medical"]
-position = Vector3(5.9, 0.04, 0)
+position = Vector3(6.4, 0.04, 0)
 
 [node name="WorkSurface" type="MeshInstance3D" parent="Rooms/Medical/Station"]
 position = Vector3(0, 0.95, 0)
@@ -4401,7 +4401,7 @@ mesh = SubResource("Detail187")
 
 
 [node name="Approach" type="Marker3D" parent="Rooms/Quarters"]
-position = Vector3(-5.9, 0.04, 4.6667)
+position = Vector3(-6.4, 0.04, 4.6667)
 
 [node name="WorkSurface" type="MeshInstance3D" parent="Rooms/Quarters/Station"]
 position = Vector3(0, 0.95, 0)
@@ -4444,23 +4444,23 @@ position = Vector3(-3.7, 0.735, 4.2067)
 mesh = SubResource("Detail197")
 
 [node name="BedHead1" type="MeshInstance3D" parent="Rooms/Quarters/Detail"]
-position = Vector3(-6.1, 0.84, 4.8267)
+position = Vector3(-5.3, 0.84, 2.5767)
 mesh = SubResource("Detail198")
 
 [node name="BedFoot1" type="MeshInstance3D" parent="Rooms/Quarters/Detail"]
-position = Vector3(-6.1, 0.8, 6.8067)
+position = Vector3(-5.3, 0.8, 4.5567)
 mesh = SubResource("Detail199")
 
 [node name="BlanketFold1_0" type="MeshInstance3D" parent="Rooms/Quarters/Detail"]
-position = Vector3(-6.1, 0.735, 5.9667)
+position = Vector3(-5.3, 0.735, 3.7167)
 mesh = SubResource("Detail200")
 
 [node name="BlanketFold1_1" type="MeshInstance3D" parent="Rooms/Quarters/Detail"]
-position = Vector3(-6.1, 0.735, 6.2467)
+position = Vector3(-5.3, 0.735, 3.9967)
 mesh = SubResource("Detail201")
 
 [node name="BlanketFold1_2" type="MeshInstance3D" parent="Rooms/Quarters/Detail"]
-position = Vector3(-6.1, 0.735, 6.5267)
+position = Vector3(-5.3, 0.735, 4.2767)
 mesh = SubResource("Detail202")
 
 [node name="PersonalNotebook" type="MeshInstance3D" parent="Rooms/Quarters/Detail"]
@@ -4541,7 +4541,7 @@ mesh = SubResource("Detail217")
 
 
 [node name="Approach" type="Marker3D" parent="Rooms/Operations"]
-position = Vector3(5.9, 0.04, 4.6667)
+position = Vector3(6.4, 0.04, 4.6667)
 
 [node name="WorkSurface" type="MeshInstance3D" parent="Rooms/Operations/Station"]
 position = Vector3(0, 0.95, 0)

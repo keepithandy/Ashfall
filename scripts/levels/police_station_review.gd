@@ -1,7 +1,7 @@
 extends Node3D
 ## F6 review only. The placeable building has no input or camera controller.
-@onready var player: CharacterBody3D = $Player
-@onready var camera: Camera3D = $Player/Head/Camera3D
+@onready var player: CharacterBody3D = get_node_or_null("Player") as CharacterBody3D
+@onready var camera: Camera3D = get_node_or_null("Player/Head/Camera3D") as Camera3D
 var focus: Node3D
 var requested: Node3D
 var pending := false
@@ -10,15 +10,13 @@ var feedback_time := 0.0
 var prompt: Label
 var night_review := false
 var preview_tier := 0
-const REVIEW_VERSION := "PS V11 — Interior Reconstruction"
+const REVIEW_VERSION := "PS V11.1 — Loading Hotfix"
 const INFRASTRUCTURE = preload("res://scripts/architecture/police_station_infrastructure.gd")
 const FACILITY = preload("res://scripts/architecture/police_station_facility.gd")
 const CUES = preload("res://scripts/levels/crossroads_field_cues.gd")
 var cues: Node3D
 
 func _ready() -> void:
-    cues = CUES.new()
-    add_child(cues)
     var layer := CanvasLayer.new()
     add_child(layer)
     prompt = Label.new()
@@ -33,6 +31,14 @@ func _ready() -> void:
     prompt.add_theme_constant_override("shadow_offset_x",1)
     prompt.add_theme_constant_override("shadow_offset_y",2)
     prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    if not is_instance_valid(player) or not is_instance_valid(camera) or get_node_or_null("PoliceStation/BuildingShell") == null or not FACILITY.can_instantiate() or not CUES.can_instantiate() or not INFRASTRUCTURE.can_instantiate():
+        prompt.text = "Police station failed to initialize. Check the first error in the Godot log."
+        push_error("Police station review initialization failed: scene, camera or script dependency unavailable.")
+        set_physics_process(false)
+        set_process_input(false)
+        return
+    cues = CUES.new()
+    add_child(cues)
 
 func _input(event: InputEvent) -> void:
     if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_P:
@@ -82,9 +88,11 @@ func _physics_process(delta: float) -> void:
         else:
             prompt.text = "[E] Inspect "+str(FACILITY.TITLES.get(str(focus.get_meta("expedition_target")),"Facility")) if focus.has_meta("police_service") else str(focus.call("fixture_prompt"))
     else:
-        prompt.text = "PS V11  |  "+FACILITY.tier_name(preview_tier)+" (DEMO)  |  E Interact / N Day-Night / P Progression"
+        prompt.text = "PS V11.1  |  "+FACILITY.tier_name(preview_tier)+" (DEMO)  |  E Interact / N Day-Night / P Progression"
 
 func _door_at_ray() -> Node3D:
+    if not is_instance_valid(camera) or not is_instance_valid(player):
+        return null
     var start := camera.global_position
     var query := PhysicsRayQueryParameters3D.create(start,start-camera.global_basis.z*2.8,1,[player.get_rid()])
     var hit := get_world_3d().direct_space_state.intersect_ray(query)

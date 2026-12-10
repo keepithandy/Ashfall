@@ -13,6 +13,14 @@ const UPGRADES := {
     "ration_kit":{"name":"Field ration kit","cost":180,"description":"10% slower energy and hydration drain."}
 }
 
+# Potential safehouse sale proceeds, not a guaranteed extraction reward.
+static func salvage_value(items: Dictionary) -> int:
+    var value := 0
+    for id in items:
+        if SELL.has(id):
+            value += int(SELL[id])*int(items[id])
+    return value
+
 static func stamina_multiplier(upgrades: Dictionary) -> float:
     return 0.85 if bool(upgrades.get("field_harness",false)) else 1.0
 

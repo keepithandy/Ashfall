@@ -2,6 +2,7 @@ extends RefCounted
 ## Single-expedition ledger. Integer grams avoid float boundary errors.
 ## The progression ledger settles recovery separately before this run closes.
 const LOOT = preload("res://scripts/levels/crossroads_loot.gd")
+const ECONOMY = preload("res://scripts/levels/crossroads_economy.gd")
 const SITES = preload("res://scripts/levels/crossroads_expedition_sites.gd")
 const CAPACITY_G := 8000
 const WORKSHOP_RESERVE := "workshop_reserve"
@@ -170,6 +171,113 @@ func begin_live(expedition_seed: int, first_run: bool = false, reserve_authorize
         remaining[WORKSHOP_RESERVE] = RESERVE_STOCK.duplicate(true)
     return true
 
+# Presentation-only ordering. Required records stay first; ties use IDs.
+const INVENTORY_SORTS := ["Name","Sale value","Weight","Rarity"]
+const INVENTORY_FILTERS := ["all","food","medical","utility","mechanical","household","valuable","documents","clothing","rare","objective"]
+const FILTER_NAMES := ["All items","Food and drink","Medical","Utility","Mechanical","Household","Valuables","Documents","Clothing","Rare equipment","Mission records"]
+const LOADOUT_PRESETS := {
+    "light":{"food_tin":1,"water":1,"bandage":1},
+    "extended":{"food_tin":2,"water":2,"bandage":2}
+}
+
+static func ordered_items(items: Dictionary,mode: int=0,category: String="all",query: String="") -> Array[String]:
+    var ids: Array[String] = []
+    var needle := query.strip_edges().to_lower()
+    for id in items:
+        if not ITEMS.has(id) or int(items[id])<=0:
+            continue
+        if id==OBJECTIVE or ((category=="all" or str(ITEMS[id]["category"])==category) and (needle.is_empty() or needle in str(ITEMS[id]["name"]).to_lower() or needle in str(id).to_lower())):
+            ids.append(str(id))
+    ids.sort_custom(func(a: String,b: String) -> bool:
+        if a==OBJECTIVE or b==OBJECTIVE:
+            return a==OBJECTIVE and b!=OBJECTIVE
+        var left: Dictionary = ITEMS[a]
+        var right: Dictionary = ITEMS[b]
+        match mode:
+            1:
+                var av := int(ECONOMY.SELL.get(a,0))
+                var bv := int(ECONOMY.SELL.get(b,0))
+                if av!=bv:
+                    return av>bv
+            2:
+                var ag := int(left["grams"])
+                var bg := int(right["grams"])
+                if ag!=bg:
+                    return ag<bg
+            3:
+                var ar := LOOT.RARITIES.find(str(left["rarity"]))
+                var br := LOOT.RARITIES.find(str(right["rarity"]))
+                if ar!=br:
+                    return ar>br
+            _:
+                var an := str(left["name"]).to_lower()
+                var bn := str(right["name"]).to_lower()
+                if an!=bn:
+                    return an<bn
+        return a<b
+    )
+    return ids
+
+# Read-only report computed from the actual item ledger, including returned
+# loadout. Sale estimates are never a deposit or a second mission reward.
+static func recovery_summary(items: Dictionary) -> Dictionary:
+    var result := {"units":0,"grams":0,"optional_units":0,"optional_grams":0,"sale_value":0,"categories":{},"records":false}
+    var categories: Dictionary = result["categories"]
+    for id in items:
+        if not ITEMS.has(id) or int(items[id])<=0:
+            continue
+        var count := int(items[id])
+        var mass := count*int(ITEMS[id]["grams"])
+        result["units"] += count
+        result["grams"] += mass
+        if id==OBJECTIVE:
+            result["records"] = count==1
+            continue
+        result["optional_units"] += count
+        result["optional_grams"] += mass
+        result["sale_value"] += count*int(ECONOMY.SELL.get(id,0))
+        var category := str(ITEMS[id]["category"])
+        categories[category] = int(categories.get(category,0))+count
+    return result
+
+# Exact selection edits are pure; the persistent profile is not touched.
+# Return a distinct candidate dictionary on success, null on rejection.
+static func edit_loadout(stash: Dictionary,selected: Dictionary,id: String,delta: int) -> Variant:
+    if not ITEMS.has(id) or id==OBJECTIVE or delta==0:
+        return null
+    var count := int(selected.get(id,0))+delta
+    if count<0 or count>int(stash.get(id,0)):
+        return null
+    var candidate := selected.duplicate(true)
+    if count==0:
+        candidate.erase(id)
+    else:
+        candidate[id] = count
+    var grams := 0
+    for item_id in candidate:
+        if not ITEMS.has(item_id) or item_id==OBJECTIVE or not candidate[item_id] is int or int(candidate[item_id])<=0 or int(candidate[item_id])>int(stash.get(item_id,0)):
+            return null
+        grams += int(ITEMS[item_id]["grams"])*int(candidate[item_id])
+    if grams>CAPACITY_G-int(ITEMS[OBJECTIVE]["grams"]):
+        return null
+    return candidate
+
+# Build a fresh selection from actual stored consumables. No save changes,
+# purchases or generated supplies. A partial kit is legitimate and visible.
+static func preset_loadout(stash: Dictionary,preset: String) -> Dictionary:
+    var selected: Dictionary = {}
+    if not LOADOUT_PRESETS.has(preset):
+        return selected
+    var requested: Dictionary = LOADOUT_PRESETS[preset]
+    var free := CAPACITY_G-int(ITEMS[OBJECTIVE]["grams"])
+    for id in ["bandage","water","food_tin"]:
+        var grams := int(ITEMS[id]["grams"])
+        var quantity := mini(int(requested[id]),mini(maxi(0,int(stash.get(id,0))),floori(float(free)/float(grams))))
+        if quantity>0:
+            selected[id] = quantity
+            free -= quantity*grams
+    return selected
+
 func weight_g() -> int:
     var total := 0
     for id in pack:
@@ -185,24 +293,194 @@ func inspect(source: String) -> bool:
     searched[source] = true
     return true
 
+func _searched_source(source: String) -> bool:
+    return phase==Phase.ACTIVE and searched.has(source) and remaining.has(source)
+
 func take(source: String,id: String) -> bool:
-    if phase!=Phase.ACTIVE or not searched.has(source) or not remaining.has(source) or not ITEMS.has(id):
+    return take_many(source,id,1)
+
+# Exact-quantity transfer: reject the entire request before mutating either
+# dictionary. Individual pickup retains its original capacity behavior.
+func take_many(source: String,id: String,quantity: int) -> bool:
+    if not _searched_source(source) or not ITEMS.has(id):
         last_message = "Search a container first."
         return false
     var stock: Dictionary = remaining[source]
-    if int(stock.get(id,0))<=0:
-        last_message = "Nothing remains of that item."
+    if quantity<=0 or quantity>int(stock.get(id,0)):
+        last_message = "Requested quantity unavailable."
+        return false
+    if id==OBJECTIVE and (quantity!=1 or int(pack.get(OBJECTIVE,0))!=0):
+        last_message = "Required records already carried or invalid."
         return false
     var grams := int(ITEMS[id]["grams"])
-    if weight_g()+grams>CAPACITY_G:
+    if quantity*grams>CAPACITY_G-weight_g():
         last_message = "Pack full. Discard optional supplies to make room."
         return false
-    stock[id] = int(stock[id])-1
+    stock[id] = int(stock[id])-quantity
     if int(stock[id])==0:
         stock.erase(id)
-    pack[id] = int(pack.get(id,0))+1
-    last_message = "Packed: "+str(ITEMS[id]["name"])
+    pack[id] = int(pack.get(id,0))+quantity
+    last_message = "Packed: "+str(ITEMS[id]["name"]) if quantity==1 else "Packed: %s x%d" % [ITEMS[id]["name"],quantity]
     return true
+
+# Bulk convenience deliberately reserves the objective's weight until it is
+# recovered. Single-item pickup is unchanged for players choosing otherwise.
+func fitting_quantity(source: String,id: String) -> int:
+    if not _searched_source(source) or not ITEMS.has(id):
+        return 0
+    var stock: Dictionary = remaining[source]
+    var free := CAPACITY_G-weight_g()
+    if id==OBJECTIVE:
+        return 1 if int(pack.get(OBJECTIVE,0))==0 and int(stock.get(id,0))>0 and free>=int(ITEMS[id]["grams"]) else 0
+    if not objective_carried():
+        free -= int(ITEMS[OBJECTIVE]["grams"])
+    return mini(int(stock.get(id,0)),floori(float(maxi(0,free))/float(ITEMS[id]["grams"])))
+
+# Deterministic preview, records first and then item IDs in ascending order.
+# Does not mutate the pack, searched state, stock or random generator.
+func fitting_plan(source: String) -> Dictionary:
+    var plan: Dictionary = {}
+    if not _searched_source(source):
+        return plan
+    var stock: Dictionary = remaining[source]
+    var free := CAPACITY_G-weight_g()
+    if fitting_quantity(source,OBJECTIVE)>0:
+        plan[OBJECTIVE] = 1
+        free -= int(ITEMS[OBJECTIVE]["grams"])
+    elif not objective_carried():
+        free -= int(ITEMS[OBJECTIVE]["grams"])
+    var ids: Array = stock.keys()
+    ids.sort()
+    for id in ids:
+        if id==OBJECTIVE or not ITEMS.has(id):
+            continue
+        var grams := int(ITEMS[id]["grams"])
+        var count := mini(int(stock[id]),floori(float(maxi(0,free))/float(grams)))
+        if count>0:
+            plan[id] = count
+            free -= count*grams
+    return plan
+
+# Exact bounded knapsack: maximize potential sale proceeds from this
+# searched container, never sacrifice required records or reserved space.
+# Equal-value outcomes prefer the lighter load; sorted IDs resolve other ties.
+func valuable_plan(source: String) -> Dictionary:
+    var plan: Dictionary = {}
+    if not _searched_source(source):
+        return plan
+    var stock: Dictionary = remaining[source]
+    var free := CAPACITY_G-weight_g()
+    if fitting_quantity(source,OBJECTIVE)>0:
+        plan[OBJECTIVE] = 1
+        free -= int(ITEMS[OBJECTIVE]["grams"])
+    elif not objective_carried():
+        free -= int(ITEMS[OBJECTIVE]["grams"])
+    if free<=0:
+        return plan
+    var ids: Array = stock.keys()
+    ids.sort()
+    var units: Array[String] = []
+    for id in ids:
+        if id==OBJECTIVE or not ITEMS.has(id) or not ECONOMY.SELL.has(id):
+            continue
+        var grams := int(ITEMS[id]["grams"])
+        var count := mini(int(stock[id]),floori(float(free)/float(grams)))
+        for i in range(count):
+            units.append(str(id))
+    if units.is_empty():
+        return plan
+    # Each unit is considered once, in descending capacity order. Record
+    # each stage's choice so reconstruction cannot accidentally reuse stock.
+    var best := PackedInt32Array()
+    best.resize(free+1)
+    best.fill(-1)
+    best[0] = 0
+    var choices: Array[PackedByteArray] = []
+    for id in units:
+        var grams := int(ITEMS[id]["grams"])
+        var value := int(ECONOMY.SELL[id])
+        var chosen := PackedByteArray()
+        chosen.resize(free+1)
+        for weight in range(free,grams-1,-1):
+            if best[weight-grams]<0:
+                continue
+            var candidate := best[weight-grams]+value
+            if candidate>best[weight]:
+                best[weight] = candidate
+                chosen[weight] = 1
+        choices.append(chosen)
+    var weight := 0
+    for i in range(1,free+1):
+        if best[i]>best[weight]:
+            weight = i
+    for i in range(units.size()-1,-1,-1):
+        if choices[i][weight]==1:
+            var id: String = units[i]
+            plan[id] = int(plan.get(id,0))+1
+            weight -= int(ITEMS[id]["grams"])
+    return plan
+
+# A bulk command commits the entire validated plan or nothing. The UI
+# cannot supply its own plan; both entry points recompute against live stock.
+func bulk_preview(source: String,plan: Dictionary) -> Dictionary:
+    var preview := {"valid":false,"units":0,"grams":0,"projected":weight_g(),"sale_value":0,"limit":CAPACITY_G,"reason":"Select items from a searched container."}
+    if not _searched_source(source) or plan.is_empty():
+        return preview
+    var stock: Dictionary = remaining[source]
+    var added_mass := 0
+    var units := 0
+    for id in plan:
+        if not ITEMS.has(id) or not plan[id] is int:
+            preview["reason"] = "Invalid item selection."
+            return preview
+        var count := int(plan[id])
+        if count<=0 or count>int(stock.get(id,0)):
+            preview["reason"] = "Selected quantity is no longer available."
+            return preview
+        if id==OBJECTIVE and (count!=1 or int(pack.get(OBJECTIVE,0))!=0):
+            preview["reason"] = "Required records already carried or invalid."
+            return preview
+        added_mass += count*int(ITEMS[id]["grams"])
+        units += count
+    var limit := CAPACITY_G
+    if not objective_carried() and not plan.has(OBJECTIVE):
+        limit -= int(ITEMS[OBJECTIVE]["grams"])
+    preview["units"] = units
+    preview["grams"] = added_mass
+    preview["projected"] = weight_g()+added_mass
+    preview["sale_value"] = ECONOMY.salvage_value(plan)
+    preview["limit"] = limit
+    if int(preview["projected"])>limit:
+        preview["reason"] = "Selection exceeds available mission capacity."
+        return preview
+    preview["valid"] = true
+    preview["reason"] = ""
+    return preview
+
+func _apply_bulk(source: String,plan: Dictionary) -> int:
+    var preview := bulk_preview(source,plan)
+    if not bool(preview["valid"]):
+        last_message = str(preview["reason"])
+        return 0
+    var stock: Dictionary = remaining[source]
+    for id in plan:
+        var count := int(plan[id])
+        stock[id] = int(stock[id])-count
+        if int(stock[id])==0:
+            stock.erase(id)
+        pack[id] = int(pack.get(id,0))+count
+    var units := int(preview["units"])
+    last_message = "Packed %d items. %s remaining." % [units,"%.2f kg" % (float(CAPACITY_G-weight_g())/1000.0)]
+    return units
+
+func take_selected(source: String,plan: Dictionary) -> int:
+    return _apply_bulk(source,plan)
+
+func take_fitting(source: String) -> int:
+    return _apply_bulk(source,fitting_plan(source))
+
+func take_valuable(source: String) -> int:
+    return _apply_bulk(source,valuable_plan(source))
 
 func discard(id: String) -> bool:
     if phase!=Phase.ACTIVE or id==OBJECTIVE or int(pack.get(id,0))<=0:

@@ -17,6 +17,10 @@ var panel: PanelContainer
 var title: Label
 var detail: Label
 var focus := ""
+var control_focus: Node3D
+var control_kind := ""
+var feedback: Label
+var feedback_seconds := 0.0
 var active_station := ""
 
 func _ready() -> void:
@@ -27,7 +31,7 @@ func _ready() -> void:
     layer.add_child(screen)
     screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var header := Label.new()
-    header.text = "NORTHLINE / SAFEHOUSE V7.0.1  •  ARCHITECTURAL PREVIEW"
+    header.text = "NORTHLINE / SAFEHOUSE V7.0.2  •  INTERACTIVE SAFEHOUSE PREVIEW"
     header.position = Vector2(24,20)
     screen.add_child(header)
     room_indicator = Label.new()
@@ -43,13 +47,22 @@ func _ready() -> void:
     prompt.offset_top = 22
     prompt.offset_bottom = 60
     var controls := Label.new()
-    controls.text = "WASD Move   F Flashlight   E Inspect station   Esc Close / release mouse"
+    controls.text = "WASD Move   F Flashlight   E Interact   Esc Close / release mouse"
     screen.add_child(controls)
     controls.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
     controls.offset_left = -340
     controls.offset_right = 340
     controls.offset_top = -38
     controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    feedback = Label.new()
+    feedback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    feedback.modulate = Color(0.87,0.80,0.59)
+    screen.add_child(feedback)
+    feedback.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+    feedback.offset_left = -350
+    feedback.offset_right = 350
+    feedback.offset_top = 62
+    feedback.offset_bottom = 95
     panel = PanelContainer.new()
     screen.add_child(panel)
     panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -75,12 +88,36 @@ func _ready() -> void:
     column.add_child(close)
     panel.hide()
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+    for room in $RoomControls.get_children():
+        room.call("advance",delta,player.global_position)
+    feedback_seconds = maxf(0.0,feedback_seconds-delta)
+    if feedback_seconds<=0.0:
+        feedback.text = ""
     if not active_station.is_empty():
         return
     room_indicator.text = "LOCATION / "+room_at(player.global_position)
-    focus = _station_at_look()
-    prompt.text = "+" if focus.is_empty() else "E  /  "+str(STATIONS[focus][0])
+    _refresh_focus()
+
+func _refresh_focus() -> void:
+    focus = ""
+    control_focus = null
+    control_kind = ""
+    var body := _look_body()
+    if body!=null:
+        var id := str(body.get_meta("safehouse_station",""))
+        if STATIONS.has(id):
+            focus = id
+        var kind := str(body.get_meta("safehouse_control",""))
+        if kind in ["door","light"] and body.get_parent().has_method("action_label"):
+            control_focus = body.get_parent() as Node3D
+            control_kind = kind
+    if control_focus!=null:
+        prompt.text = "E  /  "+str(control_focus.call("action_label",control_kind))
+    elif not focus.is_empty():
+        prompt.text = "E  /  "+str(STATIONS[focus][0])
+    else:
+        prompt.text = "+"
 
 static func room_at(at: Vector3) -> String:
     if absf(at.x)<=1.8:
@@ -91,19 +128,23 @@ static func room_at(at: Vector3) -> String:
         return "LIVING QUARTERS" if at.x<0.0 else "OPERATIONS"
     return "RECOVERY EXCHANGE" if at.x<0.0 else "MEDICAL"
 
-func _station_at_look() -> String:
+func _look_body() -> Node3D:
     var start := camera.global_position
     var query := PhysicsRayQueryParameters3D.create(start,start-camera.global_transform.basis.z*2.8,1,[player.get_rid()])
     var hit := get_world_3d().direct_space_state.intersect_ray(query)
     if hit.is_empty():
-        return ""
-    var body := hit.get("collider") as Node
+        return null
+    return hit.get("collider") as Node3D
+
+func _station_at_look() -> String:
+    var body := _look_body()
     if body==null:
         return ""
     var id := str(body.get_meta("safehouse_station",""))
     return id if STATIONS.has(id) else ""
 
-func _unhandled_key_input(event: InputEvent) -> void:
+# Handle modal keys before the shared player controller's unhandled input.
+func _input(event: InputEvent) -> void:
     if not event is InputEventKey or not event.pressed or event.echo:
         return
     if event.physical_keycode==KEY_ESCAPE:
@@ -113,14 +154,25 @@ func _unhandled_key_input(event: InputEvent) -> void:
             Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if Input.mouse_mode==Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
             player.set("controls_locked",Input.mouse_mode!=Input.MOUSE_MODE_CAPTURED)
         get_viewport().set_input_as_handled()
-    elif event.physical_keycode==KEY_E and active_station.is_empty() and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED and not focus.is_empty():
-        _open_station(focus)
+    elif event.physical_keycode==KEY_E and active_station.is_empty() and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
+        # Use the latest physics-tick ray result rather than querying physics
+        # from input. No action is available when nothing is in reach.
+        if is_instance_valid(control_focus):
+            # _operate_control refreshes on the next physics tick.
+            if control_kind=="door":
+                feedback.text = str(control_focus.call("toggle_door",player.global_position))
+            elif control_kind=="light":
+                feedback.text = str(control_focus.call("toggle_light"))
+            feedback_seconds = 2.5
+        elif not focus.is_empty():
+            _open_station(focus)
         get_viewport().set_input_as_handled()
 
 func _open_station(id: String) -> void:
     if not STATIONS.has(id):
         return
     active_station = id
+    feedback.text = ""
     title.text = str(STATIONS[id][0])
     detail.text = str(STATIONS[id][1])
     player.set("controls_locked",true)

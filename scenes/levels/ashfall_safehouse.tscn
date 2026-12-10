@@ -5,6 +5,7 @@
 [ext_resource type="Material" path="res://assets/materials/shared/wood.tres" id="3"]
 [ext_resource type="Material" path="res://assets/materials/shared/concrete.tres" id="4"]
 [ext_resource type="Material" path="res://assets/materials/crossroads/grey_plaster.tres" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/levels/safehouse_room_controls.tscn" id="6_controls"]
 
 [sub_resource type="StandardMaterial3D" id="steel"]
 albedo_color = Color(0.23, 0.27, 0.25, 1)
@@ -4676,3 +4677,47 @@ font_size = 40
 pixel_size = 0.0023
 outline_size = 2
 modulate = Color(0.85, 0.82, 0.71, 1)
+
+[node name="RoomControls" type="Node3D" parent="."]
+
+[node name="Storage" parent="RoomControls" instance=ExtResource("6_controls")]
+position = Vector3(-1.8, 0, -4.6667)
+room_id = "stash"
+room_name = "Storage"
+task_light_path = NodePath("../../Rooms/Storage/TaskLight")
+luminaire_path = NodePath("../../Rooms/Storage/Luminaire")
+
+[node name="Workshop" parent="RoomControls" instance=ExtResource("6_controls")]
+position = Vector3(1.8, 0, -4.6667)
+room_id = "workshop"
+room_name = "Workshop"
+task_light_path = NodePath("../../Rooms/Workshop/TaskLight")
+luminaire_path = NodePath("../../Rooms/Workshop/Luminaire")
+
+[node name="Trade" parent="RoomControls" instance=ExtResource("6_controls")]
+position = Vector3(-1.8, 0, 0)
+room_id = "trade"
+room_name = "Trade"
+task_light_path = NodePath("../../Rooms/Trade/TaskLight")
+luminaire_path = NodePath("../../Rooms/Trade/Luminaire")
+
+[node name="Medical" parent="RoomControls" instance=ExtResource("6_controls")]
+position = Vector3(1.8, 0, 0)
+room_id = "medical"
+room_name = "Medical"
+task_light_path = NodePath("../../Rooms/Medical/TaskLight")
+luminaire_path = NodePath("../../Rooms/Medical/Luminaire")
+
+[node name="Quarters" parent="RoomControls" instance=ExtResource("6_controls")]
+position = Vector3(-1.8, 0, 4.6667)
+room_id = "quarters"
+room_name = "Quarters"
+task_light_path = NodePath("../../Rooms/Quarters/TaskLight")
+luminaire_path = NodePath("../../Rooms/Quarters/Luminaire")
+
+[node name="Operations" parent="RoomControls" instance=ExtResource("6_controls")]
+position = Vector3(1.8, 0, 4.6667)
+room_id = "dispatch"
+room_name = "Operations"
+task_light_path = NodePath("../../Rooms/Operations/TaskLight")
+luminaire_path = NodePath("../../Rooms/Operations/Luminaire")

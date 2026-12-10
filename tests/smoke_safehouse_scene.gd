@@ -17,6 +17,24 @@ func _run() -> void:
     var camera := player.get_node("Head/Camera3D") as Camera3D
     check(level.call("room_at",Vector3.ZERO)=="CENTRAL CORRIDOR","Corridor identification failed")
     for room in ["Storage","Workshop","Trade","Medical","Quarters","Operations"]:
+        var controls := level.get_node_or_null("RoomControls/"+room) as Node3D
+        check(controls!=null,"Missing room controls: "+room)
+        if controls!=null:
+            var outside := controls.global_position+Vector3(2,0,0)
+            check(bool(controls.get("target_open")) and is_equal_approx(float(controls.get("fraction")),1.0),"Initial door not open: "+room)
+            controls.call("toggle_door",controls.global_position)
+            check(bool(controls.get("target_open")),"Occupied doorway accepted close: "+room)
+            controls.call("toggle_door",outside)
+            controls.call("advance",1.0,outside)
+            check(not bool(controls.get("target_open")) and is_zero_approx(float(controls.get("fraction"))),"Door did not close: "+room)
+            controls.call("advance",0.1,controls.global_position)
+            check(bool(controls.get("target_open")) and float(controls.get("fraction"))>0.0,"Door did not reopen on obstruction: "+room)
+            controls.call("advance",1.0,outside)
+            check(is_equal_approx(float(controls.get("fraction")),1.0),"Door did not reopen fully: "+room)
+            controls.call("toggle_light")
+            check(not (level.get_node("Rooms/"+room+"/TaskLight") as OmniLight3D).visible,"Light failed to switch off: "+room)
+            controls.call("toggle_light")
+            check((level.get_node("Rooms/"+room+"/TaskLight") as OmniLight3D).visible,"Light failed to restore: "+room)
         var station := level.get_node_or_null("Rooms/"+room+"/Station") as StaticBody3D
         check(station!=null and station.has_meta("safehouse_station"),"Station missing: "+room)
         if station!=null:

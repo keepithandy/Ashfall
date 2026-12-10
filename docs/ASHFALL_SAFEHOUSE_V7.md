@@ -24,3 +24,7 @@ Open `res://scenes/levels/ashfall_safehouse.tscn` and run the current scene (F6)
 - V7.4.x: safehouse upgrades and expansion only after stable core loop; tests and Windows acceptance. No monster changes in this track.
 
 Acceptance: independent editor scene; room door clearances; collision and camera navigation; all station rays; no unauthorized production-profile access; eventually exact-once deployment/settlement/return and inventory regressions. No Godot or Windows execution in this commit.
+
+## V7.0.1 — furnishing and architectural detail
+
+Added 246 authored mesh details: numbered doorways, steel jambs, thresholds, corridor fixtures, conduit, station drawer/desk detailing, room-specific shelf stock, workshop vice and parts, exchange ledgers/scales, medical wash basin and dressing packs, bed rail/blanket details, and operations radio/map details. Reoriented station faces toward the corridor, redistributed crates and beds, and added approach markers and current-room HUD. Existing station previews remain non-economic and non-deploying. Details are modeled from primitive meshes with existing shared materials and supplementary muted materials; not imported photoreal assets. Smoke test now checks station rays from approach markers and room identification. Actual navigation, lighting and visual acceptance remain outstanding.

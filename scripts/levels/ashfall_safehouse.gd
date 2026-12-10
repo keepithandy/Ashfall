@@ -12,6 +12,7 @@ const STATIONS := {
 @onready var player: CharacterBody3D = $Player
 @onready var camera: Camera3D = $Player/Head/Camera3D
 var prompt: Label
+var room_indicator: Label
 var panel: PanelContainer
 var title: Label
 var detail: Label
@@ -26,9 +27,13 @@ func _ready() -> void:
     layer.add_child(screen)
     screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var header := Label.new()
-    header.text = "NORTHLINE / SAFEHOUSE V7.0.0  •  ARCHITECTURAL PREVIEW"
+    header.text = "NORTHLINE / SAFEHOUSE V7.0.1  •  ARCHITECTURAL PREVIEW"
     header.position = Vector2(24,20)
     screen.add_child(header)
+    room_indicator = Label.new()
+    room_indicator.position = Vector2(24,44)
+    room_indicator.modulate = Color(0.77,0.83,0.72)
+    screen.add_child(room_indicator)
     prompt = Label.new()
     prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     screen.add_child(prompt)
@@ -73,8 +78,18 @@ func _ready() -> void:
 func _physics_process(_delta: float) -> void:
     if not active_station.is_empty():
         return
+    room_indicator.text = "LOCATION / "+room_at(player.global_position)
     focus = _station_at_look()
     prompt.text = "+" if focus.is_empty() else "E  /  "+str(STATIONS[focus][0])
+
+static func room_at(at: Vector3) -> String:
+    if absf(at.x)<=1.8:
+        return "CENTRAL CORRIDOR"
+    if at.z< -7.0/3.0:
+        return "RECOVERY STORAGE" if at.x<0.0 else "WORKSHOP"
+    if at.z>7.0/3.0:
+        return "LIVING QUARTERS" if at.x<0.0 else "OPERATIONS"
+    return "RECOVERY EXCHANGE" if at.x<0.0 else "MEDICAL"
 
 func _station_at_look() -> String:
     var start := camera.global_position
@@ -98,7 +113,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
             Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if Input.mouse_mode==Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
             player.set("controls_locked",Input.mouse_mode!=Input.MOUSE_MODE_CAPTURED)
         get_viewport().set_input_as_handled()
-    elif event.physical_keycode==KEY_E and active_station.is_empty() and not focus.is_empty():
+    elif event.physical_keycode==KEY_E and active_station.is_empty() and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED and not focus.is_empty():
         _open_station(focus)
         get_viewport().set_input_as_handled()
 

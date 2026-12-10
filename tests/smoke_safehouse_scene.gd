@@ -13,11 +13,23 @@ func _run() -> void:
     await physics_frame
     await physics_frame
     check(level.get_node_or_null("Player/Head/Camera3D") is Camera3D,"Safehouse camera missing")
+    var player := level.get_node("Player") as CharacterBody3D
+    var camera := player.get_node("Head/Camera3D") as Camera3D
+    check(level.call("room_at",Vector3.ZERO)=="CENTRAL CORRIDOR","Corridor identification failed")
     for room in ["Storage","Workshop","Trade","Medical","Quarters","Operations"]:
         var station := level.get_node_or_null("Rooms/"+room+"/Station") as StaticBody3D
         check(station!=null and station.has_meta("safehouse_station"),"Station missing: "+room)
         if station!=null:
             var id := str(station.get_meta("safehouse_station"))
+            var approach := level.get_node_or_null("Rooms/"+room+"/Approach") as Marker3D
+            check(approach!=null,"Approach marker missing: "+room)
+            if approach!=null:
+                player.set("controls_locked",true)
+                player.global_position = approach.global_position
+                player.velocity = Vector3.ZERO
+                await physics_frame
+                camera.look_at(station.global_position+Vector3(0,1.12,0),Vector3.UP)
+                check(level.call("_station_at_look")==id,"Station ray obstructed: "+room)
             level.call("_open_station",id)
             check(str(level.get("active_station"))==id and bool(level.get_node("Player").get("controls_locked")),"Station modal failed: "+room)
             level.call("_close_station")

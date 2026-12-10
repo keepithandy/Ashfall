@@ -145,6 +145,20 @@ func _run() -> void:
         check(not bool(level.get("interaction_requested")) and level.get("focused_body")==null,"Modal retained queued interaction")
         check(str(level.get("active_station"))==note_id,"Readable note panel failed: "+note_id)
         level.call("_close_station")
+    # The arrival checklist has a clear line from the authored spawn.
+    player.set("controls_locked",true)
+    player.global_position = Vector3(0,0.05,11.5)
+    player.velocity = Vector3.ZERO
+    await physics_frame
+    camera.look_at(Vector3(-0.85,1.5,12.55),Vector3.UP)
+    level.call("_refresh_focus")
+    check(str(level.get("focus"))=="note_arrival","Arrival note focus missing")
+    # Looking away before the queued action is resolved must not open the old note.
+    camera.look_at(camera.global_position+Vector3.UP+Vector3(0,0,0.1),Vector3.UP)
+    level.call("_refresh_focus")
+    level.call("_activate_focus")
+    check(str(level.get("active_station")).is_empty(),"Stale interaction opened note")
+    level.call("_clear_interaction")
     var items: Array = level.get("furniture")
     check(items.size()==10,"Expected six drawers and four cabinets")
     for item in items:
@@ -168,8 +182,8 @@ func _run() -> void:
     check(sound.call("surface_at",Vector3(5,0,8.5))=="tile","Washroom foot surface wrong")
     check(sound.call("surface_at",Vector3(0,0,0))=="rubber","Corridor foot surface wrong")
     check(sound.call("surface_at",Vector3(-5,0,0))=="concrete","Room foot surface wrong")
-    sound.set("has_position",false)
-    sound.set("walked",0.0)
+    sound.call("reset_walk")
+    sound.set("surface_indices",{})
     var before_steps := int(sound.get("footsteps"))
     sound.call("update_walk",Vector3.ZERO,true,true,0.1,0.91)
     for j in range(1,11):

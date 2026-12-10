@@ -1385,7 +1385,7 @@ material = ExtResource("metal")
 size = Vector3(0.56, 0.04, 0.64)
 
 [sub_resource type="BoxShape3D" id="PS4Shape10"]
-size = Vector3(0.51, 0.35, 0.42)
+size = Vector3(0.51, 0.35, 0.50)
 
 [sub_resource type="BoxMesh" id="PS4Mesh11"]
 material = ExtResource("metal")
@@ -6085,7 +6085,7 @@ collision_mask = 0
 sync_to_physics = false
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/RecordsEvidence/FileCabinet/Drawer0/Leaf"]
-position = Vector3(0, 0, -0.19)
+position = Vector3(0, 0, -0.15)
 shape = SubResource("PS4Shape10")
 
 [node name="Face" type="MeshInstance3D" parent="Interiors/RecordsEvidence/FileCabinet/Drawer0/Leaf"]
@@ -6150,7 +6150,7 @@ collision_mask = 0
 sync_to_physics = false
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/RecordsEvidence/FileCabinet/Drawer1/Leaf"]
-position = Vector3(0, 0, -0.19)
+position = Vector3(0, 0, -0.15)
 shape = SubResource("PS4Shape10")
 
 [node name="Face" type="MeshInstance3D" parent="Interiors/RecordsEvidence/FileCabinet/Drawer1/Leaf"]
@@ -6215,7 +6215,7 @@ collision_mask = 0
 sync_to_physics = false
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/RecordsEvidence/FileCabinet/Drawer2/Leaf"]
-position = Vector3(0, 0, -0.19)
+position = Vector3(0, 0, -0.15)
 shape = SubResource("PS4Shape10")
 
 [node name="Face" type="MeshInstance3D" parent="Interiors/RecordsEvidence/FileCabinet/Drawer2/Leaf"]
@@ -6280,7 +6280,7 @@ collision_mask = 0
 sync_to_physics = false
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/RecordsEvidence/FileCabinet/Drawer3/Leaf"]
-position = Vector3(0, 0, -0.19)
+position = Vector3(0, 0, -0.15)
 shape = SubResource("PS4Shape10")
 
 [node name="Face" type="MeshInstance3D" parent="Interiors/RecordsEvidence/FileCabinet/Drawer3/Leaf"]

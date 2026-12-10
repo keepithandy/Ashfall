@@ -72,7 +72,11 @@ func _run() -> void:
     await process_frame
     for i in range(4):
         var drawer := building.get_node("Interiors/RecordsEvidence/FileCabinet/Drawer"+str(i))
-        var leaf := drawer.get_node("Leaf") as Node3D
+        var leaf := drawer.get_node("Leaf") as AnimatableBody3D
+        var face := leaf.to_global(Vector3(0,0,0.095))
+        var query := PhysicsRayQueryParameters3D.create(Vector3(-6.33,1.65,1.20),face,1)
+        var ray := leaf.get_world_3d().direct_space_state.intersect_ray(query)
+        check(ray.get("collider")==leaf,"Drawer front is not ray accessible: "+str(i))
         var start := leaf.position
         check(str(drawer.call("request_toggle"))=="Opening drawer.","Drawer open rejected")
         drawer.call("_physics_process",1.0)

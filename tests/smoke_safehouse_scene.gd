@@ -93,6 +93,9 @@ func _run() -> void:
     check(not bool(level.get_node("SafehouseAudio").get("electrical_active")),"Power loss left transformer audio active")
     check(not bool(utility.get("wash_tap")) and not bool(utility.get("kitchen_tap")),"Power loss left taps open")
     check(not (level.get_node("Rooms/Storage/TaskLight") as OmniLight3D).visible,"Room circuit still powered")
+    for room_name in ["Utility","Washroom","Kitchen"]:
+        var lens := level.get_node("Infrastructure/"+room_name+"/Luminaire") as MeshInstance3D
+        check(lens.material_override==utility.get("fixture_dark"),"Unpowered fixture still lit: "+room_name)
     check((level.get_node("HallLight2") as OmniLight3D).visible and (level.get_node("Infrastructure/Vestibule/TaskLight") as OmniLight3D).visible,"Emergency lighting failed")
     utility.call("toggle","wash_tap")
     check(not bool(utility.get("wash_tap")),"Unpowered tap accepted")
@@ -103,6 +106,9 @@ func _run() -> void:
     check(bool(level.get_node("SafehouseAudio").get("electrical_active")),"Power restore did not activate transformer audio")
     check(not (level.get_node("Rooms/Storage/TaskLight") as OmniLight3D).visible,"Local light switch preference was lost")
     check((level.get_node("Rooms/Workshop/TaskLight") as OmniLight3D).visible,"Room lights did not restore")
+    for room_name in ["Utility","Washroom","Kitchen"]:
+        var lens := level.get_node("Infrastructure/"+room_name+"/Luminaire") as MeshInstance3D
+        check(lens.material_override==utility.get("fixture_lit"),"Powered fixture lens did not restore: "+room_name)
     storage_controls.call("toggle_light")
     check(not bool(utility.get("wash_tap")),"Tap restarted automatically")
     utility.call("toggle","pump")

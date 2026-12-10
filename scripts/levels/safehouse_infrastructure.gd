@@ -20,6 +20,8 @@ var backup_energy := BACKUP_STANDBY
 var backup_target := BACKUP_STANDBY
 var active_indicator: StandardMaterial3D
 var inactive_indicator: StandardMaterial3D
+var fixture_lit: StandardMaterial3D
+var fixture_dark: StandardMaterial3D
 
 func _ready() -> void:
     active_indicator = StandardMaterial3D.new()
@@ -29,6 +31,13 @@ func _ready() -> void:
     active_indicator.emission_energy_multiplier = 0.55
     inactive_indicator = StandardMaterial3D.new()
     inactive_indicator.albedo_color = Color(0.38,0.17,0.11)
+    fixture_lit = StandardMaterial3D.new()
+    fixture_lit.albedo_color = Color(0.83,0.80,0.69)
+    fixture_lit.emission_enabled = true
+    fixture_lit.emission = Color(0.84,0.80,0.69)
+    fixture_lit.emission_energy_multiplier = 0.32
+    fixture_dark = StandardMaterial3D.new()
+    fixture_dark.albedo_color = Color(0.37,0.38,0.34)
     _apply()
 
 func fan_running() -> bool:
@@ -91,6 +100,8 @@ func _apply() -> void:
             controls.call("set_power",power_on)
     for light in [$Utility/TaskLight,$Washroom/TaskLight,$Kitchen/TaskLight]:
         light.visible = power_on
+    for lens in [$Utility/Luminaire,$Washroom/Luminaire,$Kitchen/Luminaire]:
+        lens.material_override = fixture_lit if power_on else fixture_dark
     $Washroom/WaterFlow.visible = pump_running() and wash_tap
     $Kitchen/WaterFlow.visible = pump_running() and kitchen_tap
     $Washroom/FlushWater.visible = flush_remaining>0.0

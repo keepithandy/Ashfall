@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/levels/safehouse_room_controls.gd" id="1"]
+[ext_resource type="Material" path="res://assets/materials/safehouse/painted_industrial_steel.tres" id="2_steel"]
 
 [sub_resource type="StandardMaterial3D" id="panel"]
 albedo_color = Color(0.24, 0.28, 0.24, 1)
@@ -19,7 +20,7 @@ albedo_color = Color(0.69, 0.63, 0.4, 1)
 roughness = 0.85
 
 [sub_resource type="BoxMesh" id="LeafMesh"]
-material = SubResource("panel")
+material = ExtResource("2_steel")
 size = Vector3(0.09, 2.25, 0.82)
 
 [sub_resource type="BoxShape3D" id="LeafShape"]
@@ -30,7 +31,7 @@ material = SubResource("edge")
 size = Vector3(0.022, 1.96, 0.055)
 
 [sub_resource type="BoxMesh" id="ControlMesh"]
-material = SubResource("edge")
+material = ExtResource("2_steel")
 size = Vector3(0.08, 0.25, 0.23)
 
 [sub_resource type="BoxShape3D" id="ControlShape"]

@@ -10,7 +10,7 @@ var feedback_time := 0.0
 var prompt: Label
 var night_review := false
 var preview_tier := 0
-const REVIEW_VERSION := "PS V7 — Abandonment and Visual Polish"
+const REVIEW_VERSION := "PS V8 — Environmental Realism"
 const INFRASTRUCTURE = preload("res://scripts/architecture/police_station_infrastructure.gd")
 const FACILITY = preload("res://scripts/architecture/police_station_facility.gd")
 const CUES = preload("res://scripts/levels/crossroads_field_cues.gd")
@@ -82,7 +82,7 @@ func _physics_process(delta: float) -> void:
         else:
             prompt.text = "[E] Inspect "+str(FACILITY.TITLES.get(str(focus.get_meta("expedition_target")),"Facility")) if focus.has_meta("police_service") else str(focus.call("fixture_prompt"))
     else:
-        prompt.text = "PS V7  |  "+FACILITY.tier_name(preview_tier)+" (DEMO)  |  E Interact / N Day-Night / P Progression"
+        prompt.text = "PS V8  |  "+FACILITY.tier_name(preview_tier)+" (DEMO)  |  E Interact / N Day-Night / P Progression"
 
 func _door_at_ray() -> Node3D:
     var start := camera.global_position
@@ -110,8 +110,8 @@ func set_night_review(enabled: bool) -> void:
     night_review = enabled
     var sky := $WorldEnvironment as WorldEnvironment
     var sun := $Daylight as DirectionalLight3D
-    sky.environment.background_color = Color(0.022,0.029,0.043) if enabled else Color(0.26,0.30,0.33)
-    sky.environment.ambient_light_color = Color(0.47,0.55,0.69) if enabled else Color(0.75,0.80,0.83)
-    sky.environment.ambient_light_energy = 0.13 if enabled else 0.60
-    sun.light_color = Color(0.55,0.65,0.83) if enabled else Color(1,0.95,0.86)
-    sun.light_energy = 0.10 if enabled else 0.85
+    sky.environment.background_color = Color(0.012,0.018,0.029) if enabled else Color(0.23,0.27,0.29)
+    sky.environment.ambient_light_color = Color(0.40,0.49,0.65) if enabled else Color(0.70,0.75,0.77)
+    sky.environment.ambient_light_energy = 0.095 if enabled else 0.50
+    sun.light_color = Color(0.48,0.61,0.83) if enabled else Color(0.91,0.93,0.86)
+    sun.light_energy = 0.12 if enabled else 0.65

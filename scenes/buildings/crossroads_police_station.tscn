@@ -34,6 +34,120 @@
 
 [ext_resource type="ArrayMesh" path="res://assets/models/safehouse/police_station_curtain.obj" id="PS7_curtain"]
 
+[ext_resource type="Shader" path="res://assets/shaders/police_station_surfaces.gdshader" id="PS8_surfaces"]
+[ext_resource type="Texture2D" path="res://assets/materials/concrete_floor_worn_001/albedo.jpg" id="PS8_concrete_albedo"]
+[ext_resource type="Texture2D" path="res://assets/materials/concrete_floor_worn_001/normal.jpg" id="PS8_concrete_normal"]
+[ext_resource type="Texture2D" path="res://assets/materials/concrete_floor_worn_001/roughness.jpg" id="PS8_concrete_roughness"]
+[ext_resource type="Texture2D" path="res://assets/materials/concrete_floor_worn_001/ao.jpg" id="PS8_concrete_ao"]
+[ext_resource type="Texture2D" path="res://assets/materials/grey_plaster/albedo.jpg" id="PS8_plaster_albedo"]
+[ext_resource type="Texture2D" path="res://assets/materials/grey_plaster/normal.jpg" id="PS8_plaster_normal"]
+[ext_resource type="Texture2D" path="res://assets/materials/grey_plaster/roughness.jpg" id="PS8_plaster_roughness"]
+[ext_resource type="Texture2D" path="res://assets/materials/grey_plaster/ao.jpg" id="PS8_plaster_ao"]
+[ext_resource type="Texture2D" path="res://assets/materials/wood_peeling_paint_weathered/albedo.jpg" id="PS8_timber_albedo"]
+[ext_resource type="Texture2D" path="res://assets/materials/wood_peeling_paint_weathered/normal.jpg" id="PS8_timber_normal"]
+[ext_resource type="Texture2D" path="res://assets/materials/wood_peeling_paint_weathered/roughness.jpg" id="PS8_timber_roughness"]
+[ext_resource type="Texture2D" path="res://assets/materials/wood_peeling_paint_weathered/ao.jpg" id="PS8_timber_ao"]
+[ext_resource type="Texture2D" path="res://assets/materials/architecture/wood_table_001/albedo.jpg" id="PS8_wood_albedo"]
+[ext_resource type="Texture2D" path="res://assets/materials/architecture/wood_table_001/normal.jpg" id="PS8_wood_normal"]
+[ext_resource type="Texture2D" path="res://assets/materials/architecture/wood_table_001/roughness.jpg" id="PS8_wood_roughness"]
+[ext_resource type="Texture2D" path="res://assets/materials/architecture/wood_table_001/ao.jpg" id="PS8_wood_ao"]
+[ext_resource type="Texture2D" path="res://assets/materials/architecture/factory_wall/albedo.jpg" id="PS8_steel_albedo"]
+[ext_resource type="Texture2D" path="res://assets/materials/architecture/factory_wall/normal.jpg" id="PS8_steel_normal"]
+[ext_resource type="Texture2D" path="res://assets/materials/architecture/factory_wall/roughness.jpg" id="PS8_steel_roughness"]
+[ext_resource type="Texture2D" path="res://assets/materials/architecture/factory_wall/ao.jpg" id="PS8_steel_ao"]
+
+[sub_resource type="ShaderMaterial" id="PS8Floor"]
+shader = ExtResource("PS8_surfaces")
+shader_parameter/albedo_map = ExtResource("PS8_concrete_albedo")
+shader_parameter/normal_map = ExtResource("PS8_concrete_normal")
+shader_parameter/roughness_map = ExtResource("PS8_concrete_roughness")
+shader_parameter/ao_map = ExtResource("PS8_concrete_ao")
+shader_parameter/surface_kind = 0
+
+[sub_resource type="ShaderMaterial" id="PS8Tile"]
+shader = ExtResource("PS8_surfaces")
+shader_parameter/albedo_map = ExtResource("PS8_concrete_albedo")
+shader_parameter/normal_map = ExtResource("PS8_concrete_normal")
+shader_parameter/roughness_map = ExtResource("PS8_concrete_roughness")
+shader_parameter/ao_map = ExtResource("PS8_concrete_ao")
+shader_parameter/surface_kind = 1
+
+[sub_resource type="ShaderMaterial" id="PS8Ceiling"]
+shader = ExtResource("PS8_surfaces")
+shader_parameter/albedo_map = ExtResource("PS8_plaster_albedo")
+shader_parameter/normal_map = ExtResource("PS8_plaster_normal")
+shader_parameter/roughness_map = ExtResource("PS8_plaster_roughness")
+shader_parameter/ao_map = ExtResource("PS8_plaster_ao")
+shader_parameter/surface_kind = 2
+
+[sub_resource type="StandardMaterial3D" id="PS8Desk"]
+albedo_color = Color(0.62, 0.56, 0.47, 1)
+albedo_texture = ExtResource("PS8_wood_albedo")
+metallic = 0
+metallic_specular = 0.17
+roughness = 0.88
+roughness_texture = ExtResource("PS8_wood_roughness")
+normal_enabled = true
+normal_scale = 0.38
+normal_texture = ExtResource("PS8_wood_normal")
+ao_enabled = true
+ao_light_affect = 0.22
+ao_texture = ExtResource("PS8_wood_ao")
+uv1_scale = Vector3(1.35, 1.35, 1.35)
+uv1_triplanar = true
+texture_filter = 5
+
+[sub_resource type="StandardMaterial3D" id="PS8StaffWood"]
+albedo_color = Color(0.54, 0.5, 0.41, 1)
+albedo_texture = ExtResource("PS8_wood_albedo")
+metallic = 0
+metallic_specular = 0.17
+roughness = 0.88
+roughness_texture = ExtResource("PS8_wood_roughness")
+normal_enabled = true
+normal_scale = 0.38
+normal_texture = ExtResource("PS8_wood_normal")
+ao_enabled = true
+ao_light_affect = 0.22
+ao_texture = ExtResource("PS8_wood_ao")
+uv1_scale = Vector3(1.4, 1.4, 1.4)
+uv1_triplanar = true
+texture_filter = 5
+
+[sub_resource type="StandardMaterial3D" id="PS8PaintedWood"]
+albedo_color = Color(0.59, 0.6, 0.52, 1)
+albedo_texture = ExtResource("PS8_timber_albedo")
+metallic = 0
+metallic_specular = 0.17
+roughness = 0.88
+roughness_texture = ExtResource("PS8_timber_roughness")
+normal_enabled = true
+normal_scale = 0.38
+normal_texture = ExtResource("PS8_timber_normal")
+ao_enabled = true
+ao_light_affect = 0.22
+ao_texture = ExtResource("PS8_timber_ao")
+uv1_scale = Vector3(1.35, 1.35, 1.35)
+uv1_triplanar = true
+texture_filter = 5
+
+[sub_resource type="StandardMaterial3D" id="PS8Steel"]
+albedo_color = Color(0.47, 0.51, 0.45, 1)
+albedo_texture = ExtResource("PS8_steel_albedo")
+metallic = 0.32
+metallic_specular = 0.17
+roughness = 0.88
+roughness_texture = ExtResource("PS8_steel_roughness")
+normal_enabled = true
+normal_scale = 0.38
+normal_texture = ExtResource("PS8_steel_normal")
+ao_enabled = true
+ao_light_affect = 0.22
+ao_texture = ExtResource("PS8_steel_ao")
+uv1_scale = Vector3(1.5, 1.5, 1.5)
+uv1_triplanar = true
+texture_filter = 5
+
 [sub_resource type="StandardMaterial3D" id="PS7Blue"]
 albedo_color = Color(0.075, 0.16, 0.25, 1)
 roughness = 0.91
@@ -506,8 +620,9 @@ albedo_color = Color(0.3, 0.33, 0.29, 1)
 roughness = 0.86
 
 [sub_resource type="StandardMaterial3D" id="Mat_glass"]
-albedo_color = Color(0.42, 0.46, 0.43, 0.31)
-roughness = 0.39
+albedo_color = Color(0.39, 0.43, 0.40, 0.29)
+metallic_specular = 0.50
+roughness = 0.32
 transparency = 1
 cull_mode = 2
 
@@ -531,14 +646,14 @@ albedo_color = Color(0.66, 0.65, 0.58, 1)
 roughness = 0.86
 
 [sub_resource type="BoxMesh" id="Mesh1"]
-material = ExtResource("floor")
+material = SubResource("PS8Floor")
 size = Vector3(14.25, 0.36, 10.25)
 
 [sub_resource type="BoxShape3D" id="Shape2"]
 size = Vector3(14.25, 0.36, 10.25)
 
 [sub_resource type="BoxMesh" id="Mesh3"]
-material = SubResource("Mat_ceiling")
+material = SubResource("PS8Ceiling")
 size = Vector3(14, 0.15, 10)
 
 [sub_resource type="BoxShape3D" id="Shape4"]
@@ -942,7 +1057,7 @@ size = Vector3(3.4, 0.9, 0.8)
 size = Vector3(3.4, 0.9, 0.8)
 
 [sub_resource type="BoxMesh" id="Mesh115"]
-material = ExtResource("wood")
+material = SubResource("PS8Desk")
 size = Vector3(3.48, 0.075, 0.87)
 
 [sub_resource type="BoxMesh" id="Mesh116"]
@@ -954,7 +1069,7 @@ material = ExtResource("iron")
 size = Vector3(0.17, 0.04, 0.045)
 
 [sub_resource type="BoxMesh" id="Mesh118"]
-material = ExtResource("metal")
+material = SubResource("PS8Steel")
 size = Vector3(3.35, 0.95, 0.09)
 
 [sub_resource type="BoxMesh" id="Mesh119"]
@@ -1031,7 +1146,7 @@ size = Vector3(1.8, 0.9, 0.65)
 size = Vector3(1.8, 0.9, 0.65)
 
 [sub_resource type="BoxMesh" id="Mesh139"]
-material = ExtResource("wood")
+material = SubResource("PS8Desk")
 size = Vector3(1.88, 0.075, 0.72)
 
 [sub_resource type="BoxMesh" id="Mesh140"]
@@ -1057,7 +1172,7 @@ size = Vector3(2.3, 0.9, 0.7)
 size = Vector3(2.3, 0.9, 0.7)
 
 [sub_resource type="BoxMesh" id="Mesh146"]
-material = ExtResource("wood")
+material = SubResource("PS8Desk")
 size = Vector3(2.38, 0.075, 0.77)
 
 [sub_resource type="BoxMesh" id="Mesh147"]
@@ -1092,7 +1207,7 @@ size = Vector3(2, 0.88, 0.6)
 size = Vector3(2, 0.88, 0.6)
 
 [sub_resource type="BoxMesh" id="Mesh155"]
-material = ExtResource("metal")
+material = SubResource("PS8Steel")
 size = Vector3(2.05, 0.075, 0.65)
 
 [sub_resource type="BoxMesh" id="Mesh156"]
@@ -1118,7 +1233,7 @@ size = Vector3(1.35, 0.9, 0.68)
 size = Vector3(1.35, 0.9, 0.68)
 
 [sub_resource type="BoxMesh" id="Mesh162"]
-material = ExtResource("wood")
+material = SubResource("PS8StaffWood")
 size = Vector3(1.43, 0.075, 0.75)
 
 [sub_resource type="BoxMesh" id="Mesh163"]
@@ -1763,7 +1878,7 @@ material = SubResource("PS2Mat_seal")
 size = Vector3(5.34, 0.006, 0.012)
 
 [sub_resource type="BoxMesh" id="PS2Mesh84"]
-material = ExtResource("ceramic")
+material = SubResource("PS8Tile")
 size = Vector3(5.34, 0.004, 2.96)
 
 [sub_resource type="BoxMesh" id="PS2Join1"]
@@ -3483,6 +3598,7 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/PublicLobby/WaitingSeat0/Seat"]
 mesh = SubResource("Mesh121")
+material_override = SubResource("PS8PaintedWood")
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/PublicLobby/WaitingSeat0/Seat"]
 shape = SubResource("Shape122")
@@ -3515,6 +3631,7 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/PublicLobby/WaitingSeat0/Back"]
 mesh = SubResource("Mesh124")
+material_override = SubResource("PS8PaintedWood")
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/PublicLobby/WaitingSeat0/Back"]
 shape = SubResource("Shape125")
@@ -3530,6 +3647,7 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/PublicLobby/WaitingSeat1/Seat"]
 mesh = SubResource("Mesh121")
+material_override = SubResource("PS8PaintedWood")
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/PublicLobby/WaitingSeat1/Seat"]
 shape = SubResource("Shape122")
@@ -3562,6 +3680,7 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/PublicLobby/WaitingSeat1/Back"]
 mesh = SubResource("Mesh124")
+material_override = SubResource("PS8PaintedWood")
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/PublicLobby/WaitingSeat1/Back"]
 shape = SubResource("Shape125")
@@ -3577,6 +3696,7 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/PublicLobby/WaitingSeat2/Seat"]
 mesh = SubResource("Mesh121")
+material_override = SubResource("PS8PaintedWood")
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/PublicLobby/WaitingSeat2/Seat"]
 shape = SubResource("Shape122")
@@ -3609,6 +3729,7 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/PublicLobby/WaitingSeat2/Back"]
 mesh = SubResource("Mesh124")
+material_override = SubResource("PS8PaintedWood")
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/PublicLobby/WaitingSeat2/Back"]
 shape = SubResource("Shape125")
@@ -3918,6 +4039,7 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/DispatchOffice/DispatchChair/Seat"]
 mesh = SubResource("Mesh121")
+material_override = SubResource("PS8PaintedWood")
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/DispatchOffice/DispatchChair/Seat"]
 shape = SubResource("Shape122")
@@ -3950,6 +4072,7 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/DispatchOffice/DispatchChair/Back"]
 mesh = SubResource("Mesh124")
+material_override = SubResource("PS8PaintedWood")
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/DispatchOffice/DispatchChair/Back"]
 shape = SubResource("Shape125")
@@ -4067,6 +4190,7 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/BreakChair/Seat"]
 mesh = SubResource("Mesh121")
+material_override = SubResource("PS8PaintedWood")
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/StaffBreakRoom/BreakChair/Seat"]
 shape = SubResource("Shape122")
@@ -4099,6 +4223,7 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/BreakChair/Back"]
 mesh = SubResource("Mesh124")
+material_override = SubResource("PS8PaintedWood")
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/StaffBreakRoom/BreakChair/Back"]
 shape = SubResource("Shape125")
@@ -6521,22 +6646,27 @@ mesh = SubResource("PS4Mesh6")
 [node name="Side0" type="MeshInstance3D" parent="Interiors/RecordsEvidence/FileCabinet"]
 position = Vector3(-0.262, 0, 0)
 mesh = SubResource("PS4Mesh7")
+material_override = SubResource("PS8Steel")
 
 [node name="Side2" type="MeshInstance3D" parent="Interiors/RecordsEvidence/FileCabinet"]
 position = Vector3(0.262, 0, 0)
 mesh = SubResource("PS4Mesh7")
+material_override = SubResource("PS8Steel")
 
 [node name="Back" type="MeshInstance3D" parent="Interiors/RecordsEvidence/FileCabinet"]
 position = Vector3(0, 0, -0.3)
 mesh = SubResource("PS4Mesh8")
+material_override = SubResource("PS8Steel")
 
 [node name="End0" type="MeshInstance3D" parent="Interiors/RecordsEvidence/FileCabinet"]
 position = Vector3(0, -0.84, 0)
 mesh = SubResource("PS4Mesh9")
+material_override = SubResource("PS8Steel")
 
 [node name="End2" type="MeshInstance3D" parent="Interiors/RecordsEvidence/FileCabinet"]
 position = Vector3(0, 0.84, 0)
 mesh = SubResource("PS4Mesh9")
+material_override = SubResource("PS8Steel")
 
 [node name="Drawer0" type="Node3D" parent="Interiors/RecordsEvidence/FileCabinet"]
 position = Vector3(0, -0.59, 0)
@@ -6801,26 +6931,32 @@ modulate = Color(0.81, 0.81, 0.72, 1)
 [node name="Back" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker"]
 position = Vector3(-0.278, 0, 0)
 mesh = SubResource("PS4Mesh18")
+material_override = SubResource("PS8Steel")
 
 [node name="Side0" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker"]
 position = Vector3(0, 0, -0.407)
 mesh = SubResource("PS4Mesh19")
+material_override = SubResource("PS8Steel")
 
 [node name="End0" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker"]
 position = Vector3(0, -0.91, 0)
 mesh = SubResource("PS4Mesh20")
+material_override = SubResource("PS8Steel")
 
 [node name="Side2" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker"]
 position = Vector3(0, 0, 0.407)
 mesh = SubResource("PS4Mesh19")
+material_override = SubResource("PS8Steel")
 
 [node name="End2" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker"]
 position = Vector3(0, 0.91, 0)
 mesh = SubResource("PS4Mesh20")
+material_override = SubResource("PS8Steel")
 
 [node name="Divider" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker"]
 position = Vector3(0, 0, 0)
 mesh = SubResource("PS4Mesh21")
+material_override = SubResource("PS8Steel")
 
 [node name="Locker0" type="Node3D" parent="Interiors/StaffBreakRoom/Locker"]
 position = Vector3(0.323, -0.87, -0.405)
@@ -6902,6 +7038,7 @@ cast_shadow = 0
 [node name="Shelf0" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker"]
 position = Vector3(0, -0.46, -0.205)
 mesh = SubResource("PS4Mesh25")
+material_override = SubResource("PS8Steel")
 
 [node name="FoldedUniform0" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker"]
 position = Vector3(0, -0.39, -0.205)
@@ -6987,6 +7124,7 @@ cast_shadow = 0
 [node name="Shelf1" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker"]
 position = Vector3(0, -0.46, 0.205)
 mesh = SubResource("PS4Mesh25")
+material_override = SubResource("PS8Steel")
 
 [node name="FoldedUniform1" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker"]
 position = Vector3(0, -0.39, 0.205)
@@ -6995,30 +7133,37 @@ mesh = SubResource("PS4Mesh26")
 [node name="Back" type="MeshInstance3D" parent="Interiors/WashroomUtility/UtilityCabinet"]
 position = Vector3(0, 0, -0.28)
 mesh = SubResource("PS4Mesh27")
+material_override = SubResource("PS8Steel")
 
 [node name="Side0" type="MeshInstance3D" parent="Interiors/WashroomUtility/UtilityCabinet"]
 position = Vector3(-0.38, 0, 0)
 mesh = SubResource("PS4Mesh28")
+material_override = SubResource("PS8Steel")
 
 [node name="End0" type="MeshInstance3D" parent="Interiors/WashroomUtility/UtilityCabinet"]
 position = Vector3(0, -0.81, 0)
 mesh = SubResource("PS4Mesh29")
+material_override = SubResource("PS8Steel")
 
 [node name="Side2" type="MeshInstance3D" parent="Interiors/WashroomUtility/UtilityCabinet"]
 position = Vector3(0.38, 0, 0)
 mesh = SubResource("PS4Mesh28")
+material_override = SubResource("PS8Steel")
 
 [node name="End2" type="MeshInstance3D" parent="Interiors/WashroomUtility/UtilityCabinet"]
 position = Vector3(0, 0.81, 0)
 mesh = SubResource("PS4Mesh29")
+material_override = SubResource("PS8Steel")
 
 [node name="Shelf0" type="MeshInstance3D" parent="Interiors/WashroomUtility/UtilityCabinet"]
 position = Vector3(0, -0.32, 0)
 mesh = SubResource("PS4Mesh30")
+material_override = SubResource("PS8Steel")
 
 [node name="Shelf1" type="MeshInstance3D" parent="Interiors/WashroomUtility/UtilityCabinet"]
 position = Vector3(0, 0.32, 0)
 mesh = SubResource("PS4Mesh30")
+material_override = SubResource("PS8Steel")
 
 [node name="ServiceCase" type="MeshInstance3D" parent="Interiors/WashroomUtility/UtilityCabinet"]
 position = Vector3(0, -0.19, 0)

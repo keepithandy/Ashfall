@@ -42,7 +42,11 @@ void fragment() {
     float chips = smoothstep(0.61,0.77,mottled*0.73+grain*0.27);
     float lower = 1.0-smoothstep(1.13+broad*0.025,1.15+broad*0.025,station_height);
     vec3 plaster = photo*mix(vec3(0.76,0.76,0.69),vec3(0.40,0.48,0.43),lower);
-    plaster = mix(plaster,photo*vec3(0.52,0.48,0.41),chips*0.48);
+    // Flaking is clustered near humid corners and the old dado boundary.
+    float edge_wear = 1.0-smoothstep(0.025,0.10,abs(station_height-1.14));
+    float peeling = smoothstep(0.67,0.77,mottled*0.78+grain*0.22+edge_wear*0.10);
+    vec3 exposed = photo*vec3(0.61,0.55,0.44);
+    plaster = mix(plaster,exposed,max(chips*0.42,peeling*0.72));
     vec3 brick = photo*vec3(0.78,0.75,0.70);
     brick = mix(brick,photo*vec3(0.61,0.65,0.57),broad*0.30);
     vec3 finish = mix(plaster,brick,exterior);

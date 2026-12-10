@@ -13,10 +13,10 @@ height = 1.78
 
 [sub_resource type="Environment" id="ReviewEnvironment"]
 background_mode = 1
-background_color = Color(0.26, 0.30, 0.33, 1)
+background_color = Color(0.23, 0.27, 0.29, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.75, 0.80, 0.83, 1)
-ambient_light_energy = 0.60
+ambient_light_color = Color(0.70, 0.75, 0.77, 1)
+ambient_light_energy = 0.50
 
 [sub_resource type="StandardMaterial3D" id="LotGround"]
 albedo_color = Color(0.18, 0.23, 0.15, 1)
@@ -61,8 +61,8 @@ environment = SubResource("ReviewEnvironment")
 
 [node name="Daylight" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-48, -25, 0)
-light_color = Color(1, 0.95, 0.86, 1)
-light_energy = 0.85
+light_color = Color(0.91, 0.93, 0.86, 1)
+light_energy = 0.65
 shadow_enabled = true
 
 [node name="ReviewGround" type="StaticBody3D" parent="."]

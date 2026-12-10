@@ -137,9 +137,12 @@ func _physics_process(delta: float) -> void:
         interaction_requested = false
         # Require the same body under the fresh ray: a turn between input
         # and physics must not activate a different nearby switch.
-        if Input.mouse_mode==Input.MOUSE_MODE_CAPTURED and not bool(player.get("controls_locked")) and is_instance_valid(requested_body) and requested_body==focused_body:
+        if Input.mouse_mode==Input.MOUSE_MODE_CAPTURED and not bool(player.get("controls_locked")) and _same_requested_target():
             _activate_focus()
         requested_body = null
+
+func _same_requested_target() -> bool:
+    return is_instance_valid(requested_body) and is_instance_valid(focused_body) and requested_body==focused_body
 
 func _clear_interaction() -> void:
     interaction_requested = false

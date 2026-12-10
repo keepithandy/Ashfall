@@ -56,6 +56,7 @@ func toggle_door(player_position: Vector3) -> String:
         _update_indicators()
         return "Doorway occupied — leave the threshold clear."
     target_open = not target_open
+    blocked_remaining = 0.0
     _update_indicators()
     return "Opening "+room_name if target_open else "Closing "+room_name
 

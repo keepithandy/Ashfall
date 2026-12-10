@@ -159,10 +159,17 @@ func _run() -> void:
     camera.look_at(Vector3(-0.85,1.5,12.55),Vector3.UP)
     level.call("_refresh_focus")
     check(str(level.get("focus"))=="note_arrival","Arrival note focus missing")
+    var note_body := level.get("focused_body") as Node3D
+    level.set("requested_body",note_body)
+    check(bool(level.call("_same_requested_target")),"Valid queued target rejected")
+    level.set("focused_body",level.get_node("Infrastructure/Utility/UtilitySwitch0"))
+    check(not bool(level.call("_same_requested_target")),"Different physical switch accepted")
     # Looking away before the queued action is resolved must not open the old note.
     camera.look_at(camera.global_position+Vector3.UP+Vector3(0,0,0.1),Vector3.UP)
     level.call("_refresh_focus")
-    level.call("_activate_focus")
+    check(not bool(level.call("_same_requested_target")),"Look-away retained old interaction target")
+    if bool(level.call("_same_requested_target")):
+        level.call("_activate_focus")
     check(str(level.get("active_station")).is_empty(),"Stale interaction opened note")
     level.call("_clear_interaction")
     var items: Array = level.get("furniture")

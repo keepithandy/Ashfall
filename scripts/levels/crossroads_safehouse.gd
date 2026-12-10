@@ -84,7 +84,7 @@ func _approach() -> void:
     var start := 6.545
     # Slight overlap with the sidewalk edge, to avoid a seam caused by
     # its small perpendicular offset on the gently curving road.
-    var end := CENTER.x-(land.main_road_x(CENTER.y)+4.65+0.40)
+    var end: float = CENTER.x-(land.main_road_x(CENTER.y)+4.65+0.40)
     var width := 2.20
     for i in range(16):
         var a := float(i)/16.0

@@ -8,7 +8,11 @@ const STATIONS := {
     "trade":["Recovery exchange","A dedicated exchange counter for buying supplies and selling salvage. No transactions occur in this scene preview."],
     "medical":["Medical / rest","A quiet recovery room with a cot and medical storage. No health or resource effects in this architectural pass."],
     "quarters":["Living quarters","Sleeping, eating and personal space. No time skip or free supplies in this preview."],
-    "dispatch":["Operations / deployment","The dispatch station will own mission preparation and departure; live scene transitions are deliberately not enabled yet."]
+    "dispatch":["Operations / deployment","The dispatch station will own mission preparation and departure; live scene transitions are deliberately not enabled yet."],
+    "note_arrival":["Arrival checklist","Keep the inner gate closed after entry. Confirm room power, ventilation and pump before unpacking. Leave the corridor clear. The field exit is sealed during this preview."],
+    "note_quarters":["A note by the bunks","Leave the spare blanket folded. Whoever comes in after you will need it. The thermos belongs to the night watch."],
+    "note_operations":["Dispatch log / unsigned","The last crew marked the return route on the map. No confirmed report from the road since. Check equipment before leaving."],
+    "note_utility":["Maintenance record","Ventilation bearing is noisy. Check the pump before using either basin. The emergency corridor circuit is separate. Do not drink untreated wash water."]
 }
 @onready var player: CharacterBody3D = $Player
 @onready var camera: Camera3D = $Player/Head/Camera3D
@@ -44,7 +48,7 @@ func _ready() -> void:
     layer.add_child(screen)
     screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var header := Label.new()
-    header.text = "NORTHLINE / SAFEHOUSE V7.0.4  •  INFRASTRUCTURE PREVIEW"
+    header.text = "NORTHLINE / SAFEHOUSE V7.0.5  •  SAFEHOUSE IMMERSION"
     header.position = Vector2(24,20)
     screen.add_child(header)
     room_indicator = Label.new()
@@ -108,6 +112,7 @@ func _collect_furniture(node: Node) -> void:
         _collect_furniture(child)
 
 func _physics_process(delta: float) -> void:
+    sound.call("update_walk",player.global_position,player.is_on_floor(),not bool(player.get("controls_locked")) and active_station.is_empty(),delta)
     for item in furniture:
         item.call("advance",delta,player.global_position)
     for room in $RoomControls.get_children():
@@ -195,7 +200,10 @@ func _input(event: InputEvent) -> void:
         # from input. No action is available when nothing is in reach.
         if not utility_kind.is_empty():
             feedback.text = str(infrastructure.call("toggle",utility_kind))
-            sound.call("play_interaction","blocked" if feedback.text.begins_with("Water unavailable") else "switch",player.global_position)
+            if not bool(infrastructure.call("pump_running")):
+                sound.call("stop_flush")
+            var utility_cue := "blocked" if feedback.text.begins_with("Water unavailable") or feedback.text.begins_with("Flush already") else ("flush" if utility_kind=="flush" else "switch")
+            sound.call("play_interaction",utility_cue,player.global_position)
             feedback_seconds = 2.5
         elif is_instance_valid(control_focus):
             var cue := "switch"

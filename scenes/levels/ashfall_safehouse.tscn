@@ -3328,6 +3328,277 @@ radial_segments = 24
 material = SubResource("steel")
 size = Vector3(0.045, 0.075, 0.10)
 
+[sub_resource type="BoxMesh" id="Immersion1"]
+material = ExtResource("8_iron")
+size = Vector3(0.12, 0.22, 0.32)
+
+[sub_resource type="BoxMesh" id="Immersion2"]
+material = SubResource("DetailMat_lamp")
+size = Vector3(0.055, 0.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Immersion3"]
+material = ExtResource("8_iron")
+size = Vector3(0.12, 0.22, 0.32)
+
+[sub_resource type="BoxMesh" id="Immersion4"]
+material = SubResource("DetailMat_lamp")
+size = Vector3(0.055, 0.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Immersion5"]
+material = ExtResource("8_iron")
+size = Vector3(0.12, 0.22, 0.32)
+
+[sub_resource type="BoxMesh" id="Immersion6"]
+material = SubResource("DetailMat_lamp")
+size = Vector3(0.055, 0.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Immersion7"]
+material = ExtResource("8_iron")
+size = Vector3(0.12, 0.22, 0.32)
+
+[sub_resource type="BoxMesh" id="Immersion8"]
+material = SubResource("DetailMat_lamp")
+size = Vector3(0.055, 0.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Immersion9"]
+material = SubResource("paper")
+size = Vector3(0.34, 0.23, 0.035)
+
+[sub_resource type="BoxShape3D" id="ShapeImmersion9"]
+size = Vector3(0.34, 0.23, 0.035)
+
+[sub_resource type="BoxMesh" id="Immersion10"]
+material = SubResource("paper")
+size = Vector3(0.34, 0.23, 0.035)
+
+[sub_resource type="BoxShape3D" id="ShapeImmersion10"]
+size = Vector3(0.34, 0.23, 0.035)
+
+[sub_resource type="BoxMesh" id="Immersion11"]
+material = SubResource("paper")
+size = Vector3(0.34, 0.23, 0.035)
+
+[sub_resource type="BoxShape3D" id="ShapeImmersion11"]
+size = Vector3(0.34, 0.23, 0.035)
+
+[sub_resource type="BoxMesh" id="Immersion12"]
+material = SubResource("paper")
+size = Vector3(0.34, 0.23, 0.035)
+
+[sub_resource type="BoxShape3D" id="ShapeImmersion12"]
+size = Vector3(0.34, 0.23, 0.035)
+
+[sub_resource type="BoxMesh" id="Immersion13"]
+material = SubResource("dark")
+size = Vector3(7, 0.004, 0.016)
+
+[sub_resource type="BoxMesh" id="Immersion14"]
+material = SubResource("dark")
+size = Vector3(7, 0.004, 0.016)
+
+[sub_resource type="BoxMesh" id="Immersion15"]
+material = SubResource("dark")
+size = Vector3(7, 0.004, 0.016)
+
+[sub_resource type="BoxMesh" id="Immersion16"]
+material = SubResource("dark")
+size = Vector3(7, 0.004, 0.016)
+
+[sub_resource type="BoxMesh" id="Immersion17"]
+material = SubResource("dark")
+size = Vector3(7, 0.004, 0.016)
+
+[sub_resource type="BoxMesh" id="Immersion18"]
+material = SubResource("dark")
+size = Vector3(7, 0.004, 0.016)
+
+[sub_resource type="BoxMesh" id="Immersion19"]
+material = SubResource("DetailMat_olive")
+size = Vector3(0.4, 0.09, 0.29)
+
+[sub_resource type="BoxMesh" id="Immersion20"]
+material = SubResource("cloth")
+size = Vector3(0.39, 0.018, 0.1)
+
+[sub_resource type="BoxMesh" id="Immersion21"]
+material = SubResource("DetailMat_olive")
+size = Vector3(0.4, 0.09, 0.29)
+
+[sub_resource type="BoxMesh" id="Immersion22"]
+material = SubResource("cloth")
+size = Vector3(0.39, 0.018, 0.1)
+
+[sub_resource type="BoxMesh" id="Immersion23"]
+material = ExtResource("3")
+size = Vector3(0.19, 0.24, 0.04)
+
+[sub_resource type="BoxMesh" id="Immersion24"]
+material = SubResource("paper")
+size = Vector3(0.15, 0.19, 0.008)
+
+[sub_resource type="BoxMesh" id="Immersion25"]
+material = SubResource("cream")
+size = Vector3(0.11, 0.15, 0.11)
+
+[sub_resource type="BoxMesh" id="Immersion26"]
+material = SubResource("rubber")
+size = Vector3(0.16, 0.19, 0.31)
+
+[sub_resource type="BoxMesh" id="Immersion27"]
+material = SubResource("rubber")
+size = Vector3(0.16, 0.19, 0.31)
+
+[sub_resource type="BoxMesh" id="Immersion28"]
+material = SubResource("rubber")
+size = Vector3(0.16, 0.19, 0.31)
+
+[sub_resource type="BoxMesh" id="Immersion29"]
+material = ExtResource("3")
+size = Vector3(1.35, 1.02, 0.06)
+
+[sub_resource type="BoxShape3D" id="ShapeImmersion29"]
+size = Vector3(1.35, 1.02, 0.06)
+
+[sub_resource type="BoxMesh" id="Immersion30"]
+material = ExtResource("3")
+size = Vector3(0.07, 1.02, 0.48)
+
+[sub_resource type="BoxShape3D" id="ShapeImmersion30"]
+size = Vector3(0.07, 1.02, 0.48)
+
+[sub_resource type="BoxMesh" id="Immersion31"]
+material = ExtResource("3")
+size = Vector3(0.07, 1.02, 0.48)
+
+[sub_resource type="BoxShape3D" id="ShapeImmersion31"]
+size = Vector3(0.07, 1.02, 0.48)
+
+[sub_resource type="BoxMesh" id="Immersion32"]
+material = ExtResource("3")
+size = Vector3(1.35, 0.07, 0.48)
+
+[sub_resource type="BoxShape3D" id="ShapeImmersion32"]
+size = Vector3(1.35, 0.07, 0.48)
+
+[sub_resource type="BoxMesh" id="Immersion33"]
+material = ExtResource("3")
+size = Vector3(1.35, 0.07, 0.48)
+
+[sub_resource type="BoxShape3D" id="ShapeImmersion33"]
+size = Vector3(1.35, 0.07, 0.48)
+
+[sub_resource type="BoxMesh" id="Immersion34"]
+material = ExtResource("3")
+size = Vector3(1.35, 0.07, 0.48)
+
+[sub_resource type="BoxShape3D" id="ShapeImmersion34"]
+size = Vector3(1.35, 0.07, 0.48)
+
+[sub_resource type="BoxMesh" id="Immersion35"]
+material = ExtResource("8_iron")
+size = Vector3(0.648, 0.92, 0.045)
+
+[sub_resource type="BoxShape3D" id="ShapeImmersion35"]
+size = Vector3(0.648, 0.92, 0.045)
+
+[sub_resource type="BoxShape3D" id="ImmersionMove36"]
+size = Vector3(0.648, 0.92, 0.055)
+
+[sub_resource type="BoxMesh" id="Immersion37"]
+material = ExtResource("8_iron")
+size = Vector3(0.648, 0.92, 0.055)
+
+[sub_resource type="BoxMesh" id="Immersion38"]
+material = SubResource("dark")
+size = Vector3(0.07, 0.15, 0.04)
+
+[sub_resource type="BoxMesh" id="Immersion39"]
+material = ExtResource("3")
+size = Vector3(1.2, 1.35, 0.06)
+
+[sub_resource type="BoxShape3D" id="ShapeImmersion39"]
+size = Vector3(1.2, 1.35, 0.06)
+
+[sub_resource type="BoxMesh" id="Immersion40"]
+material = ExtResource("3")
+size = Vector3(0.07, 1.35, 0.48)
+
+[sub_resource type="BoxShape3D" id="ShapeImmersion40"]
+size = Vector3(0.07, 1.35, 0.48)
+
+[sub_resource type="BoxMesh" id="Immersion41"]
+material = ExtResource("3")
+size = Vector3(0.07, 1.35, 0.48)
+
+[sub_resource type="BoxShape3D" id="ShapeImmersion41"]
+size = Vector3(0.07, 1.35, 0.48)
+
+[sub_resource type="BoxMesh" id="Immersion42"]
+material = ExtResource("3")
+size = Vector3(1.2, 0.07, 0.48)
+
+[sub_resource type="BoxShape3D" id="ShapeImmersion42"]
+size = Vector3(1.2, 0.07, 0.48)
+
+[sub_resource type="BoxMesh" id="Immersion43"]
+material = ExtResource("3")
+size = Vector3(1.2, 0.07, 0.48)
+
+[sub_resource type="BoxShape3D" id="ShapeImmersion43"]
+size = Vector3(1.2, 0.07, 0.48)
+
+[sub_resource type="BoxMesh" id="Immersion44"]
+material = ExtResource("3")
+size = Vector3(1.2, 0.07, 0.48)
+
+[sub_resource type="BoxShape3D" id="ShapeImmersion44"]
+size = Vector3(1.2, 0.07, 0.48)
+
+[sub_resource type="BoxMesh" id="Immersion45"]
+material = ExtResource("8_iron")
+size = Vector3(0.576, 1.25, 0.045)
+
+[sub_resource type="BoxShape3D" id="ShapeImmersion45"]
+size = Vector3(0.576, 1.25, 0.045)
+
+[sub_resource type="BoxShape3D" id="ImmersionMove46"]
+size = Vector3(0.576, 1.25, 0.055)
+
+[sub_resource type="BoxMesh" id="Immersion47"]
+material = ExtResource("8_iron")
+size = Vector3(0.576, 1.25, 0.055)
+
+[sub_resource type="BoxMesh" id="Immersion48"]
+material = SubResource("dark")
+size = Vector3(0.07, 0.15, 0.04)
+
+[sub_resource type="BoxMesh" id="Immersion49"]
+material = SubResource("InfraMat_porcelain")
+size = Vector3(0.52, 0.09, 0.12)
+
+[sub_resource type="BoxMesh" id="Immersion50"]
+material = SubResource("InfraMat_porcelain")
+size = Vector3(0.52, 0.09, 0.12)
+
+[sub_resource type="BoxMesh" id="Immersion51"]
+material = SubResource("InfraMat_porcelain")
+size = Vector3(0.1, 0.09, 0.43)
+
+[sub_resource type="BoxMesh" id="Immersion52"]
+material = SubResource("InfraMat_porcelain")
+size = Vector3(0.1, 0.09, 0.43)
+
+[sub_resource type="BoxMesh" id="Immersion53"]
+material = SubResource("InfraMat_water")
+size = Vector3(0.31, 0.008, 0.37)
+
+[sub_resource type="BoxMesh" id="Immersion54"]
+material = ExtResource("8_iron")
+size = Vector3(0.2, 0.12, 0.09)
+
+[sub_resource type="BoxShape3D" id="ShapeImmersion54"]
+size = Vector3(0.2, 0.12, 0.09)
+
 [node name="AshfallSafehouse" type="Node3D"]
 script = ExtResource("1")
 
@@ -7957,11 +8228,6 @@ mesh = SubResource("Infra82")
 [node name="Collision" type="CollisionShape3D" parent="Infrastructure/Washroom/ToiletPedestal"]
 shape = SubResource("ShapeInfra82")
 
-[node name="ToiletSeat" type="MeshInstance3D" parent="Infrastructure/Washroom"]
-position = Vector3(4, 0.56, 7.78)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Infra83")
-
 [node name="Cistern" type="StaticBody3D" parent="Infrastructure/Washroom"]
 position = Vector3(4, 0.82, 7.35)
 rotation = Vector3(0, 0, 0)
@@ -8173,3 +8439,547 @@ mesh = SubResource("UtilityIndicatorMesh")
 [node name="PumpIndicator" type="MeshInstance3D" parent="Infrastructure/Utility"]
 position = Vector3(-8.30, 1.43, 12.48)
 mesh = SubResource("UtilityIndicatorMesh")
+
+[node name="Immersion" type="Node3D" parent="Infrastructure"]
+
+
+[node name="EmergencyLights" type="Node3D" parent="Infrastructure/Immersion"]
+
+
+[node name="BackupHousing0" type="MeshInstance3D" parent="Infrastructure/Immersion"]
+position = Vector3(-1.51, 0.48, -5.3)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Immersion1")
+
+[node name="BackupLens0" type="MeshInstance3D" parent="Infrastructure/Immersion"]
+position = Vector3(-1.4496, 0.48, -5.3)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Immersion2")
+
+[node name="Backup0" type="OmniLight3D" parent="Infrastructure/Immersion/EmergencyLights"]
+position = Vector3(-1.3288, 0.52, -5.3)
+light_color = Color(1, 0.69, 0.37, 1)
+light_energy = 0.18
+omni_range = 3.1
+shadow_enabled = false
+
+[node name="BackupHousing1" type="MeshInstance3D" parent="Infrastructure/Immersion"]
+position = Vector3(1.51, 0.48, -0.6)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Immersion3")
+
+[node name="BackupLens1" type="MeshInstance3D" parent="Infrastructure/Immersion"]
+position = Vector3(1.4496, 0.48, -0.6)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Immersion4")
+
+[node name="Backup1" type="OmniLight3D" parent="Infrastructure/Immersion/EmergencyLights"]
+position = Vector3(1.3288, 0.52, -0.6)
+light_color = Color(1, 0.69, 0.37, 1)
+light_energy = 0.18
+omni_range = 3.1
+shadow_enabled = false
+
+[node name="BackupHousing2" type="MeshInstance3D" parent="Infrastructure/Immersion"]
+position = Vector3(-1.51, 0.48, 4.1)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Immersion5")
+
+[node name="BackupLens2" type="MeshInstance3D" parent="Infrastructure/Immersion"]
+position = Vector3(-1.4496, 0.48, 4.1)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Immersion6")
+
+[node name="Backup2" type="OmniLight3D" parent="Infrastructure/Immersion/EmergencyLights"]
+position = Vector3(-1.3288, 0.52, 4.1)
+light_color = Color(1, 0.69, 0.37, 1)
+light_energy = 0.18
+omni_range = 3.1
+shadow_enabled = false
+
+[node name="BackupHousing3" type="MeshInstance3D" parent="Infrastructure/Immersion"]
+position = Vector3(1.51, 0.48, 10.8)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Immersion7")
+
+[node name="BackupLens3" type="MeshInstance3D" parent="Infrastructure/Immersion"]
+position = Vector3(1.4496, 0.48, 10.8)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Immersion8")
+
+[node name="Backup3" type="OmniLight3D" parent="Infrastructure/Immersion/EmergencyLights"]
+position = Vector3(1.3288, 0.52, 10.8)
+light_color = Color(1, 0.69, 0.37, 1)
+light_energy = 0.18
+omni_range = 3.1
+shadow_enabled = false
+
+[node name="EmergencyNotice" type="Label3D" parent="Infrastructure/Immersion"]
+position = Vector3(0, 2.38, 12.57)
+rotation = Vector3(0, 3.1416, 0)
+text = "BACKUP CIRCUIT / STANDBY"
+font_size = 38
+pixel_size = 0.002
+outline_size = 2
+modulate = Color(0.84, 0.83, 0.73, 1)
+
+[node name="MainDirectory" type="Label3D" parent="Infrastructure/Immersion"]
+position = Vector3(0, 2.1, 6.73)
+rotation = Vector3(0, 3.1416, 0)
+text = "01 STORAGE | 02 WORKSHOP | 03 EXCHANGE | 04 MEDICAL"
+font_size = 38
+pixel_size = 0.0017
+outline_size = 2
+modulate = Color(0.84, 0.83, 0.73, 1)
+
+[node name="UtilityDirection" type="Label3D" parent="Infrastructure/Immersion"]
+position = Vector3(-1.48, 2.1, 9)
+rotation = Vector3(0, 1.5708, 0)
+text = "07 UTILITIES"
+font_size = 38
+pixel_size = 0.0017
+outline_size = 2
+modulate = Color(0.84, 0.83, 0.73, 1)
+
+[node name="KitchenDirection" type="Label3D" parent="Infrastructure/Immersion"]
+position = Vector3(1.48, 2.1, 10.45)
+rotation = Vector3(0, -1.5708, 0)
+text = "08 WASHROOM / 09 KITCHEN"
+font_size = 38
+pixel_size = 0.0017
+outline_size = 2
+modulate = Color(0.84, 0.83, 0.73, 1)
+
+[node name="ArrivalChecklist" type="StaticBody3D" parent="Infrastructure/Vestibule"]
+position = Vector3(-0.85, 1.5, 12.55)
+rotation = Vector3(0, 3.1416, 0)
+collision_layer = 1
+collision_mask = 0
+metadata/safehouse_station = "note_arrival"
+
+[node name="Mesh" type="MeshInstance3D" parent="Infrastructure/Vestibule/ArrivalChecklist"]
+mesh = SubResource("Immersion9")
+
+[node name="Collision" type="CollisionShape3D" parent="Infrastructure/Vestibule/ArrivalChecklist"]
+shape = SubResource("ShapeImmersion9")
+
+[node name="ArrivalChecklistTitle" type="Label3D" parent="Infrastructure/Vestibule"]
+position = Vector3(-0.85, 1.5, 12.524)
+rotation = Vector3(0, 3.1416, 0)
+text = "ARRIVAL CHECKLIST"
+font_size = 38
+pixel_size = 0.0013
+outline_size = 2
+modulate = Color(0.84, 0.83, 0.73, 1)
+
+[node name="BunkNote" type="StaticBody3D" parent="Rooms/Quarters/Detail"]
+position = Vector3(-3.7, 1.35, 2.45)
+rotation = Vector3(0, 0, 0)
+collision_layer = 1
+collision_mask = 0
+metadata/safehouse_station = "note_quarters"
+
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/Quarters/Detail/BunkNote"]
+mesh = SubResource("Immersion10")
+
+[node name="Collision" type="CollisionShape3D" parent="Rooms/Quarters/Detail/BunkNote"]
+shape = SubResource("ShapeImmersion10")
+
+[node name="BunkNoteTitle" type="Label3D" parent="Rooms/Quarters/Detail"]
+position = Vector3(-3.7, 1.35, 2.476)
+rotation = Vector3(0, 0, 0)
+text = "NIGHT WATCH"
+font_size = 38
+pixel_size = 0.0013
+outline_size = 2
+modulate = Color(0.84, 0.83, 0.73, 1)
+
+[node name="DispatchNote" type="StaticBody3D" parent="Rooms/Operations/Detail"]
+position = Vector3(5, 1.55, 2.49)
+rotation = Vector3(0, 0, 0)
+collision_layer = 1
+collision_mask = 0
+metadata/safehouse_station = "note_operations"
+
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/Operations/Detail/DispatchNote"]
+mesh = SubResource("Immersion11")
+
+[node name="Collision" type="CollisionShape3D" parent="Rooms/Operations/Detail/DispatchNote"]
+shape = SubResource("ShapeImmersion11")
+
+[node name="DispatchNoteTitle" type="Label3D" parent="Rooms/Operations/Detail"]
+position = Vector3(5, 1.55, 2.516)
+rotation = Vector3(0, 0, 0)
+text = "DISPATCH LOG"
+font_size = 38
+pixel_size = 0.0013
+outline_size = 2
+modulate = Color(0.84, 0.83, 0.73, 1)
+
+[node name="UtilityNote" type="StaticBody3D" parent="Infrastructure/Utility"]
+position = Vector3(-8.78, 1.65, 10.05)
+rotation = Vector3(0, 1.5708, 0)
+collision_layer = 1
+collision_mask = 0
+metadata/safehouse_station = "note_utility"
+
+[node name="Mesh" type="MeshInstance3D" parent="Infrastructure/Utility/UtilityNote"]
+mesh = SubResource("Immersion12")
+
+[node name="Collision" type="CollisionShape3D" parent="Infrastructure/Utility/UtilityNote"]
+shape = SubResource("ShapeImmersion12")
+
+[node name="UtilityNoteTitle" type="Label3D" parent="Infrastructure/Utility"]
+position = Vector3(-8.754, 1.65, 10.05)
+rotation = Vector3(0, 1.5708, 0)
+text = "MAINTENANCE LOG"
+font_size = 38
+pixel_size = 0.0013
+outline_size = 2
+modulate = Color(0.84, 0.83, 0.73, 1)
+
+[node name="TileGrout0" type="MeshInstance3D" parent="Infrastructure/Washroom"]
+position = Vector3(5.4, 0.026, 7.25)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Immersion13")
+
+[node name="TileGrout1" type="MeshInstance3D" parent="Infrastructure/Washroom"]
+position = Vector3(5.4, 0.026, 7.75)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Immersion14")
+
+[node name="TileGrout2" type="MeshInstance3D" parent="Infrastructure/Washroom"]
+position = Vector3(5.4, 0.026, 8.25)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Immersion15")
+
+[node name="TileGrout3" type="MeshInstance3D" parent="Infrastructure/Washroom"]
+position = Vector3(5.4, 0.026, 8.75)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Immersion16")
+
+[node name="TileGrout4" type="MeshInstance3D" parent="Infrastructure/Washroom"]
+position = Vector3(5.4, 0.026, 9.25)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Immersion17")
+
+[node name="TileGrout5" type="MeshInstance3D" parent="Infrastructure/Washroom"]
+position = Vector3(5.4, 0.026, 9.75)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Immersion18")
+
+[node name="FoldedClothing0" type="MeshInstance3D" parent="Rooms/Quarters/Detail"]
+position = Vector3(-3.93, 0.755, 3.9167)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Immersion19")
+
+[node name="ClothFold0" type="MeshInstance3D" parent="Rooms/Quarters/Detail"]
+position = Vector3(-3.93, 0.808, 3.9167)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Immersion20")
+
+[node name="FoldedClothing1" type="MeshInstance3D" parent="Rooms/Quarters/Detail"]
+position = Vector3(-5.53, 0.755, 3.9867)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Immersion21")
+
+[node name="ClothFold1" type="MeshInstance3D" parent="Rooms/Quarters/Detail"]
+position = Vector3(-5.53, 0.808, 3.9867)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Immersion22")
+
+[node name="PhotoFrame" type="MeshInstance3D" parent="Rooms/Quarters/Detail"]
+position = Vector3(-7.05, 1.18, 6.42)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Immersion23")
+
+[node name="PhotoPaper" type="MeshInstance3D" parent="Rooms/Quarters/Detail"]
+position = Vector3(-7.05, 1.18, 6.39)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Immersion24")
+
+[node name="PersonalMug" type="MeshInstance3D" parent="Rooms/Quarters/Detail"]
+position = Vector3(-7.55, 1.06, 6.12)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Immersion25")
+
+[node name="Boot0" type="MeshInstance3D" parent="Rooms/Quarters/Detail"]
+position = Vector3(-3.4, 0.1, 2.55)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Immersion26")
+
+[node name="Boot1" type="MeshInstance3D" parent="Rooms/Quarters/Detail"]
+position = Vector3(-3.16, 0.1, 2.55)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Immersion27")
+
+[node name="Boot2" type="MeshInstance3D" parent="Rooms/Quarters/Detail"]
+position = Vector3(-2.92, 0.1, 2.55)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Immersion28")
+
+[node name="KitchenCupboard" type="Node3D" parent="Infrastructure/Kitchen"]
+script = ExtResource("7_furniture")
+position = Vector3(4.1, 0, 12.48)
+rotation = Vector3(0, 3.1416, 0)
+furniture_name = "kitchen cupboard"
+travel = 0.6345
+half_width = 0.675
+motion_axis = Vector3(1, 0, 0)
+upper_y = 1.02
+
+[node name="Back" type="StaticBody3D" parent="Infrastructure/Kitchen/KitchenCupboard"]
+position = Vector3(0, 0.51, -0.25)
+rotation = Vector3(0, 0, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Infrastructure/Kitchen/KitchenCupboard/Back"]
+mesh = SubResource("Immersion29")
+
+[node name="Collision" type="CollisionShape3D" parent="Infrastructure/Kitchen/KitchenCupboard/Back"]
+shape = SubResource("ShapeImmersion29")
+
+[node name="Side0" type="StaticBody3D" parent="Infrastructure/Kitchen/KitchenCupboard"]
+position = Vector3(-0.64, 0.51, 0)
+rotation = Vector3(0, 0, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Infrastructure/Kitchen/KitchenCupboard/Side0"]
+mesh = SubResource("Immersion30")
+
+[node name="Collision" type="CollisionShape3D" parent="Infrastructure/Kitchen/KitchenCupboard/Side0"]
+shape = SubResource("ShapeImmersion30")
+
+[node name="Side2" type="StaticBody3D" parent="Infrastructure/Kitchen/KitchenCupboard"]
+position = Vector3(0.64, 0.51, 0)
+rotation = Vector3(0, 0, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Infrastructure/Kitchen/KitchenCupboard/Side2"]
+mesh = SubResource("Immersion31")
+
+[node name="Collision" type="CollisionShape3D" parent="Infrastructure/Kitchen/KitchenCupboard/Side2"]
+shape = SubResource("ShapeImmersion31")
+
+[node name="Shelf0" type="StaticBody3D" parent="Infrastructure/Kitchen/KitchenCupboard"]
+position = Vector3(0, 0.07, 0)
+rotation = Vector3(0, 0, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Infrastructure/Kitchen/KitchenCupboard/Shelf0"]
+mesh = SubResource("Immersion32")
+
+[node name="Collision" type="CollisionShape3D" parent="Infrastructure/Kitchen/KitchenCupboard/Shelf0"]
+shape = SubResource("ShapeImmersion32")
+
+[node name="Shelf1" type="StaticBody3D" parent="Infrastructure/Kitchen/KitchenCupboard"]
+position = Vector3(0, 0.51, 0)
+rotation = Vector3(0, 0, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Infrastructure/Kitchen/KitchenCupboard/Shelf1"]
+mesh = SubResource("Immersion33")
+
+[node name="Collision" type="CollisionShape3D" parent="Infrastructure/Kitchen/KitchenCupboard/Shelf1"]
+shape = SubResource("ShapeImmersion33")
+
+[node name="Shelf2" type="StaticBody3D" parent="Infrastructure/Kitchen/KitchenCupboard"]
+position = Vector3(0, 0.98, 0)
+rotation = Vector3(0, 0, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Infrastructure/Kitchen/KitchenCupboard/Shelf2"]
+mesh = SubResource("Immersion34")
+
+[node name="Collision" type="CollisionShape3D" parent="Infrastructure/Kitchen/KitchenCupboard/Shelf2"]
+shape = SubResource("ShapeImmersion34")
+
+[node name="FixedFront" type="StaticBody3D" parent="Infrastructure/Kitchen/KitchenCupboard"]
+position = Vector3(0.324, 0.51, 0.24)
+rotation = Vector3(0, 0, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Infrastructure/Kitchen/KitchenCupboard/FixedFront"]
+mesh = SubResource("Immersion35")
+
+[node name="Collision" type="CollisionShape3D" parent="Infrastructure/Kitchen/KitchenCupboard/FixedFront"]
+shape = SubResource("ShapeImmersion35")
+
+[node name="Moving" type="AnimatableBody3D" parent="Infrastructure/Kitchen/KitchenCupboard"]
+position = Vector3(-0.324, 0.51, 0.3)
+collision_layer = 1
+collision_mask = 0
+sync_to_physics = false
+metadata/safehouse_control = "furniture"
+
+[node name="Collision" type="CollisionShape3D" parent="Infrastructure/Kitchen/KitchenCupboard/Moving"]
+shape = SubResource("ImmersionMove36")
+
+[node name="Panel" type="MeshInstance3D" parent="Infrastructure/Kitchen/KitchenCupboard/Moving"]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Immersion37")
+
+[node name="Handle" type="MeshInstance3D" parent="Infrastructure/Kitchen/KitchenCupboard/Moving"]
+position = Vector3(0.1755, 0, 0.05)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Immersion38")
+
+[node name="UtilityCupboard" type="Node3D" parent="Infrastructure/Utility"]
+script = ExtResource("7_furniture")
+position = Vector3(-5.6, 0, 12.52)
+rotation = Vector3(0, 3.1416, 0)
+furniture_name = "utility cupboard"
+travel = 0.564
+half_width = 0.6
+motion_axis = Vector3(1, 0, 0)
+upper_y = 1.35
+
+[node name="Back" type="StaticBody3D" parent="Infrastructure/Utility/UtilityCupboard"]
+position = Vector3(0, 0.675, -0.25)
+rotation = Vector3(0, 0, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Infrastructure/Utility/UtilityCupboard/Back"]
+mesh = SubResource("Immersion39")
+
+[node name="Collision" type="CollisionShape3D" parent="Infrastructure/Utility/UtilityCupboard/Back"]
+shape = SubResource("ShapeImmersion39")
+
+[node name="Side0" type="StaticBody3D" parent="Infrastructure/Utility/UtilityCupboard"]
+position = Vector3(-0.565, 0.675, 0)
+rotation = Vector3(0, 0, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Infrastructure/Utility/UtilityCupboard/Side0"]
+mesh = SubResource("Immersion40")
+
+[node name="Collision" type="CollisionShape3D" parent="Infrastructure/Utility/UtilityCupboard/Side0"]
+shape = SubResource("ShapeImmersion40")
+
+[node name="Side2" type="StaticBody3D" parent="Infrastructure/Utility/UtilityCupboard"]
+position = Vector3(0.565, 0.675, 0)
+rotation = Vector3(0, 0, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Infrastructure/Utility/UtilityCupboard/Side2"]
+mesh = SubResource("Immersion41")
+
+[node name="Collision" type="CollisionShape3D" parent="Infrastructure/Utility/UtilityCupboard/Side2"]
+shape = SubResource("ShapeImmersion41")
+
+[node name="Shelf0" type="StaticBody3D" parent="Infrastructure/Utility/UtilityCupboard"]
+position = Vector3(0, 0.07, 0)
+rotation = Vector3(0, 0, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Infrastructure/Utility/UtilityCupboard/Shelf0"]
+mesh = SubResource("Immersion42")
+
+[node name="Collision" type="CollisionShape3D" parent="Infrastructure/Utility/UtilityCupboard/Shelf0"]
+shape = SubResource("ShapeImmersion42")
+
+[node name="Shelf1" type="StaticBody3D" parent="Infrastructure/Utility/UtilityCupboard"]
+position = Vector3(0, 0.675, 0)
+rotation = Vector3(0, 0, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Infrastructure/Utility/UtilityCupboard/Shelf1"]
+mesh = SubResource("Immersion43")
+
+[node name="Collision" type="CollisionShape3D" parent="Infrastructure/Utility/UtilityCupboard/Shelf1"]
+shape = SubResource("ShapeImmersion43")
+
+[node name="Shelf2" type="StaticBody3D" parent="Infrastructure/Utility/UtilityCupboard"]
+position = Vector3(0, 1.31, 0)
+rotation = Vector3(0, 0, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Infrastructure/Utility/UtilityCupboard/Shelf2"]
+mesh = SubResource("Immersion44")
+
+[node name="Collision" type="CollisionShape3D" parent="Infrastructure/Utility/UtilityCupboard/Shelf2"]
+shape = SubResource("ShapeImmersion44")
+
+[node name="FixedFront" type="StaticBody3D" parent="Infrastructure/Utility/UtilityCupboard"]
+position = Vector3(0.288, 0.675, 0.24)
+rotation = Vector3(0, 0, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Infrastructure/Utility/UtilityCupboard/FixedFront"]
+mesh = SubResource("Immersion45")
+
+[node name="Collision" type="CollisionShape3D" parent="Infrastructure/Utility/UtilityCupboard/FixedFront"]
+shape = SubResource("ShapeImmersion45")
+
+[node name="Moving" type="AnimatableBody3D" parent="Infrastructure/Utility/UtilityCupboard"]
+position = Vector3(-0.288, 0.675, 0.3)
+collision_layer = 1
+collision_mask = 0
+sync_to_physics = false
+metadata/safehouse_control = "furniture"
+
+[node name="Collision" type="CollisionShape3D" parent="Infrastructure/Utility/UtilityCupboard/Moving"]
+shape = SubResource("ImmersionMove46")
+
+[node name="Panel" type="MeshInstance3D" parent="Infrastructure/Utility/UtilityCupboard/Moving"]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Immersion47")
+
+[node name="Handle" type="MeshInstance3D" parent="Infrastructure/Utility/UtilityCupboard/Moving"]
+position = Vector3(0.156, 0, 0.05)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Immersion48")
+
+[node name="SeatFront" type="MeshInstance3D" parent="Infrastructure/Washroom"]
+position = Vector3(4, 0.56, 8.04)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Immersion49")
+
+[node name="SeatBack" type="MeshInstance3D" parent="Infrastructure/Washroom"]
+position = Vector3(4, 0.56, 7.51)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Immersion50")
+
+[node name="SeatLeft" type="MeshInstance3D" parent="Infrastructure/Washroom"]
+position = Vector3(3.79, 0.56, 7.78)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Immersion51")
+
+[node name="SeatRight" type="MeshInstance3D" parent="Infrastructure/Washroom"]
+position = Vector3(4.21, 0.56, 7.78)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Immersion52")
+
+[node name="FlushWater" type="MeshInstance3D" parent="Infrastructure/Washroom"]
+position = Vector3(4, 0.558, 7.78)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("Immersion53")
+
+[node name="FlushHandle" type="StaticBody3D" parent="Infrastructure/Washroom"]
+position = Vector3(4, 0.98, 7.48)
+rotation = Vector3(0, 0, 0)
+collision_layer = 1
+collision_mask = 0
+metadata/safehouse_utility = "flush"
+
+[node name="Mesh" type="MeshInstance3D" parent="Infrastructure/Washroom/FlushHandle"]
+mesh = SubResource("Immersion54")
+
+[node name="Collision" type="CollisionShape3D" parent="Infrastructure/Washroom/FlushHandle"]
+shape = SubResource("ShapeImmersion54")

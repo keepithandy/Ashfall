@@ -9,6 +9,15 @@ var indoor: AudioStreamPlayer
 var wash_water: AudioStreamPlayer3D
 var kitchen_water: AudioStreamPlayer3D
 var played := 0
+var foot: AudioStreamPlayer3D
+var foot_clips: Dictionary = {}
+var step_index := 0
+var footsteps := 0
+var last_position := Vector3.ZERO
+var has_position := false
+var walked := 0.0
+var flush_clip: AudioStreamWAV
+var flush_voice: AudioStreamPlayer3D
 
 func _ready() -> void:
     cues = CUES.new()
@@ -22,6 +31,26 @@ func _ready() -> void:
     vent.stream = _hum()
     add_child(vent)
     vent.play()
+    foot = AudioStreamPlayer3D.new()
+    foot.name = "IndoorFootsteps"
+    foot.max_distance = 9.0
+    foot.unit_size = 1.4
+    add_child(foot)
+    for surface in ["concrete","tile","rubber"]:
+        var variants: Array[AudioStream] = []
+        for variant in range(4):
+            variants.append(_step_clip(surface,variant))
+        foot_clips[surface] = variants
+    flush_voice = AudioStreamPlayer3D.new()
+    flush_voice.name = "ToiletFlush"
+    flush_voice.position = Vector3(4.0,0.65,7.7)
+    flush_voice.max_distance = 7.0
+    flush_voice.unit_size = 1.4
+    flush_voice.volume_db = -20.0
+    flush_clip = _water_loop()
+    flush_clip.loop_mode = AudioStreamWAV.LOOP_DISABLED
+    flush_voice.stream = flush_clip
+    add_child(flush_voice)
     var water_stream := _water_loop()
     wash_water = _water_emitter("WashroomWater",Vector3(8.22,1.05,8.6),water_stream)
     kitchen_water = _water_emitter("KitchenWater",Vector3(8.22,1.05,11.1),water_stream)
@@ -93,6 +122,10 @@ func set_water(wash_running: bool,kitchen_running: bool) -> void:
     _set_loop(wash_water,wash_running)
     _set_loop(kitchen_water,kitchen_running)
 
+func stop_flush() -> void:
+    if is_instance_valid(flush_voice):
+        flush_voice.stop()
+
 func _set_loop(emitter: AudioStreamPlayer3D,running: bool) -> void:
     if not is_instance_valid(emitter):
         return
@@ -109,7 +142,66 @@ func set_ventilation(running: bool) -> void:
     elif not running and vent.playing:
         vent.stop()
 
+static func surface_at(at: Vector3) -> String:
+    if at.x>1.9 and at.z>7.1 and at.z<9.9:
+        return "tile"
+    if (absf(at.x)<1.25 and absf(at.z)<5.9) or (absf(at.x)<1.3 and absf(at.z-11.4)<1.1):
+        return "rubber"
+    return "concrete"
+
+func _step_clip(surface: String,variant: int) -> AudioStreamWAV:
+    var clip := AudioStreamWAV.new()
+    clip.format = AudioStreamWAV.FORMAT_16_BITS
+    clip.mix_rate = RATE
+    var duration := 0.14
+    var count := ceili(duration*RATE)
+    var data := PackedByteArray()
+    data.resize(count*2)
+    var rng := RandomNumberGenerator.new()
+    rng.seed = 9131+variant*317+surface.hash()
+    var low := 0.0
+    var hardness := 0.32 if surface=="tile" else (0.10 if surface=="rubber" else 0.21)
+    for j in range(count):
+        var time := float(j)/float(RATE)
+        var raw := rng.randf_range(-1.0,1.0)
+        low = lerpf(low,raw,0.16)
+        var value := (0.38*low+hardness*raw+0.10*sin(TAU*(78.0+variant*6.0)*time))*exp(-time*30.0)
+        var fade := minf(1.0,minf(time,duration-time)*160.0)
+        data.encode_s16(j*2,roundi(clampf(value*fade,-1.0,1.0)*32767.0))
+    clip.data = data
+    return clip
+
+func update_walk(at: Vector3,grounded: bool,enabled: bool,delta: float) -> void:
+    if not has_position:
+        has_position = true
+        last_position = at
+        return
+    var distance := Vector2(at.x-last_position.x,at.z-last_position.z).length()
+    last_position = at
+    # Teleports, modal movement and airborne frames never generate footsteps.
+    if not enabled or not grounded or distance>1.0 or delta<=0.0:
+        walked = 0.0
+        return
+    if distance<0.001:
+        return
+    walked += distance
+    var stride := 0.67 if distance/maxf(delta,0.001)>4.0 else 0.49
+    if walked<stride:
+        return
+    walked = fmod(walked,stride)
+    var variants: Array = foot_clips[surface_at(at)]
+    foot.stream = variants[step_index%variants.size()]
+    step_index += 1
+    foot.global_position = at+Vector3(0,0.08,0)
+    foot.volume_db = -21.0
+    foot.play()
+    footsteps += 1
+
 func play_interaction(kind: String,at: Vector3) -> void:
+    if kind=="flush" and is_instance_valid(flush_voice):
+        flush_voice.play()
+        played += 1
+        return
     if is_instance_valid(cues):
         cues.call("play_at",kind,at,-17.0)
         played += 1
@@ -122,6 +214,10 @@ func silence() -> void:
     if is_instance_valid(indoor):
         indoor.stop()
     set_water(false,false)
+    if is_instance_valid(foot):
+        foot.stop()
+    if is_instance_valid(flush_voice):
+        flush_voice.stop()
 
 func _exit_tree() -> void:
     silence()

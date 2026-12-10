@@ -9,6 +9,8 @@ var pump_requested := true
 var wash_tap := false
 var kitchen_tap := false
 var flow_phase := 0.0
+var flush_remaining := 0.0
+const FLUSH_TIME := 2.4
 var active_indicator: StandardMaterial3D
 var inactive_indicator: StandardMaterial3D
 
@@ -35,6 +37,7 @@ func action_label(kind: String) -> String:
         "pump": return "Switch "+("off" if pump_requested else "on")+" water pump"
         "wash_tap": return ("Close" if wash_tap else "Open")+" washroom tap"
         "kitchen_tap": return ("Close" if kitchen_tap else "Open")+" kitchen tap"
+        "flush": return "Flush toilet"
     return ""
 
 func toggle(kind: String) -> String:
@@ -50,11 +53,18 @@ func toggle(kind: String) -> String:
             if not pump_running():
                 return "Water unavailable — restore power and pump."
             kitchen_tap = not kitchen_tap
+        "flush":
+            if not pump_running():
+                return "Water unavailable — restore power and pump."
+            if flush_remaining>0.0:
+                return "Flush already running."
+            flush_remaining = FLUSH_TIME
         _: return "Unknown utility control."
     # Do not automatically resume running water when supply is restored.
     if not pump_running():
         wash_tap = false
         kitchen_tap = false
+        flush_remaining = 0.0
     _apply()
     return "%s / %s" % [kind.replace("_"," ").capitalize(),status_for(kind)]
 
@@ -65,6 +75,7 @@ func status_for(kind: String) -> String:
         "pump": return "RUNNING" if pump_running() else ("STANDBY" if pump_requested else "OFF")
         "wash_tap": return "FLOWING" if wash_tap and pump_running() else "CLOSED"
         "kitchen_tap": return "FLOWING" if kitchen_tap and pump_running() else "CLOSED"
+        "flush": return "RUNNING" if flush_remaining>0.0 else "READY"
     return "UNKNOWN"
 
 func _apply() -> void:
@@ -75,6 +86,10 @@ func _apply() -> void:
         light.visible = power_on
     $Washroom/WaterFlow.visible = pump_running() and wash_tap
     $Kitchen/WaterFlow.visible = pump_running() and kitchen_tap
+    $Washroom/FlushWater.visible = flush_remaining>0.0
+    $Immersion/EmergencyNotice.text = "BACKUP CIRCUIT / "+("STANDBY" if power_on else "ACTIVE")
+    for light in $Immersion/EmergencyLights.get_children():
+        light.light_energy = 0.18 if power_on else 0.58
     $Utility/PowerStatus.text = "ROOM POWER: "+status_for("power")
     $Utility/FanStatus.text = "VENTILATION: "+status_for("fan")
     $Utility/PumpStatus.text = "WATER PUMP: "+status_for("pump")
@@ -85,6 +100,10 @@ func _apply() -> void:
     water_changed.emit(pump_running() and wash_tap,pump_running() and kitchen_tap)
 
 func _physics_process(delta: float) -> void:
+    if flush_remaining>0.0:
+        flush_remaining = maxf(0.0,flush_remaining-delta)
+        $Washroom/FlushWater.visible = flush_remaining>0.0
+        $Washroom/FlushWater.scale = Vector3(0.88+0.12*sin(flush_remaining*9.0),1.0,0.88+0.12*sin(flush_remaining*9.0))
     if fan_running():
         $Utility/FanRotor.rotate_x(delta*5.0)
     if wash_tap or kitchen_tap:

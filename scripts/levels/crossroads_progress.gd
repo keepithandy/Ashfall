@@ -10,6 +10,7 @@ const MAX_RUNS := 1000000
 var data: Dictionary = {}
 var prefix := "user://crossroads_progress_v1"
 var ephemeral := false
+var read_only := false
 var active_slot := -1
 var usable := false
 var message := ""
@@ -127,7 +128,8 @@ func _read(path: String) -> Dictionary:
             counts[id] = int(counts[id])
     return normalized
 
-func open_profile(path: String="user://crossroads_progress_v1",memory_only: bool=false) -> bool:
+func open_profile(path: String="user://crossroads_progress_v1",memory_only: bool=false,inspect_only: bool=false) -> bool:
+    read_only = inspect_only
     prefix = path
     ephemeral = memory_only
     active_slot = -1
@@ -156,6 +158,9 @@ func open_profile(path: String="user://crossroads_progress_v1",memory_only: bool
         active_slot = 1
     if (first.is_empty() and FileAccess.file_exists(_path(0))) or (second.is_empty() and FileAccess.file_exists(_path(1))):
         message = "One recovery snapshot was unreadable; using the surviving valid snapshot."
+    if bool(data["active"]) and read_only:
+        message = "An expedition is active or interrupted. Storage preparation is disabled until the normal recovery flow resolves it."
+        return true
     if bool(data["active"]):
         # Never restore an unfinished run at a different position or restore
         # consumed loadout. Record the lost expedition before accepting another.
@@ -166,6 +171,9 @@ func open_profile(path: String="user://crossroads_progress_v1",memory_only: bool
     return true
 
 func _commit(next: Dictionary) -> bool:
+    if read_only:
+        message = "Read-only recovery profile. No transaction applied."
+        return false
     if not usable:
         return false
     next["revision"] = int(data["revision"])+1

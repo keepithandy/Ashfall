@@ -1,0 +1,23 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/materials/architecture/wood_table_001/albedo.jpg" id="1"]
+[ext_resource type="Texture2D" path="res://assets/materials/architecture/wood_table_001/normal.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/materials/architecture/wood_table_001/roughness.jpg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/materials/architecture/wood_table_001/ao.jpg" id="4"]
+
+[resource]
+albedo_color = Color(0.72, 0.67, 0.58, 1)
+albedo_texture = ExtResource("1")
+metallic = 0
+roughness = 0.85
+roughness_texture = ExtResource("3")
+normal_enabled = true
+normal_scale = 0.34
+normal_texture = ExtResource("2")
+ao_enabled = true
+ao_light_affect = 0.25
+ao_texture = ExtResource("4")
+uv1_scale = Vector3(1.2, 1.2, 1.2)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5

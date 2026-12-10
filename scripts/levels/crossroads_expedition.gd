@@ -69,6 +69,13 @@ var player: CharacterBody3D
 var camera: Camera3D
 var ui: CanvasLayer
 var status: Label
+var survival_hud: PanelContainer
+var survival_meters: Dictionary = {}
+var survival_values: Dictionary = {}
+var survival_supplies: Label
+var survival_alert: Label
+var legacy_stamina: ProgressBar
+var legacy_controls: Label
 var prompt: Label
 var dot: Label
 var panel: PanelContainer
@@ -220,7 +227,10 @@ func _build_interface() -> void:
     notice_label.hide()
     status = _label("",16)
     status.position = Vector2(24,56)
+    status.size.x = 460
+    status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     screen.add_child(status)
+    _build_survival_hud(screen)
     dot = _label("+",21,Color(0.87,0.89,0.81,0.8))
     screen.add_child(dot)
     dot.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -391,9 +401,114 @@ func _build_interface() -> void:
     close.pressed.connect(_close)
     column.add_child(close)
     panel.hide()
-    var old_controls := get_node_or_null("../Interface/Controls") as Label
-    if old_controls!=null:
-        old_controls.text = "WASD  Move    SHIFT  Sprint    SPACE  Jump    C  Crouch    F  Light    E  Interact    TAB  Pack    G  Distraction    ESC  Menu"
+    legacy_controls = get_node_or_null("../Interface/Controls") as Label
+    legacy_stamina = get_node_or_null("../Interface/Stamina") as ProgressBar
+    if legacy_controls!=null:
+        legacy_controls.text = "WASD  Move    F  Light    E  Interact    TAB  Pack    G  Distraction    ESC  Menu"
+
+# Build once. Physics updates only live values and text; no new controls or
+# style resources are allocated each tick.
+func _build_survival_hud(screen: Control) -> void:
+    survival_hud = PanelContainer.new()
+    survival_hud.name = "SurvivalHUD"
+    survival_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    survival_hud.add_theme_stylebox_override("panel",_compact_style(Color(0.055,0.078,0.065,0.93),Color(0.35,0.43,0.33,0.9)))
+    screen.add_child(survival_hud)
+    survival_hud.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+    survival_hud.offset_left = 24
+    survival_hud.offset_right = 312
+    survival_hud.offset_top = -245
+    survival_hud.offset_bottom = -72
+    var column := VBoxContainer.new()
+    column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    column.add_theme_constant_override("separation",4)
+    survival_hud.add_child(column)
+    column.add_child(_label("FIELD CONDITION",13,Color(0.76,0.84,0.70)))
+    _add_survival_meter(column,"health","Health",Color(0.69,0.39,0.34),100.0)
+    _add_survival_meter(column,"water","Hydration",Color(0.40,0.61,0.74),100.0)
+    _add_survival_meter(column,"energy","Energy",Color(0.72,0.61,0.34),100.0)
+    _add_survival_meter(column,"stamina","Stamina",Color(0.53,0.68,0.43),100.0)
+    _add_survival_meter(column,"pack","Pack",Color(0.55,0.64,0.54),float(STATE.CAPACITY_G))
+    survival_supplies = _label("",12)
+    survival_supplies.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    column.add_child(survival_supplies)
+    survival_alert = _label("",12,Color(0.97,0.75,0.45))
+    survival_alert.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    column.add_child(survival_alert)
+    survival_hud.hide()
+
+func _add_survival_meter(parent: VBoxContainer,id: String,title_text: String,tint: Color,maximum: float) -> void:
+    var line := HBoxContainer.new()
+    line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    line.add_theme_constant_override("separation",6)
+    parent.add_child(line)
+    var name_label := _label(title_text,12)
+    name_label.custom_minimum_size.x = 67
+    line.add_child(name_label)
+    var meter := ProgressBar.new()
+    meter.name = id+"Meter"
+    meter.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    meter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    meter.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+    meter.custom_minimum_size.y = 6
+    meter.max_value = maximum
+    meter.show_percentage = false
+    var background := StyleBoxFlat.new()
+    background.bg_color = Color(0.14,0.18,0.15)
+    var fill := StyleBoxFlat.new()
+    fill.bg_color = tint
+    meter.add_theme_stylebox_override("background",background)
+    meter.add_theme_stylebox_override("fill",fill)
+    line.add_child(meter)
+    var value_label := _label("",12)
+    value_label.custom_minimum_size.x = 82
+    value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+    line.add_child(value_label)
+    survival_meters[id] = meter
+    survival_values[id] = value_label
+
+func _set_survival_meter(id: String,value: float,display: String,warning: bool=false) -> void:
+    var meter := survival_meters[id] as ProgressBar
+    var readout := survival_values[id] as Label
+    meter.value = value
+    readout.text = display
+    readout.modulate = Color(1.0,0.73,0.48) if warning else Color.WHITE
+
+func _refresh_survival_hud() -> void:
+    var active := ledger.phase==STATE.Phase.ACTIVE
+    var field_visible := open_view.is_empty()
+    survival_hud.visible = active and field_visible
+    if legacy_stamina!=null:
+        legacy_stamina.self_modulate.a = 1.0 if field_visible and not active else 0.0
+    if legacy_controls!=null:
+        legacy_controls.visible = field_visible
+    if not survival_hud.visible:
+        return
+    var stamina := float(player.get("stamina"))
+    var grams: int = ledger.weight_g()
+    var reserve := 0 if ledger.objective_carried() else int(STATE.ITEMS[STATE.OBJECTIVE]["grams"])
+    var free := STATE.CAPACITY_G-grams
+    _set_survival_meter("health",condition.health,"%d%%" % ceili(condition.health),condition.health<=25.0)
+    _set_survival_meter("water",condition.hydration,"%d%%" % ceili(condition.hydration),condition.hydration<=25.0)
+    _set_survival_meter("energy",condition.energy,"%d%%" % ceili(condition.energy),condition.energy<=25.0)
+    _set_survival_meter("stamina",stamina,"%d%%" % ceili(stamina),bool(player.get("exhausted")))
+    _set_survival_meter("pack",float(grams),"%.2f / 8 kg" % (grams/1000.0),free<reserve)
+    survival_supplies.text = "Food %d  /  Water %d  /  Dressings %d  /  Stones %d" % [int(ledger.pack.get("food_tin",0)),int(ledger.pack.get("water",0)),int(ledger.pack.get("bandage",0)),distractions]
+    var alerts: Array[String] = []
+    if condition.health<=25.0:
+        alerts.append("LOW HEALTH")
+    if condition.hydration<=25.0:
+        alerts.append("LOW WATER")
+    if condition.energy<=25.0:
+        alerts.append("LOW ENERGY")
+    if bool(player.get("exhausted")):
+        alerts.append("WINDED")
+    if free<reserve:
+        alerts.append("RECORDS NEED 0.90 KG FREE")
+    elif free<=800:
+        alerts.append("PACK NEARLY FULL")
+    survival_alert.text = " / ".join(alerts)
+    survival_alert.visible = not alerts.is_empty()
 
 func _kg(grams: int) -> String:
     return "%.2f kg" % (float(grams)/1000.0)
@@ -413,12 +528,13 @@ func _refresh_hud() -> void:
     if not ready_for_play or status==null:
         return
     status.text = _phase_message()
+    status.visible = open_view.is_empty()
+    _refresh_survival_hud()
     warning_label.text = "INJURED   /   BREAK CONTACT" if damage_flash>0.0 else ""
     warning_label.visible = open_view.is_empty()
     damage_overlay.color.a = 0.0 if options.reduced_flash else minf(0.18,damage_flash*0.18)
     if ledger.phase==STATE.Phase.ACTIVE:
         status.text += "\n"+_objective_guidance()
-        status.text += "\nHEALTH %d  /  WATER %d  /  ENERGY %d  /  STONES %d" % [ceili(condition.health),ceili(condition.hydration),ceili(condition.energy),distractions]
     elif not profile.usable:
         status.text += "\nRecovery save unavailable"
     notice_label.visible = notice_seconds>0.0 and open_view.is_empty()

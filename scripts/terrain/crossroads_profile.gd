@@ -741,6 +741,7 @@ func _height_before_agriculture(x: float, z: float, include_residential_terraces
         road_grade -= minf(absf(offset),5.65)*0.018*transition
     base = lerpf(road_grade,base,road_blend)
     base += road_civil_delta(Vector2(x,z),road_x)
+    base += frontage_grade_delta(Vector2(x,z),base,road_grade,road_x)
     if z>75.0 and z<192.0 and x>-17.0 and x<108.0:
         # A shallow cut outside the west walk connects to the lower ground
         # south of the bend. The existing lined runoff follows this grade.
@@ -914,7 +915,7 @@ func road_civil_drain_weight(at: Vector2,road_x: float) -> float:
     for site in HOMES:
         if float(site["side"])*offset>0.0:
             reach *= _smooth(5.0,10.0,absf(at.y-door_approach(site).y))
-    return reach*_smooth(5.7,7.5,d)*(1.0-_smooth(8.4,11.0,d))*road_civil_weight(at.y)
+    return reach*_smooth(5.7,7.5,d)*(1.0-_smooth(8.4,11.0,d))*road_civil_weight(at.y)*(1.0-frontage_crossing_weight(at))
 
 func road_civil_delta(at: Vector2,road_x: float) -> float:
     var d := absf(at.x-road_x)
@@ -935,6 +936,91 @@ func road_civil_delta(at: Vector2,road_x: float) -> float:
     var cross_section := (crown+shoulder)*(1.0-_smooth(5.2,10.5,d))
     var drainage := -0.14*road_civil_drain_weight(at,road_x)
     return clampf((longitudinal+cross_section)*weight+drainage,-0.22,0.22)
+
+# Existing public frontage coordinates: Z, road side, paved half-width.
+# Commercial values match crossroads_destinations.gd opening+0.28 m.
+# Public footpaths match crossroads_everyday_world.gd. Farm entrances
+# remain on their existing tracks and are outside this spine-only pass.
+const CIVIC_GRAVEL_FRONTAGES := [Vector3(-83.0,1.0,0.915),Vector3(-20.0,1.0,1.94),Vector3(95.0,1.0,1.04)]
+const PUBLIC_PAVED_FRONTAGES := [Vector3(42.0,1.0,0.825),Vector3(-163.0,-1.0,0.725)]
+
+func residential_approach_path(index: int) -> Array[Vector2]:
+    var site: Dictionary = HOMES[index]
+    var start := approach_start(site)
+    var door := door_approach(site)
+    if index==BLUE_SILL:
+        return [start,door]
+    return [start,start.lerp(door,0.55)+Vector2(0.0,0.35*sin(float(index))),door]
+
+func residential_approach_reserved(at: Vector2,margin: float=0.0) -> bool:
+    if absf(at.x)>33.0+margin or absf(at.y)>170.0+margin:
+        return false
+    for i in range(HOMES.size()):
+        var site: Dictionary = HOMES[i]
+        if absf(at.y-float(site["z"]))>5.0+margin:
+            continue
+        if distance_to_line(at,residential_approach_path(i))<0.625+margin:
+            return true
+    return false
+
+func _frontage_strip_weight(at: Vector2,spec: Vector3,offset: float) -> float:
+    if offset*spec.y<=0.0:
+        return 0.0
+    return 1.0-_smooth(spec.z,spec.z+1.45,absf(at.y-spec.x))
+
+# One mask for walk/shoulder transitions, drainage exclusions and audio.
+# Only the immediate road frontage is modified; it does not mark entire lots.
+func frontage_crossing_weight(at: Vector2) -> float:
+    if absf(at.x)>24.0 or at.y< -185.0 or at.y>170.0:
+        return 0.0
+    var offset := at.x-main_road_x(at.y)
+    var d := absf(offset)
+    if d<2.7 or d>12.0:
+        return 0.0
+    var result := 0.0
+    for i in range(HOMES.size()):
+        var site: Dictionary = HOMES[i]
+        if offset*float(site["side"])<=0.0 or absf(at.y-float(site["z"]))>5.0:
+            continue
+        var distance := distance_to_line(at,residential_approach_path(i))
+        result = maxf(result,1.0-_smooth(0.625,2.075,distance))
+    for spec in CIVIC_GRAVEL_FRONTAGES:
+        result = maxf(result,_frontage_strip_weight(at,spec,offset))
+    for spec in PUBLIC_PAVED_FRONTAGES:
+        result = maxf(result,_frontage_strip_weight(at,spec,offset))
+    return result*(1.0-_smooth(9.0,12.0,d))
+
+func paved_frontage(at: Vector2) -> bool:
+    var offset := at.x-main_road_x(at.y)
+    if absf(offset)<2.7 or absf(offset)>9.0:
+        return false
+    for spec in PUBLIC_PAVED_FRONTAGES:
+        if offset*spec.y>0.0 and absf(at.y-spec.x)<spec.z:
+            return true
+    return false
+
+func gravel_frontage(at: Vector2) -> bool:
+    var offset := at.x-main_road_x(at.y)
+    if absf(offset)<2.7 or absf(offset)>9.0:
+        return false
+    for spec in CIVIC_GRAVEL_FRONTAGES:
+        if offset*spec.y>0.0 and absf(at.y-spec.x)<spec.z:
+            return true
+    return residential_approach_reserved(at)
+
+# Small physical cut/fill on the existing north/central shoulder only.
+# Preserve the established southern hill, station, building pads and junctions.
+func frontage_grade_delta(at: Vector2,original: float,road_grade: float,road_x: float) -> float:
+    var weight := road_civil_weight(at.y)
+    var d := absf(at.x-road_x)
+    if weight<=0.0 or d<=3.6 or d>=8.5:
+        return 0.0
+    var crossing := frontage_crossing_weight(at)
+    if crossing<=0.0:
+        return 0.0
+    var mask := weight*crossing*_smooth(3.6,4.6,d)*(1.0-_smooth(6.5,8.5,d))
+    var target := road_grade-0.05-maxf(0.0,d-2.9)*0.025
+    return clampf(target-original,-0.12,0.12)*mask
 
 # Local flares and cut/fill at the four existing gravel mouths.
 func junction_flare(at: Vector2) -> float:

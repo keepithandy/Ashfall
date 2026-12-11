@@ -49,6 +49,30 @@ func _check() -> void:
         var z: float = land.door_approach(site).y
         var road_x: float = land.main_road_x(z)
         ok = ok and land.road_civil_drain_weight(Vector2(road_x+float(site["side"])*8.0,z),road_x)==0.0
+    # MP-01.5.3: approach geometry, surface classification and grading masks.
+    for i in range(PROFILE.HOMES.size()):
+        var site: Dictionary = PROFILE.HOMES[i]
+        var path: Array[Vector2] = land.residential_approach_path(i)
+        ok = ok and path[0].is_equal_approx(land.approach_start(site))
+        ok = ok and path[-1].is_equal_approx(land.door_approach(site))
+        var z: float = path[0].y
+        var road_x: float = land.main_road_x(z)
+        var crossing := Vector2(road_x+float(site["side"])*4.65,z)
+        ok = ok and land.frontage_crossing_weight(crossing)>0.90
+        ok = ok and router.outdoor_surface(crossing)=="gravel"
+        ok = ok and absf(land.frontage_grade_delta(crossing,100.0,0.0,road_x))<=0.1201
+    for spec in PROFILE.CIVIC_GRAVEL_FRONTAGES:
+        var road_x: float = land.main_road_x(spec.x)
+        var at := Vector2(road_x+spec.y*4.65,spec.x)
+        ok = ok and land.frontage_crossing_weight(at)>0.99
+        ok = ok and router.outdoor_surface(at)=="gravel"
+    for spec in PROFILE.PUBLIC_PAVED_FRONTAGES:
+        var road_x: float = land.main_road_x(spec.x)
+        var at := Vector2(road_x+spec.y*4.65,spec.x)
+        ok = ok and land.frontage_crossing_weight(at)>0.99
+        ok = ok and router.outdoor_surface(at)=="concrete"
+    ok = ok and land.frontage_crossing_weight(PROFILE.POLICE_STATION_CENTER)==0.0
+    ok = ok and land.frontage_grade_delta(PROFILE.POLICE_STATION_CENTER,100.0,0.0,land.main_road_x(PROFILE.POLICE_STATION_CENTER.y))==0.0
     router.free()
     print("CROSSROADS_SURFACE_ROUTING: ","PASS" if ok else "FAIL")
     quit(0 if ok else 1)

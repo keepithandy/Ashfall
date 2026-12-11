@@ -255,6 +255,16 @@ func _drainage(parent: Node3D) -> void:
             for k in range(5):
                 var a := z+float(k)
                 var b := a+1.0
+                # Share the same frontage exclusion as the lowered walk.
+                # Sample both ends and the midpoint before adding a strip.
+                var blocked := false
+                for station in [a,a+0.5,b]:
+                    var at := Vector2(land.main_road_x(float(station))+float(side)*5.72,float(station))
+                    if land.frontage_crossing_weight(at)>0.1 or land.junction_crossing_weight(at)>0.1:
+                        blocked = true
+                        break
+                if blocked:
+                    continue
                 # An open shallow U-section, with low concrete lips; no
                 # step or invisible collider in the pedestrian corridor.
                 var points: Array[Vector3] = []

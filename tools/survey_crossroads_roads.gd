@@ -26,7 +26,7 @@ func _run() -> void:
     _survey("farm_turnout",PROFILE.FARM_TURNOUT,PROFILE.FARM_TURNOUT_HALF_WIDTH,12.0,file,summary)
     file.close()
     summary.close()
-    if not _cross_sections(directory):
+    if not _cross_sections(directory) or not _frontage_sections(directory):
         quit(1)
         return
     print("MP01_5_ROAD_SURVEY: ",ProjectSettings.globalize_path(directory))
@@ -100,5 +100,35 @@ func _cross_sections(directory: String) -> bool:
             var at := Vector2(x+float(offset),z)
             var h: float = land.surface_height_at(at.x,at.y)
             file.store_line("%.3f,%.3f,%.3f,%.4f,%.4f,%.4f,%.4f,%.4f" % [z,at.x,float(offset),h,center,h-center,land.road_civil_delta(at,x),land.road_civil_drain_weight(at,x)])
+    file.close()
+    return true
+
+# Record actual terrain samples along every existing residential approach.
+# This is a survey, not a traversal or building-floor acceptance test.
+func _frontage_sections(directory: String) -> bool:
+    var file := FileAccess.open(directory+"/residential_approaches.csv",FileAccess.WRITE)
+    if file==null:
+        return false
+    file.store_line("home,station_m,x_m,z_m,physical_y_m,step_grade_pct,frontage_weight")
+    for index in range(PROFILE.HOMES.size()):
+        var site: Dictionary = PROFILE.HOMES[index]
+        var path: Array[Vector2] = land.residential_approach_path(index)
+        var station := 0.0
+        var previous := path[0]
+        var previous_y: float = land.surface_height_at(previous.x,previous.y)
+        file.store_line("%s,0,%.3f,%.3f,%.4f,0,%.4f" % [site["name"],previous.x,previous.y,previous_y,land.frontage_crossing_weight(previous)])
+        for segment in range(1,path.size()):
+            var a: Vector2 = path[segment-1]
+            var b: Vector2 = path[segment]
+            var count := maxi(1,ceili(a.distance_to(b)/0.5))
+            for i in range(1,count+1):
+                var at := a.lerp(b,float(i)/float(count))
+                var h: float = land.surface_height_at(at.x,at.y)
+                var step := at.distance_to(previous)
+                station += step
+                var grade := (h-previous_y)/maxf(0.001,step)*100.0
+                file.store_line("%s,%.3f,%.3f,%.3f,%.4f,%.3f,%.4f" % [site["name"],station,at.x,at.y,h,grade,land.frontage_crossing_weight(at)])
+                previous = at
+                previous_y = h
     file.close()
     return true

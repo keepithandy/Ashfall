@@ -197,13 +197,7 @@ func _build_routes() -> void:
     # Packed grit marks the continuous walk through the cottage yard.
     var yard_grit := GRAVEL.material_for(GRAVEL.Surface.YARD_WALK)
     for i in range(PROFILE.HOMES.size()):
-        var site: Dictionary = PROFILE.HOMES[i]
-        var door: Vector2 = land.door_approach(site)
-        var road: Vector2 = land.approach_start(site)
-        if i==PROFILE.BLUE_SILL:
-            _route("HouseApproach%02d" % i, [road,door], 1.25, yard_grit)
-        else:
-            _route("HouseApproach%02d" % i, [road,road.lerp(door,0.55)+Vector2(0.0,0.35*sin(float(i))),door], 1.25, yard_grit)
+        _route("HouseApproach%02d" % i, land.residential_approach_path(i), 1.25, yard_grit)
     _route("BlueSillYardWalk", PROFILE.HILL_YARD_WALK, 1.15, yard_grit, 0.0, 0.062)
     _route("BlueSillTrackWalk", PROFILE.HILL_REAR_WALK, 1.35, yard_grit)
 
@@ -273,7 +267,7 @@ func _sidewalk_lift(at: Vector2,offset: float,standard_lift: float) -> float:
     # Lower both affected driveway crossings flush to the graded approach.
     var gate_z := 143.0 if offset>0.0 else 122.0
     var existing := lerpf(0.008,standard_lift,smoothstep(2.2,5.0,absf(at.y-gate_z)))
-    return lerpf(existing,0.008,land.junction_crossing_weight(at))
+    return lerpf(existing,0.008,maxf(land.junction_crossing_weight(at),land.frontage_crossing_weight(at)))
 
 func _sidewalk_joints(label: String,points: Array[Vector2],offset: float,elevation: float) -> void:
     # Subtle slab joints follow the same sampled ground. One mesh per walk,
@@ -293,6 +287,8 @@ func _sidewalk_joints(label: String,points: Array[Vector2],offset: float,elevati
         var normal := _side(points,i)
         var forward := (points[i+1]-points[i-1]).normalized()
         var middle := p+normal*offset
+        if land.frontage_crossing_weight(middle)>0.5 or land.junction_crossing_weight(middle)>0.5:
+            continue
         var half_gap := 0.009+0.005*absf(sin(float(i)*0.77))
         for corner in [middle-normal*0.495-forward*half_gap,middle-normal*0.495+forward*half_gap,middle+normal*0.495-forward*half_gap,middle+normal*0.495-forward*half_gap,middle-normal*0.495+forward*half_gap,middle+normal*0.495+forward*half_gap]:
             var at: Vector2 = corner

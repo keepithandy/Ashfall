@@ -212,8 +212,8 @@ func _build_chunk(id: Vector2i,tier: int) -> void:
                 var yaw := rng.randf_range(0.0,TAU)
                 var sx := rng.randf_range(0.8,1.25)
                 var sy := rng.randf_range(0.7,1.35)*blade_height/0.15*patch_height
-                # Draw before exclusions so every tier retains identical roots and tint.
-                var dry := clampf((patch.y-0.35)*1.5+rng.randf_range(-0.12,0.12),0.0,1.0)*variation
+                # Derive tint without consuming RNG draws: V1 root sequence stays intact.
+                var dry := clampf((patch.y-0.35)*1.5+(sx-1.025)*0.53,0.0,1.0)*variation
                 if not rect.has_point(at) or _excluded(at):
                     continue
                 var origin := Vector3(at.x,-0.012,at.y)

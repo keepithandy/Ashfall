@@ -73,6 +73,19 @@ func _run() -> void:
         push_error("Startup has no active camera")
         quit(1)
         return
+    var hub := field.get_node_or_null("ExpeditionProps/SouthRoadSafehouse") as Node3D
+    var startup_player := current_scene.get_node_or_null("Player") as CharacterBody3D
+    if hub==null or startup_player==null:
+        push_error("Normal launch did not construct the live police safehouse and player")
+        quit(1)
+        return
+    var reception_arrival: Vector3 = hub.call("arrival_position")
+    var saved_arrival: Vector3 = startup_player.get("spawn_position")
+    if saved_arrival.distance_to(reception_arrival)>0.01 or startup_player.global_position.distance_to(reception_arrival)>0.75 or not is_equal_approx(float(startup_player.get("spawn_yaw")),float(hub.call("arrival_yaw"))):
+        push_error("Normal launch did not start at police reception")
+        quit(1)
+        return
+    print("ASHFALL_POLICE_ARRIVAL: PASS position=",startup_player.global_position)
     var sky_mesh := current_scene.get_node_or_null("VisibleSky") as MeshInstance3D
     var atmosphere := current_scene.get_node_or_null("Atmosphere") as WorldEnvironment
     if sky_mesh==null or atmosphere==null or atmosphere.environment.sky.process_mode!=Sky.PROCESS_MODE_QUALITY:
@@ -94,8 +107,8 @@ func _run() -> void:
         quit(1)
         return
     var moonlight := current_scene.get_node_or_null("OvercastDaylight") as DirectionalLight3D
-    if moonlight==null or moonlight.light_energy>0.001 or atmosphere.environment.ambient_light_energy>0.001 or atmosphere.environment.ambient_light_sky_contribution>0.001 or atmosphere.environment.reflected_light_source!=Environment.REFLECTION_SOURCE_DISABLED:
-        push_error("Production blackout lighting settings are not active")
+    if moonlight==null or not is_equal_approx(moonlight.light_energy,0.18) or not moonlight.shadow_enabled or not is_equal_approx(atmosphere.environment.ambient_light_energy,0.035) or atmosphere.environment.ambient_light_sky_contribution>0.001 or atmosphere.environment.reflected_light_source!=Environment.REFLECTION_SOURCE_DISABLED:
+        push_error("Production restrained moonlight settings are not active")
         quit(1)
         return
     if float(lighting_material.get_shader_parameter("night_moon_radius"))<0.119 or float(lighting_material.get_shader_parameter("star_strength"))<0.99:
@@ -140,7 +153,7 @@ func _run() -> void:
             quit(1)
             return
     print("ASHFALL_STARTUP_FRAME: lit_samples=",light,"/96 range=",high-low)
-    # Intentional total darkness is allowed with the flashlight off. Still
+    # Deep interior shadows are allowed with the flashlight off. Still
     # require a real, nonuniform illuminated view from the active player.
     if light<1 or high-low<0.045:
         var flashlight := current_scene.get_node("Player/Head/Flashlight") as SpotLight3D
@@ -168,7 +181,7 @@ func _run() -> void:
                 if value-image.get_pixel(x,y).get_luminance()>0.02:
                     increased+=1
         if lit_high-lit_low<0.045 or increased<1:
-            push_error("Blackout flashlight probe did not reveal visible world detail")
+            push_error("Flashlight probe did not reveal visible world detail")
             quit(1)
             return
         print("ASHFALL_FLASHLIGHT_PROBE: increased_samples=",increased)

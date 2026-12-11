@@ -114,15 +114,16 @@ func _apply_night_sky() -> void:
     env.sky = native
     atmosphere.environment = env
     env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-    env.ambient_light_color = Color.BLACK
-    env.ambient_light_energy = 0.0
+    # Very weak sky fill keeps deep shade readable without flattening the night.
+    env.ambient_light_color = Color(0.65, 0.72, 0.84)
+    env.ambient_light_energy = 0.035
     env.ambient_light_sky_contribution = 0.0
     env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
     env.fog_light_color = Color.BLACK
     env.fog_sky_affect = 0.0
-    # Faint direct moonlight only; keep unlit areas and interiors dark.
+    # Cool directional moonlight, with shadows and minimal sky fill.
     moonlight.light_color = Color(0.78, 0.84, 0.95)
-    moonlight.light_energy = 0.06
+    moonlight.light_energy = 0.18
     moonlight.light_indirect_energy = 0.0
     moonlight.light_volumetric_fog_energy = 0.0
     var version := str(ProjectSettings.get_setting("application/config/version"))

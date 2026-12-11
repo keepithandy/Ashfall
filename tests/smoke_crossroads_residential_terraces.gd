@@ -43,6 +43,10 @@ func _run() -> void:
                 ok = ok and vertices.size()==segments*6
                 for v in vertices:
                     ok = ok and absf(v.y-land.surface_height_at(v.x,v.z)-0.027)<0.005
+                    var at := Vector2(v.x,v.z)
+                    ok = ok and not land.terrace_wall_reserved(at,0.18)
+                    ok = ok and not land.terrace_access_reserved(at,0.25)
+                    ok = ok and not land.is_thoroughfare(at.x,at.y,0.45)
         var access := garden.get_node("GardenAccess") as Node3D
         var walk: Array[Vector2] = land.terrace_access_path(index)
         ok = ok and walk[0].distance_to(gate)<0.001

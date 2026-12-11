@@ -280,6 +280,16 @@ static func _garden_drainage(parent: Node3D,land,index: int) -> void:
                 continue
             var width := 0.23+0.045*sin(at.y*2.1+float(index))
             var corners := [start-normal*width,start+normal*width,finish-normal*width,finish+normal*width]
+            # A center-only test can leave the visible strip across a path
+            # edge. Reject the whole segment if any corner is protected.
+            var clear := true
+            for corner in corners:
+                var q: Vector2 = corner
+                if land.terrace_wall_reserved(q,0.18) or land.terrace_access_reserved(q,0.25) or land.is_thoroughfare(q.x,q.y,0.45):
+                    clear = false
+                    break
+            if not clear:
+                continue
             for k in [0,2,1,1,2,3]:
                 var q: Vector2 = corners[k]
                 var y: float = land.surface_height_at(q.x,q.y)

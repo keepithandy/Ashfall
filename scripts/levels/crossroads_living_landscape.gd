@@ -394,7 +394,16 @@ func _garden(parent: Node3D,site: Dictionary,plant: ArrayMesh) -> void:
 func _wood_store(parent: Node3D,site: Dictionary) -> void:
     var root := StaticBody3D.new()
     root.name = str(site["name"])+"_SeasonedFirewood"
-    root.position = _ground(_yard_point(site,9.0,-10.0))
+    var center := _yard_point(site,9.0,-10.0)
+    root.position = _ground(center)
+    # Keep the stack level and above the highest sampled ground under
+    # its footprint. Individual timber bearers extend to the low ground.
+    var highest := root.position.y
+    for u in [-0.82,0.0,0.82]:
+        for v in [-0.585,0.0,0.585]:
+            highest = maxf(highest,land.surface_height_at(center.x+float(u),center.y+float(v)))
+    root.position.y = highest
+    root.set_meta("support_datum",highest)
     root.collision_layer = 1
     root.collision_mask = 0
     parent.add_child(root)
@@ -438,6 +447,17 @@ func _wood_store(parent: Node3D,site: Dictionary) -> void:
         bearer.mesh = box
         bearer.position = Vector3(x,0.05,0)
         root.add_child(bearer)
+        for z in [-0.48,0.48]:
+            var ground: float = land.surface_height_at(center.x+float(x),center.y+float(z))
+            var gap := maxf(0.05,highest-ground+0.05)
+            var foot := MeshInstance3D.new()
+            foot.name = "GroundedBearerFoot"
+            var support := BoxMesh.new()
+            support.size = Vector3(0.22,gap,0.25)
+            support.material = wood
+            foot.mesh = support
+            foot.position = Vector3(x,-gap*0.5,z)
+            root.add_child(foot)
     var hit := CollisionShape3D.new()
     var shape := BoxShape3D.new()
     shape.size = Vector3(1.64,0.85,1.17)

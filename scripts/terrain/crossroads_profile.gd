@@ -68,7 +68,7 @@ func farm_access_path(index: int) -> Array[Vector2]:
         1:
             return [Vector2(_route_x(WEST_CART_TRACK,143.0,false),143.0),Vector2(-79.5,143.0)]
         _:
-            return [Vector2(east_lane_x(-79.0),-79.0),Vector2(83.2,-79.0)]
+            return [Vector2(east_lane_x(-79.0),-79.0),Vector2(67.8,-79.0)]
 
 func farm_access_reserved(at: Vector2,margin: float=0.0) -> bool:
     # Cheap broad phase for grass placement and frequent footstep queries.
@@ -87,13 +87,39 @@ func farm_gate_center(index: int) -> Vector2:
         1: return Vector2(PASTURE.position.x,143.0)
         _: return Vector2(ORCHARD.end.x,-79.0)
 
+# Link existing depot/shed approaches without moving buildings or cases.
+const FARM_SERVICE_LINK = [Vector2(-82.0,65.0),Vector2(-81.5,75.0),Vector2(-81.8,83.0),Vector2(-82.0,92.0)]
+const CROP_DRAIN = [Vector2(-64.0,-154.0),Vector2(-63.7,-145.0),Vector2(-64.0,-137.0),Vector2(-64.1,-129.0)]
+
+func farm_service_reserved(at: Vector2,margin: float=0.0) -> bool:
+    if at.x<-84.0-margin or at.x>-79.5+margin or at.y<63.0-margin or at.y>94.0+margin:
+        return false
+    return distance_to_line(at,FARM_SERVICE_LINK)<1.45+margin
+
+func crop_drain_weight(at: Vector2) -> float:
+    if at.x<-67.0 or at.x>-62.0 or at.y<-154.0 or at.y>-129.0:
+        return 0.0
+    var end := _smooth(-154.0,-150.0,at.y)*(1.0-_smooth(-133.0,-129.0,at.y))
+    return end*(1.0-_smooth(0.25,2.0,distance_to_line(at,CROP_DRAIN)))
+
+# One measured parcel-scale cross-row axis. Avoid per-pixel direction
+# discontinuities; flat ground retains the previous working direction.
+func crop_row_axis() -> Vector2:
+    var c := CROP_FIELD.get_center()
+    var dx := _height_before_agriculture(c.x+6.0,c.y,true)-_height_before_agriculture(c.x-6.0,c.y,true)
+    var dz := _height_before_agriculture(c.x,c.y+6.0,true)-_height_before_agriculture(c.x,c.y-6.0,true)
+    var gradient := Vector2(dx,dz)
+    if gradient.length()<0.045:
+        return Vector2.RIGHT
+    return gradient.normalized()
+
 # Match the shader's irregular edge and preserve 3 m grass headlands.
 func cultivated_soil(at: Vector2,margin: float=0.0) -> bool:
     var center := CROP_FIELD.get_center()
     var local := at-center
     local.x -= 0.65*sin(local.y*0.21)
     var half := CROP_FIELD.size*0.5-Vector2(1.7,3.0)+Vector2.ONE*margin
-    return absf(local.x)<half.x and absf(local.y)<half.y
+    return absf(local.x)<half.x and absf(local.y)<half.y and crop_drain_weight(at)<0.35
 
 const MAIN_WIDTH := 5.8
 const TRACK_WIDTH := 3.25
@@ -675,10 +701,11 @@ func height_at(x: float, z: float, include_residential_terraces: bool=true,inclu
     if not include_agriculture:
         return base
     var weight := farm_grade_weight(Vector2(x,z))
+    var drain := crop_drain_weight(Vector2(x,z))*0.10
     if weight<=0.0:
-        return base
+        return base-drain
     var average := (_height_before_agriculture(x-4.0,z,include_residential_terraces)+_height_before_agriculture(x+4.0,z,include_residential_terraces)+_height_before_agriculture(x,z-4.0,include_residential_terraces)+_height_before_agriculture(x,z+4.0,include_residential_terraces))*0.25
-    return base+clampf(average-base,-0.16,0.16)*weight
+    return base+clampf(clampf(average-base,-0.16,0.16)*weight-drain,-0.16,0.16)
 
 func _height_before_agriculture(x: float, z: float, include_residential_terraces: bool) -> float:
     var base := _base(x,z)+_hillside_rise(x,z)+western_rise(x,z)+local_ridge_relief(x,z)+valley_formation(x,z)

@@ -25,6 +25,7 @@ func rebuild() -> void:
         return
     var crop := PROFILE.CROP_FIELD
     EARTH_SURFACE.set_shader_parameter("crop_parcel",Vector4(crop.position.x,crop.position.y,crop.size.x,crop.size.y))
+    EARTH_SURFACE.set_shader_parameter("crop_row_axis",terrain.crop_row_axis())
     var pasture := PROFILE.PASTURE
     EARTH_SURFACE.set_shader_parameter("pasture_parcel",Vector4(pasture.position.x,pasture.position.y,pasture.size.x,pasture.size.y))
     var width := PROFILE.WIDTH

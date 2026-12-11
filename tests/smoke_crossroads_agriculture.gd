@@ -40,8 +40,14 @@ func _run() -> void:
             for z in range(int(parcel.position.y),int(parcel.end.y)+1,2):
                 var delta := land.height_at(x,z)-land.height_at(x,z,true,false)
                 ok = ok and absf(delta)<=0.1601
-                if land.farm_grade_weight(Vector2(x,z))==0.0:
+                if land.farm_grade_weight(Vector2(x,z))==0.0 and land.crop_drain_weight(Vector2(x,z))==0.0:
                     ok = ok and absf(delta)<0.0001
+    ok = ok and absf(land.crop_row_axis().length()-1.0)<0.001
+    ok = ok and land.crop_drain_weight(Vector2(-64.0,-145.0))>0.5
+    ok = ok and land.crop_drain_weight(land.farm_gate_center(0))==0.0
+    for at in PROFILE.FARM_SERVICE_LINK:
+        ok = ok and land.farm_service_reserved(at)
+        ok = ok and audio.outdoor_surface(at)=="gravel"
     audio.free()
     var terrain := TERRAIN.new()
     root.add_child(terrain)
@@ -66,6 +72,10 @@ func _run() -> void:
             ok = ok and not hit.is_empty()
             if not hit.is_empty():
                 ok = ok and hit["collider"]==terrain
+    var link := agriculture.get_node("FarmServiceLink/WornServiceTrack") as MeshInstance3D
+    var link_vertices: PackedVector3Array = link.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+    for v in link_vertices:
+        ok = ok and absf(v.y-land.surface_height_at(v.x,v.z)-0.035)<0.006
     var orchard := agriculture.get_node("OrchardRows")
     var planted := orchard.get_child_count()
     ok = ok and planted>0 and planted<=18

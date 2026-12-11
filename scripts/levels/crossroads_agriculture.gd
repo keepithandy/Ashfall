@@ -50,6 +50,7 @@ func _ready() -> void:
             TREES.ground_roots(tree,land)
             planted += 1
     _build_field_access()
+    _build_service_link()
     orchard.set_meta("planted",planted)
     orchard.set_meta("skipped",skipped)
     print("MP01_4_ORCHARD: planted=",planted," skipped=",skipped)
@@ -122,8 +123,9 @@ func _ground_at(at: Vector2) -> Vector3:
 
 func _entrance_strip(parent: Node3D,index: int) -> void:
     var path := land.farm_access_path(index)
-    var start: Vector2 = path[0]
-    var finish: Vector2 = path[1]
+    _gravel_segment(parent,"PackedWheelTracks",path[0],path[1],1.65,PROFILE.FARM_GATE_HALF_WIDTH)
+
+func _gravel_segment(parent: Node3D,label: String,start: Vector2,finish: Vector2,start_width: float,end_width: float) -> void:
     var length := start.distance_to(finish)
     var direction := (finish-start).normalized()
     var across := Vector2(-direction.y,direction.x)
@@ -135,7 +137,7 @@ func _entrance_strip(parent: Node3D,index: int) -> void:
     for row in range(count+1):
         var t := float(row)/float(count)
         var center := start.lerp(finish,t)
-        var width := lerpf(1.65,PROFILE.FARM_GATE_HALF_WIDTH,smoothstep(0.0,0.45,t))
+        var width := lerpf(start_width,end_width,smoothstep(0.0,0.45,t))
         for col in range(BANDS+1):
             var cross := float(col)/float(BANDS)*2.0-1.0
             var at := center+across*cross*width
@@ -151,7 +153,7 @@ func _entrance_strip(parent: Node3D,index: int) -> void:
     st.generate_normals()
     st.generate_tangents()
     var visual := MeshInstance3D.new()
-    visual.name = "PackedWheelTracks"
+    visual.name = label
     visual.mesh = st.commit()
     visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     parent.add_child(visual)
@@ -200,3 +202,49 @@ func _batch_field(parent: Node3D,label: String,mesh: Mesh,material: Material,pos
     node.material_override = material
     node.visibility_range_end = 150.0
     parent.add_child(node)
+
+# Grounded link between the pre-existing approach aprons. No collision
+# overlay, no equipment placement across the live entrance corridors.
+func _build_service_link() -> void:
+    var root := Node3D.new()
+    root.name = "FarmServiceLink"
+    add_child(root)
+    var path: Array = PROFILE.FARM_SERVICE_LINK
+    # Continuous ribbon with shared joints; fade only the outer ends.
+    var st := SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    st.set_material(GRAVEL.material_for(GRAVEL.Surface.FARM_TRACK))
+    var points: Array[Vector2] = [path[0]]
+    var stations: Array[float] = [0.0]
+    for i in range(path.size()-1):
+        var a: Vector2 = path[i]
+        var b: Vector2 = path[i+1]
+        var count := maxi(1,ceili(a.distance_to(b)/0.20))
+        for j in range(1,count+1):
+            var at := a.lerp(b,float(j)/float(count))
+            stations.append(stations[-1]+points[-1].distance_to(at))
+            points.append(at)
+    const BANDS := 6
+    for i in range(points.size()):
+        var tangent := (points[mini(i+1,points.size()-1)]-points[maxi(i-1,0)]).normalized()
+        var across := Vector2(-tangent.y,tangent.x)
+        for col in range(BANDS+1):
+            var f := float(col)/float(BANDS)*2.0-1.0
+            var at := points[i]+across*f*1.45
+            st.set_uv(at/3.0)
+            st.set_uv2(Vector2(f,minf(stations[i],stations[-1]-stations[i])))
+            st.add_vertex(_ground_at(at)+Vector3.UP*0.035)
+    for i in range(points.size()-1):
+        for j in range(BANDS):
+            var a := i*(BANDS+1)+j
+            var b := a+BANDS+1
+            for v in [a,b,a+1,a+1,b,b+1]:
+                st.add_index(v)
+    st.generate_normals()
+    st.generate_tangents()
+    var mesh := MeshInstance3D.new()
+    mesh.name = "WornServiceTrack"
+    mesh.mesh = st.commit()
+    mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    root.add_child(mesh)
+    root.set_meta("length_m",stations[-1])

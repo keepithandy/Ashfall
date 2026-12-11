@@ -19,3 +19,10 @@ Run `godot --headless --path . --script tests/smoke_crossroads_agriculture.gd` t
 - Extended smoke: bounds on grade deltas, protected gate datum, shared audio, strip-to-terrain alignment, ray clearance across each opening. Tests authored, not run. Static route geometry is checked separately; actual terrain slope, fence/vehicle traversal, renders and performance remain open. Next: physical gradient/access survey, landscape comparison and corrective pass before MP-01.5.
 
 Run `godot --headless --path . --script tools/survey_crossroads_agriculture.gd` for one-metre parcel gradients and quarter-metre gate approach profiles in `user://masterplan_survey`.
+
+## MP-01.4.2 — Contour working surfaces and farm service connection
+
+- Select a single cross-row axis from the original parcel-scale central gradient; worked rows are perpendicular to that measured direction, with a stable fallback on nearly level ground. This is approximate contour alignment, not a surveyed contour-by-contour agricultural design. Existing shader edges and terrain collision remain shared.
+- Add a short shallow infiltration depression on the eastern crop margin, feathered at both ends, with darker damp ground finish. Combined grade deltas remain capped at 0.16 m. No connected drainage network or water simulation.
+- Extend the eastern orchard entrance across the parcel as a working aisle; reuse the access exclusion for tree planting and ground cover. Connect existing depot/shed approaches by a 2.9 m wide continuous ground-sampled gravel service ribbon, without moving either building, changing mission access or adding new collision. Existing terrain remains the walk surface. Footstep and vegetation masks share the new route.
+- Added regression assertions for grade bounds, axis normalization, service path height alignment and audio. Static source review only; Godot import, actual gradient, orchard count, traversability and visual acceptance remain outstanding. Review the exact geometry and refine before MP-01.5. Branch from merged PR #63.

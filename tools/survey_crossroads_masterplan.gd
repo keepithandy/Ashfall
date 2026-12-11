@@ -73,6 +73,9 @@ func _run() -> void:
                 var after := land.height_at(x,z)
                 gardens.store_line("%s,%.3f,%.3f,%.4f,%.4f,%.4f,%.4f,%.4f" % [site["name"],x,z,land.surface_height_at(x,z),before,after,after-before,land.residential_terrace_weight(index,x,z)])
     gardens.close()
+    if not _spatial_evidence(directory,land,minimum,maximum):
+        quit(1)
+        return
     print("MP00_SURVEY: min_y=",minimum," max_y=",maximum," output=",ProjectSettings.globalize_path(directory))
     quit(0)
 
@@ -116,4 +119,53 @@ func _terrain_review(directory: String,heights: PackedFloat32Array,cols: int,row
     meta.store_line("Pale: main road center; blue: candidate creek center. Approximate overlays.")
     meta.store_line("Not a camera render or visual acceptance.")
     meta.close()
+    return true
+
+# Runtime-derived spatial evidence. Profile values are sampled from the
+# same triangle formula as the terrain; collision is checked separately.
+func _spatial_evidence(directory: String,land,minimum: float,maximum: float) -> bool:
+    var routes := {
+        "main_road": PROFILE.MAIN_ROAD, "west_track": PROFILE.WEST_CART_TRACK,
+        "east_lane": PROFILE.EAST_FARM_LANE, "creek_trail": PROFILE.CREEK_TRAIL,
+        "creek_overlook": PROFILE.CREEK_OVERLOOK, "hill_yard": PROFILE.HILL_YARD_WALK,
+        "hill_rear": PROFILE.HILL_REAR_WALK, "farm_service": PROFILE.FARM_SERVICE_LINK,
+        "farm_turnout": PROFILE.FARM_TURNOUT
+    }
+    var lengths: Dictionary = {}
+    for label in routes:
+        var path: Array = routes[label]
+        var distance := 0.0
+        for i in range(1,path.size()):
+            var a: Vector2 = path[i-1]
+            var b: Vector2 = path[i]
+            distance += a.distance_to(b)
+        lengths[label] = distance
+    var anchors: Array[Dictionary] = []
+    for site in PROFILE.HOMES:
+        var x: float = site["x"]
+        var z: float = site["z"]
+        anchors.append({"id":site["name"],"x_m":x,"z_m":z,"physical_y_m":land.surface_height_at(x,z),"floor_datum_m":land.site_floor_height(site)})
+    var station := PROFILE.POLICE_STATION_CENTER
+    anchors.append({"id":"PoliceStation","x_m":station.x,"z_m":station.y,"physical_y_m":land.surface_height_at(station.x,station.y),"floor_datum_m":land.police_station_pad_height()})
+    var creek := FileAccess.open(directory+"/creek_longitudinal.csv",FileAccess.WRITE)
+    if creek==null:
+        return false
+    creek.store_line("z_m,center_x_m,water_y_m,bed_y_m,center_depth_m,strength")
+    var dry_samples := 0
+    var min_depth := INF
+    for z in range(-188,189,2):
+        var x: float = land.creek_x(z)
+        var water: float = land.creek_water_y(z)
+        var bed: float = land.surface_height_at(x,z)
+        var depth := water-bed
+        min_depth = minf(min_depth,depth)
+        if depth<=0.0:
+            dry_samples += 1
+        creek.store_line("%d,%.4f,%.4f,%.4f,%.4f,%.4f" % [z,x,water,bed,depth,land.creek_strength(z)])
+    creek.close()
+    var report := FileAccess.open(directory+"/spatial_evidence.json",FileAccess.WRITE)
+    if report==null:
+        return false
+    report.store_string(JSON.stringify({"schema":"crossroads-mp01.6-v1","sample_spacing_m":5,"height_range_m":[minimum,maximum],"relative_relief_m":maximum-minimum,"route_plan_lengths_m":lengths,"home_count":PROFILE.HOMES.size(),"anchors":anchors,"creek_center_min_depth_m":min_depth,"creek_center_dry_samples":dry_samples,"creek_center_samples":189,"acceptance":"unreviewed; source/profile-derived only, not camera or traversal evidence"}, "\t"))
+    report.close()
     return true

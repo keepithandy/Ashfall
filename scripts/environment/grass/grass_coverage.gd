@@ -67,6 +67,13 @@ var _eviction_count := 0
 var _cap_limited := false
 var _disturbance = DISTURBANCE.new()
 var _interaction_clock := 0.0
+var _interaction_elapsed := 0.0
+var _interaction_uploads := 0
+var _interaction_uploaded_count := 0
+var _interaction_had_effect := false
+var _uploaded_strength := -1.0
+var _source_has_crouch := false
+var _source_has_sprint := false
 var _interaction_updates := 0
 var _interaction_peak_ms := 0.0
 var _interaction_live := false
@@ -123,7 +130,7 @@ func _reset() -> void:
     _material.set_shader_parameter("wind_direction",Vector2(cos(angle),sin(angle)))
     _update_fade(_focus())
     if not Engine.is_editor_hint():
-        _upload_disturbance()
+        _upload_disturbance(true)
     for tier in range(3):
         for morph in range(GEOMETRY.MORPH_COUNT):
             # Far tier shares a single mesh and one draw batch.
@@ -148,12 +155,19 @@ func submit_vegetation_sample(position: Vector3, velocity: Vector3, gait: int, g
     if interaction_enabled and interaction_source_path.is_empty() and not Engine.is_editor_hint():
         _disturbance.observe(position,velocity,gait,grounded,elapsed)
 
-func _upload_disturbance() -> void:
+func _upload_disturbance(force: bool = false) -> void:
     if _material==null or _litter_material==null:
         return
-    var data: Dictionary = _disturbance.payload()
+    var strength := clampf(interaction_strength,0.0,1.0) if interaction_enabled else 0.0
+    var effect: bool = strength>0.0 and _disturbance.has_effect()
+    if not force and not effect and not _interaction_had_effect and is_equal_approx(_uploaded_strength,strength):
+        _interaction_live = interaction_enabled
+        return
+    var focus := _focus()
+    var world := to_global(Vector3(focus.x,0.0,focus.y))
+    var data: Dictionary = _disturbance.payload(Vector2(world.x,world.z),32.0)
     for material in [_material,_litter_material]:
-        material.set_shader_parameter("interaction_strength",interaction_strength if interaction_enabled else 0.0)
+        material.set_shader_parameter("interaction_strength",strength if effect else 0.0)
         material.set_shader_parameter("active_source",data["active"])
         material.set_shader_parameter("source_motion",data["motion"])
         material.set_shader_parameter("trail_count",data["count"])
@@ -162,6 +176,10 @@ func _upload_disturbance() -> void:
         material.set_shader_parameter("trail_weight",data["weights"])
         material.set_shader_parameter("trail_bounds",data["bounds"])
     _interaction_live = interaction_enabled
+    _interaction_had_effect = effect
+    _uploaded_strength = strength
+    _interaction_uploaded_count = int(data["count"]) if effect else 0
+    _interaction_uploads += 1
 
 func _update_interaction(delta: float) -> void:
     if Engine.is_editor_hint():
@@ -169,29 +187,45 @@ func _update_interaction(delta: float) -> void:
     if not interaction_enabled:
         if _interaction_live:
             _disturbance.clear()
-            _upload_disturbance()
+            _upload_disturbance(true)
+        _interaction_clock = 0.0
+        _interaction_elapsed = 0.0
+        _source_instance_id = 0
         return
     _interaction_clock += delta
-    if _interaction_clock<DISTURBANCE.UPDATE_INTERVAL:
+    _interaction_elapsed += delta
+    if _interaction_clock+0.000001<DISTURBANCE.UPDATE_INTERVAL:
         return
     var started := Time.get_ticks_usec()
-    var elapsed := _interaction_clock
-    _interaction_clock = 0.0
+    var elapsed := _interaction_elapsed
+    # Carry scheduling phase, not elapsed sample time. Never perform catch-up
+    # uploads after a slow frame; age history by actual elapsed time.
+    _interaction_clock = fposmod(_interaction_clock,DISTURBANCE.UPDATE_INTERVAL)
+    _interaction_elapsed = 0.0
     if not interaction_source_path.is_empty():
         var actor := get_node_or_null(interaction_source_path) as CharacterBody3D
         var actor_id := actor.get_instance_id() if actor!=null else 0
         if actor_id!=_source_instance_id:
             _disturbance.clear()
             _source_instance_id = actor_id
+            _source_has_crouch = false
+            _source_has_sprint = false
+            if actor!=null:
+                for property in actor.get_property_list():
+                    _source_has_crouch = _source_has_crouch or property["name"]=="crouched"
+                    _source_has_sprint = _source_has_sprint or property["name"]=="sprinting"
         if actor!=null:
             var gait: int = DISTURBANCE.Gait.WALK
-            if actor.get("crouched")==true:
+            if _source_has_crouch and actor.get("crouched")==true:
                 gait = DISTURBANCE.Gait.CROUCH
-            elif actor.get("sprinting")==true:
+            elif _source_has_sprint and actor.get("sprinting")==true:
                 gait = DISTURBANCE.Gait.SPRINT
             _disturbance.observe(actor.global_position,actor.get_real_velocity(),gait,actor.is_on_floor(),elapsed)
         else:
             _disturbance.observe(Vector3.INF,Vector3.ZERO,DISTURBANCE.Gait.WALK,false,elapsed)
+    elif _source_instance_id!=0:
+        _disturbance.clear()
+        _source_instance_id = 0
     # External source is responsible for advancing its sample clock,
     # including idle/invalid samples. No double aging here.
     _upload_disturbance()
@@ -511,7 +545,8 @@ func _build_chunk(id: Vector2i,tier: int) -> void:
             mm.set_instance_custom_data(i,tints[i])
         batch.multimesh = mm
         batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-        batch.extra_cull_margin = 0.4
+        # Include bounded shader bend, wind and slope-aligned tips.
+        batch.extra_cull_margin = 0.5
         if morph!=0:
             batch.name = "BotanicalMorph%d" % morph
             node.add_child(batch)
@@ -530,6 +565,7 @@ func _build_chunk(id: Vector2i,tier: int) -> void:
             mm.set_instance_transform(i,litter_points[i])
             mm.set_instance_custom_data(i,Color(0.0,0.0,1.0,0.0))
         litter.multimesh = mm
+        litter.extra_cull_margin = 0.05
         node.add_child(litter)
     add_child(node)
     _chunks[id] = {"node":node,"tier":tier,"count":total,"batches":batch_count,"triangles":triangles,"litter":litter_points.size()}
@@ -563,4 +599,5 @@ func stats() -> Dictionary:
         "grass_batches":batches,"grass_triangles":triangles,"build_total":_build_total,
         "build_peak_ms":_build_peak_ms,"build_p95_ms":p95,"build_sample_count":sorted.size(),
         "plan_peak_ms":_plan_peak_ms,"rebuild_count":_rebuild_count,"eviction_count":_eviction_count,"cap_limited":_cap_limited,
-        "interaction":_disturbance.stats(),"interaction_updates":_interaction_updates,"interaction_peak_ms":_interaction_peak_ms}
+        "interaction":_disturbance.stats(),"interaction_updates":_interaction_updates,"interaction_peak_ms":_interaction_peak_ms,
+        "interaction_uploads":_interaction_uploads,"interaction_uploaded_segments":_interaction_uploaded_count}

@@ -22,6 +22,11 @@ varying float woodland_amount;
 // Closest point on a horizontal trail segment, with a height gate to
 // prevent disturbances passing through raised floors or across banks.
 vec3 segment_effect(vec3 root, vec4 a, vec4 b, vec2 weights) {
+    vec2 lo = min(a.xz,b.xz)-vec2(a.w);
+    vec2 hi = max(a.xz,b.xz)+vec2(a.w);
+    if (root.x<lo.x || root.z<lo.y || root.x>hi.x || root.z>hi.y) {
+        return vec3(0.0);
+    }
     vec2 ab = b.xz-a.xz;
     float t = clamp(dot(root.xz-a.xz,ab)/max(dot(ab,ab),0.0001),0.0,1.0);
     vec3 nearest = mix(a.xyz,b.xyz,t);
@@ -67,12 +72,16 @@ void vertex() {
     // 32-entry upper bound; no per-blade physics or per-chunk trail uploads.
     if (interaction_strength>0.0 && distance_to_viewer<32.0) {
         vec2 offset = root.xz-active_source.xz;
-        float d = length(offset);
-        float influence = (1.0-smoothstep(source_motion.z*0.3,3.0,d))*(1.0-smoothstep(0.45,1.15,abs(root.y-active_source.y)));
-        vec2 away = offset/max(d,0.001);
-        bend = (away*0.72+source_motion.xy*0.28)*active_source.w*influence;
-        flatten = active_source.w*source_motion.w*(1.0-smoothstep(0.15,max(source_motion.z,0.16),d))*(1.0-smoothstep(0.45,1.15,abs(root.y-active_source.y)));
-        if (root.x>=trail_bounds.x && root.z>=trail_bounds.y && root.x<=trail_bounds.z && root.z<=trail_bounds.w) {
+        float dsq = dot(offset,offset);
+        if (active_source.w>0.001 && dsq<9.0) {
+            float d = sqrt(dsq);
+            float height_gate = 1.0-smoothstep(0.45,1.15,abs(root.y-active_source.y));
+            float influence = (1.0-smoothstep(source_motion.z*0.3,3.0,d))*height_gate;
+            vec2 away = offset/max(d,0.001);
+            bend = (away*0.72+source_motion.xy*0.28)*active_source.w*influence;
+            flatten = active_source.w*source_motion.w*(1.0-smoothstep(0.15,max(source_motion.z,0.16),d))*height_gate;
+        }
+        if (trail_count>0 && root.x>=trail_bounds.x && root.z>=trail_bounds.y && root.x<=trail_bounds.z && root.z<=trail_bounds.w) {
             for (int i=0; i<32; i++) {
                 if (i>=trail_count) { break; }
                 vec3 effect = segment_effect(root,trail_start[i],trail_end[i],trail_weight[i].xy);
@@ -87,7 +96,7 @@ void vertex() {
         flatten *= interaction_strength*local_fade;
     }
     float morph = UV2.x;
-    float flexibility = morph<0.5 ? 0.85 : (morph<1.5 ? 1.0 : (morph<2.5 ? 0.72 : 0.38));
+    float flexibility = (morph<0.5 ? 0.85 : (morph<1.5 ? 1.0 : (morph<2.5 ? 0.72 : 0.38)))*mix(1.0,0.70,clamp(dry_amount,0.0,1.0));
     float resistance = morph>2.5 ? 0.52 : 1.0;
     // Short/dormant grass is less displaced, yet flattened mats retain
     // the longer-lived trail recovery. Keep blade bases fixed.

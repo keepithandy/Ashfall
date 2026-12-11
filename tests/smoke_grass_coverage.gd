@@ -185,6 +185,24 @@ func _check() -> void:
     ok = ok and surface.blocked(road_at,0.9)
     ok = ok and surface.blocked(Vector2(12,181),0.9)
     ok = ok and not surface.sample(Vector2(701,0)).is_finite()
+    # Interaction toggles must not rebuild or relocate geometry.
+    grass.interaction_enabled = true
+    grass.interaction_source_path = NodePath("")
+    grass._reset()
+    grass._build_chunk(Vector2i.ZERO,0)
+    var stable_roots := _snapshot(grass._chunks[Vector2i.ZERO]["node"])
+    for i in range(18):
+        grass.submit_vegetation_sample(Vector3(float(i)*0.1,0,0),Vector3(3,0,0),grass.DISTURBANCE.Gait.WALK,true,1.0/30.0)
+    grass._update_interaction(0.04)
+    var active_metrics: Dictionary = grass.stats()
+    ok = ok and int(active_metrics["interaction"]["trail_count"])>0
+    ok = ok and stable_roots==_snapshot(grass._chunks[Vector2i.ZERO]["node"])
+    grass.interaction_enabled = false
+    grass._update_interaction(0.04)
+    ok = ok and int(grass.stats()["interaction"]["trail_count"])==0
+    var idle_uploads: int = grass.stats()["interaction_uploads"]
+    grass._update_interaction(0.04)
+    ok = ok and int(grass.stats()["interaction_uploads"])==idle_uploads
     grass.free()
     print("ASHFALL_GRASS_COVERAGE: ", "PASS" if ok else "FAIL")
     quit(0 if ok else 1)

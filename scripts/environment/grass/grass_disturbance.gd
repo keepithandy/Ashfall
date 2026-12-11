@@ -7,6 +7,8 @@ const UPDATE_INTERVAL := 1.0/30.0
 const STAMP_INTERVAL := 0.40
 const RADIUS := 3.0
 const TELEPORT_DISTANCE := 3.0
+const MAX_SEGMENT_LENGTH := 2.5
+const TURN_DOT := 0.65
 enum Gait { WALK, SPRINT, CROUCH }
 
 var _trail: Array[Dictionary] = []
@@ -32,6 +34,8 @@ func clear() -> void:
     _moving = false
     _strength = 0.0
     _direction = Vector2.ZERO
+    _center = Vector3.ZERO
+    _gait = Gait.WALK
     _segment_strength = 0.0
     _segment_radius = 0.0
     _segment_flatten = 0.0
@@ -76,7 +80,9 @@ func _finish_segment(end: Vector3) -> void:
 ## contact. Caller supplies elapsed simulation seconds. Invalid/airborne
 ## samples age the history but never bridge the gap.
 func observe(position: Vector3, velocity: Vector3, gait: int, grounded: bool, delta: float) -> void:
-    var dt := maxf(delta,0.0)
+    var dt := maxf(delta,0.0) if is_finite(delta) else 0.0
+    if dt<=0.0:
+        return
     for i in range(_trail.size()-1,-1,-1):
         var entry: Dictionary = _trail[i]
         entry["age"] = float(entry["age"])+dt
@@ -97,26 +103,42 @@ func observe(position: Vector3, velocity: Vector3, gait: int, grounded: bool, de
             _strength = 0.0
         _previous = position if valid else Vector3.INF
         return
+    var next_gait := clampi(gait,Gait.WALK,Gait.CROUCH)
+    var next_direction := horizontal.normalized()
+    # Close at the last grounded sample before a sharp turn or gait change.
+    # Avoid painting a chord across a corner or assigning sprint pressure to
+    # a previously crouched portion of the path.
+    if _moving and _previous.is_finite() and (_gait!=next_gait or _direction.dot(next_direction)<TURN_DOT):
+        _finish_segment(_previous)
     _center = position
-    _gait = clampi(gait,Gait.WALK,Gait.CROUCH)
+    _gait = next_gait
     var target := gait_strength(_gait)*clampf(speed/0.9,0.0,1.0)
     _strength = move_toward(_strength,target,dt*7.0)
-    _direction = horizontal.normalized()
+    _direction = next_direction
     if not _moving or not _anchor.is_finite():
         _anchor = position
         _stamp_age = 0.0
+    # A long sample gap must never generate a broad artificial trail.
+    if _anchor.distance_to(position)>MAX_SEGMENT_LENGTH:
+        _finish_segment(_previous)
+        if not _anchor.is_finite() or _anchor.distance_to(position)>MAX_SEGMENT_LENGTH:
+            _anchor = position
     _moving = true
     _stamp_age += dt
     _segment_strength = maxf(_segment_strength,target)
     _segment_radius = maxf(_segment_radius,gait_radius(_gait))
     _segment_flatten = maxf(_segment_flatten,gait_flatten(_gait)*target)
-    if _stamp_age>=STAMP_INTERVAL:
+    if _stamp_age>=STAMP_INTERVAL or _anchor.distance_to(position)>=MAX_SEGMENT_LENGTH-0.25:
         _finish_segment(position)
     _previous = position
 
 ## Upload fixed-size arrays; unused slots are zero. The shader additionally
 ## rejects roots beyond a local viewer distance and the history bounds.
-func payload() -> Dictionary:
+func has_effect() -> bool:
+    return _strength>0.001 or not _trail.is_empty()
+
+# Cull remote segments for upload only; full history continues aging.
+func payload(focus: Vector2 = Vector2.INF, reach: float = 32.0) -> Dictionary:
     var starts := PackedVector4Array()
     var ends := PackedVector4Array()
     var weights := PackedVector4Array()
@@ -125,21 +147,29 @@ func payload() -> Dictionary:
     weights.resize(MAX_TRAIL)
     var lo := Vector2(INF,INF)
     var hi := Vector2(-INF,-INF)
-    for i in range(_trail.size()):
-        var entry: Dictionary = _trail[i]
+    var count := 0
+    for entry in _trail:
         var a: Vector3 = entry["a"]
         var b: Vector3 = entry["b"]
         var radius := float(entry["radius"])
+        var aa := Vector2(a.x,a.z)
+        var bb := Vector2(b.x,b.z)
+        if focus.is_finite():
+            var ab := bb-aa
+            var t := clampf((focus-aa).dot(ab)/maxf(ab.length_squared(),0.0001),0.0,1.0)
+            if focus.distance_squared_to(aa+ab*t)>pow(maxf(reach,0.0)+radius,2.0):
+                continue
         var age := float(entry["age"])
         var bend := float(entry["strength"])*(1.0-smoothstep(0.0,float(entry["bend_time"]),age))
         var flat := float(entry["flatten"])*(1.0-smoothstep(0.0,float(entry["flat_time"]),age))
-        starts[i] = Vector4(a.x,a.y,a.z,radius)
-        ends[i] = Vector4(b.x,b.y,b.z,0.0)
-        weights[i] = Vector4(bend,flat,0.0,0.0)
+        starts[count] = Vector4(a.x,a.y,a.z,radius)
+        ends[count] = Vector4(b.x,b.y,b.z,0.0)
+        weights[count] = Vector4(bend,flat,0.0,0.0)
+        count += 1
         lo = lo.min(Vector2(a.x,a.z).min(Vector2(b.x,b.z))-Vector2.ONE*radius)
         hi = hi.max(Vector2(a.x,a.z).max(Vector2(b.x,b.z))+Vector2.ONE*radius)
-    var bounds := Vector4.ZERO if _trail.is_empty() else Vector4(lo.x,lo.y,hi.x,hi.y)
-    return {"count":_trail.size(),"starts":starts,"ends":ends,"weights":weights,"bounds":bounds,
+    var bounds := Vector4.ZERO if count==0 else Vector4(lo.x,lo.y,hi.x,hi.y)
+    return {"count":count,"starts":starts,"ends":ends,"weights":weights,"bounds":bounds,
         "active":Vector4(_center.x,_center.y,_center.z,_strength),
         "motion":Vector4(_direction.x,_direction.y,gait_radius(_gait),gait_flatten(_gait))}
 

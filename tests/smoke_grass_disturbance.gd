@@ -51,6 +51,33 @@ func _check() -> void:
         f.observe(p,Vector3.ZERO,FIELD.Gait.WALK,true,dt)
     ok = ok and int(f.stats()["trail_count"])==0 and float(f.stats()["strength"])==0.0
     f.clear()
-    ok = ok and int(f.stats()["trail_peak"])==0
+    ok = ok and int(f.stats()["trail_peak"])==0 and not f.has_effect()
+    # A right-angle turn closes the first segment at the corner.
+    p = Vector3.ZERO
+    for i in range(7):
+        p.x += dt*3.0
+        f.observe(p,Vector3(3,0,0),FIELD.Gait.WALK,true,dt)
+    var corner := p
+    for i in range(7):
+        p.z += dt*3.0
+        f.observe(p,Vector3(0,0,3),FIELD.Gait.CROUCH,true,dt)
+    f.observe(p,Vector3.ZERO,FIELD.Gait.CROUCH,true,dt)
+    data = f.payload()
+    starts = data["starts"]
+    ends = data["ends"]
+    ok = ok and int(data["count"])==2
+    if int(data["count"])==2:
+        ok = ok and is_equal_approx(ends[0].x,corner.x) and is_equal_approx(ends[0].z,corner.z)
+        ok = ok and is_equal_approx(starts[1].x,corner.x) and is_equal_approx(starts[1].z,corner.z)
+        ok = ok and starts[0].w>starts[1].w
+    var remote: Dictionary = f.payload(Vector2(1000,1000),32.0)
+    var local: Dictionary = f.payload(Vector2.ZERO,32.0)
+    ok = ok and int(remote["count"])==0 and int(local["count"])==int(data["count"])
+    ok = ok and int(f.stats()["trail_count"])==int(data["count"])
+    # Zero/invalid elapsed values cannot advance or create history.
+    f.observe(Vector3(100,0,100),Vector3(5,0,0),FIELD.Gait.SPRINT,true,0.0)
+    ok = ok and f.payload()["starts"]==data["starts"]
+    f.observe(p,Vector3.ZERO,FIELD.Gait.WALK,true,16.0)
+    ok = ok and not f.has_effect()
     print("ASHFALL_GRASS_DISTURBANCE: ","PASS" if ok else "FAIL")
     quit(0 if ok else 1)

@@ -1,0 +1,271 @@
+extends SceneTree
+## A03 actual assembled Crossroads registry; deliberately not a player walk.
+const LEVEL = preload("res://scenes/levels/crossroads.tscn")
+const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
+const SITES = preload("res://scripts/levels/crossroads_expedition_sites.gd")
+const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
+const DESTINATIONS = preload("res://scripts/levels/crossroads_destinations.gd")
+const EXPECTED_CASES := ["store_counter","store_stock","depot_stock","workshop_tools","equipment_stock","utility_records"]
+const DISTRICTS := {"N":8,"C":8,"S":5,"W":4,"E":5}
+var failures: Array[String] = []
+var land := PROFILE.new()
+var checks := 0
+
+func _initialize() -> void:
+    call_deferred("_run")
+
+func require(ok: bool,message: String) -> void:
+    checks += 1
+    if not ok:
+        failures.append(message)
+        push_error(message)
+
+func _keys(data: Dictionary) -> Array:
+    var result := data.keys()
+    result.sort()
+    return result
+
+func _ids(items: Array) -> Array:
+    var result := items.duplicate()
+    result.sort()
+    return result
+
+func _tag(body: Node) -> String:
+    return str(body.get_meta("expedition_target",""))
+
+func _active_shape(body: StaticBody3D) -> CollisionShape3D:
+    for child in body.get_children():
+        if child is CollisionShape3D and not child.disabled and child.shape!=null:
+            return child
+    return null
+
+# Same pure validator is used against the real scene and deliberate ID
+# mutation. No errors are pushed for the expected negative control.
+func case_errors(level: Node3D,caches: Dictionary,source_names: Dictionary) -> Array[String]:
+    var errors: Array[String] = []
+    var expected := _ids(EXPECTED_CASES)
+    if _keys(caches)!=expected or _keys(source_names)!=expected or _keys(STATE.SOURCES)!=expected:
+        errors.append("case ID set mismatch")
+    var physical: Dictionary = {}
+    for node in level.find_children("*","StaticBody3D",true,false):
+        var body := node as StaticBody3D
+        var id := _tag(body)
+        if str(body.name).begins_with("RecoveryCase_") or id in EXPECTED_CASES:
+            physical[id] = int(physical.get(id,0))+1
+        if id in SITES.LEGACY_RESIDENTIAL_KINDS or id in SITES.LEGACY_SHED_KINDS or id.begins_with("drawer_cabinet_"):
+            errors.append("retired physical target: "+id)
+    if _keys(physical)!=expected:
+        errors.append("physical case ID set mismatch")
+    for spec in SITES.SOURCES:
+        var id := str(spec["id"])
+        var body := caches.get(id) as StaticBody3D
+        var building := level.get_node_or_null("VillageDestinations/"+str(spec["building"])) as Node3D
+        if not is_instance_valid(body) or building==null:
+            errors.append("missing case or building: "+id)
+            continue
+        if _tag(body)!=id:
+            errors.append("case tag mismatch: "+id)
+        if int(physical.get(id,0))!=1:
+            errors.append("case tag not unique: "+id)
+        if body.get_parent()!=building or not body.position.is_equal_approx(spec["position"]):
+            errors.append("case location mismatch: "+id)
+        var hit := _active_shape(body)
+        if (body.collision_layer & 1)==0 or hit==null or not hit.shape is BoxShape3D:
+            errors.append("case collision missing: "+id)
+        elif not (hit.shape as BoxShape3D).size.is_equal_approx(spec["size"]):
+            errors.append("case shape mismatch: "+id)
+        if not body.has_node("HingedLid"):
+            errors.append("case lid missing: "+id)
+    return errors
+
+func _road_distance(at: Vector2) -> float:
+    var distance := minf(land.distance_to_line(at,PROFILE.MAIN_ROAD),land.distance_to_line(at,PROFILE.WEST_CART_TRACK))
+    distance = minf(distance,land.distance_to_line(at,PROFILE.EAST_FARM_LANE))
+    for i in range(PROFILE.DISTRICT_LANES.size()):
+        distance = minf(distance,land.distance_to_line(at,land.district_lane_path(i)))
+    return distance
+
+# The access strip is visual, seated on the existing physical terrain.
+# Inspect real generated mesh vertices, not only reservation constants.
+func _strip(mesh: MeshInstance3D,path: Array[Vector2],half_width: float,lift: float,label: String) -> int:
+    if mesh==null or mesh.mesh==null or mesh.mesh.get_surface_count()!=1:
+        require(false,"Missing generated strip: "+label)
+        return 0
+    var arrays := mesh.mesh.surface_get_arrays(0)
+    var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+    require(vertices.size()>6,"Empty strip: "+label)
+    var direction := (path[-1]-path[0]).normalized()
+    var length := path[0].distance_to(path[-1])
+    var minimum := INF
+    var maximum := -INF
+    var left := INF
+    var right := -INF
+    var across := Vector2(-direction.y,direction.x)
+    var valid := true
+    for vertex in vertices:
+        var world := mesh.to_global(vertex)
+        var at := Vector2(world.x,world.z)
+        var delta := at-path[0]
+        minimum = minf(minimum,delta.dot(direction))
+        maximum = maxf(maximum,delta.dot(direction))
+        left = minf(left,delta.dot(across))
+        right = maxf(right,delta.dot(across))
+        valid = valid and world.is_finite() and absf(world.y-land.surface_height_at(at.x,at.y)-lift)<0.012
+    require(valid,"Strip not terrain seated: "+label)
+    require(absf(minimum)<0.03 and absf(maximum-length)<0.03,"Strip endpoint mismatch: "+label)
+    require(absf(left+half_width)<0.03 and absf(right-half_width)<0.03,"Strip width mismatch: "+label)
+    return vertices.size()
+
+func _check_plots(level: Node3D) -> Dictionary:
+    var stakes := level.get_node("ResidentialPlotStakes")
+    var roads := level.get_node("Roads")
+    var audio := level.get_node("EnvironmentalAudio")
+    var state := level.get_world_3d().direct_space_state
+    var terrain := level.get_node("Terrain")
+    var ids: Dictionary = {}
+    var counts := DISTRICTS.duplicate()
+    for key in counts:
+        counts[key] = 0
+    var vertices := 0
+    var probes := 0
+    var accesses: Array[Dictionary] = []
+    require(stakes.get_child_count()==30 and PROFILE.BUILD_PLOTS.size()==30,"Thirty actual plot stakes")
+    for site in PROFILE.BUILD_PLOTS:
+        var id := str(site["id"])
+        var at: Vector2 = site["at"]
+        var half: Vector2 = site["half"]
+        var road: Vector2 = site["road"]
+        var access: Array[Vector2] = land.plot_access_path(site)
+        var plot := stakes.get_node_or_null(id) as Node3D
+        require(not ids.has(id) and counts.has(id.left(1)),"Unique district plot: "+id)
+        ids[id] = true
+        if counts.has(id.left(1)):
+            counts[id.left(1)] += 1
+        require(plot!=null and plot.get_meta("reserved_footprint_m",Vector2.ZERO)==half*2.0,"Actual plot footprint: "+id)
+        if plot!=null:
+            var labels := plot.find_children("*","Label3D",true,false)
+            require(labels.size()==1 and (labels[0] as Label3D).text==id,"Actual plot sign: "+id)
+        require(land.plot_reserved(at) and not land.agriculture_reserved(at) and not PROFILE.police_station_excludes_planting(at),"Reserved plot protection: "+id)
+        require(access.size()==2 and access[1].is_equal_approx(land.plot_front(site)) and _road_distance(road)<0.08,"Access joins existing road network: "+id)
+        vertices += _strip(roads.get_node_or_null("PlotAccess_"+id) as MeshInstance3D,access,1.15,0.055,id+" access")
+        var forward := (road-at).normalized()
+        var pad: Array[Vector2] = [at-forward*half.y,land.plot_front(site)]
+        vertices += _strip(roads.get_node_or_null("PlotPad_"+id) as MeshInstance3D,pad,half.x,0.037,id+" pad")
+        for j in range(5):
+            var p := access[0].lerp(access[1],float(j)/4.0)
+            var height := land.surface_height_at(p.x,p.y)
+            require(is_finite(height) and land.plot_access_reserved(p,0.01),"Access reservation: "+id)
+            require(str(audio.call("outdoor_surface",p))=="gravel","Access surface routing: "+id)
+            # Sample actual terrain collision, not decorative strip collision.
+            var ray := PhysicsRayQueryParameters3D.create(Vector3(p.x,height+0.35,p.y),Vector3(p.x,height-0.30,p.y),1)
+            var hit := state.intersect_ray(ray)
+            var valid := not hit.is_empty()
+            if valid:
+                var pos: Vector3 = hit["position"]
+                valid = hit["collider"]==terrain and absf(pos.y-height)<0.05
+            require(valid,"Access physical terrain sample: "+id+" / "+str(j))
+            probes += 1
+        accesses.append({"id":id,"center":[at.x,at.y],"start":[access[0].x,access[0].y],"front":[access[1].x,access[1].y],"length_m":access[0].distance_to(access[1])})
+    require(counts==DISTRICTS,"District plot totals")
+    var pads := 0
+    var strips := 0
+    for child in roads.get_children():
+        pads += int(str(child.name).begins_with("PlotPad_"))
+        strips += int(str(child.name).begins_with("PlotAccess_"))
+    require(pads==30 and strips==30,"Exactly thirty access and pad strips")
+    return {"districts":counts,"accesses":accesses,"mesh_vertices":vertices,"terrain_probes":probes}
+
+func _run() -> void:
+    OS.set_environment("ASHFALL_EPHEMERAL_PROFILE","1")
+    OS.set_environment("ASHFALL_DISABLE_THREAT","1")
+    OS.set_environment("ASHFALL_LEGACY_RESIDENTIAL_TEST","0")
+    OS.set_environment("ASHFALL_HEADLESS_ACCEPTANCE","1")
+    var level := LEVEL.instantiate() as Node3D
+    root.add_child(level)
+    current_scene = level
+    level.get_node("AshfallGrassCoverage").set_process(false)
+    var field = level.get_node("FieldExpedition")
+    var deadline := Time.get_ticks_msec()+60000
+    while not field.ready_for_play and not field.installation_failed and Time.get_ticks_msec()<deadline:
+        await process_frame
+    require(field.ready_for_play and field.profile.ephemeral,"Actual isolated field installation")
+    await physics_frame
+    await physics_frame
+    var report: Dictionary = {}
+    if field.ready_for_play:
+        require(PROFILE.HOMES.is_empty() and PROFILE.RESIDENTIAL_TERRACES.is_empty() and level.get_node("Houses").get_child_count()==0,"No retired houses")
+        require(SITES.RESIDENTIAL_KINDS.is_empty() and SITES.SHED_KINDS.is_empty(),"No retired source definitions")
+        require((level.get_node("InteriorFinishing").get("operable_cabinets") as Dictionary).is_empty(),"No phantom cabinets")
+        require((level.get_node("EverydayWorld").get("shed_searchables") as Dictionary).is_empty(),"No phantom sheds")
+        report["plots"] = _check_plots(level)
+        var destinations := level.get_node("VillageDestinations")
+        var civic: Array[String] = []
+        require(destinations.get_child_count()==5,"Exactly five civic destinations")
+        for spec in DESTINATIONS.SITES:
+            var name := str(spec["name"])
+            var building := destinations.get_node_or_null(name) as Node3D
+            require(building!=null,"Missing civic anchor: "+name)
+            if building!=null:
+                var at: Vector2 = spec["center"]
+                require(Vector2(building.position.x,building.position.z).is_equal_approx(at) and building.has_node("ContinuousFoundation"),"Civic position/foundation: "+name)
+                civic.append(name)
+        report["civic"] = civic
+        var props = field.props
+        require(props.spawned==6,"Six constructed cases")
+        var errors := case_errors(level,props.caches,field.source_names)
+        for error in errors:
+            require(false,error)
+        var cases: Array[Dictionary] = []
+        var physics := level.get_world_3d().direct_space_state
+        for spec in SITES.SOURCES:
+            var id := str(spec["id"])
+            var body := props.caches.get(id) as StaticBody3D
+            if body==null:
+                continue
+            var shape := _active_shape(body)
+            if shape==null:
+                continue
+            var probe := SphereShape3D.new()
+            probe.radius = 0.015
+            var query := PhysicsShapeQueryParameters3D.new()
+            query.shape = probe
+            query.transform.origin = shape.global_position
+            query.collision_mask = 1
+            var registered := false
+            for overlap in physics.intersect_shape(query,32):
+                if overlap["collider"]==body:
+                    registered = true
+            require(registered,"Actual case collision registered: "+id)
+            cases.append({"id":id,"building":str(body.get_parent().name),"path":str(body.get_path()),"registered_collision":registered})
+        report["cases"] = cases
+        var safehouse = props.safehouse
+        require(is_instance_valid(safehouse.station) and _tag(safehouse.desk)=="safehouse_desk" and _tag(safehouse.storage_desk)=="safehouse_storage","Police reception and recovery storage")
+        require(Vector2(safehouse.position.x,safehouse.position.z).is_equal_approx(PROFILE.POLICE_STATION_CENTER) and safehouse.has_node("StationApproach"),"Police anchor and approach")
+        require(is_instance_valid(props.board) and _tag(props.board)=="field_board" and is_equal_approx(props.board.position.z,SITES.BOARD_Z),"South road extraction board")
+        # Break one actual scene ID, rerun the identical validator, then
+        # restore it. Must detect both the tag mismatch and duplicate ID.
+        var records := props.caches.get("utility_records") as StaticBody3D
+        if records!=null:
+            var original := _tag(records)
+            records.set_meta("expedition_target","store_counter")
+            var broken := case_errors(level,props.caches,field.source_names)
+            records.set_meta("expedition_target",original)
+            require("case tag mismatch: utility_records" in broken and "case tag not unique: store_counter" in broken,"Broken case ID negative control")
+            require(case_errors(level,props.caches,field.source_names).is_empty(),"Restored case ID validates")
+            report["negative_control"] = broken
+            print("AF00_A03_BROKEN_ID: ",JSON.stringify(broken))
+        else:
+            require(false,"Missing records negative-control target")
+        require(field.ledger.phase==STATE.Phase.READY,"Audit did not start owner expedition")
+    report["checks"] = checks
+    report["failures"] = failures
+    print("AF00_A03_LIVE_REGISTRY: ",JSON.stringify(report))
+    level.get_node("EnvironmentalAudio").call("shutdown_audio")
+    if field.cues!=null:
+        field.cues.silence()
+    current_scene = null
+    level.queue_free()
+    await process_frame
+    await process_frame
+    print("AF00_A03_ACCEPTANCE: ","PASS" if failures.is_empty() else "FAIL")
+    quit(0 if failures.is_empty() else 1)

@@ -1,0 +1,45 @@
+name: AF00 ANCHOR A01 package audit
+on:
+  pull_request:
+    paths:
+      - 'tests/audit_environment.py'
+      - 'tests/environment_asset_disposition.json'
+      - 'tests/test_environment_audit.py'
+      - 'tests/reproduce_a01_baseline.py'
+      - '.github/workflows/anchor-a01.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  a01:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - name: Reproduce original audit from clean pinned checkout
+        run: |
+          set -euo pipefail
+          mkdir -p receipts/a01
+          git rev-parse HEAD | tee receipts/a01/candidate-revision.txt
+          test -z "$(git status --porcelain --untracked-files=all)"
+          git worktree add --detach "$RUNNER_TEMP/a01-before" be91f403af5842bac8b6cdb5e0a66e5ab470b629
+          python3 tests/reproduce_a01_baseline.py "$RUNNER_TEMP/a01-before" receipts/a01/before.log
+      - name: Audit candidate
+        run: |
+          set -euo pipefail
+          python3 tests/audit_environment.py 2>&1 | tee receipts/a01/after.log
+          grep -F 'PASS:' receipts/a01/after.log
+      - name: Exercise isolated negative controls
+        run: |
+          set -euo pipefail
+          python3 tests/test_environment_audit.py 2>&1 | tee receipts/a01/negative-controls.log
+          grep -F 'NEGATIVE CONTROL: missing required asset rejected (exit 1)' receipts/a01/negative-controls.log
+          echo 'AF00_A01_ACCEPTANCE: PASS'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: af00-a01-audit-receipts
+          path: receipts/a01/

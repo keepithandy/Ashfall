@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "baseline_revision": "be91f403af5842bac8b6cdb5e0a66e5ab470b629",
+  "retained": {
+    "household_draft_scenes": [
+      "scenes/decorative_interiors/household_30/bar_stool.tscn",
+      "scenes/decorative_interiors/household_30/bathroom_sink.tscn",
+      "scenes/decorative_interiors/household_30/bed_frame.tscn",
+      "scenes/decorative_interiors/household_30/bedside_cabinet.tscn",
+      "scenes/decorative_interiors/household_30/book_stack.tscn",
+      "scenes/decorative_interiors/household_30/bookshelf.tscn",
+      "scenes/decorative_interiors/household_30/canned_food_stack.tscn",
+      "scenes/decorative_interiors/household_30/ceramic_vase.tscn",
+      "scenes/decorative_interiors/household_30/cutting_board.tscn",
+      "scenes/decorative_interiors/household_30/dining_chair.tscn",
+      "scenes/decorative_interiors/household_30/dish_drying_rack.tscn",
+      "scenes/decorative_interiors/household_30/floor_lamp.tscn",
+      "scenes/decorative_interiors/household_30/folded_blankets.tscn",
+      "scenes/decorative_interiors/household_30/glass_jar_cluster.tscn",
+      "scenes/decorative_interiors/household_30/kitchen_sink.tscn",
+      "scenes/decorative_interiors/household_30/kitchen_stove.tscn",
+      "scenes/decorative_interiors/household_30/laundry_basket.tscn",
+      "scenes/decorative_interiors/household_30/magazine_pile.tscn",
+      "scenes/decorative_interiors/household_30/medicine_cabinet.tscn",
+      "scenes/decorative_interiors/household_30/microwave.tscn",
+      "scenes/decorative_interiors/household_30/old_radio.tscn",
+      "scenes/decorative_interiors/household_30/refrigerator.tscn",
+      "scenes/decorative_interiors/household_30/shoe_pair.tscn",
+      "scenes/decorative_interiors/household_30/side_table.tscn",
+      "scenes/decorative_interiors/household_30/table_lamp.tscn",
+      "scenes/decorative_interiors/household_30/toilet.tscn",
+      "scenes/decorative_interiors/household_30/towel_rack.tscn",
+      "scenes/decorative_interiors/household_30/wall_clock.tscn",
+      "scenes/decorative_interiors/household_30/wardrobe.tscn",
+      "scenes/decorative_interiors/household_30/wooden_coffee_table.tscn"
+    ],
+    "household_gallery": "scenes/decorative_interiors/household_30_gallery.tscn",
+    "household_catalog": "assets/decorative_interiors/HOUSEHOLD_30.md",
+    "reusable_props": [
+      "scenes/props/cardboard_box.tscn",
+      "scenes/props/county_transit_shelter.tscn",
+      "scenes/props/retail_cash_register.tscn"
+    ]
+  },
+  "optional_recordings": [
+    {
+      "source": "scripts/levels/safehouse_audio.gd",
+      "target": "assets/audio/recordings/indoor.ogg",
+      "guard": "resource_loader_exists",
+      "reason": "Optional local review recording; procedural safehouse cues remain available without it."
+    }
+  ]
+}

@@ -45,5 +45,11 @@ Run Godot with `--headless --rendering-method gl_compatibility --path . --script
 
 Original procedural geometry and shader; reuse the existing licensed terrain texture only in the preview.
 
+## V1–V5 consolidation — quality and reliability
+- Central and outer countryside canopy maps now both drive grass habitat using the same outer transition as the terrain. The background grove envelopes remain additional habitat hints. Road and cart-track verges are tapered; near-mask cells receive an additional root-clearance check. This remains a conservative placement scheme, not arbitrary collider detection.
+- Repeated face-normal calculations are cached per terrain triangle for each chunk, and chunk transforms are stored relative to chunk origin. Stable ordering resolves equal-distance streaming ties, disabled editor preview stops pending work, and diagnostics expose planning peak, rebuilds, evictions and cap pressure.
+- Warped shared soil field reduces repetitive bands; the live scene synchronizes the ground material strength with the grass on startup. Existing grass silhouettes receive asymmetric folds and normal/pigment gradients, litter gets sub-cell jitter and lower contact offset, wind flutter fades in the distance. No new gameplay interactions, light intensity changes or texture dependencies.
+- Added tests for cached terrain faces, outer canopy sampling, negative chunk coordinates and stable priority ordering. No new measured performance or visual claim; validate on Godot/Windows before merge.
+
 ## Dedicated CPU diagnostics
 Run `Godot --headless --path . --script res://tests/benchmark_grass_coverage.gd` after project import. The benchmark loads the current live grass configuration without entering Crossroads gameplay, builds a bounded sample of priority chunks at four authored terrain positions, prints per-station and cumulative JSON metrics, and checks residency and instance limits. It excludes gameplay, central tree canopy generation, actual GPU rendering and shader acceptance. The CPU numbers are machine-dependent; do not treat them as Windows FPS or a performance pass. The smoke script remains the correctness gate.

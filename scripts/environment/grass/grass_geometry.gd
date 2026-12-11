@@ -44,14 +44,17 @@ static func build(tier: int, style: int, material: ShaderMaterial, morph: int = 
                 bend = maxf(bend,h*1.65)
                 tint = tint.lerp(Color(0.17,0.25,0.12),0.55)
         var tip := root+Vector3.UP*h+outward*bend
-        var n := (outward*0.55+Vector3.UP*0.7).normalized()
+        # Leaf normals lean out more toward the tip; avoid a rigid
+        # identical normal along the whole blade in the night lighting.
+        var n := (outward*0.62+Vector3.UP*0.78).normalized()
         var left := root-across*width*0.5
         var right := root+across*width*0.5
         if tier==0 or (tier==1 and i<2):
             var mid := root+Vector3.UP*h*0.55+outward*bend*0.30
             # Slight asymmetric fold and taper break the flat triangular silhouette.
-            var ml := mid-across*width*0.40
-            var mr := mid+across*width*0.29
+            var fold := outward*width*0.12
+            var ml := mid-across*width*(0.49 if morph==3 else 0.40)+fold
+            var mr := mid+across*width*(0.42 if morph==3 else 0.29)-fold
             if tier==0 and i<2:
                 var upper := root+Vector3.UP*h*0.82+outward*bend*0.65
                 var ul := upper-across*width*0.15
@@ -105,7 +108,7 @@ static func build_litter(material: ShaderMaterial) -> ArrayMesh:
     var left := Vector3(-0.024,0.004,-0.004)
     var right := Vector3(0.022,0.006,0.009)
     var ridge := Vector3(0.002,0.014,0.002)
-    var tint := Color(0.29,0.20,0.105)
+    var tint := Color(0.27,0.185,0.092)
     _tri(st,base,left,ridge,Vector3.UP,tint,1.0,1.0,1.0)
     _tri(st,left,tip,ridge,Vector3.UP,tint.lightened(0.07),1.0,1.0,1.0)
     _tri(st,tip,right,ridge,Vector3.UP,tint.darkened(0.08),1.0,1.0,1.0)
@@ -118,7 +121,8 @@ static func _tri(st: SurfaceTool,a: Vector3,b: Vector3,c: Vector3,n: Vector3,tin
     var heights := [ya,yb,yc]
     for i in range(3):
         var v: float = heights[i]
-        st.set_normal(n)
-        st.set_color(tint.darkened((1.0-v)*0.23))
+        # Soft longitudinal normal and pigment variation, no extra triangles.
+        st.set_normal(n.lerp(Vector3.UP,v*0.18).normalized())
+        st.set_color(tint.darkened((1.0-v)*0.30))
         st.set_uv(Vector2(0.5,v))
         st.add_vertex(points[i])

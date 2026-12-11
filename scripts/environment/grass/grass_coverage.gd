@@ -56,6 +56,10 @@ var _clock := 0.0
 var _signature := ""
 var _valid := true
 var _last_focus := Vector2.INF
+var _plan_peak_ms := 0.0
+var _rebuild_count := 0
+var _eviction_count := 0
+var _cap_limited := false
 
 func _ready() -> void:
     # Do not generate preview chunks during project import. The runtime
@@ -84,6 +88,10 @@ func _reset() -> void:
     _build_samples.clear()
     _build_peak_ms = 0.0
     _build_total = 0
+    _plan_peak_ms = 0.0
+    _rebuild_count = 0
+    _eviction_count = 0
+    _cap_limited = false
     _valid = global_transform.basis.is_equal_approx(Basis.IDENTITY)
     if not _valid:
         return
@@ -115,6 +123,10 @@ func _reset() -> void:
 
 func set_woodland_mask(mask: Image, rect: Rect2) -> void:
     _surface.set_woodland_mask(mask,rect)
+    _signature = ""
+
+func set_country_woodland_mask(mask: Image) -> void:
+    _surface.set_country_mask(mask)
     _signature = ""
 
 func _update_fade(focus: Vector2) -> void:
@@ -149,7 +161,7 @@ func _process(delta: float) -> void:
         if not _last_focus.is_finite() or focus.distance_to(_last_focus)>=1.0:
             _plan(focus)
             _last_focus = focus
-    if not _valid:
+    if not _valid or (Engine.is_editor_hint() and not editor_preview):
         return
     _update_fade(_focus())
     var started := Time.get_ticks_usec()
@@ -182,6 +194,7 @@ func _distance(rect: Rect2,focus: Vector2) -> float:
     return focus.distance_to(focus.clamp(rect.position,rect.end))
 
 func _plan(focus: Vector2) -> void:
+    var started := Time.get_ticks_usec()
     var radius := preview_distance if Engine.is_editor_hint() else render_distance
     var near := minf(near_distance,radius)
     var mid := clampf(mid_distance,near,radius)
@@ -209,7 +222,15 @@ func _plan(focus: Vector2) -> void:
                 elif old==2 and distance>mid-3.0:
                     tier=2
             options.append({"id":id,"tier":tier,"distance":distance})
-    options.sort_custom(func(a: Dictionary,b: Dictionary) -> bool: return float(a["distance"])<float(b["distance"]))
+    options.sort_custom(func(a: Dictionary,b: Dictionary) -> bool:
+        var da := float(a["distance"])
+        var db := float(b["distance"])
+        if da!=db:
+            return da<db
+        var ia: Vector2i = a["id"]
+        var ib: Vector2i = b["id"]
+        return ia.y<ib.y if ia.y!=ib.y else ia.x<ib.x)
+    _cap_limited = options.size()>MAX_RESIDENT
     _wanted.clear()
     _pending.clear()
     for i in range(mini(options.size(),MAX_RESIDENT)):
@@ -219,7 +240,9 @@ func _plan(focus: Vector2) -> void:
             _pending.append(item["id"])
     for id in _chunks.keys():
         if not _wanted.has(id):
+            _eviction_count += 1
             _drop(id)
+    _plan_peak_ms = maxf(_plan_peak_ms,float(Time.get_ticks_usec()-started)/1000.0)
 
 func _drop(id: Vector2i) -> void:
     if not _chunks.has(id):
@@ -266,8 +289,13 @@ static func contact_basis(yaw: float, sx: float, sy: float, normal: Vector3, str
 func _build_chunk(id: Vector2i,tier: int) -> void:
     var started := Time.get_ticks_usec()
     var rect := _bounds(id)
+    if not rect.has_area():
+        return
+    var chunk_origin := Vector3(rect.position.x,0.0,rect.position.y)
+    var slope_cutoff := cos(deg_to_rad(max_slope_degrees))
     var litter_points: Array[Transform3D] = []
     var integration := clampf(ground_integration,0.0,1.0)
+    var habitat_mix := clampf(habitat_strength,0.0,1.0)
     var buckets: Array[Dictionary] = []
     for morph in range(GEOMETRY.MORPH_COUNT):
         buckets.append({"points":[],"tints":[]})
@@ -286,13 +314,15 @@ func _build_chunk(id: Vector2i,tier: int) -> void:
             var cell := Vector2(float(x),float(z))
             var center := cell+Vector2(0.5,0.5)
             var world_center := to_global(Vector3(center.x,0,center.y))
-            if terrain_mode==1 and avoid_infrastructure and _surface.blocked(Vector2(world_center.x,world_center.z),0.9):
-                continue
             var world_at := Vector2(world_center.x,world_center.z)
+            if terrain_mode==1 and avoid_infrastructure and _surface.blocked(world_at,0.9):
+                continue
+            # Only incur per-root margin checks close to infrastructure.
+            var edge_check := terrain_mode==1 and avoid_infrastructure and _surface.blocked(world_at,1.6)
             var patch := _patch_at(world_at)
             var habitat := Vector4.ZERO
             if terrain_mode==1 and habitat_strength>0.0:
-                habitat = _surface.habitat(Vector2(world_center.x,world_center.z))*clampf(habitat_strength,0.0,1.0)
+                habitat = _surface.habitat(world_at)*habitat_mix
             # Maintained verges take priority over taller neighbouring growth.
             var height_factor := lerpf(1.0,1.65,habitat.y)
             height_factor = lerpf(height_factor,1.45,habitat.z)
@@ -313,18 +343,23 @@ func _build_chunk(id: Vector2i,tier: int) -> void:
                 var chance := integration*(0.015+0.22*habitat.w+0.10*mat+0.09*exposed)
                 var pick := fposmod(sin(float(x)*127.1+float(z)*311.7+float(placement_seed))*43758.5453,1.0)
                 if pick<chance and rect.has_point(center) and not _excluded(center):
-                    var leaf := Vector3(center.x,0.012,center.y)
+                    # Stable sub-cell scatter, independent of grass root RNG.
+                    var jitter := Vector2(fposmod(pick*53.0,1.0)-0.5,fposmod(pick*79.0,1.0)-0.5)*0.70
+                    var leaf_at := center+jitter
+                    var leaf := Vector3(leaf_at.x,0.008,leaf_at.y)
+                    var leaf_world := to_global(leaf)
+                    var leaf_world_xz := Vector2(leaf_world.x,leaf_world.z)
                     var leaf_normal := Vector3.UP
-                    var leaf_ok := true
+                    var leaf_ok := rect.has_point(leaf_at) and not _excluded(leaf_at)
                     if terrain_mode==1:
-                        var face: Vector4 = _surface.sample_frame(world_at)
-                        leaf_ok = is_finite(face.x) and face.z>0.82
+                        var face: Vector4 = _surface.sample_frame(leaf_world_xz)
+                        leaf_ok = leaf_ok and is_finite(face.x) and face.z>0.82 and (not edge_check or not _surface.blocked(leaf_world_xz,0.15))
                         if leaf_ok:
-                            leaf.y = face.x-global_position.y+0.012
+                            leaf.y = face.x-global_position.y+0.008
                             leaf_normal = Vector3(face.y,face.z,face.w)
                     if leaf_ok:
                         var leaf_scale := lerpf(0.55,1.25,fposmod(pick*31.0,1.0))
-                        litter_points.append(Transform3D(contact_basis(pick*TAU*19.0,leaf_scale,leaf_scale,leaf_normal,1.0),leaf))
+                        litter_points.append(Transform3D(contact_basis(pick*TAU*19.0,leaf_scale,leaf_scale,leaf_normal,1.0),leaf-chunk_origin))
             var limit := ceili(float(cell_density)/divisor)
             var middle_limit := ceili(float(cell_density)/4.0)
             var far_limit := ceili(float(cell_density)/12.0)
@@ -364,7 +399,9 @@ func _build_chunk(id: Vector2i,tier: int) -> void:
                 if terrain_mode==1:
                     var world := to_global(origin)
                     var frame: Vector4 = _surface.sample_frame(Vector2(world.x,world.z))
-                    if not is_finite(frame.x) or frame.z<cos(deg_to_rad(max_slope_degrees)):
+                    if not is_finite(frame.x) or frame.z<slope_cutoff:
+                        continue
+                    if edge_check and _surface.blocked(Vector2(world.x,world.z),0.28):
                         continue
                     normal = Vector3(frame.y,frame.z,frame.w)
                     # Partial face alignment keeps most blades upright while
@@ -373,13 +410,16 @@ func _build_chunk(id: Vector2i,tier: int) -> void:
                 var basis := contact_basis(yaw,sx,sy,normal,integration*0.72)
 
                 var bucket := 0 if tier==2 else morph
-                buckets[bucket]["points"].append(Transform3D(basis,origin))
+                buckets[bucket]["points"].append(Transform3D(basis,origin-chunk_origin))
                 buckets[bucket]["tints"].append(Color(dry,habitat.w,lod_class,(1.0-0.65*habitat.w)*(1.0-0.75*mat)))
                 total += 1
     _surface.clear()
     # Keep the old tier visible until the replacement is built.
+    if _chunks.has(id):
+        _rebuild_count += 1
     _drop(id)
     var node := MultiMeshInstance3D.new()
+    node.position = chunk_origin
     node.name = "GrassChunk_%d_%d" % [id.x,id.y]
     node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     var batch_count := 0
@@ -451,4 +491,5 @@ func stats() -> Dictionary:
     return {"resident":_chunks.size(),"pending":_pending.size(),"instances":instances,"tiers":tiers,
         "batches":batches+litter_batches,"triangles":triangles+litter*4,"litter":litter,
         "grass_batches":batches,"grass_triangles":triangles,"build_total":_build_total,
-        "build_peak_ms":_build_peak_ms,"build_p95_ms":p95,"build_sample_count":sorted.size()}
+        "build_peak_ms":_build_peak_ms,"build_p95_ms":p95,"build_sample_count":sorted.size(),
+        "plan_peak_ms":_plan_peak_ms,"rebuild_count":_rebuild_count,"eviction_count":_eviction_count,"cap_limited":_cap_limited}

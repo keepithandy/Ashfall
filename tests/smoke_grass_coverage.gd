@@ -126,6 +126,14 @@ func _check() -> void:
     grass.render_distance = 250.0
     grass._plan(Vector2.ZERO)
     ok = ok and grass._wanted.size()<=grass.MAX_RESIDENT and grass._wanted.size()>0
+    var ordered: Array = grass._pending.duplicate()
+    grass._plan(Vector2.ZERO)
+    ok = ok and ordered==grass._pending
+    grass._build_chunk(Vector2i(-2,-3),0)
+    var negative := _snapshot(grass._chunks[Vector2i(-2,-3)]["node"])
+    ok = ok and negative.size()>0
+    for origin in negative:
+        ok = ok and origin.x>=-32.0 and origin.x< -16.0 and origin.z>=-48.0 and origin.z< -32.0
     grass._plan(Vector2(600,600))
     ok = ok and not grass._chunks.has(id)
     var surface = SURFACE.new()
@@ -160,6 +168,19 @@ func _check() -> void:
     surface.set_woodland_mask(canopy,Rect2(400,400,2,2))
     ok = ok and is_equal_approx(surface.canopy_weight(Vector2(401,401)),0.5)
     ok = ok and surface.canopy_weight(Vector2(399,400))==0.0
+    var country := Image.create_empty(2,2,false,Image.FORMAT_R8)
+    country.fill(Color.RED)
+    surface.set_country_mask(country)
+    ok = ok and surface.canopy_weight(Vector2(0,0))==0.0
+    ok = ok and surface.canopy_weight(Vector2(500,500))>0.99
+    # Cached faces must match the same surface across triangle edges.
+    for at in [Vector2(0.21,0.26),Vector2(1.71,1.81),Vector2(0.4,0.6),Vector2(699.9,749.9)]:
+        var cached: Vector4 = surface.sample_frame(at)
+        var expected_height: float = surface.land.surface_height_at(at.x,at.y)
+        ok = ok and absf(cached.x-expected_height)<0.001
+        ok = ok and cached.is_equal_approx(surface.sample_frame(at))
+    surface.clear()
+    ok = ok and surface.faces.is_empty() and surface.vertices.is_empty()
     ok = ok and surface.blocked(road_at,0.9)
     ok = ok and surface.blocked(Vector2(12,181),0.9)
     ok = ok and not surface.sample(Vector2(701,0)).is_finite()
@@ -180,5 +201,7 @@ func _snapshot(node: MultiMeshInstance3D) -> Dictionary:
             continue
         for i in range(mm.instance_count):
             var transform := mm.get_instance_transform(i)
+            # Batches are chunk-local; compare roots in coverage-local space.
+            transform.origin += node.position
             result[transform.origin] = [transform,mm.get_instance_custom_data(i)]
     return result

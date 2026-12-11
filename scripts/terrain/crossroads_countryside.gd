@@ -20,6 +20,7 @@ var mountain_scrub := 0
 var woodland_infill_trees := 0
 var woodland_infill_batches := 0
 var woodland_coverage_cells := 0
+var grass_woodland_mask: Image
 
 
 func _ready() -> void:
@@ -459,5 +460,6 @@ func _woodland_infill(parent: Node3D) -> void:
     root.set_meta("trees",woodland_infill_trees)
     root.set_meta("batches",woodland_infill_batches)
     root.set_meta("occupied_cells",woodland_coverage_cells)
+    grass_woodland_mask = mask
     EARTH_SURFACE.set_shader_parameter("country_woodland_mask",ImageTexture.create_from_image(mask))
     print("CROSSROADS_WOODLAND_UPDATE: infill=",woodland_infill_trees," batches=",woodland_infill_batches," occupied_cells=",woodland_coverage_cells)

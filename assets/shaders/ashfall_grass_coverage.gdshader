@@ -34,14 +34,17 @@ void vertex() {
     vec2 crosswind = vec2(-direction.y,direction.x);
     float phase = dot(root.xz,direction);
     float gust = 0.60 + 0.40 * sin(TIME * 0.55 - phase * 0.11);
-    float sway = 0.040 + 0.030 * sin(TIME * 1.7 - phase * 0.42);
-    float flutter = 0.012 * sin(TIME * 2.3 + dot(root.xz,crosswind) * 0.6);
+    float sway = 0.035 + 0.026 * sin(TIME * 1.7 - phase * 0.42);
+    float flutter = 0.009 * sin(TIME * 2.3 + dot(root.xz,crosswind) * 0.6);
+    // Fine flutter gradually disappears at distance; slow gusts remain.
+    flutter *= 1.0-smoothstep(fade_distances.x,fade_distances.y+0.01,distance_to_viewer);
     VERTEX.xz += (direction * sway * gust + crosswind * flutter) * UV.y * UV.y * wind_strength * INSTANCE_CUSTOM.w * scale_factor;
 }
 void fragment() {
     vec3 dry_tint = vec3(0.28,0.25,0.13) * mix(0.77,1.0,UV.y);
     vec3 green = COLOR.rgb * mix(vec3(1.0),vec3(0.72,0.82,0.70),woodland_amount);
     vec3 plant = mix(green,dry_tint,clamp(dry_amount,0.0,1.0)*0.72);
+    plant *= mix(0.92,1.04,root_patch);
     vec3 root_color = mix(root_shade,root_meadow,root_patch);
     root_color = mix(root_color,vec3(0.16,0.13,0.075),max(woodland_amount,dry_amount)*0.65);
     ALBEDO = ground_litter ? COLOR.rgb : mix(plant,root_color,(1.0-smoothstep(0.0,0.48,UV.y))*ground_integration*0.48);

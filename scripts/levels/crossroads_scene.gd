@@ -77,6 +77,15 @@ func _ready() -> void:
         _build_plots()
     if not $LocalNature.has_node("TreeStands"):
         _build_nature()
+    var grass := get_node_or_null("AshfallGrassCoverage")
+    if grass!=null:
+        var country_mask: Image = $Countryside.get("grass_woodland_mask")
+        if country_mask!=null and grass.has_method("set_country_woodland_mask"):
+            grass.call("set_country_woodland_mask",country_mask)
+        var ground := $Terrain/WalkableTerrainVisual as MeshInstance3D
+        var earth := ground.get_active_material(0) as ShaderMaterial
+        if earth!=null:
+            earth.set_shader_parameter("grass_ground_integration",float(grass.get("ground_integration")))
     if not has_node("AgriculturalLandscape"):
         var agriculture := AGRICULTURE.new()
         agriculture.name = "AgriculturalLandscape"

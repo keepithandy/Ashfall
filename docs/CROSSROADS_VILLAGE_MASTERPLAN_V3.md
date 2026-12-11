@@ -40,10 +40,11 @@ Preserve all established site names, existing interactive furniture and mission 
 
 **State legend:** [ ] planned; [~] candidate authored, unverified; [x] acceptance evidence recorded. Every gate records exact commit, commands, environment, actual results and unresolved defects. No phase becomes verified merely by merging. Phase labels MP are masterplan work packages, separate from existing ER and game milestone numbering.
 
-### MP-00 — Baseline and spatial contract (start here)
+### MP-00 — Baseline and spatial contract (in progress)
+Initial candidate: [source-coordinate map, spatial registry and terrain promotion](masterplan/MP00_MP01_INITIAL_DELIVERY.md). Engine survey and acceptance pending.
 - [ ] Reconcile main with PR #63 and inventory all current sites, access points, route geometry, terrain grids, field source IDs, fences, services, audio routing and profile dependencies.
-- [ ] Record current map bounds, actual road lengths, elevation samples, site footprints and walkable paths from repository data.
-- [ ] Create a deterministic district/parcel/route registry with stable IDs, coordinates, use type and ownership boundaries; prefer the shared terrain profile over disconnected scene constants.
+- [~] Capture source bounds, horizontal route lengths and site coordinates; engine elevation exporter authored, output pending.
+- [~] Source-derived site/route registry and provisional district polygons authored; final parcels and live registry integration pending.
 - [ ] Establish locked anchors: safehouse reception and spawn, field board, utility records, existing five destination buildings, twelve residences, Blue Sill walk and all mission source IDs.
 - [ ] Produce an orthographic map and terrain cross-sections from the game, with proposed overlay separately identified. Store source coordinates and scale, not an AI-generated picture as a heightmap.
 - [ ] Record import/startup/mission baseline and target-PC frame time/memory where the engine is available.
@@ -52,8 +53,8 @@ Preserve all established site names, existing interactive furniture and mission 
 
 ### MP-01 — Landform, valley and walkable terrain
 - [~] Six additional local ridge forms and western creek grade authored in PR #63.
-- [ ] Define floodplain, settled terrace, orchard slopes and wooded ridgelines from continuous height contours; no isolated decorative hills.
-- [ ] Plan inner terrain promotion from current 360 × 420 m toward the proposed envelope. Share border vertices and collision with surrounding terrain; do not allocate a dense global mesh blindly.
+- [~] Six asymmetric outer valley shoulders authored, preserving existing core; detailed floodplain/terrace/orchard grading pending survey.
+- [~] Promote outer terrain intervals toward the 750 × 1,000 m envelope (≤5 m grid), retaining original knots and shared borders; physical acceptance pending.
 - [ ] Use asymmetric cuts, fills, shallow swales, berms and natural rock exposures. Keep topsoil in usable fields and slope-dependent ground finishes.
 - [ ] Establish slope limits with the actual player controller; proposed design aim: main roadway ≤8% sustained, local vehicular tracks ≤12% where possible, steeper short pedestrian grades only after traversal tests. Existing accepted grades remain until reviewed.
 - [ ] Grade every road junction, building pad, door threshold, fence gate, drain and route transition against the same sampled physical mesh.

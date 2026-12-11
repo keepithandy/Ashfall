@@ -8,6 +8,18 @@ const DEPTH := 420.0
 const SPACING := 2.0
 const COLUMNS := 180
 const ROWS := 210
+# MP-01: refine the existing physical fields, not an overlapping world.
+const MASTERPLAN_HALF_EXTENT := Vector2(375.0,500.0)
+const MASTERPLAN_GRID_MAX := 5.0
+# Center X/Z, horizontal radii, height, yaw; outside locked core.
+const MASTERPLAN_SPURS := [
+    [Vector4(-222,-272,68,112),9.0,-0.28],
+    [Vector4(-251,128,82,119),12.0,0.32],
+    [Vector4(-227,361,67,111),7.0,-0.39],
+    [Vector4(226,-312,77,126),11.0,0.32],
+    [Vector4(244,18,86,145),15.0,-0.34],
+    [Vector4(228,333,79,122),10.0,0.29]
+]
 const MAIN_WIDTH := 5.8
 const TRACK_WIDTH := 3.25
 const BLUE_SILL := 1
@@ -419,6 +431,27 @@ func background_relief(x: float,z: float) -> float:
     return rise*mask*contour*drainage
 
 
+# Asymmetric valley shoulders with continuous fade at seams and road.
+func masterplan_relief(x: float,z: float) -> float:
+    var outside := maxf(maxf(absf(x)-WIDTH*0.5,0.0),maxf(absf(z)-DEPTH*0.5,0.0))
+    if outside<=0.0 or absf(x)>415.0 or absf(z)>540.0:
+        return 0.0
+    var mask := _smooth(0.0,38.0,outside)*_smooth(32.0,95.0,absf(x-main_road_x(z)))
+    mask *= (1.0-_smooth(350.0,415.0,absf(x)))*(1.0-_smooth(470.0,540.0,absf(z)))
+    if mask<=0.0:
+        return 0.0
+    var relief := 0.0
+    for spur in MASTERPLAN_SPURS:
+        var shape: Vector4 = spur[0]
+        var delta := Vector2(x-shape.x,z-shape.y).rotated(-float(spur[2]))
+        var along := delta.y/shape.w
+        var across := delta.x/shape.z-0.14*along*along*signf(along)
+        var r2 := across*across+along*along
+        if r2<1.0:
+            relief += float(spur[1])*(1.0-r2)*(1.0-r2)
+    var folds := noise.get_noise_2d(x*2.1+217.0,z*1.8-143.0)
+    return relief*mask*(0.91+0.16*folds)
+
 func outer_height_at(x: float, z: float) -> float:
     # Distant open farmland connects exactly to the walkable village rim,
     # without a cliff or black void. Physical outer-country mesh uses this
@@ -438,7 +471,7 @@ func outer_height_at(x: float, z: float) -> float:
     var west_rise := 4.8 * exp(-0.000015 * ((x + 525.0) * (x + 525.0) + (z + 130.0) * (z + 130.0)))
     var east_rise := 5.3 * exp(-0.000014 * ((x - 545.0) * (x - 545.0) + (z - 180.0) * (z - 180.0)))
     var northern_rise := 3.3 * exp(-0.000014 * ((x + 220.0) * (x + 220.0) + (z + 640.0) * (z + 640.0)))
-    return height_at(rim_x, rim_z) + fade * (country_roll + farmland_rise + west_rise + east_rise + northern_rise) + background_relief(x,z)
+    return height_at(rim_x, rim_z) + fade * (country_roll + farmland_rise + west_rise + east_rise + northern_rise) + background_relief(x,z) + masterplan_relief(x,z)
 
 
 func surface_height_at(x: float, z: float) -> float:
@@ -527,20 +560,35 @@ func _grid(a: float,b: float,segments: int) -> PackedFloat32Array:
         values.append(lerpf(a,b,float(i)/float(segments)))
     return values
 
+# Subdivide whole original intervals inside the proposed envelope; retain
+# original knots and matching corner axes, avoiding short sliver cells.
+func _promote_axis(original: PackedFloat32Array,inner_limit: float) -> PackedFloat32Array:
+    var promoted := PackedFloat32Array()
+    promoted.append(original[0])
+    for i in range(original.size()-1):
+        var a := original[i]
+        var b := original[i+1]
+        var n := 1
+        if a<inner_limit and b> -inner_limit:
+            n = maxi(1,ceili((b-a)/MASTERPLAN_GRID_MAX))
+        for j in range(1,n+1):
+            promoted.append(b if j==n else lerpf(a,b,float(j)/float(n)))
+    return promoted
+
 # Central-border coordinates are exactly the 2 m central mesh coordinates.
-# Outer bands share the same axes at their corners and retain coarse spacing.
+# Four outer fields share corner axes with promoted intervals.
 func field_axes(label: String) -> Array:
     if _outer_axes.is_empty():
-        var west := _grid(-700.0,-180.0,40)
+        var west := _promote_axis(_grid(-700.0,-180.0,40),MASTERPLAN_HALF_EXTENT.x)
         var core_x := _grid(-180.0,180.0,180)
-        var east := _grid(180.0,700.0,40)
+        var east := _promote_axis(_grid(180.0,700.0,40),MASTERPLAN_HALF_EXTENT.x)
         var full_x := west.duplicate()
         full_x.append_array(core_x.slice(1))
         full_x.append_array(east.slice(1))
         var core_z := _grid(-210.0,210.0,210)
         _outer_axes = {
-            "NorthernFields":[full_x,_grid(-750.0,-210.0,36)],
-            "SouthernFields":[full_x,_grid(210.0,750.0,36)],
+            "NorthernFields":[full_x,_promote_axis(_grid(-750.0,-210.0,36),MASTERPLAN_HALF_EXTENT.y)],
+            "SouthernFields":[full_x,_promote_axis(_grid(210.0,750.0,36),MASTERPLAN_HALF_EXTENT.y)],
             "WesternFields":[west,core_z],
             "EasternFields":[east,core_z]
         }

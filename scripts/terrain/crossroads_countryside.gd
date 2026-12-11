@@ -12,6 +12,8 @@ const PINE = preload("res://scenes/nature/forest_pine.tscn")
 const UNDERSTORY = preload("res://scripts/environment/crossroads_understory_geometry.gd")
 var land = PROFILE.new()
 var fields: int = 0
+var terrain_vertices := 0
+var terrain_triangles := 0
 var distant_trees: int = 0
 var mountain_woodland_trees := 0
 var mountain_scrub := 0
@@ -31,12 +33,15 @@ func rebuild() -> void:
     root.name = "Farmland"
     add_child(root)
     fields = 0
+    terrain_vertices = 0
+    terrain_triangles = 0
     # Every inner border shares the exact height function with the original
     # settlement; strips don't overlap its collision or each other.
     _field(root, "NorthernFields")
     _field(root, "SouthernFields")
     _field(root, "WesternFields")
     _field(root, "EasternFields")
+    print("CROSSROADS_MP01_TERRAIN: vertices=",terrain_vertices," triangles=",terrain_triangles)
     _tree_belt(root)
     _woodland_patches(root)
     _woodland_infill(root)
@@ -53,19 +58,35 @@ func _field(parent: Node3D, label: String) -> void:
     var uv := PackedVector2Array()
     var colors := PackedColorArray()
     var stride := cols + 1
+    # Cache physical vertex heights; use finite differences inside a field
+    # and analytic border normals to keep adjacent grids independent.
+    var heights := PackedFloat64Array()
+    heights.resize(stride*(rows+1))
+    for row in range(rows+1):
+        for col in range(cols+1):
+            heights[row*stride+col] = land.outer_height_at(xs[col],zs[row])
     for row in range(rows + 1):
         var z := zs[row]
         for col in range(cols + 1):
             var x := xs[col]
-            var y := land.outer_height_at(x, z)
+            var index := row*stride+col
+            var y := heights[index]
             vertices.append(Vector3(x, y, z))
-            var slope_x := (land.outer_height_at(x + 3.0, z) - land.outer_height_at(x - 3.0, z)) / 6.0
-            var slope_z := (land.outer_height_at(x, z + 3.0) - land.outer_height_at(x, z - 3.0)) / 6.0
+            var slope_x: float
+            var slope_z: float
+            if row==0 or row==rows or col==0 or col==cols:
+                slope_x = (land.outer_height_at(x+3.0,z)-land.outer_height_at(x-3.0,z))/6.0
+                slope_z = (land.outer_height_at(x,z+3.0)-land.outer_height_at(x,z-3.0))/6.0
+            else:
+                slope_x = (heights[index+1]-heights[index-1])/(xs[col+1]-xs[col-1])
+                slope_z = (heights[index+stride]-heights[index-stride])/(zs[row+1]-zs[row-1])
             normals.append(Vector3(-slope_x, 1.0, -slope_z).normalized())
             uv.append(Vector2(x / 8.0, z / 8.0))
             var tint := clampf(0.91 + land.noise.get_noise_2d(x * 2.0, z * 2.0) * 0.12, 0.78, 1.0)
             colors.append(Color(tint,tint*0.96,tint*0.89,1.0))
     var triangles := PackedInt32Array()
+    triangles.resize(cols*rows*6)
+    var cursor := 0
     for row in range(rows):
         for col in range(cols):
             var a := row * stride + col
@@ -74,7 +95,13 @@ func _field(parent: Node3D, label: String) -> void:
             var d := c + 1
             # Match the central terrain's front-facing clockwise winding.
             # The old reversed order made all four outer fields invisible.
-            triangles.append_array(PackedInt32Array([a, b, c, b, d, c]))
+            triangles[cursor] = a
+            triangles[cursor+1] = b
+            triangles[cursor+2] = c
+            triangles[cursor+3] = b
+            triangles[cursor+4] = d
+            triangles[cursor+5] = c
+            cursor += 6
     var arrays: Array = []
     arrays.resize(Mesh.ARRAY_MAX)
     arrays[Mesh.ARRAY_VERTEX] = vertices
@@ -102,6 +129,8 @@ func _field(parent: Node3D, label: String) -> void:
     hit_shape.backface_collision = true
     shape.shape = hit_shape
     ground.add_child(shape)
+    terrain_vertices += vertices.size()
+    terrain_triangles += cols*rows*2
     fields += 1
 
 

@@ -132,6 +132,14 @@
       "reviewed_blob": "496b8fdd0f6a7bcc106dd64623cee866dd588f25",
       "findings": []
     },
+    "tests/smoke_anchor_live_registry.gd": {
+      "status": "live",
+      "owner": "World/QA",
+      "scope": "A03 actual assembled Crossroads plot meshes, ground collision samples, civic/case bindings, negative case ID control.",
+      "followup": "Keep exact-head live registry gate; A04 owns startup/render/route physics, E01 uninterrupted reception extraction.",
+      "reviewed_blob": "3eb30a558ed32fd91c67e060cc21cb5096e8703f",
+      "findings": []
+    },
     "tests/smoke_cardboard_box.gd": {
       "status": "fixture",
       "owner": "Art",
@@ -351,12 +359,13 @@
       "findings": []
     },
     "tests/smoke_expedition_state.gd": {
-      "status": "replace",
+      "status": "live",
       "owner": "Gameplay/QA",
-      "scope": "Useful ledger, catalog and reserve tests mixed with obsolete 12-house and shed stock expectations.",
-      "followup": "A03 adapt to current civic cases and zero ghost residential/shed source IDs; preserve deterministic generation, no-refill and transfer invariants with explicit fixture sources.",
-      "reviewed_blob": "f065d87840a66f7b8faa5801d784d49a479475a2",
-      "findings": [
+      "scope": "Current civic ledger, catalog, reserve, deterministic stock and explicit retired stock generator fixtures.",
+      "followup": "A03 verifies six current cases, rejects all retired source IDs, preserves no-refill, transfer and repeat-run checks; historical generators run independently. Execute focused workflow.",
+      "reviewed_blob": "bbdc9db2aae60a151af0cd3a76cd8b78f678d594",
+      "findings": [],
+      "resolved_a03": [
         {
           "anchor": "check(SITES.RESIDENTIAL_KINDS.size()==12",
           "disposition": "replace",
@@ -596,5 +605,17 @@
       "reviewed_blob": "dfd44b1b39e855c0e4672f7223bfd25509ab2525",
       "findings": []
     }
-  }
+  },
+  "a02_receipt": {
+    "revision": "18d36680a16b062bdb7f37a157b51c52e4c549da",
+    "run": 48896101518,
+    "tests": 50,
+    "findings": 34,
+    "counts": {
+      "live": 14,
+      "fixture": 25,
+      "replace": 11
+    }
+  },
+  "a03_candidate_inventory_revision": "5e28e232e56fd61b6860bc9934c3a11ff33b7c5e"
 }

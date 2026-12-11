@@ -1,4 +1,4 @@
-name: AF00 ANCHOR A01–A02 audit and test disposition
+name: AF00 ANCHOR A01–A03 audit and live registry
 on:
   pull_request:
     paths:
@@ -10,6 +10,10 @@ on:
       - 'tests/check_test_disposition.py'
       - 'tests/**/*.gd'
       - 'tests/**/*.py'
+      - 'scripts/levels/**'
+      - 'scripts/terrain/**'
+      - 'scenes/levels/crossroads.tscn'
+      - 'scenes/buildings/crossroads_police_station.tscn'
       - '.github/workflows/anchor-a01.yml'
   workflow_dispatch:
 permissions:
@@ -52,3 +56,48 @@ jobs:
         with:
           name: af00-a01-audit-receipts
           path: receipts/a01/
+  a03:
+    needs: a01
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GODOT_SILENCE_ROOT_WARNING: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install pinned Godot and import candidate
+        run: |
+          set -euo pipefail
+          mkdir -p receipts/a03
+          git rev-parse HEAD | tee receipts/a03/candidate-revision.txt
+          curl -fL --retry 3 https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip -o /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp
+          chmod +x /tmp/Godot_v4.7.2-stable_linux.x86_64
+          GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
+          timeout 420s "$GODOT" --headless --rendering-method gl_compatibility --path . --editor --import 2>&1 | tee receipts/a03/import.log
+          if grep -E 'SCRIPT ERROR:|ERROR:' receipts/a03/import.log; then exit 1; fi
+      - name: Check current source plots and expedition ledger
+        run: |
+          set -euo pipefail
+          GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
+          timeout 90s "$GODOT" --headless --rendering-method gl_compatibility --path . --script res://tests/smoke_crossroads_mp04_plots.gd 2>&1 | tee receipts/a03/source-plots.log
+          grep -Fx 'CROSSROADS_MP04_SOURCE_CHECK: true' receipts/a03/source-plots.log
+          if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked' receipts/a03/source-plots.log; then exit 1; fi
+          timeout 90s "$GODOT" --headless --rendering-method gl_compatibility --path . --script res://tests/smoke_expedition_state.gd 2>&1 | tee receipts/a03/ledger.log
+          grep -F 'ASHFALL_EXPEDITION_LEDGER:' receipts/a03/ledger.log
+          if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked' receipts/a03/ledger.log; then exit 1; fi
+      - name: Verify assembled Crossroads registry and negative ID
+        run: |
+          set -euo pipefail
+          GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
+          timeout 240s "$GODOT" --headless --rendering-method gl_compatibility --path . --script res://tests/smoke_anchor_live_registry.gd 2>&1 | tee receipts/a03/live-registry.log
+          grep -Fx 'AF00_A03_ACCEPTANCE: PASS' receipts/a03/live-registry.log
+          grep -F 'AF00_A03_BROKEN_ID:' receipts/a03/live-registry.log
+          if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked' receipts/a03/live-registry.log; then exit 1; fi
+          python3 -c 'import json,pathlib; p=pathlib.Path("receipts/a03"); line=next(x for x in (p/"live-registry.log").read_text().splitlines() if x.startswith("AF00_A03_LIVE_REGISTRY: ")); (p/"registry.json").write_text(json.dumps(json.loads(line.split(": ",1)[1]),indent=2)+"\n")'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: af00-a03-live-registry
+          path: receipts/a03/

@@ -119,6 +119,7 @@ func _build_trail(parent: Node3D,points: Array[Vector2]) -> void:
     var mat := ART.material("soil").duplicate() as StandardMaterial3D
     mat.vertex_color_use_as_albedo = true
     st.set_material(mat)
+    var origin := Vector3(points[0].x,0.0,points[0].y)
     # Broken, irregular leaf-strewn patches rather than an invented road.
     for i in range(points.size()):
         if i%5==4:
@@ -133,13 +134,14 @@ func _build_trail(parent: Node3D,points: Array[Vector2]) -> void:
             var q := at+Vector2(cos(b),sin(b))*(0.25+0.05*sin(float(i+j+1)*2.3))
             var ph: Vector4 = _surface.sample_frame(p)
             var qh: Vector4 = _surface.sample_frame(q)
-            for vertex in [center,Vector3(q.x,qh.x+0.036,q.y),Vector3(p.x,ph.x+0.036,p.y)]:
+            for vertex in [center,Vector3(p.x,ph.x+0.036,p.y),Vector3(q.x,qh.x+0.036,q.y)]:
                 st.set_normal(Vector3.UP)
                 st.set_color(Color(0.78,0.72,0.63).lerp(Color.WHITE,0.5+0.5*sin(float(i+j))))
-                st.add_vertex(vertex)
+                st.add_vertex(vertex-origin)
     var trace := MeshInstance3D.new()
     trace.name = "FadedFootTrail"
     trace.mesh = st.commit()
+    trace.position = origin
     trace.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     trace.visibility_range_end = 65.0
     parent.add_child(trace)

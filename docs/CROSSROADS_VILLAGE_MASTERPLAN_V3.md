@@ -208,3 +208,6 @@ Root-fixed coordinated canopy and woody branch deformation, species-specific flu
 
 ### MP-06 Woodland V5 — Ecology and biodiversity (staged)
 Ohio-inspired white oak, sugar maple, river birch and eastern white pine profiles reuse existing tree roots, collision and spatial batches. Eight original sapling, fungi, woodland flower and stump variants replace selected V2 floor placements within the same cap. See [V5 review](masterplan/MP06_WOODLAND_ECOLOGY_V5.md). V1–V4 passed at 4e002ca; V5 exact-head verification pending.
+
+### MP-06 Woodland V6 — Environmental storytelling (staged)
+Four authored woodland districts support an abandoned camp, broken boundary, forgotten hand equipment and stormfall/regeneration vignette. Deterministic terrain/route/tree/floor clearance fitting and faded foot traces are integrated after the existing forest-floor build. See [V6 review](masterplan/MP06_WOODLAND_STORY_V6.md). V1–V5 passed at bae7f1d; exact V6 head verification pending.

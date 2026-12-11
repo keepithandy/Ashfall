@@ -88,7 +88,7 @@ static func _cloth(root: Node3D) -> void:
         for x in range(2):
             var i := z*3+x
             for j in [i,i+1,i+3,i+1,i+4,i+3]:
-                st.set_uv(Vector2(float(j%3)*0.5,float(j/3)*0.5))
+                st.set_uv(Vector2(float(j%3)*0.5,float(floori(float(j)/3.0))*0.5))
                 st.add_vertex(rows[j])
     st.generate_normals()
     var tarp := _part(root,"SlumpedCanvas",st.commit(),Vector3(-0.65,0.0,-0.65),"")

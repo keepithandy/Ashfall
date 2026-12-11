@@ -1,6 +1,7 @@
 extends SceneTree
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const TERRAIN = preload("res://scripts/terrain/crossroads_terrain.gd")
+const COUNTRY = preload("res://scripts/terrain/crossroads_countryside.gd")
 const CREEK = preload("res://scripts/levels/crossroads_creek.gd")
 const AUDIO = preload("res://scripts/levels/crossroads_audio.gd")
 
@@ -39,14 +40,45 @@ func _run() -> void:
     for z in range(-200,201,10):
         ok = ok and is_zero_approx(land.local_ridge_relief(land.main_road_x(float(z)),float(z)))
         ok = ok and is_zero_approx(land.local_ridge_relief(180.0,float(z)))
+    # Extended channel profile and both central/outer mesh seams.
+    for z in range(-310,311,5):
+        var station := float(z)
+        var x := land.creek_x(station)
+        var water := land.creek_water_y(station)
+        ok = ok and land.surface_height_at(x,station)<water-0.10
+        ok = ok and land.creek_excludes_planting(Vector2(x,station))
+    for z in [-210.0,210.0]:
+        for x in range(-164,-109,2):
+            ok = ok and absf(land.outer_height_at(float(x),z)-land.height_at(float(x),z))<0.001
+    var path: Array[Vector2] = land.creek_bank_trail()
+    ok = ok and path[0].y==-PROFILE.CREEK_BANK_TRAIL_END and path[-1].y==PROFILE.CREEK_BANK_TRAIL_END
+    ok = ok and path.has(Vector2(-117.0,-23.0))
+    for i in range(path.size()-1):
+        var at := path[i].lerp(path[i+1],0.5)
+        ok = ok and land.creek_bank_trail_reserved(at)
+        ok = ok and land.surface_height_at(at.x,at.y)>land.creek_water_y(at.y)
     var terrain := TERRAIN.new()
     root.add_child(terrain)
+    var country := COUNTRY.new()
+    root.add_child(country)
     var creek := CREEK.new()
     root.add_child(creek)
     await physics_frame
     await physics_frame
     ok = ok and creek.water_segments>600 and creek.bank_clumps>200
     ok = ok and creek.creek_stones>40 and creek.core_water_missing_rows==0
+    ok = ok and creek.extended_water_missing_rows==0
+    ok = ok and creek.has_node("ContinuousEastBankTrail")
+    for z in [-300.0,-225.0,225.0,300.0]:
+        var x := land.creek_x(z)
+        var h := land.surface_height_at(x,z)
+        var at := Vector3(x,h,z)
+        var bed_hit := terrain.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(at+Vector3.UP*3.0,at-Vector3.UP*3.0,1))
+        if bed_hit.is_empty():
+            ok = false
+        else:
+            var physical: Vector3 = bed_hit["position"]
+            ok = ok and absf(physical.y-h)<0.05
     var water_mesh := creek.get_node_or_null("Water") as MeshInstance3D
     if water_mesh==null or water_mesh.mesh==null:
         ok = false

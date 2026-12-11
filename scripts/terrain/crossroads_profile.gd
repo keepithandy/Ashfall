@@ -147,6 +147,10 @@ const POLICE_STATION_CENTER := Vector2(12.0,181.0)
 const POLICE_STATION_YAW := -PI*0.5
 const POLICE_SIGN_Z := 172.0
 # Western drainage corridor: no occupied plot, mission case or main road is moved.
+# MP-02.1: continue the watercourse into both promoted outer fields.
+const CREEK_REACH_FULL := 320.0
+const CREEK_REACH_END := 350.0
+const CREEK_BANK_TRAIL_END := 300.0
 const CREEK_BRIDGE_Z := -20.0
 const CREEK_BRIDGE_HALF_SPAN := 8.0
 const CREEK_TRAIL = [Vector2(-94,-20),Vector2(-101,-21),Vector2(-109,-24),Vector2(-117,-23),Vector2(-127.8033,-20)]
@@ -255,6 +259,7 @@ const HILL_KITCHEN_GARDEN := Vector2(40.6,130.0)
 
 var noise: FastNoiseLite
 var _outer_axes: Dictionary = {}
+var _bank_trail_cache: Array[Vector2] = []
 
 
 func _init() -> void:
@@ -455,7 +460,7 @@ func creek_water_y(z: float) -> float:
     return -0.65+0.0045*z
 
 func creek_strength(z: float) -> float:
-    return 1.0-_smooth(188.0,208.0,absf(z))
+    return 1.0-_smooth(CREEK_REACH_FULL,CREEK_REACH_END,absf(z))
 
 # Keep the existing crossing and its immediate approaches at the original
 # grade. Outside this reach, the channel gains irregular natural banks.
@@ -479,13 +484,43 @@ func creek_flood_width(z: float,side: float) -> float:
     return lerpf(9.0,maxf(creek_bank_width(z,side)+4.0,natural),creek_basin_weight(z))
 
 func creek_excludes_planting(at: Vector2,margin: float=0.0) -> bool:
-    if absf(at.y)>=205.0 or at.x>=-110.0 or at.x<=-164.0:
+    if absf(at.y)>=CREEK_REACH_END or at.x>=-110.0 or at.x<=-164.0:
         return false
     var offset := at.x-creek_x(at.y)
     var side := -1.0 if offset<0.0 else 1.0
     return absf(offset)<maxf(5.8,creek_bank_width(at.y,side)+0.4)+margin
 
+# Continuous east-bank route with an exact connection to the existing
+# bridge approach at (-117,-23). No new collision surface or second bridge.
+func creek_bank_trail() -> Array[Vector2]:
+    if _bank_trail_cache.is_empty():
+        for z in range(-int(CREEK_BANK_TRAIL_END),301,5):
+            if z>=-25 and z<=-20:
+                if z==-25:
+                    _bank_trail_cache.append(Vector2(-117.0,-23.0))
+                continue
+            var station := float(z)
+            _bank_trail_cache.append(Vector2(creek_x(station)+12.0+0.7*sin(station*0.047),station))
+    return _bank_trail_cache
+
+func creek_bank_trail_reserved(at: Vector2,margin: float=0.0) -> bool:
+    if absf(at.y)>CREEK_BANK_TRAIL_END+margin+1.0 or at.x<-145.0-margin or at.x>-105.0+margin:
+        return false
+    # Stations are ordered, so only nearby segments need distance checks.
+    var path := creek_bank_trail()
+    var index := clampi(floori((at.y+CREEK_BANK_TRAIL_END)/5.0),0,path.size()-2)
+    for i in range(maxi(0,index-4),mini(path.size()-1,index+4)):
+        var a: Vector2 = path[i]
+        var b: Vector2 = path[i+1]
+        var segment := b-a
+        var along := clampf((at-a).dot(segment)/maxf(segment.length_squared(),0.001),0.0,1.0)
+        if at.distance_to(a+segment*along)<0.85+margin:
+            return true
+    return false
+
 func creek_walk(at: Vector2,margin: float=0.0) -> bool:
+    if creek_bank_trail_reserved(at,margin):
+        return true
     if at.x>-90.0+margin or at.x<-160.0-margin or absf(at.y-CREEK_BRIDGE_Z)>20.0+margin:
         return false
     return distance_to_line(at,CREEK_TRAIL)<0.85+margin or distance_to_line(at,CREEK_OVERLOOK)<0.85+margin or creek_bridge(at,margin)
@@ -497,7 +532,7 @@ func creek_bridge(at: Vector2,margin: float=0.0) -> bool:
 # cut asymmetric pools, shallows, banks and broad floodplain terraces into
 # the same physical heightfield. The distant stream extension is MP-02.
 func _creek_grade(x: float,z: float,ground: float) -> float:
-    if x>=-110.0 or x<=-164.0 or absf(z)>=208.0:
+    if x>=-110.0 or x<=-164.0 or absf(z)>=CREEK_REACH_END:
         return ground
     var offset := x-creek_x(z)
     var d := absf(offset)
@@ -537,6 +572,15 @@ func _creek_grade(x: float,z: float,ground: float) -> float:
     var edge := (1.0-_smooth(-114.0,-110.0,x))*_smooth(-164.0,-160.0,x)
     var revised := lerpf(ground,natural,strength*edge)
     return lerpf(original,revised,natural_weight)
+
+# Outer terrain starts with the already-carved rim height. Re-shape the
+# channel at the actual outer coordinates, with a seam-safe transition.
+# At the exact central border the original height is returned unchanged.
+func creek_outer_grade(x: float,z: float,ground: float) -> float:
+    if absf(z)<=DEPTH*0.5 or absf(z)>=CREEK_REACH_END or x<=-164.0 or x>=-110.0:
+        return ground
+    var seam := _smooth(DEPTH*0.5,DEPTH*0.5+12.0,absf(z))
+    return lerpf(ground,_creek_grade(x,z,ground),seam)
 
 # MP-01.1: continuous enclosing valley slopes from the approved V3 art.
 # This is a shared analytic landform across core and outer field seams,
@@ -842,7 +886,8 @@ func outer_height_at(x: float, z: float) -> float:
     # that contribution with the actual outer-coordinate value, otherwise
     # rim relief would incorrectly extend as a flat shelf across the world.
     var shared_valley := valley_formation(x,z)-valley_formation(rim_x,rim_z)
-    return height_at(rim_x, rim_z) + fade * (country_roll + farmland_rise + west_rise + east_rise + northern_rise) + background_relief(x,z) + masterplan_relief(x,z)+shared_valley
+    var ground := height_at(rim_x, rim_z) + fade * (country_roll + farmland_rise + west_rise + east_rise + northern_rise) + background_relief(x,z) + masterplan_relief(x,z)+shared_valley
+    return creek_outer_grade(x,z,ground)
 
 
 func surface_height_at(x: float, z: float) -> float:

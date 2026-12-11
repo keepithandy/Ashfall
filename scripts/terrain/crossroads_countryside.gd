@@ -185,7 +185,7 @@ func _tree_belt(parent: Node3D) -> void:
                 continue
             ridge_positions.append(at)
             ridge_trees += 1
-        if absf(at_x) < 24.0:
+        if absf(at_x) < 24.0 or land.creek_excludes_planting(Vector2(at_x,at_z),2.0) or land.creek_walk(Vector2(at_x,at_z),2.0):
             continue
         var dead := i%37==0
         var deciduous := not dead and i%3!=0
@@ -219,6 +219,8 @@ func _tree_belt(parent: Node3D) -> void:
 # Existing trees remain in place. Add connected groups along sheltered
 # shoulders, with open pasture between groups and no new collision objects.
 func _mountain_plant_clear(at: Vector2,margin: float) -> bool:
+    if land.creek_excludes_planting(at,margin) or land.creek_walk(at,margin):
+        return false
     if absf(at.x)>675.0 or absf(at.y)>720.0:
         return false
     if absf(at.x)<180.0+margin and absf(at.y)<210.0+margin:

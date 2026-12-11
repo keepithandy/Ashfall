@@ -104,7 +104,7 @@ func _terrain_review(directory: String,heights: PackedFloat32Array,cols: int,row
             var z := -500.0+row*5.0
             if absf(x-land.main_road_x(z))<=3.0:
                 tint = Color(0.73,0.70,0.63)
-            if absf(z)<188.0 and absf(x-land.creek_x(z))<=3.5:
+            if absf(z)<PROFILE.CREEK_REACH_FULL and absf(x-land.creek_x(z))<=3.5:
                 tint = Color(0.27,0.48,0.58)
             map.set_pixel(col,row,tint)
     map.resize(cols*4,rows*4,Image.INTERPOLATE_NEAREST)
@@ -129,7 +129,7 @@ func _spatial_evidence(directory: String,land,minimum: float,maximum: float) -> 
         "east_lane": PROFILE.EAST_FARM_LANE, "creek_trail": PROFILE.CREEK_TRAIL,
         "creek_overlook": PROFILE.CREEK_OVERLOOK, "hill_yard": PROFILE.HILL_YARD_WALK,
         "hill_rear": PROFILE.HILL_REAR_WALK, "farm_service": PROFILE.FARM_SERVICE_LINK,
-        "farm_turnout": PROFILE.FARM_TURNOUT
+        "farm_turnout": PROFILE.FARM_TURNOUT, "east_bank_trail": land.creek_bank_trail()
     }
     var lengths: Dictionary = {}
     for label in routes:
@@ -153,7 +153,7 @@ func _spatial_evidence(directory: String,land,minimum: float,maximum: float) -> 
     creek.store_line("z_m,center_x_m,water_y_m,bed_y_m,center_depth_m,strength")
     var dry_samples := 0
     var min_depth := INF
-    for z in range(-188,189,2):
+    for z in range(-int(PROFILE.CREEK_REACH_FULL),int(PROFILE.CREEK_REACH_FULL)+1,2):
         var x: float = land.creek_x(z)
         var water: float = land.creek_water_y(z)
         var bed: float = land.surface_height_at(x,z)
@@ -163,9 +163,29 @@ func _spatial_evidence(directory: String,land,minimum: float,maximum: float) -> 
             dry_samples += 1
         creek.store_line("%d,%.4f,%.4f,%.4f,%.4f,%.4f" % [z,x,water,bed,depth,land.creek_strength(z)])
     creek.close()
+    var trail := FileAccess.open(directory+"/creek_bank_trail.csv",FileAccess.WRITE)
+    if trail==null:
+        return false
+    trail.store_line("x_m,z_m,physical_y_m,water_y_m,clearance_m,step_grade_pct")
+    var path: Array[Vector2] = land.creek_bank_trail()
+    var previous := path[0]
+    var previous_h: float = land.surface_height_at(previous.x,previous.y)
+    for i in range(path.size()-1):
+        var a: Vector2 = path[i]
+        var b: Vector2 = path[i+1]
+        var steps := maxi(1,ceili(a.distance_to(b)))
+        for j in range(1,steps+1):
+            var at := a.lerp(b,float(j)/float(steps))
+            var h: float = land.surface_height_at(at.x,at.y)
+            var water: float = land.creek_water_y(at.y)
+            var grade := (h-previous_h)/maxf(0.001,previous.distance_to(at))*100.0
+            trail.store_line("%.4f,%.4f,%.4f,%.4f,%.4f,%.3f" % [at.x,at.y,h,water,h-water,grade])
+            previous = at
+            previous_h = h
+    trail.close()
     var report := FileAccess.open(directory+"/spatial_evidence.json",FileAccess.WRITE)
     if report==null:
         return false
-    report.store_string(JSON.stringify({"schema":"crossroads-mp01.6-v1","sample_spacing_m":5,"height_range_m":[minimum,maximum],"relative_relief_m":maximum-minimum,"route_plan_lengths_m":lengths,"home_count":PROFILE.HOMES.size(),"anchors":anchors,"creek_center_min_depth_m":min_depth,"creek_center_dry_samples":dry_samples,"creek_center_samples":189,"acceptance":"unreviewed; source/profile-derived only, not camera or traversal evidence"}, "\t"))
+    report.store_string(JSON.stringify({"schema":"crossroads-mp01.6-v1","sample_spacing_m":5,"height_range_m":[minimum,maximum],"relative_relief_m":maximum-minimum,"route_plan_lengths_m":lengths,"home_count":PROFILE.HOMES.size(),"anchors":anchors,"creek_center_min_depth_m":min_depth,"creek_center_dry_samples":dry_samples,"creek_center_samples":int(PROFILE.CREEK_REACH_FULL)+1,"acceptance":"unreviewed; source/profile-derived only, not camera or traversal evidence"}, "\t"))
     report.close()
     return true

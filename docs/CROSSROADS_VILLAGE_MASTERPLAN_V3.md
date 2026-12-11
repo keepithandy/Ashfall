@@ -77,7 +77,7 @@ Substages: **MP-01.1 natural valley formation (in progress)**; **MP-01.2 creek b
 **Gate:** continuous traversable terrain and measured grade profile, actual editor and player captures from representative sites.
 
 ### MP-02 — Watercourse and drainage
-- [~] Seasonal western creek, animated water material, bank planting, two short approach trails and timber footbridge authored in PR #63.
+- [~] Seasonal western creek, animated water material, bank planting, two short approach trails and timber footbridge authored in PR #63. MP-02.1 extends the physical channel and stages a continuous east-bank route on PR #67; [review record](masterplan/MP02_WESTERN_CREEK.md). Runtime continuity and trail acceptance pending.
 - [ ] Validate a monotone downstream gradient, connected channel, actual triangle-derived shoreline and visible source/outlet continuity beyond the village. Size channel and banks by terrain, not by uniform painted ribbon.
 - [ ] Add shallow riffles, quieter pools, irregular gravel bars, erosion and wet-to-dry bank material transitions; avoid ocean-like waves.
 - [ ] Define bridge approaches, abutments, rails, supports and flood clearance; test both directions with real controller.

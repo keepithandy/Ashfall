@@ -17,6 +17,7 @@ var bank_clumps := 0
 var creek_stones := 0
 var shoreline_rejected_rows := 0
 var core_water_missing_rows := 0
+var extended_water_missing_rows := 0
 var bridge_center := Vector3.ZERO
 var bridge_surface_y := 0.0
 
@@ -26,10 +27,11 @@ func _ready() -> void:
     _water()
     _trail(PROFILE.CREEK_TRAIL,"EastBankTrail")
     _trail(PROFILE.CREEK_OVERLOOK,"OverlookTrail")
+    _trail(land.creek_bank_trail(),"ContinuousEastBankTrail")
     _bridge()
     _banks()
     _stone_bars()
-    print("CROSSROADS_CREEK: segments=",water_segments," bank_clumps=",bank_clumps," stones=",creek_stones," rejected_shore_rows=",shoreline_rejected_rows," core_missing_rows=",core_water_missing_rows)
+    print("CROSSROADS_CREEK: segments=",water_segments," bank_clumps=",bank_clumps," stones=",creek_stones," rejected_shore_rows=",shoreline_rejected_rows," core_missing_rows=",core_water_missing_rows," extended_missing_rows=",extended_water_missing_rows)
 
 func _ground(x: float,z: float) -> float:
     return land.surface_height_at(x,z)
@@ -64,13 +66,15 @@ func _water() -> void:
     var previous_colors := PackedColorArray()
     # Sample depth across the full physical cross section, not only at
     # the two shore edges. Each row is evaluated once and reused.
-    for i in range(817):
-        var z := -204.0+float(i)*0.5
+    for i in range(int(PROFILE.CREEK_REACH_END*4.0)+1):
+        var z := -PROFILE.CREEK_REACH_END+float(i)*0.5
         var x: float = land.creek_x(z)
         var y: float = land.creek_water_y(z)
         if _ground(x,z)>=y-0.012:
             if absf(z)<=180.0:
                 core_water_missing_rows += 1
+            if absf(z)<=PROFILE.CREEK_REACH_FULL:
+                extended_water_missing_rows += 1
             previous.clear()
             previous_colors.clear()
             continue
@@ -80,6 +84,8 @@ func _water() -> void:
             shoreline_rejected_rows += 1
             if absf(z)<=180.0:
                 core_water_missing_rows += 1
+            if absf(z)<=PROFILE.CREEK_REACH_FULL:
+                extended_water_missing_rows += 1
             previous.clear()
             previous_colors.clear()
             continue
@@ -242,8 +248,8 @@ func _banks() -> void:
     random.seed = 875321
     var cells: Dictionary = {}
     var reed_mesh: Mesh = GRASS.build(2)
-    for i in range(1500):
-        var z := random.randf_range(-185.0,185.0)
+    for i in range(2440):
+        var z := random.randf_range(-PROFILE.CREEK_REACH_FULL,PROFILE.CREEK_REACH_FULL)
         var side := -1.0 if i%2==0 else 1.0
         var bank: float = land.creek_bank_width(z,side)
         var flood: float = land.creek_flood_width(z,side)
@@ -290,10 +296,10 @@ func _stone_bars() -> void:
     var cells: Dictionary = {}
     # Cluster around a series of irregular depositional bars, rather
     # than distribute identical rocks at even intervals.
-    for i in range(620):
-        var reach := i%15
-        var z := -171.0+float(reach)*24.0+random.randf_range(-7.5,7.5)
-        if absf(z)>182.0 or absf(z-PROFILE.CREEK_BRIDGE_Z)<30.0:
+    for i in range(980):
+        var reach := i%27
+        var z := -312.0+float(reach)*24.0+random.randf_range(-7.5,7.5)
+        if absf(z)>PROFILE.CREEK_REACH_FULL or absf(z-PROFILE.CREEK_BRIDGE_Z)<30.0:
             continue
         var side := 1.0 if sin(z*0.032)>0.0 else -1.0
         if random.randf()<0.22:

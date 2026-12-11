@@ -34,6 +34,12 @@ New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
 $ImportLog = Join-Path $LogDir 'import.log'
 $GameLog = Join-Path $LogDir 'playtest.log'
 Write-Host "Project: $Project"
+if (Test-Path (Join-Path $Project '.git')) {
+    Write-Host ("Branch: " + (& git -C $Project branch --show-current))
+    Write-Host ("Revision: " + (& git -C $Project rev-parse HEAD))
+    Write-Host ("Remote: " + (& git -C $Project remote get-url origin))
+}
+Write-Host 'Play the main project (F5), not an individual scene (F6).'
 $VersionLine = Get-Content -LiteralPath (Join-Path $Project 'project.godot') | Where-Object { $_ -match '^config/version=' } | Select-Object -First 1
 Write-Host $VersionLine
 if (Test-Path (Join-Path $Project '.git')) { & git -C $Project log -1 --oneline }
@@ -51,8 +57,10 @@ if ($Editor) {
     Write-Host 'Editor launched. Press F5 to play.'
 } else {
     Write-Host "Opening Ashfall startup screen. Log: $GameLog"
-    $game = Start-Process -FilePath $GodotExe -ArgumentList "--path `"$Project`" --rendering-method gl_compatibility --log-file `"$GameLog`"" -Wait -PassThru
+    if (Test-Path -LiteralPath $GameLog) { Remove-Item -LiteralPath $GameLog -Force }
+    $game = Start-Process -FilePath $GodotExe -ArgumentList "--path `"$Project`" --rendering-method gl_compatibility --log-file `"$GameLog`" res://scenes/levels/ashfall_startup.tscn" -Wait -PassThru
     if ($game.ExitCode -ne 0) { throw "Game exited with code $($game.ExitCode). See $GameLog" }
     if (!(Test-Path -LiteralPath $GameLog -PathType Leaf)) { throw "Missing game receipt: $GameLog" }
     if (Select-String -LiteralPath $GameLog -Pattern 'SCRIPT ERROR:|ERROR:' -Quiet) { throw "Game logged errors. See $GameLog" }
+    if (!(Select-String -LiteralPath $GameLog -Pattern 'ASHFALL_LIVE_BUILD:' -Quiet)) { Write-Warning "No live station/UI readiness marker recorded. If you entered the world, inspect $GameLog." }
 }

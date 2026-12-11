@@ -21,7 +21,7 @@ func _ready() -> void:
     DisplayServer.window_set_title("Ashfall v"+version+" | Crossroads")
     enter_button.pressed.connect(_enter_level)
     $Center/Stack/Actions/Quit.pressed.connect(get_tree().quit)
-    print("ASHFALL_BUILD: ",version)
+    print("ASHFALL_BUILD: ",version," project=",ProjectSettings.globalize_path("res://")," entry=",scene_file_path," level=",LEVEL_PATH)
     status.text = "Preparing Crossroads..."
     # Give the loading screen a real frame before requesting the heavy scene.
     await get_tree().process_frame

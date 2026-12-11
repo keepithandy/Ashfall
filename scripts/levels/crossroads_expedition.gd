@@ -109,6 +109,8 @@ var notice_title := ""
 var notice_text := ""
 var opened_source := ""
 var ready_for_play := false
+var installation_stage := "waiting for deferred setup"
+var installation_failed := false
 var requested := false
 var requested_police_fixture := false
 var requested_police_body: Node3D
@@ -133,33 +135,33 @@ func _ready() -> void:
         source_names[id] = "Shed storage box"
     # Destination scripts enqueue their builds before this node is ready.
     call_deferred("_install")
+    call_deferred("_verify_installation")
 
 func _install() -> void:
     props = PROPS.new()
     props.name = "ExpeditionProps"
     add_child(props)
-    ready_for_play = props.build(get_parent() as Node3D)
-    if not ready_for_play:
-        push_error("Crossroads expedition setup incomplete")
+    installation_stage = "police station and mission cases"
+    if not props.build(get_parent() as Node3D):
+        _installation_error("Police station or mission cases could not be constructed; see preceding errors.")
         return
+    installation_stage = "residential and shed registries"
     var interior := get_node_or_null("../InteriorFinishing")
     var drawer_registry: Variant = interior.get("operable_cabinets") if interior!=null else null
     if not drawer_registry is Dictionary:
-        ready_for_play = false
-        push_error("Crossroads expedition setup incomplete: residential interior registry unavailable")
+        _installation_error("Residential interior registry unavailable")
         return
     var drawers: Dictionary = drawer_registry
     for id in SITES.RESIDENTIAL_KINDS:
         if not drawers.has(id):
-            ready_for_play = false
-            push_error("Missing residential loot furniture: "+str(id))
+            _installation_error("Missing residential loot furniture: "+str(id))
             return
     var shed_boxes: Dictionary = get_node("../EverydayWorld").get("shed_searchables")
     for id in SITES.SHED_KINDS:
         if not shed_boxes.has(id):
-            ready_for_play = false
-            push_error("Missing shed storage: "+str(id))
+            _installation_error("Missing shed storage: "+str(id))
             return
+    installation_stage = "profile, audio and settings"
     var profile_path := "user://crossroads_playtest_progress_v1" if OS.get_environment("ASHFALL_PLAYTEST_PROFILE")=="1" else "user://crossroads_progress_v1"
     profile.open_profile(profile_path,OS.get_environment("ASHFALL_EPHEMERAL_PROFILE")=="1")
     ledger.last_message = profile.message
@@ -177,14 +179,60 @@ func _install() -> void:
         options.assign_values(get_tree().get_meta("ashfall_session_options"))
     elif not options.memory_only:
         options.apply_display()
+    installation_stage = "V7 field interface"
     _build_interface()
+    if not is_instance_valid(ui) or not is_instance_valid(survival_hud) or not is_instance_valid(panel) or not is_instance_valid(return_to_field) or not is_instance_valid(status):
+        _installation_error("V7 field interface incomplete")
+        return
     _apply_options()
+    installation_stage = "player arrival"
     if get_tree().has_meta("ashfall_start_at_police"):
         get_tree().remove_meta("ashfall_start_at_police")
         player.call("set_arrival",props.safehouse.arrival_position(),props.safehouse.arrival_yaw())
         _notify("Police safehouse / Look at reception and press E to prepare.")
+    ready_for_play = true
     _refresh_hud()
+    installation_stage = "complete"
     print("CROSSROADS_EXPEDITION_READY: sources=",props.spawned," capacity_g=",STATE.CAPACITY_G)
+    print("ASHFALL_LIVE_BUILD: version=",ProjectSettings.get_setting("application/config/version")," project=",ProjectSettings.globalize_path("res://")," station=",props.safehouse.station.get_path()," interface=",ui.get_path()," arrival=",player.global_position)
+
+func _verify_installation() -> void:
+    if installation_stage!="complete" and not installation_failed:
+        _installation_error("Initialization stopped during: "+installation_stage)
+
+func _installation_error(message: String) -> void:
+    if installation_failed:
+        return
+    installation_failed = true
+    ready_for_play = false
+    push_error("ASHFALL_INSTALL_FAILED: "+message+" project="+ProjectSettings.globalize_path("res://"))
+    get_tree().remove_meta("ashfall_start_at_police")
+    if DisplayServer.get_name()=="headless":
+        return
+    # Fail visibly rather than leaving a misleading exploration-only build.
+    Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+    var layer := CanvasLayer.new()
+    layer.layer = 100
+    add_child(layer)
+    var background := ColorRect.new()
+    background.color = Color(0.045,0.055,0.05,0.98)
+    layer.add_child(background)
+    background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    var center := CenterContainer.new()
+    background.add_child(center)
+    center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    var column := VBoxContainer.new()
+    column.custom_minimum_size.x = 420
+    center.add_child(column)
+    var title := _label("CROSSROADS COULD NOT INITIALIZE",24,Color(1.0,0.68,0.50))
+    column.add_child(title)
+    var detail := _label(message+"\n\nSee Godot Output for ASHFALL_INSTALL_FAILED.\nProject: "+ProjectSettings.globalize_path("res://"),16)
+    detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    column.add_child(detail)
+    var exit := Button.new()
+    exit.text = "Exit to diagnose"
+    column.add_child(exit)
+    exit.pressed.connect(get_tree().quit)
 
 func _label(text: String,size: int,color: Color=Color(0.88,0.89,0.84)) -> Label:
     var value := Label.new()

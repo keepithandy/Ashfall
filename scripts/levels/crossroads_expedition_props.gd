@@ -75,6 +75,11 @@ func build(level: Node3D) -> bool:
     paper = _mat(Color(0.76,0.71,0.56),0.93)
     lining = _mat(Color(0.21,0.23,0.19),0.94)
     concrete = CONCRETE.duplicate() as StandardMaterial3D
+    safehouse = SAFEHOUSE.new()
+    safehouse.name = "SouthRoadSafehouse"
+    add_child(safehouse)
+    if not safehouse.build():
+        return false
     for spec in SITES.SOURCES:
         var building := level.get_node_or_null("VillageDestinations/"+str(spec["building"])) as Node3D
         if building==null:
@@ -82,11 +87,6 @@ func build(level: Node3D) -> bool:
             return false
         _cache(building,spec)
     _board()
-    safehouse = SAFEHOUSE.new()
-    safehouse.name = "SouthRoadSafehouse"
-    add_child(safehouse)
-    if not safehouse.build():
-        return false
     return spawned==SITES.SOURCES.size() and board!=null
 
 func _cache(parent: Node3D,spec: Dictionary) -> void:

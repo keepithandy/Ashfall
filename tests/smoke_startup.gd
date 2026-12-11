@@ -85,6 +85,10 @@ func _run() -> void:
         push_error("Normal launch did not start at police reception")
         quit(1)
         return
+    if hub.get_node_or_null("PoliceStation/Interiors/PublicLobby/ReceptionCounter")==null or field.get_node_or_null("FieldInterface/FieldScreen/SurvivalHUD")==null or str(field.get("installation_stage"))!="complete":
+        push_error("Live police station or V7 HUD not installed on F5 launch")
+        quit(1)
+        return
     print("ASHFALL_POLICE_ARRIVAL: PASS position=",startup_player.global_position)
     var sky_mesh := current_scene.get_node_or_null("VisibleSky") as MeshInstance3D
     var atmosphere := current_scene.get_node_or_null("Atmosphere") as WorldEnvironment

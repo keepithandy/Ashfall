@@ -23,6 +23,10 @@ func get_height(x: float, z: float) -> float:
 func rebuild() -> void:
     if has_node("WalkableTerrainVisual"):
         return
+    var crop := PROFILE.CROP_FIELD
+    EARTH_SURFACE.set_shader_parameter("crop_parcel",Vector4(crop.position.x,crop.position.y,crop.size.x,crop.size.y))
+    var pasture := PROFILE.PASTURE
+    EARTH_SURFACE.set_shader_parameter("pasture_parcel",Vector4(pasture.position.x,pasture.position.y,pasture.size.x,pasture.size.y))
     var width := PROFILE.WIDTH
     var depth := PROFILE.DEPTH
     var columns := PROFILE.COLUMNS

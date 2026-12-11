@@ -8,6 +8,93 @@ const DEPTH := 420.0
 const SPACING := 2.0
 const COLUMNS := 180
 const ROWS := 210
+# MP-01: refine the existing physical fields, not an overlapping world.
+const MASTERPLAN_HALF_EXTENT := Vector2(375.0,500.0)
+const MASTERPLAN_GRID_MAX := 5.0
+# Center X/Z, horizontal radii, height, yaw; outside locked core.
+const MASTERPLAN_SPURS := [
+    [Vector4(-222,-272,68,112),9.0,-0.28],
+    [Vector4(-251,128,82,119),12.0,0.32],
+    [Vector4(-227,361,67,111),7.0,-0.39],
+    [Vector4(226,-312,77,126),11.0,0.32],
+    [Vector4(244,18,86,145),15.0,-0.34],
+    [Vector4(228,333,79,122),10.0,0.29]
+]
+# MP-01.3: first residential garden terraces. Existing house indices,
+# metre-scale preferred rear bench offsets relative to original pad,
+# east/west garden pitch and longitudinal pitch. No new building sites.
+const RESIDENTIAL_TERRACES := [
+    [0,-0.26,0.035,-0.015],
+    [2,-0.12,0.018,0.009], # firewood: modest working shelf
+    [3,0.22,0.045,-0.020], # orchard: pitched shoulder
+    [4,-0.08,0.014,0.008], # workyard: gentle bench
+    [5,-0.16,0.022,-0.012], # well: shallow drainage away from dwelling
+    [9,0.10,0.016,0.010], # equipment: low working shelf
+    [6,-0.18,0.025,0.012],
+    [7,0.34,0.030,-0.018],
+    [8,-0.30,0.030,0.020],
+    [10,-0.22,0.025,-0.012],
+    [11,0.38,0.035,0.016]
+]
+# Per-lot wall length, rear offset, walk half-width and swale depth.
+# Blue Sill retains its bespoke hillside system.
+const GARDEN_CHARACTER := {
+    2: Vector4(3.8,15.3,0.55,0.06),
+    3: Vector4(5.6,15.6,0.43,0.12),
+    4: Vector4(3.6,15.1,0.62,0.05),
+    5: Vector4(4.2,15.4,0.49,0.12),
+    9: Vector4(3.9,15.2,0.59,0.07)
+}
+func garden_character(index: int) -> Vector4:
+    return GARDEN_CHARACTER.get(index,Vector4(4.7+float(index%3)*0.5,15.0,0.48,0.10))
+
+# MP-01.4 candidate parcels within the original physical settlement grid.
+# Keep the existing farm tracks, houses, creek and destination access intact.
+const CROP_FIELD := Rect2(-82.0,-164.0,20.0,46.0)
+const PASTURE := Rect2(-82.0,118.0,21.0,49.0)
+const ORCHARD := Rect2(65.0,-94.0,20.0,44.0)
+
+func agriculture_reserved(at: Vector2,margin: float=0.0) -> bool:
+    return CROP_FIELD.grow(margin).has_point(at) or PASTURE.grow(margin).has_point(at) or ORCHARD.grow(margin).has_point(at)
+
+# Gateways are perpendicular to the existing tracks, with a 4.4 m
+# usable entrance. Keep the existing road geometry and all mission anchors.
+const FARM_GATE_HALF_WIDTH := 2.2
+
+func farm_access_path(index: int) -> Array[Vector2]:
+    match index:
+        0:
+            return [Vector2(_route_x(WEST_CART_TRACK,-142.0,false),-142.0),Vector2(-80.8,-142.0)]
+        1:
+            return [Vector2(_route_x(WEST_CART_TRACK,143.0,false),143.0),Vector2(-79.5,143.0)]
+        _:
+            return [Vector2(east_lane_x(-79.0),-79.0),Vector2(83.2,-79.0)]
+
+func farm_access_reserved(at: Vector2,margin: float=0.0) -> bool:
+    # Cheap broad phase for grass placement and frequent footstep queries.
+    if absf(at.x)<60.0-margin or absf(at.x)>103.0+margin:
+        return false
+    if minf(absf(at.y+142.0),minf(absf(at.y-143.0),absf(at.y+79.0)))>FARM_GATE_HALF_WIDTH+margin:
+        return false
+    for i in range(3):
+        if distance_to_line(at,farm_access_path(i))<FARM_GATE_HALF_WIDTH+margin:
+            return true
+    return false
+
+func farm_gate_center(index: int) -> Vector2:
+    match index:
+        0: return Vector2(CROP_FIELD.position.x,-142.0)
+        1: return Vector2(PASTURE.position.x,143.0)
+        _: return Vector2(ORCHARD.end.x,-79.0)
+
+# Match the shader's irregular edge and preserve 3 m grass headlands.
+func cultivated_soil(at: Vector2,margin: float=0.0) -> bool:
+    var center := CROP_FIELD.get_center()
+    var local := at-center
+    local.x -= 0.65*sin(local.y*0.21)
+    var half := CROP_FIELD.size*0.5-Vector2(1.7,3.0)+Vector2.ONE*margin
+    return absf(local.x)<half.x and absf(local.y)<half.y
+
 const MAIN_WIDTH := 5.8
 const TRACK_WIDTH := 3.25
 const BLUE_SILL := 1
@@ -18,6 +105,16 @@ const SOUTH_STOP_OFFSET := 10.8
 const POLICE_STATION_CENTER := Vector2(12.0,181.0)
 const POLICE_STATION_YAW := -PI*0.5
 const POLICE_SIGN_Z := 172.0
+# Western drainage corridor: no occupied plot, mission case or main road is moved.
+const CREEK_BRIDGE_Z := -20.0
+const CREEK_BRIDGE_HALF_SPAN := 8.0
+const CREEK_TRAIL = [Vector2(-94,-20),Vector2(-101,-21),Vector2(-109,-24),Vector2(-117,-23),Vector2(-127.8033,-20)]
+const CREEK_OVERLOOK = [Vector2(-143.8033,-20),Vector2(-148,-22),Vector2(-154,-28),Vector2(-157,-36)]
+const LOCAL_RIDGES = [
+    Vector4(-158,112,19,65),Vector4(-156,-79,19,61),
+    Vector4(145,62,32,43),Vector4(148,-89,29,53),
+    Vector4(143,-157,24,30),Vector4(-151,166,23,24)]
+const LOCAL_RIDGE_HEIGHTS = [5.0,6.5,5.8,7.2,3.8,2.8]
 
 # Keep the road/sidewalk vertices outside the municipal grading mask.
 static func police_station_excludes_planting(at: Vector2,margin: float=0.0) -> bool:
@@ -93,8 +190,8 @@ const MAIN_ROAD = [
 ]
 const WEST_CART_TRACK = [
     Vector2(-2.0, 198.0), Vector2(-28.0, 195.0), Vector2(-87.0, 192.0),
-    Vector2(-96.0, 128.0), Vector2(-94.0, 59.0), Vector2(-94.0, -20.0),
-    Vector2(-90.0, -98.0), Vector2(-89.0, -188.0), Vector2(-29.0, -199.0),
+    Vector2(-96.0, 128.0), Vector2(-98.0, 99.0), Vector2(-96.0, 76.0), Vector2(-94.0, 59.0), Vector2(-91.0, 34.0), Vector2(-92.0, 7.0), Vector2(-94.0, -20.0),
+    Vector2(-97.0, -46.0), Vector2(-95.0, -71.0), Vector2(-90.0, -98.0), Vector2(-87.0, -128.0), Vector2(-91.0, -157.0), Vector2(-89.0, -188.0), Vector2(-29.0, -199.0),
     Vector2(-4.0, -205.0)
 ]
 const EAST_FARM_LANE = [
@@ -293,8 +390,299 @@ func house_pad_weight(site: Dictionary, x: float, z: float) -> float:
     return 1.0 - _smooth(1.2, 10.0, maxf(0.0, outside))
 
 
-func height_at(x: float, z: float) -> float:
-    var base := _base(x,z)+_hillside_rise(x,z)+western_rise(x,z)
+# Height is evaluated on the existing physical 2 m terrain grid.
+func local_ridge_relief(x: float,z: float) -> float:
+    if absf(x)<112.0 or absf(x)>=180.0 or absf(z)>=210.0:
+        return 0.0
+    var relief := 0.0
+    for i in range(LOCAL_RIDGES.size()):
+        var ridge: Vector4 = LOCAL_RIDGES[i]
+        var u := (x-ridge.x)/ridge.z
+        var v := (z-ridge.y)/ridge.w
+        var r := u*u+v*v
+        if r<1.0:
+            relief += float(LOCAL_RIDGE_HEIGHTS[i])*(1.0-r)*(1.0-r)
+    return relief*_smooth(112.0,126.0,absf(x))*(1.0-_smooth(168.0,180.0,absf(x)))*(1.0-_smooth(196.0,210.0,absf(z)))
+
+func creek_x(z: float) -> float:
+    return -130.0+5.0*sin(z*0.032)+3.0*sin(z*0.061)
+
+func creek_water_y(z: float) -> float:
+    # Falls northward; shallow drainage rather than a flat decorative pond.
+    return -0.65+0.0045*z
+
+func creek_strength(z: float) -> float:
+    return 1.0-_smooth(188.0,208.0,absf(z))
+
+# Keep the existing crossing and its immediate approaches at the original
+# grade. Outside this reach, the channel gains irregular natural banks.
+func creek_basin_weight(z: float) -> float:
+    return _smooth(8.0,28.0,absf(z-CREEK_BRIDGE_Z))
+
+# Short shallows separated by deeper runs. Preserve bridge reach and
+# maintain a submerged center even on the coarse physical triangle grid.
+func creek_riffle_weight(z: float) -> float:
+    var pulse := pow(0.5+0.5*cos(z*0.105+0.75*sin(z*0.031)),4.0)
+    return pulse*creek_basin_weight(z)*creek_strength(z)
+
+func creek_bank_width(z: float,side: float) -> float:
+    var natural := 6.0+0.85*sin(z*0.041+0.7)+0.65*side*cos(z*0.032)
+    return lerpf(6.0,natural,creek_basin_weight(z))
+
+func creek_flood_width(z: float,side: float) -> float:
+    # Broad alluvial pockets alternate along the banks. Keep a minimum
+    # transition beyond the bank and stay short of the western cart track.
+    var natural := 13.5+2.7*sin(z*0.021+side*1.1)+1.4*side*cos(z*0.035)
+    return lerpf(9.0,maxf(creek_bank_width(z,side)+4.0,natural),creek_basin_weight(z))
+
+func creek_excludes_planting(at: Vector2,margin: float=0.0) -> bool:
+    if absf(at.y)>=205.0 or at.x>=-110.0 or at.x<=-164.0:
+        return false
+    var offset := at.x-creek_x(at.y)
+    var side := -1.0 if offset<0.0 else 1.0
+    return absf(offset)<maxf(5.8,creek_bank_width(at.y,side)+0.4)+margin
+
+func creek_walk(at: Vector2,margin: float=0.0) -> bool:
+    if at.x>-90.0+margin or at.x<-160.0-margin or absf(at.y-CREEK_BRIDGE_Z)>20.0+margin:
+        return false
+    return distance_to_line(at,CREEK_TRAIL)<0.85+margin or distance_to_line(at,CREEK_OVERLOOK)<0.85+margin or creek_bridge(at,margin)
+
+func creek_bridge(at: Vector2,margin: float=0.0) -> bool:
+    return absf(at.y-CREEK_BRIDGE_Z)<0.83+margin and absf(at.x-creek_x(CREEK_BRIDGE_Z))<CREEK_BRIDGE_HALF_SPAN+margin
+
+# Original grade retained around bridge approaches. Outside the crossing,
+# cut asymmetric pools, shallows, banks and broad floodplain terraces into
+# the same physical heightfield. The distant stream extension is MP-02.
+func _creek_grade(x: float,z: float,ground: float) -> float:
+    if x>=-110.0 or x<=-164.0 or absf(z)>=208.0:
+        return ground
+    var offset := x-creek_x(z)
+    var d := absf(offset)
+    var side := -1.0 if offset<0.0 else 1.0
+    var water := creek_water_y(z)
+    var strength := creek_strength(z)
+    var original := ground
+    if x>-150.0 and d<9.0:
+        var bank := lerpf(water-0.75,water+0.58,_smooth(2.8,6.0,d))
+        original = lerpf(ground,bank,(1.0-_smooth(6.0,9.0,d))*strength)
+    var natural_weight := creek_basin_weight(z)
+    if natural_weight<=0.0:
+        return original
+    var bank_width := creek_bank_width(z,side)
+    var flood_width := creek_flood_width(z,side)
+    if d>=flood_width:
+        return original
+    # Slow pools occupy the bend's outside; submerged gravel shelves
+    # build on the inside. Maintain a broad bed on the 2 m triangle grid.
+    var bend := side*sin(z*0.032)
+    var bed_width := 2.85+0.15*cos(z*0.047)
+    var pool := 0.18*(0.5+0.5*sin(z*0.067-0.9))
+    var bar := 0.16*_smooth(0.0,0.75,bend)*_smooth(0.8,2.5,d)
+    var bed := water-0.76-pool+bar+0.12*creek_riffle_weight(z)
+    var bank_top := water+0.64+0.16*(0.5+0.5*cos(z*0.052+side))
+    var natural := lerpf(bed,bank_top,_smooth(bed_width,bank_width,d))
+    if d>bank_width:
+        # Low, irregular flood terrace. Cut into high ground; no blanket
+        # fill outside the immediate stream bank, and preserve old grades
+        # beyond the reach. A soft inner lip holds the ordinary channel.
+        var terrace := water+0.84+0.28*sin(z*0.029+side*1.4)
+        # A connected dry bank lip prevents isolated shallow depressions
+        # from reading as a second channel. Limit fill to the terrace.
+        var flood := clampf(ground,water+0.22,terrace)
+        var lip := lerpf(bank_top,flood,_smooth(bank_width,bank_width+2.4,d))
+        natural = lerpf(lip,ground,_smooth(bank_width+2.4,flood_width,d))
+    var edge := (1.0-_smooth(-114.0,-110.0,x))*_smooth(-164.0,-160.0,x)
+    var revised := lerpf(ground,natural,strength*edge)
+    return lerpf(original,revised,natural_weight)
+
+# MP-01.1: continuous enclosing valley slopes from the approved V3 art.
+# This is a shared analytic landform across core and outer field seams,
+# not separate circular mesh hills. The west foot stops outside the creek;
+# the east slope starts outside the existing farm lane and occupied yards.
+# Curving ridge spine, broad saddles and shallow tributary folds.
+func valley_crest_x(z: float,west: bool) -> float:
+    var crest := (247.0 if west else 232.0)+18.0*sin(z*0.0073+(0.8 if west else -0.55))+9.0*sin(z*0.017)
+    return -crest if west else crest
+
+func valley_formation(x: float,z: float) -> float:
+    if absf(z)>=560.0 or absf(x)>=435.0:
+        return 0.0
+    var fade := 1.0-_smooth(440.0,560.0,absf(z))
+    var west := x<0.0
+    var across := absf(x)
+    var foot := (151.0 if west else 111.0)+8.0*(0.5+0.5*sin(z*0.014+(1.2 if west else -0.65)))
+    if across<=foot:
+        return 0.0
+    var crest := absf(valley_crest_x(z,west))
+    var rise := (7.8 if west else 12.0)*(0.82+0.18*cos(z*0.008+(0.5 if west else -0.7)))
+    var north_lobe := exp(-pow((z+285.0)/155.0,2.0))
+    var south_lobe := exp(-pow((z-305.0)/175.0,2.0))
+    rise += (2.0 if west else 4.0)*north_lobe+(1.5 if west else 5.0)*south_lobe
+    var u := clampf((across-foot)/maxf(crest-foot,1.0),0.0,1.0)
+    var climb := _smooth(0.0,1.0,u)
+    # Continuously falling outer flank instead of a flat ridge shelf.
+    var outer := 1.0-_smooth(crest,435.0,across)
+    var fold_axis := z+0.65*(across-crest)+9.0*sin(across*0.037)
+    var hollow := pow(0.5+0.5*cos(fold_axis*0.038+(0.8 if west else -0.4)),5.0)
+    var hollow_weight := 0.13*_smooth(0.12,0.40,u)*(1.0-_smooth(0.72,1.0,u))
+    var crest_texture := 0.95+0.05*cos(z*0.022+across*0.028)
+    return rise*climb*outer*fade*crest_texture*(1.0-hollow*hollow_weight)
+
+# Rear garden terraces fit inside the actual homestead fence schedule.
+# Keep the rotated foundation apron, front approach and rear opening
+# untouched. The 2 m mesh requires a multi-cell feather, not a cliff.
+func residential_terrace_weight(site_index: int,x: float,z: float) -> float:
+    var site: Dictionary = HOMES[site_index]
+    var dx := x-float(site["x"])
+    var dz := z-float(site["z"])
+    var side := float(site["side"])
+    var rear_distance := dx*side
+    if rear_distance<5.0 or rear_distance>18.0 or absf(dz)>13.0:
+        return 0.0
+    var yaw := float(site["yaw"])
+    var local_x := cos(yaw)*dx-sin(yaw)*dz
+    var local_z := sin(yaw)*dx+cos(yaw)*dz
+    var extents := _site_footprint(site)
+    var outside := maxf(absf(local_x)-extents.x,absf(local_z)-extents.y)
+    # Fully exclude the pad and two metres beyond its normal apron.
+    var apron := _smooth(3.2,5.8,outside)
+    var rear_gate: Vector2 = site.get("rear_gate",Vector2(float(site["x"])+side*(18.0+float(site_index%4)*0.8),float(site["z"])+2.8))
+    var rear_limit := (rear_gate.x-float(site["x"]))*side
+    var half := float(site.get("yard_half",12.5+float(site_index%4)*0.55))
+    # The original rear opening and the approach across the garden are
+    # left at their old elevations. A working garden sits beside that path.
+    var passage := _smooth(3.5,6.0,absf(z-rear_gate.y))
+    var fence := (1.0-_smooth(rear_limit-5.0,rear_limit-1.2,rear_distance))*(1.0-_smooth(half-5.0,half-1.2,absf(dz)))
+    var garden := 1.0-_smooth(3.5,7.0,absf(dz+5.5))
+    return apron*passage*fence*garden
+
+# Short, irregular wall runs beside the working garden, never a complete
+# enclosure. Their visible/physical heights are derived from the mesh.
+func terrace_wall_path(index: int) -> PackedVector2Array:
+    var site: Dictionary = HOMES[index]
+    var x := float(site["x"])
+    var z := float(site["z"])
+    var side := float(site["side"])
+    var points := PackedVector2Array()
+    var length := garden_character(index).x
+    for i in range(7):
+        var u := float(i)/6.0
+        var rear := garden_character(index).y+0.28*sin(u*PI+float(index)*0.7)
+        points.append(Vector2(x+side*rear,z-9.5+length*u))
+    return points
+
+func terrace_wall_reserved(at: Vector2,margin: float=0.0) -> bool:
+    if absf(at.x)<42.0-margin or absf(at.x)>51.0+margin:
+        return false
+    for spec in RESIDENTIAL_TERRACES:
+        var index: int = spec[0]
+        var site: Dictionary = HOMES[index]
+        if absf(at.y-(float(site["z"])-7.0))>5.0+margin:
+            continue
+        var path := terrace_wall_path(index)
+        for i in range(path.size()-1):
+            var a := path[i]
+            var axis := path[i+1]-a
+            var u := clampf((at-a).dot(axis)/axis.length_squared(),0.0,1.0)
+            if at.distance_to(a+axis*u)<0.38+margin:
+                return true
+    return false
+
+# A narrow working-yard walk from the original rear opening to the
+# garden's open end. Keep the gate, trees, wall and building positions.
+func terrace_access_path(index: int) -> Array[Vector2]:
+    var site: Dictionary = HOMES[index]
+    var x := float(site["x"])
+    var z := float(site["z"])
+    var side := float(site["side"])
+    var rear_gate: Vector2 = site.get("rear_gate",Vector2(x+side*(18.0+float(index%4)*0.8),z+2.8))
+    return [rear_gate,Vector2(rear_gate.x-side*1.7,z+2.1),Vector2(x+side*15.5,z+0.3),Vector2(x+side*13.0,z-2.5)]
+
+func terrace_access_reserved(at: Vector2,margin: float=0.0) -> bool:
+    if absf(at.x)<40.0-margin or absf(at.x)>55.0+margin:
+        return false
+    for spec in RESIDENTIAL_TERRACES:
+        var index: int = spec[0]
+        var site: Dictionary = HOMES[index]
+        if absf(at.y-float(site["z"]))>4.0+margin:
+            continue
+        if distance_to_line(at,terrace_access_path(index))<maxf(0.58,garden_character(index).z+0.06)+margin:
+            return true
+    return false
+
+# Short infiltration reaches inside existing garden grade masks.
+func garden_swale_path(index: int) -> Array[Vector2]:
+    var site: Dictionary = HOMES[index]
+    var x := float(site["x"])
+    var z := float(site["z"])
+    var side := float(site["side"])
+    var reach := 3.0+0.35*float(index%3)
+    return [Vector2(x+side*13.65,z-9.0),Vector2(x+side*14.0,z-9.0+reach*0.48),Vector2(x+side*13.85,z-9.0+reach)]
+
+func garden_swale_reserved(at: Vector2,margin: float=0.0) -> bool:
+    if absf(at.x)<41.0-margin or absf(at.x)>49.0+margin:
+        return false
+    for spec in RESIDENTIAL_TERRACES:
+        var index: int = spec[0]
+        var site: Dictionary = HOMES[index]
+        if absf(at.y-(float(site["z"])-7.0))>3.5+margin:
+            continue
+        if distance_to_line(at,garden_swale_path(index))<0.34+margin:
+            return true
+    return false
+
+func residential_terrace_grade(x: float,z: float,ground: float) -> float:
+    # Broad-phase keeps the extra calculations away from roads,
+    # civic buildings, creek and outer countryside.
+    if absf(x)<36.0 or absf(x)>53.0 or absf(z)>176.0:
+        return ground
+    var graded := ground
+    for spec in RESIDENTIAL_TERRACES:
+        var index: int = spec[0]
+        var site: Dictionary = HOMES[index]
+        if absf(z-float(site["z"]))>13.0 or (x-float(site["x"]))*float(site["side"])<5.0:
+            continue
+        var weight := residential_terrace_weight(index,x,z)
+        if weight<=0.0:
+            continue
+        var rear := (x-float(site["x"]))*float(site["side"])
+        # Slight pitch toward the lower side of the garden; never make
+        # broad perfectly flat platforms or alter the original floor datum.
+        # Drain away from the dwelling into a gently depressed garden
+        # margin. The bounded blend prevents a cut at the foundation.
+        var target := site_floor_height(site)+float(spec[1])-float(spec[2])*(rear-11.0)+float(spec[3])*(z-float(site["z"])+5.5)
+        var swale := garden_character(index).w*(1.0-_smooth(0.35,1.8,absf(rear-14.0)))
+        target -= swale
+        var delta := clampf(target-graded,-0.85,0.65)
+        graded += delta*weight
+    return graded
+
+# Preserve broad valley grades. Smooth only local roughness inside the
+# candidate parcels, with a 4 m feather and a maximum 0.16 m cut/fill.
+# No grade alteration at gates, headlands, routes or parcel boundaries.
+func farm_grade_weight(at: Vector2) -> float:
+    for parcel in [CROP_FIELD,PASTURE,ORCHARD]:
+        if not parcel.has_point(at):
+            continue
+        var edge := minf(minf(at.x-parcel.position.x,parcel.end.x-at.x),minf(at.y-parcel.position.y,parcel.end.y-at.y))
+        if edge<=3.0 or farm_access_reserved(at,2.0):
+            return 0.0
+        return _smooth(3.0,7.0,edge)
+    return 0.0
+
+func height_at(x: float, z: float, include_residential_terraces: bool=true,include_agriculture: bool=true) -> float:
+    var base := _height_before_agriculture(x,z,include_residential_terraces)
+    if not include_agriculture:
+        return base
+    var weight := farm_grade_weight(Vector2(x,z))
+    if weight<=0.0:
+        return base
+    var average := (_height_before_agriculture(x-4.0,z,include_residential_terraces)+_height_before_agriculture(x+4.0,z,include_residential_terraces)+_height_before_agriculture(x,z-4.0,include_residential_terraces)+_height_before_agriculture(x,z+4.0,include_residential_terraces))*0.25
+    return base+clampf(average-base,-0.16,0.16)*weight
+
+func _height_before_agriculture(x: float, z: float, include_residential_terraces: bool) -> float:
+    var base := _base(x,z)+_hillside_rise(x,z)+western_rise(x,z)+local_ridge_relief(x,z)+valley_formation(x,z)
+    base = _creek_grade(x,z,base)
     # Preserve a graded crown and shoulders on the main road. The asphalt
     # uses this same physical height profile, not a raised fake collision.
     var road_x := main_road_x(z)
@@ -322,6 +710,8 @@ func height_at(x: float, z: float) -> float:
         var influence := house_pad_weight(site, x, z)
         if influence > 0.0:
             base = lerpf(base, site_floor_height(site), influence)
+    if include_residential_terraces:
+        base = residential_terrace_grade(x,z,base)
     var station_weight := police_station_grade_weight(x,z)
     if station_weight>0.0:
         base = lerpf(base,police_station_pad_height(),station_weight)
@@ -362,6 +752,27 @@ func background_relief(x: float,z: float) -> float:
     return rise*mask*contour*drainage
 
 
+# Asymmetric valley shoulders with continuous fade at seams and road.
+func masterplan_relief(x: float,z: float) -> float:
+    var outside := maxf(maxf(absf(x)-WIDTH*0.5,0.0),maxf(absf(z)-DEPTH*0.5,0.0))
+    if outside<=0.0 or absf(x)>415.0 or absf(z)>540.0:
+        return 0.0
+    var mask := _smooth(0.0,38.0,outside)*_smooth(32.0,95.0,absf(x-main_road_x(z)))
+    mask *= (1.0-_smooth(350.0,415.0,absf(x)))*(1.0-_smooth(470.0,540.0,absf(z)))
+    if mask<=0.0:
+        return 0.0
+    var relief := 0.0
+    for spur in MASTERPLAN_SPURS:
+        var shape: Vector4 = spur[0]
+        var delta := Vector2(x-shape.x,z-shape.y).rotated(-float(spur[2]))
+        var along := delta.y/shape.w
+        var across := delta.x/shape.z-0.14*along*along*signf(along)
+        var r2 := across*across+along*along
+        if r2<1.0:
+            relief += float(spur[1])*(1.0-r2)*(1.0-r2)
+    var folds := noise.get_noise_2d(x*2.1+217.0,z*1.8-143.0)
+    return relief*mask*(0.91+0.16*folds)
+
 func outer_height_at(x: float, z: float) -> float:
     # Distant open farmland connects exactly to the walkable village rim,
     # without a cliff or black void. Physical outer-country mesh uses this
@@ -381,7 +792,11 @@ func outer_height_at(x: float, z: float) -> float:
     var west_rise := 4.8 * exp(-0.000015 * ((x + 525.0) * (x + 525.0) + (z + 130.0) * (z + 130.0)))
     var east_rise := 5.3 * exp(-0.000014 * ((x - 545.0) * (x - 545.0) + (z - 180.0) * (z - 180.0)))
     var northern_rise := 3.3 * exp(-0.000014 * ((x + 220.0) * (x + 220.0) + (z + 640.0) * (z + 640.0)))
-    return height_at(rim_x, rim_z) + fade * (country_roll + farmland_rise + west_rise + east_rise + northern_rise) + background_relief(x,z)
+    # height_at(rim) already includes the shared valley component. Replace
+    # that contribution with the actual outer-coordinate value, otherwise
+    # rim relief would incorrectly extend as a flat shelf across the world.
+    var shared_valley := valley_formation(x,z)-valley_formation(rim_x,rim_z)
+    return height_at(rim_x, rim_z) + fade * (country_roll + farmland_rise + west_rise + east_rise + northern_rise) + background_relief(x,z) + masterplan_relief(x,z)+shared_valley
 
 
 func surface_height_at(x: float, z: float) -> float:
@@ -420,6 +835,8 @@ func distance_to_line(point: Vector2, route: Array) -> float:
 
 func is_thoroughfare(x: float, z: float, margin: float = 0.0) -> bool:
     var at := Vector2(x, z)
+    if creek_walk(at,margin):
+        return true
     if distance_to_line(at, MAIN_ROAD) < MAIN_WIDTH * 0.5 + 2.6 + margin:
         return true
     if distance_to_line(at, WEST_CART_TRACK) < TRACK_WIDTH * 0.5 + 2.0 + margin:
@@ -468,20 +885,35 @@ func _grid(a: float,b: float,segments: int) -> PackedFloat32Array:
         values.append(lerpf(a,b,float(i)/float(segments)))
     return values
 
+# Subdivide whole original intervals inside the proposed envelope; retain
+# original knots and matching corner axes, avoiding short sliver cells.
+func _promote_axis(original: PackedFloat32Array,inner_limit: float) -> PackedFloat32Array:
+    var promoted := PackedFloat32Array()
+    promoted.append(original[0])
+    for i in range(original.size()-1):
+        var a := original[i]
+        var b := original[i+1]
+        var n := 1
+        if a<inner_limit and b> -inner_limit:
+            n = maxi(1,ceili((b-a)/MASTERPLAN_GRID_MAX))
+        for j in range(1,n+1):
+            promoted.append(b if j==n else lerpf(a,b,float(j)/float(n)))
+    return promoted
+
 # Central-border coordinates are exactly the 2 m central mesh coordinates.
-# Outer bands share the same axes at their corners and retain coarse spacing.
+# Four outer fields share corner axes with promoted intervals.
 func field_axes(label: String) -> Array:
     if _outer_axes.is_empty():
-        var west := _grid(-700.0,-180.0,40)
+        var west := _promote_axis(_grid(-700.0,-180.0,40),MASTERPLAN_HALF_EXTENT.x)
         var core_x := _grid(-180.0,180.0,180)
-        var east := _grid(180.0,700.0,40)
+        var east := _promote_axis(_grid(180.0,700.0,40),MASTERPLAN_HALF_EXTENT.x)
         var full_x := west.duplicate()
         full_x.append_array(core_x.slice(1))
         full_x.append_array(east.slice(1))
         var core_z := _grid(-210.0,210.0,210)
         _outer_axes = {
-            "NorthernFields":[full_x,_grid(-750.0,-210.0,36)],
-            "SouthernFields":[full_x,_grid(210.0,750.0,36)],
+            "NorthernFields":[full_x,_promote_axis(_grid(-750.0,-210.0,36),MASTERPLAN_HALF_EXTENT.y)],
+            "SouthernFields":[full_x,_promote_axis(_grid(210.0,750.0,36),MASTERPLAN_HALF_EXTENT.y)],
             "WesternFields":[west,core_z],
             "EasternFields":[east,core_z]
         }

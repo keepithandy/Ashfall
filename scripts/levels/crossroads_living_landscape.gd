@@ -84,6 +84,12 @@ func _wood_site(site: Dictionary) -> bool:
     return str(site["garden"]) in ["firewood","workyard","stacked-wood","equipment"]
 
 func _grass_clear(at: Vector2) -> bool:
+    if land.cultivated_soil(at,0.45) or land.farm_access_reserved(at,0.25):
+        return false
+    if land.terrace_wall_reserved(at,0.18) or land.terrace_access_reserved(at,0.15) or land.garden_swale_reserved(at,0.12):
+        return false
+    if land.creek_excludes_planting(at,0.25) or land.creek_walk(at,0.25):
+        return false
     if EVERYDAY.blocks_planting(at,0.15):
         return false
     if VEHICLES.blocks_planting(land,at,0.15):
@@ -202,6 +208,31 @@ func _meadow() -> void:
         grass_placements += 1
         if i>=13600:
             verge_growth_placements += 1
+    # Dedicated independent RNG for the far meadow skirts. Both existing LOD
+    # tiers share identical transforms; settings continue to govern range.
+    var ridge_rng := RandomNumberGenerator.new()
+    ridge_rng.seed = 386113
+    for i in range(2800):
+        var ridge: Vector4 = PROFILE.LOCAL_RIDGES[i%PROFILE.LOCAL_RIDGES.size()]
+        var x := ridge.x+ridge_rng.randf_range(-ridge.z,ridge.z)
+        var z := ridge.y+ridge_rng.randf_range(-ridge.w,ridge.w)
+        var at := Vector2(x,z)
+        if absf(x)>177.0 or absf(z)>207.0 or not _grass_clear(at):
+            continue
+        if land.noise.get_noise_2d(x*6.0,z*6.0)<-0.24:
+            continue
+        var cell_x := floori(x/CELL)
+        var cell_z := floori(z/CELL)
+        var variant := posmod(cell_x*17+cell_z*31,meshes.size())
+        var key := Vector3i(cell_x,variant,cell_z)
+        if not cells.has(key):
+            var empty: Array[Transform3D] = []
+            cells[key] = empty
+        var transforms: Array[Transform3D] = cells[key]
+        var factor := ridge_rng.randf_range(0.62,1.30)
+        var basis := Basis(Vector3.UP,ridge_rng.randf_range(0.0,TAU)).scaled(Vector3(factor,ridge_rng.randf_range(0.65,1.13),factor))
+        transforms.append(Transform3D(basis,_ground(at)-Vector3.UP*0.025))
+        grass_placements += 1
     for key in cells:
         var cell: Vector3i = key
         var transforms: Array[Transform3D] = cells[key]
@@ -328,11 +359,19 @@ func _garden(parent: Node3D,site: Dictionary,plant: ArrayMesh) -> void:
     parent.add_child(root)
     var st := SurfaceTool.new()
     st.begin(Mesh.PRIMITIVE_TRIANGLES)
-    st.set_material(garden_soil)
+    var soil_finish := garden_soil.duplicate() as StandardMaterial3D
+    var purpose := str(site["garden"])
+    if purpose=="chicken-yard":
+        soil_finish.albedo_color = Color(0.57,0.48,0.35)
+    elif purpose=="garden":
+        soil_finish.albedo_color = Color(0.52,0.41,0.29)
+    st.set_material(soil_finish)
     # Small raised, terrain-following cultivated strips separated by earthen paths.
     var plants: Array[Transform3D] = []
-    for row in range(3):
-        var x := center.x-0.96+float(row)*0.96
+    var row_count := 2 if purpose=="small-vegetable" else 3
+    var row_spacing := 0.89 if purpose=="chicken-yard" else 0.96
+    for row in range(row_count):
+        var x := center.x-(float(row_count)-1.0)*row_spacing*0.5+float(row)*row_spacing
         for seg in range(8):
             var z := center.y-1.8+float(seg)*0.45
             var points := [Vector2(x-0.32,z),Vector2(x+0.32,z),Vector2(x-0.32,z+0.45),Vector2(x+0.32,z+0.45)]
@@ -342,7 +381,8 @@ func _garden(parent: Node3D,site: Dictionary,plant: ArrayMesh) -> void:
                 st.set_normal(Vector3.UP)
                 st.add_vertex(_ground(p)+Vector3.UP*0.045)
         for col in range(6):
-            if (row+col+int(site["z"]))%7==0:
+            var missing_stride := 4 if purpose=="chicken-yard" else (5 if purpose=="garden" else 7)
+            if (row+col+int(site["z"]))%missing_stride==0:
                 continue
             var p := Vector2(x+rng.randf_range(-0.07,0.07),center.y-1.55+float(col)*0.59)
             plants.append(Transform3D(Basis(Vector3.UP,rng.randf_range(0.0,TAU)).scaled(Vector3.ONE*rng.randf_range(0.8,1.1)),_ground(p)+Vector3.UP*0.045))
@@ -356,7 +396,16 @@ func _garden(parent: Node3D,site: Dictionary,plant: ArrayMesh) -> void:
 func _wood_store(parent: Node3D,site: Dictionary) -> void:
     var root := StaticBody3D.new()
     root.name = str(site["name"])+"_SeasonedFirewood"
-    root.position = _ground(_yard_point(site,9.0,-10.0))
+    var center := _yard_point(site,9.0,-10.0)
+    root.position = _ground(center)
+    # Keep the stack level and above the highest sampled ground under
+    # its footprint. Individual timber bearers extend to the low ground.
+    var highest := root.position.y
+    for u in [-0.82,0.0,0.82]:
+        for v in [-0.585,0.0,0.585]:
+            highest = maxf(highest,land.surface_height_at(center.x+float(u),center.y+float(v)))
+    root.position.y = highest
+    root.set_meta("support_datum",highest)
     root.collision_layer = 1
     root.collision_mask = 0
     parent.add_child(root)
@@ -400,6 +449,17 @@ func _wood_store(parent: Node3D,site: Dictionary) -> void:
         bearer.mesh = box
         bearer.position = Vector3(x,0.05,0)
         root.add_child(bearer)
+        for z in [-0.48,0.48]:
+            var ground: float = land.surface_height_at(center.x+float(x),center.y+float(z))
+            var gap := maxf(0.05,highest-ground+0.05)
+            var foot := MeshInstance3D.new()
+            foot.name = "GroundedBearerFoot"
+            var support := BoxMesh.new()
+            support.size = Vector3(0.22,gap,0.25)
+            support.material = wood
+            foot.mesh = support
+            foot.position = Vector3(x,-gap*0.5,z)
+            root.add_child(foot)
     var hit := CollisionShape3D.new()
     var shape := BoxShape3D.new()
     shape.size = Vector3(1.64,0.85,1.17)

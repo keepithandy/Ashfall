@@ -1,0 +1,88 @@
+extends SceneTree
+const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
+const TERRAIN = preload("res://scripts/terrain/crossroads_terrain.gd")
+const CREEK = preload("res://scripts/levels/crossroads_creek.gd")
+const AUDIO = preload("res://scripts/levels/crossroads_audio.gd")
+
+func _initialize() -> void:
+    call_deferred("_run")
+
+func _run() -> void:
+    var land := PROFILE.new()
+    var ok := true
+    for z in range(-180,181,10):
+        var x := land.creek_x(float(z))
+        var water := land.creek_water_y(float(z))
+        ok = ok and land.surface_height_at(x,float(z))<water-0.35
+        ok = ok and land.creek_excludes_planting(Vector2(x,float(z)))
+        ok = ok and land.creek_water_y(float(z)+1.0)>water
+    var smallest := INF
+    var largest := 0.0
+    for z in range(-180,181,5):
+        var station := float(z)
+        var x := land.creek_x(station)
+        var water := land.creek_water_y(station)
+        for side in [-1.0,1.0]:
+            var bank := land.creek_bank_width(station,side)
+            var flood := land.creek_flood_width(station,side)
+            smallest = minf(smallest,flood)
+            largest = maxf(largest,flood)
+            ok = ok and bank>=4.49 and bank<=7.51
+            ok = ok and flood>=bank+2.99
+            ok = ok and land.creek_excludes_planting(Vector2(x+side*(bank-0.2),station))
+            # Compare actual sampled terrain, not ideal channel formula.
+            ok = ok and land.surface_height_at(x,station)<water-0.35
+            ok = ok and land.surface_height_at(x+side*bank,station)>water-0.18
+        if absf(station-PROFILE.CREEK_BRIDGE_Z)<=8.0:
+            ok = ok and is_zero_approx(land.creek_basin_weight(station))
+    ok = ok and largest-smallest>5.0
+    for z in range(-200,201,10):
+        ok = ok and is_zero_approx(land.local_ridge_relief(land.main_road_x(float(z)),float(z)))
+        ok = ok and is_zero_approx(land.local_ridge_relief(180.0,float(z)))
+    var terrain := TERRAIN.new()
+    root.add_child(terrain)
+    var creek := CREEK.new()
+    root.add_child(creek)
+    await physics_frame
+    await physics_frame
+    ok = ok and creek.water_segments>600 and creek.bank_clumps>200
+    ok = ok and creek.creek_stones>40 and creek.core_water_missing_rows==0
+    var water_mesh := creek.get_node_or_null("Water") as MeshInstance3D
+    if water_mesh==null or water_mesh.mesh==null:
+        ok = false
+    else:
+        var arrays := water_mesh.mesh.surface_get_arrays(0)
+        var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+        var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+        ok = ok and vertices.size()==creek.water_segments*CREEK.WATER_COLUMNS*6
+        ok = ok and colors.size()==vertices.size()
+        var depth_span := 0.0
+        var riffle_span := 0.0
+        for info in colors:
+            depth_span = maxf(depth_span,info.r)
+            riffle_span = maxf(riffle_span,info.g)
+        ok = ok and depth_span>0.35 and riffle_span>0.5
+    for z in range(-180,181,10):
+        var center_x := land.creek_x(z)
+        var water_y := land.creek_water_y(z)
+        for side in [-1.0,1.0]:
+            var edge: float = creek._water_edge(center_x,z,side,water_y)
+            if not is_finite(edge):
+                ok = false
+            else:
+                ok = ok and absf(land.surface_height_at(edge,z)-water_y)<0.025
+    for z in range(-28,-11):
+        ok = ok and is_zero_approx(land.creek_riffle_weight(z))
+    var center: Vector3 = creek.bridge_center
+    var hit := terrain.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(center+Vector3.UP*3.0,center-Vector3.UP*3.0,1))
+    if hit.is_empty():
+        ok = false
+    else:
+        var point: Vector3 = hit["position"]
+        ok = ok and absf(point.y-center.y)<0.05
+    var audio := AUDIO.new()
+    ok = ok and audio.outdoor_surface(Vector2(center.x,center.z))=="wood"
+    ok = ok and audio.outdoor_surface(Vector2(-109,-24))=="gravel"
+    audio.free()
+    print("CROSSROADS_CREEK_SMOKE: ","PASS" if ok else "FAIL"," segments=",creek.water_segments," clumps=",creek.bank_clumps)
+    quit(0 if ok else 1)

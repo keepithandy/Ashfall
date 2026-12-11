@@ -7,6 +7,7 @@ const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const TIMBER = preload("res://assets/materials/shared/wood.tres")
 const BARE = preload("res://scenes/nature/bare_tree.tscn")
 const SHRUB = preload("res://scenes/nature/low_shrub.tscn")
+const TERRACE = preload("res://scripts/architecture/residential_terrace.gd")
 var land = PROFILE.new()
 var fence_spans := 0
 var gates := 0
@@ -72,6 +73,10 @@ func _plot(root: Node3D, site: Dictionary, i: int) -> void:
     var frame := wood.duplicate() as StandardMaterial3D
     frame.albedo_color = wood.albedo_color.darkened(0.17)
     _batch(plot, "PostsAndRails", rails, frame)
+    for spec in PROFILE.RESIDENTIAL_TERRACES:
+        if int(spec[0])==i:
+            TERRACE.build(plot,land,i)
+            break
     # Keep front yards and thresholds clear; tree silhouettes sit behind the homes.
     for j in range(2 if i % 3 != 0 else 1):
         var at := Vector2(x + side * (11.0 + float(j) * 2.0), z + (-1.0 if j == 0 else 1.0) * (6.6 + float(i % 2)))
@@ -80,6 +85,9 @@ func _plot(root: Node3D, site: Dictionary, i: int) -> void:
         tree.position = Vector3(at.x,land.surface_height_at(at.x,at.y),at.y)
         tree.rotation.y = rng.randf_range(-PI,PI)
         tree.scale = Vector3.ONE * rng.randf_range(0.68,0.88)
+        if land.terrace_wall_reserved(at,0.75) or land.terrace_access_reserved(at,0.85) or land.garden_swale_reserved(at,0.55):
+            tree.free()
+            continue
         VEGETATION_STYLE.apply(tree)
         plot.add_child(tree)
         orchard_trees += 1
@@ -87,6 +95,9 @@ func _plot(root: Node3D, site: Dictionary, i: int) -> void:
         shrub.mesh = boundary_crown
         shrub.name = "BoundaryScrub%d" % j
         var scrub_at := at + Vector2(-side * 1.2, 1.1)
+        if land.terrace_wall_reserved(scrub_at,0.50) or land.terrace_access_reserved(scrub_at,0.65) or land.garden_swale_reserved(scrub_at,0.35):
+            shrub.free()
+            continue
         shrub.position = Vector3(scrub_at.x,land.surface_height_at(scrub_at.x,scrub_at.y),scrub_at.y)
         VEGETATION_STYLE.apply(shrub)
         plot.add_child(shrub)

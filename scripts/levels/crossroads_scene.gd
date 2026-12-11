@@ -12,6 +12,8 @@ const VEGETATION_STYLE = preload("res://scripts/levels/crossroads_vegetation_sty
 const DESTINATIONS = preload("res://scripts/levels/crossroads_destinations.gd")
 const SERVICES = preload("res://scripts/levels/crossroads_village_services.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
+const CREEK = preload("res://scripts/levels/crossroads_creek.gd")
+const AGRICULTURE = preload("res://scripts/levels/crossroads_agriculture.gd")
 const NIGHT_VISUAL = preload("res://assets/shaders/crossroads_visible_sky.gdshader")
 const NIGHT_NATIVE = preload("res://assets/shaders/crossroads_static_sky.gdshader")
 const NIGHT_LUNAR = preload("res://assets/textures/sky/moon_lroc_512.jpg")
@@ -67,8 +69,16 @@ func _ready() -> void:
         print("ASHFALL_STARTUP: arrival camera ready at ",arrival)
     if not $Roads.has_node("VillageRoad"):
         _build_routes()
+    if not has_node("WesternCreek"):
+        var creek := CREEK.new()
+        creek.name = "WesternCreek"
+        add_child(creek)
     if not $LocalNature.has_node("TreeStands"):
         _build_nature()
+    if not has_node("AgriculturalLandscape"):
+        var agriculture := AGRICULTURE.new()
+        agriculture.name = "AgriculturalLandscape"
+        add_child(agriculture)
     er02_ground_stamps = GROUND_DRESSING.build($LocalNature,land,_clear)
     er01_vegetation_stamps = VEGETATION_STAMPS.build($LocalNature,_clear)
     if not Engine.is_editor_hint():
@@ -137,6 +147,18 @@ func _ground_houses() -> void:
             push_error("Crossroads residence missing: " + str(site["name"]))
             continue
         house.position.y = land.site_floor_height(site) + 0.04
+        # Finish only actual existing foundation meshes; the modular
+        # houses have no such node and keep their original architecture.
+        var foundation := house.get_node_or_null("Foundation/Surface") as MeshInstance3D
+        if foundation != null:
+            var finish := ShaderMaterial.new()
+            finish.shader = preload("res://assets/shaders/residential_foundation.gdshader")
+            var tint := Color(0.49,0.46,0.40)
+            match str(site["kind"]):
+                "green": tint = Color(0.43,0.43,0.37)
+                "ochre": tint = Color(0.53,0.46,0.36)
+            finish.set_shader_parameter("stone_tint",tint)
+            foundation.material_override = finish
 
 func _material(tint: Color, color_map: Texture2D, normal_map: Texture2D) -> StandardMaterial3D:
     var mat := StandardMaterial3D.new()
@@ -292,6 +314,12 @@ func _side(points: Array[Vector2], i: int) -> Vector2:
     return right if joined.is_zero_approx() else joined * minf(1.3, 1.0 / maxf(0.7, joined.dot(right)))
 
 func _clear(x: float, z: float, margin: float) -> bool:
+    if land.agriculture_reserved(Vector2(x,z),margin) or land.farm_access_reserved(Vector2(x,z),margin):
+        return false
+    if land.terrace_wall_reserved(Vector2(x,z),margin) or land.terrace_access_reserved(Vector2(x,z),margin) or land.garden_swale_reserved(Vector2(x,z),margin):
+        return false
+    if land.creek_excludes_planting(Vector2(x,z),margin):
+        return false
     if land.distance_to_line(Vector2(x,z),PROFILE.MAIN_ROAD)<5.65+margin:
         return false
     if EVERYDAY.blocks_planting(Vector2(x,z),margin):
@@ -358,6 +386,7 @@ func _build_nature() -> void:
         LIVING_TREES.ground_roots(tree,land)
         trees_placed += 1
     _fill_village_woodland(trees,pine_crown,broadleaf_crown,pine_distance,broadleaf_distance)
+    _fill_ridge_woodland(trees,pine_variant,broadleaf_variant,pine_variant_far,broadleaf_variant_far)
     _woodland_floor(trees)
     for i in range(2100):
         var x := rng.randf_range(-132.0, 132.0)
@@ -459,6 +488,53 @@ func _fill_village_woodland(trees: Node3D,pine: Mesh,broadleaf: Mesh,pine_far: M
         if village_edge_trees>=44:
             break
     print("CROSSROADS_VILLAGE_WOODLAND: extra_trees=",village_edge_trees)
+
+# Distinct irregular groves on the outer slopes; never blanket the village.
+func _fill_ridge_woodland(trees: Node3D,pine: Mesh,broadleaf: Mesh,pine_far: Mesh,broadleaf_far: Mesh) -> void:
+    var random := RandomNumberGenerator.new()
+    random.seed = 918263
+    var occupied: Array[Vector2] = []
+    for child in trees.get_children():
+        occupied.append(Vector2(child.position.x,child.position.z))
+    var accepted := 0
+    for i in range(420):
+        var ridge: Vector4 = PROFILE.LOCAL_RIDGES[i%PROFILE.LOCAL_RIDGES.size()]
+        var angle := random.randf_range(0.0,TAU)
+        var radius := sqrt(random.randf())*0.94
+        var at := Vector2(ridge.x+cos(angle)*ridge.z*radius,ridge.y+sin(angle)*ridge.w*radius)
+        if not _clear(at.x,at.y,3.0):
+            continue
+        var overlap := false
+        for other in occupied:
+            if at.distance_squared_to(other)<31.36:
+                overlap = true
+                break
+        if overlap:
+            continue
+        var h := _ground(at.x,at.y)
+        if absf(_ground(at.x+1.0,at.y)-h)>0.7 or absf(_ground(at.x,at.y+1.0)-h)>0.7:
+            continue
+        var deciduous := i%4!=0
+        var packed: PackedScene = BARE if deciduous else PINE
+        var tree := packed.instantiate() as Node3D
+        tree.name = "RidgeTree%03d" % i
+        tree.position = Vector3(at.x,h,at.y)
+        tree.rotation.y = random.randf_range(-PI,PI)
+        tree.scale = Vector3.ONE*random.randf_range(0.77,1.17)
+        LIVING_TREES.dress_tree(tree,broadleaf if deciduous else pine,broadleaf_far if deciduous else pine_far)
+        VEGETATION_STYLE.apply(tree)
+        trees.add_child(tree)
+        LIVING_TREES.ground_roots(tree,land)
+        occupied.append(at)
+        trees_placed += 1
+        if deciduous:
+            living_broadleaf += 1
+        else:
+            living_pines += 1
+        accepted += 1
+        if accepted>=60:
+            break
+    print("CROSSROADS_RIDGE_WOODLAND: trees=",accepted)
 
 func _woodland_floor(trees: Node3D) -> void:
     var span := Vector2(PROFILE.WIDTH,PROFILE.DEPTH)

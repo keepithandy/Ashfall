@@ -359,7 +359,7 @@ func _yards() -> void:
                 hedges += 1
         for j in range(18):
             var at := Vector2(x+side*random.randf_range(9.8,15.0),z+random.randf_range(-10.0,10.0))
-            if blocks_planting(at) or SERVICES.blocks_planting(land,at):
+            if blocks_planting(at) or SERVICES.blocks_planting(land,at) or land.terrace_access_reserved(at,0.20) or land.terrace_wall_reserved(at,0.20) or land.garden_swale_reserved(at,0.20):
                 continue
             litter_transforms.append(Transform3D(Basis(Vector3.UP,random.randf_range(-PI,PI)),_ground(at)))
             leaf_patches += 1

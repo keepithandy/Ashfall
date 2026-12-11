@@ -1,0 +1,44 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/nature/grass/ashfall_grass_coverage.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://assets/materials/production/leafy_grass/albedo.jpg" id="2"]
+[ext_resource type="Script" path="res://scripts/environment/grass/grass_review_camera.gd" id="3"]
+
+[sub_resource type="StandardMaterial3D" id="GroundMat"]
+albedo_texture = ExtResource("2")
+uv1_scale = Vector3(60,60,60)
+roughness = 1.0
+
+[sub_resource type="PlaneMesh" id="Ground"]
+material = SubResource("GroundMat")
+size = Vector2(240,240)
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 1
+background_color = Color(0.28,0.33,0.37,1)
+ambient_light_source = 3
+ambient_light_color = Color(0.65,0.72,0.82,1)
+ambient_light_energy = 0.55
+
+[node name="GrassCoverageReview" type="Node3D"]
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+mesh = SubResource("Ground")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-38,-35,0)
+light_color = Color(0.91,0.92,0.85,1)
+light_energy = 0.85
+
+[node name="AshfallGrassCoverage" parent="." instance=ExtResource("1")]
+terrain_mode = 0
+width = 240.0
+depth = 240.0
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(0,1.65,0)
+current = true
+script = ExtResource("3")

@@ -1,0 +1,229 @@
+@tool
+extends Node3D
+## One reusable rectangle. Runtime residency follows the camera, not map area.
+## Local metres, world-aligned unit basis only; move the node to position it.
+const GEOMETRY = preload("res://scripts/environment/grass/grass_geometry.gd")
+const SAMPLER = preload("res://scripts/environment/grass/grass_surface.gd")
+const MAX_RESIDENT := 256
+@export_enum("Flat local","Crossroads terrain") var terrain_mode: int = 1
+@export_enum("Short","Meadow","Overgrown","Woodland") var style: int = 1
+@export_range(4.0,1500.0,1.0) var width: float = 360.0
+@export_range(4.0,1500.0,1.0) var depth: float = 420.0
+@export_range(1,48,1) var density: int = 32
+@export_range(8,32,8) var chunk_size: int = 16
+@export_range(8.0,80.0,1.0) var near_distance: float = 25.0
+@export_range(10.0,120.0,1.0) var mid_distance: float = 60.0
+@export_range(16.0,250.0,1.0) var render_distance: float = 120.0
+@export_range(0.04,0.6,0.01) var blade_height: float = 0.15
+@export_range(0.0,1.0,0.05) var wind_strength: float = 0.4
+@export_range(0.0,60.0,1.0) var max_slope_degrees: float = 40.0
+@export var placement_seed: int = 870125
+@export var avoid_infrastructure: bool = true
+@export var exclusion_rects: Array[Rect2] = []
+@export var viewer_path: NodePath
+@export var editor_preview: bool = true
+@export_range(8.0,48.0,1.0) var preview_distance: float = 20.0
+@export_range(1,4,1) var chunks_per_frame: int = 1
+
+var _surface = SAMPLER.new()
+var _meshes: Array[Mesh] = []
+var _material: ShaderMaterial
+var _chunks: Dictionary = {}
+var _pending: Array[Vector2i] = []
+var _wanted: Dictionary = {}
+var _clock := 0.0
+var _signature := ""
+var _valid := true
+var _last_focus := Vector2.INF
+
+func _ready() -> void:
+    set_process(true)
+
+func _get_configuration_warnings() -> PackedStringArray:
+    var warnings := PackedStringArray()
+    if not global_transform.basis.is_equal_approx(Basis.IDENTITY):
+        warnings.append("Grass coverage requires world-aligned unit scale. Change width/depth instead of scaling or rotating.")
+    if near_distance>mid_distance or mid_distance>render_distance:
+        warnings.append("Distance tiers are clamped to ascending order.")
+    return warnings
+
+func _config_key() -> String:
+    return str([global_transform,width,depth,density,chunk_size,near_distance,mid_distance,render_distance,blade_height,wind_strength,max_slope_degrees,placement_seed,style,terrain_mode,avoid_infrastructure,exclusion_rects,viewer_path,editor_preview,preview_distance])
+
+func _reset() -> void:
+    for key in _chunks.keys():
+        _drop(key)
+    _wanted.clear()
+    _pending.clear()
+    _meshes.clear()
+    _last_focus = Vector2.INF
+    _valid = global_transform.basis.is_equal_approx(Basis.IDENTITY)
+    if not _valid:
+        return
+    _material = ShaderMaterial.new()
+    _material.shader = GEOMETRY.SHADER
+    _material.set_shader_parameter("wind_strength",wind_strength)
+    for tier in range(3):
+        _meshes.append(GEOMETRY.build(tier,clampi(style,0,3),_material))
+
+func _process(delta: float) -> void:
+    _clock += delta
+    if _clock>=0.2 or _signature.is_empty():
+        _clock = 0.0
+        var key := _config_key()
+        if key!=_signature:
+            _signature = key
+            _reset()
+        if not _valid:
+            return
+        if Engine.is_editor_hint() and not editor_preview:
+            return
+        var focus := _focus()
+        if not _last_focus.is_finite() or focus.distance_to(_last_focus)>=1.0:
+            _plan(focus)
+            _last_focus = focus
+    if not _valid:
+        return
+    for i in range(clampi(chunks_per_frame,1,4)):
+        if _pending.is_empty():
+            break
+        var id: Vector2i = _pending.pop_front()
+        if _wanted.has(id):
+            _build_chunk(id,int(_wanted[id]))
+
+func _focus() -> Vector2:
+    if Engine.is_editor_hint():
+        return Vector2.ZERO
+    var viewer: Node3D = null
+    if not viewer_path.is_empty():
+        viewer = get_node_or_null(viewer_path) as Node3D
+    if viewer==null:
+        viewer = get_viewport().get_camera_3d()
+    if viewer==null:
+        return Vector2.ZERO
+    var pos := to_local(viewer.global_position)
+    return Vector2(pos.x,pos.z)
+
+func _bounds(id: Vector2i) -> Rect2:
+    var size := float(clampi(chunk_size,8,32))
+    var area := Rect2(-width*0.5,-depth*0.5,width,depth)
+    return area.intersection(Rect2(Vector2(id)*size,Vector2.ONE*size))
+
+func _distance(rect: Rect2,focus: Vector2) -> float:
+    return focus.distance_to(focus.clamp(rect.position,rect.end))
+
+func _plan(focus: Vector2) -> void:
+    var radius := preview_distance if Engine.is_editor_hint() else render_distance
+    var near := minf(near_distance,radius)
+    var mid := clampf(mid_distance,near,radius)
+    var size := float(clampi(chunk_size,8,32))
+    var lo := Vector2i(floori(maxf(-width*0.5,focus.x-radius)/size),floori(maxf(-depth*0.5,focus.y-radius)/size))
+    var hi := Vector2i(floori(minf(width*0.5,focus.x+radius)/size),floori(minf(depth*0.5,focus.y+radius)/size))
+    var options: Array[Dictionary] = []
+    for z in range(lo.y,hi.y+1):
+        for x in range(lo.x,hi.x+1):
+            var id := Vector2i(x,z)
+            var rect := _bounds(id)
+            if not rect.has_area():
+                continue
+            var distance := _distance(rect,focus)
+            if distance>radius:
+                continue
+            var tier := 0 if distance<near else (1 if distance<mid else 2)
+            # Small hysteresis around the tier boundary.
+            if _chunks.has(id):
+                var old := int(_chunks[id]["tier"])
+                if old==0 and distance<near+3.0:
+                    tier=0
+                elif old==1 and distance>near-3.0 and distance<mid+3.0:
+                    tier=1
+                elif old==2 and distance>mid-3.0:
+                    tier=2
+            options.append({"id":id,"tier":tier,"distance":distance})
+    options.sort_custom(func(a: Dictionary,b: Dictionary) -> bool: return float(a["distance"])<float(b["distance"]))
+    _wanted.clear()
+    _pending.clear()
+    for i in range(mini(options.size(),MAX_RESIDENT)):
+        var item := options[i]
+        _wanted[item["id"]] = item["tier"]
+        if not _chunks.has(item["id"]) or int(_chunks[item["id"]]["tier"])!=int(item["tier"]):
+            _pending.append(item["id"])
+    for id in _chunks.keys():
+        if not _wanted.has(id):
+            _drop(id)
+
+func _drop(id: Vector2i) -> void:
+    if not _chunks.has(id):
+        return
+    var node: Node3D = _chunks[id]["node"]
+    if is_instance_valid(node):
+        remove_child(node)
+        node.queue_free()
+    _chunks.erase(id)
+
+func _excluded(at: Vector2) -> bool:
+    for rectangle in exclusion_rects:
+        if rectangle.abs().has_point(at):
+            return true
+    return false
+
+func _build_chunk(id: Vector2i,tier: int) -> void:
+    var rect := _bounds(id)
+    var points: Array[Transform3D] = []
+    var rng := RandomNumberGenerator.new()
+    var full := clampi(density,1,48)
+    var limit := maxi(1,ceili(float(full)/float([1,4,12][tier])))
+    # 8x6 stratified micro-grid, permuted per cell; reduced tiers retain a
+    # deterministic subset of the same roots rather than moving the grass.
+    _surface.clear()
+    for z in range(floori(rect.position.y),ceili(rect.end.y)):
+        for x in range(floori(rect.position.x),ceili(rect.end.x)):
+            var cell := Vector2(float(x),float(z))
+            var center := cell+Vector2(0.5,0.5)
+            var world_center := to_global(Vector3(center.x,0,center.y))
+            if terrain_mode==1 and avoid_infrastructure and _surface.blocked(Vector2(world_center.x,world_center.z),0.9):
+                continue
+            rng.seed = placement_seed+int(x)*73856093+int(z)*19349663
+            var shift := rng.randi_range(0,47)
+            for i in range(limit):
+                var slot := (i*17+shift)%48
+                var at := cell+Vector2((float(slot%8)+rng.randf_range(0.12,0.88))/8.0,(float(floori(float(slot)/8.0))+rng.randf_range(0.12,0.88))/6.0)
+                var yaw := rng.randf_range(0.0,TAU)
+                var sx := rng.randf_range(0.8,1.25)
+                var sy := rng.randf_range(0.7,1.35)*blade_height/0.15
+                if not rect.has_point(at) or _excluded(at):
+                    continue
+                var origin := Vector3(at.x,-0.012,at.y)
+                if terrain_mode==1:
+                    var world := to_global(origin)
+                    var sample: Vector2 = _surface.sample(Vector2(world.x,world.z))
+                    if not sample.is_finite() or sample.y>max_slope_degrees:
+                        continue
+                    origin.y = sample.x-global_position.y-0.012
+                var basis := Basis(Vector3.UP,yaw).scaled(Vector3(sx,sy,sx))
+                points.append(Transform3D(basis,origin))
+    _surface.clear()
+    # Keep the old tier visible until the replacement is built.
+    _drop(id)
+    var node := MultiMeshInstance3D.new()
+    node.name = "GrassChunk_%d_%d" % [id.x,id.y]
+    node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    if not points.is_empty():
+        var mm := MultiMesh.new()
+        mm.transform_format = MultiMesh.TRANSFORM_3D
+        mm.mesh = _meshes[tier]
+        mm.instance_count = points.size()
+        for i in range(points.size()):
+            mm.set_instance_transform(i,points[i])
+        node.multimesh = mm
+        node.extra_cull_margin = 0.4
+    add_child(node)
+    _chunks[id] = {"node":node,"tier":tier,"count":points.size()}
+
+func stats() -> Dictionary:
+    var instances := 0
+    var tiers := [0,0,0]
+    for item in _chunks.values():
+        instances += int(item["count"])
+        tiers[int(item["tier"])] += 1
+    return {"resident":_chunks.size(),"pending":_pending.size(),"instances":instances,"tiers":tiers}

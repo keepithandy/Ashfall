@@ -43,3 +43,6 @@ Capture representative screenshots and route video at exact revision. Compare wi
 
 ## Clean-import font dependency repair
 The global field theme now references a self-contained FontFile resource containing the exact original Barlow Semi Condensed Medium TTF bytes, without a generated import-cache dependency. The original TTF and OFL remain in place. `tests/smoke_field_theme.gd` checks the global theme, byte equality and usable glyph metrics. The grass workflow retains its strict error checks and additionally runs geometry and disturbance smokes. No successful run is claimed until exact-revision CI completes.
+
+## CI repair follow-up
+Run 48822310591 at e26ec649 passed clean import, exact-font equality/glyph metrics, 49 geometry meshes and disturbance smoke. Coverage halted at the dynamically assigned untyped exclusion array (line 133), then timed out. Use an explicit Array[Rect2] and clear it without assigning an untyped array. Coverage assertions now report individual failing invariants without weakening the existing checks. Compatibility rendering was skipped in that run; the next revision must pass the full workflow.

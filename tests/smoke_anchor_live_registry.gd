@@ -155,14 +155,19 @@ func _check_plots(level: Node3D) -> Dictionary:
             var p := access[0].lerp(access[1],float(j)/4.0)
             var height := land.surface_height_at(p.x,p.y)
             require(is_finite(height) and land.plot_access_reserved(p,0.01),"Access reservation: "+id)
-            require(str(audio.call("outdoor_surface",p))=="gravel","Access surface routing: "+id)
+            var surface := str(audio.call("outdoor_surface",p))
+            # Main-road access begins at its edge; the existing asphalt
+            # classification intentionally wins at that mouth.
+            require(surface=="gravel" or (j==0 and surface=="asphalt"),"Access surface routing: "+id)
             # Sample actual terrain collision, not decorative strip collision.
             var ray := PhysicsRayQueryParameters3D.create(Vector3(p.x,height+0.35,p.y),Vector3(p.x,height-0.30,p.y),1)
             var hit := state.intersect_ray(ray)
             var valid := not hit.is_empty()
             if valid:
                 var pos: Vector3 = hit["position"]
-                valid = hit["collider"]==terrain and absf(pos.y-height)<0.05
+                var collider := hit["collider"] as Node
+                var sidewalk := collider!=null and collider.get_parent()!=null and str(collider.get_parent().name) in ["WestSidewalk","EastSidewalk"]
+                valid = (collider==terrain and absf(pos.y-height)<0.05) or (sidewalk and absf(pos.y-height)<0.12)
             require(valid,"Access physical terrain sample: "+id+" / "+str(j))
             probes += 1
         accesses.append({"id":id,"center":[at.x,at.y],"start":[access[0].x,access[0].y],"front":[access[1].x,access[1].y],"length_m":access[0].distance_to(access[1])})

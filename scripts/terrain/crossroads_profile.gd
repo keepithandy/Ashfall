@@ -149,6 +149,12 @@ const POLICE_STATION_YAW := -PI*0.5
 const POLICE_SIGN_Z := 172.0
 # Western drainage corridor: no occupied plot, mission case or main road is moved.
 # MP-02.1: continue the watercourse into both promoted outer fields.
+# Shared with streamed grass; these are grove envelopes, not individual crowns.
+const BACKGROUND_WOODLAND_CENTERS := [
+    Vector2(-353,-185),Vector2(360,194),Vector2(-347,188),Vector2(357,-192),
+    Vector2(-435,-474),Vector2(431,479),Vector2(-403,463),Vector2(417,-460),
+    Vector2(-153,-489),Vector2(170,473)
+]
 const CREEK_REACH_FULL := 320.0
 const CREEK_REACH_END := 350.0
 const CREEK_TERMINAL_END := 370.0

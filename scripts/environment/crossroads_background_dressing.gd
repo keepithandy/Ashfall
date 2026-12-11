@@ -176,13 +176,7 @@ func _shelterbelts() -> void:
 
 
 func _small_woodlands() -> void:
-    var woods := [
-        Vector2(-353, -185), Vector2(360, 194),
-        Vector2(-347, 188), Vector2(357, -192),
-        Vector2(-435, -474), Vector2(431, 479),
-        Vector2(-403, 463), Vector2(417, -460),
-        Vector2(-153, -489), Vector2(170, 473)
-    ]
+    var woods: Array = PROFILE.BACKGROUND_WOODLAND_CENTERS
     for index in range(woods.size()):
         var center: Vector2 = woods[index]
         var count := 50 if index < 4 else 32

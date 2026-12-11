@@ -20,6 +20,9 @@ const MAX_RESIDENT := 256
 @export var placement_seed: int = 870125
 ## 0 preserves uniform V1 density; 1 enables full meadow variation.
 @export_range(0.0,1.0,0.05) var patch_variation: float = 0.65
+## Habitat tuning applies only in Crossroads terrain mode.
+@export_range(0.0,1.0,0.05) var habitat_strength: float = 0.0
+@export_range(-180.0,180.0,1.0) var wind_direction_degrees: float = 35.0
 @export var avoid_infrastructure: bool = true
 @export var exclusion_rects: Array[Rect2] = []
 @export var viewer_path: NodePath
@@ -53,7 +56,7 @@ func _get_configuration_warnings() -> PackedStringArray:
     return warnings
 
 func _config_key() -> String:
-    return str([global_transform,width,depth,density,chunk_size,near_distance,mid_distance,render_distance,blade_height,wind_strength,max_slope_degrees,placement_seed,patch_variation,style,terrain_mode,avoid_infrastructure,exclusion_rects,viewer_path,editor_preview,preview_distance])
+    return str([global_transform,width,depth,density,chunk_size,near_distance,mid_distance,render_distance,blade_height,wind_strength,max_slope_degrees,placement_seed,patch_variation,habitat_strength,wind_direction_degrees,style,terrain_mode,avoid_infrastructure,exclusion_rects,viewer_path,editor_preview,preview_distance])
 
 func _reset() -> void:
     for key in _chunks.keys():
@@ -72,8 +75,28 @@ func _reset() -> void:
     _material = ShaderMaterial.new()
     _material.shader = GEOMETRY.SHADER
     _material.set_shader_parameter("wind_strength",wind_strength)
+    var angle := deg_to_rad(wind_direction_degrees)
+    _material.set_shader_parameter("wind_direction",Vector2(cos(angle),sin(angle)))
+    _update_fade(_focus())
     for tier in range(3):
         _meshes.append(GEOMETRY.build(tier,clampi(style,0,3),_material))
+
+func set_woodland_mask(mask: Image, rect: Rect2) -> void:
+    _surface.set_woodland_mask(mask,rect)
+    _signature = ""
+
+func _update_fade(focus: Vector2) -> void:
+    if _material==null:
+        return
+    var radius := preview_distance if Engine.is_editor_hint() else render_distance
+    var near := minf(near_distance,radius)
+    var mid := clampf(mid_distance,near,radius)
+    var world := to_global(Vector3(focus.x,0.0,focus.y))
+    _material.set_shader_parameter("viewer_xz",Vector2(world.x,world.z))
+    # Finish surplus-clump fading before the earliest hysteretic downgrade.
+    _material.set_shader_parameter("fade_distances",Vector3(
+        maxf(1.0,near-3.0) if near<radius else radius,
+        maxf(1.0,mid-3.0) if mid<radius else radius,radius))
 
 func _process(delta: float) -> void:
     _clock += delta
@@ -93,6 +116,7 @@ func _process(delta: float) -> void:
             _last_focus = focus
     if not _valid:
         return
+    _update_fade(_focus())
     for i in range(clampi(chunks_per_frame,1,4)):
         if _pending.is_empty():
             break
@@ -201,9 +225,21 @@ func _build_chunk(id: Vector2i,tier: int) -> void:
             if terrain_mode==1 and avoid_infrastructure and _surface.blocked(Vector2(world_center.x,world_center.z),0.9):
                 continue
             var patch := _patch_at(Vector2(world_center.x,world_center.z))
-            var cell_density := maxi(1,roundi(float(full)*lerpf(1.0,lerpf(0.45,1.0,patch.x),variation)))
+            var habitat := Vector4.ZERO
+            if terrain_mode==1 and habitat_strength>0.0:
+                habitat = _surface.habitat(Vector2(world_center.x,world_center.z))*clampf(habitat_strength,0.0,1.0)
+            # Maintained verges take priority over taller neighbouring growth.
+            var height_factor := lerpf(1.0,1.65,habitat.y)
+            height_factor = lerpf(height_factor,1.45,habitat.z)
+            height_factor = lerpf(height_factor,0.78,habitat.w)
+            height_factor = lerpf(height_factor,0.58,habitat.x)
+            var density_factor := lerpf(1.0,0.62,habitat.w)
+            density_factor = lerpf(density_factor,0.85,habitat.x)
+            var cell_density := maxi(1,roundi(float(full)*lerpf(1.0,lerpf(0.45,1.0,patch.x),variation)*density_factor))
             var limit := maxi(1,ceili(float(cell_density)/divisor))
-            var patch_height := lerpf(1.0,lerpf(0.65,1.30,patch.x),variation)
+            var middle_limit := maxi(1,ceili(float(cell_density)/4.0))
+            var far_limit := maxi(1,ceili(float(cell_density)/12.0))
+            var patch_height := lerpf(1.0,lerpf(0.65,1.30,patch.x),variation)*height_factor
             rng.seed = placement_seed+int(x)*73856093+int(z)*19349663
             var shift := rng.randi_range(0,47)
             for i in range(limit):
@@ -214,6 +250,8 @@ func _build_chunk(id: Vector2i,tier: int) -> void:
                 var sy := rng.randf_range(0.7,1.35)*blade_height/0.15*patch_height
                 # Derive tint without consuming RNG draws: V1 root sequence stays intact.
                 var dry := clampf((patch.y-0.35)*1.5+(sx-1.025)*0.53,0.0,1.0)*variation
+                dry = clampf(dry+0.22*habitat.y-0.30*habitat.z-0.12*habitat.x,0.0,1.0)
+                var lod_class := 0.0 if i<far_limit else (0.5 if i<middle_limit else 1.0)
                 if not rect.has_point(at) or _excluded(at):
                     continue
                 var origin := Vector3(at.x,-0.012,at.y)
@@ -225,7 +263,7 @@ func _build_chunk(id: Vector2i,tier: int) -> void:
                     origin.y = sample.x-global_position.y-0.012
                 var basis := Basis(Vector3.UP,yaw).scaled(Vector3(sx,sy,sx))
                 points.append(Transform3D(basis,origin))
-                tints.append(Color(dry,0.0,0.0,1.0))
+                tints.append(Color(dry,habitat.w,lod_class,1.0-0.65*habitat.w))
     _surface.clear()
     # Keep the old tier visible until the replacement is built.
     _drop(id)

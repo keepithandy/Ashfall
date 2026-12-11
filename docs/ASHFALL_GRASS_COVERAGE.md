@@ -1,4 +1,4 @@
-# Ashfall Grass Coverage V2 — Natural meadow variation
+# Ashfall Grass Coverage V3 — Environmental integration
 
 Reusable 3D grass scene, now installed in Crossroads. The asset also remains independently placeable.
 
@@ -15,6 +15,13 @@ Reusable 3D grass scene, now installed in Crossroads. The asset also remains ind
 - A single per-instance custom value blends existing muted green blade colors toward a restrained straw tone. No emission, lighting change or shadow-policy change. Compatibility-renderer shader compilation and visual color balance remain to be checked.
 - All LODs keep a deterministic per-cell prefix of the same root transforms and dryness values. Explicit exclusions, terrain sampling, slope rejection, existing residency cap and chunk budget are unchanged. The original seed sequence is preserved.
 - Review the field at walking height, on slopes and at chunk boundaries in both the standalone review scene and live Crossroads. Check moonlight readability, infrastructure clearance, density transition pop, frame-time spikes and actual resident instance counts. Compare Patch Variation 0 and 0.65 under the same camera and lighting. No Windows or performance acceptance is claimed for this staged candidate.
+
+## V3 — environmental integration (staged candidate)
+- Crossroads explicitly enables Habitat Strength 0.85; reusable standalone coverage defaults to 0. Existing placement masks remain authoritative. Road and civic verges are short, plot surrounds grow taller while reserved footprints stay empty, damp creek banks are taller/less dry, and woodland is lower-density, darker and sheltered. Central woodland reuses the existing generated terrain canopy image with bilinear sampling; background groves share their authored centres with vegetation generation (envelopes, not measured individual crowns).
+- Shared clump geometry now has asymmetric taper and extra curved segments on the first two near blades, retained two-segment detail on the first two middle blades. Near triangle count rises from 21 to 25 per clump; actual cost is unmeasured.
+- Directional world-space wind (default 35 degrees) bends the tips in a coherent travelling gust; woodland reduces motion. Per-instance LOD class shrinks surplus clumps before tier swaps, with an outer 12 m geometric taper. No transparency; mesh topology still changes at tier boundaries. The player/viewer rather than render camera controls fade, matching residency.
+- Tests extend the live scene configuration, habitat weights, reserved plot/road masks and synthetic canopy interpolation. Existing repeatability tests cover the custom LOD class data. Review transitions, grass height next to sidewalks, plot margins, creek edges, woodland floor and moonlight readability. Inspect the compatibility renderer and profile CPU/GPU frame time before acceptance.
+- The older village homes remain removed; this pass treats planned plots as abandoned margins, not populated houses. No changes to terrain shape, buildings, collisions, lighting or gameplay.
 
 ## Test
 Open `scenes/nature/grass/grass_coverage_review.tscn` and press F6 for a standalone flat grass field. WASD / mouse, Shift faster, Q/E height, Escape releases mouse. Review density, colour, wind, coverage and distance transitions. The review scene remains independent of the live level.

@@ -8,6 +8,8 @@ const SERVICES = preload("res://scripts/levels/crossroads_village_services.gd")
 const VEHICLES = preload("res://scripts/levels/crossroads_vehicles.gd")
 var land = PROFILE.new()
 var vertices: Dictionary = {}
+var woodland_mask: Image
+var woodland_rect := Rect2()
 
 func clear() -> void:
     vertices.clear()
@@ -55,6 +57,56 @@ func sample(at: Vector2) -> Vector2:
     if tx+tz<=1.0:
         return Vector2(a+(b-a)*tx+(c-a)*tz,rad_to_deg(atan(Vector2((b-a)/(x1-x0),(c-a)/(z1-z0)).length())))
     return Vector2(d+(c-d)*(1.0-tx)+(b-d)*(1.0-tz),rad_to_deg(atan(Vector2((d-c)/(x1-x0),(d-b)/(z1-z0)).length())))
+
+## Existing central terrain canopy mask; sample at pixel centres.
+func set_woodland_mask(mask: Image, rect: Rect2) -> void:
+    woodland_mask = mask
+    woodland_rect = rect
+
+func canopy_weight(at: Vector2) -> float:
+    if woodland_mask==null or woodland_mask.is_empty() or not woodland_rect.has_area() or not woodland_rect.has_point(at):
+        return 0.0
+    var size := Vector2(woodland_mask.get_size())
+    var pixel := ((at-woodland_rect.position)/woodland_rect.size*size-Vector2(0.5,0.5)).clamp(Vector2.ZERO,size-Vector2.ONE)
+    var a := Vector2i(floori(pixel.x),floori(pixel.y))
+    var b := Vector2i(mini(a.x+1,int(size.x)-1),mini(a.y+1,int(size.y)-1))
+    var f := pixel-Vector2(a)
+    return lerpf(lerpf(woodland_mask.get_pixel(a.x,a.y).r,woodland_mask.get_pixel(b.x,a.y).r,f.x),
+        lerpf(woodland_mask.get_pixel(a.x,b.y).r,woodland_mask.get_pixel(b.x,b.y).r,f.x),f.y)
+
+## x maintained verge, y neglected plot edge, z damp bank, w woodland.
+## Only modifies accepted grass cells: blocked() remains the authority.
+func habitat(at: Vector2) -> Vector4:
+    var road_distance: float = land.distance_to_line(at,PROFILE.MAIN_ROAD)-PROFILE.MAIN_WIDTH*0.5-2.6
+    var verge := 1.0-smoothstep(1.0,5.0,road_distance)
+    if land.district_walk_reserved(at,3.0) or land.plot_access_reserved(at,2.5):
+        verge = maxf(verge,0.75)
+    if EVERYDAY.blocks_planting(at,3.5) or DESTINATIONS.blocks_planting(at,3.5):
+        verge = maxf(verge,0.8)
+    var plot := 0.0
+    for site in PROFILE.BUILD_PLOTS:
+        var center: Vector2 = site["at"]
+        var delta := at-center
+        if absf(delta.x)>24.0 or absf(delta.y)>24.0:
+            continue
+        var forward := (Vector2(site["road"])-center).normalized()
+        var across := Vector2(-forward.y,forward.x)
+        var half: Vector2 = site["half"]
+        var edge := Vector2(maxf(absf(delta.dot(across))-half.x,0.0),maxf(absf(delta.dot(forward))-half.y,0.0)).length()
+        plot = maxf(plot,1.0-smoothstep(2.0,9.0,edge))
+    var damp := 0.0
+    if absf(at.y)<PROFILE.CREEK_REACH_END and absf(at.x-land.creek_x(at.y))<30.0:
+        var offset: float = at.x-land.creek_x(at.y)
+        var side := -1.0 if offset<0.0 else 1.0
+        var bank: float = land.creek_bank_width(at.y,side)
+        var flood: float = land.creek_flood_width(at.y,side)
+        damp = (1.0-smoothstep(bank+1.0,flood+4.0,absf(offset)))*(1.0-smoothstep(PROFILE.CREEK_REACH_END-25.0,PROFILE.CREEK_REACH_END,absf(at.y)))
+    var woodland := canopy_weight(at)
+    for i in range(PROFILE.BACKGROUND_WOODLAND_CENTERS.size()):
+        var center: Vector2 = PROFILE.BACKGROUND_WOODLAND_CENTERS[i]
+        var radius := 34.0 if i<4 else 26.0
+        woodland = maxf(woodland,1.0-smoothstep(radius*0.45,radius+7.0,at.distance_to(center)))
+    return Vector4(verge,plot,damp,woodland)
 
 func blocked(at: Vector2,margin: float) -> bool:
     if land.is_thoroughfare(at.x,at.y,margin) or land.residential_approach_reserved(at,margin):

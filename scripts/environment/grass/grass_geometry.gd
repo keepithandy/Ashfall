@@ -27,10 +27,21 @@ static func build(tier: int, style: int, material: ShaderMaterial) -> ArrayMesh:
         var n := (outward*0.55+Vector3.UP*0.7).normalized()
         var left := root-across*width*0.5
         var right := root+across*width*0.5
-        if tier==0:
+        if tier==0 or (tier==1 and i<2):
             var mid := root+Vector3.UP*h*0.55+outward*bend*0.30
-            var ml := mid-across*width*0.35
-            var mr := mid+across*width*0.35
+            # Slight asymmetric fold and taper break the flat triangular silhouette.
+            var ml := mid-across*width*0.40
+            var mr := mid+across*width*0.29
+            if tier==0 and i<2:
+                var upper := root+Vector3.UP*h*0.82+outward*bend*0.65
+                var ul := upper-across*width*0.15
+                var ur := upper+across*width*0.10
+                _tri(st,left,ml,right,n,tint,0.0,0.55,0.0)
+                _tri(st,right,ml,mr,n,tint,0.0,0.55,0.55)
+                _tri(st,ml,ul,mr,n,tint,0.55,0.82,0.55)
+                _tri(st,mr,ul,ur,n,tint,0.55,0.82,0.82)
+                _tri(st,ul,tip,ur,n,tint,0.82,1.0,0.82)
+                continue
             _tri(st,left,ml,right,n,tint,0.0,0.55,0.0)
             _tri(st,right,ml,mr,n,tint,0.0,0.55,0.55)
             _tri(st,ml,tip,mr,n,tint,0.55,1.0,0.55)

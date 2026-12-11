@@ -107,6 +107,7 @@ collision_mask = 0
 width = 1400.0
 depth = 1500.0
 density = 32
+habitat_strength = 0.85
 near_distance = 25.0
 mid_distance = 60.0
 render_distance = 120.0

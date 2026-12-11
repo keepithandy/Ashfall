@@ -634,6 +634,9 @@ func _woodland_floor(trees: Node3D) -> void:
     var surface := terrain.get_active_material(0) as ShaderMaterial
     surface.set_shader_parameter("woodland_map_rect",Vector4(origin.x,origin.y,span.x,span.y))
     surface.set_shader_parameter("woodland_mask",ImageTexture.create_from_image(map))
+    var grass := get_node_or_null("AshfallGrassCoverage")
+    if grass!=null and grass.has_method("set_woodland_mask"):
+        grass.call("set_woodland_mask",map,Rect2(origin,span))
 
 func _create_batches() -> void:
     var parent := Node3D.new()

@@ -12,6 +12,7 @@ func _check() -> void:
     if layer!=null:
         live_ok = live_ok and float(layer.get("width"))==1400.0 and float(layer.get("depth"))==1500.0
         live_ok = live_ok and float(layer.get("render_distance"))==120.0 and int(layer.get("terrain_mode"))==1
+        live_ok = live_ok and is_equal_approx(float(layer.get("habitat_strength")),0.85)
     live.free()
     var grass = COVERAGE.instantiate()
     grass.terrain_mode = 0
@@ -77,7 +78,27 @@ func _check() -> void:
         var value: Vector2 = surface.sample(at)
         var expected: float = surface.land.surface_height_at(at.x,at.y)
         ok = ok and value.is_finite() and absf(value.x-expected)<0.001
-    ok = ok and surface.blocked(Vector2(surface.land.main_road_x(0),0),0.9)
+    # V3 habitat weights are based on existing terrain, plot and canopy data.
+    var road_at := Vector2(surface.land.main_road_x(0),0)
+    var road_habitat: Vector4 = surface.habitat(road_at)
+    ok = ok and road_habitat.x>0.95
+    var plot_at: Vector2 = SURFACE.PROFILE.BUILD_PLOTS[0]["at"]
+    var plot_habitat: Vector4 = surface.habitat(plot_at)
+    ok = ok and plot_habitat.y>0.95 and surface.blocked(plot_at,0.9)
+    var creek_at := Vector2(surface.land.creek_x(0)+8.0,0.0)
+    var creek_habitat: Vector4 = surface.habitat(creek_at)
+    ok = ok and creek_habitat.z>0.25
+    var grove_at := Vector2(-353,-185)
+    var grove_habitat: Vector4 = surface.habitat(grove_at)
+    ok = ok and grove_habitat.w>0.95
+    var canopy := Image.create_empty(2,2,false,Image.FORMAT_R8)
+    canopy.fill(Color.BLACK)
+    canopy.set_pixel(1,0,Color.RED)
+    canopy.set_pixel(1,1,Color.RED)
+    surface.set_woodland_mask(canopy,Rect2(400,400,2,2))
+    ok = ok and is_equal_approx(surface.canopy_weight(Vector2(401,401)),0.5)
+    ok = ok and surface.canopy_weight(Vector2(399,400))==0.0
+    ok = ok and surface.blocked(road_at,0.9)
     ok = ok and surface.blocked(Vector2(12,181),0.9)
     ok = ok and not surface.sample(Vector2(701,0)).is_finite()
     grass.free()

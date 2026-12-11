@@ -9,9 +9,12 @@ void fragment() {
     float depth = clamp(COLOR.r,0.0,1.0);
     float riffle = clamp(COLOR.g,0.0,1.0);
     float shore = clamp(COLOR.b,0.0,1.0);
-    float flow = TIME*(1.1+riffle*1.4);
-    float a = sin(p.y*5.7+p.x*2.2+flow);
-    float b = sin(p.y*11.0-p.x*4.2+flow*1.41);
+    float slow_a = sin(p.y*5.7+p.x*2.2+TIME*1.1);
+    float fast_a = sin(p.y*5.7+p.x*2.2+TIME*2.5);
+    float slow_b = sin(p.y*11.0-p.x*4.2+TIME*1.55);
+    float fast_b = sin(p.y*11.0-p.x*4.2+TIME*3.52);
+    float a = mix(slow_a,fast_a,riffle);
+    float b = mix(slow_b,fast_b,riffle);
     float c = sin(p.x*9.1+p.y*2.3+TIME*0.8);
     float amplitude = mix(0.42,1.0,riffle)*(1.0-shore*0.55);
     NORMAL_MAP = vec3(0.5+0.065*(a+c)*amplitude,0.5+0.045*(b-a)*amplitude,1.0);

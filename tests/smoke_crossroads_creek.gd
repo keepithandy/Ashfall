@@ -46,7 +46,7 @@ func _run() -> void:
     await physics_frame
     await physics_frame
     ok = ok and creek.water_segments>600 and creek.bank_clumps>200
-    ok = ok and creek.creek_stones>40
+    ok = ok and creek.creek_stones>40 and creek.core_water_missing_rows==0
     var water_mesh := creek.get_node_or_null("Water") as MeshInstance3D
     if water_mesh==null or water_mesh.mesh==null:
         ok = false

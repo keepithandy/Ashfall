@@ -21,3 +21,11 @@ Compare actual aerial and eye-height captures against V3; inspect bridge, low te
 - Expanded creek smoke checks for physical shoreline intersections, mesh vertex-color channel coverage, riffle and depth range, stone batches and bridge exclusion. These assertions are authored, not executed; rendered quality, collision and continuity remain pending.
 
 This pass deliberately leaves full creek extension, second crossing and environmental water audio to MP-02. MP-01.2 remains open for owner review against the approved artwork.
+
+## Third pass — real-render review preparation
+
+The approved image shows broken rocky runs, dark pools, woodland-enclosed banks, a timber bridge and uneven floodplain margins. Direct inspection of that image informed the review camera selection. Fix source-level water flow phase instability (blend constant-speed waves rather than multiply elapsed time by a varying spatial rate) and detect every missing shoreline row in the central 360 m reach. The focused creek smoke now fails if any central row is missing.
+
+Run `powershell -ExecutionPolicy Bypass -File .\\tools\\Review-CrossroadsCreek.ps1` from a clean checkout of this PR. The script imports the project, runs creek and masterplan smokes, then captures 16 real Godot views using the actual full Crossroads scene and an ephemeral profile. Controlled day and moon lighting are labeled separately from production night with review flashlight. Capture both bridge views, north bend and south flood terrace in all three modes, plus oblique and north-up aerial in day/moon. Output is outside the repo by default, in LocalAppData/Ashfall/MasterplanReview, with revision, renderer, positions, geometry counters and logs. No save or main changes. The capture harness is not a walkthrough or performance benchmark.
+
+**Verification status:** Godot is unavailable in the current session; the harness and smoke changes have not been run. No actual renders, test passes or visual acceptance are claimed. Use the resulting PNGs to compare against V3 before progressing. Do not add synthetic illustrations as evidence.

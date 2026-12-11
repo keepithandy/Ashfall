@@ -16,6 +16,7 @@ var water_segments := 0
 var bank_clumps := 0
 var creek_stones := 0
 var shoreline_rejected_rows := 0
+var core_water_missing_rows := 0
 var bridge_center := Vector3.ZERO
 var bridge_surface_y := 0.0
 
@@ -28,7 +29,7 @@ func _ready() -> void:
     _bridge()
     _banks()
     _stone_bars()
-    print("CROSSROADS_CREEK: segments=",water_segments," bank_clumps=",bank_clumps," stones=",creek_stones," rejected_shore_rows=",shoreline_rejected_rows)
+    print("CROSSROADS_CREEK: segments=",water_segments," bank_clumps=",bank_clumps," stones=",creek_stones," rejected_shore_rows=",shoreline_rejected_rows," core_missing_rows=",core_water_missing_rows)
 
 func _ground(x: float,z: float) -> float:
     return land.surface_height_at(x,z)
@@ -68,6 +69,8 @@ func _water() -> void:
         var x: float = land.creek_x(z)
         var y: float = land.creek_water_y(z)
         if _ground(x,z)>=y-0.012:
+            if absf(z)<=180.0:
+                core_water_missing_rows += 1
             previous.clear()
             previous_colors.clear()
             continue
@@ -75,6 +78,8 @@ func _water() -> void:
         var right := _water_edge(x,z,1.0,y)
         if not is_finite(left) or not is_finite(right) or right-left<0.10:
             shoreline_rejected_rows += 1
+            if absf(z)<=180.0:
+                core_water_missing_rows += 1
             previous.clear()
             previous_colors.clear()
             continue

@@ -24,6 +24,7 @@ var bridge_center := Vector3.ZERO
 var bridge_surface_y := 0.0
 var farm_bridge_center := Vector3.ZERO
 var farm_bridge_max_grade := 0.0
+var farm_bridge_min_underdeck_clearance := INF
 var stabilization_stones := 0
 var rooted_sedges := 0
 
@@ -271,15 +272,16 @@ func _farm_bridge() -> void:
     st.set_material(finish)
     var previous := PackedVector3Array()
     var last_y := 0.0
-    for i in range(105):
-        var dx := lerpf(-span,span,float(i)/104.0)
+    var stations := maxi(1,ceili(span*2.0/0.25))
+    for i in range(stations+1):
+        var dx := lerpf(-span,span,float(i)/float(stations))
         var row := PackedVector3Array()
         for j in range(5):
             var dz := lerpf(-half_width,half_width,float(j)/4.0)
             var at := Vector2(x+dx,z+dz)
             row.append(Vector3(at.x,land.farm_crossing_surface_y(at,deck_y),at.y))
         if previous.size()==5:
-            farm_bridge_max_grade = maxf(farm_bridge_max_grade,absf(row[2].y-last_y)/(span*2.0/104.0))
+            farm_bridge_max_grade = maxf(farm_bridge_max_grade,absf(row[2].y-last_y)/(span*2.0/float(stations)))
             for j in range(4):
                 for v in [previous[j],row[j],previous[j+1],previous[j+1],row[j],row[j+1]]:
                     st.set_uv(Vector2(v.x,v.z)*0.5)
@@ -305,6 +307,10 @@ func _farm_bridge() -> void:
     # A continuous structural slab and end abutments, not piers in the
     # ordinary channel. Decorative support geometry has no snag colliders.
     var deck_half := PROFILE.FARM_CROSSING_HALF_DECK
+    # Check the slab underside against the actual ordinary water slope
+    # over the crossing width, not merely the top deck at its center.
+    for dz in [-half_width,0.0,half_width]:
+        farm_bridge_min_underdeck_clearance = minf(farm_bridge_min_underdeck_clearance,deck_y-0.37-land.creek_water_y(z+float(dz)))
     _box(root,"ConcreteSlab",Vector3(x,deck_y-0.19,z),Vector3(deck_half*2.0,0.36,half_width*2.0),finish)
     for side in [-1.0,1.0]:
         var abut_x := x+float(side)*(deck_half-0.15)
@@ -323,7 +329,7 @@ func _farm_bridge() -> void:
     var route: Array[Vector2] = land.farm_crossing_path()
     _trail([route[0],route[1]],"WestFarmCrossingApproach",half_width)
     _trail([route[2],route[3]],"EastFarmCrossingApproach",half_width)
-    print("CROSSROADS_FARM_CROSSING: deck_y=",deck_y," maximum_center_grade=",farm_bridge_max_grade)
+    print("CROSSROADS_FARM_CROSSING: deck_y=",deck_y," maximum_center_grade=",farm_bridge_max_grade," min_underdeck_clearance=",farm_bridge_min_underdeck_clearance)
 
 func _banks() -> void:
     var random := RandomNumberGenerator.new()
@@ -452,7 +458,7 @@ func _bank_finishing() -> void:
         _finish_batch_add(stones,at,Transform3D(basis,Vector3(at.x,h-0.06,at.y)))
         stabilization_stones += 1
     for i in range(620):
-        var z := random.randf_range(-308.0,308.0)
+        var z := random.randf_range(-340.0,340.0)
         var side := -1.0 if i%2==0 else 1.0
         var bank: float = land.creek_bank_width(z,side)
         var at := Vector2(land.creek_x(z)+side*(bank+random.randf_range(0.45,2.5)),z)

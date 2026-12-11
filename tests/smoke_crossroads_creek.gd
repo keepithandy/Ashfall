@@ -51,6 +51,10 @@ func _run() -> void:
     for z in [-210.0,210.0]:
         for x in range(-164,-109,2):
             ok = ok and absf(land.outer_height_at(float(x),z)-land.height_at(float(x),z))<0.001
+    for z in [-350.0,350.0]:
+        var x := land.creek_x(z)
+        ok = ok and land.creek_terminal_grade(x,z,land.creek_water_y(z)-1.0)>land.creek_water_y(z)
+        ok = ok and is_equal_approx(land.creek_terminal_grade(x,z,land.creek_water_y(z)-1.0),land.creek_water_y(z)+0.24)
     var path: Array[Vector2] = land.creek_bank_trail()
     ok = ok and path[0].y==-PROFILE.CREEK_BANK_TRAIL_END and path[-1].y==PROFILE.CREEK_BANK_TRAIL_END
     ok = ok and path.has(Vector2(-117.0,-23.0))
@@ -58,6 +62,7 @@ func _run() -> void:
         var at := path[i].lerp(path[i+1],0.5)
         ok = ok and land.creek_bank_trail_reserved(at)
         ok = ok and land.surface_height_at(at.x,at.y)>land.creek_water_y(at.y)
+        ok = ok and absf(land.creek_trail_grade(at,100.0)-100.0)<=0.4001
     var terrain := TERRAIN.new()
     root.add_child(terrain)
     var country := COUNTRY.new()
@@ -133,6 +138,7 @@ func _run() -> void:
     # Report the provisional 12% agricultural grade design aim. A steeper
     # ramp needs refinement before physical acceptance, not a hidden pass.
     ok = ok and creek.farm_bridge_max_grade<=0.12
+    ok = ok and creek.farm_bridge_min_underdeck_clearance>=0.60
     var junction := Vector2(land.creek_x(PROFILE.FARM_CROSSING_Z)+15.5,PROFILE.FARM_CROSSING_Z)
     ok = ok and land.creek_bank_trail_reserved(junction) and land.farm_crossing_reserved(junction)
     ok = ok and not land.farm_crossing_deck(junction)
@@ -153,6 +159,21 @@ func _run() -> void:
     ambient.shutdown()
     ambient.free()
     var audio := AUDIO.new()
+    ok = ok and audio._recording_group("wet_soil","L")=="soil_L"
+    ok = ok and audio._recording_group("shallow_water","R")=="soil_R"
+    var wet_found := false
+    var shallow_found := false
+    for z in [-100.0,0.0,120.0]:
+        var cx := land.creek_x(z)
+        for i in range(81):
+            var at := Vector2(cx-8.0+float(i)*0.20,z)
+            var kind := land.creek_surface_kind(at)
+            if kind=="wet_soil" and not land.creek_walk(at):
+                wet_found = wet_found or audio.outdoor_surface(at)=="wet_soil"
+            if kind=="shallow_water" and not land.creek_walk(at):
+                shallow_found = shallow_found or audio.outdoor_surface(at)=="shallow_water"
+    ok = ok and wet_found and shallow_found
+    ok = ok and land.creek_surface_kind(PROFILE.POLICE_STATION_CENTER)==""
     ok = ok and audio.outdoor_surface(junction)=="gravel"
     ok = ok and audio.outdoor_surface(Vector2(farm_center.x,farm_center.z))=="concrete"
     ok = ok and audio.outdoor_surface(farm_route[-1])=="gravel"

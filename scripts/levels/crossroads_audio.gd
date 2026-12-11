@@ -57,7 +57,7 @@ func _ready() -> void:
     step_sets["stone_L"] = _steps(["StoneL1.ogg","StoneL2.ogg"])
     step_sets["stone_R"] = _steps(["StoneR1.ogg","StoneR2.ogg"])
     # Optional real recordings may be installed independently of the review pack.
-    for surface in ["grass","gravel","asphalt","wood","concrete","metal"]:
+    for surface in ["grass","gravel","asphalt","wood","concrete","metal","wet_soil","shallow_water"]:
         for side in ["L","R"]:
             var group := str(surface)+"_"+str(side)
             step_sets[group] = _steps([group+"1.ogg",group+"2.ogg"])
@@ -180,6 +180,9 @@ func outdoor_surface(point: Vector2) -> String:
         return "gravel"
     if land.farm_access_reserved(point) or land.farm_service_reserved(point) or land.farm_turnout_reserved(point):
         return "gravel"
+    var creek_kind: String = land.creek_surface_kind(point)
+    if not creek_kind.is_empty():
+        return creek_kind
     if land.cultivated_soil(point):
         return "soil"
     return "grass"
@@ -188,7 +191,9 @@ func _recording_group(surface: String,side: String) -> String:
     var primary := surface+"_"+side
     if not (step_sets.get(primary,[]) as Array).is_empty():
         return primary
-    var fallback := "soil" if surface in ["grass","soil"] else "stone"
+    # No fabricated splash recording: if optional wet clips are absent,
+    # use the existing soil recording, not a new hearing event.
+    var fallback := "soil" if surface in ["grass","soil","wet_soil","shallow_water"] else "stone"
     return fallback+"_"+side
 
 func _physics_process(delta: float) -> void:

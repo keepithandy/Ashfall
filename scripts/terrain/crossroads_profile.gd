@@ -150,6 +150,7 @@ const POLICE_SIGN_Z := 172.0
 # MP-02.1: continue the watercourse into both promoted outer fields.
 const CREEK_REACH_FULL := 320.0
 const CREEK_REACH_END := 350.0
+const CREEK_TERMINAL_END := 370.0
 const CREEK_BANK_TRAIL_END := 300.0
 # Small irregular dry bank pockets, not new destinations or loot zones.
 # Z station, east/west offset from creek center, transverse/along radii.
@@ -159,7 +160,7 @@ const CREEK_BRIDGE_HALF_SPAN := 8.0
 # MP-02.2 farm crossing near the existing depot/shed service reach.
 const FARM_CROSSING_Z := 79.0
 const FARM_CROSSING_HALF_DECK := 7.5
-const FARM_CROSSING_HALF_RAMP := 13.0
+const FARM_CROSSING_HALF_RAMP := 14.0
 const FARM_CROSSING_HALF_WIDTH := 1.8
 const CREEK_TRAIL = [Vector2(-94,-20),Vector2(-101,-21),Vector2(-109,-24),Vector2(-117,-23),Vector2(-127.8033,-20)]
 const CREEK_OVERLOOK = [Vector2(-143.8033,-20),Vector2(-148,-22),Vector2(-154,-28),Vector2(-157,-36)]
@@ -547,6 +548,47 @@ func creek_clearing_weight(at: Vector2,margin: float=0.0) -> float:
         result = maxf(result,1.0-_smooth(0.65,1.0,radius))
     return result
 
+# A dry bank path is graded with a limited feathered adjustment. Keep
+# both existing crossing approaches unchanged. This is a design profile,
+# not a claim of a measured accessible grade.
+func creek_trail_grade(at: Vector2,ground: float) -> float:
+    if absf(at.y)>CREEK_BANK_TRAIL_END+1.0 or at.x<-145.0 or at.x>-100.0:
+        return ground
+    var crossing_guard := _smooth(10.0,22.0,absf(at.y-CREEK_BRIDGE_Z))*_smooth(7.0,15.0,absf(at.y-FARM_CROSSING_Z))
+    if crossing_guard<=0.0 or not creek_bank_trail_reserved(at,1.5):
+        return ground
+    # Use a continuous feather rather than discrete mask steps. The same
+    # short segment search as the reservation avoids a full route scan.
+    var path := creek_bank_trail()
+    var index := clampi(floori((at.y+CREEK_BANK_TRAIL_END)/5.0),0,path.size()-2)
+    var nearest := INF
+    for i in range(maxi(0,index-4),mini(path.size()-1,index+4)):
+        var a: Vector2 = path[i]
+        var b: Vector2 = path[i+1]
+        var segment := b-a
+        var along := clampf((at-a).dot(segment)/maxf(segment.length_squared(),0.001),0.0,1.0)
+        nearest = minf(nearest,at.distance_to(a+segment*along))
+    var core := 1.0-_smooth(0.7,2.35,nearest)
+    var end_fade := 1.0-_smooth(CREEK_BANK_TRAIL_END-5.0,CREEK_BANK_TRAIL_END+1.0,absf(at.y))
+    var target := creek_water_y(at.y)+0.94+0.08*sin(at.y*0.024)
+    return ground+clampf(target-ground,-0.40,0.40)*core*crossing_guard*end_fade
+
+# Only classify the active, connected channel corridor. This is a sound
+# material hint, not a water physics volume or permission to swim.
+func creek_surface_kind(at: Vector2) -> String:
+    if absf(at.y)>CREEK_REACH_FULL or at.x<=-164.0 or at.x>=-110.0:
+        return ""
+    var offset := at.x-creek_x(at.y)
+    var side := -1.0 if offset<0.0 else 1.0
+    if absf(offset)>creek_bank_width(at.y,side)+1.1:
+        return ""
+    var depth := creek_water_y(at.y)-surface_height_at(at.x,at.y)
+    if depth>=0.025 and depth<=0.25:
+        return "shallow_water"
+    if depth>=-0.22:
+        return "wet_soil"
+    return ""
+
 func creek_walk(at: Vector2,margin: float=0.0) -> bool:
     if farm_crossing_reserved(at,margin):
         return true
@@ -658,14 +700,34 @@ func _creek_grade(x: float,z: float,ground: float) -> float:
     var revised := lerpf(ground,natural,strength*edge)
     return lerpf(original,revised,natural_weight)
 
-# Outer terrain starts with the already-carved rim height. Re-shape the
-# channel at the actual outer coordinates, with a seam-safe transition.
-# At the exact central border the original height is returned unchanged.
-func creek_outer_grade(x: float,z: float,ground: float) -> float:
-    if absf(z)<=DEPTH*0.5 or absf(z)>=CREEK_REACH_END or x<=-164.0 or x>=-110.0:
+# A wet headwater pocket and a downstream gravel swale taper into dry
+# land rather than leaving the channel as a rectangular ribbon. The
+# northern end is an outlet hint, not a connected simulated catchment.
+func creek_terminal_grade(x: float,z: float,ground: float) -> float:
+    var station := absf(z)
+    if station<=326.0 or station>=CREEK_TERMINAL_END:
         return ground
-    var seam := _smooth(DEPTH*0.5,DEPTH*0.5+12.0,absf(z))
-    return lerpf(ground,_creek_grade(x,z,ground),seam)
+    var reach := _smooth(326.0,350.0,station)*(1.0-_smooth(354.0,CREEK_TERMINAL_END,station))
+    var distance := absf(x-creek_x(z))
+    var width := 5.5 if z<0.0 else 4.0
+    var mask := 1.0-_smooth(width*0.60,width,distance)
+    var dry_sill := creek_water_y(z)+lerpf(-0.28,0.24,_smooth(326.0,348.0,station))
+    return lerpf(ground,dry_sill,reach*mask)
+
+# Outer fields inherit the central rim height. Remove the old channel
+# imprint as the outer coordinates diverge, then grade at the real
+# meander position. At the exact seam return the original rim unchanged.
+func creek_outer_grade(x: float,z: float,ground: float) -> float:
+    if absf(z)<=DEPTH*0.5 or x<=-164.0 or x>=-100.0:
+        return ground
+    var rim_z := signf(z)*DEPTH*0.5
+    var raw := _base(x,rim_z)+_hillside_rise(x,rim_z)+western_rise(x,rim_z)+local_ridge_relief(x,rim_z)+valley_formation(x,rim_z)
+    var carved := creek_trail_grade(Vector2(x,rim_z),_creek_grade(x,rim_z,raw))
+    var seam := _smooth(DEPTH*0.5,DEPTH*0.5+8.0,absf(z))
+    var uncarved := ground-(carved-raw)
+    var local := creek_trail_grade(Vector2(x,z),_creek_grade(x,z,uncarved))
+    local = creek_terminal_grade(x,z,local)
+    return lerpf(ground,local,seam)
 
 # MP-01.1: continuous enclosing valley slopes from the approved V3 art.
 # This is a shared analytic landform across core and outer field seams,
@@ -856,6 +918,7 @@ func height_at(x: float, z: float, include_residential_terraces: bool=true,inclu
 func _height_before_agriculture(x: float, z: float, include_residential_terraces: bool) -> float:
     var base := _base(x,z)+_hillside_rise(x,z)+western_rise(x,z)+local_ridge_relief(x,z)+valley_formation(x,z)
     base = _creek_grade(x,z,base)
+    base = creek_trail_grade(Vector2(x,z),base)
     base = farm_crossing_grade(x,z,base)
     # Preserve a graded crown and shoulders on the main road. The asphalt
     # uses this same physical height profile, not a raised fake collision.

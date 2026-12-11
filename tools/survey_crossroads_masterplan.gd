@@ -164,6 +164,20 @@ func _spatial_evidence(directory: String,land,minimum: float,maximum: float) -> 
             dry_samples += 1
         creek.store_line("%d,%.4f,%.4f,%.4f,%.4f,%.4f" % [z,x,water,bed,depth,land.creek_strength(z)])
     creek.close()
+    var terminal := FileAccess.open(directory+"/creek_terminals.csv",FileAccess.WRITE)
+    if terminal==null:
+        return false
+    terminal.store_line("z_m,x_m,physical_y_m,water_y_m,depth_m,offset_m")
+    for side in [-1.0,1.0]:
+        for i in range(51):
+            var z := float(side)*(320.0+float(i))
+            var center: float = land.creek_x(z)
+            var water: float = land.creek_water_y(z)
+            for offset in [-6.0,-3.0,0.0,3.0,6.0]:
+                var x := center+float(offset)
+                var h: float = land.surface_height_at(x,z)
+                terminal.store_line("%.3f,%.3f,%.4f,%.4f,%.4f,%.3f" % [z,x,h,water,water-h,float(offset)])
+    terminal.close()
     var trail := FileAccess.open(directory+"/creek_bank_trail.csv",FileAccess.WRITE)
     if trail==null:
         return false
@@ -202,6 +216,15 @@ func _spatial_evidence(directory: String,land,minimum: float,maximum: float) -> 
         crossing.store_line("%.4f,%.4f,%.4f,%.4f,%.4f,%.3f,%d" % [at.x,at.y,terrain_y,surface_y,land.creek_water_y(at.y),grade,int(on_deck)])
         last = surface_y
     crossing.close()
+    var bridge := FileAccess.open(directory+"/crossing_clearance.csv",FileAccess.WRITE)
+    if bridge==null:
+        return false
+    bridge.store_line("z_m,deck_top_m,slab_underside_m,ordinary_water_y_m,underdeck_clearance_m")
+    for dz in [-PROFILE.FARM_CROSSING_HALF_WIDTH,0.0,PROFILE.FARM_CROSSING_HALF_WIDTH]:
+        var z := PROFILE.FARM_CROSSING_Z+float(dz)
+        var water: float = land.creek_water_y(z)
+        bridge.store_line("%.3f,%.4f,%.4f,%.4f,%.4f" % [z,farm_deck_y,farm_deck_y-0.37,water,farm_deck_y-0.37-water])
+    bridge.close()
     var report := FileAccess.open(directory+"/spatial_evidence.json",FileAccess.WRITE)
     if report==null:
         return false

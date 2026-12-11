@@ -70,6 +70,40 @@ func _run() -> void:
     for spur in PROFILE.MASTERPLAN_SPURS:
         var shape: Vector4 = spur[0]
         _require(land.masterplan_relief(shape.x,shape.y)>2.0,"New spur not expressed")
+    # Compare the same physical height formula with only MP-01.3 disabled.
+    # Six existing residential pilots, no floor/route/bridge changes.
+    var modified_samples := 0
+    for spec in PROFILE.RESIDENTIAL_TERRACES:
+        var index: int = spec[0]
+        var site: Dictionary = PROFILE.HOMES[index]
+        var x: float = site["x"]
+        var z: float = site["z"]
+        var side: float = site["side"]
+        var gate: Vector2 = site.get("rear_gate",Vector2(x+side*(18.0+float(index%4)*0.8),z+2.8))
+        var door := land.door_approach(site)
+        for anchor in [Vector2(x,z),gate,door,land.approach_start(site)]:
+            _require(absf(land.height_at(anchor.x,anchor.y)-land.height_at(anchor.x,anchor.y,false))<0.0001,"Residential anchor changed: "+str(site["name"]))
+        var changed := 0
+        for rear in range(0,23):
+            for along in range(-15,16):
+                var sample_x := x+side*float(rear)
+                var sample_z := z+float(along)
+                var delta := land.height_at(sample_x,sample_z)-land.height_at(sample_x,sample_z,false)
+                if absf(delta)>0.001:
+                    changed += 1
+                    _require(absf(delta)<=0.851,"Residential terrace exceeded cut/fill limit")
+                    _require(land.residential_terrace_weight(index,sample_x,sample_z)>0.0,"Terrace grading outside its mask")
+                if absf(sample_z-gate.y)<=3.0:
+                    _require(absf(delta)<0.0001,"Rear gate corridor changed")
+        _require(changed>0,"Terrace absent: "+str(site["name"]))
+        modified_samples += changed
+    for site in PROFILE.HOMES:
+        var at := Vector2(float(site["x"]),float(site["z"]))
+        _require(absf(land.height_at(at.x,at.y)-land.height_at(at.x,at.y,false))<0.0001,"Existing foundation moved")
+    for z in range(-200,201,5):
+        for x in [land.main_road_x(z),land.creek_x(z),30.0]:
+            _require(absf(land.height_at(x,z)-land.height_at(x,z,false))<0.0001,"Protected corridor changed")
+    print("CROSSROADS_MP01_3: sampled altered points=",modified_samples)
     var terrain := TERRAIN.new()
     root.add_child(terrain)
     var country := COUNTRY.new()
@@ -77,6 +111,9 @@ func _run() -> void:
     await physics_frame
     await physics_frame
     var samples: Array[Vector2] = [Vector2(-180,-210),Vector2(180,210),Vector2(-180,0),Vector2(0,-210),Vector2(-245,82),Vector2(225,-300),Vector2(350,480),Vector2(-374,-499),Vector2(12,181)]
+    for spec in PROFILE.RESIDENTIAL_TERRACES:
+        var site: Dictionary = PROFILE.HOMES[int(spec[0])]
+        samples.append(Vector2(float(site["x"])+float(site["side"])*12.0,float(site["z"])-5.5))
     for at in samples:
         var h := land.surface_height_at(at.x,at.y)
         var hit := terrain.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(at.x,h+70,at.y),Vector3(at.x,h-70,at.y),1))

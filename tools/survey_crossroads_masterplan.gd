@@ -57,6 +57,22 @@ func _run() -> void:
             var x := center+offset
             basin.store_line("%d,%.4f,%d,%.4f,%.4f,%.4f,%.4f" % [z,x,offset,land.surface_height_at(x,z),land.creek_water_y(z),land.creek_bank_width(z,side),land.creek_flood_width(z,side)])
     basin.close()
+    var gardens := FileAccess.open(directory+"/residential_terraces.csv",FileAccess.WRITE)
+    if gardens==null:
+        quit(1)
+        return
+    gardens.store_line("site,x_m,z_m,physical_y_m,analytic_before_y_m,analytic_after_y_m,analytic_delta_m,mask")
+    for spec in PROFILE.RESIDENTIAL_TERRACES:
+        var index: int = spec[0]
+        var site: Dictionary = PROFILE.HOMES[index]
+        for rear in range(0,23,2):
+            for along in range(-12,13,2):
+                var x := float(site["x"])+float(site["side"])*float(rear)
+                var z := float(site["z"])+float(along)
+                var before := land.height_at(x,z,false)
+                var after := land.height_at(x,z)
+                gardens.store_line("%s,%.3f,%.3f,%.4f,%.4f,%.4f,%.4f,%.4f" % [site["name"],x,z,land.surface_height_at(x,z),before,after,after-before,land.residential_terrace_weight(index,x,z)])
+    gardens.close()
     print("MP00_SURVEY: min_y=",minimum," max_y=",maximum," output=",ProjectSettings.globalize_path(directory))
     quit(0)
 

@@ -20,6 +20,17 @@ const MASTERPLAN_SPURS := [
     [Vector4(244,18,86,145),15.0,-0.34],
     [Vector4(228,333,79,122),10.0,0.29]
 ]
+# MP-01.3: first residential garden terraces. Existing house indices,
+# metre-scale preferred rear bench offsets relative to original pad,
+# east/west garden pitch and longitudinal pitch. No new building sites.
+const RESIDENTIAL_TERRACES := [
+    [0,-0.26,0.035,-0.015],
+    [6,-0.18,0.025,0.012],
+    [7,0.34,0.030,-0.018],
+    [8,-0.30,0.030,0.020],
+    [10,-0.22,0.025,-0.012],
+    [11,0.38,0.035,0.016]
+]
 const MAIN_WIDTH := 5.8
 const TRACK_WIDTH := 3.25
 const BLUE_SILL := 1
@@ -453,7 +464,57 @@ func valley_formation(x: float,z: float) -> float:
     var crest_texture := 0.95+0.05*cos(z*0.022+across*0.028)
     return rise*climb*outer*fade*crest_texture*(1.0-hollow*hollow_weight)
 
-func height_at(x: float, z: float) -> float:
+# Rear garden terraces fit inside the actual homestead fence schedule.
+# Keep the rotated foundation apron, front approach and rear opening
+# untouched. The 2 m mesh requires a multi-cell feather, not a cliff.
+func residential_terrace_weight(site_index: int,x: float,z: float) -> float:
+    var site: Dictionary = HOMES[site_index]
+    var dx := x-float(site["x"])
+    var dz := z-float(site["z"])
+    var side := float(site["side"])
+    var rear_distance := dx*side
+    if rear_distance<5.0 or rear_distance>18.0 or absf(dz)>13.0:
+        return 0.0
+    var yaw := float(site["yaw"])
+    var local_x := cos(yaw)*dx-sin(yaw)*dz
+    var local_z := sin(yaw)*dx+cos(yaw)*dz
+    var extents := _site_footprint(site)
+    var outside := maxf(absf(local_x)-extents.x,absf(local_z)-extents.y)
+    # Fully exclude the pad and two metres beyond its normal apron.
+    var apron := _smooth(3.2,6.4,outside)
+    var rear_gate: Vector2 = site.get("rear_gate",Vector2(float(site["x"])+side*(18.0+float(site_index%4)*0.8),float(site["z"])+2.8))
+    var rear_limit := (rear_gate.x-float(site["x"]))*side
+    var half := float(site.get("yard_half",12.5+float(site_index%4)*0.55))
+    # The original rear opening and the approach across the garden are
+    # left at their old elevations. A working garden sits beside that path.
+    var passage := _smooth(3.5,6.0,absf(z-rear_gate.y))
+    var fence := (1.0-_smooth(rear_limit-5.0,rear_limit-1.2,rear_distance))*(1.0-_smooth(half-5.0,half-1.2,absf(dz)))
+    var garden := 1.0-_smooth(3.0,7.0,absf(dz+5.5))
+    return apron*passage*fence*garden
+
+func residential_terrace_grade(x: float,z: float,ground: float) -> float:
+    # Broad-phase keeps the extra calculations away from roads,
+    # civic buildings, creek and outer countryside.
+    if absf(x)<36.0 or absf(x)>53.0 or absf(z)>176.0:
+        return ground
+    var graded := ground
+    for spec in RESIDENTIAL_TERRACES:
+        var index: int = spec[0]
+        var site: Dictionary = HOMES[index]
+        if absf(z-float(site["z"]))>13.0 or (x-float(site["x"]))*float(site["side"])<5.0:
+            continue
+        var weight := residential_terrace_weight(index,x,z)
+        if weight<=0.0:
+            continue
+        var rear := (x-float(site["x"]))*float(site["side"])
+        # Slight pitch toward the lower side of the garden; never make
+        # broad perfectly flat platforms or alter the original floor datum.
+        var target := site_floor_height(site)+float(spec[1])+float(spec[2])*(rear-11.0)+float(spec[3])*(z-float(site["z"])+5.5)
+        var delta := clampf(target-graded,-0.85,0.65)
+        graded += delta*weight
+    return graded
+
+func height_at(x: float, z: float, include_residential_terraces: bool=true) -> float:
     var base := _base(x,z)+_hillside_rise(x,z)+western_rise(x,z)+local_ridge_relief(x,z)+valley_formation(x,z)
     base = _creek_grade(x,z,base)
     # Preserve a graded crown and shoulders on the main road. The asphalt
@@ -483,6 +544,8 @@ func height_at(x: float, z: float) -> float:
         var influence := house_pad_weight(site, x, z)
         if influence > 0.0:
             base = lerpf(base, site_floor_height(site), influence)
+    if include_residential_terraces:
+        base = residential_terrace_grade(x,z,base)
     var station_weight := police_station_grade_weight(x,z)
     if station_weight>0.0:
         base = lerpf(base,police_station_pad_height(),station_weight)

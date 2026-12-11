@@ -45,6 +45,17 @@ func _check() -> void:
     ok = ok and land.road_civil_drain_weight(Vector2(drain_x-8.0,drain_z),drain_x)>0.95
     ok = ok and land.road_civil_drain_weight(Vector2(drain_x-4.65,drain_z),drain_x)==0.0
     ok = ok and land.road_civil_drain_weight(Vector2(drain_x+8.0,drain_z),drain_x)==0.0
+    # Regression: evaluate both typed drainage branches across their
+    # full station ranges. Evaluate independently of accumulated ok so
+    # a previous failed assertion cannot skip the runtime regression.
+    for station in [-150.0,-135.0,-106.0,-45.0,12.0,65.0]:
+        var x: float = land.main_road_x(float(station))
+        var west: float = land.road_civil_drain_weight(Vector2(x-8.0,float(station)),x)
+        var east: float = land.road_civil_drain_weight(Vector2(x+8.0,float(station)),x)
+        ok = ok and is_finite(west) and west>=0.0 and west<=1.0
+        ok = ok and is_finite(east) and east>=0.0 and east<=1.0
+        var physical: float = land.surface_height_at(x-8.0,float(station))
+        ok = ok and is_finite(physical)
     for site in PROFILE.HOMES:
         var z: float = land.door_approach(site).y
         var road_x: float = land.main_road_x(z)

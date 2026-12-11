@@ -1238,13 +1238,18 @@ func road_civil_weight(z: float) -> float:
 # Short, separated verge depressions in gaps between known entrances.
 # Coordinates are provisional until the actual road cross-section survey
 # and physical traversal are reviewed. No claim of hydraulic connectivity.
+const ROAD_DRAIN_WEST: Array[Vector2] = [Vector2(-118.0,-94.0),Vector2(-56.0,-34.0),Vector2(0.0,25.0)]
+const ROAD_DRAIN_EAST: Array[Vector2] = [Vector2(-145.0,-121.0)]
+
 func road_civil_drain_weight(at: Vector2,road_x: float) -> float:
     var offset := at.x-road_x
     var d := absf(offset)
     if d<=5.7 or d>=11.0 or at.y<=-190.0 or at.y>=75.0:
         return 0.0
     var reach := 0.0
-    var reaches: Array[Vector2] = [Vector2(-118.0,-94.0),Vector2(-56.0,-34.0),Vector2(0.0,25.0)] if offset<0.0 else [Vector2(-145.0,-121.0)]
+    # Use typed constants rather than a conditional array literal: Godot
+    # evaluates the latter as an untyped Array during terrain rebuild.
+    var reaches: Array[Vector2] = ROAD_DRAIN_WEST if offset<0.0 else ROAD_DRAIN_EAST
     for segment in reaches:
         reach = maxf(reach,_smooth(segment.x,segment.x+6.0,at.y)*(1.0-_smooth(segment.y-6.0,segment.y,at.y)))
     if reach<=0.0:

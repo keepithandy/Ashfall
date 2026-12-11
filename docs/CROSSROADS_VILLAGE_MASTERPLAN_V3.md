@@ -196,3 +196,6 @@ The owner directed retirement of the legacy residential placements before buildi
 
 ## MP-06 — woodland and shelterbelt realism V1 (staged candidate)
 Following the integrated V1–V7 grass cycle, this independent slice updates the background shelterbelt layer: reuse the accepted parcel/road/creek/farm clearance contract, enforce bounded same-layer trunk spacing, vary distant botanical crown silhouettes without increasing batches per cell, and expose attempted/accepted/rejected placements. Existing local tree collision, terrain, grass, missions and saves are unchanged. See [woodland V1 review](masterplan/MP06_WOODLAND_REALISM_V1.md). Exact-head CI and visual review pending.
+
+### MP-06 Woodland V2 — Forest floor (staged)
+Accepted background, local and countryside tree anchors seed a separate bounded visual floor layer with original deadwood, end grain, root flares, low moss mats and existing fern meshes. Shared infrastructure masks, terrain-face seating and deterministic clearings keep this layer complementary to grass. See [V2 review](masterplan/MP06_FOREST_FLOOR_V2.md). No gameplay or grass changes; exact-head acceptance pending.

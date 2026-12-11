@@ -5,7 +5,7 @@ const BARK = preload("res://assets/materials/crossroads_bark.tres")
 const UNDERSTORY = preload("res://scripts/environment/crossroads_understory_geometry.gd")
 const KINDS := ["log","branch","roots","moss","fern"]
 # Conservative horizontal footprint radii for clearance and grade checks.
-const RADII := [1.12,0.91,0.75,0.58,0.67]
+const RADII := [1.12,0.91,0.75,0.62,0.80]
 static var cache: Dictionary = {}
 
 static func _material(color: Color) -> StandardMaterial3D:

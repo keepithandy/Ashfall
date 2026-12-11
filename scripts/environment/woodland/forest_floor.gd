@@ -45,6 +45,7 @@ func seat(at: Vector2,yaw: float,scale: float,kind: int) -> Variant:
 
 func _reserve(at: Vector2,radius: float) -> bool:
     var cell := Vector2i(floori(at.x/3.0),floori(at.y/3.0))
+    # Maximum summed footprint plus gap is below 3 m at authored scales.
     for dz in range(-1,2):
         for dx in range(-1,2):
             for other in _occupied.get(cell+Vector2i(dx,dz),[]):
@@ -67,15 +68,26 @@ func collect(anchors: Array[Vector2],country_mask: Image=null) -> void:
     stats = {"anchors":anchors.size(),"attempts":0,"accepted":0,"clearings":0,"rejected_ground":0,"rejected_spacing":0,"rejected_budget":0,"kinds":[0,0,0,0,0]}
     var ordered := anchors.duplicate()
     ordered.sort_custom(func(a: Vector2,b: Vector2)->bool: return a.x<b.x if a.x!=b.x else a.y<b.y)
+    # Remove duplicates before the independent shuffle. A cap must not
+    # exhaust the western half of the map just because x sorts first.
+    var unique: Array[Vector2] = []
+    var previous := Vector2.INF
+    for anchor in ordered:
+        if anchor.is_finite() and anchor!=previous:
+            unique.append(anchor)
+            previous = anchor
     var rng := RandomNumberGenerator.new()
+    rng.seed = SEED
+    for i in range(unique.size()-1,0,-1):
+        var j := rng.randi_range(0,i)
+        var saved := unique[i]
+        unique[i] = unique[j]
+        unique[j] = saved
     var clearing := FastNoiseLite.new()
     clearing.seed = SEED
     clearing.frequency = 0.045
-    var previous := Vector2.INF
-    for anchor in ordered:
-        if not anchor.is_finite() or anchor==previous:
-            continue
-        previous = anchor
+    stats["unique_anchors"] = unique.size()
+    for anchor in unique:
         rng.seed = SEED+roundi(anchor.x*100.0)*73856093+roundi(anchor.y*100.0)*19349663
         var openness := clearing.get_noise_2d(anchor.x,anchor.y)
         if openness>0.24 or rng.randf()>0.38:

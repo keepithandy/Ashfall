@@ -229,6 +229,80 @@ const LEGACY_HOMES := [
     {"name": "NorthernWhiteResidence", "x": 32.0, "z": -160.0, "kind": "white", "side": 1, "yaw": -1.53, "garden": "stacked-wood"}
 ]
 
+# MP-04 candidate building footprints, not finished legal parcels.
+const BUILD_PLOTS := [
+    {"id":"N01","at":Vector2(71.0,-151.0),"road":Vector2(57.026,-151.608),"start":Vector2(58.375,-151.549),"half":Vector2(4.5,5.5)},
+    {"id":"N02","at":Vector2(72.0,-173.0),"road":Vector2(57.983,-173.609),"start":Vector2(59.332,-173.551),"half":Vector2(4.5,5.5)},
+    {"id":"N03","at":Vector2(42.0,-179.0),"road":Vector2(53.858,-183.941),"start":Vector2(52.612,-183.422),"half":Vector2(4.5,5.5)},
+    {"id":"N04","at":Vector2(-65.0,-200.0),"road":Vector2(-66.742,-183.447),"start":Vector2(-66.606,-184.739),"half":Vector2(4.5,5.5)},
+    {"id":"N05","at":Vector2(-45.0,-169.0),"road":Vector2(-52.853,-182.088),"start":Vector2(-52.184,-180.973),"half":Vector2(4.5,5.5)},
+    {"id":"N06","at":Vector2(28.0,-105.0),"road":Vector2(-0.738,-103.373),"start":Vector2(2.007,-103.529),"half":Vector2(4.5,5.5)},
+    {"id":"N07","at":Vector2(-31.0,-130.0),"road":Vector2(-2.365,-131.652),"start":Vector2(-5.11,-131.494),"half":Vector2(4.5,5.5)},
+    {"id":"N08","at":Vector2(32.0,-158.0),"road":Vector2(33.807,-132.701),"start":Vector2(33.704,-134.147),"half":Vector2(4.5,5.5)},
+    {"id":"C01","at":Vector2(-61.0,-40.0),"road":Vector2(-59.6,-51.762),"start":Vector2(-59.771,-50.322),"half":Vector2(4.0,5.0)},
+    {"id":"C02","at":Vector2(-31.0,92.0),"road":Vector2(-0.293,94.556),"start":Vector2(-3.034,94.328),"half":Vector2(4.0,5.0)},
+    {"id":"C03","at":Vector2(29.0,66.0),"road":Vector2(2.067,65.071),"start":Vector2(4.815,65.166),"half":Vector2(4.0,5.0)},
+    {"id":"C04","at":Vector2(-28.0,40.0),"road":Vector2(2.894,41.065),"start":Vector2(0.146,40.971),"half":Vector2(4.0,5.0)},
+    {"id":"C05","at":Vector2(32.0,9.0),"road":Vector2(31.513,27.487),"start":Vector2(31.552,26.038),"half":Vector2(4.0,5.0)},
+    {"id":"C06","at":Vector2(-26.0,-16.0),"road":Vector2(3.19,-16.912),"start":Vector2(0.442,-16.826),"half":Vector2(4.0,5.0)},
+    {"id":"C07","at":Vector2(29.0,-47.0),"road":Vector2(2.276,-46.165),"start":Vector2(5.025,-46.251),"half":Vector2(4.0,5.0)},
+    {"id":"C08","at":Vector2(-30.0,-73.0),"road":Vector2(0.882,-74.748),"start":Vector2(-1.863,-74.593),"half":Vector2(4.0,5.0)},
+    {"id":"S01","at":Vector2(-48.0,174.0),"road":Vector2(-49.013,193.932),"start":Vector2(-48.939,192.458),"half":Vector2(4.5,5.5)},
+    {"id":"S02","at":Vector2(-66.0,180.0),"road":Vector2(-66.663,193.034),"start":Vector2(-66.588,191.561),"half":Vector2(4.5,5.5)},
+    {"id":"S03","at":Vector2(63.0,186.0),"road":Vector2(76.082,175.098),"start":Vector2(75.006,175.995),"half":Vector2(4.5,5.5)},
+    {"id":"S04","at":Vector2(-31.0,141.0),"road":Vector2(-7.0,141.0),"start":Vector2(-9.75,141.0),"half":Vector2(4.5,5.5)},
+    {"id":"S05","at":Vector2(32.0,122.0),"road":Vector2(59.525,124.752),"start":Vector2(58.057,124.606),"half":Vector2(4.5,5.5)},
+    {"id":"W01","at":Vector2(-76.0,-105.0),"road":Vector2(-89.168,-106.317),"start":Vector2(-87.701,-106.17),"half":Vector2(5.0,6.0)},
+    {"id":"W02","at":Vector2(-76.0,15.0),"road":Vector2(-91.682,15.581),"start":Vector2(-90.208,15.526),"half":Vector2(5.0,6.0)},
+    {"id":"W03","at":Vector2(-77.0,-16.0),"road":Vector2(-93.613,-14.769),"start":Vector2(-92.142,-14.878),"half":Vector2(5.0,6.0)},
+    {"id":"W04","at":Vector2(-76.0,-78.0),"road":Vector2(-93.117,-81.17),"start":Vector2(-91.666,-80.901),"half":Vector2(5.0,6.0)},
+    {"id":"E01","at":Vector2(119.0,20.0),"road":Vector2(115.033,34.876),"start":Vector2(115.355,33.668),"half":Vector2(4.5,5.5)},
+    {"id":"E02","at":Vector2(136.0,60.0),"road":Vector2(137.0,45.0),"start":Vector2(136.917,46.247),"half":Vector2(4.5,5.5)},
+    {"id":"E03","at":Vector2(114.0,126.0),"road":Vector2(124.0,116.0),"start":Vector2(123.045,116.955),"half":Vector2(4.5,5.5)},
+    {"id":"E04","at":Vector2(136.0,145.0),"road":Vector2(137.0,129.0),"start":Vector2(136.916,130.347),"half":Vector2(4.5,5.5)},
+    {"id":"E05","at":Vector2(112.0,73.0),"road":Vector2(94.5,66.0),"start":Vector2(95.87,66.548),"half":Vector2(4.5,5.5)}
+]
+
+func plot_front(site: Dictionary) -> Vector2:
+    var at: Vector2 = site["at"]
+    var road: Vector2 = site["road"]
+    var half: Vector2 = site["half"]
+    return at+(road-at).normalized()*half.y
+
+func plot_access_path(site: Dictionary) -> Array[Vector2]:
+    return [site["start"],plot_front(site)]
+
+func plot_access_reserved(at: Vector2,margin: float=0.0) -> bool:
+    for site in BUILD_PLOTS:
+        var center: Vector2 = site["at"]
+        if absf(at.x-center.x)>36.0+margin or absf(at.y-center.y)>36.0+margin:
+            continue
+        if distance_to_line(at,plot_access_path(site))<1.15+margin:
+            return true
+    return false
+
+func plot_reserved(at: Vector2,margin: float=0.0) -> bool:
+    for site in BUILD_PLOTS:
+        var center: Vector2 = site["at"]
+        if absf(at.x-center.x)>12.0+margin or absf(at.y-center.y)>12.0+margin:
+            continue
+        var road: Vector2 = site["road"]
+        var forward := (road-center).normalized()
+        var across := Vector2(-forward.y,forward.x)
+        var half: Vector2 = site["half"]
+        var delta := at-center
+        if absf(delta.dot(forward))<=half.y+margin and absf(delta.dot(across))<=half.x+margin:
+            return true
+    return plot_access_reserved(at,margin)
+
+func village_sidewalk_path() -> Array[Vector2]:
+    var path: Array[Vector2] = [Vector2(main_road_x(-185.0),-185.0)]
+    for point in MAIN_ROAD:
+        if point.y> -185.0 and point.y<195.0:
+            path.append(point)
+    path.append(Vector2(main_road_x(195.0),195.0))
+    return path
+
 const MAIN_ROAD = [
     # Uninterrupted country road keeps going beyond the village; avoid a
     # dead-end texture edge in the 650m camera view.
@@ -1298,7 +1372,7 @@ func frontage_crossing_weight(at: Vector2) -> float:
     var d := absf(offset)
     if d<2.7 or d>12.0:
         return 0.0
-    var result := 0.0
+    var result := 1.0 if plot_access_reserved(at) else 0.0
     for i in range(HOMES.size()):
         var site: Dictionary = HOMES[i]
         if offset*float(site["side"])<=0.0 or absf(at.y-float(site["z"]))>5.0:

@@ -170,9 +170,9 @@ func outdoor_surface(point: Vector2) -> String:
         return "gravel"
     if land.paved_frontage(point):
         return "concrete"
-    if land.gravel_frontage(point) or land.residential_approach_reserved(point):
+    if land.gravel_frontage(point) or land.residential_approach_reserved(point) or land.plot_reserved(point):
         return "gravel"
-    if absf(road_distance-4.65)<0.5:
+    if point.y>=-185.0 and point.y<=195.0 and absf(road_distance-4.65)<0.5:
         return "concrete"
     if road_distance<PROFILE.MAIN_WIDTH*0.5+1.15 or land.distance_to_line(point,PROFILE.WEST_CART_TRACK)<PROFILE.TRACK_WIDTH*0.5 or land.distance_to_line(point,PROFILE.EAST_FARM_LANE)<PROFILE.TRACK_WIDTH*0.5:
         return "gravel"

@@ -14,7 +14,7 @@ The masterplan shows a north hamlet, village green/community facilities, utility
 | --- | --- | --- |
 | Central physical terrain | 360 × 420 m, 2 m spacing | Approximately 750 × 1,000 m of settlement and connected exploration space, sized after route testing |
 | Outer countryside | 1,400 × 1,500 m, coarser physical mesh | Retain existing outer terrain initially; re-tile/promote only needed inner districts |
-| Residences | 12 established sites | 28–36 total, including existing homes; build in batches |
+| Residences | 12 established sites | 30 reserved sites; future custom residential assets, no legacy placements |
 | Primary districts | Existing dispersed destinations | Five connected identities plus creek corridor |
 | Creek crossings | One authored candidate in PR #63, untested | Two physically traversable crossings |
 | Relief | Shared height profile, background hills and southern hillside | Asymmetric terraces, stream valley and wooded slopes; illustration suggests 298–340 m absolute elevation, or about 42 m relative relief |
@@ -31,7 +31,7 @@ Target numbers are planning envelopes, not fixed requirements or promises. Use l
 | Village centre | Historically clustered, mixed-size plots and a recognizable public meeting place | Existing green, hall, general store and repair workshop, small parking/service courts, branching residential lanes |
 | North hamlet | Older houses and gardens on irregular terraces, quieter lanes | Utility station remains a clear objective landmark; alternate southern connections and northern road continuation |
 | Western agricultural edge | Long narrow fields where slope and water allow, barn/working yard, equipment access | Farm depot, equipment shed, field lanes, second creek crossing and drainage |
-| Eastern orchard/hillside | Contour-following orchard rows, grass margins, elevated dwellings and mixed woodland | Existing Blue Sill yard and East Back Track; hillside viewpoints and alternate return paths |
+| Eastern orchard/hillside | Contour-following orchard rows, grass margins, elevated dwellings and mixed woodland | Eastern local lanes and reserved hillside plots; hillside viewpoints and alternate return paths |
 | Western creek corridor (overlay) | Meanders, wet banks, gravel bars, floodplain and trees | Footbridge, second crossing, bank trail, overlooked bends and safe connections to farm/village lanes |
 
 ### V3 spatial implementation allocation
@@ -189,3 +189,7 @@ No arbitrary deadlines. Each batch should be substantial but independently rever
 - Decision: owner approved masterplan visual direction on December 10. This authorizes planning and staged environmental development; it does not verify illustrative dimensions or authorize prematurely replacing playable main with untested terrain.
 - Decision: treat the ~750 × 1,000 m envelope, 28–36 homes, two crossings and approximate road/elevation targets as proposed until physically measured.
 - Open: final creek name; measured district boundaries, target hardware/settings, exact additional site count, bridge design, final route length, local hydrology and all new runtime acceptance.
+
+## MP-04 — residential reset candidate
+
+The owner directed retirement of the legacy residential placements before building a new architectural asset kit. See [MP-04 reset](masterplan/MP04_RESIDENTIAL_RESET.md) and [plot registry](masterplan/mp04_plot_candidate.json). The prior road-network and frontage candidate JSON files are historical MP-03 evidence, not current placement truth. Runtime acceptance remains open.

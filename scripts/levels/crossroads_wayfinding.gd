@@ -241,9 +241,9 @@ func _community_board(sites: Array) -> void:
         _map_route(root,land.district_lane_path(i),0.010,path_tint)
     for i in range(PROFILE.DISTRICT_WALKS.size()):
         _map_route(root,land.district_walk_path(i),0.005,path_tint)
-    for site in PROFILE.HOMES:
-        var point := _map_point(Vector2(float(site["x"]),float(site["z"])))
-        _box(root,"ResidenceMark",Vector3(point.x,point.y,0.091),Vector3(0.025,0.022,0.003),dwelling_tint)
+    for site in PROFILE.BUILD_PLOTS:
+        var point := _map_point(site["at"])
+        _box(root,"FuturePlotMark",Vector3(point.x,point.y,0.091),Vector3(0.018,0.016,0.003),dwelling_tint)
         map_residences += 1
     var codes := ["A","B","C","D","E"]
     for i in range(sites.size()):

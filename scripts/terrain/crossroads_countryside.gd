@@ -347,8 +347,9 @@ func _woodland_patches(parent: Node3D) -> void:
                     scrub.append(_mountain_plant_pose(at,rng,size,rng.randf_range(0.7,1.25)))
         # Shared lower-detail articulated meshes retain trunks and natural
         # silhouettes. Batches are bounded to each landform for culling.
-        _mountain_batch(group,"Pines",LIVING_TREES.crown("pine",true,true,i%2),pines,690.0)
-        _mountain_batch(group,"Broadleaf",LIVING_TREES.crown("broadleaf",true,true,(i+1)%2),deciduous,690.0)
+        _mountain_batch(group,"Pines",LIVING_TREES.crown("pine",true,true,i%2,"white_pine"),pines,690.0)
+        var taxon := LIVING_TREES.ECO.species_for("broadleaf",origin,i)
+        _mountain_batch(group,"Broadleaf",LIVING_TREES.crown("broadleaf",true,true,(i+1)%2,taxon),deciduous,690.0)
         _mountain_batch(group,"Scrub",LIVING_TREES.crown("shrub",true,false,i%2),scrub,160.0)
         _mountain_batch(group,"Ferns",UNDERSTORY.fern(i%2),ferns,90.0)
         mountain_woodland_trees += pines.size()+deciduous.size()
@@ -477,8 +478,10 @@ func _woodland_infill(parent: Node3D) -> void:
         var variant := int(parts[1])
         var poses: Array[Transform3D] = cells[key]
         var label := str(key).replace("|","_")
-        _mountain_batch(root,label+"_Near",LIVING_TREES.crown(kind,true,true,variant),poses,115.0)
-        _mountain_batch(root,label+"_Distance",LIVING_TREES.woodland_crown(kind,variant),poses,690.0)
+        var at := Vector2(poses[0].origin.x,poses[0].origin.z)
+        var taxon := LIVING_TREES.ECO.species_for(kind,at,variant)
+        _mountain_batch(root,label+"_Near",LIVING_TREES.crown(kind,true,true,variant,taxon),poses,115.0)
+        _mountain_batch(root,label+"_Distance",LIVING_TREES.woodland_crown(kind,variant,taxon),poses,690.0)
         var far := root.get_node(label+"_Distance") as MultiMeshInstance3D
         far.visibility_range_begin = 115.0
         woodland_infill_batches += 2

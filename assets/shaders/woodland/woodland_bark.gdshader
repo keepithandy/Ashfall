@@ -6,6 +6,7 @@ uniform sampler2D bark_normal : hint_normal, filter_linear_mipmap_anisotropic, r
 uniform sampler2D bark_roughness : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D bark_ao : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec3 bark_tint : source_color = vec3(0.72,0.69,0.63);
+uniform float birch_bark : hint_range(0.0,1.0) = 0.0;
 uniform float wind_strength : hint_range(0.0,1.0) = 0.7;
 varying vec3 bark_pos;
 varying vec3 bark_n;
@@ -26,7 +27,10 @@ vec3 sample_triplanar(sampler2D tex,vec3 p,vec3 w) {
 void fragment() {
     vec3 n = normalize(bark_n);
     vec3 w = weights(n);
-    ALBEDO = sample_triplanar(bark_albedo,bark_pos,w)*bark_tint*COLOR.rgb;
+    vec3 raw = sample_triplanar(bark_albedo,bark_pos,w);
+    float bands = smoothstep(0.90,0.99,sin(bark_pos.y*51.0+sin(bark_pos.x*13.0)*1.1));
+    vec3 peeling = mix(vec3(0.38,0.27,0.19),vec3(0.59,0.44,0.31),raw.r)*(1.0-bands*0.32);
+    ALBEDO = mix(raw*bark_tint,peeling,birch_bark)*COLOR.rgb;
     ROUGHNESS = sample_triplanar(bark_roughness,bark_pos,w).r;
     AO = sample_triplanar(bark_ao,bark_pos,w).r;
     AO_LIGHT_AFFECT = 0.12;

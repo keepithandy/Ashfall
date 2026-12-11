@@ -343,7 +343,9 @@ func _build_batches(parent: Node3D) -> void:
                 if kind in ["Pine","Broadleaf","Shrub"]:
                     var species := "pine" if kind=="Pine" else ("broadleaf" if kind=="Broadleaf" else "shrub")
                     var variant := crown_variant(int(parts[1]),int(parts[2]),str(kind))
-                    mm.mesh = LIVING_TREES.crown(species,true,kind!="Shrub",variant)
+                    var first: Transform3D = instances[0]
+                    var taxon := LIVING_TREES.ECO.species_for(species,Vector2(first.origin.x,first.origin.z),variant)
+                    mm.mesh = LIVING_TREES.crown(species,true,kind!="Shrub",variant,taxon)
                 else:
                     mm.mesh = source.mesh
                 mm.instance_count = instances.size()

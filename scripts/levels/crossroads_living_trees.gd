@@ -2,6 +2,8 @@ extends RefCounted
 ## Shared articulated crowns: curved leaf blades, woody twigs and stable LOD
 ## scaffolds. Two surfaces per crown; no solid foliage balls or alpha cards.
 const LEAVES = preload("res://assets/materials/production/foliage.tres")
+const PINE_WIND = preload("res://assets/materials/woodland/pine_wind.tres")
+const BROADLEAF_WIND = preload("res://assets/materials/woodland/broadleaf_wind.tres")
 const BARK = preload("res://assets/materials/crossroads_bark.tres")
 static var crown_cache: Dictionary = {}
 const TRUNK = preload("res://scripts/environment/woodland/mature_tree_geometry.gd")
@@ -93,7 +95,7 @@ static func crown(kind: String,distant: bool=false,with_trunk: bool=false,varian
         return crown_cache[cache_key] as ArrayMesh
     var st := SurfaceTool.new()
     st.begin(Mesh.PRIMITIVE_TRIANGLES)
-    st.set_material(LEAVES)
+    st.set_material(PINE_WIND if kind=="pine" else (BROADLEAF_WIND if kind=="broadleaf" else LEAVES))
     var wood := SurfaceTool.new()
     wood.begin(Mesh.PRIMITIVE_TRIANGLES)
     wood.set_material(TRUNK.BARK if with_trunk else BARK)
@@ -193,7 +195,7 @@ static func woodland_crown(kind: String,variant: int=0) -> ArrayMesh:
         return crown_cache[key] as ArrayMesh
     var st := SurfaceTool.new()
     st.begin(Mesh.PRIMITIVE_TRIANGLES)
-    st.set_material(LEAVES)
+    st.set_material(PINE_WIND if kind=="pine" else (BROADLEAF_WIND if kind=="broadleaf" else LEAVES))
     var wood := SurfaceTool.new()
     wood.begin(Mesh.PRIMITIVE_TRIANGLES)
     wood.set_material(TRUNK.BARK)
@@ -310,6 +312,7 @@ static func ground_roots(tree: Node3D,profile) -> void:
 ## Replace the visual tree only; the existing StaticBody and collision
 ## shape remain exactly as authored. Dead snags do not enter the canopy mask.
 static func dress_mature_tree(root: Node3D,kind: String,variant: int,distant_only: bool=false) -> void:
+    root.set_meta("woodland_species",kind)
     for child in root.find_children("*","MeshInstance3D",true,false):
         var visual := child as MeshInstance3D
         visual.hide()

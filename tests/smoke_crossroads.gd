@@ -149,7 +149,7 @@ func _run() -> void:
     require(int(plots.get("gates"))==12,"Expected twelve front gates")
     require(int(plots.get("rear_openings"))==12,"Expected twelve rear openings")
     require(int(plots.get("fence_spans"))>=300,"Homestead boundary generation insufficient")
-    require(int(level.get("route_meshes"))==17,"Expected three roads, twelve approaches and the two Blue Sill walks")
+    require(int(level.get("route_meshes"))==17+PROFILE.DISTRICT_LANES.size()+PROFILE.DISTRICT_WALKS.size(),"Expected legacy routes plus district lanes and walks")
     require(int(level.get("shoulder_meshes"))==2,"Expected both road shoulders")
     require(int(level.get("pedestrian_meshes"))==2,"Expected both terrain-following sidewalks")
     require(int(level.get("sidewalk_joint_meshes"))==2 and int(level.get("crown_variants_used"))==4,"Missing sidewalk slab detail or alternate tree crowns")
@@ -284,6 +284,7 @@ func _run() -> void:
     await _inspect_public_interiors(level,player)
     print("CROSSROADS_STAGE: destinations checked")
     _check_wayfinding(level)
+    _check_district_route_clearance(level)
     if OS.get_environment("ASHFALL_REQUIRE_AUDIO")=="1":
         require(int(sound.get("played_steps"))>0,"No recorded footsteps played during traversal")
     require(int(sound.get("indoor_transitions"))>=40,"Expected indoor/outdoor transitions across twenty entrances")
@@ -597,8 +598,8 @@ func _check_wayfinding(level: Node3D) -> void:
     require(navigation!=null,"Missing village wayfinding")
     if navigation==null:
         return
-    require(int(navigation.get("direction_posts"))==4,"Expected four directional posts")
-    require(int(navigation.get("sign_panels"))==6,"Expected six route sign panels")
+    require(int(navigation.get("direction_posts"))==7,"Expected seven directional posts")
+    require(int(navigation.get("sign_panels"))==9,"Expected nine route sign panels")
     require(int(navigation.get("public_boards"))==1,"Expected community information board")
     require(int(navigation.get("map_residences"))==12 and int(navigation.get("map_destinations"))==5,"Community map does not match village")
     require(int(level.get_node("VillageInfrastructure").get("address_plates"))==12,"Missing residential addresses")
@@ -1382,12 +1383,16 @@ func _check_gravel_surfaces(level: Node3D) -> void:
     }
     for i in range(PROFILE.HOMES.size()):
         routes["Roads/HouseApproach%02d" % i] = 2
+    for spec in PROFILE.DISTRICT_LANES:
+        routes["Roads/"+str(spec["id"])] = 1
+    for spec in PROFILE.DISTRICT_WALKS:
+        routes["Roads/"+str(spec["id"])] = 2
     var destinations := level.get_node("VillageDestinations")
     for building in destinations.get_children():
         var path := "VillageDestinations/"+str(building.name)+"/RoadsideGravelApproach"
         if level.has_node(path):
             routes[path] = 4
-    require(routes.size()==23,"Gravel refit is missing road or service surfaces")
+    require(routes.size()==23+PROFILE.DISTRICT_LANES.size()+PROFILE.DISTRICT_WALKS.size(),"Gravel refit is missing road or service surfaces")
     var checked := 0
     for path in routes:
         var mesh := level.get_node_or_null(path) as MeshInstance3D
@@ -1961,3 +1966,39 @@ func _inspect_safehouse(level: Node3D,player: CharacterBody3D) -> void:
     player.reset_arrival()
     _reset_test_look(player)
     print("CROSSROADS_SAFEHOUSE_WALKTHROUGH: credits=",store.data["credits"])
+
+# MP-03.4: probe the actual built scene, not just the analytic route mask.
+# Sphere probes at walking-body height detect fences, poles and vehicles.
+# This is a sampled clearance gate, not a substitute for controller walks.
+func _check_district_route_clearance(level: Node3D) -> void:
+    var shape := SphereShape3D.new()
+    shape.radius = 0.32
+    var query := PhysicsShapeQueryParameters3D.new()
+    query.shape = shape
+    query.collision_mask = 1
+    var space := level.get_world_3d().direct_space_state
+    var paths: Dictionary = {}
+    for i in range(PROFILE.DISTRICT_LANES.size()):
+        paths[str(PROFILE.DISTRICT_LANES[i]["id"])] = terrain.district_lane_path(i)
+    for i in range(PROFILE.DISTRICT_WALKS.size()):
+        paths[str(PROFILE.DISTRICT_WALKS[i]["id"])] = terrain.district_walk_path(i)
+    var samples := 0
+    var blocked := 0
+    for label in paths:
+        var path: Array = paths[label]
+        for i in range(path.size()-1):
+            var a: Vector2 = path[i]
+            var b: Vector2 = path[i+1]
+            var count := maxi(1,ceili(a.distance_to(b)/2.0))
+            for k in range(count+1):
+                if i>0 and k==0:
+                    continue
+                var at := a.lerp(b,float(k)/float(count))
+                var h: float = terrain.surface_height_at(at.x,at.y)
+                samples += 1
+                query.transform = Transform3D(Basis.IDENTITY,Vector3(at.x,h+1.0,at.y))
+                var hits := space.intersect_shape(query,1)
+                if not hits.is_empty():
+                    blocked += 1
+                    require(false,"District route obstruction: %s at %s collider=%s" % [label,str(at),str(hits[0].get("collider"))])
+    print("MP03_CLEARANCE: samples=",samples," blocked=",blocked)

@@ -66,7 +66,7 @@ Initial candidate: [source-coordinate map, spatial registry and terrain promotio
 
 ### MP-01 — Landform, valley and walkable terrain
 
-Substages: **MP-01.1 natural valley formation (in progress)**; **MP-01.2 creek basin/floodplain (candidate started)**; **MP-01.3 residential terraces (eleven ordinary lots authored through MP-01.3.4 closeout candidate; bespoke Blue Sill retained; runtime acceptance pending)**; MP-01.4 agriculture/orchard slopes (parcel, gateway, boundary, contour, farm service and working landscape candidate through MP-01.4.3; [review record](masterplan/MP01_4_AGRICULTURAL_LANDSCAPE.md)); MP-01.5 road grading and transitions (MP-01.5.1 junction mouth candidate and road survey; MP-01.5.2 bounded northern/central cross-section and verge pilot authored; [review record](masterplan/MP01_5_ROAD_GRADING.md)); MP-01.6 actual landscape comparison and approval. [MP-01.1 initial alignment](masterplan/MP01_1_NATURAL_VALLEY.md). Every stage uses the [approved concept reference](../concept-art/01-crossroads/VILLAGE_MASTERPLAN_V3.md).
+Substages: **MP-01.1 natural valley formation (in progress)**; **MP-01.2 creek basin/floodplain (candidate started)**; **MP-01.3 residential terraces (eleven ordinary lots authored through MP-01.3.4 closeout candidate; bespoke Blue Sill retained; runtime acceptance pending)**; MP-01.4 agriculture/orchard slopes (parcel, gateway, boundary, contour, farm service and working landscape candidate through MP-01.4.3; [review record](masterplan/MP01_4_AGRICULTURAL_LANDSCAPE.md)); MP-01.5 road grading and transitions (MP-01.5.1 junction mouth candidate and road survey; MP-01.5.2 bounded northern/central cross-section and verge pilot; MP-01.5.3 existing residential and civic frontage transitions authored; [review record](masterplan/MP01_5_ROAD_GRADING.md)); MP-01.6 actual landscape comparison and approval (source reconciliation and evidence tooling staged; physical review pending; [comparison record](masterplan/MP01_6_SPATIAL_REVIEW.md)). [MP-01.1 initial alignment](masterplan/MP01_1_NATURAL_VALLEY.md). Every stage uses the [approved concept reference](../concept-art/01-crossroads/VILLAGE_MASTERPLAN_V3.md).
 - [~] Six additional local ridge forms and western creek grade authored in PR #63.
 - [~] Six asymmetric outer valley shoulders authored, preserving existing core; detailed floodplain/terrace/orchard grading pending survey.
 - [~] Promote outer terrain intervals toward the 750 × 1,000 m envelope (≤5 m grid), retaining original knots and shared borders; physical acceptance pending.
@@ -77,24 +77,24 @@ Substages: **MP-01.1 natural valley formation (in progress)**; **MP-01.2 creek b
 **Gate:** continuous traversable terrain and measured grade profile, actual editor and player captures from representative sites.
 
 ### MP-02 — Watercourse and drainage
-- [~] Seasonal western creek, animated water material, bank planting, two short approach trails and timber footbridge authored in PR #63.
-- [ ] Validate a monotone downstream gradient, connected channel, actual triangle-derived shoreline and visible source/outlet continuity beyond the village. Size channel and banks by terrain, not by uniform painted ribbon.
+- [~] Seasonal western creek, animated water material, bank planting, two short approach trails and timber footbridge authored in PR #63. MP-02.1 extends the physical channel and stages a continuous east-bank route on PR #67; [review record](masterplan/MP02_WESTERN_CREEK.md). Runtime continuity and trail acceptance pending.
+- [~] MP-02.4 tapered headwater and downstream swale candidates and outer-rim imprint correction authored. Monotone water datum retained; actual shoreline continuity and endpoint appearance require survey/render validation.
 - [ ] Add shallow riffles, quieter pools, irregular gravel bars, erosion and wet-to-dry bank material transitions; avoid ocean-like waves.
-- [ ] Define bridge approaches, abutments, rails, supports and flood clearance; test both directions with real controller.
-- [ ] Add a second practical farm crossing, preferably a masonry/culvert or short timber design chosen by surveyed grade, including bank stabilization.
-- [ ] Connect the creek trail along usable high bank terraces; preserve gaps in dense vegetation and clear sightlines at crossings.
-- [ ] Add spatial water sound using rights-cleared recordings or clearly documented original synthesis; attenuation and indoor suppression. Surface classification for wood, gravel, damp soil and shallow crossing conditions where supported.
-- [ ] Explicitly define accessible water: shallow traversable edges or blocked deep hazards; no invisible death zones, unimplemented swimming or accidental out-of-bounds behavior.
+- [~] MP-02.4 lengthens agricultural ramps, measures ordinary-water underside clearance and stages bounded bank-trail grade adjustments. Actual bidirectional controller traversal, flood allowance and structural appearance pending.
+- [~] MP-02.2 second agricultural crossing candidate near the farm service reach: concrete deck, timber edge protection, shared graded approaches and existing cart-track link. Site and grade are provisional until survey and traversal; see the [review record](masterplan/MP02_WESTERN_CREEK.md).
+- [~] MP-02.3 dry-side farm junction and three provisional creek openings, shared vegetation clearance, decorative bank protection and rooted sedge clusters authored. Physical trail and visual acceptance pending.
+- [~] MP-02.3 original synthesized water ambience with spatial attenuation, range-based playback and indoor suppression authored. No change to threat hearing. Actual listening, mix balance and wet-surface classification remain pending.
+- [~] MP-02.4 wet soil and shallow-water audio categories use profile depth with optional recording fallback. Existing ground collision remains authoritative; no swimming, drowning, invisible barriers or new survival rules. Bridge/trail traversal and submerged terrain safety still require actual controller tests.
 **Gate:** both crossings and creek path are physically walkable, bank mesh and water surface agree, no vegetation in channel or bridge deck, night/day inspection passes.
 
 ### MP-03 — Roads, junctions and route network
 - [~] Western cart track has added intermediate bends, original waypoints retained in PR #63.
 - [ ] Fit the paved north–south spine to contours, retaining safehouse/utility anchors and continuous mission access. Align centerline, asphalt, shoulders, sidewalk, signs, poles, audio and terrain grading.
-- [ ] Replace loop-like symmetry with purposeful branch lanes, short dead ends, service courts, staggered junctions, turning space and agricultural access.
-- [ ] Add at least two validated east-west connections between existing back tracks and village centre without cutting through private foundations or fences.
+- [~] MP-03.1–2 adds three staggered district connections, one hillside spur and one western farm headland, with variable-width mouths and two terminal maneuvering pockets, shared route registry, gravel meshes, planting exclusions and sidewalk/drainage transitions. Original back tracks retained until safe replacement is verified. [Road network record](masterplan/MP03_ROAD_NETWORK.md).
+- [ ] Validate new east-west connections against actual fences, vehicles, utility poles, collision and player movement. Further branch lanes, turning courts and agricultural access pending.
 - [ ] Build accessible transitions between sidewalk, gravel lane, footpath, bridge and yard entrance; add curb cuts, drains and culverts where justified.
-- [ ] Form four route families with distinct travel choices: main road (direct/exposed), residential (cover/gates), creek (winding/quiet), hillside (elevated/longer).
-- [ ] Create a route graph from actual traversable connections; measure route lengths and walk times, identify bottlenecks and alternate returns. Keep the shortest mission route comparable to current baseline until owner testing justifies change.
+- [~] MP-03.3 stages four additional branch streets and two pedestrian links, including western lane to creek bank and northern hamlet to east track. Preliminary 16-lot frontage study retained separately; physical routes and lot boundaries pending. Four route families require traversal and gameplay evaluation.
+- [~] MP-03.4 source centerline graph splits at authored endpoint contacts, records public spine access alternatives and disconnected nodes; integrated collision sampling and future frontage grade survey authored. Actual controller route times, bottlenecks and safehouse-to-records acceptance pending.
 - [ ] Integrate physical signposts, address signs, landmarks and briefing guidance; no dependency on a minimap.
 **Gate:** connected road/path graph, verified crossings and junctions, no fences or props blocking any intended route, continuous safehouse–records–safehouse walk.
 

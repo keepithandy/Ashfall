@@ -5,6 +5,7 @@ const THREAT_BRAIN = preload("res://scripts/levels/crossroads_threat_brain.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const PREFIX := "res://assets/audio/recordings/"
 const NIGHT_AUDIO = preload("res://scripts/levels/crossroads_night_audio.gd")
+const CREEK_AUDIO = preload("res://scripts/levels/crossroads_creek_audio.gd")
 var land = PROFILE.new()
 var player: CharacterBody3D
 var houses: Node
@@ -27,6 +28,7 @@ var played_steps := 0
 var indoor_transitions := 0
 var woodland_emitters: Array[AudioStreamPlayer3D] = []
 var night_audio: NIGHT_AUDIO
+var creek_audio: CREEK_AUDIO
 
 func _ready() -> void:
     player = get_node("../Player") as CharacterBody3D
@@ -40,6 +42,10 @@ func _ready() -> void:
     night_audio.name = "NightWorldSounds"
     add_child(night_audio)
     night_audio.install(houses)
+    creek_audio = CREEK_AUDIO.new()
+    creek_audio.name = "WesternCreekAmbience"
+    add_child(creek_audio)
+    creek_audio.install()
     foot = AudioStreamPlayer3D.new()
     foot.name = "PlayerFootsteps"
     foot.unit_size = 1.5
@@ -51,7 +57,7 @@ func _ready() -> void:
     step_sets["stone_L"] = _steps(["StoneL1.ogg","StoneL2.ogg"])
     step_sets["stone_R"] = _steps(["StoneR1.ogg","StoneR2.ogg"])
     # Optional real recordings may be installed independently of the review pack.
-    for surface in ["grass","gravel","asphalt","wood","concrete","metal"]:
+    for surface in ["grass","gravel","asphalt","wood","concrete","metal","wet_soil","shallow_water"]:
         for side in ["L","R"]:
             var group := str(surface)+"_"+str(side)
             step_sets[group] = _steps([group+"1.ogg",group+"2.ogg"])
@@ -151,6 +157,8 @@ func _location(p: Vector3) -> void:
 func outdoor_surface(point: Vector2) -> String:
     if land.creek_bridge(point):
         return "wood"
+    if land.farm_crossing_deck(point):
+        return "concrete"
     if land.creek_walk(point) or land.terrace_access_reserved(point):
         return "gravel"
     var road_distance: float = land.distance_to_line(point,PROFILE.MAIN_ROAD)
@@ -158,7 +166,11 @@ func outdoor_surface(point: Vector2) -> String:
         return "concrete"
     if road_distance<PROFILE.MAIN_WIDTH*0.5:
         return "asphalt"
-    if land.junction_crossing_weight(point)>0.5:
+    if land.junction_crossing_weight(point)>0.5 or land.district_lane_reserved(point) or land.district_walk_reserved(point):
+        return "gravel"
+    if land.paved_frontage(point):
+        return "concrete"
+    if land.gravel_frontage(point) or land.residential_approach_reserved(point):
         return "gravel"
     if absf(road_distance-4.65)<0.5:
         return "concrete"
@@ -168,6 +180,9 @@ func outdoor_surface(point: Vector2) -> String:
         return "gravel"
     if land.farm_access_reserved(point) or land.farm_service_reserved(point) or land.farm_turnout_reserved(point):
         return "gravel"
+    var creek_kind: String = land.creek_surface_kind(point)
+    if not creek_kind.is_empty():
+        return creek_kind
     if land.cultivated_soil(point):
         return "soil"
     return "grass"
@@ -176,7 +191,9 @@ func _recording_group(surface: String,side: String) -> String:
     var primary := surface+"_"+side
     if not (step_sets.get(primary,[]) as Array).is_empty():
         return primary
-    var fallback := "soil" if surface in ["grass","soil"] else "stone"
+    # No fabricated splash recording: if optional wet clips are absent,
+    # use the existing soil recording, not a new hearing event.
+    var fallback := "soil" if surface in ["grass","soil","wet_soil","shallow_water"] else "stone"
     return fallback+"_"+side
 
 func _physics_process(delta: float) -> void:
@@ -185,6 +202,7 @@ func _physics_process(delta: float) -> void:
     var p := player.global_position
     _location(p)
     night_audio.advance(delta,p,inside)
+    creek_audio.advance(delta,p,inside)
     var woodland := smoothstep(15.0,95.0,absf(p.x))
     forest.volume_db = move_toward(forest.volume_db,-47.0 if inside else lerpf(-30.0,-19.0,woodland),delta*18.0)
     wind.volume_db = move_toward(wind.volume_db,-43.0 if inside else lerpf(-21.0,-28.0,woodland),delta*18.0)
@@ -267,5 +285,7 @@ func shutdown_audio() -> void:
             voice.stream = null
     if is_instance_valid(night_audio):
         night_audio.shutdown()
+    if is_instance_valid(creek_audio):
+        creek_audio.shutdown()
     step_sets.clear()
     last_step_by_group.clear()

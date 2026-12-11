@@ -1,8 +1,10 @@
 extends SceneTree
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const TERRAIN = preload("res://scripts/terrain/crossroads_terrain.gd")
+const COUNTRY = preload("res://scripts/terrain/crossroads_countryside.gd")
 const CREEK = preload("res://scripts/levels/crossroads_creek.gd")
 const AUDIO = preload("res://scripts/levels/crossroads_audio.gd")
+const CREEK_AUDIO = preload("res://scripts/levels/crossroads_creek_audio.gd")
 
 func _initialize() -> void:
     call_deferred("_run")
@@ -39,14 +41,50 @@ func _run() -> void:
     for z in range(-200,201,10):
         ok = ok and is_zero_approx(land.local_ridge_relief(land.main_road_x(float(z)),float(z)))
         ok = ok and is_zero_approx(land.local_ridge_relief(180.0,float(z)))
+    # Extended channel profile and both central/outer mesh seams.
+    for z in range(-310,311,5):
+        var station := float(z)
+        var x := land.creek_x(station)
+        var water := land.creek_water_y(station)
+        ok = ok and land.surface_height_at(x,station)<water-0.10
+        ok = ok and land.creek_excludes_planting(Vector2(x,station))
+    for z in [-210.0,210.0]:
+        for x in range(-164,-109,2):
+            ok = ok and absf(land.outer_height_at(float(x),z)-land.height_at(float(x),z))<0.001
+    for z in [-350.0,350.0]:
+        var x := land.creek_x(z)
+        ok = ok and land.creek_terminal_grade(x,z,land.creek_water_y(z)-1.0)>land.creek_water_y(z)
+        ok = ok and is_equal_approx(land.creek_terminal_grade(x,z,land.creek_water_y(z)-1.0),land.creek_water_y(z)+0.24)
+    var path: Array[Vector2] = land.creek_bank_trail()
+    ok = ok and path[0].y==-PROFILE.CREEK_BANK_TRAIL_END and path[-1].y==PROFILE.CREEK_BANK_TRAIL_END
+    ok = ok and path.has(Vector2(-117.0,-23.0))
+    for i in range(path.size()-1):
+        var at := path[i].lerp(path[i+1],0.5)
+        ok = ok and land.creek_bank_trail_reserved(at)
+        ok = ok and land.surface_height_at(at.x,at.y)>land.creek_water_y(at.y)
+        ok = ok and absf(land.creek_trail_grade(at,100.0)-100.0)<=0.4001
     var terrain := TERRAIN.new()
     root.add_child(terrain)
+    var country := COUNTRY.new()
+    root.add_child(country)
     var creek := CREEK.new()
     root.add_child(creek)
     await physics_frame
     await physics_frame
     ok = ok and creek.water_segments>600 and creek.bank_clumps>200
     ok = ok and creek.creek_stones>40 and creek.core_water_missing_rows==0
+    ok = ok and creek.extended_water_missing_rows==0
+    ok = ok and creek.has_node("ContinuousEastBankTrail")
+    for z in [-300.0,-225.0,225.0,300.0]:
+        var x := land.creek_x(z)
+        var h := land.surface_height_at(x,z)
+        var at := Vector3(x,h,z)
+        var bed_hit := terrain.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(at+Vector3.UP*3.0,at-Vector3.UP*3.0,1))
+        if bed_hit.is_empty():
+            ok = false
+        else:
+            var physical: Vector3 = bed_hit["position"]
+            ok = ok and absf(physical.y-h)<0.05
     var water_mesh := creek.get_node_or_null("Water") as MeshInstance3D
     if water_mesh==null or water_mesh.mesh==null:
         ok = false
@@ -80,7 +118,65 @@ func _run() -> void:
     else:
         var point: Vector3 = hit["position"]
         ok = ok and absf(point.y-center.y)<0.05
+    var farm_center: Vector3 = creek.farm_bridge_center
+    ok = ok and creek.has_node("AgriculturalCreekCrossing/FarmCrossingDeckAndRamps")
+    ok = ok and farm_center.y>=land.creek_water_y(PROFILE.FARM_CROSSING_Z)+1.0
+    var farm_route: Array[Vector2] = land.farm_crossing_path()
+    ok = ok and land.distance_to_line(farm_route[-1],PROFILE.WEST_CART_TRACK)<0.001
+    ok = ok and land.farm_crossing_reserved(farm_route[0]) and land.farm_crossing_reserved(farm_route[-1])
+    ok = ok and not land.farm_crossing_reserved(Vector2(farm_center.x, farm_center.z+4.0))
+    for offset in [-12.5,-7.0,0.0,7.0,12.5]:
+        var at := Vector2(farm_center.x+float(offset),farm_center.z)
+        var h := land.farm_crossing_surface_y(at,farm_center.y)
+        var probe := Vector3(at.x,h,at.y)
+        var farm_hit := terrain.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(probe+Vector3.UP*3.0,probe-Vector3.UP*3.0,1))
+        if farm_hit.is_empty():
+            ok = false
+        else:
+            var point: Vector3 = farm_hit["position"]
+            ok = ok and absf(point.y-h)<0.05
+    # Report the provisional 12% agricultural grade design aim. A steeper
+    # ramp needs refinement before physical acceptance, not a hidden pass.
+    ok = ok and creek.farm_bridge_max_grade<=0.12
+    ok = ok and creek.farm_bridge_min_underdeck_clearance>=0.60
+    var junction := Vector2(land.creek_x(PROFILE.FARM_CROSSING_Z)+15.5,PROFILE.FARM_CROSSING_Z)
+    ok = ok and land.creek_bank_trail_reserved(junction) and land.farm_crossing_reserved(junction)
+    ok = ok and not land.farm_crossing_deck(junction)
+    for spec in PROFILE.CREEK_CLEARINGS:
+        var at := Vector2(land.creek_x(spec.x)+spec.y,spec.x)
+        ok = ok and land.creek_clearing_weight(at)>0.99
+        ok = ok and land.creek_clearing_weight(at+Vector2(0.0,spec.w+2.0))==0.0
+    ok = ok and creek.rooted_sedges>0 and creek.stabilization_stones>0
+    var ambient := CREEK_AUDIO.new()
+    root.add_child(ambient)
+    ambient.install()
+    ok = ok and ambient.voices.size()==13
+    ok = ok and ambient.stream.data.size()==CREEK_AUDIO.RATE*CREEK_AUDIO.SECONDS*2
+    ok = ok and ambient.stream.loop_mode==AudioStreamWAV.LOOP_FORWARD
+    ok = ok and ambient.stream.loop_end==CREEK_AUDIO.RATE*CREEK_AUDIO.SECONDS
+    ok = ok and CREEK_AUDIO.target_db(5.0,true)<CREEK_AUDIO.target_db(5.0,false)-20.0
+    ok = ok and CREEK_AUDIO.target_db(50.0,false)<CREEK_AUDIO.target_db(5.0,false)
+    ambient.shutdown()
+    ambient.free()
     var audio := AUDIO.new()
+    ok = ok and audio._recording_group("wet_soil","L")=="soil_L"
+    ok = ok and audio._recording_group("shallow_water","R")=="soil_R"
+    var wet_found := false
+    var shallow_found := false
+    for z in [-100.0,0.0,120.0]:
+        var cx := land.creek_x(z)
+        for i in range(81):
+            var at := Vector2(cx-8.0+float(i)*0.20,z)
+            var kind := land.creek_surface_kind(at)
+            if kind=="wet_soil" and not land.creek_walk(at):
+                wet_found = wet_found or audio.outdoor_surface(at)=="wet_soil"
+            if kind=="shallow_water" and not land.creek_walk(at):
+                shallow_found = shallow_found or audio.outdoor_surface(at)=="shallow_water"
+    ok = ok and wet_found and shallow_found
+    ok = ok and land.creek_surface_kind(PROFILE.POLICE_STATION_CENTER)==""
+    ok = ok and audio.outdoor_surface(junction)=="gravel"
+    ok = ok and audio.outdoor_surface(Vector2(farm_center.x,farm_center.z))=="concrete"
+    ok = ok and audio.outdoor_surface(farm_route[-1])=="gravel"
     ok = ok and audio.outdoor_surface(Vector2(center.x,center.z))=="wood"
     ok = ok and audio.outdoor_surface(Vector2(-109,-24))=="gravel"
     audio.free()

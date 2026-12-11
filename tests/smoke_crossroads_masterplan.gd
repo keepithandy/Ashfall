@@ -116,6 +116,12 @@ func _run() -> void:
     await physics_frame
     await physics_frame
     var samples: Array[Vector2] = [Vector2(-180,-210),Vector2(180,210),Vector2(-180,0),Vector2(0,-210),Vector2(-245,82),Vector2(225,-300),Vector2(350,480),Vector2(-374,-499),Vector2(12,181)]
+    # Probe newly graded road cross-sections using physical ray hits.
+    # Terrain-only here: this does not test the sidewalk/door colliders.
+    for z in [-174.0,-106.0,-40.0,42.0,58.0,122.0,181.0]:
+        var road_x: float = land.main_road_x(z)
+        for offset in [-8.0,-4.65,-2.9,0.0,2.9,4.65,8.0]:
+            samples.append(Vector2(road_x+float(offset),z))
     for spec in PROFILE.RESIDENTIAL_TERRACES:
         var site: Dictionary = PROFILE.HOMES[int(spec[0])]
         samples.append(Vector2(float(site["x"])+float(site["side"])*12.0,float(site["z"])-5.5))

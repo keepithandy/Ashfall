@@ -6,7 +6,9 @@ const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const GEO = preload("res://scripts/architecture/production_geometry.gd")
 const GRAVEL = preload("res://scripts/terrain/crossroads_gravel.gd")
 const WOOD = preload("res://assets/materials/shared/wood.tres")
+const CONCRETE = preload("res://assets/materials/shared/concrete.tres")
 const GRASS = preload("res://scripts/environment/ashfall_grass_library.gd")
+const UNDERSTORY = preload("res://scripts/environment/crossroads_understory_geometry.gd")
 const WATER = preload("res://assets/shaders/crossroads_creek_water.gdshader")
 const BOULDER = preload("res://scenes/nature/mossy_boulder.tscn")
 const GRAVEL_CLUSTER = preload("res://scenes/nature/extra/stone_scatter.tscn")
@@ -17,8 +19,14 @@ var bank_clumps := 0
 var creek_stones := 0
 var shoreline_rejected_rows := 0
 var core_water_missing_rows := 0
+var extended_water_missing_rows := 0
 var bridge_center := Vector3.ZERO
 var bridge_surface_y := 0.0
+var farm_bridge_center := Vector3.ZERO
+var farm_bridge_max_grade := 0.0
+var farm_bridge_min_underdeck_clearance := INF
+var stabilization_stones := 0
+var rooted_sedges := 0
 
 func _ready() -> void:
     if has_node("Water"):
@@ -26,10 +34,13 @@ func _ready() -> void:
     _water()
     _trail(PROFILE.CREEK_TRAIL,"EastBankTrail")
     _trail(PROFILE.CREEK_OVERLOOK,"OverlookTrail")
+    _trail(land.creek_bank_trail(),"ContinuousEastBankTrail")
     _bridge()
+    _farm_bridge()
     _banks()
     _stone_bars()
-    print("CROSSROADS_CREEK: segments=",water_segments," bank_clumps=",bank_clumps," stones=",creek_stones," rejected_shore_rows=",shoreline_rejected_rows," core_missing_rows=",core_water_missing_rows)
+    _bank_finishing()
+    print("CROSSROADS_CREEK: segments=",water_segments," bank_clumps=",bank_clumps," stones=",creek_stones," rejected_shore_rows=",shoreline_rejected_rows," core_missing_rows=",core_water_missing_rows," extended_missing_rows=",extended_water_missing_rows," stabilization_stones=",stabilization_stones," rooted_sedges=",rooted_sedges)
 
 func _ground(x: float,z: float) -> float:
     return land.surface_height_at(x,z)
@@ -64,13 +75,15 @@ func _water() -> void:
     var previous_colors := PackedColorArray()
     # Sample depth across the full physical cross section, not only at
     # the two shore edges. Each row is evaluated once and reused.
-    for i in range(817):
-        var z := -204.0+float(i)*0.5
+    for i in range(int(PROFILE.CREEK_REACH_END*4.0)+1):
+        var z := -PROFILE.CREEK_REACH_END+float(i)*0.5
         var x: float = land.creek_x(z)
         var y: float = land.creek_water_y(z)
         if _ground(x,z)>=y-0.012:
             if absf(z)<=180.0:
                 core_water_missing_rows += 1
+            if absf(z)<=PROFILE.CREEK_REACH_FULL:
+                extended_water_missing_rows += 1
             previous.clear()
             previous_colors.clear()
             continue
@@ -80,6 +93,8 @@ func _water() -> void:
             shoreline_rejected_rows += 1
             if absf(z)<=180.0:
                 core_water_missing_rows += 1
+            if absf(z)<=PROFILE.CREEK_REACH_FULL:
+                extended_water_missing_rows += 1
             previous.clear()
             previous_colors.clear()
             continue
@@ -118,7 +133,7 @@ func _water_vertex(st: SurfaceTool,point: Vector3,info: Color) -> void:
     st.set_color(info)
     st.add_vertex(point)
 
-func _trail(path: Array,label: String) -> void:
+func _trail(path: Array,label: String,half_width: float=0.68) -> void:
     var st := SurfaceTool.new()
     st.begin(Mesh.PRIMITIVE_TRIANGLES)
     st.set_material(GRAVEL.material_for(GRAVEL.Surface.YARD_WALK))
@@ -140,8 +155,8 @@ func _trail(path: Array,label: String) -> void:
                 continue
             var t := float(j)/float(count)
             var at := a.lerp(b,t)
-            var left := at-side*0.68
-            var right := at+side*0.68
+            var left := at-side*half_width
+            var right := at+side*half_width
             var row := PackedVector3Array([Vector3(left.x,_ground(left.x,left.y)+0.043,left.y),Vector3(right.x,_ground(right.x,right.y)+0.043,right.y)])
             var along := length+a.distance_to(at)
             if prev.size()==2:
@@ -237,13 +252,92 @@ func _bridge() -> void:
         _box(bridge,"ToeRail",Vector3(x,deck_y+0.13,edge),Vector3(11.1,0.20,0.09),WOOD,true)
     GEO.merge_direct(bridge,"BridgeTimber")
 
+# Single-lane farm crossing: concrete slab, abutments and timber rails.
+# Continuous walk collision, independent from the existing footbridge.
+func _farm_bridge() -> void:
+    var z := PROFILE.FARM_CROSSING_Z
+    var x: float = land.creek_x(z)
+    var span := PROFILE.FARM_CROSSING_HALF_RAMP
+    var half_width := PROFILE.FARM_CROSSING_HALF_WIDTH
+    var deck_y: float = land.farm_crossing_deck_y()
+    farm_bridge_center = Vector3(x,deck_y,z)
+    var root := Node3D.new()
+    root.name = "AgriculturalCreekCrossing"
+    add_child(root)
+    var finish := CONCRETE.duplicate() as StandardMaterial3D
+    finish.albedo_color = Color(0.64,0.62,0.57)
+    finish.roughness = 0.98
+    var st := SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    st.set_material(finish)
+    var previous := PackedVector3Array()
+    var last_y := 0.0
+    var stations := maxi(1,ceili(span*2.0/0.25))
+    for i in range(stations+1):
+        var dx := lerpf(-span,span,float(i)/float(stations))
+        var row := PackedVector3Array()
+        for j in range(5):
+            var dz := lerpf(-half_width,half_width,float(j)/4.0)
+            var at := Vector2(x+dx,z+dz)
+            row.append(Vector3(at.x,land.farm_crossing_surface_y(at,deck_y),at.y))
+        if previous.size()==5:
+            farm_bridge_max_grade = maxf(farm_bridge_max_grade,absf(row[2].y-last_y)/(span*2.0/float(stations)))
+            for j in range(4):
+                for v in [previous[j],row[j],previous[j+1],previous[j+1],row[j],row[j+1]]:
+                    st.set_uv(Vector2(v.x,v.z)*0.5)
+                    st.add_vertex(v)
+        previous = row
+        last_y = row[2].y
+    st.generate_normals()
+    st.generate_tangents()
+    var surface := MeshInstance3D.new()
+    surface.name = "FarmCrossingDeckAndRamps"
+    surface.mesh = st.commit()
+    root.add_child(surface)
+    var body := StaticBody3D.new()
+    body.name = "FarmCrossingCollision"
+    body.collision_layer = 1
+    body.collision_mask = 0
+    root.add_child(body)
+    var hit := CollisionShape3D.new()
+    var shape := surface.mesh.create_trimesh_shape() as ConcavePolygonShape3D
+    shape.backface_collision = true
+    hit.shape = shape
+    body.add_child(hit)
+    # A continuous structural slab and end abutments, not piers in the
+    # ordinary channel. Decorative support geometry has no snag colliders.
+    var deck_half := PROFILE.FARM_CROSSING_HALF_DECK
+    # Check the slab underside against the actual ordinary water slope
+    # over the crossing width, not merely the top deck at its center.
+    for dz in [-half_width,0.0,half_width]:
+        farm_bridge_min_underdeck_clearance = minf(farm_bridge_min_underdeck_clearance,deck_y-0.37-land.creek_water_y(z+float(dz)))
+    _box(root,"ConcreteSlab",Vector3(x,deck_y-0.19,z),Vector3(deck_half*2.0,0.36,half_width*2.0),finish)
+    for side in [-1.0,1.0]:
+        var abut_x := x+float(side)*(deck_half-0.15)
+        var bottom := _ground(abut_x,z)-0.10
+        var top := deck_y-0.36
+        var height := maxf(0.08,top-bottom)
+        _box(root,"Abutment",Vector3(abut_x,top-height*0.5,z),Vector3(0.65,height,half_width*2.0+0.20),finish)
+        var rail_z := z+float(side)*(half_width-0.10)
+        _box(root,"FarmGuardRail",Vector3(x,deck_y+0.78,rail_z),Vector3(deck_half*2.0,0.14,0.12),WOOD,true)
+        _box(root,"FarmWheelStop",Vector3(x,deck_y+0.12,rail_z),Vector3(deck_half*2.0,0.18,0.13),WOOD,true)
+        for i in range(6):
+            var dx := lerpf(-deck_half+0.20,deck_half-0.20,float(i)/5.0)
+            _box(root,"FarmRailPost",Vector3(x+dx,deck_y+0.42,rail_z),Vector3(0.14,0.90,0.14),WOOD,true)
+    # Wider gravel access from the existing cart track; the west side
+    # terminates in a short headland until future agricultural parcels.
+    var route: Array[Vector2] = land.farm_crossing_path()
+    _trail([route[0],route[1]],"WestFarmCrossingApproach",half_width)
+    _trail([route[2],route[3]],"EastFarmCrossingApproach",half_width)
+    print("CROSSROADS_FARM_CROSSING: deck_y=",deck_y," maximum_center_grade=",farm_bridge_max_grade," min_underdeck_clearance=",farm_bridge_min_underdeck_clearance)
+
 func _banks() -> void:
     var random := RandomNumberGenerator.new()
     random.seed = 875321
     var cells: Dictionary = {}
     var reed_mesh: Mesh = GRASS.build(2)
-    for i in range(1500):
-        var z := random.randf_range(-185.0,185.0)
+    for i in range(2440):
+        var z := random.randf_range(-PROFILE.CREEK_REACH_FULL,PROFILE.CREEK_REACH_FULL)
         var side := -1.0 if i%2==0 else 1.0
         var bank: float = land.creek_bank_width(z,side)
         var flood: float = land.creek_flood_width(z,side)
@@ -252,6 +346,8 @@ func _banks() -> void:
         if x>=-111.0 or x<=-163.0 or land.creek_walk(at,0.55) or land.is_thoroughfare(x,z,0.45) or _ground(x,z)<land.creek_water_y(z)+0.12:
             continue
         var key := floori(z/24.0)
+        if land.creek_clearing_weight(at)>0.25:
+            continue
         if not cells.has(key):
             cells[key] = []
         var size := random.randf_range(0.70,1.28)
@@ -290,10 +386,10 @@ func _stone_bars() -> void:
     var cells: Dictionary = {}
     # Cluster around a series of irregular depositional bars, rather
     # than distribute identical rocks at even intervals.
-    for i in range(620):
-        var reach := i%15
-        var z := -171.0+float(reach)*24.0+random.randf_range(-7.5,7.5)
-        if absf(z)>182.0 or absf(z-PROFILE.CREEK_BRIDGE_Z)<30.0:
+    for i in range(980):
+        var reach := i%27
+        var z := -312.0+float(reach)*24.0+random.randf_range(-7.5,7.5)
+        if absf(z)>PROFILE.CREEK_REACH_FULL or absf(z-PROFILE.CREEK_BRIDGE_Z)<30.0:
             continue
         var side := 1.0 if sin(z*0.032)>0.0 else -1.0
         if random.randf()<0.22:
@@ -331,4 +427,72 @@ func _stone_bars() -> void:
         node.material_override = materials[kind]
         node.visibility_range_end = 110.0
         node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        add_child(node)
+
+# Patchy erosion protection around the farm abutments and along the
+# outer banks. Reuse authored stone/sedge meshes; decorative only.
+func _bank_finishing() -> void:
+    var source := BOULDER.instantiate()
+    var visual := source.get_node("NaturalSurface") as MeshInstance3D
+    var stone_mesh: Mesh = visual.mesh
+    var stone_material: Material = visual.material_override
+    source.free()
+    var random := RandomNumberGenerator.new()
+    random.seed = 43023
+    var stones: Dictionary = {}
+    var sedges: Dictionary = {}
+    var center: float = land.creek_x(PROFILE.FARM_CROSSING_Z)
+    var z0 := PROFILE.FARM_CROSSING_Z
+    for i in range(144):
+        var side := -1.0 if i%2==0 else 1.0
+        var bank_side := -1.0 if (i%4)<2 else 1.0
+        var at := Vector2(center+side*random.randf_range(6.4,9.3),z0+bank_side*random.randf_range(2.9,6.5))
+        if land.creek_walk(at,0.8) or land.is_thoroughfare(at.x,at.y,0.8):
+            continue
+        var h := _ground(at.x,at.y)
+        var water: float = land.creek_water_y(at.y)
+        if h<water+0.04 or h>water+1.5:
+            continue
+        var scale_factor := random.randf_range(0.32,0.58)
+        var basis := Basis(Vector3.UP,random.randf_range(0.0,TAU)).scaled(Vector3(scale_factor,scale_factor*0.60,scale_factor*1.15))
+        _finish_batch_add(stones,at,Transform3D(basis,Vector3(at.x,h-0.06,at.y)))
+        stabilization_stones += 1
+    for i in range(620):
+        var z := random.randf_range(-340.0,340.0)
+        var side := -1.0 if i%2==0 else 1.0
+        var bank: float = land.creek_bank_width(z,side)
+        var at := Vector2(land.creek_x(z)+side*(bank+random.randf_range(0.45,2.5)),z)
+        if land.creek_walk(at,0.60) or land.is_thoroughfare(at.x,at.y,0.60) or land.creek_clearing_weight(at)>0.2:
+            continue
+        var h := _ground(at.x,z)
+        if h<land.creek_water_y(z)+0.18:
+            continue
+        var scale_factor := random.randf_range(0.70,1.12)
+        var basis := Basis(Vector3.UP,random.randf_range(0.0,TAU)).scaled(Vector3(scale_factor,scale_factor,scale_factor))
+        _finish_batch_add(sedges,at,Transform3D(basis,Vector3(at.x,h-0.015,z)))
+        rooted_sedges += 1
+    _finish_batches(stones,stone_mesh,stone_material,"BankProtectionStone")
+    _finish_batches(sedges,UNDERSTORY.sedge(1),null,"RootedBankSedge")
+
+func _finish_batch_add(cells: Dictionary,at: Vector2,pose: Transform3D) -> void:
+    var key := floori(at.y/24.0)
+    if not cells.has(key):
+        cells[key] = []
+    cells[key].append(pose)
+
+func _finish_batches(cells: Dictionary,mesh: Mesh,material: Material,label: String) -> void:
+    for key in cells:
+        var poses: Array = cells[key]
+        var multi := MultiMesh.new()
+        multi.transform_format = MultiMesh.TRANSFORM_3D
+        multi.mesh = mesh
+        multi.instance_count = poses.size()
+        for i in range(poses.size()):
+            multi.set_instance_transform(i,poses[i])
+        var node := MultiMeshInstance3D.new()
+        node.name = "%s_%d" % [label,key]
+        node.multimesh = multi
+        node.material_override = material
+        node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        node.visibility_range_end = 90.0
         add_child(node)

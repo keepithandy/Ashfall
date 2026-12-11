@@ -93,7 +93,7 @@ void fragment() {
     float natural_weight = smoothstep(8.0,28.0,abs(z+20.0));
     float bank = mix(6.0,6.0+0.85*sin(z*0.041+0.7)+0.65*side*cos(z*0.032),natural_weight);
     float flood = mix(9.0,max(bank+4.0,13.5+2.7*sin(z*0.021+side*1.1)+1.4*side*cos(z*0.035)),natural_weight);
-    float reach = (1.0-smoothstep(188.0,208.0,abs(z)))*(1.0-smoothstep(-114.0,-110.0,ground_position.x))*smoothstep(-164.0,-160.0,ground_position.x);
+    float reach = (1.0-smoothstep(320.0,350.0,abs(z)))*(1.0-smoothstep(-114.0,-110.0,ground_position.x))*smoothstep(-164.0,-160.0,ground_position.x);
     float creek_wet = (1.0-smoothstep(3.1,bank+1.3,d))*reach;
     float flood_moisture = (1.0-smoothstep(bank+0.5,flood,d))*reach*natural_weight*smoothstep(0.22,0.77,large_patch);
     float gravel_bar = smoothstep(0.0,0.65,side*sin(z*0.032))*smoothstep(1.8,3.1,d)*(1.0-smoothstep(bank-0.8,bank+0.4,d))*reach*natural_weight;

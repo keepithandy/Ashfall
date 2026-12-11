@@ -147,8 +147,21 @@ const POLICE_STATION_CENTER := Vector2(12.0,181.0)
 const POLICE_STATION_YAW := -PI*0.5
 const POLICE_SIGN_Z := 172.0
 # Western drainage corridor: no occupied plot, mission case or main road is moved.
+# MP-02.1: continue the watercourse into both promoted outer fields.
+const CREEK_REACH_FULL := 320.0
+const CREEK_REACH_END := 350.0
+const CREEK_TERMINAL_END := 370.0
+const CREEK_BANK_TRAIL_END := 300.0
+# Small irregular dry bank pockets, not new destinations or loot zones.
+# Z station, east/west offset from creek center, transverse/along radii.
+const CREEK_CLEARINGS := [Vector4(-258.0,17.0,3.5,6.5),Vector4(-112.0,17.0,4.0,7.0),Vector4(151.0,17.0,4.5,6.0)]
 const CREEK_BRIDGE_Z := -20.0
 const CREEK_BRIDGE_HALF_SPAN := 8.0
+# MP-02.2 farm crossing near the existing depot/shed service reach.
+const FARM_CROSSING_Z := 79.0
+const FARM_CROSSING_HALF_DECK := 7.5
+const FARM_CROSSING_HALF_RAMP := 14.0
+const FARM_CROSSING_HALF_WIDTH := 1.8
 const CREEK_TRAIL = [Vector2(-94,-20),Vector2(-101,-21),Vector2(-109,-24),Vector2(-117,-23),Vector2(-127.8033,-20)]
 const CREEK_OVERLOOK = [Vector2(-143.8033,-20),Vector2(-148,-22),Vector2(-154,-28),Vector2(-157,-36)]
 const LOCAL_RIDGES = [
@@ -255,6 +268,7 @@ const HILL_KITCHEN_GARDEN := Vector2(40.6,130.0)
 
 var noise: FastNoiseLite
 var _outer_axes: Dictionary = {}
+var _bank_trail_cache: Array[Vector2] = []
 
 
 func _init() -> void:
@@ -455,7 +469,7 @@ func creek_water_y(z: float) -> float:
     return -0.65+0.0045*z
 
 func creek_strength(z: float) -> float:
-    return 1.0-_smooth(188.0,208.0,absf(z))
+    return 1.0-_smooth(CREEK_REACH_FULL,CREEK_REACH_END,absf(z))
 
 # Keep the existing crossing and its immediate approaches at the original
 # grade. Outside this reach, the channel gains irregular natural banks.
@@ -479,13 +493,107 @@ func creek_flood_width(z: float,side: float) -> float:
     return lerpf(9.0,maxf(creek_bank_width(z,side)+4.0,natural),creek_basin_weight(z))
 
 func creek_excludes_planting(at: Vector2,margin: float=0.0) -> bool:
-    if absf(at.y)>=205.0 or at.x>=-110.0 or at.x<=-164.0:
+    if absf(at.y)>=CREEK_REACH_END or at.x>=-110.0 or at.x<=-164.0:
         return false
     var offset := at.x-creek_x(at.y)
     var side := -1.0 if offset<0.0 else 1.0
     return absf(offset)<maxf(5.8,creek_bank_width(at.y,side)+0.4)+margin
 
+# Continuous east-bank route with an exact connection to the existing
+# bridge approach at (-117,-23). No new collision surface or second bridge.
+func creek_bank_trail() -> Array[Vector2]:
+    if _bank_trail_cache.is_empty():
+        for z in range(-int(CREEK_BANK_TRAIL_END),301,5):
+            if z>=-25 and z<=-20:
+                if z==-25:
+                    _bank_trail_cache.append(Vector2(-117.0,-23.0))
+                continue
+            var station := float(z)
+            # Divert the trail onto the dry east approach rather than
+            # intersecting the elevated farm ramp at ground level.
+            var at := Vector2(creek_x(station)+12.0+0.7*sin(station*0.047),station)
+            var junction := Vector2(creek_x(FARM_CROSSING_Z)+15.5,FARM_CROSSING_Z)
+            var influence := 1.0-_smooth(5.0,18.0,absf(station-FARM_CROSSING_Z))
+            at.x = lerpf(at.x,junction.x,influence)
+            if z==80:
+                at = junction
+            _bank_trail_cache.append(at)
+    return _bank_trail_cache
+
+func creek_bank_trail_reserved(at: Vector2,margin: float=0.0) -> bool:
+    if absf(at.y)>CREEK_BANK_TRAIL_END+margin+1.0 or at.x<-145.0-margin or at.x>-100.0+margin:
+        return false
+    # Stations are ordered, so only nearby segments need distance checks.
+    var path := creek_bank_trail()
+    var index := clampi(floori((at.y+CREEK_BANK_TRAIL_END)/5.0),0,path.size()-2)
+    for i in range(maxi(0,index-4),mini(path.size()-1,index+4)):
+        var a: Vector2 = path[i]
+        var b: Vector2 = path[i+1]
+        var segment := b-a
+        var along := clampf((at-a).dot(segment)/maxf(segment.length_squared(),0.001),0.0,1.0)
+        if at.distance_to(a+segment*along)<0.85+margin:
+            return true
+    return false
+
+func creek_clearing_weight(at: Vector2,margin: float=0.0) -> float:
+    if at.x<-135.0-margin or at.x>-90.0+margin:
+        return 0.0
+    var result := 0.0
+    for spec in CREEK_CLEARINGS:
+        if absf(at.y-spec.x)>spec.w+margin:
+            continue
+        var center := Vector2(creek_x(spec.x)+spec.y,spec.x)
+        var radii := Vector2(spec.z+margin,spec.w+margin)
+        var radius := ((at-center)/radii).length()
+        result = maxf(result,1.0-_smooth(0.65,1.0,radius))
+    return result
+
+# A dry bank path is graded with a limited feathered adjustment. Keep
+# both existing crossing approaches unchanged. This is a design profile,
+# not a claim of a measured accessible grade.
+func creek_trail_grade(at: Vector2,ground: float) -> float:
+    if absf(at.y)>CREEK_BANK_TRAIL_END+1.0 or at.x<-145.0 or at.x>-100.0:
+        return ground
+    var crossing_guard := _smooth(10.0,22.0,absf(at.y-CREEK_BRIDGE_Z))*_smooth(7.0,15.0,absf(at.y-FARM_CROSSING_Z))
+    if crossing_guard<=0.0 or not creek_bank_trail_reserved(at,1.5):
+        return ground
+    # Use a continuous feather rather than discrete mask steps. The same
+    # short segment search as the reservation avoids a full route scan.
+    var path := creek_bank_trail()
+    var index := clampi(floori((at.y+CREEK_BANK_TRAIL_END)/5.0),0,path.size()-2)
+    var nearest := INF
+    for i in range(maxi(0,index-4),mini(path.size()-1,index+4)):
+        var a: Vector2 = path[i]
+        var b: Vector2 = path[i+1]
+        var segment := b-a
+        var along := clampf((at-a).dot(segment)/maxf(segment.length_squared(),0.001),0.0,1.0)
+        nearest = minf(nearest,at.distance_to(a+segment*along))
+    var core := 1.0-_smooth(0.7,2.35,nearest)
+    var end_fade := 1.0-_smooth(CREEK_BANK_TRAIL_END-5.0,CREEK_BANK_TRAIL_END+1.0,absf(at.y))
+    var target := creek_water_y(at.y)+0.94+0.08*sin(at.y*0.024)
+    return ground+clampf(target-ground,-0.40,0.40)*core*crossing_guard*end_fade
+
+# Only classify the active, connected channel corridor. This is a sound
+# material hint, not a water physics volume or permission to swim.
+func creek_surface_kind(at: Vector2) -> String:
+    if absf(at.y)>CREEK_REACH_FULL or at.x<=-164.0 or at.x>=-110.0:
+        return ""
+    var offset := at.x-creek_x(at.y)
+    var side := -1.0 if offset<0.0 else 1.0
+    if absf(offset)>creek_bank_width(at.y,side)+1.1:
+        return ""
+    var depth := creek_water_y(at.y)-surface_height_at(at.x,at.y)
+    if depth>=0.025 and depth<=0.25:
+        return "shallow_water"
+    if depth>=-0.22:
+        return "wet_soil"
+    return ""
+
 func creek_walk(at: Vector2,margin: float=0.0) -> bool:
+    if farm_crossing_reserved(at,margin):
+        return true
+    if creek_bank_trail_reserved(at,margin):
+        return true
     if at.x>-90.0+margin or at.x<-160.0-margin or absf(at.y-CREEK_BRIDGE_Z)>20.0+margin:
         return false
     return distance_to_line(at,CREEK_TRAIL)<0.85+margin or distance_to_line(at,CREEK_OVERLOOK)<0.85+margin or creek_bridge(at,margin)
@@ -493,11 +601,65 @@ func creek_walk(at: Vector2,margin: float=0.0) -> bool:
 func creek_bridge(at: Vector2,margin: float=0.0) -> bool:
     return absf(at.y-CREEK_BRIDGE_Z)<0.83+margin and absf(at.x-creek_x(CREEK_BRIDGE_Z))<CREEK_BRIDGE_HALF_SPAN+margin
 
+# The farm connection terminates on the existing west cart track, not
+# at an invented new road or a relocated farm entrance.
+func farm_crossing_path() -> Array[Vector2]:
+    var z := FARM_CROSSING_Z
+    var center := creek_x(z)
+    return [Vector2(center-20.0,z),Vector2(center-FARM_CROSSING_HALF_RAMP,z),
+        Vector2(center+FARM_CROSSING_HALF_RAMP,z),Vector2(_route_x(WEST_CART_TRACK,z,false),z)]
+
+func farm_crossing_reserved(at: Vector2,margin: float=0.0) -> bool:
+    if absf(at.y-FARM_CROSSING_Z)>FARM_CROSSING_HALF_WIDTH+margin or at.x<-164.0-margin or at.x>-86.0+margin:
+        return false
+    var path := farm_crossing_path()
+    return at.x>=path[0].x-margin and at.x<=path[-1].x+margin
+
+func farm_crossing_deck(at: Vector2,margin: float=0.0) -> bool:
+    return absf(at.y-FARM_CROSSING_Z)<=FARM_CROSSING_HALF_WIDTH+margin and absf(at.x-creek_x(FARM_CROSSING_Z))<=FARM_CROSSING_HALF_RAMP+margin
+
+# Keep the river bed, ordinary water level and existing bridge unchanged.
+# Shape only the dry approach shoulders. No extra terrain collision mesh.
+func farm_crossing_grade(x: float,z: float,ground: float) -> float:
+    var along := absf(z-FARM_CROSSING_Z)
+    if along>=4.5:
+        return ground
+    var d := absf(x-creek_x(FARM_CROSSING_Z))
+    if d<=FARM_CROSSING_HALF_DECK or d>=19.0:
+        return ground
+    var mask := _smooth(FARM_CROSSING_HALF_DECK,9.0,d)*(1.0-_smooth(13.0,19.0,d))*(1.0-_smooth(FARM_CROSSING_HALF_WIDTH,4.5,along))
+    var target := creek_water_y(FARM_CROSSING_Z)+0.80
+    return ground+clampf(target-ground,-0.45,0.45)*mask
+
+# Sample the same physical ground triangles as the renderer. The deck
+# clears ordinary water and the entire central span across the road width.
+func farm_crossing_deck_y() -> float:
+    var z := FARM_CROSSING_Z
+    var center := creek_x(z)
+    var height := creek_water_y(z)+1.00
+    for i in range(61):
+        var dx := lerpf(-FARM_CROSSING_HALF_DECK,FARM_CROSSING_HALF_DECK,float(i)/60.0)
+        for j in range(5):
+            var dz := lerpf(-FARM_CROSSING_HALF_WIDTH,FARM_CROSSING_HALF_WIDTH,float(j)/4.0)
+            height = maxf(height,surface_height_at(center+dx,z+dz)+0.12)
+    return height
+
+func farm_crossing_surface_y(at: Vector2,deck_y: float) -> float:
+    var dx := at.x-creek_x(FARM_CROSSING_Z)
+    var distance := absf(dx)
+    if distance<=FARM_CROSSING_HALF_DECK:
+        return deck_y
+    var end_x := creek_x(FARM_CROSSING_Z)+signf(dx)*FARM_CROSSING_HALF_RAMP
+    var end_y := surface_height_at(end_x,at.y)+0.04
+    var blend := clampf(inverse_lerp(FARM_CROSSING_HALF_DECK,FARM_CROSSING_HALF_RAMP,distance),0.0,1.0)
+    # Retain surface clearance on the approach without changing the bed.
+    return maxf(lerpf(deck_y,end_y,blend),surface_height_at(at.x,at.y)+0.04)
+
 # Original grade retained around bridge approaches. Outside the crossing,
 # cut asymmetric pools, shallows, banks and broad floodplain terraces into
 # the same physical heightfield. The distant stream extension is MP-02.
 func _creek_grade(x: float,z: float,ground: float) -> float:
-    if x>=-110.0 or x<=-164.0 or absf(z)>=208.0:
+    if x>=-110.0 or x<=-164.0 or absf(z)>=CREEK_REACH_END:
         return ground
     var offset := x-creek_x(z)
     var d := absf(offset)
@@ -537,6 +699,35 @@ func _creek_grade(x: float,z: float,ground: float) -> float:
     var edge := (1.0-_smooth(-114.0,-110.0,x))*_smooth(-164.0,-160.0,x)
     var revised := lerpf(ground,natural,strength*edge)
     return lerpf(original,revised,natural_weight)
+
+# A wet headwater pocket and a downstream gravel swale taper into dry
+# land rather than leaving the channel as a rectangular ribbon. The
+# northern end is an outlet hint, not a connected simulated catchment.
+func creek_terminal_grade(x: float,z: float,ground: float) -> float:
+    var station := absf(z)
+    if station<=326.0 or station>=CREEK_TERMINAL_END:
+        return ground
+    var reach := _smooth(326.0,350.0,station)*(1.0-_smooth(354.0,CREEK_TERMINAL_END,station))
+    var distance := absf(x-creek_x(z))
+    var width := 5.5 if z<0.0 else 4.0
+    var mask := 1.0-_smooth(width*0.60,width,distance)
+    var dry_sill := creek_water_y(z)+lerpf(-0.28,0.24,_smooth(326.0,348.0,station))
+    return lerpf(ground,dry_sill,reach*mask)
+
+# Outer fields inherit the central rim height. Remove the old channel
+# imprint as the outer coordinates diverge, then grade at the real
+# meander position. At the exact seam return the original rim unchanged.
+func creek_outer_grade(x: float,z: float,ground: float) -> float:
+    if absf(z)<=DEPTH*0.5 or x<=-164.0 or x>=-100.0:
+        return ground
+    var rim_z := signf(z)*DEPTH*0.5
+    var raw := _base(x,rim_z)+_hillside_rise(x,rim_z)+western_rise(x,rim_z)+local_ridge_relief(x,rim_z)+valley_formation(x,rim_z)
+    var carved := creek_trail_grade(Vector2(x,rim_z),_creek_grade(x,rim_z,raw))
+    var seam := _smooth(DEPTH*0.5,DEPTH*0.5+8.0,absf(z))
+    var uncarved := ground-(carved-raw)
+    var local := creek_trail_grade(Vector2(x,z),_creek_grade(x,z,uncarved))
+    local = creek_terminal_grade(x,z,local)
+    return lerpf(ground,local,seam)
 
 # MP-01.1: continuous enclosing valley slopes from the approved V3 art.
 # This is a shared analytic landform across core and outer field seams,
@@ -727,6 +918,8 @@ func height_at(x: float, z: float, include_residential_terraces: bool=true,inclu
 func _height_before_agriculture(x: float, z: float, include_residential_terraces: bool) -> float:
     var base := _base(x,z)+_hillside_rise(x,z)+western_rise(x,z)+local_ridge_relief(x,z)+valley_formation(x,z)
     base = _creek_grade(x,z,base)
+    base = creek_trail_grade(Vector2(x,z),base)
+    base = farm_crossing_grade(x,z,base)
     # Preserve a graded crown and shoulders on the main road. The asphalt
     # uses this same physical height profile, not a raised fake collision.
     var road_x := main_road_x(z)
@@ -741,6 +934,7 @@ func _height_before_agriculture(x: float, z: float, include_residential_terraces
         road_grade -= minf(absf(offset),5.65)*0.018*transition
     base = lerpf(road_grade,base,road_blend)
     base += road_civil_delta(Vector2(x,z),road_x)
+    base += frontage_grade_delta(Vector2(x,z),base,road_grade,road_x)
     if z>75.0 and z<192.0 and x>-17.0 and x<108.0:
         # A shallow cut outside the west walk connects to the lower ground
         # south of the bend. The existing lined runoff follows this grade.
@@ -760,7 +954,7 @@ func _height_before_agriculture(x: float, z: float, include_residential_terraces
     var station_weight := police_station_grade_weight(x,z)
     if station_weight>0.0:
         base = lerpf(base,police_station_pad_height(),station_weight)
-    return base+junction_grade_delta(Vector2(x,z),base,road_grade)
+    return base+junction_grade_delta(Vector2(x,z),base,road_grade)+district_lane_grade_delta(Vector2(x,z))
 
 func background_relief(x: float,z: float) -> float:
     # Only the outer countryside receives additional relief. Smooth
@@ -841,7 +1035,8 @@ func outer_height_at(x: float, z: float) -> float:
     # that contribution with the actual outer-coordinate value, otherwise
     # rim relief would incorrectly extend as a flat shelf across the world.
     var shared_valley := valley_formation(x,z)-valley_formation(rim_x,rim_z)
-    return height_at(rim_x, rim_z) + fade * (country_roll + farmland_rise + west_rise + east_rise + northern_rise) + background_relief(x,z) + masterplan_relief(x,z)+shared_valley
+    var ground := height_at(rim_x, rim_z) + fade * (country_roll + farmland_rise + west_rise + east_rise + northern_rise) + background_relief(x,z) + masterplan_relief(x,z)+shared_valley
+    return creek_outer_grade(x,z,ground)
 
 
 func surface_height_at(x: float, z: float) -> float:
@@ -878,9 +1073,153 @@ func distance_to_line(point: Vector2, route: Array) -> float:
     return sqrt(closest)
 
 
+# MP-03.1: additive district access. Keep both legacy back tracks
+# until actual traversal and mission acceptance justify removing links.
+const DISTRICT_LANES := [
+    {"id":"WestResidentialLane","z":-50.0,"side":-1.0,"width":3.2},
+    {"id":"NorthHamletLane","z":-132.0,"side":1.0,"width":3.2},
+    {"id":"CentreEastLane","z":27.0,"side":1.0,"width":3.2},
+    {"id":"EastHillsideSpur","z":27.0,"side":1.0,"width":2.8},
+    {"id":"WestFarmHeadland","z":-177.0,"side":-1.0,"width":3.0},
+    {"id":"HamletBackStreet","z":-134.0,"side":1.0,"width":3.0,"reach":56.0},
+    {"id":"NorthWestCottageLane","z":-184.0,"side":-1.0,"width":2.9},
+    {"id":"SouthEntranceBranch","z":158.0,"side":1.0,"width":3.1,"reach":32.0},
+    {"id":"SoutheastOrchardLane","z":92.0,"side":1.0,"width":3.0,"reach":48.0}
+]
+
+const DISTRICT_WALKS := [
+    {"id":"WestLaneCreekLink","width":1.4},
+    {"id":"HamletFootLink","width":1.3}
+]
+
+func district_lane_path(index: int) -> Array[Vector2]:
+    var spec: Dictionary = DISTRICT_LANES[index]
+    var z: float = spec["z"]
+    var start := Vector2(main_road_x(z),z)
+    match index:
+        0:
+            return [start,Vector2(-12.0,z),Vector2(-27.0,-49.5),Vector2(-49.0,-50.5),Vector2(-70.0,-53.0),Vector2(_route_x(WEST_CART_TRACK,-55.0,false),-55.0)]
+        1:
+            return [start,Vector2(13.0,z),Vector2(31.0,-132.5),Vector2(52.0,-134.0),Vector2(74.0,-136.0),Vector2(east_lane_x(-138.0),-138.0)]
+        2:
+            return [start,Vector2(13.0,z),Vector2(32.0,27.5),Vector2(56.0,29.0),Vector2(78.0,30.0),Vector2(east_lane_x(31.0),31.0)]
+        3:
+            return [Vector2(east_lane_x(31.0),31.0),Vector2(108.0,33.0),Vector2(123.0,37.0),Vector2(137.0,45.0)]
+        4:
+            return [Vector2(_route_x(WEST_CART_TRACK,-177.0,false),-177.0),Vector2(-99.0,-177.5),Vector2(-108.0,-180.0)]
+        5:
+            return [Vector2(52.0,-134.0),Vector2(57.0,-151.0),Vector2(58.0,-174.0),Vector2(53.0,-186.0)]
+        6:
+            return [Vector2(_route_x(WEST_CART_TRACK,-184.0,false),-184.0),Vector2(-72.0,-184.0),Vector2(-53.0,-182.0),Vector2(-43.0,-188.0)]
+        7:
+            return [Vector2(east_lane_x(158.0),158.0),Vector2(57.0,160.0),Vector2(71.0,169.0),Vector2(81.0,181.0)]
+        _:
+            return [Vector2(east_lane_x(92.0),92.0),Vector2(97.0,97.0),Vector2(117.0,109.0),Vector2(137.0,129.0)]
+
+func district_walk_path(index: int) -> Array[Vector2]:
+    if index==0:
+        # Link to the exact existing bank-trail station, not the water.
+        var end := Vector2(creek_x(-55.0)+12.0+0.7*sin(-55.0*0.047),-55.0)
+        return [district_lane_path(0)[-1],Vector2(-105.0,-56.5),Vector2(-113.0,-55.5),end]
+    return [district_lane_path(5)[-1],Vector2(69.0,-189.0),Vector2(80.0,-188.5),Vector2(east_lane_x(-188.0),-188.0)]
+
+func district_walk_reserved(at: Vector2,margin: float=0.0) -> bool:
+    if not ((at.x>=-132.0-margin and at.x<=-90.0+margin and absf(at.y+55.0)<5.0+margin) or (at.x>=49.0-margin and at.x<=98.0+margin and absf(at.y+188.0)<5.0+margin)):
+        return false
+    for i in range(DISTRICT_WALKS.size()):
+        if distance_to_line(at,district_walk_path(i))<float(DISTRICT_WALKS[i]["width"])*0.5+margin:
+            return true
+    return false
+
+# Half-width profile shared by mesh, material routing and survey.
+# Local flares broaden junctions; two terminal pockets provide extra
+# maneuvering space without implying a verified vehicle turning radius.
+func district_lane_half_width(index: int,at: Vector2) -> float:
+    var spec: Dictionary = DISTRICT_LANES[index]
+    var path := district_lane_path(index)
+    var width := float(spec["width"])*0.5
+    var start := 0.85*(1.0-_smooth(1.5,9.0,at.distance_to(path[0])))
+    var end := 0.0
+    if index<3:
+        end = 0.85*(1.0-_smooth(1.5,9.0,at.distance_to(path[-1])))
+    else:
+        var distance := at.distance_to(path[-1])
+        # Broader near the end, taper at the terminal edge to avoid a
+        # large flat rectangular pad and retain a narrow trail entrance.
+        end = (2.1 if index==3 else 1.2)*_smooth(0.0,2.5,distance)*(1.0-_smooth(4.5,9.0,distance))
+    return width+maxf(start,end)
+
+func district_lane_reserved(at: Vector2,margin: float=0.0) -> bool:
+    if at.x<-115.0-margin or at.x>146.0+margin:
+        return false
+    for i in range(DISTRICT_LANES.size()):
+        var spec: Dictionary = DISTRICT_LANES[i]
+        if absf(at.y-float(spec["z"]))>float(spec.get("reach",23.0))+4.0+margin:
+            continue
+        var path := district_lane_path(i)
+        for j in range(path.size()-1):
+            var a: Vector2 = path[j]
+            var b: Vector2 = path[j+1]
+            var ab := b-a
+            var along := (at-a).dot(ab)/maxf(ab.length_squared(),0.001)
+            # Do not reserve a fictitious rounded cap beyond terminal
+            # mesh endpoints; permit a clearance margin for vegetation.
+            if (j==0 and along< -margin/maxf(ab.length(),0.001)) or (j==path.size()-2 and along>1.0+margin/maxf(ab.length(),0.001)):
+                continue
+            var nearest := a+ab*clampf(along,0.0,1.0)
+            if at.distance_to(nearest)<district_lane_half_width(i,nearest)+margin:
+                return true
+    return false
+
+func district_lane_mouth_weight(at: Vector2) -> float:
+    var dx := at.x-main_road_x(at.y)
+    if absf(dx)<2.7 or absf(dx)>12.0:
+        return 0.0
+    var result := 0.0
+    for i in range(3):
+        var spec: Dictionary = DISTRICT_LANES[i]
+        if dx*float(spec["side"])<=0.0 or absf(at.y-float(spec["z"]))>5.0:
+            continue
+        var distance := distance_to_line(at,district_lane_path(i))
+        var width := district_lane_half_width(i,Vector2(at.x,float(spec["z"])))
+        result = maxf(result,1.0-_smooth(width,width+1.6,distance))
+    return result*(1.0-_smooth(9.0,12.0,absf(dx)))
+
+# Modest crossfall correction of base-profile irregularity. Exclude the
+# existing road/track mouths, farm parcels and occupied plot envelopes.
+# Final sustained grades are measured by the route survey, not assumed.
+func district_lane_grade_delta(at: Vector2) -> float:
+    if absf(at.x)<12.0 or not district_lane_reserved(at,2.0) or agriculture_reserved(at,2.0):
+        return 0.0
+    if distance_to_line(at,MAIN_ROAD)<12.0 or distance_to_line(at,WEST_CART_TRACK)<5.0 or distance_to_line(at,EAST_FARM_LANE)<5.0:
+        return 0.0
+    for site in HOMES:
+        if absf(at.x-float(site["x"]))<24.0 and absf(at.y-float(site["z"]))<15.0:
+            return 0.0
+    var best := INF
+    var nearest := at
+    var width := 1.6
+    for i in range(DISTRICT_LANES.size()):
+        var spec: Dictionary = DISTRICT_LANES[i]
+        if absf(at.y-float(spec["z"]))>float(spec.get("reach",23.0))+4.0:
+            continue
+        var path := district_lane_path(i)
+        for j in range(path.size()-1):
+            var a: Vector2 = path[j]
+            var b: Vector2 = path[j+1]
+            var ab := b-a
+            var point := a+ab*clampf((at-a).dot(ab)/maxf(ab.length_squared(),0.001),0.0,1.0)
+            var distance := at.distance_to(point)
+            if distance<best:
+                best = distance
+                nearest = point
+                width = district_lane_half_width(i,nearest)
+    var mask := 1.0-_smooth(width,width+1.8,best)
+    return clampf(_base(nearest.x,nearest.y)-_base(at.x,at.y),-0.18,0.18)*mask
+
 func is_thoroughfare(x: float, z: float, margin: float = 0.0) -> bool:
     var at := Vector2(x, z)
-    if creek_walk(at,margin):
+    if creek_walk(at,margin) or district_lane_reserved(at,margin) or district_walk_reserved(at,margin):
         return true
     if distance_to_line(at, MAIN_ROAD) < MAIN_WIDTH * 0.5 + 2.6 + margin:
         return true
@@ -914,7 +1253,7 @@ func road_civil_drain_weight(at: Vector2,road_x: float) -> float:
     for site in HOMES:
         if float(site["side"])*offset>0.0:
             reach *= _smooth(5.0,10.0,absf(at.y-door_approach(site).y))
-    return reach*_smooth(5.7,7.5,d)*(1.0-_smooth(8.4,11.0,d))*road_civil_weight(at.y)
+    return reach*_smooth(5.7,7.5,d)*(1.0-_smooth(8.4,11.0,d))*road_civil_weight(at.y)*(1.0-maxf(frontage_crossing_weight(at),district_lane_mouth_weight(at)))
 
 func road_civil_delta(at: Vector2,road_x: float) -> float:
     var d := absf(at.x-road_x)
@@ -935,6 +1274,91 @@ func road_civil_delta(at: Vector2,road_x: float) -> float:
     var cross_section := (crown+shoulder)*(1.0-_smooth(5.2,10.5,d))
     var drainage := -0.14*road_civil_drain_weight(at,road_x)
     return clampf((longitudinal+cross_section)*weight+drainage,-0.22,0.22)
+
+# Existing public frontage coordinates: Z, road side, paved half-width.
+# Commercial values match crossroads_destinations.gd opening+0.28 m.
+# Public footpaths match crossroads_everyday_world.gd. Farm entrances
+# remain on their existing tracks and are outside this spine-only pass.
+const CIVIC_GRAVEL_FRONTAGES := [Vector3(-83.0,1.0,0.915),Vector3(-20.0,1.0,1.94),Vector3(95.0,1.0,1.04)]
+const PUBLIC_PAVED_FRONTAGES := [Vector3(42.0,1.0,0.825),Vector3(-163.0,-1.0,0.725)]
+
+func residential_approach_path(index: int) -> Array[Vector2]:
+    var site: Dictionary = HOMES[index]
+    var start := approach_start(site)
+    var door := door_approach(site)
+    if index==BLUE_SILL:
+        return [start,door]
+    return [start,start.lerp(door,0.55)+Vector2(0.0,0.35*sin(float(index))),door]
+
+func residential_approach_reserved(at: Vector2,margin: float=0.0) -> bool:
+    if absf(at.x)>33.0+margin or absf(at.y)>170.0+margin:
+        return false
+    for i in range(HOMES.size()):
+        var site: Dictionary = HOMES[i]
+        if absf(at.y-float(site["z"]))>5.0+margin:
+            continue
+        if distance_to_line(at,residential_approach_path(i))<0.625+margin:
+            return true
+    return false
+
+func _frontage_strip_weight(at: Vector2,spec: Vector3,offset: float) -> float:
+    if offset*spec.y<=0.0:
+        return 0.0
+    return 1.0-_smooth(spec.z,spec.z+1.45,absf(at.y-spec.x))
+
+# One mask for walk/shoulder transitions, drainage exclusions and audio.
+# Only the immediate road frontage is modified; it does not mark entire lots.
+func frontage_crossing_weight(at: Vector2) -> float:
+    if absf(at.x)>24.0 or at.y< -185.0 or at.y>170.0:
+        return 0.0
+    var offset := at.x-main_road_x(at.y)
+    var d := absf(offset)
+    if d<2.7 or d>12.0:
+        return 0.0
+    var result := 0.0
+    for i in range(HOMES.size()):
+        var site: Dictionary = HOMES[i]
+        if offset*float(site["side"])<=0.0 or absf(at.y-float(site["z"]))>5.0:
+            continue
+        var distance := distance_to_line(at,residential_approach_path(i))
+        result = maxf(result,1.0-_smooth(0.625,2.075,distance))
+    for spec in CIVIC_GRAVEL_FRONTAGES:
+        result = maxf(result,_frontage_strip_weight(at,spec,offset))
+    for spec in PUBLIC_PAVED_FRONTAGES:
+        result = maxf(result,_frontage_strip_weight(at,spec,offset))
+    return result*(1.0-_smooth(9.0,12.0,d))
+
+func paved_frontage(at: Vector2) -> bool:
+    var offset := at.x-main_road_x(at.y)
+    if absf(offset)<2.7 or absf(offset)>9.0:
+        return false
+    for spec in PUBLIC_PAVED_FRONTAGES:
+        if offset*spec.y>0.0 and absf(at.y-spec.x)<spec.z:
+            return true
+    return false
+
+func gravel_frontage(at: Vector2) -> bool:
+    var offset := at.x-main_road_x(at.y)
+    if absf(offset)<2.7 or absf(offset)>9.0:
+        return false
+    for spec in CIVIC_GRAVEL_FRONTAGES:
+        if offset*spec.y>0.0 and absf(at.y-spec.x)<spec.z:
+            return true
+    return residential_approach_reserved(at)
+
+# Small physical cut/fill on the existing north/central shoulder only.
+# Preserve the established southern hill, station, building pads and junctions.
+func frontage_grade_delta(at: Vector2,original: float,road_grade: float,road_x: float) -> float:
+    var weight := road_civil_weight(at.y)
+    var d := absf(at.x-road_x)
+    if weight<=0.0 or d<=3.6 or d>=8.5:
+        return 0.0
+    var crossing := maxf(frontage_crossing_weight(at),district_lane_mouth_weight(at))
+    if crossing<=0.0:
+        return 0.0
+    var mask := weight*crossing*_smooth(3.6,4.6,d)*(1.0-_smooth(6.5,8.5,d))
+    var target := road_grade-0.05-maxf(0.0,d-2.9)*0.025
+    return clampf(target-original,-0.12,0.12)*mask
 
 # Local flares and cut/fill at the four existing gravel mouths.
 func junction_flare(at: Vector2) -> float:

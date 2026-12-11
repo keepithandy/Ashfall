@@ -114,6 +114,18 @@ func _check() -> void:
     var slope_normal := Vector3(0.3,1.0,0.2).normalized()
     var contact: Basis = grass.contact_basis(0.4,1.0,1.0,slope_normal,1.0)
     ok = ok and contact.y.is_equal_approx(slope_normal)
+    # V7: normalized habitat probabilities, colonies and maintenance priority.
+    var open_weights: Vector4 = grass.botanical_weights(Vector4.ZERO,0.5,1.0)
+    var verge_weights: Vector4 = grass.botanical_weights(Vector4(1,0,0,0),0.5,1.0)
+    var wet_weights: Vector4 = grass.botanical_weights(Vector4(0,0,1,0),0.5,1.0)
+    var wood_weights: Vector4 = grass.botanical_weights(Vector4(0,0,0,1),0.5,1.0)
+    for weights in [open_weights,verge_weights,wet_weights,wood_weights,grass.botanical_weights(Vector4.ONE,1.0,1.0)]:
+        ok = ok and weights.x>=0.0 and weights.y>=0.0 and weights.z>=0.0 and weights.w>=0.0
+        ok = ok and is_equal_approx(weights.x+weights.y+weights.z+weights.w,1.0)
+    ok = ok and verge_weights.z<open_weights.z and wet_weights.z>open_weights.z
+    ok = ok and wood_weights.w>open_weights.w and wood_weights.z<open_weights.z
+    ok = ok and grass.botanical_weights(Vector4.ONE,1.0,0.0).is_equal_approx(Vector4(1,0,0,0))
+    ok = ok and grass.botanical_weights(Vector4.ZERO,1.0,1.0).z>grass.botanical_weights(Vector4.ZERO,0.0,1.0).z
     grass.ground_integration = 0.0
     grass.botanical_strength = 0.0
     grass._reset()

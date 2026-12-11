@@ -125,10 +125,16 @@ func habitat(at: Vector2) -> Vector4:
     var road_distance: float = land.distance_to_line(at,PROFILE.MAIN_ROAD)-PROFILE.MAIN_WIDTH*0.5-2.6
     var track_distance: float = minf(land.distance_to_line(at,PROFILE.WEST_CART_TRACK),land.distance_to_line(at,PROFILE.EAST_FARM_LANE))-PROFILE.TRACK_WIDTH*0.5-2.0
     var verge := maxf(1.0-smoothstep(1.0,5.0,road_distance),0.65*(1.0-smoothstep(1.0,4.0,track_distance)))
+    # Nested existing clearance queries produce softer maintenance bands
+    # rather than a single abrupt change at the edge of a facility.
+    if land.district_walk_reserved(at,4.5) or land.plot_access_reserved(at,4.0):
+        verge = maxf(verge,0.35)
     if land.district_walk_reserved(at,3.0) or land.plot_access_reserved(at,2.5):
-        verge = maxf(verge,0.75)
+        verge = maxf(verge,0.82)
+    if EVERYDAY.blocks_planting(at,5.0) or DESTINATIONS.blocks_planting(at,5.0):
+        verge = maxf(verge,0.36)
     if EVERYDAY.blocks_planting(at,3.5) or DESTINATIONS.blocks_planting(at,3.5):
-        verge = maxf(verge,0.8)
+        verge = maxf(verge,0.85)
     var plot := 0.0
     for site in PROFILE.BUILD_PLOTS:
         var center: Vector2 = site["at"]
@@ -146,7 +152,7 @@ func habitat(at: Vector2) -> Vector4:
         var side := -1.0 if offset<0.0 else 1.0
         var bank: float = land.creek_bank_width(at.y,side)
         var flood: float = land.creek_flood_width(at.y,side)
-        damp = (1.0-smoothstep(bank+1.0,flood+4.0,absf(offset)))*(1.0-smoothstep(PROFILE.CREEK_REACH_END-25.0,PROFILE.CREEK_REACH_END,absf(at.y)))
+        damp = (1.0-smoothstep(bank+1.0,flood+5.0,absf(offset)))*(1.0-smoothstep(PROFILE.CREEK_REACH_END-25.0,PROFILE.CREEK_REACH_END,absf(at.y)))
     var woodland := canopy_weight(at)
     for i in range(PROFILE.BACKGROUND_WOODLAND_CENTERS.size()):
         var center: Vector2 = PROFILE.BACKGROUND_WOODLAND_CENTERS[i]

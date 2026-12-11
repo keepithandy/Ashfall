@@ -376,11 +376,26 @@ func _patch_at(world_at: Vector2) -> Vector2:
 # Deterministic selection using existing RNG outputs: no extra RNG draws.
 # Maintained verges strongly suppress flowering stems; woodland favours fine
 # foliage and basal herbs. The four morph weights stay below one.
-func _morph_at(choice: float, habitat: Vector4) -> int:
-    var strength := clampf(botanical_strength,0.0,1.0)
-    var flowering := strength*lerpf(0.09,0.22,maxf(habitat.y,habitat.z))*(1.0-0.95*habitat.x)*(1.0-0.65*habitat.w)
-    var herb := strength*lerpf(0.055,0.16,habitat.w)
-    var fine := strength*lerpf(0.24,0.37,maxf(habitat.x,habitat.w))
+## Habitat-specific probabilities, with a continuous colony field. All
+## choices replace existing roots, and weights remain normalized.
+static func botanical_weights(habitat: Vector4, colony: float, strength: float) -> Vector4:
+    var h := habitat.clamp(Vector4.ZERO,Vector4.ONE)
+    var amount := clampf(strength,0.0,1.0)
+    var cluster := clampf(colony,0.0,1.0)
+    var flowering := lerpf(0.07,0.25,maxf(h.y,h.z))*(1.0-0.97*h.x)*(1.0-0.76*h.w)*lerpf(0.45,1.35,cluster)
+    var herb := lerpf(0.035,0.25,h.w)*(1.0-0.72*h.x)*lerpf(0.50,1.35,1.0-cluster)
+    var fine := lerpf(0.20,0.42,maxf(h.x,maxf(h.z,h.w)))*lerpf(0.82,1.12,cluster)
+    var total := maxf(1.0,flowering+herb+fine)
+    flowering *= amount/total
+    herb *= amount/total
+    fine *= amount/total
+    return Vector4(1.0-flowering-herb-fine,fine,flowering,herb)
+
+func _morph_at(choice: float, habitat: Vector4, colony: float = 0.5) -> int:
+    var weights := botanical_weights(habitat,colony,botanical_strength)
+    var flowering := weights.z
+    var herb := weights.w
+    var fine := weights.y
     if choice<flowering:
         return 2
     if choice<flowering+herb:
@@ -430,14 +445,19 @@ func _build_chunk(id: Vector2i,tier: int) -> void:
             # Only incur per-root margin checks close to infrastructure.
             var edge_check := terrain_mode==1 and avoid_infrastructure and _surface.blocked(world_at,1.6)
             var patch := _patch_at(world_at)
+            # Offset a separate world-space noise sample so neighbouring
+            # clumps form colonies without repeating the dry-patch pattern.
+            var colony := 0.5
+            if botanical>0.0:
+                colony = smoothstep(0.25,0.75,clampf(_patch_noise.get_noise_2d(world_at.x*0.72+917.0,world_at.y*0.72-463.0)*0.5+0.5,0.0,1.0))
             var habitat := Vector4.ZERO
             if terrain_mode==1 and habitat_strength>0.0:
                 habitat = _surface.habitat(world_at)*habitat_mix
             # Maintained verges take priority over taller neighbouring growth.
-            var height_factor := lerpf(1.0,1.65,habitat.y)
-            height_factor = lerpf(height_factor,1.45,habitat.z)
-            height_factor = lerpf(height_factor,0.78,habitat.w)
-            height_factor = lerpf(height_factor,0.58,habitat.x)
+            var height_factor := lerpf(1.0,1.72,habitat.y)
+            height_factor = lerpf(height_factor,1.48,habitat.z)
+            height_factor = lerpf(height_factor,0.74,habitat.w)
+            height_factor = lerpf(height_factor,0.50,habitat.x)
             var density_factor := lerpf(1.0,0.62,habitat.w)
             density_factor = lerpf(density_factor,0.85,habitat.x)
             # Patchy low-density margins ease the boundary into bare terrain.
@@ -486,7 +506,7 @@ func _build_chunk(id: Vector2i,tier: int) -> void:
                 var dry := clampf((patch.y-0.35)*1.5+(sx-1.025)*0.53,0.0,1.0)*variation
                 dry = clampf(dry+0.22*habitat.y-0.30*habitat.z-0.12*habitat.x,0.0,1.0)
                 # Use the same morph, flattening and tint at every distance tier.
-                var morph := _morph_at(fposmod(yaw/TAU+float(shift)*0.61803399,1.0),habitat)
+                var morph := _morph_at(fposmod(yaw/TAU+float(shift)*0.61803399,1.0),habitat,colony)
                 var seasonal := season*botanical*(1.0-0.65*habitat.z)
                 dry = clampf(dry+0.46*seasonal+0.65*mat,0.0,1.0)
                 sy *= lerpf(1.0,0.30,mat)
@@ -496,11 +516,15 @@ func _build_chunk(id: Vector2i,tier: int) -> void:
                 sx *= lerpf(1.0,lerpf(0.82,1.18,fposmod(yaw*1.61803399,1.0)),integration)
                 sy *= lerpf(1.0,lerpf(0.78,1.18,fposmod(yaw*2.41421356,1.0)),integration)
                 if morph==1:
-                    sx *= 0.91
+                    sx *= lerpf(0.85,1.02,habitat.z)
+                    sy *= lerpf(0.90,1.16,habitat.z)
                 elif morph==2:
-                    sy *= 1.10
+                    sy *= lerpf(1.05,1.20,maxf(habitat.y,habitat.z))
+                    dry = clampf(dry+0.09*(1.0-habitat.z),0.0,1.0)
                 elif morph==3:
                     sy *= 0.72
+                    sx *= lerpf(1.0,1.14,habitat.w)
+                    dry *= 1.0-0.35*habitat.w
                 var lod_class := 0.0 if i<far_limit else (0.5 if i<middle_limit else 1.0)
                 if not rect.has_point(at) or _excluded(at):
                     continue

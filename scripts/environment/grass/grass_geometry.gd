@@ -35,35 +35,41 @@ static func build(tier: int, style: int, material: ShaderMaterial, morph: int = 
             tint = tint.darkened(0.17)
         match morph:
             1:
-                h *= 0.83
-                width *= 0.58
-                bend = maxf(bend,h*0.72)
+                root *= 0.78
+                h *= 0.88
+                width *= 0.54
+                bend = maxf(bend,h*0.85)
                 tint = tint.lerp(Color(0.19,0.27,0.12),0.35)
             2:
-                h *= 1.17
-                width *= 0.76
+                root *= 0.62
+                h *= 1.22
+                width *= 0.70
                 tint = tint.lerp(Color(0.20,0.27,0.13),0.35)
             3:
-                h *= 0.44
-                width *= 3.2
-                bend = maxf(bend,h*1.65)
+                root *= 0.38
+                h *= 0.42
+                width *= 3.8
+                bend = maxf(bend,h*1.85)
                 tint = tint.lerp(Color(0.17,0.25,0.12),0.55)
-        var tip := root+Vector3.UP*h+outward*bend
+        # Fine blades arch down at the tip; basal leaves widen into a
+        # low rosette. Keep identical seeded blade geometry across tiers.
+        var tip_height := h*(0.82 if morph==1 else (0.78 if morph==3 else 1.0))
+        var tip := root+Vector3.UP*tip_height+outward*bend
         # Leaf normals lean out more toward the tip; avoid a rigid
         # identical normal along the whole blade in the night lighting.
         var n := (outward*0.62+Vector3.UP*0.78).normalized()
         var left := root-across*width*0.5
         var right := root+across*width*0.5
         if tier==0 or (tier==1 and i<2):
-            var mid := root+Vector3.UP*h*0.55+outward*bend*0.30
+            var mid := root+Vector3.UP*h*(0.74 if morph==1 else (0.64 if morph==3 else 0.55))+outward*bend*(0.38 if morph==3 else 0.30)
             # Slight asymmetric fold and taper break the flat triangular silhouette.
             var fold := outward*width*0.12
             var ml := mid-across*width*(0.49 if morph==3 else 0.40)+fold
             var mr := mid+across*width*(0.42 if morph==3 else 0.29)-fold
             if tier==0 and i<2:
-                var upper := root+Vector3.UP*h*0.82+outward*bend*0.65
-                var ul := upper-across*width*0.15
-                var ur := upper+across*width*0.10
+                var upper := root+Vector3.UP*h*(0.96 if morph==1 else (0.88 if morph==3 else 0.82))+outward*bend*0.65
+                var ul := upper-across*width*(0.28 if morph==3 else 0.15)
+                var ur := upper+across*width*(0.24 if morph==3 else 0.10)
                 _tri(st,left,ml,right,n,tint,0.0,0.55,0.0)
                 _tri(st,right,ml,mr,n,tint,0.0,0.55,0.55)
                 _tri(st,ml,ul,mr,n,tint,0.55,0.82,0.55)

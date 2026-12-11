@@ -114,7 +114,9 @@ void vertex() {
 void fragment() {
     vec3 dry_tint = vec3(0.28,0.25,0.13) * mix(0.77,1.0,UV.y);
     vec3 green = COLOR.rgb * mix(vec3(1.0),vec3(0.72,0.82,0.70),woodland_amount);
-    vec3 plant = mix(green,dry_tint,clamp(dry_amount,0.0,1.0)*0.72);
+    // Restrained pigment variation without emission or extra textures.
+    float pigment = clamp(dry_amount,0.0,1.0);
+    vec3 plant = mix(green,dry_tint,pigment*mix(0.60,0.79,UV.y));
     plant *= mix(0.92,1.04,root_patch);
     vec3 root_color = mix(root_shade,root_meadow,root_patch);
     root_color = mix(root_color,vec3(0.16,0.13,0.075),max(woodland_amount,dry_amount)*0.65);

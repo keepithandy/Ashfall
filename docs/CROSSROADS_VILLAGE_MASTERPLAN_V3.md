@@ -52,6 +52,8 @@ Initial candidate: [source-coordinate map, spatial registry and terrain promotio
 **Gate:** a reproducible, spatially coherent baseline and a map showing known locations, proposed land use and measurable distances. No production save migration.
 
 ### MP-01 — Landform, valley and walkable terrain
+
+Substages: **MP-01.1 natural valley formation (in progress)**; MP-01.2 creek basin/floodplain; MP-01.3 residential terraces; MP-01.4 agriculture/orchard slopes; MP-01.5 road grading and transitions; MP-01.6 actual landscape comparison and approval. [MP-01.1 initial alignment](masterplan/MP01_1_NATURAL_VALLEY.md). Every stage uses the [approved concept reference](../concept-art/01-crossroads/VILLAGE_MASTERPLAN_V3.md).
 - [~] Six additional local ridge forms and western creek grade authored in PR #63.
 - [~] Six asymmetric outer valley shoulders authored, preserving existing core; detailed floodplain/terrace/orchard grading pending survey.
 - [~] Promote outer terrain intervals toward the 750 × 1,000 m envelope (≤5 m grid), retaining original knots and shared borders; physical acceptance pending.

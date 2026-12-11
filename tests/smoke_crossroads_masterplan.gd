@@ -45,6 +45,17 @@ func _run() -> void:
             _require(absf(land.outer_height_at(x,z)-land.height_at(x,z))<0.001,"Core seam mismatch")
     for z in range(-500,501,10):
         _require(is_zero_approx(land.masterplan_relief(land.main_road_x(z),z)),"Main road relief changed")
+    # Locked settlement and creek bed stay unchanged by the new enclosing
+    # valley component. Ridge axes must remain continuous along the village.
+    for z in range(-200,201,10):
+        for x in [-145.0,-110.0,-66.0,0.0,66.0,110.0]:
+            _require(is_zero_approx(land.valley_formation(x,z)),"Valley relief entered locked core/creek")
+        _require(land.valley_formation(-247.0,z)>3.0,"West ridge disconnected")
+        _require(land.valley_formation(232.0,z)>5.0,"East ridge disconnected")
+        _require(absf(land.valley_formation(180.0,z)-land.valley_formation(181.0,z))<0.25,"Valley slope seam discontinuity")
+    for site in PROFILE.HOMES:
+        _require(is_zero_approx(land.valley_formation(float(site["x"]),float(site["z"]))),"Home anchor altered")
+    _require(is_zero_approx(land.valley_formation(PROFILE.POLICE_STATION_CENTER.x,PROFILE.POLICE_STATION_CENTER.y)),"Police anchor altered")
     for spur in PROFILE.MASTERPLAN_SPURS:
         var shape: Vector4 = spur[0]
         _require(land.masterplan_relief(shape.x,shape.y)>2.0,"New spur not expressed")

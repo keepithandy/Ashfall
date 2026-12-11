@@ -18,3 +18,7 @@ The board is an AI-generated concept for Northline. The images show proposed moo
 ## In-engine reference
 
 [Blue Sill Godot capture](reference/godot-blue-sill.png) shows an existing Crossroads house in an isolated preview. Use it to compare roof pitch, porch scale, trim and wall wear. This is a separate house from the mission's first blue porch landmark. Open [Blue Sill](../../scenes/houses/blue_sill_crossroads.tscn) and the [blue porch cottage](../../scenes/houses/blue_porch_cottage.tscn) in Godot to compare the two.
+
+## Approved village masterplan
+
+[Crossroads Village Masterplan V3](VILLAGE_MASTERPLAN_V3.md) is the primary spatial/environmental reference for the staged village expansion. The document records the exact approved PNG identity and pending binary upload. Earlier boards remain mood/material references.

@@ -361,8 +361,30 @@ func _creek_grade(x: float,z: float,ground: float) -> float:
     var bank := lerpf(creek_water_y(z)-0.75,creek_water_y(z)+0.58,_smooth(2.8,6.0,d))
     return lerpf(ground,bank,(1.0-_smooth(6.0,9.0,d))*creek_strength(z))
 
+# MP-01.1: continuous enclosing valley slopes from the approved V3 art.
+# This is a shared analytic landform across core and outer field seams,
+# not separate circular mesh hills. The west foot stops outside the creek;
+# the east slope starts outside the existing farm lane and occupied yards.
+func valley_formation(x: float,z: float) -> float:
+    if absf(z)>=560.0 or absf(x)>=435.0:
+        return 0.0
+    var fade := 1.0-_smooth(440.0,560.0,absf(z))
+    var west := x<0.0
+    var across := absf(x)
+    var foot := 151.0 if west else 111.0
+    if across<=foot:
+        return 0.0
+    var crest := (247.0 if west else 232.0)+18.0*sin(z*0.0073+(0.8 if west else -0.55))+9.0*sin(z*0.017)
+    var rise := (7.8 if west else 12.0)*(0.82+0.18*cos(z*0.008+(0.5 if west else -0.7)))
+    var climb := _smooth(foot,crest,across)
+    var outer := 1.0-_smooth(crest+28.0,435.0,across)
+    # Connected ridge shoulder, shallow folds and a rounded crest; the
+    # low-amplitude erosion modulation never creates disconnected bumps.
+    var folds := 0.92+0.08*cos(z*0.022+across*0.028)
+    return rise*climb*outer*fade*folds
+
 func height_at(x: float, z: float) -> float:
-    var base := _base(x,z)+_hillside_rise(x,z)+western_rise(x,z)+local_ridge_relief(x,z)
+    var base := _base(x,z)+_hillside_rise(x,z)+western_rise(x,z)+local_ridge_relief(x,z)+valley_formation(x,z)
     base = _creek_grade(x,z,base)
     # Preserve a graded crown and shoulders on the main road. The asphalt
     # uses this same physical height profile, not a raised fake collision.
@@ -471,7 +493,11 @@ func outer_height_at(x: float, z: float) -> float:
     var west_rise := 4.8 * exp(-0.000015 * ((x + 525.0) * (x + 525.0) + (z + 130.0) * (z + 130.0)))
     var east_rise := 5.3 * exp(-0.000014 * ((x - 545.0) * (x - 545.0) + (z - 180.0) * (z - 180.0)))
     var northern_rise := 3.3 * exp(-0.000014 * ((x + 220.0) * (x + 220.0) + (z + 640.0) * (z + 640.0)))
-    return height_at(rim_x, rim_z) + fade * (country_roll + farmland_rise + west_rise + east_rise + northern_rise) + background_relief(x,z) + masterplan_relief(x,z)
+    # height_at(rim) already includes the shared valley component. Replace
+    # that contribution with the actual outer-coordinate value, otherwise
+    # rim relief would incorrectly extend as a flat shelf across the world.
+    var shared_valley := valley_formation(x,z)-valley_formation(rim_x,rim_z)
+    return height_at(rim_x, rim_z) + fade * (country_roll + farmland_rise + west_rise + east_rise + northern_rise) + background_relief(x,z) + masterplan_relief(x,z)+shared_valley
 
 
 func surface_height_at(x: float, z: float) -> float:

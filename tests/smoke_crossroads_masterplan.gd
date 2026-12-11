@@ -71,7 +71,12 @@ func _run() -> void:
         var shape: Vector4 = spur[0]
         _require(land.masterplan_relief(shape.x,shape.y)>2.0,"New spur not expressed")
     # Compare the same physical height formula with only MP-01.3 disabled.
-    # Six existing residential pilots, no floor/route/bridge changes.
+    # All eleven ordinary lots; Blue Sill retains its bespoke grade.
+    var covered: Dictionary = {}
+    for spec in PROFILE.RESIDENTIAL_TERRACES:
+        _require(not covered.has(spec[0]),"Duplicate terrace index")
+        covered[spec[0]] = true
+    _require(covered.size()==PROFILE.HOMES.size()-1 and not covered.has(PROFILE.BLUE_SILL),"Residential coverage mismatch")
     var modified_samples := 0
     for spec in PROFILE.RESIDENTIAL_TERRACES:
         var index: int = spec[0]

@@ -25,12 +25,29 @@ const MASTERPLAN_SPURS := [
 # east/west garden pitch and longitudinal pitch. No new building sites.
 const RESIDENTIAL_TERRACES := [
     [0,-0.26,0.035,-0.015],
+    [2,-0.12,0.018,0.009], # firewood: modest working shelf
+    [3,0.22,0.045,-0.020], # orchard: pitched shoulder
+    [4,-0.08,0.014,0.008], # workyard: gentle bench
+    [5,-0.16,0.022,-0.012], # well: shallow drainage away from dwelling
+    [9,0.10,0.016,0.010], # equipment: low working shelf
     [6,-0.18,0.025,0.012],
     [7,0.34,0.030,-0.018],
     [8,-0.30,0.030,0.020],
     [10,-0.22,0.025,-0.012],
     [11,0.38,0.035,0.016]
 ]
+# Per-lot wall length, rear offset, walk half-width and swale depth.
+# Blue Sill retains its bespoke hillside system.
+const GARDEN_CHARACTER := {
+    2: Vector4(3.8,15.3,0.55,0.06),
+    3: Vector4(5.6,15.6,0.43,0.12),
+    4: Vector4(3.6,15.1,0.62,0.05),
+    5: Vector4(4.2,15.4,0.49,0.12),
+    9: Vector4(3.9,15.2,0.59,0.07)
+}
+func garden_character(index: int) -> Vector4:
+    return GARDEN_CHARACTER.get(index,Vector4(4.7+float(index%3)*0.5,15.0,0.48,0.10))
+
 const MAIN_WIDTH := 5.8
 const TRACK_WIDTH := 3.25
 const BLUE_SILL := 1
@@ -500,10 +517,10 @@ func terrace_wall_path(index: int) -> PackedVector2Array:
     var z := float(site["z"])
     var side := float(site["side"])
     var points := PackedVector2Array()
-    var length := 4.7+float(index%3)*0.5
+    var length := garden_character(index).x
     for i in range(7):
         var u := float(i)/6.0
-        var rear := 15.0+0.28*sin(u*PI+float(index)*0.7)
+        var rear := garden_character(index).y+0.28*sin(u*PI+float(index)*0.7)
         points.append(Vector2(x+side*rear,z-9.5+length*u))
     return points
 
@@ -542,7 +559,7 @@ func terrace_access_reserved(at: Vector2,margin: float=0.0) -> bool:
         var site: Dictionary = HOMES[index]
         if absf(at.y-float(site["z"]))>4.0+margin:
             continue
-        if distance_to_line(at,terrace_access_path(index))<0.58+margin:
+        if distance_to_line(at,terrace_access_path(index))<maxf(0.58,garden_character(index).z+0.06)+margin:
             return true
     return false
 
@@ -566,7 +583,7 @@ func residential_terrace_grade(x: float,z: float,ground: float) -> float:
         # Drain away from the dwelling into a gently depressed garden
         # margin. The bounded blend prevents a cut at the foundation.
         var target := site_floor_height(site)+float(spec[1])-float(spec[2])*(rear-11.0)+float(spec[3])*(z-float(site["z"])+5.5)
-        var swale := 0.10*(1.0-_smooth(0.35,1.8,absf(rear-14.0)))
+        var swale := garden_character(index).w*(1.0-_smooth(0.35,1.8,absf(rear-14.0)))
         target -= swale
         var delta := clampf(target-graded,-0.85,0.65)
         graded += delta*weight

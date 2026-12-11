@@ -129,7 +129,8 @@ static func build(plot: Node3D,land,index: int) -> void:
     var x := float(site["x"])
     var z := float(site["z"])
     var rear := 18.0+float(index%4)*0.8
-    for j in range(80):
+    var attempts := 105 if index==3 else (48 if index in [2,4,9] else 80)
+    for j in range(attempts):
         var at := Vector2(x+side*random.randf_range(16.3,rear+2.0),z+random.randf_range(-10.7,-3.4))
         if land.terrace_wall_reserved(at,0.38) or land.terrace_access_reserved(at,0.45) or land.is_thoroughfare(at.x,at.y,0.65):
             continue
@@ -141,6 +142,7 @@ static func build(plot: Node3D,land,index: int) -> void:
     var grass_mesh: Mesh = GRASS.build(1)
     _batch(root,"MeadowTransition",grass_mesh,null,growth)
     _garden_access(root,land,index)
+    root.set_meta("garden_character",site["garden"])
     root.set_meta("retaining_sections",retained)
     root.set_meta("edging_sections",edging)
     root.set_meta("skipped_sections",skipped)
@@ -173,7 +175,7 @@ static func _garden_access(parent: Node3D,land,index: int) -> void:
         var direction := (points[mini(i+1,points.size()-1)]-points[maxi(i-1,0)]).normalized()
         var across := Vector2(-direction.y,direction.x)
         var station := minf(cumulative[i],cumulative[-1]-cumulative[i])
-        var half := 0.48+0.055*sin(cumulative[i]*2.3+index)
+        var half: float = land.garden_character(index).z+0.055*sin(cumulative[i]*2.3+index)
         for j in range(BANDS+1):
             var f := float(j)/float(BANDS)*2.0-1.0
             var at := points[i]+across*half*f

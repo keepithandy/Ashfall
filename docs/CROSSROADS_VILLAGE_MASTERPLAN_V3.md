@@ -53,13 +53,13 @@ Initial candidate: [source-coordinate map, spatial registry and terrain promotio
 
 ### MP-01 — Landform, valley and walkable terrain
 
-Substages: **MP-01.1 natural valley formation (in progress)**; **MP-01.2 creek basin/floodplain (candidate started)**; **MP-01.3 residential terraces (six-site candidate; MP-01.3.1 garden access and grade-driven treads in progress)**; MP-01.4 agriculture/orchard slopes; MP-01.5 road grading and transitions; MP-01.6 actual landscape comparison and approval. [MP-01.1 initial alignment](masterplan/MP01_1_NATURAL_VALLEY.md). Every stage uses the [approved concept reference](../concept-art/01-crossroads/VILLAGE_MASTERPLAN_V3.md).
+Substages: **MP-01.1 natural valley formation (in progress)**; **MP-01.2 creek basin/floodplain (candidate started)**; **MP-01.3 residential terraces (eleven ordinary lots authored through MP-01.3.2; bespoke Blue Sill retained; runtime acceptance pending)**; MP-01.4 agriculture/orchard slopes; MP-01.5 road grading and transitions; MP-01.6 actual landscape comparison and approval. [MP-01.1 initial alignment](masterplan/MP01_1_NATURAL_VALLEY.md). Every stage uses the [approved concept reference](../concept-art/01-crossroads/VILLAGE_MASTERPLAN_V3.md).
 - [~] Six additional local ridge forms and western creek grade authored in PR #63.
 - [~] Six asymmetric outer valley shoulders authored, preserving existing core; detailed floodplain/terrace/orchard grading pending survey.
 - [~] Promote outer terrain intervals toward the 750 × 1,000 m envelope (≤5 m grid), retaining original knots and shared borders; physical acceptance pending.
 - [~] MP-01.2 asymmetric creek cuts, pools, submerged gravel shelves, variable flood terraces and bank material transitions authored. [Basin development](masterplan/MP01_2_CREEK_BASIN.md). Physical and visual acceptance pending; broader swales/berms and rock exposures remain open.
 - [ ] Establish slope limits with the actual player controller; proposed design aim: main roadway ≤8% sustained, local vehicular tracks ≤12% where possible, steeper short pedestrian grades only after traversal tests. Existing accepted grades remain until reviewed.
-- [~] MP-01.3 six existing rear-garden terrace pilots use the shared physical terrain with original foundation/door/rear-gate exclusions. [Residential terrace pilot](masterplan/MP01_3_RESIDENTIAL_TERRACES.md). Runtime survey, retaining structures where justified, all remaining property and road/access grading pending.
+- [~] MP-01.3 eleven existing rear-garden terraces use the shared physical terrain with original foundation/door/rear-gate exclusions. [Residential terrace pilot](masterplan/MP01_3_RESIDENTIAL_TERRACES.md). Runtime survey, retaining structures where justified, property fixture clearance and road/access grading pending.
 - [ ] Add terrain section/probe tests: seams, ray heights, slope change, no stuck capsule, no unexplained voids, no buried foundations, no floating trees.
 **Gate:** continuous traversable terrain and measured grade profile, actual editor and player captures from representative sites.
 

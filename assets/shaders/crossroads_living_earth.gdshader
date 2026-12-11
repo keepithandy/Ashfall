@@ -23,6 +23,8 @@ uniform vec3 moss_green : source_color = vec3(0.279, 0.373, 0.187);
 uniform vec4 crop_parcel = vec4(-82.0,-164.0,20.0,46.0);
 uniform vec4 pasture_parcel = vec4(-82.0,118.0,21.0,49.0);
 
+uniform vec2 crop_row_axis = vec2(1.0,0.0);
+
 varying vec2 ground_position;
 varying vec3 ground_world_normal;
 
@@ -103,11 +105,18 @@ void fragment() {
     crop_local.x -= 0.65*sin(crop_local.y*0.21);
     vec2 crop_edge = crop_parcel.zw*0.5-vec2(1.7,3.0)-abs(crop_local);
     float crop_mask = smoothstep(-0.6,0.6,min(crop_edge.x,crop_edge.y));
-    float row = 0.5+0.5*cos(crop_local.x*6.283185/0.95);
+    float row_coord = dot(crop_local,crop_row_axis);
+    float row = 0.5+0.5*cos((row_coord+0.15*sin(crop_local.y*0.24))*6.283185/0.95);
+    // Narrow uncultivated infiltration margin; no simulated running water.
+    float drain_edge = 1.0-smoothstep(0.3,1.8,abs(ground_position.x-(-64.0)));
+    float drain_reach = smoothstep(-154.0,-150.0,ground_position.y)*(1.0-smoothstep(-133.0,-129.0,ground_position.y));
+    float drain_mask = drain_edge*drain_reach;
+    crop_mask *= 1.0-drain_mask;
     vec3 worked = texture(forest_albedo,ground_position*0.91).rgb*vec3(0.69,0.55,0.41);
     worked *= mix(0.74,1.14,smoothstep(0.1,0.9,row));
     worked *= mix(0.87,1.08,small_patch);
     ALBEDO = mix(ALBEDO,worked,crop_mask);
+    ALBEDO = mix(ALBEDO,forest*vec3(0.76,0.78,0.71),drain_mask*0.65);
     vec2 pasture_local = ground_position-(pasture_parcel.xy+pasture_parcel.zw*0.5);
     vec2 pasture_edge = pasture_parcel.zw*0.5-abs(pasture_local);
     float pasture_mask = smoothstep(0.0,2.5,min(pasture_edge.x,pasture_edge.y));

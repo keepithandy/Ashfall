@@ -469,15 +469,7 @@ func _build_nature() -> void:
     var trees := Node3D.new()
     trees.name = "TreeStands"
     $LocalNature.add_child(trees)
-    var pine_crown := LIVING_TREES.crown("pine")
-    var broadleaf_crown := LIVING_TREES.crown("broadleaf")
-    var pine_distance := LIVING_TREES.crown("pine",true)
-    var broadleaf_distance := LIVING_TREES.crown("broadleaf",true)
-    var pine_variant := LIVING_TREES.crown("pine",false,false,1)
-    var broadleaf_variant := LIVING_TREES.crown("broadleaf",false,false,1)
-    var pine_variant_far := LIVING_TREES.crown("pine",true,false,1)
-    var broadleaf_variant_far := LIVING_TREES.crown("broadleaf",true,false,1)
-    crown_variants_used = 4
+    crown_variants_used = 8 # two species, four cached age/silhouette variants
     for i in range(232):
         var side := -1.0 if i % 2 == 0 else 1.0
         var x := side * rng.randf_range(52.0, 153.0)
@@ -493,22 +485,20 @@ func _build_nature() -> void:
         tree.rotation.y = rng.randf_range(-PI, PI)
         tree.scale = Vector3.ONE * rng.randf_range(0.85, 1.35)
         if not dead:
-            var alternate := i%5<2
-            var near_mesh := (broadleaf_variant if deciduous else pine_variant) if alternate else (broadleaf_crown if deciduous else pine_crown)
-            var far_mesh := (broadleaf_variant_far if deciduous else pine_variant_far) if alternate else (broadleaf_distance if deciduous else pine_distance)
-            LIVING_TREES.dress_tree(tree,near_mesh,far_mesh)
+            LIVING_TREES.dress_mature_tree(tree,"broadleaf" if deciduous else "pine",LIVING_TREES.stand_variant(Vector2(x,z),i))
             if deciduous:
                 living_broadleaf += 1
             else:
                 living_pines += 1
         else:
+            LIVING_TREES.dress_mature_tree(tree,"dead",i%4)
             bare_trees += 1
         VEGETATION_STYLE.apply(tree)
         trees.add_child(tree)
         LIVING_TREES.ground_roots(tree,land)
         trees_placed += 1
-    _fill_village_woodland(trees,pine_crown,broadleaf_crown,pine_distance,broadleaf_distance)
-    _fill_ridge_woodland(trees,pine_variant,broadleaf_variant,pine_variant_far,broadleaf_variant_far)
+    _fill_village_woodland(trees)
+    _fill_ridge_woodland(trees)
     _woodland_floor(trees)
     for i in range(2100):
         var x := rng.randf_range(-132.0, 132.0)
@@ -545,7 +535,7 @@ func _build_nature() -> void:
 
 # Additional physical trees in the existing woodland belt, outside home
 # yards and back tracks. Separate seed preserves all previous placements.
-func _fill_village_woodland(trees: Node3D,pine: Mesh,broadleaf: Mesh,pine_far: Mesh,broadleaf_far: Mesh) -> void:
+func _fill_village_woodland(trees: Node3D) -> void:
     var random := RandomNumberGenerator.new()
     random.seed = 867149
     var occupied: Array[Vector2] = []
@@ -579,7 +569,7 @@ func _fill_village_woodland(trees: Node3D,pine: Mesh,broadleaf: Mesh,pine_far: M
         tree.position = Vector3(x,center,z)
         tree.rotation.y = random.randf_range(-PI,PI)
         tree.scale = Vector3.ONE*random.randf_range(0.82,1.15)
-        LIVING_TREES.dress_tree(tree,broadleaf if deciduous else pine,broadleaf_far if deciduous else pine_far)
+        LIVING_TREES.dress_mature_tree(tree,"broadleaf" if deciduous else "pine",LIVING_TREES.stand_variant(at,i))
         VEGETATION_STYLE.apply(tree)
         trees.add_child(tree)
         LIVING_TREES.ground_roots(tree,land)
@@ -595,7 +585,7 @@ func _fill_village_woodland(trees: Node3D,pine: Mesh,broadleaf: Mesh,pine_far: M
     print("CROSSROADS_VILLAGE_WOODLAND: extra_trees=",village_edge_trees)
 
 # Distinct irregular groves on the outer slopes; never blanket the village.
-func _fill_ridge_woodland(trees: Node3D,pine: Mesh,broadleaf: Mesh,pine_far: Mesh,broadleaf_far: Mesh) -> void:
+func _fill_ridge_woodland(trees: Node3D) -> void:
     var random := RandomNumberGenerator.new()
     random.seed = 918263
     var occupied: Array[Vector2] = []
@@ -626,7 +616,7 @@ func _fill_ridge_woodland(trees: Node3D,pine: Mesh,broadleaf: Mesh,pine_far: Mes
         tree.position = Vector3(at.x,h,at.y)
         tree.rotation.y = random.randf_range(-PI,PI)
         tree.scale = Vector3.ONE*random.randf_range(0.77,1.17)
-        LIVING_TREES.dress_tree(tree,broadleaf if deciduous else pine,broadleaf_far if deciduous else pine_far)
+        LIVING_TREES.dress_mature_tree(tree,"broadleaf" if deciduous else "pine",LIVING_TREES.stand_variant(at,i))
         VEGETATION_STYLE.apply(tree)
         trees.add_child(tree)
         LIVING_TREES.ground_roots(tree,land)

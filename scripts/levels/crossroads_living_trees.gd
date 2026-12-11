@@ -4,6 +4,7 @@ extends RefCounted
 const LEAVES = preload("res://assets/materials/production/foliage.tres")
 const BARK = preload("res://assets/materials/crossroads_bark.tres")
 static var crown_cache: Dictionary = {}
+const TRUNK = preload("res://scripts/environment/woodland/mature_tree_geometry.gd")
 
 static func _tri(st: SurfaceTool,a: Vector3,b: Vector3,c: Vector3,color: Color,normal: Vector3) -> void:
     for p in [a,b,c]:
@@ -100,7 +101,7 @@ static func crown(kind: String,distant: bool=false,with_trunk: bool=false,varian
     random.seed = 5718+kind.hash()+variant*197
     if kind=="pine":
         if with_trunk:
-            _branch(wood,Vector3.ZERO,Vector3(0.07,8.1,-0.06),0.19,0.026,distant)
+            TRUNK.append_trunk(wood,"pine",variant,distant)
         var tiers := 9
         var count := 7
         for layer in range(tiers):
@@ -117,9 +118,14 @@ static func crown(kind: String,distant: bool=false,with_trunk: bool=false,varian
                 var angle := float(i)*TAU/float(count)+float(layer)*1.07+random.randf_range(-0.44,0.44)
                 var radial := Vector3(cos(angle),0,sin(angle))
                 var across := Vector3(-radial.z,0,radial.x)
-                var start := Vector3.UP*h
+                var start := TRUNK.center_at("pine",variant,h) if with_trunk else Vector3.UP*h
                 var end := start+radial*extent*random.randf_range(0.83,1.18)+Vector3.UP*random.randf_range(-0.18,0.42)
-                _branch(wood,start,end,0.054*(1.0-t*0.65),0.009,distant)
+                if TRUNK.damaged_limb(variant,layer*count+i):
+                    TRUNK.append_broken_limb(wood,start,end,0.065*(1.0-t*0.65),distant)
+                    continue
+                var elbow := start.lerp(end,0.48)-Vector3.UP*extent*0.065
+                _branch(wood,start,elbow,0.061*(1.0-t*0.65),0.028*(1.0-t*0.55),distant)
+                _branch(wood,elbow,end,0.028*(1.0-t*0.55),0.009,distant)
                 for j in range(5):
                     var a := start.lerp(end,0.27+float(j)*0.68/4.0)
                     var sign_side := -1.0 if j%2==0 else 1.0
@@ -128,14 +134,15 @@ static func crown(kind: String,distant: bool=false,with_trunk: bool=false,varian
                 _spray(st,wood,random,end-radial*0.23,end+Vector3.UP*0.24,14,0.16,true,distant)
     elif kind=="broadleaf":
         if with_trunk:
-            _branch(wood,Vector3.ZERO,Vector3(0.12,5.9,0.04),0.20,0.04,distant)
+            TRUNK.append_trunk(wood,"broadleaf",variant,distant)
         var limbs := 24
         for i in range(limbs):
             var tier := float(i%5)/4.0
             var angle := float(i)*2.399963+random.randf_range(-0.22,0.22)
             var radial := Vector3(cos(angle),0,sin(angle))
             var tangent := Vector3(-radial.z,0,radial.x)
-            var start := Vector3.UP*(2.45+tier*2.13)
+            var h := 2.45+tier*2.13
+            var start := TRUNK.center_at("broadleaf",variant,h) if with_trunk else Vector3.UP*h
             var uneven := 0.83+0.24*sin(angle+float(variant)*1.8)
             var reach := 1.0
             if variant==2:
@@ -143,7 +150,12 @@ static func crown(kind: String,distant: bool=false,with_trunk: bool=false,varian
             elif variant==3:
                 reach = lerpf(1.22,0.88,tier)*(0.89+0.11*cos(angle*2.0))
             var end := radial*lerpf(2.15,0.75,tier)*random.randf_range(0.82,1.15)*uneven*reach+Vector3.UP*(3.7+tier*2.6+random.randf_range(-0.23,0.28))
-            _branch(wood,start,end,0.060,0.014,distant)
+            if TRUNK.damaged_limb(variant,i):
+                TRUNK.append_broken_limb(wood,start,end,0.082,distant)
+                continue
+            var elbow := start.lerp(end,0.42)+Vector3.UP*0.12
+            _branch(wood,start,elbow,0.085,0.045,distant)
+            _branch(wood,elbow,end,0.045,0.014,distant)
             for j in range(6):
                 var a := start.lerp(end,0.30+float(j)*0.70/5.0)
                 var sign_side := -1.0 if j%2==0 else 1.0
@@ -188,18 +200,22 @@ static func woodland_crown(kind: String,variant: int=0) -> ArrayMesh:
     var rng := RandomNumberGenerator.new()
     rng.seed = 112719+variant*137+kind.hash()
     var pine := kind=="pine"
-    var height := 8.1 if pine else 6.3
-    _branch(wood,Vector3.ZERO,Vector3(0.06,height,-0.03),0.19,0.026,true)
+    var height := TRUNK.height_for(kind)
+    TRUNK.append_trunk(wood,kind,variant,true)
     for layer in range(7):
         var t := float(layer)/6.0
         var y := lerpf(2.1,height-0.2,t)
         var spread := lerpf(2.45,0.28,t) if pine else (0.8+1.42*sin(t*PI))
+        spread *= 0.78 if variant==2 else (1.12 if variant==3 else 1.0)
         for limb in range(5):
             var angle := float(limb)*TAU/5.0+float(layer)*1.07+rng.randf_range(-0.38,0.38)
             var radial := Vector3(cos(angle),0,sin(angle))
             var across := Vector3(-radial.z,0,radial.x)
-            var start := Vector3.UP*y
+            var start := TRUNK.center_at(kind,variant,y)
             var end := start+radial*spread*rng.randf_range(0.75,1.15)+Vector3.UP*rng.randf_range(-0.15,0.35)
+            if TRUNK.damaged_limb(variant,layer*5+limb):
+                TRUNK.append_broken_limb(wood,start,end,0.045,true)
+                continue
             _branch(wood,start,end,0.042*(1.0-t*0.55),0.008,true)
             for j in range(4):
                 var at := start.lerp(end,0.24+float(j)*0.23)
@@ -290,3 +306,35 @@ static func ground_roots(tree: Node3D,profile) -> void:
     visual.visibility_range_end = 42.0
     visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     tree.add_child(visual)
+
+## Replace the visual tree only; the existing StaticBody and collision
+## shape remain exactly as authored. Dead snags do not enter the canopy mask.
+static func dress_mature_tree(root: Node3D,kind: String,variant: int,distant_only: bool=false) -> void:
+    for child in root.find_children("*","MeshInstance3D",true,false):
+        var visual := child as MeshInstance3D
+        visual.hide()
+    if kind=="dead":
+        var snag := MeshInstance3D.new()
+        snag.name = "StandingDeadwood"
+        snag.mesh = TRUNK.snag(variant,distant_only)
+        root.add_child(snag)
+        if not distant_only:
+            add_distance_tier(root,snag,TRUNK.snag(variant,true),68.0)
+        return
+    var foliage := MeshInstance3D.new()
+    foliage.name = "LivingCrown"
+    foliage.mesh = crown(kind,distant_only,true,variant)
+    root.add_child(foliage)
+    if not distant_only:
+        add_distance_tier(root,foliage,crown(kind,true,true,variant),68.0)
+
+# A continuous coarse field makes neighboring trees share age tendencies;
+# local identity introduces mixed-age stands rather than stripes or rows.
+static func stand_variant(at: Vector2,identity: int) -> int:
+    var field := sin(at.x*0.037+sin(at.y*0.021)*1.7)*cos(at.y*0.029-at.x*0.014)
+    var roll := posmod(identity*37+floori(at.x*3.0)*19+floori(at.y*3.0)*11,100)
+    if roll<12 or (field>0.43 and roll<45):
+        return 2
+    if roll>86 or (field< -0.35 and roll>60):
+        return 3
+    return posmod(roll,2)

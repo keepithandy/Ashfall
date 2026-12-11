@@ -37,7 +37,7 @@ func seat(at: Vector2,yaw: float,scale: float,kind: int) -> Variant:
         var sample: Vector4 = _surface.sample_frame(at+offset)
         if not is_finite(sample.x) or _surface.blocked(at+offset,0.20):
             return null
-        var predicted := frame.x-(normal.x*offset.x+normal.z*offset.y)/normal.y
+        var predicted: float = frame.x-(normal.x*float(offset.x)+normal.z*float(offset.y))/normal.y
         if absf(predicted-sample.x)>MAX_GRADE_ERROR:
             return null
     var tilt := Basis(Quaternion(Vector3.UP,normal))

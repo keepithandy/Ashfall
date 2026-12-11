@@ -146,8 +146,6 @@ func _tree_belt(parent: Node3D) -> void:
     var rng := RandomNumberGenerator.new()
     rng.seed = 23877
     distant_trees = 0
-    var pine_crown := LIVING_TREES.crown("pine",true)
-    var broadleaf_crown := LIVING_TREES.crown("broadleaf",true)
     var ridge_trees := 0
     var ridge_positions: Array[Vector2] = []
     for i in range(185):
@@ -201,8 +199,7 @@ func _tree_belt(parent: Node3D) -> void:
         tree.rotation.y = rng.randf_range(-PI, PI)
         var s := rng.randf_range(0.85, 1.42)
         tree.scale = Vector3.ONE * s
-        if not dead:
-            LIVING_TREES.dress_tree(tree,broadleaf_crown if deciduous else pine_crown)
+        LIVING_TREES.dress_mature_tree(tree,"dead" if dead else ("broadleaf" if deciduous else "pine"),LIVING_TREES.stand_variant(Vector2(at_x,at_z),i),true)
         VEGETATION_STYLE.apply(tree)
         forest.add_child(tree)
         if tree is CollisionObject3D:
@@ -442,7 +439,9 @@ func _woodland_infill(parent: Node3D) -> void:
             var height := rng.randf_range(0.85,1.55)
             var width := rng.randf_range(0.74,1.38)
             var kind := "pine" if habitat.get_noise_2d(at.x+211.0,at.y-102.0)>-0.18 else "broadleaf"
-            var variant := rng.randi_range(0,1)
+            # Consume the old RNG draw to keep all accepted root poses.
+            var legacy_variant := rng.randi_range(0,1)
+            var variant := LIVING_TREES.stand_variant(at,legacy_variant+floori(at.x+at.y))
             var key := "%s|%d|%d|%d" % [kind,variant,floori(at.x/64.0),floori(at.y/64.0)]
             if not cells.has(key):
                 var poses: Array[Transform3D] = []

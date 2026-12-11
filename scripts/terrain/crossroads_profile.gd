@@ -151,6 +151,9 @@ const POLICE_SIGN_Z := 172.0
 const CREEK_REACH_FULL := 320.0
 const CREEK_REACH_END := 350.0
 const CREEK_BANK_TRAIL_END := 300.0
+# Small irregular dry bank pockets, not new destinations or loot zones.
+# Z station, east/west offset from creek center, transverse/along radii.
+const CREEK_CLEARINGS := [Vector4(-258.0,17.0,3.5,6.5),Vector4(-112.0,17.0,4.0,7.0),Vector4(151.0,17.0,4.5,6.0)]
 const CREEK_BRIDGE_Z := -20.0
 const CREEK_BRIDGE_HALF_SPAN := 8.0
 # MP-02.2 farm crossing near the existing depot/shed service reach.
@@ -505,11 +508,19 @@ func creek_bank_trail() -> Array[Vector2]:
                     _bank_trail_cache.append(Vector2(-117.0,-23.0))
                 continue
             var station := float(z)
-            _bank_trail_cache.append(Vector2(creek_x(station)+12.0+0.7*sin(station*0.047),station))
+            # Divert the trail onto the dry east approach rather than
+            # intersecting the elevated farm ramp at ground level.
+            var at := Vector2(creek_x(station)+12.0+0.7*sin(station*0.047),station)
+            var junction := Vector2(creek_x(FARM_CROSSING_Z)+15.5,FARM_CROSSING_Z)
+            var influence := 1.0-_smooth(5.0,18.0,absf(station-FARM_CROSSING_Z))
+            at.x = lerpf(at.x,junction.x,influence)
+            if z==80:
+                at = junction
+            _bank_trail_cache.append(at)
     return _bank_trail_cache
 
 func creek_bank_trail_reserved(at: Vector2,margin: float=0.0) -> bool:
-    if absf(at.y)>CREEK_BANK_TRAIL_END+margin+1.0 or at.x<-145.0-margin or at.x>-105.0+margin:
+    if absf(at.y)>CREEK_BANK_TRAIL_END+margin+1.0 or at.x<-145.0-margin or at.x>-100.0+margin:
         return false
     # Stations are ordered, so only nearby segments need distance checks.
     var path := creek_bank_trail()
@@ -522,6 +533,19 @@ func creek_bank_trail_reserved(at: Vector2,margin: float=0.0) -> bool:
         if at.distance_to(a+segment*along)<0.85+margin:
             return true
     return false
+
+func creek_clearing_weight(at: Vector2,margin: float=0.0) -> float:
+    if at.x<-135.0-margin or at.x>-90.0+margin:
+        return 0.0
+    var result := 0.0
+    for spec in CREEK_CLEARINGS:
+        if absf(at.y-spec.x)>spec.w+margin:
+            continue
+        var center := Vector2(creek_x(spec.x)+spec.y,spec.x)
+        var radii := Vector2(spec.z+margin,spec.w+margin)
+        var radius := ((at-center)/radii).length()
+        result = maxf(result,1.0-_smooth(0.65,1.0,radius))
+    return result
 
 func creek_walk(at: Vector2,margin: float=0.0) -> bool:
     if farm_crossing_reserved(at,margin):

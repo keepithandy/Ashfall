@@ -5,6 +5,7 @@ const THREAT_BRAIN = preload("res://scripts/levels/crossroads_threat_brain.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const PREFIX := "res://assets/audio/recordings/"
 const NIGHT_AUDIO = preload("res://scripts/levels/crossroads_night_audio.gd")
+const CREEK_AUDIO = preload("res://scripts/levels/crossroads_creek_audio.gd")
 var land = PROFILE.new()
 var player: CharacterBody3D
 var houses: Node
@@ -27,6 +28,7 @@ var played_steps := 0
 var indoor_transitions := 0
 var woodland_emitters: Array[AudioStreamPlayer3D] = []
 var night_audio: NIGHT_AUDIO
+var creek_audio: CREEK_AUDIO
 
 func _ready() -> void:
     player = get_node("../Player") as CharacterBody3D
@@ -40,6 +42,10 @@ func _ready() -> void:
     night_audio.name = "NightWorldSounds"
     add_child(night_audio)
     night_audio.install(houses)
+    creek_audio = CREEK_AUDIO.new()
+    creek_audio.name = "WesternCreekAmbience"
+    add_child(creek_audio)
+    creek_audio.install()
     foot = AudioStreamPlayer3D.new()
     foot.name = "PlayerFootsteps"
     foot.unit_size = 1.5
@@ -191,6 +197,7 @@ func _physics_process(delta: float) -> void:
     var p := player.global_position
     _location(p)
     night_audio.advance(delta,p,inside)
+    creek_audio.advance(delta,p,inside)
     var woodland := smoothstep(15.0,95.0,absf(p.x))
     forest.volume_db = move_toward(forest.volume_db,-47.0 if inside else lerpf(-30.0,-19.0,woodland),delta*18.0)
     wind.volume_db = move_toward(wind.volume_db,-43.0 if inside else lerpf(-21.0,-28.0,woodland),delta*18.0)
@@ -273,5 +280,7 @@ func shutdown_audio() -> void:
             voice.stream = null
     if is_instance_valid(night_audio):
         night_audio.shutdown()
+    if is_instance_valid(creek_audio):
+        creek_audio.shutdown()
     step_sets.clear()
     last_step_by_group.clear()

@@ -4,6 +4,7 @@ const TERRAIN = preload("res://scripts/terrain/crossroads_terrain.gd")
 const COUNTRY = preload("res://scripts/terrain/crossroads_countryside.gd")
 const CREEK = preload("res://scripts/levels/crossroads_creek.gd")
 const AUDIO = preload("res://scripts/levels/crossroads_audio.gd")
+const CREEK_AUDIO = preload("res://scripts/levels/crossroads_creek_audio.gd")
 
 func _initialize() -> void:
     call_deferred("_run")
@@ -132,7 +133,27 @@ func _run() -> void:
     # Report the provisional 12% agricultural grade design aim. A steeper
     # ramp needs refinement before physical acceptance, not a hidden pass.
     ok = ok and creek.farm_bridge_max_grade<=0.12
+    var junction := Vector2(land.creek_x(PROFILE.FARM_CROSSING_Z)+15.5,PROFILE.FARM_CROSSING_Z)
+    ok = ok and land.creek_bank_trail_reserved(junction) and land.farm_crossing_reserved(junction)
+    ok = ok and not land.farm_crossing_deck(junction)
+    for spec in PROFILE.CREEK_CLEARINGS:
+        var at := Vector2(land.creek_x(spec.x)+spec.y,spec.x)
+        ok = ok and land.creek_clearing_weight(at)>0.99
+        ok = ok and land.creek_clearing_weight(at+Vector2(0.0,spec.w+2.0))==0.0
+    ok = ok and creek.rooted_sedges>0 and creek.stabilization_stones>0
+    var ambient := CREEK_AUDIO.new()
+    root.add_child(ambient)
+    ambient.install()
+    ok = ok and ambient.voices.size()==13
+    ok = ok and ambient.stream.data.size()==CREEK_AUDIO.RATE*CREEK_AUDIO.SECONDS*2
+    ok = ok and ambient.stream.loop_mode==AudioStreamWAV.LOOP_FORWARD
+    ok = ok and ambient.stream.loop_end==CREEK_AUDIO.RATE*CREEK_AUDIO.SECONDS
+    ok = ok and CREEK_AUDIO.target_db(5.0,true)<CREEK_AUDIO.target_db(5.0,false)-20.0
+    ok = ok and CREEK_AUDIO.target_db(50.0,false)<CREEK_AUDIO.target_db(5.0,false)
+    ambient.shutdown()
+    ambient.free()
     var audio := AUDIO.new()
+    ok = ok and audio.outdoor_surface(junction)=="gravel"
     ok = ok and audio.outdoor_surface(Vector2(farm_center.x,farm_center.z))=="concrete"
     ok = ok and audio.outdoor_surface(farm_route[-1])=="gravel"
     ok = ok and audio.outdoor_surface(Vector2(center.x,center.z))=="wood"

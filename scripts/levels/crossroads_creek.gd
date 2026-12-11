@@ -8,6 +8,7 @@ const GRAVEL = preload("res://scripts/terrain/crossroads_gravel.gd")
 const WOOD = preload("res://assets/materials/shared/wood.tres")
 const CONCRETE = preload("res://assets/materials/shared/concrete.tres")
 const GRASS = preload("res://scripts/environment/ashfall_grass_library.gd")
+const UNDERSTORY = preload("res://scripts/environment/crossroads_understory_geometry.gd")
 const WATER = preload("res://assets/shaders/crossroads_creek_water.gdshader")
 const BOULDER = preload("res://scenes/nature/mossy_boulder.tscn")
 const GRAVEL_CLUSTER = preload("res://scenes/nature/extra/stone_scatter.tscn")
@@ -23,6 +24,8 @@ var bridge_center := Vector3.ZERO
 var bridge_surface_y := 0.0
 var farm_bridge_center := Vector3.ZERO
 var farm_bridge_max_grade := 0.0
+var stabilization_stones := 0
+var rooted_sedges := 0
 
 func _ready() -> void:
     if has_node("Water"):
@@ -35,7 +38,8 @@ func _ready() -> void:
     _farm_bridge()
     _banks()
     _stone_bars()
-    print("CROSSROADS_CREEK: segments=",water_segments," bank_clumps=",bank_clumps," stones=",creek_stones," rejected_shore_rows=",shoreline_rejected_rows," core_missing_rows=",core_water_missing_rows," extended_missing_rows=",extended_water_missing_rows)
+    _bank_finishing()
+    print("CROSSROADS_CREEK: segments=",water_segments," bank_clumps=",bank_clumps," stones=",creek_stones," rejected_shore_rows=",shoreline_rejected_rows," core_missing_rows=",core_water_missing_rows," extended_missing_rows=",extended_water_missing_rows," stabilization_stones=",stabilization_stones," rooted_sedges=",rooted_sedges)
 
 func _ground(x: float,z: float) -> float:
     return land.surface_height_at(x,z)
@@ -336,6 +340,8 @@ func _banks() -> void:
         if x>=-111.0 or x<=-163.0 or land.creek_walk(at,0.55) or land.is_thoroughfare(x,z,0.45) or _ground(x,z)<land.creek_water_y(z)+0.12:
             continue
         var key := floori(z/24.0)
+        if land.creek_clearing_weight(at)>0.25:
+            continue
         if not cells.has(key):
             cells[key] = []
         var size := random.randf_range(0.70,1.28)
@@ -415,4 +421,72 @@ func _stone_bars() -> void:
         node.material_override = materials[kind]
         node.visibility_range_end = 110.0
         node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        add_child(node)
+
+# Patchy erosion protection around the farm abutments and along the
+# outer banks. Reuse authored stone/sedge meshes; decorative only.
+func _bank_finishing() -> void:
+    var source := BOULDER.instantiate()
+    var visual := source.get_node("NaturalSurface") as MeshInstance3D
+    var stone_mesh: Mesh = visual.mesh
+    var stone_material: Material = visual.material_override
+    source.free()
+    var random := RandomNumberGenerator.new()
+    random.seed = 43023
+    var stones: Dictionary = {}
+    var sedges: Dictionary = {}
+    var center: float = land.creek_x(PROFILE.FARM_CROSSING_Z)
+    var z0 := PROFILE.FARM_CROSSING_Z
+    for i in range(144):
+        var side := -1.0 if i%2==0 else 1.0
+        var bank_side := -1.0 if (i%4)<2 else 1.0
+        var at := Vector2(center+side*random.randf_range(6.4,9.3),z0+bank_side*random.randf_range(2.9,6.5))
+        if land.creek_walk(at,0.8) or land.is_thoroughfare(at.x,at.y,0.8):
+            continue
+        var h := _ground(at.x,at.y)
+        var water: float = land.creek_water_y(at.y)
+        if h<water+0.04 or h>water+1.5:
+            continue
+        var scale_factor := random.randf_range(0.32,0.58)
+        var basis := Basis(Vector3.UP,random.randf_range(0.0,TAU)).scaled(Vector3(scale_factor,scale_factor*0.60,scale_factor*1.15))
+        _finish_batch_add(stones,at,Transform3D(basis,Vector3(at.x,h-0.06,at.y)))
+        stabilization_stones += 1
+    for i in range(620):
+        var z := random.randf_range(-308.0,308.0)
+        var side := -1.0 if i%2==0 else 1.0
+        var bank: float = land.creek_bank_width(z,side)
+        var at := Vector2(land.creek_x(z)+side*(bank+random.randf_range(0.45,2.5)),z)
+        if land.creek_walk(at,0.60) or land.is_thoroughfare(at.x,at.y,0.60) or land.creek_clearing_weight(at)>0.2:
+            continue
+        var h := _ground(at.x,z)
+        if h<land.creek_water_y(z)+0.18:
+            continue
+        var scale_factor := random.randf_range(0.70,1.12)
+        var basis := Basis(Vector3.UP,random.randf_range(0.0,TAU)).scaled(Vector3(scale_factor,scale_factor,scale_factor))
+        _finish_batch_add(sedges,at,Transform3D(basis,Vector3(at.x,h-0.015,z)))
+        rooted_sedges += 1
+    _finish_batches(stones,stone_mesh,stone_material,"BankProtectionStone")
+    _finish_batches(sedges,UNDERSTORY.sedge(1),null,"RootedBankSedge")
+
+func _finish_batch_add(cells: Dictionary,at: Vector2,pose: Transform3D) -> void:
+    var key := floori(at.y/24.0)
+    if not cells.has(key):
+        cells[key] = []
+    cells[key].append(pose)
+
+func _finish_batches(cells: Dictionary,mesh: Mesh,material: Material,label: String) -> void:
+    for key in cells:
+        var poses: Array = cells[key]
+        var multi := MultiMesh.new()
+        multi.transform_format = MultiMesh.TRANSFORM_3D
+        multi.mesh = mesh
+        multi.instance_count = poses.size()
+        for i in range(poses.size()):
+            multi.set_instance_transform(i,poses[i])
+        var node := MultiMeshInstance3D.new()
+        node.name = "%s_%d" % [label,key]
+        node.multimesh = multi
+        node.material_override = material
+        node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        node.visibility_range_end = 90.0
         add_child(node)

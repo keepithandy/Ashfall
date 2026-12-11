@@ -323,6 +323,10 @@ func _clear(x: float, z: float, margin: float) -> bool:
         return false
     if land.creek_excludes_planting(Vector2(x,z),margin):
         return false
+    # Large vegetation stays out of the small bank openings; ground
+    # cover and ordinary low grass can still grow there.
+    if margin>=2.0 and land.creek_clearing_weight(Vector2(x,z),margin)>0.0:
+        return false
     if land.distance_to_line(Vector2(x,z),PROFILE.MAIN_ROAD)<5.65+margin:
         return false
     if EVERYDAY.blocks_planting(Vector2(x,z),margin):

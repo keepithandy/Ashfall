@@ -46,6 +46,33 @@ func _run() -> void:
     await physics_frame
     await physics_frame
     ok = ok and creek.water_segments>600 and creek.bank_clumps>200
+    ok = ok and creek.creek_stones>40
+    var water_mesh := creek.get_node_or_null("Water") as MeshInstance3D
+    if water_mesh==null or water_mesh.mesh==null:
+        ok = false
+    else:
+        var arrays := water_mesh.mesh.surface_get_arrays(0)
+        var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+        var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+        ok = ok and vertices.size()==creek.water_segments*CREEK.WATER_COLUMNS*6
+        ok = ok and colors.size()==vertices.size()
+        var depth_span := 0.0
+        var riffle_span := 0.0
+        for info in colors:
+            depth_span = maxf(depth_span,info.r)
+            riffle_span = maxf(riffle_span,info.g)
+        ok = ok and depth_span>0.35 and riffle_span>0.5
+    for z in range(-180,181,10):
+        var center_x := land.creek_x(z)
+        var water_y := land.creek_water_y(z)
+        for side in [-1.0,1.0]:
+            var edge: float = creek._water_edge(center_x,z,side,water_y)
+            if not is_finite(edge):
+                ok = false
+            else:
+                ok = ok and absf(land.surface_height_at(edge,z)-water_y)<0.025
+    for z in range(-28,-11):
+        ok = ok and is_zero_approx(land.creek_riffle_weight(z))
     var center: Vector3 = creek.bridge_center
     var hit := terrain.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(center+Vector3.UP*3.0,center-Vector3.UP*3.0,1))
     if hit.is_empty():

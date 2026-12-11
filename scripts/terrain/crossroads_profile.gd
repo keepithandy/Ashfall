@@ -344,6 +344,12 @@ func creek_strength(z: float) -> float:
 func creek_basin_weight(z: float) -> float:
     return _smooth(8.0,28.0,absf(z-CREEK_BRIDGE_Z))
 
+# Short shallows separated by deeper runs. Preserve bridge reach and
+# maintain a submerged center even on the coarse physical triangle grid.
+func creek_riffle_weight(z: float) -> float:
+    var pulse := pow(0.5+0.5*cos(z*0.105+0.75*sin(z*0.031)),4.0)
+    return pulse*creek_basin_weight(z)*creek_strength(z)
+
 func creek_bank_width(z: float,side: float) -> float:
     var natural := 6.0+0.85*sin(z*0.041+0.7)+0.65*side*cos(z*0.032)
     return lerpf(6.0,natural,creek_basin_weight(z))
@@ -397,7 +403,7 @@ func _creek_grade(x: float,z: float,ground: float) -> float:
     var bed_width := 2.85+0.15*cos(z*0.047)
     var pool := 0.18*(0.5+0.5*sin(z*0.067-0.9))
     var bar := 0.16*_smooth(0.0,0.75,bend)*_smooth(0.8,2.5,d)
-    var bed := water-0.76-pool+bar
+    var bed := water-0.76-pool+bar+0.12*creek_riffle_weight(z)
     var bank_top := water+0.64+0.16*(0.5+0.5*cos(z*0.052+side))
     var natural := lerpf(bed,bank_top,_smooth(bed_width,bank_width,d))
     if d>bank_width:
@@ -405,7 +411,9 @@ func _creek_grade(x: float,z: float,ground: float) -> float:
         # fill outside the immediate stream bank, and preserve old grades
         # beyond the reach. A soft inner lip holds the ordinary channel.
         var terrace := water+0.84+0.28*sin(z*0.029+side*1.4)
-        var flood := minf(ground,terrace)
+        # A connected dry bank lip prevents isolated shallow depressions
+        # from reading as a second channel. Limit fill to the terrace.
+        var flood := clampf(ground,water+0.22,terrace)
         var lip := lerpf(bank_top,flood,_smooth(bank_width,bank_width+2.4,d))
         natural = lerpf(lip,ground,_smooth(bank_width+2.4,flood_width,d))
     var edge := (1.0-_smooth(-114.0,-110.0,x))*_smooth(-164.0,-160.0,x)

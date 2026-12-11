@@ -8,9 +8,14 @@ const GRAVEL = preload("res://scripts/terrain/crossroads_gravel.gd")
 const WOOD = preload("res://assets/materials/shared/wood.tres")
 const GRASS = preload("res://scripts/environment/ashfall_grass_library.gd")
 const WATER = preload("res://assets/shaders/crossroads_creek_water.gdshader")
+const BOULDER = preload("res://scenes/nature/mossy_boulder.tscn")
+const GRAVEL_CLUSTER = preload("res://scenes/nature/extra/stone_scatter.tscn")
+const WATER_COLUMNS := 8
 var land = PROFILE.new()
 var water_segments := 0
 var bank_clumps := 0
+var creek_stones := 0
+var shoreline_rejected_rows := 0
 var bridge_center := Vector3.ZERO
 var bridge_surface_y := 0.0
 
@@ -22,7 +27,8 @@ func _ready() -> void:
     _trail(PROFILE.CREEK_OVERLOOK,"OverlookTrail")
     _bridge()
     _banks()
-    print("CROSSROADS_CREEK: segments=",water_segments," bank_clumps=",bank_clumps)
+    _stone_bars()
+    print("CROSSROADS_CREEK: segments=",water_segments," bank_clumps=",bank_clumps," stones=",creek_stones," rejected_shore_rows=",shoreline_rejected_rows)
 
 func _ground(x: float,z: float) -> float:
     return land.surface_height_at(x,z)
@@ -37,6 +43,8 @@ func _water_edge(x: float,z: float,direction: float,y: float) -> float:
     while high<10.0 and _ground(x+direction*high,z)<y:
         low = high
         high += 0.5
+    if _ground(x+direction*high,z)<y:
+        return INF
     for i in range(9):
         var mid := (low+high)*0.5
         if _ground(x+direction*mid,z)<y:
@@ -52,30 +60,58 @@ func _water() -> void:
     st.begin(Mesh.PRIMITIVE_TRIANGLES)
     st.set_material(material)
     var previous := PackedVector3Array()
-    # Half-metre longitudinal intervals follow the irregular shoreline.
+    var previous_colors := PackedColorArray()
+    # Sample depth across the full physical cross section, not only at
+    # the two shore edges. Each row is evaluated once and reused.
     for i in range(817):
         var z := -204.0+float(i)*0.5
         var x: float = land.creek_x(z)
         var y: float = land.creek_water_y(z)
         if _ground(x,z)>=y-0.012:
             previous.clear()
+            previous_colors.clear()
             continue
         var left := _water_edge(x,z,-1.0,y)
         var right := _water_edge(x,z,1.0,y)
-        var row := PackedVector3Array([Vector3(left,y,z),Vector3(right,y,z)])
-        if previous.size()==2:
-            for v in [previous[0],previous[1],row[0],previous[1],row[1],row[0]]:
-                st.set_normal(Vector3.UP)
-                st.set_uv(Vector2(v.x,v.z))
-                st.add_vertex(v)
+        if not is_finite(left) or not is_finite(right) or right-left<0.10:
+            shoreline_rejected_rows += 1
+            previous.clear()
+            previous_colors.clear()
+            continue
+        var row := PackedVector3Array()
+        var colors := PackedColorArray()
+        var riffle: float = land.creek_riffle_weight(z)
+        for j in range(WATER_COLUMNS+1):
+            var u := float(j)/float(WATER_COLUMNS)
+            var at_x := lerpf(left,right,u)
+            var depth := clampf((y-_ground(at_x,z))/1.0,0.0,1.0)
+            var shore := 1.0-smoothstep(0.0,0.20,minf(u,1.0-u))
+            row.append(Vector3(at_x,y,z))
+            colors.append(Color(depth,riffle,shore,1.0))
+        if previous.size()==WATER_COLUMNS+1:
+            for j in range(WATER_COLUMNS):
+                _water_vertex(st,previous[j],previous_colors[j])
+                _water_vertex(st,previous[j+1],previous_colors[j+1])
+                _water_vertex(st,row[j],colors[j])
+                _water_vertex(st,previous[j+1],previous_colors[j+1])
+                _water_vertex(st,row[j+1],colors[j+1])
+                _water_vertex(st,row[j],colors[j])
             water_segments += 1
         previous = row
-    st.generate_tangents()
-    var water := MeshInstance3D.new()
-    water.name = "Water"
-    water.mesh = st.commit()
-    water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-    add_child(water)
+        previous_colors = colors
+    if water_segments>0:
+        st.generate_tangents()
+        var water := MeshInstance3D.new()
+        water.name = "Water"
+        water.mesh = st.commit()
+        water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        add_child(water)
+
+func _water_vertex(st: SurfaceTool,point: Vector3,info: Color) -> void:
+    st.set_normal(Vector3(0.0,1.0,-0.0045).normalized())
+    st.set_uv(Vector2(point.x,point.z))
+    st.set_color(info)
+    st.add_vertex(point)
 
 func _trail(path: Array,label: String) -> void:
     var st := SurfaceTool.new()
@@ -231,3 +267,63 @@ func _banks() -> void:
         instance.visibility_range_end = 85.0
         instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
         add_child(instance)
+
+# Small decorative cobbles and gravel patches at sheltered point bars
+# and shallows. Reuse existing authored meshes/materials; no new
+# physics bodies, no obstacles on trails or crossing approaches.
+func _stone_bars() -> void:
+    var stone_source := BOULDER.instantiate()
+    var gravel_source := GRAVEL_CLUSTER.instantiate()
+    var stone_visual := stone_source.get_node("NaturalSurface") as MeshInstance3D
+    var gravel_visual := gravel_source.get_node("Surface_0") as MeshInstance3D
+    var meshes: Array[Mesh] = [stone_visual.mesh,gravel_visual.mesh]
+    var materials: Array[Material] = [stone_visual.material_override,gravel_visual.material_override]
+    stone_source.free()
+    gravel_source.free()
+    var random := RandomNumberGenerator.new()
+    random.seed = 512883
+    var cells: Dictionary = {}
+    # Cluster around a series of irregular depositional bars, rather
+    # than distribute identical rocks at even intervals.
+    for i in range(620):
+        var reach := i%15
+        var z := -171.0+float(reach)*24.0+random.randf_range(-7.5,7.5)
+        if absf(z)>182.0 or absf(z-PROFILE.CREEK_BRIDGE_Z)<30.0:
+            continue
+        var side := 1.0 if sin(z*0.032)>0.0 else -1.0
+        if random.randf()<0.22:
+            side = -side
+        var bank: float = land.creek_bank_width(z,side)
+        var x: float = land.creek_x(z)+side*random.randf_range(3.0,bank+2.0)
+        var at := Vector2(x,z)
+        if x>=-111.0 or land.is_thoroughfare(x,z,1.25) or land.creek_walk(at,1.25):
+            continue
+        var h := _ground(x,z)
+        var water_y: float = land.creek_water_y(z)
+        if h<water_y-0.16 or h>water_y+1.4:
+            continue
+        var kind := 0 if random.randf()<0.28 else 1
+        var scale_factor := random.randf_range(0.24,0.65) if kind==0 else random.randf_range(0.58,1.15)
+        var vertical := scale_factor*random.randf_range(0.45,0.78)
+        var pose := Transform3D(Basis(Vector3.UP,random.randf_range(0.0,TAU)).scaled(Vector3(scale_factor,vertical,scale_factor*random.randf_range(0.78,1.30))),Vector3(x,h-0.025,z))
+        var key := Vector2i(floori(z/24.0),kind)
+        if not cells.has(key):
+            cells[key] = []
+        cells[key].append(pose)
+        creek_stones += 1
+    for key in cells:
+        var poses: Array = cells[key]
+        var kind: int = key.y
+        var multi := MultiMesh.new()
+        multi.transform_format = MultiMesh.TRANSFORM_3D
+        multi.mesh = meshes[kind]
+        multi.instance_count = poses.size()
+        for i in range(poses.size()):
+            multi.set_instance_transform(i,poses[i])
+        var node := MultiMeshInstance3D.new()
+        node.name = "CreekStone_%d_%d" % [key.x,key.y]
+        node.multimesh = multi
+        node.material_override = materials[kind]
+        node.visibility_range_end = 110.0
+        node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        add_child(node)

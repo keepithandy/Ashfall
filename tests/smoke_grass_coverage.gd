@@ -1,0 +1,47 @@
+extends SceneTree
+const COVERAGE = preload("res://scenes/nature/grass/ashfall_grass_coverage.tscn")
+const SURFACE = preload("res://scripts/environment/grass/grass_surface.gd")
+func _initialize() -> void:
+    call_deferred("_check")
+func _check() -> void:
+    var grass = COVERAGE.instantiate()
+    grass.terrain_mode = 0
+    grass.width = 64.0
+    grass.depth = 64.0
+    grass.density = 12
+    root.add_child(grass)
+    grass.set_process(false)
+    grass._reset()
+    var id := Vector2i.ZERO
+    grass._build_chunk(id,0)
+    var near: MultiMesh = grass._chunks[id]["node"].multimesh
+    var ok := near.instance_count==16*16*12
+    var first := near.get_instance_transform(0)
+    grass._build_chunk(id,1)
+    var middle: MultiMesh = grass._chunks[id]["node"].multimesh
+    ok = ok and middle.instance_count==16*16*3 and first.is_equal_approx(middle.get_instance_transform(0))
+    grass._build_chunk(id,2)
+    var far: MultiMesh = grass._chunks[id]["node"].multimesh
+    ok = ok and far.instance_count==16*16 and first.is_equal_approx(far.get_instance_transform(0))
+    grass.exclusion_rects = [Rect2(0,0,16,16)]
+    grass._build_chunk(id,0)
+    ok = ok and int(grass._chunks[id]["count"])==0
+    grass.exclusion_rects = []
+    grass.width = 1500.0
+    grass.depth = 1500.0
+    grass.render_distance = 250.0
+    grass._plan(Vector2.ZERO)
+    ok = ok and grass._wanted.size()<=grass.MAX_RESIDENT and grass._wanted.size()>0
+    grass._plan(Vector2(600,600))
+    ok = ok and not grass._chunks.has(id)
+    var surface = SURFACE.new()
+    for at in [Vector2(30.73,12.18),Vector2(-179.97,209.8),Vector2(180.1,20.42),Vector2(-210.7,-240.8),Vector2(310.2,429.8)]:
+        var value: Vector2 = surface.sample(at)
+        var expected: float = surface.land.surface_height_at(at.x,at.y)
+        ok = ok and value.is_finite() and absf(value.x-expected)<0.001
+    ok = ok and surface.blocked(Vector2(surface.land.main_road_x(0),0),0.9)
+    ok = ok and surface.blocked(Vector2(12,181),0.9)
+    ok = ok and not surface.sample(Vector2(701,0)).is_finite()
+    grass.free()
+    print("ASHFALL_GRASS_COVERAGE: ", "PASS" if ok else "FAIL")
+    quit(0 if ok else 1)

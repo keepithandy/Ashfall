@@ -372,3 +372,11 @@ func forest_floor_anchors() -> Array[Vector2]:
         for pose in placements[key]:
             result.append(Vector2(pose.origin.x,pose.origin.z))
     return result
+
+func woodland_species_anchors(kind: String) -> Array[Vector3]:
+    var result: Array[Vector3] = []
+    for key in placements:
+        if str(key).begins_with(kind+"|"):
+            for pose in placements[key]:
+                result.append(pose.origin)
+    return result

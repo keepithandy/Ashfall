@@ -26,7 +26,10 @@ var next_foot := 0
 var last_step_by_group: Dictionary = {}
 var played_steps := 0
 var indoor_transitions := 0
-var woodland_emitters: Array[AudioStreamPlayer3D] = []
+const WOODLAND = preload("res://scripts/environment/woodland/woodland_audio.gd")
+const FALLING_LEAVES = preload("res://scripts/environment/woodland/falling_leaves.gd")
+var woodland_audio: WOODLAND
+var falling_leaves: FALLING_LEAVES
 var night_audio: NIGHT_AUDIO
 var creek_audio: CREEK_AUDIO
 
@@ -37,7 +40,6 @@ func _ready() -> void:
     forest = _bed("forest.ogg")
     wind = _bed("wind.ogg")
     room = _bed("indoor.ogg")
-    _woodland_audio()
     night_audio = NIGHT_AUDIO.new()
     night_audio.name = "NightWorldSounds"
     add_child(night_audio)
@@ -205,13 +207,10 @@ func _physics_process(delta: float) -> void:
     forest.volume_db = move_toward(forest.volume_db,-47.0 if inside else lerpf(-30.0,-19.0,woodland),delta*18.0)
     wind.volume_db = move_toward(wind.volume_db,-43.0 if inside else lerpf(-21.0,-28.0,woodland),delta*18.0)
     room.volume_db = move_toward(room.volume_db,-31.0 if inside else -55.0,delta*18.0)
-    for voice in woodland_emitters:
-        var near := p.distance_to(voice.global_position)<42.0
-        if near and voice.stream!=null and not voice.playing:
-            voice.play()
-        voice.volume_db = move_toward(voice.volume_db,-35.0 if near and not inside else -60.0,delta*10.0)
-        if not near and voice.volume_db<=-59.0 and voice.playing:
-            voice.stop()
+    if is_instance_valid(woodland_audio):
+        woodland_audio.advance(delta,p,inside)
+    if is_instance_valid(falling_leaves):
+        falling_leaves.advance(delta,p,inside)
     var distance := Vector2(p.x-last_position.x,p.z-last_position.z).length()
     var vertical := absf(p.y-last_position.y)
     last_position = p
@@ -252,19 +251,17 @@ func _physics_process(delta: float) -> void:
     foot.play()
     played_steps += 1
 
-func _woodland_audio() -> void:
-    # Reuse the licensed optional forest ambience, not a new bird recording.
-    # Local low-level emitters give direction to the existing outdoor bed.
-    for at in [Vector2(-46,135),Vector2(45,56),Vector2(-48,-58),Vector2(44,-151)]:
-        var voice := AudioStreamPlayer3D.new()
-        voice.name = "WoodlandAmbience"
-        voice.stream = forest.stream
-        voice.position = Vector3(at.x,land.surface_height_at(at.x,at.y)+2.2,at.y)
-        voice.unit_size = 9.0
-        voice.max_distance = 48.0
-        voice.volume_db = -60.0
-        add_child(voice)
-        woodland_emitters.append(voice)
+func install_woodland(pines: Array[Vector3],broadleaf: Array[Vector3]) -> void:
+    if is_instance_valid(woodland_audio):
+        return
+    woodland_audio = WOODLAND.new()
+    woodland_audio.name = "LivingWoodlandAudio"
+    add_child(woodland_audio)
+    woodland_audio.install(pines,broadleaf)
+    falling_leaves = FALLING_LEAVES.new()
+    falling_leaves.name = "FallingLeaves"
+    add_child(falling_leaves)
+    falling_leaves.install(broadleaf)
 
 func shutdown_audio() -> void:
     # Stop actual Ogg playbacks and drop stream references before tree teardown.
@@ -277,10 +274,8 @@ func shutdown_audio() -> void:
     if is_instance_valid(foot):
         foot.stop()
         foot.stream = null
-    for voice in woodland_emitters:
-        if is_instance_valid(voice):
-            voice.stop()
-            voice.stream = null
+    if is_instance_valid(woodland_audio):
+        woodland_audio.shutdown()
     if is_instance_valid(night_audio):
         night_audio.shutdown()
     if is_instance_valid(creek_audio):

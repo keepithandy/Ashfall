@@ -108,6 +108,8 @@ func _ready() -> void:
                 if child is Node3D and child.has_node("LivingCrown"):
                     anchors.append(Vector2(child.position.x,child.position.z))
         floor_layer.rebuild(anchors,country_image)
+    if not Engine.is_editor_hint():
+        _install_woodland_atmosphere()
     if not has_node("AgriculturalLandscape"):
         var agriculture := AGRICULTURE.new()
         agriculture.name = "AgriculturalLandscape"
@@ -733,3 +735,26 @@ func _create_batches() -> void:
 func _ground(x: float, z: float) -> float:
     return land.surface_height_at(x,z)
 
+
+func _install_woodland_atmosphere() -> void:
+    var audio := get_node_or_null("EnvironmentalAudio")
+    if audio==null or not audio.has_method("install_woodland"):
+        return
+    var pines: Array[Vector3] = []
+    var broadleaf: Array[Vector3] = []
+    var background := get_node_or_null("DistantLandscape")
+    if background!=null and background.has_method("woodland_species_anchors"):
+        pines.append_array(background.call("woodland_species_anchors","Pine"))
+        broadleaf.append_array(background.call("woodland_species_anchors","Broadleaf"))
+    for path in ["LocalNature/TreeStands","Countryside/Landscape/FarTreeLine"]:
+        var stand := get_node_or_null(path)
+        if stand==null:
+            continue
+        for child in stand.get_children():
+            if child is Node3D:
+                var kind := str(child.get_meta("woodland_species",""))
+                if kind=="pine":
+                    pines.append(child.global_position)
+                elif kind=="broadleaf":
+                    broadleaf.append(child.global_position)
+    audio.call("install_woodland",pines,broadleaf)

@@ -137,7 +137,7 @@
       "owner": "World/QA",
       "scope": "A03 actual assembled Crossroads plot meshes, ground collision samples, civic/case bindings, negative case ID control.",
       "followup": "Keep exact-head live registry gate; A04 owns startup/render/route physics, E01 uninterrupted reception extraction.",
-      "reviewed_blob": "3eb30a558ed32fd91c67e060cc21cb5096e8703f",
+      "reviewed_blob": "bef74a085a870d017091d4241e1b413c9b611e9c",
       "findings": []
     },
     "tests/smoke_cardboard_box.gd": {
@@ -617,5 +617,5 @@
       "replace": 11
     }
   },
-  "a03_candidate_inventory_revision": "5e28e232e56fd61b6860bc9934c3a11ff33b7c5e"
+  "a03_candidate_inventory_revision": "bfed85862993cb680c5e37f85cd2e55ca3fd278a"
 }

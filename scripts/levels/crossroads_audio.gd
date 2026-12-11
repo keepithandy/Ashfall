@@ -151,7 +151,7 @@ func _location(p: Vector3) -> void:
 func outdoor_surface(point: Vector2) -> String:
     if land.creek_bridge(point):
         return "wood"
-    if land.creek_walk(point):
+    if land.creek_walk(point) or land.terrace_access_reserved(point):
         return "gravel"
     var road_distance: float = land.distance_to_line(point,PROFILE.MAIN_ROAD)
     if point.x>=2.8 and point.x<=7.15 and absf(point.y-PROFILE.POLICE_STATION_CENTER.y)<1.10:

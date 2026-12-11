@@ -6,6 +6,7 @@ const GEO = preload("res://scripts/architecture/production_geometry.gd")
 const STONE = preload("res://assets/extra_dressing/stone_surface.tres")
 const CONCRETE = preload("res://assets/materials/shared/concrete.tres")
 const GRASS = preload("res://scripts/environment/ashfall_grass_library.gd")
+const GRAVEL = preload("res://scripts/terrain/crossroads_gravel.gd")
 
 static func _pose(at: Vector3,along: Vector3,size: Vector3) -> Transform3D:
     var across := Vector3.UP.cross(along).normalized()
@@ -130,7 +131,7 @@ static func build(plot: Node3D,land,index: int) -> void:
     var rear := 18.0+float(index%4)*0.8
     for j in range(80):
         var at := Vector2(x+side*random.randf_range(16.3,rear+2.0),z+random.randf_range(-10.7,-3.4))
-        if land.terrace_wall_reserved(at,0.38) or land.is_thoroughfare(at.x,at.y,0.65):
+        if land.terrace_wall_reserved(at,0.38) or land.terrace_access_reserved(at,0.45) or land.is_thoroughfare(at.x,at.y,0.65):
             continue
         if sin(at.x*1.38+at.y*0.89)+cos(at.y*0.59)<-0.20:
             continue
@@ -139,9 +140,111 @@ static func build(plot: Node3D,land,index: int) -> void:
         growth.append(Transform3D(Basis(Vector3.UP,random.randf_range(-PI,PI)).scaled(Vector3(factor,random.randf_range(0.48,0.85),factor)),Vector3(at.x,y-0.015,at.y)))
     var grass_mesh: Mesh = GRASS.build(1)
     _batch(root,"MeadowTransition",grass_mesh,null,growth)
+    _garden_access(root,land,index)
     root.set_meta("retaining_sections",retained)
     root.set_meta("edging_sections",edging)
     root.set_meta("skipped_sections",skipped)
     root.set_meta("stone_count",stones.size())
     root.set_meta("meadow_clumps",growth.size())
     print("MP01_3_GARDEN: ",site["name"]," retaining=",retained," edging=",edging," skipped=",skipped," stones=",stones.size()," meadow=",growth.size())
+
+# The original physical terrain remains the walk surface under the grit.
+# Only short, bounded stone treads introduce collision, and only on a
+# measured local grade. Do not put a stair where the garden is flat.
+static func _garden_access(parent: Node3D,land,index: int) -> void:
+    var access := Node3D.new()
+    access.name = "GardenAccess"
+    parent.add_child(access)
+    var path: Array[Vector2] = land.terrace_access_path(index)
+    var points: Array[Vector2] = [path[0]]
+    for i in range(path.size()-1):
+        var count := maxi(1,ceili(path[i].distance_to(path[i+1])/0.24))
+        for j in range(1,count+1):
+            points.append(path[i].lerp(path[i+1],float(j)/float(count)))
+    var cumulative := PackedFloat32Array()
+    cumulative.resize(points.size())
+    for i in range(1,points.size()):
+        cumulative[i] = cumulative[i-1]+points[i].distance_to(points[i-1])
+    var st := SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    st.set_material(GRAVEL.material_for(GRAVEL.Surface.YARD_WALK))
+    const BANDS := 4
+    for i in range(points.size()):
+        var direction := (points[mini(i+1,points.size()-1)]-points[maxi(i-1,0)]).normalized()
+        var across := Vector2(-direction.y,direction.x)
+        var station := minf(cumulative[i],cumulative[-1]-cumulative[i])
+        var half := 0.48+0.055*sin(cumulative[i]*2.3+index)
+        for j in range(BANDS+1):
+            var f := float(j)/float(BANDS)*2.0-1.0
+            var at := points[i]+across*half*f
+            st.set_uv(at/3.0)
+            st.set_uv2(Vector2(f,station))
+            st.add_vertex(Vector3(at.x,land.surface_height_at(at.x,at.y)+0.035,at.y))
+    var stride := BANDS+1
+    for i in range(points.size()-1):
+        for j in range(BANDS):
+            var a := i*stride+j
+            var b := a+stride
+            for v in [a,b,a+1,a+1,b,b+1]:
+                st.add_index(v)
+    st.generate_normals()
+    st.generate_tangents()
+    var mesh := MeshInstance3D.new()
+    mesh.name = "PackedGardenGrit"
+    mesh.mesh = st.commit()
+    mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    access.add_child(mesh)
+    var treads: Array[Transform3D] = []
+    var measured_max_grade := 0.0
+    var last_tread := -INF
+    for i in range(1,points.size()-1):
+        var station := cumulative[i]
+        if station<1.35 or cumulative[-1]-station<0.7:
+            continue
+        var at := points[i]
+        var along2 := (points[i+1]-points[i-1]).normalized()
+        var across2 := Vector2(-along2.y,along2.x)
+        var before := at-along2*0.28
+        var after := at+along2*0.28
+        var rise := absf(land.surface_height_at(after.x,after.y)-land.surface_height_at(before.x,before.y))
+        measured_max_grade = maxf(measured_max_grade,rise/0.56)
+        if rise<0.065 or station-last_tread<0.64 or land.terrace_wall_reserved(at,0.85):
+            continue
+        var low := INF
+        var high := -INF
+        # Sample a 3x3 grid over the tread footprint. Keep all lips below
+        # the controller's 0.29 m step limit, with conservative reserve.
+        for u in [-0.23,0.0,0.23]:
+            for v in [-0.42,0.0,0.42]:
+                var q := at+along2*float(u)+across2*float(v)
+                var ground: float = land.surface_height_at(q.x,q.y)
+                low = minf(low,ground)
+                high = maxf(high,ground)
+        if high-low>0.14:
+            continue
+        var top := high+0.045
+        var bottom := low-0.055
+        var height := top-bottom
+        var position := Vector3(at.x,(top+bottom)*0.5,at.y)
+        var along := Vector3(along2.x,0,along2.y)
+        var size := Vector3(0.84,height,0.46)
+        treads.append(_pose(position,along,size))
+        var body := StaticBody3D.new()
+        body.name = "StoneTread%02d" % treads.size()
+        body.collision_layer = 1
+        body.collision_mask = 0
+        body.transform = Transform3D(Basis(Vector3.UP.cross(along).normalized(),Vector3.UP,along),position)
+        var box := BoxShape3D.new()
+        box.size = size
+        var collision := CollisionShape3D.new()
+        collision.shape = box
+        body.add_child(collision)
+        body.set_meta("tread_top",top)
+        body.set_meta("max_sampled_lip",top-low)
+        access.add_child(body)
+        last_tread = station
+    _batch(access,"WeatheredStoneTreads",GEO.bevelled_box(Vector3.ONE,0.065),STONE,treads,true)
+    access.set_meta("path_length_m",cumulative[-1])
+    access.set_meta("max_sampled_grade",measured_max_grade)
+    access.set_meta("stone_treads",treads.size())
+    print("MP01_3_1_ACCESS: ",PROFILE.HOMES[index]["name"]," length=",cumulative[-1]," grade=",measured_max_grade," treads=",treads.size())

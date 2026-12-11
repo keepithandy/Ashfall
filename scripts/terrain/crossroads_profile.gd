@@ -524,6 +524,28 @@ func terrace_wall_reserved(at: Vector2,margin: float=0.0) -> bool:
                 return true
     return false
 
+# A narrow working-yard walk from the original rear opening to the
+# garden's open end. Keep the gate, trees, wall and building positions.
+func terrace_access_path(index: int) -> Array[Vector2]:
+    var site: Dictionary = HOMES[index]
+    var x := float(site["x"])
+    var z := float(site["z"])
+    var side := float(site["side"])
+    var rear_gate: Vector2 = site.get("rear_gate",Vector2(x+side*(18.0+float(index%4)*0.8),z+2.8))
+    return [rear_gate,Vector2(rear_gate.x-side*1.7,z+2.1),Vector2(x+side*15.5,z+0.3),Vector2(x+side*13.0,z-2.5)]
+
+func terrace_access_reserved(at: Vector2,margin: float=0.0) -> bool:
+    if absf(at.x)<40.0-margin or absf(at.x)>55.0+margin:
+        return false
+    for spec in RESIDENTIAL_TERRACES:
+        var index: int = spec[0]
+        var site: Dictionary = HOMES[index]
+        if absf(at.y-float(site["z"]))>4.0+margin:
+            continue
+        if distance_to_line(at,terrace_access_path(index))<0.58+margin:
+            return true
+    return false
+
 func residential_terrace_grade(x: float,z: float,ground: float) -> float:
     # Broad-phase keeps the extra calculations away from roads,
     # civic buildings, creek and outer countryside.

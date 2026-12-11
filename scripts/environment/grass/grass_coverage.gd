@@ -18,6 +18,8 @@ const MAX_RESIDENT := 256
 @export_range(0.0,1.0,0.05) var wind_strength: float = 0.4
 @export_range(0.0,60.0,1.0) var max_slope_degrees: float = 40.0
 @export var placement_seed: int = 870125
+## 0 preserves uniform V1 density; 1 enables full meadow variation.
+@export_range(0.0,1.0,0.05) var patch_variation: float = 0.65
 @export var avoid_infrastructure: bool = true
 @export var exclusion_rects: Array[Rect2] = []
 @export var viewer_path: NodePath
@@ -26,6 +28,7 @@ const MAX_RESIDENT := 256
 @export_range(1,4,1) var chunks_per_frame: int = 1
 
 var _surface = SAMPLER.new()
+var _patch_noise := FastNoiseLite.new()
 var _meshes: Array[Mesh] = []
 var _material: ShaderMaterial
 var _chunks: Dictionary = {}
@@ -50,7 +53,7 @@ func _get_configuration_warnings() -> PackedStringArray:
     return warnings
 
 func _config_key() -> String:
-    return str([global_transform,width,depth,density,chunk_size,near_distance,mid_distance,render_distance,blade_height,wind_strength,max_slope_degrees,placement_seed,style,terrain_mode,avoid_infrastructure,exclusion_rects,viewer_path,editor_preview,preview_distance])
+    return str([global_transform,width,depth,density,chunk_size,near_distance,mid_distance,render_distance,blade_height,wind_strength,max_slope_degrees,placement_seed,patch_variation,style,terrain_mode,avoid_infrastructure,exclusion_rects,viewer_path,editor_preview,preview_distance])
 
 func _reset() -> void:
     for key in _chunks.keys():
@@ -62,6 +65,10 @@ func _reset() -> void:
     _valid = global_transform.basis.is_equal_approx(Basis.IDENTITY)
     if not _valid:
         return
+    _patch_noise.seed = placement_seed
+    _patch_noise.frequency = 0.075
+    _patch_noise.fractal_type = FastNoiseLite.FRACTAL_FBM
+    _patch_noise.fractal_octaves = 3
     _material = ShaderMaterial.new()
     _material.shader = GEOMETRY.SHADER
     _material.set_shader_parameter("wind_strength",wind_strength)
@@ -169,12 +176,20 @@ func _excluded(at: Vector2) -> bool:
             return true
     return false
 
+## Sample continuous world-space patches, independent of chunk and LOD.
+func _patch_at(world_at: Vector2) -> Vector2:
+    var growth := clampf(_patch_noise.get_noise_2d(world_at.x,world_at.y)*0.5+0.5,0.0,1.0)
+    var dry := clampf(_patch_noise.get_noise_2d(world_at.x+411.0,world_at.y-287.0)*0.5+0.5,0.0,1.0)
+    return Vector2(growth,dry)
+
 func _build_chunk(id: Vector2i,tier: int) -> void:
     var rect := _bounds(id)
     var points: Array[Transform3D] = []
+    var tints: Array[Color] = []
     var rng := RandomNumberGenerator.new()
     var full := clampi(density,1,48)
-    var limit := maxi(1,ceili(float(full)/float([1,4,12][tier])))
+    var divisor: float = [1.0,4.0,12.0][tier]
+    var variation := clampf(patch_variation,0.0,1.0)
     # 8x6 stratified micro-grid, permuted per cell; reduced tiers retain a
     # deterministic subset of the same roots rather than moving the grass.
     _surface.clear()
@@ -185,6 +200,10 @@ func _build_chunk(id: Vector2i,tier: int) -> void:
             var world_center := to_global(Vector3(center.x,0,center.y))
             if terrain_mode==1 and avoid_infrastructure and _surface.blocked(Vector2(world_center.x,world_center.z),0.9):
                 continue
+            var patch := _patch_at(Vector2(world_center.x,world_center.z))
+            var cell_density := maxi(1,roundi(float(full)*lerpf(1.0,lerpf(0.45,1.0,patch.x),variation)))
+            var limit := maxi(1,ceili(float(cell_density)/divisor))
+            var patch_height := lerpf(1.0,lerpf(0.65,1.30,patch.x),variation)
             rng.seed = placement_seed+int(x)*73856093+int(z)*19349663
             var shift := rng.randi_range(0,47)
             for i in range(limit):
@@ -192,7 +211,9 @@ func _build_chunk(id: Vector2i,tier: int) -> void:
                 var at := cell+Vector2((float(slot%8)+rng.randf_range(0.12,0.88))/8.0,(float(floori(float(slot)/8.0))+rng.randf_range(0.12,0.88))/6.0)
                 var yaw := rng.randf_range(0.0,TAU)
                 var sx := rng.randf_range(0.8,1.25)
-                var sy := rng.randf_range(0.7,1.35)*blade_height/0.15
+                var sy := rng.randf_range(0.7,1.35)*blade_height/0.15*patch_height
+                # Draw before exclusions so every tier retains identical roots and tint.
+                var dry := clampf((patch.y-0.35)*1.5+rng.randf_range(-0.12,0.12),0.0,1.0)*variation
                 if not rect.has_point(at) or _excluded(at):
                     continue
                 var origin := Vector3(at.x,-0.012,at.y)
@@ -204,6 +225,7 @@ func _build_chunk(id: Vector2i,tier: int) -> void:
                     origin.y = sample.x-global_position.y-0.012
                 var basis := Basis(Vector3.UP,yaw).scaled(Vector3(sx,sy,sx))
                 points.append(Transform3D(basis,origin))
+                tints.append(Color(dry,0.0,0.0,1.0))
     _surface.clear()
     # Keep the old tier visible until the replacement is built.
     _drop(id)
@@ -214,9 +236,11 @@ func _build_chunk(id: Vector2i,tier: int) -> void:
         var mm := MultiMesh.new()
         mm.transform_format = MultiMesh.TRANSFORM_3D
         mm.mesh = _meshes[tier]
+        mm.use_custom_data = true
         mm.instance_count = points.size()
         for i in range(points.size()):
             mm.set_instance_transform(i,points[i])
+            mm.set_instance_custom_data(i,tints[i])
         node.multimesh = mm
         node.extra_cull_margin = 0.4
     add_child(node)

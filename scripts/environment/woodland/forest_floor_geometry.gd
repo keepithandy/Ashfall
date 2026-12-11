@@ -3,9 +3,9 @@ extends RefCounted
 ## Original low-profile forest-floor meshes, no new external assets.
 const BARK = preload("res://assets/materials/crossroads_bark.tres")
 const UNDERSTORY = preload("res://scripts/environment/crossroads_understory_geometry.gd")
-const KINDS := ["log","branch","roots","moss","fern"]
+const KINDS := ["log","branch","roots","moss","fern","sapling","fungi","woodland_flower","stump"]
 # Conservative horizontal footprint radii for clearance and grade checks.
-const RADII := [1.12,0.91,0.75,0.62,0.80]
+const RADII := [1.12,0.91,0.75,0.62,0.80,0.75,0.43,0.50,0.68]
 static var cache: Dictionary = {}
 
 static func _material(color: Color) -> StandardMaterial3D:
@@ -104,6 +104,10 @@ static func build(kind: int,variant: int=0) -> ArrayMesh:
         return fern
     var rng := RandomNumberGenerator.new()
     rng.seed = 712019+kind*171+variant*397
+    if kind>=5:
+        var ecology_mesh := _ecology(kind,variant,rng)
+        cache[key] = ecology_mesh
+        return ecology_mesh
     var moss := _begin(_material(Color.WHITE))
     var mesh: ArrayMesh
     if kind==3:
@@ -147,3 +151,102 @@ static func build(kind: int,variant: int=0) -> ArrayMesh:
             mesh = bark.commit()
     cache[key] = mesh
     return mesh
+
+# Small curved leaf/petal with a central vein. Geometry rather than a card.
+static func _blade(st: SurfaceTool,base: Vector3,tip: Vector3,width: float,tint: Color) -> void:
+    var axis := (tip-base).normalized()
+    var across := axis.cross(Vector3.UP).normalized()
+    if across.length_squared()<0.01:
+        across = Vector3.RIGHT
+    var center := base.lerp(tip,0.48)+Vector3.UP*width*0.16
+    var l := base.lerp(tip,0.42)-across*width*0.5
+    var r := base.lerp(tip,0.42)+across*width*0.5
+    _face(st,base,l,center,Vector3.UP,tint.darkened(0.08))
+    _face(st,l,tip,center,Vector3.UP,tint)
+    _face(st,base,center,r,Vector3.UP,tint)
+    _face(st,center,tip,r,Vector3.UP,tint.lightened(0.04))
+
+static func _ecology(kind: int,variant: int,rng: RandomNumberGenerator) -> ArrayMesh:
+    var mat := _material(Color.WHITE)
+    mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+    var plant := _begin(mat)
+    if kind==5:
+        var height := 1.12+float(variant)*0.20
+        var top := Vector3(0.06,height,-0.04)
+        _tube(plant,[Vector3(0,-0.025,0),Vector3(-0.02,height*0.52,0.035),top],[0.035,0.019,0.006],7,float(variant))
+        for i in range(9):
+            var t := 0.28+float(i)*0.076
+            var angle := float(i)*2.399963+float(variant)*0.75
+            var direction := Vector3(cos(angle),0,sin(angle))
+            var side := direction.cross(Vector3.UP)
+            var base := Vector3(0,height*t,0)
+            var tip := base+direction*lerpf(0.40,0.16,t)+Vector3.UP*0.16
+            _tube(plant,[base,tip],[0.012,0.003],5,float(i))
+            for j in range(5):
+                var at := base.lerp(tip,0.20+float(j)*0.18)
+                var out := (direction*0.50+side*(-1.0 if j%2==0 else 1.0)*0.86).normalized()
+                var tint := Color(0.19,0.27,0.105).lerp(Color(0.30,0.39,0.16),rng.randf())
+                _blade(plant,at,at+out*0.17+Vector3.UP*0.05,0.105,tint)
+    elif kind==6:
+        # Small fictional woodland fungi: no edible/species claim.
+        for i in range(5):
+            var angle := float(i)*2.399963+float(variant)*0.4
+            var at := Vector3(cos(angle),0,sin(angle))*rng.randf_range(0.03,0.22)
+            var height := rng.randf_range(0.075,0.17)
+            var radius := height*rng.randf_range(0.53,0.88)
+            _tube(plant,[at-Vector3.UP*0.01,at+Vector3.UP*height],[0.012,0.008],6,angle)
+            var center := at+Vector3.UP*height
+            for j in range(12):
+                var a := TAU*float(j)/12.0
+                var b := TAU*float(j+1)/12.0
+                var ra := Vector3(cos(a),0,sin(a))*radius
+                var rb := Vector3(cos(b),0,sin(b))*radius
+                var p := center+ra
+                var q := center+rb
+                var m := center+ra*0.56+Vector3.UP*radius*0.36
+                var n := center+rb*0.56+Vector3.UP*radius*0.36
+                var top := center+Vector3.UP*radius*0.48
+                var tint := Color(0.31,0.23,0.14).lerp(Color(0.51,0.38,0.22),rng.randf())
+                _face(plant,p,q,m,Vector3.UP,tint)
+                _face(plant,q,n,m,Vector3.UP,tint)
+                _face(plant,m,n,top,Vector3.UP,tint.lightened(0.09))
+                _face(plant,q,p,center-Vector3.UP*0.008,Vector3.DOWN,Color(0.48,0.42,0.30))
+    elif kind==7:
+        # Restrained spring-style forest flowers; not a blooming meadow.
+        for i in range(4):
+            var angle := float(i)*2.399963
+            var base := Vector3(cos(angle),0,sin(angle))*rng.randf_range(0.05,0.21)
+            var top := base+Vector3.UP*rng.randf_range(0.15,0.29)
+            _tube(plant,[base,top],[0.006,0.003],5,angle)
+            for j in range(3):
+                var a := angle+float(j)*TAU/3.0
+                var dir := Vector3(cos(a),0,sin(a))
+                var at := base+Vector3.UP*0.10
+                _blade(plant,at,at+dir*0.14+Vector3.UP*0.022,0.075,Color(0.20,0.31,0.13))
+            for j in range(3 if variant==0 else 5):
+                var petals := 3 if variant==0 else 5
+                var a := angle+float(j)*TAU/float(petals)
+                var dir := Vector3(cos(a),0,sin(a))
+                _blade(plant,top,top+dir*0.041+Vector3.UP*0.009,0.031,Color(0.60,0.61,0.50) if variant==0 else Color(0.47,0.43,0.50))
+    else:
+        # Broken, irregular stump with root collar and dark recessed crown.
+        var height := 0.31+float(variant)*0.14
+        var bark := _begin(BARK)
+        _tube(bark,[Vector3(0,-0.035,0),Vector3(0,height*0.25,0),Vector3(0.025,height,0.02)],[0.24,0.18,0.145],12,float(variant))
+        for j in range(5):
+            var a := float(j)*2.399963
+            var d := Vector3(cos(a),0,sin(a))
+            _tube(bark,[d*0.10+Vector3.UP*0.12,d*0.28+Vector3.UP*0.045,d*0.49],[0.09,0.045,0.005],6,a)
+        for j in range(12):
+            var a := TAU*float(j)/12.0
+            var b := TAU*float(j+1)/12.0
+            var p := Vector3(0.025,height+0.025*sin(a*3.0+variant),0.02)+Vector3(cos(a),0,sin(a))*0.145
+            var q := Vector3(0.025,height+0.025*sin(b*3.0+variant),0.02)+Vector3(cos(b),0,sin(b))*0.145
+            _face(plant,p,q,Vector3(0.025,height-0.045,0.02),Vector3.UP,Color(0.29,0.22,0.14).lerp(Color(0.46,0.34,0.21),rng.randf()))
+        bark.index()
+        var mesh := bark.commit()
+        plant.index()
+        plant.commit(mesh)
+        return mesh
+    plant.index()
+    return plant.commit()

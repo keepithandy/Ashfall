@@ -90,6 +90,7 @@ func _ready() -> void:
     if not has_node("ForestFloor"):
         var floor_layer := FOREST_FLOOR.new()
         floor_layer.name = "ForestFloor"
+        floor_layer.ecology_enabled = true
         add_child(floor_layer)
         var anchors: Array[Vector2] = []
         var background := get_node_or_null("DistantLandscape")

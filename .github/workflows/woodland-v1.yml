@@ -8,6 +8,7 @@ on:
       - 'tests/smoke_forest_floor_v2.gd'
       - 'tests/smoke_mature_woodland_v3.gd'
       - 'tests/smoke_woodland_atmosphere_v4.gd'
+      - 'tests/smoke_woodland_ecology_v5.gd'
       - 'assets/shaders/woodland/**'
       - 'scripts/levels/crossroads_audio.gd'
       - 'assets/materials/woodland/**'
@@ -52,6 +53,9 @@ jobs:
           timeout 180s "$GODOT" --headless --rendering-method gl_compatibility --path . --script res://tests/smoke_woodland_atmosphere_v4.gd 2>&1 | tee receipts/woodland-atmosphere.log
           grep -Fx 'ASHFALL_WOODLAND_ATMOSPHERE_V4: PASS' receipts/woodland-atmosphere.log
           if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked' receipts/woodland-atmosphere.log; then exit 1; fi
+          timeout 180s "$GODOT" --headless --rendering-method gl_compatibility --path . --script res://tests/smoke_woodland_ecology_v5.gd 2>&1 | tee receipts/woodland-ecology.log
+          grep -Fx 'ASHFALL_WOODLAND_ECOLOGY_V5: PASS' receipts/woodland-ecology.log
+          if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked' receipts/woodland-ecology.log; then exit 1; fi
       - name: Render moonlit woodland review
         run: |
           set -euo pipefail

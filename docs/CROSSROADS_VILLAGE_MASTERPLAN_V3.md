@@ -205,3 +205,6 @@ Curved tapered trunks with root collars, age-dependent crown widths and bark var
 
 ### MP-06 Woodland V4 — Living woodland atmosphere (staged)
 Root-fixed coordinated canopy and woody branch deformation, species-specific flutter and wind audio, occasional spatial creaks, and pooled decorative falling leaves use existing accepted tree placements. Existing moonlight/shadows, grass, footstep hearing and gameplay remain authoritative. See [V4 review](masterplan/MP06_LIVING_WOODLAND_V4.md). V1–V3 passed at 85f759e; V4 exact-head verification remains pending.
+
+### MP-06 Woodland V5 — Ecology and biodiversity (staged)
+Ohio-inspired white oak, sugar maple, river birch and eastern white pine profiles reuse existing tree roots, collision and spatial batches. Eight original sapling, fungi, woodland flower and stump variants replace selected V2 floor placements within the same cap. See [V5 review](masterplan/MP06_WOODLAND_ECOLOGY_V5.md). V1–V4 passed at 4e002ca; V5 exact-head verification pending.

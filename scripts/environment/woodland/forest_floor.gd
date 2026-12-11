@@ -11,6 +11,7 @@ const MAX_DRAW_DISTANCE := 96.0
 const MAX_GRADE_ERROR := 0.10
 const MAX_SLOPE := 32.0
 const SEED := 711206
+@export var ecology_enabled := false
 var _surface = SURFACE.new()
 var placements: Dictionary = {}
 var stats: Dictionary = {}
@@ -66,6 +67,8 @@ func collect(anchors: Array[Vector2],country_mask: Image=null) -> void:
     _surface.clear()
     _surface.set_country_mask(country_mask)
     stats = {"anchors":anchors.size(),"attempts":0,"accepted":0,"clearings":0,"rejected_ground":0,"rejected_spacing":0,"rejected_budget":0,"kinds":[0,0,0,0,0]}
+    if ecology_enabled:
+        stats["kinds"] = [0,0,0,0,0,0,0,0,0]
     var ordered := anchors.duplicate()
     ordered.sort_custom(func(a: Vector2,b: Vector2)->bool: return a.x<b.x if a.x!=b.x else a.y<b.y)
     # Remove duplicates before the independent shuffle. A cap must not
@@ -105,6 +108,8 @@ func collect(anchors: Array[Vector2],country_mask: Image=null) -> void:
             var kind := 0 if choice<0.15 else (1 if choice<0.38 else (2 if choice<0.60 else (3 if exposed>0.15 or choice<0.77 else 4)))
             if kind==4 and maxf(habitat.w,habitat.z)<0.22:
                 kind = 1
+            if ecology_enabled:
+                kind = ecology_kind(kind,at,habitat,exposed)
             var scale := rng.randf_range(0.65,1.10)
             if kind==0:
                 scale = rng.randf_range(0.72,1.18)
@@ -159,3 +164,19 @@ func rebuild(anchors: Array[Vector2],country_mask: Image=null) -> void:
         add_child(batch)
     stats["batches"] = get_child_count()
     print("ASHFALL_FOREST_FLOOR: ",JSON.stringify(stats))
+
+# Replacement within the existing floor budget. No separate scatter,
+# extra RNG draws, or placement exemptions for the new ecological assets.
+static func ecology_kind(legacy: int,at: Vector2,habitat: Vector4,exposed: float) -> int:
+    var roll := posmod(roundi(at.x*100.0)*31+roundi(at.y*100.0)*19,100)
+    if habitat.x>0.55 or habitat.y>0.60:
+        return legacy
+    if roll<10 and habitat.w<0.80 and exposed<0.65:
+        return 5
+    if roll>=10 and roll<21 and maxf(habitat.w,habitat.z)>0.22:
+        return 6
+    if roll>=21 and roll<29 and habitat.w<0.62 and exposed<0.55:
+        return 7
+    if roll>=29 and roll<36:
+        return 8
+    return legacy

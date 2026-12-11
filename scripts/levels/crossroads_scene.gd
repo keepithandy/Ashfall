@@ -142,6 +142,18 @@ func _ground_houses() -> void:
             push_error("Crossroads residence missing: " + str(site["name"]))
             continue
         house.position.y = land.site_floor_height(site) + 0.04
+        # Finish only actual existing foundation meshes; the modular
+        # houses have no such node and keep their original architecture.
+        var foundation := house.get_node_or_null("Foundation/Surface") as MeshInstance3D
+        if foundation != null:
+            var finish := ShaderMaterial.new()
+            finish.shader = preload("res://assets/shaders/residential_foundation.gdshader")
+            var tint := Color(0.49,0.46,0.40)
+            match str(site["kind"]):
+                "green": tint = Color(0.43,0.43,0.37)
+                "ochre": tint = Color(0.53,0.46,0.36)
+            finish.set_shader_parameter("stone_tint",tint)
+            foundation.material_override = finish
 
 func _material(tint: Color, color_map: Texture2D, normal_map: Texture2D) -> StandardMaterial3D:
     var mat := StandardMaterial3D.new()
@@ -297,7 +309,7 @@ func _side(points: Array[Vector2], i: int) -> Vector2:
     return right if joined.is_zero_approx() else joined * minf(1.3, 1.0 / maxf(0.7, joined.dot(right)))
 
 func _clear(x: float, z: float, margin: float) -> bool:
-    if land.terrace_wall_reserved(Vector2(x,z),margin) or land.terrace_access_reserved(Vector2(x,z),margin):
+    if land.terrace_wall_reserved(Vector2(x,z),margin) or land.terrace_access_reserved(Vector2(x,z),margin) or land.garden_swale_reserved(Vector2(x,z),margin):
         return false
     if land.creek_excludes_planting(Vector2(x,z),margin):
         return false

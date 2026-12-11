@@ -28,6 +28,21 @@ func _run() -> void:
             ok = ok and at.distance_to(gate)>5.0
             ok = ok and not land.is_thoroughfare(at.x,at.y,1.0)
         ok = ok and not land.terrace_wall_reserved(gate,1.0)
+        var drainage: Array[Vector2] = land.garden_swale_path(index)
+        for at in drainage:
+            ok = ok and land.garden_swale_reserved(at)
+            ok = ok and not land.terrace_access_reserved(at,0.35)
+        var segments := int(garden.get_meta("swale_segments"))
+        if segments>0:
+            var swale := garden.get_node_or_null("ShallowInfiltrationSwale") as MeshInstance3D
+            if swale==null:
+                ok = false
+            else:
+                var data := swale.mesh.surface_get_arrays(0)
+                var vertices: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+                ok = ok and vertices.size()==segments*6
+                for v in vertices:
+                    ok = ok and absf(v.y-land.surface_height_at(v.x,v.z)-0.027)<0.005
         var access := garden.get_node("GardenAccess") as Node3D
         var walk: Array[Vector2] = land.terrace_access_path(index)
         ok = ok and walk[0].distance_to(gate)<0.001

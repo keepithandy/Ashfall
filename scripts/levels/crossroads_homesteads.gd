@@ -85,6 +85,9 @@ func _plot(root: Node3D, site: Dictionary, i: int) -> void:
         tree.position = Vector3(at.x,land.surface_height_at(at.x,at.y),at.y)
         tree.rotation.y = rng.randf_range(-PI,PI)
         tree.scale = Vector3.ONE * rng.randf_range(0.68,0.88)
+        if land.terrace_wall_reserved(at,0.75) or land.terrace_access_reserved(at,0.85) or land.garden_swale_reserved(at,0.55):
+            tree.free()
+            continue
         VEGETATION_STYLE.apply(tree)
         plot.add_child(tree)
         orchard_trees += 1
@@ -92,6 +95,9 @@ func _plot(root: Node3D, site: Dictionary, i: int) -> void:
         shrub.mesh = boundary_crown
         shrub.name = "BoundaryScrub%d" % j
         var scrub_at := at + Vector2(-side * 1.2, 1.1)
+        if land.terrace_wall_reserved(scrub_at,0.50) or land.terrace_access_reserved(scrub_at,0.65) or land.garden_swale_reserved(scrub_at,0.35):
+            shrub.free()
+            continue
         shrub.position = Vector3(scrub_at.x,land.surface_height_at(scrub_at.x,scrub_at.y),scrub_at.y)
         VEGETATION_STYLE.apply(shrub)
         plot.add_child(shrub)

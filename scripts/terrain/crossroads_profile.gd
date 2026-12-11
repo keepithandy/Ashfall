@@ -563,6 +563,27 @@ func terrace_access_reserved(at: Vector2,margin: float=0.0) -> bool:
             return true
     return false
 
+# Short infiltration reaches inside existing garden grade masks.
+func garden_swale_path(index: int) -> Array[Vector2]:
+    var site: Dictionary = HOMES[index]
+    var x := float(site["x"])
+    var z := float(site["z"])
+    var side := float(site["side"])
+    var reach := 3.0+0.35*float(index%3)
+    return [Vector2(x+side*13.65,z-9.0),Vector2(x+side*14.0,z-9.0+reach*0.48),Vector2(x+side*13.85,z-9.0+reach)]
+
+func garden_swale_reserved(at: Vector2,margin: float=0.0) -> bool:
+    if absf(at.x)<41.0-margin or absf(at.x)>49.0+margin:
+        return false
+    for spec in RESIDENTIAL_TERRACES:
+        var index: int = spec[0]
+        var site: Dictionary = HOMES[index]
+        if absf(at.y-(float(site["z"])-7.0))>3.5+margin:
+            continue
+        if distance_to_line(at,garden_swale_path(index))<0.34+margin:
+            return true
+    return false
+
 func residential_terrace_grade(x: float,z: float,ground: float) -> float:
     # Broad-phase keeps the extra calculations away from roads,
     # civic buildings, creek and outer countryside.

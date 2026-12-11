@@ -7,6 +7,7 @@ const STONE = preload("res://assets/extra_dressing/stone_surface.tres")
 const CONCRETE = preload("res://assets/materials/shared/concrete.tres")
 const GRASS = preload("res://scripts/environment/ashfall_grass_library.gd")
 const GRAVEL = preload("res://scripts/terrain/crossroads_gravel.gd")
+const DRAIN_MATERIAL = preload("res://assets/shaders/residential_drainage.gdshader")
 
 static func _pose(at: Vector3,along: Vector3,size: Vector3) -> Transform3D:
     var across := Vector3.UP.cross(along).normalized()
@@ -132,7 +133,7 @@ static func build(plot: Node3D,land,index: int) -> void:
     var attempts := 105 if index==3 else (48 if index in [2,4,9] else 80)
     for j in range(attempts):
         var at := Vector2(x+side*random.randf_range(16.3,rear+2.0),z+random.randf_range(-10.7,-3.4))
-        if land.terrace_wall_reserved(at,0.38) or land.terrace_access_reserved(at,0.45) or land.is_thoroughfare(at.x,at.y,0.65):
+        if land.terrace_wall_reserved(at,0.38) or land.terrace_access_reserved(at,0.45) or land.garden_swale_reserved(at,0.25) or land.is_thoroughfare(at.x,at.y,0.65):
             continue
         if sin(at.x*1.38+at.y*0.89)+cos(at.y*0.59)<-0.20:
             continue
@@ -142,6 +143,7 @@ static func build(plot: Node3D,land,index: int) -> void:
     var grass_mesh: Mesh = GRASS.build(1)
     _batch(root,"MeadowTransition",grass_mesh,null,growth)
     _garden_access(root,land,index)
+    _garden_drainage(root,land,index)
     root.set_meta("garden_character",site["garden"])
     root.set_meta("retaining_sections",retained)
     root.set_meta("edging_sections",edging)
@@ -250,3 +252,49 @@ static func _garden_access(parent: Node3D,land,index: int) -> void:
     access.set_meta("max_sampled_grade",measured_max_grade)
     access.set_meta("stone_treads",treads.size())
     print("MP01_3_1_ACCESS: ",PROFILE.HOMES[index]["name"]," length=",cumulative[-1]," grade=",measured_max_grade," treads=",treads.size())
+
+# Dress the existing shallow grade depression, without altering collision.
+static func _garden_drainage(parent: Node3D,land,index: int) -> void:
+    var points: Array[Vector2] = land.garden_swale_path(index)
+    var site: Dictionary = PROFILE.HOMES[index]
+    var st := SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    var mat := ShaderMaterial.new()
+    mat.shader = DRAIN_MATERIAL
+    mat.set_shader_parameter("dampness",0.75 if site["garden"]=="well" else 0.40)
+    st.set_material(mat)
+    var count := 0
+    var low := INF
+    var high := -INF
+    for i in range(points.size()-1):
+        var a := points[i]
+        var b := points[i+1]
+        var direction := (b-a).normalized()
+        var normal := Vector2(-direction.y,direction.x)
+        var n := maxi(1,ceili(a.distance_to(b)/0.16))
+        for j in range(n):
+            var start := a.lerp(b,float(j)/float(n))
+            var finish := a.lerp(b,float(j+1)/float(n))
+            var at := (start+finish)*0.5
+            if land.terrace_wall_reserved(at,0.32) or land.terrace_access_reserved(at,0.45) or land.is_thoroughfare(at.x,at.y,0.65):
+                continue
+            var width := 0.23+0.045*sin(at.y*2.1+float(index))
+            var corners := [start-normal*width,start+normal*width,finish-normal*width,finish+normal*width]
+            for k in [0,2,1,1,2,3]:
+                var q: Vector2 = corners[k]
+                var y: float = land.surface_height_at(q.x,q.y)
+                low = minf(low,y)
+                high = maxf(high,y)
+                st.set_uv(q)
+                st.set_uv2(Vector2(-1.0 if k%2==0 else 1.0,float(j)/float(n)))
+                st.add_vertex(Vector3(q.x,y+0.027,q.y))
+            count += 1
+    if count>0:
+        st.generate_normals()
+        var mesh := MeshInstance3D.new()
+        mesh.name = "ShallowInfiltrationSwale"
+        mesh.mesh = st.commit()
+        mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        parent.add_child(mesh)
+    parent.set_meta("swale_segments",count)
+    parent.set_meta("swale_sampled_relief",high-low if count>0 else 0.0)

@@ -84,7 +84,7 @@ func _wood_site(site: Dictionary) -> bool:
     return str(site["garden"]) in ["firewood","workyard","stacked-wood","equipment"]
 
 func _grass_clear(at: Vector2) -> bool:
-    if land.terrace_wall_reserved(at,0.18) or land.terrace_access_reserved(at,0.15):
+    if land.terrace_wall_reserved(at,0.18) or land.terrace_access_reserved(at,0.15) or land.garden_swale_reserved(at,0.12):
         return false
     if land.creek_excludes_planting(at,0.25) or land.creek_walk(at,0.25):
         return false
@@ -357,11 +357,19 @@ func _garden(parent: Node3D,site: Dictionary,plant: ArrayMesh) -> void:
     parent.add_child(root)
     var st := SurfaceTool.new()
     st.begin(Mesh.PRIMITIVE_TRIANGLES)
-    st.set_material(garden_soil)
+    var soil_finish := garden_soil.duplicate() as StandardMaterial3D
+    var purpose := str(site["garden"])
+    if purpose=="chicken-yard":
+        soil_finish.albedo_color = Color(0.57,0.48,0.35)
+    elif purpose=="garden":
+        soil_finish.albedo_color = Color(0.52,0.41,0.29)
+    st.set_material(soil_finish)
     # Small raised, terrain-following cultivated strips separated by earthen paths.
     var plants: Array[Transform3D] = []
-    for row in range(3):
-        var x := center.x-0.96+float(row)*0.96
+    var row_count := 2 if purpose=="small-vegetable" else 3
+    var row_spacing := 0.89 if purpose=="chicken-yard" else 0.96
+    for row in range(row_count):
+        var x := center.x-(float(row_count)-1.0)*row_spacing*0.5+float(row)*row_spacing
         for seg in range(8):
             var z := center.y-1.8+float(seg)*0.45
             var points := [Vector2(x-0.32,z),Vector2(x+0.32,z),Vector2(x-0.32,z+0.45),Vector2(x+0.32,z+0.45)]
@@ -371,7 +379,8 @@ func _garden(parent: Node3D,site: Dictionary,plant: ArrayMesh) -> void:
                 st.set_normal(Vector3.UP)
                 st.add_vertex(_ground(p)+Vector3.UP*0.045)
         for col in range(6):
-            if (row+col+int(site["z"]))%7==0:
+            var missing_stride := 4 if purpose=="chicken-yard" else (5 if purpose=="garden" else 7)
+            if (row+col+int(site["z"]))%missing_stride==0:
                 continue
             var p := Vector2(x+rng.randf_range(-0.07,0.07),center.y-1.55+float(col)*0.59)
             plants.append(Transform3D(Basis(Vector3.UP,rng.randf_range(0.0,TAU)).scaled(Vector3.ONE*rng.randf_range(0.8,1.1)),_ground(p)+Vector3.UP*0.045))

@@ -2,7 +2,7 @@
 extends RefCounted
 ## Shared curved, tapered trunk scaffold. Same centerline and radius
 ## functions at all distances; only radial tessellation changes.
-const BARK = preload("res://assets/materials/crossroads_bark.tres")
+const BARK = preload("res://assets/materials/woodland/mature_bark.tres")
 static var snag_cache: Dictionary = {}
 const RINGS := 12
 
@@ -27,12 +27,12 @@ static func radius_at(kind: String,variant: int,t: float) -> float:
 static func damaged_limb(variant: int,index: int) -> bool:
     return variant==3 and posmod(index*17+5,11)<2
 
-static func _face(st: SurfaceTool,a: Vector3,b: Vector3,c: Vector3,n: Vector3) -> void:
+static func _face(st: SurfaceTool,a: Vector3,b: Vector3,c: Vector3,n: Vector3,tint: Color=Color.WHITE) -> void:
     if (b-a).cross(c-a).length_squared()<0.000000000001:
         return
     var points := [a,b,c] if (b-a).cross(c-a).dot(n)<0.0 else [a,c,b]
     for point in points:
-        st.set_color(Color.WHITE)
+        st.set_color(tint)
         st.set_normal(n.normalized())
         st.add_vertex(point)
 
@@ -64,10 +64,15 @@ static func append_trunk(st: SurfaceTool,kind: String,variant: int,distant: bool
                 c0.y -= 0.09*(0.5+0.5*sin(u*3.0+variant))
                 c1.y -= 0.09*(0.5+0.5*sin(v*3.0+variant))
             var n := Vector3(cos((u+v)*0.5),0,sin((u+v)*0.5))
-            _face(st,b0,c0,b1,n)
-            _face(st,b1,c0,c1,n)
+            var tint := Color(0.89,0.86,0.81).lerp(Color.WHITE,0.5+0.5*sin((u+v)*2.5+float(variant)))
+            # Localized weathering on old trees and snags, not a repeating
+            # damage decal or a brightly colored painted trunk.
+            if (variant==3 or broken) and row>=2 and row<=6 and cos((u+v)*0.5+float(variant)*1.53)>0.70:
+                tint = Color(1.0,0.92,0.77)
+            _face(st,b0,c0,b1,n,tint)
+            _face(st,b1,c0,c1,n,tint)
             if row==RINGS-1:
-                _face(st,c0,Vector3(a1.x,a1.y-0.04,a1.z),c1,Vector3.UP)
+                _face(st,c0,Vector3(a1.x,a1.y-0.04,a1.z),c1,Vector3.UP,Color(0.94,0.84,0.68) if broken else tint)
 
 static func _limb(st: SurfaceTool,a: Vector3,b: Vector3,r0: float,r1: float,distant: bool) -> void:
     var axis := (b-a).normalized()
@@ -87,7 +92,7 @@ static func _limb(st: SurfaceTool,a: Vector3,b: Vector3,r0: float,r1: float,dist
         var s := b+m*r1
         _face(st,p,r,q,(n+m).normalized())
         _face(st,q,r,s,(n+m).normalized())
-        _face(st,r,b,s,axis)
+        _face(st,r,b,s,axis,Color(0.94,0.84,0.68))
 
 static func append_broken_limb(st: SurfaceTool,start: Vector3,end: Vector3,radius: float,distant: bool) -> void:
     var elbow := start.lerp(end,0.27)+Vector3.UP*0.06

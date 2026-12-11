@@ -199,3 +199,6 @@ Following the integrated V1–V7 grass cycle, this independent slice updates the
 
 ### MP-06 Woodland V2 — Forest floor (staged)
 Accepted background, local and countryside tree anchors seed a separate bounded visual floor layer with original deadwood, end grain, root flares, low moss mats and existing fern meshes. Shared infrastructure masks, terrain-face seating and deterministic clearings keep this layer complementary to grass. See [V2 review](masterplan/MP06_FOREST_FLOOR_V2.md). No gameplay or grass changes; exact-head acceptance pending.
+
+### MP-06 Woodland V3 — Mature woodland realism (staged)
+Curved tapered trunks with root collars, age-dependent crown widths and bark variation, irregular broken limbs, standing deadwood and matching trunk scaffolds across distance tiers replace existing local and countryside tree visuals. Existing tree roots, collision shapes, placement seeds and routes remain in place; canopy footprints follow the revised living crowns. A moonlight review scene and strict geometry/renderer checks are authored. See [V3 review](masterplan/MP06_MATURE_WOODLAND_V3.md). Exact-head verification and Windows visual acceptance pending.

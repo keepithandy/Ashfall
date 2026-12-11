@@ -29,7 +29,7 @@ static func _branch(st: SurfaceTool,a: Vector3,b: Vector3,r0: float,r1: float,fa
         var u := TAU*float(i+1)/float(sides)
         var n := axis*cos(t)+second*sin(t)
         var m := axis*cos(u)+second*sin(u)
-        var color := Color(0.17,0.135,0.095).lerp(Color(0.25,0.205,0.15),float(i%3)*0.32)
+        var color := Color(0.86,0.83,0.78).lerp(Color.WHITE,float(i%3)*0.25)
         _tri(st,a+n*r0,b+n*r1,a+m*r0,color,n)
         _tri(st,a+m*r0,b+n*r1,b+m*r1,color,m)
 
@@ -96,7 +96,7 @@ static func crown(kind: String,distant: bool=false,with_trunk: bool=false,varian
     st.set_material(LEAVES)
     var wood := SurfaceTool.new()
     wood.begin(Mesh.PRIMITIVE_TRIANGLES)
-    wood.set_material(BARK)
+    wood.set_material(TRUNK.BARK if with_trunk else BARK)
     var random := RandomNumberGenerator.new()
     random.seed = 5718+kind.hash()+variant*197
     if kind=="pine":
@@ -196,7 +196,7 @@ static func woodland_crown(kind: String,variant: int=0) -> ArrayMesh:
     st.set_material(LEAVES)
     var wood := SurfaceTool.new()
     wood.begin(Mesh.PRIMITIVE_TRIANGLES)
-    wood.set_material(BARK)
+    wood.set_material(TRUNK.BARK)
     var rng := RandomNumberGenerator.new()
     rng.seed = 112719+variant*137+kind.hash()
     var pine := kind=="pine"

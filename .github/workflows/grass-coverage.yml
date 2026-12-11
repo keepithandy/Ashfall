@@ -5,7 +5,12 @@ on:
       - 'scripts/environment/grass/**'
       - 'scenes/nature/grass/**'
       - 'assets/shaders/ashfall_grass_coverage.gdshader'
-      - 'tests/smoke_grass_coverage.gd'
+      - 'tests/smoke_grass*.gd'
+      - 'tests/smoke_field_theme.gd'
+      - 'tests/benchmark_grass_coverage.gd'
+      - 'assets/ui/field_theme.tres'
+      - 'assets/ui/fonts/**'
+      - 'project.godot'
       - '.github/workflows/grass-coverage.yml'
   workflow_dispatch:
 permissions:
@@ -31,6 +36,15 @@ jobs:
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
           timeout 420s "$GODOT" --headless --rendering-method gl_compatibility --path . --editor --import 2>&1 | tee receipts/grass-import.log
           if grep -E 'SCRIPT ERROR:|ERROR:' receipts/grass-import.log; then exit 1; fi
+          timeout 60s "$GODOT" --headless --rendering-method gl_compatibility --path . --script res://tests/smoke_field_theme.gd 2>&1 | tee receipts/field-theme.log
+          grep -Fx 'ASHFALL_FIELD_THEME: PASS' receipts/field-theme.log
+          if grep -E 'SCRIPT ERROR:|ERROR:' receipts/field-theme.log; then exit 1; fi
+          timeout 60s "$GODOT" --headless --rendering-method gl_compatibility --path . --script res://tests/smoke_grass_geometry.gd 2>&1 | tee receipts/grass-geometry.log
+          grep -E '^ASHFALL_GRASS_GEOMETRY: PASS' receipts/grass-geometry.log
+          if grep -E 'SCRIPT ERROR:|ERROR:' receipts/grass-geometry.log; then exit 1; fi
+          timeout 60s "$GODOT" --headless --rendering-method gl_compatibility --path . --script res://tests/smoke_grass_disturbance.gd 2>&1 | tee receipts/grass-disturbance.log
+          grep -Fx 'ASHFALL_GRASS_DISTURBANCE: PASS' receipts/grass-disturbance.log
+          if grep -E 'SCRIPT ERROR:|ERROR:' receipts/grass-disturbance.log; then exit 1; fi
           timeout 120s "$GODOT" --headless --rendering-method gl_compatibility --path . --script res://tests/smoke_grass_coverage.gd 2>&1 | tee receipts/grass-smoke.log
           grep -Fx 'ASHFALL_GRASS_COVERAGE: PASS' receipts/grass-smoke.log
           if grep -E 'SCRIPT ERROR:|ERROR:' receipts/grass-smoke.log; then exit 1; fi

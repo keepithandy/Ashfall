@@ -2,6 +2,7 @@
 extends Node3D
 ## Scene composition only: existing assets, terrain-matched routes and seeded vegetation.
 const FOREST_FLOOR = preload("res://scripts/environment/woodland/forest_floor.gd")
+const WOODLAND_STORY = preload("res://scripts/environment/woodland/woodland_story.gd")
 const VEGETATION_STAMPS = preload("res://scripts/levels/crossroads_vegetation_stamps.gd")
 const GROUND_DRESSING = preload("res://scripts/levels/crossroads_ground_dressing.gd")
 const GRASS_LIBRARY = preload("res://scripts/environment/ashfall_grass_library.gd")
@@ -109,6 +110,8 @@ func _ready() -> void:
                 if child is Node3D and child.has_node("LivingCrown"):
                     anchors.append(Vector2(child.position.x,child.position.z))
         floor_layer.rebuild(anchors,country_image)
+    if not has_node("WoodlandStories"):
+        _build_woodland_stories()
     if not Engine.is_editor_hint():
         _install_woodland_atmosphere()
     if not has_node("AgriculturalLandscape"):
@@ -763,3 +766,29 @@ func _install_woodland_atmosphere() -> void:
                 elif kind=="broadleaf":
                     broadleaf.append(child.global_position)
     audio.call("install_woodland",pines,broadleaf)
+
+func _build_woodland_stories() -> void:
+    var layer := WOODLAND_STORY.new()
+    layer.name = "WoodlandStories"
+    add_child(layer)
+    var tree_anchors: Array[Vector2] = []
+    for path in ["DistantLandscape","Countryside"]:
+        var source := get_node_or_null(path)
+        if source!=null and source.has_method("forest_floor_anchors"):
+            tree_anchors.append_array(source.call("forest_floor_anchors"))
+    var local := get_node_or_null("LocalNature/TreeStands")
+    if local!=null:
+        for tree in local.get_children():
+            if tree is Node3D:
+                tree_anchors.append(Vector2(tree.position.x,tree.position.z))
+    var obstacles: Array[Vector3] = []
+    var floor_layer := get_node_or_null("ForestFloor")
+    if floor_layer!=null:
+        var groups: Dictionary = floor_layer.get("placements")
+        for key in groups:
+            var kind := int(str(key).get_slice("|",0))
+            for value in groups[key]:
+                var pose: Transform3D = value
+                var radius := FOREST_FLOOR.footprint(kind,pose.basis.get_scale().x)
+                obstacles.append(Vector3(pose.origin.x,pose.origin.z,radius))
+    layer.rebuild(tree_anchors,obstacles)

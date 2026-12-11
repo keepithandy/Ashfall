@@ -4,6 +4,15 @@ const SURFACE = preload("res://scripts/environment/grass/grass_surface.gd")
 func _initialize() -> void:
     call_deferred("_check")
 func _check() -> void:
+    # Validate the actual live scene without entering its gameplay tree.
+    var live_scene := load("res://scenes/levels/crossroads.tscn") as PackedScene
+    var live := live_scene.instantiate()
+    var layer := live.get_node_or_null("AshfallGrassCoverage")
+    var live_ok := layer!=null and live.get_node("Houses").get_child_count()==0
+    if layer!=null:
+        live_ok = live_ok and float(layer.get("width"))==1400.0 and float(layer.get("depth"))==1500.0
+        live_ok = live_ok and float(layer.get("render_distance"))==120.0 and int(layer.get("terrain_mode"))==1
+    live.free()
     var grass = COVERAGE.instantiate()
     grass.terrain_mode = 0
     grass.width = 64.0
@@ -15,7 +24,7 @@ func _check() -> void:
     var id := Vector2i.ZERO
     grass._build_chunk(id,0)
     var near: MultiMesh = grass._chunks[id]["node"].multimesh
-    var ok := near.instance_count==16*16*12
+    var ok := live_ok and near.instance_count==16*16*12
     var first := near.get_instance_transform(0)
     grass._build_chunk(id,1)
     var middle: MultiMesh = grass._chunks[id]["node"].multimesh

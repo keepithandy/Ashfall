@@ -47,7 +47,7 @@ func _ready() -> void:
     call_deferred("_build")
 
 func _build() -> void:
-    if has_node("MeadowDetail"):
+    if has_node("RoadVergeAggregate"):
         return
     rng.seed = 89261
     leaf_material = StandardMaterial3D.new()
@@ -60,8 +60,11 @@ func _build() -> void:
     garden_soil.albedo_color = Color(0.66,0.52,0.36)
     garden_soil.roughness = 0.96
     garden_soil.cull_mode = BaseMaterial3D.CULL_DISABLED
-    _meadow()
-    _permanent_grass()
+    # Terrain-wide coverage replaces the old fixed meadow/grass layers.
+    # Preserve stone aggregate, herbs, ferns, sedges and other understory.
+    if not get_parent().has_node("AshfallGrassCoverage"):
+        _meadow()
+        _permanent_grass()
     _verge()
     _orchards()
     _yards()

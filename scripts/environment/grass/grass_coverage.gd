@@ -37,7 +37,9 @@ var _valid := true
 var _last_focus := Vector2.INF
 
 func _ready() -> void:
-    set_process(true)
+    # Do not generate preview chunks during project import. The runtime
+    # and normal graphical editor still stream the asset.
+    set_process(not (Engine.is_editor_hint() and DisplayServer.get_name()=="headless"))
 
 func _get_configuration_warnings() -> PackedStringArray:
     var warnings := PackedStringArray()

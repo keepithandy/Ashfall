@@ -136,6 +136,12 @@ func _plant(kind: String, pos: Vector2, size: float = 1.0, ignore_road: bool = f
         size * rng.randf_range(0.94, 1.10),
         size * rng.randf_range(0.91, 1.05)
     )
+    # Consume the same random draws before skipping grass, so retained
+    # trees, shrubs and brambles keep their original seeded placement.
+    if kind=="Grass" and get_parent().has_node("AshfallGrassCoverage"):
+        if items.is_empty():
+            placements.erase(key)
+        return
     var position := Vector3(pos.x, _ground(pos.x, pos.y) - 0.035, pos.y)
     items.append(Transform3D(Basis(Vector3.UP, angle).scaled(scale_vec), position))
     if kind == "Pine" or kind == "Broadleaf":

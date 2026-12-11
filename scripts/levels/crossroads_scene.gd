@@ -82,7 +82,9 @@ func _ready() -> void:
         agriculture.name = "AgriculturalLandscape"
         add_child(agriculture)
     er02_ground_stamps = GROUND_DRESSING.build($LocalNature,land,_clear)
-    er01_vegetation_stamps = VEGETATION_STAMPS.build($LocalNature,_clear)
+    # Retain the standalone stamp library; the terrain-wide layer replaces
+    # the overlapping mixed grass stamp pilot in this level.
+    er01_vegetation_stamps = 0
     if not Engine.is_editor_hint():
         print("ASHFALL_ER01: vegetation stamps=",er01_vegetation_stamps)
         print("ASHFALL_ER02: ground stamps=",er02_ground_stamps)
@@ -494,6 +496,11 @@ func _build_nature() -> void:
             kind = "Shrub"
         elif i % 3 == 0:
             kind = "Shrub"
+        # Preserve the random stream so non-grass dressing stays in place.
+        if kind=="Grass":
+            rng.randf_range(-PI,PI)
+            rng.randf_range(0.7,1.3)
+            continue
         var cell := Vector2i(floori(x / 55.0), floori(z / 55.0))
         var key := "%s|%d|%d" % [kind, cell.x, cell.y]
         if not batches.has(key):
@@ -502,29 +509,7 @@ func _build_nature() -> void:
         var basis := Basis(Vector3.UP, rng.randf_range(-PI, PI)).scaled(Vector3.ONE * rng.randf_range(0.7, 1.3))
         transforms.append(Transform3D(basis, Vector3(x, _ground(x, z) - 0.015, z)))
         vegetation_placed += 1
-    # Cluster low growth beneath actual woodland crowns instead of leaving
-    # widely spaced shrubs on an otherwise smooth bare plane. Separate RNG
-    # keeps the original tree positions, collisions and sightlines stable.
-    var cover_rng := RandomNumberGenerator.new()
-    cover_rng.seed = 160612
-    for tree in trees.get_children():
-        for i in range(56):
-            var angle := cover_rng.randf_range(-PI,PI)
-            var radius := sqrt(cover_rng.randf())*4.5
-            var x: float = tree.position.x+cos(angle)*radius
-            var z: float = tree.position.z+sin(angle)*radius
-            if not _clear(x,z,0.25):
-                continue
-            var cell := Vector2i(floori(x/55.0),floori(z/55.0))
-            var key := "Grass|%d|%d" % [cell.x,cell.y]
-            if not batches.has(key):
-                batches[key] = []
-            var transforms: Array = batches[key]
-            var size := cover_rng.randf_range(0.7,1.35)
-            var basis := Basis(Vector3.UP,angle).scaled(Vector3(size,cover_rng.randf_range(0.7,1.2),size))
-            transforms.append(Transform3D(basis,Vector3(x,_ground(x,z)-0.015,z)))
-            woodland_grass_placements += 1
-            vegetation_placed += 1
+    # Terrain-wide streamed grass now supplies the woodland floor geometry.
     _create_batches()
 
 # Additional physical trees in the existing woodland belt, outside home

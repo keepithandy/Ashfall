@@ -122,8 +122,8 @@ void fragment() {
     float pasture_mask = smoothstep(0.0,2.5,min(pasture_edge.x,pasture_edge.y));
     ALBEDO = mix(ALBEDO,grass*vec3(1.13,1.02,0.83),pasture_mask*0.65);
     vec3 grass_n = mix(texture(grass_normal,uv).rgb,texture(grass_normal,offset_uv).rgb,blend);
-    NORMAL_MAP = mix(mix(grass_n,texture(forest_normal,forest_uv).rgb,forest_mix),texture(stone_normal,rock_uv).rgb,rock);
-    NORMAL_MAP = mix(NORMAL_MAP,texture(forest_normal,ground_position*0.91).rgb,crop_mask);
+    vec3 ground_normal = mix(mix(grass_n,texture(forest_normal,forest_uv).rgb,forest_mix),texture(stone_normal,rock_uv).rgb,rock);
+    NORMAL_MAP = mix(ground_normal,texture(forest_normal,ground_position*0.91).rgb,crop_mask);
     NORMAL_MAP_DEPTH = mix(0.48,0.62,max(forest_mix,rock));
     ROUGHNESS = mix(mix(clamp(texture(grass_roughness,uv).r,0.74,1.0),texture(forest_roughness,forest_uv).r,forest_mix),texture(stone_roughness,rock_uv).r,rock);
     AO = mix(1.0,texture(grass_ao,uv).r,0.37*(1.0-forest_mix));

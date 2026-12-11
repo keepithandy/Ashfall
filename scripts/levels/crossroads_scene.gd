@@ -233,10 +233,13 @@ func _route(label: String, path: Array, width: float, material: Material, offset
         var to_end := minf(distances[i],distances[-1]-distances[i]) if gravel else 0.0
         for j in range(bands+1):
             var across := float(j)/bands-0.5
-            var p := points[i]+side*(offset+width*across)
+            var actual_width := width
+            if label in ["WestBackTrack","EastBackTrack"]:
+                actual_width += land.junction_flare(points[i])*2.0
+            var p := points[i]+side*(offset+actual_width*across)
             var wear := 0.93+0.055*sin(p.x*0.73+p.y*0.27)+0.025*sin(p.y*1.9-p.x*1.4)
             var gray := clampf(wear-0.30*across*across,0.78,1.0)
-            var lift := _sidewalk_lift(p.y,offset,elevation) if pedestrian else elevation
+            var lift := _sidewalk_lift(p,offset,elevation) if pedestrian else elevation
             st.set_color(Color(gray,gray,gray*0.985))
             st.set_uv(p/4.0)
             if gravel:
@@ -265,11 +268,12 @@ func _route(label: String, path: Array, width: float, material: Material, offset
     else:
         shoulder_meshes += 1
 
-func _sidewalk_lift(z: float,offset: float,standard_lift: float) -> float:
+func _sidewalk_lift(at: Vector2,offset: float,standard_lift: float) -> float:
     # The signed mesh offset points west for positive values on this route.
     # Lower both affected driveway crossings flush to the graded approach.
     var gate_z := 143.0 if offset>0.0 else 122.0
-    return lerpf(0.008,standard_lift,smoothstep(2.2,5.0,absf(z-gate_z)))
+    var existing := lerpf(0.008,standard_lift,smoothstep(2.2,5.0,absf(at.y-gate_z)))
+    return lerpf(existing,0.008,land.junction_crossing_weight(at))
 
 func _sidewalk_joints(label: String,points: Array[Vector2],offset: float,elevation: float) -> void:
     # Subtle slab joints follow the same sampled ground. One mesh per walk,
@@ -293,7 +297,7 @@ func _sidewalk_joints(label: String,points: Array[Vector2],offset: float,elevati
         for corner in [middle-normal*0.495-forward*half_gap,middle-normal*0.495+forward*half_gap,middle+normal*0.495-forward*half_gap,middle+normal*0.495-forward*half_gap,middle-normal*0.495+forward*half_gap,middle+normal*0.495+forward*half_gap]:
             var at: Vector2 = corner
             st.set_normal(Vector3.UP)
-            st.add_vertex(Vector3(at.x,_ground(at.x,at.y)+_sidewalk_lift(at.y,offset,elevation)+0.003,at.y))
+            st.add_vertex(Vector3(at.x,_ground(at.x,at.y)+_sidewalk_lift(at,offset,elevation)+0.003,at.y))
         count += 1
     if count>0:
         var visual := MeshInstance3D.new()
@@ -317,7 +321,7 @@ func _side(points: Array[Vector2], i: int) -> Vector2:
     return right if joined.is_zero_approx() else joined * minf(1.3, 1.0 / maxf(0.7, joined.dot(right)))
 
 func _clear(x: float, z: float, margin: float) -> bool:
-    if land.agriculture_reserved(Vector2(x,z),margin) or land.farm_access_reserved(Vector2(x,z),margin) or land.farm_service_reserved(Vector2(x,z),margin):
+    if land.agriculture_reserved(Vector2(x,z),margin) or land.farm_access_reserved(Vector2(x,z),margin) or land.farm_service_reserved(Vector2(x,z),margin) or land.farm_turnout_reserved(Vector2(x,z),margin) or land.farm_fixture_reserved(Vector2(x,z),margin):
         return false
     if land.terrace_wall_reserved(Vector2(x,z),margin) or land.terrace_access_reserved(Vector2(x,z),margin) or land.garden_swale_reserved(Vector2(x,z),margin):
         return false

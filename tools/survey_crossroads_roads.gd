@@ -1,0 +1,82 @@
+extends SceneTree
+const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
+var land := PROFILE.new()
+
+func _initialize() -> void:
+    call_deferred("_run")
+
+func _run() -> void:
+    var directory := "user://masterplan_survey"
+    if DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(directory))!=OK:
+        quit(1)
+        return
+    var file := FileAccess.open(directory+"/road_stations.csv",FileAccess.WRITE)
+    var summary := FileAccess.open(directory+"/road_grade_summary.csv",FileAccess.WRITE)
+    if file==null or summary==null:
+        quit(1)
+        return
+    file.store_line("route,station_m,x_m,z_m,center_y_m,left_y_m,right_y_m,step_grade_pct,ten_m_grade_pct,crossfall_pct,target_pct")
+    summary.store_line("route,length_m,samples,max_step_pct,max_10m_pct,max_crossfall_pct,target_pct,over_target_10m_samples")
+    _survey("main_road",PROFILE.MAIN_ROAD,PROFILE.MAIN_WIDTH*0.5,8.0,file,summary)
+    _survey("west_track",PROFILE.WEST_CART_TRACK,PROFILE.TRACK_WIDTH*0.5,12.0,file,summary)
+    _survey("east_lane",PROFILE.EAST_FARM_LANE,PROFILE.TRACK_WIDTH*0.5,12.0,file,summary)
+    for i in range(3):
+        _survey("farm_gate_%d"%i,land.farm_access_path(i),PROFILE.FARM_GATE_HALF_WIDTH,12.0,file,summary)
+    _survey("farm_service",PROFILE.FARM_SERVICE_LINK,1.45,12.0,file,summary)
+    _survey("farm_turnout",PROFILE.FARM_TURNOUT,PROFILE.FARM_TURNOUT_HALF_WIDTH,12.0,file,summary)
+    file.close()
+    summary.close()
+    print("MP01_5_ROAD_SURVEY: ",ProjectSettings.globalize_path(directory))
+    quit(0)
+
+func _survey(label: String,path: Array,half_width: float,target: float,file: FileAccess,summary: FileAccess) -> void:
+    var lengths: Array[float] = [0.0]
+    for i in range(1,path.size()):
+        var a: Vector2 = path[i-1]
+        var b: Vector2 = path[i]
+        lengths.append(lengths[-1]+a.distance_to(b))
+    var total: float = lengths[-1]
+    var count := ceili(total)
+    var positions: Array[Vector2] = []
+    var heights: Array[float] = []
+    var chain: Array[float] = []
+    var segment := 0
+    for i in range(count+1):
+        var station := minf(float(i),total)
+        while segment<path.size()-2 and station>lengths[segment+1]:
+            segment += 1
+        var a: Vector2 = path[segment]
+        var b: Vector2 = path[segment+1]
+        var at := a.lerp(b,inverse_lerp(lengths[segment],lengths[segment+1],station))
+        positions.append(at)
+        heights.append(land.surface_height_at(at.x,at.y))
+        chain.append(station)
+    var max_step := 0.0
+    var max_sustained := 0.0
+    var max_cross := 0.0
+    var exceed := 0
+    for i in range(positions.size()):
+        var at := positions[i]
+        var tangent := (positions[mini(i+1,count)]-positions[maxi(i-1,0)]).normalized()
+        var side := Vector2(-tangent.y,tangent.x)
+        var width := half_width
+        if label in ["west_track","east_lane"]:
+            width += land.junction_flare(at)
+        var left := at+side*width
+        var right := at-side*width
+        var ly := land.surface_height_at(left.x,left.y)
+        var ry := land.surface_height_at(right.x,right.y)
+        var cross := (ry-ly)/(2.0*width)*100.0
+        var grade := 0.0
+        if i>0:
+            grade = (heights[i]-heights[i-1])/maxf(0.001,chain[i]-chain[i-1])*100.0
+        var sustained := 0.0
+        if i>=10:
+            sustained = (heights[i]-heights[i-10])/maxf(0.001,chain[i]-chain[i-10])*100.0
+            if absf(sustained)>target:
+                exceed += 1
+        max_step = maxf(max_step,absf(grade))
+        max_sustained = maxf(max_sustained,absf(sustained))
+        max_cross = maxf(max_cross,absf(cross))
+        file.store_line("%s,%.3f,%.3f,%.3f,%.4f,%.4f,%.4f,%.3f,%.3f,%.3f,%.1f" % [label,chain[i],at.x,at.y,heights[i],ly,ry,grade,sustained,cross,target])
+    summary.store_line("%s,%.3f,%d,%.3f,%.3f,%.3f,%.1f,%d" % [label,total,positions.size(),max_step,max_sustained,max_cross,target,exceed])

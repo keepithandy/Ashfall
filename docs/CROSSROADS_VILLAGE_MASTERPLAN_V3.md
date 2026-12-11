@@ -193,3 +193,24 @@ No arbitrary deadlines. Each batch should be substantial but independently rever
 ## MP-04 — residential reset candidate
 
 The owner directed retirement of the legacy residential placements before building a new architectural asset kit. See [MP-04 reset](masterplan/MP04_RESIDENTIAL_RESET.md) and [plot registry](masterplan/mp04_plot_candidate.json). The prior road-network and frontage candidate JSON files are historical MP-03 evidence, not current placement truth. Runtime acceptance remains open.
+
+## MP-06 — woodland and shelterbelt realism V1 (staged candidate)
+Following the integrated V1–V7 grass cycle, this independent slice updates the background shelterbelt layer: reuse the accepted parcel/road/creek/farm clearance contract, enforce bounded same-layer trunk spacing, vary distant botanical crown silhouettes without increasing batches per cell, and expose attempted/accepted/rejected placements. Existing local tree collision, terrain, grass, missions and saves are unchanged. See [woodland V1 review](masterplan/MP06_WOODLAND_REALISM_V1.md). Exact-head CI and visual review pending.
+
+### MP-06 Woodland V2 — Forest floor (staged)
+Accepted background, local and countryside tree anchors seed a separate bounded visual floor layer with original deadwood, end grain, root flares, low moss mats and existing fern meshes. Shared infrastructure masks, terrain-face seating and deterministic clearings keep this layer complementary to grass. See [V2 review](masterplan/MP06_FOREST_FLOOR_V2.md). No gameplay or grass changes; exact-head acceptance pending.
+
+### MP-06 Woodland V3 — Mature woodland realism (staged)
+Curved tapered trunks with root collars, age-dependent crown widths and bark variation, irregular broken limbs, standing deadwood and matching trunk scaffolds across distance tiers replace existing local and countryside tree visuals. Existing tree roots, collision shapes, placement seeds and routes remain in place; canopy footprints follow the revised living crowns. A moonlight review scene and strict geometry/renderer checks are authored. See [V3 review](masterplan/MP06_MATURE_WOODLAND_V3.md). Exact-head verification and Windows visual acceptance pending.
+
+### MP-06 Woodland V4 — Living woodland atmosphere (staged)
+Root-fixed coordinated canopy and woody branch deformation, species-specific flutter and wind audio, occasional spatial creaks, and pooled decorative falling leaves use existing accepted tree placements. Existing moonlight/shadows, grass, footstep hearing and gameplay remain authoritative. See [V4 review](masterplan/MP06_LIVING_WOODLAND_V4.md). V1–V3 passed at 85f759e; V4 exact-head verification remains pending.
+
+### MP-06 Woodland V5 — Ecology and biodiversity (staged)
+Ohio-inspired white oak, sugar maple, river birch and eastern white pine profiles reuse existing tree roots, collision and spatial batches. Eight original sapling, fungi, woodland flower and stump variants replace selected V2 floor placements within the same cap. See [V5 review](masterplan/MP06_WOODLAND_ECOLOGY_V5.md). V1–V4 passed at 4e002ca; V5 exact-head verification pending.
+
+### MP-06 Woodland V6 — Environmental storytelling (staged)
+Four authored woodland districts support an abandoned camp, broken boundary, forgotten hand equipment and stormfall/regeneration vignette. Deterministic terrain/route/tree/floor clearance fitting and faded foot traces are integrated after the existing forest-floor build. See [V6 review](masterplan/MP06_WOODLAND_STORY_V6.md). V1–V5 passed at bae7f1d; exact V6 head verification pending.
+
+### MP-06 Woodland V7 — Production finalization (staged)
+Production landmark collision and rigid primitive batching, source-based countryside canopy anchors, forest-floor trunk clearance, wider story placement obstacle indexing and subtle worn grass traces. Strict live-world physics and eight moonlight/flashlight review captures are added to existing V1–V6 checks. See [V7 acceptance](masterplan/MP06_WOODLAND_PRODUCTION_V7.md). Exact head verification, actual Windows walk and visual review outstanding.

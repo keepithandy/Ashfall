@@ -4,6 +4,13 @@ const SURFACE = preload("res://scripts/environment/grass/grass_surface.gd")
 func _initialize() -> void:
     call_deferred("_check")
 func _check() -> void:
+    # MultiMesh readback is a rendering-server contract. Prove the active
+    # backend preserves nonzero transforms and custom data before inspecting
+    # thousands of roots; a dummy backend must not masquerade as valid data.
+    if not _check_instance_readback():
+        push_error("Grass coverage requires working MultiMesh readback; run with Compatibility and a graphical display (Xvfb in CI), not --headless.")
+        quit(1)
+        return
     # Validate the actual live scene without entering its gameplay tree.
     var live_scene := load("res://scenes/levels/crossroads.tscn") as PackedScene
     var live := live_scene.instantiate()
@@ -50,12 +57,12 @@ func _check() -> void:
         var tint := varied.get_instance_custom_data(i)
         roots[transform.origin] = [transform,tint]
         has_dry = has_dry or tint.r>0.01
-    ok = _expect(has_dry, "coverage assertion 53") and ok
+    ok = _expect(has_dry, "V2 dry pigment missing from readback") and ok
     for tier in [0,1,2]:
         grass._build_chunk(id,tier)
         var rebuilt: MultiMesh = grass._chunks[id]["node"].multimesh
         if tier==0:
-            ok = _expect(rebuilt.instance_count==roots.size(), "coverage assertion 58") and ok
+            ok = _expect(rebuilt.instance_count==roots.size(), "V2 unique-root count differs on repeat build") and ok
         for i in range(rebuilt.instance_count):
             var transform := rebuilt.get_instance_transform(i)
             var tint := rebuilt.get_instance_custom_data(i)
@@ -72,13 +79,13 @@ func _check() -> void:
     grass._build_chunk(id,0)
     var botanical_roots := _snapshot(grass._chunks[id]["node"])
     var near_count: int = grass._chunks[id]["count"]
-    ok = _expect(botanical_roots.size()==near_count and near_count==roots.size(), "coverage assertion 74") and ok
+    ok = _expect(botanical_roots.size()==near_count and near_count==roots.size(), "V4 botanical root count differs from V2 or contains duplicates") and ok
     ok = _expect(int(grass._chunks[id]["batches"])>=2 and int(grass._chunks[id]["batches"])<=4, "coverage assertion 75") and ok
     ok = _expect(int(grass._chunks[id]["triangles"])<=near_count*25, "coverage assertion 76") and ok
     for tier in [0,1,2]:
         grass._build_chunk(id,tier)
         var rebuilt_roots := _snapshot(grass._chunks[id]["node"])
-        ok = _expect(rebuilt_roots.size()==int(grass._chunks[id]["count"]), "coverage assertion 80") and ok
+        ok = _expect(rebuilt_roots.size()==int(grass._chunks[id]["count"]), "V4 unique-root count differs from recorded count, tier %d" % tier) and ok
         if tier==0:
             ok = _expect(rebuilt_roots.size()==botanical_roots.size(), "coverage assertion 82") and ok
         elif tier==2:
@@ -247,3 +254,22 @@ func _expect(condition: bool, label: String) -> bool:
     if not condition:
         push_error(label)
     return condition
+
+func _check_instance_readback() -> bool:
+    var mm := MultiMesh.new()
+    mm.transform_format = MultiMesh.TRANSFORM_3D
+    mm.mesh = BoxMesh.new()
+    mm.use_custom_data = true
+    mm.instance_count = 2
+    var a := Transform3D(Basis.IDENTITY,Vector3(1.25,0.125,2.5))
+    var b := Transform3D(Basis.IDENTITY,Vector3(3.5,0.25,4.75))
+    var tint := Color(0.25,0.5,0.75,1.0)
+    mm.set_instance_transform(0,a)
+    mm.set_instance_transform(1,b)
+    mm.set_instance_custom_data(0,tint)
+    var ra := mm.get_instance_transform(0)
+    var rb := mm.get_instance_transform(1)
+    var read_tint := mm.get_instance_custom_data(0)
+    var ok := ra.is_equal_approx(a) and rb.is_equal_approx(b) and read_tint.is_equal_approx(tint)
+    print("ASHFALL_GRASS_READBACK: ","PASS" if ok else "FAIL"," display=",DisplayServer.get_name()," a=",ra.origin," b=",rb.origin," custom=",read_tint)
+    return ok

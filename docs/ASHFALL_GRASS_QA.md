@@ -8,7 +8,7 @@ After checking out the PR head, import with the installed Godot 4.7-compatible e
 ```powershell
 Godot --headless --path . --editor --import
 Godot --headless --path . --script res://tests/smoke_grass_geometry.gd
-Godot --headless --path . --script res://tests/smoke_grass_coverage.gd
+Godot --rendering-method gl_compatibility --path . --script res://tests/smoke_grass_coverage.gd
 Godot --headless --path . --script res://tests/smoke_grass_disturbance.gd
 Godot --headless --path . --script res://tests/benchmark_grass_coverage.gd
 Godot --path . res://scenes/nature/grass/grass_coverage_review.tscn
@@ -46,3 +46,6 @@ The global field theme now references a self-contained FontFile resource contain
 
 ## CI repair follow-up
 Run 48822310591 at e26ec649 passed clean import, exact-font equality/glyph metrics, 49 geometry meshes and disturbance smoke. Coverage halted at the dynamically assigned untyped exclusion array (line 133), then timed out. Use an explicit Array[Rect2] and clear it without assigning an untyped array. Coverage assertions now report individual failing invariants without weakening the existing checks. Compatibility rendering was skipped in that run; the next revision must pass the full workflow.
+
+## Renderer readback repair
+Run 48823588587 at 4092af39 completed the font, geometry (49 meshes) and disturbance tests. Coverage executed to completion but failed dry pigment and unique root count invariants (53, 58, 74, 80). This pattern is consistent with the headless dummy rendering server returning default MultiMesh transforms and custom data; the failed run does not prove that hypothesis. Coverage now runs under Xvfb with Mesa software OpenGL Compatibility, retaining every assertion. A new two-instance nonzero readback probe must pass before the coverage test proceeds. Import, CPU-only smokes and separate graphical preview remain required. No acceptance claimed until exact-head CI completes.

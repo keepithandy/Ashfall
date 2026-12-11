@@ -27,6 +27,9 @@ func _run() -> void:
     for i in range(PROFILE.DISTRICT_LANES.size()):
         var spec: Dictionary = PROFILE.DISTRICT_LANES[i]
         _survey(str(spec["id"]),land.district_lane_path(i),float(spec["width"])*0.5,12.0,file,summary)
+    for i in range(PROFILE.DISTRICT_WALKS.size()):
+        var spec: Dictionary = PROFILE.DISTRICT_WALKS[i]
+        _survey(str(spec["id"]),land.district_walk_path(i),float(spec["width"])*0.5,15.0,file,summary)
     file.close()
     summary.close()
     if not _cross_sections(directory) or not _frontage_sections(directory):

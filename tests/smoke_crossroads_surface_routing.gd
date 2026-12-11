@@ -87,8 +87,12 @@ func _check() -> void:
             ok = ok and router.outdoor_surface(crossing)=="gravel"
         elif i==3:
             ok = ok and path[0].is_equal_approx(land.district_lane_path(2)[-1])
-        else:
+        elif i in [4,6]:
             ok = ok and land.distance_to_line(path[0],PROFILE.WEST_CART_TRACK)<0.001
+        elif i==5:
+            ok = ok and land.distance_to_line(path[0],land.district_lane_path(1))<0.001
+        else:
+            ok = ok and land.distance_to_line(path[0],PROFILE.EAST_FARM_LANE)<0.001
         ok = ok and land.district_lane_half_width(i,path[0])>float(spec["width"])*0.5
         if i>=3:
             var pocket := path[-1].move_toward(path[-2],3.5)
@@ -98,6 +102,18 @@ func _check() -> void:
             ok = ok and land.district_lane_reserved(at)
             ok = ok and absf(land.district_lane_grade_delta(at))<=0.1801
             ok = ok and land.is_thoroughfare(at.x,at.y)
+    for i in range(PROFILE.DISTRICT_WALKS.size()):
+        var walk: Array[Vector2] = land.district_walk_path(i)
+        ok = ok and land.district_lane_reserved(walk[0],0.01)
+        if i==0:
+            ok = ok and land.creek_bank_trail_reserved(walk[-1])
+        else:
+            ok = ok and land.distance_to_line(walk[-1],PROFILE.EAST_FARM_LANE)<0.001
+        for k in range(walk.size()-1):
+            var at := walk[k].lerp(walk[k+1],0.5)
+            ok = ok and land.district_walk_reserved(at)
+            ok = ok and land.is_thoroughfare(at.x,at.y)
+            ok = ok and router.outdoor_surface(at)=="gravel"
     for site in PROFILE.HOMES:
         var center := Vector2(float(site["x"]),float(site["z"]))
         ok = ok and not land.district_lane_reserved(center,10.0)

@@ -199,6 +199,9 @@ func _build_routes() -> void:
     _route("EastSidewalk", PROFILE.MAIN_ROAD, 1.0, concrete, 4.65, 0.09, false, true)
     # Packed grit marks the continuous walk through the cottage yard.
     var yard_grit := GRAVEL.material_for(GRAVEL.Surface.YARD_WALK)
+    for i in range(PROFILE.DISTRICT_WALKS.size()):
+        var spec: Dictionary = PROFILE.DISTRICT_WALKS[i]
+        _route(str(spec["id"]),land.district_walk_path(i),float(spec["width"]),yard_grit,0.0,0.056)
     for i in range(PROFILE.HOMES.size()):
         _route("HouseApproach%02d" % i, land.residential_approach_path(i), 1.25, yard_grit)
     _route("BlueSillYardWalk", PROFILE.HILL_YARD_WALK, 1.15, yard_grit, 0.0, 0.062)

@@ -1080,7 +1080,16 @@ const DISTRICT_LANES := [
     {"id":"NorthHamletLane","z":-132.0,"side":1.0,"width":3.2},
     {"id":"CentreEastLane","z":27.0,"side":1.0,"width":3.2},
     {"id":"EastHillsideSpur","z":27.0,"side":1.0,"width":2.8},
-    {"id":"WestFarmHeadland","z":-177.0,"side":-1.0,"width":3.0}
+    {"id":"WestFarmHeadland","z":-177.0,"side":-1.0,"width":3.0},
+    {"id":"HamletBackStreet","z":-134.0,"side":1.0,"width":3.0,"reach":56.0},
+    {"id":"NorthWestCottageLane","z":-184.0,"side":-1.0,"width":2.9},
+    {"id":"SouthEntranceBranch","z":158.0,"side":1.0,"width":3.1,"reach":32.0},
+    {"id":"SoutheastOrchardLane","z":92.0,"side":1.0,"width":3.0,"reach":48.0}
+]
+
+const DISTRICT_WALKS := [
+    {"id":"WestLaneCreekLink","width":1.4},
+    {"id":"HamletFootLink","width":1.3}
 ]
 
 func district_lane_path(index: int) -> Array[Vector2]:
@@ -1096,8 +1105,31 @@ func district_lane_path(index: int) -> Array[Vector2]:
             return [start,Vector2(13.0,z),Vector2(32.0,27.5),Vector2(56.0,29.0),Vector2(78.0,30.0),Vector2(east_lane_x(31.0),31.0)]
         3:
             return [Vector2(east_lane_x(31.0),31.0),Vector2(108.0,33.0),Vector2(123.0,37.0),Vector2(137.0,45.0)]
-        _:
+        4:
             return [Vector2(_route_x(WEST_CART_TRACK,-177.0,false),-177.0),Vector2(-99.0,-177.5),Vector2(-108.0,-180.0)]
+        5:
+            return [Vector2(52.0,-134.0),Vector2(57.0,-151.0),Vector2(58.0,-174.0),Vector2(53.0,-186.0)]
+        6:
+            return [Vector2(_route_x(WEST_CART_TRACK,-184.0,false),-184.0),Vector2(-72.0,-184.0),Vector2(-53.0,-182.0),Vector2(-43.0,-188.0)]
+        7:
+            return [Vector2(east_lane_x(158.0),158.0),Vector2(57.0,160.0),Vector2(71.0,169.0),Vector2(81.0,181.0)]
+        _:
+            return [Vector2(east_lane_x(92.0),92.0),Vector2(97.0,97.0),Vector2(117.0,109.0),Vector2(137.0,129.0)]
+
+func district_walk_path(index: int) -> Array[Vector2]:
+    if index==0:
+        # Link to the exact existing bank-trail station, not the water.
+        var end := Vector2(creek_x(-55.0)+12.0+0.7*sin(-55.0*0.047),-55.0)
+        return [district_lane_path(0)[-1],Vector2(-105.0,-56.5),Vector2(-113.0,-55.5),end]
+    return [district_lane_path(5)[-1],Vector2(69.0,-189.0),Vector2(80.0,-188.5),Vector2(east_lane_x(-188.0),-188.0)]
+
+func district_walk_reserved(at: Vector2,margin: float=0.0) -> bool:
+    if not ((at.x>=-132.0-margin and at.x<=-92.0+margin and absf(at.y+55.0)<5.0+margin) or (at.x>=49.0-margin and at.x<=98.0+margin and absf(at.y+188.0)<5.0+margin)):
+        return false
+    for i in range(DISTRICT_WALKS.size()):
+        if distance_to_line(at,district_walk_path(i))<float(DISTRICT_WALKS[i]["width"])*0.5+margin:
+            return true
+    return false
 
 # Half-width profile shared by mesh, material routing and survey.
 # Local flares broaden junctions; two terminal pockets provide extra
@@ -1122,7 +1154,7 @@ func district_lane_reserved(at: Vector2,margin: float=0.0) -> bool:
         return false
     for i in range(DISTRICT_LANES.size()):
         var spec: Dictionary = DISTRICT_LANES[i]
-        if absf(at.y-float(spec["z"]))>23.0+margin:
+        if absf(at.y-float(spec["z"]))>float(spec.get("reach",23.0))+margin:
             continue
         var path := district_lane_path(i)
         for j in range(path.size()-1):
@@ -1169,7 +1201,7 @@ func district_lane_grade_delta(at: Vector2) -> float:
     var width := 1.6
     for i in range(DISTRICT_LANES.size()):
         var spec: Dictionary = DISTRICT_LANES[i]
-        if absf(at.y-float(spec["z"]))>23.0:
+        if absf(at.y-float(spec["z"]))>float(spec.get("reach",23.0)):
             continue
         var path := district_lane_path(i)
         for j in range(path.size()-1):
@@ -1187,7 +1219,7 @@ func district_lane_grade_delta(at: Vector2) -> float:
 
 func is_thoroughfare(x: float, z: float, margin: float = 0.0) -> bool:
     var at := Vector2(x, z)
-    if creek_walk(at,margin) or district_lane_reserved(at,margin):
+    if creek_walk(at,margin) or district_lane_reserved(at,margin) or district_walk_reserved(at,margin):
         return true
     if distance_to_line(at, MAIN_ROAD) < MAIN_WIDTH * 0.5 + 2.6 + margin:
         return true

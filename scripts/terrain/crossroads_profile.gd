@@ -48,6 +48,23 @@ const GARDEN_CHARACTER := {
 func garden_character(index: int) -> Vector4:
     return GARDEN_CHARACTER.get(index,Vector4(4.7+float(index%3)*0.5,15.0,0.48,0.10))
 
+# MP-01.4 candidate parcels within the original physical settlement grid.
+# Keep the existing farm tracks, houses, creek and destination access intact.
+const CROP_FIELD := Rect2(-82.0,-164.0,20.0,46.0)
+const PASTURE := Rect2(-82.0,118.0,21.0,49.0)
+const ORCHARD := Rect2(65.0,-94.0,20.0,44.0)
+
+func agriculture_reserved(at: Vector2,margin: float=0.0) -> bool:
+    return CROP_FIELD.grow(margin).has_point(at) or PASTURE.grow(margin).has_point(at) or ORCHARD.grow(margin).has_point(at)
+
+# Match the shader's irregular edge and preserve 3 m grass headlands.
+func cultivated_soil(at: Vector2,margin: float=0.0) -> bool:
+    var center := CROP_FIELD.get_center()
+    var local := at-center
+    local.x -= 0.65*sin(local.y*0.21)
+    var half := CROP_FIELD.size*0.5-Vector2(1.7,3.0)+Vector2.ONE*margin
+    return absf(local.x)<half.x and absf(local.y)<half.y
+
 const MAIN_WIDTH := 5.8
 const TRACK_WIDTH := 3.25
 const BLUE_SILL := 1

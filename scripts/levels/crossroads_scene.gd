@@ -13,6 +13,7 @@ const DESTINATIONS = preload("res://scripts/levels/crossroads_destinations.gd")
 const SERVICES = preload("res://scripts/levels/crossroads_village_services.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const CREEK = preload("res://scripts/levels/crossroads_creek.gd")
+const AGRICULTURE = preload("res://scripts/levels/crossroads_agriculture.gd")
 const NIGHT_VISUAL = preload("res://assets/shaders/crossroads_visible_sky.gdshader")
 const NIGHT_NATIVE = preload("res://assets/shaders/crossroads_static_sky.gdshader")
 const NIGHT_LUNAR = preload("res://assets/textures/sky/moon_lroc_512.jpg")
@@ -74,6 +75,10 @@ func _ready() -> void:
         add_child(creek)
     if not $LocalNature.has_node("TreeStands"):
         _build_nature()
+    if not has_node("AgriculturalLandscape"):
+        var agriculture := AGRICULTURE.new()
+        agriculture.name = "AgriculturalLandscape"
+        add_child(agriculture)
     er02_ground_stamps = GROUND_DRESSING.build($LocalNature,land,_clear)
     er01_vegetation_stamps = VEGETATION_STAMPS.build($LocalNature,_clear)
     if not Engine.is_editor_hint():
@@ -309,6 +314,8 @@ func _side(points: Array[Vector2], i: int) -> Vector2:
     return right if joined.is_zero_approx() else joined * minf(1.3, 1.0 / maxf(0.7, joined.dot(right)))
 
 func _clear(x: float, z: float, margin: float) -> bool:
+    if land.agriculture_reserved(Vector2(x,z),margin):
+        return false
     if land.terrace_wall_reserved(Vector2(x,z),margin) or land.terrace_access_reserved(Vector2(x,z),margin) or land.garden_swale_reserved(Vector2(x,z),margin):
         return false
     if land.creek_excludes_planting(Vector2(x,z),margin):

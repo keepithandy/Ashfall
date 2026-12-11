@@ -20,6 +20,9 @@ uniform vec3 shade_green : source_color = vec3(0.105, 0.223, 0.118);
 uniform vec3 meadow_green : source_color = vec3(0.186, 0.322, 0.169);
 uniform vec3 moss_green : source_color = vec3(0.279, 0.373, 0.187);
 
+uniform vec4 crop_parcel = vec4(-82.0,-164.0,20.0,46.0);
+uniform vec4 pasture_parcel = vec4(-82.0,118.0,21.0,49.0);
+
 varying vec2 ground_position;
 varying vec3 ground_world_normal;
 
@@ -95,8 +98,23 @@ void fragment() {
     forest_mix = max(forest_mix,max(creek_wet*0.85,flood_moisture*0.36));
     rock = max(rock,max(smoothstep(0.025,0.16,slope)*smoothstep(0.38,0.85,slope_patch)*creek_wet*0.56,gravel_bar*0.65));
     ALBEDO = mix(mix(grass,forest,forest_mix),stone,rock)*mix(1.0,0.64,max(creek_wet,flood_moisture*0.35));
+    // Worked soil lies on the original terrain, not on raised visual planes.
+    vec2 crop_local = ground_position-(crop_parcel.xy+crop_parcel.zw*0.5);
+    crop_local.x -= 0.65*sin(crop_local.y*0.21);
+    vec2 crop_edge = crop_parcel.zw*0.5-vec2(1.7,3.0)-abs(crop_local);
+    float crop_mask = smoothstep(-0.6,0.6,min(crop_edge.x,crop_edge.y));
+    float row = 0.5+0.5*cos(crop_local.x*6.283185/0.95);
+    vec3 worked = texture(forest_albedo,ground_position*0.91).rgb*vec3(0.69,0.55,0.41);
+    worked *= mix(0.74,1.14,smoothstep(0.1,0.9,row));
+    worked *= mix(0.87,1.08,small_patch);
+    ALBEDO = mix(ALBEDO,worked,crop_mask);
+    vec2 pasture_local = ground_position-(pasture_parcel.xy+pasture_parcel.zw*0.5);
+    vec2 pasture_edge = pasture_parcel.zw*0.5-abs(pasture_local);
+    float pasture_mask = smoothstep(0.0,2.5,min(pasture_edge.x,pasture_edge.y));
+    ALBEDO = mix(ALBEDO,grass*vec3(1.13,1.02,0.83),pasture_mask*0.65);
     vec3 grass_n = mix(texture(grass_normal,uv).rgb,texture(grass_normal,offset_uv).rgb,blend);
     NORMAL_MAP = mix(mix(grass_n,texture(forest_normal,forest_uv).rgb,forest_mix),texture(stone_normal,rock_uv).rgb,rock);
+    NORMAL_MAP = mix(NORMAL_MAP,texture(forest_normal,ground_position*0.91).rgb,crop_mask);
     NORMAL_MAP_DEPTH = mix(0.48,0.62,max(forest_mix,rock));
     ROUGHNESS = mix(mix(clamp(texture(grass_roughness,uv).r,0.74,1.0),texture(forest_roughness,forest_uv).r,forest_mix),texture(stone_roughness,rock_uv).r,rock);
     AO = mix(1.0,texture(grass_ao,uv).r,0.37*(1.0-forest_mix));

@@ -434,10 +434,10 @@ func _wood_store(parent: Node3D,site: Dictionary) -> void:
     var align := Basis(Vector3.RIGHT,PI*0.5)
     for row in range(3):
         for col in range(6-row):
-            var center := Vector3((float(col)-float(5-row)*0.5)*0.27,0.21+float(row)*0.235,rng.randf_range(-0.075,0.075))
-            logs.append(Transform3D(align,center))
+            var log_center := Vector3((float(col)-float(5-row)*0.5)*0.27,0.21+float(row)*0.235,rng.randf_range(-0.075,0.075))
+            logs.append(Transform3D(align,log_center))
             for side in [-1.0,1.0]:
-                caps.append(Transform3D(align,center+Vector3(0,0,float(side)*0.474)))
+                caps.append(Transform3D(align,log_center+Vector3(0,0,float(side)*0.474)))
     _batch(root,"StackedLogs",cut,logs,85.0)
     _batch(root,"CutEndGrain",cap,caps,85.0)
     for x in [-0.53,0.53]:

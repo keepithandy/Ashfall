@@ -5,7 +5,12 @@ on:
       - 'scripts/environment/grass/**'
       - 'scenes/nature/grass/**'
       - 'assets/shaders/ashfall_grass_coverage.gdshader'
-      - 'tests/smoke_grass_coverage.gd'
+      - 'tests/smoke_grass*.gd'
+      - 'tests/smoke_field_theme.gd'
+      - 'tests/benchmark_grass_coverage.gd'
+      - 'assets/ui/field_theme.tres'
+      - 'assets/ui/fonts/**'
+      - 'project.godot'
       - '.github/workflows/grass-coverage.yml'
   workflow_dispatch:
 permissions:
@@ -31,15 +36,30 @@ jobs:
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
           timeout 420s "$GODOT" --headless --rendering-method gl_compatibility --path . --editor --import 2>&1 | tee receipts/grass-import.log
           if grep -E 'SCRIPT ERROR:|ERROR:' receipts/grass-import.log; then exit 1; fi
-          timeout 120s "$GODOT" --headless --rendering-method gl_compatibility --path . --script res://tests/smoke_grass_coverage.gd 2>&1 | tee receipts/grass-smoke.log
+          timeout 60s "$GODOT" --headless --rendering-method gl_compatibility --path . --script res://tests/smoke_field_theme.gd 2>&1 | tee receipts/field-theme.log
+          grep -Fx 'ASHFALL_FIELD_THEME: PASS' receipts/field-theme.log
+          if grep -E 'SCRIPT ERROR:|ERROR:' receipts/field-theme.log; then exit 1; fi
+          timeout 60s "$GODOT" --headless --rendering-method gl_compatibility --path . --script res://tests/smoke_grass_geometry.gd 2>&1 | tee receipts/grass-geometry.log
+          grep -E '^ASHFALL_GRASS_GEOMETRY: PASS' receipts/grass-geometry.log
+          if grep -E 'SCRIPT ERROR:|ERROR:' receipts/grass-geometry.log; then exit 1; fi
+          timeout 60s "$GODOT" --headless --rendering-method gl_compatibility --path . --script res://tests/smoke_grass_disturbance.gd 2>&1 | tee receipts/grass-disturbance.log
+          grep -Fx 'ASHFALL_GRASS_DISTURBANCE: PASS' receipts/grass-disturbance.log
+          if grep -E 'SCRIPT ERROR:|ERROR:' receipts/grass-disturbance.log; then exit 1; fi
+          timeout 60s "$GODOT" --headless --verbose --rendering-method gl_compatibility --path . --script res://tests/smoke_grass_coverage.gd -- --live-config 2>&1 | tee receipts/grass-live-config.log
+          grep -Fx 'ASHFALL_GRASS_LIVE_CONFIG: PASS' receipts/grass-live-config.log
+          if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked' receipts/grass-live-config.log; then exit 1; fi
+          # MultiMesh transform/custom-data readback requires a real render
+          # backend; a dummy renderer can return default instance values.
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 120s xvfb-run -a "$GODOT" --rendering-method gl_compatibility --audio-driver Dummy --path . --resolution 640x360 --verbose --script res://tests/smoke_grass_coverage.gd 2>&1 | tee receipts/grass-smoke.log
+          grep -E '^ASHFALL_GRASS_READBACK: PASS' receipts/grass-smoke.log
           grep -Fx 'ASHFALL_GRASS_COVERAGE: PASS' receipts/grass-smoke.log
-          if grep -E 'SCRIPT ERROR:|ERROR:' receipts/grass-smoke.log; then exit 1; fi
+          if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked' receipts/grass-smoke.log; then exit 1; fi
       - name: Render asset in Compatibility
         run: |
           set -euo pipefail
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
           LIBGL_ALWAYS_SOFTWARE=1 timeout 120s xvfb-run -a "$GODOT" --rendering-method gl_compatibility --audio-driver Dummy --path . --resolution 640x360 --quit-after 120 res://scenes/nature/grass/grass_coverage_review.tscn 2>&1 | tee receipts/grass-preview.log
-          if grep -E 'SCRIPT ERROR:|ERROR:' receipts/grass-preview.log; then exit 1; fi
+          if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked' receipts/grass-preview.log; then exit 1; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

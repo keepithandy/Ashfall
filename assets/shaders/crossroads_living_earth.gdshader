@@ -24,6 +24,7 @@ uniform vec4 crop_parcel = vec4(-82.0,-164.0,20.0,46.0);
 uniform vec4 pasture_parcel = vec4(-82.0,118.0,21.0,49.0);
 
 uniform vec2 crop_row_axis = vec2(1.0,0.0);
+uniform float grass_ground_integration : hint_range(0.0,1.0) = 0.0;
 
 varying vec2 ground_position;
 varying vec3 ground_world_normal;
@@ -77,6 +78,15 @@ void fragment() {
     // Keep the central road corridor clear of exposed rock even in the distance.
     rock *= smoothstep(22.0,45.0,abs(ground_position.x));
     float soil = smoothstep(0.54,0.86,large_patch)*smoothstep(0.015,0.085,slope)*country_weight*(1.0-rock)*0.48;
+    // Shared with grass_surface.exposed_weight(): roots thin in the same
+    // broad irregular patches where the existing soil/gravel shows through.
+    vec2 warp = vec2(sin(ground_position.y*0.037+ground_position.x*0.019)*7.0,sin(ground_position.x*0.043-ground_position.y*0.014)*6.0);
+    vec2 q = ground_position+warp;
+    float broad = sin(q.x*0.087+sin(q.y*0.049)*1.7)*sin(q.y*0.071+q.x*0.023);
+    float fine = sin(q.x*0.29-q.y*0.16)*sin(q.y*0.23+q.x*0.11);
+    float exposed = smoothstep(0.44,0.85,broad*0.72+fine*0.28)*grass_ground_integration;
+    soil = max(soil,exposed*0.80*(1.0-rock));
+    rock = max(rock,exposed*smoothstep(0.025,0.12,slope)*0.48);
     float forest_mix = max(litter,soil);
     vec2 forest_uv = ground_position*0.72;
     vec2 rock_uv = ground_position*0.86;

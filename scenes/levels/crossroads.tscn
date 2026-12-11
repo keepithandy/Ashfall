@@ -107,11 +107,18 @@ collision_mask = 0
 width = 1400.0
 depth = 1500.0
 density = 32
+habitat_strength = 0.85
+botanical_strength = 0.8
+ground_integration = 0.7
+seasonal_dryness = 0.25
 near_distance = 25.0
 mid_distance = 60.0
 render_distance = 120.0
 max_slope_degrees = 48.0
 viewer_path = NodePath("../Player")
+interaction_enabled = true
+interaction_source_path = NodePath("../Player")
+interaction_strength = 0.85
 preview_distance = 20.0
 
 [node name="Houses" type="Node3D" parent="." unique_id=2073205653]

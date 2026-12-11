@@ -4,6 +4,7 @@ extends Node3D
 ## Local metres, world-aligned unit basis only; move the node to position it.
 const GEOMETRY = preload("res://scripts/environment/grass/grass_geometry.gd")
 const SAMPLER = preload("res://scripts/environment/grass/grass_surface.gd")
+const DISTURBANCE = preload("res://scripts/environment/grass/grass_disturbance.gd")
 const MAX_RESIDENT := 256
 @export_enum("Flat local","Crossroads terrain") var terrain_mode: int = 1
 @export_enum("Short","Meadow","Overgrown","Woodland") var style: int = 1
@@ -18,16 +19,41 @@ const MAX_RESIDENT := 256
 @export_range(0.0,1.0,0.05) var wind_strength: float = 0.4
 @export_range(0.0,60.0,1.0) var max_slope_degrees: float = 40.0
 @export var placement_seed: int = 870125
+## 0 preserves uniform V1 density; 1 enables full meadow variation.
+@export_range(0.0,1.0,0.05) var patch_variation: float = 0.65
+## Habitat tuning applies only in Crossroads terrain mode.
+@export_range(0.0,1.0,0.05) var habitat_strength: float = 0.0
+@export_range(-180.0,180.0,1.0) var wind_direction_degrees: float = 35.0
+## Botanical morphs replace existing roots, never add another scatter layer.
+@export_range(0.0,1.0,0.05) var botanical_strength: float = 0.0
+## 0 lush growth, 1 dormant/late-season straw. No calendar simulation.
+@export_range(0.0,1.0,0.05) var seasonal_dryness: float = 0.25
+## Ground integration: slope-aware roots, exposed earth and sparse near litter.
+@export_range(0.0,1.0,0.05) var ground_integration: float = 0.0
+## Soft CPU budget: always allows one chunk; not a hard frame-time ceiling.
+@export_range(0.5,12.0,0.5) var build_budget_ms: float = 3.0
+const MAX_LITTER_PER_CHUNK := 64
 @export var avoid_infrastructure: bool = true
 @export var exclusion_rects: Array[Rect2] = []
 @export var viewer_path: NodePath
+## V6 is opt-in; a CharacterBody3D source is read only.
+@export var interaction_enabled: bool = false
+@export var interaction_source_path: NodePath
+@export_range(0.0,1.0,0.05) var interaction_strength: float = 0.85
 @export var editor_preview: bool = true
 @export_range(8.0,48.0,1.0) var preview_distance: float = 20.0
 @export_range(1,4,1) var chunks_per_frame: int = 1
 
 var _surface = SAMPLER.new()
+var _patch_noise := FastNoiseLite.new()
 var _meshes: Array[Mesh] = []
 var _material: ShaderMaterial
+var _litter_material: ShaderMaterial
+var _litter_mesh: ArrayMesh
+var _build_samples: Array[float] = []
+var _build_peak_ms := 0.0
+var _build_total := 0
+var _last_fade_focus := Vector2.INF
 var _chunks: Dictionary = {}
 var _pending: Array[Vector2i] = []
 var _wanted: Dictionary = {}
@@ -35,6 +61,23 @@ var _clock := 0.0
 var _signature := ""
 var _valid := true
 var _last_focus := Vector2.INF
+var _plan_peak_ms := 0.0
+var _rebuild_count := 0
+var _eviction_count := 0
+var _cap_limited := false
+var _disturbance = DISTURBANCE.new()
+var _interaction_clock := 0.0
+var _interaction_elapsed := 0.0
+var _interaction_uploads := 0
+var _interaction_uploaded_count := 0
+var _interaction_had_effect := false
+var _uploaded_strength := -1.0
+var _source_has_crouch := false
+var _source_has_sprint := false
+var _interaction_updates := 0
+var _interaction_peak_ms := 0.0
+var _interaction_live := false
+var _source_instance_id := 0
 
 func _ready() -> void:
     # Do not generate preview chunks during project import. The runtime
@@ -45,12 +88,14 @@ func _get_configuration_warnings() -> PackedStringArray:
     var warnings := PackedStringArray()
     if not global_transform.basis.is_equal_approx(Basis.IDENTITY):
         warnings.append("Grass coverage requires world-aligned unit scale. Change width/depth instead of scaling or rotating.")
+    if interaction_enabled and not interaction_source_path.is_empty() and not (get_node_or_null(interaction_source_path) is CharacterBody3D):
+        warnings.append("Grass interaction source must resolve to a CharacterBody3D, or leave the path empty for external samples.")
     if near_distance>mid_distance or mid_distance>render_distance:
         warnings.append("Distance tiers are clamped to ascending order.")
     return warnings
 
 func _config_key() -> String:
-    return str([global_transform,width,depth,density,chunk_size,near_distance,mid_distance,render_distance,blade_height,wind_strength,max_slope_degrees,placement_seed,style,terrain_mode,avoid_infrastructure,exclusion_rects,viewer_path,editor_preview,preview_distance])
+    return str([global_transform,width,depth,density,chunk_size,near_distance,mid_distance,render_distance,blade_height,wind_strength,max_slope_degrees,placement_seed,patch_variation,habitat_strength,wind_direction_degrees,botanical_strength,seasonal_dryness,ground_integration,style,terrain_mode,avoid_infrastructure,exclusion_rects,viewer_path,editor_preview,preview_distance])
 
 func _reset() -> void:
     for key in _chunks.keys():
@@ -59,14 +104,153 @@ func _reset() -> void:
     _pending.clear()
     _meshes.clear()
     _last_focus = Vector2.INF
+    _last_fade_focus = Vector2.INF
+    _build_samples.clear()
+    _build_peak_ms = 0.0
+    _build_total = 0
+    _plan_peak_ms = 0.0
+    _rebuild_count = 0
+    _eviction_count = 0
+    _cap_limited = false
     _valid = global_transform.basis.is_equal_approx(Basis.IDENTITY)
     if not _valid:
         return
+    _patch_noise.seed = placement_seed
+    _patch_noise.frequency = 0.075
+    _patch_noise.fractal_type = FastNoiseLite.FRACTAL_FBM
+    _patch_noise.fractal_octaves = 3
     _material = ShaderMaterial.new()
     _material.shader = GEOMETRY.SHADER
     _material.set_shader_parameter("wind_strength",wind_strength)
+    _material.set_shader_parameter("ground_integration",ground_integration)
+    _litter_material = ShaderMaterial.new()
+    _litter_material.shader = GEOMETRY.SHADER
+    _litter_material.set_shader_parameter("ground_litter",true)
+    _litter_material.set_shader_parameter("wind_strength",0.0)
+    _litter_mesh = GEOMETRY.build_litter(_litter_material)
+    var angle := deg_to_rad(wind_direction_degrees)
+    _material.set_shader_parameter("wind_direction",Vector2(cos(angle),sin(angle)))
+    _update_fade(_focus())
+    if not Engine.is_editor_hint():
+        _upload_disturbance(true)
     for tier in range(3):
-        _meshes.append(GEOMETRY.build(tier,clampi(style,0,3),_material))
+        for morph in range(GEOMETRY.MORPH_COUNT):
+            # Far tier shares a single mesh and one draw batch.
+            if tier==2 and morph>0:
+                _meshes.append(_meshes[tier*GEOMETRY.MORPH_COUNT])
+            elif morph>0 and botanical_strength<=0.0:
+                _meshes.append(_meshes[tier*GEOMETRY.MORPH_COUNT])
+            else:
+                _meshes.append(GEOMETRY.build(tier,clampi(style,0,3),_material,morph))
+
+func set_woodland_mask(mask: Image, rect: Rect2) -> void:
+    _surface.set_woodland_mask(mask,rect)
+    _signature = ""
+
+func set_country_woodland_mask(mask: Image) -> void:
+    _surface.set_country_mask(mask)
+    _signature = ""
+
+## Public reusable sample contract for future actors. External callers
+## use this only when interaction_source_path is empty (single source).
+func submit_vegetation_sample(position: Vector3, velocity: Vector3, gait: int, grounded: bool, elapsed: float) -> void:
+    if interaction_enabled and interaction_source_path.is_empty() and not Engine.is_editor_hint():
+        _disturbance.observe(position,velocity,gait,grounded,elapsed)
+
+func _upload_disturbance(force: bool = false) -> void:
+    if _material==null or _litter_material==null:
+        return
+    var strength := clampf(interaction_strength,0.0,1.0) if interaction_enabled else 0.0
+    var effect: bool = strength>0.0 and _disturbance.has_effect()
+    if not force and not effect and not _interaction_had_effect and is_equal_approx(_uploaded_strength,strength):
+        _interaction_live = interaction_enabled
+        return
+    var focus := _focus()
+    var world := to_global(Vector3(focus.x,0.0,focus.y))
+    var data: Dictionary = _disturbance.payload(Vector2(world.x,world.z),32.0)
+    for material in [_material,_litter_material]:
+        material.set_shader_parameter("interaction_strength",strength if effect else 0.0)
+        material.set_shader_parameter("active_source",data["active"])
+        material.set_shader_parameter("source_motion",data["motion"])
+        material.set_shader_parameter("trail_count",data["count"])
+        material.set_shader_parameter("trail_start",data["starts"])
+        material.set_shader_parameter("trail_end",data["ends"])
+        material.set_shader_parameter("trail_weight",data["weights"])
+        material.set_shader_parameter("trail_bounds",data["bounds"])
+    _interaction_live = interaction_enabled
+    _interaction_had_effect = effect
+    _uploaded_strength = strength
+    _interaction_uploaded_count = int(data["count"]) if effect else 0
+    _interaction_uploads += 1
+
+func _update_interaction(delta: float) -> void:
+    if Engine.is_editor_hint():
+        return
+    if not interaction_enabled:
+        if _interaction_live or _disturbance.has_effect():
+            _disturbance.clear()
+            _upload_disturbance(true)
+        _interaction_clock = 0.0
+        _interaction_elapsed = 0.0
+        _source_instance_id = 0
+        return
+    _interaction_clock += delta
+    _interaction_elapsed += delta
+    if _interaction_clock+0.000001<DISTURBANCE.UPDATE_INTERVAL:
+        return
+    var started := Time.get_ticks_usec()
+    var elapsed := _interaction_elapsed
+    # Carry scheduling phase, not elapsed sample time. Never perform catch-up
+    # uploads after a slow frame; age history by actual elapsed time.
+    _interaction_clock = maxf(0.0,_interaction_clock-DISTURBANCE.UPDATE_INTERVAL)
+    if _interaction_clock>=DISTURBANCE.UPDATE_INTERVAL:
+        _interaction_clock = fposmod(_interaction_clock,DISTURBANCE.UPDATE_INTERVAL)
+    _interaction_elapsed = 0.0
+    if not interaction_source_path.is_empty():
+        var actor := get_node_or_null(interaction_source_path) as CharacterBody3D
+        var actor_id := actor.get_instance_id() if actor!=null else 0
+        if actor_id!=_source_instance_id:
+            _disturbance.clear()
+            _source_instance_id = actor_id
+            _source_has_crouch = false
+            _source_has_sprint = false
+            if actor!=null:
+                for property in actor.get_property_list():
+                    _source_has_crouch = _source_has_crouch or property["name"]=="crouched"
+                    _source_has_sprint = _source_has_sprint or property["name"]=="sprinting"
+        if actor!=null:
+            var gait: int = DISTURBANCE.Gait.WALK
+            if _source_has_crouch and actor.get("crouched")==true:
+                gait = DISTURBANCE.Gait.CROUCH
+            elif _source_has_sprint and actor.get("sprinting")==true:
+                gait = DISTURBANCE.Gait.SPRINT
+            _disturbance.observe(actor.global_position,actor.get_real_velocity(),gait,actor.is_on_floor(),elapsed)
+        else:
+            _disturbance.observe(Vector3.INF,Vector3.ZERO,DISTURBANCE.Gait.WALK,false,elapsed)
+    elif _source_instance_id!=0:
+        _disturbance.clear()
+        _source_instance_id = 0
+    # External source is responsible for advancing its sample clock,
+    # including idle/invalid samples. No double aging here.
+    _upload_disturbance()
+    _interaction_updates += 1
+    _interaction_peak_ms = maxf(_interaction_peak_ms,float(Time.get_ticks_usec()-started)/1000.0)
+
+func _update_fade(focus: Vector2) -> void:
+    if _material==null:
+        return
+    var radius := preview_distance if Engine.is_editor_hint() else render_distance
+    var near := minf(near_distance,radius)
+    var mid := clampf(mid_distance,near,radius)
+    var world := to_global(Vector3(focus.x,0.0,focus.y))
+    if _last_fade_focus.is_finite() and focus.distance_squared_to(_last_fade_focus)<0.0025:
+        return
+    _last_fade_focus = focus
+    var distances := Vector3(maxf(1.0,near-3.0) if near<radius else radius,
+        maxf(1.0,mid-3.0) if mid<radius else radius,radius)
+    for material in [_material,_litter_material]:
+        material.set_shader_parameter("viewer_xz",Vector2(world.x,world.z))
+        material.set_shader_parameter("fade_distances",distances)
 
 func _process(delta: float) -> void:
     _clock += delta
@@ -84,10 +268,13 @@ func _process(delta: float) -> void:
         if not _last_focus.is_finite() or focus.distance_to(_last_focus)>=1.0:
             _plan(focus)
             _last_focus = focus
-    if not _valid:
+    if not _valid or (Engine.is_editor_hint() and not editor_preview):
         return
+    _update_fade(_focus())
+    _update_interaction(delta)
+    var started := Time.get_ticks_usec()
     for i in range(clampi(chunks_per_frame,1,4)):
-        if _pending.is_empty():
+        if _pending.is_empty() or (i>0 and float(Time.get_ticks_usec()-started)>=build_budget_ms*1000.0):
             break
         var id: Vector2i = _pending.pop_front()
         if _wanted.has(id):
@@ -115,6 +302,7 @@ func _distance(rect: Rect2,focus: Vector2) -> float:
     return focus.distance_to(focus.clamp(rect.position,rect.end))
 
 func _plan(focus: Vector2) -> void:
+    var started := Time.get_ticks_usec()
     var radius := preview_distance if Engine.is_editor_hint() else render_distance
     var near := minf(near_distance,radius)
     var mid := clampf(mid_distance,near,radius)
@@ -142,7 +330,15 @@ func _plan(focus: Vector2) -> void:
                 elif old==2 and distance>mid-3.0:
                     tier=2
             options.append({"id":id,"tier":tier,"distance":distance})
-    options.sort_custom(func(a: Dictionary,b: Dictionary) -> bool: return float(a["distance"])<float(b["distance"]))
+    options.sort_custom(func(a: Dictionary,b: Dictionary) -> bool:
+        var da := float(a["distance"])
+        var db := float(b["distance"])
+        if da!=db:
+            return da<db
+        var ia: Vector2i = a["id"]
+        var ib: Vector2i = b["id"]
+        return ia.y<ib.y if ia.y!=ib.y else ia.x<ib.x)
+    _cap_limited = options.size()>MAX_RESIDENT
     _wanted.clear()
     _pending.clear()
     for i in range(mini(options.size(),MAX_RESIDENT)):
@@ -152,7 +348,9 @@ func _plan(focus: Vector2) -> void:
             _pending.append(item["id"])
     for id in _chunks.keys():
         if not _wanted.has(id):
+            _eviction_count += 1
             _drop(id)
+    _plan_peak_ms = maxf(_plan_peak_ms,float(Time.get_ticks_usec()-started)/1000.0)
 
 func _drop(id: Vector2i) -> void:
     if not _chunks.has(id):
@@ -169,12 +367,70 @@ func _excluded(at: Vector2) -> bool:
             return true
     return false
 
+## Sample continuous world-space patches, independent of chunk and LOD.
+func _patch_at(world_at: Vector2) -> Vector2:
+    var growth := clampf(_patch_noise.get_noise_2d(world_at.x,world_at.y)*0.5+0.5,0.0,1.0)
+    var dry := clampf(_patch_noise.get_noise_2d(world_at.x+411.0,world_at.y-287.0)*0.5+0.5,0.0,1.0)
+    return Vector2(growth,dry)
+
+# Deterministic selection using existing RNG outputs: no extra RNG draws.
+# Maintained verges strongly suppress flowering stems; woodland favours fine
+# foliage and basal herbs. The four morph weights stay below one.
+## Habitat-specific probabilities, with a continuous colony field. All
+## choices replace existing roots, and weights remain normalized.
+static func botanical_weights(habitat: Vector4, colony: float, strength: float) -> Vector4:
+    var h := habitat.clamp(Vector4.ZERO,Vector4.ONE)
+    var amount := clampf(strength,0.0,1.0)
+    var cluster := clampf(colony,0.0,1.0)
+    var flowering := lerpf(0.07,0.25,maxf(h.y,h.z))*(1.0-0.97*h.x)*(1.0-0.76*h.w)*lerpf(0.45,1.35,cluster)
+    var herb := lerpf(0.035,0.25,h.w)*(1.0-0.72*h.x)*lerpf(0.50,1.35,1.0-cluster)
+    var fine := lerpf(0.20,0.42,maxf(h.x,maxf(h.z,h.w)))*lerpf(0.82,1.12,cluster)
+    var total := maxf(1.0,flowering+herb+fine)
+    flowering *= amount/total
+    herb *= amount/total
+    fine *= amount/total
+    return Vector4(1.0-flowering-herb-fine,fine,flowering,herb)
+
+func _morph_at(choice: float, habitat: Vector4, colony: float = 0.5) -> int:
+    var weights := botanical_weights(habitat,colony,botanical_strength)
+    var flowering := weights.z
+    var herb := weights.w
+    var fine := weights.y
+    if choice<flowering:
+        return 2
+    if choice<flowering+herb:
+        return 3
+    if choice<flowering+herb+fine:
+        return 1
+    return 0
+
+## Tilt around the sampled normal without changing the root coordinates.
+static func contact_basis(yaw: float, sx: float, sy: float, normal: Vector3, strength: float) -> Basis:
+    var tilt := Vector3.UP.lerp(normal,clampf(strength,0.0,1.0)).normalized()
+    return Basis(Quaternion(Vector3.UP,tilt))*Basis(Vector3.UP,yaw).scaled(Vector3(sx,sy,sx))
+
 func _build_chunk(id: Vector2i,tier: int) -> void:
+    var started := Time.get_ticks_usec()
+    if tier<0 or tier>2 or _meshes.size()!=3*GEOMETRY.MORPH_COUNT:
+        return
     var rect := _bounds(id)
-    var points: Array[Transform3D] = []
+    if not rect.has_area():
+        return
+    var chunk_origin := Vector3(rect.position.x,0.0,rect.position.y)
+    var slope_cutoff := cos(deg_to_rad(max_slope_degrees))
+    var litter_points: Array[Transform3D] = []
+    var integration := clampf(ground_integration,0.0,1.0)
+    var habitat_mix := clampf(habitat_strength,0.0,1.0)
+    var buckets: Array[Dictionary] = []
+    for morph in range(GEOMETRY.MORPH_COUNT):
+        buckets.append({"points":[],"tints":[]})
+    var total := 0
+    var botanical := clampf(botanical_strength,0.0,1.0)
+    var season := clampf(seasonal_dryness,0.0,1.0)
     var rng := RandomNumberGenerator.new()
     var full := clampi(density,1,48)
-    var limit := maxi(1,ceili(float(full)/float([1,4,12][tier])))
+    var divisor: float = [1.0,4.0,12.0][tier]
+    var variation := clampf(patch_variation,0.0,1.0)
     # 8x6 stratified micro-grid, permuted per cell; reduced tiers retain a
     # deterministic subset of the same roots rather than moving the grass.
     _surface.clear()
@@ -183,8 +439,61 @@ func _build_chunk(id: Vector2i,tier: int) -> void:
             var cell := Vector2(float(x),float(z))
             var center := cell+Vector2(0.5,0.5)
             var world_center := to_global(Vector3(center.x,0,center.y))
-            if terrain_mode==1 and avoid_infrastructure and _surface.blocked(Vector2(world_center.x,world_center.z),0.9):
+            var world_at := Vector2(world_center.x,world_center.z)
+            if terrain_mode==1 and avoid_infrastructure and _surface.blocked(world_at,0.9):
                 continue
+            # Only incur per-root margin checks close to infrastructure.
+            var edge_check := terrain_mode==1 and avoid_infrastructure and _surface.blocked(world_at,1.6)
+            var patch := _patch_at(world_at)
+            # Offset a separate world-space noise sample so neighbouring
+            # clumps form colonies without repeating the dry-patch pattern.
+            var colony := 0.5
+            if botanical>0.0:
+                colony = smoothstep(0.25,0.75,clampf(_patch_noise.get_noise_2d(world_at.x*0.72+917.0,world_at.y*0.72-463.0)*0.5+0.5,0.0,1.0))
+            var habitat := Vector4.ZERO
+            if terrain_mode==1 and habitat_strength>0.0:
+                habitat = _surface.habitat(world_at)*habitat_mix
+            # Maintained verges take priority over taller neighbouring growth.
+            var height_factor := lerpf(1.0,1.72,habitat.y)
+            height_factor = lerpf(height_factor,1.48,habitat.z)
+            height_factor = lerpf(height_factor,0.74,habitat.w)
+            height_factor = lerpf(height_factor,0.50,habitat.x)
+            var density_factor := lerpf(1.0,0.62,habitat.w)
+            density_factor = lerpf(density_factor,0.85,habitat.x)
+            # Patchy low-density margins ease the boundary into bare terrain.
+            # Existing hard infrastructure masks still decide where no roots grow.
+            density_factor *= lerpf(1.0,lerpf(1.0,0.67,habitat.x),botanical)
+            var mat := smoothstep(0.43,0.72,patch.y)*(1.0-smoothstep(0.28,0.65,patch.x))*botanical*(0.45+0.55*season)*(1.0-habitat.z)
+            var exposed := SAMPLER.exposed_weight(world_at)*integration
+            density_factor *= 1.0-0.94*exposed
+            # Allow a few truly bare cells in strong patches; zero integration
+            # retains the earlier nonzero per-cell guarantee.
+            var cell_density := maxi(0 if integration>0.0 else 1,roundi(float(full)*lerpf(1.0,lerpf(0.45,1.0,patch.x),variation)*density_factor))
+            if tier==0 and integration>0.0 and litter_points.size()<MAX_LITTER_PER_CHUNK:
+                var chance := integration*(0.015+0.22*habitat.w+0.10*mat+0.09*exposed)
+                var pick := fposmod(sin(float(x)*127.1+float(z)*311.7+float(placement_seed))*43758.5453,1.0)
+                if pick<chance and rect.has_point(center) and not _excluded(center):
+                    # Stable sub-cell scatter, independent of grass root RNG.
+                    var jitter := Vector2(fposmod(pick*53.0,1.0)-0.5,fposmod(pick*79.0,1.0)-0.5)*0.70
+                    var leaf_at := center+jitter
+                    var leaf := Vector3(leaf_at.x,0.008,leaf_at.y)
+                    var leaf_world := to_global(leaf)
+                    var leaf_world_xz := Vector2(leaf_world.x,leaf_world.z)
+                    var leaf_normal := Vector3.UP
+                    var leaf_ok := rect.has_point(leaf_at) and not _excluded(leaf_at)
+                    if terrain_mode==1:
+                        var face: Vector4 = _surface.sample_frame(leaf_world_xz)
+                        leaf_ok = leaf_ok and is_finite(face.x) and face.z>0.82 and (not edge_check or not _surface.blocked(leaf_world_xz,0.15))
+                        if leaf_ok:
+                            leaf.y = face.x-global_position.y+0.008
+                            leaf_normal = Vector3(face.y,face.z,face.w)
+                    if leaf_ok:
+                        var leaf_scale := lerpf(0.55,1.25,fposmod(pick*31.0,1.0))
+                        litter_points.append(Transform3D(contact_basis(pick*TAU*19.0,leaf_scale,leaf_scale,leaf_normal,1.0),leaf-chunk_origin))
+            var limit := ceili(float(cell_density)/divisor)
+            var middle_limit := ceili(float(cell_density)/4.0)
+            var far_limit := ceili(float(cell_density)/12.0)
+            var patch_height := lerpf(1.0,lerpf(0.65,1.30,patch.x),variation)*height_factor
             rng.seed = placement_seed+int(x)*73856093+int(z)*19349663
             var shift := rng.randi_range(0,47)
             for i in range(limit):
@@ -192,40 +501,133 @@ func _build_chunk(id: Vector2i,tier: int) -> void:
                 var at := cell+Vector2((float(slot%8)+rng.randf_range(0.12,0.88))/8.0,(float(floori(float(slot)/8.0))+rng.randf_range(0.12,0.88))/6.0)
                 var yaw := rng.randf_range(0.0,TAU)
                 var sx := rng.randf_range(0.8,1.25)
-                var sy := rng.randf_range(0.7,1.35)*blade_height/0.15
+                var sy := rng.randf_range(0.7,1.35)*blade_height/0.15*patch_height
+                # Derive tint without consuming RNG draws: V1 root sequence stays intact.
+                var dry := clampf((patch.y-0.35)*1.5+(sx-1.025)*0.53,0.0,1.0)*variation
+                dry = clampf(dry+0.22*habitat.y-0.30*habitat.z-0.12*habitat.x,0.0,1.0)
+                # Use the same morph, flattening and tint at every distance tier.
+                var morph := _morph_at(fposmod(yaw/TAU+float(shift)*0.61803399,1.0),habitat,colony)
+                var seasonal := season*botanical*(1.0-0.65*habitat.z)
+                dry = clampf(dry+0.46*seasonal+0.65*mat,0.0,1.0)
+                sy *= lerpf(1.0,0.30,mat)
+                sx *= lerpf(1.0,1.30,mat)
+                # Independent root-scale variation breaks repeated silhouettes
+                # without changing the random sequence or root identity.
+                sx *= lerpf(1.0,lerpf(0.82,1.18,fposmod(yaw*1.61803399,1.0)),integration)
+                sy *= lerpf(1.0,lerpf(0.78,1.18,fposmod(yaw*2.41421356,1.0)),integration)
+                if morph==1:
+                    sx *= lerpf(0.85,1.02,habitat.z)
+                    sy *= lerpf(0.90,1.16,habitat.z)
+                elif morph==2:
+                    sy *= lerpf(1.05,1.20,maxf(habitat.y,habitat.z))
+                    dry = clampf(dry+0.09*(1.0-habitat.z),0.0,1.0)
+                elif morph==3:
+                    sy *= 0.72
+                    sx *= lerpf(1.0,1.14,habitat.w)
+                    dry *= 1.0-0.35*habitat.w
+                var lod_class := 0.0 if i<far_limit else (0.5 if i<middle_limit else 1.0)
                 if not rect.has_point(at) or _excluded(at):
                     continue
                 var origin := Vector3(at.x,-0.012,at.y)
+                var normal := Vector3.UP
                 if terrain_mode==1:
                     var world := to_global(origin)
-                    var sample: Vector2 = _surface.sample(Vector2(world.x,world.z))
-                    if not sample.is_finite() or sample.y>max_slope_degrees:
+                    var frame: Vector4 = _surface.sample_frame(Vector2(world.x,world.z))
+                    if not is_finite(frame.x) or frame.z<slope_cutoff:
                         continue
-                    origin.y = sample.x-global_position.y-0.012
-                var basis := Basis(Vector3.UP,yaw).scaled(Vector3(sx,sy,sx))
-                points.append(Transform3D(basis,origin))
+                    if edge_check and _surface.blocked(Vector2(world.x,world.z),0.28):
+                        continue
+                    normal = Vector3(frame.y,frame.z,frame.w)
+                    # Partial face alignment keeps most blades upright while
+                    # the extra slope-dependent embed reduces floating bases.
+                    origin.y = frame.x-global_position.y-0.012-integration*(1.0-normal.y)*0.055
+                var basis := contact_basis(yaw,sx,sy,normal,integration*0.72)
+
+                var bucket := 0 if tier==2 else morph
+                buckets[bucket]["points"].append(Transform3D(basis,origin-chunk_origin))
+                buckets[bucket]["tints"].append(Color(dry,habitat.w,lod_class,(1.0-0.65*habitat.w)*(1.0-0.75*mat)))
+                total += 1
     _surface.clear()
     # Keep the old tier visible until the replacement is built.
+    if _chunks.has(id):
+        _rebuild_count += 1
     _drop(id)
     var node := MultiMeshInstance3D.new()
+    node.position = chunk_origin
     node.name = "GrassChunk_%d_%d" % [id.x,id.y]
     node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-    if not points.is_empty():
+    var batch_count := 0
+    var triangles := 0
+    for morph in range(GEOMETRY.MORPH_COUNT):
+        var points: Array = buckets[morph]["points"]
+        var tints: Array = buckets[morph]["tints"]
+        if points.is_empty():
+            continue
+        var batch := node if morph==0 else MultiMeshInstance3D.new()
         var mm := MultiMesh.new()
         mm.transform_format = MultiMesh.TRANSFORM_3D
-        mm.mesh = _meshes[tier]
+        var mesh := _meshes[tier*GEOMETRY.MORPH_COUNT+morph] as ArrayMesh
+        mm.mesh = mesh
+        mm.use_custom_data = true
         mm.instance_count = points.size()
         for i in range(points.size()):
             mm.set_instance_transform(i,points[i])
-        node.multimesh = mm
-        node.extra_cull_margin = 0.4
+            mm.set_instance_custom_data(i,tints[i])
+        batch.multimesh = mm
+        batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        # Include bounded shader bend, wind and slope-aligned tips.
+        batch.extra_cull_margin = 0.5
+        if morph!=0:
+            batch.name = "BotanicalMorph%d" % morph
+            node.add_child(batch)
+        batch_count += 1
+        triangles += points.size()*int(mesh.surface_get_array_index_len(0)/3)
+    if not litter_points.is_empty():
+        var litter := MultiMeshInstance3D.new()
+        litter.name = "GroundLitter"
+        litter.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        var mm := MultiMesh.new()
+        mm.transform_format = MultiMesh.TRANSFORM_3D
+        mm.mesh = _litter_mesh
+        mm.use_custom_data = true
+        mm.instance_count = litter_points.size()
+        for i in range(litter_points.size()):
+            mm.set_instance_transform(i,litter_points[i])
+            mm.set_instance_custom_data(i,Color(0.0,0.0,1.0,0.0))
+        litter.multimesh = mm
+        litter.extra_cull_margin = 0.05
+        node.add_child(litter)
     add_child(node)
-    _chunks[id] = {"node":node,"tier":tier,"count":points.size()}
+    _chunks[id] = {"node":node,"tier":tier,"count":total,"batches":batch_count,"triangles":triangles,"litter":litter_points.size()}
+    var elapsed := float(Time.get_ticks_usec()-started)/1000.0
+    _build_total += 1
+    _build_peak_ms = maxf(_build_peak_ms,elapsed)
+    _build_samples.append(elapsed)
+    if _build_samples.size()>120:
+        _build_samples.pop_front()
 
 func stats() -> Dictionary:
     var instances := 0
     var tiers := [0,0,0]
+    var batches := 0
+    var triangles := 0
+    var litter := 0
+    var litter_batches := 0
     for item in _chunks.values():
         instances += int(item["count"])
         tiers[int(item["tier"])] += 1
-    return {"resident":_chunks.size(),"pending":_pending.size(),"instances":instances,"tiers":tiers}
+        batches += int(item["batches"])
+        triangles += int(item["triangles"])
+        litter += int(item["litter"])
+        if int(item["litter"])>0:
+            litter_batches += 1
+    var sorted := _build_samples.duplicate()
+    sorted.sort()
+    var p95 := 0.0 if sorted.is_empty() else float(sorted[ceili(sorted.size()*0.95)-1])
+    return {"resident":_chunks.size(),"pending":_pending.size(),"instances":instances,"tiers":tiers,
+        "batches":batches+litter_batches,"triangles":triangles+litter*4,"litter":litter,
+        "grass_batches":batches,"grass_triangles":triangles,"build_total":_build_total,
+        "build_peak_ms":_build_peak_ms,"build_p95_ms":p95,"build_sample_count":sorted.size(),
+        "plan_peak_ms":_plan_peak_ms,"rebuild_count":_rebuild_count,"eviction_count":_eviction_count,"cap_limited":_cap_limited,
+        "interaction":_disturbance.stats(),"interaction_updates":_interaction_updates,"interaction_peak_ms":_interaction_peak_ms,
+        "interaction_uploads":_interaction_uploads,"interaction_uploaded_segments":_interaction_uploaded_count}

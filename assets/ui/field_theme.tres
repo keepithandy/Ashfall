@@ -1,6 +1,6 @@
 [gd_resource type="Theme" format=3]
 
-[ext_resource type="FontFile" path="res://assets/ui/fonts/BarlowSemiCondensed-Medium.ttf" id="1"]
+[ext_resource type="FontFile" path="res://assets/ui/fonts/BarlowSemiCondensed-Medium.tres" id="1"]
 
 [sub_resource type="StyleBoxFlat" id="Panel"]
 bg_color = Color(0.098, 0.129, 0.114, 1)

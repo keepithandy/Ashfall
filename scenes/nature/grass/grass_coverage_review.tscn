@@ -35,6 +35,10 @@ light_energy = 0.85
 
 [node name="AshfallGrassCoverage" parent="." instance=ExtResource("1")]
 terrain_mode = 0
+botanical_strength = 0.8
+ground_integration = 0.7
+seasonal_dryness = 0.25
+interaction_enabled = true
 width = 240.0
 depth = 240.0
 

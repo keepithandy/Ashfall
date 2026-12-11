@@ -26,3 +26,5 @@ shader_parameter/forest_roughness = ExtResource("14_forest_r")
 shader_parameter/stone_albedo = ExtResource("15_stone")
 shader_parameter/stone_normal = ExtResource("16_stone_n")
 shader_parameter/stone_roughness = ExtResource("17_stone_r")
+
+shader_parameter/grass_ground_integration = 0.7

@@ -6,6 +6,8 @@ const SHADER = preload("res://assets/shaders/ashfall_grass_coverage.gdshader")
 const MORPH_COUNT := 4
 # 0 mixed meadow, 1 fine arching grass, 2 flowering bunchgrass, 3 basal herb.
 static func build(tier: int, style: int, material: ShaderMaterial, morph: int = 0) -> ArrayMesh:
+    tier = clampi(tier,0,2)
+    style = clampi(style,0,3)
     var rng := RandomNumberGenerator.new()
     morph = clampi(morph,0,MORPH_COUNT-1)
     rng.seed = 78129+style*117+morph*3571
@@ -13,7 +15,8 @@ static func build(tier: int, style: int, material: ShaderMaterial, morph: int = 
     st.begin(Mesh.PRIMITIVE_TRIANGLES)
     st.set_material(material)
     # UV2.x carries botanical response type; UV.y remains blade height.
-    st.set_uv2(Vector2(float(morph),0.0))
+    # Encode in [0,1] for renderers/mesh compression using normalized UVs.
+    st.set_uv2(Vector2(float(morph)/3.0,0.0))
     var count: int = [7,4,2][clampi(tier,0,2)]
     if morph==2 or morph==3:
         count = [5,3,2][clampi(tier,0,2)]
@@ -96,9 +99,13 @@ static func _seed_stem(st: SurfaceTool,tier: int,style: int) -> void:
     var seed_color := Color(0.36,0.32,0.19)
     var clusters := 3 if tier==0 else 2
     for i in range(clusters):
-        var center := tip-Vector3(0.009*float(i),0.017*float(i),0.004*float(i))
+        # Each spike starts on the actual stalk, not an offset floating
+        # point. Alternating asymmetric silhouettes suggest a seed panicle.
+        var t := 1.0-float(i)*0.13
+        var center := mid.lerp(tip,t) if tier==0 else base.lerp(tip,0.57+0.43*t)
         var spread := Vector3(0.013*(-1.0 if i%2==0 else 1.0),0.0,0.006)
-        _tri(st,center,center+Vector3.UP*0.018+spread,center+spread*0.75-Vector3.UP*0.006,normal,seed_color,0.90,1.0,0.90)
+        var stem_uv := 0.57+0.43*t
+        _tri(st,center,center+Vector3.UP*0.018+spread,center+spread*0.75-Vector3.UP*0.006,normal,seed_color,stem_uv,minf(1.0,stem_uv+0.05),stem_uv)
 
 ## One inexpensive curled leaf with a central ridge; separate near-only batch.
 static func build_litter(material: ShaderMaterial) -> ArrayMesh:
@@ -111,12 +118,19 @@ static func build_litter(material: ShaderMaterial) -> ArrayMesh:
     var right := Vector3(0.022,0.006,0.009)
     var ridge := Vector3(0.002,0.014,0.002)
     var tint := Color(0.27,0.185,0.092)
-    _tri(st,base,left,ridge,Vector3.UP,tint,1.0,1.0,1.0)
-    _tri(st,left,tip,ridge,Vector3.UP,tint.lightened(0.07),1.0,1.0,1.0)
-    _tri(st,tip,right,ridge,Vector3.UP,tint.darkened(0.08),1.0,1.0,1.0)
-    _tri(st,right,base,ridge,Vector3.UP,tint,1.0,1.0,1.0)
+    st.set_uv2(Vector2.ZERO)
+    _leaf_face(st,base,left,ridge,tint)
+    _leaf_face(st,left,tip,ridge,tint.lightened(0.07))
+    _leaf_face(st,tip,right,ridge,tint.darkened(0.08))
+    _leaf_face(st,right,base,ridge,tint)
     st.index()
     return st.commit()
+
+static func _leaf_face(st: SurfaceTool,a: Vector3,b: Vector3,c: Vector3,tint: Color) -> void:
+    var n := (b-a).cross(c-a).normalized()
+    if n.y<0.0:
+        n = -n
+    _tri(st,a,b,c,n,tint,1.0,1.0,1.0)
 
 static func _tri(st: SurfaceTool,a: Vector3,b: Vector3,c: Vector3,n: Vector3,tint: Color,ya: float,yb: float,yc: float) -> void:
     var points := [a,b,c]

@@ -33,7 +33,7 @@ func sample(at: Vector2) -> Vector2:
 ## Height and exact upward face normal of the rendered terrain triangle.
 ## x is height, yzw is the normal. Cache the existing height vertices.
 func sample_frame(at: Vector2) -> Vector4:
-    if absf(at.x)>700.0 or absf(at.y)>750.0:
+    if not at.is_finite() or absf(at.x)>700.0 or absf(at.y)>750.0:
         return Vector4(INF,0.0,0.0,0.0)
     var outer := absf(at.x)>180.0 or absf(at.y)>210.0
     var x0: float

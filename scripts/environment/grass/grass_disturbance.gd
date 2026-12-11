@@ -61,7 +61,7 @@ static func gait_flatten(gait: int) -> float:
         _: return 0.47
 
 func _finish_segment(end: Vector3) -> void:
-    if _anchor.is_finite() and end.is_finite() and _anchor.distance_to(end)>0.08 and _segment_strength>0.01:
+    if _anchor.is_finite() and end.is_finite() and _anchor.distance_to(end)>0.08 and _anchor.distance_to(end)<=MAX_SEGMENT_LENGTH and _segment_strength>0.01:
         var phase := fposmod(sin(_anchor.x*12.9898+_anchor.z*78.233)*43758.5453,1.0)
         if _trail.size()>=MAX_TRAIL:
             _trail.pop_front()
@@ -99,7 +99,7 @@ func observe(position: Vector3, velocity: Vector3, gait: int, grounded: bool, de
         _anchor = Vector3.INF
         _moving = false
         _strength = move_toward(_strength,0.0,dt*3.0)
-        if teleported:
+        if teleported or not valid:
             _strength = 0.0
         _previous = position if valid else Vector3.INF
         return
@@ -136,6 +136,9 @@ func observe(position: Vector3, velocity: Vector3, gait: int, grounded: bool, de
 ## rejects roots beyond a local viewer distance and the history bounds.
 func has_effect() -> bool:
     return _strength>0.001 or not _trail.is_empty()
+
+# The current uncommitted segment is not included in the 32-entry history.
+# Active influence covers it until the next stamp; never allocate more slots.
 
 # Cull remote segments for upload only; full history continues aging.
 func payload(focus: Vector2 = Vector2.INF, reach: float = 32.0) -> Dictionary:

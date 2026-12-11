@@ -79,5 +79,7 @@ func _check() -> void:
     ok = ok and f.payload()["starts"]==data["starts"]
     f.observe(p,Vector3.ZERO,FIELD.Gait.WALK,true,16.0)
     ok = ok and not f.has_effect()
+    f.observe(Vector3.INF,Vector3.ZERO,FIELD.Gait.WALK,false,dt)
+    ok = ok and not f.has_effect()
     print("ASHFALL_GRASS_DISTURBANCE: ","PASS" if ok else "FAIL")
     quit(0 if ok else 1)

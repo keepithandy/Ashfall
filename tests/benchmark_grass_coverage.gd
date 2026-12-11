@@ -31,14 +31,20 @@ func _run() -> void:
     for station in STATIONS:
         grass._plan(station)
         var builds := 0
-        while builds<BUILDS_PER_STATION and not grass._pending.is_empty():
-            var id: Vector2i = grass._pending.pop_front()
-            if not grass._wanted.has(id):
-                continue
-            grass._build_chunk(id,int(grass._wanted[id]))
-            builds += 1
+        var tier_builds := [0,0,0]
+        # Sample each LOD, not just the closest near chunks.
+        for tier in range(3):
+            for id in grass._pending.duplicate():
+                if tier_builds[tier]>=BUILDS_PER_STATION/3:
+                    break
+                if not grass._wanted.has(id) or int(grass._wanted[id])!=tier:
+                    continue
+                grass._pending.erase(id)
+                grass._build_chunk(id,tier)
+                tier_builds[tier] += 1
+                builds += 1
         var metrics: Dictionary = grass.stats()
-        print("ASHFALL_GRASS_BENCH_STATION ",JSON.stringify({"x":station.x,"z":station.y,"builds":builds,"metrics":metrics}))
+        print("ASHFALL_GRASS_BENCH_STATION ",JSON.stringify({"x":station.x,"z":station.y,"builds":builds,"tier_builds":tier_builds,"metrics":metrics}))
         ok = ok and builds>0 and int(metrics["resident"])<=grass.MAX_RESIDENT
         for chunk in grass._chunks.values():
             ok = ok and int(chunk["count"])<=grass.chunk_size*grass.chunk_size*grass.density

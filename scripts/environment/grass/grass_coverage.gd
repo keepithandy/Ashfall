@@ -88,6 +88,8 @@ func _get_configuration_warnings() -> PackedStringArray:
     var warnings := PackedStringArray()
     if not global_transform.basis.is_equal_approx(Basis.IDENTITY):
         warnings.append("Grass coverage requires world-aligned unit scale. Change width/depth instead of scaling or rotating.")
+    if interaction_enabled and not interaction_source_path.is_empty() and not (get_node_or_null(interaction_source_path) is CharacterBody3D):
+        warnings.append("Grass interaction source must resolve to a CharacterBody3D, or leave the path empty for external samples.")
     if near_distance>mid_distance or mid_distance>render_distance:
         warnings.append("Distance tiers are clamped to ascending order.")
     return warnings
@@ -185,7 +187,7 @@ func _update_interaction(delta: float) -> void:
     if Engine.is_editor_hint():
         return
     if not interaction_enabled:
-        if _interaction_live:
+        if _interaction_live or _disturbance.has_effect():
             _disturbance.clear()
             _upload_disturbance(true)
         _interaction_clock = 0.0
@@ -200,7 +202,9 @@ func _update_interaction(delta: float) -> void:
     var elapsed := _interaction_elapsed
     # Carry scheduling phase, not elapsed sample time. Never perform catch-up
     # uploads after a slow frame; age history by actual elapsed time.
-    _interaction_clock = fposmod(_interaction_clock,DISTURBANCE.UPDATE_INTERVAL)
+    _interaction_clock = maxf(0.0,_interaction_clock-DISTURBANCE.UPDATE_INTERVAL)
+    if _interaction_clock>=DISTURBANCE.UPDATE_INTERVAL:
+        _interaction_clock = fposmod(_interaction_clock,DISTURBANCE.UPDATE_INTERVAL)
     _interaction_elapsed = 0.0
     if not interaction_source_path.is_empty():
         var actor := get_node_or_null(interaction_source_path) as CharacterBody3D
@@ -392,6 +396,8 @@ static func contact_basis(yaw: float, sx: float, sy: float, normal: Vector3, str
 
 func _build_chunk(id: Vector2i,tier: int) -> void:
     var started := Time.get_ticks_usec()
+    if tier<0 or tier>2 or _meshes.size()!=3*GEOMETRY.MORPH_COUNT:
+        return
     var rect := _bounds(id)
     if not rect.has_area():
         return

@@ -95,13 +95,13 @@ void vertex() {
         bend *= interaction_strength*local_fade;
         flatten *= interaction_strength*local_fade;
     }
-    float morph = UV2.x;
+    float morph = floor(clamp(UV2.x,0.0,1.0)*3.0+0.5);
     float flexibility = (morph<0.5 ? 0.85 : (morph<1.5 ? 1.0 : (morph<2.5 ? 0.72 : 0.38)))*mix(1.0,0.70,clamp(dry_amount,0.0,1.0));
     float resistance = morph>2.5 ? 0.52 : 1.0;
     // Short/dormant grass is less displaced, yet flattened mats retain
     // the longer-lived trail recovery. Keep blade bases fixed.
     float height = max(VERTEX.y-root.y,0.0);
-    float reach = clamp(height*0.95,0.0,0.23);
+    float reach = min(height*0.95,0.23*scale_factor);
     float compression = clamp(flatten*resistance,0.0,0.78);
     if (ground_litter) {
         VERTEX.xz += bend*0.018*scale_factor;
@@ -127,7 +127,9 @@ void fragment() {
     NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
     vec3 up_view = normalize((VIEW_MATRIX * vec4(0.0,1.0,0.0,0.0)).xyz);
     if (!ground_litter) {
-        NORMAL = normalize(mix(NORMAL,up_view,ground_integration*0.28));
+        // Avoid near-zero normals if a back face opposes the upward blend.
+        vec3 blended = mix(NORMAL,up_view,ground_integration*0.28);
+        NORMAL = blended*inversesqrt(max(dot(blended,blended),0.0001));
         AO = mix(0.72,1.0,smoothstep(0.0,0.55,UV.y)*ground_integration+(1.0-ground_integration));
     }
 }

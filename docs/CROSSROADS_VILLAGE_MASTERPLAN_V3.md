@@ -90,7 +90,7 @@ Substages: **MP-01.1 natural valley formation (in progress)**; **MP-01.2 creek b
 ### MP-03 — Roads, junctions and route network
 - [~] Western cart track has added intermediate bends, original waypoints retained in PR #63.
 - [ ] Fit the paved north–south spine to contours, retaining safehouse/utility anchors and continuous mission access. Align centerline, asphalt, shoulders, sidewalk, signs, poles, audio and terrain grading.
-- [~] MP-03.1 adds three staggered district connections and one hillside spur using a shared route registry, gravel meshes, planting exclusions, sidewalk/drainage transitions and source tests. Original back tracks retained until safe replacement is verified. [Road network record](masterplan/MP03_ROAD_NETWORK.md).
+- [~] MP-03.1–2 adds three staggered district connections, one hillside spur and one western farm headland, with variable-width mouths and two terminal maneuvering pockets, shared route registry, gravel meshes, planting exclusions and sidewalk/drainage transitions. Original back tracks retained until safe replacement is verified. [Road network record](masterplan/MP03_ROAD_NETWORK.md).
 - [ ] Validate new east-west connections against actual fences, vehicles, utility poles, collision and player movement. Further branch lanes, turning courts and agricultural access pending.
 - [ ] Build accessible transitions between sidewalk, gravel lane, footpath, bridge and yard entrance; add curb cuts, drains and culverts where justified.
 - [ ] Form four route families with distinct travel choices: main road (direct/exposed), residential (cover/gates), creek (winding/quiet), hillside (elevated/longer).

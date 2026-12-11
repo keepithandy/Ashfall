@@ -68,6 +68,11 @@ func _survey(label: String,path: Array,half_width: float,target: float,file: Fil
         var width := half_width
         if label in ["west_track","east_lane"]:
             width += land.junction_flare(at)
+        else:
+            for lane in range(PROFILE.DISTRICT_LANES.size()):
+                if label==str(PROFILE.DISTRICT_LANES[lane]["id"]):
+                    width = land.district_lane_half_width(lane,at)
+                    break
         var left := at+side*width
         var right := at-side*width
         var ly := land.surface_height_at(left.x,left.y)

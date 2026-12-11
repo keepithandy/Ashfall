@@ -1079,7 +1079,8 @@ const DISTRICT_LANES := [
     {"id":"WestResidentialLane","z":-50.0,"side":-1.0,"width":3.2},
     {"id":"NorthHamletLane","z":-132.0,"side":1.0,"width":3.2},
     {"id":"CentreEastLane","z":27.0,"side":1.0,"width":3.2},
-    {"id":"EastHillsideSpur","z":27.0,"side":1.0,"width":2.8}
+    {"id":"EastHillsideSpur","z":27.0,"side":1.0,"width":2.8},
+    {"id":"WestFarmHeadland","z":-177.0,"side":-1.0,"width":3.0}
 ]
 
 func district_lane_path(index: int) -> Array[Vector2]:
@@ -1093,18 +1094,49 @@ func district_lane_path(index: int) -> Array[Vector2]:
             return [start,Vector2(13.0,z),Vector2(31.0,-132.5),Vector2(52.0,-134.0),Vector2(74.0,-136.0),Vector2(east_lane_x(-138.0),-138.0)]
         2:
             return [start,Vector2(13.0,z),Vector2(32.0,27.5),Vector2(56.0,29.0),Vector2(78.0,30.0),Vector2(east_lane_x(31.0),31.0)]
-        _:
+        3:
             return [Vector2(east_lane_x(31.0),31.0),Vector2(108.0,33.0),Vector2(123.0,37.0),Vector2(137.0,45.0)]
+        _:
+            return [Vector2(_route_x(WEST_CART_TRACK,-177.0,false),-177.0),Vector2(-99.0,-177.5),Vector2(-108.0,-180.0)]
+
+# Half-width profile shared by mesh, material routing and survey.
+# Local flares broaden junctions; two terminal pockets provide extra
+# maneuvering space without implying a verified vehicle turning radius.
+func district_lane_half_width(index: int,at: Vector2) -> float:
+    var spec: Dictionary = DISTRICT_LANES[index]
+    var path := district_lane_path(index)
+    var width := float(spec["width"])*0.5
+    var start := 0.85*(1.0-_smooth(1.5,9.0,at.distance_to(path[0])))
+    var end := 0.0
+    if index<3:
+        end = 0.85*(1.0-_smooth(1.5,9.0,at.distance_to(path[-1])))
+    else:
+        var distance := at.distance_to(path[-1])
+        # Broader near the end, taper at the terminal edge to avoid a
+        # large flat rectangular pad and retain a narrow trail entrance.
+        end = (2.1 if index==3 else 1.2)*_smooth(0.0,2.5,distance)*(1.0-_smooth(4.5,9.0,distance))
+    return width+maxf(start,end)
 
 func district_lane_reserved(at: Vector2,margin: float=0.0) -> bool:
-    if at.x<-106.0-margin or at.x>143.0+margin:
+    if at.x<-115.0-margin or at.x>146.0+margin:
         return false
     for i in range(DISTRICT_LANES.size()):
         var spec: Dictionary = DISTRICT_LANES[i]
         if absf(at.y-float(spec["z"]))>23.0+margin:
             continue
-        if distance_to_line(at,district_lane_path(i))<float(spec["width"])*0.5+margin:
-            return true
+        var path := district_lane_path(i)
+        for j in range(path.size()-1):
+            var a: Vector2 = path[j]
+            var b: Vector2 = path[j+1]
+            var ab := b-a
+            var along := (at-a).dot(ab)/maxf(ab.length_squared(),0.001)
+            # Do not reserve a fictitious rounded cap beyond terminal
+            # mesh endpoints; permit a clearance margin for vegetation.
+            if (j==0 and along< -margin/maxf(ab.length(),0.001)) or (j==path.size()-2 and along>1.0+margin/maxf(ab.length(),0.001)):
+                continue
+            var nearest := a+ab*clampf(along,0.0,1.0)
+            if at.distance_to(nearest)<district_lane_half_width(i,nearest)+margin:
+                return true
     return false
 
 func district_lane_mouth_weight(at: Vector2) -> float:
@@ -1117,7 +1149,8 @@ func district_lane_mouth_weight(at: Vector2) -> float:
         if dx*float(spec["side"])<=0.0 or absf(at.y-float(spec["z"]))>5.0:
             continue
         var distance := distance_to_line(at,district_lane_path(i))
-        result = maxf(result,1.0-_smooth(float(spec["width"])*0.5,float(spec["width"])*0.5+1.6,distance))
+        var width := district_lane_half_width(i,Vector2(at.x,float(spec["z"])))
+        result = maxf(result,1.0-_smooth(width,width+1.6,distance))
     return result*(1.0-_smooth(9.0,12.0,absf(dx)))
 
 # Modest crossfall correction of base-profile irregularity. Exclude the
@@ -1148,7 +1181,7 @@ func district_lane_grade_delta(at: Vector2) -> float:
             if distance<best:
                 best = distance
                 nearest = point
-                width = float(spec["width"])*0.5
+                width = district_lane_half_width(i,nearest)
     var mask := 1.0-_smooth(width,width+1.8,best)
     return clampf(_base(nearest.x,nearest.y)-_base(at.x,at.y),-0.18,0.18)*mask
 
@@ -1288,7 +1321,7 @@ func frontage_grade_delta(at: Vector2,original: float,road_grade: float,road_x: 
     var d := absf(at.x-road_x)
     if weight<=0.0 or d<=3.6 or d>=8.5:
         return 0.0
-    var crossing := frontage_crossing_weight(at)
+    var crossing := maxf(frontage_crossing_weight(at),district_lane_mouth_weight(at))
     if crossing<=0.0:
         return 0.0
     var mask := weight*crossing*_smooth(3.6,4.6,d)*(1.0-_smooth(6.5,8.5,d))

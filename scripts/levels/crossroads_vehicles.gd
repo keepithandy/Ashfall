@@ -10,7 +10,7 @@ const SITES := [
     {"name":"GardenHatchback","offset":10.7,"z":111.0,"kind":"hatch","yaw":3.06,"paint":Color(0.48,0.31,0.24)},
     {"name":"RepairRoadSaloon","offset":-10.9,"z":51.0,"kind":"saloon","yaw":-0.08,"paint":Color(0.34,0.43,0.51)},
     {"name":"OrchardHatchback","offset":10.8,"z":-61.0,"kind":"hatch","yaw":3.19,"paint":Color(0.63,0.60,0.45)},
-    {"name":"NorthernDeliveryVan","offset":10.7,"z":-135.0,"kind":"van","yaw":0.04,"paint":Color(0.66,0.65,0.59)},
+    {"name":"NorthernDeliveryVan","offset":10.7,"z":-143.0,"kind":"van","yaw":0.04,"paint":Color(0.66,0.65,0.59)},
     {"name":"FarmTractor","offset":-78.0,"z":105.0,"kind":"tractor","yaw":0.28,"paint":Color(0.36,0.44,0.30)}
 ]
 var land = PROFILE.new()

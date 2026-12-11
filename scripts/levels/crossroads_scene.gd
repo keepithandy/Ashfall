@@ -220,6 +220,13 @@ func _route(label: String, path: Array, width: float, material: Material, offset
     st.set_material(material)
     var bands := maxi(2, ceili(width / 0.9))
     var gravel := material is ShaderMaterial
+    var district_index := -1
+    for i in range(PROFILE.DISTRICT_LANES.size()):
+        if label==str(PROFILE.DISTRICT_LANES[i]["id"]):
+            district_index = i
+            break
+    if district_index>=0:
+        bands = maxi(bands,8)
     var distances := PackedFloat32Array()
     if gravel:
         distances.resize(points.size())
@@ -233,6 +240,8 @@ func _route(label: String, path: Array, width: float, material: Material, offset
             var actual_width := width
             if label in ["WestBackTrack","EastBackTrack"]:
                 actual_width += land.junction_flare(points[i])*2.0
+            elif district_index>=0:
+                actual_width = land.district_lane_half_width(district_index,points[i])*2.0
             var p := points[i]+side*(offset+actual_width*across)
             var wear := 0.93+0.055*sin(p.x*0.73+p.y*0.27)+0.025*sin(p.y*1.9-p.x*1.4)
             var gray := clampf(wear-0.30*across*across,0.78,1.0)

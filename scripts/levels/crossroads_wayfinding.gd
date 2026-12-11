@@ -9,7 +9,10 @@ const SIGN_SITES := [
     {"name":"SouthJunctionFingerpost","at":Vector2(8.5,192.0),"yaw":PI,"left":"EAST FARM LANE","right":"WEST CART TRACK"},
     {"name":"NorthJunctionFingerpost","at":Vector2(7.0,-192.0),"yaw":0.0,"left":"WEST CART TRACK","right":"EAST FARM LANE"},
     {"name":"DepotApproachSign","at":Vector2(-88.0,69.8),"yaw":0.0,"left":"","right":"FARM SUPPLIES"},
-    {"name":"EquipmentApproachSign","at":Vector2(-88.0,96.8),"yaw":0.0,"left":"","right":"EQUIPMENT SHED"}
+    {"name":"EquipmentApproachSign","at":Vector2(-88.0,96.8),"yaw":0.0,"left":"","right":"EQUIPMENT SHED"},
+    {"name":"WestResidentialFingerpost","at":Vector2(-6.5,-56.0),"yaw":0.0,"left":"WEST LANE","right":""},
+    {"name":"NorthHamletFingerpost","at":Vector2(6.5,-124.0),"yaw":0.0,"left":"","right":"HAMLET LANE"},
+    {"name":"CentreEastFingerpost","at":Vector2(11.0,19.0),"yaw":0.0,"left":"","right":"EAST LANE"}
 ]
 const MAP_SITE := Vector2(11.5,35.0)
 var land = PROFILE.new()
@@ -234,6 +237,8 @@ func _community_board(sites: Array) -> void:
     _map_route(root,PROFILE.MAIN_ROAD,0.023,highway_tint)
     _map_route(root,PROFILE.WEST_CART_TRACK,0.013,path_tint)
     _map_route(root,PROFILE.EAST_FARM_LANE,0.013,path_tint)
+    for i in range(PROFILE.DISTRICT_LANES.size()):
+        _map_route(root,land.district_lane_path(i),0.010,path_tint)
     for site in PROFILE.HOMES:
         var point := _map_point(Vector2(float(site["x"]),float(site["z"])))
         _box(root,"ResidenceMark",Vector3(point.x,point.y,0.091),Vector3(0.025,0.022,0.003),dwelling_tint)

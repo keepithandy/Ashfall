@@ -19,6 +19,7 @@ var land = PROFILE.new()
 var poles := 0
 var wire_spans := 0
 var drains := 0
+var junction_drain_endcaps := 0
 var mailboxes := 0
 var address_plates := 0
 var benches := 0
@@ -78,6 +79,7 @@ func _build() -> void:
     add_child(services)
     _powerline(services)
     _drainage(services)
+    _district_drainage(services)
     _arrival_landmarks(services)
     _properties(services)
     var navigation := WAYFINDING.new()
@@ -225,6 +227,30 @@ func _powerline(parent: Node3D) -> void:
     mesh.name = "ThreeContinuousConductors"
     mesh.mesh = st.commit()
     root.add_child(mesh)
+
+# Low lined end treatments outside the three road mouths. These are
+# visible drain endpoints, not an asserted connected buried culvert.
+# The road surface remains the original terrain/collision.
+func _district_drainage(parent: Node3D) -> void:
+    var root := _node(parent,"DistrictDrainEndTreatments",Vector3.ZERO)
+    for i in range(3):
+        var spec: Dictionary = PROFILE.DISTRICT_LANES[i]
+        var side: float = spec["side"]
+        var station: float = spec["z"]
+        for direction in [-1.0,1.0]:
+            var z := station+float(direction)*5.2
+            var at := Vector2(land.main_road_x(z)+side*5.72,z)
+            if land.district_lane_mouth_weight(at)>0.1 or land.district_lane_reserved(at,0.6):
+                continue
+            var point := _ground(at)
+            # Short surface-mounted channel and dark recessed end plate,
+            # with no raised collision at the pedestrian crossing.
+            var end := _node(root,"DrainEnd_%d_%d" % [i,int(direction)],point)
+            _box(end,"LinedBed",Vector3(0,0.025,0),Vector3(0.54,0.05,0.55),drain_mat)
+            for offset in [-0.24,0.24]:
+                _box(end,"LowWing",Vector3(float(offset),0.065,0),Vector3(0.075,0.13,0.55),drain_mat)
+            _box(end,"RecessedEnd",Vector3(0,0.055,-float(direction)*0.23),Vector3(0.36,0.08,0.035),steel)
+            junction_drain_endcaps += 1
 
 func _drainage(parent: Node3D) -> void:
     # Shallow lined runoff strips follow existing terrain, not fictitious

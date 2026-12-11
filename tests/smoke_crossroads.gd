@@ -597,8 +597,8 @@ func _check_wayfinding(level: Node3D) -> void:
     require(navigation!=null,"Missing village wayfinding")
     if navigation==null:
         return
-    require(int(navigation.get("direction_posts"))==4,"Expected four directional posts")
-    require(int(navigation.get("sign_panels"))==6,"Expected six route sign panels")
+    require(int(navigation.get("direction_posts"))==7,"Expected seven directional posts")
+    require(int(navigation.get("sign_panels"))==9,"Expected nine route sign panels")
     require(int(navigation.get("public_boards"))==1,"Expected community information board")
     require(int(navigation.get("map_residences"))==12 and int(navigation.get("map_destinations"))==5,"Community map does not match village")
     require(int(level.get_node("VillageInfrastructure").get("address_plates"))==12,"Missing residential addresses")

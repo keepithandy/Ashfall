@@ -85,8 +85,14 @@ func _check() -> void:
             var crossing := Vector2(land.main_road_x(z)+float(spec["side"])*4.65,z)
             ok = ok and land.district_lane_mouth_weight(crossing)>0.95
             ok = ok and router.outdoor_surface(crossing)=="gravel"
-        else:
+        elif i==3:
             ok = ok and path[0].is_equal_approx(land.district_lane_path(2)[-1])
+        else:
+            ok = ok and land.distance_to_line(path[0],PROFILE.WEST_CART_TRACK)<0.001
+        ok = ok and land.district_lane_half_width(i,path[0])>float(spec["width"])*0.5
+        if i>=3:
+            var pocket := path[-1].move_toward(path[-2],3.5)
+            ok = ok and land.district_lane_half_width(i,pocket)>float(spec["width"])*0.5+0.9
         for j in range(path.size()-1):
             var at := path[j].lerp(path[j+1],0.5)
             ok = ok and land.district_lane_reserved(at)

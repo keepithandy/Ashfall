@@ -22,6 +22,11 @@ var woodland_infill_batches := 0
 var woodland_coverage_cells := 0
 var grass_woodland_mask: Image
 var _floor_anchors: Array[Vector2] = []
+var _pine_audio_anchors: Array[Vector3] = []
+var _broadleaf_audio_anchors: Array[Vector3] = []
+
+func woodland_species_anchors(kind: String) -> Array[Vector3]:
+    return _pine_audio_anchors.duplicate() if kind=="Pine" else _broadleaf_audio_anchors.duplicate()
 
 func forest_floor_anchors() -> Array[Vector2]:
     return _floor_anchors.duplicate()
@@ -37,6 +42,8 @@ func rebuild() -> void:
     var root := Node3D.new()
     root.name = "Farmland"
     add_child(root)
+    _pine_audio_anchors.clear()
+    _broadleaf_audio_anchors.clear()
     fields = 0
     terrain_vertices = 0
     terrain_triangles = 0
@@ -199,6 +206,11 @@ func _tree_belt(parent: Node3D) -> void:
         tree.rotation.y = rng.randf_range(-PI, PI)
         var s := rng.randf_range(0.85, 1.42)
         tree.scale = Vector3.ONE * s
+        if not dead:
+            if deciduous:
+                _broadleaf_audio_anchors.append(tree.position)
+            else:
+                _pine_audio_anchors.append(tree.position)
         LIVING_TREES.dress_mature_tree(tree,"dead" if dead else ("broadleaf" if deciduous else "pine"),LIVING_TREES.stand_variant(Vector2(at_x,at_z),i),true)
         VEGETATION_STYLE.apply(tree)
         forest.add_child(tree)
@@ -309,8 +321,10 @@ func _woodland_patches(parent: Node3D) -> void:
                 var pose := _mountain_plant_pose(at,rng,width,height)
                 if patch<2 and rng.randf()<0.72:
                     pines.append(pose)
+                    _pine_audio_anchors.append(pose.origin)
                 else:
                     deciduous.append(pose)
+                    _broadleaf_audio_anchors.append(pose.origin)
             # Understory groups stay at the lower forest margins, with
             # ferns and young shrubs at irregular spacing.
             for j in range(15):
@@ -447,7 +461,12 @@ func _woodland_infill(parent: Node3D) -> void:
                 var poses: Array[Transform3D] = []
                 cells[key] = poses
             var poses: Array[Transform3D] = cells[key]
-            poses.append(_mountain_plant_pose(at,rng,width,height))
+            var pose := _mountain_plant_pose(at,rng,width,height)
+            poses.append(pose)
+            if kind=="pine":
+                _pine_audio_anchors.append(pose.origin)
+            else:
+                _broadleaf_audio_anchors.append(pose.origin)
             _forest_stamp(mask,at,6.5*width)
             _floor_anchors.append(at)
             count += 1

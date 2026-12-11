@@ -202,3 +202,6 @@ Accepted background, local and countryside tree anchors seed a separate bounded 
 
 ### MP-06 Woodland V3 — Mature woodland realism (staged)
 Curved tapered trunks with root collars, age-dependent crown widths and bark variation, irregular broken limbs, standing deadwood and matching trunk scaffolds across distance tiers replace existing local and countryside tree visuals. Existing tree roots, collision shapes, placement seeds and routes remain in place; canopy footprints follow the revised living crowns. A moonlight review scene and strict geometry/renderer checks are authored. See [V3 review](masterplan/MP06_MATURE_WOODLAND_V3.md). Exact-head verification and Windows visual acceptance pending.
+
+### MP-06 Woodland V4 — Living woodland atmosphere (staged)
+Root-fixed coordinated canopy and woody branch deformation, species-specific flutter and wind audio, occasional spatial creaks, and pooled decorative falling leaves use existing accepted tree placements. Existing moonlight/shadows, grass, footstep hearing and gameplay remain authoritative. See [V4 review](masterplan/MP06_LIVING_WOODLAND_V4.md). V1–V3 passed at 85f759e; V4 exact-head verification remains pending.

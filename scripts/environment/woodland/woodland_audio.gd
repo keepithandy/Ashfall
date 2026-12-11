@@ -124,7 +124,10 @@ func advance(delta: float,listener: Vector3,inside: bool) -> void:
     refresh -= delta
     if refresh<=0.0:
         refresh = 0.5
-        _wanted = [] if inside else nearest(listener)
+        if inside:
+            _wanted.clear()
+        else:
+            _wanted = nearest(listener)
     if inside:
         _wanted.clear()
     for i in range(voices.size()):
@@ -145,7 +148,7 @@ func advance(delta: float,listener: Vector3,inside: bool) -> void:
                 var zone: Dictionary = zones[candidate]
                 voice.global_position = zone["at"]
                 voice.stream = loops[0 if float(zone["pine"])>=0.5 else 1]
-                voice.play(fposmod(float(candidate)*1.73,SECONDS))
+                voice.play(fposmod(float(candidate)*1.73,float(SECONDS)))
                 break
     if inside and creak.playing:
         creak.stop()

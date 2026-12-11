@@ -746,7 +746,11 @@ func _install_woodland_atmosphere() -> void:
     if background!=null and background.has_method("woodland_species_anchors"):
         pines.append_array(background.call("woodland_species_anchors","Pine"))
         broadleaf.append_array(background.call("woodland_species_anchors","Broadleaf"))
-    for path in ["LocalNature/TreeStands","Countryside/Landscape/FarTreeLine"]:
+    var countryside := get_node_or_null("Countryside")
+    if countryside!=null and countryside.has_method("woodland_species_anchors"):
+        pines.append_array(countryside.call("woodland_species_anchors","Pine"))
+        broadleaf.append_array(countryside.call("woodland_species_anchors","Broadleaf"))
+    for path in ["LocalNature/TreeStands"]:
         var stand := get_node_or_null(path)
         if stand==null:
             continue

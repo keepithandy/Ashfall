@@ -3,6 +3,9 @@ extends Node3D
 const MAX_LEAVES := 12
 const SOURCE_RANGE := 26.0
 const LIFE := 5.5
+const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
+var terrain_check := true
+var land = PROFILE.new()
 var anchors: Array[Vector3] = []
 var nearby: Array[Vector3] = []
 var pool: Array[MeshInstance3D] = []
@@ -66,7 +69,12 @@ func advance(delta: float,listener: Vector3,inside: bool) -> void:
             ages[i] = LIFE
             pool[i].hide()
             continue
-        pool[i].global_position = trajectory(origins[i],ages[i],phases[i])
+        var at := trajectory(origins[i],ages[i],phases[i])
+        if terrain_check and at.y<=land.surface_height_at(at.x,at.z)+0.05:
+            ages[i] = LIFE
+            pool[i].hide()
+            continue
+        pool[i].global_position = at
         pool[i].rotation = Vector3(ages[i]*1.7+phases[i],ages[i]*0.83, sin(ages[i]*2.2+phases[i])*0.8)
     next_spawn -= delta
     if next_spawn>0.0 or inside or nearby.is_empty():

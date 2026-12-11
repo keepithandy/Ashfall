@@ -45,7 +45,7 @@ jobs:
           timeout 60s "$GODOT" --headless --rendering-method gl_compatibility --path . --script res://tests/smoke_grass_disturbance.gd 2>&1 | tee receipts/grass-disturbance.log
           grep -Fx 'ASHFALL_GRASS_DISTURBANCE: PASS' receipts/grass-disturbance.log
           if grep -E 'SCRIPT ERROR:|ERROR:' receipts/grass-disturbance.log; then exit 1; fi
-          timeout 60s "$GODOT" --headless --rendering-method gl_compatibility --path . --script res://tests/smoke_grass_coverage.gd -- --live-config 2>&1 | tee receipts/grass-live-config.log
+          timeout 60s "$GODOT" --headless --verbose --rendering-method gl_compatibility --path . --script res://tests/smoke_grass_coverage.gd -- --live-config 2>&1 | tee receipts/grass-live-config.log
           grep -Fx 'ASHFALL_GRASS_LIVE_CONFIG: PASS' receipts/grass-live-config.log
           if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked' receipts/grass-live-config.log; then exit 1; fi
           # MultiMesh transform/custom-data readback requires a real render

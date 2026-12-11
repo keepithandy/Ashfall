@@ -275,6 +275,7 @@ func _check_instance_readback() -> bool:
 # Off-tree scene configuration does not need a GPU. Keep the full live
 # scene (including its Sky resources) out of the isolated MultiMesh process.
 func _check_live_config() -> void:
+    var orphan_baseline := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
     var live_scene := load("res://scenes/levels/crossroads.tscn") as PackedScene
     if live_scene==null:
         push_error("Crossroads scene missing")
@@ -290,7 +291,21 @@ func _check_live_config() -> void:
         live_ok = live_ok and is_equal_approx(float(layer.get("botanical_strength")),0.8)
         live_ok = live_ok and is_equal_approx(float(layer.get("ground_integration")),0.7)
         live_ok = live_ok and bool(layer.get("interaction_enabled")) and str(layer.get("interaction_source_path"))=="../Player"
+    # The expedition UI must not allocate an unparented audio player
+    # before its installation. This also protects aborted level loads.
+    var expedition := live.get_node_or_null("FieldExpedition")
+    live_ok = _expect(expedition!=null and expedition.get("interface_player")==null,"Off-tree interface audio allocated prematurely") and live_ok
     live.free()
     live_scene = null
-    print("ASHFALL_GRASS_LIVE_CONFIG: ","PASS" if live_ok else "FAIL")
-    quit(0 if live_ok else 1)
+    call_deferred("_finish_live_config",live_ok,orphan_baseline)
+
+func _finish_live_config(ok: bool, orphan_baseline: int) -> void:
+    await process_frame
+    await process_frame
+    var orphan_after := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
+    ok = _expect(orphan_after<=orphan_baseline,"Off-tree Crossroads leaked %d orphan nodes" % (orphan_after-orphan_baseline)) and ok
+    print("ASHFALL_GRASS_ORPHANS: before=",orphan_baseline," after=",orphan_after)
+    if not ok:
+        Node.print_orphan_nodes()
+    print("ASHFALL_GRASS_LIVE_CONFIG: ","PASS" if ok else "FAIL")
+    quit(0 if ok else 1)

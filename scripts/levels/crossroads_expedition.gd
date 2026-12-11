@@ -79,7 +79,9 @@ const INTERFACE_SOUNDS := {
     "denied": preload("res://assets/ui/audio/denied.wav"),
     "transfer": preload("res://assets/ui/audio/transfer.wav"),
 }
-var interface_player := AudioStreamPlayer.new()
+# Allocate only when the interface is installed, then immediately parent it.
+# Off-tree scene inspection and failed installation must not orphan a Node.
+var interface_player: AudioStreamPlayer
 var return_to_field: Button
 var panel_transition: Tween
 var hud_update_elapsed := 0.0
@@ -257,7 +259,10 @@ func _style(color: Color,border: Color=Color(0.39,0.45,0.39)) -> StyleBoxFlat:
     return style
 
 func _build_interface() -> void:
-    add_child(interface_player)
+    if not is_instance_valid(interface_player):
+        interface_player = AudioStreamPlayer.new()
+        interface_player.name = "InterfaceAudio"
+        add_child(interface_player)
     ui = CanvasLayer.new()
     ui.name = "FieldInterface"
     ui.layer = 5
@@ -1017,6 +1022,8 @@ func _interact(id: String) -> void:
         blocked_interactions += 1
 
 func _interface_sound(cue: String) -> void:
+    if not is_instance_valid(interface_player):
+        return
     interface_player.stream = INTERFACE_SOUNDS[cue]
     interface_player.play()
 

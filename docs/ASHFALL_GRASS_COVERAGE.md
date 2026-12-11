@@ -1,4 +1,4 @@
-# Ashfall Grass Coverage V1
+# Ashfall Grass Coverage V2 — Natural meadow variation
 
 Reusable 3D grass scene, now installed in Crossroads. The asset also remains independently placeable.
 
@@ -9,9 +9,16 @@ Reusable 3D grass scene, now installed in Crossroads. The asset also remains ind
 - Crossroads sampling uses the same core and outer mesh triangles, caches vertices per chunk, rejects steep faces, roads, water/creek, farm crops, civic facilities, legacy houses and available MP-04 reservations. Conservative cell-level masks leave a small buffer. Use local exclusion Rect2s for manually authored geometry; arbitrary obstacles are not detected. Preview in editor is bounded around the node origin. Runtime viewer defaults to active camera or set Viewer Path.
 - Crossroads uses one world-centred 1400 × 1500 m instance with 32 clumps/m², 25/60/120 m tiers, 16 m chunks and a 48-degree slope limit. The player node controls residency. Fixed meadow, permanent grass, local grass batches, background grass and the ER-01 mixed stamp pilot are retired from active Crossroads generation; the source assets remain. Trees, shrubs, brambles, ferns, reeds, stones and other ground detail remain. No lighting or terrain-material replacement.
 
+## V2 — natural variation (staged candidate)
+- New inspector control **Patch Variation** (default 0.65; 0 restores uniform V1 root placement, density and height). A seeded continuous world-space noise field modulates local growth and a separately offset field controls dry vegetation. It is evaluated once per square metre, not per blade, and does not reset at chunk edges.
+- Density is now a maximum rather than a fixed count with variation enabled. At the default 0.65, the mathematical density multiplier before rounding is 0.6425–1.0; actual distribution depends on the noise field. Height variation is similarly bounded by 0.7725–1.195 times the existing randomized clump height. No new texture or external asset dependency.
+- A single per-instance custom value blends existing muted green blade colors toward a restrained straw tone. No emission, lighting change or shadow-policy change. Compatibility-renderer shader compilation and visual color balance remain to be checked.
+- All LODs keep a deterministic per-cell prefix of the same root transforms and dryness values. Explicit exclusions, terrain sampling, slope rejection, existing residency cap and chunk budget are unchanged. The original seed sequence is preserved.
+- Review the field at walking height, on slopes and at chunk boundaries in both the standalone review scene and live Crossroads. Check moonlight readability, infrastructure clearance, density transition pop, frame-time spikes and actual resident instance counts. Compare Patch Variation 0 and 0.65 under the same camera and lighting. No Windows or performance acceptance is claimed for this staged candidate.
+
 ## Test
 Open `scenes/nature/grass/grass_coverage_review.tscn` and press F6 for a standalone flat grass field. WASD / mouse, Shift faster, Q/E height, Escape releases mouse. Review density, colour, wind, coverage and distance transitions. The review scene remains independent of the live level.
 
-Run Godot with `--headless --rendering-method gl_compatibility --path . --script res://tests/smoke_grass_coverage.gd`. Check the exact PASS marker and absence of engine errors. The smoke checks deterministic root subsets, exclusions, chunk residency, core/outer terrain height and protected positions. The dedicated workflow checks source and preview with the repository-pinned Godot. The live map now has the full configured coverage rectangle; no claim of measured FPS, Windows visual acceptance or gap-free rendered coverage until playtesting.
+Run Godot with `--headless --rendering-method gl_compatibility --path . --script res://tests/smoke_grass_coverage.gd`. Check the exact PASS marker and absence of engine errors. The smoke checks uniform-mode root subsets, varied-density repeatability and per-instance tint across tiers, exclusions, chunk residency, core/outer terrain height and protected positions. The dedicated workflow checks source and preview with the repository-pinned Godot. The live map now has the full configured coverage rectangle; no claim of measured FPS, Windows visual acceptance or gap-free rendered coverage until playtesting.
 
 Original procedural geometry and shader; reuse the existing licensed terrain texture only in the preview.

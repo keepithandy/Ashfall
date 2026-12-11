@@ -48,6 +48,10 @@ func _run() -> void:
     for at in PROFILE.FARM_SERVICE_LINK:
         ok = ok and land.farm_service_reserved(at)
         ok = ok and audio.outdoor_surface(at)=="gravel"
+    for at in PROFILE.FARM_TURNOUT:
+        ok = ok and land.farm_turnout_reserved(at)
+        ok = ok and audio.outdoor_surface(at)=="gravel"
+    ok = ok and land.farm_fixture_reserved(PROFILE.PASTURE_TROUGH_AT)
     audio.free()
     var terrain := TERRAIN.new()
     root.add_child(terrain)
@@ -76,6 +80,18 @@ func _run() -> void:
     var link_vertices: PackedVector3Array = link.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
     for v in link_vertices:
         ok = ok and absf(v.y-land.surface_height_at(v.x,v.z)-0.035)<0.006
+    var details := agriculture.get_node("WorkingLandscapeDetails")
+    ok = ok and int(details.get_meta("sedge_count"))>0
+    var turnout := details.get_node("LoadingTurnout") as MeshInstance3D
+    var turnout_vertices: PackedVector3Array = turnout.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+    for v in turnout_vertices:
+        ok = ok and absf(v.y-land.surface_height_at(v.x,v.z)-0.032)<0.006
+    for at in PROFILE.FARM_TURNOUT:
+        var y := land.surface_height_at(at.x,at.y)
+        var hit := terrain.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(at.x,y+2.0,at.y),Vector3(at.x,y-0.5,at.y),1))
+        ok = ok and not hit.is_empty()
+        if not hit.is_empty():
+            ok = ok and hit["collider"]==terrain
     var orchard := agriculture.get_node("OrchardRows")
     var planted := orchard.get_child_count()
     ok = ok and planted>0 and planted<=18

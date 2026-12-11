@@ -12,6 +12,8 @@ const VEHICLES = preload("res://scripts/levels/crossroads_vehicles.gd")
 const GRAVEL = preload("res://scripts/terrain/crossroads_gravel.gd")
 const WOOD = preload("res://assets/materials/shared/wood.tres")
 const GEOMETRY = preload("res://scripts/architecture/production_geometry.gd")
+const UNDERSTORY = preload("res://scripts/environment/crossroads_understory_geometry.gd")
+const CONCRETE = preload("res://assets/materials/shared/concrete.tres")
 var land := PROFILE.new()
 
 func _ready() -> void:
@@ -43,7 +45,10 @@ func _ready() -> void:
             tree.name = "FruitTree_%d_%d" % [row,slot]
             tree.position = Vector3(at.x,land.surface_height_at(at.x,at.y),at.y)
             tree.rotation.y = random.randf_range(-PI,PI)
-            tree.scale = Vector3.ONE*random.randf_range(0.53,0.76)
+            var stature := random.randf_range(0.53,0.76)
+            # Old orchard stock: low broad crowns, with individually varied
+            # trunks, rather than a miniature copy of the surrounding forest.
+            tree.scale = Vector3(stature*1.10,stature*0.80,stature*1.10)
             TREES.dress_tree(tree,crowns[(row+slot)%2],distant[(row+slot)%2])
             STYLE.apply(tree)
             orchard.add_child(tree)
@@ -51,6 +56,7 @@ func _ready() -> void:
             planted += 1
     _build_field_access()
     _build_service_link()
+    _build_farm_details()
     orchard.set_meta("planted",planted)
     orchard.set_meta("skipped",skipped)
     print("MP01_4_ORCHARD: planted=",planted," skipped=",skipped)
@@ -77,7 +83,7 @@ func _build_field_access() -> void:
     var timber := WOOD.duplicate() as StandardMaterial3D
     timber.albedo_color = Color(0.58,0.52,0.41)
     var box := GEOMETRY.bevelled_box(Vector3.ONE,0.045)
-    var hedge := TREES.crown("shrub")
+    var hedge := TREES.crown("shrub",true,false,1)
     for i in range(3):
         var parcel: Rect2 = [PROFILE.CROP_FIELD,PROFILE.PASTURE,PROFILE.ORCHARD][i]
         var field := Node3D.new()
@@ -248,3 +254,81 @@ func _build_service_link() -> void:
     mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     root.add_child(mesh)
     root.set_meta("length_m",stations[-1])
+
+# Distinct working-landscape details, using existing material assets.
+# Never place a prop inside a gate, live route or destination access.
+func detail_clear(at: Vector2,margin: float) -> bool:
+    return not land.farm_access_reserved(at,margin) and not land.farm_service_reserved(at,margin) and not land.farm_turnout_reserved(at,margin) and not land.is_thoroughfare(at.x,at.y,margin) and not land.creek_excludes_planting(at,margin) and not DESTINATIONS.blocks_planting(at,margin) and not EVERYDAY.blocks_planting(at,margin) and not VEHICLES.blocks_planting(land,at,margin) and not SERVICES.blocks_planting(land,at)
+
+func _build_farm_details() -> void:
+    var root := Node3D.new()
+    root.name = "WorkingLandscapeDetails"
+    add_child(root)
+    _gravel_segment(root,"LoadingTurnout",PROFILE.FARM_TURNOUT[0],PROFILE.FARM_TURNOUT[1],1.45,PROFILE.FARM_TURNOUT_HALF_WIDTH)
+    var rng := RandomNumberGenerator.new()
+    rng.seed = 761403
+    var margin_poses: Array[Transform3D] = []
+    # Small discontinuous sedge clumps along the infiltration margin. Keep
+    # the worked ground, turning headlands and existing gate open.
+    for i in range(32):
+        var at := Vector2(-64.0+rng.randf_range(-0.85,0.85),-150.0+float(i)*0.52+rng.randf_range(-0.15,0.15))
+        if i%7==0 or land.crop_drain_weight(at)<0.35 or not detail_clear(at,0.45):
+            continue
+        var scale_factor := rng.randf_range(0.48,0.82)
+        margin_poses.append(Transform3D(Basis(Vector3.UP,rng.randf_range(-PI,PI)).scaled(Vector3(scale_factor,scale_factor,scale_factor)),_ground_at(at)))
+    _batch_field(root,"DrainMarginSedges",UNDERSTORY.sedge(1),null,margin_poses)
+    root.set_meta("sedge_count",margin_poses.size())
+    var timber := WOOD.duplicate() as StandardMaterial3D
+    timber.albedo_color = Color(0.56,0.48,0.36)
+    var stone := CONCRETE.duplicate() as StandardMaterial3D
+    stone.albedo_color = Color(0.64,0.63,0.57)
+    var box := GEOMETRY.bevelled_box(Vector3.ONE,0.035)
+    var poses: Array[Transform3D] = []
+    var trough_at := PROFILE.PASTURE_TROUGH_AT
+    if detail_clear(trough_at,1.55):
+        # Empty concrete livestock trough with actual hollow geometry. Fit
+        # base to the highest corner so the basin never intersects terrain.
+        var floor_y := _ground_at(trough_at).y
+        var low_y := floor_y
+        for dx in [-1.25,1.25]:
+            for dz in [-0.42,0.42]:
+                var h := _ground_at(trough_at+Vector2(float(dx),float(dz))).y
+                floor_y = maxf(floor_y,h)
+                low_y = minf(low_y,h)
+        var base := Vector3(trough_at.x,floor_y,trough_at.y)
+        var depth := floor_y-low_y+0.14
+        _timber(root,poses,Transform3D(Basis.IDENTITY,base+Vector3.UP*(0.11-depth*0.5)),Vector3(2.50,depth,0.84))
+        for side in [-1.0,1.0]:
+            _timber(root,poses,Transform3D(Basis.IDENTITY,base+Vector3(0,0.36,float(side)*0.36)),Vector3(2.50,0.52,0.12))
+            _timber(root,poses,Transform3D(Basis.IDENTITY,base+Vector3(float(side)*1.19,0.36,0)),Vector3(0.12,0.52,0.60))
+        _batch_field(root,"ConcreteWaterTrough",box,stone,poses)
+        root.set_meta("trough_installed",true)
+    else:
+        root.set_meta("trough_installed",false)
+    # Disused pallet stack off the loading aisle, not a searchable container.
+    poses = []
+    var installed := 0
+    for i in range(2):
+        var at := PROFILE.FARM_PALLET_PAD.position+Vector2(0.80+float(i)*1.35,1.12)
+        if not detail_clear(at,0.80):
+            continue
+        var high := _ground_at(at).y
+        var low := high
+        for dx in [-0.58,0.58]:
+            for dz in [-0.48,0.48]:
+                var h := _ground_at(at+Vector2(float(dx),float(dz))).y
+                high = maxf(high,h)
+                low = minf(low,h)
+        if high-low>0.28:
+            continue
+        var origin := Vector3(at.x,high,at.y)
+        for dx in [-0.47,0.0,0.47]:
+            var foot := _ground_at(at+Vector2(float(dx),0))
+            var h := high+0.11-foot.y
+            _timber(root,poses,Transform3D(Basis.IDENTITY,Vector3(foot.x,foot.y+h*0.5,foot.z)),Vector3(0.10,h,0.95))
+        for j in range(5):
+            _timber(root,poses,Transform3D(Basis.IDENTITY,origin+Vector3(0,0.135,-0.39+float(j)*0.195)),Vector3(1.16,0.05,0.15))
+        installed += 1
+    _batch_field(root,"WeatheredLoadingPallets",box,timber,poses)
+    root.set_meta("pallets_installed",installed)
+    print("MP01_4_DETAILS: sedges=",margin_poses.size()," trough=",root.get_meta("trough_installed")," pallets=",installed)

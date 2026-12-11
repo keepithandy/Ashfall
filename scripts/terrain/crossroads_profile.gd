@@ -89,6 +89,21 @@ func farm_gate_center(index: int) -> Vector2:
 
 # Link existing depot/shed approaches without moving buildings or cases.
 const FARM_SERVICE_LINK = [Vector2(-82.0,65.0),Vector2(-81.5,75.0),Vector2(-81.8,83.0),Vector2(-82.0,92.0)]
+# A small loading turnout joins the existing service link between the
+# depot and equipment shed. No new destination, inventory or mission.
+const FARM_TURNOUT = [Vector2(-81.6,79.0),Vector2(-74.8,79.0)]
+const FARM_TURNOUT_HALF_WIDTH := 2.3
+const FARM_PALLET_PAD := Rect2(-76.4,82.1,3.0,2.4)
+const PASTURE_TROUGH_AT := Vector2(-64.0,158.5)
+
+func farm_turnout_reserved(at: Vector2,margin: float=0.0) -> bool:
+    if at.x<-84.0-margin or at.x>-72.0+margin or absf(at.y-79.0)>FARM_TURNOUT_HALF_WIDTH+margin:
+        return false
+    return distance_to_line(at,FARM_TURNOUT)<FARM_TURNOUT_HALF_WIDTH+margin
+
+func farm_fixture_reserved(at: Vector2,margin: float=0.0) -> bool:
+    return FARM_PALLET_PAD.grow(margin).has_point(at) or at.distance_to(PASTURE_TROUGH_AT)<1.8+margin
+
 const CROP_DRAIN = [Vector2(-64.0,-154.0),Vector2(-63.7,-145.0),Vector2(-64.0,-137.0),Vector2(-64.1,-129.0)]
 
 func farm_service_reserved(at: Vector2,margin: float=0.0) -> bool:

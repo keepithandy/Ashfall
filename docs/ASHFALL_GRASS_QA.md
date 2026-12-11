@@ -8,6 +8,7 @@ After checking out the PR head, import with the installed Godot 4.7-compatible e
 ```powershell
 Godot --headless --path . --editor --import
 Godot --headless --path . --script res://tests/smoke_grass_geometry.gd
+Godot --headless --path . --script res://tests/smoke_grass_coverage.gd -- --live-config
 Godot --rendering-method gl_compatibility --path . --script res://tests/smoke_grass_coverage.gd
 Godot --headless --path . --script res://tests/smoke_grass_disturbance.gd
 Godot --headless --path . --script res://tests/benchmark_grass_coverage.gd
@@ -49,3 +50,6 @@ Run 48822310591 at e26ec649 passed clean import, exact-font equality/glyph metri
 
 ## Renderer readback repair
 Run 48823588587 at 4092af39 completed the font, geometry (49 meshes) and disturbance tests. Coverage executed to completion but failed dry pigment and unique root count invariants (53, 58, 74, 80). This pattern is consistent with the headless dummy rendering server returning default MultiMesh transforms and custom data; the failed run does not prove that hypothesis. Coverage now runs under Xvfb with Mesa software OpenGL Compatibility, retaining every assertion. A new two-instance nonzero readback probe must pass before the coverage test proceeds. Import, CPU-only smokes and separate graphical preview remain required. No acceptance claimed until exact-head CI completes.
+
+## Graphical test shutdown follow-up
+Run 48824518849 at 7b2f9f6 passed the field theme, all 49 geometry meshes, disturbance, real Compatibility MultiMesh readback and every coverage assertion. Shutdown reported two 21,844-byte OpenGL texture allocations and two leaked ObjectDB instances; the final preview was skipped. Their ownership is not established. The candidate isolates off-tree Crossroads configuration validation in its own headless invocation (all existing live checks retained), releases local mesh references before exit, drains deferred frees and awaits a rendered frame. Verbose coverage logs and strict texture/ObjectDB leak checks are retained. This is a candidate lifecycle repair, not proof of the leak's cause; exact-head CI must verify it.

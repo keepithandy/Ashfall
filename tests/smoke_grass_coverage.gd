@@ -2,7 +2,10 @@ extends SceneTree
 const COVERAGE = preload("res://scenes/nature/grass/ashfall_grass_coverage.tscn")
 const SURFACE = preload("res://scripts/environment/grass/grass_surface.gd")
 func _initialize() -> void:
-    call_deferred("_check")
+    if "--live-config" in OS.get_cmdline_user_args():
+        call_deferred("_check_live_config")
+    else:
+        call_deferred("_check")
 func _check() -> void:
     # MultiMesh readback is a rendering-server contract. Prove the active
     # backend preserves nonzero transforms and custom data before inspecting
@@ -11,19 +14,6 @@ func _check() -> void:
         push_error("Grass coverage requires working MultiMesh readback; run with Compatibility and a graphical display (Xvfb in CI), not --headless.")
         quit(1)
         return
-    # Validate the actual live scene without entering its gameplay tree.
-    var live_scene := load("res://scenes/levels/crossroads.tscn") as PackedScene
-    var live := live_scene.instantiate()
-    var layer := live.get_node_or_null("AshfallGrassCoverage")
-    var live_ok := layer!=null and live.get_node("Houses").get_child_count()==0
-    if layer!=null:
-        live_ok = live_ok and float(layer.get("width"))==1400.0 and float(layer.get("depth"))==1500.0
-        live_ok = live_ok and float(layer.get("render_distance"))==120.0 and int(layer.get("terrain_mode"))==1
-        live_ok = live_ok and is_equal_approx(float(layer.get("habitat_strength")),0.85)
-        live_ok = live_ok and is_equal_approx(float(layer.get("botanical_strength")),0.8)
-        live_ok = live_ok and is_equal_approx(float(layer.get("ground_integration")),0.7)
-        live_ok = live_ok and bool(layer.get("interaction_enabled")) and str(layer.get("interaction_source_path"))=="../Player"
-    live.free()
     var grass = COVERAGE.instantiate()
     grass.terrain_mode = 0
     grass.width = 64.0
@@ -36,7 +26,7 @@ func _check() -> void:
     var id := Vector2i.ZERO
     grass._build_chunk(id,0)
     var near: MultiMesh = grass._chunks[id]["node"].multimesh
-    var ok := live_ok and near.instance_count==16*16*12
+    var ok := _expect(near.instance_count==16*16*12,"V1 near density")
     var first := near.get_instance_transform(0)
     grass._build_chunk(id,1)
     var middle: MultiMesh = grass._chunks[id]["node"].multimesh
@@ -227,6 +217,14 @@ func _check() -> void:
     grass._update_interaction(0.04)
     ok = _expect(int(grass.stats()["interaction_uploads"])==idle_uploads, "coverage assertion 217") and ok
     grass.free()
+    # Return from this function so all local Mesh/MultiMesh references are
+    # released before flushing deferred frees and ending the render server.
+    call_deferred("_finish",ok)
+
+func _finish(ok: bool) -> void:
+    await process_frame
+    await process_frame
+    await RenderingServer.frame_post_draw
     print("ASHFALL_GRASS_COVERAGE: ", "PASS" if ok else "FAIL")
     quit(0 if ok else 1)
 
@@ -273,3 +271,26 @@ func _check_instance_readback() -> bool:
     var ok := ra.is_equal_approx(a) and rb.is_equal_approx(b) and read_tint.is_equal_approx(tint)
     print("ASHFALL_GRASS_READBACK: ","PASS" if ok else "FAIL"," display=",DisplayServer.get_name()," a=",ra.origin," b=",rb.origin," custom=",read_tint)
     return ok
+
+# Off-tree scene configuration does not need a GPU. Keep the full live
+# scene (including its Sky resources) out of the isolated MultiMesh process.
+func _check_live_config() -> void:
+    var live_scene := load("res://scenes/levels/crossroads.tscn") as PackedScene
+    if live_scene==null:
+        push_error("Crossroads scene missing")
+        quit(1)
+        return
+    var live := live_scene.instantiate()
+    var layer := live.get_node_or_null("AshfallGrassCoverage")
+    var live_ok := layer!=null and live.get_node("Houses").get_child_count()==0
+    if layer!=null:
+        live_ok = live_ok and float(layer.get("width"))==1400.0 and float(layer.get("depth"))==1500.0
+        live_ok = live_ok and float(layer.get("render_distance"))==120.0 and int(layer.get("terrain_mode"))==1
+        live_ok = live_ok and is_equal_approx(float(layer.get("habitat_strength")),0.85)
+        live_ok = live_ok and is_equal_approx(float(layer.get("botanical_strength")),0.8)
+        live_ok = live_ok and is_equal_approx(float(layer.get("ground_integration")),0.7)
+        live_ok = live_ok and bool(layer.get("interaction_enabled")) and str(layer.get("interaction_source_path"))=="../Player"
+    live.free()
+    live_scene = null
+    print("ASHFALL_GRASS_LIVE_CONFIG: ","PASS" if live_ok else "FAIL")
+    quit(0 if live_ok else 1)

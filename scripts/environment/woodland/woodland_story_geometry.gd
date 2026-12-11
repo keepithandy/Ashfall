@@ -216,7 +216,7 @@ static func build_production(kind: int) -> Node3D:
         # Keep flora, cloth and non-uniform scaled rocks in their original
         # meshes, retaining all surface materials, normals and silhouettes.
         if (visual.mesh is BoxMesh or visual.mesh is CylinderMesh) and visual.material_override!=null:
-            var key := "%d:%d" % [visual.material_override.get_instance_id(),visual.mesh.surface_get_format(0)]
+            var key := "%d:%s" % [visual.material_override.get_instance_id(),visual.mesh.get_class()]
             if not groups.has(key):
                 groups[key] = []
             groups[key].append(visual)

@@ -211,3 +211,6 @@ Ohio-inspired white oak, sugar maple, river birch and eastern white pine profile
 
 ### MP-06 Woodland V6 — Environmental storytelling (staged)
 Four authored woodland districts support an abandoned camp, broken boundary, forgotten hand equipment and stormfall/regeneration vignette. Deterministic terrain/route/tree/floor clearance fitting and faded foot traces are integrated after the existing forest-floor build. See [V6 review](masterplan/MP06_WOODLAND_STORY_V6.md). V1–V5 passed at bae7f1d; exact V6 head verification pending.
+
+### MP-06 Woodland V7 — Production finalization (staged)
+Production landmark collision and rigid primitive batching, source-based countryside canopy anchors, forest-floor trunk clearance, wider story placement obstacle indexing and subtle worn grass traces. Strict live-world physics and eight moonlight/flashlight review captures are added to existing V1–V6 checks. See [V7 acceptance](masterplan/MP06_WOODLAND_PRODUCTION_V7.md). Exact head verification, actual Windows walk and visual review outstanding.

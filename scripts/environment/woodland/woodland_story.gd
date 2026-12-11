@@ -116,6 +116,14 @@ func survey(tree_anchors: Array[Vector2],floor_obstacles: Array[Vector3]) -> voi
             break
         if not found:
             stats["missing"].append(ART.LABELS[kind])
+    if production_enabled:
+        stats["tree_inputs"] = tree_anchors.size()
+        stats["obstacle_inputs"] = floor_obstacles.size()
+        var locations: Array[Dictionary] = []
+        for site in sites:
+            var at: Vector2 = site["at"]
+            locations.append({"name":ART.LABELS[int(site["kind"])],"x":at.x,"z":at.y,"trail_m":float(site["trail"].size()-1)*TRAIL_STEP})
+        stats["locations"] = locations
     _obstacles.clear()
     _surface.clear()
 

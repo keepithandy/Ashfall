@@ -821,3 +821,20 @@ func _build_woodland_stories() -> void:
                 var footprint: Vector2 = stamp.get_meta("er02_footprint",Vector2.ZERO)
                 obstacles.append(Vector3(stamp.position.x,stamp.position.z,footprint.length()*0.5+0.65))
     layer.rebuild(tree_anchors,obstacles)
+    var grass := get_node_or_null("AshfallGrassCoverage") as Node3D
+    if grass!=null:
+        # Small irregular openings in existing grass along the old foot
+        # traces. No continuous path, terrain modification or new grass.
+        var exclusions: Array[Rect2] = grass.get("exclusion_rects")
+        for site in layer.sites:
+            var trail: Array[Vector2] = site["trail"]
+            for i in range(trail.size()):
+                if i%5==4:
+                    continue
+                var local_point := grass.to_local(Vector3(trail[i].x,0,trail[i].y))
+                var center := Vector2(local_point.x,local_point.z)
+                var size := Vector2(0.48,0.48)
+                var rectangle := Rect2(center-size*0.5,size)
+                if not exclusions.has(rectangle):
+                    exclusions.append(rectangle)
+        grass.set("exclusion_rects",exclusions)

@@ -84,6 +84,39 @@ func _run() -> void:
         require(country_anchors.size()==pines.size()+deciduous.size(),"living country canopy and species anchor accounting")
         for at in pines+deciduous:
             require(counts.has(Vector2(at.x,at.z)),"country species anchor preserved")
+        var local_roots: Array[Vector2] = []
+        var living_local: Array[Vector2] = []
+        for tree in level.get_node("LocalNature/TreeStands").get_children():
+            var node := tree as Node3D
+            if node==null:
+                continue
+            var at := Vector2(node.position.x,node.position.z)
+            local_roots.append(at)
+            if node.has_node("LivingCrown"):
+                living_local.append(at)
+        var distant_roots: Array[Vector2] = level.get_node("DistantLandscape").call("forest_floor_anchors")
+        var root_audit := audit_roots([local_roots,country_anchors,distant_roots])
+        require(int(root_audit["local_local"])==0,"local physical trunks separated by at least 1.8 m")
+        var floor_bins: Dictionary = {}
+        for at in living_local+country_anchors+distant_roots:
+            var bin := Vector2i(floori(at.x/3.0),floori(at.y/3.0))
+            if not floor_bins.has(bin):
+                floor_bins[bin] = []
+            floor_bins[bin].append(at)
+        var floor_checked := 0
+        for key in floor_layer.placements:
+            var kind := int(str(key).get_slice("|",0))
+            for value in floor_layer.placements[key]:
+                var pose: Transform3D = value
+                var at := Vector2(pose.origin.x,pose.origin.z)
+                var radius := FLOOR.footprint(kind,pose.basis.get_scale().x)
+                var bin := Vector2i(floori(at.x/3.0),floori(at.y/3.0))
+                for dz in range(-1,2):
+                    for dx in range(-1,2):
+                        for tree in floor_bins.get(bin+Vector2i(dx,dz),[]):
+                            require(at.distance_to(tree)+0.001>=radius+0.65,"floor overlaps living trunk")
+                floor_checked += 1
+        require(floor_checked==int(floor_layer.stats["accepted"]),"all accepted floor objects audited")
         var player := level.get_node("Player") as CharacterBody3D
         var state := level.get_world_3d().direct_space_state
         var checks := 0
@@ -122,7 +155,7 @@ func _run() -> void:
                 approaches += 1
         var audio := level.get_node("EnvironmentalAudio")
         require(audio.get("woodland_audio")!=null and audio.get("falling_leaves")!=null,"living atmosphere installed")
-        result = {"sites":layer.stats,"floor":floor_layer.stats,"country_anchors":country_anchors.size(),"collision_probes":checks,"approach_probes":approaches,"startup_ms":Time.get_ticks_msec()-started}
+        result = {"sites":layer.stats,"floor":floor_layer.stats,"country_anchors":country_anchors.size(),"root_overlap_audit":root_audit,"floor_trunk_checks":floor_checked,"collision_probes":checks,"approach_probes":approaches,"startup_ms":Time.get_ticks_msec()-started}
     print("ASHFALL_WOODLAND_LIVE_RECEIPT: ",JSON.stringify(result))
     level.get_node("EnvironmentalAudio").call("shutdown_audio")
     current_scene = null
@@ -134,3 +167,26 @@ func _run() -> void:
 func _finish() -> void:
     print("ASHFALL_WOODLAND_PRODUCTION_V7: ","PASS" if failures.is_empty() else "FAIL")
     quit(0 if failures.is_empty() else 1)
+
+# Pair accounting across the three generated root layers. A pair closer
+# than 1.8 m is a review candidate, not proof of canopy collision.
+# Local-local is a hard physical gate; distant cross-layer pairs are
+# recorded for visual review rather than silently deleting forest.
+func audit_roots(layers: Array) -> Dictionary:
+    var result := {"local_local":0,"local_country":0,"local_background":0,"country_country":0,"country_background":0,"background_background":0}
+    var names := ["local","country","background"]
+    var bins: Dictionary = {}
+    for layer in range(layers.size()):
+        for point in layers[layer]:
+            var at: Vector2 = point
+            var bin := Vector2i(floori(at.x/3.0),floori(at.y/3.0))
+            for dz in range(-1,2):
+                for dx in range(-1,2):
+                    for other in bins.get(bin+Vector2i(dx,dz),[]):
+                        if at.distance_to(other[0])<1.799:
+                            var key := str(names[int(other[1])])+"_"+str(names[layer])
+                            result[key] += 1
+            if not bins.has(bin):
+                bins[bin] = []
+            bins[bin].append([at,layer])
+    return result

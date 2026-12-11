@@ -29,22 +29,12 @@ func _check() -> void:
                     var point := visual.transform*vertex
                     ok = _expect(point.is_finite() and Vector2(point.x,point.z).length()<=STORY.SITE_RADIUS+0.001,"assembly stays inside footprint") and ok
         prop.free()
-    # Reproduce the actual initial local tree scatter using the level's
-    # clearance predicate and RNG contract. Ridge/infill and countryside
-    # anchors are not simulated by this CPU-only receipt.
+    # Share the actual initial local tree placement contract. The reduced
+    # receipt deliberately excludes subsequent ridge and countryside infill.
     var level := LEVEL.new()
     var anchors: Array[Vector2] = []
-    var rng := RandomNumberGenerator.new()
-    rng.seed = 120519
-    for i in range(232):
-        var side := -1.0 if i%2==0 else 1.0
-        var x := side*rng.randf_range(52.0,153.0)
-        var z := rng.randf_range(-194.0,194.0)
-        if not level._clear(x,z,2.5):
-            continue
-        anchors.append(Vector2(x,z))
-        rng.randf_range(-PI,PI)
-        rng.randf_range(0.85,1.35)
+    for spec in level.initial_woodland_poses():
+        anchors.append(spec["at"])
     level.free()
     var floor_layer := FLOOR.new()
     floor_layer.ecology_enabled = true

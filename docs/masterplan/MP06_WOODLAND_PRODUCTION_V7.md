@@ -17,3 +17,6 @@ Staged only. V1–V6 exact revision d8f8f81 passed run 48882131028: 1,899 backgr
 
 ## Owner acceptance
 Review actual landmarks and routes, collision against visible solids, flashlight and moonlight readability, audio, terrain/grass transition and performance on the Windows PC. Use the existing walk profile tool for actual timings. Exact V7 CI is pending; no merge authorized.
+
+## Final cross-layer audit refinement
+The initial physical tree scatter now consumes the original pose RNG draws, then rejects new roots within 1.8 m of an already accepted root. The same source function drives the reduced V6 test; ridge/village infill retain their existing larger spacing. The live V7 gate independently audits every accepted forest-floor footprint against living tree anchors and counts close root pairs by local, country and background layer. Zero local-local close pairs are required; distant cross-layer close pairs are diagnostic review candidates, not grounds for deleting horizon trees. This is a root clearance audit, not exhaustive crown intersection or terrain walk simulation.

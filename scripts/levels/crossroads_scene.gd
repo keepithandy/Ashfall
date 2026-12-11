@@ -471,26 +471,49 @@ func _clear(x: float, z: float, margin: float) -> bool:
             return false
     return true
 
-func _build_nature() -> void:
+func initial_woodland_poses() -> Array[Dictionary]:
     rng.seed = 120519
-    var trees := Node3D.new()
-    trees.name = "TreeStands"
-    $LocalNature.add_child(trees)
-    crown_variants_used = 8 # two species, four cached age/silhouette variants
+    var result: Array[Dictionary] = []
+    var occupied: Array[Vector2] = []
     for i in range(232):
         var side := -1.0 if i % 2 == 0 else 1.0
         var x := side * rng.randf_range(52.0, 153.0)
         var z := rng.randf_range(-194.0, 194.0)
         if not _clear(x, z, 2.5):
             continue
+        # Consume exactly the old pose draws even if the trunk is rejected.
+        var yaw := rng.randf_range(-PI,PI)
+        var size := rng.randf_range(0.85,1.35)
+        var at := Vector2(x,z)
+        var clear := true
+        for other in occupied:
+            if at.distance_squared_to(other)<3.24:
+                clear = false
+                break
+        if not clear:
+            continue
+        occupied.append(at)
+        result.append({"i":i,"at":at,"yaw":yaw,"scale":size})
+    return result
+
+func _build_nature() -> void:
+    var trees := Node3D.new()
+    trees.name = "TreeStands"
+    $LocalNature.add_child(trees)
+    crown_variants_used = 8 # two species, four cached age/silhouette variants
+    for spec in initial_woodland_poses():
+        var i := int(spec["i"])
+        var at: Vector2 = spec["at"]
+        var x := at.x
+        var z := at.y
         var dead := i%29==0
         var deciduous := not dead and i%3!=0
         var packed: PackedScene = BARE if dead or deciduous else PINE
         var tree := packed.instantiate() as Node3D
         tree.name = "WoodlandTree%03d" % i
         tree.position = Vector3(x, _ground(x, z), z)
-        tree.rotation.y = rng.randf_range(-PI, PI)
-        tree.scale = Vector3.ONE * rng.randf_range(0.85, 1.35)
+        tree.rotation.y = float(spec["yaw"])
+        tree.scale = Vector3.ONE * float(spec["scale"])
         if not dead:
             LIVING_TREES.dress_mature_tree(tree,"broadleaf" if deciduous else "pine",LIVING_TREES.stand_variant(Vector2(x,z),i))
             if deciduous:

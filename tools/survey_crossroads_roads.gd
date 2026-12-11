@@ -32,7 +32,7 @@ func _run() -> void:
         _survey(str(spec["id"]),land.district_walk_path(i),float(spec["width"])*0.5,15.0,file,summary)
     file.close()
     summary.close()
-    if not _cross_sections(directory) or not _frontage_sections(directory):
+    if not _cross_sections(directory) or not _frontage_sections(directory) or not _district_frontage_review(directory):
         quit(1)
         return
     print("MP01_5_ROAD_SURVEY: ",ProjectSettings.globalize_path(directory))
@@ -141,5 +141,37 @@ func _frontage_sections(directory: String) -> bool:
                 file.store_line("%s,%.3f,%.3f,%.3f,%.4f,%.3f,%.4f" % [site["name"],station,at.x,at.y,h,grade,land.frontage_crossing_weight(at)])
                 previous = at
                 previous_y = h
+    file.close()
+    return true
+
+# Export actual profile heights and approach grades for the 16 study
+# centers. Read the checked-in source registry, never silently accept it.
+func _district_frontage_review(directory: String) -> bool:
+    var input := FileAccess.open("res://docs/masterplan/residential_frontage_candidate.json",FileAccess.READ)
+    if input==null:
+        return false
+    var data = JSON.parse_string(input.get_as_text())
+    input.close()
+    if not data is Dictionary or not data.has("lots"):
+        return false
+    var file := FileAccess.open(directory+"/district_frontage_review.csv",FileAccess.WRITE)
+    if file==null:
+        return false
+    file.store_line("id,center_x_m,center_z_m,road_x_m,road_z_m,center_y_m,road_y_m,straight_grade_pct,maximum_step_grade_pct")
+    for lot in data["lots"]:
+        var center := Vector2(float(lot["center_m"][0]),float(lot["center_m"][1]))
+        var road := Vector2(float(lot["provisional_road_center_m"][0]),float(lot["provisional_road_center_m"][1]))
+        var length := center.distance_to(road)
+        var start: float = land.surface_height_at(road.x,road.y)
+        var end: float = land.surface_height_at(center.x,center.y)
+        var steps := maxi(1,ceili(length/0.5))
+        var last := start
+        var peak := 0.0
+        for i in range(1,steps+1):
+            var at := road.lerp(center,float(i)/float(steps))
+            var y: float = land.surface_height_at(at.x,at.y)
+            peak = maxf(peak,absf(y-last)/maxf(0.001,length/float(steps))*100.0)
+            last = y
+        file.store_line("%s,%.3f,%.3f,%.3f,%.3f,%.4f,%.4f,%.3f,%.3f" % [lot["id"],center.x,center.y,road.x,road.y,end,start,(end-start)/maxf(length,0.001)*100.0,peak])
     file.close()
     return true

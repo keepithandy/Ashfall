@@ -24,7 +24,8 @@
       ],
       "nearest_existing_home_m": 40.025,
       "nearest_route_m": 13.987,
-      "status": "reservation study only; not a final lot or driveway"
+      "status": "provisional; no construction until parcel and access clearance reviewed",
+      "closeout_flags": []
     },
     {
       "id": "N02",
@@ -44,7 +45,8 @@
       ],
       "nearest_existing_home_m": 42.059,
       "nearest_route_m": 14.03,
-      "status": "reservation study only; not a final lot or driveway"
+      "status": "provisional; no construction until parcel and access clearance reviewed",
+      "closeout_flags": []
     },
     {
       "id": "N03",
@@ -64,7 +66,10 @@
       ],
       "nearest_existing_home_m": 26.926,
       "nearest_route_m": 11.045,
-      "status": "reservation study only; not a final lot or driveway"
+      "status": "provisional; no construction until parcel and access clearance reviewed",
+      "closeout_flags": [
+        "frontage_at_route_terminus_or_start; extend or redirect driveway after parcel survey"
+      ]
     },
     {
       "id": "N04",
@@ -84,7 +89,8 @@
       ],
       "nearest_existing_home_m": 52.802,
       "nearest_route_m": 11.201,
-      "status": "reservation study only; not a final lot or driveway"
+      "status": "provisional; no construction until parcel and access clearance reviewed",
+      "closeout_flags": []
     },
     {
       "id": "N05",
@@ -104,7 +110,8 @@
       ],
       "nearest_existing_home_m": 40.804,
       "nearest_route_m": 15.263,
-      "status": "reservation study only; not a final lot or driveway"
+      "status": "provisional; no construction until parcel and access clearance reviewed",
+      "closeout_flags": []
     },
     {
       "id": "C01",
@@ -124,7 +131,8 @@
       ],
       "nearest_existing_home_m": 39.205,
       "nearest_route_m": 11.845,
-      "status": "reservation study only; not a final lot or driveway"
+      "status": "provisional; no construction until parcel and access clearance reviewed",
+      "closeout_flags": []
     },
     {
       "id": "S01",
@@ -144,7 +152,8 @@
       ],
       "nearest_existing_home_m": 35.355,
       "nearest_route_m": 19.957,
-      "status": "reservation study only; not a final lot or driveway"
+      "status": "provisional; no construction until parcel and access clearance reviewed",
+      "closeout_flags": []
     },
     {
       "id": "S02",
@@ -164,7 +173,10 @@
       ],
       "nearest_existing_home_m": 70.093,
       "nearest_route_m": 16.995,
-      "status": "reservation study only; not a final lot or driveway"
+      "status": "provisional; no construction until parcel and access clearance reviewed",
+      "closeout_flags": [
+        "near_or_beyond_core_terrain_boundary"
+      ]
     },
     {
       "id": "S03",
@@ -184,7 +196,8 @@
       ],
       "nearest_existing_home_m": 72.007,
       "nearest_route_m": 17.029,
-      "status": "reservation study only; not a final lot or driveway"
+      "status": "provisional; no construction until parcel and access clearance reviewed",
+      "closeout_flags": []
     },
     {
       "id": "W01",
@@ -204,7 +217,11 @@
       ],
       "nearest_existing_home_m": 71.344,
       "nearest_route_m": 15.611,
-      "status": "reservation study only; not a final lot or driveway"
+      "status": "provisional; no construction until parcel and access clearance reviewed",
+      "creek_center_offset_m": 23.9,
+      "closeout_flags": [
+        "constrained creek and farm corridor; confirm floodplain, plot width and driveway envelope"
+      ]
     },
     {
       "id": "W02",
@@ -224,7 +241,11 @@
       ],
       "nearest_existing_home_m": 78.109,
       "nearest_route_m": 14.287,
-      "status": "reservation study only; not a final lot or driveway"
+      "status": "provisional; no construction until parcel and access clearance reviewed",
+      "creek_center_offset_m": 19.31,
+      "closeout_flags": [
+        "constrained creek and farm corridor; confirm floodplain, plot width and driveway envelope"
+      ]
     },
     {
       "id": "W03",
@@ -244,7 +265,11 @@
       ],
       "nearest_existing_home_m": 81.043,
       "nearest_route_m": 12.488,
-      "status": "reservation study only; not a final lot or driveway"
+      "status": "provisional; no construction until parcel and access clearance reviewed",
+      "creek_center_offset_m": 21.67,
+      "closeout_flags": [
+        "constrained creek and farm corridor; confirm floodplain, plot width and driveway envelope"
+      ]
     },
     {
       "id": "E01",
@@ -264,7 +289,8 @@
       ],
       "nearest_existing_home_m": 87.693,
       "nearest_route_m": 15.395,
-      "status": "reservation study only; not a final lot or driveway"
+      "status": "provisional; no construction until parcel and access clearance reviewed",
+      "closeout_flags": []
     },
     {
       "id": "E02",
@@ -284,7 +310,10 @@
       ],
       "nearest_existing_home_m": 114.039,
       "nearest_route_m": 19.698,
-      "status": "reservation study only; not a final lot or driveway"
+      "status": "provisional; no construction until parcel and access clearance reviewed",
+      "closeout_flags": [
+        "frontage_at_route_terminus_or_start; extend or redirect driveway after parcel survey"
+      ]
     },
     {
       "id": "E03",
@@ -304,7 +333,8 @@
       ],
       "nearest_existing_home_m": 84.095,
       "nearest_route_m": 14.142,
-      "status": "reservation study only; not a final lot or driveway"
+      "status": "provisional; no construction until parcel and access clearance reviewed",
+      "closeout_flags": []
     },
     {
       "id": "E04",
@@ -324,7 +354,10 @@
       ],
       "nearest_existing_home_m": 122,
       "nearest_route_m": 19.849,
-      "status": "reservation study only; not a final lot or driveway"
+      "status": "provisional; no construction until parcel and access clearance reviewed",
+      "closeout_flags": [
+        "frontage_at_route_terminus_or_start; extend or redirect driveway after parcel survey"
+      ]
     }
   ],
   "flagged_center_checks": [],
@@ -864,5 +897,50 @@
     "Frontage points are nearest point on the designated centerline, not physical driveway endpoints.",
     "No lot boundary/foundation geometry, road slope, fence/prop clearance, private access, or in-game travel measurement.",
     "S02 is outside the central 2 m terrain mesh; outer-field terrain resolution must be reviewed. W01–W03 have constrained creek/track envelopes; preserve water and working parcels. E04 needs extended driveway planning. All flagged candidates require correction before MP-04 acceptance."
+  ],
+  "closeout_source_parent": "275280a12bd0564574202528f2d6dde21b2ab0d2",
+  "closeout_flags": [
+    {
+      "id": "N03",
+      "flags": [
+        "frontage_at_route_terminus_or_start; extend or redirect driveway after parcel survey"
+      ]
+    },
+    {
+      "id": "S02",
+      "flags": [
+        "near_or_beyond_core_terrain_boundary"
+      ]
+    },
+    {
+      "id": "W01",
+      "flags": [
+        "constrained creek and farm corridor; confirm floodplain, plot width and driveway envelope"
+      ]
+    },
+    {
+      "id": "W02",
+      "flags": [
+        "constrained creek and farm corridor; confirm floodplain, plot width and driveway envelope"
+      ]
+    },
+    {
+      "id": "W03",
+      "flags": [
+        "constrained creek and farm corridor; confirm floodplain, plot width and driveway envelope"
+      ]
+    },
+    {
+      "id": "E02",
+      "flags": [
+        "frontage_at_route_terminus_or_start; extend or redirect driveway after parcel survey"
+      ]
+    },
+    {
+      "id": "E04",
+      "flags": [
+        "frontage_at_route_terminus_or_start; extend or redirect driveway after parcel survey"
+      ]
+    }
   ]
 }

@@ -1124,7 +1124,7 @@ func district_walk_path(index: int) -> Array[Vector2]:
     return [district_lane_path(5)[-1],Vector2(69.0,-189.0),Vector2(80.0,-188.5),Vector2(east_lane_x(-188.0),-188.0)]
 
 func district_walk_reserved(at: Vector2,margin: float=0.0) -> bool:
-    if not ((at.x>=-132.0-margin and at.x<=-92.0+margin and absf(at.y+55.0)<5.0+margin) or (at.x>=49.0-margin and at.x<=98.0+margin and absf(at.y+188.0)<5.0+margin)):
+    if not ((at.x>=-132.0-margin and at.x<=-90.0+margin and absf(at.y+55.0)<5.0+margin) or (at.x>=49.0-margin and at.x<=98.0+margin and absf(at.y+188.0)<5.0+margin)):
         return false
     for i in range(DISTRICT_WALKS.size()):
         if distance_to_line(at,district_walk_path(i))<float(DISTRICT_WALKS[i]["width"])*0.5+margin:
@@ -1154,7 +1154,7 @@ func district_lane_reserved(at: Vector2,margin: float=0.0) -> bool:
         return false
     for i in range(DISTRICT_LANES.size()):
         var spec: Dictionary = DISTRICT_LANES[i]
-        if absf(at.y-float(spec["z"]))>float(spec.get("reach",23.0))+margin:
+        if absf(at.y-float(spec["z"]))>float(spec.get("reach",23.0))+4.0+margin:
             continue
         var path := district_lane_path(i)
         for j in range(path.size()-1):
@@ -1201,7 +1201,7 @@ func district_lane_grade_delta(at: Vector2) -> float:
     var width := 1.6
     for i in range(DISTRICT_LANES.size()):
         var spec: Dictionary = DISTRICT_LANES[i]
-        if absf(at.y-float(spec["z"]))>float(spec.get("reach",23.0)):
+        if absf(at.y-float(spec["z"]))>float(spec.get("reach",23.0))+4.0:
             continue
         var path := district_lane_path(i)
         for j in range(path.size()-1):

@@ -94,7 +94,7 @@ Substages: **MP-01.1 natural valley formation (in progress)**; **MP-01.2 creek b
 - [ ] Validate new east-west connections against actual fences, vehicles, utility poles, collision and player movement. Further branch lanes, turning courts and agricultural access pending.
 - [ ] Build accessible transitions between sidewalk, gravel lane, footpath, bridge and yard entrance; add curb cuts, drains and culverts where justified.
 - [~] MP-03.3 stages four additional branch streets and two pedestrian links, including western lane to creek bank and northern hamlet to east track. Preliminary 16-lot frontage study retained separately; physical routes and lot boundaries pending. Four route families require traversal and gameplay evaluation.
-- [ ] Create a route graph from actual traversable connections; measure route lengths and walk times, identify bottlenecks and alternate returns. Keep the shortest mission route comparable to current baseline until owner testing justifies change.
+- [~] MP-03.4 source centerline graph splits at authored endpoint contacts, records public spine access alternatives and disconnected nodes; integrated collision sampling and future frontage grade survey authored. Actual controller route times, bottlenecks and safehouse-to-records acceptance pending.
 - [ ] Integrate physical signposts, address signs, landmarks and briefing guidance; no dependency on a minimap.
 **Gate:** connected road/path graph, verified crossings and junctions, no fences or props blocking any intended route, continuous safehouse–records–safehouse walk.
 

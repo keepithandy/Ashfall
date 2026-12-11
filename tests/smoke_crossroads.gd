@@ -284,6 +284,7 @@ func _run() -> void:
     await _inspect_public_interiors(level,player)
     print("CROSSROADS_STAGE: destinations checked")
     _check_wayfinding(level)
+    _check_district_route_clearance(level)
     if OS.get_environment("ASHFALL_REQUIRE_AUDIO")=="1":
         require(int(sound.get("played_steps"))>0,"No recorded footsteps played during traversal")
     require(int(sound.get("indoor_transitions"))>=40,"Expected indoor/outdoor transitions across twenty entrances")
@@ -1965,3 +1966,39 @@ func _inspect_safehouse(level: Node3D,player: CharacterBody3D) -> void:
     player.reset_arrival()
     _reset_test_look(player)
     print("CROSSROADS_SAFEHOUSE_WALKTHROUGH: credits=",store.data["credits"])
+
+# MP-03.4: probe the actual built scene, not just the analytic route mask.
+# Sphere probes at walking-body height detect fences, poles and vehicles.
+# This is a sampled clearance gate, not a substitute for controller walks.
+func _check_district_route_clearance(level: Node3D) -> void:
+    var shape := SphereShape3D.new()
+    shape.radius = 0.32
+    var query := PhysicsShapeQueryParameters3D.new()
+    query.shape = shape
+    query.collision_mask = 1
+    var space := level.get_world_3d().direct_space_state
+    var paths: Dictionary = {}
+    for i in range(PROFILE.DISTRICT_LANES.size()):
+        paths[str(PROFILE.DISTRICT_LANES[i]["id"])] = terrain.district_lane_path(i)
+    for i in range(PROFILE.DISTRICT_WALKS.size()):
+        paths[str(PROFILE.DISTRICT_WALKS[i]["id"])] = terrain.district_walk_path(i)
+    var samples := 0
+    var blocked := 0
+    for label in paths:
+        var path: Array = paths[label]
+        for i in range(path.size()-1):
+            var a: Vector2 = path[i]
+            var b: Vector2 = path[i+1]
+            var count := maxi(1,ceili(a.distance_to(b)/2.0))
+            for k in range(count+1):
+                if i>0 and k==0:
+                    continue
+                var at := a.lerp(b,float(k)/float(count))
+                var h: float = terrain.surface_height_at(at.x,at.y)
+                samples += 1
+                query.transform = Transform3D(Basis.IDENTITY,Vector3(at.x,h+1.0,at.y))
+                var hits := space.intersect_shape(query,1)
+                if not hits.is_empty():
+                    blocked += 1
+                    require(false,"District route obstruction: %s at %s collider=%s" % [label,str(at),str(hits[0].get("collider"))])
+    print("MP03_CLEARANCE: samples=",samples," blocked=",blocked)

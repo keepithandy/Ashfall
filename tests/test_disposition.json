@@ -140,6 +140,30 @@
       "reviewed_blob": "bef74a085a870d017091d4241e1b413c9b611e9c",
       "findings": []
     },
+    "tests/smoke_anchor_physics.gd": {
+      "status": "live",
+      "owner": "QA/World",
+      "scope": "Current terrain seams, district clearance, road support and localized real controller walk.",
+      "followup": "A04 focused exact-head gate; Windows and continuous mission acceptance remain separate.",
+      "reviewed_blob": "79999a10fcd0f34eb2475d5031993a404765b55f",
+      "findings": []
+    },
+    "tests/smoke_anchor_startup.gd": {
+      "status": "live",
+      "owner": "QA/World",
+      "scope": "Current F5-equivalent intro confirmation, police spawn, actual rendered frame and flashlight capture.",
+      "followup": "A04 focused exact-head gate; Windows and continuous mission acceptance remain separate.",
+      "reviewed_blob": "4d6e38932bb59d131dce72d3902ded5b55b1fe29",
+      "findings": []
+    },
+    "tests/smoke_anchor_surface_routing.gd": {
+      "status": "live",
+      "owner": "QA/World",
+      "scope": "Current road grading, surface routing, district topology and plot access reservations.",
+      "followup": "A04 focused exact-head gate; Windows and continuous mission acceptance remain separate.",
+      "reviewed_blob": "0dd10c093a5489fc28a582acaa6f565d934d60a9",
+      "findings": []
+    },
     "tests/smoke_cardboard_box.gd": {
       "status": "fixture",
       "owner": "Art",
@@ -251,7 +275,7 @@
       "status": "replace",
       "owner": "World/Audio",
       "scope": "Current road/civic/district routing mixed with silently empty residential loops.",
-      "followup": "A04 retain current road, junction and district checks; replace house loops with actual reserved plot access tests in A03; preserve former frontage as fixture.",
+      "followup": "A04 retain current road, junction and district checks; replace house loops with actual reserved plot access tests in A03; preserve former frontage as fixture. A04 current subset has separate gates in smoke_anchor_startup.gd, smoke_anchor_physics.gd and smoke_anchor_surface_routing.gd; original mixed file retained unchanged for historical assertions and remaining fixture extraction.",
       "reviewed_blob": "3bcca5bb5fb16d49a9494645ed0a3fb90f4aa73d",
       "findings": [
         {
@@ -292,7 +316,7 @@
       "status": "replace",
       "owner": "World/QA",
       "scope": "Large mixed old-world physics/gameplay suite; explicit legacy flag does not restore empty profile constants.",
-      "followup": "A03 current map registry and A04 live physics split; preserve legacy geometry and mechanical assertions as separate fixtures; E01 owns uninterrupted extraction.",
+      "followup": "A03 current map registry and A04 live physics split; preserve legacy geometry and mechanical assertions as separate fixtures; E01 owns uninterrupted extraction. A04 current subset has separate gates in smoke_anchor_startup.gd, smoke_anchor_physics.gd and smoke_anchor_surface_routing.gd; original mixed file retained unchanged for historical assertions and remaining fixture extraction.",
       "reviewed_blob": "1a49a9011f40dcb543883e0062abc06bf5b13d92",
       "findings": [
         {
@@ -553,7 +577,7 @@
       "status": "replace",
       "owner": "Build/QA",
       "scope": "Valid normal startup and light probe mixed with obsolete house/yard/grass counts and old screenshot paths.",
-      "followup": "A04 split current intro, police reception and rendered frame from legacy asset captures; A03 current registries and no phantom map markers.",
+      "followup": "A04 split current intro, police reception and rendered frame from legacy asset captures; A03 current registries and no phantom map markers. A04 current subset has separate gates in smoke_anchor_startup.gd, smoke_anchor_physics.gd and smoke_anchor_surface_routing.gd; original mixed file retained unchanged for historical assertions and remaining fixture extraction.",
       "reviewed_blob": "dc17df2803050b9c1be7d3c25a2466643215d35d",
       "findings": [
         {
@@ -617,5 +641,13 @@
       "replace": 11
     }
   },
-  "a03_candidate_inventory_revision": "bfed85862993cb680c5e37f85cd2e55ca3fd278a"
+  "a03_candidate_inventory_revision": "bfed85862993cb680c5e37f85cd2e55ca3fd278a",
+  "a03_receipt": {
+    "revision": "9d4c85dc7149b1ecc36e1c7836c9a4a58b7ca492",
+    "run": 48899223971,
+    "ledger_checks": 2976,
+    "registry_checks": 872,
+    "orphan_nodes": 0
+  },
+  "a04_candidate_inventory_revision": "9b3291a8e85155efae3e22346927d2f7f4584f4c"
 }

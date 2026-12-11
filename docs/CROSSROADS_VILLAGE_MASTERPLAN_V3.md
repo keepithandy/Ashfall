@@ -193,3 +193,6 @@ No arbitrary deadlines. Each batch should be substantial but independently rever
 ## MP-04 — residential reset candidate
 
 The owner directed retirement of the legacy residential placements before building a new architectural asset kit. See [MP-04 reset](masterplan/MP04_RESIDENTIAL_RESET.md) and [plot registry](masterplan/mp04_plot_candidate.json). The prior road-network and frontage candidate JSON files are historical MP-03 evidence, not current placement truth. Runtime acceptance remains open.
+
+## MP-06 — woodland and shelterbelt realism V1 (staged candidate)
+Following the integrated V1–V7 grass cycle, this independent slice updates the background shelterbelt layer: reuse the accepted parcel/road/creek/farm clearance contract, enforce bounded same-layer trunk spacing, vary distant botanical crown silhouettes without increasing batches per cell, and expose attempted/accepted/rejected placements. Existing local tree collision, terrain, grass, missions and saves are unchanged. See [woodland V1 review](masterplan/MP06_WOODLAND_REALISM_V1.md). Exact-head CI and visual review pending.

@@ -1,0 +1,38 @@
+name: Woodland asset acceptance
+on:
+  pull_request:
+    paths:
+      - 'scripts/environment/crossroads_background_dressing.gd'
+      - 'scripts/levels/crossroads_living_trees.gd'
+      - 'tests/smoke_woodland_v1.gd'
+      - '.github/workflows/woodland-v1.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  woodland:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Godot
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip -o /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp
+          chmod +x /tmp/Godot_v4.7.2-stable_linux.x86_64
+      - name: Import and survey
+        run: |
+          set -euo pipefail
+          mkdir -p receipts
+          GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
+          timeout 420s "$GODOT" --headless --rendering-method gl_compatibility --path . --editor --import 2>&1 | tee receipts/woodland-import.log
+          if grep -E 'SCRIPT ERROR:|ERROR:' receipts/woodland-import.log; then exit 1; fi
+          timeout 180s "$GODOT" --headless --rendering-method gl_compatibility --path . --script res://tests/smoke_woodland_v1.gd 2>&1 | tee receipts/woodland-survey.log
+          grep -Fx 'ASHFALL_WOODLAND_V1: PASS' receipts/woodland-survey.log
+          if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked' receipts/woodland-survey.log; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: woodland-v1-receipts
+          path: receipts/

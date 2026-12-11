@@ -107,6 +107,12 @@ static func crown(kind: String,distant: bool=false,with_trunk: bool=false,varian
             var t := float(layer)/float(tiers-1)
             var h := lerpf(2.10,7.9,t)+0.10*sin(float(layer)*1.7+float(variant))
             var extent := lerpf(2.42,0.25,pow(t,0.83))*(0.88+0.17*sin(float(layer)*1.27+float(variant)*2.1))
+            # Additional silhouettes: slender young growth and older
+            # open-grown pines. Both LODs use the identical branch layout.
+            if variant==2:
+                extent *= lerpf(0.72,0.95,t)
+            elif variant==3:
+                extent *= lerpf(1.18,0.83,t)
             for i in range(count):
                 var angle := float(i)*TAU/float(count)+float(layer)*1.07+random.randf_range(-0.44,0.44)
                 var radial := Vector3(cos(angle),0,sin(angle))
@@ -131,7 +137,12 @@ static func crown(kind: String,distant: bool=false,with_trunk: bool=false,varian
             var tangent := Vector3(-radial.z,0,radial.x)
             var start := Vector3.UP*(2.45+tier*2.13)
             var uneven := 0.83+0.24*sin(angle+float(variant)*1.8)
-            var end := radial*lerpf(2.15,0.75,tier)*random.randf_range(0.82,1.15)*uneven+Vector3.UP*(3.7+tier*2.6+random.randf_range(-0.23,0.28))
+            var reach := 1.0
+            if variant==2:
+                reach = lerpf(0.73,0.93,tier)
+            elif variant==3:
+                reach = lerpf(1.22,0.88,tier)*(0.89+0.11*cos(angle*2.0))
+            var end := radial*lerpf(2.15,0.75,tier)*random.randf_range(0.82,1.15)*uneven*reach+Vector3.UP*(3.7+tier*2.6+random.randf_range(-0.23,0.28))
             _branch(wood,start,end,0.060,0.014,distant)
             for j in range(6):
                 var a := start.lerp(end,0.30+float(j)*0.70/5.0)
@@ -145,6 +156,10 @@ static func crown(kind: String,distant: bool=false,with_trunk: bool=false,varian
             var tangent := Vector3(-radial.z,0,radial.x)
             var start := radial*0.075
             var asymmetry := 0.86+0.23*sin(angle*1.3+float(variant)*1.7)
+            if variant==2:
+                asymmetry *= 0.78
+            elif variant==3:
+                asymmetry *= 1.12+0.10*cos(angle*2.0)
             var end := radial*random.randf_range(0.34,0.72)*asymmetry+Vector3.UP*random.randf_range(0.37,0.93)
             _branch(wood,start,end,0.018,0.006,distant)
             for j in range(6):

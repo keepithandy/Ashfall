@@ -34,6 +34,19 @@ Target numbers are planning envelopes, not fixed requirements or promises. Use l
 | Eastern orchard/hillside | Contour-following orchard rows, grass margins, elevated dwellings and mixed woodland | Existing Blue Sill yard and East Back Track; hillside viewpoints and alternate return paths |
 | Western creek corridor (overlay) | Meanders, wet banks, gravel bars, floodplain and trees | Footbridge, second crossing, bank trail, overlooked bends and safe connections to farm/village lanes |
 
+### V3 spatial implementation allocation
+
+| District | Target total residences (including existing) |
+| --- | ---: |
+| Northern hamlet | 8–10 |
+| Village centre | 8–10 |
+| Southern entrance | 5–6 |
+| Western agricultural edge | 3–4 |
+| Eastern hillside | 4–6 |
+| **Total** | **28–36** |
+
+Construction order: MP-01.5.2 road cross-sections and drainage; MP-01.5.3 residential and service entrances; MP-01.6 compare actual terrain to approved reference; MP-02 creek and second crossing; MP-03 road network; MP-04 district/property boundaries; MP-05 residential construction; MP-06 vegetation; MP-07 environmental storytelling and horror; MP-08 gameplay integration; MP-09 optimization and playable acceptance. The detailed gates below remain authoritative. Reconcile the existing orchard pilot against the approved southeastern orchard relationship before relocation. The police station remains the starting and recovery location. All residences must have walkable, functional interiors and purposeful street connections; no empty shells.
+
 Preserve all established site names, existing interactive furniture and mission target IDs. New lots must have a believable front door, service/rear access, utilities and relationship to the street. Avoid moving an existing site before its route, collision, interaction and save dependencies are reconciled.
 
 ## 04. Dependency-ordered production roadmap
@@ -53,7 +66,7 @@ Initial candidate: [source-coordinate map, spatial registry and terrain promotio
 
 ### MP-01 — Landform, valley and walkable terrain
 
-Substages: **MP-01.1 natural valley formation (in progress)**; **MP-01.2 creek basin/floodplain (candidate started)**; **MP-01.3 residential terraces (eleven ordinary lots authored through MP-01.3.4 closeout candidate; bespoke Blue Sill retained; runtime acceptance pending)**; MP-01.4 agriculture/orchard slopes (parcel, gateway, boundary, contour, farm service and working landscape candidate through MP-01.4.3; [review record](masterplan/MP01_4_AGRICULTURAL_LANDSCAPE.md)); MP-01.5 road grading and transitions (MP-01.5.1 junction mouth candidate and road survey authored; [review record](masterplan/MP01_5_ROAD_GRADING.md)); MP-01.6 actual landscape comparison and approval. [MP-01.1 initial alignment](masterplan/MP01_1_NATURAL_VALLEY.md). Every stage uses the [approved concept reference](../concept-art/01-crossroads/VILLAGE_MASTERPLAN_V3.md).
+Substages: **MP-01.1 natural valley formation (in progress)**; **MP-01.2 creek basin/floodplain (candidate started)**; **MP-01.3 residential terraces (eleven ordinary lots authored through MP-01.3.4 closeout candidate; bespoke Blue Sill retained; runtime acceptance pending)**; MP-01.4 agriculture/orchard slopes (parcel, gateway, boundary, contour, farm service and working landscape candidate through MP-01.4.3; [review record](masterplan/MP01_4_AGRICULTURAL_LANDSCAPE.md)); MP-01.5 road grading and transitions (MP-01.5.1 junction mouth candidate and road survey; MP-01.5.2 bounded northern/central cross-section and verge pilot authored; [review record](masterplan/MP01_5_ROAD_GRADING.md)); MP-01.6 actual landscape comparison and approval. [MP-01.1 initial alignment](masterplan/MP01_1_NATURAL_VALLEY.md). Every stage uses the [approved concept reference](../concept-art/01-crossroads/VILLAGE_MASTERPLAN_V3.md).
 - [~] Six additional local ridge forms and western creek grade authored in PR #63.
 - [~] Six asymmetric outer valley shoulders authored, preserving existing core; detailed floodplain/terrace/orchard grading pending survey.
 - [~] Promote outer terrain intervals toward the 750 × 1,000 m envelope (≤5 m grid), retaining original knots and shared borders; physical acceptance pending.

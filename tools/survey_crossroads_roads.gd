@@ -26,6 +26,9 @@ func _run() -> void:
     _survey("farm_turnout",PROFILE.FARM_TURNOUT,PROFILE.FARM_TURNOUT_HALF_WIDTH,12.0,file,summary)
     file.close()
     summary.close()
+    if not _cross_sections(directory):
+        quit(1)
+        return
     print("MP01_5_ROAD_SURVEY: ",ProjectSettings.globalize_path(directory))
     quit(0)
 
@@ -80,3 +83,22 @@ func _survey(label: String,path: Array,half_width: float,target: float,file: Fil
         max_cross = maxf(max_cross,absf(cross))
         file.store_line("%s,%.3f,%.3f,%.3f,%.4f,%.4f,%.4f,%.3f,%.3f,%.3f,%.1f" % [label,chain[i],at.x,at.y,heights[i],ly,ry,grade,sustained,cross,target])
     summary.store_line("%s,%.3f,%d,%.3f,%.3f,%.3f,%.1f,%d" % [label,total,positions.size(),max_step,max_sustained,max_cross,target,exceed])
+
+# Separate center/edge/shoulder/walk/verge elevations expose the crown
+# that a single edge-to-edge crossfall can conceal. X offsets, not
+# perpendicular offsets, so the results match the terrain profile mask.
+func _cross_sections(directory: String) -> bool:
+    var file := FileAccess.open(directory+"/road_cross_sections.csv",FileAccess.WRITE)
+    if file==null:
+        return false
+    file.store_line("z_m,x_m,offset_x_m,surface_y_m,center_y_m,relative_y_m,candidate_delta_m,drain_weight")
+    for i in range(201):
+        var z := -200.0+float(i)*2.0
+        var x: float = land.main_road_x(z)
+        var center: float = land.surface_height_at(x,z)
+        for offset in [-12.0,-10.0,-8.0,-5.15,-4.65,-4.13,-2.9,0.0,2.9,4.13,4.65,5.15,8.0,10.0,12.0]:
+            var at := Vector2(x+float(offset),z)
+            var h: float = land.surface_height_at(at.x,at.y)
+            file.store_line("%.3f,%.3f,%.3f,%.4f,%.4f,%.4f,%.4f,%.4f" % [z,at.x,float(offset),h,center,h-center,land.road_civil_delta(at,x),land.road_civil_drain_weight(at,x)])
+    file.close()
+    return true

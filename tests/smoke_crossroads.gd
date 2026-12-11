@@ -602,7 +602,16 @@ func _check_wayfinding(level: Node3D) -> void:
     require(int(navigation.get("sign_panels"))==9,"Expected nine route sign panels")
     require(int(navigation.get("public_boards"))==1,"Expected community information board")
     require(int(navigation.get("map_residences"))==12 and int(navigation.get("map_destinations"))==5,"Community map does not match village")
-    require(int(level.get_node("VillageInfrastructure").get("address_plates"))==12,"Missing residential addresses")
+    var infrastructure := level.get_node("VillageInfrastructure")
+    require(int(infrastructure.get("address_plates"))==12,"Missing residential addresses")
+    var arched_cases := infrastructure.find_children("ArchedSteelCase","MeshInstance3D",true,false)
+    require(arched_cases.size()==6,"Expected six arched rural mailbox cases")
+    require(infrastructure.find_children("FoldedSteelCase","MeshInstance3D",true,false).size()==6,"Expected six original mailbox cases")
+    for case_node in arched_cases:
+        var case_visual := case_node as MeshInstance3D
+        require(case_visual.mesh is ArrayMesh,"Arched mailbox must use the modeled mesh")
+        var mailbox := case_visual.get_parent()
+        require(mailbox.has_node("BoxCollision") and mailbox.has_node("HouseNumber"),"Mailbox variation lost collision or address")
     # Check that sign poles are real collision bodies and that the existing
     # road centerline remains clear at the central community board.
     for node in navigation.get_children():

@@ -4,6 +4,7 @@ extends Node3D
 ## field and plot schedule as the roads and homesteads. No shared asset edits.
 const EXPEDITION_SITES = preload("res://scripts/levels/crossroads_expedition_sites.gd")
 const BUS_SHELTER = preload("res://scenes/props/county_transit_shelter.tscn")
+const ARCHED_MAILBOX = preload("res://assets/models/crossroads/arched_rural_mailbox.obj")
 const MUNICIPAL_SIGN = preload("res://scripts/architecture/municipal_sign.gd")
 const VILLAGE_SIGN = preload("res://assets/textures/signs/crossroads_nameplate.svg")
 const WAYFINDING = preload("res://scripts/levels/crossroads_wayfinding.gd")
@@ -367,8 +368,13 @@ func _mailbox(parent: Node3D,site: Dictionary,index: int) -> void:
     var paint := _mat([Color(0.28,0.39,0.34),Color(0.35,0.43,0.52),Color(0.50,0.35,0.24)][index%3],0.72,0.26)
     _beam(root,"Post",Vector3(0,-0.04,0),Vector3(0,1.13,0),0.055,0.045,timber)
     _box(root,"BottomBracket",Vector3(0,1.10,0),Vector3(0.22,0.05,0.38),steel)
-    _box(root,"FoldedSteelCase",Vector3(0,1.25,0),Vector3(0.30,0.27,0.43),paint)
-    _box(root,"InsetAccessDoor",Vector3(0,1.24,-0.221),Vector3(0.26,0.21,0.018),paint)
+    # Alternate six residences without changing placement, collision or addresses.
+    if index in [0,3,4,7,8,11]:
+        _visual(root,"ArchedSteelCase",ARCHED_MAILBOX,Vector3(0,1.25,0),paint)
+        _box(root,"InsetAccessDoor",Vector3(0,1.24,-0.221),Vector3(0.26,0.19,0.018),paint)
+    else:
+        _box(root,"FoldedSteelCase",Vector3(0,1.25,0),Vector3(0.30,0.27,0.43),paint)
+        _box(root,"InsetAccessDoor",Vector3(0,1.24,-0.221),Vector3(0.26,0.21,0.018),paint)
     _box(root,"MailSlot",Vector3(0,1.31,-0.232),Vector3(0.19,0.025,0.012),wire)
     _box(root,"SlotHood",Vector3(0,1.335,-0.242),Vector3(0.23,0.018,0.04),galvanised)
     _box(root,"Latch",Vector3(0,1.18,-0.235),Vector3(0.035,0.038,0.018),galvanised)

@@ -365,23 +365,34 @@ func _creek_grade(x: float,z: float,ground: float) -> float:
 # This is a shared analytic landform across core and outer field seams,
 # not separate circular mesh hills. The west foot stops outside the creek;
 # the east slope starts outside the existing farm lane and occupied yards.
+# Curving ridge spine, broad saddles and shallow tributary folds.
+func valley_crest_x(z: float,west: bool) -> float:
+    var crest := (247.0 if west else 232.0)+18.0*sin(z*0.0073+(0.8 if west else -0.55))+9.0*sin(z*0.017)
+    return -crest if west else crest
+
 func valley_formation(x: float,z: float) -> float:
     if absf(z)>=560.0 or absf(x)>=435.0:
         return 0.0
     var fade := 1.0-_smooth(440.0,560.0,absf(z))
     var west := x<0.0
     var across := absf(x)
-    var foot := 151.0 if west else 111.0
+    var foot := (151.0 if west else 111.0)+8.0*(0.5+0.5*sin(z*0.014+(1.2 if west else -0.65)))
     if across<=foot:
         return 0.0
-    var crest := (247.0 if west else 232.0)+18.0*sin(z*0.0073+(0.8 if west else -0.55))+9.0*sin(z*0.017)
+    var crest := absf(valley_crest_x(z,west))
     var rise := (7.8 if west else 12.0)*(0.82+0.18*cos(z*0.008+(0.5 if west else -0.7)))
-    var climb := _smooth(foot,crest,across)
-    var outer := 1.0-_smooth(crest+28.0,435.0,across)
-    # Connected ridge shoulder, shallow folds and a rounded crest; the
-    # low-amplitude erosion modulation never creates disconnected bumps.
-    var folds := 0.92+0.08*cos(z*0.022+across*0.028)
-    return rise*climb*outer*fade*folds
+    var north_lobe := exp(-pow((z+285.0)/155.0,2.0))
+    var south_lobe := exp(-pow((z-305.0)/175.0,2.0))
+    rise += (2.0 if west else 4.0)*north_lobe+(1.5 if west else 5.0)*south_lobe
+    var u := clampf((across-foot)/maxf(crest-foot,1.0),0.0,1.0)
+    var climb := _smooth(0.0,1.0,u)
+    # Continuously falling outer flank instead of a flat ridge shelf.
+    var outer := 1.0-_smooth(crest,435.0,across)
+    var fold_axis := z+0.65*(across-crest)+9.0*sin(across*0.037)
+    var hollow := pow(0.5+0.5*cos(fold_axis*0.038+(0.8 if west else -0.4)),5.0)
+    var hollow_weight := 0.13*_smooth(0.12,0.40,u)*(1.0-_smooth(0.72,1.0,u))
+    var crest_texture := 0.95+0.05*cos(z*0.022+across*0.028)
+    return rise*climb*outer*fade*crest_texture*(1.0-hollow*hollow_weight)
 
 func height_at(x: float, z: float) -> float:
     var base := _base(x,z)+_hillside_rise(x,z)+western_rise(x,z)+local_ridge_relief(x,z)+valley_formation(x,z)

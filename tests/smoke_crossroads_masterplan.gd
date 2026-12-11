@@ -53,6 +53,17 @@ func _run() -> void:
         _require(land.valley_formation(-247.0,z)>3.0,"West ridge disconnected")
         _require(land.valley_formation(232.0,z)>5.0,"East ridge disconnected")
         _require(absf(land.valley_formation(180.0,z)-land.valley_formation(181.0,z))<0.25,"Valley slope seam discontinuity")
+    for z in range(-440,441,20):
+        for west in [true,false]:
+            var crest := land.valley_crest_x(z,west)
+            var direction := -1.0 if west else 1.0
+            var crest_h := land.valley_formation(crest,z)
+            _require(crest_h>3.0,"Extended ridge missing")
+            _require(land.valley_formation(crest+direction*45.0,z)<crest_h,"Ridge has a flat outer shelf")
+        for x in range(-435,435,5):
+            var a := land.valley_formation(x,z)
+            var b := land.valley_formation(x+5.0,z)
+            _require(absf(b-a)<2.0,"New valley grade too abrupt")
     for site in PROFILE.HOMES:
         _require(is_zero_approx(land.valley_formation(float(site["x"]),float(site["z"]))),"Home anchor altered")
     _require(is_zero_approx(land.valley_formation(PROFILE.POLICE_STATION_CENTER.x,PROFILE.POLICE_STATION_CENTER.y)),"Police anchor altered")

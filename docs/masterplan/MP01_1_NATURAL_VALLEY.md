@@ -18,3 +18,7 @@ Reference: [approved V3 concept identity and required visual relationships](../.
 | Relative relief approximately 42 m in approved visual | Design target only; survey output pending |
 
 Run `res://tests/smoke_crossroads_masterplan.gd` and `res://tools/survey_crossroads_masterplan.gd` with the project engine. Review aerial views, east-west sections at the bridge/green/police station and player-eye-height silhouettes. No Godot execution or screenshots were available for this pass. No 1:1 match or phase acceptance claimed. Keep MP-01.1 open until owner visual approval.
+
+## Second alignment pass — continuous ridge anatomy
+
+The [approved V3 artwork](../../concept-art/01-crossroads/crossroads-village-masterplan-v3.png) is now tracked on main and incorporated into the development tree by its existing blob SHA. Wandering slope toes, stronger north/south lobes, broad saddles and shallow oblique hollows replace uniform shoulders. The ridge falls continuously on its outer face. Existing inhabited strip and creek remain excluded from this change. Extended ridge and gradient checks are authored. The survey exporter adds a north-up physical-height PNG with 5 m contours, hillshade and approximate road/creek overlays. Neither Godot tests nor exporter have been executed. Keep MP-01.1 open for review; no further phase or merge authorized.

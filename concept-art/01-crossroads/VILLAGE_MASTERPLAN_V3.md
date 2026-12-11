@@ -7,7 +7,9 @@ Owner approved the illustrated masterplan on December 10, 2026. It is the primar
 - Intended repository path: `concept-art/01-crossroads/crossroads-village-masterplan-v3.png`.
 - Original PNG: 1199 × 1312, 3,490,809 bytes.
 - SHA-256: `d79367c253dceedcb467a273be805549301912a3e95a8cdcfbad8ccd6bac1a52`.
-- Status: exact artwork binary has not yet been uploaded to GitHub; this document records its identity and the visual requirements without substituting a different image. When the original is added, verify the checksum and display it here. Keep it under the existing Godot-ignored concept-art folder.
+- The original PNG is tracked alongside this specification in the Godot-ignored concept-art folder.
+
+![Approved Crossroads Village Masterplan V3](crossroads-village-masterplan-v3.png)
 
 ## Required visual relationships
 

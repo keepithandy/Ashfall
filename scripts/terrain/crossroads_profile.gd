@@ -229,20 +229,22 @@ const MAIN_ROAD = [
     Vector2(-2.0, 206.0),
     Vector2(1.0, 380.0), Vector2(-1.0, 570.0), Vector2(3.0, 730.0)
 ]
+const SOUTH_TRACK_JOIN := Vector2(-2.10126582,198.0)
+const NORTH_TRACK_JOIN := Vector2(-2.04347826,-205.0)
 const WEST_CART_TRACK = [
-    Vector2(-2.0, 198.0), Vector2(-28.0, 195.0), Vector2(-87.0, 192.0),
+    SOUTH_TRACK_JOIN, Vector2(-28.0, 195.0), Vector2(-87.0, 192.0),
     Vector2(-96.0, 128.0), Vector2(-98.0, 99.0), Vector2(-96.0, 76.0), Vector2(-94.0, 59.0), Vector2(-91.0, 34.0), Vector2(-92.0, 7.0), Vector2(-94.0, -20.0),
     Vector2(-97.0, -46.0), Vector2(-95.0, -71.0), Vector2(-90.0, -98.0), Vector2(-87.0, -128.0), Vector2(-91.0, -157.0), Vector2(-89.0, -188.0), Vector2(-29.0, -199.0),
-    Vector2(-4.0, -205.0)
+    NORTH_TRACK_JOIN
 ]
 const EAST_FARM_LANE = [
-    Vector2(-2.0, 198.0), Vector2(26.0, 194.0), Vector2(28.0, 182.0),
+    SOUTH_TRACK_JOIN, Vector2(26.0, 194.0), Vector2(28.0, 182.0),
     Vector2(33.0, 170.0), Vector2(42.0, 158.0), Vector2(50.0, 147.0),
     HILL_LANE_JUNCTION, Vector2(59.0, 130.0), Vector2(59.8, 122.0),
     Vector2(61.6, 114.0), Vector2(67.0, 103.0), Vector2(76.0, 92.0),
     Vector2(86.6, 81.0), Vector2(94.5, 66.0), Vector2(99.0, 47.0), Vector2(96.0, -32.0),
     Vector2(94.0, -111.0), Vector2(92.0, -195.0), Vector2(25.0, -200.0),
-    Vector2(-4.0, -205.0)
+    NORTH_TRACK_JOIN
 ]
 const HILL_YARD_WALK = [
     Vector2(22.5,122.625), Vector2(22.5,126.2), Vector2(23.1,128.2), Vector2(24.7,129.8),
@@ -757,7 +759,7 @@ func _height_before_agriculture(x: float, z: float, include_residential_terraces
     var station_weight := police_station_grade_weight(x,z)
     if station_weight>0.0:
         base = lerpf(base,police_station_pad_height(),station_weight)
-    return base
+    return base+junction_grade_delta(Vector2(x,z),base,road_grade)
 
 func background_relief(x: float,z: float) -> float:
     # Only the outer countryside receives additional relief. Smooth
@@ -885,6 +887,27 @@ func is_thoroughfare(x: float, z: float, margin: float = 0.0) -> bool:
         return true
     return on_blue_sill_walk(at,margin) or distance_to_line(at,EAST_FARM_LANE)<TRACK_WIDTH*0.5+2.0+margin
 
+
+# Local flares and cut/fill at the four existing gravel mouths.
+func junction_flare(at: Vector2) -> float:
+    var distance := minf(at.distance_to(SOUTH_TRACK_JOIN),at.distance_to(NORTH_TRACK_JOIN))
+    return 0.70*(1.0-_smooth(2.0,11.0,distance))
+
+func junction_crossing_weight(at: Vector2) -> float:
+    if minf(absf(at.y-SOUTH_TRACK_JOIN.y),absf(at.y-NORTH_TRACK_JOIN.y))>13.0 or absf(at.x-main_road_x(at.y))>14.0:
+        return 0.0
+    var d := minf(distance_to_line(at,WEST_CART_TRACK),distance_to_line(at,EAST_FARM_LANE))
+    var half_width := TRACK_WIDTH*0.5+junction_flare(at)
+    return 1.0-_smooth(half_width,half_width+1.6,d)
+
+func junction_grade_delta(at: Vector2,original: float,road_grade: float) -> float:
+    var crossing := junction_crossing_weight(at)
+    if crossing<=0.0:
+        return 0.0
+    var offset := absf(at.x-main_road_x(at.y))
+    var mask := crossing*_smooth(3.6,5.0,offset)*(1.0-_smooth(8.0,12.0,offset))
+    var target := road_grade-maxf(0.0,offset-3.6)*0.018
+    return clampf(target-original,-0.18,0.18)*mask
 
 func on_blue_sill_walk(at: Vector2,margin: float=0.0) -> bool:
     if at.x<20.0-margin or at.x>59.0+margin or at.y<119.0-margin or at.y>139.0+margin:

@@ -196,6 +196,38 @@ func _run() -> void:
     require(field.ready_for_play and field.profile.ephemeral,"Actual isolated field installation")
     await physics_frame
     await physics_frame
+    _inspect_registry(level,field)
+    # Let all synchronous probe/query references leave scope before
+    # dismantling the physics world. Stop producers before stopping audio.
+    level.process_mode = Node.PROCESS_MODE_DISABLED
+    level.get_node("EnvironmentalAudio").call("shutdown_audio")
+    if field.cues!=null:
+        field.cues.silence()
+        for voice in field.cues.voices:
+            voice.stream = null
+        field.cues.clips.clear()
+    if is_instance_valid(field.interface_player):
+        field.interface_player.stop()
+        field.interface_player.stream = null
+    # AudioServer releases stopped playback on its update thread. Allow
+    # real elapsed time with the tree and server still alive, not just
+    # two potentially back-to-back headless frames.
+    await create_timer(0.5).timeout
+    current_scene = null
+    level.queue_free()
+    await process_frame
+    await physics_frame
+    await create_timer(0.5).timeout
+    require(not is_instance_valid(level),"Live scene released during teardown")
+    print("AF00_A03_TEARDOWN: orphan_nodes=",Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
+    Node.print_orphan_nodes()
+    call_deferred("_finish")
+
+func _finish() -> void:
+    print("AF00_A03_ACCEPTANCE: ","PASS" if failures.is_empty() else "FAIL")
+    quit(0 if failures.is_empty() else 1)
+
+func _inspect_registry(level: Node3D,field: Node) -> void:
     var report: Dictionary = {}
     if field.ready_for_play:
         require(PROFILE.HOMES.is_empty() and PROFILE.RESIDENTIAL_TERRACES.is_empty() and level.get_node("Houses").get_child_count()==0,"No retired houses")
@@ -265,12 +297,3 @@ func _run() -> void:
     report["checks"] = checks
     report["failures"] = failures
     print("AF00_A03_LIVE_REGISTRY: ",JSON.stringify(report))
-    level.get_node("EnvironmentalAudio").call("shutdown_audio")
-    if field.cues!=null:
-        field.cues.silence()
-    current_scene = null
-    level.queue_free()
-    await process_frame
-    await process_frame
-    print("AF00_A03_ACCEPTANCE: ","PASS" if failures.is_empty() else "FAIL")
-    quit(0 if failures.is_empty() else 1)

@@ -91,11 +91,11 @@ jobs:
         run: |
           set -euo pipefail
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
-          timeout 240s "$GODOT" --headless --rendering-method gl_compatibility --path . --script res://tests/smoke_anchor_live_registry.gd 2>&1 | tee receipts/a03/live-registry.log
+          timeout 240s "$GODOT" --headless --verbose --rendering-method gl_compatibility --path . --script res://tests/smoke_anchor_live_registry.gd 2>&1 | tee receipts/a03/live-registry.log
           grep -Fx 'AF00_A03_ACCEPTANCE: PASS' receipts/a03/live-registry.log
           grep -F 'AF00_A03_BROKEN_ID:' receipts/a03/live-registry.log
-          if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked' receipts/a03/live-registry.log; then exit 1; fi
           python3 -c 'import json,pathlib; p=pathlib.Path("receipts/a03"); line=next(x for x in (p/"live-registry.log").read_text().splitlines() if x.startswith("AF00_A03_LIVE_REGISTRY: ")); (p/"registry.json").write_text(json.dumps(json.loads(line.split(": ",1)[1]),indent=2)+"\n")'
+          if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' receipts/a03/live-registry.log; then exit 1; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

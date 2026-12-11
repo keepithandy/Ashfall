@@ -166,7 +166,7 @@ func outdoor_surface(point: Vector2) -> String:
         return "concrete"
     if road_distance<PROFILE.MAIN_WIDTH*0.5:
         return "asphalt"
-    if land.junction_crossing_weight(point)>0.5:
+    if land.junction_crossing_weight(point)>0.5 or land.district_lane_reserved(point):
         return "gravel"
     if land.paved_frontage(point):
         return "concrete"

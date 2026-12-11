@@ -260,7 +260,7 @@ func _drainage(parent: Node3D) -> void:
                 var blocked := false
                 for station in [a,a+0.5,b]:
                     var at := Vector2(land.main_road_x(float(station))+float(side)*5.72,float(station))
-                    if land.frontage_crossing_weight(at)>0.1 or land.junction_crossing_weight(at)>0.1:
+                    if land.frontage_crossing_weight(at)>0.1 or land.junction_crossing_weight(at)>0.1 or land.district_lane_mouth_weight(at)>0.1:
                         blocked = true
                         break
                 if blocked:

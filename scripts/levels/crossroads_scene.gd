@@ -187,6 +187,9 @@ func _build_routes() -> void:
     _route("VillageRoad", PROFILE.MAIN_ROAD, PROFILE.MAIN_WIDTH, asphalt, 0.0, 0.072)
     _route("WestBackTrack", PROFILE.WEST_CART_TRACK, PROFILE.TRACK_WIDTH, track, 0.0, 0.052)
     _route("EastBackTrack", PROFILE.EAST_FARM_LANE, PROFILE.TRACK_WIDTH, track, 0.0, 0.052)
+    for i in range(PROFILE.DISTRICT_LANES.size()):
+        var spec: Dictionary = PROFILE.DISTRICT_LANES[i]
+        _route(str(spec["id"]),land.district_lane_path(i),float(spec["width"]),track,0.0,0.058)
     _route("WestRoadShoulder", PROFILE.MAIN_ROAD, 1.30, GRAVEL.material_for(GRAVEL.Surface.SHOULDER,1.0), -3.48, 0.043, false)
     _route("EastRoadShoulder", PROFILE.MAIN_ROAD, 1.30, GRAVEL.material_for(GRAVEL.Surface.SHOULDER,-1.0), 3.48, 0.043, false)
     # Keep sidewalks between the existing shoulder and roadside drainage.
@@ -267,7 +270,7 @@ func _sidewalk_lift(at: Vector2,offset: float,standard_lift: float) -> float:
     # Lower both affected driveway crossings flush to the graded approach.
     var gate_z := 143.0 if offset>0.0 else 122.0
     var existing := lerpf(0.008,standard_lift,smoothstep(2.2,5.0,absf(at.y-gate_z)))
-    return lerpf(existing,0.008,maxf(land.junction_crossing_weight(at),land.frontage_crossing_weight(at)))
+    return lerpf(existing,0.008,maxf(maxf(land.junction_crossing_weight(at),land.frontage_crossing_weight(at)),land.district_lane_mouth_weight(at)))
 
 func _sidewalk_joints(label: String,points: Array[Vector2],offset: float,elevation: float) -> void:
     # Subtle slab joints follow the same sampled ground. One mesh per walk,
@@ -287,7 +290,7 @@ func _sidewalk_joints(label: String,points: Array[Vector2],offset: float,elevati
         var normal := _side(points,i)
         var forward := (points[i+1]-points[i-1]).normalized()
         var middle := p+normal*offset
-        if land.frontage_crossing_weight(middle)>0.5 or land.junction_crossing_weight(middle)>0.5:
+        if land.frontage_crossing_weight(middle)>0.5 or land.junction_crossing_weight(middle)>0.5 or land.district_lane_mouth_weight(middle)>0.5:
             continue
         var half_gap := 0.009+0.005*absf(sin(float(i)*0.77))
         for corner in [middle-normal*0.495-forward*half_gap,middle-normal*0.495+forward*half_gap,middle+normal*0.495-forward*half_gap,middle+normal*0.495-forward*half_gap,middle-normal*0.495+forward*half_gap,middle+normal*0.495+forward*half_gap]:

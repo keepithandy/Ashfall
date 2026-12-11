@@ -149,7 +149,7 @@ func _run() -> void:
     require(int(plots.get("gates"))==12,"Expected twelve front gates")
     require(int(plots.get("rear_openings"))==12,"Expected twelve rear openings")
     require(int(plots.get("fence_spans"))>=300,"Homestead boundary generation insufficient")
-    require(int(level.get("route_meshes"))==17,"Expected three roads, twelve approaches and the two Blue Sill walks")
+    require(int(level.get("route_meshes"))==17+PROFILE.DISTRICT_LANES.size(),"Expected legacy routes plus district lanes")
     require(int(level.get("shoulder_meshes"))==2,"Expected both road shoulders")
     require(int(level.get("pedestrian_meshes"))==2,"Expected both terrain-following sidewalks")
     require(int(level.get("sidewalk_joint_meshes"))==2 and int(level.get("crown_variants_used"))==4,"Missing sidewalk slab detail or alternate tree crowns")
@@ -1382,12 +1382,14 @@ func _check_gravel_surfaces(level: Node3D) -> void:
     }
     for i in range(PROFILE.HOMES.size()):
         routes["Roads/HouseApproach%02d" % i] = 2
+    for spec in PROFILE.DISTRICT_LANES:
+        routes["Roads/"+str(spec["id"])] = 1
     var destinations := level.get_node("VillageDestinations")
     for building in destinations.get_children():
         var path := "VillageDestinations/"+str(building.name)+"/RoadsideGravelApproach"
         if level.has_node(path):
             routes[path] = 4
-    require(routes.size()==23,"Gravel refit is missing road or service surfaces")
+    require(routes.size()==23+PROFILE.DISTRICT_LANES.size(),"Gravel refit is missing road or service surfaces")
     var checked := 0
     for path in routes:
         var mesh := level.get_node_or_null(path) as MeshInstance3D

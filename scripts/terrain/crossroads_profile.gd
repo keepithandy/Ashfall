@@ -954,7 +954,7 @@ func _height_before_agriculture(x: float, z: float, include_residential_terraces
     var station_weight := police_station_grade_weight(x,z)
     if station_weight>0.0:
         base = lerpf(base,police_station_pad_height(),station_weight)
-    return base+junction_grade_delta(Vector2(x,z),base,road_grade)
+    return base+junction_grade_delta(Vector2(x,z),base,road_grade)+district_lane_grade_delta(Vector2(x,z))
 
 func background_relief(x: float,z: float) -> float:
     # Only the outer countryside receives additional relief. Smooth
@@ -1073,9 +1073,88 @@ func distance_to_line(point: Vector2, route: Array) -> float:
     return sqrt(closest)
 
 
+# MP-03.1: additive district access. Keep both legacy back tracks
+# until actual traversal and mission acceptance justify removing links.
+const DISTRICT_LANES := [
+    {"id":"WestResidentialLane","z":-50.0,"side":-1.0,"width":3.2},
+    {"id":"NorthHamletLane","z":-132.0,"side":1.0,"width":3.2},
+    {"id":"CentreEastLane","z":27.0,"side":1.0,"width":3.2},
+    {"id":"EastHillsideSpur","z":27.0,"side":1.0,"width":2.8}
+]
+
+func district_lane_path(index: int) -> Array[Vector2]:
+    var spec: Dictionary = DISTRICT_LANES[index]
+    var z: float = spec["z"]
+    var start := Vector2(main_road_x(z),z)
+    match index:
+        0:
+            return [start,Vector2(-12.0,z),Vector2(-27.0,-49.5),Vector2(-49.0,-50.5),Vector2(-70.0,-53.0),Vector2(_route_x(WEST_CART_TRACK,-55.0,false),-55.0)]
+        1:
+            return [start,Vector2(13.0,z),Vector2(31.0,-132.5),Vector2(52.0,-134.0),Vector2(74.0,-136.0),Vector2(east_lane_x(-138.0),-138.0)]
+        2:
+            return [start,Vector2(13.0,z),Vector2(32.0,27.5),Vector2(56.0,29.0),Vector2(78.0,30.0),Vector2(east_lane_x(31.0),31.0)]
+        _:
+            return [Vector2(east_lane_x(31.0),31.0),Vector2(108.0,33.0),Vector2(123.0,37.0),Vector2(137.0,45.0)]
+
+func district_lane_reserved(at: Vector2,margin: float=0.0) -> bool:
+    if at.x<-106.0-margin or at.x>143.0+margin:
+        return false
+    for i in range(DISTRICT_LANES.size()):
+        var spec: Dictionary = DISTRICT_LANES[i]
+        if absf(at.y-float(spec["z"]))>23.0+margin:
+            continue
+        if distance_to_line(at,district_lane_path(i))<float(spec["width"])*0.5+margin:
+            return true
+    return false
+
+func district_lane_mouth_weight(at: Vector2) -> float:
+    var dx := at.x-main_road_x(at.y)
+    if absf(dx)<2.7 or absf(dx)>12.0:
+        return 0.0
+    var result := 0.0
+    for i in range(3):
+        var spec: Dictionary = DISTRICT_LANES[i]
+        if dx*float(spec["side"])<=0.0 or absf(at.y-float(spec["z"]))>5.0:
+            continue
+        var distance := distance_to_line(at,district_lane_path(i))
+        result = maxf(result,1.0-_smooth(float(spec["width"])*0.5,float(spec["width"])*0.5+1.6,distance))
+    return result*(1.0-_smooth(9.0,12.0,absf(dx)))
+
+# Modest crossfall correction of base-profile irregularity. Exclude the
+# existing road/track mouths, farm parcels and occupied plot envelopes.
+# Final sustained grades are measured by the route survey, not assumed.
+func district_lane_grade_delta(at: Vector2) -> float:
+    if absf(at.x)<12.0 or not district_lane_reserved(at,2.0) or agriculture_reserved(at,2.0):
+        return 0.0
+    if distance_to_line(at,MAIN_ROAD)<12.0 or distance_to_line(at,WEST_CART_TRACK)<5.0 or distance_to_line(at,EAST_FARM_LANE)<5.0:
+        return 0.0
+    for site in HOMES:
+        if absf(at.x-float(site["x"]))<24.0 and absf(at.y-float(site["z"]))<15.0:
+            return 0.0
+    var best := INF
+    var nearest := at
+    var width := 1.6
+    for i in range(DISTRICT_LANES.size()):
+        var spec: Dictionary = DISTRICT_LANES[i]
+        if absf(at.y-float(spec["z"]))>23.0:
+            continue
+        var path := district_lane_path(i)
+        for j in range(path.size()-1):
+            var a: Vector2 = path[j]
+            var b: Vector2 = path[j+1]
+            var ab := b-a
+            var point := a+ab*clampf((at-a).dot(ab)/maxf(ab.length_squared(),0.001),0.0,1.0)
+            var distance := at.distance_to(point)
+            if distance<best:
+                best = distance
+                nearest = point
+                width = float(spec["width"])*0.5
+    var mask := 1.0-_smooth(width,width+1.8,best)
+    return clampf(_base(nearest.x,nearest.y)-_base(at.x,at.y),-0.18,0.18)*mask
+
 func is_thoroughfare(x: float, z: float, margin: float = 0.0) -> bool:
     var at := Vector2(x, z)
-    if creek_walk(at,margin):
+    if creek_walk(at,margin) or district_lane_reserved(at,margin):
         return true
     if distance_to_line(at, MAIN_ROAD) < MAIN_WIDTH * 0.5 + 2.6 + margin:
         return true
@@ -1109,7 +1188,7 @@ func road_civil_drain_weight(at: Vector2,road_x: float) -> float:
     for site in HOMES:
         if float(site["side"])*offset>0.0:
             reach *= _smooth(5.0,10.0,absf(at.y-door_approach(site).y))
-    return reach*_smooth(5.7,7.5,d)*(1.0-_smooth(8.4,11.0,d))*road_civil_weight(at.y)*(1.0-frontage_crossing_weight(at))
+    return reach*_smooth(5.7,7.5,d)*(1.0-_smooth(8.4,11.0,d))*road_civil_weight(at.y)*(1.0-maxf(frontage_crossing_weight(at),district_lane_mouth_weight(at)))
 
 func road_civil_delta(at: Vector2,road_x: float) -> float:
     var d := absf(at.x-road_x)

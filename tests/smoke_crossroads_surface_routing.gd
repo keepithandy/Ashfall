@@ -73,6 +73,30 @@ func _check() -> void:
         ok = ok and router.outdoor_surface(at)=="concrete"
     ok = ok and land.frontage_crossing_weight(PROFILE.POLICE_STATION_CENTER)==0.0
     ok = ok and land.frontage_grade_delta(PROFILE.POLICE_STATION_CENTER,100.0,0.0,land.main_road_x(PROFILE.POLICE_STATION_CENTER.y))==0.0
+    # MP-03.1 source topology, protected sites and surface priority.
+    for i in range(PROFILE.DISTRICT_LANES.size()):
+        var spec: Dictionary = PROFILE.DISTRICT_LANES[i]
+        var path: Array[Vector2] = land.district_lane_path(i)
+        if i<3:
+            ok = ok and land.distance_to_line(path[0],PROFILE.MAIN_ROAD)<0.001
+            var target: Array = PROFILE.WEST_CART_TRACK if i==0 else PROFILE.EAST_FARM_LANE
+            ok = ok and land.distance_to_line(path[-1],target)<0.001
+            var z: float = spec["z"]
+            var crossing := Vector2(land.main_road_x(z)+float(spec["side"])*4.65,z)
+            ok = ok and land.district_lane_mouth_weight(crossing)>0.95
+            ok = ok and router.outdoor_surface(crossing)=="gravel"
+        else:
+            ok = ok and path[0].is_equal_approx(land.district_lane_path(2)[-1])
+        for j in range(path.size()-1):
+            var at := path[j].lerp(path[j+1],0.5)
+            ok = ok and land.district_lane_reserved(at)
+            ok = ok and absf(land.district_lane_grade_delta(at))<=0.1801
+            ok = ok and land.is_thoroughfare(at.x,at.y)
+    for site in PROFILE.HOMES:
+        var center := Vector2(float(site["x"]),float(site["z"]))
+        ok = ok and not land.district_lane_reserved(center,10.0)
+        ok = ok and is_zero_approx(land.district_lane_grade_delta(center))
+    ok = ok and not land.district_lane_reserved(PROFILE.POLICE_STATION_CENTER,10.0)
     router.free()
     print("CROSSROADS_SURFACE_ROUTING: ","PASS" if ok else "FAIL")
     quit(0 if ok else 1)

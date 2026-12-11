@@ -24,6 +24,9 @@ func _run() -> void:
         _survey("farm_gate_%d"%i,land.farm_access_path(i),PROFILE.FARM_GATE_HALF_WIDTH,12.0,file,summary)
     _survey("farm_service",PROFILE.FARM_SERVICE_LINK,1.45,12.0,file,summary)
     _survey("farm_turnout",PROFILE.FARM_TURNOUT,PROFILE.FARM_TURNOUT_HALF_WIDTH,12.0,file,summary)
+    for i in range(PROFILE.DISTRICT_LANES.size()):
+        var spec: Dictionary = PROFILE.DISTRICT_LANES[i]
+        _survey(str(spec["id"]),land.district_lane_path(i),float(spec["width"])*0.5,12.0,file,summary)
     file.close()
     summary.close()
     if not _cross_sections(directory) or not _frontage_sections(directory):

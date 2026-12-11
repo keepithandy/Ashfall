@@ -297,6 +297,8 @@ func _side(points: Array[Vector2], i: int) -> Vector2:
     return right if joined.is_zero_approx() else joined * minf(1.3, 1.0 / maxf(0.7, joined.dot(right)))
 
 func _clear(x: float, z: float, margin: float) -> bool:
+    if land.terrace_wall_reserved(Vector2(x,z),margin):
+        return false
     if land.creek_excludes_planting(Vector2(x,z),margin):
         return false
     if land.distance_to_line(Vector2(x,z),PROFILE.MAIN_ROAD)<5.65+margin:

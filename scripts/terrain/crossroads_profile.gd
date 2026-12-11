@@ -481,7 +481,7 @@ func residential_terrace_weight(site_index: int,x: float,z: float) -> float:
     var extents := _site_footprint(site)
     var outside := maxf(absf(local_x)-extents.x,absf(local_z)-extents.y)
     # Fully exclude the pad and two metres beyond its normal apron.
-    var apron := _smooth(3.2,6.4,outside)
+    var apron := _smooth(3.2,5.8,outside)
     var rear_gate: Vector2 = site.get("rear_gate",Vector2(float(site["x"])+side*(18.0+float(site_index%4)*0.8),float(site["z"])+2.8))
     var rear_limit := (rear_gate.x-float(site["x"]))*side
     var half := float(site.get("yard_half",12.5+float(site_index%4)*0.55))
@@ -489,8 +489,40 @@ func residential_terrace_weight(site_index: int,x: float,z: float) -> float:
     # left at their old elevations. A working garden sits beside that path.
     var passage := _smooth(3.5,6.0,absf(z-rear_gate.y))
     var fence := (1.0-_smooth(rear_limit-5.0,rear_limit-1.2,rear_distance))*(1.0-_smooth(half-5.0,half-1.2,absf(dz)))
-    var garden := 1.0-_smooth(3.0,7.0,absf(dz+5.5))
+    var garden := 1.0-_smooth(3.5,7.0,absf(dz+5.5))
     return apron*passage*fence*garden
+
+# Short, irregular wall runs beside the working garden, never a complete
+# enclosure. Their visible/physical heights are derived from the mesh.
+func terrace_wall_path(index: int) -> PackedVector2Array:
+    var site: Dictionary = HOMES[index]
+    var x := float(site["x"])
+    var z := float(site["z"])
+    var side := float(site["side"])
+    var points := PackedVector2Array()
+    var length := 4.7+float(index%3)*0.5
+    for i in range(7):
+        var u := float(i)/6.0
+        var rear := 15.0+0.28*sin(u*PI+float(index)*0.7)
+        points.append(Vector2(x+side*rear,z-9.5+length*u))
+    return points
+
+func terrace_wall_reserved(at: Vector2,margin: float=0.0) -> bool:
+    if absf(at.x)<42.0-margin or absf(at.x)>51.0+margin:
+        return false
+    for spec in RESIDENTIAL_TERRACES:
+        var index: int = spec[0]
+        var site: Dictionary = HOMES[index]
+        if absf(at.y-(float(site["z"])-7.0))>5.0+margin:
+            continue
+        var path := terrace_wall_path(index)
+        for i in range(path.size()-1):
+            var a := path[i]
+            var axis := path[i+1]-a
+            var u := clampf((at-a).dot(axis)/axis.length_squared(),0.0,1.0)
+            if at.distance_to(a+axis*u)<0.38+margin:
+                return true
+    return false
 
 func residential_terrace_grade(x: float,z: float,ground: float) -> float:
     # Broad-phase keeps the extra calculations away from roads,
@@ -509,7 +541,11 @@ func residential_terrace_grade(x: float,z: float,ground: float) -> float:
         var rear := (x-float(site["x"]))*float(site["side"])
         # Slight pitch toward the lower side of the garden; never make
         # broad perfectly flat platforms or alter the original floor datum.
-        var target := site_floor_height(site)+float(spec[1])+float(spec[2])*(rear-11.0)+float(spec[3])*(z-float(site["z"])+5.5)
+        # Drain away from the dwelling into a gently depressed garden
+        # margin. The bounded blend prevents a cut at the foundation.
+        var target := site_floor_height(site)+float(spec[1])-float(spec[2])*(rear-11.0)+float(spec[3])*(z-float(site["z"])+5.5)
+        var swale := 0.10*(1.0-_smooth(0.35,1.8,absf(rear-14.0)))
+        target -= swale
         var delta := clampf(target-graded,-0.85,0.65)
         graded += delta*weight
     return graded

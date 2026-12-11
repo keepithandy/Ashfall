@@ -7,6 +7,7 @@ const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const TIMBER = preload("res://assets/materials/shared/wood.tres")
 const BARE = preload("res://scenes/nature/bare_tree.tscn")
 const SHRUB = preload("res://scenes/nature/low_shrub.tscn")
+const TERRACE = preload("res://scripts/architecture/residential_terrace.gd")
 var land = PROFILE.new()
 var fence_spans := 0
 var gates := 0
@@ -72,6 +73,10 @@ func _plot(root: Node3D, site: Dictionary, i: int) -> void:
     var frame := wood.duplicate() as StandardMaterial3D
     frame.albedo_color = wood.albedo_color.darkened(0.17)
     _batch(plot, "PostsAndRails", rails, frame)
+    for spec in PROFILE.RESIDENTIAL_TERRACES:
+        if int(spec[0])==i:
+            TERRACE.build(plot,land,i)
+            break
     # Keep front yards and thresholds clear; tree silhouettes sit behind the homes.
     for j in range(2 if i % 3 != 0 else 1):
         var at := Vector2(x + side * (11.0 + float(j) * 2.0), z + (-1.0 if j == 0 else 1.0) * (6.6 + float(i % 2)))

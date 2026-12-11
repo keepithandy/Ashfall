@@ -1,0 +1,54 @@
+extends SceneTree
+const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
+const TERRAIN = preload("res://scripts/terrain/crossroads_terrain.gd")
+const TERRACE = preload("res://scripts/architecture/residential_terrace.gd")
+
+func _initialize() -> void:
+    call_deferred("_run")
+
+func _run() -> void:
+    var land := PROFILE.new()
+    var terrain := TERRAIN.new()
+    root.add_child(terrain)
+    var gardens: Array[Node3D] = []
+    var ok := true
+    for spec in PROFILE.RESIDENTIAL_TERRACES:
+        var index: int = spec[0]
+        var site: Dictionary = PROFILE.HOMES[index]
+        var plot := Node3D.new()
+        root.add_child(plot)
+        TERRACE.build(plot,land,index)
+        var garden := plot.get_node("GardenTerrace") as Node3D
+        gardens.append(garden)
+        var path := land.terrace_wall_path(index)
+        var gate: Vector2 = site.get("rear_gate",Vector2(float(site["x"])+float(site["side"])*(18.0+float(index%4)*0.8),float(site["z"])+2.8))
+        for at in path:
+            ok = ok and land.terrace_wall_reserved(at)
+            ok = ok and at.distance_to(gate)>5.0
+            ok = ok and not land.is_thoroughfare(at.x,at.y,1.0)
+        ok = ok and not land.terrace_wall_reserved(gate,1.0)
+        ok = ok and int(garden.get_meta("retaining_sections"))+int(garden.get_meta("edging_sections"))+int(garden.get_meta("skipped_sections"))==6
+    await physics_frame
+    await physics_frame
+    var total := 0
+    var retaining := 0
+    for garden in gardens:
+        for child in garden.get_children():
+            if not child is StaticBody3D:
+                continue
+            var body := child as StaticBody3D
+            var top: float = body.get_meta("wall_top")
+            var at := body.global_position
+            var hit := terrain.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(at.x,top+2.0,at.z),Vector3(at.x,top-2.0,at.z),1))
+            if hit.is_empty():
+                ok = false
+            else:
+                var point: Vector3 = hit["position"]
+                ok = ok and hit["collider"]==body and absf(point.y-top)<0.03
+            if bool(body.get_meta("retaining")):
+                retaining += 1
+                ok = ok and float(body.get_meta("cross_grade"))>=0.14
+            total += 1
+    ok = ok and total>0
+    print("MP01_3_WALLS: ","PASS" if ok else "FAIL"," sections=",total," retaining=",retaining)
+    quit(0 if ok else 1)

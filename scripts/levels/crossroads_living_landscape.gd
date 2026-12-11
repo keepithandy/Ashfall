@@ -84,6 +84,8 @@ func _wood_site(site: Dictionary) -> bool:
     return str(site["garden"]) in ["firewood","workyard","stacked-wood","equipment"]
 
 func _grass_clear(at: Vector2) -> bool:
+    if land.terrace_wall_reserved(at,0.18):
+        return false
     if land.creek_excludes_planting(at,0.25) or land.creek_walk(at,0.25):
         return false
     if EVERYDAY.blocks_planting(at,0.15):

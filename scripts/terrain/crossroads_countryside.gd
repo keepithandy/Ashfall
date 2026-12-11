@@ -21,6 +21,10 @@ var woodland_infill_trees := 0
 var woodland_infill_batches := 0
 var woodland_coverage_cells := 0
 var grass_woodland_mask: Image
+var _floor_anchors: Array[Vector2] = []
+
+func forest_floor_anchors() -> Array[Vector2]:
+    return _floor_anchors.duplicate()
 
 
 func _ready() -> void:
@@ -373,6 +377,7 @@ func _woodland_infill(parent: Node3D) -> void:
     parent.add_child(root)
     var mask := Image.create_empty(350,375,false,Image.FORMAT_R8)
     var occupied: Dictionary = {}
+    _floor_anchors.clear()
     # Include both previously accepted layers in the ground mask and spacing.
     for child in parent.get_node("FarTreeLine").get_children():
         var tree := child as Node3D
@@ -380,6 +385,7 @@ func _woodland_infill(parent: Node3D) -> void:
             var at := Vector2(tree.position.x,tree.position.z)
             _forest_reserve(occupied,at,0.0)
             _forest_stamp(mask,at,6.0)
+            _floor_anchors.append(at)
     for group in parent.get_node("MountainWoodland").get_children():
         for child in group.get_children():
             var batch := child as MultiMeshInstance3D
@@ -390,6 +396,7 @@ func _woodland_infill(parent: Node3D) -> void:
                 var at := Vector2(at3.x,at3.z)
                 _forest_reserve(occupied,at,0.0)
                 _forest_stamp(mask,at,6.0)
+                _floor_anchors.append(at)
     var rng := RandomNumberGenerator.new()
     rng.seed = 561093
     var habitat := FastNoiseLite.new()
@@ -443,6 +450,7 @@ func _woodland_infill(parent: Node3D) -> void:
             var poses: Array[Transform3D] = cells[key]
             poses.append(_mountain_plant_pose(at,rng,width,height))
             _forest_stamp(mask,at,6.5*width)
+            _floor_anchors.append(at)
             count += 1
             woodland_infill_trees += 1
     for key in cells:

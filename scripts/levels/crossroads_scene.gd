@@ -1,6 +1,7 @@
 @tool
 extends Node3D
 ## Scene composition only: existing assets, terrain-matched routes and seeded vegetation.
+const FOREST_FLOOR = preload("res://scripts/environment/woodland/forest_floor.gd")
 const VEGETATION_STAMPS = preload("res://scripts/levels/crossroads_vegetation_stamps.gd")
 const GROUND_DRESSING = preload("res://scripts/levels/crossroads_ground_dressing.gd")
 const GRASS_LIBRARY = preload("res://scripts/environment/ashfall_grass_library.gd")
@@ -86,6 +87,27 @@ func _ready() -> void:
         var earth := ground.get_active_material(0) as ShaderMaterial
         if earth!=null:
             earth.set_shader_parameter("grass_ground_integration",float(grass.get("ground_integration")))
+    if not has_node("ForestFloor"):
+        var floor_layer := FOREST_FLOOR.new()
+        floor_layer.name = "ForestFloor"
+        add_child(floor_layer)
+        var anchors: Array[Vector2] = []
+        var background := get_node_or_null("DistantLandscape")
+        if background!=null and background.has_method("forest_floor_anchors"):
+            anchors.append_array(background.call("forest_floor_anchors"))
+        var countryside := get_node_or_null("Countryside")
+        var country_image: Image
+        if countryside!=null:
+            if countryside.has_method("forest_floor_anchors"):
+                anchors.append_array(countryside.call("forest_floor_anchors"))
+            country_image = countryside.get("grass_woodland_mask")
+        # The local woodland crowns are already grounded and accepted.
+        var local_trees := get_node_or_null("LocalNature/TreeStands")
+        if local_trees!=null:
+            for child in local_trees.get_children():
+                if child is Node3D and child.has_node("LivingCrown"):
+                    anchors.append(Vector2(child.position.x,child.position.z))
+        floor_layer.rebuild(anchors,country_image)
     if not has_node("AgriculturalLandscape"):
         var agriculture := AGRICULTURE.new()
         agriculture.name = "AgriculturalLandscape"

@@ -362,3 +362,13 @@ func _build_batches(parent: Node3D) -> void:
         sample.free()
 
 
+
+# Read-only accepted tree anchors for the forest-floor layer.
+func forest_floor_anchors() -> Array[Vector2]:
+    var result: Array[Vector2] = []
+    for key in placements:
+        if not str(key).begins_with("Pine|") and not str(key).begins_with("Broadleaf|"):
+            continue
+        for pose in placements[key]:
+            result.append(Vector2(pose.origin.x,pose.origin.z))
+    return result

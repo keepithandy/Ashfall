@@ -1,4 +1,4 @@
-name: AF00 ANCHOR A01 package audit
+name: AF00 ANCHOR A01–A02 audit and test disposition
 on:
   pull_request:
     paths:
@@ -6,6 +6,10 @@ on:
       - 'tests/environment_asset_disposition.json'
       - 'tests/test_environment_audit.py'
       - 'tests/reproduce_a01_baseline.py'
+      - 'tests/test_disposition.json'
+      - 'tests/check_test_disposition.py'
+      - 'tests/**/*.gd'
+      - 'tests/**/*.py'
       - '.github/workflows/anchor-a01.yml'
   workflow_dispatch:
 permissions:
@@ -38,6 +42,11 @@ jobs:
           python3 tests/test_environment_audit.py 2>&1 | tee receipts/a01/negative-controls.log
           grep -F 'NEGATIVE CONTROL: missing required asset rejected (exit 1)' receipts/a01/negative-controls.log
           echo 'AF00_A01_ACCEPTANCE: PASS'
+      - name: Check complete A02 test inventory and source anchors
+        run: |
+          set -euo pipefail
+          python3 tests/check_test_disposition.py --receipt receipts/a01/a02-test-inventory.json | tee receipts/a01/a02-inventory.log
+          grep -Fx 'AF00_A02_INVENTORY: PASS' receipts/a01/a02-inventory.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:

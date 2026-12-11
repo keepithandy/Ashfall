@@ -14,6 +14,7 @@ func _check() -> void:
         live_ok = live_ok and float(layer.get("render_distance"))==120.0 and int(layer.get("terrain_mode"))==1
         live_ok = live_ok and is_equal_approx(float(layer.get("habitat_strength")),0.85)
         live_ok = live_ok and is_equal_approx(float(layer.get("botanical_strength")),0.8)
+        live_ok = live_ok and is_equal_approx(float(layer.get("ground_integration")),0.7)
     live.free()
     var grass = COVERAGE.instantiate()
     grass.terrain_mode = 0
@@ -87,6 +88,32 @@ func _check() -> void:
             var original: Array = botanical_roots[origin]
             var rebuilt_values: Array = rebuilt_roots[origin]
             ok = ok and original[0].is_equal_approx(rebuilt_values[0]) and original[1].is_equal_approx(rebuilt_values[1])
+    # V5 ground integration retains LOD root identity and bounds litter.
+    grass.ground_integration = 0.7
+    grass._reset()
+    grass._build_chunk(id,0)
+    var integrated := _snapshot(grass._chunks[id]["node"])
+    var near_litter: int = grass._chunks[id]["litter"]
+    ok = ok and integrated.size()>0 and integrated.size()<=near_count
+    ok = ok and near_litter>=0 and near_litter<=grass.MAX_LITTER_PER_CHUNK
+    grass._build_chunk(id,2)
+    var integrated_far := _snapshot(grass._chunks[id]["node"])
+    ok = ok and int(grass._chunks[id]["litter"])==0
+    for origin in integrated_far:
+        if not integrated.has(origin):
+            ok = false
+            continue
+        var expected: Array = integrated[origin]
+        var actual: Array = integrated_far[origin]
+        ok = ok and expected[0].is_equal_approx(actual[0]) and expected[1].is_equal_approx(actual[1])
+    var metrics: Dictionary = grass.stats()
+    ok = ok and int(metrics["build_total"])==2 and int(metrics["build_sample_count"])==2
+    ok = ok and float(metrics["build_peak_ms"])>=float(metrics["build_p95_ms"])
+    ok = ok and int(metrics["triangles"])>=int(metrics["grass_triangles"])
+    var slope_normal := Vector3(0.3,1.0,0.2).normalized()
+    var contact: Basis = grass.contact_basis(0.4,1.0,1.0,slope_normal,1.0)
+    ok = ok and contact.y.is_equal_approx(slope_normal)
+    grass.ground_integration = 0.0
     grass.botanical_strength = 0.0
     grass._reset()
     grass.patch_variation = 0.0
@@ -106,6 +133,13 @@ func _check() -> void:
         var value: Vector2 = surface.sample(at)
         var expected: float = surface.land.surface_height_at(at.x,at.y)
         ok = ok and value.is_finite() and absf(value.x-expected)<0.001
+        var frame: Vector4 = surface.sample_frame(at)
+        var normal := Vector3(frame.y,frame.z,frame.w)
+        ok = ok and is_equal_approx(normal.length(),1.0) and normal.y>0.0
+        ok = ok and absf(frame.x-expected)<0.001
+        ok = ok and absf(value.y-rad_to_deg(acos(clampf(normal.y,0.0,1.0))))<0.001
+        var exposure: float = SURFACE.exposed_weight(at)
+        ok = ok and exposure>=0.0 and exposure<=1.0
     # V3 habitat weights are based on existing terrain, plot and canopy data.
     var road_at := Vector2(surface.land.main_road_x(0),0)
     var road_habitat: Vector4 = surface.habitat(road_at)
@@ -138,7 +172,7 @@ func _snapshot(node: MultiMeshInstance3D) -> Dictionary:
     var result: Dictionary = {}
     var batches: Array[MultiMeshInstance3D] = [node]
     for child in node.get_children():
-        if child is MultiMeshInstance3D:
+        if child is MultiMeshInstance3D and child.name!="GroundLitter":
             batches.append(child)
     for batch in batches:
         var mm := batch.multimesh

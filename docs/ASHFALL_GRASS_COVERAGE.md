@@ -1,4 +1,4 @@
-# Ashfall Grass Coverage V4 — Botanical realism
+# Ashfall Grass Coverage V5 — High-fidelity ground integration
 
 Reusable 3D grass scene, now installed in Crossroads. The asset also remains independently placeable.
 
@@ -29,6 +29,14 @@ Reusable 3D grass scene, now installed in Crossroads. The asset also remains ind
 - A continuous verge density taper exposes the existing dirt/gravel/terrain material more gradually without modifying those materials, the terrain geometry or the hard exclusion masks. This is a grass-distribution transition, not a new ground shader.
 - Near/middle tiers use at most four populated MultiMesh batches per resident chunk; far retains exactly one populated batch when any roots exist. Counts never exceed the original per-cell density; the flowering near mesh uses 25 triangles (same as V3 base). Middle flowering mesh uses 10 vs V3 base 8. The near/far topology change and increased near/mid draw calls remain visual/performance risks; no benchmark claim. Stats now expose batch and submitted triangle estimates (before renderer culling or shader shrink).
 - Tests aggregate root transforms and custom data across morph batches, check repeatability and lower-tier subsets, near geometry budget and one far batch. Review the seed stems at walking height, flattened patches, warm/cool season settings and distance transitions; inspect Windows rendering and frame time before merge.
+
+## V5 — ground integration (staged candidate)
+- Exact terrain triangle normals now accompany height sampling. Roots retain their deterministic horizontal coordinates; partial face alignment and a shallow slope-dependent embed reduce floating on uneven terrain without forcing all blades perpendicular to hills.
+- Shared world-coordinate analytic exposure field thins grass in irregular patches and blends the existing forest-soil and gravel textures into the terrain. No new texture dependencies, collisions, or terrain geometry. Both live Crossroads and the review scene set Ground Integration to 0.7; the reusable asset defaults to 0. Terrain material is explicitly tuned to 0.7 independently (keep these values synchronized when tuning Crossroads). Flat preview shows thinning but uses its existing grass-only ground material.
+- Sparse folded leaf geometry adds one near-only batch per occupied chunk, at most 64 leaves per chunk (four triangles each), on sampled terrain outside hard exclusion cells. Litter is stationary, non-colliding, fades with near-tier surplus roots, and is counted separately from grass. Existing authored stamps remain; stale legacy home indices now skip retired houses.
+- Root palette blends toward the existing terrain greens and warm litter tones; upward normal blending and root AO soften low-angle lighting. No emission, moonlight intensity or world lighting change. This is artistic material tuning, not a calibrated physical translucency model.
+- Soft 3 ms CPU scheduling budget limits additional builds per frame, always permitting the first chunk to finish. Shader viewer updates skip sub-5 cm moves. Stats report rolling last-120 build p95, peak since reset, build count, grass/litter batches and submitted triangles. Timing is measured inside the chunk builder, not GPU frame time or full-frame FPS.
+- Smoke tests cover terrain normals, height agreement, contact basis, integrated root subsets, near-only litter and metrics. Run the existing headless script plus walking/sprinting and teleport tests under Windows. Inspect seams, sloped roots, exposed patches, leaf clipping, night lighting and frame time before merge. No runtime or visual acceptance claimed.
 
 ## Test
 Open `scenes/nature/grass/grass_coverage_review.tscn` and press F6 for a standalone flat grass field. WASD / mouse, Shift faster, Q/E height, Escape releases mouse. Review density, colour, wind, coverage and distance transitions. The review scene remains independent of the live level.

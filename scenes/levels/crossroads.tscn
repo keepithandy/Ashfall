@@ -109,6 +109,7 @@ depth = 1500.0
 density = 32
 habitat_strength = 0.85
 botanical_strength = 0.8
+ground_integration = 0.7
 seasonal_dryness = 0.25
 near_distance = 25.0
 mid_distance = 60.0

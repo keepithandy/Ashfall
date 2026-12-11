@@ -21,8 +21,16 @@ func _height(x: float,z: float,outer: bool) -> float:
     return float(vertices[key])
 
 func sample(at: Vector2) -> Vector2:
-    if absf(at.x)>700.0 or absf(at.y)>750.0:
+    var frame := sample_frame(at)
+    if not is_finite(frame.x):
         return Vector2.INF
+    return Vector2(frame.x,rad_to_deg(acos(clampf(frame.z,0.0,1.0))))
+
+## Height and exact upward face normal of the rendered terrain triangle.
+## x is height, yzw is the normal. Cache the existing height vertices.
+func sample_frame(at: Vector2) -> Vector4:
+    if absf(at.x)>700.0 or absf(at.y)>750.0:
+        return Vector4(INF,0.0,0.0,0.0)
     var outer := absf(at.x)>180.0 or absf(at.y)>210.0
     var x0: float
     var z0: float
@@ -54,9 +62,23 @@ func sample(at: Vector2) -> Vector2:
     var b := _height(x1,z0,outer)
     var c := _height(x0,z1,outer)
     var d := _height(x1,z1,outer)
+    var gradient: Vector2
+    var height: float
     if tx+tz<=1.0:
-        return Vector2(a+(b-a)*tx+(c-a)*tz,rad_to_deg(atan(Vector2((b-a)/(x1-x0),(c-a)/(z1-z0)).length())))
-    return Vector2(d+(c-d)*(1.0-tx)+(b-d)*(1.0-tz),rad_to_deg(atan(Vector2((d-c)/(x1-x0),(d-b)/(z1-z0)).length())))
+        height = a+(b-a)*tx+(c-a)*tz
+        gradient = Vector2((b-a)/(x1-x0),(c-a)/(z1-z0))
+    else:
+        height = d+(c-d)*(1.0-tx)+(b-d)*(1.0-tz)
+        gradient = Vector2((d-c)/(x1-x0),(d-b)/(z1-z0))
+    var normal := Vector3(-gradient.x,1.0,-gradient.y).normalized()
+    return Vector4(height,normal.x,normal.y,normal.z)
+
+## Same continuous field as crossroads_living_earth.gdshader.
+## Analytic world-space functions avoid per-chunk random seams.
+static func exposed_weight(at: Vector2) -> float:
+    var broad := sin(at.x*0.087+sin(at.y*0.049)*1.7)*sin(at.y*0.071+at.x*0.023)
+    var fine := sin(at.x*0.29-at.y*0.16)*sin(at.y*0.23+at.x*0.11)
+    return smoothstep(0.44,0.85,broad*0.72+fine*0.28)
 
 ## Existing central terrain canopy mask; sample at pixel centres.
 func set_woodland_mask(mask: Image, rect: Rect2) -> void:

@@ -95,6 +95,24 @@ static func _seed_stem(st: SurfaceTool,tier: int,style: int) -> void:
         var spread := Vector3(0.013*(-1.0 if i%2==0 else 1.0),0.0,0.006)
         _tri(st,center,center+Vector3.UP*0.018+spread,center+spread*0.75-Vector3.UP*0.006,normal,seed_color,0.90,1.0,0.90)
 
+## One inexpensive curled leaf with a central ridge; separate near-only batch.
+static func build_litter(material: ShaderMaterial) -> ArrayMesh:
+    var st := SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    st.set_material(material)
+    var base := Vector3(0.0,0.003,-0.038)
+    var tip := Vector3(0.008,0.012,0.041)
+    var left := Vector3(-0.024,0.004,-0.004)
+    var right := Vector3(0.022,0.006,0.009)
+    var ridge := Vector3(0.002,0.014,0.002)
+    var tint := Color(0.29,0.20,0.105)
+    _tri(st,base,left,ridge,Vector3.UP,tint,1.0,1.0,1.0)
+    _tri(st,left,tip,ridge,Vector3.UP,tint.lightened(0.07),1.0,1.0,1.0)
+    _tri(st,tip,right,ridge,Vector3.UP,tint.darkened(0.08),1.0,1.0,1.0)
+    _tri(st,right,base,ridge,Vector3.UP,tint,1.0,1.0,1.0)
+    st.index()
+    return st.commit()
+
 static func _tri(st: SurfaceTool,a: Vector3,b: Vector3,c: Vector3,n: Vector3,tint: Color,ya: float,yb: float,yc: float) -> void:
     var points := [a,b,c]
     var heights := [ya,yb,yc]

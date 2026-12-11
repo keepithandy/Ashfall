@@ -27,6 +27,11 @@ const MAX_RESIDENT := 256
 @export_range(0.0,1.0,0.05) var botanical_strength: float = 0.0
 ## 0 lush growth, 1 dormant/late-season straw. No calendar simulation.
 @export_range(0.0,1.0,0.05) var seasonal_dryness: float = 0.25
+## Ground integration: slope-aware roots, exposed earth and sparse near litter.
+@export_range(0.0,1.0,0.05) var ground_integration: float = 0.0
+## Soft CPU budget: always allows one chunk; not a hard frame-time ceiling.
+@export_range(0.5,12.0,0.5) var build_budget_ms: float = 3.0
+const MAX_LITTER_PER_CHUNK := 64
 @export var avoid_infrastructure: bool = true
 @export var exclusion_rects: Array[Rect2] = []
 @export var viewer_path: NodePath
@@ -38,6 +43,12 @@ var _surface = SAMPLER.new()
 var _patch_noise := FastNoiseLite.new()
 var _meshes: Array[Mesh] = []
 var _material: ShaderMaterial
+var _litter_material: ShaderMaterial
+var _litter_mesh: ArrayMesh
+var _build_samples: Array[float] = []
+var _build_peak_ms := 0.0
+var _build_total := 0
+var _last_fade_focus := Vector2.INF
 var _chunks: Dictionary = {}
 var _pending: Array[Vector2i] = []
 var _wanted: Dictionary = {}
@@ -60,7 +71,7 @@ func _get_configuration_warnings() -> PackedStringArray:
     return warnings
 
 func _config_key() -> String:
-    return str([global_transform,width,depth,density,chunk_size,near_distance,mid_distance,render_distance,blade_height,wind_strength,max_slope_degrees,placement_seed,patch_variation,habitat_strength,wind_direction_degrees,botanical_strength,seasonal_dryness,style,terrain_mode,avoid_infrastructure,exclusion_rects,viewer_path,editor_preview,preview_distance])
+    return str([global_transform,width,depth,density,chunk_size,near_distance,mid_distance,render_distance,blade_height,wind_strength,max_slope_degrees,placement_seed,patch_variation,habitat_strength,wind_direction_degrees,botanical_strength,seasonal_dryness,ground_integration,style,terrain_mode,avoid_infrastructure,exclusion_rects,viewer_path,editor_preview,preview_distance])
 
 func _reset() -> void:
     for key in _chunks.keys():
@@ -69,6 +80,10 @@ func _reset() -> void:
     _pending.clear()
     _meshes.clear()
     _last_focus = Vector2.INF
+    _last_fade_focus = Vector2.INF
+    _build_samples.clear()
+    _build_peak_ms = 0.0
+    _build_total = 0
     _valid = global_transform.basis.is_equal_approx(Basis.IDENTITY)
     if not _valid:
         return
@@ -79,6 +94,12 @@ func _reset() -> void:
     _material = ShaderMaterial.new()
     _material.shader = GEOMETRY.SHADER
     _material.set_shader_parameter("wind_strength",wind_strength)
+    _material.set_shader_parameter("ground_integration",ground_integration)
+    _litter_material = ShaderMaterial.new()
+    _litter_material.shader = GEOMETRY.SHADER
+    _litter_material.set_shader_parameter("ground_litter",true)
+    _litter_material.set_shader_parameter("wind_strength",0.0)
+    _litter_mesh = GEOMETRY.build_litter(_litter_material)
     var angle := deg_to_rad(wind_direction_degrees)
     _material.set_shader_parameter("wind_direction",Vector2(cos(angle),sin(angle)))
     _update_fade(_focus())
@@ -103,11 +124,14 @@ func _update_fade(focus: Vector2) -> void:
     var near := minf(near_distance,radius)
     var mid := clampf(mid_distance,near,radius)
     var world := to_global(Vector3(focus.x,0.0,focus.y))
-    _material.set_shader_parameter("viewer_xz",Vector2(world.x,world.z))
-    # Finish surplus-clump fading before the earliest hysteretic downgrade.
-    _material.set_shader_parameter("fade_distances",Vector3(
-        maxf(1.0,near-3.0) if near<radius else radius,
-        maxf(1.0,mid-3.0) if mid<radius else radius,radius))
+    if _last_fade_focus.is_finite() and focus.distance_squared_to(_last_fade_focus)<0.0025:
+        return
+    _last_fade_focus = focus
+    var distances := Vector3(maxf(1.0,near-3.0) if near<radius else radius,
+        maxf(1.0,mid-3.0) if mid<radius else radius,radius)
+    for material in [_material,_litter_material]:
+        material.set_shader_parameter("viewer_xz",Vector2(world.x,world.z))
+        material.set_shader_parameter("fade_distances",distances)
 
 func _process(delta: float) -> void:
     _clock += delta
@@ -128,8 +152,9 @@ func _process(delta: float) -> void:
     if not _valid:
         return
     _update_fade(_focus())
+    var started := Time.get_ticks_usec()
     for i in range(clampi(chunks_per_frame,1,4)):
-        if _pending.is_empty():
+        if _pending.is_empty() or (i>0 and float(Time.get_ticks_usec()-started)>=build_budget_ms*1000.0):
             break
         var id: Vector2i = _pending.pop_front()
         if _wanted.has(id):
@@ -233,8 +258,16 @@ func _morph_at(choice: float, habitat: Vector4) -> int:
         return 1
     return 0
 
+## Tilt around the sampled normal without changing the root coordinates.
+static func contact_basis(yaw: float, sx: float, sy: float, normal: Vector3, strength: float) -> Basis:
+    var tilt := Vector3.UP.lerp(normal,clampf(strength,0.0,1.0)).normalized()
+    return Basis(Quaternion(Vector3.UP,tilt))*Basis(Vector3.UP,yaw).scaled(Vector3(sx,sy,sx))
+
 func _build_chunk(id: Vector2i,tier: int) -> void:
+    var started := Time.get_ticks_usec()
     var rect := _bounds(id)
+    var litter_points: Array[Transform3D] = []
+    var integration := clampf(ground_integration,0.0,1.0)
     var buckets: Array[Dictionary] = []
     for morph in range(GEOMETRY.MORPH_COUNT):
         buckets.append({"points":[],"tints":[]})
@@ -255,7 +288,8 @@ func _build_chunk(id: Vector2i,tier: int) -> void:
             var world_center := to_global(Vector3(center.x,0,center.y))
             if terrain_mode==1 and avoid_infrastructure and _surface.blocked(Vector2(world_center.x,world_center.z),0.9):
                 continue
-            var patch := _patch_at(Vector2(world_center.x,world_center.z))
+            var world_at := Vector2(world_center.x,world_center.z)
+            var patch := _patch_at(world_at)
             var habitat := Vector4.ZERO
             if terrain_mode==1 and habitat_strength>0.0:
                 habitat = _surface.habitat(Vector2(world_center.x,world_center.z))*clampf(habitat_strength,0.0,1.0)
@@ -270,10 +304,30 @@ func _build_chunk(id: Vector2i,tier: int) -> void:
             # Existing hard infrastructure masks still decide where no roots grow.
             density_factor *= lerpf(1.0,lerpf(1.0,0.67,habitat.x),botanical)
             var mat := smoothstep(0.43,0.72,patch.y)*(1.0-smoothstep(0.28,0.65,patch.x))*botanical*(0.45+0.55*season)*(1.0-habitat.z)
-            var cell_density := maxi(1,roundi(float(full)*lerpf(1.0,lerpf(0.45,1.0,patch.x),variation)*density_factor))
-            var limit := maxi(1,ceili(float(cell_density)/divisor))
-            var middle_limit := maxi(1,ceili(float(cell_density)/4.0))
-            var far_limit := maxi(1,ceili(float(cell_density)/12.0))
+            var exposed := SAMPLER.exposed_weight(world_at)*integration
+            density_factor *= 1.0-0.94*exposed
+            # Allow a few truly bare cells in strong patches; zero integration
+            # retains the earlier nonzero per-cell guarantee.
+            var cell_density := maxi(0 if integration>0.0 else 1,roundi(float(full)*lerpf(1.0,lerpf(0.45,1.0,patch.x),variation)*density_factor))
+            if tier==0 and integration>0.0 and litter_points.size()<MAX_LITTER_PER_CHUNK:
+                var chance := integration*(0.015+0.22*habitat.w+0.10*mat+0.09*exposed)
+                var pick := fposmod(sin(float(x)*127.1+float(z)*311.7+float(placement_seed))*43758.5453,1.0)
+                if pick<chance and rect.has_point(center) and not _excluded(center):
+                    var leaf := Vector3(center.x,0.012,center.y)
+                    var leaf_normal := Vector3.UP
+                    var leaf_ok := true
+                    if terrain_mode==1:
+                        var face: Vector4 = _surface.sample_frame(world_at)
+                        leaf_ok = is_finite(face.x) and face.z>0.82
+                        if leaf_ok:
+                            leaf.y = face.x-global_position.y+0.012
+                            leaf_normal = Vector3(face.y,face.z,face.w)
+                    if leaf_ok:
+                        var leaf_scale := lerpf(0.55,1.25,fposmod(pick*31.0,1.0))
+                        litter_points.append(Transform3D(contact_basis(pick*TAU*19.0,leaf_scale,leaf_scale,leaf_normal,1.0),leaf))
+            var limit := ceili(float(cell_density)/divisor)
+            var middle_limit := ceili(float(cell_density)/4.0)
+            var far_limit := ceili(float(cell_density)/12.0)
             var patch_height := lerpf(1.0,lerpf(0.65,1.30,patch.x),variation)*height_factor
             rng.seed = placement_seed+int(x)*73856093+int(z)*19349663
             var shift := rng.randi_range(0,47)
@@ -292,6 +346,10 @@ func _build_chunk(id: Vector2i,tier: int) -> void:
                 dry = clampf(dry+0.46*seasonal+0.65*mat,0.0,1.0)
                 sy *= lerpf(1.0,0.30,mat)
                 sx *= lerpf(1.0,1.30,mat)
+                # Independent root-scale variation breaks repeated silhouettes
+                # without changing the random sequence or root identity.
+                sx *= lerpf(1.0,lerpf(0.82,1.18,fposmod(yaw*1.61803399,1.0)),integration)
+                sy *= lerpf(1.0,lerpf(0.78,1.18,fposmod(yaw*2.41421356,1.0)),integration)
                 if morph==1:
                     sx *= 0.91
                 elif morph==2:
@@ -302,13 +360,17 @@ func _build_chunk(id: Vector2i,tier: int) -> void:
                 if not rect.has_point(at) or _excluded(at):
                     continue
                 var origin := Vector3(at.x,-0.012,at.y)
+                var normal := Vector3.UP
                 if terrain_mode==1:
                     var world := to_global(origin)
-                    var sample: Vector2 = _surface.sample(Vector2(world.x,world.z))
-                    if not sample.is_finite() or sample.y>max_slope_degrees:
+                    var frame: Vector4 = _surface.sample_frame(Vector2(world.x,world.z))
+                    if not is_finite(frame.x) or frame.z<cos(deg_to_rad(max_slope_degrees)):
                         continue
-                    origin.y = sample.x-global_position.y-0.012
-                var basis := Basis(Vector3.UP,yaw).scaled(Vector3(sx,sy,sx))
+                    normal = Vector3(frame.y,frame.z,frame.w)
+                    # Partial face alignment keeps most blades upright while
+                    # the extra slope-dependent embed reduces floating bases.
+                    origin.y = frame.x-global_position.y-0.012-integration*(1.0-normal.y)*0.055
+                var basis := contact_basis(yaw,sx,sy,normal,integration*0.72)
 
                 var bucket := 0 if tier==2 else morph
                 buckets[bucket]["points"].append(Transform3D(basis,origin))
@@ -345,17 +407,48 @@ func _build_chunk(id: Vector2i,tier: int) -> void:
             node.add_child(batch)
         batch_count += 1
         triangles += points.size()*int(mesh.surface_get_array_index_len(0)/3)
+    if not litter_points.is_empty():
+        var litter := MultiMeshInstance3D.new()
+        litter.name = "GroundLitter"
+        litter.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        var mm := MultiMesh.new()
+        mm.transform_format = MultiMesh.TRANSFORM_3D
+        mm.mesh = _litter_mesh
+        mm.use_custom_data = true
+        mm.instance_count = litter_points.size()
+        for i in range(litter_points.size()):
+            mm.set_instance_transform(i,litter_points[i])
+            mm.set_instance_custom_data(i,Color(0.0,0.0,1.0,0.0))
+        litter.multimesh = mm
+        node.add_child(litter)
     add_child(node)
-    _chunks[id] = {"node":node,"tier":tier,"count":total,"batches":batch_count,"triangles":triangles}
+    _chunks[id] = {"node":node,"tier":tier,"count":total,"batches":batch_count,"triangles":triangles,"litter":litter_points.size()}
+    var elapsed := float(Time.get_ticks_usec()-started)/1000.0
+    _build_total += 1
+    _build_peak_ms = maxf(_build_peak_ms,elapsed)
+    _build_samples.append(elapsed)
+    if _build_samples.size()>120:
+        _build_samples.pop_front()
 
 func stats() -> Dictionary:
     var instances := 0
     var tiers := [0,0,0]
     var batches := 0
     var triangles := 0
+    var litter := 0
+    var litter_batches := 0
     for item in _chunks.values():
         instances += int(item["count"])
         tiers[int(item["tier"])] += 1
         batches += int(item["batches"])
         triangles += int(item["triangles"])
-    return {"resident":_chunks.size(),"pending":_pending.size(),"instances":instances,"tiers":tiers,"batches":batches,"triangles":triangles}
+        litter += int(item["litter"])
+        if int(item["litter"])>0:
+            litter_batches += 1
+    var sorted := _build_samples.duplicate()
+    sorted.sort()
+    var p95 := 0.0 if sorted.is_empty() else float(sorted[ceili(sorted.size()*0.95)-1])
+    return {"resident":_chunks.size(),"pending":_pending.size(),"instances":instances,"tiers":tiers,
+        "batches":batches+litter_batches,"triangles":triangles+litter*4,"litter":litter,
+        "grass_batches":batches,"grass_triangles":triangles,"build_total":_build_total,
+        "build_peak_ms":_build_peak_ms,"build_p95_ms":p95,"build_sample_count":sorted.size()}

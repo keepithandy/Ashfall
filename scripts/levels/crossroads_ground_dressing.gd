@@ -61,7 +61,12 @@ static func build(parent: Node3D, land: RefCounted, clear: Callable) -> int:
     var count := 0
     for i in range(YARD_PLAN.size()):
         var spec: Array = YARD_PLAN[i]
-        var site: Dictionary = PROFILE.HOMES[int(spec[0])]
+        var home_index := int(spec[0])
+        # MP-04 intentionally removed all legacy homes. Do not index a
+        # retired house or place its yard debris on a reserved empty plot.
+        if home_index<0 or home_index>=PROFILE.HOMES.size():
+            continue
+        var site: Dictionary = PROFILE.HOMES[home_index]
         var at := Vector2(float(site["x"])+float(site["side"])*float(spec[1]),float(site["z"])+float(spec[2]))
         if _place(layer,"Yard_"+str(site["name"]),at,int(spec[3]),float(spec[4]),float(spec[5]),81200+i,clear):
             count += 1

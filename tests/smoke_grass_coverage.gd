@@ -18,6 +18,7 @@ func _check() -> void:
     grass.width = 64.0
     grass.depth = 64.0
     grass.density = 12
+    grass.patch_variation = 0.0
     root.add_child(grass)
     grass.set_process(false)
     grass._reset()
@@ -32,6 +33,34 @@ func _check() -> void:
     grass._build_chunk(id,2)
     var far: MultiMesh = grass._chunks[id]["node"].multimesh
     ok = ok and far.instance_count==16*16 and first.is_equal_approx(far.get_instance_transform(0))
+    # V2: nonuniform meadow density; all retained roots and tint must agree
+    # across LODs and repeated builds. No scene or chunk ordering dependence.
+    grass.patch_variation = 0.65
+    grass._build_chunk(id,0)
+    var varied: MultiMesh = grass._chunks[id]["node"].multimesh
+    ok = ok and varied.instance_count<16*16*12 and varied.instance_count>16*16
+    var roots: Dictionary = {}
+    var has_dry := false
+    for i in range(varied.instance_count):
+        var transform := varied.get_instance_transform(i)
+        var tint := varied.get_instance_custom_data(i)
+        roots[transform.origin] = [transform,tint]
+        has_dry = has_dry or tint.r>0.01
+    ok = ok and has_dry
+    for tier in [0,1,2]:
+        grass._build_chunk(id,tier)
+        var rebuilt: MultiMesh = grass._chunks[id]["node"].multimesh
+        if tier==0:
+            ok = ok and rebuilt.instance_count==roots.size()
+        for i in range(rebuilt.instance_count):
+            var transform := rebuilt.get_instance_transform(i)
+            var tint := rebuilt.get_instance_custom_data(i)
+            if not roots.has(transform.origin):
+                ok = false
+                continue
+            var expected: Array = roots[transform.origin]
+            ok = ok and transform.is_equal_approx(expected[0]) and tint.is_equal_approx(expected[1])
+    grass.patch_variation = 0.0
     grass.exclusion_rects = [Rect2(0,0,16,16)]
     grass._build_chunk(id,0)
     ok = ok and int(grass._chunks[id]["count"])==0

@@ -24,6 +24,31 @@ func _check() -> void:
             ok = ok and router.outdoor_surface(mouth)=="gravel"
             ok = ok and absf(land.junction_grade_delta(mouth,100.0,0.0))<=0.1801
     ok = ok and land.junction_crossing_weight(PROFILE.POLICE_STATION_CENTER)==0.0
+    # MP-01.5.2: source contract for the bounded north/central grade pilot.
+    # These assertions do not substitute for physics or visual acceptance.
+    for z in [-170.0,-100.0,-40.0,20.0,50.0]:
+        var road_x: float = land.main_road_x(z)
+        var center := Vector2(road_x,z)
+        var crown: float = land.road_civil_delta(center,road_x)
+        for side in [-1.0,1.0]:
+            var edge := center+Vector2(float(side)*PROFILE.MAIN_WIDTH*0.5,0.0)
+            var shoulder := center+Vector2(float(side)*4.13,0.0)
+            ok = ok and absf(land.road_civil_delta(edge,road_x)-crown+0.05)<0.0001
+            ok = ok and absf(land.road_civil_delta(shoulder,road_x))<=0.22
+            ok = ok and land.road_civil_delta(center+Vector2(float(side)*12.0,0.0),road_x)==0.0
+    for z in [-210.0,-205.0,75.0,122.0,181.0,198.0,210.0]:
+        var road_x: float = land.main_road_x(z)
+        for dx in [-8.0,0.0,8.0]:
+            ok = ok and land.road_civil_delta(Vector2(road_x+float(dx),z),road_x)==0.0
+    var drain_z := -106.0
+    var drain_x: float = land.main_road_x(drain_z)
+    ok = ok and land.road_civil_drain_weight(Vector2(drain_x-8.0,drain_z),drain_x)>0.95
+    ok = ok and land.road_civil_drain_weight(Vector2(drain_x-4.65,drain_z),drain_x)==0.0
+    ok = ok and land.road_civil_drain_weight(Vector2(drain_x+8.0,drain_z),drain_x)==0.0
+    for site in PROFILE.HOMES:
+        var z: float = land.door_approach(site).y
+        var road_x: float = land.main_road_x(z)
+        ok = ok and land.road_civil_drain_weight(Vector2(road_x+float(site["side"])*8.0,z),road_x)==0.0
     router.free()
     print("CROSSROADS_SURFACE_ROUTING: ","PASS" if ok else "FAIL")
     quit(0 if ok else 1)

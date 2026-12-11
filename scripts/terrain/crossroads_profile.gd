@@ -740,6 +740,7 @@ func _height_before_agriculture(x: float, z: float, include_residential_terraces
         # Crown falls toward both verges, with the wider swale on the west.
         road_grade -= minf(absf(offset),5.65)*0.018*transition
     base = lerpf(road_grade,base,road_blend)
+    base += road_civil_delta(Vector2(x,z),road_x)
     if z>75.0 and z<192.0 and x>-17.0 and x<108.0:
         # A shallow cut outside the west walk connects to the lower ground
         # south of the bend. The existing lined runoff follows this grade.
@@ -887,6 +888,53 @@ func is_thoroughfare(x: float, z: float, margin: float = 0.0) -> bool:
         return true
     return on_blue_sill_walk(at,margin) or distance_to_line(at,EAST_FARM_LANE)<TRACK_WIDTH*0.5+2.0+margin
 
+
+# MP-01.5.2: conservative physical cross-section pilot on the existing
+# northern/central spine. No changes to route knots, south hill, safehouse,
+# track mouths or the outer terrain seams. Heights feed the same terrain
+# triangles used by the road, sidewalk and player collision.
+func road_civil_weight(z: float) -> float:
+    return _smooth(-190.0,-174.0,z)*(1.0-_smooth(58.0,75.0,z))
+
+# Short, separated verge depressions in gaps between known entrances.
+# Coordinates are provisional until the actual road cross-section survey
+# and physical traversal are reviewed. No claim of hydraulic connectivity.
+func road_civil_drain_weight(at: Vector2,road_x: float) -> float:
+    var offset := at.x-road_x
+    var d := absf(offset)
+    if d<=5.7 or d>=11.0 or at.y<=-190.0 or at.y>=75.0:
+        return 0.0
+    var reach := 0.0
+    var reaches: Array[Vector2] = [Vector2(-118.0,-94.0),Vector2(-56.0,-34.0),Vector2(0.0,25.0)] if offset<0.0 else [Vector2(-145.0,-121.0)]
+    for segment in reaches:
+        reach = maxf(reach,_smooth(segment.x,segment.x+6.0,at.y)*(1.0-_smooth(segment.y-6.0,segment.y,at.y)))
+    if reach<=0.0:
+        return 0.0
+    # Feather around all existing private approaches, on the affected side.
+    for site in HOMES:
+        if float(site["side"])*offset>0.0:
+            reach *= _smooth(5.0,10.0,absf(at.y-door_approach(site).y))
+    return reach*_smooth(5.7,7.5,d)*(1.0-_smooth(8.4,11.0,d))*road_civil_weight(at.y)
+
+func road_civil_delta(at: Vector2,road_x: float) -> float:
+    var d := absf(at.x-road_x)
+    var weight := road_civil_weight(at.y)
+    if weight<=0.0 or d>=11.0:
+        return 0.0
+    # Remove only small short-wavelength variations in the existing datum.
+    var z := at.y
+    var datum := _base(road_x,z)
+    var average := (_base(main_road_x(z-8.0),z-8.0)+_base(main_road_x(z+8.0),z+8.0))*0.5
+    var correction := clampf((average-datum)*0.5,-0.06,0.06)
+    var longitudinal := correction*(1.0-_smooth(3.0,5.2,d))
+    # A 50 mm center-to-edge crown at the nominal 2.9 m half-width,
+    # then a further 35 mm drop through the shoulder. Keep the existing
+    # sidewalk geometry on the shared terrain and feather into the verge.
+    var crown := -0.05*minf(d/(MAIN_WIDTH*0.5),1.0)
+    var shoulder := -0.035*_smooth(MAIN_WIDTH*0.5,4.13,d)
+    var cross_section := (crown+shoulder)*(1.0-_smooth(5.2,10.5,d))
+    var drainage := -0.14*road_civil_drain_weight(at,road_x)
+    return clampf((longitudinal+cross_section)*weight+drainage,-0.22,0.22)
 
 # Local flares and cut/fill at the four existing gravel mouths.
 func junction_flare(at: Vector2) -> float:

@@ -23,7 +23,8 @@ const MASTERPLAN_SPURS := [
 # MP-01.3: first residential garden terraces. Existing house indices,
 # metre-scale preferred rear bench offsets relative to original pad,
 # east/west garden pitch and longitudinal pitch. No new building sites.
-const RESIDENTIAL_TERRACES := [
+const RESIDENTIAL_TERRACES: Array = []
+const LEGACY_RESIDENTIAL_TERRACES := [
     [0,-0.26,0.035,-0.015],
     [2,-0.12,0.018,0.009], # firewood: modest working shelf
     [3,0.22,0.045,-0.020], # orchard: pitched shoulder
@@ -211,7 +212,9 @@ const BACKGROUND_HILLS := [
     [Vector4(391,524,116,163),40.0,-0.55]
 ]
 
-const HOMES := [
+const HOMES: Array[Dictionary] = []
+# Archived placement metadata; house assets remain available for isolated reviews.
+const LEGACY_HOMES := [
     {"name": "SouthWhiteYard", "x": -31.0, "z": 143.0, "kind": "white", "side": -1, "yaw": 1.57, "garden": "chicken-yard", "front_x": -16.80},
     {"name": "BlueSillSouth", "x": 30.0, "z": 122.0, "kind": "blue_sill", "side": 1, "yaw": -1.57, "garden": "small-vegetable", "front_x": 18.0, "rear_gate": HILL_REAR_GATE, "yard_half": 10.7, "pad_y": 5.66},
     {"name": "LonghouseNorthGarden", "x": -33.0, "z": 92.0, "kind": "green", "side": -1, "yaw": 1.53, "garden": "firewood"},
@@ -247,8 +250,7 @@ const NORTH_TRACK_JOIN := Vector2(-2.04347826,-205.0)
 const WEST_CART_TRACK = [
     SOUTH_TRACK_JOIN, Vector2(-28.0, 195.0), Vector2(-87.0, 192.0),
     Vector2(-96.0, 128.0), Vector2(-98.0, 99.0), Vector2(-96.0, 76.0), Vector2(-94.0, 59.0), Vector2(-91.0, 34.0), Vector2(-92.0, 7.0), Vector2(-94.0, -20.0),
-    Vector2(-97.0, -46.0), Vector2(-95.0, -71.0), Vector2(-90.0, -98.0), Vector2(-87.0, -128.0), Vector2(-91.0, -157.0), Vector2(-89.0, -188.0), Vector2(-29.0, -199.0),
-    NORTH_TRACK_JOIN
+    Vector2(-97.0, -46.0), Vector2(-95.0, -71.0), Vector2(-90.0, -98.0), Vector2(-87.0, -128.0), Vector2(-91.0, -157.0), Vector2(-89.0, -188.0)
 ]
 const EAST_FARM_LANE = [
     SOUTH_TRACK_JOIN, Vector2(26.0, 194.0), Vector2(28.0, 182.0),
@@ -256,8 +258,7 @@ const EAST_FARM_LANE = [
     HILL_LANE_JUNCTION, Vector2(59.0, 130.0), Vector2(59.8, 122.0),
     Vector2(61.6, 114.0), Vector2(67.0, 103.0), Vector2(76.0, 92.0),
     Vector2(86.6, 81.0), Vector2(94.5, 66.0), Vector2(99.0, 47.0), Vector2(96.0, -32.0),
-    Vector2(94.0, -111.0), Vector2(92.0, -195.0), Vector2(25.0, -200.0),
-    NORTH_TRACK_JOIN
+    Vector2(94.0, -111.0), Vector2(92.0, -195.0)
 ]
 const HILL_YARD_WALK = [
     Vector2(22.5,122.625), Vector2(22.5,126.2), Vector2(23.1,128.2), Vector2(24.7,129.8),
@@ -348,7 +349,7 @@ func western_rise(x: float,z: float) -> float:
 
 func _yard_grade(x: float,z: float) -> float:
     # Pitch the working yard toward the low side, away from the uphill bank.
-    return float(HOMES[BLUE_SILL]["pad_y"])+0.018*(x-30.0)-0.008*(z-122.0)
+    return float(LEGACY_HOMES[BLUE_SILL]["pad_y"])+0.018*(x-30.0)-0.008*(z-122.0)
 
 
 func _hill_lane_grade(x: float,z: float) -> float:
@@ -367,19 +368,7 @@ func _ease_lane_rise(run: float) -> float:
 
 func _grade_hillside(x: float,z: float,ground: float,road_x: float,road_grade: float) -> float:
     var base := ground
-    if x > 12.0 and x < 55.0:
-        var bench := _smooth(12.5,18.0,x)*(1.0-_smooth(46.5,55.0,x))
-        bench *= 1.0-_smooth(10.7,20.0,absf(z-122.0))
-        base = lerpf(base,_yard_grade(x,z),bench)
-    # Merge the short walk into the road bench and the front gate. The gate
-    # and door share the near-level top, with the run-up outside the fence.
-    var shoulder := road_x+5.25
-    if absf(z-122.0)<5.5 and x>shoulder and x<19.5:
-        var t := clampf(inverse_lerp(shoulder,18.0,x),0.0,1.0)
-        var walk_y := lerpf(road_grade-0.06,_yard_grade(18.0,z),lerpf(t,t*t*(3.0-2.0*t),0.3))
-        var walk := _smooth(shoulder,shoulder+1.6,x)*(1.0-_smooth(17.9,19.5,x))
-        walk *= 1.0-_smooth(1.5,5.5,absf(z-122.0))
-        base = lerpf(base,walk_y,walk)
+    # Retain natural hillside and existing public lane grade, not the old house bench.
     var track_offset := INF
     var track_y := ground
     if x>21.0 and x<108.0 and z>75.0 and z<194.0:
@@ -389,17 +378,6 @@ func _grade_hillside(x: float,z: float,ground: float,road_x: float,road_grade: f
         if track>0.0:
             track_y = _hill_lane_grade(track_x,z)-minf(track_offset,2.3)*0.018
             base = lerpf(base,track_y,track)
-    if x>41.5 and x<62.0 and z>115.5 and z<142.0:
-        var axis := HILL_LANE_JUNCTION-HILL_REAR_GATE
-        var p := Vector2(x,z)-HILL_REAR_GATE
-        var t := clampf(p.dot(axis)/axis.length_squared(),0.0,1.0)
-        var spur := 1.0-_smooth(1.95,4.8,p.distance_to(axis*t))
-        # Match the adjacent lane at its current station, so the two grades
-        # meet along the full junction instead of making a step at its edge.
-        var lane_y := track_y if track_offset<9.5 else _hill_lane_grade(east_lane_x(z),z)-0.0414
-        var rise := _yard_grade(HILL_REAR_GATE.x,HILL_REAR_GATE.y)+0.205*axis.length()*t
-        var walk_y := minf(rise,lane_y)
-        base = lerpf(base,walk_y,spur*_smooth(1.40,2.7,track_offset))
     if absf(z-SOUTH_STOP_Z)<5.5:
         var stop := south_bus_stop()
         var bench := (1.0-_smooth(1.6,5.0,absf(x-stop.x)))*(1.0-_smooth(2.3,5.5,absf(z-stop.y)))
@@ -766,7 +744,7 @@ func valley_formation(x: float,z: float) -> float:
 # Keep the rotated foundation apron, front approach and rear opening
 # untouched. The 2 m mesh requires a multi-cell feather, not a cliff.
 func residential_terrace_weight(site_index: int,x: float,z: float) -> float:
-    var site: Dictionary = HOMES[site_index]
+    var site: Dictionary = LEGACY_HOMES[site_index]
     var dx := x-float(site["x"])
     var dz := z-float(site["z"])
     var side := float(site["side"])
@@ -793,7 +771,7 @@ func residential_terrace_weight(site_index: int,x: float,z: float) -> float:
 # Short, irregular wall runs beside the working garden, never a complete
 # enclosure. Their visible/physical heights are derived from the mesh.
 func terrace_wall_path(index: int) -> PackedVector2Array:
-    var site: Dictionary = HOMES[index]
+    var site: Dictionary = LEGACY_HOMES[index]
     var x := float(site["x"])
     var z := float(site["z"])
     var side := float(site["side"])
@@ -825,7 +803,7 @@ func terrace_wall_reserved(at: Vector2,margin: float=0.0) -> bool:
 # A narrow working-yard walk from the original rear opening to the
 # garden's open end. Keep the gate, trees, wall and building positions.
 func terrace_access_path(index: int) -> Array[Vector2]:
-    var site: Dictionary = HOMES[index]
+    var site: Dictionary = LEGACY_HOMES[index]
     var x := float(site["x"])
     var z := float(site["z"])
     var side := float(site["side"])
@@ -846,7 +824,7 @@ func terrace_access_reserved(at: Vector2,margin: float=0.0) -> bool:
 
 # Short infiltration reaches inside existing garden grade masks.
 func garden_swale_path(index: int) -> Array[Vector2]:
-    var site: Dictionary = HOMES[index]
+    var site: Dictionary = LEGACY_HOMES[index]
     var x := float(site["x"])
     var z := float(site["z"])
     var side := float(site["side"])
@@ -1367,11 +1345,11 @@ func frontage_grade_delta(at: Vector2,original: float,road_grade: float,road_x: 
 
 # Local flares and cut/fill at the four existing gravel mouths.
 func junction_flare(at: Vector2) -> float:
-    var distance := minf(at.distance_to(SOUTH_TRACK_JOIN),at.distance_to(NORTH_TRACK_JOIN))
+    var distance := at.distance_to(SOUTH_TRACK_JOIN)
     return 0.70*(1.0-_smooth(2.0,11.0,distance))
 
 func junction_crossing_weight(at: Vector2) -> float:
-    if minf(absf(at.y-SOUTH_TRACK_JOIN.y),absf(at.y-NORTH_TRACK_JOIN.y))>13.0 or absf(at.x-main_road_x(at.y))>14.0:
+    if absf(at.y-SOUTH_TRACK_JOIN.y)>13.0 or absf(at.x-main_road_x(at.y))>14.0:
         return 0.0
     var d := minf(distance_to_line(at,WEST_CART_TRACK),distance_to_line(at,EAST_FARM_LANE))
     var half_width := TRACK_WIDTH*0.5+junction_flare(at)
@@ -1387,9 +1365,7 @@ func junction_grade_delta(at: Vector2,original: float,road_grade: float) -> floa
     return clampf(target-original,-0.18,0.18)*mask
 
 func on_blue_sill_walk(at: Vector2,margin: float=0.0) -> bool:
-    if at.x<20.0-margin or at.x>59.0+margin or at.y<119.0-margin or at.y>139.0+margin:
-        return false
-    return distance_to_line(at,HILL_YARD_WALK)<0.9+margin or distance_to_line(at,HILL_REAR_WALK)<1.1+margin
+    return false # Legacy private yard walks retired in MP-04.
 
 # Shared approach point for road meshes, plot gates and navigation tests.
 func door_approach(site: Dictionary) -> Vector2:

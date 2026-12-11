@@ -171,16 +171,10 @@ func _meadow() -> void:
         elif i>=5100:
             # More nearby meadow, not uniform scattered tufts across bare soil.
             x = land.main_road_x(z)+side*rng.randf_range(6.4,19.0)
-        if i>=11800 and i<13600:
-            # Benchmark property receives a dedicated high-density close-up layer.
-            x = rng.randf_range(-48.0,-17.0)
-            z = rng.randf_range(131.0,155.0)
-        elif i>=13600:
-            # Neglected verge and fence-line patches, outside the sidewalks.
+        if i>=11800:
+            # Redistribute the former house-specific grass layer into the village.
             verge_growth_attempts += 1
-            var site: Dictionary = PROFILE.HOMES[i%PROFILE.HOMES.size()]
-            z = float(site["z"])+rng.randf_range(-11.5,11.5)
-            x = land.main_road_x(z)+float(site["side"])*rng.randf_range(7.2,19.5)
+            x = land.main_road_x(z)+side*rng.randf_range(7.2,48.0)
         var p := Vector2(x,z)
         if not _grass_clear(p):
             continue

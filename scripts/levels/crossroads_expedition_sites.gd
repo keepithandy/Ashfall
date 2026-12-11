@@ -10,7 +10,8 @@ const SOURCES := [
     {"id":"utility_records","building":"VillageUtilityStation","name":"Sealed records case","position":Vector3(1.98,0,0.55),"size":Vector3(0.55,0.34,0.40),"style":"records"}
 ]
 # Existing residential furniture, keyed by stable ray-interaction IDs.
-const RESIDENTIAL_KINDS := {
+const RESIDENTIAL_KINDS: Dictionary = {}
+const LEGACY_RESIDENTIAL_KINDS := {
     "cabinet_SouthWhiteYard":"kitchen_cabinet",
     "cabinet_BlueSillSouth":"kitchen_cabinet",
     "cabinet_LonghouseNorthGarden":"toolbox",
@@ -24,7 +25,8 @@ const RESIDENTIAL_KINDS := {
     "cabinet_LastGreenCottage":"kitchen_cabinet",
     "cabinet_NorthernWhiteResidence":"toolbox"
 }
-const SHED_KINDS := {
+const SHED_KINDS: Dictionary = {}
+const LEGACY_SHED_KINDS := {
     "shed_GardenToolShelter":"outdoor_storage",
     "shed_WoodcuttersStore":"toolbox",
     "shed_NorthernGardenStore":"garage_storage"

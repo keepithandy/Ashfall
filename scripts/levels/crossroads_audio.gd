@@ -176,8 +176,6 @@ func outdoor_surface(point: Vector2) -> String:
         return "concrete"
     if road_distance<PROFILE.MAIN_WIDTH*0.5+1.15 or land.distance_to_line(point,PROFILE.WEST_CART_TRACK)<PROFILE.TRACK_WIDTH*0.5 or land.distance_to_line(point,PROFILE.EAST_FARM_LANE)<PROFILE.TRACK_WIDTH*0.5:
         return "gravel"
-    if land.distance_to_line(point,PROFILE.HILL_YARD_WALK)<0.65 or land.distance_to_line(point,PROFILE.HILL_REAR_WALK)<0.65:
-        return "gravel"
     if land.farm_access_reserved(point) or land.farm_service_reserved(point) or land.farm_turnout_reserved(point):
         return "gravel"
     var creek_kind: String = land.creek_surface_kind(point)

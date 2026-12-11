@@ -13,7 +13,7 @@ func _check() -> void:
     ok = ok and router.outdoor_surface(Vector2(-94.0,59.0))=="gravel"
     ok = ok and router._recording_group("wood","L")=="stone_L"
     ok = ok and router._recording_group("grass","R")=="soil_R"
-    for join in [PROFILE.SOUTH_TRACK_JOIN,PROFILE.NORTH_TRACK_JOIN]:
+    for join in [PROFILE.SOUTH_TRACK_JOIN]:
         ok = ok and absf(join.x-land.main_road_x(join.y))<0.001
         ok = ok and land.junction_flare(join)>0.69
         ok = ok and router.outdoor_surface(join)=="asphalt"
@@ -23,6 +23,7 @@ func _check() -> void:
             ok = ok and land.junction_crossing_weight(mouth)>0.99
             ok = ok and router.outdoor_surface(mouth)=="gravel"
             ok = ok and absf(land.junction_grade_delta(mouth,100.0,0.0))<=0.1801
+    ok = ok and land.junction_crossing_weight(PROFILE.NORTH_TRACK_JOIN)==0.0
     ok = ok and land.junction_crossing_weight(PROFILE.POLICE_STATION_CENTER)==0.0
     # MP-01.5.2: source contract for the bounded north/central grade pilot.
     # These assertions do not substitute for physics or visual acceptance.

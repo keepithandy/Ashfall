@@ -16,7 +16,8 @@ const WOOD = preload("res://assets/materials/shared/wood.tres")
 const ROOF = preload("res://assets/materials/crossroads/corrugated_roof.tres")
 const PLASTER = preload("res://assets/materials/crossroads/grey_plaster.tres")
 const CONCRETE = preload("res://assets/materials/shared/concrete.tres")
-const SHEDS := [
+const SHEDS: Array[Dictionary] = []
+const LEGACY_SHEDS := [
     {"name":"GardenToolShelter","at":Vector2(-21.5,135.0),"yaw":PI*0.5},
     {"name":"WoodcuttersStore","at":Vector2(-23.0,99.5),"yaw":PI*0.5},
     {"name":"NorthernGardenStore","at":Vector2(22.0,-168.5),"yaw":-PI*0.5}
@@ -57,15 +58,6 @@ var cement: StandardMaterial3D
 
 static func blocks_planting(at: Vector2,margin: float=0.0) -> bool:
     if SAFEHOUSE.blocks_planting(at,margin):
-        return true
-    # Potting station outside the benchmark cultivated strips.
-    if at.distance_to(Vector2(-36.85,151.75))<0.83+margin:
-        return true
-    # Rainwater collection beside the benchmark downpipe; keep grass out.
-    if at.distance_to(Vector2(-35.77,137.70))<0.73+margin:
-        return true
-    # Concrete wheel tracks at the benchmark property.
-    if at.x>-23.1-margin and at.x<-20.2+margin and at.y>147.2-margin and at.y<154.1+margin:
         return true
     if absf(at.x-HALL_AT.x)<4.0+margin and absf(at.y-HALL_AT.y)<4.8+margin:
         return true

@@ -5,11 +5,6 @@
 [ext_resource type="PackedScene" path="res://scenes/terrain/crossroads_terrain.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/terrain/crossroads_countryside.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/nature/generators/crossroads_background_dressing.tscn" id="5"]
-[ext_resource type="PackedScene" path="res://scenes/houses/white_garden_house.tscn" id="6"]
-[ext_resource type="PackedScene" path="res://scenes/houses/green_longhouse.tscn" id="7"]
-[ext_resource type="PackedScene" path="res://scenes/houses/ochre_workers_house.tscn" id="8"]
-[ext_resource type="PackedScene" path="res://scenes/houses/blue_sill_crossroads.tscn" id="9"]
-[ext_resource type="PackedScene" path="res://scenes/houses/lane_brick_crossroads.tscn" id="10"]
 [ext_resource type="Script" uid="uid://dli0clwxjurub" path="res://scripts/levels/crossroads_homesteads.gd" id="11"]
 [ext_resource type="Shader" uid="uid://bnduxcvkjmksu" path="res://assets/shaders/crossroads_static_sky.gdshader" id="12"]
 [ext_resource type="Script" uid="uid://tqwnl31jqu48" path="res://scripts/levels/crossroads_interiors.gd" id="13"]
@@ -124,42 +119,6 @@ collision_mask = 0
 [node name="DistantLandscape" parent="." unique_id=1839546933 instance=ExtResource("5")]
 
 [node name="Houses" type="Node3D" parent="." unique_id=2073205653]
-
-[node name="SouthWhiteYard" parent="Houses" unique_id=1696226838 instance=ExtResource("6")]
-transform = Transform3D(0.0007962743, 0, 0.9999997, 0, 1, 0, -0.9999997, 0, 0.0007962743, -31, 0.47920433, 143)
-
-[node name="BlueSillSouth" parent="Houses" unique_id=658602946 instance=ExtResource("9")]
-transform = Transform3D(0.0007962743, 0, -0.9999997, 0, 1, 0, 0.9999997, 0, 0.0007962743, 30, 5.7, 122)
-
-[node name="LonghouseNorthGarden" parent="Houses" unique_id=844165424 instance=ExtResource("7")]
-transform = Transform3D(0.04078504, 0, 0.9991679, 0, 1, 0, -0.9991679, 0, 0.04078504, -33, 0.31378892, 92)
-
-[node name="OchreOrchard" parent="Houses" unique_id=1055313967 instance=ExtResource("8")]
-transform = Transform3D(-0.039193645, 0, -0.99923164, 0, 1, 0, 0.99923164, 0, -0.039193645, 31, 0.65217453, 66)
-
-[node name="BrickAndLeanTo" parent="Houses" unique_id=203809543 instance=ExtResource("10")]
-transform = Transform3D(-0.049183827, 0, 0.9987897, 0, 1, 0, -0.9987897, 0, -0.049183827, -32, -0.052907225, 40)
-
-[node name="GreenWellsYard" parent="Houses" unique_id=367825389 instance=ExtResource("7")]
-transform = Transform3D(0.050774503, 0, -0.99871016, 0, 1, 0, 0.99871016, 0, 0.050774503, 32, -0.2017073, 9)
-
-[node name="WornWhiteHouse" parent="Houses" unique_id=528500766 instance=ExtResource("6")]
-transform = Transform3D(0.09067161, 0, 0.99588084, 0, 1, 0, -0.99588084, 0, 0.09067161, -30, 0.13101225, -16)
-
-[node name="BluePorchNorth" parent="Houses" unique_id=97696120 instance=ExtResource("9")]
-transform = Transform3D(-0.069148436, 0, -0.9976064, 0, 1, 0, 0.9976064, 0, -0.069148436, 31, -0.5500868, -47)
-
-[node name="OchreCollapsedFence" parent="Houses" unique_id=1312454428 instance=ExtResource("8")]
-transform = Transform3D(0.020794876, 0, 0.99978375, 0, 1, 0, -0.99978375, 0, 0.020794876, -32, -0.4434397, -73)
-
-[node name="TheOldBrick" parent="Houses" unique_id=616652652 instance=ExtResource("10")]
-transform = Transform3D(0.0707372, 0, -0.997495, 0, 1, 0, 0.997495, 0, 0.0707372, 30, -1.017766, -105)
-
-[node name="LastGreenCottage" parent="Houses" unique_id=1638850682 instance=ExtResource("7")]
-transform = Transform3D(-0.059169088, 0, 0.998248, 0, 1, 0, -0.998248, 0, -0.059169088, -33, -0.65804553, -130)
-
-[node name="NorthernWhiteResidence" parent="Houses" unique_id=684487275 instance=ExtResource("6")]
-transform = Transform3D(0.04078504, 0, -0.9991679, 0, 1, 0, 0.9991679, 0, 0.04078504, 32, -0.7527422, -160)
 
 [node name="Roads" type="Node3D" parent="." unique_id=527732837]
 

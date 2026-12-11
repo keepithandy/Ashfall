@@ -204,8 +204,7 @@ func _build_routes() -> void:
         _route(str(spec["id"]),land.district_walk_path(i),float(spec["width"]),yard_grit,0.0,0.056)
     for i in range(PROFILE.HOMES.size()):
         _route("HouseApproach%02d" % i, land.residential_approach_path(i), 1.25, yard_grit)
-    _route("BlueSillYardWalk", PROFILE.HILL_YARD_WALK, 1.15, yard_grit, 0.0, 0.062)
-    _route("BlueSillTrackWalk", PROFILE.HILL_REAR_WALK, 1.35, yard_grit)
+    # Legacy private yard walks are no longer placed.
 
 func _route(label: String, path: Array, width: float, material: Material, offset: float = 0.0, elevation: float = 0.058, main_route: bool = true, pedestrian: bool = false) -> void:
     var points: Array[Vector2] = []

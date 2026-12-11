@@ -1,0 +1,613 @@
+{
+  "status": "source-screened candidate, not surveyed or runtime verified",
+  "base": "dc143bda3746f65c9489fb16a0c63e400c66d411",
+  "counts": {
+    "N": 8,
+    "C": 8,
+    "S": 5,
+    "W": 4,
+    "E": 5
+  },
+  "lots": [
+    {
+      "id": "N01",
+      "center_m": [
+        71,
+        -151
+      ],
+      "footprint_m": [
+        9,
+        11
+      ],
+      "frontage_route": "HamletBackStreet",
+      "road_m": [
+        57.026,
+        -151.608
+      ],
+      "access_start_m": [
+        58.375,
+        -151.549
+      ]
+    },
+    {
+      "id": "N02",
+      "center_m": [
+        72,
+        -173
+      ],
+      "footprint_m": [
+        9,
+        11
+      ],
+      "frontage_route": "HamletBackStreet",
+      "road_m": [
+        57.983,
+        -173.609
+      ],
+      "access_start_m": [
+        59.332,
+        -173.551
+      ]
+    },
+    {
+      "id": "N03",
+      "center_m": [
+        42,
+        -179
+      ],
+      "footprint_m": [
+        9,
+        11
+      ],
+      "frontage_route": "HamletBackStreet",
+      "road_m": [
+        53.858,
+        -183.941
+      ],
+      "access_start_m": [
+        52.612,
+        -183.422
+      ]
+    },
+    {
+      "id": "N04",
+      "center_m": [
+        -65,
+        -200
+      ],
+      "footprint_m": [
+        9,
+        11
+      ],
+      "frontage_route": "NorthWestCottageLane",
+      "road_m": [
+        -66.742,
+        -183.447
+      ],
+      "access_start_m": [
+        -66.606,
+        -184.739
+      ]
+    },
+    {
+      "id": "N05",
+      "center_m": [
+        -45,
+        -169
+      ],
+      "footprint_m": [
+        9,
+        11
+      ],
+      "frontage_route": "NorthWestCottageLane",
+      "road_m": [
+        -52.853,
+        -182.088
+      ],
+      "access_start_m": [
+        -52.184,
+        -180.973
+      ]
+    },
+    {
+      "id": "N06",
+      "center_m": [
+        28,
+        -105
+      ],
+      "footprint_m": [
+        9,
+        11
+      ],
+      "frontage_route": "main_road",
+      "road_m": [
+        -0.738,
+        -103.373
+      ],
+      "access_start_m": [
+        2.007,
+        -103.529
+      ]
+    },
+    {
+      "id": "N07",
+      "center_m": [
+        -31,
+        -130
+      ],
+      "footprint_m": [
+        9,
+        11
+      ],
+      "frontage_route": "main_road",
+      "road_m": [
+        -2.365,
+        -131.652
+      ],
+      "access_start_m": [
+        -5.11,
+        -131.494
+      ]
+    },
+    {
+      "id": "N08",
+      "center_m": [
+        32,
+        -158
+      ],
+      "footprint_m": [
+        9,
+        11
+      ],
+      "frontage_route": "NorthHamletLane",
+      "road_m": [
+        33.807,
+        -132.701
+      ],
+      "access_start_m": [
+        33.704,
+        -134.147
+      ]
+    },
+    {
+      "id": "C01",
+      "center_m": [
+        -61,
+        -40
+      ],
+      "footprint_m": [
+        8,
+        10
+      ],
+      "frontage_route": "WestResidentialLane",
+      "road_m": [
+        -59.6,
+        -51.762
+      ],
+      "access_start_m": [
+        -59.771,
+        -50.322
+      ]
+    },
+    {
+      "id": "C02",
+      "center_m": [
+        -31,
+        92
+      ],
+      "footprint_m": [
+        8,
+        10
+      ],
+      "frontage_route": "main_road",
+      "road_m": [
+        -0.293,
+        94.556
+      ],
+      "access_start_m": [
+        -3.034,
+        94.328
+      ]
+    },
+    {
+      "id": "C03",
+      "center_m": [
+        29,
+        66
+      ],
+      "footprint_m": [
+        8,
+        10
+      ],
+      "frontage_route": "main_road",
+      "road_m": [
+        2.067,
+        65.071
+      ],
+      "access_start_m": [
+        4.815,
+        65.166
+      ]
+    },
+    {
+      "id": "C04",
+      "center_m": [
+        -28,
+        40
+      ],
+      "footprint_m": [
+        8,
+        10
+      ],
+      "frontage_route": "main_road",
+      "road_m": [
+        2.894,
+        41.065
+      ],
+      "access_start_m": [
+        0.146,
+        40.971
+      ]
+    },
+    {
+      "id": "C05",
+      "center_m": [
+        32,
+        9
+      ],
+      "footprint_m": [
+        8,
+        10
+      ],
+      "frontage_route": "CentreEastLane",
+      "road_m": [
+        31.513,
+        27.487
+      ],
+      "access_start_m": [
+        31.552,
+        26.038
+      ]
+    },
+    {
+      "id": "C06",
+      "center_m": [
+        -26,
+        -16
+      ],
+      "footprint_m": [
+        8,
+        10
+      ],
+      "frontage_route": "main_road",
+      "road_m": [
+        3.19,
+        -16.912
+      ],
+      "access_start_m": [
+        0.442,
+        -16.826
+      ]
+    },
+    {
+      "id": "C07",
+      "center_m": [
+        29,
+        -47
+      ],
+      "footprint_m": [
+        8,
+        10
+      ],
+      "frontage_route": "main_road",
+      "road_m": [
+        2.276,
+        -46.165
+      ],
+      "access_start_m": [
+        5.025,
+        -46.251
+      ]
+    },
+    {
+      "id": "C08",
+      "center_m": [
+        -30,
+        -73
+      ],
+      "footprint_m": [
+        8,
+        10
+      ],
+      "frontage_route": "main_road",
+      "road_m": [
+        0.882,
+        -74.748
+      ],
+      "access_start_m": [
+        -1.863,
+        -74.593
+      ]
+    },
+    {
+      "id": "S01",
+      "center_m": [
+        -48,
+        174
+      ],
+      "footprint_m": [
+        9,
+        11
+      ],
+      "frontage_route": "west_track",
+      "road_m": [
+        -49.013,
+        193.932
+      ],
+      "access_start_m": [
+        -48.939,
+        192.458
+      ]
+    },
+    {
+      "id": "S02",
+      "center_m": [
+        -66,
+        180
+      ],
+      "footprint_m": [
+        9,
+        11
+      ],
+      "frontage_route": "west_track",
+      "road_m": [
+        -66.663,
+        193.034
+      ],
+      "access_start_m": [
+        -66.588,
+        191.561
+      ]
+    },
+    {
+      "id": "S03",
+      "center_m": [
+        63,
+        186
+      ],
+      "footprint_m": [
+        9,
+        11
+      ],
+      "frontage_route": "SouthEntranceBranch",
+      "road_m": [
+        76.082,
+        175.098
+      ],
+      "access_start_m": [
+        75.006,
+        175.995
+      ]
+    },
+    {
+      "id": "S04",
+      "center_m": [
+        -31,
+        141
+      ],
+      "footprint_m": [
+        9,
+        11
+      ],
+      "frontage_route": "main_road",
+      "road_m": [
+        -7,
+        141
+      ],
+      "access_start_m": [
+        -9.75,
+        141
+      ]
+    },
+    {
+      "id": "S05",
+      "center_m": [
+        32,
+        122
+      ],
+      "footprint_m": [
+        9,
+        11
+      ],
+      "frontage_route": "east_lane",
+      "road_m": [
+        59.525,
+        124.752
+      ],
+      "access_start_m": [
+        58.057,
+        124.606
+      ]
+    },
+    {
+      "id": "W01",
+      "center_m": [
+        -76,
+        -105
+      ],
+      "footprint_m": [
+        10,
+        12
+      ],
+      "frontage_route": "west_track",
+      "road_m": [
+        -89.168,
+        -106.317
+      ],
+      "access_start_m": [
+        -87.701,
+        -106.17
+      ]
+    },
+    {
+      "id": "W02",
+      "center_m": [
+        -76,
+        15
+      ],
+      "footprint_m": [
+        10,
+        12
+      ],
+      "frontage_route": "west_track",
+      "road_m": [
+        -91.682,
+        15.581
+      ],
+      "access_start_m": [
+        -90.208,
+        15.526
+      ]
+    },
+    {
+      "id": "W03",
+      "center_m": [
+        -77,
+        -16
+      ],
+      "footprint_m": [
+        10,
+        12
+      ],
+      "frontage_route": "west_track",
+      "road_m": [
+        -93.613,
+        -14.769
+      ],
+      "access_start_m": [
+        -92.142,
+        -14.878
+      ]
+    },
+    {
+      "id": "W04",
+      "center_m": [
+        -76,
+        -78
+      ],
+      "footprint_m": [
+        10,
+        12
+      ],
+      "frontage_route": "west_track",
+      "road_m": [
+        -93.117,
+        -81.17
+      ],
+      "access_start_m": [
+        -91.666,
+        -80.901
+      ]
+    },
+    {
+      "id": "E01",
+      "center_m": [
+        119,
+        20
+      ],
+      "footprint_m": [
+        9,
+        11
+      ],
+      "frontage_route": "EastHillsideSpur",
+      "road_m": [
+        115.033,
+        34.876
+      ],
+      "access_start_m": [
+        115.355,
+        33.668
+      ]
+    },
+    {
+      "id": "E02",
+      "center_m": [
+        136,
+        60
+      ],
+      "footprint_m": [
+        9,
+        11
+      ],
+      "frontage_route": "EastHillsideSpur",
+      "road_m": [
+        137,
+        45
+      ],
+      "access_start_m": [
+        136.917,
+        46.247
+      ]
+    },
+    {
+      "id": "E03",
+      "center_m": [
+        114,
+        126
+      ],
+      "footprint_m": [
+        9,
+        11
+      ],
+      "frontage_route": "SoutheastOrchardLane",
+      "road_m": [
+        124,
+        116
+      ],
+      "access_start_m": [
+        123.045,
+        116.955
+      ]
+    },
+    {
+      "id": "E04",
+      "center_m": [
+        136,
+        145
+      ],
+      "footprint_m": [
+        9,
+        11
+      ],
+      "frontage_route": "SoutheastOrchardLane",
+      "road_m": [
+        137,
+        129
+      ],
+      "access_start_m": [
+        136.916,
+        130.347
+      ]
+    },
+    {
+      "id": "E05",
+      "center_m": [
+        112,
+        73
+      ],
+      "footprint_m": [
+        9,
+        11
+      ],
+      "frontage_route": "east_lane",
+      "road_m": [
+        94.5,
+        66
+      ],
+      "access_start_m": [
+        95.87,
+        66.548
+      ]
+    }
+  ]
+}

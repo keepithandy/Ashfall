@@ -73,6 +73,8 @@ func _ready() -> void:
         var creek := CREEK.new()
         creek.name = "WesternCreek"
         add_child(creek)
+    if not has_node("ResidentialPlotStakes"):
+        _build_plots()
     if not $LocalNature.has_node("TreeStands"):
         _build_nature()
     if not has_node("AgriculturalLandscape"):
@@ -195,8 +197,8 @@ func _build_routes() -> void:
     # Keep sidewalks between the existing shoulder and roadside drainage.
     var concrete := _material(Color(0.66,0.65,0.60), ROAD_ALBEDO, ROAD_NORMAL)
     concrete.normal_scale = 0.42
-    _route("WestSidewalk", PROFILE.MAIN_ROAD, 1.0, concrete, -4.65, 0.09, false, true)
-    _route("EastSidewalk", PROFILE.MAIN_ROAD, 1.0, concrete, 4.65, 0.09, false, true)
+    _route("WestSidewalk", land.village_sidewalk_path(), 1.0, concrete, -4.65, 0.09, false, true)
+    _route("EastSidewalk", land.village_sidewalk_path(), 1.0, concrete, 4.65, 0.09, false, true)
     # Packed grit marks the continuous walk through the cottage yard.
     var yard_grit := GRAVEL.material_for(GRAVEL.Surface.YARD_WALK)
     for i in range(PROFILE.DISTRICT_WALKS.size()):
@@ -204,8 +206,71 @@ func _build_routes() -> void:
         _route(str(spec["id"]),land.district_walk_path(i),float(spec["width"]),yard_grit,0.0,0.056)
     for i in range(PROFILE.HOMES.size()):
         _route("HouseApproach%02d" % i, land.residential_approach_path(i), 1.25, yard_grit)
-    _route("BlueSillYardWalk", PROFILE.HILL_YARD_WALK, 1.15, yard_grit, 0.0, 0.062)
-    _route("BlueSillTrackWalk", PROFILE.HILL_REAR_WALK, 1.35, yard_grit)
+    # Legacy private yard walks are no longer placed.
+
+func _build_plots() -> void:
+    var root := Node3D.new()
+    root.name = "ResidentialPlotStakes"
+    add_child(root)
+    var wood := preload("res://assets/materials/shared/wood.tres")
+    var sign_mat := StandardMaterial3D.new()
+    sign_mat.albedo_color = Color(0.65,0.62,0.50)
+    sign_mat.roughness = 0.95
+    var grit := GRAVEL.material_for(GRAVEL.Surface.YARD_WALK)
+    for site in PROFILE.BUILD_PLOTS:
+        var id := str(site["id"])
+        var at: Vector2 = site["at"]
+        var road: Vector2 = site["road"]
+        var half: Vector2 = site["half"]
+        var forward := (road-at).normalized()
+        var across := Vector2(-forward.y,forward.x)
+        var front: Vector2 = land.plot_front(site)
+        # Follow the physical terrain. No unverified cut/fill or collision slab.
+        _route("PlotAccess_"+id,land.plot_access_path(site),2.3,grit,0.0,0.055,false)
+        var pad: Array[Vector2] = [at-forward*half.y,front]
+        _route("PlotPad_"+id,pad,half.x*2.0,grit,0.0,0.037,false)
+        var plot := Node3D.new()
+        plot.name = id
+        plot.set_meta("reserved_footprint_m",half*2.0)
+        root.add_child(plot)
+        for i in [-1.0,1.0]:
+            for j in [-1.0,1.0]:
+                var corner := at+across*half.x*float(i)+forward*half.y*float(j)
+                var stake := MeshInstance3D.new()
+                var mesh := BoxMesh.new()
+                mesh.size = Vector3(0.09,0.65,0.09)
+                mesh.material = wood
+                stake.mesh = mesh
+                stake.position = Vector3(corner.x,_ground(corner.x,corner.y)+0.30,corner.y)
+                plot.add_child(stake)
+        var sign_at := front+across*(half.x-0.55)
+        var sign_root := Node3D.new()
+        sign_root.name = "PlotNumber"
+        sign_root.position = Vector3(sign_at.x,_ground(sign_at.x,sign_at.y)+0.75,sign_at.y)
+        sign_root.rotation.y = atan2(forward.x,forward.y)
+        plot.add_child(sign_root)
+        var post := MeshInstance3D.new()
+        var post_mesh := BoxMesh.new()
+        post_mesh.size = Vector3(0.075,0.78,0.075)
+        post_mesh.material = wood
+        post.mesh = post_mesh
+        post.position.y = -0.36
+        sign_root.add_child(post)
+        var plate := MeshInstance3D.new()
+        var plate_mesh := BoxMesh.new()
+        plate_mesh.size = Vector3(0.38,0.21,0.035)
+        plate_mesh.material = sign_mat
+        plate.mesh = plate_mesh
+        sign_root.add_child(plate)
+        var label := Label3D.new()
+        label.text = id
+        label.font_size = 48
+        label.pixel_size = 0.0024
+        label.modulate = Color(0.13,0.15,0.12)
+        label.outline_size = 0
+        label.position.z = 0.021
+        sign_root.add_child(label)
+    print("CROSSROADS_MP04_PLOTS: reserved=",root.get_child_count())
 
 func _route(label: String, path: Array, width: float, material: Material, offset: float = 0.0, elevation: float = 0.058, main_route: bool = true, pedestrian: bool = false) -> void:
     var points: Array[Vector2] = []
@@ -332,6 +397,8 @@ func _side(points: Array[Vector2], i: int) -> Vector2:
     return right if joined.is_zero_approx() else joined * minf(1.3, 1.0 / maxf(0.7, joined.dot(right)))
 
 func _clear(x: float, z: float, margin: float) -> bool:
+    if land.plot_reserved(Vector2(x,z),margin):
+        return false
     if land.agriculture_reserved(Vector2(x,z),margin) or land.farm_access_reserved(Vector2(x,z),margin) or land.farm_service_reserved(Vector2(x,z),margin) or land.farm_turnout_reserved(Vector2(x,z),margin) or land.farm_fixture_reserved(Vector2(x,z),margin):
         return false
     if land.terrace_wall_reserved(Vector2(x,z),margin) or land.terrace_access_reserved(Vector2(x,z),margin) or land.garden_swale_reserved(Vector2(x,z),margin):

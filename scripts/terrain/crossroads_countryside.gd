@@ -219,6 +219,8 @@ func _tree_belt(parent: Node3D) -> void:
 # Existing trees remain in place. Add connected groups along sheltered
 # shoulders, with open pasture between groups and no new collision objects.
 func _mountain_plant_clear(at: Vector2,margin: float) -> bool:
+    if land.plot_reserved(at,margin):
+        return false
     if land.creek_excludes_planting(at,margin) or land.creek_walk(at,margin) or land.creek_clearing_weight(at,margin)>0.0 or land.district_lane_reserved(at,margin) or land.district_walk_reserved(at,margin):
         return false
     if absf(at.x)>675.0 or absf(at.y)>720.0:

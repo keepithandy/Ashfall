@@ -12,6 +12,8 @@ static func build(tier: int, style: int, material: ShaderMaterial, morph: int = 
     var st := SurfaceTool.new()
     st.begin(Mesh.PRIMITIVE_TRIANGLES)
     st.set_material(material)
+    # UV2.x carries botanical response type; UV.y remains blade height.
+    st.set_uv2(Vector2(float(morph),0.0))
     var count: int = [7,4,2][clampi(tier,0,2)]
     if morph==2 or morph==3:
         count = [5,3,2][clampi(tier,0,2)]

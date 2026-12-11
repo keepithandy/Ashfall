@@ -15,6 +15,7 @@ func _check() -> void:
         live_ok = live_ok and is_equal_approx(float(layer.get("habitat_strength")),0.85)
         live_ok = live_ok and is_equal_approx(float(layer.get("botanical_strength")),0.8)
         live_ok = live_ok and is_equal_approx(float(layer.get("ground_integration")),0.7)
+        live_ok = live_ok and bool(layer.get("interaction_enabled")) and str(layer.get("interaction_source_path"))=="../Player"
     live.free()
     var grass = COVERAGE.instantiate()
     grass.terrain_mode = 0

@@ -6,11 +6,33 @@ uniform vec2 viewer_xz = vec2(0.0);
 uniform vec3 fade_distances = vec3(22.0,57.0,120.0);
 uniform float ground_integration : hint_range(0.0,1.0) = 0.0;
 uniform bool ground_litter = false;
+uniform float interaction_strength : hint_range(0.0,1.0) = 0.0;
+uniform vec4 active_source = vec4(0.0);
+uniform vec4 source_motion = vec4(0.0);
+uniform int trail_count = 0;
+uniform vec4 trail_start[32];
+uniform vec4 trail_end[32];
+uniform vec4 trail_weight[32];
+uniform vec4 trail_bounds = vec4(0.0);
 uniform vec3 root_shade : source_color = vec3(0.105,0.223,0.118);
 uniform vec3 root_meadow : source_color = vec3(0.186,0.322,0.169);
 varying float dry_amount;
 varying float root_patch;
 varying float woodland_amount;
+// Closest point on a horizontal trail segment, with a height gate to
+// prevent disturbances passing through raised floors or across banks.
+vec3 segment_effect(vec3 root, vec4 a, vec4 b, vec2 weights) {
+    vec2 ab = b.xz-a.xz;
+    float t = clamp(dot(root.xz-a.xz,ab)/max(dot(ab,ab),0.0001),0.0,1.0);
+    vec3 nearest = mix(a.xyz,b.xyz,t);
+    vec2 offset = root.xz-nearest.xz;
+    float d = length(offset);
+    float influence = (1.0-smoothstep(a.w*0.25,a.w,d))*(1.0-smoothstep(0.45,1.15,abs(root.y-nearest.y)));
+    vec2 along = ab/max(length(ab),0.001);
+    vec2 away = offset/max(d,0.001);
+    vec2 bend = (away*0.65+along*0.35)*weights.x*influence;
+    return vec3(bend,weights.y*influence);
+}
 void vertex() {
     dry_amount = INSTANCE_CUSTOM.x;
     woodland_amount = INSTANCE_CUSTOM.y;
@@ -38,7 +60,47 @@ void vertex() {
     float flutter = 0.009 * sin(TIME * 2.3 + dot(root.xz,crosswind) * 0.6);
     // Fine flutter gradually disappears at distance; slow gusts remain.
     flutter *= 1.0-smoothstep(fade_distances.x,fade_distances.y+0.01,distance_to_viewer);
-    VERTEX.xz += (direction * sway * gust + crosswind * flutter) * UV.y * UV.y * wind_strength * INSTANCE_CUSTOM.w * scale_factor;
+    vec2 wind = (direction*sway*gust+crosswind*flutter)*UV.y*UV.y*wind_strength*INSTANCE_CUSTOM.w*scale_factor;
+    vec2 bend = vec2(0.0);
+    float flatten = 0.0;
+    // Entirely skip history for distant roots and when disabled. Fixed
+    // 32-entry upper bound; no per-blade physics or per-chunk trail uploads.
+    if (interaction_strength>0.0 && distance_to_viewer<32.0) {
+        vec2 offset = root.xz-active_source.xz;
+        float d = length(offset);
+        float influence = (1.0-smoothstep(source_motion.z*0.3,3.0,d))*(1.0-smoothstep(0.45,1.15,abs(root.y-active_source.y)));
+        vec2 away = offset/max(d,0.001);
+        bend = (away*0.72+source_motion.xy*0.28)*active_source.w*influence;
+        flatten = active_source.w*source_motion.w*(1.0-smoothstep(0.15,max(source_motion.z,0.16),d))*(1.0-smoothstep(0.45,1.15,abs(root.y-active_source.y)));
+        if (root.x>=trail_bounds.x && root.z>=trail_bounds.y && root.x<=trail_bounds.z && root.z<=trail_bounds.w) {
+            for (int i=0; i<32; i++) {
+                if (i>=trail_count) { break; }
+                vec3 effect = segment_effect(root,trail_start[i],trail_end[i],trail_weight[i].xy);
+                // Select the strongest direction; overlapping segments
+                // cannot sum into an excessive displacement.
+                if (dot(effect.xy,effect.xy)>dot(bend,bend)) { bend=effect.xy; }
+                flatten=max(flatten,effect.z);
+            }
+        }
+        float local_fade = 1.0-smoothstep(24.0,32.0,distance_to_viewer);
+        bend *= interaction_strength*local_fade;
+        flatten *= interaction_strength*local_fade;
+    }
+    float morph = UV2.x;
+    float flexibility = morph<0.5 ? 0.85 : (morph<1.5 ? 1.0 : (morph<2.5 ? 0.72 : 0.38));
+    float resistance = morph>2.5 ? 0.52 : 1.0;
+    // Short/dormant grass is less displaced, yet flattened mats retain
+    // the longer-lived trail recovery. Keep blade bases fixed.
+    float height = max(VERTEX.y-root.y,0.0);
+    float reach = clamp(height*0.95,0.0,0.23);
+    float compression = clamp(flatten*resistance,0.0,0.78);
+    if (ground_litter) {
+        VERTEX.xz += bend*0.018*scale_factor;
+    } else {
+        VERTEX.xz += bend*reach*flexibility*UV.y;
+        VERTEX.y -= height*compression*UV.y;
+        VERTEX.xz += wind*(1.0-compression*0.80);
+    }
 }
 void fragment() {
     vec3 dry_tint = vec3(0.28,0.25,0.13) * mix(0.77,1.0,UV.y);

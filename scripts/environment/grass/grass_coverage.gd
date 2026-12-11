@@ -4,6 +4,7 @@ extends Node3D
 ## Local metres, world-aligned unit basis only; move the node to position it.
 const GEOMETRY = preload("res://scripts/environment/grass/grass_geometry.gd")
 const SAMPLER = preload("res://scripts/environment/grass/grass_surface.gd")
+const DISTURBANCE = preload("res://scripts/environment/grass/grass_disturbance.gd")
 const MAX_RESIDENT := 256
 @export_enum("Flat local","Crossroads terrain") var terrain_mode: int = 1
 @export_enum("Short","Meadow","Overgrown","Woodland") var style: int = 1
@@ -35,6 +36,10 @@ const MAX_LITTER_PER_CHUNK := 64
 @export var avoid_infrastructure: bool = true
 @export var exclusion_rects: Array[Rect2] = []
 @export var viewer_path: NodePath
+## V6 is opt-in; a CharacterBody3D source is read only.
+@export var interaction_enabled: bool = false
+@export var interaction_source_path: NodePath
+@export_range(0.0,1.0,0.05) var interaction_strength: float = 0.85
 @export var editor_preview: bool = true
 @export_range(8.0,48.0,1.0) var preview_distance: float = 20.0
 @export_range(1,4,1) var chunks_per_frame: int = 1
@@ -60,6 +65,12 @@ var _plan_peak_ms := 0.0
 var _rebuild_count := 0
 var _eviction_count := 0
 var _cap_limited := false
+var _disturbance = DISTURBANCE.new()
+var _interaction_clock := 0.0
+var _interaction_updates := 0
+var _interaction_peak_ms := 0.0
+var _interaction_live := false
+var _source_instance_id := 0
 
 func _ready() -> void:
     # Do not generate preview chunks during project import. The runtime
@@ -111,6 +122,8 @@ func _reset() -> void:
     var angle := deg_to_rad(wind_direction_degrees)
     _material.set_shader_parameter("wind_direction",Vector2(cos(angle),sin(angle)))
     _update_fade(_focus())
+    if not Engine.is_editor_hint():
+        _upload_disturbance()
     for tier in range(3):
         for morph in range(GEOMETRY.MORPH_COUNT):
             # Far tier shares a single mesh and one draw batch.
@@ -128,6 +141,62 @@ func set_woodland_mask(mask: Image, rect: Rect2) -> void:
 func set_country_woodland_mask(mask: Image) -> void:
     _surface.set_country_mask(mask)
     _signature = ""
+
+## Public reusable sample contract for future actors. External callers
+## use this only when interaction_source_path is empty (single source).
+func submit_vegetation_sample(position: Vector3, velocity: Vector3, gait: int, grounded: bool, elapsed: float) -> void:
+    if interaction_enabled and interaction_source_path.is_empty() and not Engine.is_editor_hint():
+        _disturbance.observe(position,velocity,gait,grounded,elapsed)
+
+func _upload_disturbance() -> void:
+    if _material==null or _litter_material==null:
+        return
+    var data: Dictionary = _disturbance.payload()
+    for material in [_material,_litter_material]:
+        material.set_shader_parameter("interaction_strength",interaction_strength if interaction_enabled else 0.0)
+        material.set_shader_parameter("active_source",data["active"])
+        material.set_shader_parameter("source_motion",data["motion"])
+        material.set_shader_parameter("trail_count",data["count"])
+        material.set_shader_parameter("trail_start",data["starts"])
+        material.set_shader_parameter("trail_end",data["ends"])
+        material.set_shader_parameter("trail_weight",data["weights"])
+        material.set_shader_parameter("trail_bounds",data["bounds"])
+    _interaction_live = interaction_enabled
+
+func _update_interaction(delta: float) -> void:
+    if Engine.is_editor_hint():
+        return
+    if not interaction_enabled:
+        if _interaction_live:
+            _disturbance.clear()
+            _upload_disturbance()
+        return
+    _interaction_clock += delta
+    if _interaction_clock<DISTURBANCE.UPDATE_INTERVAL:
+        return
+    var started := Time.get_ticks_usec()
+    var elapsed := _interaction_clock
+    _interaction_clock = 0.0
+    if not interaction_source_path.is_empty():
+        var actor := get_node_or_null(interaction_source_path) as CharacterBody3D
+        var actor_id := actor.get_instance_id() if actor!=null else 0
+        if actor_id!=_source_instance_id:
+            _disturbance.clear()
+            _source_instance_id = actor_id
+        if actor!=null:
+            var gait: int = DISTURBANCE.Gait.WALK
+            if actor.get("crouched")==true:
+                gait = DISTURBANCE.Gait.CROUCH
+            elif actor.get("sprinting")==true:
+                gait = DISTURBANCE.Gait.SPRINT
+            _disturbance.observe(actor.global_position,actor.get_real_velocity(),gait,actor.is_on_floor(),elapsed)
+        else:
+            _disturbance.observe(Vector3.INF,Vector3.ZERO,DISTURBANCE.Gait.WALK,false,elapsed)
+    # External source is responsible for advancing its sample clock,
+    # including idle/invalid samples. No double aging here.
+    _upload_disturbance()
+    _interaction_updates += 1
+    _interaction_peak_ms = maxf(_interaction_peak_ms,float(Time.get_ticks_usec()-started)/1000.0)
 
 func _update_fade(focus: Vector2) -> void:
     if _material==null:
@@ -164,6 +233,7 @@ func _process(delta: float) -> void:
     if not _valid or (Engine.is_editor_hint() and not editor_preview):
         return
     _update_fade(_focus())
+    _update_interaction(delta)
     var started := Time.get_ticks_usec()
     for i in range(clampi(chunks_per_frame,1,4)):
         if _pending.is_empty() or (i>0 and float(Time.get_ticks_usec()-started)>=build_budget_ms*1000.0):
@@ -492,4 +562,5 @@ func stats() -> Dictionary:
         "batches":batches+litter_batches,"triangles":triangles+litter*4,"litter":litter,
         "grass_batches":batches,"grass_triangles":triangles,"build_total":_build_total,
         "build_peak_ms":_build_peak_ms,"build_p95_ms":p95,"build_sample_count":sorted.size(),
-        "plan_peak_ms":_plan_peak_ms,"rebuild_count":_rebuild_count,"eviction_count":_eviction_count,"cap_limited":_cap_limited}
+        "plan_peak_ms":_plan_peak_ms,"rebuild_count":_rebuild_count,"eviction_count":_eviction_count,"cap_limited":_cap_limited,
+        "interaction":_disturbance.stats(),"interaction_updates":_interaction_updates,"interaction_peak_ms":_interaction_peak_ms}

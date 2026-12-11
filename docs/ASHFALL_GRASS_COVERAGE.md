@@ -1,4 +1,4 @@
-# Ashfall Grass Coverage V3 — Environmental integration
+# Ashfall Grass Coverage V4 — Botanical realism
 
 Reusable 3D grass scene, now installed in Crossroads. The asset also remains independently placeable.
 
@@ -22,6 +22,13 @@ Reusable 3D grass scene, now installed in Crossroads. The asset also remains ind
 - Directional world-space wind (default 35 degrees) bends the tips in a coherent travelling gust; woodland reduces motion. Per-instance LOD class shrinks surplus clumps before tier swaps, with an outer 12 m geometric taper. No transparency; mesh topology still changes at tier boundaries. The player/viewer rather than render camera controls fade, matching residency.
 - Tests extend the live scene configuration, habitat weights, reserved plot/road masks and synthetic canopy interpolation. Existing repeatability tests cover the custom LOD class data. Review transitions, grass height next to sidewalks, plot margins, creek edges, woodland floor and moonlight readability. Inspect the compatibility renderer and profile CPU/GPU frame time before acceptance.
 - The older village homes remain removed; this pass treats planned plots as abandoned margins, not populated houses. No changes to terrain shape, buildings, collisions, lighting or gameplay.
+
+## V4 — botanical realism (staged candidate)
+- Four shared procedural morphotypes replace, rather than add to, the existing grass roots: mixed meadow, fine arching blades, flowering bunchgrass with bent seed stems, and low broadleaf basal herbs. Regional reference inspiration: [Ohio State Little Bluestem](https://u.osu.edu/plants/schizachyrium-scoparium/), [Ohio Weedguide Nimblewill](https://weedguide.cfaes.osu.edu/singlerecord.asp?id=83) and [University of Wisconsin broadleaf lawn plants](https://hort.extension.wisc.edu/articles/managing-broadleaf-weeds-in-lawns/). Original simplified shapes, not exact species models or copied textures.
+- Botanical Strength defaults to 0 on reusable coverage and is enabled at 0.8 in live Crossroads and the independent review scene. Seasonal Dryness 0.25 is an artistic late-summer setting, not a simulation. Dryness warms the clumps, irregular patches flatten and spread, and damp habitats resist dormancy. Mown areas suppress flowering, and woodland favours basal plants and fine grass.
+- A continuous verge density taper exposes the existing dirt/gravel/terrain material more gradually without modifying those materials, the terrain geometry or the hard exclusion masks. This is a grass-distribution transition, not a new ground shader.
+- Near/middle tiers use at most four populated MultiMesh batches per resident chunk; far retains exactly one populated batch when any roots exist. Counts never exceed the original per-cell density; the flowering near mesh uses 25 triangles (same as V3 base). Middle flowering mesh uses 10 vs V3 base 8. The near/far topology change and increased near/mid draw calls remain visual/performance risks; no benchmark claim. Stats now expose batch and submitted triangle estimates (before renderer culling or shader shrink).
+- Tests aggregate root transforms and custom data across morph batches, check repeatability and lower-tier subsets, near geometry budget and one far batch. Review the seed stems at walking height, flattened patches, warm/cool season settings and distance transitions; inspect Windows rendering and frame time before merge.
 
 ## Test
 Open `scenes/nature/grass/grass_coverage_review.tscn` and press F6 for a standalone flat grass field. WASD / mouse, Shift faster, Q/E height, Escape releases mouse. Review density, colour, wind, coverage and distance transitions. The review scene remains independent of the live level.

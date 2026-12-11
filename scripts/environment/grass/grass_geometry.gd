@@ -3,13 +3,18 @@ extends RefCounted
 ## LODs keep the same seeded first blades; no alpha cards or emission.
 const SHADER = preload("res://assets/shaders/ashfall_grass_coverage.gdshader")
 
-static func build(tier: int, style: int, material: ShaderMaterial) -> ArrayMesh:
+const MORPH_COUNT := 4
+# 0 mixed meadow, 1 fine arching grass, 2 flowering bunchgrass, 3 basal herb.
+static func build(tier: int, style: int, material: ShaderMaterial, morph: int = 0) -> ArrayMesh:
     var rng := RandomNumberGenerator.new()
-    rng.seed = 78129+style*117
+    morph = clampi(morph,0,MORPH_COUNT-1)
+    rng.seed = 78129+style*117+morph*3571
     var st := SurfaceTool.new()
     st.begin(Mesh.PRIMITIVE_TRIANGLES)
     st.set_material(material)
     var count: int = [7,4,2][clampi(tier,0,2)]
+    if morph==2 or morph==3:
+        count = [5,3,2][clampi(tier,0,2)]
     for i in range(count):
         var a := rng.randf_range(0.0,TAU)
         var outward := Vector3(cos(a),0.0,sin(a))
@@ -23,6 +28,21 @@ static func build(tier: int, style: int, material: ShaderMaterial) -> ArrayMesh:
             tint = Color(0.30,0.29,0.15)
         elif style==3:
             tint = tint.darkened(0.17)
+        match morph:
+            1:
+                h *= 0.83
+                width *= 0.58
+                bend = maxf(bend,h*0.72)
+                tint = tint.lerp(Color(0.19,0.27,0.12),0.35)
+            2:
+                h *= 1.17
+                width *= 0.76
+                tint = tint.lerp(Color(0.20,0.27,0.13),0.35)
+            3:
+                h *= 0.44
+                width *= 3.2
+                bend = maxf(bend,h*1.65)
+                tint = tint.lerp(Color(0.17,0.25,0.12),0.55)
         var tip := root+Vector3.UP*h+outward*bend
         var n := (outward*0.55+Vector3.UP*0.7).normalized()
         var left := root-across*width*0.5
@@ -47,8 +67,33 @@ static func build(tier: int, style: int, material: ShaderMaterial) -> ArrayMesh:
             _tri(st,ml,tip,mr,n,tint,0.55,1.0,0.55)
         else:
             _tri(st,left,tip,right,n,tint,0.0,1.0,0.0)
+    if morph==2 and tier<2:
+        _seed_stem(st,tier,style)
     st.index()
     return st.commit()
+
+# Simplified flowering bunchgrass: a bent stalk and tapered, staggered seed
+# clusters, not a billboard or a claim of a taxonomically exact model.
+static func _seed_stem(st: SurfaceTool,tier: int,style: int) -> void:
+    var height: float = 0.36*float([0.75,1.0,1.38,0.82][style])
+    var base := Vector3(0.012,0.0,-0.018)
+    var mid := base+Vector3(0.018,height*0.57,0.008)
+    var tip := base+Vector3(0.072,height,0.028)
+    var side := Vector3(0.0025,0.0,-0.0025)
+    var normal := Vector3(0.5,0.5,0.7).normalized()
+    var stem_color := Color(0.23,0.29,0.12)
+    if tier==0:
+        _tri(st,base-side,mid-side*0.8,base+side,normal,stem_color,0.0,0.57,0.0)
+        _tri(st,base+side,mid-side*0.8,mid+side*0.8,normal,stem_color,0.0,0.57,0.57)
+        _tri(st,mid-side*0.8,tip,mid+side*0.8,normal,stem_color,0.57,1.0,0.57)
+    else:
+        _tri(st,base-side,tip,base+side,normal,stem_color,0.0,1.0,0.0)
+    var seed_color := Color(0.36,0.32,0.19)
+    var clusters := 3 if tier==0 else 2
+    for i in range(clusters):
+        var center := tip-Vector3(0.009*float(i),0.017*float(i),0.004*float(i))
+        var spread := Vector3(0.013*(-1.0 if i%2==0 else 1.0),0.0,0.006)
+        _tri(st,center,center+Vector3.UP*0.018+spread,center+spread*0.75-Vector3.UP*0.006,normal,seed_color,0.90,1.0,0.90)
 
 static func _tri(st: SurfaceTool,a: Vector3,b: Vector3,c: Vector3,n: Vector3,tint: Color,ya: float,yb: float,yc: float) -> void:
     var points := [a,b,c]

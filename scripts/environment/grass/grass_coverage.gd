@@ -23,6 +23,10 @@ const MAX_RESIDENT := 256
 ## Habitat tuning applies only in Crossroads terrain mode.
 @export_range(0.0,1.0,0.05) var habitat_strength: float = 0.0
 @export_range(-180.0,180.0,1.0) var wind_direction_degrees: float = 35.0
+## Botanical morphs replace existing roots, never add another scatter layer.
+@export_range(0.0,1.0,0.05) var botanical_strength: float = 0.0
+## 0 lush growth, 1 dormant/late-season straw. No calendar simulation.
+@export_range(0.0,1.0,0.05) var seasonal_dryness: float = 0.25
 @export var avoid_infrastructure: bool = true
 @export var exclusion_rects: Array[Rect2] = []
 @export var viewer_path: NodePath
@@ -56,7 +60,7 @@ func _get_configuration_warnings() -> PackedStringArray:
     return warnings
 
 func _config_key() -> String:
-    return str([global_transform,width,depth,density,chunk_size,near_distance,mid_distance,render_distance,blade_height,wind_strength,max_slope_degrees,placement_seed,patch_variation,habitat_strength,wind_direction_degrees,style,terrain_mode,avoid_infrastructure,exclusion_rects,viewer_path,editor_preview,preview_distance])
+    return str([global_transform,width,depth,density,chunk_size,near_distance,mid_distance,render_distance,blade_height,wind_strength,max_slope_degrees,placement_seed,patch_variation,habitat_strength,wind_direction_degrees,botanical_strength,seasonal_dryness,style,terrain_mode,avoid_infrastructure,exclusion_rects,viewer_path,editor_preview,preview_distance])
 
 func _reset() -> void:
     for key in _chunks.keys():
@@ -79,7 +83,14 @@ func _reset() -> void:
     _material.set_shader_parameter("wind_direction",Vector2(cos(angle),sin(angle)))
     _update_fade(_focus())
     for tier in range(3):
-        _meshes.append(GEOMETRY.build(tier,clampi(style,0,3),_material))
+        for morph in range(GEOMETRY.MORPH_COUNT):
+            # Far tier shares a single mesh and one draw batch.
+            if tier==2 and morph>0:
+                _meshes.append(_meshes[tier*GEOMETRY.MORPH_COUNT])
+            elif morph>0 and botanical_strength<=0.0:
+                _meshes.append(_meshes[tier*GEOMETRY.MORPH_COUNT])
+            else:
+                _meshes.append(GEOMETRY.build(tier,clampi(style,0,3),_material,morph))
 
 func set_woodland_mask(mask: Image, rect: Rect2) -> void:
     _surface.set_woodland_mask(mask,rect)
@@ -206,10 +217,30 @@ func _patch_at(world_at: Vector2) -> Vector2:
     var dry := clampf(_patch_noise.get_noise_2d(world_at.x+411.0,world_at.y-287.0)*0.5+0.5,0.0,1.0)
     return Vector2(growth,dry)
 
+# Deterministic selection using existing RNG outputs: no extra RNG draws.
+# Maintained verges strongly suppress flowering stems; woodland favours fine
+# foliage and basal herbs. The four morph weights stay below one.
+func _morph_at(choice: float, habitat: Vector4) -> int:
+    var strength := clampf(botanical_strength,0.0,1.0)
+    var flowering := strength*lerpf(0.09,0.22,maxf(habitat.y,habitat.z))*(1.0-0.95*habitat.x)*(1.0-0.65*habitat.w)
+    var herb := strength*lerpf(0.055,0.16,habitat.w)
+    var fine := strength*lerpf(0.24,0.37,maxf(habitat.x,habitat.w))
+    if choice<flowering:
+        return 2
+    if choice<flowering+herb:
+        return 3
+    if choice<flowering+herb+fine:
+        return 1
+    return 0
+
 func _build_chunk(id: Vector2i,tier: int) -> void:
     var rect := _bounds(id)
-    var points: Array[Transform3D] = []
-    var tints: Array[Color] = []
+    var buckets: Array[Dictionary] = []
+    for morph in range(GEOMETRY.MORPH_COUNT):
+        buckets.append({"points":[],"tints":[]})
+    var total := 0
+    var botanical := clampf(botanical_strength,0.0,1.0)
+    var season := clampf(seasonal_dryness,0.0,1.0)
     var rng := RandomNumberGenerator.new()
     var full := clampi(density,1,48)
     var divisor: float = [1.0,4.0,12.0][tier]
@@ -235,6 +266,10 @@ func _build_chunk(id: Vector2i,tier: int) -> void:
             height_factor = lerpf(height_factor,0.58,habitat.x)
             var density_factor := lerpf(1.0,0.62,habitat.w)
             density_factor = lerpf(density_factor,0.85,habitat.x)
+            # Patchy low-density margins ease the boundary into bare terrain.
+            # Existing hard infrastructure masks still decide where no roots grow.
+            density_factor *= lerpf(1.0,lerpf(1.0,0.67,habitat.x),botanical)
+            var mat := smoothstep(0.43,0.72,patch.y)*(1.0-smoothstep(0.28,0.65,patch.x))*botanical*(0.45+0.55*season)*(1.0-habitat.z)
             var cell_density := maxi(1,roundi(float(full)*lerpf(1.0,lerpf(0.45,1.0,patch.x),variation)*density_factor))
             var limit := maxi(1,ceili(float(cell_density)/divisor))
             var middle_limit := maxi(1,ceili(float(cell_density)/4.0))
@@ -251,6 +286,18 @@ func _build_chunk(id: Vector2i,tier: int) -> void:
                 # Derive tint without consuming RNG draws: V1 root sequence stays intact.
                 var dry := clampf((patch.y-0.35)*1.5+(sx-1.025)*0.53,0.0,1.0)*variation
                 dry = clampf(dry+0.22*habitat.y-0.30*habitat.z-0.12*habitat.x,0.0,1.0)
+                # Use the same morph, flattening and tint at every distance tier.
+                var morph := _morph_at(fposmod(yaw/TAU+float(shift)*0.61803399,1.0),habitat)
+                var seasonal := season*botanical*(1.0-0.65*habitat.z)
+                dry = clampf(dry+0.46*seasonal+0.65*mat,0.0,1.0)
+                sy *= lerpf(1.0,0.30,mat)
+                sx *= lerpf(1.0,1.30,mat)
+                if morph==1:
+                    sx *= 0.91
+                elif morph==2:
+                    sy *= 1.10
+                elif morph==3:
+                    sy *= 0.72
                 var lod_class := 0.0 if i<far_limit else (0.5 if i<middle_limit else 1.0)
                 if not rect.has_point(at) or _excluded(at):
                     continue
@@ -262,32 +309,53 @@ func _build_chunk(id: Vector2i,tier: int) -> void:
                         continue
                     origin.y = sample.x-global_position.y-0.012
                 var basis := Basis(Vector3.UP,yaw).scaled(Vector3(sx,sy,sx))
-                points.append(Transform3D(basis,origin))
-                tints.append(Color(dry,habitat.w,lod_class,1.0-0.65*habitat.w))
+
+                var bucket := 0 if tier==2 else morph
+                buckets[bucket]["points"].append(Transform3D(basis,origin))
+                buckets[bucket]["tints"].append(Color(dry,habitat.w,lod_class,(1.0-0.65*habitat.w)*(1.0-0.75*mat)))
+                total += 1
     _surface.clear()
     # Keep the old tier visible until the replacement is built.
     _drop(id)
     var node := MultiMeshInstance3D.new()
     node.name = "GrassChunk_%d_%d" % [id.x,id.y]
     node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-    if not points.is_empty():
+    var batch_count := 0
+    var triangles := 0
+    for morph in range(GEOMETRY.MORPH_COUNT):
+        var points: Array = buckets[morph]["points"]
+        var tints: Array = buckets[morph]["tints"]
+        if points.is_empty():
+            continue
+        var batch := node if morph==0 else MultiMeshInstance3D.new()
         var mm := MultiMesh.new()
         mm.transform_format = MultiMesh.TRANSFORM_3D
-        mm.mesh = _meshes[tier]
+        var mesh := _meshes[tier*GEOMETRY.MORPH_COUNT+morph] as ArrayMesh
+        mm.mesh = mesh
         mm.use_custom_data = true
         mm.instance_count = points.size()
         for i in range(points.size()):
             mm.set_instance_transform(i,points[i])
             mm.set_instance_custom_data(i,tints[i])
-        node.multimesh = mm
-        node.extra_cull_margin = 0.4
+        batch.multimesh = mm
+        batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        batch.extra_cull_margin = 0.4
+        if morph!=0:
+            batch.name = "BotanicalMorph%d" % morph
+            node.add_child(batch)
+        batch_count += 1
+        triangles += points.size()*int(mesh.surface_get_array_index_len(0)/3)
     add_child(node)
-    _chunks[id] = {"node":node,"tier":tier,"count":points.size()}
+    _chunks[id] = {"node":node,"tier":tier,"count":total,"batches":batch_count,"triangles":triangles}
 
 func stats() -> Dictionary:
     var instances := 0
     var tiers := [0,0,0]
+    var batches := 0
+    var triangles := 0
     for item in _chunks.values():
         instances += int(item["count"])
         tiers[int(item["tier"])] += 1
-    return {"resident":_chunks.size(),"pending":_pending.size(),"instances":instances,"tiers":tiers}
+        batches += int(item["batches"])
+        triangles += int(item["triangles"])
+    return {"resident":_chunks.size(),"pending":_pending.size(),"instances":instances,"tiers":tiers,"batches":batches,"triangles":triangles}

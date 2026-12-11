@@ -13,6 +13,7 @@ func _check() -> void:
         live_ok = live_ok and float(layer.get("width"))==1400.0 and float(layer.get("depth"))==1500.0
         live_ok = live_ok and float(layer.get("render_distance"))==120.0 and int(layer.get("terrain_mode"))==1
         live_ok = live_ok and is_equal_approx(float(layer.get("habitat_strength")),0.85)
+        live_ok = live_ok and is_equal_approx(float(layer.get("botanical_strength")),0.8)
     live.free()
     var grass = COVERAGE.instantiate()
     grass.terrain_mode = 0
@@ -61,6 +62,33 @@ func _check() -> void:
                 continue
             var expected: Array = roots[transform.origin]
             ok = ok and transform.is_equal_approx(expected[0]) and tint.is_equal_approx(expected[1])
+    # V4: aggregate all morph batches, preserving the root budget and LOD subsets.
+    grass.botanical_strength = 0.8
+    grass.seasonal_dryness = 0.25
+    grass._reset()
+    grass._build_chunk(id,0)
+    var botanical_roots := _snapshot(grass._chunks[id]["node"])
+    var near_count: int = grass._chunks[id]["count"]
+    ok = ok and botanical_roots.size()==near_count and near_count==roots.size()
+    ok = ok and int(grass._chunks[id]["batches"])>=2 and int(grass._chunks[id]["batches"])<=4
+    ok = ok and int(grass._chunks[id]["triangles"])<=near_count*25
+    for tier in [0,1,2]:
+        grass._build_chunk(id,tier)
+        var rebuilt_roots := _snapshot(grass._chunks[id]["node"])
+        ok = ok and rebuilt_roots.size()==int(grass._chunks[id]["count"])
+        if tier==0:
+            ok = ok and rebuilt_roots.size()==botanical_roots.size()
+        elif tier==2:
+            ok = ok and int(grass._chunks[id]["batches"])==1
+        for origin in rebuilt_roots:
+            if not botanical_roots.has(origin):
+                ok = false
+                continue
+            var original: Array = botanical_roots[origin]
+            var rebuilt_values: Array = rebuilt_roots[origin]
+            ok = ok and original[0].is_equal_approx(rebuilt_values[0]) and original[1].is_equal_approx(rebuilt_values[1])
+    grass.botanical_strength = 0.0
+    grass._reset()
     grass.patch_variation = 0.0
     grass.exclusion_rects = [Rect2(0,0,16,16)]
     grass._build_chunk(id,0)
@@ -104,3 +132,19 @@ func _check() -> void:
     grass.free()
     print("ASHFALL_GRASS_COVERAGE: ", "PASS" if ok else "FAIL")
     quit(0 if ok else 1)
+
+# Root identity is independent of the mesh bucket and child traversal order.
+func _snapshot(node: MultiMeshInstance3D) -> Dictionary:
+    var result: Dictionary = {}
+    var batches: Array[MultiMeshInstance3D] = [node]
+    for child in node.get_children():
+        if child is MultiMeshInstance3D:
+            batches.append(child)
+    for batch in batches:
+        var mm := batch.multimesh
+        if mm==null:
+            continue
+        for i in range(mm.instance_count):
+            var transform := mm.get_instance_transform(i)
+            result[transform.origin] = [transform,mm.get_instance_custom_data(i)]
+    return result

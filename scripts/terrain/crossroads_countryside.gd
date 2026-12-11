@@ -22,6 +22,14 @@ var woodland_infill_batches := 0
 var woodland_coverage_cells := 0
 var grass_woodland_mask: Image
 var _floor_anchors: Array[Vector2] = []
+var _dead_tree_anchors: Array[Vector2] = []
+var _scrub_anchors: Array[Vector3] = []
+
+func woodland_obstacles() -> Array[Vector3]:
+    var result: Array[Vector3] = _scrub_anchors.duplicate()
+    for at in _dead_tree_anchors:
+        result.append(Vector3(at.x,at.y,0.95))
+    return result
 var _pine_audio_anchors: Array[Vector3] = []
 var _broadleaf_audio_anchors: Array[Vector3] = []
 
@@ -44,6 +52,8 @@ func rebuild() -> void:
     add_child(root)
     _pine_audio_anchors.clear()
     _broadleaf_audio_anchors.clear()
+    _dead_tree_anchors.clear()
+    _scrub_anchors.clear()
     fields = 0
     terrain_vertices = 0
     terrain_triangles = 0
@@ -211,6 +221,8 @@ func _tree_belt(parent: Node3D) -> void:
                 _broadleaf_audio_anchors.append(tree.position)
             else:
                 _pine_audio_anchors.append(tree.position)
+        if dead:
+            _dead_tree_anchors.append(Vector2(at_x,at_z))
         LIVING_TREES.dress_mature_tree(tree,"dead" if dead else ("broadleaf" if deciduous else "pine"),LIVING_TREES.stand_variant(Vector2(at_x,at_z),i),true)
         VEGETATION_STYLE.apply(tree)
         forest.add_child(tree)
@@ -341,6 +353,7 @@ func _woodland_patches(parent: Node3D) -> void:
                     continue
                 scrub_positions.append(at)
                 var size := rng.randf_range(0.65,1.35)
+                _scrub_anchors.append(Vector3(at.x,at.y,0.85*size))
                 if j%3==0:
                     ferns.append(_mountain_plant_pose(at,rng,size,size))
                 else:
@@ -390,25 +403,16 @@ func _woodland_infill(parent: Node3D) -> void:
     var mask := Image.create_empty(350,375,false,Image.FORMAT_R8)
     var occupied: Dictionary = {}
     _floor_anchors.clear()
-    # Include both previously accepted layers in the ground mask and spacing.
-    for child in parent.get_node("FarTreeLine").get_children():
-        var tree := child as Node3D
-        if tree!=null:
-            var at := Vector2(tree.position.x,tree.position.z)
+    # Use original accepted CPU placement data, not renderer readback.
+    # Dead trunks reserve spacing but do not cast a living canopy mask.
+    for at in _dead_tree_anchors:
+        _forest_reserve(occupied,at,0.0)
+    for sources in [_pine_audio_anchors,_broadleaf_audio_anchors]:
+        for at3 in sources:
+            var at := Vector2(at3.x,at3.z)
             _forest_reserve(occupied,at,0.0)
             _forest_stamp(mask,at,6.0)
             _floor_anchors.append(at)
-    for group in parent.get_node("MountainWoodland").get_children():
-        for child in group.get_children():
-            var batch := child as MultiMeshInstance3D
-            if batch==null or str(batch.name) not in ["Pines","Broadleaf"]:
-                continue
-            for i in range(batch.multimesh.instance_count):
-                var at3 := batch.multimesh.get_instance_transform(i).origin
-                var at := Vector2(at3.x,at3.z)
-                _forest_reserve(occupied,at,0.0)
-                _forest_stamp(mask,at,6.0)
-                _floor_anchors.append(at)
     var rng := RandomNumberGenerator.new()
     rng.seed = 561093
     var habitat := FastNoiseLite.new()

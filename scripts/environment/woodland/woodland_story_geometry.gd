@@ -41,6 +41,7 @@ static func material(kind: String) -> StandardMaterial3D:
 static func _part(root: Node3D,label: String,mesh: Mesh,at: Vector3,kind: String,rotation: Vector3=Vector3.ZERO) -> MeshInstance3D:
     var node := MeshInstance3D.new()
     node.name = label
+    node.set_meta("story_part",label)
     node.mesh = mesh
     node.position = at
     node.rotation = rotation
@@ -172,3 +173,101 @@ static func build(kind: int) -> Node3D:
             _part(root,"YoungRegeneration",FLOOR.build(5,1),Vector3(0.15,0,1.38),"")
             _part(root,"LeafLitterMoss",FLOOR.build(3,0),Vector3(-0.66,0,-0.87),"")
     return root
+
+## Production only: original editable assemblies remain available to V6
+## and the asset review. Each site owns a single static collision body.
+static func build_production(kind: int) -> Node3D:
+    var root := build(kind)
+    root.set_meta("decorative_only",false)
+    var body := StaticBody3D.new()
+    body.name = "LandmarkCollision"
+    body.collision_layer = 1
+    body.collision_mask = 0
+    root.add_child(body)
+    var source_count := 0
+    var source_surfaces := 0
+    var source_triangles := 0
+    var groups: Dictionary = {}
+    var kept: Array[MeshInstance3D] = []
+    for child in root.get_children():
+        var visual := child as MeshInstance3D
+        if visual==null:
+            continue
+        source_count += 1
+        source_surfaces += visual.mesh.get_surface_count()
+        source_triangles += triangles(visual.mesh)
+        var label := str(visual.get_meta("story_part",""))
+        if label in ["SplitPost","WeatheredUpperRail","BrokenLowerRail","TroughBottom","BentTroughWall","TroughEnd"]:
+            _box_hit(body,visual.transform,(visual.mesh as BoxMesh).size)
+        elif label=="CrateBase":
+            _box_hit(body,Transform3D(Basis.IDENTITY,visual.position+Vector3.UP*0.13),Vector3(0.56,0.32,0.44))
+        elif label=="StormFallenTrunk":
+            # Fit the main log, not its branch tips or wide visual AABB.
+            var shape := CylinderShape3D.new()
+            shape.height = 2.62
+            shape.radius = 0.16
+            _hit(body,shape,Transform3D(visual.basis.orthonormalized()*Basis(Vector3.FORWARD,PI*0.5),visual.position+Vector3.UP*0.15))
+        elif label=="RottedRootStump":
+            var shape := CylinderShape3D.new()
+            shape.height = 0.40
+            shape.radius = 0.15
+            _hit(body,shape,Transform3D(Basis.IDENTITY,visual.position+Vector3.UP*0.20))
+        # Merge rigid primitives that share an override and vertex layout.
+        # Keep flora, cloth and non-uniform scaled rocks in their original
+        # meshes, retaining all surface materials, normals and silhouettes.
+        if (visual.mesh is BoxMesh or visual.mesh is CylinderMesh) and visual.material_override!=null:
+            var key := "%d:%d" % [visual.material_override.get_instance_id(),visual.mesh.surface_get_format(0)]
+            if not groups.has(key):
+                groups[key] = []
+            groups[key].append(visual)
+        else:
+            kept.append(visual)
+    for key in groups:
+        var parts: Array = groups[key]
+        if parts.size()<2:
+            kept.append(parts[0])
+            continue
+        var surface := SurfaceTool.new()
+        surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+        var first: MeshInstance3D = parts[0]
+        surface.set_material(first.material_override)
+        for visual in parts:
+            surface.append_from(visual.mesh,0,visual.transform)
+        # append_from retains the input attributes and indices.
+        var merged := MeshInstance3D.new()
+        merged.name = "RigidBatch"
+        merged.mesh = surface.commit()
+        merged.material_override = first.material_override
+        merged.visibility_range_end = 95.0
+        root.add_child(merged)
+        kept.append(merged)
+        for visual in parts:
+            root.remove_child(visual)
+            visual.free()
+    var final_surfaces := 0
+    var final_triangles := 0
+    for visual in kept:
+        final_surfaces += visual.mesh.get_surface_count()
+        final_triangles += triangles(visual.mesh)
+    root.set_meta("production_stats",{"source_meshes":source_count,"source_surfaces":source_surfaces,"source_triangles":source_triangles,"meshes":kept.size(),"surfaces":final_surfaces,"triangles":final_triangles,"collision_shapes":body.get_child_count()})
+    return root
+
+static func _box_hit(body: StaticBody3D,pose: Transform3D,size: Vector3) -> void:
+    var shape := BoxShape3D.new()
+    shape.size = size
+    _hit(body,shape,pose)
+
+static func _hit(body: StaticBody3D,shape: Shape3D,pose: Transform3D) -> void:
+    var hit := CollisionShape3D.new()
+    hit.shape = shape
+    hit.transform = pose
+    body.add_child(hit)
+
+static func triangles(mesh: Mesh) -> int:
+    var total := 0
+    for i in range(mesh.get_surface_count()):
+        var arrays := mesh.surface_get_arrays(i)
+        var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+        var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX]!=null else PackedInt32Array()
+        total += int(float(indices.size() if not indices.is_empty() else vertices.size())/3.0)
+    return total

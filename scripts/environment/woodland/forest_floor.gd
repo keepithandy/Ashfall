@@ -12,6 +12,8 @@ const MAX_GRADE_ERROR := 0.10
 const MAX_SLOPE := 32.0
 const SEED := 711206
 @export var ecology_enabled := false
+@export var protect_trunks := false
+var _trunk_bins: Dictionary = {}
 var _surface = SURFACE.new()
 var placements: Dictionary = {}
 var stats: Dictionary = {}
@@ -64,6 +66,7 @@ func collect(anchors: Array[Vector2],country_mask: Image=null) -> void:
     placements.clear()
     _cells.clear()
     _occupied.clear()
+    _trunk_bins.clear()
     _surface.clear()
     _surface.set_country_mask(country_mask)
     stats = {"anchors":anchors.size(),"attempts":0,"accepted":0,"clearings":0,"rejected_ground":0,"rejected_spacing":0,"rejected_budget":0,"kinds":[0,0,0,0,0]}
@@ -79,6 +82,12 @@ func collect(anchors: Array[Vector2],country_mask: Image=null) -> void:
         if anchor.is_finite() and anchor!=previous:
             unique.append(anchor)
             previous = anchor
+    if protect_trunks:
+        for at in unique:
+            var bin := Vector2i(floori(at.x/3.0),floori(at.y/3.0))
+            if not _trunk_bins.has(bin):
+                _trunk_bins[bin] = []
+            _trunk_bins[bin].append(at)
     var rng := RandomNumberGenerator.new()
     rng.seed = SEED
     for i in range(unique.size()-1,0,-1):
@@ -123,7 +132,7 @@ func collect(anchors: Array[Vector2],country_mask: Image=null) -> void:
             if candidate==null:
                 stats["rejected_ground"] += 1
                 continue
-            if not _reserve(at,footprint(kind,scale)):
+            if (protect_trunks and not trunk_clear(at,footprint(kind,scale))) or not _reserve(at,footprint(kind,scale)):
                 stats["rejected_spacing"] += 1
                 continue
             var key := "%d|%d|%d|%d" % [kind,variant,cell.x,cell.y]
@@ -135,6 +144,7 @@ func collect(anchors: Array[Vector2],country_mask: Image=null) -> void:
             stats["kinds"][kind] += 1
     _surface.clear()
     _occupied.clear()
+    _trunk_bins.clear()
 
 func rebuild(anchors: Array[Vector2],country_mask: Image=null) -> void:
     for child in get_children():
@@ -180,3 +190,12 @@ static func ecology_kind(legacy: int,at: Vector2,habitat: Vector4,exposed: float
     if roll>=29 and roll<36:
         return 8
     return legacy
+
+func trunk_clear(at: Vector2,radius: float) -> bool:
+    var bin := Vector2i(floori(at.x/3.0),floori(at.y/3.0))
+    for dz in range(-1,2):
+        for dx in range(-1,2):
+            for tree in _trunk_bins.get(bin+Vector2i(dx,dz),[]):
+                if at.distance_to(tree)<radius+0.65:
+                    return false
+    return true

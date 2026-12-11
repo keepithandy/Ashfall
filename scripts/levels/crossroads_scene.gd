@@ -92,6 +92,7 @@ func _ready() -> void:
         var floor_layer := FOREST_FLOOR.new()
         floor_layer.name = "ForestFloor"
         floor_layer.ecology_enabled = true
+        floor_layer.protect_trunks = true
         add_child(floor_layer)
         var anchors: Array[Vector2] = []
         var background := get_node_or_null("DistantLandscape")
@@ -110,8 +111,6 @@ func _ready() -> void:
                 if child is Node3D and child.has_node("LivingCrown"):
                     anchors.append(Vector2(child.position.x,child.position.z))
         floor_layer.rebuild(anchors,country_image)
-    if not has_node("WoodlandStories"):
-        _build_woodland_stories()
     if not Engine.is_editor_hint():
         _install_woodland_atmosphere()
     if not has_node("AgriculturalLandscape"):
@@ -119,6 +118,8 @@ func _ready() -> void:
         agriculture.name = "AgriculturalLandscape"
         add_child(agriculture)
     er02_ground_stamps = GROUND_DRESSING.build($LocalNature,land,_clear)
+    if not has_node("WoodlandStories"):
+        _build_woodland_stories()
     # Retain the standalone stamp library; the terrain-wide layer replaces
     # the overlapping mixed grass stamp pilot in this level.
     er01_vegetation_stamps = 0
@@ -770,6 +771,7 @@ func _install_woodland_atmosphere() -> void:
 func _build_woodland_stories() -> void:
     var layer := WOODLAND_STORY.new()
     layer.name = "WoodlandStories"
+    layer.production_enabled = true
     add_child(layer)
     var tree_anchors: Array[Vector2] = []
     for path in ["DistantLandscape","Countryside"]:
@@ -791,4 +793,31 @@ func _build_woodland_stories() -> void:
                 var pose: Transform3D = value
                 var radius := FOREST_FLOOR.footprint(kind,pose.basis.get_scale().x)
                 obstacles.append(Vector3(pose.origin.x,pose.origin.z,radius))
+    # Include previously omitted shrub/stone/fern batch roots, country
+    # understory and accepted ER02 stamps using CPU placement data.
+    for key in batches:
+        var kind := str(key).get_slice("|",0)
+        var base_radius := 1.10 if kind=="Shrub" else 0.75
+        for value in batches[key]:
+            var pose: Transform3D = value
+            obstacles.append(Vector3(pose.origin.x,pose.origin.z,base_radius*pose.basis.get_scale().x))
+    var distant := get_node_or_null("DistantLandscape")
+    if distant!=null:
+        var groups: Dictionary = distant.get("placements")
+        for key in groups:
+            var kind := str(key).get_slice("|",0)
+            if kind in ["Pine","Broadleaf","Grass"]:
+                continue
+            for value in groups[key]:
+                var pose: Transform3D = value
+                obstacles.append(Vector3(pose.origin.x,pose.origin.z,0.90*pose.basis.get_scale().x))
+    var country := get_node_or_null("Countryside")
+    if country!=null and country.has_method("woodland_obstacles"):
+        obstacles.append_array(country.call("woodland_obstacles"))
+    var stamps := get_node_or_null("LocalNature/ER02GroundDressing")
+    if stamps!=null:
+        for stamp in stamps.get_children():
+            if stamp is Node3D:
+                var footprint: Vector2 = stamp.get_meta("er02_footprint",Vector2.ZERO)
+                obstacles.append(Vector3(stamp.position.x,stamp.position.z,footprint.length()*0.5+0.65))
     layer.rebuild(tree_anchors,obstacles)

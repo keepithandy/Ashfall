@@ -13,6 +13,7 @@ var stats: Dictionary = {}
 var _surface = SURFACE.new()
 var _obstacles: Dictionary = {}
 const BIN := 8.0
+@export var production_enabled := false
 
 func _index(at: Vector2,radius: float,tree: bool) -> void:
     var key := Vector2i(floori(at.x/BIN),floori(at.y/BIN))
@@ -68,6 +69,8 @@ func _trail(at: Vector2,yaw: float) -> Array[Vector2]:
         var point := at+direction*(SITE_RADIUS+t)+across*sin(t*0.44)*0.46
         if not _open(point,0.48):
             break
+        if production_enabled and not result.is_empty() and not _open(result[-1].lerp(point,0.5),0.48):
+            break
         var frame: Vector4 = _surface.sample_frame(point)
         if not is_finite(frame.x) or frame.z<0.88:
             break
@@ -84,7 +87,7 @@ func survey(tree_anchors: Array[Vector2],floor_obstacles: Array[Vector3]) -> voi
             _index(at,0.95,true)
     for item in floor_obstacles:
         if item.is_finite() and item.z>=0.0:
-            _index(Vector2(item.x,item.y),clampf(item.z,0.0,1.5),false)
+            _index(Vector2(item.x,item.y),clampf(item.z,0.0,4.0),false)
     var rng := RandomNumberGenerator.new()
     for kind in range(SEARCH.size()):
         rng.seed = 631019+kind*537
@@ -104,6 +107,9 @@ func survey(tree_anchors: Array[Vector2],floor_obstacles: Array[Vector3]) -> voi
                 continue
             sites.append({"kind":kind,"at":at,"pose":pose,"trail":trail})
             _index(at,SITE_RADIUS,false)
+            if production_enabled:
+                for point in trail:
+                    _index(point,0.48,false)
             stats["accepted"] += 1
             stats["trail_samples"] += trail.size()
             found = true
@@ -151,10 +157,25 @@ func rebuild(tree_anchors: Array[Vector2],floor_obstacles: Array[Vector3]) -> vo
         remove_child(child)
         child.queue_free()
     survey(tree_anchors,floor_obstacles)
+    var meshes := 0
+    var surfaces := 0
+    var shapes := 0
+    var triangles := 0
     for site in sites:
-        var vignette := ART.build(int(site["kind"]))
+        var vignette := ART.build_production(int(site["kind"])) if production_enabled else ART.build(int(site["kind"]))
         vignette.transform = site["pose"]
         add_child(vignette)
         _build_trail(self,site["trail"])
+        if production_enabled:
+            var metrics: Dictionary = vignette.get_meta("production_stats")
+            meshes += int(metrics["meshes"])
+            surfaces += int(metrics["surfaces"])
+            shapes += int(metrics["collision_shapes"])
+            triangles += int(metrics["triangles"])
+    if production_enabled:
+        stats["prop_meshes"] = meshes
+        stats["prop_surfaces"] = surfaces
+        stats["prop_triangles"] = triangles
+        stats["collision_shapes"] = shapes
     _surface.clear()
     print("ASHFALL_WOODLAND_STORIES: ",JSON.stringify(stats))

@@ -129,7 +129,8 @@ func _spatial_evidence(directory: String,land,minimum: float,maximum: float) -> 
         "east_lane": PROFILE.EAST_FARM_LANE, "creek_trail": PROFILE.CREEK_TRAIL,
         "creek_overlook": PROFILE.CREEK_OVERLOOK, "hill_yard": PROFILE.HILL_YARD_WALK,
         "hill_rear": PROFILE.HILL_REAR_WALK, "farm_service": PROFILE.FARM_SERVICE_LINK,
-        "farm_turnout": PROFILE.FARM_TURNOUT, "east_bank_trail": land.creek_bank_trail()
+        "farm_turnout": PROFILE.FARM_TURNOUT, "east_bank_trail": land.creek_bank_trail(),
+        "farm_crossing": land.farm_crossing_path()
     }
     var lengths: Dictionary = {}
     for label in routes:
@@ -183,6 +184,24 @@ func _spatial_evidence(directory: String,land,minimum: float,maximum: float) -> 
             previous = at
             previous_h = h
     trail.close()
+    var crossing := FileAccess.open(directory+"/farm_crossing.csv",FileAccess.WRITE)
+    if crossing==null:
+        return false
+    crossing.store_line("x_m,z_m,terrain_y_m,proposed_surface_y_m,water_y_m,center_grade_pct,deck")
+    var farm_path: Array[Vector2] = land.farm_crossing_path()
+    var farm_deck_y: float = land.farm_crossing_deck_y()
+    var farm_length := farm_path[0].distance_to(farm_path[-1])
+    var steps := maxi(1,ceili(farm_length/0.25))
+    var last := 0.0
+    for i in range(steps+1):
+        var at := farm_path[0].lerp(farm_path[-1],float(i)/float(steps))
+        var terrain_y: float = land.surface_height_at(at.x,at.y)
+        var on_deck: bool = land.farm_crossing_deck(at)
+        var surface_y: float = land.farm_crossing_surface_y(at,farm_deck_y) if on_deck else terrain_y+0.043
+        var grade := 0.0 if i==0 else (surface_y-last)/(farm_length/float(steps))*100.0
+        crossing.store_line("%.4f,%.4f,%.4f,%.4f,%.4f,%.3f,%d" % [at.x,at.y,terrain_y,surface_y,land.creek_water_y(at.y),grade,int(on_deck)])
+        last = surface_y
+    crossing.close()
     var report := FileAccess.open(directory+"/spatial_evidence.json",FileAccess.WRITE)
     if report==null:
         return false

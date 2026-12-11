@@ -81,7 +81,7 @@ Substages: **MP-01.1 natural valley formation (in progress)**; **MP-01.2 creek b
 - [ ] Validate a monotone downstream gradient, connected channel, actual triangle-derived shoreline and visible source/outlet continuity beyond the village. Size channel and banks by terrain, not by uniform painted ribbon.
 - [ ] Add shallow riffles, quieter pools, irregular gravel bars, erosion and wet-to-dry bank material transitions; avoid ocean-like waves.
 - [ ] Define bridge approaches, abutments, rails, supports and flood clearance; test both directions with real controller.
-- [ ] Add a second practical farm crossing, preferably a masonry/culvert or short timber design chosen by surveyed grade, including bank stabilization.
+- [~] MP-02.2 second agricultural crossing candidate near the farm service reach: concrete deck, timber edge protection, shared graded approaches and existing cart-track link. Site and grade are provisional until survey and traversal; see the [review record](masterplan/MP02_WESTERN_CREEK.md).
 - [ ] Connect the creek trail along usable high bank terraces; preserve gaps in dense vegetation and clear sightlines at crossings.
 - [ ] Add spatial water sound using rights-cleared recordings or clearly documented original synthesis; attenuation and indoor suppression. Surface classification for wood, gravel, damp soil and shallow crossing conditions where supported.
 - [ ] Explicitly define accessible water: shallow traversable edges or blocked deep hazards; no invisible death zones, unimplemented swimming or accidental out-of-bounds behavior.

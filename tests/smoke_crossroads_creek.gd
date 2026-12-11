@@ -112,7 +112,29 @@ func _run() -> void:
     else:
         var point: Vector3 = hit["position"]
         ok = ok and absf(point.y-center.y)<0.05
+    var farm_center: Vector3 = creek.farm_bridge_center
+    ok = ok and creek.has_node("AgriculturalCreekCrossing/FarmCrossingDeckAndRamps")
+    ok = ok and farm_center.y>=land.creek_water_y(PROFILE.FARM_CROSSING_Z)+1.0
+    var farm_route: Array[Vector2] = land.farm_crossing_path()
+    ok = ok and land.distance_to_line(farm_route[-1],PROFILE.WEST_CART_TRACK)<0.001
+    ok = ok and land.farm_crossing_reserved(farm_route[0]) and land.farm_crossing_reserved(farm_route[-1])
+    ok = ok and not land.farm_crossing_reserved(Vector2(farm_center.x, farm_center.z+4.0))
+    for offset in [-12.5,-7.0,0.0,7.0,12.5]:
+        var at := Vector2(farm_center.x+float(offset),farm_center.z)
+        var h := land.farm_crossing_surface_y(at,farm_center.y)
+        var probe := Vector3(at.x,h,at.y)
+        var farm_hit := terrain.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(probe+Vector3.UP*3.0,probe-Vector3.UP*3.0,1))
+        if farm_hit.is_empty():
+            ok = false
+        else:
+            var point: Vector3 = farm_hit["position"]
+            ok = ok and absf(point.y-h)<0.05
+    # Report the provisional 12% agricultural grade design aim. A steeper
+    # ramp needs refinement before physical acceptance, not a hidden pass.
+    ok = ok and creek.farm_bridge_max_grade<=0.12
     var audio := AUDIO.new()
+    ok = ok and audio.outdoor_surface(Vector2(farm_center.x,farm_center.z))=="concrete"
+    ok = ok and audio.outdoor_surface(farm_route[-1])=="gravel"
     ok = ok and audio.outdoor_surface(Vector2(center.x,center.z))=="wood"
     ok = ok and audio.outdoor_surface(Vector2(-109,-24))=="gravel"
     audio.free()

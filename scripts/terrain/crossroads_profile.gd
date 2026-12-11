@@ -153,6 +153,11 @@ const CREEK_REACH_END := 350.0
 const CREEK_BANK_TRAIL_END := 300.0
 const CREEK_BRIDGE_Z := -20.0
 const CREEK_BRIDGE_HALF_SPAN := 8.0
+# MP-02.2 farm crossing near the existing depot/shed service reach.
+const FARM_CROSSING_Z := 79.0
+const FARM_CROSSING_HALF_DECK := 7.5
+const FARM_CROSSING_HALF_RAMP := 13.0
+const FARM_CROSSING_HALF_WIDTH := 1.8
 const CREEK_TRAIL = [Vector2(-94,-20),Vector2(-101,-21),Vector2(-109,-24),Vector2(-117,-23),Vector2(-127.8033,-20)]
 const CREEK_OVERLOOK = [Vector2(-143.8033,-20),Vector2(-148,-22),Vector2(-154,-28),Vector2(-157,-36)]
 const LOCAL_RIDGES = [
@@ -519,6 +524,8 @@ func creek_bank_trail_reserved(at: Vector2,margin: float=0.0) -> bool:
     return false
 
 func creek_walk(at: Vector2,margin: float=0.0) -> bool:
+    if farm_crossing_reserved(at,margin):
+        return true
     if creek_bank_trail_reserved(at,margin):
         return true
     if at.x>-90.0+margin or at.x<-160.0-margin or absf(at.y-CREEK_BRIDGE_Z)>20.0+margin:
@@ -527,6 +534,60 @@ func creek_walk(at: Vector2,margin: float=0.0) -> bool:
 
 func creek_bridge(at: Vector2,margin: float=0.0) -> bool:
     return absf(at.y-CREEK_BRIDGE_Z)<0.83+margin and absf(at.x-creek_x(CREEK_BRIDGE_Z))<CREEK_BRIDGE_HALF_SPAN+margin
+
+# The farm connection terminates on the existing west cart track, not
+# at an invented new road or a relocated farm entrance.
+func farm_crossing_path() -> Array[Vector2]:
+    var z := FARM_CROSSING_Z
+    var center := creek_x(z)
+    return [Vector2(center-20.0,z),Vector2(center-FARM_CROSSING_HALF_RAMP,z),
+        Vector2(center+FARM_CROSSING_HALF_RAMP,z),Vector2(_route_x(WEST_CART_TRACK,z,false),z)]
+
+func farm_crossing_reserved(at: Vector2,margin: float=0.0) -> bool:
+    if absf(at.y-FARM_CROSSING_Z)>FARM_CROSSING_HALF_WIDTH+margin or at.x<-164.0-margin or at.x>-86.0+margin:
+        return false
+    var path := farm_crossing_path()
+    return at.x>=path[0].x-margin and at.x<=path[-1].x+margin
+
+func farm_crossing_deck(at: Vector2,margin: float=0.0) -> bool:
+    return absf(at.y-FARM_CROSSING_Z)<=FARM_CROSSING_HALF_WIDTH+margin and absf(at.x-creek_x(FARM_CROSSING_Z))<=FARM_CROSSING_HALF_RAMP+margin
+
+# Keep the river bed, ordinary water level and existing bridge unchanged.
+# Shape only the dry approach shoulders. No extra terrain collision mesh.
+func farm_crossing_grade(x: float,z: float,ground: float) -> float:
+    var along := absf(z-FARM_CROSSING_Z)
+    if along>=4.5:
+        return ground
+    var d := absf(x-creek_x(FARM_CROSSING_Z))
+    if d<=FARM_CROSSING_HALF_DECK or d>=19.0:
+        return ground
+    var mask := _smooth(FARM_CROSSING_HALF_DECK,9.0,d)*(1.0-_smooth(13.0,19.0,d))*(1.0-_smooth(FARM_CROSSING_HALF_WIDTH,4.5,along))
+    var target := creek_water_y(FARM_CROSSING_Z)+0.80
+    return ground+clampf(target-ground,-0.45,0.45)*mask
+
+# Sample the same physical ground triangles as the renderer. The deck
+# clears ordinary water and the entire central span across the road width.
+func farm_crossing_deck_y() -> float:
+    var z := FARM_CROSSING_Z
+    var center := creek_x(z)
+    var height := creek_water_y(z)+1.00
+    for i in range(61):
+        var dx := lerpf(-FARM_CROSSING_HALF_DECK,FARM_CROSSING_HALF_DECK,float(i)/60.0)
+        for j in range(5):
+            var dz := lerpf(-FARM_CROSSING_HALF_WIDTH,FARM_CROSSING_HALF_WIDTH,float(j)/4.0)
+            height = maxf(height,surface_height_at(center+dx,z+dz)+0.12)
+    return height
+
+func farm_crossing_surface_y(at: Vector2,deck_y: float) -> float:
+    var dx := at.x-creek_x(FARM_CROSSING_Z)
+    var distance := absf(dx)
+    if distance<=FARM_CROSSING_HALF_DECK:
+        return deck_y
+    var end_x := creek_x(FARM_CROSSING_Z)+signf(dx)*FARM_CROSSING_HALF_RAMP
+    var end_y := surface_height_at(end_x,at.y)+0.04
+    var blend := clampf(inverse_lerp(FARM_CROSSING_HALF_DECK,FARM_CROSSING_HALF_RAMP,distance),0.0,1.0)
+    # Retain surface clearance on the approach without changing the bed.
+    return maxf(lerpf(deck_y,end_y,blend),surface_height_at(at.x,at.y)+0.04)
 
 # Original grade retained around bridge approaches. Outside the crossing,
 # cut asymmetric pools, shallows, banks and broad floodplain terraces into
@@ -771,6 +832,7 @@ func height_at(x: float, z: float, include_residential_terraces: bool=true,inclu
 func _height_before_agriculture(x: float, z: float, include_residential_terraces: bool) -> float:
     var base := _base(x,z)+_hillside_rise(x,z)+western_rise(x,z)+local_ridge_relief(x,z)+valley_formation(x,z)
     base = _creek_grade(x,z,base)
+    base = farm_crossing_grade(x,z,base)
     # Preserve a graded crown and shoulders on the main road. The asphalt
     # uses this same physical height profile, not a raised fake collision.
     var road_x := main_road_x(z)

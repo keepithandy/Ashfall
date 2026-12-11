@@ -6,6 +6,7 @@ const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const GEO = preload("res://scripts/architecture/production_geometry.gd")
 const GRAVEL = preload("res://scripts/terrain/crossroads_gravel.gd")
 const WOOD = preload("res://assets/materials/shared/wood.tres")
+const CONCRETE = preload("res://assets/materials/shared/concrete.tres")
 const GRASS = preload("res://scripts/environment/ashfall_grass_library.gd")
 const WATER = preload("res://assets/shaders/crossroads_creek_water.gdshader")
 const BOULDER = preload("res://scenes/nature/mossy_boulder.tscn")
@@ -20,6 +21,8 @@ var core_water_missing_rows := 0
 var extended_water_missing_rows := 0
 var bridge_center := Vector3.ZERO
 var bridge_surface_y := 0.0
+var farm_bridge_center := Vector3.ZERO
+var farm_bridge_max_grade := 0.0
 
 func _ready() -> void:
     if has_node("Water"):
@@ -29,6 +32,7 @@ func _ready() -> void:
     _trail(PROFILE.CREEK_OVERLOOK,"OverlookTrail")
     _trail(land.creek_bank_trail(),"ContinuousEastBankTrail")
     _bridge()
+    _farm_bridge()
     _banks()
     _stone_bars()
     print("CROSSROADS_CREEK: segments=",water_segments," bank_clumps=",bank_clumps," stones=",creek_stones," rejected_shore_rows=",shoreline_rejected_rows," core_missing_rows=",core_water_missing_rows," extended_missing_rows=",extended_water_missing_rows)
@@ -124,7 +128,7 @@ func _water_vertex(st: SurfaceTool,point: Vector3,info: Color) -> void:
     st.set_color(info)
     st.add_vertex(point)
 
-func _trail(path: Array,label: String) -> void:
+func _trail(path: Array,label: String,half_width: float=0.68) -> void:
     var st := SurfaceTool.new()
     st.begin(Mesh.PRIMITIVE_TRIANGLES)
     st.set_material(GRAVEL.material_for(GRAVEL.Surface.YARD_WALK))
@@ -146,8 +150,8 @@ func _trail(path: Array,label: String) -> void:
                 continue
             var t := float(j)/float(count)
             var at := a.lerp(b,t)
-            var left := at-side*0.68
-            var right := at+side*0.68
+            var left := at-side*half_width
+            var right := at+side*half_width
             var row := PackedVector3Array([Vector3(left.x,_ground(left.x,left.y)+0.043,left.y),Vector3(right.x,_ground(right.x,right.y)+0.043,right.y)])
             var along := length+a.distance_to(at)
             if prev.size()==2:
@@ -242,6 +246,80 @@ func _bridge() -> void:
         # Low continuous edge collision prevents walking through gaps below rail.
         _box(bridge,"ToeRail",Vector3(x,deck_y+0.13,edge),Vector3(11.1,0.20,0.09),WOOD,true)
     GEO.merge_direct(bridge,"BridgeTimber")
+
+# Single-lane farm crossing: concrete slab, abutments and timber rails.
+# Continuous walk collision, independent from the existing footbridge.
+func _farm_bridge() -> void:
+    var z := PROFILE.FARM_CROSSING_Z
+    var x: float = land.creek_x(z)
+    var span := PROFILE.FARM_CROSSING_HALF_RAMP
+    var half_width := PROFILE.FARM_CROSSING_HALF_WIDTH
+    var deck_y: float = land.farm_crossing_deck_y()
+    farm_bridge_center = Vector3(x,deck_y,z)
+    var root := Node3D.new()
+    root.name = "AgriculturalCreekCrossing"
+    add_child(root)
+    var finish := CONCRETE.duplicate() as StandardMaterial3D
+    finish.albedo_color = Color(0.64,0.62,0.57)
+    finish.roughness = 0.98
+    var st := SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    st.set_material(finish)
+    var previous := PackedVector3Array()
+    var last_y := 0.0
+    for i in range(105):
+        var dx := lerpf(-span,span,float(i)/104.0)
+        var row := PackedVector3Array()
+        for j in range(5):
+            var dz := lerpf(-half_width,half_width,float(j)/4.0)
+            var at := Vector2(x+dx,z+dz)
+            row.append(Vector3(at.x,land.farm_crossing_surface_y(at,deck_y),at.y))
+        if previous.size()==5:
+            farm_bridge_max_grade = maxf(farm_bridge_max_grade,absf(row[2].y-last_y)/(span*2.0/104.0))
+            for j in range(4):
+                for v in [previous[j],row[j],previous[j+1],previous[j+1],row[j],row[j+1]]:
+                    st.set_uv(Vector2(v.x,v.z)*0.5)
+                    st.add_vertex(v)
+        previous = row
+        last_y = row[2].y
+    st.generate_normals()
+    st.generate_tangents()
+    var surface := MeshInstance3D.new()
+    surface.name = "FarmCrossingDeckAndRamps"
+    surface.mesh = st.commit()
+    root.add_child(surface)
+    var body := StaticBody3D.new()
+    body.name = "FarmCrossingCollision"
+    body.collision_layer = 1
+    body.collision_mask = 0
+    root.add_child(body)
+    var hit := CollisionShape3D.new()
+    var shape := surface.mesh.create_trimesh_shape() as ConcavePolygonShape3D
+    shape.backface_collision = true
+    hit.shape = shape
+    body.add_child(hit)
+    # A continuous structural slab and end abutments, not piers in the
+    # ordinary channel. Decorative support geometry has no snag colliders.
+    var deck_half := PROFILE.FARM_CROSSING_HALF_DECK
+    _box(root,"ConcreteSlab",Vector3(x,deck_y-0.19,z),Vector3(deck_half*2.0,0.36,half_width*2.0),finish)
+    for side in [-1.0,1.0]:
+        var abut_x := x+float(side)*(deck_half-0.15)
+        var bottom := _ground(abut_x,z)-0.10
+        var top := deck_y-0.36
+        var height := maxf(0.08,top-bottom)
+        _box(root,"Abutment",Vector3(abut_x,top-height*0.5,z),Vector3(0.65,height,half_width*2.0+0.20),finish)
+        var rail_z := z+float(side)*(half_width-0.10)
+        _box(root,"FarmGuardRail",Vector3(x,deck_y+0.78,rail_z),Vector3(deck_half*2.0,0.14,0.12),WOOD,true)
+        _box(root,"FarmWheelStop",Vector3(x,deck_y+0.12,rail_z),Vector3(deck_half*2.0,0.18,0.13),WOOD,true)
+        for i in range(6):
+            var dx := lerpf(-deck_half+0.20,deck_half-0.20,float(i)/5.0)
+            _box(root,"FarmRailPost",Vector3(x+dx,deck_y+0.42,rail_z),Vector3(0.14,0.90,0.14),WOOD,true)
+    # Wider gravel access from the existing cart track; the west side
+    # terminates in a short headland until future agricultural parcels.
+    var route: Array[Vector2] = land.farm_crossing_path()
+    _trail([route[0],route[1]],"WestFarmCrossingApproach",half_width)
+    _trail([route[2],route[3]],"EastFarmCrossingApproach",half_width)
+    print("CROSSROADS_FARM_CROSSING: deck_y=",deck_y," maximum_center_grade=",farm_bridge_max_grade)
 
 func _banks() -> void:
     var random := RandomNumberGenerator.new()

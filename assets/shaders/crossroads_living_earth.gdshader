@@ -80,10 +80,21 @@ void fragment() {
     vec3 stone = texture(stone_albedo,rock_uv).rgb*vec3(0.62,0.61,0.57);
     // Mud and wet leaf litter track the authored creek center, fading at ends.
     float creek_x = -130.0+5.0*sin(ground_position.y*0.032)+3.0*sin(ground_position.y*0.061);
-    float creek_wet = (1.0-smoothstep(3.1,7.3,abs(ground_position.x-creek_x)))*(1.0-smoothstep(188.0,208.0,abs(ground_position.y)));
-    forest_mix = max(forest_mix,creek_wet*0.85);
-    rock = max(rock,smoothstep(0.05,0.19,slope)*smoothstep(0.45,0.85,slope_patch)*creek_wet*0.32);
-    ALBEDO = mix(mix(grass,forest,forest_mix),stone,rock)*mix(1.0,0.64,creek_wet);
+    // Match the shared profile's asymmetric bank/terrace dimensions.
+    float z = ground_position.y;
+    float signed_offset = ground_position.x-creek_x;
+    float side = signed_offset<0.0 ? -1.0 : 1.0;
+    float d = abs(signed_offset);
+    float natural_weight = smoothstep(8.0,28.0,abs(z+20.0));
+    float bank = mix(6.0,6.0+0.85*sin(z*0.041+0.7)+0.65*side*cos(z*0.032),natural_weight);
+    float flood = mix(9.0,max(bank+4.0,13.5+2.7*sin(z*0.021+side*1.1)+1.4*side*cos(z*0.035)),natural_weight);
+    float reach = (1.0-smoothstep(188.0,208.0,abs(z)))*(1.0-smoothstep(-114.0,-110.0,ground_position.x))*smoothstep(-164.0,-160.0,ground_position.x);
+    float creek_wet = (1.0-smoothstep(3.1,bank+1.3,d))*reach;
+    float flood_moisture = (1.0-smoothstep(bank+0.5,flood,d))*reach*natural_weight*smoothstep(0.22,0.77,large_patch);
+    float gravel_bar = smoothstep(0.0,0.65,side*sin(z*0.032))*smoothstep(1.8,3.1,d)*(1.0-smoothstep(bank-0.8,bank+0.4,d))*reach*natural_weight;
+    forest_mix = max(forest_mix,max(creek_wet*0.85,flood_moisture*0.36));
+    rock = max(rock,max(smoothstep(0.025,0.16,slope)*smoothstep(0.38,0.85,slope_patch)*creek_wet*0.56,gravel_bar*0.65));
+    ALBEDO = mix(mix(grass,forest,forest_mix),stone,rock)*mix(1.0,0.64,max(creek_wet,flood_moisture*0.35));
     vec3 grass_n = mix(texture(grass_normal,uv).rgb,texture(grass_normal,offset_uv).rgb,blend);
     NORMAL_MAP = mix(mix(grass_n,texture(forest_normal,forest_uv).rgb,forest_mix),texture(stone_normal,rock_uv).rgb,rock);
     NORMAL_MAP_DEPTH = mix(0.48,0.62,max(forest_mix,rock));

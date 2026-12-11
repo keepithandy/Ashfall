@@ -45,6 +45,18 @@ func _run() -> void:
         var x := land.main_road_x(z)
         sections.store_line("main_road,%.4f,%d,%.4f" % [x,z,land.surface_height_at(x,z)])
     sections.close()
+    var basin := FileAccess.open(directory+"/creek_basin_sections.csv",FileAccess.WRITE)
+    if basin==null:
+        quit(1)
+        return
+    basin.store_line("z_m,x_m,offset_m,physical_y_m,water_y_m,bank_width_m,flood_width_m")
+    for z in range(-180,181,20):
+        var center := land.creek_x(z)
+        for offset in range(-20,21):
+            var side := -1.0 if offset<0 else 1.0
+            var x := center+offset
+            basin.store_line("%d,%.4f,%d,%.4f,%.4f,%.4f,%.4f" % [z,x,offset,land.surface_height_at(x,z),land.creek_water_y(z),land.creek_bank_width(z,side),land.creek_flood_width(z,side)])
+    basin.close()
     print("MP00_SURVEY: min_y=",minimum," max_y=",maximum," output=",ProjectSettings.globalize_path(directory))
     quit(0)
 

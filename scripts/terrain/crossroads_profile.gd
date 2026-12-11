@@ -339,8 +339,27 @@ func creek_water_y(z: float) -> float:
 func creek_strength(z: float) -> float:
     return 1.0-_smooth(188.0,208.0,absf(z))
 
+# Keep the existing crossing and its immediate approaches at the original
+# grade. Outside this reach, the channel gains irregular natural banks.
+func creek_basin_weight(z: float) -> float:
+    return _smooth(8.0,28.0,absf(z-CREEK_BRIDGE_Z))
+
+func creek_bank_width(z: float,side: float) -> float:
+    var natural := 6.0+0.85*sin(z*0.041+0.7)+0.65*side*cos(z*0.032)
+    return lerpf(6.0,natural,creek_basin_weight(z))
+
+func creek_flood_width(z: float,side: float) -> float:
+    # Broad alluvial pockets alternate along the banks. Keep a minimum
+    # transition beyond the bank and stay short of the western cart track.
+    var natural := 13.5+2.7*sin(z*0.021+side*1.1)+1.4*side*cos(z*0.035)
+    return lerpf(9.0,maxf(creek_bank_width(z,side)+4.0,natural),creek_basin_weight(z))
+
 func creek_excludes_planting(at: Vector2,margin: float=0.0) -> bool:
-    return absf(at.y)<205.0 and absf(at.x-creek_x(at.y))<5.8+margin
+    if absf(at.y)>=205.0 or at.x>=-110.0 or at.x<=-164.0:
+        return false
+    var offset := at.x-creek_x(at.y)
+    var side := -1.0 if offset<0.0 else 1.0
+    return absf(offset)<maxf(5.8,creek_bank_width(at.y,side)+0.4)+margin
 
 func creek_walk(at: Vector2,margin: float=0.0) -> bool:
     if at.x>-90.0+margin or at.x<-160.0-margin or absf(at.y-CREEK_BRIDGE_Z)>20.0+margin:
@@ -350,16 +369,48 @@ func creek_walk(at: Vector2,margin: float=0.0) -> bool:
 func creek_bridge(at: Vector2,margin: float=0.0) -> bool:
     return absf(at.y-CREEK_BRIDGE_Z)<0.83+margin and absf(at.x-creek_x(CREEK_BRIDGE_Z))<CREEK_BRIDGE_HALF_SPAN+margin
 
+# Original grade retained around bridge approaches. Outside the crossing,
+# cut asymmetric pools, shallows, banks and broad floodplain terraces into
+# the same physical heightfield. The distant stream extension is MP-02.
 func _creek_grade(x: float,z: float,ground: float) -> float:
-    if x>-110.0 or x<-150.0 or absf(z)>=208.0:
+    if x>=-110.0 or x<=-164.0 or absf(z)>=208.0:
         return ground
-    var d := absf(x-creek_x(z))
-    if d>=9.0:
-        return ground
-    # Broad submerged bed tolerates 2 m triangle interpolation; soft banks
-    # and a gradual outer blend keep the original landform walkable.
-    var bank := lerpf(creek_water_y(z)-0.75,creek_water_y(z)+0.58,_smooth(2.8,6.0,d))
-    return lerpf(ground,bank,(1.0-_smooth(6.0,9.0,d))*creek_strength(z))
+    var offset := x-creek_x(z)
+    var d := absf(offset)
+    var side := -1.0 if offset<0.0 else 1.0
+    var water := creek_water_y(z)
+    var strength := creek_strength(z)
+    var original := ground
+    if x>-150.0 and d<9.0:
+        var bank := lerpf(water-0.75,water+0.58,_smooth(2.8,6.0,d))
+        original = lerpf(ground,bank,(1.0-_smooth(6.0,9.0,d))*strength)
+    var natural_weight := creek_basin_weight(z)
+    if natural_weight<=0.0:
+        return original
+    var bank_width := creek_bank_width(z,side)
+    var flood_width := creek_flood_width(z,side)
+    if d>=flood_width:
+        return original
+    # Slow pools occupy the bend's outside; submerged gravel shelves
+    # build on the inside. Maintain a broad bed on the 2 m triangle grid.
+    var bend := side*sin(z*0.032)
+    var bed_width := 2.85+0.15*cos(z*0.047)
+    var pool := 0.18*(0.5+0.5*sin(z*0.067-0.9))
+    var bar := 0.16*_smooth(0.0,0.75,bend)*_smooth(0.8,2.5,d)
+    var bed := water-0.76-pool+bar
+    var bank_top := water+0.64+0.16*(0.5+0.5*cos(z*0.052+side))
+    var natural := lerpf(bed,bank_top,_smooth(bed_width,bank_width,d))
+    if d>bank_width:
+        # Low, irregular flood terrace. Cut into high ground; no blanket
+        # fill outside the immediate stream bank, and preserve old grades
+        # beyond the reach. A soft inner lip holds the ordinary channel.
+        var terrace := water+0.84+0.28*sin(z*0.029+side*1.4)
+        var flood := minf(ground,terrace)
+        var lip := lerpf(bank_top,flood,_smooth(bank_width,bank_width+2.4,d))
+        natural = lerpf(lip,ground,_smooth(bank_width+2.4,flood_width,d))
+    var edge := (1.0-_smooth(-114.0,-110.0,x))*_smooth(-164.0,-160.0,x)
+    var revised := lerpf(ground,natural,strength*edge)
+    return lerpf(original,revised,natural_weight)
 
 # MP-01.1: continuous enclosing valley slopes from the approved V3 art.
 # This is a shared analytic landform across core and outer field seams,

@@ -16,6 +16,26 @@ func _run() -> void:
         ok = ok and land.surface_height_at(x,float(z))<water-0.35
         ok = ok and land.creek_excludes_planting(Vector2(x,float(z)))
         ok = ok and land.creek_water_y(float(z)+1.0)>water
+    var smallest := INF
+    var largest := 0.0
+    for z in range(-180,181,5):
+        var station := float(z)
+        var x := land.creek_x(station)
+        var water := land.creek_water_y(station)
+        for side in [-1.0,1.0]:
+            var bank := land.creek_bank_width(station,side)
+            var flood := land.creek_flood_width(station,side)
+            smallest = minf(smallest,flood)
+            largest = maxf(largest,flood)
+            ok = ok and bank>=4.49 and bank<=7.51
+            ok = ok and flood>=bank+2.99
+            ok = ok and land.creek_excludes_planting(Vector2(x+side*(bank-0.2),station))
+            # Compare actual sampled terrain, not ideal channel formula.
+            ok = ok and land.surface_height_at(x,station)<water-0.35
+            ok = ok and land.surface_height_at(x+side*bank,station)>water-0.18
+        if absf(station-PROFILE.CREEK_BRIDGE_Z)<=8.0:
+            ok = ok and is_zero_approx(land.creek_basin_weight(station))
+    ok = ok and largest-smallest>5.0
     for z in range(-200,201,10):
         ok = ok and is_zero_approx(land.local_ridge_relief(land.main_road_x(float(z)),float(z)))
         ok = ok and is_zero_approx(land.local_ridge_relief(180.0,float(z)))

@@ -29,9 +29,15 @@ func _ground(x: float,z: float) -> float:
 
 func _water_edge(x: float,z: float,direction: float,y: float) -> float:
     # Find the actual terrain/water intersection, not an idealized bank.
+    # Bracket the first dry point from the channel, rather than assume
+    # that a distant terrace is above water. This avoids spanning a dry
+    # bank or disconnected floodplain depression at irregular bends.
     var low := 0.0
-    var high := 8.0
-    for i in range(12):
+    var high := 0.5
+    while high<10.0 and _ground(x+direction*high,z)<y:
+        low = high
+        high += 0.5
+    for i in range(9):
         var mid := (low+high)*0.5
         if _ground(x+direction*mid,z)<y:
             low = mid
@@ -198,9 +204,11 @@ func _banks() -> void:
     for i in range(1500):
         var z := random.randf_range(-185.0,185.0)
         var side := -1.0 if i%2==0 else 1.0
-        var x: float = land.creek_x(z)+side*random.randf_range(4.2,8.0)
+        var bank: float = land.creek_bank_width(z,side)
+        var flood: float = land.creek_flood_width(z,side)
+        var x: float = land.creek_x(z)+side*random.randf_range(bank+0.15,maxf(bank+0.5,flood-0.8))
         var at := Vector2(x,z)
-        if land.creek_walk(at,0.55) or _ground(x,z)<land.creek_water_y(z)+0.12:
+        if x>=-111.0 or x<=-163.0 or land.creek_walk(at,0.55) or land.is_thoroughfare(x,z,0.45) or _ground(x,z)<land.creek_water_y(z)+0.12:
             continue
         var key := floori(z/24.0)
         if not cells.has(key):

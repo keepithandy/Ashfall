@@ -1,0 +1,246 @@
+extends SceneTree
+## Exercise the actual F5 entry path and reject a uniform or entirely unlit world frame.
+const BOOT = preload("res://scenes/levels/ashfall_startup.tscn")
+const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
+var terrain = PROFILE.new()
+var first_ready_frame: Image
+
+func _initialize() -> void:
+    call_deferred("_run")
+
+func _capture_first_ready_frame() -> void:
+    if first_ready_frame!=null or current_scene==null or current_scene.name!="Crossroads":
+        return
+    var field := current_scene.get_node_or_null("FieldExpedition")
+    if field==null or not bool(field.get("ready_for_play")) or root.get_camera_3d()==null:
+        return
+    first_ready_frame = root.get_texture().get_image()
+    if first_ready_frame!=null and not first_ready_frame.is_empty():
+        RenderingServer.frame_post_draw.disconnect(_capture_first_ready_frame)
+    else:
+        first_ready_frame = null
+
+func _run() -> void:
+    if DisplayServer.get_name()=="headless":
+        push_error("A04 startup requires a real renderer")
+        quit(1)
+        return
+    RenderingServer.frame_post_draw.connect(_capture_first_ready_frame)
+    OS.set_environment("ASHFALL_EPHEMERAL_PROFILE","1")
+    OS.set_environment("ASHFALL_LEGACY_RESIDENTIAL_TEST","0")
+    OS.set_environment("ASHFALL_DISABLE_THREAT","1")
+    var start_ms := Time.get_ticks_msec()
+    var boot := BOOT.instantiate()
+    root.add_child(boot)
+    current_scene = boot
+    var deadline := Time.get_ticks_msec()+180000
+    var enter_button := boot.get_node("Center/Stack/Actions/Enter") as Button
+    while enter_button.disabled:
+        if Time.get_ticks_msec()>deadline:
+            push_error("Intro did not finish loading")
+            quit(1)
+            return
+        await process_frame
+    var version := str(ProjectSettings.get_setting("application/config/version"))
+    var version_label := boot.get_node("Center/Stack/Version") as Label
+    if version.is_empty() or not version_label.text.contains(version) or current_scene!=boot or root.get_camera_3d()!=null:
+        push_error("Intro version missing or world entered before confirmation")
+        quit(1)
+        return
+    await RenderingServer.frame_post_draw
+    var intro_output := OS.get_environment("ASHFALL_SCREENSHOT_DIR")
+    if not intro_output.is_empty() and root.get_texture().get_image().save_png(intro_output.path_join("00-intro.png"))!=OK:
+        push_error("Could not save intro screenshot")
+        quit(1)
+        return
+    print("ASHFALL_INTRO: PASS version=",version," waits_for_enter=true")
+    enter_button.pressed.emit()
+    while current_scene == null or current_scene.name != "Crossroads":
+        if Time.get_ticks_msec()>deadline:
+            push_error("Startup did not reach Crossroads")
+            quit(1)
+            return
+        await process_frame
+    print("ASHFALL_STARTUP: scene entered at ",Time.get_ticks_msec()-start_ms," ms")
+    # Physics grounding is independently exercised by the headless level gate.
+    # Wait for actual deferred scene construction, then sample one real frame
+    # instead of rendering twelve redundant frames on software rasterization.
+    var field := current_scene.get_node_or_null("FieldExpedition")
+    while field==null or not bool(field.get("ready_for_play")):
+        if Time.get_ticks_msec()>deadline:
+            push_error("Startup scene construction did not finish")
+            quit(1)
+            return
+        await process_frame
+        field = current_scene.get_node_or_null("FieldExpedition")
+    if root.get_camera_3d()==null:
+        push_error("Startup has no active camera")
+        quit(1)
+        return
+    var hub := field.get_node_or_null("ExpeditionProps/SouthRoadSafehouse") as Node3D
+    var startup_player := current_scene.get_node_or_null("Player") as CharacterBody3D
+    if hub==null or startup_player==null:
+        push_error("Normal launch did not construct the live police safehouse and player")
+        quit(1)
+        return
+    var reception_arrival: Vector3 = hub.call("arrival_position")
+    var saved_arrival: Vector3 = startup_player.get("spawn_position")
+    if saved_arrival.distance_to(reception_arrival)>0.01 or startup_player.global_position.distance_to(reception_arrival)>0.75 or not is_equal_approx(float(startup_player.get("spawn_yaw")),float(hub.call("arrival_yaw"))):
+        push_error("Normal launch did not start at police reception")
+        quit(1)
+        return
+    if hub.get_node_or_null("PoliceStation/Interiors/PublicLobby/ReceptionCounter")==null or field.get_node_or_null("FieldInterface/FieldScreen/SurvivalHUD")==null or str(field.get("installation_stage"))!="complete":
+        push_error("Live police station or V7 HUD not installed on F5 launch")
+        quit(1)
+        return
+    print("ASHFALL_POLICE_ARRIVAL: PASS position=",startup_player.global_position)
+    var sky_mesh := current_scene.get_node_or_null("VisibleSky") as MeshInstance3D
+    var atmosphere := current_scene.get_node_or_null("Atmosphere") as WorldEnvironment
+    if sky_mesh==null or atmosphere==null or atmosphere.environment.sky.process_mode!=Sky.PROCESS_MODE_QUALITY:
+        push_error("Animated visual sky and static lighting sky not separated")
+        quit(1)
+        return
+    var visual_material := sky_mesh.get_active_material(0) as ShaderMaterial
+    if visual_material==null or not visual_material.shader.code.contains("TIME*cloud_speed") or not atmosphere.environment.sky.sky_material is ShaderMaterial:
+        push_error("Visible cloud animation material missing")
+        quit(1)
+        return
+    var lighting_material := atmosphere.environment.sky.sky_material as ShaderMaterial
+    if not bool(visual_material.get_shader_parameter("night_mode")) or not bool(lighting_material.get_shader_parameter("night_mode")):
+        push_error("Production nighttime sky is not enabled")
+        quit(1)
+        return
+    if float(visual_material.get_shader_parameter("night_moon_radius"))<0.119 or float(visual_material.get_shader_parameter("star_strength"))<0.99:
+        push_error("Production full moon or star map has reverted")
+        quit(1)
+        return
+    var moonlight := current_scene.get_node_or_null("OvercastDaylight") as DirectionalLight3D
+    if moonlight==null or not is_equal_approx(moonlight.light_energy,0.18) or not moonlight.shadow_enabled or not is_equal_approx(atmosphere.environment.ambient_light_energy,0.035) or atmosphere.environment.ambient_light_sky_contribution>0.001 or atmosphere.environment.reflected_light_source!=Environment.REFLECTION_SOURCE_DISABLED:
+        push_error("Production restrained moonlight settings are not active")
+        quit(1)
+        return
+    if float(lighting_material.get_shader_parameter("night_moon_radius"))<0.119 or float(lighting_material.get_shader_parameter("star_strength"))<0.99:
+        push_error("Native editor/fallback sky is missing the new preset")
+        quit(1)
+        return
+    if lighting_material.shader.code.contains("TIME*"):
+        push_error("Lighting cubemap has a time dependency")
+        quit(1)
+        return
+    print("ASHFALL_STARTUP: requesting first rendered frame")
+    # The first post-draw callback may have already sampled Crossroads while
+    # the scene-change await resumed. Do not force a second expensive render.
+    while first_ready_frame==null:
+        await RenderingServer.frame_post_draw
+        if Time.get_ticks_msec()>start_ms+360000 and first_ready_frame==null:
+            push_error("No qualifying Crossroads frame rendered")
+            quit(1)
+            return
+    var image := first_ready_frame
+    print("ASHFALL_STARTUP: sampled visible frame at ",Time.get_ticks_msec()-start_ms," ms")
+    if image==null or image.is_empty():
+        push_error("Startup produced no rendered frame")
+        quit(1)
+        return
+    var light := 0
+    var low := 1.0
+    var high := 0.0
+    # Interior screen region excludes HUD and window edges.
+    for row in range(1,9):
+        for col in range(1,13):
+            var p := image.get_pixel(int(image.get_width()*float(col)/13.0),int(image.get_height()*float(row)/9.0))
+            var value := p.r*0.2126+p.g*0.7152+p.b*0.0722
+            low=minf(low,value)
+            high=maxf(high,value)
+            if value>0.055:
+                light+=1
+    var output := OS.get_environment("ASHFALL_SCREENSHOT_DIR")
+    if not output.is_empty():
+        if image.save_png(output.path_join("00-startup.png"))!=OK:
+            push_error("Could not save startup screenshot")
+            quit(1)
+            return
+    print("ASHFALL_STARTUP_FRAME: lit_samples=",light,"/96 range=",high-low)
+    # Deep interior shadows are allowed with the flashlight off. Still
+    # require a real, nonuniform illuminated view from the active player.
+    if light<1 or high-low<0.045:
+        var flashlight := current_scene.get_node("Player/Head/Flashlight") as SpotLight3D
+        var was_visible := flashlight.visible
+        flashlight.visible = true
+        await process_frame
+        await RenderingServer.frame_post_draw
+        var lit_frame := root.get_texture().get_image()
+        flashlight.visible = was_visible
+        if lit_frame==null or lit_frame.is_empty():
+            push_error("Flashlight probe produced no frame")
+            quit(1)
+            return
+        var lit_low := 1.0
+        var lit_high := 0.0
+        var increased := 0
+        for row in range(1,9):
+            for col in range(1,13):
+                var x := int(lit_frame.get_width()*float(col)/13.0)
+                var y := int(lit_frame.get_height()*float(row)/9.0)
+                var p := lit_frame.get_pixel(x,y)
+                var value := p.get_luminance()
+                lit_low=minf(lit_low,value)
+                lit_high=maxf(lit_high,value)
+                if value-image.get_pixel(x,y).get_luminance()>0.02:
+                    increased+=1
+        if lit_high-lit_low<0.045 or increased<1:
+            push_error("Flashlight probe did not reveal visible world detail")
+            quit(1)
+            return
+        print("ASHFALL_FLASHLIGHT_PROBE: increased_samples=",increased)
+        lit_frame = null
+    # Always capture the current reception with its actual flashlight.
+    var torch := startup_player.get_node("Head/Flashlight") as SpotLight3D
+    var prior := torch.visible
+    torch.visible = true
+    await process_frame
+    await RenderingServer.frame_post_draw
+    var torch_frame := root.get_texture().get_image()
+    torch.visible = prior
+    if torch_frame==null or torch_frame.is_empty() or (not output.is_empty() and torch_frame.save_png(output.path_join("01-reception-flashlight.png"))!=OK):
+        push_error("Reception flashlight capture failed")
+        quit(1)
+        return
+    if current_scene.get_node("Houses").get_child_count()!=0 or current_scene.get_node("ResidentialPlotStakes").get_child_count()!=30:
+        push_error("Startup did not load current plot-reservation layout")
+        quit(1)
+        return
+    print("ASHFALL_STARTUP_FRAME: PASS")
+    var level := current_scene as Node3D
+    image = null
+    torch_frame = null
+    first_ready_frame = null
+    visual_material = null
+    lighting_material = null
+    await _shutdown(level)
+    call_deferred("_finish")
+
+func _shutdown(level: Node3D) -> void:
+    level.process_mode = Node.PROCESS_MODE_DISABLED
+    level.get_node("EnvironmentalAudio").call("shutdown_audio")
+    var field = level.get_node("FieldExpedition")
+    if field.cues!=null:
+        field.cues.silence()
+        for voice in field.cues.voices:
+            voice.stream = null
+        field.cues.clips.clear()
+    if is_instance_valid(field.interface_player):
+        field.interface_player.stop()
+        field.interface_player.stream = null
+    await create_timer(0.5).timeout
+    current_scene = null
+    level.queue_free()
+    await process_frame
+    await physics_frame
+    await create_timer(0.5).timeout
+
+func _finish() -> void:
+    var orphans := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
+    print("AF00_A04_STARTUP_TEARDOWN: orphan_nodes=",orphans)
+    print("AF00_A04_STARTUP: ","PASS" if orphans==0 else "FAIL")
+    quit(0 if orphans==0 else 1)

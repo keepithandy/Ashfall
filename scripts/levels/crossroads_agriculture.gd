@@ -9,6 +9,9 @@ const DESTINATIONS = preload("res://scripts/levels/crossroads_destinations.gd")
 const SERVICES = preload("res://scripts/levels/crossroads_village_services.gd")
 const EVERYDAY = preload("res://scripts/levels/crossroads_everyday_world.gd")
 const VEHICLES = preload("res://scripts/levels/crossroads_vehicles.gd")
+const GRAVEL = preload("res://scripts/terrain/crossroads_gravel.gd")
+const WOOD = preload("res://assets/materials/shared/wood.tres")
+const GEOMETRY = preload("res://scripts/architecture/production_geometry.gd")
 var land := PROFILE.new()
 
 func _ready() -> void:
@@ -46,12 +49,13 @@ func _ready() -> void:
             orchard.add_child(tree)
             TREES.ground_roots(tree,land)
             planted += 1
+    _build_field_access()
     orchard.set_meta("planted",planted)
     orchard.set_meta("skipped",skipped)
     print("MP01_4_ORCHARD: planted=",planted," skipped=",skipped)
 
 func can_plant(at: Vector2) -> bool:
-    if not PROFILE.ORCHARD.grow(-2.5).has_point(at):
+    if not PROFILE.ORCHARD.grow(-2.5).has_point(at) or land.farm_access_reserved(at,1.3):
         return false
     if land.is_thoroughfare(at.x,at.y,3.0) or land.creek_excludes_planting(at,3.0):
         return false
@@ -63,3 +67,136 @@ func can_plant(at: Vector2) -> bool:
     var dx := (land.surface_height_at(at.x+1.0,at.y)-land.surface_height_at(at.x-1.0,at.y))*0.5
     var dz := (land.surface_height_at(at.x,at.y+1.0)-land.surface_height_at(at.x,at.y-1.0))*0.5
     return Vector2(dx,dz).length()<=0.30
+
+# Shared heightfield remains the sole walk surface. No floating driveways.
+func _build_field_access() -> void:
+    var root := Node3D.new()
+    root.name = "FarmAccess"
+    add_child(root)
+    var timber := WOOD.duplicate() as StandardMaterial3D
+    timber.albedo_color = Color(0.58,0.52,0.41)
+    var box := GEOMETRY.bevelled_box(Vector3.ONE,0.045)
+    var hedge := TREES.crown("shrub")
+    for i in range(3):
+        var parcel: Rect2 = [PROFILE.CROP_FIELD,PROFILE.PASTURE,PROFILE.ORCHARD][i]
+        var field := Node3D.new()
+        field.name = ["CultivatedField","Pasture","Orchard"][i]
+        root.add_child(field)
+        _entrance_strip(field,i)
+        var gate := land.farm_gate_center(i)
+        field.set_meta("gate_center",gate)
+        field.set_meta("gate_clear_width",PROFILE.FARM_GATE_HALF_WIDTH*2.0)
+        var wood: Array[Transform3D] = []
+        var hedge_poses: Array[Transform3D] = []
+        for side in [-1.0,1.0]:
+            var at := gate+Vector2(0,float(side)*2.38)
+            var ground := _ground_at(at)
+            _timber(field,wood,Transform3D(Basis.IDENTITY,ground+Vector3.UP*0.60),Vector3(0.24,1.40,0.24))
+        if i==1:
+            # Working pasture: a weathered two-rail fence. The only planned
+            # vehicle opening is exactly between the heavy gateway posts.
+            var a := parcel.position
+            var b := Vector2(parcel.end.x,parcel.position.y)
+            var c := parcel.end
+            var d := Vector2(parcel.position.x,parcel.end.y)
+            _fence_run(field,wood,a,b)
+            _fence_run(field,wood,b,c)
+            _fence_run(field,wood,c,d)
+            _fence_run(field,wood,d,gate+Vector2(0,2.38))
+            _fence_run(field,wood,gate-Vector2(0,2.38),a)
+        else:
+            # Broken hedges on the outer edges; keep both turning headlands
+            # and the entrance clear. These soft plants add no collision.
+            var x := parcel.position.x+0.15 if i==0 else parcel.end.x-0.15
+            for j in range(1,18):
+                var at := Vector2(x,parcel.position.y+3.0+float(j)*2.0)
+                if at.y>parcel.end.y-3.0 or absf(at.y-gate.y)<4.2 or j%5==0:
+                    continue
+                var scale_factor := 0.65+0.17*absf(sin(float(j)*2.31))
+                hedge_poses.append(Transform3D(Basis(Vector3.UP,float(j)*1.73).scaled(Vector3(scale_factor,scale_factor*0.72,scale_factor)),_ground_at(at)))
+        _batch_field(field,"WeatheredTimber",box,timber,wood)
+        _batch_field(field,"BoundaryHedge",hedge,null,hedge_poses)
+
+func _ground_at(at: Vector2) -> Vector3:
+    return Vector3(at.x,land.surface_height_at(at.x,at.y),at.y)
+
+func _entrance_strip(parent: Node3D,index: int) -> void:
+    var path := land.farm_access_path(index)
+    var start: Vector2 = path[0]
+    var finish: Vector2 = path[1]
+    var length := start.distance_to(finish)
+    var direction := (finish-start).normalized()
+    var across := Vector2(-direction.y,direction.x)
+    var count := maxi(1,ceili(length/0.20))
+    var st := SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    st.set_material(GRAVEL.material_for(GRAVEL.Surface.FARM_TRACK))
+    const BANDS := 8
+    for row in range(count+1):
+        var t := float(row)/float(count)
+        var center := start.lerp(finish,t)
+        var width := lerpf(1.65,PROFILE.FARM_GATE_HALF_WIDTH,smoothstep(0.0,0.45,t))
+        for col in range(BANDS+1):
+            var cross := float(col)/float(BANDS)*2.0-1.0
+            var at := center+across*cross*width
+            st.set_uv(at/3.0)
+            st.set_uv2(Vector2(cross,minf(t*length,(1.0-t)*length)))
+            st.add_vertex(_ground_at(at)+Vector3.UP*0.032)
+    for row in range(count):
+        for col in range(BANDS):
+            var a := row*(BANDS+1)+col
+            var b := a+BANDS+1
+            for v in [a,b,a+1,a+1,b,b+1]:
+                st.add_index(v)
+    st.generate_normals()
+    st.generate_tangents()
+    var visual := MeshInstance3D.new()
+    visual.name = "PackedWheelTracks"
+    visual.mesh = st.commit()
+    visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    parent.add_child(visual)
+
+func _timber(parent: Node3D,poses: Array[Transform3D],pose: Transform3D,size: Vector3) -> void:
+    poses.append(Transform3D(pose.basis*Basis.from_scale(size),pose.origin))
+    var body := StaticBody3D.new()
+    body.collision_layer = 1
+    body.collision_mask = 0
+    body.transform = pose
+    var collision := CollisionShape3D.new()
+    var shape := BoxShape3D.new()
+    shape.size = size
+    collision.shape = shape
+    body.add_child(collision)
+    parent.add_child(body)
+
+func _fence_run(parent: Node3D,poses: Array[Transform3D],a: Vector2,b: Vector2) -> void:
+    var count := maxi(1,ceili(a.distance_to(b)/2.6))
+    for i in range(count):
+        var start := _ground_at(a.lerp(b,float(i)/float(count)))
+        var finish := _ground_at(a.lerp(b,float(i+1)/float(count)))
+        var along := (finish-start).normalized()
+        var across := Vector3.UP.cross(along).normalized()
+        var up := along.cross(across).normalized()
+        # Rails follow the grade between posts, not arbitrary level spans.
+        var basis := Basis(across,up,along)
+        _timber(parent,poses,Transform3D(Basis.IDENTITY,start+Vector3.UP*0.49),Vector3(0.14,1.18,0.14))
+        for height in [0.38,0.85]:
+            var center := (start+finish)*0.5+Vector3.UP*float(height)
+            _timber(parent,poses,Transform3D(basis,center),Vector3(0.09,0.14,start.distance_to(finish)))
+    # End post is provided by the following perimeter run or gateway pier.
+
+func _batch_field(parent: Node3D,label: String,mesh: Mesh,material: Material,poses: Array[Transform3D]) -> void:
+    if poses.is_empty():
+        return
+    var mm := MultiMesh.new()
+    mm.transform_format = MultiMesh.TRANSFORM_3D
+    mm.mesh = mesh
+    mm.instance_count = poses.size()
+    for i in range(poses.size()):
+        mm.set_instance_transform(i,poses[i])
+    var node := MultiMeshInstance3D.new()
+    node.name = label
+    node.multimesh = mm
+    node.material_override = material
+    node.visibility_range_end = 150.0
+    parent.add_child(node)

@@ -57,6 +57,36 @@ const ORCHARD := Rect2(65.0,-94.0,20.0,44.0)
 func agriculture_reserved(at: Vector2,margin: float=0.0) -> bool:
     return CROP_FIELD.grow(margin).has_point(at) or PASTURE.grow(margin).has_point(at) or ORCHARD.grow(margin).has_point(at)
 
+# Gateways are perpendicular to the existing tracks, with a 4.4 m
+# usable entrance. Keep the existing road geometry and all mission anchors.
+const FARM_GATE_HALF_WIDTH := 2.2
+
+func farm_access_path(index: int) -> Array[Vector2]:
+    match index:
+        0:
+            return [Vector2(_route_x(WEST_CART_TRACK,-142.0,false),-142.0),Vector2(-80.8,-142.0)]
+        1:
+            return [Vector2(_route_x(WEST_CART_TRACK,143.0,false),143.0),Vector2(-79.5,143.0)]
+        _:
+            return [Vector2(east_lane_x(-79.0),-79.0),Vector2(83.2,-79.0)]
+
+func farm_access_reserved(at: Vector2,margin: float=0.0) -> bool:
+    # Cheap broad phase for grass placement and frequent footstep queries.
+    if absf(at.x)<60.0-margin or absf(at.x)>103.0+margin:
+        return false
+    if minf(absf(at.y+142.0),minf(absf(at.y-143.0),absf(at.y+79.0)))>FARM_GATE_HALF_WIDTH+margin:
+        return false
+    for i in range(3):
+        if distance_to_line(at,farm_access_path(i))<FARM_GATE_HALF_WIDTH+margin:
+            return true
+    return false
+
+func farm_gate_center(index: int) -> Vector2:
+    match index:
+        0: return Vector2(CROP_FIELD.position.x,-142.0)
+        1: return Vector2(PASTURE.position.x,143.0)
+        _: return Vector2(ORCHARD.end.x,-79.0)
+
 # Match the shader's irregular edge and preserve 3 m grass headlands.
 func cultivated_soil(at: Vector2,margin: float=0.0) -> bool:
     var center := CROP_FIELD.get_center()
@@ -627,7 +657,30 @@ func residential_terrace_grade(x: float,z: float,ground: float) -> float:
         graded += delta*weight
     return graded
 
-func height_at(x: float, z: float, include_residential_terraces: bool=true) -> float:
+# Preserve broad valley grades. Smooth only local roughness inside the
+# candidate parcels, with a 4 m feather and a maximum 0.16 m cut/fill.
+# No grade alteration at gates, headlands, routes or parcel boundaries.
+func farm_grade_weight(at: Vector2) -> float:
+    for parcel in [CROP_FIELD,PASTURE,ORCHARD]:
+        if not parcel.has_point(at):
+            continue
+        var edge := minf(minf(at.x-parcel.position.x,parcel.end.x-at.x),minf(at.y-parcel.position.y,parcel.end.y-at.y))
+        if edge<=3.0 or farm_access_reserved(at,2.0):
+            return 0.0
+        return _smooth(3.0,7.0,edge)
+    return 0.0
+
+func height_at(x: float, z: float, include_residential_terraces: bool=true,include_agriculture: bool=true) -> float:
+    var base := _height_before_agriculture(x,z,include_residential_terraces)
+    if not include_agriculture:
+        return base
+    var weight := farm_grade_weight(Vector2(x,z))
+    if weight<=0.0:
+        return base
+    var average := (_height_before_agriculture(x-4.0,z,include_residential_terraces)+_height_before_agriculture(x+4.0,z,include_residential_terraces)+_height_before_agriculture(x,z-4.0,include_residential_terraces)+_height_before_agriculture(x,z+4.0,include_residential_terraces))*0.25
+    return base+clampf(average-base,-0.16,0.16)*weight
+
+func _height_before_agriculture(x: float, z: float, include_residential_terraces: bool) -> float:
     var base := _base(x,z)+_hillside_rise(x,z)+western_rise(x,z)+local_ridge_relief(x,z)+valley_formation(x,z)
     base = _creek_grade(x,z,base)
     # Preserve a graded crown and shoulders on the main road. The asphalt

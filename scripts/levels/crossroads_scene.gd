@@ -120,7 +120,9 @@ func _apply_night_sky() -> void:
     env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
     env.fog_light_color = Color.BLACK
     env.fog_sky_affect = 0.0
-    moonlight.light_energy = 0.0
+    # Faint direct moonlight only; keep unlit areas and interiors dark.
+    moonlight.light_color = Color(0.78, 0.84, 0.95)
+    moonlight.light_energy = 0.06
     moonlight.light_indirect_energy = 0.0
     moonlight.light_volumetric_fog_energy = 0.0
     var version := str(ProjectSettings.get_setting("application/config/version"))

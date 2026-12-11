@@ -101,8 +101,8 @@ environment = SubResource("Environment")
 
 [node name="OvercastDaylight" type="DirectionalLight3D" parent="." unique_id=1926716559]
 transform = Transform3D(-0.90630776, 0.21130916, -0.3659982, 0, 0.8660254, 0.5, 0.42261833, 0.45315388, -0.7848855, 0, 0, 0)
-light_color = Color(0, 0, 0, 1)
-light_energy = 0.0
+light_color = Color(0.78, 0.84, 0.95, 1)
+light_energy = 0.06
 light_indirect_energy = 0.0
 light_volumetric_fog_energy = 0.0
 shadow_enabled = true

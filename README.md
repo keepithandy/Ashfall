@@ -443,7 +443,7 @@ The documented target includes 20 entrance round trips, 12 residences, 16 origin
 
 **[Ashfall master roadmap · Crossroads to 1.0 and beyond](docs/ASHFALL_MASTER_ROADMAP.md)**
 
-Start with [ANCHOR](docs/ASHFALL_MASTER_ROADMAP.md#af00-anchor) to align validation with the post-reset map, then [EXTRACT](docs/ASHFALL_MASTER_ROADMAP.md#af01-extract) and [RETURN](docs/ASHFALL_MASTER_ROADMAP.md#af02-return) to prove the first two trips. The guide maps the original game milestones below to the new phase keywords and keeps the MP work packages separate.
+The [ANCHOR baseline](docs/production/AF00_A05_CLEAN_BUILD.md) passed on PR #72 at `ae00c50`, including two Windows debug launches. [EXTRACT E01](docs/ASHFALL_MASTER_ROADMAP.md#af01-extract) is next. Trace a continuous trip from police reception to the utility case and back before testing a second expedition in [RETURN](docs/ASHFALL_MASTER_ROADMAP.md#af02-return).
 
 **Active environmental development direction — Crossroads Village Masterplan V3 (December 10):** [MP-00–MP-09 production roadmap](docs/CROSSROADS_VILLAGE_MASTERPLAN_V3.md). Owner-approved concept; proposed scope and measured in-engine acceptance remain distinct. Begin with the existing western creek candidate and preserve the live police mission while developing the terrain, route network and districts in staged batches.
 

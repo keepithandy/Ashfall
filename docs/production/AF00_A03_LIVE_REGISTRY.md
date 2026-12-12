@@ -1,5 +1,7 @@
 # AF00 ANCHOR / A03 — Live world registry
 
+**Passed on 12 December 2026 at `ae00c50`.** See the [verified ANCHOR baseline](AF00_A05_CLEAN_BUILD.md) for current results. Earlier checkpoints below retain their original status.
+
 Staged on PR #72, independent of woodland #71. A01 passed exact revision 22b50f2 / run 48889706916. A02 passed exact revision 18d3668 / run 48896101518. The A02 inventory is retained as historical evidence; current machine-readable dispositions now include this new test and the reconciled ledger test.
 
 ## Current contract

@@ -1,5 +1,7 @@
 # AF00 ANCHOR / A04 — Current startup, rendering and route physics
 
+**Passed on 12 December 2026 at `ae00c50`.** See the [verified ANCHOR baseline](AF00_A05_CLEAN_BUILD.md) for current results. Earlier checkpoints below retain their original status.
+
 Staged on PR #72. A03 passed exact head 9d4c85d, run 48899223971: all 2,976 ledger and 872 registry assertions passed, zero orphan nodes at teardown, no reported ObjectDB leaks. No production gameplay changes in A04.
 
 ## Separation

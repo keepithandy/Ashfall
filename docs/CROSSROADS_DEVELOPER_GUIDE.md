@@ -4,6 +4,10 @@ Northline's PC-first single-player extraction survival-horror project. Crossroad
 
 ## Development candidate
 
+See the [ANCHOR baseline](production/AF00_A05_CLEAN_BUILD.md) for the tested PR #72 build and the [Windows handoff](production/AF00_WINDOWS_PLAYTEST_HANDOFF.md) for the remaining player checks. The next [roadmap ticket](ASHFALL_MASTER_ROADMAP.md#first-ten-tickets) is E01.
+
+### Historical candidate
+
 The feature branch associated with [PR #27](https://github.com/keepithandy/Ashfall/pull/27) includes a rural village, five commercial destinations, Operation 01, finite search stock, an 8 kg field pack, saved recovery stash, consumables and one hostile road patroller. The latest work adds four difficulty profiles, encumbrance, finite stone distractions, settings, operable residential drawers and a local packaging candidate. Implementation is not the same as verified release readiness. Main remains the prior playtest baseline.
 
 Read [Operation 01](docs/CROSSROADS_FIRST_EXPEDITION.md), [village destinations](docs/CROSSROADS_VILLAGE_DESTINATIONS.md) and the [production backlog and gates](docs/CROSSROADS_PRODUCTION_BACKLOG.md) for details.

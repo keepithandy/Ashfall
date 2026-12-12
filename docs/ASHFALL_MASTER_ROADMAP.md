@@ -20,19 +20,19 @@ Godot 4.7.2 · GDScript · GL Compatibility
 ## Field card
 
 > [!IMPORTANT]
-> **Recommended first ticket · `AF00 ANCHOR / A01`**<br>
-> Reproduce the package audit, classify the flagged assets and reconcile the checks with the village that actually loads. Keep **Operation 01** as the playable milestone. The first proof worth showing is a stranger leaving police reception, risking a detour, bringing the records back and knowing what they want to do tomorrow.
+> **Next ticket · `AF01 EXTRACT / E01`**<br>
+> Start at police reception. Take the briefing, recover the utility records and return to the desk in one continuous run. Record the route, prompts and settlement. Keep the field board as a separate fixture.
 
 | Pin this above the backlog | Working decision |
 | :--- | :--- |
-| **NOW** | [`AF00 ANCHOR`](#af00-anchor) · Establish trustworthy checks for the post-reset map. Owner and candidate build still to be assigned. |
-| **NEXT** | [`AF01 EXTRACT`](#af01-extract) · One uncoached run with the threat enabled on Windows. Then [`AF02 RETURN`](#af02-return) · Save, restart, choose a second expedition. |
+| **NOW** | [EXTRACT · E01](#af01-extract) · Gameplay owns the continuous route. Start from [PR #72 at `ae00c50`](https://github.com/keepithandy/Ashfall/tree/ae00c506a35393e6bea0a147ddf0e1b94bc8c50e). [ANCHOR evidence](production/AF00_A05_CLEAN_BUILD.md) covers A01–A05 and two Windows launches. |
+| **NEXT** | UX and Audio check both exits, interruptions and essential cues. Then observe an uncoached Windows run with the threat enabled. |
 | **ALONGSIDE** | Continue bounded Crossroads masterplan work where it preserves the live route. Review woodland separately. Give each change a location, a reason and a before/after test. |
 | **PARKED** | Area 02, co-op, additional threats, a renderer switch and a larger campaign need their own decisions. No release date is assumed. |
 | **Stop the line for** | An unreadable save, duplicate settlement, blocked mandatory route, startup failure or critical regression in the candidate. Fix the smallest reproducible cause first. |
-| **Review again** | After the first clean audit and live-map test run, at any scope decision, or when returning from a long break. |
+| **Review again** | At the first continuous settlement trace or if the candidate changes. QA should watch for a brief road view during the handoff to reception. |
 
-**Edition 1 · 11 December 2026** · Reviewed [`main` at `b9eef71`](https://github.com/keepithandy/Ashfall/tree/b9eef71e598edfcb52efaf1e6306e3700bff4e78) · Internal playtest `0.3.0-playtest.5-v7-masterplan`. The field card is the editable planning snapshot. The [source review](#repository-review) is dated evidence. All **AF** phases, targets, future stories and staffing examples are recommendations. They carry no merge, release or spending approval.
+**Field card updated 12 December 2026** · Original review on 11 December 2026 covered [`main` at `b9eef71`](https://github.com/keepithandy/Ashfall/tree/b9eef71e598edfcb52efaf1e6306e3700bff4e78) · Internal playtest `0.3.0-playtest.5-v7-masterplan`. The field card is the editable planning snapshot. The [source review](#repository-review) is dated evidence. All **AF** phases, targets, future stories and staffing examples are recommendations. They carry no merge, release or spending approval.
 
 ### How to use this guide
 
@@ -196,11 +196,11 @@ These are proposed issue IDs local to this guide. No GitHub issues have been ope
 
 | ID · owner role | Smallest useful change | Depends on | Evidence to attach |
 | :--- | :--- | :--- | :--- |
-| **A01 · Build** | Reproduce the 37 local diagnostics on a clean checkout. Separate tracked library content, removed legacy paths and optional audio. Add a negative fixture for a genuinely missing required asset. | Reviewed revision | Before/after log, asset disposition list, failing negative control |
-| **A02 · QA** | Inventory every test relying on houses, terraces, cabinets, former sheds, back tracks or retired grass batches. Mark each **live**, **fixture**, **replace** or **retire with reason**. | Can start independently | File, assertion, new owner, replacement test and rationale per row |
-| **A03 · World** | Promote MP-04 checks into the integration path. Assert unique reservations, real accesses, six case bindings, current civic anchors and no phantom residential loot. | A02 | Registry dump plus a deliberately broken ID caught by the test |
-| **A04 · QA** | Split intro, police spawn and rendered frame checks from historical house captures. Keep the old asset tests isolated. Restore terrain and route assertions against the new layout. | A02–A03 | Separate logs for current startup, live physics and historical assets |
-| **A05 · Build** | Repeat import in a clean project copy. Launch twice, close twice, run focused tests and make a debug export with matching templates. Classify every remaining warning. | A01, A03, A04 | Revision, logs, visible frame, shutdown results, manifest or precise export blocker |
+| ✓ **A01 · Build** | Reproduce the 37 local diagnostics on a clean checkout. Separate tracked library content, removed legacy paths and optional audio. Add a negative fixture for a genuinely missing required asset. | Reviewed revision | Before/after log, asset disposition list, failing negative control |
+| ✓ **A02 · QA** | Inventory every test relying on houses, terraces, cabinets, former sheds, back tracks or retired grass batches. Mark each **live**, **fixture**, **replace** or **retire with reason**. | Can start independently | File, assertion, new owner, replacement test and rationale per row |
+| ✓ **A03 · World** | Promote MP-04 checks into the integration path. Assert unique reservations, real accesses, six case bindings, current civic anchors and no phantom residential loot. | A02 | Registry dump plus a deliberately broken ID caught by the test |
+| ✓ **A04 · QA** | Split intro, police spawn and rendered frame checks from historical house captures. Keep the old asset tests isolated. Restore terrain and route assertions against the new layout. | A02–A03 | Separate logs for current startup, live physics and historical assets |
+| ✓ **A05 · Build** | Repeat import in a clean project copy. Launch twice, close twice, run focused tests and make a debug export with matching templates. Classify every remaining warning. | A01, A03, A04 | Revision, logs, visible frame, shutdown results, manifest or precise export blocker |
 | **E01 · Gameplay** | Add a continuous F5-equivalent path from reception to the utility case and back. Preserve the field-board path as a second fixture. | A05 live baseline | Position trace, interactions and settlement, no repositioning after start |
 | **E02 · UX** | Test focus loss just before completion at both targets. Make cancellation, missing records and a full pack understandable. | E01 | Short capture and ledger before/after a cancel and retry |
 | **E03 · Audio** | Listen to the no-pack build at the road, shop and station. If an essential cue vanishes, supply a cleared baseline cue. | A05 package | Side-by-side cue list, source record and independent listener note |
@@ -208,7 +208,7 @@ These are proposed issue IDs local to this guide. No GitHub issues have been ope
 | **E05 · Design** | Fix the most frequent or most severe misunderstanding with one change. Repeat on someone new and rerun affected checks. | E04 | Comparable outcomes and the next unresolved question |
 
 > [!TIP]
-> **If you have one evening** · Finish A01’s reproduction and classification before editing a single exclusion. Confirm one legitimate resource still fails when missing in an isolated fixture. That gives the next developer a safe test boundary.
+> **If you have one evening** · Record the first point where a player loses the trail from reception to the utility case. Save the position and prompt before changing route guidance.
 
 ---
 
@@ -227,11 +227,13 @@ Each phase has a **start condition**, ordered work, an **exit** and a boundary. 
 3. **World** · Diff the scene tree at normal startup against the terrain, case and interaction registries. Count actual nodes separately from definitions and placement attempts. Check no inactive ID appears on a board or prompt.
 4. **Release engineering** · Complete A05. Keep cold import, warm load, first interactive frame and exit diagnostics separate. Archive an early debug build to expose missing export assets while changes are cheap.
 
-**Exit**
+**Exit · verified 12 December 2026 on PR #72 at `ae00c50`**
 
-- [ ] A clean checkout can import, show the title, enter the live police station, hand over control and shut down twice without unexplained errors.
-- [ ] Static audit and current-layout checks pass. Historical assets have explicit fixtures or documented retirement. The broken-ID and missing-resource controls fail as expected.
-- [ ] A baseline log identifies any remaining external packaging dependency and its owner. A working debug export is needed before the packaged player test in `EXTRACT`.
+[Run 49032080939](https://github.com/keepithandy/Ashfall/actions/runs/49032080939) passed all four jobs. [Build and Windows evidence](production/AF00_A05_CLEAN_BUILD.md) records the package hashes, two launches, controls, shutdown and remaining observations. The uncoached mission belongs to EXTRACT.
+
+- [x] A clean checkout can import, show the title, enter the live police station, hand over control and shut down twice without unexplained errors.
+- [x] Static audit and current-layout checks pass. Historical assets have explicit fixtures or documented retirement. The broken-ID and missing-resource controls fail as expected.
+- [x] A baseline log identifies any remaining external packaging dependency and its owner. A working debug export is needed before the packaged player test in `EXTRACT`.
 
 **Hold** · No wholesale refactor, mass asset deletion or turning off checks to get a green result. If import breaks, isolate the first failing resource before profiling the world.
 

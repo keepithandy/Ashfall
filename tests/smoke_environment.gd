@@ -2,6 +2,8 @@ extends SceneTree
 ## Load and instantiate every reusable scene, including environment generators.
 var failures: Array[String] = []
 var checked := 0
+var seen: Array[String] = []
+const INVENTORY := "res://tests/reusable_scene_inventory.json"
 
 func _initialize() -> void:
     call_deferred("_run")
@@ -10,12 +12,32 @@ func _run() -> void:
     await _scan("res://scenes")
     _scan_resources("res://assets")
     _check_ground_dressing()
-    if checked != 45:
-        failures.append("Expected 45 reusable scenes, got " + str(checked))
+    var inventory = JSON.parse_string(FileAccess.get_file_as_string(INVENTORY))
+    if not inventory is Array:
+        failures.append("Missing reviewed reusable scene inventory")
+    else:
+        seen.sort()
+        var expected: Array[String] = []
+        for path in inventory:
+            expected.append(str(path))
+        expected.sort()
+        if seen!=expected or checked!=expected.size():
+            failures.append("Reusable scene inventory differs: expected "+str(expected.size())+" got "+str(checked))
+            for path in expected:
+                if not path in seen:
+                    failures.append("Missing checked scene: "+path)
+            for path in seen:
+                if not path in expected:
+                    failures.append("Unreviewed scene: "+path)
+    await process_frame
+    await RenderingServer.frame_post_draw
+    await create_timer(0.5).timeout
     print("Environment assets checked: ", checked)
     for failure in failures:
         push_error(failure)
-    quit(0 if failures.is_empty() and checked > 0 else 1)
+    if failures.is_empty() and checked>0:
+        print("ASHFALL_REUSABLE_LIBRARY: PASS scenes=",checked)
+    call_deferred("quit",0 if failures.is_empty() and checked>0 else 1)
 
 func _scan(folder: String) -> void:
     var dir := DirAccess.open(folder)
@@ -40,8 +62,35 @@ func _scan(folder: String) -> void:
             failures.append("Unable to instantiate: " + path)
             continue
         root.add_child(instance)
-        if not (instance is MeshInstance3D or instance is MultiMeshInstance3D) and instance.find_children("*", "MeshInstance3D", true, false).is_empty() and instance.find_children("*", "MultiMeshInstance3D", true, false).is_empty():
+        # Streamed coverage is not a static prop. Exercise an actual bounded
+        # chunk on flat ground; the separate grass suite owns full coverage.
+        if path=="res://scenes/nature/grass/ashfall_grass_coverage.tscn":
+            instance.set_process(false)
+            instance.set("terrain_mode",0)
+            instance.set("width",64.0)
+            instance.set("depth",64.0)
+            instance.set("density",1)
+            instance.set("patch_variation",0.0)
+            instance.call("_reset")
+            instance.call("_build_chunk",Vector2i.ZERO,0)
+            var stats: Dictionary = instance.call("stats")
+            if int(stats["resident"])!=1 or int(stats["instances"])<=0:
+                failures.append("Standalone streamed grass did not build a chunk")
+        elif path=="res://scenes/ui/field_showcase.tscn":
+            # A UI scene is not expected to contain a 3D mesh.
+            for index in range(5):
+                instance.call("_show_state",index)
+                var alert := instance.get("alert") as Label
+                if alert==null or alert.text!=str(instance.HEADLINES[index]):
+                    failures.append("Field showcase state missing: "+str(index))
+        elif not (instance is MeshInstance3D or instance is MultiMeshInstance3D) and instance.find_children("*", "MeshInstance3D", true, false).is_empty() and instance.find_children("*", "MultiMeshInstance3D", true, false).is_empty():
             failures.append("No generated or authored meshes: " + path)
+        if path=="res://scenes/nature/grass/grass_coverage_review.tscn":
+            var coverage := instance.get_node_or_null("AshfallGrassCoverage")
+            if coverage==null or not instance.get_node_or_null("Camera3D") is Camera3D:
+                failures.append("Grass review dependencies missing")
+            else:
+                coverage.set_process(false)
         await process_frame
         if path=="res://scenes/nature/ashfall_grass_clump.tscn":
             var grass := instance as MeshInstance3D
@@ -53,11 +102,21 @@ func _scan(folder: String) -> void:
             _check_patch(instance, path)
         if path.get_file() == "ashfall_ground_detail.tscn":
             _check_ground_detail(instance as Node3D)
-        root.remove_child(instance)
-        await process_frame
+        instance.process_mode = Node.PROCESS_MODE_DISABLED
+        var audio := false
+        for kind in ["AudioStreamPlayer3D","AudioStreamPlayer2D","AudioStreamPlayer"]:
+            for voice in instance.find_children("*",kind,true,false):
+                audio = audio or voice.playing
+                voice.stop()
+                voice.stream = null
+        if audio:
+            await create_timer(0.5).timeout
         instance.queue_free()
         await process_frame
+        if audio:
+            await create_timer(0.5).timeout
         checked += 1
+        seen.append(path.trim_prefix("res://"))
 
 func _scan_resources(folder: String) -> void:
     var dir := DirAccess.open(folder)

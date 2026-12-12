@@ -152,8 +152,8 @@
       "status": "live",
       "owner": "QA/World",
       "scope": "Current F5-equivalent intro confirmation, police spawn, actual rendered frame and flashlight capture.",
-      "followup": "A04 focused exact-head gate; Windows and continuous mission acceptance remain separate.",
-      "reviewed_blob": "4d6e38932bb59d131dce72d3902ded5b55b1fe29",
+      "followup": "A04 exact-head graphical teardown; A05 repeats clean/warm runs; human Windows and continuous mission acceptance remain separate.",
+      "reviewed_blob": "bc21342e450d1cc65b76bfcfb58ea6f488223ea3",
       "findings": []
     },
     "tests/smoke_anchor_surface_routing.gd": {

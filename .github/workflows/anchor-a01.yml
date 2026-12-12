@@ -1,4 +1,4 @@
-name: AF00 ANCHOR A01–A04 baseline acceptance
+name: AF00 ANCHOR A01–A05 baseline acceptance
 on:
   pull_request:
     paths:
@@ -12,6 +12,9 @@ on:
       - 'tests/**/*.py'
       - 'scripts/levels/**'
       - 'scripts/terrain/**'
+      - 'export_presets.cfg'
+      - 'project.godot'
+      - 'tools/Build-Ashfall.ps1'
       - 'scenes/levels/crossroads.tscn'
       - 'scenes/buildings/crossroads_police_station.tscn'
       - '.github/workflows/anchor-a01.yml'
@@ -141,6 +144,7 @@ jobs:
           grep -F 'ASHFALL_POLICE_ARRIVAL: PASS' receipts/a04/startup.log
           grep -Fx 'ASHFALL_STARTUP_FRAME: PASS' receipts/a04/startup.log
           grep -Fx 'AF00_A04_STARTUP: PASS' receipts/a04/startup.log
+          grep -Fx 'AF00_A04_RENDER_DRAIN: PASS' receipts/a04/startup.log
           test -s receipts/a04/screenshots/00-intro.png
           test -s receipts/a04/screenshots/00-startup.png
           test -s receipts/a04/screenshots/01-reception-flashlight.png
@@ -161,3 +165,114 @@ jobs:
         with:
           name: af00-a04-startup-physics-fixtures
           path: receipts/a04/
+
+  a05:
+    needs: a04
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      GODOT_SILENCE_ROOT_WARNING: "1"
+      LIBGL_ALWAYS_SOFTWARE: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Identify clean candidate and install matching engine and templates
+        run: |
+          set -euo pipefail
+          test -z "$(git status --porcelain --untracked-files=all)"
+          test ! -e .godot
+          mkdir -p receipts/a05
+          git rev-parse HEAD | tee receipts/a05/revision.txt
+          uname -a | tee receipts/a05/host.txt
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb libgl1-mesa-dri
+          curl -fL --retry 3 https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip -o /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp
+          chmod +x /tmp/Godot_v4.7.2-stable_linux.x86_64
+          /tmp/Godot_v4.7.2-stable_linux.x86_64 --version | tee receipts/a05/engine.txt
+          grep -E '^4\.7\.2\.stable' receipts/a05/engine.txt
+          curl -fL --retry 3 https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz -o /tmp/templates.tpz
+          unzip -q /tmp/templates.tpz -d /tmp/ashfall-templates
+          test -s /tmp/ashfall-templates/templates/windows_debug_x86_64.exe
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.7.2.stable"
+          cp /tmp/ashfall-templates/templates/windows_debug_x86_64.exe "$HOME/.local/share/godot/export_templates/4.7.2.stable/"
+          sha256sum /tmp/godot.zip /tmp/templates.tpz | tee receipts/a05/download-hashes.txt
+      - name: Cold import
+        run: |
+          set -euo pipefail
+          GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
+          timeout 420s "$GODOT" --headless --rendering-method gl_compatibility --path . --editor --import 2>&1 | tee receipts/a05/import.log
+          if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' receipts/a05/import.log; then exit 1; fi
+          echo 'AF00_A05_COLD_IMPORT: PASS'
+      - name: First launch and warm relaunch with real frames and clean shutdown
+        run: |
+          set -euo pipefail
+          GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
+          for run in first warm; do
+            mkdir -p "receipts/a05/$run"
+            ASHFALL_SCREENSHOT_DIR="$PWD/receipts/a05/$run" timeout 420s xvfb-run -a "$GODOT" --verbose --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --resolution 480x270 --path . --script res://tests/smoke_anchor_startup.gd 2>&1 | tee "receipts/a05/$run/startup.log"
+            grep -F 'ASHFALL_INTRO: PASS' "receipts/a05/$run/startup.log"
+            grep -F 'ASHFALL_POLICE_ARRIVAL: PASS' "receipts/a05/$run/startup.log"
+            grep -Fx 'ASHFALL_STARTUP_FRAME: PASS' "receipts/a05/$run/startup.log"
+            grep -Fx 'AF00_A04_RENDER_DRAIN: PASS' "receipts/a05/$run/startup.log"
+            grep -Fx 'AF00_A04_STARTUP: PASS' "receipts/a05/$run/startup.log"
+            for screenshot in 00-intro.png 00-startup.png 01-reception-flashlight.png; do test -s "receipts/a05/$run/$screenshot"; done
+            if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' "receipts/a05/$run/startup.log"; then exit 1; fi
+          done
+          echo 'AF00_A05_TWO_LAUNCHES: PASS'
+      - name: Export Windows debug candidate without optional audio
+        run: |
+          set -euo pipefail
+          GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
+          mkdir -p "$RUNNER_TEMP/ashfall-debug"
+          timeout 420s "$GODOT" --headless --rendering-method gl_compatibility --path . --export-debug "Windows Development" "$RUNNER_TEMP/ashfall-debug/Ashfall.exe" 2>&1 | tee receipts/a05/export.log
+          if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' receipts/a05/export.log; then exit 1; fi
+          test -s "$RUNNER_TEMP/ashfall-debug/Ashfall.exe"
+          test -s "$RUNNER_TEMP/ashfall-debug/Ashfall.pck"
+          python3 - "$RUNNER_TEMP/ashfall-debug" <<'PY'
+          import hashlib, json, pathlib, subprocess, sys
+          package = pathlib.Path(sys.argv[1])
+          files = []
+          for path in sorted(package.iterdir()):
+              if path.is_file():
+                  digest = hashlib.file_digest(path.open("rb"), "sha256").hexdigest()
+                  files.append({"name": path.name, "bytes": path.stat().st_size, "sha256": digest})
+          manifest = {"project": "Ashfall", "revision": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(), "engine": pathlib.Path("receipts/a05/engine.txt").read_text().strip(), "mode": "debug", "platform": "Windows x86_64", "buildHost": "Linux", "releaseApproved": False, "windowsLaunchVerified": False, "audioPackIncluded": False, "files": files}
+          data = json.dumps(manifest, indent=2) + "\n"
+          (package / "build-manifest.json").write_text(data)
+          pathlib.Path("receipts/a05/build-manifest.json").write_text(data)
+          PY
+          echo 'AF00_A05_DEBUG_EXPORT: PASS'
+      - name: Record warnings for disposition
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import pathlib, json
+          root = pathlib.Path("receipts/a05")
+          root.mkdir(parents=True, exist_ok=True)
+          results = []
+          for path in sorted(root.rglob("*.log")):
+              for line in path.read_text(errors="replace").splitlines():
+                  if "WARNING:" not in line and "Failed loading custom cursor:" not in line:
+                      continue
+                  if "Could not set V-Sync mode" in line:
+                      disposition = "software renderer capability; check Windows separately"
+                  elif "Failed loading custom cursor:" in line:
+                      disposition = "display backend cursor diagnostic; check Windows separately"
+                  else:
+                      disposition = "unresolved; review before phase acceptance"
+                  results.append({"log": str(path.relative_to(root)), "warning": line, "disposition": disposition})
+          (root / "warnings.json").write_text(json.dumps(results, indent=2) + "\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: af00-a05-clean-build-receipts
+          path: receipts/a05/
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: af00-a05-windows-debug-candidate
+          path: ${{ runner.temp }}/ashfall-debug/
+          if-no-files-found: error

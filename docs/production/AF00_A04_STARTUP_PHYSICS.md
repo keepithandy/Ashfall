@@ -12,3 +12,7 @@ Staged on PR #72. A03 passed exact head 9d4c85d, run 48899223971: all 2,976 ledg
 The focused A04 job runs after A01–A03 and archives separate logs and real renderer images. The manual environment workflow uses the new current startup/physics scripts while preserving existing separate fixture, threat, recovery, movement, geometry and audio gates. This intentionally narrows the old mixed level gate to current road physics, not a declaration that its other old gameplay assertions have been replaced. Existing broader manual workflow requires independent execution; A04 does not pass that workflow merely by passing the focused job.
 
 Exact head CI and visual review pending. No Windows launch, complete mission, full export or actual FPS acceptance. A05 requires clean import, two launches and shutdowns, warning classification and debug export.
+
+## Exact-head failure and candidate follow-up
+
+Run [48900282979](https://github.com/keepithandy/Ashfall/actions/runs/48900282979) at b81fe83 passed A01–A03, surface routing, 687 physics checks, intro, police arrival and rendered-frame checks. Startup reported zero orphan nodes but 83 RefCounted ObjectDB instances at shutdown; independent fixtures were skipped. A04 remains failed. Candidate drains real rendered frames after scene teardown and after local references leave scope, disconnects the capture callback if necessary, and asserts scene release. This is a lifecycle hypothesis, not an identified root cause. Strict log checks remain; no acceptance until exact-head evidence.

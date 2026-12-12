@@ -238,8 +238,23 @@ func _shutdown(level: Node3D) -> void:
     await process_frame
     await physics_frame
     await create_timer(0.5).timeout
+    if is_instance_valid(level):
+        push_error("Startup scene still alive after teardown")
+        quit(1)
+        return
 
 func _finish() -> void:
+    # The caller has returned; flush real renderer work after scene removal,
+    # not just headless-style process/physics ticks. Retain strict leak checks.
+    if RenderingServer.frame_post_draw.is_connected(_capture_first_ready_frame):
+        RenderingServer.frame_post_draw.disconnect(_capture_first_ready_frame)
+    terrain = null
+    for i in range(3):
+        await process_frame
+        await RenderingServer.frame_post_draw
+    await create_timer(0.5).timeout
+    await RenderingServer.frame_post_draw
+    print("AF00_A04_RENDER_DRAIN: PASS")
     var orphans := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
     print("AF00_A04_STARTUP_TEARDOWN: orphan_nodes=",orphans)
     print("AF00_A04_STARTUP: ","PASS" if orphans==0 else "FAIL")

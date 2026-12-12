@@ -370,8 +370,8 @@
       "status": "fixture",
       "owner": "Art/QA",
       "scope": "Reusable asset and authoring library; old grass patch terrain sampling remains asset-only.",
-      "followup": "Keep isolated with graphical readback; current streamed grass uses dedicated coverage tests.",
-      "reviewed_blob": "39ca250774ac81cfe4fa4cb0b500180d5cd73f1f",
+      "followup": "Keep isolated with graphical readback; current streamed grass uses dedicated coverage tests. A04 teardown correction and current library inventory verified by the focused fixture gate (candidate; pending execution).",
+      "reviewed_blob": "34a3ef3ca6ce3c165bfea46f6599f95793029320",
       "findings": []
     },
     "tests/smoke_exchange_ui.gd": {
@@ -489,8 +489,8 @@
       "status": "fixture",
       "owner": "Architecture/Gameplay",
       "scope": "Police building and independent preview, cabinets and overgrowth are station-specific.",
-      "followup": "Keep as isolated evidence only; do not infer live placement.",
-      "reviewed_blob": "0d67d520874c5eba008acb8ca79baac12d857366",
+      "followup": "Keep as isolated evidence only; do not infer live placement. A04 teardown correction and current library inventory verified by the focused fixture gate (candidate; pending execution).",
+      "reviewed_blob": "bada2c0b5668b649d54382a97dfaab165dc3543b",
       "findings": []
     },
     "tests/smoke_production_geometry.gd": {
@@ -649,5 +649,5 @@
     "registry_checks": 872,
     "orphan_nodes": 0
   },
-  "a04_candidate_inventory_revision": "9b3291a8e85155efae3e22346927d2f7f4584f4c"
+  "a04_candidate_inventory_revision": "e9e2eb3e59f3a6c0887a0b54a8c83311599621f9"
 }

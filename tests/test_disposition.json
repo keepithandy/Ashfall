@@ -634,7 +634,7 @@
       "owner": "Gameplay/QA",
       "scope": "E01 F5 startup, police desk round trip and settlement using actual movement and rays.",
       "followup": "Resolve lobby movement stop, complete the route, preserve independent field-board fixture and verify settlement.",
-      "reviewed_blob": "c147cfc06eda245c1d1773b7019795d7792a3359",
+      "reviewed_blob": "dcd2fa3bea7eb1a5dacd334b95a813b05c418313",
       "findings": [
         {
           "anchor": "func _run() -> void:",

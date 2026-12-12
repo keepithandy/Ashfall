@@ -6,7 +6,7 @@ The new fixture starts at the F5 intro, enters the current police station, opens
 
 ## First observation
 
-On Windows Godot 4.7.2 headless, the desk ray and briefing succeeded. The first direct waypoint from `(8.0, 1.039695, 184.75)` toward `(8.0, 181.0)` stopped near `(8.0, 1.038617, 182.1995)`. The player had active forward input and no modal dialog. The last collision reported the foundation with an upward normal, which is floor contact and does not establish the cause of the stop. A second path toward the aisle also stopped near the spawn. Do not infer an impassable level until input timing, steering and all collision contacts are inspected.
+On Windows Godot 4.7.2 headless, the desk ray and briefing succeeded. The first direct waypoint from `(8.0, 1.039695, 184.75)` toward `(8.0, 181.0)` stopped near `(8.0, 1.038617, 182.1995)`. The player had active forward input and no modal dialog. A later trace captured every slide contact before releasing movement. The front east door leaf had a horizontal collision normal, and the foundation was floor contact. The route steered into the open door leaf. A test from the aisle attempted to interact with that leaf but its ray did not reach it. A second approach toward the counter also stopped. These waypoint attempts do not establish that the lobby is impassable. Inspect the door geometry and try a reachable approach.
 
 The previous field-board route is retained in `tests/smoke_crossroads.gd`. That historical suite currently fails to parse on Godot 4.7.2 because it indexes the now empty legacy homes array. It needs a current-map fixture before either exit can be accepted. The new fixture is classified as needing replacement in the test disposition and is not a CI gate while the route fails.
 

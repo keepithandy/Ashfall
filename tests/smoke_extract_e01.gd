@@ -51,6 +51,9 @@ func _walk_to(player: CharacterBody3D,target: Vector2,label: String,max_frames: 
             break
         player.rotation.y = atan2(-delta.x,-delta.y)
         await physics_frame
+    for j in range(player.get_slide_collision_count()):
+        var col := player.get_slide_collision(j)
+        print("E01_CONTACT ",col.get_collider().get_path()," normal=",col.get_normal())
     Input.action_release("ashfall_forward")
     await _settle(14)
     if not success:

@@ -628,6 +628,20 @@
       "followup": "Keep as isolated evidence only; do not infer live placement.",
       "reviewed_blob": "dfd44b1b39e855c0e4672f7223bfd25509ab2525",
       "findings": []
+    },
+    "tests/smoke_extract_e01.gd": {
+      "status": "replace",
+      "owner": "Gameplay/QA",
+      "scope": "E01 F5 startup, police desk round trip and settlement using actual movement and rays.",
+      "followup": "Resolve lobby movement stop, complete the route, preserve independent field-board fixture and verify settlement.",
+      "reviewed_blob": "c147cfc06eda245c1d1773b7019795d7792a3359",
+      "findings": [
+        {
+          "anchor": "func _run() -> void:",
+          "disposition": "replace",
+          "replacement": "Verify the continuous police desk route and settlement on the current map."
+        }
+      ]
     }
   },
   "a02_receipt": {

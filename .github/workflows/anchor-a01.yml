@@ -140,6 +140,7 @@ jobs:
           set -euo pipefail
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
           ASHFALL_SCREENSHOT_DIR="$PWD/receipts/a04/screenshots" LIBGL_ALWAYS_SOFTWARE=1 timeout 420s xvfb-run -a "$GODOT" --verbose --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --resolution 480x270 --path . --script res://tests/smoke_anchor_startup.gd 2>&1 | tee receipts/a04/startup.log
+          grep -F 'ASHFALL_STARTUP_RESOURCE_LOAD: main_thread ms=' receipts/a04/startup.log
           grep -F 'ASHFALL_INTRO: PASS' receipts/a04/startup.log
           grep -F 'ASHFALL_POLICE_ARRIVAL: PASS' receipts/a04/startup.log
           grep -Fx 'ASHFALL_STARTUP_FRAME: PASS' receipts/a04/startup.log
@@ -212,6 +213,7 @@ jobs:
           for run in first warm; do
             mkdir -p "receipts/a05/$run"
             ASHFALL_SCREENSHOT_DIR="$PWD/receipts/a05/$run" timeout 420s xvfb-run -a "$GODOT" --verbose --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --resolution 480x270 --path . --script res://tests/smoke_anchor_startup.gd 2>&1 | tee "receipts/a05/$run/startup.log"
+            grep -F 'ASHFALL_STARTUP_RESOURCE_LOAD: main_thread ms=' "receipts/a05/$run/startup.log"
             grep -F 'ASHFALL_INTRO: PASS' "receipts/a05/$run/startup.log"
             grep -F 'ASHFALL_POLICE_ARRIVAL: PASS' "receipts/a05/$run/startup.log"
             grep -Fx 'ASHFALL_STARTUP_FRAME: PASS' "receipts/a05/$run/startup.log"

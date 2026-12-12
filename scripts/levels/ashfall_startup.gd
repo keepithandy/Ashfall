@@ -27,30 +27,25 @@ func _ready() -> void:
     await get_tree().process_frame
     if DisplayServer.get_name() != "headless":
         await RenderingServer.frame_post_draw
-    var error := ResourceLoader.load_threaded_request(LEVEL_PATH, "PackedScene")
-    if error != OK:
-        _fail("Scene load request failed: "+str(error))
-        return
+    # Godot 4.7.2's normal threaded loading path is under investigation
+    # for persistent RefCounted shutdown leaks. Load on the main thread
+    # after the intro has painted, outside the render callback. This is
+    # the actual runtime path, not an acceptance-only bypass.
     loading = true
-    print("ASHFALL_STARTUP: loading Crossroads resources")
+    progress.value = 0.0
+    status.text = "Loading Crossroads resources (the window may pause)..."
+    call_deferred("_prepare_level")
 
-func _process(_delta: float) -> void:
-    if not loading:
+func _prepare_level() -> void:
+    if not loading or not is_inside_tree():
         return
-    var fraction: Array = []
-    var state := ResourceLoader.load_threaded_get_status(LEVEL_PATH,fraction)
-    if state == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-        if not fraction.is_empty():
-            progress.value = float(fraction[0])*85.0
-        return
+    var started := Time.get_ticks_msec()
+    prepared_level = ResourceLoader.load(LEVEL_PATH,"PackedScene") as PackedScene
     loading = false
-    if state != ResourceLoader.THREAD_LOAD_LOADED:
-        _fail("Crossroads resources failed to load: "+str(state))
-        return
-    prepared_level = ResourceLoader.load_threaded_get(LEVEL_PATH) as PackedScene
     if prepared_level == null:
-        _fail("Crossroads scene is not a PackedScene")
+        _fail("Crossroads scene could not be loaded")
         return
+    print("ASHFALL_STARTUP_RESOURCE_LOAD: main_thread ms=",Time.get_ticks_msec()-started)
     status.text = "Ready. Enter the police safehouse to prepare your expedition."
     progress.value = 100.0
     enter_button.disabled = false
@@ -61,7 +56,7 @@ func _enter_level() -> void:
     if is_instance_valid(settings_overlay) or prepared_level == null or enter_button.disabled:
         return
     enter_button.disabled = true
-    status.text = "Building terrain, homes and vegetation..."
+    status.text = "Building terrain, village infrastructure and vegetation..."
     await get_tree().process_frame
     if DisplayServer.get_name() != "headless":
         await RenderingServer.frame_post_draw
@@ -75,8 +70,11 @@ func _change_level() -> void:
     var error := get_tree().change_scene_to_packed(prepared_level)
     if error != OK:
         get_tree().remove_meta("ashfall_start_at_police")
-    if error != OK:
         _fail("Could not enter Crossroads: "+str(error))
+    else:
+        # SceneTree now owns the instantiated scene. Do not retain the
+        # packed scene in the outgoing intro across the deferred swap.
+        prepared_level = null
 
 func _show_settings() -> void:
     if is_instance_valid(settings_overlay):

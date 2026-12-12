@@ -267,8 +267,9 @@ func _check_ground_dressing() -> void:
     layer.queue_free()
     var accept := func(_x: float,_z: float,_radius: float) -> bool: return true
     var count: int = dressing.build(holder,profile,accept)
-    if count != 20:
-        failures.append("ER-02 dressing pilot expected 20 candidates, got "+str(count))
+    # MP-04 retired the legacy homes, leaving six verge and four woodland stamps.
+    if count != 10:
+        failures.append("ER-02 dressing pilot expected 10 candidates, got "+str(count))
     if dressing.build(holder,profile,accept) != count:
         failures.append("ER-02 dressing is not idempotent")
     if not holder.find_children("*","CollisionObject3D",true,false).is_empty():

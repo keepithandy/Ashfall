@@ -1,0 +1,653 @@
+{
+  "schema": 1,
+  "reviewed_revision": "22b50f2ab326ad046ee46717c6f064e641a183cb",
+  "a01_receipt": {
+    "revision": "22b50f2ab326ad046ee46717c6f064e641a183cb",
+    "run": 48889706916,
+    "baseline_diagnostics": 37,
+    "checked_text_resources": 552,
+    "negative_controls": 10
+  },
+  "definitions": {
+    "live": "Applicable to current build or current source contract; not a runtime pass.",
+    "fixture": "Isolated component, asset, historical or research evidence; not live-map acceptance.",
+    "replace": "Mixed or stale test; do not use as current live gate until replacement is implemented.",
+    "retire": "Obsolete live assertion only; retain historical evidence."
+  },
+  "tests": {
+    "tests/audit_environment.py": {
+      "status": "live",
+      "owner": "Build",
+      "scope": "Required resource/source package boundary (A01).",
+      "followup": "Keep; execute on the named candidate with its required environment.",
+      "reviewed_blob": "8ade6f582b94601d42d0cbd1777493f75a590266",
+      "findings": []
+    },
+    "tests/benchmark_grass_coverage.gd": {
+      "status": "live",
+      "owner": "World/Performance",
+      "scope": "Streamed coverage budget and source configuration.",
+      "followup": "Keep; graphical benchmark, not Windows FPS acceptance.",
+      "reviewed_blob": "1fc133ce378eebb9418a70258505b5a59585149c",
+      "findings": []
+    },
+    "tests/capture_er01_vegetation.gd": {
+      "status": "fixture",
+      "owner": "Art/World",
+      "scope": "Standalone ER01 grass patch library render; retired live stamp system.",
+      "followup": "Retain as asset review; use smoke_grass_coverage.gd and benchmark_grass_coverage.gd for current world coverage.",
+      "reviewed_blob": "8f2e1a1d832f2394387e4f2950b269a06aaacfe5",
+      "findings": []
+    },
+    "tests/capture_er02_ground_detail.gd": {
+      "status": "fixture",
+      "owner": "Art/World",
+      "scope": "Standalone ER02 detail asset review.",
+      "followup": "Keep as isolated evidence only; do not infer live placement.",
+      "reviewed_blob": "f8d7f49bd32befecaa36361296bbc32e5dcf5007",
+      "findings": []
+    },
+    "tests/capture_mp01_2_creek.gd": {
+      "status": "live",
+      "owner": "World/Art",
+      "scope": "Creek and crossing review captures.",
+      "followup": "Keep; recheck actual current camera locations and inspect images; no traversal claim.",
+      "reviewed_blob": "dfb0b6309de4c2dd8a2c843b58733338189bf2e9",
+      "findings": []
+    },
+    "tests/capture_production_assets.gd": {
+      "status": "replace",
+      "owner": "Art/QA",
+      "scope": "Mixed current public/vehicle captures and historical residential/stamp captures.",
+      "followup": "A04: separate current public/vehicle/ER02 captures; replace residential shots with explicit asset fixture, remove live ER01 stamp expectation.",
+      "reviewed_blob": "bada88533e806ea2a60068d61c391f5300927734",
+      "findings": [
+        {
+          "anchor": "for site in PROFILE.HOMES:",
+          "disposition": "fixture",
+          "replacement": "Use explicit historical asset inventory; no empty live loop."
+        },
+        {
+          "anchor": "var site: Dictionary = PROFILE.HOMES[idx]",
+          "disposition": "replace",
+          "replacement": "Use standalone authored asset fixture; empty live list cannot be indexed."
+        },
+        {
+          "anchor": "for layer_name in [\"ER01VegetationStamps\",\"ER02GroundDressing\"]:",
+          "disposition": "replace",
+          "replacement": "Use current streamed coverage review and retain ER02 separately."
+        },
+        {
+          "anchor": "var cabinet := home.get_node(\"InteriorFinish/Furnishings/StorageCabinet\")",
+          "disposition": "fixture",
+          "replacement": "Standalone interior fixture; not a current-map source."
+        }
+      ]
+    },
+    "tests/check_briar_creek_road_grades.gd": {
+      "status": "fixture",
+      "owner": "World",
+      "scope": "Area 02 grade research; not Operation 01.",
+      "followup": "Keep parked under AX01; no live Crossroads claim.",
+      "reviewed_blob": "840b4fce2d3e4bb0fed4ec57b361b747e19c75fc",
+      "findings": []
+    },
+    "tests/check_test_disposition.py": {
+      "status": "live",
+      "owner": "QA",
+      "scope": "A02 test inventory coverage and source anchor integrity.",
+      "followup": "Keep inventory in sync when tests are added or edited.",
+      "reviewed_blob": null,
+      "findings": []
+    },
+    "tests/probe_police_station_site.gd": {
+      "status": "fixture",
+      "owner": "Architecture",
+      "scope": "Police building/site probe; not full reception route.",
+      "followup": "Keep as isolated evidence only; do not infer live placement.",
+      "reviewed_blob": "396d71a5b1019cbe8f9160d7d15b73818c209e70",
+      "findings": []
+    },
+    "tests/profile_crossroads_walk.gd": {
+      "status": "live",
+      "owner": "Performance",
+      "scope": "Startup-based timed walk profile.",
+      "followup": "Keep; report route, renderer and hardware, not a frame budget pass without measurements.",
+      "reviewed_blob": "a354fa9b8ede8d33e313ba0691e614e8c136504a",
+      "findings": []
+    },
+    "tests/render_field_sizes.gd": {
+      "status": "fixture",
+      "owner": "UI",
+      "scope": "Field showcase capture across resolutions.",
+      "followup": "Keep as isolated evidence only; do not infer live placement.",
+      "reviewed_blob": "4216a5c472f9900eb05c9c69522baab629d98253",
+      "findings": []
+    },
+    "tests/reproduce_a01_baseline.py": {
+      "status": "fixture",
+      "owner": "Build",
+      "scope": "Pinned historical A01 audit reproduction.",
+      "followup": "Keep as isolated evidence only; do not infer live placement.",
+      "reviewed_blob": "496b8fdd0f6a7bcc106dd64623cee866dd588f25",
+      "findings": []
+    },
+    "tests/smoke_anchor_live_registry.gd": {
+      "status": "live",
+      "owner": "World/QA",
+      "scope": "A03 actual assembled Crossroads plot meshes, ground collision samples, civic/case bindings, negative case ID control.",
+      "followup": "Keep exact-head live registry gate; A04 owns startup/render/route physics, E01 uninterrupted reception extraction.",
+      "reviewed_blob": "bef74a085a870d017091d4241e1b413c9b611e9c",
+      "findings": []
+    },
+    "tests/smoke_anchor_physics.gd": {
+      "status": "live",
+      "owner": "QA/World",
+      "scope": "Current terrain seams, district clearance, road support and localized real controller walk.",
+      "followup": "A04 focused exact-head gate; Windows and continuous mission acceptance remain separate.",
+      "reviewed_blob": "79999a10fcd0f34eb2475d5031993a404765b55f",
+      "findings": []
+    },
+    "tests/smoke_anchor_startup.gd": {
+      "status": "live",
+      "owner": "QA/World",
+      "scope": "Current F5-equivalent intro confirmation, police spawn, actual rendered frame and flashlight capture.",
+      "followup": "A04 exact-head graphical teardown; A05 repeats clean/warm runs; human Windows and continuous mission acceptance remain separate.",
+      "reviewed_blob": "bc21342e450d1cc65b76bfcfb58ea6f488223ea3",
+      "findings": []
+    },
+    "tests/smoke_anchor_surface_routing.gd": {
+      "status": "live",
+      "owner": "QA/World",
+      "scope": "Current road grading, surface routing, district topology and plot access reservations.",
+      "followup": "A04 focused exact-head gate; Windows and continuous mission acceptance remain separate.",
+      "reviewed_blob": "0dd10c093a5489fc28a582acaa6f565d934d60a9",
+      "findings": []
+    },
+    "tests/smoke_cardboard_box.gd": {
+      "status": "fixture",
+      "owner": "Art",
+      "scope": "Reusable carton scene.",
+      "followup": "Keep as isolated evidence only; do not infer live placement.",
+      "reviewed_blob": "624e900cf9ab230cf2c02e630b90fee9b8fe6bfe",
+      "findings": []
+    },
+    "tests/smoke_county_transit_shelter.gd": {
+      "status": "fixture",
+      "owner": "Art/World",
+      "scope": "Reusable transit shelter and hidden notice behavior.",
+      "followup": "Keep as isolated evidence only; do not infer live placement.",
+      "reviewed_blob": "425407c6491de99593e9bb8d76e4539b95896b98",
+      "findings": []
+    },
+    "tests/smoke_crossroads_agriculture.gd": {
+      "status": "live",
+      "owner": "World",
+      "scope": "Agriculture reserve, route/surface and field checks.",
+      "followup": "Keep; execute on the named candidate with its required environment.",
+      "reviewed_blob": "995d2db33d19e057bc758b7eff8f9a0b3aa9d9ef",
+      "findings": []
+    },
+    "tests/smoke_crossroads_background_relief.gd": {
+      "status": "live",
+      "owner": "World",
+      "scope": "Background terrain relief and seams.",
+      "followup": "Keep; execute on the named candidate with its required environment.",
+      "reviewed_blob": "f700826662eb6d3e5a2a3119e9c7a43ad5fce164",
+      "findings": []
+    },
+    "tests/smoke_crossroads_creek.gd": {
+      "status": "live",
+      "owner": "World",
+      "scope": "Creek source and physical crossing checks.",
+      "followup": "Keep; execute on the named candidate with its required environment.",
+      "reviewed_blob": "e6a4f27154a3d8e08cbc8df1ca0ca160566ae337",
+      "findings": []
+    },
+    "tests/smoke_crossroads_masterplan.gd": {
+      "status": "replace",
+      "owner": "World/QA",
+      "scope": "Mixed current terrain/seam/road checks and obsolete terrace coverage.",
+      "followup": "A04 split terrain and protected corridors into live suite; retire old live terrace assertion, retain explicit nonempty terrace fixture for AF05.",
+      "reviewed_blob": "4392eba8b5cd7aa93835c9c2ce98ae537c61edba",
+      "findings": [
+        {
+          "anchor": "covered.size()==PROFILE.HOMES.size()-1",
+          "disposition": "retire",
+          "replacement": "Zero homes gives minus one; replace with MP04 source/live plot contract."
+        },
+        {
+          "anchor": "for spec in PROFILE.RESIDENTIAL_TERRACES:",
+          "disposition": "fixture",
+          "replacement": "Require actual nonempty historical terrace fixture; no vacuous loop."
+        },
+        {
+          "anchor": "for site in PROFILE.HOMES:",
+          "disposition": "replace",
+          "replacement": "A03 plot reservation and civic anchors; preserve historical foundation assertions separately."
+        }
+      ]
+    },
+    "tests/smoke_crossroads_mp04_plots.gd": {
+      "status": "live",
+      "owner": "World/QA",
+      "scope": "Current source contract: 30 unique reserved plots, no active old homes/terraces, six cases.",
+      "followup": "A03 promote to actual live scene/registry and add broken ID negative control; source pass alone is insufficient.",
+      "reviewed_blob": "5b9fa867d545d36ebfc21479158472eac5073457",
+      "findings": []
+    },
+    "tests/smoke_crossroads_progress.gd": {
+      "status": "live",
+      "owner": "Gameplay/Save",
+      "scope": "Persistent recovery, legacy save migration and economy.",
+      "followup": "Keep; execute on the named candidate with its required environment.",
+      "reviewed_blob": "720ad201e23c5f6cd033b9824dc17b48fb9ce50c",
+      "findings": []
+    },
+    "tests/smoke_crossroads_residential_terraces.gd": {
+      "status": "replace",
+      "owner": "Architecture/World",
+      "scope": "Old terrace collision, swales and treads; empty live terrace registry makes total zero.",
+      "followup": "AF05 explicit historical terrace fixture; A03/A04 current reserved-plot access and terrain checks.",
+      "reviewed_blob": "c6a40a0aa95cadd32b565b06f3369abb6e169342",
+      "findings": [
+        {
+          "anchor": "for spec in PROFILE.RESIDENTIAL_TERRACES:",
+          "disposition": "fixture",
+          "replacement": "Use explicit nonempty fixture before executing terrace wall, swale and stair tests."
+        },
+        {
+          "anchor": "ok = ok and total>0",
+          "disposition": "fixture",
+          "replacement": "Preserve nonvacuous physical assertion; not expected on reset map."
+        }
+      ]
+    },
+    "tests/smoke_crossroads_sky.gd": {
+      "status": "fixture",
+      "owner": "Art/Rendering",
+      "scope": "Sky motion and foreground occlusion renderer probe.",
+      "followup": "Retain graphical fixture, then validate actual production startup rendering in A04.",
+      "reviewed_blob": "2d7115d8eeebbbed8ee8a3b3c0f4472c8f990207",
+      "findings": []
+    },
+    "tests/smoke_crossroads_surface_routing.gd": {
+      "status": "replace",
+      "owner": "World/Audio",
+      "scope": "Current road/civic/district routing mixed with silently empty residential loops.",
+      "followup": "A04 retain current road, junction and district checks; replace house loops with actual reserved plot access tests in A03; preserve former frontage as fixture. A04 current subset has separate gates in smoke_anchor_startup.gd, smoke_anchor_physics.gd and smoke_anchor_surface_routing.gd; original mixed file retained unchanged for historical assertions and remaining fixture extraction.",
+      "reviewed_blob": "3bcca5bb5fb16d49a9494645ed0a3fb90f4aa73d",
+      "findings": [
+        {
+          "anchor": "for site in PROFILE.HOMES:",
+          "disposition": "replace",
+          "replacement": "Live plot protection and access; historical house drainage fixture."
+        },
+        {
+          "anchor": "for i in range(PROFILE.HOMES.size()):",
+          "disposition": "fixture",
+          "replacement": "Explicit nonempty frontage fixture; current civic and district routes stay live."
+        }
+      ]
+    },
+    "tests/smoke_crossroads_threat.gd": {
+      "status": "live",
+      "owner": "Gameplay",
+      "scope": "Threat perception, attacks and movement behaviors; not an uncoached live run.",
+      "followup": "Keep; execute on the named candidate with its required environment.",
+      "reviewed_blob": "9b9285b33732041011cdfc313fe1c1866b53fb39",
+      "findings": []
+    },
+    "tests/smoke_crossroads_western_rise.gd": {
+      "status": "replace",
+      "owner": "World",
+      "scope": "Current rise grade/rays with an empty old-house pad protection loop.",
+      "followup": "A04 keep real terrain grade/rays; A03 replace old-home overlap with reserved plot/civic checks.",
+      "reviewed_blob": "81b949e403972c861b019c089348bc3d90ac5035",
+      "findings": [
+        {
+          "anchor": "for site in PROFILE.HOMES:",
+          "disposition": "replace",
+          "replacement": "Assert plot reservation and access protection rather than silently testing zero home pads."
+        }
+      ]
+    },
+    "tests/smoke_crossroads.gd": {
+      "status": "replace",
+      "owner": "World/QA",
+      "scope": "Large mixed old-world physics/gameplay suite; explicit legacy flag does not restore empty profile constants.",
+      "followup": "A03 current map registry and A04 live physics split; preserve legacy geometry and mechanical assertions as separate fixtures; E01 owns uninterrupted extraction. A04 current subset has separate gates in smoke_anchor_startup.gd, smoke_anchor_physics.gd and smoke_anchor_surface_routing.gd; original mixed file retained unchanged for historical assertions and remaining fixture extraction.",
+      "reviewed_blob": "1a49a9011f40dcb543883e0062abc06bf5b13d92",
+      "findings": [
+        {
+          "anchor": "OS.set_environment(\"ASHFALL_LEGACY_RESIDENTIAL_TEST\",\"1\")",
+          "disposition": "fixture",
+          "replacement": "Historical intent only; must supply explicit nonempty fixture before running."
+        },
+        {
+          "anchor": "require(houses.get_child_count()==12",
+          "disposition": "replace",
+          "replacement": "Current baseline zero live residences and 30 unique plot reservations (A03)."
+        },
+        {
+          "anchor": "require(cabinets.size()==12",
+          "disposition": "fixture",
+          "replacement": "Keep drawer mechanics in smoke_interaction_motion.gd; future residence registry in AF05."
+        },
+        {
+          "anchor": "var shed_boxes: Dictionary = everyday.get(\"shed_searchables\")",
+          "disposition": "replace",
+          "replacement": "A03 verifies six live cases and no phantom shed/home loot."
+        },
+        {
+          "anchor": "var stamp_layer := level.get_node_or_null(\"LocalNature/ER01VegetationStamps\")",
+          "disposition": "replace",
+          "replacement": "Use streamed coverage live-config and graphical checks."
+        },
+        {
+          "anchor": "var residential := drawers.get(\"cabinet_SouthWhiteYard\")",
+          "disposition": "fixture",
+          "replacement": "Separate old residential interaction path from civic expedition (A03/E01)."
+        },
+        {
+          "anchor": "require(int(living.get(\"grass_placements\"))>3500",
+          "disposition": "replace",
+          "replacement": "Current streaming/clearance budgets, not retired placement totals."
+        },
+        {
+          "anchor": "\"Roads/WestBackTrack\":1,\"Roads/EastBackTrack\":1",
+          "disposition": "replace",
+          "replacement": "Check current named district lanes and walks; A04 live route physics."
+        },
+        {
+          "anchor": "var home := level.get_node(\"Houses/SouthWhiteYard\")",
+          "disposition": "fixture",
+          "replacement": "Old house traversal, collisions and audio as standalone historical fixtures."
+        }
+      ]
+    },
+    "tests/smoke_environment.gd": {
+      "status": "fixture",
+      "owner": "Art/QA",
+      "scope": "Reusable asset and authoring library; old grass patch terrain sampling remains asset-only.",
+      "followup": "Keep isolated with graphical readback; current streamed grass uses dedicated coverage tests.",
+      "reviewed_blob": "39ca250774ac81cfe4fa4cb0b500180d5cd73f1f",
+      "findings": []
+    },
+    "tests/smoke_exchange_ui.gd": {
+      "status": "live",
+      "owner": "UI/Gameplay",
+      "scope": "Current Crossroads exchange and safehouse UI interactions.",
+      "followup": "Keep; execute on the named candidate with its required environment.",
+      "reviewed_blob": "ae617ea9ba9860f28c5b47bd831ec0f2dd518cfa",
+      "findings": []
+    },
+    "tests/smoke_expedition_state.gd": {
+      "status": "live",
+      "owner": "Gameplay/QA",
+      "scope": "Current civic ledger, catalog, reserve, deterministic stock and explicit retired stock generator fixtures.",
+      "followup": "A03 verifies six current cases, rejects all retired source IDs, preserves no-refill, transfer and repeat-run checks; historical generators run independently. Execute focused workflow.",
+      "reviewed_blob": "bbdc9db2aae60a151af0cd3a76cd8b78f678d594",
+      "findings": [],
+      "resolved_a03": [
+        {
+          "anchor": "check(SITES.RESIDENTIAL_KINDS.size()==12",
+          "disposition": "replace",
+          "replacement": "Current empty residential registry; test six actual case IDs."
+        },
+        {
+          "anchor": "for source in SITES.RESIDENTIAL_KINDS:",
+          "disposition": "fixture",
+          "replacement": "Nonempty synthetic source for old drawer seed/reopen/transfer guarantees."
+        },
+        {
+          "anchor": "for source in SITES.SHED_KINDS:",
+          "disposition": "fixture",
+          "replacement": "Nonempty synthetic shed stock fixture or equivalent current case tests."
+        }
+      ]
+    },
+    "tests/smoke_field_integration.gd": {
+      "status": "replace",
+      "owner": "Gameplay/QA",
+      "scope": "Inherits old mixed physics suite and invokes its expedition inspection directly.",
+      "followup": "A03 isolate current case/interaction bindings; E01 uninterrupted reception route; keep old inspection as historical evidence only.",
+      "reviewed_blob": "e025e1a5d4c40f95621009e57e832e964c98d109",
+      "findings": [
+        {
+          "anchor": "await _inspect_expedition(level,level.get_node(\"Player\"))",
+          "disposition": "replace",
+          "replacement": "Inherited helper references removed cabinet; use current six-case route."
+        }
+      ]
+    },
+    "tests/smoke_field_showcase.gd": {
+      "status": "fixture",
+      "owner": "UI",
+      "scope": "Standalone field UI showcase.",
+      "followup": "Keep as isolated evidence only; do not infer live placement.",
+      "reviewed_blob": "88f22bd9834b5ddfc576e408b10f7e8274cc6513",
+      "findings": []
+    },
+    "tests/smoke_field_theme.gd": {
+      "status": "fixture",
+      "owner": "UI",
+      "scope": "Field theme component contract.",
+      "followup": "Keep as isolated evidence only; do not infer live placement.",
+      "reviewed_blob": "f141db6540f78bb7f939c61c811d7f029cfb7a7b",
+      "findings": []
+    },
+    "tests/smoke_grass_coverage.gd": {
+      "status": "live",
+      "owner": "World/Rendering",
+      "scope": "Current streamed grass source config plus graphical MultiMesh placement/readback.",
+      "followup": "Keep both --live-config and graphical modes; headless cannot prove graphical readback.",
+      "reviewed_blob": "27c7ede0ab120e2d18b00eaeee11632c4d05ee1c",
+      "findings": []
+    },
+    "tests/smoke_grass_disturbance.gd": {
+      "status": "fixture",
+      "owner": "World",
+      "scope": "Isolated grass disturbance field invariants.",
+      "followup": "Keep as isolated evidence only; do not infer live placement.",
+      "reviewed_blob": "9b14fac16fd36741707fd7419cb876b1b6258335",
+      "findings": []
+    },
+    "tests/smoke_grass_geometry.gd": {
+      "status": "fixture",
+      "owner": "Art",
+      "scope": "Streamed grass mesh geometry tiers.",
+      "followup": "Keep as isolated evidence only; do not infer live placement.",
+      "reviewed_blob": "7a4a1ede8dbf49c081d753b844bce9590fa659d4",
+      "findings": []
+    },
+    "tests/smoke_interaction_motion.gd": {
+      "status": "fixture",
+      "owner": "Gameplay/Physics",
+      "scope": "Isolated drawer and door mechanical tests; synthetic cabinet, not live house.",
+      "followup": "Keep as isolated evidence only; do not infer live placement.",
+      "reviewed_blob": "c4f724f869b9a1137f158dccc10514d8d3b9dd2b",
+      "findings": []
+    },
+    "tests/smoke_intro_layout.gd": {
+      "status": "live",
+      "owner": "UI",
+      "scope": "Production intro layout.",
+      "followup": "Keep; execute on the named candidate with its required environment.",
+      "reviewed_blob": "5bbc84d19b7dc0532daa9d244814cfdf364bbbdd",
+      "findings": []
+    },
+    "tests/smoke_player_movement.gd": {
+      "status": "fixture",
+      "owner": "Gameplay/Physics",
+      "scope": "Player controller test harness; movement mechanics not full map traversal.",
+      "followup": "Keep as isolated evidence only; do not infer live placement.",
+      "reviewed_blob": "e487bbdc489180663e87ca940afebd777fdf2c6a",
+      "findings": []
+    },
+    "tests/smoke_police_station_asset.gd": {
+      "status": "fixture",
+      "owner": "Architecture/Gameplay",
+      "scope": "Police building and independent preview, cabinets and overgrowth are station-specific.",
+      "followup": "Keep as isolated evidence only; do not infer live placement.",
+      "reviewed_blob": "0d67d520874c5eba008acb8ca79baac12d857366",
+      "findings": []
+    },
+    "tests/smoke_production_geometry.gd": {
+      "status": "fixture",
+      "owner": "Architecture",
+      "scope": "Reusable geometry, household fixtures, independent synthetic structures.",
+      "followup": "Keep as isolated evidence only; do not infer live placement.",
+      "reviewed_blob": "603e88f40a65cb6561beb7d842384e71071c4ef7",
+      "findings": []
+    },
+    "tests/smoke_residential_large_v2.gd": {
+      "status": "fixture",
+      "owner": "Architecture",
+      "scope": "Standalone family/farmhouse V2 prefabs; not active residences.",
+      "followup": "Keep as isolated evidence only; do not infer live placement.",
+      "reviewed_blob": "56d4fe485f6bc1f08a3fe6e283d77024cbfcbc09",
+      "findings": []
+    },
+    "tests/smoke_residential_v2_preview.gd": {
+      "status": "replace",
+      "owner": "Architecture/QA",
+      "scope": "Obsolete integrated 12-home preview despite legacy flag disabled.",
+      "followup": "AF05 move detailed V2 interior/door checks to independent asset fixture; A03 verifies no active legacy residences. Stop treating old full-world preview as live acceptance.",
+      "reviewed_blob": "817e2a6a107750c47baa2186734f27cce1f1589c",
+      "findings": [
+        {
+          "anchor": "require(houses.get_child_count()==12",
+          "disposition": "retire",
+          "replacement": "Old live residence count; current plot registry replaces it."
+        },
+        {
+          "anchor": "var house := houses.get_node_or_null(\"WornWhiteHouse\")",
+          "disposition": "fixture",
+          "replacement": "Instantiate candidate prefab in standalone fixture."
+        },
+        {
+          "anchor": "require(cabinets.size()==12",
+          "disposition": "fixture",
+          "replacement": "Validate candidate registry without assuming twelve live houses."
+        }
+      ]
+    },
+    "tests/smoke_retail_cash_register.gd": {
+      "status": "fixture",
+      "owner": "Art",
+      "scope": "Reusable cash register scene.",
+      "followup": "Keep as isolated evidence only; do not infer live placement.",
+      "reviewed_blob": "46b38c40ea1fb11334c07e2f303da79df5a4f219",
+      "findings": []
+    },
+    "tests/smoke_rural_cottage_v2.gd": {
+      "status": "fixture",
+      "owner": "Architecture",
+      "scope": "Standalone rural cottage V2 prefab.",
+      "followup": "Keep as isolated evidence only; do not infer live placement.",
+      "reviewed_blob": "8ce8f8a5432a59411835f7e6d06e89ff8bf1401a",
+      "findings": []
+    },
+    "tests/smoke_safehouse_scene.gd": {
+      "status": "fixture",
+      "owner": "Gameplay/Architecture",
+      "scope": "Explicit legacy hub scene; not current police reception.",
+      "followup": "Keep independent legacy hub evidence; normal startup/reception handled in A04.",
+      "reviewed_blob": "e8d5c4afc59dd670cf77986d9e6eb53cfff9745c",
+      "findings": []
+    },
+    "tests/smoke_safehouse_storage.gd": {
+      "status": "fixture",
+      "owner": "Gameplay/UI",
+      "scope": "Isolated storage and panel tests.",
+      "followup": "Keep as isolated evidence only; do not infer live placement.",
+      "reviewed_blob": "4cd6a8a27781c11036a1f07fb4ca1486ecf051e0",
+      "findings": []
+    },
+    "tests/smoke_settings.gd": {
+      "status": "fixture",
+      "owner": "UI",
+      "scope": "Isolated settings model and menu.",
+      "followup": "Keep as isolated evidence only; do not infer live placement.",
+      "reviewed_blob": "4a8eb80d0c9c34daf96ec33172756fa7baf95ac6",
+      "findings": []
+    },
+    "tests/smoke_startup.gd": {
+      "status": "replace",
+      "owner": "Build/QA",
+      "scope": "Valid normal startup and light probe mixed with obsolete house/yard/grass counts and old screenshot paths.",
+      "followup": "A04 split current intro, police reception and rendered frame from legacy asset captures; A03 current registries and no phantom map markers. A04 current subset has separate gates in smoke_anchor_startup.gd, smoke_anchor_physics.gd and smoke_anchor_surface_routing.gd; original mixed file retained unchanged for historical assertions and remaining fixture extraction.",
+      "reviewed_blob": "dc17df2803050b9c1be7d3c25a2466643215d35d",
+      "findings": [
+        {
+          "anchor": "int(everyday.get(\"sheds\"))!=3",
+          "disposition": "replace",
+          "replacement": "Verify current civic anchors, no retired shed loot."
+        },
+        {
+          "anchor": "var grass := int(living.get(\"grass_placements\"))",
+          "disposition": "replace",
+          "replacement": "Streamed grass coverage rather than fixed meadow totals."
+        },
+        {
+          "anchor": "var v2 := current_scene.get_node_or_null(\"Houses/WornWhiteHouse\")",
+          "disposition": "fixture",
+          "replacement": "Standalone V2 asset; remove old house requirement from live startup in A04."
+        },
+        {
+          "anchor": "\"map_residences\":12",
+          "disposition": "replace",
+          "replacement": "Current navigation/map registry, no phantom house markers."
+        },
+        {
+          "anchor": "var kitchen := current_scene.get_node(\"Houses/SouthWhiteYard\")",
+          "disposition": "fixture",
+          "replacement": "Standalone historical kitchen image; current startup must not index absent houses."
+        }
+      ]
+    },
+    "tests/smoke_worn_white_house_v2.gd": {
+      "status": "replace",
+      "owner": "Architecture/QA",
+      "scope": "Standalone candidate asset test still looks up site in empty live home registry.",
+      "followup": "AF05 fix fixture site via explicit historical data, keep ray, clearance and registry assertions; not current live acceptance.",
+      "reviewed_blob": "ad6621c8470ced097a5b1426a7c04c3a66aaa442",
+      "findings": [
+        {
+          "anchor": "for item in PROFILE.HOMES:",
+          "disposition": "fixture",
+          "replacement": "Use explicit reviewed historical site or standalone terrain fixture; prevent empty dictionary indexing."
+        }
+      ]
+    },
+    "tests/test_environment_audit.py": {
+      "status": "fixture",
+      "owner": "Build",
+      "scope": "Temporary positive and negative package fixtures.",
+      "followup": "Keep as isolated evidence only; do not infer live placement.",
+      "reviewed_blob": "dfd44b1b39e855c0e4672f7223bfd25509ab2525",
+      "findings": []
+    }
+  },
+  "a02_receipt": {
+    "revision": "18d36680a16b062bdb7f37a157b51c52e4c549da",
+    "run": 48896101518,
+    "tests": 50,
+    "findings": 34,
+    "counts": {
+      "live": 14,
+      "fixture": 25,
+      "replace": 11
+    }
+  },
+  "a03_candidate_inventory_revision": "bfed85862993cb680c5e37f85cd2e55ca3fd278a",
+  "a03_receipt": {
+    "revision": "9d4c85dc7149b1ecc36e1c7836c9a4a58b7ca492",
+    "run": 48899223971,
+    "ledger_checks": 2976,
+    "registry_checks": 872,
+    "orphan_nodes": 0
+  },
+  "a04_candidate_inventory_revision": "9b3291a8e85155efae3e22346927d2f7f4584f4c"
+}

@@ -1,163 +1,283 @@
 extends SceneTree
-const EXPEDITION_STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
-const EXPEDITION_SITES = preload("res://scripts/levels/crossroads_expedition_sites.gd")
+## E01 uses independent fresh profiles. Only the desk run enters through F5.
+const BOOT = preload("res://scenes/levels/ashfall_startup.tscn")
+const LEVEL_PATH := "res://scenes/levels/crossroads.tscn"
+const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
+const SITES = preload("res://scripts/levels/crossroads_expedition_sites.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
+const ECONOMY = preload("res://scripts/levels/crossroads_economy.gd")
+
 var terrain = PROFILE.new()
+var route := "desk"
 var failures: Array[String] = []
+var field
+var player: CharacterBody3D
+var previous: Vector3
+var distance := 0.0
+var max_step := 0.0
+var resets := 0
+var checkpoints := 0
+var settlement := {}
+
 func _initialize() -> void:
     call_deferred("_run")
-func require(value: bool, message: String) -> void:
+
+func _check(value: bool, message: String) -> bool:
     if not value:
         failures.append(message)
+        push_error(message)
+    return value
+
 func _settle(frames: int) -> void:
     for i in range(frames):
         await physics_frame
-func _aim_player(player: CharacterBody3D,target: Vector3) -> void:
-    var head := player.get_node("Head") as Node3D
-    var camera := head.get_node("Camera3D") as Camera3D
-    var direction := (target-camera.global_position).normalized()
-    player.rotation.y = atan2(-direction.x,-direction.z)
-    var pitch := clampf(asin(direction.y),-1.42,1.42)
-    player.set("pitch",pitch)
-    head.rotation.x = pitch
-func _request_expedition(controller,expected: String) -> bool:
-    var found: String = controller.call("_ray_target")
-    require(found==expected,"Expedition ray: expected "+expected+" got "+found)
-    if found!=expected:
-        return false
-    controller.set("requested",true)
-    await _settle(2)
-    return true
-func _road_walk(player: CharacterBody3D,from_z: float,to_z: float) -> bool:
-    var count := maxi(1,ceili(absf(to_z-from_z)/12.0))
-    for i in range(count+1):
-        var z := lerpf(from_z,to_z,float(i)/float(count))
-        if not await _walk_to(player,Vector2(terrain.main_road_x(z),z),"Road %.0f" % z,550):
-            return false
-    return true
-## E01 uses the F5 startup, real player motion and physics ray interaction.
-const BOOT = preload("res://scenes/levels/ashfall_startup.tscn")
-var trace: Array[Dictionary] = []
-
-func _walk_to(player: CharacterBody3D,target: Vector2,label: String,max_frames: int = 1800) -> bool:
-    var start := player.global_position
-    Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-    Input.action_press("ashfall_forward")
-    var success := false
-    for i in range(max_frames):
-        var delta := target-Vector2(player.position.x,player.position.z)
-        if delta.length()<0.60:
-            success = true
-            break
-        player.rotation.y = atan2(-delta.x,-delta.y)
-        await physics_frame
-    for j in range(player.get_slide_collision_count()):
-        var col := player.get_slide_collision(j)
-        print("E01_CONTACT ",col.get_collider().get_path()," normal=",col.get_normal())
-    Input.action_release("ashfall_forward")
-    await _settle(14)
-    if not success:
-        var hit := player.get_last_slide_collision()
-        require(false,"Walk blocked at %s position %s contact %s" % [label,player.position,str(hit.get_collider()," normal=",hit.get_normal()) if hit!=null else "none"])
-    trace.append({"label":label,"from":str(start),"to":str(player.global_position),"target":str(target),"reached":success})
-    print("E01_TRACE ",JSON.stringify(trace.back()))
-    return success
 
 func _run() -> void:
+    var args := OS.get_cmdline_user_args()
+    if not args.is_empty():
+        route = args[0]
+    if not _check(route in ["desk","board"],"Expected desk or board"):
+        quit(1)
+        return
     OS.set_environment("ASHFALL_EPHEMERAL_PROFILE","1")
     OS.set_environment("ASHFALL_DISABLE_THREAT","1")
     OS.set_environment("ASHFALL_HEADLESS_ACCEPTANCE","1")
     OS.set_environment("ASHFALL_LEGACY_RESIDENTIAL_TEST","0")
-    var boot := BOOT.instantiate()
-    root.add_child(boot)
-    current_scene = boot
-    var enter := boot.get_node("Center/Stack/Actions/Enter") as Button
+    if not await _start():
+        quit(1)
+        return
+    previous = player.global_position
+    player.connect("arrival_reset",func(): resets += 1)
+    physics_frame.connect(_track)
+    print("E01_START ",route," ",previous)
+    await _expedition()
+    physics_frame.disconnect(_track)
+    _check(resets==0,"Unexpected arrival reset")
+    _check(max_step<0.5,"Discontinuous movement: %s m in one physics tick" % max_step)
+    _check(not settlement.is_empty(),"Missing extraction receipt")
+    await _shutdown()
+
+func _start() -> bool:
     var deadline := Time.get_ticks_msec()+180000
-    while enter.disabled and Time.get_ticks_msec()<deadline:
-        await process_frame
-    if enter.disabled:
-        push_error("Startup preparation timed out")
-        quit(1)
-        return
-    enter.pressed.emit()
-    while (current_scene == null or current_scene.name != "Crossroads") and Time.get_ticks_msec()<deadline:
-        await process_frame
-    if current_scene == null or current_scene.name != "Crossroads":
-        push_error("Startup scene transition timed out")
-        quit(1)
-        return
-    var level := current_scene as Node3D
-    level.get_node("AshfallGrassCoverage").set_process(false)
-    var field = level.get_node("FieldExpedition")
+    if route=="desk":
+        if not _check(ProjectSettings.get_setting("application/run/main_scene")==BOOT.resource_path,"Unexpected F5 scene"):
+            return false
+        var boot := BOOT.instantiate()
+        root.add_child(boot)
+        current_scene = boot
+        var enter := boot.get_node("Center/Stack/Actions/Enter") as Button
+        while enter.disabled and Time.get_ticks_msec()<deadline:
+            await process_frame
+        if not _check(not enter.disabled,"Startup preparation timed out"):
+            return false
+        enter.pressed.emit()
+        while (current_scene==null or current_scene.scene_file_path!=LEVEL_PATH) and Time.get_ticks_msec()<deadline:
+            await process_frame
+        if not _check(current_scene!=null and current_scene.scene_file_path==LEVEL_PATH,"Startup transition timed out"):
+            return false
+    else:
+        var direct := (load(LEVEL_PATH) as PackedScene).instantiate()
+        root.add_child(direct)
+        current_scene = direct
+    current_scene.get_node("AshfallGrassCoverage").set_process(false)
+    field = current_scene.get_node("FieldExpedition")
     while not field.ready_for_play and not field.installation_failed and Time.get_ticks_msec()<deadline:
         await process_frame
-    if not field.ready_for_play:
-        push_error("Field installation failed or timed out")
-        quit(1)
-        return
-    var player := level.get_node("Player") as CharacterBody3D
-    var hub = field.props.safehouse
-    var desk := hub.station.get_node("Interiors/PublicLobby/ReceptionCounter") as StaticBody3D
-    var initial_completed := int(field.profile.data["completed"])
-    var initial_abandoned := int(field.profile.data["abandoned"])
+    if not _check(field.ready_for_play and field.profile.ephemeral,"Isolated field startup failed"):
+        return false
+    player = current_scene.get_node("Player") as CharacterBody3D
     await _settle(20)
-    print("E01_START ",player.global_position)
-    _aim_player(player,desk.to_global(Vector3(0,0.55,0.40)))
+    if route=="desk":
+        return _check(player.global_position.distance_to(field.props.safehouse.arrival_position())<0.75,"Expected police reception arrival")
+    return _check(absf(player.global_position.z-174.0)<0.75,"Expected South Road arrival")
+
+func _track() -> void:
+    var step := previous.distance_to(player.global_position)
+    distance += step
+    max_step = maxf(max_step,step)
+    previous = player.global_position
+
+func _walk_to(point: Vector3, label: String) -> bool:
+    var target := Vector2(point.x,point.z)
+    var start := player.global_position
+    Input.action_press("ashfall_forward")
+    var reached := false
+    for i in range(550):
+        var offset := target-Vector2(player.global_position.x,player.global_position.z)
+        # Allow for braking without cutting the inside corner of the open door.
+        if offset.length()<0.23:
+            reached = true
+            break
+        player.rotation.y = atan2(-offset.x,-offset.y)
+        await physics_frame
+    Input.action_release("ashfall_forward")
+    if not reached:
+        for j in range(player.get_slide_collision_count()):
+            var contact := player.get_slide_collision(j)
+            print("E01_CONTACT ",contact.get_collider().get_path()," normal=",contact.get_normal())
+    await _settle(14)
+    checkpoints += 1
+    print("E01_TRACE ",JSON.stringify({"label":label,"from":str(start),"to":str(player.global_position),"target":str(target),"reached":reached}))
+    return _check(reached,"Walk blocked at %s near %s" % [label,player.global_position])
+
+func _road_walk(from_z: float, to_z: float) -> bool:
+    var count := maxi(1,ceili(absf(to_z-from_z)/12.0))
+    for i in range(count+1):
+        var z := lerpf(from_z,to_z,float(i)/float(count))
+        if not await _walk_to(Vector3(terrain.main_road_x(z),0,z),"South Road"):
+            return false
+    return true
+
+func _interact(point: Vector3, target: String, hint: String) -> bool:
+    var head := player.get_node("Head") as Node3D
+    var camera := head.get_node("Camera3D") as Camera3D
+    var direction := (point-camera.global_position).normalized()
+    player.rotation.y = atan2(-direction.x,-direction.z)
+    head.rotation.x = clampf(asin(direction.y),-1.42,1.42)
+    player.set("pitch",head.rotation.x)
+    await _settle(8)
+    print("E01_INTERACT ",JSON.stringify({"position":str(player.global_position),"focus":field.focus,"prompt":field.prompt.text}))
+    if not _check(field.focus==target and field.prompt.is_visible_in_tree() and hint in field.prompt.text,"Expected %s prompt for %s" % [hint,target]):
+        return false
+    # Headless has no captured mouse. Queue the E request for the controller's
+    # next physics ray, which can still reject it if focus has changed.
+    var before: int = field.interaction_checks
+    field.requested = true
     await _settle(2)
-    var ok := await _request_expedition(field,"safehouse_desk")
-    if ok:
-        require(field.open_view=="safehouse","Reception did not open safehouse")
-        field.call("_show_briefing")
-        field.call("_accept")
-        ok = field.ledger.phase == EXPEDITION_STATE.Phase.ACTIVE
-        require(ok,"Briefing did not start expedition")
-    var aisle: Vector3 = hub.to_global(Vector3(3.75,0,5.0))
-    var inside: Vector3 = hub.to_global(Vector3(0,0,4.0))
-    var door: Vector3 = hub.to_global(Vector3(0,0,6.15))
-    var outside: Vector3 = hub.to_global(Vector3(0,0,8.6))
-    for point in [aisle,inside,door,outside]:
-        if ok:
-            ok = await _walk_to(player,Vector2(point.x,point.z),"Exit police station",550)
-    var start_z := player.position.z
-    var utility := level.get_node("VillageDestinations/VillageUtilityStation") as Node3D
-    var records := field.props.caches.get("utility_records") as StaticBody3D
+    return _check(field.interaction_checks==before+1,"Controller did not process "+target)
+
+func _press(action: String, item: String="") -> bool:
+    var scope: Node = field.rows
+    if not item.is_empty():
+        var card: Node = null
+        for child in field.rows.get_children():
+            if child.get_meta("item_id","")==item:
+                card = child
+                break
+        if not _check(card!=null,"Missing item card: "+item):
+            return false
+        scope = card
+    for button in scope.find_children("*","Button",true,false):
+        if button.text!=action or not button.is_visible_in_tree() or button.disabled:
+            continue
+        print("E01_BUTTON ",field.open_view," / ",action," ",item)
+        button.pressed.emit()
+        return true
+    return _check(false,"Missing enabled action: "+action+" "+item)
+
+func _expedition() -> void:
+    var hub = field.props.safehouse
+    var target := "safehouse_desk" if route=="desk" else "field_board"
+    var start := player.global_position
+    var aim: Vector3
+    var path: Array[Vector3] = []
+    if route=="desk":
+        var desk := hub.station.get_node("Interiors/PublicLobby/ReceptionCounter") as StaticBody3D
+        aim = desk.to_global(Vector3(0,0.55,0.40))
+        # Cross the aisle, turn around the east door leaf, then exit on center.
+        for point in [Vector3(1.65,0,4),Vector3(1.65,0,3.2),Vector3(0,0,3.2),Vector3(0,0,6.15),Vector3(0,0,8.6)]:
+            path.append(hub.to_global(point))
+    else:
+        var board := field.props.board as StaticBody3D
+        start = board.to_global(Vector3(0,0,1.65))
+        aim = board.to_global(Vector3(0,1.46,0))
+        if not await _road_walk(player.global_position.z,SITES.BOARD_Z) or not await _walk_to(start,"Board approach"):
+            return
+    if not await _interact(aim,target,"Safehouse" if route=="desk" else "Field briefing"):
+        return
+    if route=="desk" and not _press("Briefing"):
+        return
+    if not _press("Accept"):
+        return
+    if not _check(field.ledger.phase==STATE.Phase.ACTIVE and field.profile.data["active"],"Briefing did not start an expedition"):
+        return
+    await _settle(8)
+    print("E01_GUIDANCE ",field.status.text)
+    _check("Village Utility Station" in field.status.text and "3.00 kg" in field.status.text,"Missing destination or supply target")
+    var road_z: float = path.back().z if route=="desk" else SITES.BOARD_Z
+    for point in path:
+        if not await _walk_to(point,"Exit police station"):
+            return
+    var utility := current_scene.get_node("VillageDestinations/VillageUtilityStation") as Node3D
+    if not await _road_walk(road_z,utility.global_position.z):
+        return
+    if not await _recover(utility):
+        return
+    if not await _road_walk(utility.global_position.z,road_z):
+        return
+    path.reverse()
+    path.append(start)
+    for point in path:
+        if not await _walk_to(point,"Return to "+target):
+            return
+    if not await _interact(aim,target,"Extract with recovered records"):
+        return
+    if not _check(field.extracting and field.extraction_target==target,"Extraction did not start at "+target):
+        return
+    print("E01_HOLD ",field.prompt.text)
+    var location := "reception" if route=="desk" else "field board"
+    _check(location in field.prompt.text and field.progress.is_visible_in_tree(),"Missing extraction guidance")
+    await _settle(ceili(SITES.EXTRACT_SECONDS*Engine.physics_ticks_per_second)-6)
+    _check(field.extracting and field.recovery_commits==0 and field.profile.data.credits==0,"Premature settlement")
+    await _settle(16)
+    var data: Dictionary = field.profile.data
+    settlement = {"exit":target,"started":data.started,"completed":data.completed,"abandoned":data.abandoned,
+        "credits":data.credits,"reward":data.last_reward,"report":data.last_report,"commits":field.recovery_commits}
+    _check(field.ledger.phase==STATE.Phase.EXTRACTED and field.open_view=="pack","Recovery report did not open")
+    _check(data.started==1 and data.completed==1 and data.abandoned==0 and not data.active,"Incorrect run counters")
+    _check(field.recovery_commits==1 and field.successful_extractions==1,"Expected one settlement")
+    _check(data.last_reward==ECONOMY.REWARD and data.credits==ECONOMY.REWARD,"Incorrect payout")
+    _check(data.last_report.get(STATE.OBJECTIVE,0)==1 and not data.stash.has(STATE.OBJECTIVE),"Incorrect records delivery")
+
+func _recover(utility: Node3D) -> bool:
     var edge: float = utility.get_meta("entry_edge")
     var entrance := utility.to_global(Vector3(0,0,edge+4.25))
     var interior := utility.to_global(Vector3(0,0,edge-1.9))
     var stand := utility.to_global(Vector3(0.68,0,0.55))
-    if ok:
-        ok = await _road_walk(player,start_z,utility.global_position.z)
     for point in [entrance,interior,stand]:
-        if ok:
-            ok = await _walk_to(player,Vector2(point.x,point.z),"Utility case approach",550)
-    if ok:
-        _aim_player(player,records.to_global(Vector3(0,0.17,0)))
-        await _settle(2)
-        ok = await _request_expedition(field,"utility_records")
-    if ok:
-        field.call("_take",EXPEDITION_STATE.OBJECTIVE)
-        ok = field.ledger.objective_carried()
-        require(ok,"Records were not transferred")
-        field.call("_close")
+        if not await _walk_to(point,"Utility case approach"):
+            return false
+    var records := field.props.caches.get("utility_records") as StaticBody3D
+    if not await _interact(records.to_global(Vector3(0,0.17,0)),"utility_records","Search"):
+        return false
+    if not _press("Take 1",STATE.OBJECTIVE):
+        return false
+    if not _check(field.ledger.objective_carried() and field.ledger.remaining["utility_records"].get(STATE.OBJECTIVE,0)==0,"Records were not transferred"):
+        return false
+    if not _check(field.return_to_field.is_visible_in_tree() and not field.return_to_field.disabled,"Cannot close the case"):
+        return false
+    field.return_to_field.pressed.emit()
+    await _settle(8)
+    print("E01_GUIDANCE ",field.status.text)
+    _check("police reception" in field.status.text and "field board" in field.status.text,"Missing return destinations")
     for point in [interior,entrance]:
-        if ok:
-            ok = await _walk_to(player,Vector2(point.x,point.z),"Leave utility",550)
-    if ok:
-        ok = await _road_walk(player,utility.global_position.z,start_z)
-    var reception: Vector3 = hub.to_global(Vector3(3.75,0,4.0))
-    for point in [outside,door,inside,aisle,reception]:
-        if ok:
-            ok = await _walk_to(player,Vector2(point.x,point.z),"Return to reception",550)
-    if ok:
-        _aim_player(player,desk.to_global(Vector3(0,0.55,0.40)))
-        await _settle(2)
-        ok = await _request_expedition(field,"safehouse_desk")
-    if ok:
-        await _settle(ceili(EXPEDITION_SITES.EXTRACT_SECONDS*60.0)+10)
-    require(ok and field.ledger.phase==EXPEDITION_STATE.Phase.EXTRACTED,"Desk extraction did not complete")
-    require(int(field.profile.data["completed"])==initial_completed+1,"Settlement was not recorded once")
-    require(int(field.profile.data["abandoned"])==initial_abandoned,"Unexpected arrival reset or abandonment")
-    print("E01_RESULT ",JSON.stringify({"passed":failures.is_empty(),"failures":failures,"trace":trace,"completed":field.profile.data["completed"],"abandoned":field.profile.data["abandoned"]}))
-    for failure in failures:
-        push_error(failure)
+        if not await _walk_to(point,"Leave utility"):
+            return false
+    return true
+
+func _shutdown() -> void:
+    var level := current_scene
+    level.process_mode = Node.PROCESS_MODE_DISABLED
+    level.get_node("EnvironmentalAudio").call("shutdown_audio")
+    if field.cues!=null:
+        field.cues.silence()
+        for voice in field.cues.voices:
+            voice.stream = null
+        field.cues.clips.clear()
+    if is_instance_valid(field.interface_player):
+        field.interface_player.stop()
+        field.interface_player.stream = null
+    await create_timer(0.5).timeout
+    current_scene = null
+    level.queue_free()
+    await process_frame
+    await physics_frame
+    await create_timer(0.5).timeout
+    call_deferred("_finish")
+
+func _finish() -> void:
+    _check(int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))==0,"Orphan nodes at teardown")
+    print("E01_RESULT ",JSON.stringify({"route":route,"passed":failures.is_empty(),"failures":failures,
+        "checkpoints":checkpoints,"meters":distance,"max_step":max_step,"resets":resets,"settlement":settlement}))
+    print("AF01_E01_",route.to_upper(),": ","PASS" if failures.is_empty() else "FAIL")
     quit(0 if failures.is_empty() else 1)

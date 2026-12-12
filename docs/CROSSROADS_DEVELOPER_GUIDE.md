@@ -4,7 +4,7 @@ Northline's PC-first single-player extraction survival-horror project. Crossroad
 
 ## Development candidate
 
-See the [ANCHOR baseline](production/AF00_A05_CLEAN_BUILD.md) for the tested PR #72 build and the [Windows handoff](production/AF00_WINDOWS_PLAYTEST_HANDOFF.md) for the remaining player checks. The next [roadmap ticket](ASHFALL_MASTER_ROADMAP.md#first-ten-tickets) is E01.
+See the [ANCHOR baseline](production/AF00_A05_CLEAN_BUILD.md) for the tested PR #72 build, the [E01 route checks](production/AF01_E01_ROUTE.md) for both returns and the [Windows handoff](production/AF00_WINDOWS_PLAYTEST_HANDOFF.md) for the remaining player checks. The next [roadmap ticket](ASHFALL_MASTER_ROADMAP.md#first-ten-tickets) is E02.
 
 ### Historical candidate
 

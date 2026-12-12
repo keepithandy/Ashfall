@@ -630,18 +630,12 @@
       "findings": []
     },
     "tests/smoke_extract_e01.gd": {
-      "status": "replace",
+      "status": "live",
       "owner": "Gameplay/QA",
-      "scope": "E01 F5 startup, police desk round trip and settlement using actual movement and rays.",
-      "followup": "Resolve lobby movement stop, complete the route, preserve independent field-board fixture and verify settlement.",
-      "reviewed_blob": "dcd2fa3bea7eb1a5dacd334b95a813b05c418313",
-      "findings": [
-        {
-          "anchor": "func _run() -> void:",
-          "disposition": "replace",
-          "replacement": "Verify the continuous police desk route and settlement on the current map."
-        }
-      ]
+      "scope": "E01 continuous F5 reception and direct-scene field board runs with controller movement, prompt checks, records transfer and single settlement.",
+      "followup": "Keep the two routes independent. E02 covers interruptions and E04 needs an unassisted player with the threat enabled.",
+      "reviewed_blob": "d451d717c2a801832261cb658c49cee9b983867e",
+      "findings": []
     }
   },
   "a02_receipt": {

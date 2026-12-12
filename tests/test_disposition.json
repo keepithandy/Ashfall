@@ -371,7 +371,7 @@
       "owner": "Art/QA",
       "scope": "Reusable asset and authoring library; old grass patch terrain sampling remains asset-only.",
       "followup": "Keep isolated with graphical readback; current streamed grass uses dedicated coverage tests. A04 teardown correction and current library inventory verified by the focused fixture gate (candidate; pending execution).",
-      "reviewed_blob": "34a3ef3ca6ce3c165bfea46f6599f95793029320",
+      "reviewed_blob": "8b48683dd10550a84e0cb37c34544c705a57782b",
       "findings": []
     },
     "tests/smoke_exchange_ui.gd": {

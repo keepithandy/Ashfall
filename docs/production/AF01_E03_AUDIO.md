@@ -6,8 +6,8 @@ The Windows export excludes assets/audio/recordings. Before this change, missing
 
 | Cue | Optional recordings installed | No pack |
 | --- | --- | --- |
-| Player footfalls | Recorded surfaces with existing group fallback | Synthesized soil or hard contact |
-| Threat footfalls | Recorded pool | Synthesized hard contact |
+| Player footfalls | Recorded surfaces with existing group fallback | Original surface-specific contacts; generic soil/stone also available |
+| Threat footfalls | Recorded pool | Original lower double-impact contact |
 | Door, drawer, search, pickup, warning, injury | Existing original field cues | Same field cues |
 | Trade and settlement UI | Tracked UI WAV assets | Same UI WAV assets |
 | Forest, wind and room beds | Optional recordings | Silent |
@@ -15,4 +15,25 @@ The Windows export excludes assets/audio/recordings. Before this change, missing
 
 The continuous extraction fixture forces ASHFALL_AUDIO_NO_PACK=1, requires zero optional clips, a populated threat pool and over 100 player steps, and retains both route, interruption and settlement checks. This verifies scheduling and stream availability. It does not establish perceived loudness or direction.
 
-Remaining E03 acceptance requires listening at South Road, VillageGeneralStore and police reception, comparing the optional pack with the exported build, preserving audio captures and an independent listener note. Threat direction and masking need live testing. E03 stays open until those observations exist.
+## Material and threat parity candidate · 13 December 2026
+
+The building-clearance revision converts the former shop and utility buildings to outdoor caches. Do not record the former shop as an indoor location. Keep its stable scene anchor and source IDs; compare the outdoor shop cache, utility records cache, South Road and retained police reception.
+
+The no-pack material bank now supplies two left and two right contacts for grass, gravel, asphalt, wood, concrete, metal, wet soil and shallow water. The original generic soil and stone fallback remains; optional named and generic recordings retain precedence where installed. The threat uses a separate low double-impact generator with its existing emitter and cadence. The standalone safehouse honors the same no-pack switch. Original synthesis is authored in crossroads_baseline_audio.gd; no third-party samples or downloads were introduced. The sounds are prototypes, not verified recordings of those materials.
+
+The continuous fixture now checks primary group routing, stream type and duration, nonzero/unclipped player PCM, distinct material/side/variant waveforms and distinct threat waveforms. Existing route and settlement gates remain. Headless PCM and route checks cannot establish audible direction or masking.
+
+## Listening acceptance (not run)
+
+Use the same revision for both runs, with a disposable profile, normal threat, unchanged audio sliders, headphones or stereo speakers, and the same walking route. Run the optional pack in the editor and the Windows export without it; an additional editor run with ASHFALL_AUDIO_NO_PACK=1 isolates fallback routing. Record build SHA, output device, volume settings and whether the pack is actually present. Do not use a live save.
+
+| Location | Cue / action | Required observation |
+| --- | --- | --- |
+| South Road | Walk, crouch, sprint, stop; turn toward and away from a normal threat | Self steps track motion; threat can be distinguished from self steps and localized before contact |
+| Former general store outdoor cache | Walk on approach, search and pick up stock | No false indoor assumption; contact and case/pickup cues are readable |
+| Utility records outdoor cache | Approach, open case, recover records | Interaction cue remains identifiable in environmental mix |
+| Police reception | Enter/exit, door, footsteps, extract | Indoor transition and interaction cues remain readable; settlement feedback is not masked |
+
+For each row note optional-pack vs export as present, absent, masked, misleading or not tested; attach short captures and timecodes. Ask an independent listener to identify source/direction without explaining the answer. If a critical cue is missed, change only its source or mix and repeat. Do not count optional room/forest/wind ambience as required threat feedback. Stop if the cleared map blocks a route or the export fails to start.
+
+Current status: PARTIAL. Candidate implementation and test assertions are committed; CI and actual listening evidence are outstanding. Existing E01/E02 evidence predates the clearance and must not be represented as a pass on this candidate. E04 remains gated by E03 and the current route verification.

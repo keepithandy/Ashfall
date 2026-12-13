@@ -71,8 +71,10 @@ func _ready() -> void:
     var water_stream := _water_loop()
     wash_water = _water_emitter("WashroomWater",Vector3(8.22,1.05,8.6),water_stream)
     kitchen_water = _water_emitter("KitchenWater",Vector3(8.22,1.05,11.1),water_stream)
+    if OS.get_environment("ASHFALL_AUDIO_NO_PACK")=="1":
+        return
     var path := "res://assets/audio/recordings/indoor.ogg"
-    if OS.get_environment("ASHFALL_AUDIO_NO_PACK")!="1" and ResourceLoader.exists(path):
+    if ResourceLoader.exists(path):
         var stream := ResourceLoader.load(path) as AudioStreamOggVorbis
         if stream!=null:
             stream = stream.duplicate() as AudioStreamOggVorbis

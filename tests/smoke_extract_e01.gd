@@ -50,6 +50,7 @@ func _run() -> void:
     var environment = current_scene.get_node("EnvironmentalAudio")
     _check(environment.loaded_clips==0,"Expected no optional audio")
     _check(not field.threat.step_clips.is_empty(),"Missing threat footfalls")
+    _check_no_pack_contacts(environment)
     previous = player.global_position
     player.connect("arrival_reset",func(): resets += 1)
     physics_frame.connect(_track)
@@ -62,6 +63,43 @@ func _run() -> void:
     _check(environment.played_steps>100,"No audible fallback steps on the continuous route")
     print("E03_AUDIO steps=",environment.played_steps," surfaces=",environment.surface_counts," threat_clips=",field.threat.step_clips.size())
     await _shutdown()
+
+# Exercise the actual installed streams and routing, not just the generator.
+# Dummy audio can prove availability, never perceived audibility.
+func _check_no_pack_contacts(environment: Node) -> void:
+    var signatures: Dictionary = {}
+    for surface in ["grass","gravel","asphalt","wood","concrete","metal","wet_soil","shallow_water","soil","stone"]:
+        for side in ["L","R"]:
+            var group := str(surface)+"_"+str(side)
+            _check(environment.call("_recording_group",surface,side)==group,"Missing no-pack route: "+group)
+            var streams: Array = environment.get("step_sets").get(group,[])
+            _check(streams.size()==2,"Expected two contacts: "+group)
+            for index in range(streams.size()):
+                var clip := streams[index] as AudioStreamWAV
+                if not _check(clip!=null,"Expected original WAV: "+group):
+                    continue
+                _check(clip.mix_rate==22050 and clip.data.size()>0 and clip.get_length()>0.0,"Invalid contact: "+group)
+                var bytes := clip.data
+                var digest := bytes.hex_encode().sha256_text()
+                # Generic soil/stone intentionally reuse left/right variants.
+                if surface not in ["soil","stone"]:
+                    _check(not signatures.has(digest),"Duplicate surface contact: "+group)
+                    signatures[digest] = group
+                var peak := 0
+                for i in range(0,bytes.size(),2):
+                    peak = maxi(peak,absi(bytes.decode_s16(i)))
+                _check(peak>100 and peak<32767,"Silent or clipped contact: "+group)
+    var threat_streams: Array = field.threat.step_clips
+    _check(threat_streams.size()==2,"Expected two threat contacts")
+    for stream in threat_streams:
+        var clip := stream as AudioStreamWAV
+        if not _check(clip!=null,"Expected original threat WAV"):
+            continue
+        _check(clip.get_length()>0.30 and clip.data.size()>0,"Invalid threat contact")
+        var digest := clip.data.hex_encode().sha256_text()
+        _check(not signatures.has(digest),"Threat duplicates a field contact")
+        signatures[digest] = "threat"
+    print("E03_CONTACTS distinct_material_and_threat=",signatures.size())
 
 func _start() -> bool:
     var deadline := Time.get_ticks_msec()+180000

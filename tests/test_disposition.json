@@ -632,9 +632,9 @@
     "tests/smoke_extract_e01.gd": {
       "status": "live",
       "owner": "Gameplay/QA",
-      "scope": "E01 continuous F5 reception and direct-scene field board runs with controller movement, prompt checks, records transfer and single settlement.",
-      "followup": "Keep the two routes independent. E02 covers interruptions and E04 needs an unassisted player with the threat enabled.",
-      "reviewed_blob": "d451d717c2a801832261cb658c49cee9b983867e",
+      "scope": "E01/E02 continuous F5 reception and direct-scene field board runs with controller movement, prompt checks, full pack, manual cancel, late focus loss and single settlement after retry.",
+      "followup": "Keep the two routes independent. E04 needs an unassisted player with the threat enabled.",
+      "reviewed_blob": "c66fb8db76a48c63f3ccae306026a0af13c27382",
       "findings": []
     }
   },

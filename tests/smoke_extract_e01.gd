@@ -68,11 +68,15 @@ func _start() -> bool:
         var enter := boot.get_node("Center/Stack/Actions/Enter") as Button
         while enter.disabled and Time.get_ticks_msec()<deadline:
             await process_frame
+            if OS.get_environment("ASHFALL_E02_CAPTURE")!="":
+                RenderingServer.force_draw()
         if not _check(not enter.disabled,"Startup preparation timed out"):
             return false
         enter.pressed.emit()
         while (current_scene==null or current_scene.scene_file_path!=LEVEL_PATH) and Time.get_ticks_msec()<deadline:
             await process_frame
+            if OS.get_environment("ASHFALL_E02_CAPTURE")!="":
+                RenderingServer.force_draw()
         if not _check(current_scene!=null and current_scene.scene_file_path==LEVEL_PATH,"Startup transition timed out"):
             return false
     else:
@@ -194,6 +198,16 @@ func _expedition() -> void:
     await _settle(8)
     print("E01_GUIDANCE ",field.status.text)
     _check("Village Utility Station" in field.status.text and "3.00 kg" in field.status.text,"Missing destination or supply target")
+    var missing := "Recover" if route=="desk" else "Review current assignment"
+    if not await _interact(aim,target,missing):
+        return
+    await _settle(8)
+    _check(not field.extracting and field.recovery_commits==0,"Missing records allowed extraction")
+    if route=="board":
+        _check(field.open_view=="briefing","Board should reopen the assignment")
+        field.return_to_field.pressed.emit()
+    else:
+        _check("Recover" in field.notice_label.text,"Missing desk guidance")
     var road_z: float = path.back().z if route=="desk" else SITES.BOARD_Z
     for point in path:
         if not await _walk_to(point,"Exit police station"):
@@ -214,12 +228,40 @@ func _expedition() -> void:
         return
     if not _check(field.extracting and field.extraction_target==target,"Extraction did not start at "+target):
         return
+    if not await _interact(aim,target,"Extracting"):
+        return
+    await _settle(8)
+    _check(not field.extracting and field.extract_elapsed==0 and field.recovery_commits==0,"Manual cancellation failed")
+    _check(field.notice_label.is_visible_in_tree() and "canceled" in field.notice_label.text,"Missing manual cancellation notice")
+    if not await _interact(aim,target,"Extract with recovered records"):
+        return
+    if OS.get_environment("ASHFALL_E02_CAPTURE")!="":
+        physics_frame.connect(_capture)
+    var before: Dictionary = field.profile.data.duplicate(true)
+    var cargo: Dictionary = field.ledger.pack.duplicate(true)
+    await _settle(roundi(2.9*Engine.physics_ticks_per_second)-2)
+    print("E02_BEFORE ",target," elapsed=",field.extract_elapsed," profile=",JSON.stringify(before)," pack=",cargo)
+    _check(field.extracting and absf(field.extract_elapsed-2.9)<0.05,"Expected late extraction")
+    player.rotation.y += PI
+    await _settle(60)
+    print("E02_AFTER ",target," elapsed=",field.extract_elapsed," profile=",JSON.stringify(field.profile.data)," pack=",field.ledger.pack," notice=",field.notice_label.text," visible=",field.notice_label.visible)
+    _check(not field.extracting and field.extract_elapsed==0 and field.recovery_commits==0,"Lost focus did not cancel extraction")
+    _check(field.profile.data==before and field.ledger.pack==cargo,"Cancellation changed profile or pack")
+    _check(field.notice_label.is_visible_in_tree() and "focus" in field.notice_label.text and "retry" in field.notice_label.text,"Missing focus loss guidance")
+    if not await _interact(aim,target,"Extract with recovered records"):
+        return
+    if not _check(field.extracting and field.extract_elapsed<0.1,"Retry did not start fresh"):
+        return
+    _check(not field.notice_label.visible,"Stale interruption notice during retry")
     print("E01_HOLD ",field.prompt.text)
     var location := "reception" if route=="desk" else "field board"
     _check(location in field.prompt.text and field.progress.is_visible_in_tree(),"Missing extraction guidance")
     await _settle(ceili(SITES.EXTRACT_SECONDS*Engine.physics_ticks_per_second)-6)
     _check(field.extracting and field.recovery_commits==0 and field.profile.data.credits==0,"Premature settlement")
     await _settle(16)
+    if physics_frame.is_connected(_capture):
+        await _settle(40)
+        physics_frame.disconnect(_capture)
     var data: Dictionary = field.profile.data
     settlement = {"exit":target,"started":data.started,"completed":data.completed,"abandoned":data.abandoned,
         "credits":data.credits,"reward":data.last_reward,"report":data.last_report,"commits":field.recovery_commits}
@@ -240,6 +282,27 @@ func _recover(utility: Node3D) -> bool:
     var records := field.props.caches.get("utility_records") as StaticBody3D
     if not await _interact(records.to_global(Vector3(0,0.17,0)),"utility_records","Search"):
         return false
+    # Isolate an overweight pickup without creating persistent inventory.
+    var original: Dictionary = field.ledger.pack
+    field.ledger.pack = {"tool_kit":2,"spare_parts":2,"wire_coil":1,"food_tin":3}
+    _check(field.ledger.weight_g()==STATE.CAPACITY_G,"Expected a full pack")
+    field._render_panel()
+    await _settle(2)
+    var blocked := false
+    var explained := false
+    for card in field.rows.get_children():
+        if card.get_meta("item_id","")==STATE.OBJECTIVE:
+            for button in card.find_children("*","Button",true,false):
+                if button.text=="Take 1" and button.is_visible_in_tree():
+                    blocked = button.disabled
+    for label in field.rows.find_children("*","Label",true,false):
+        if "free" in label.text and "0.90 kg" in label.text:
+            explained = true
+            print("E02_SPACE ",label.text)
+    _check(blocked and explained and not field.ledger.objective_carried(),"Missing pack space feedback")
+    field.ledger.pack = original
+    field._render_panel()
+    await _settle(2)
     if not _press("Take 1",STATE.OBJECTIVE):
         return false
     if not _check(field.ledger.objective_carried() and field.ledger.remaining["utility_records"].get(STATE.OBJECTIVE,0)==0,"Records were not transferred"):
@@ -281,3 +344,13 @@ func _finish() -> void:
         "checkpoints":checkpoints,"meters":distance,"max_step":max_step,"resets":resets,"settlement":settlement}))
     print("AF01_E01_",route.to_upper(),": ","PASS" if failures.is_empty() else "FAIL")
     quit(0 if failures.is_empty() else 1)
+
+# Optional rendered receipt. Run with --disable-render-loop and fixed 60 Hz.
+var capture_tick := 0
+func _capture() -> void:
+    capture_tick += 1
+    if capture_tick%12!=0:
+        return
+    RenderingServer.force_draw()
+    var path := OS.get_environment("ASHFALL_E02_CAPTURE").path_join("%s-%03d.png" % [route,capture_tick])
+    _check(root.get_texture().get_image().save_png(path)==OK,"Could not capture "+path)

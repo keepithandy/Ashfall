@@ -20,13 +20,13 @@ Godot 4.7.2 · GDScript · GL Compatibility
 ## Field card
 
 > [!IMPORTANT]
-> **Next ticket · `AF01 EXTRACT / E02`**<br>
-> Interrupt extraction at about 2.9 seconds at reception and the field board. Verify that cancellation pays nothing, retry once and record the result. Check how the game explains missing records and a full pack.
+> **Next ticket · `AF01 EXTRACT / E03`**<br>
+> Listen at the road, shop and station without the optional audio pack. Record missing essential cues and verify any replacement with an independent listener.
 
 | Pin this above the backlog | Working decision |
 | :--- | :--- |
-| **NOW** | [EXTRACT · E02](#af01-extract) · UX owns interruptions and recovery. [E01 evidence](production/AF01_E01_ROUTE.md) covers both continuous routes on Windows in [PR #73](https://github.com/keepithandy/Ashfall/pull/73). [ANCHOR evidence](production/AF00_A05_CLEAN_BUILD.md) covers A01–A05 and two Windows launches. |
-| **NEXT** | Audio checks essential cues without the optional pack. Then observe an uncoached Windows run with the threat enabled. |
+| **NOW** | [EXTRACT · E03](#af01-extract) · Audio checks essential cues. [E01 routes](production/AF01_E01_ROUTE.md) and [E02 cancellation and retry](production/AF01_E02_RETRY.md) passed on Windows. |
+| **NEXT** | Observe an uncoached Windows run with the threat enabled. |
 | **ALONGSIDE** | Continue bounded Crossroads masterplan work where it preserves the live route. Review woodland separately. Give each change a location, a reason and a before/after test. |
 | **PARKED** | Area 02, co-op, additional threats, a renderer switch and a larger campaign need their own decisions. No release date is assumed. |
 | **Stop the line for** | An unreadable save, duplicate settlement, blocked mandatory route, startup failure or critical regression in the candidate. Fix the smallest reproducible cause first. |
@@ -202,7 +202,7 @@ These are proposed issue IDs local to this guide. No GitHub issues have been ope
 | ✓ **A04 · QA** | Split intro, police spawn and rendered frame checks from historical house captures. Keep the old asset tests isolated. Restore terrain and route assertions against the new layout. | A02–A03 | Separate logs for current startup, live physics and historical assets |
 | ✓ **A05 · Build** | Repeat import in a clean project copy. Launch twice, close twice, run focused tests and make a debug export with matching templates. Classify every remaining warning. | A01, A03, A04 | Revision, logs, visible frame, shutdown results, manifest or precise export blocker |
 | ✓ **E01 · Gameplay** | Walk from the F5 intro through reception to the utility case and back. Run the field board separately. | A05 live baseline | [Both routes, prompts and settlements](production/AF01_E01_ROUTE.md) · no repositioning after start |
-| **E02 · UX** | Test focus loss just before completion at both targets. Make cancellation, missing records and a full pack understandable. | E01 | Short capture and ledger before/after a cancel and retry |
+| ✓ **E02 · UX** | Check both exits at 2.9 seconds, manual cancellation, missing records and a full pack. | E01 | [Recording and ledger before and after retry](production/AF01_E02_RETRY.md) |
 | **E03 · Audio** | Listen to the no-pack build at the road, shop and station. If an essential cue vanishes, supply a cleared baseline cue. | A05 package | Side-by-side cue list, source record and independent listener note |
 | **E04 · Research** | Observe a first-time player without route hints. Record first wrong turn, first risky choice, extraction attempt and recall of the loss rules. | E01–E03 | Anonymous notes and timestamps, including any coaching |
 | **E05 · Design** | Fix the most frequent or most severe misunderstanding with one change. Repeat on someone new and rerun affected checks. | E04 | Comparable outcomes and the next unresolved question |

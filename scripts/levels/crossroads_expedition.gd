@@ -852,7 +852,10 @@ func _physics_process(delta: float) -> void:
         if focus!=extraction_target or not open_view.is_empty() or not bool(player.call("field_input_active")) or not ledger.objective_carried():
             extracting = false
             extract_elapsed = 0.0
-            ledger.last_message = "Extraction interrupted. Return to reception or the field board."
+            var place := "reception" if extraction_target=="safehouse_desk" else "the field board"
+            var reason := "Lost focus" if focus!=extraction_target else "Extraction interrupted"
+            ledger.last_message = reason+". Face "+place+" and press [E] to retry."
+            _notify(ledger.last_message)
         else:
             extract_elapsed += delta
             if extract_elapsed>=SITES.EXTRACT_SECONDS:
@@ -887,6 +890,10 @@ func _interact(id: String) -> void:
     if id in ["field_board","safehouse_desk"] and ledger.phase==STATE.Phase.ACTIVE and ledger.objective_carried():
         extracting = not extracting or extraction_target!=id
         extraction_target = id
+        if extracting:
+            notice_seconds = 0.0
+        else:
+            _notify("Extraction canceled. Press [E] to retry.")
         extract_elapsed = 0.0
         return
     if id=="field_board":

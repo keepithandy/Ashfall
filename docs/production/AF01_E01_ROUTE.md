@@ -35,4 +35,4 @@ The [acceptance workflow](../../.github/workflows/anchor-a01.yml) runs both proc
 
 The test steers and aims automatically, queues interaction requests for the next physics ray and activates enabled UI buttons by signal. Threat and grass processing are disabled for repeatability. The runs exercise an in-memory profile. They leave physical input, on-disk persistence and unassisted navigation unverified.
 
-**Next · E02** · Break focus just before completion at each exit. Compare the ledger before cancellation and after a retry. Check missing records and a full pack. Keep the normal-threat, uncoached Windows run open for E04.
+[E02 results](AF01_E02_RETRY.md) cover cancellation and retry. The current fixture adds these checks before the final hold. The normal-threat Windows playtest remains open.

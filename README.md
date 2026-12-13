@@ -446,7 +446,7 @@ The documented target includes 20 entrance round trips, 12 residences, 16 origin
 
 **[Ashfall master roadmap · Crossroads to 1.0 and beyond](ROADMAP.md)**
 
-The [ANCHOR baseline](docs/production/AF00_A05_CLEAN_BUILD.md) passed on PR #72 at `ae00c50`, including two Windows debug launches. [EXTRACT E01](docs/production/AF01_E01_ROUTE.md) verified the reception and field board round trips in headless tests. [E02](docs/production/AF01_E02_RETRY.md) verified cancellation and retry at both exits. E03 checks essential audio cues.
+The [ANCHOR baseline](https://github.com/keepithandy/Ashfall/blob/e6f9603c07d578504d4cf3ba7f968f7fbceaf91e/docs/production/AF00_A05_CLEAN_BUILD.md) passed on PR #72 at `ae00c50`, including two Windows debug launches. [EXTRACT E01](https://github.com/keepithandy/Ashfall/blob/e6f9603c07d578504d4cf3ba7f968f7fbceaf91e/docs/production/AF01_E01_ROUTE.md) verified the reception and field board round trips in headless tests. [E02](https://github.com/keepithandy/Ashfall/blob/e6f9603c07d578504d4cf3ba7f968f7fbceaf91e/docs/production/AF01_E02_RETRY.md) verified cancellation and retry at both exits. E03 checks essential audio cues.
 
 **Active environmental development direction — Crossroads Village Masterplan V3 (December 10):** [MP-00–MP-09 production roadmap](docs/CROSSROADS_VILLAGE_MASTERPLAN_V3.md). Owner-approved concept; proposed scope and measured in-engine acceptance remain distinct. Begin with the existing western creek candidate and preserve the live police mission while developing the terrain, route network and districts in staged batches.
 

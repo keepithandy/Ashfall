@@ -1,25 +1,12 @@
-![Ashfall master roadmap. A moonlit road, dark pines and a lit window.](docs/roadmap-assets/cover.svg)
-
-<div align="center">
-
-**N O R T H L I N E &nbsp; / &nbsp; PRODUCTION FIELD GUIDE &nbsp; ✦ &nbsp; 01**
-
 # Ashfall master roadmap
 
-### The master roadmap · Crossroads to 1.0 and beyond
+<a name="the-master-roadmap--crossroads-to-10-and-beyond"></a>
+**Crossroads to 1.0 and beyond** · [README](README.md) · [Issues](https://github.com/keepithandy/Ashfall/issues) · [Pull requests](https://github.com/keepithandy/Ashfall/pulls) · [Actions](https://github.com/keepithandy/Ashfall/actions)
 
-**Enter the quiet. Find what remains. Make it home.**
-
-First-person extraction survival horror · Solo first · Windows PC<br>
-Godot 4.7.2 · GDScript · GL Compatibility
+Northline’s first-person extraction survival horror game for Windows PC. Solo first.<br>
+`Godot 4.7.2` · `GDScript` · `GL Compatibility`
 
 [Current work](#field-card) · [All phases](#phase-index) · [Next tickets](#first-ten-tickets) · [Evidence and tests](#test-bench) · [Resume work](#restart-in-five-minutes)
-
-</div>
-
----
-
-![Chapter — CURRENT ORDERS](docs/roadmap-assets/orders.svg)
 
 ## Field card
 
@@ -27,9 +14,11 @@ Godot 4.7.2 · GDScript · GL Compatibility
 > **Next ticket · `AF01 EXTRACT / E03`**<br>
 > Listen at the road, shop and station without the optional audio pack. Record missing essential cues and verify any replacement with an independent listener.
 
+![Chapter — CURRENT ORDERS](docs/roadmap-assets/orders.svg)
+
 | Pin this above the backlog | Working decision |
 | :--- | :--- |
-| **NOW** | [EXTRACT · E03](#af01-extract) · Audio checks essential cues. [E01 routes](docs/production/AF01_E01_ROUTE.md) and [E02 cancellation and retry](docs/production/AF01_E02_RETRY.md) passed on Windows. |
+| **NOW** | [EXTRACT · E03](#af01-extract) · Audio checks essential cues. [E01 routes](https://github.com/keepithandy/Ashfall/blob/e6f9603c07d578504d4cf3ba7f968f7fbceaf91e/docs/production/AF01_E01_ROUTE.md) and [E02 cancellation and retry](https://github.com/keepithandy/Ashfall/blob/e6f9603c07d578504d4cf3ba7f968f7fbceaf91e/docs/production/AF01_E02_RETRY.md) passed on Windows. |
 | **NEXT** | Observe an uncoached Windows run with the threat enabled. |
 | **ALONGSIDE** | Continue bounded Crossroads masterplan work where it preserves the live route. Review woodland separately. Give each change a location, a reason and a before/after test. |
 | **PARKED** | Area 02, co-op, additional threats, a renderer switch and a larger campaign need their own decisions. No release date is assumed. |
@@ -207,8 +196,8 @@ These are proposed issue IDs local to this guide. No GitHub issues have been ope
 | ✓ **A03 · World** | Promote MP-04 checks into the integration path. Assert unique reservations, real accesses, six case bindings, current civic anchors and no phantom residential loot. | A02 | Registry dump plus a deliberately broken ID caught by the test |
 | ✓ **A04 · QA** | Split intro, police spawn and rendered frame checks from historical house captures. Keep the old asset tests isolated. Restore terrain and route assertions against the new layout. | A02–A03 | Separate logs for current startup, live physics and historical assets |
 | ✓ **A05 · Build** | Repeat import in a clean project copy. Launch twice, close twice, run focused tests and make a debug export with matching templates. Classify every remaining warning. | A01, A03, A04 | Revision, logs, visible frame, shutdown results, manifest or precise export blocker |
-| ✓ **E01 · Gameplay** | Walk from the F5 intro through reception to the utility case and back. Run the field board separately. | A05 live baseline | [Both routes, prompts and settlements](docs/production/AF01_E01_ROUTE.md) · no repositioning after start |
-| ✓ **E02 · UX** | Check both exits at 2.9 seconds, manual cancellation, missing records and a full pack. | E01 | [Recording and ledger before and after retry](docs/production/AF01_E02_RETRY.md) |
+| ✓ **E01 · Gameplay** | Walk from the F5 intro through reception to the utility case and back. Run the field board separately. | A05 live baseline | [Both routes, prompts and settlements](https://github.com/keepithandy/Ashfall/blob/e6f9603c07d578504d4cf3ba7f968f7fbceaf91e/docs/production/AF01_E01_ROUTE.md) · no repositioning after start |
+| ✓ **E02 · UX** | Check both exits at 2.9 seconds, manual cancellation, missing records and a full pack. | E01 | [Recording and ledger before and after retry](https://github.com/keepithandy/Ashfall/blob/e6f9603c07d578504d4cf3ba7f968f7fbceaf91e/docs/production/AF01_E02_RETRY.md) |
 | **E03 · Audio** | Listen to the no-pack build at the road, shop and station. If an essential cue vanishes, supply a cleared baseline cue. | A05 package | Side-by-side cue list, source record and independent listener note |
 | **E04 · Research** | Observe a first-time player without route hints. Record first wrong turn, first risky choice, extraction attempt and recall of the loss rules. | E01–E03 | Anonymous notes and timestamps, including any coaching |
 | **E05 · Design** | Fix the most frequent or most severe misunderstanding with one change. Repeat on someone new and rerun affected checks. | E04 | Comparable outcomes and the next unresolved question |
@@ -237,7 +226,7 @@ Each phase has a **start condition**, ordered work, an **exit** and a boundary. 
 
 **Exit · verified 12 December 2026 on PR #72 at `ae00c50`**
 
-[Run 49032080939](https://github.com/keepithandy/Ashfall/actions/runs/49032080939) passed all four jobs. [Build and Windows evidence](docs/production/AF00_A05_CLEAN_BUILD.md) records the package hashes, two launches, controls, shutdown and remaining observations. The uncoached mission belongs to EXTRACT.
+[Run 49032080939](https://github.com/keepithandy/Ashfall/actions/runs/49032080939) passed all four jobs. [Build and Windows evidence](https://github.com/keepithandy/Ashfall/blob/e6f9603c07d578504d4cf3ba7f968f7fbceaf91e/docs/production/AF00_A05_CLEAN_BUILD.md) records the package hashes, two launches, controls, shutdown and remaining observations. The uncoached mission belongs to EXTRACT.
 
 - [x] A clean checkout can import, show the title, enter the live police station, hand over control and shut down twice without unexplained errors.
 - [x] Static audit and current-layout checks pass. Historical assets have explicit fixtures or documented retirement. The broken-ID and missing-resource controls fail as expected.

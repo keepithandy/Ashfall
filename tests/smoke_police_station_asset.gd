@@ -209,8 +209,7 @@ func _run() -> void:
     check(not bool(utility.get("pump_on")) and not bool(utility.get("tap_on")) and not (services.get_node("ServiceTaskLamp") as OmniLight3D).visible,"Power loss failed to stop equipment")
     utility.call("request","police_utility_breaker")
     check(not bool(utility.call("water_available")) and not (utility.get_node("TapFlow") as Node3D).visible,"Power restart reopened tap")
-    building.queue_free()
-    await process_frame
+    await _release_fixture(building)
     var preview := PREVIEW.instantiate()
     root.add_child(preview)
     await physics_frame
@@ -221,9 +220,8 @@ func _run() -> void:
     var preview_services := preview.get_node_or_null("PoliceStation/FacilityServices")
     check(preview_services != null and preview_services.has_method("refresh") and preview_services.has_method("service_lamp"),"Facility instance failed to initialize")
     if preview_services == null or not preview_services.has_method("refresh"):
-        preview.queue_free()
-        await process_frame
-        quit(1)
+        await _release_fixture(preview)
+        call_deferred("quit",1)
         return
     check(int(preview_services.get("tier"))==0 and FACILITY.tier_name(0)=="Emergency shelter","Initial facility tier incorrect")
     check((preview.get_node("Player") as Node3D).position.z>5.0,"Review spawn not outside")
@@ -235,8 +233,32 @@ func _run() -> void:
     check(is_equal_approx((preview.get_node("Daylight") as DirectionalLight3D).light_energy,0.12),"Night review failed")
     preview.call("set_night_review",false)
     check(is_equal_approx((preview.get_node("Daylight") as DirectionalLight3D).light_energy,0.65),"Day review restore failed")
-    preview.queue_free()
+    await _release_fixture(preview)
+    call_deferred("_finish")
+
+func _release_fixture(scene: Node) -> void:
+    # The isolated building starts real electrical ambience; the utility
+    # exercise starts and stops pump/water playback. Stop producers while
+    # the audio server and nodes still exist, then release their streams.
+    scene.process_mode = Node.PROCESS_MODE_DISABLED
+    for kind in ["AudioStreamPlayer3D","AudioStreamPlayer2D","AudioStreamPlayer"]:
+        for voice in scene.find_children("*",kind,true,false):
+            voice.stop()
+            voice.stream = null
+    # Wall-clock drain also works for the older --fixed-fps test command.
+    var until := Time.get_ticks_msec()+500
+    while Time.get_ticks_msec()<until:
+        await process_frame
+    scene.queue_free()
     await process_frame
+    await physics_frame
+    until = Time.get_ticks_msec()+500
+    while Time.get_ticks_msec()<until:
+        await process_frame
+    check(not is_instance_valid(scene),"Station fixture remained alive")
+
+func _finish() -> void:
+    check(int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))==0,"Station fixture left orphan nodes")
     if failures == 0:
         print("POLICE_STATION_SMOKE_PASS")
     quit(0 if failures==0 else 1)

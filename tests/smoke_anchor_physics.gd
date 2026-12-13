@@ -1,0 +1,160 @@
+extends SceneTree
+## Current terrain and roads; no residential or continuous mission assumptions.
+const LEVEL = preload("res://scenes/levels/crossroads.tscn")
+const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
+var terrain = PROFILE.new()
+var failures: Array[String] = []
+var checked := 0
+
+func _initialize() -> void:
+    call_deferred("_run")
+
+func require(value: bool,message: String) -> void:
+    checked += 1
+    if not value:
+        failures.append(message)
+        push_error(message)
+
+func _settle(frames: int) -> void:
+    for i in range(frames):
+        await physics_frame
+
+func _run() -> void:
+    OS.set_environment("ASHFALL_EPHEMERAL_PROFILE","1")
+    OS.set_environment("ASHFALL_DISABLE_THREAT","1")
+    OS.set_environment("ASHFALL_LEGACY_RESIDENTIAL_TEST","0")
+    OS.set_environment("ASHFALL_HEADLESS_ACCEPTANCE","1")
+    var level := LEVEL.instantiate() as Node3D
+    root.add_child(level)
+    current_scene = level
+    level.get_node("AshfallGrassCoverage").set_process(false)
+    var field = level.get_node("FieldExpedition")
+    var deadline := Time.get_ticks_msec()+60000
+    while not field.ready_for_play and not field.installation_failed and Time.get_ticks_msec()<deadline:
+        await process_frame
+    require(field.ready_for_play and field.profile.ephemeral,"Isolated current world initialized")
+    await _settle(12)
+    if field.ready_for_play:
+        _check_seams(level)
+        _check_district_route_clearance(level)
+        _check_road_support(level)
+        var player := level.get_node("Player") as CharacterBody3D
+        var start := Vector2(player.position.x,player.position.z)
+        # Localized road walk from the direct-scene arrival (not F5 or E01).
+        var target := Vector2(terrain.main_road_x(start.y-8.0),start.y-8.0)
+        require(await _walk_to(player,target,"South Road northbound",600),"Road walk reached checkpoint")
+        require(player.is_on_floor(),"Grounded after road walk")
+        require(await _walk_to(player,start,"South Road return",600),"Road walk returned")
+        require(player.is_on_floor(),"Grounded after road return")
+        print("AF00_A04_ROAD_WALK: start=",start," target=",target," end=",player.position)
+    level.process_mode = Node.PROCESS_MODE_DISABLED
+    level.get_node("EnvironmentalAudio").call("shutdown_audio")
+    if field.cues!=null:
+        field.cues.silence()
+        for voice in field.cues.voices:
+            voice.stream = null
+        field.cues.clips.clear()
+    if is_instance_valid(field.interface_player):
+        field.interface_player.stop()
+        field.interface_player.stream = null
+    await create_timer(0.5).timeout
+    current_scene = null
+    level.queue_free()
+    await process_frame
+    await physics_frame
+    await create_timer(0.5).timeout
+    call_deferred("_finish")
+
+func _finish() -> void:
+    require(int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))==0,"No orphan nodes at teardown")
+    print("AF00_A04_PHYSICS: checks=",checked," failures=",failures.size())
+    print("AF00_A04_PHYSICS: ","PASS" if failures.is_empty() else "FAIL")
+    quit(0 if failures.is_empty() else 1)
+
+func _check_road_support(level: Node3D) -> void:
+    var space := level.get_world_3d().direct_space_state
+    var roads := level.get_node("Roads")
+    var routes := {"VillageRoad":PROFILE.MAIN_ROAD,"WestBackTrack":PROFILE.WEST_CART_TRACK,"EastBackTrack":PROFILE.EAST_FARM_LANE}
+    var samples := 0
+    for label in routes:
+        var visual := roads.get_node_or_null(label) as MeshInstance3D
+        require(visual!=null and visual.mesh!=null,"Current route mesh: "+label)
+        var path: Array = routes[label]
+        for i in range(path.size()-1):
+            var a: Vector2 = path[i]
+            var b: Vector2 = path[i+1]
+            var count := maxi(1,ceili(a.distance_to(b)/4.0))
+            for j in range(count):
+                var p := a.lerp(b,float(j)/count)
+                var y: float = terrain.surface_height_at(p.x,p.y)
+                var ray := PhysicsRayQueryParameters3D.create(Vector3(p.x,y+0.4,p.y),Vector3(p.x,y-0.4,p.y),1)
+                var hit := space.intersect_ray(ray)
+                require(not hit.is_empty() and absf(Vector3(hit.get("position",Vector3.INF)).y-y)<0.12,"Road support: "+label+" "+str(p))
+                samples += 1
+    print("AF00_A04_ROAD_SUPPORT: samples=",samples)
+
+func _check_seams(level: Node3D) -> void:
+    for p in [Vector2(-180,-40),Vector2(180,40),Vector2(0,-210),Vector2(0,210),Vector2(-180,-210),Vector2(180,210)]:
+        for dx in [-0.12,0.12]:
+            for dz in [-0.12,0.12]:
+                var x: float = p.x+dx
+                var z: float = p.y+dz
+                var y: float = terrain.surface_height_at(x,z)
+                var query := PhysicsRayQueryParameters3D.create(Vector3(x,y+0.8,z),Vector3(x,y-0.8,z),1)
+                var hit := level.get_world_3d().direct_space_state.intersect_ray(query)
+                require(not hit.is_empty(),"Missing terrain seam collision at "+str(Vector2(x,z)))
+                if not hit.is_empty():
+                    var pos: Vector3 = hit["position"]
+                    require(absf(pos.y-y)<0.045,"Seam height mismatch at "+str(Vector2(x,z)))
+
+func _walk_to(player: CharacterBody3D,target: Vector2,label: String,max_frames: int = 1800) -> bool:
+    Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+    Input.action_press("ashfall_forward")
+    var reached := false
+    for i in range(max_frames):
+        var delta := target-Vector2(player.position.x,player.position.z)
+        if delta.length()<0.42:
+            reached = true
+            break
+        player.rotation.y = atan2(-delta.x,-delta.y)
+        await physics_frame
+    Input.action_release("ashfall_forward")
+    await _settle(14)
+    if not reached:
+        var hit := player.get_last_slide_collision()
+        var contact := str(hit.get_collider()," normal=",hit.get_normal()) if hit!=null else "none"
+        require(false,"Walkthrough could not reach %s (%s) from %s; contact %s" % [label,target,player.position,contact])
+    return reached
+
+func _check_district_route_clearance(level: Node3D) -> void:
+    var shape := SphereShape3D.new()
+    shape.radius = 0.32
+    var query := PhysicsShapeQueryParameters3D.new()
+    query.shape = shape
+    query.collision_mask = 1
+    var space := level.get_world_3d().direct_space_state
+    var paths: Dictionary = {}
+    for i in range(PROFILE.DISTRICT_LANES.size()):
+        paths[str(PROFILE.DISTRICT_LANES[i]["id"])] = terrain.district_lane_path(i)
+    for i in range(PROFILE.DISTRICT_WALKS.size()):
+        paths[str(PROFILE.DISTRICT_WALKS[i]["id"])] = terrain.district_walk_path(i)
+    var samples := 0
+    var blocked := 0
+    for label in paths:
+        var path: Array = paths[label]
+        for i in range(path.size()-1):
+            var a: Vector2 = path[i]
+            var b: Vector2 = path[i+1]
+            var count := maxi(1,ceili(a.distance_to(b)/2.0))
+            for k in range(count+1):
+                if i>0 and k==0:
+                    continue
+                var at := a.lerp(b,float(k)/float(count))
+                var h: float = terrain.surface_height_at(at.x,at.y)
+                samples += 1
+                query.transform = Transform3D(Basis.IDENTITY,Vector3(at.x,h+1.0,at.y))
+                var hits := space.intersect_shape(query,1)
+                if not hits.is_empty():
+                    blocked += 1
+                    require(false,"District route obstruction: %s at %s collider=%s" % [label,str(at),str(hits[0].get("collider"))])
+    print("MP03_CLEARANCE: samples=",samples," blocked=",blocked)

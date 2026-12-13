@@ -136,30 +136,23 @@ func _run() -> void:
             check(not live_a.begin_live(98765) and live_a.remaining==after,"Active run regenerated stock")
             check(live_a.discard(str(id)),"Generated item cannot be discarded")
     check(found,"No contextual loot in live seed fixture")
-    check(SITES.RESIDENTIAL_KINDS.size()==12,"Residential loot source count changed")
-    for source in SITES.RESIDENTIAL_KINDS:
-        check(live_b.remaining.has(source),"Missing residential stock "+str(source))
+    # AF00 A03: live case IDs match the post-reset map. Historical drawer
+    # and shed definitions remain explicit generator fixtures, not live loot.
+    check(SITES.RESIDENTIAL_KINDS.is_empty() and SITES.SHED_KINDS.is_empty(),"Retired source definitions became live")
+    _check_live_stock(live_b,73939,true)
+    for source in STATE.SOURCE_KINDS:
+        if not live_b.remaining.has(source):
+            continue
         var stock: Dictionary = live_b.remaining[source]
-        var expected := LOOT.generate(73939,str(source),str(SITES.RESIDENTIAL_KINDS[source]),STATE.ITEMS)
-        check(stock==expected,"Residential generation mismatch")
-        check(live_b.inspect(source),"Cannot search residential drawer")
+        check(live_b.inspect(source),"Cannot search civic case "+str(source))
         for id in stock.keys():
             var count := int(stock[id])
-            check(live_b.take(source,str(id)),"Residential transfer failed")
-            check(live_b.inspect(source) and int(stock.get(id,0))==count-1,"Residential drawer refilled on inspect")
-            check(live_b.discard(str(id)),"Residential discard failed")
-    for source in SITES.SHED_KINDS:
-        var stock: Dictionary = live_b.remaining[source]
-        check(stock==LOOT.generate(73939,str(source),str(SITES.SHED_KINDS[source]),STATE.ITEMS),"Shed stock not deterministic")
-        check(live_b.inspect(source),"Shed source cannot be inspected")
-        for id in stock.keys():
-            var amount := int(stock[id])
-            check(live_b.take(source,str(id)),"Shed transfer failed")
-            check(live_b.inspect(source) and int(stock.get(id,0))==amount-1,"Shed stock rerolled")
-            check(live_b.discard(str(id)),"Shed discard failed")
-    check(live_b.abandon() and live_b.begin_live(147878),"Residential repeat run failed")
-    for source in SITES.RESIDENTIAL_KINDS:
-        check(live_b.remaining[source]==LOOT.generate(147878,str(source),str(SITES.RESIDENTIAL_KINDS[source]),STATE.ITEMS),"Residential next run used stale contents")
+            check(live_b.take(source,str(id)),"Civic case transfer failed")
+            check(live_b.inspect(source) and int(stock.get(id,0))==count-1,"Civic case refilled on inspect")
+            check(live_b.discard(str(id)),"Civic case discard failed")
+    check(live_b.abandon() and live_b.begin_live(147878),"Civic repeat run failed")
+    _check_live_stock(live_b,147878,false)
+    _check_retired_stock_fixtures()
     var reserve := STATE.new()
     check(reserve.begin_live(100,false,false) and not reserve.remaining.has(STATE.WORKSHOP_RESERVE),"Reserve accessible without recovery authorization")
     check(not reserve.inspect(STATE.WORKSHOP_RESERVE),"Locked reserve inspected")
@@ -341,3 +334,40 @@ func _test_inventory_icons() -> void:
         var bitmap := Image.new()
         check(bitmap.load_svg_from_string(INVENTORY_ICONS.svg_for(str(key)))==OK and bitmap.get_size()==Vector2i(48,48),"Icon SVG invalid: "+str(key))
     check(INVENTORY_ICONS.icon_key("unknown","unknown")=="household","Icon fallback missing")
+
+func _check_live_stock(run: STATE,seed_value: int,first_run: bool) -> void:
+    var authored := STATE.new()
+    check(authored.begin(0 if first_run else seed_value),"Authored stock reference start failed")
+    check(run.remaining.size()==SITES.SOURCES.size(),"Unexpected live stock source count")
+    for spec in SITES.SOURCES:
+        var id := str(spec["id"])
+        var expected: Dictionary = authored.remaining[id].duplicate(true)
+        if STATE.SOURCE_KINDS.has(id):
+            var extra := LOOT.generate(seed_value,id,str(STATE.SOURCE_KINDS[id]),STATE.ITEMS,STATE.LEGACY_IDS)
+            for item in extra:
+                expected[item] = int(extra[item])
+        check(run.remaining.get(id,{})==expected,"Live stock generation mismatch: "+id)
+    for group in [SITES.LEGACY_RESIDENTIAL_KINDS,SITES.LEGACY_SHED_KINDS]:
+        for id in group:
+            check(not run.remaining.has(id) and not run.inspect(id),"Phantom retired stock: "+str(id))
+    check(run.remaining.get("utility_records",{})=={STATE.OBJECTIVE:1},"Required records not fixed")
+    check(not run.remaining.has(STATE.WORKSHOP_RESERVE),"Unauthorized reserve appeared")
+
+func _check_retired_stock_fixtures() -> void:
+    # Direct generator evidence for explicit historical definitions; no
+    # production registry mutation, no fictitious live houses.
+    for group in [SITES.LEGACY_RESIDENTIAL_KINDS,SITES.LEGACY_SHED_KINDS]:
+        check(not group.is_empty(),"Historical fixture silently empty")
+        for id in group:
+            var kind := str(group[id])
+            var populated := false
+            var varied := false
+            var first := LOOT.generate(73939,str(id),kind,STATE.ITEMS)
+            for seed_value in range(73939,73959):
+                var stock := LOOT.generate(seed_value,str(id),kind,STATE.ITEMS)
+                check(stock==LOOT.generate(seed_value,str(id),kind,STATE.ITEMS),"Historical fixture nondeterministic: "+str(id))
+                populated = populated or not stock.is_empty()
+                varied = varied or stock!=first
+                for item in stock:
+                    check(item!=STATE.OBJECTIVE and STATE.ITEMS[item]["category"] in LOOT.TABLES[kind][0],"Historical fixture ineligible stock")
+            check(populated and varied,"Historical generator fixture did not exercise stock: "+str(id))

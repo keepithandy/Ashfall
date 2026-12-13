@@ -207,10 +207,11 @@ jobs:
           set -euo pipefail
           mkdir -p receipts/screenshots
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
-          ASHFALL_SCREENSHOT_DIR="$PWD/receipts/screenshots" LIBGL_ALWAYS_SOFTWARE=1 timeout 420s xvfb-run -a "$GODOT" --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --resolution 480x270 --path . --script res://tests/smoke_startup.gd 2>&1 | tee receipts/startup.log
+          ASHFALL_SCREENSHOT_DIR="$PWD/receipts/screenshots" LIBGL_ALWAYS_SOFTWARE=1 timeout 420s xvfb-run -a "$GODOT" --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --resolution 480x270 --path . --script res://tests/smoke_anchor_startup.gd 2>&1 | tee receipts/startup.log
           grep -F 'ASHFALL_STARTUP_FRAME: PASS' receipts/startup.log
-          if grep -E 'SCRIPT ERROR:|ERROR:' receipts/startup.log; then exit 1; fi
-      - name: Crossroads headless physics and gameplay acceptance
+          grep -Fx 'AF00_A04_STARTUP: PASS' receipts/startup.log
+          if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' receipts/startup.log; then exit 1; fi
+      - name: Current Crossroads terrain and road physics acceptance
         id: level
         continue-on-error: true
         shell: bash
@@ -218,9 +219,9 @@ jobs:
           set -euo pipefail
           mkdir -p receipts
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
-          ASHFALL_REQUIRE_AUDIO="${{ steps.audio.outcome == 'success' && '1' || '0' }}" ASHFALL_HEADLESS_ACCEPTANCE=1 timeout 240s "$GODOT" --headless --verbose --rendering-method gl_compatibility --fixed-fps 60 --path . --script res://tests/smoke_crossroads.gd 2>&1 | tee receipts/crossroads.log
-          grep -F 'ASHFALL_CROSSROADS_PHYSICS: PASS' receipts/crossroads.log
-          if grep -E 'SCRIPT ERROR:|ERROR:' receipts/crossroads.log; then exit 1; fi
+          ASHFALL_REQUIRE_AUDIO="${{ steps.audio.outcome == 'success' && '1' || '0' }}" ASHFALL_HEADLESS_ACCEPTANCE=1 timeout 240s "$GODOT" --headless --verbose --rendering-method gl_compatibility --path . --script res://tests/smoke_anchor_physics.gd 2>&1 | tee receipts/crossroads.log
+          grep -Fx 'AF00_A04_PHYSICS: PASS' receipts/crossroads.log
+          if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' receipts/crossroads.log; then exit 1; fi
       - name: Reusable scene library and authoring scripts
         id: library
         if: steps.renderer.outcome == 'success'

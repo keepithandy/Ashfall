@@ -1,5 +1,7 @@
 extends Node3D
 const PLAYER_MIX = preload("res://scripts/levels/player_foley_mix.gd")
+const PRESENCE = preload("res://scripts/levels/player_physical_foley.gd")
+var presence: PRESENCE
 ## Shipped ambience and material contacts; optional review recordings take precedence.
 signal field_noise(at: Vector3, radius: float)
 const BASELINE = preload("res://scripts/levels/crossroads_baseline_audio.gd")
@@ -72,6 +74,11 @@ func _ready() -> void:
     foot.position = Vector3(0,0.12,0)
     foot.bus = PLAYER_MIX.install_bus()
     player.add_child(foot)
+    presence = PRESENCE.new()
+    presence.name = "PlayerPhysicalFoley"
+    add_child(presence)
+    player.connect("landed",_on_player_landed)
+    player.connect("arrival_reset",_reset_player_presence)
     step_sets["soil_L"] = _steps(["SandL1.ogg","SandL2.ogg"])
     step_sets["soil_R"] = _steps(["SandR1.ogg","SandR2.ogg"])
     step_sets["stone_L"] = _steps(["StoneL1.ogg","StoneL2.ogg"])
@@ -264,11 +271,14 @@ func _physics_process(delta: float) -> void:
     var distance := Vector2(p.x-last_position.x,p.z-last_position.z).length()
     var vertical := absf(p.y-last_position.y)
     last_position = p
+    var enabled := bool(player.call("field_input_active"))
     if distance > 2.0 or vertical > 1.0:
+        presence.reset()
         travel = 0.0
         foot.stop()
         next_foot = 0
         return
+    presence.advance(delta,p,float(player.get("stamina")),player.is_on_floor() and distance>=0.002,enabled)
     if not player.is_on_floor() or distance < 0.002:
         return
     travel += distance
@@ -299,6 +309,21 @@ func _physics_process(delta: float) -> void:
     foot.volume_db = PLAYER_MIX.step_db(recorded_surface,crouched,sprinting,rng.randf_range(-1.0,0.0))
     foot.play()
     played_steps += 1
+    if enabled:
+        presence.on_step(p,crouched,sprinting,float(player.call("_burden")))
+
+func _reset_player_presence() -> void:
+    if is_instance_valid(presence):
+        presence.reset()
+
+func _on_player_landed(impact: float) -> void:
+    if not is_instance_valid(presence) or not bool(player.call("field_input_active")):
+        return
+    _location(player.global_position)
+    var group := _recording_group(current_surface,"L" if next_foot==0 else "R")
+    var contacts: Array = step_sets.get(group,[])
+    if not contacts.is_empty():
+        presence.on_land(player.global_position,impact,bool(player.get("crouched")),contacts[0] as AudioStream,true)
 
 func install_woodland(pines: Array[Vector3],broadleaf: Array[Vector3]) -> void:
     if is_instance_valid(woodland_audio):
@@ -329,5 +354,7 @@ func shutdown_audio() -> void:
         night_audio.shutdown()
     if is_instance_valid(creek_audio):
         creek_audio.shutdown()
+    if is_instance_valid(presence):
+        presence.shutdown()
     step_sets.clear()
     last_step_by_group.clear()

@@ -1,5 +1,7 @@
 extends Node3D
 const PLAYER_MIX = preload("res://scripts/levels/player_foley_mix.gd")
+const PRESENCE = preload("res://scripts/levels/player_physical_foley.gd")
+var presence: PRESENCE
 ## Physical cues reused from Crossroads and a shipped room recording.
 ## Optional review room audio can override the shipped bed.
 const CUES = preload("res://scripts/levels/crossroads_field_cues.gd")
@@ -55,6 +57,9 @@ func _ready() -> void:
     foot.unit_size = 1.4
     foot.bus = PLAYER_MIX.install_bus()
     add_child(foot)
+    presence = PRESENCE.new()
+    presence.name = "PlayerPhysicalFoley"
+    add_child(presence)
     for surface in ["concrete","tile","rubber"]:
         var variants: Array[AudioStream] = []
         for variant in range(4):
@@ -229,12 +234,14 @@ func _step_clip(surface: String,variant: int) -> AudioStreamWAV:
     return clip
 
 func reset_walk() -> void:
+    if is_instance_valid(presence):
+        presence.reset()
     has_position = false
     walked = 0.0
     if is_instance_valid(foot):
         foot.stop()
 
-func update_walk(at: Vector3,grounded: bool,enabled: bool,delta: float,stride_length: float=0.91,crouched: bool=false,sprinting: bool=false) -> void:
+func update_walk(at: Vector3,grounded: bool,enabled: bool,delta: float,stride_length: float=0.91,crouched: bool=false,sprinting: bool=false,stamina: float=100.0,burden: float=0.0) -> void:
     if not has_position:
         has_position = true
         last_position = at
@@ -242,7 +249,12 @@ func update_walk(at: Vector3,grounded: bool,enabled: bool,delta: float,stride_le
     var distance := Vector2(at.x-last_position.x,at.z-last_position.z).length()
     last_position = at
     # Teleports, modal movement and airborne frames never generate footsteps.
-    if not enabled or not grounded or distance>1.0 or delta<=0.0:
+    if not enabled or distance>1.0 or delta<=0.0:
+        presence.reset()
+        walked = 0.0
+        return
+    presence.advance(delta,at,stamina,grounded and distance>=0.001,enabled)
+    if not grounded:
         walked = 0.0
         return
     if distance<0.001:
@@ -265,6 +277,12 @@ func update_walk(at: Vector3,grounded: bool,enabled: bool,delta: float,stride_le
     foot.pitch_scale = PLAYER_MIX.step_pitch(crouched,sprinting)
     foot.play()
     footsteps += 1
+    presence.on_step(at,crouched,sprinting,burden)
+
+func play_landing(at: Vector3,impact: float,crouched: bool,enabled: bool) -> void:
+    var variants: Array = foot_clips.get(surface_at(at),[])
+    if not variants.is_empty():
+        presence.on_land(at,impact,crouched,variants[0] as AudioStream,enabled)
 
 func play_interaction(kind: String,at: Vector3) -> void:
     if is_instance_valid(cues):
@@ -289,3 +307,5 @@ func silence() -> void:
 
 func _exit_tree() -> void:
     silence()
+    if is_instance_valid(presence):
+        presence.shutdown()

@@ -54,6 +54,7 @@ func _run() -> void:
     _check_recorded_interactions()
     _check_shipped_ambience(environment)
     _check_player_mix(environment)
+    _check_physical_presence(environment)
     previous = player.global_position
     player.connect("arrival_reset",func(): resets += 1)
     physics_frame.connect(_track)
@@ -113,6 +114,33 @@ func _check_no_pack_contacts(environment: Node) -> void:
         _check(not signatures.has(digest),"Threat duplicates a field contact")
         signatures[digest] = "threat"
     print("E03_CONTACTS distinct_material_and_threat=",signatures.size())
+
+func _check_physical_presence(environment: Node) -> void:
+    const PRESENCE = preload("res://scripts/levels/player_physical_foley.gd")
+    var f = environment.get("presence")
+    if not _check(is_instance_valid(f),"Missing player physical foley"):
+        return
+    for voice in [f.cloth,f.gear,f.breath,f.landing]:
+        _check(voice.bus==&"PlayerFoley","Physical foley escaped player bus")
+    _check(PRESENCE.CLOTH.size()==3 and PRESENCE.GEAR.size()==2,"Missing physical recordings")
+    for clip in PRESENCE.CLOTH+PRESENCE.GEAR:
+        _check(clip is AudioStreamOggVorbis and clip.get_length()>0.02 and not clip.loop,"Invalid physical contact")
+    _check(PRESENCE.cloth_interval(true,false)>PRESENCE.cloth_interval(false,true),"Crouch cloth cadence wrong")
+    _check(PRESENCE.gear_interval(true,true,1.0)==0 and PRESENCE.gear_interval(false,false,0.0)==0,"Unnecessary gear noise")
+    _check(PRESENCE.gear_interval(false,false,0.8)>0,"Loaded gear layer missing")
+    _check(PRESENCE.breath_intensity(100.0)==0.0 and PRESENCE.breath_intensity(10.0)>0.0,"Exertion threshold wrong")
+    _check(PRESENCE.landing_gain(11.0,false)>PRESENCE.landing_gain(3.0,false),"Landing intensity wrong")
+    f.reset()
+    var before: int = f.breath_events
+    f.advance(1.0,player.global_position,100.0,false,true)
+    _check(f.breath_events==before,"Healthy idle breath triggered")
+    f.advance(0.1,player.global_position,10.0,true,true)
+    _check(f.breath_events==before+1,"Winded movement failed to trigger breath")
+    f.advance(6.0,player.global_position,10.0,false,true)
+    _check(f.recovery_left==0.0 and not f.breath.playing,"Breathing outlived recovery")
+    f.reset()
+    _check(f.cloth.stream==null and f.gear.stream==null and f.breath.stream==null and f.landing.stream==null,"Physical foley reset retained streams")
+    print("E03_2B_PRESENCE: checked recording bank, movement policy and bounded recovery")
 
 func _check_player_mix(environment: Node) -> void:
     var mix = preload("res://scripts/levels/player_foley_mix.gd")

@@ -54,6 +54,7 @@ func _ready() -> void:
     sound.call("set_water",false,false)
     _collect_furniture(self)
     player.connect("arrival_reset",_clear_interaction)
+    player.connect("landed",_on_player_landed)
     var layer := CanvasLayer.new()
     add_child(layer)
     var screen := Control.new()
@@ -129,8 +130,12 @@ func _collect_furniture(node: Node) -> void:
     for child in node.get_children():
         _collect_furniture(child)
 
+func _on_player_landed(impact: float) -> void:
+    if is_instance_valid(sound):
+        sound.call("play_landing",player.global_position,impact,bool(player.get("crouched")),bool(player.call("field_input_active")) and active_station.is_empty())
+
 func _physics_process(delta: float) -> void:
-    sound.call("update_walk",player.global_position,player.is_on_floor(),not bool(player.get("controls_locked")) and active_station.is_empty(),delta,float(player.call("stride_length")),bool(player.get("crouched")),bool(player.get("sprinting")))
+    sound.call("update_walk",player.global_position,player.is_on_floor(),not bool(player.get("controls_locked")) and active_station.is_empty(),delta,float(player.call("stride_length")),bool(player.get("crouched")),bool(player.get("sprinting")),float(player.get("stamina")),float(player.call("_burden")))
     for item in furniture:
         item.call("advance",delta,player.global_position)
     for room in $RoomControls.get_children():

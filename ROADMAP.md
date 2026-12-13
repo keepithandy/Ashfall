@@ -19,7 +19,7 @@ Northline’s first-person extraction survival horror game for Windows PC. Solo 
 | Pin this above the backlog | Working decision |
 | :--- | :--- |
 | **NOW** | [EXTRACT · E03](#af01-extract) · Audio checks essential cues. [E01 routes](https://github.com/keepithandy/Ashfall/blob/e6f9603c07d578504d4cf3ba7f968f7fbceaf91e/docs/production/AF01_E01_ROUTE.md) and [E02 cancellation and retry](https://github.com/keepithandy/Ashfall/blob/e6f9603c07d578504d4cf3ba7f968f7fbceaf91e/docs/production/AF01_E02_RETRY.md) passed on Windows. |
-| **NEXT** | Observe an uncoached Windows run with the threat enabled. |
+| **NEXT** | Observe an uncoached Windows run with the threat enabled. Then [AF02 RETURN](#af02-return): save, restart, craft useful supplies and choose a second expedition. |
 | **ALONGSIDE** | Continue bounded Crossroads masterplan work where it preserves the live route. Review woodland separately. Give each change a location, a reason and a before/after test. |
 | **PARKED** | Area 02, co-op, additional threats, a renderer switch and a larger campaign need their own decisions. No release date is assumed. |
 | **Stop the line for** | An unreadable save, duplicate settlement, blocked mandatory route, startup failure or critical regression in the candidate. Fix the smallest reproducible cause first. |
@@ -46,7 +46,7 @@ Northline’s first-person extraction survival horror game for Windows PC. Solo 
 | :--- | :--- | :--- | :--- |
 | AF00 | [![AF00 ANCHOR](docs/roadmap-assets/af00.svg)](#af00-anchor) | Are we testing the game we have? | Reproducible import, current map checks, honest failure list |
 | AF01 | [![AF01 EXTRACT](docs/roadmap-assets/af01.svg)](#af01-extract) | Can a stranger make it home? | Unassisted live run plus both exits and interruption tests |
-| AF02 | [![AF02 RETURN](docs/roadmap-assets/af02.svg)](#af02-return) | What changes on the second night? | Two trips, restart, meaningful unlock, correct loss and payout |
+| AF02 | [![AF02 RETURN](docs/roadmap-assets/af02.svg)](#af02-return) | What changes on the second night? | Two trips, restart, practical crafting and preparation, meaningful unlock, correct loss and payout |
 | AF03 | [![AF03 DREAD](docs/roadmap-assets/af03.svg)](#af03-dread) | Can I understand fear and act on it? | Readable encounters, escape and recovery in the packaged mix |
 | AF04 | [![AF04 ROUTES](docs/roadmap-assets/af04.svg)](#af04-routes) | Why would I take the long way? | Four useful route families and coherent district access |
 | AF05 | [![AF05 HOMES](docs/roadmap-assets/af05.svg)](#af05-homes) | Does this house change how I play? | Four to six complete pilot homes and a measured production cost |
@@ -266,11 +266,34 @@ Each phase has a **start condition**, ordered work, an **exit** and a boundary. 
 4. **R04 · Meaning** · Follow one credit purchase and one station repair from discovery to visible consequence. Compare the harness on the same loaded walk and the ration kit on the same detour. Listen for the player’s explanation before revealing numbers.
 5. **R05 · Balance** · Compare a cautious run, a scavenging run and an optional-target run. Check if the 3 kg goal counts carried-in supplies in ways players misunderstand. Decide whether to describe gross carried weight or introduce a separately tested recovered-only metric.
 
+### Survival and crafting expansion — approved direction, implementation pending
+
+Owner direction, 13 December 2026: everyday common and uncommon loot should have believable practical uses. Extend RETURN rather than introduce a parallel progression phase. The static catalog audit at `fef2c2b` identified 100 definitions (41 common, 30 uncommon, 15 rare, 9 very rare, 4 exceptional, 1 objective), 96 trade-classified entries, three consumables and one mission item. Some trade entries already serve facility repairs. The 25 IDs outside the current loot path require reconciliation before becoming required ingredients. These are source observations, not runtime acceptance.
+
+| Ticket | Deliverable | Acceptance evidence |
+| :--- | :--- | :--- |
+| R06 / CR01 | Reusable recipe registry and transaction service; stable IDs, ingredients, reusable tools, station requirements, duration, output and cancellation. Reuse existing inventory and save ownership. | Reject missing tools, insufficient stock, reserved materials and invalid output capacity; failed writes and canceled jobs do not consume inputs or duplicate outputs. Reload a committed craft exactly once. |
+| R07 / CR02 | Activate existing foods; prepare beans, soup and noodles using cookware and appropriate water/heat. | Recover ingredients and cookware on a live route, prepare and consume a meal, verify energy/hydration changes and retained cookware. |
+| R08 / CR03 | Empty/filled containers, collection, treatment, refill and restored pump integration; distinguish untreated and potable water. | Refill, treat, drink and persist remaining water; reject unavailable utilities and prevent free duplication. |
+| R09 / CR04 | Practical gauze, tape, dressings and first-aid preparation; reusable scissors where appropriate. | Treatment consumes the correct supplies and changes an implemented health condition; no unsupported injury simulation required. |
+| R10 / CR05 | Equipment condition and repair, sewing materials, batteries and tool maintenance where supported. | Repair a supported item using actual materials; condition and charge survive reload; old saves migrate safely. |
+| R11 / CR06 | Physical police station kitchen and utility/workbench interactions; medical preparation location as scope permits. | Reach and operate stations in the live scene, with clear feedback and no blocked mission route. Preserve existing facility repair IDs and consequences. |
+| R12 | Audit all 100 existing IDs for practical use, trade, mission or explicit deferral; reconcile live loot sources and authored fallback supplies. | Every required ingredient has a reachable source; no mandatory rare roll or unrecoverable zero-stash state. Preserve common/uncommon emphasis. |
+| R13 | Integrated two-expedition survival playtest, restart and intentional failure. | Recover supplies, cook, consume, prepare a second trip, verify remaining stash and failed-run loss against the ledger. Record Windows evidence and player explanation. |
+
+**Delivery order:** retain R01–R05; deliver R06 and R07 together as the first playable crafting increment, then R08–R12 in dependency order (source reconciliation starts before recipes), then R13. AF01 extraction acceptance remains a prerequisite for RETURN closure. No claim that any new ticket is implemented.
+
+**Initial planning targets (not acceptance by count alone):** 125 item definitions, 20 consumables, 15 recipes, two physical crafting stations, six facility repairs and basic supported equipment condition. Prefer activating existing items over catalog growth. Longer-term 500+ items, 150+ recipes and additional stations remain optional post-slice expansion, subject to measured cost and usefulness.
+
+**Design constraints:** ordinary real-world objects and understandable uses; reusable tools are not ingredients; no mandatory crafting grind, separate currency or second stash; no new threat behavior, region or co-op. Use physical stations and readable contextual interactions without eliminating exploration mystery. Preserve both extraction targets, protected staged stock, 8 kg carry limit and one-time settlement. Do not make basic survival depend on a rare random drop.
+
 **Exit**
 
 - [ ] A two-trip sequence across a process restart and one intentional failure reconciles to the unit and credit. A second settlement attempt changes nothing.
 - [ ] A player volunteers a destination or preparation change for the next trip. A zero-stash player can still attempt recovery.
 - [ ] Old-save fixtures, interruption, protected materials, corrupt slots and stale writes have repeatable results. The loss rule is clear before departure.
+
+- [ ] The R06–R13 survival loop passes on a named Windows candidate, including a failed craft/write, old-save migration, restart and intentional expedition loss. A player can explain why an ordinary recovered object matters on the next trip.
 
 **Hold** · No parallel stash, grind tree or new currency. If the existing reserve is ignored, test discoverability and usefulness before adding another reward.
 

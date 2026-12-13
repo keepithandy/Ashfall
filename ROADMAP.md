@@ -1,4 +1,6 @@
-<img align="right" width="142" src="assets/ui/intro_crossroads_night.webp" alt="Ashfall title artwork. A lit window beyond a dark field.">
+![Ashfall master roadmap. A moonlit road, dark pines and a lit window.](docs/roadmap-assets/cover.svg)
+
+<div align="center">
 
 **N O R T H L I N E &nbsp; / &nbsp; PRODUCTION FIELD GUIDE &nbsp; ✦ &nbsp; 01**
 
@@ -13,9 +15,11 @@ Godot 4.7.2 · GDScript · GL Compatibility
 
 [Current work](#field-card) · [All phases](#phase-index) · [Next tickets](#first-ten-tickets) · [Evidence and tests](#test-bench) · [Resume work](#restart-in-five-minutes)
 
-<br clear="right">
+</div>
 
 ---
+
+![Chapter — CURRENT ORDERS](docs/roadmap-assets/orders.svg)
 
 ## Field card
 
@@ -51,21 +55,21 @@ Godot 4.7.2 · GDScript · GL Compatibility
 
 | ID | Keyword | Question that keeps the work focused | Proof to advance |
 | :--- | :--- | :--- | :--- |
-| AF00 | [⚓ ANCHOR](#af00-anchor) | Are we testing the game we have? | Reproducible import, current map checks, honest failure list |
-| AF01 | [🧭 EXTRACT](#af01-extract) | Can a stranger make it home? | Unassisted live run plus both exits and interruption tests |
-| AF02 | [📻 RETURN](#af02-return) | What changes on the second night? | Two trips, restart, meaningful unlock, correct loss and payout |
-| AF03 | [🌘 DREAD](#af03-dread) | Can I understand fear and act on it? | Readable encounters, escape and recovery in the packaged mix |
-| AF04 | [🗺️ ROUTES](#af04-routes) | Why would I take the long way? | Four useful route families and coherent district access |
-| AF05 | [🏠 HOMES](#af05-homes) | Does this house change how I play? | Four to six complete pilot homes and a measured production cost |
-| AF06 | [◆ SLICE](#af06-slice) | What does finished Ashfall feel like? | One representative, polished Windows expedition at budget |
-| AF07 | [🧩 CHAIN](#af07-chain) | Can the same systems carry a different story? | Two linked operations, distinct choices, safe migration |
-| AF08 | [🛠️ PRODUCE](#af08-produce) | Can we finish the promised game repeatedly? | Costed batches, integrated finale and content ledger |
-| AF09 | [🔒 ALPHA](#af09-alpha) | Can a new profile reach the ending? | Full game playable, feature lock, all gaps owned |
-| AF10 | [🔎 BETA](#af10-beta) | Can unfamiliar players finish on supported PCs? | Content lock, independent runs, accessibility and performance evidence |
-| AF11 | [🏁 GOLD](#af11-gold) | Can we distribute, support and recover this build? | Approved package, update rehearsal, recovery plan |
-| AF12 | [🩹 CARE](#af12-care) | Are players and their saves safe after launch? | Stable patches, support ownership, explicit next investment |
-| AX01 | [🌲 BRIAR](#ax01-briar) | Does a second region justify its cost? | Optional, separately funded region prototype |
-| AX02 | [🤝 LINK](#ax02-link) | Does sharing the risk improve the game? | Optional, isolated two-player experiment with a stop rule |
+| AF00 | [![AF00 ANCHOR](docs/roadmap-assets/af00.svg)](#af00-anchor) | Are we testing the game we have? | Reproducible import, current map checks, honest failure list |
+| AF01 | [![AF01 EXTRACT](docs/roadmap-assets/af01.svg)](#af01-extract) | Can a stranger make it home? | Unassisted live run plus both exits and interruption tests |
+| AF02 | [![AF02 RETURN](docs/roadmap-assets/af02.svg)](#af02-return) | What changes on the second night? | Two trips, restart, meaningful unlock, correct loss and payout |
+| AF03 | [![AF03 DREAD](docs/roadmap-assets/af03.svg)](#af03-dread) | Can I understand fear and act on it? | Readable encounters, escape and recovery in the packaged mix |
+| AF04 | [![AF04 ROUTES](docs/roadmap-assets/af04.svg)](#af04-routes) | Why would I take the long way? | Four useful route families and coherent district access |
+| AF05 | [![AF05 HOMES](docs/roadmap-assets/af05.svg)](#af05-homes) | Does this house change how I play? | Four to six complete pilot homes and a measured production cost |
+| AF06 | [![AF06 SLICE](docs/roadmap-assets/af06.svg)](#af06-slice) | What does finished Ashfall feel like? | One representative, polished Windows expedition at budget |
+| AF07 | [![AF07 CHAIN](docs/roadmap-assets/af07.svg)](#af07-chain) | Can the same systems carry a different story? | Two linked operations, distinct choices, safe migration |
+| AF08 | [![AF08 PRODUCE](docs/roadmap-assets/af08.svg)](#af08-produce) | Can we finish the promised game repeatedly? | Costed batches, integrated finale and content ledger |
+| AF09 | [![AF09 ALPHA](docs/roadmap-assets/af09.svg)](#af09-alpha) | Can a new profile reach the ending? | Full game playable, feature lock, all gaps owned |
+| AF10 | [![AF10 BETA](docs/roadmap-assets/af10.svg)](#af10-beta) | Can unfamiliar players finish on supported PCs? | Content lock, independent runs, accessibility and performance evidence |
+| AF11 | [![AF11 GOLD](docs/roadmap-assets/af11.svg)](#af11-gold) | Can we distribute, support and recover this build? | Approved package, update rehearsal, recovery plan |
+| AF12 | [![AF12 CARE](docs/roadmap-assets/af12.svg)](#af12-care) | Are players and their saves safe after launch? | Stable patches, support ownership, explicit next investment |
+| AX01 | [![AX01 BRIAR](docs/roadmap-assets/ax01.svg)](#ax01-briar) | Does a second region justify its cost? | Optional, separately funded region prototype |
+| AX02 | [![AX02 LINK](docs/roadmap-assets/ax02.svg)](#ax02-link) | Does sharing the risk improve the game? | Optional, isolated two-player experiment with a stop rule |
 
 `ANCHOR → EXTRACT → RETURN → DREAD → ROUTES → HOMES → SLICE`<br>
 `SLICE → CHAIN → PRODUCE → ALPHA → BETA → GOLD → CARE`
@@ -102,6 +106,8 @@ Copy one line into a task, meeting agenda or development chat. Read `ROADMAP.md`
 | Version, Git revision, release name | Record separately. A playtest version may span many commits. A phase may span many versions. |
 
 ---
+
+![Chapter — THE PLAYER PROMISE](docs/roadmap-assets/promise.svg)
 
 ## Player promise
 
@@ -211,6 +217,8 @@ These are proposed issue IDs local to this guide. No GitHub issues have been ope
 > **If you have one evening** · Record the first point where a player loses the trail from reception to the utility case. Save the position and prompt before changing route guidance.
 
 ---
+
+![Chapter — THE PHASE PLAYBOOK](docs/roadmap-assets/phases.svg)
 
 ## Phase playbook
 
@@ -506,6 +514,8 @@ Each phase has a **start condition**, ordered work, an **exit** and a boundary. 
 
 ---
 
+![Chapter — CROSSROADS](docs/roadmap-assets/world.svg)
+
 ## Village plan
 
 **Crossroads · Area 01** · Use the [approved visual reference](concept-art/01-crossroads/VILLAGE_MASTERPLAN_V3.md) for relationships, the [physical profile](scripts/terrain/crossroads_profile.gd) for surface calculations and a controller walk for acceptance. The larger landscape is an envelope. The proposed settlement footprint, travel times and final residence count remain design decisions.
@@ -639,6 +649,8 @@ Cheapest playable prototype / cut fallback / sign-off evidence
 
 ---
 
+![Chapter — SYSTEMS & CRAFT](docs/roadmap-assets/craft.svg)
+
 ## Code map
 
 **Start at the owner of the behavior.** Follow the links to current files. Compare against the [reviewed snapshot](https://github.com/keepithandy/Ashfall/tree/b9eef71e598edfcb52efaf1e6306e3700bff4e78) if something has moved.
@@ -749,6 +761,8 @@ Use the [art standard](docs/CROSSROADS_PHASE1_ART_STANDARD.md), [material manife
 [↑ Phase index](#phase-index) · [Test bench](#test-bench) · [Gate receipt](#gate-receipt)
 
 ---
+
+![Chapter — PROVE IT IN THE FIELD](docs/roadmap-assets/tests.svg)
 
 ## Test bench
 
@@ -885,6 +899,8 @@ Use the [grass QA targets](docs/ASHFALL_GRASS_QA.md) as a **starting proposal** 
 
 ---
 
+![Chapter — THE LONG ROAD](docs/roadmap-assets/capacity.svg)
+
 ## Capacity and years
 
 **Plan the next gate in detail, the next two in outline and everything later as options.** No team size, budget, target hardware or launch date was supplied. The horizons below are a planning example for a small team. Move the work across years when the evidence requires it.
@@ -964,6 +980,8 @@ Assign these roles to the people available. Promote a risk to an issue as soon a
 | Unclear asset provenance | A shipping file has no author, rights record or editable source | Hold it from the package, verify or replace it | Art / build |
 | Abandoned support burden | Nobody can rebuild the last package or handle reported save problems | Rehearse reconstruction before beginning optional expansion | Release owner |
 
+![Chapter — READY TO GO HOME](docs/roadmap-assets/release.svg)
+
 ## Release checks
 
 **Severity is about player impact.** Decide severity first and scheduling priority second.
@@ -992,6 +1010,8 @@ Assign these roles to the people available. Promote a risk to an issue as soon a
 [↑ Phase index](#phase-index) · [Back to field card](#field-card)
 
 ---
+
+![Chapter — KEEP THE SIGNAL ALIVE](docs/roadmap-assets/continuity.svg)
 
 ## Keeping this guide alive
 
@@ -1095,9 +1115,7 @@ Decision / effect on next phase / when this evidence expires
 
 <div align="center">
 
-**N O R T H L I N E &nbsp; / &nbsp; A S H F A L L**
-
-*What changed on the walk home?*
+![What changed on the walk home? Northline / Ashfall.](docs/roadmap-assets/footer.svg)
 
 [Field card](#field-card) · [Phase index](#phase-index) · [First tickets](#first-ten-tickets) · [Copy a task](#copyable-task-brief) · [Record a gate](#gate-receipt)
 

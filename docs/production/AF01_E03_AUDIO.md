@@ -8,10 +8,10 @@ The Windows export excludes assets/audio/recordings. Before this change, missing
 | --- | --- | --- |
 | Player footfalls | Optional named recordings, then shipped material clips | 24 shipped recorded contacts across six materials plus original fallback for remaining surfaces |
 | Threat footfalls | Recorded pool | Original lower double-impact contact |
-| Door, drawer, search, pickup, warning, injury | Existing original field cues | Same field cues |
+| Door, drawer, search, pickup, warning, injury | Recorded physical cues and original warning/injury | Same field cues |
 | Trade and settlement UI | Tracked UI WAV assets | Same UI WAV assets |
-| Forest, wind and room beds | Optional recordings | Silent |
-| Creek | Existing procedural ambience | Same ambience |
+| Forest, wind and room beds | Optional recordings or shipped loops | Shipped loops with exposure and indoor transitions |
+| Creek | Shipped spatial river loop | Same spatial loop |
 
 The continuous extraction fixture forces ASHFALL_AUDIO_NO_PACK=1, requires zero optional clips, a populated threat pool and over 100 player steps, and retains both route, interruption and settlement checks. This verifies scheduling and stream availability. It does not establish perceived loudness or direction.
 
@@ -43,3 +43,7 @@ Current status: PARTIAL. Candidate implementation and test assertions are commit
 Ten additional Ogg files route door opening, door closing (two variants), sliding compartments (two variants), case opening, item pickup, switches (two variants) and blocked interaction feedback. Door state selects opening/closing, while multi-clip groups alternate independently. Existing 3D emitters and gain values, AI hearing calls and transactions are unchanged. The previous synthesized warning, injury and distraction remain. Some contacts are source-matched proxies; no listening or remastering is claimed. See the expanded field foley credits.
 
 Previous candidate 2ad752c: [ANCHOR 49155704501](https://github.com/keepithandy/Ashfall/actions/runs/49155704501) passed A01/A02, import, plot/ledger and live registry. Both extraction route assertions passed with one payment each, but board shutdown leaked two WAV streams and two playback instances; A03 failed and A04/A05 were skipped. This update explicitly stops and releases field/threat voices and drains the real-time mixer before and after scene teardown. Retain all strict leak checks; exact-head CI must establish whether the fix works. E03.1 fixture verifies recorded cue identity, variant count and actual playback selection. Windows listening remains untested.
+
+## E03.2 — environmental ambience (staged)
+
+Four shipped audio loops: forest, wind, room tone and river. Optional named beds override the shipped forest/wind/room beds; no-pack still plays the tracked files. Crossroads fades exterior/room beds by location with restrained candidate gains; the independent safehouse also has room tone. Creek voices reuse a single loop with distinct playback offsets, existing reach locations, distance fades and indoor attenuation. Original creek generator retained and tested; procedural local canopy/creak layers retained. No weather, threat, loot or hearing changes. Wind is synthesized upstream and the Vistula recording is a creek proxy, so do not claim these are local field recordings. Forest nighttime suitability, loop seams, layering and loudness require human review. Existing extraction checks and A01 optional-recording guard remain intact. Exact-head CI and Windows listening outstanding.

@@ -200,6 +200,7 @@ These are proposed issue IDs local to this guide. No GitHub issues have been ope
 | ✓ **E02 · UX** | Check both exits at 2.9 seconds, manual cancellation, missing records and a full pack. | E01 | [Recording and ledger before and after retry](https://github.com/keepithandy/Ashfall/blob/e6f9603c07d578504d4cf3ba7f968f7fbceaf91e/docs/production/AF01_E02_RETRY.md) |
 | **E03 · Audio** | Listen to the no-pack build at the road, outdoor shop/utility caches and station. If an essential cue vanishes, supply a cleared baseline cue. | A05 package | Side-by-side cue list, source record and independent listener note |
 | **E03.1 · Physical foley** | Verify recorded doors, drawers, cases, pickup and switches; preserve existing hearing and transactions. | E03 candidate | Cue routing, clean shutdown and independent listening |
+| **E03.2 · Environmental ambience** | Verify shipped forest, wind, room and river loops; distance fades and indoor transitions. | E03.1 candidate | Loop and emitter checks, independent night-route listening |
 | **E04 · Research** | Observe a first-time player without route hints. Record first wrong turn, first risky choice, extraction attempt and recall of the loss rules. | E01–E03 | Anonymous notes and timestamps, including any coaching |
 | **E05 · Design** | Fix the most frequent or most severe misunderstanding with one change. Repeat on someone new and rerun affected checks. | E04 | Comparable outcomes and the next unresolved question |
 

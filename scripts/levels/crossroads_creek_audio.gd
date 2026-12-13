@@ -1,6 +1,6 @@
 extends Node3D
-## Original synthesized creek ambience. No sampled recording, gameplay
-## noise signal, hearing radius or change to the threat controller.
+## Spatial river recording candidate; original procedural generator retained.
+## Presentation only, never emits gameplay hearing signals.
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const RATE := 22050
 const SECONDS := 8
@@ -8,7 +8,8 @@ const START_DISTANCE := 44.0
 const STOP_DISTANCE := 51.0
 var voices: Array[AudioStreamPlayer3D] = []
 var land := PROFILE.new()
-var stream: AudioStreamWAV
+const RIVER_RECORDING = preload("res://assets/audio/field_foley/river_bed.ogg")
+var stream: AudioStreamOggVorbis
 
 static func make_loop() -> AudioStreamWAV:
     # Circular filtered noise: warm the filters with the end of the same
@@ -48,7 +49,8 @@ static func make_loop() -> AudioStreamWAV:
     return loop
 
 func install() -> void:
-    stream = make_loop()
+    stream = RIVER_RECORDING.duplicate() as AudioStreamOggVorbis
+    stream.loop = true
     for z in range(-300,301,50):
         var station := float(z)
         var voice := AudioStreamPlayer3D.new()
@@ -62,7 +64,7 @@ func install() -> void:
         voices.append(voice)
 
 static func target_db(distance: float,inside: bool) -> float:
-    var distance_gain := lerpf(-19.0,-57.0,smoothstep(8.0,STOP_DISTANCE,distance))
+    var distance_gain := lerpf(-25.0,-57.0,smoothstep(8.0,STOP_DISTANCE,distance))
     return maxf(-60.0,distance_gain-23.0) if inside else distance_gain
 
 func advance(delta: float,listener: Vector3,inside: bool) -> void:
@@ -71,7 +73,7 @@ func advance(delta: float,listener: Vector3,inside: bool) -> void:
         var distance := listener.distance_to(voice.global_position)
         if distance<START_DISTANCE and not voice.playing:
             # Different phase per reach without touching the footstep RNG.
-            voice.play(fposmod(float(i)*1.71,float(SECONDS)))
+            voice.play(fposmod(float(i)*1.71,maxf(0.1,stream.get_length())))
         var target := target_db(distance,inside) if distance<STOP_DISTANCE else -60.0
         voice.volume_db = move_toward(voice.volume_db,target,delta*20.0)
         if distance>=STOP_DISTANCE and voice.volume_db<=-59.9 and voice.playing:

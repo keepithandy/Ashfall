@@ -88,3 +88,19 @@ drawer_slide.ogg 0da299ace306f7c0797261d18488f611fc42e3ec
 drawer_stop.ogg 55c999068053f1dc2600f1432c26dc456d76843c
 item_pickup.ogg 2238f3b621fb9b75c4e23b623c101e841908b8cc
 blocked_latch.ogg a065b35c288c2724dee48a6fdaf7bb002755dd17
+
+E03.2 environment loops (CC0 1.0 per upstream attribution)
+
+Copied without byte changes from Terrarium, pinned commit aadc04b5cba78c555f367887a6ecfddae8224f93:
+https://github.com/BrenoBertucci/Terrarium/tree/aadc04b5cba78c555f367887a6ecfddae8224f93/assets/audio
+Upstream credits: https://github.com/BrenoBertucci/Terrarium/blob/aadc04b5cba78c555f367887a6ecfddae8224f93/assets/audio/CREDITS.md
+- forest_bed.ogg = forest.ogg, Forest Ambience by TinyWorlds: https://opengameart.org/content/forest-ambience
+- wind_bed.ogg = wind.ogg, wind1 by Luke.RUSTLTD: https://opengameart.org/content/wind1 (synthesized wind, not a field recording)
+- room_bed.ogg = indoor.ogg, room tone by Littleboot: https://freesound.org/people/Littleboot/sounds/147300/
+- river_bed.ogg = waves.ogg, Sea and river wave sounds by RandomMind: https://opengameart.org/content/sea-and-river-wave-sounds (Vistula short recording; proxy for creek)
+Upstream reports mono 44.1 kHz re-encoding, level matching and short loop crossfades. Original source license recheck and nighttime suitability/loop seam audition remain release gates.
+License: https://creativecommons.org/publicdomain/zero/1.0/
+forest_bed.ogg 2ab1cb6f62b2e8aae9f560648d4f0f44fc97fe98
+wind_bed.ogg 2025cb481e33d668a044a76ee801868235d6e35c
+room_bed.ogg 57324043245e2bacf65d769c9cdd31415246dd7c
+river_bed.ogg b58f1c972d28bbbc43cb8886925d011dac78b2a1

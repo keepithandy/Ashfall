@@ -1,10 +1,16 @@
 extends Node3D
-## Optional recorded ambience with original fallback footsteps.
+## Shipped ambience and material contacts; optional review recordings take precedence.
 signal field_noise(at: Vector3, radius: float)
 const BASELINE = preload("res://scripts/levels/crossroads_baseline_audio.gd")
 const THREAT_BRAIN = preload("res://scripts/levels/crossroads_threat_brain.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const PREFIX := "res://assets/audio/recordings/"
+const SHIPPED_BEDS := {
+    "forest.ogg": preload("res://assets/audio/field_foley/forest_bed.ogg"),
+    "wind.ogg": preload("res://assets/audio/field_foley/wind_bed.ogg"),
+    "indoor.ogg": preload("res://assets/audio/field_foley/room_bed.ogg")
+}
+
 # Shipping recordings are explicit dependencies, independent of the optional pack.
 const FIELD_FOLEY := {
     "grass": [preload("res://assets/audio/field_foley/grass_1.ogg"), preload("res://assets/audio/field_foley/grass_2.ogg"), preload("res://assets/audio/field_foley/grass_3.ogg"), preload("res://assets/audio/field_foley/grass_4.ogg")],
@@ -116,7 +122,13 @@ func _bed(file: String) -> AudioStreamPlayer:
     var bed := AudioStreamPlayer.new()
     bed.name = file.get_basename()
     bed.stream = _clip(file,true)
-    bed.volume_db = -55.0
+    if bed.stream==null:
+        var shipped := SHIPPED_BEDS.get(file) as AudioStreamOggVorbis
+        if shipped!=null:
+            var loop := shipped.duplicate() as AudioStreamOggVorbis
+            loop.loop = true
+            bed.stream = loop
+    bed.volume_db = -60.0
     add_child(bed)
     if bed.stream != null:
         bed.play()
@@ -238,9 +250,11 @@ func _physics_process(delta: float) -> void:
     night_audio.advance(delta,p,inside)
     creek_audio.advance(delta,p,inside)
     var woodland := smoothstep(15.0,95.0,absf(p.x))
-    forest.volume_db = move_toward(forest.volume_db,-47.0 if inside else lerpf(-30.0,-19.0,woodland),delta*18.0)
-    wind.volume_db = move_toward(wind.volume_db,-43.0 if inside else lerpf(-21.0,-28.0,woodland),delta*18.0)
-    room.volume_db = move_toward(room.volume_db,-31.0 if inside else -55.0,delta*18.0)
+    # Conservative candidate levels leave room for directional footsteps.
+    # Forest density and exposure determine the balance, not threat state.
+    forest.volume_db = move_toward(forest.volume_db,-60.0 if inside else lerpf(-44.0,-29.0,woodland),delta*12.0)
+    wind.volume_db = move_toward(wind.volume_db,-53.0 if inside else lerpf(-29.0,-38.0,woodland),delta*12.0)
+    room.volume_db = move_toward(room.volume_db,-35.0 if inside else -60.0,delta*12.0)
     if is_instance_valid(woodland_audio):
         woodland_audio.advance(delta,p,inside)
     if is_instance_valid(falling_leaves):

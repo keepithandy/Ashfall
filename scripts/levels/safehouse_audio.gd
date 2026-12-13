@@ -1,6 +1,6 @@
 extends Node3D
-## Original procedural cues reused from Crossroads. Optional installed room
-## recording is additive, never required for loading this independent scene.
+## Physical cues reused from Crossroads and a shipped room recording.
+## Optional review room audio can override the shipped bed.
 const CUES = preload("res://scripts/levels/crossroads_field_cues.gd")
 const RATE := 22050
 var cues: Node3D
@@ -71,19 +71,25 @@ func _ready() -> void:
     var water_stream := _water_loop()
     wash_water = _water_emitter("WashroomWater",Vector3(8.22,1.05,8.6),water_stream)
     kitchen_water = _water_emitter("KitchenWater",Vector3(8.22,1.05,11.1),water_stream)
+    var selected := _optional_room()
+    if selected==null:
+        selected = preload("res://assets/audio/field_foley/room_bed.ogg")
+    var loop := selected.duplicate() as AudioStreamOggVorbis
+    loop.loop = true
+    indoor = AudioStreamPlayer.new()
+    indoor.stream = loop
+    indoor.volume_db = -35.0
+    add_child(indoor)
+    indoor.play()
+
+func _optional_room() -> AudioStreamOggVorbis:
     if OS.get_environment("ASHFALL_AUDIO_NO_PACK")=="1":
-        return
+        return null
     var path := "res://assets/audio/recordings/indoor.ogg"
     if ResourceLoader.exists(path):
         var stream := ResourceLoader.load(path) as AudioStreamOggVorbis
-        if stream!=null:
-            stream = stream.duplicate() as AudioStreamOggVorbis
-            stream.loop = true
-            indoor = AudioStreamPlayer.new()
-            indoor.stream = stream
-            indoor.volume_db = -32.0
-            add_child(indoor)
-            indoor.play()
+        return stream
+    return null
 
 func _hum() -> AudioStreamWAV:
     var wave := AudioStreamWAV.new()

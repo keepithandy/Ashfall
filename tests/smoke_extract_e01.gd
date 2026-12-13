@@ -52,6 +52,7 @@ func _run() -> void:
     _check(not field.threat.step_clips.is_empty(),"Missing threat footfalls")
     _check_no_pack_contacts(environment)
     _check_recorded_interactions()
+    _check_shipped_ambience(environment)
     previous = player.global_position
     player.connect("arrival_reset",func(): resets += 1)
     physics_frame.connect(_track)
@@ -111,6 +112,23 @@ func _check_no_pack_contacts(environment: Node) -> void:
         _check(not signatures.has(digest),"Threat duplicates a field contact")
         signatures[digest] = "threat"
     print("E03_CONTACTS distinct_material_and_threat=",signatures.size())
+
+func _check_shipped_ambience(environment: Node) -> void:
+    # The no-pack switch excludes the review pack, not shipped sound assets.
+    for key in ["forest","wind","room"]:
+        var bed := environment.get(key) as AudioStreamPlayer
+        if not _check(is_instance_valid(bed),"Missing ambience bed: "+key):
+            continue
+        var clip := bed.stream as AudioStreamOggVorbis
+        if not _check(clip!=null,"Missing shipped ambience: "+key):
+            continue
+        _check(clip.loop and clip.get_length()>8.0,"Invalid ambience loop: "+key)
+    var creek = environment.get("creek_audio")
+    _check(creek.stream is AudioStreamOggVorbis and creek.stream.loop and creek.stream.get_length()>8.0,"Invalid river recording")
+    _check(creek.voices.size()==13,"Unexpected creek emitter count")
+    for voice in creek.voices:
+        _check(voice.stream==creek.stream,"Creek emitter missing river loop")
+    print("E03_2_AMBIENCE beds=3 river_reaches=",creek.voices.size())
 
 func _check_recorded_interactions() -> void:
     var bank: Dictionary = field.cues.RECORDED

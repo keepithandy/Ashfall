@@ -64,6 +64,15 @@ func _ready() -> void:
         for side in ["L","R"]:
             var group := str(surface)+"_"+str(side)
             step_sets[group] = _steps([group+"1.ogg",group+"2.ogg"])
+    # Preserve the installed pack's existing routing; when its generic
+    # recording is absent, fill each missing material with original contact.
+    for surface in BASELINE.SURFACES:
+        for side in ["L","R"]:
+            var group := str(surface)+"_"+str(side)
+            var generic := ("soil" if surface in ["grass","wet_soil","shallow_water"] else "stone")+"_"+str(side)
+            if step_sets[group].is_empty() and step_sets[generic].is_empty():
+                var variant := 0 if side=="L" else 2
+                step_sets[group] = [BASELINE.make_surface_step(surface,variant),BASELINE.make_surface_step(surface,variant+1)]
     for material in ["soil","stone"]:
         for side in ["L","R"]:
             var key := str(material)+"_"+str(side)
@@ -199,8 +208,8 @@ func _recording_group(surface: String,side: String) -> String:
     var primary := surface+"_"+side
     if not (step_sets.get(primary,[]) as Array).is_empty():
         return primary
-    # No fabricated splash recording: if optional wet clips are absent,
-    # use the existing soil recording, not a new hearing event.
+    # Retain generic recorded fallback where the optional pack supplies it.
+    # Original no-pack material contacts are selected by the primary group.
     var fallback := "soil" if surface in ["grass","soil","wet_soil","shallow_water"] else "stone"
     return fallback+"_"+side
 

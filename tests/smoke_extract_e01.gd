@@ -60,7 +60,7 @@ func _run() -> void:
     _check(resets==0,"Unexpected arrival reset")
     _check(max_step<0.5,"Discontinuous movement: %s m in one physics tick" % max_step)
     _check(not settlement.is_empty(),"Missing extraction receipt")
-    _check(environment.played_steps>100,"No audible fallback steps on the continuous route")
+    _check(environment.played_steps>100,"No scheduled footfalls on the continuous route")
     print("E03_AUDIO steps=",environment.played_steps," surfaces=",environment.surface_counts," threat_clips=",field.threat.step_clips.size())
     await _shutdown()
 
@@ -75,6 +75,16 @@ func _check_no_pack_contacts(environment: Node) -> void:
             var streams: Array = environment.get("step_sets").get(group,[])
             _check(streams.size()==2,"Expected two contacts: "+group)
             for index in range(streams.size()):
+                if surface in ["grass","gravel","wood","metal","concrete","shallow_water"]:
+                    var recorded := streams[index] as AudioStreamOggVorbis
+                    if not _check(recorded!=null,"Missing shipped recorded contact: "+group):
+                        continue
+                    var number := index+1 if side=="L" else index+3
+                    var expected := "res://assets/audio/field_foley/" + "%s_%d.ogg" % [surface,number]
+                    _check(recorded.resource_path==expected and recorded.get_length()>0.03 and recorded.get_length()<2.0 and not recorded.loop,"Invalid shipped contact: "+group)
+                    _check(not signatures.has(expected),"Duplicate recorded contact: "+group)
+                    signatures[expected] = group
+                    continue
                 var clip := streams[index] as AudioStreamWAV
                 if not _check(clip!=null,"Expected original WAV: "+group):
                     continue

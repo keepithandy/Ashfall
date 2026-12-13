@@ -1,0 +1,59 @@
+ASHFALL / FIELD FOLEY — THIRD-PARTY SOUND CREDITS
+
+24 mono Ogg Vorbis clips, copied byte-for-byte (only renamed) from
+C-Dogs SDL, release 2.4.0, commit 57782a74ae245d868487094d201d0e56e94a9390.
+Upstream mastered the recordings; Ashfall has not remastered them.
+https://github.com/cxong/cdogs-sdl/tree/57782a74ae245d868487094d201d0e56e94a9390/sounds/footsteps
+Original collection: https://opengameart.org/content/footsteps-on-different-surfaces
+Each group uses upstream 0.ogg through 3.ogg, renamed 1 through 4.
+The L/R playback slots are variants, not verified original left/right takes.
+
+grass: footstep-grass.wav by swuing (CC BY 3.0)
+https://freesound.org/people/swuing/sounds/38874/
+gravel: Gravel Footsteps pack by Ali_6868 (CC0 1.0)
+https://freesound.org/people/Ali_6868/packs/21608/
+wood: footstep-wood.wav by swuing (CC BY 3.0)
+https://freesound.org/people/swuing/sounds/38876/
+metal: fboots on aluminum ladder 01 by Eelke (CC BY 4.0)
+https://freesound.org/people/Eelke/sounds/462598/
+concrete (upstream boots): footstep-concrete.wav by swuing (CC BY 3.0)
+https://www.freesound.org/people/swuing/sounds/38873/
+shallow_water (upstream water): Water Footsteps by EminYILDIRIM (CC BY 4.0)
+https://freesound.org/people/EminYILDIRIM/sounds/608663/
+and footstep-concrete.wav by swuing (CC BY 3.0)
+https://www.freesound.org/people/swuing/sounds/38873/
+
+Licenses:
+https://creativecommons.org/licenses/by/3.0/
+https://creativecommons.org/licenses/by/4.0/
+https://creativecommons.org/publicdomain/zero/1.0/
+Per-group upstream license.txt files are at the pinned tree above.
+No claim of exclusive rights over these recordings.
+Original source-page license recheck and listening acceptance remain required
+before release approval.
+
+Git blob identities (source and destination identical):
+grass_1.ogg ed598ec51357066048990bf8db70c48f46e3ec19
+grass_2.ogg 5782652b497f41b404ec24b6db429873cc811d48
+grass_3.ogg 3c73fa247c43a1309d64228e07b6707ec4ed88cb
+grass_4.ogg 32aa7c19219d28df43cc248de00bebeece3f3158
+gravel_1.ogg 508dfc45daf5c46a945270f986b223d2496d7156
+gravel_2.ogg d323858fb02bb1a5ad079c26f57fa03326059ead
+gravel_3.ogg e3d22d4d9ecfa63bad4e95dec72ebdb15e8ec51a
+gravel_4.ogg e79b8de301eb507677a9a61ec9d8260dfdd5755f
+wood_1.ogg 92dbfd0ba9945b9d62394dc0dd4269706f3dea01
+wood_2.ogg 9085869bb25a857daa3bf3cd77280cddd2eedffa
+wood_3.ogg 803cba469c7779fb54612f9647a9bf335bf750da
+wood_4.ogg af212132d871f6af201b651644fbbb14b0056bd9
+metal_1.ogg 4eee5b995b45503b9d631e9f44c49c0997719838
+metal_2.ogg 833751880bfbcc3d5fecbcc3775ed3dea9c036f8
+metal_3.ogg 07f0d11012dcfae9559c7c2a72f21737902b2b27
+metal_4.ogg a3a1c57efb7590f3df235e59f0979c66a658f6b7
+concrete_1.ogg 9f303b87aa83ae308fafa5c8b88de0e2bb96b18e
+concrete_2.ogg 04aee021f18fa358ef3e5bc21b713c5f031dfd41
+concrete_3.ogg ba987dda9be2ecd4e1f09f4aa0c75b7ee81e202e
+concrete_4.ogg f9eeb37b500d2fe6cb1dcdb5f71cb38808fe7915
+shallow_water_1.ogg 0e3a1cb8f11d4847dfcec538f839b421cd9ba4b0
+shallow_water_2.ogg 72a3b694a557806d5d3e130ea7a3f69a2040d3ca
+shallow_water_3.ogg 3f31e726abafdf94bfa72bc2938593eefd0dba0f
+shallow_water_4.ogg 7a4ee34c41489bdd4c47450c59485674f6eca2c9

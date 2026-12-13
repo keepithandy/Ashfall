@@ -5,6 +5,15 @@ const BASELINE = preload("res://scripts/levels/crossroads_baseline_audio.gd")
 const THREAT_BRAIN = preload("res://scripts/levels/crossroads_threat_brain.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const PREFIX := "res://assets/audio/recordings/"
+# Shipping recordings are explicit dependencies, independent of the optional pack.
+const FIELD_FOLEY := {
+    "grass": [preload("res://assets/audio/field_foley/grass_1.ogg"), preload("res://assets/audio/field_foley/grass_2.ogg"), preload("res://assets/audio/field_foley/grass_3.ogg"), preload("res://assets/audio/field_foley/grass_4.ogg")],
+    "gravel": [preload("res://assets/audio/field_foley/gravel_1.ogg"), preload("res://assets/audio/field_foley/gravel_2.ogg"), preload("res://assets/audio/field_foley/gravel_3.ogg"), preload("res://assets/audio/field_foley/gravel_4.ogg")],
+    "wood": [preload("res://assets/audio/field_foley/wood_1.ogg"), preload("res://assets/audio/field_foley/wood_2.ogg"), preload("res://assets/audio/field_foley/wood_3.ogg"), preload("res://assets/audio/field_foley/wood_4.ogg")],
+    "metal": [preload("res://assets/audio/field_foley/metal_1.ogg"), preload("res://assets/audio/field_foley/metal_2.ogg"), preload("res://assets/audio/field_foley/metal_3.ogg"), preload("res://assets/audio/field_foley/metal_4.ogg")],
+    "concrete": [preload("res://assets/audio/field_foley/concrete_1.ogg"), preload("res://assets/audio/field_foley/concrete_2.ogg"), preload("res://assets/audio/field_foley/concrete_3.ogg"), preload("res://assets/audio/field_foley/concrete_4.ogg")],
+    "shallow_water": [preload("res://assets/audio/field_foley/shallow_water_1.ogg"), preload("res://assets/audio/field_foley/shallow_water_2.ogg"), preload("res://assets/audio/field_foley/shallow_water_3.ogg"), preload("res://assets/audio/field_foley/shallow_water_4.ogg")]
+}
 const NIGHT_AUDIO = preload("res://scripts/levels/crossroads_night_audio.gd")
 const CREEK_AUDIO = preload("res://scripts/levels/crossroads_creek_audio.gd")
 var land = PROFILE.new()
@@ -64,8 +73,16 @@ func _ready() -> void:
         for side in ["L","R"]:
             var group := str(surface)+"_"+str(side)
             step_sets[group] = _steps([group+"1.ogg",group+"2.ogg"])
-    # Preserve the installed pack's existing routing; when its generic
-    # recording is absent, fill each missing material with original contact.
+    # Optional named recordings can override shipped recordings; generic
+    # optional contacts never override a more specific shipped material.
+    for surface in FIELD_FOLEY:
+        var bank: Array = FIELD_FOLEY[surface]
+        for side in ["L","R"]:
+            var group := str(surface)+"_"+str(side)
+            if step_sets[group].is_empty():
+                var offset := 0 if side=="L" else 2
+                step_sets[group] = [bank[offset],bank[offset+1]]
+    # Fill remaining missing materials with original contact when needed.
     for surface in BASELINE.SURFACES:
         for side in ["L","R"]:
             var group := str(surface)+"_"+str(side)

@@ -418,9 +418,9 @@
     "tests/smoke_extract_e01.gd": {
       "status": "live",
       "owner": "Gameplay/QA",
-      "scope": "E01 continuous F5 reception and direct-scene field board runs with controller movement, outdoor utility cache guidance and approach, records transfer and single settlement. Includes no-pack material routing, waveform and threat contact checks.",
+      "scope": "E01 continuous F5 reception and direct-scene field board runs with controller movement, outdoor utility cache guidance and approach, records transfer and single settlement. Includes no-pack material routing, waveform and threat contact checks. Checks shipped Ogg contact identity and duration plus PCM fallback checks.",
       "followup": "Keep the two routes independent. E02 covers interruptions and E04 needs an unassisted player with the threat enabled.",
-      "reviewed_blob": "3f075e9f32b63efc696613bc593d1ff1e9747eac",
+      "reviewed_blob": "06e190cced29dcfa8e995c8c5c187c6abf97a6a3",
       "findings": []
     },
     "tests/smoke_field_integration.gd": {

@@ -10,4 +10,4 @@ Linux software rendering is not a Windows playtest or hardware performance test.
 - AF01 E01 follows a usable A05: continuous normal reception -> briefing -> utility records -> police reception, plus existing field-board fixture. No teleport after start. Then E02 test both exits, cancellation, missing records and full pack; E03 verify package cues; E04–E05 first-time human runs with threat active.
 - AF02 begins after demonstrated extraction: reconcile exact item/credit accounting, restart for second expedition and workshop reserve, intentional failure and duplicate settlement prevention. No new rewards or save format changes without evidence.
 
-See [master roadmap](../ASHFALL_MASTER_ROADMAP.md). Acceptance remains open; workflow has not yet executed on this revision.
+See [master roadmap](../../ROADMAP.md). Acceptance remains open; workflow has not yet executed on this revision.

@@ -1,5 +1,15 @@
 # AF00 ANCHOR / A02 — Test disposition and reconciliation
 
+**Passed on 12 December 2026 at `ae00c50`.** See the [verified ANCHOR baseline](AF00_A05_CLEAN_BUILD.md) for current results. Earlier checkpoints below retain their original status.
+
+## Windows verification · 12 December 2026
+
+After the Linux run on `ae00c50`, a clean Windows checkout with `core.autocrlf=true` exposed a portability issue. The inventory compared CRLF working files with LF Git blobs. The checker now normalizes CRLF to LF before computing the Git blob ID. All reviewed hashes are unchanged.
+
+Both the Windows checkout and a separate LF copy passed with 54 tests and 31 findings. In temporary copies, reverting the dressing assertion from 10 to 20 triggered the expected review error with both line endings. The missing-classification control also passed. This checker change was tested locally after the archived build.
+
+## Earlier inventory
+
 Staged only on PR #72. Reviewed candidate 22b50f2ab326ad046ee46717c6f064e641a183cb. A01 exact-head workflow [48889706916](https://github.com/keepithandy/Ashfall/actions/runs/48889706916) passed: 37 reproduced diagnostics, no unexpected or missing diagnostics, 552 text resources checked, ten negative/positive controls passed. A02 is source inventory, not an engine execution receipt.
 
 The current profile declares zero HOMES and RESIDENTIAL_TERRACES, 30 BUILD_PLOTS; the expedition registry has zero residential and shed kinds and six sources. Historical LEGACY_HOMES data and the legacy test flag do not make those live constants nonempty. A01's explicit asset library remains available.

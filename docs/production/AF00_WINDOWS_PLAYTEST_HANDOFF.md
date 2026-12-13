@@ -1,19 +1,20 @@
 # ANCHOR — Windows playtest handoff
 
-This is a preparation checklist, not a release or a passed Windows test. Use the exact merged ANCHOR revision only after its required checks pass. The current candidate includes A01–A05 work; A05 is not accepted yet. The woodland expansion PR #71 is independent and is not included in this package.
+The [A05 technical baseline](AF00_A05_CLEAN_BUILD.md) passed on [PR #72](https://github.com/keepithandy/Ashfall/pull/72) at `ae00c50` on 12 December 2026. The Windows debug build reached police reception, accepted flashlight and movement input, and closed normally twice with disposable profiles. The owner playtest below is still open. Record the exact revision again if using a merged or rebuilt package. Woodland PR #71 is separate.
 
-## What actually changed since the master roadmap
+## Package for the first player run
 
-Baseline: be91f403af5842bac8b6cdb5e0a66e5ab470b629.
-A01–A04 originally changed audits, test inventory, acceptance scripts and docs, not world geometry or gameplay. A03 verified 30 plots, six recovery cases, five civic destinations, 150 access support samples, 2,976 ledger checks and 872 registry checks. A04 confirmed 687 road/terrain assertions and 630 road support samples, including an actual short controller walk. Real-render intro and police reception passed but the process leaked objects on shutdown. The new candidate changes actual intro resource loading, not the map: a main-thread load after the intro paints, no fake progress, and explicit release of the prepared scene. A05 adds the export and package receipt workflow; a successful Windows launch remains unverified. No new terrain, homes, loot, monster, HUD or economy features in ANCHOR. Keep separate records for technical progress, visible content and owner acceptance.
+Extract the [Windows x86_64 candidate](https://github.com/keepithandy/Ashfall/actions/runs/49032080939/artifacts/16641703679) to a fresh folder. Compare both files with the [recorded sizes and SHA-256 hashes](anchor-a05/build-manifest.json). Keep the EXE and PCK together. The package excludes optional recordings. For persistence checks, use a separate Windows test account or a separate playtest profile, with the threat enabled. Keep the same profile across the restart.
+
+Watch the transition after Enter. An early capture showed the road under the police prompt before the lobby appeared. Record whether this recurs, how long it lasts and whether it interferes with control.
 
 ## Launch from source on Windows
 
-In a clean local clone on main, run:
+To reproduce the tested source, use a clean checkout of `ae00c506a35393e6bea0a147ddf0e1b94bc8c50e` and run:
 
-    .\tools\Play-Ashfall.ps1 -Update -PlaytestProfile
+    .\tools\Play-Ashfall.ps1 -PlaytestProfile
 
-This checks the revision, imports the project and runs the normal startup scene with a separate persistent playtest profile. Use Godot 4.7.2. Do not reset local edits or delete owner saves. If an A05 Windows debug artifact is available, extract the complete package to a separate folder and verify its manifest; keep the executable and PCK together. Source launcher and exported executable are separate test targets.
+This checks the revision, imports the project and runs the normal startup scene with a separate persistent playtest profile. Use Godot 4.7.2. Do not reset local edits or delete owner saves. Source launcher and exported executable are separate test targets.
 
 ## Manual test record (complete on the actual PC)
 

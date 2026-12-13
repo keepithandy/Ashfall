@@ -15,6 +15,7 @@ on:
       - 'export_presets.cfg'
       - 'project.godot'
       - 'tools/Build-Ashfall.ps1'
+      - 'scenes/levels/ashfall_startup.tscn'
       - 'scenes/levels/crossroads.tscn'
       - 'scenes/buildings/crossroads_police_station.tscn'
       - '.github/workflows/anchor-a01.yml'
@@ -99,6 +100,25 @@ jobs:
           grep -F 'AF00_A03_BROKEN_ID:' receipts/a03/live-registry.log
           python3 -c 'import json,pathlib; p=pathlib.Path("receipts/a03"); line=next(x for x in (p/"live-registry.log").read_text().splitlines() if x.startswith("AF00_A03_LIVE_REGISTRY: ")); (p/"registry.json").write_text(json.dumps(json.loads(line.split(": ",1)[1]),indent=2)+"\n")'
           if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' receipts/a03/live-registry.log; then exit 1; fi
+      - name: Verify E01 reception and field board round trips
+        run: |
+          set -euo pipefail
+          GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
+          mkdir -p receipts/e01
+          git rev-parse HEAD > receipts/e01/revision.txt
+          failed=0
+          for route in desk board; do
+            log="receipts/e01/$route.log"
+            if ! timeout 360s "$GODOT" --headless --verbose --rendering-method gl_compatibility --fixed-fps 60 --path . --script res://tests/smoke_extract_e01.gd -- "$route" 2>&1 | tee "$log"; then failed=1; fi
+            grep -Fx "AF01_E01_${route^^}: PASS" "$log" || failed=1
+            if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' "$log"; then failed=1; fi
+          done
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: af01-e01-routes
+          path: receipts/e01/
       - uses: actions/upload-artifact@v4
         if: always()
         with:

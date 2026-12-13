@@ -1,0 +1,23 @@
+{
+  "project": "Ashfall",
+  "revision": "ae00c506a35393e6bea0a147ddf0e1b94bc8c50e",
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "mode": "debug",
+  "platform": "Windows x86_64",
+  "buildHost": "Linux",
+  "releaseApproved": false,
+  "windowsLaunchVerified": false,
+  "audioPackIncluded": false,
+  "files": [
+    {
+      "name": "Ashfall.exe",
+      "bytes": 103176704,
+      "sha256": "51498b72b3a237f882ebd7d1787f06a4bc1eaf0572daab93837adcfd3cfdc107"
+    },
+    {
+      "name": "Ashfall.pck",
+      "bytes": 623160648,
+      "sha256": "87de09d0654b210872cd54880f2889d54d17d2a82ae72b5fc6fcf304c29320d1"
+    }
+  ]
+}

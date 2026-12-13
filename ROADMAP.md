@@ -12,13 +12,13 @@ Northline’s first-person extraction survival horror game for Windows PC. Solo 
 
 > [!IMPORTANT]
 > **Next ticket · `AF01 EXTRACT / E03`**<br>
-> Listen at the road, shop and station without the optional audio pack. Record missing essential cues and verify any replacement with an independent listener.
+> Verify the [E03 audio parity candidate](docs/production/AF01_E03_AUDIO.md) on the cleared Crossroads map: road, outdoor shop and utility caches, and retained police station. Record missing essential cues and verify replacements with an independent listener.
 
 ![Chapter — CURRENT ORDERS](docs/roadmap-assets/orders.svg)
 
 | Pin this above the backlog | Working decision |
 | :--- | :--- |
-| **NOW** | [EXTRACT · E03](#af01-extract) · Audio checks essential cues. [E01 routes](https://github.com/keepithandy/Ashfall/blob/e6f9603c07d578504d4cf3ba7f968f7fbceaf91e/docs/production/AF01_E01_ROUTE.md) and [E02 cancellation and retry](https://github.com/keepithandy/Ashfall/blob/e6f9603c07d578504d4cf3ba7f968f7fbceaf91e/docs/production/AF01_E02_RETRY.md) passed on Windows. |
+| **NOW** | [EXTRACT · E03](#af01-extract) · Audio checks essential cues; no-pack material and threat contacts are staged for verification. [E01 routes](https://github.com/keepithandy/Ashfall/blob/e6f9603c07d578504d4cf3ba7f968f7fbceaf91e/docs/production/AF01_E01_ROUTE.md) and [E02 cancellation and retry](https://github.com/keepithandy/Ashfall/blob/e6f9603c07d578504d4cf3ba7f968f7fbceaf91e/docs/production/AF01_E02_RETRY.md) passed on Windows. |
 | **NEXT** | Observe an uncoached Windows run with the threat enabled. Then [AF02 RETURN](#af02-return): save, restart, craft useful supplies and choose a second expedition. |
 | **ALONGSIDE** | Continue bounded Crossroads masterplan work where it preserves the live route. Review woodland separately. Give each change a location, a reason and a before/after test. |
 | **PARKED** | Area 02, co-op, additional threats, a renderer switch and a larger campaign need their own decisions. No release date is assumed. |
@@ -198,7 +198,7 @@ These are proposed issue IDs local to this guide. No GitHub issues have been ope
 | ✓ **A05 · Build** | Repeat import in a clean project copy. Launch twice, close twice, run focused tests and make a debug export with matching templates. Classify every remaining warning. | A01, A03, A04 | Revision, logs, visible frame, shutdown results, manifest or precise export blocker |
 | ✓ **E01 · Gameplay** | Walk from the F5 intro through reception to the utility case and back. Run the field board separately. | A05 live baseline | [Both routes, prompts and settlements](https://github.com/keepithandy/Ashfall/blob/e6f9603c07d578504d4cf3ba7f968f7fbceaf91e/docs/production/AF01_E01_ROUTE.md) · no repositioning after start |
 | ✓ **E02 · UX** | Check both exits at 2.9 seconds, manual cancellation, missing records and a full pack. | E01 | [Recording and ledger before and after retry](https://github.com/keepithandy/Ashfall/blob/e6f9603c07d578504d4cf3ba7f968f7fbceaf91e/docs/production/AF01_E02_RETRY.md) |
-| **E03 · Audio** | Listen to the no-pack build at the road, shop and station. If an essential cue vanishes, supply a cleared baseline cue. | A05 package | Side-by-side cue list, source record and independent listener note |
+| **E03 · Audio** | Listen to the no-pack build at the road, outdoor shop/utility caches and station. If an essential cue vanishes, supply a cleared baseline cue. | A05 package | Side-by-side cue list, source record and independent listener note |
 | **E04 · Research** | Observe a first-time player without route hints. Record first wrong turn, first risky choice, extraction attempt and recall of the loss rules. | E01–E03 | Anonymous notes and timestamps, including any coaching |
 | **E05 · Design** | Fix the most frequent or most severe misunderstanding with one change. Repeat on someone new and rerun affected checks. | E04 | Comparable outcomes and the next unresolved question |
 

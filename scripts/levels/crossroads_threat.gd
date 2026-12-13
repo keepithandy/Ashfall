@@ -2,6 +2,8 @@ extends CharacterBody3D
 ## Physical enemy for Operation 01. Navigation is bounded local steering,
 ## not a full navmesh: the road patrol is authored, obstacles are queried.
 const BRAIN = preload("res://scripts/levels/crossroads_threat_brain.gd")
+const THREAT_AUDIO = preload("res://scripts/levels/crossroads_threat_audio.gd")
+var threat_audio: THREAT_AUDIO
 const PORTAL = preload("res://scripts/levels/crossroads_threat_portal.gd")
 const MODEL = preload("res://scripts/levels/crossroads_threat_model.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
@@ -56,6 +58,9 @@ func _ready() -> void:
     foot.max_distance = 28.0
     foot.unit_size = 3.0
     add_child(foot)
+    threat_audio = THREAT_AUDIO.new()
+    threat_audio.name = "ThreatPhysicalAudio"
+    add_child(threat_audio)
     for file in ["StoneL1.ogg","StoneR1.ogg","SandL1.ogg","SandR1.ogg"]:
         var path := "res://assets/audio/recordings/"+str(file)
         if OS.get_environment("ASHFALL_AUDIO_NO_PACK")!="1" and ResourceLoader.exists(path):
@@ -82,6 +87,7 @@ func start_patrol(run_number: int=1) -> void:
     velocity = Vector3.ZERO
     step_distance = 0.0
     step_index = 0
+    threat_audio.reset()
     attack_pose = 0.0
     blocked_seconds = 0.0
     steer_side = 1.0
@@ -103,9 +109,15 @@ func stop_patrol() -> void:
     collision_layer = 0
     velocity = Vector3.ZERO
     last_damage = 0.0
-    if foot!=null:
-        foot.stop()
+    silence_audio()
     hide()
+
+func silence_audio() -> void:
+    if is_instance_valid(foot):
+        foot.stop()
+        foot.stream = null
+    if is_instance_valid(threat_audio):
+        threat_audio.silence()
 
 func _in_bounds(at: Vector3) -> bool:
     return absf(at.x)<=HOME_LIMIT_X and at.z>=NORTH_LIMIT and at.z<=SOUTH_LIMIT
@@ -259,11 +271,13 @@ func tick(delta: float,player: CharacterBody3D) -> float:
             foot.volume_db = -9.0 if brain.mode==BRAIN.Mode.PURSUE else -16.0
             foot.play()
             step_index += 1
+            threat_audio.step(brain.mode==BRAIN.Mode.PURSUE)
     var vertical_gap := absf(player.global_position.y-global_position.y)
     var attack_distance := _flat(player.global_position-global_position).length()
     last_damage = brain.advance_attack(delta,attack_distance,can_see(player,crouched) and vertical_gap<1.25)
     if last_damage>0.0:
         attack_pose = 0.38
+    threat_audio.advance(delta,player.global_position.distance_to(global_position),brain.mode==BRAIN.Mode.PURSUE,brain.attack_pending,travel>delta*0.24)
     attack_pose = maxf(0.0,attack_pose-delta)
     model.animate(delta,travel/maxf(delta,0.0001),brain.mode==BRAIN.Mode.PURSUE,attack_pose>0.0 or brain.attack_pending)
     return last_damage

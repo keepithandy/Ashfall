@@ -55,6 +55,7 @@ func _run() -> void:
     _check_shipped_ambience(environment)
     _check_player_mix(environment)
     _check_physical_presence(environment)
+    _check_threat_audio()
     previous = player.global_position
     player.connect("arrival_reset",func(): resets += 1)
     physics_frame.connect(_track)
@@ -114,6 +115,26 @@ func _check_no_pack_contacts(environment: Node) -> void:
         _check(not signatures.has(digest),"Threat duplicates a field contact")
         signatures[digest] = "threat"
     print("E03_CONTACTS distinct_material_and_threat=",signatures.size())
+
+func _check_threat_audio() -> void:
+    const THREAT_AUDIO = preload("res://scripts/levels/crossroads_threat_audio.gd")
+    var audio = field.threat.threat_audio
+    if not _check(is_instance_valid(audio),"Missing threat physical audio"):
+        return
+    _check(audio.get_parent()==field.threat and audio.contact.position.y<0.2 and audio.vocal.position.y>1.0,"Threat audio not attached to creature")
+    _check(audio.contact.bus!=&"PlayerFoley" and audio.vocal.bus!=&"PlayerFoley","Threat uses player EQ")
+    _check(THREAT_AUDIO.CONTACTS.size()==4 and THREAT_AUDIO.BREATH.size()==2 and THREAT_AUDIO.GRUNTS.size()==2,"Missing threat recordings")
+    for clip in THREAT_AUDIO.CONTACTS+THREAT_AUDIO.BREATH+THREAT_AUDIO.GRUNTS:
+        _check(clip is AudioStreamOggVorbis and clip.get_length()>0.02 and not clip.loop,"Invalid creature recording")
+    _check(THREAT_AUDIO.contact_gain(true)>THREAT_AUDIO.contact_gain(false),"Threat pursuit contact policy wrong")
+    _check(not THREAT_AUDIO.voice_allowed(20.0,false,true) and not THREAT_AUDIO.voice_allowed(4.0,true,true) and not THREAT_AUDIO.voice_allowed(4.0,false,false),"Threat voice restrictions missing")
+    _check(THREAT_AUDIO.voice_interval(false,0)>=12.0 and THREAT_AUDIO.voice_interval(true,0)>=6.0,"Creature vocal cadence too frequent")
+    audio.reset()
+    audio.advance(1.0,4.0,true,false,true)
+    _check(audio.vocal_events==0,"Creature announced immediate pursuit")
+    audio.silence()
+    _check(audio.contact.stream==null and audio.vocal.stream==null,"Threat audio retained streams")
+    print("E03_3_THREAT_AUDIO: verified bank and restraint policy")
 
 func _check_physical_presence(environment: Node) -> void:
     const PRESENCE = preload("res://scripts/levels/player_physical_foley.gd")

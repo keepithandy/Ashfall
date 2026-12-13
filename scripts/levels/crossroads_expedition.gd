@@ -1042,8 +1042,8 @@ func _open(view: String) -> void:
     requested_police_fixture = false
     requested_police_body = null
     distraction_requested = false
-    if threat!=null and threat.foot!=null:
-        threat.foot.stop()
+    if is_instance_valid(threat):
+        threat.silence_audio()
     if cues!=null:
         cues.silence()
     player.velocity.x = 0.0

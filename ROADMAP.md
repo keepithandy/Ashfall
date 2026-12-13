@@ -18,7 +18,7 @@ Northline’s first-person extraction survival horror game for Windows PC. Solo 
 
 | Pin this above the backlog | Working decision |
 | :--- | :--- |
-| **NOW** | [EXTRACT · E03](#af01-extract) · Audio checks essential cues; E03.2 ambience staged. Next implementation pass E03.2a addresses owner-reported loud, unpolished player footsteps before monster audio. [E01 routes](https://github.com/keepithandy/Ashfall/blob/e6f9603c07d578504d4cf3ba7f968f7fbceaf91e/docs/production/AF01_E01_ROUTE.md) and [E02 cancellation and retry](https://github.com/keepithandy/Ashfall/blob/e6f9603c07d578504d4cf3ba7f968f7fbceaf91e/docs/production/AF01_E02_RETRY.md) passed on Windows. |
+| **NOW** | [EXTRACT · E03](#af01-extract) · Audio checks essential cues; E03.2 ambience staged. E03.2a player-only gain, EQ and audition-master generation staged; owner listening and clip promotion outstanding before monster audio. [E01 routes](https://github.com/keepithandy/Ashfall/blob/e6f9603c07d578504d4cf3ba7f968f7fbceaf91e/docs/production/AF01_E01_ROUTE.md) and [E02 cancellation and retry](https://github.com/keepithandy/Ashfall/blob/e6f9603c07d578504d4cf3ba7f968f7fbceaf91e/docs/production/AF01_E02_RETRY.md) passed on Windows. |
 | **NEXT** | Observe an uncoached Windows run with the threat enabled. Then [AF02 RETURN](#af02-return): save, restart, craft useful supplies and choose a second expedition. |
 | **ALONGSIDE** | Continue bounded Crossroads masterplan work where it preserves the live route. Review woodland separately. Give each change a location, a reason and a before/after test. |
 | **PARKED** | Area 02, co-op, additional threats, a renderer switch and a larger campaign need their own decisions. No release date is assumed. |

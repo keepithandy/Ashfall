@@ -17,6 +17,8 @@ on:
       - 'export_presets.cfg'
       - 'project.godot'
       - 'tools/Build-Ashfall.ps1'
+      - 'tools/audit_player_foley.py'
+      - 'assets/audio/field_foley/**'
       - 'scenes/levels/ashfall_startup.tscn'
       - 'scenes/levels/crossroads.tscn'
       - 'scenes/buildings/crossroads_police_station.tscn'
@@ -46,6 +48,12 @@ jobs:
           set -euo pipefail
           python3 tests/audit_environment.py 2>&1 | tee receipts/a01/after.log
           grep -F 'PASS:' receipts/a01/after.log
+      - name: Measure and prepare player foley audition masters
+        run: |
+          set -euo pipefail
+          command -v ffmpeg || { sudo apt-get update -qq; sudo apt-get install -y ffmpeg; }
+          python3 tools/audit_player_foley.py --output receipts/a01/player-foley | tee receipts/a01/player-foley.log
+          grep -F 'E03_2A_FOLEY_AUDIT: PASS 24' receipts/a01/player-foley.log
       - name: Exercise isolated negative controls
         run: |
           set -euo pipefail

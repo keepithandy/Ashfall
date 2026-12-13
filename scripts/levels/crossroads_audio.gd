@@ -1,4 +1,5 @@
 extends Node3D
+const PLAYER_MIX = preload("res://scripts/levels/player_foley_mix.gd")
 ## Shipped ambience and material contacts; optional review recordings take precedence.
 signal field_noise(at: Vector3, radius: float)
 const BASELINE = preload("res://scripts/levels/crossroads_baseline_audio.gd")
@@ -68,8 +69,9 @@ func _ready() -> void:
     foot.name = "PlayerFootsteps"
     foot.unit_size = 1.5
     foot.max_distance = 12.0
-    foot.position = Vector3(0,-0.65,0)
-    player.get_node("Head").add_child(foot)
+    foot.position = Vector3(0,0.12,0)
+    foot.bus = PLAYER_MIX.install_bus()
+    player.add_child(foot)
     step_sets["soil_L"] = _steps(["SandL1.ogg","SandL2.ogg"])
     step_sets["soil_R"] = _steps(["SandR1.ogg","SandR2.ogg"])
     step_sets["stone_L"] = _steps(["StoneL1.ogg","StoneL2.ogg"])
@@ -293,9 +295,8 @@ func _physics_process(delta: float) -> void:
     foot.stream=clips[index]
     recorded_surface = group.get_slice("_",0)
     surface_counts[current_surface] = int(surface_counts.get(current_surface,0))+1
-    var pitch_bias := 0.94 if current_surface=="wood" else (1.06 if current_surface=="gravel" else 1.0)
-    foot.pitch_scale=rng.randf_range(0.94,1.06)*pitch_bias
-    foot.volume_db=(-15.0 if crouched else (-4.0 if sprinting else -8.0))+rng.randf_range(-2.0,0.0)
+    foot.pitch_scale = PLAYER_MIX.step_pitch(crouched,sprinting,rng.randf_range(0.98,1.02))
+    foot.volume_db = PLAYER_MIX.step_db(recorded_surface,crouched,sprinting,rng.randf_range(-1.0,0.0))
     foot.play()
     played_steps += 1
 

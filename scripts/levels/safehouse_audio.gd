@@ -1,4 +1,5 @@
 extends Node3D
+const PLAYER_MIX = preload("res://scripts/levels/player_foley_mix.gd")
 ## Physical cues reused from Crossroads and a shipped room recording.
 ## Optional review room audio can override the shipped bed.
 const CUES = preload("res://scripts/levels/crossroads_field_cues.gd")
@@ -52,6 +53,7 @@ func _ready() -> void:
     foot.name = "IndoorFootsteps"
     foot.max_distance = 9.0
     foot.unit_size = 1.4
+    foot.bus = PLAYER_MIX.install_bus()
     add_child(foot)
     for surface in ["concrete","tile","rubber"]:
         var variants: Array[AudioStream] = []
@@ -259,8 +261,8 @@ func update_walk(at: Vector3,grounded: bool,enabled: bool,delta: float,stride_le
     foot.stream = variants[variant]
     step_index += 1
     foot.global_position = at+Vector3(0,0.08,0)
-    foot.volume_db = -29.0 if crouched else (-17.0 if sprinting else -21.0)
-    foot.pitch_scale = 0.96 if crouched else (1.06 if sprinting else 1.0)
+    foot.volume_db = PLAYER_MIX.step_db(surface,crouched,sprinting)
+    foot.pitch_scale = PLAYER_MIX.step_pitch(crouched,sprinting)
     foot.play()
     footsteps += 1
 

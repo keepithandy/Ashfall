@@ -53,6 +53,7 @@ func _run() -> void:
     _check_no_pack_contacts(environment)
     _check_recorded_interactions()
     _check_shipped_ambience(environment)
+    _check_player_mix(environment)
     previous = player.global_position
     player.connect("arrival_reset",func(): resets += 1)
     physics_frame.connect(_track)
@@ -112,6 +113,22 @@ func _check_no_pack_contacts(environment: Node) -> void:
         _check(not signatures.has(digest),"Threat duplicates a field contact")
         signatures[digest] = "threat"
     print("E03_CONTACTS distinct_material_and_threat=",signatures.size())
+
+func _check_player_mix(environment: Node) -> void:
+    var mix = preload("res://scripts/levels/player_foley_mix.gd")
+    var voice := environment.get("foot") as AudioStreamPlayer3D
+    _check(voice.get_parent()==player and is_equal_approx(voice.position.y,0.12),"Player steps must originate near feet")
+    var bus := AudioServer.get_bus_index(voice.bus)
+    _check(voice.bus==mix.BUS and bus>0,"Missing dedicated player bus")
+    if bus>0:
+        _check(AudioServer.get_bus_send(bus)==&"Master" and AudioServer.get_bus_effect_count(bus)==2,"Player-only EQ chain missing")
+    for surface in mix.MATERIAL_DB:
+        var walk: float = mix.step_db(surface,false,false)
+        var crouch: float = mix.step_db(surface,true,false)
+        var sprint: float = mix.step_db(surface,false,true)
+        _check(walk<=-22.0 and crouch<=walk-5.0 and sprint<=-18.0 and sprint>walk,"Invalid player gain: "+surface)
+        _check(mix.step_pitch(false,false,2.0)<=1.02,"Excessive pitch variation")
+    print("E03_2A_PLAYER_MIX: PASS candidate gain and perspective")
 
 func _check_shipped_ambience(environment: Node) -> void:
     # The no-pack switch excludes the review pack, not shipped sound assets.

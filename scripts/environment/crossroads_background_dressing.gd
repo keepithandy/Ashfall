@@ -17,6 +17,9 @@ const SHRUB = preload("res://scenes/nature/low_shrub.tscn")
 const BRAMBLE = preload("res://scenes/nature/dry_bramble.tscn")
 const GRASS = preload("res://scenes/nature/extra/dry_grass_tuft.tscn")
 const CELL := 170.0
+const CLEARANCE = preload("res://scripts/environment/grass/grass_surface.gd")
+const SPACING_CELL := 4.0
+const CROWN_VARIANTS := 4
 
 const SOURCES := {
     "Pine": PINE, "Broadleaf": BARE, "Shrub": SHRUB,
@@ -67,6 +70,14 @@ var planted_groves := 0
 var draw_batches := 0
 var road_margin_checks := 0
 var prototypes_used := 0
+var placement_attempts := 0
+var rejected_bounds := 0
+var rejected_route := 0
+var rejected_reserved := 0
+var rejected_spacing := 0
+var retired_grass := 0
+var _clearance = CLEARANCE.new()
+var _occupied: Dictionary = {}
 
 
 func _ready() -> void:
@@ -83,8 +94,21 @@ func build() -> void:
     vegetation.name = "BatchedVegetation"
     root.add_child(vegetation)
 
+    collect_placements()
+    _build_batches(vegetation)
+
+# Source-only survey: the test and runtime use precisely the same scatter.
+# No meshes, Nodes or collisions are generated here.
+func collect_placements() -> void:
     rng.seed = 231118
     placements.clear()
+    _occupied.clear()
+    placement_attempts = 0
+    rejected_bounds = 0
+    rejected_route = 0
+    rejected_reserved = 0
+    rejected_spacing = 0
+    retired_grass = 0
     planted_trees = 0
     planted_scrub = 0
     belts_authored = 0
@@ -96,7 +120,34 @@ func build() -> void:
     _small_woodlands()
     _field_margins()
     _road_edges()
-    _build_batches(vegetation)
+    _occupied.clear()
+
+func placement_stats() -> Dictionary:
+    return {"attempts":placement_attempts,"trees":planted_trees,"scrub":planted_scrub,
+        "rejected_bounds":rejected_bounds,"rejected_route":rejected_route,
+        "rejected_reserved":rejected_reserved,"rejected_spacing":rejected_spacing,
+        "retired_grass":retired_grass,"batches":draw_batches,"prototypes":prototypes_used}
+
+static func crown_variant(cx: int, cz: int, kind: String) -> int:
+    var salt := 0 if kind=="Pine" else (1 if kind=="Broadleaf" else 2)
+    return posmod(cx*37+cz*19+salt,CROWN_VARIANTS)
+
+static func tree_radius(size: float) -> float:
+    return clampf(size*0.90,0.85,1.8)
+
+# A bounded local grid prevents interpenetrating trunk clusters within this
+# background layer. No collision is added; other vegetation layers are separate.
+func _reserve_tree(at: Vector2,radius: float) -> bool:
+    var cell := Vector2i(floori(at.x/SPACING_CELL),floori(at.y/SPACING_CELL))
+    for dz in range(-1,2):
+        for dx in range(-1,2):
+            for other in _occupied.get(cell+Vector2i(dx,dz),[]):
+                if at.distance_squared_to(other[0])<pow(radius+float(other[1]),2.0):
+                    return false
+    if not _occupied.has(cell):
+        _occupied[cell] = []
+    _occupied[cell].append([at,radius])
+    return true
 
 
 func _ground(x: float, z: float) -> float:
@@ -120,31 +171,42 @@ func _open_route(point: Vector2, radius: float = 0.0) -> bool:
 
 
 func _plant(kind: String, pos: Vector2, size: float = 1.0, ignore_road: bool = false) -> void:
+    placement_attempts += 1
     if absf(pos.x) > 670.0 or absf(pos.y) > 710.0:
+        rejected_bounds += 1
         return
     if not ignore_road and _open_route(pos):
+        rejected_route += 1
         return
-    var cx := int(floor(pos.x / CELL))
-    var cz := int(floor(pos.y / CELL))
-    var key := "%s|%d|%d" % [kind, cx, cz]
-    if not placements.has(key):
-        placements[key] = []
-    var items: Array = placements[key]
     var angle := rng.randf_range(-PI, PI)
     var scale_vec := Vector3(
         size * rng.randf_range(0.92, 1.06),
         size * rng.randf_range(0.94, 1.10),
         size * rng.randf_range(0.91, 1.05)
     )
-    # Consume the same random draws before skipping grass, so retained
-    # trees, shrubs and brambles keep their original seeded placement.
-    if kind=="Grass" and get_parent().has_node("AshfallGrassCoverage"):
-        if items.is_empty():
-            placements.erase(key)
+    # Preserve the old random stream: new filters are after all legacy
+    # placement draws, so later candidates retain their original poses.
+    if kind=="Grass" and get_parent()!=null and get_parent().has_node("AshfallGrassCoverage"):
+        retired_grass += 1
         return
-    var position := Vector3(pos.x, _ground(pos.x, pos.y) - 0.035, pos.y)
-    items.append(Transform3D(Basis(Vector3.UP, angle).scaled(scale_vec), position))
-    if kind == "Pine" or kind == "Broadleaf":
+    var tree := kind=="Pine" or kind=="Broadleaf"
+    var radius := tree_radius(maxf(scale_vec.x,scale_vec.z)) if tree else clampf(size*0.45,0.25,0.9)
+    # Shared parcel, creek, farm, facility and route exclusions from the
+    # accepted grass layer. Even explicit road overrides respect these masks.
+    if _clearance.blocked(pos,radius):
+        rejected_reserved += 1
+        return
+    if tree and not _reserve_tree(pos,radius):
+        rejected_spacing += 1
+        return
+    var cx := floori(pos.x/CELL)
+    var cz := floori(pos.y/CELL)
+    var key := "%s|%d|%d" % [kind,cx,cz]
+    if not placements.has(key):
+        placements[key] = []
+    var position := Vector3(pos.x,_ground(pos.x,pos.y)-0.035,pos.y)
+    placements[key].append(Transform3D(Basis(Vector3.UP,angle).scaled(scale_vec),position))
+    if tree:
         planted_trees += 1
     else:
         planted_scrub += 1
@@ -276,7 +338,16 @@ func _build_batches(parent: Node3D) -> void:
                     continue
                 var mm := MultiMesh.new()
                 mm.transform_format = MultiMesh.TRANSFORM_3D
-                mm.mesh = source.mesh
+                # One botanical silhouette per existing spatial batch:
+                # variation without adding a batch, tree, or collision.
+                if kind in ["Pine","Broadleaf","Shrub"]:
+                    var species := "pine" if kind=="Pine" else ("broadleaf" if kind=="Broadleaf" else "shrub")
+                    var variant := crown_variant(int(parts[1]),int(parts[2]),str(kind))
+                    var first: Transform3D = instances[0]
+                    var taxon := LIVING_TREES.ECO.species_for(species,Vector2(first.origin.x,first.origin.z),variant)
+                    mm.mesh = LIVING_TREES.crown(species,true,kind!="Shrub",variant,taxon)
+                else:
+                    mm.mesh = source.mesh
                 mm.instance_count = instances.size()
                 for i in range(instances.size()):
                     var tf: Transform3D = instances[i]
@@ -293,3 +364,21 @@ func _build_batches(parent: Node3D) -> void:
         sample.free()
 
 
+
+# Read-only accepted tree anchors for the forest-floor layer.
+func forest_floor_anchors() -> Array[Vector2]:
+    var result: Array[Vector2] = []
+    for key in placements:
+        if not str(key).begins_with("Pine|") and not str(key).begins_with("Broadleaf|"):
+            continue
+        for pose in placements[key]:
+            result.append(Vector2(pose.origin.x,pose.origin.z))
+    return result
+
+func woodland_species_anchors(kind: String) -> Array[Vector3]:
+    var result: Array[Vector3] = []
+    for key in placements:
+        if str(key).begins_with(kind+"|"):
+            for pose in placements[key]:
+                result.append(pose.origin)
+    return result

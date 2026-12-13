@@ -56,13 +56,14 @@ void vertex() {
     float outer = 1.0 - smoothstep(fade_distances.z - min(12.0,fade_distances.z * 0.45),fade_distances.z,distance_to_viewer);
     float scale_factor = min(fade,outer);
     VERTEX = root + (VERTEX - root) * scale_factor;
-    // Directional travelling gusts in world space; roots remain planted.
+    // A light, continuous breeze with slow travelling swells. Keep roots
+    // planted; wind_strength remains the single control for later balancing.
     vec2 direction = normalize(wind_direction);
     vec2 crosswind = vec2(-direction.y,direction.x);
     float phase = dot(root.xz,direction);
-    float gust = 0.60 + 0.40 * sin(TIME * 0.55 - phase * 0.11);
-    float sway = 0.035 + 0.026 * sin(TIME * 1.7 - phase * 0.42);
-    float flutter = 0.009 * sin(TIME * 2.3 + dot(root.xz,crosswind) * 0.6);
+    float gust = 0.78 + 0.22 * sin(TIME * 0.38 - phase * 0.11);
+    float sway = 0.075 + 0.055 * sin(TIME * 1.05 - phase * 0.42);
+    float flutter = 0.014 * sin(TIME * 1.8 + dot(root.xz,crosswind) * 0.6);
     // Fine flutter gradually disappears at distance; slow gusts remain.
     flutter *= 1.0-smoothstep(fade_distances.x,fade_distances.y+0.01,distance_to_viewer);
     vec2 wind = (direction*sway*gust+crosswind*flutter)*UV.y*UV.y*wind_strength*INSTANCE_CUSTOM.w*scale_factor;

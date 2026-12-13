@@ -958,7 +958,7 @@ func _interact(id: String) -> void:
         if message in ["Door blocked.","Door locked."]:
             cues.play_at("blocked",at,-22.0)
         if message=="Opening door." or message=="Closing door.":
-            cues.play_at("door",at,-20.0)
+            cues.play_at("door_close" if message=="Closing door." else "door",at,-20.0)
             if threat_enabled and ledger.phase==STATE.Phase.ACTIVE:
                 threat.hear(player.global_position,4.0,player)
     elif id=="clue_south_radio":

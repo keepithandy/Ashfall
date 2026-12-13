@@ -51,6 +51,7 @@ func _run() -> void:
     _check(environment.loaded_clips==0,"Expected no optional audio")
     _check(not field.threat.step_clips.is_empty(),"Missing threat footfalls")
     _check_no_pack_contacts(environment)
+    _check_recorded_interactions()
     previous = player.global_position
     player.connect("arrival_reset",func(): resets += 1)
     physics_frame.connect(_track)
@@ -110,6 +111,30 @@ func _check_no_pack_contacts(environment: Node) -> void:
         _check(not signatures.has(digest),"Threat duplicates a field contact")
         signatures[digest] = "threat"
     print("E03_CONTACTS distinct_material_and_threat=",signatures.size())
+
+func _check_recorded_interactions() -> void:
+    var bank: Dictionary = field.cues.RECORDED
+    var count := 0
+    var paths: Dictionary = {}
+    for kind in ["door","door_close","drawer","case","pickup","switch","blocked"]:
+        var choices: Array = bank.get(kind,[])
+        _check(not choices.is_empty(),"Missing recorded interaction: "+kind)
+        for choice in choices:
+            var clip := choice as AudioStreamOggVorbis
+            if not _check(clip!=null,"Invalid recorded interaction: "+kind):
+                continue
+            _check(clip.get_length()>0.02 and clip.get_length()<5.0 and not clip.loop,"Invalid interaction duration/loop: "+kind)
+            _check(not paths.has(clip.resource_path),"Duplicate interaction recording: "+kind)
+            paths[clip.resource_path] = true
+            count += 1
+        # Validate actual routing without changing the live expedition state.
+        if not choices.is_empty():
+            var voice_index: int = field.cues.next_voice
+            field.cues.play_at(kind,player.global_position,-30.0)
+            _check(field.cues.voices[voice_index].stream==choices[0],"Wrong recorded cue routed: "+kind)
+            field.cues.silence()
+    _check(count==10,"Expected ten recorded interaction variants")
+    print("E03_1_INTERACTIONS count=",count)
 
 func _start() -> bool:
     var deadline := Time.get_ticks_msec()+180000
@@ -377,22 +402,27 @@ func _shutdown() -> void:
     level.process_mode = Node.PROCESS_MODE_DISABLED
     level.get_node("EnvironmentalAudio").call("shutdown_audio")
     if field.cues!=null:
-        field.cues.silence()
-        for voice in field.cues.voices:
-            voice.stream = null
-        field.cues.clips.clear()
+        field.cues.shutdown()
+    if is_instance_valid(field.threat) and is_instance_valid(field.threat.foot):
+        field.threat.foot.stop()
+        field.threat.foot.stream = null
+        field.threat.step_clips.clear()
     if is_instance_valid(field.interface_player):
         field.interface_player.stop()
         field.interface_player.stream = null
     # Fixed FPS advances simulated time faster than the audio mixer.
-    OS.delay_msec(600)
-    await process_frame
-    await create_timer(0.5).timeout
+    # Advance the main thread and the real-time audio mixer together; a
+    # simulation timer alone can expire before Dummy audio releases playbacks.
+    for i in range(30):
+        await process_frame
+        OS.delay_msec(25)
     current_scene = null
     level.queue_free()
     await process_frame
     await physics_frame
-    await create_timer(0.5).timeout
+    for i in range(30):
+        await process_frame
+        OS.delay_msec(25)
     call_deferred("_finish")
 
 func _finish() -> void:

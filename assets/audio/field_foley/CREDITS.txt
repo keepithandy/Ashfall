@@ -57,3 +57,34 @@ shallow_water_1.ogg 0e3a1cb8f11d4847dfcec538f839b421cd9ba4b0
 shallow_water_2.ogg 72a3b694a557806d5d3e130ea7a3f69a2040d3ca
 shallow_water_3.ogg 3f31e726abafdf94bfa72bc2938593eefd0dba0f
 shallow_water_4.ogg 7a4ee34c41489bdd4c47450c59485674f6eca2c9
+
+E03.1 interaction recordings (all copied byte-for-byte, renamed only)
+
+rubberduck — 100 CC0 SFX (CC0 1.0, published 2018):
+https://opengameart.org/content/100-cc0-sfx
+Mirror: https://github.com/Robj1925/free-sfx-library/tree/813cc8a0956de622a273504a2d173e1462894e3b/sounds/lavender-cc0-sounds/100-CC0-SFX
+Original filenames retained for door_open, door_close_01, door_close_03,
+wooded_box_open, switch_01 and switch_02. These six clips are stereo 48 kHz;
+spatial presentation and levels require listening acceptance.
+
+C-Dogs SDL pinned tree identified above, sounds/:
+- drawer_slide.ogg = door.ogg; drawer_stop.ogg = door_close.ogg.
+  Derived from Slide by jberkuta14, CC0 1.0:
+  https://www.freesound.org/people/jberkuta14/sounds/134894/
+  Used as sliding compartment proxies, not verified drawer recordings.
+- item_pickup.ogg = pickup.ogg, derived from picking_up_DVDs.wav by
+  daboy291, CC0 1.0: https://www.freesound.org/people/daboy291/sounds/138078/
+- blocked_latch.ogg = click.ogg, derived from Stapler_Hands_05.wav by
+  Simon_Lacelle, CC BY 4.0: https://freesound.org/people/Simon_Lacelle/sounds/67352/
+  A mechanical feedback proxy, not a verified door latch recording.
+
+door_open.ogg 785905c30c8585b9d2fe650aa292f12742d6b05b
+door_close_01.ogg 2dc7d2d88646fc0b2ecb4c3f535cb8812fb75cd3
+door_close_03.ogg 8cbe0de49bee3f2d1f886b9f688975356f207880
+wooded_box_open.ogg dd3942922ef98f77c7f91dbf247b90327b9e4f1c
+switch_01.ogg 9f3b28363b368d47a433c7ffaacc27f2eacfeade
+switch_02.ogg b0eb0e5ca1c39710ba6cb1f7ffbdee20bdd5a404
+drawer_slide.ogg 0da299ace306f7c0797261d18488f611fc42e3ec
+drawer_stop.ogg 55c999068053f1dc2600f1432c26dc456d76843c
+item_pickup.ogg 2238f3b621fb9b75c4e23b623c101e841908b8cc
+blocked_latch.ogg a065b35c288c2724dee48a6fdaf7bb002755dd17

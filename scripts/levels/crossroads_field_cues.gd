@@ -1,7 +1,18 @@
 extends Node3D
-## Small original procedural one-shot effects. No external recordings or music.
+## Recorded interaction contacts plus original threat/injury/distraction cues.
 ## Spatial cues do not create AI hearing by themselves; gameplay emits explicit noise.
 const RATE := 22050
+const RECORDED := {
+    "door": [preload("res://assets/audio/field_foley/door_open.ogg")],
+    "door_close": [preload("res://assets/audio/field_foley/door_close_01.ogg"), preload("res://assets/audio/field_foley/door_close_03.ogg")],
+    "drawer": [preload("res://assets/audio/field_foley/drawer_slide.ogg"), preload("res://assets/audio/field_foley/drawer_stop.ogg")],
+    "case": [preload("res://assets/audio/field_foley/wooded_box_open.ogg")],
+    "pickup": [preload("res://assets/audio/field_foley/item_pickup.ogg")],
+    "switch": [preload("res://assets/audio/field_foley/switch_01.ogg"), preload("res://assets/audio/field_foley/switch_02.ogg")],
+    "blocked": [preload("res://assets/audio/field_foley/blocked_latch.ogg")]
+}
+var next_variant: Dictionary = {}
+
 var clips: Dictionary = {}
 var voices: Array[AudioStreamPlayer3D] = []
 var next_voice := 0
@@ -9,6 +20,7 @@ var next_voice := 0
 func _ready() -> void:
     clips["case"] = _make("case",0.24)
     clips["door"] = _make("door",0.55)
+    clips["door_close"] = clips["door"]
     clips["drawer"] = _make("drawer",0.30)
     clips["blocked"] = _make("blocked",0.13)
     clips["pickup"] = _make("pickup",0.16)
@@ -80,10 +92,23 @@ func play_at(kind: String,at: Vector3,db: float=-12.0) -> void:
     next_voice = (next_voice+1)%voices.size()
     voice.stop()
     voice.global_position = at
-    voice.stream = clips[kind] as AudioStreamWAV
+    var choices: Array = RECORDED.get(kind,[])
+    if choices.is_empty():
+        voice.stream = clips[kind] as AudioStream
+    else:
+        var index := int(next_variant.get(kind,0))%choices.size()
+        next_variant[kind] = (index+1)%choices.size()
+        voice.stream = choices[index] as AudioStream
+    # Preserve the requested spatial gain and existing gameplay noise rules.
     voice.volume_db = db
     voice.play()
 
 func silence() -> void:
     for voice in voices:
         voice.stop()
+        voice.stream = null
+
+func shutdown() -> void:
+    silence()
+    clips.clear()
+    next_variant.clear()

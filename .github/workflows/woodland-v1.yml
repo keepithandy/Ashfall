@@ -1,5 +1,7 @@
 name: Woodland asset acceptance
 on:
+  push:
+    branches: [main]
   pull_request:
     paths:
       - 'scripts/environment/crossroads_background_dressing.gd'
@@ -19,6 +21,8 @@ on:
       - 'scripts/environment/woodland/**'
       - 'scripts/levels/crossroads_scene.gd'
       - 'scripts/terrain/crossroads_countryside.gd'
+      - 'scripts/terrain/crossroads_profile.gd'
+      - 'receipts/.gdignore'
       - '.github/workflows/woodland-v1.yml'
   workflow_dispatch:
 permissions:
@@ -40,10 +44,14 @@ jobs:
       - name: Import and survey
         run: |
           set -euo pipefail
-          mkdir -p receipts
+          mkdir -p receipts/e01
+          test -f receipts/.gdignore
+          # Reproduce an obsolete local script in the ignored evidence directory.
+          printf '%s\n' 'extends "res://tests/__missing_receipt_base__.gd"' > receipts/e01/obsolete_probe.gd
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
           timeout 420s "$GODOT" --headless --rendering-method gl_compatibility --path . --editor --import 2>&1 | tee receipts/woodland-import.log
           if grep -E 'SCRIPT ERROR:|ERROR:' receipts/woodland-import.log; then exit 1; fi
+          rm receipts/e01/obsolete_probe.gd
           timeout 180s "$GODOT" --headless --rendering-method gl_compatibility --path . --script res://tests/smoke_woodland_v1.gd 2>&1 | tee receipts/woodland-survey.log
           grep -Fx 'ASHFALL_WOODLAND_V1: PASS' receipts/woodland-survey.log
           if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked' receipts/woodland-survey.log; then exit 1; fi
@@ -65,6 +73,14 @@ jobs:
           timeout 180s "$GODOT" --headless --rendering-method gl_compatibility --path . --script res://tests/smoke_woodland_production_v7.gd 2>&1 | tee receipts/woodland-production-assets.log
           grep -Fx 'ASHFALL_WOODLAND_PRODUCTION_V7: PASS' receipts/woodland-production-assets.log
           if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked' receipts/woodland-production-assets.log; then exit 1; fi
+      - name: Open Crossroads in the rendered Godot editor
+        run: |
+          set -euo pipefail
+          GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 420s xvfb-run -a "$GODOT" --editor --rendering-method gl_compatibility --audio-driver Dummy --path . --resolution 960x540 --quit-after 120 res://scenes/levels/crossroads.tscn 2>&1 | tee receipts/woodland-editor.log
+          grep -E 'ASHFALL_SKY_REVISION:.*mode=editor' receipts/woodland-editor.log
+          grep -F 'ASHFALL_WOODLAND_STORIES:' receipts/woodland-editor.log
+          if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' receipts/woodland-editor.log; then exit 1; fi
       - name: Render moonlit woodland review
         run: |
           set -euo pipefail

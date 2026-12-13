@@ -652,7 +652,7 @@
       "owner": "World/Art",
       "scope": "Isolated woodland ecology placement fixture.",
       "followup": "Retain strict woodland acceptance; rerun on the integrated candidate. No Windows visual or performance acceptance implied.",
-      "reviewed_blob": "b43fd88496b0e6df3bdfebd4a192e73595bf0c63",
+      "reviewed_blob": "1980033c0e9f9bc8a6d970a226f33fb0fc9bffcb",
       "findings": []
     },
     "tests/smoke_woodland_production_v7.gd": {

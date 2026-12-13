@@ -8,7 +8,8 @@ authoring_output/
 tmp_export/
 
 # Local/CI acceptance receipts
-receipts/
+/receipts/*
+!/receipts/.gdignore
 
 # Optional verified audio review pack (see source manifest)
 assets/audio/recordings/

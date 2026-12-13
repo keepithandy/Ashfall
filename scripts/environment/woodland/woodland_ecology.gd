@@ -2,7 +2,6 @@ extends RefCounted
 ## Ohio-inspired habitat selection. Artistic scale, not botanical census.
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const SPECIES := ["white_oak","sugar_maple","river_birch","white_pine"]
-static var land = PROFILE.new()
 
 static func species_for(kind: String,at: Vector2,identity: int) -> String:
     if kind=="pine":
@@ -10,7 +9,7 @@ static func species_for(kind: String,at: Vector2,identity: int) -> String:
     if kind!="broadleaf":
         return ""
     var roll := posmod(floori(at.x*13.0)*31+floori(at.y*13.0)*17+identity*43,100)
-    var damp := absf(at.y)<PROFILE.CREEK_REACH_END and absf(at.x-land.creek_x(at.y))<42.0
+    var damp := absf(at.y)<PROFILE.CREEK_REACH_END and absf(at.x-PROFILE.creek_center_x(at.y))<42.0
     if damp and roll<48:
         return "river_birch"
     var sheltered := sin(at.x*0.041+sin(at.y*0.027))*cos(at.y*0.035)

@@ -520,6 +520,11 @@ func local_ridge_relief(x: float,z: float) -> float:
     return relief*_smooth(112.0,126.0,absf(x))*(1.0-_smooth(168.0,180.0,absf(x)))*(1.0-_smooth(196.0,210.0,absf(z)))
 
 func creek_x(z: float) -> float:
+    return creek_center_x(z)
+
+# Pure shared geometry: editor tool callers must not depend on a static
+# RefCounted profile instance being initialized by the game runtime.
+static func creek_center_x(z: float) -> float:
     return -130.0+5.0*sin(z*0.032)+3.0*sin(z*0.061)
 
 func creek_water_y(z: float) -> float:

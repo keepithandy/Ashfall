@@ -1,5 +1,6 @@
 extends SceneTree
 const ECO = preload("res://scripts/environment/woodland/woodland_ecology.gd")
+const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const TREES = preload("res://scripts/levels/crossroads_living_trees.gd")
 const FLOOR = preload("res://scripts/environment/woodland/forest_floor.gd")
 const GEO = preload("res://scripts/environment/woodland/forest_floor_geometry.gd")
@@ -11,6 +12,7 @@ func _initialize() -> void:
 
 func _check() -> void:
     var ok := true
+    var land = PROFILE.new()
     var dry: Dictionary = {}
     var wet: Dictionary = {}
     for i in range(300):
@@ -18,7 +20,9 @@ func _check() -> void:
         var taxon := ECO.species_for("broadleaf",at,i)
         dry[taxon] = int(dry.get(taxon,0))+1
         var z := float(i%200)-100.0
-        var creek := Vector2(ECO.land.creek_x(z)+22.0,z)
+        var center := PROFILE.creek_center_x(z)
+        ok = _expect(is_equal_approx(center,land.creek_x(z)),"shared creek center") and ok
+        var creek := Vector2(center+22.0,z)
         taxon = ECO.species_for("broadleaf",creek,i)
         wet[taxon] = int(wet.get(taxon,0))+1
     ok = _expect(dry.has("white_oak") and dry.has("sugar_maple") and not dry.has("river_birch"),"upland oak/maple mix") and ok

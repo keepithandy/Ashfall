@@ -1,5 +1,7 @@
 name: AF00 ANCHOR A01–A05 baseline acceptance
 on:
+  push:
+    branches: [main]
   pull_request:
     paths:
       - 'tests/audit_environment.py'

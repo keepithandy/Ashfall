@@ -39,6 +39,7 @@ func _run() -> void:
     if not _check(route in ["desk","board"],"Expected desk or board"):
         quit(1)
         return
+    OS.set_environment("ASHFALL_AUDIO_NO_PACK","1")
     OS.set_environment("ASHFALL_EPHEMERAL_PROFILE","1")
     OS.set_environment("ASHFALL_DISABLE_THREAT","1")
     OS.set_environment("ASHFALL_HEADLESS_ACCEPTANCE","1")
@@ -46,6 +47,9 @@ func _run() -> void:
     if not await _start():
         quit(1)
         return
+    var environment = current_scene.get_node("EnvironmentalAudio")
+    _check(environment.loaded_clips==0,"Expected no optional audio")
+    _check(not field.threat.step_clips.is_empty(),"Missing threat footfalls")
     previous = player.global_position
     player.connect("arrival_reset",func(): resets += 1)
     physics_frame.connect(_track)
@@ -55,6 +59,8 @@ func _run() -> void:
     _check(resets==0,"Unexpected arrival reset")
     _check(max_step<0.5,"Discontinuous movement: %s m in one physics tick" % max_step)
     _check(not settlement.is_empty(),"Missing extraction receipt")
+    _check(environment.played_steps>100,"No audible fallback steps on the continuous route")
+    print("E03_AUDIO steps=",environment.played_steps," surfaces=",environment.surface_counts," threat_clips=",field.threat.step_clips.size())
     await _shutdown()
 
 func _start() -> bool:

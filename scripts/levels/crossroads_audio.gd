@@ -1,6 +1,7 @@
 extends Node3D
-## Recorded ambience and distance-based footsteps. Missing optional files remain silent.
+## Optional recorded ambience with original fallback footsteps.
 signal field_noise(at: Vector3, radius: float)
+const BASELINE = preload("res://scripts/levels/crossroads_baseline_audio.gd")
 const THREAT_BRAIN = preload("res://scripts/levels/crossroads_threat_brain.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const PREFIX := "res://assets/audio/recordings/"
@@ -61,9 +62,16 @@ func _ready() -> void:
         for side in ["L","R"]:
             var group := str(surface)+"_"+str(side)
             step_sets[group] = _steps([group+"1.ogg",group+"2.ogg"])
+    for material in ["soil","stone"]:
+        for side in ["L","R"]:
+            var key := str(material)+"_"+str(side)
+            if step_sets[key].is_empty():
+                step_sets[key] = [BASELINE.make_step(material=="stone",0),BASELINE.make_step(material=="stone",1)]
     last_position = player.global_position
 
 func _clip(file: String, loop: bool) -> AudioStreamOggVorbis:
+    if OS.get_environment("ASHFALL_AUDIO_NO_PACK")=="1":
+        return null
     var path := PREFIX + file
     if not ResourceLoader.exists(path):
         return null

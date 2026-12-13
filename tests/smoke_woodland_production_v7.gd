@@ -157,12 +157,32 @@ func _run() -> void:
         require(audio.get("woodland_audio")!=null and audio.get("falling_leaves")!=null,"living atmosphere installed")
         result = {"sites":layer.stats,"floor":floor_layer.stats,"country_anchors":country_anchors.size(),"root_overlap_audit":root_audit,"floor_trunk_checks":floor_checked,"collision_probes":checks,"approach_probes":approaches,"startup_ms":Time.get_ticks_msec()-started}
     print("ASHFALL_WOODLAND_LIVE_RECEIPT: ",JSON.stringify(result))
+    # Match the proven E01 audio lifecycle: freeze producers, release every
+    # active stream, then allow real mixer time before and after scene removal.
+    level.process_mode = Node.PROCESS_MODE_DISABLED
     level.get_node("EnvironmentalAudio").call("shutdown_audio")
+    if is_instance_valid(field.get("cues")):
+        field.get("cues").call("shutdown")
+    if is_instance_valid(field.get("threat")):
+        field.get("threat").call("silence_audio")
+        field.get("threat").step_clips.clear()
+    var interface_voice := field.get("interface_player") as AudioStreamPlayer
+    if is_instance_valid(interface_voice):
+        interface_voice.stop()
+        interface_voice.stream = null
+    for i in range(30):
+        await process_frame
+        OS.delay_msec(25)
     current_scene = null
     level.queue_free()
     await process_frame
-    await process_frame
-    _finish()
+    await physics_frame
+    for i in range(30):
+        await process_frame
+        OS.delay_msec(25)
+    require(not is_instance_valid(level),"live woodland scene released")
+    require(int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))==0,"no orphan nodes after woodland teardown")
+    call_deferred("_finish")
 
 func _finish() -> void:
     print("ASHFALL_WOODLAND_PRODUCTION_V7: ","PASS" if failures.is_empty() else "FAIL")

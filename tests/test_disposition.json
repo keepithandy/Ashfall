@@ -378,7 +378,7 @@
       "status": "fixture",
       "owner": "Art/QA",
       "scope": "Reusable asset and authoring library; old grass patch terrain sampling remains asset-only.",
-      "followup": "Keep isolated with graphical readback; current streamed grass uses dedicated coverage tests. A04 teardown correction and current library inventory verified by the focused fixture gate (candidate; pending execution).",
+      "followup": "Retain exact inventory comparison, including both reviewed woodland preview scenes (89 total). Current streamed grass uses dedicated coverage tests.",
       "reviewed_blob": "8b48683dd10550a84e0cb37c34544c705a57782b",
       "findings": []
     },
@@ -658,9 +658,9 @@
     "tests/smoke_woodland_production_v7.gd": {
       "status": "live",
       "owner": "World/Art",
-      "scope": "Actual Crossroads woodland placement, clearance, collision and approach CPU/physics gate.",
+      "scope": "Actual Crossroads woodland placement, clearance, collision and approach CPU/physics gate. Full audio producer stop and real-time mixer drain, with orphan-node assertion.",
       "followup": "Retain strict woodland acceptance; rerun on the integrated candidate. No Windows visual or performance acceptance implied.",
-      "reviewed_blob": "e0040a71b046fd0efcd5787ab76a36857ac3f464",
+      "reviewed_blob": "2e81666bc0d5d46fad7abde598c9ceac12ff4883",
       "findings": []
     },
     "tests/smoke_woodland_story_v6.gd": {

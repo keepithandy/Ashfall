@@ -99,9 +99,9 @@ jobs:
         run: |
           set -euo pipefail
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
-          timeout 300s "$GODOT" --headless --rendering-method gl_compatibility --path . --script res://tests/smoke_woodland_production_v7.gd -- --live 2>&1 | tee receipts/woodland-live.log
+          timeout 300s "$GODOT" --headless --verbose --rendering-method gl_compatibility --path . --script res://tests/smoke_woodland_production_v7.gd -- --live 2>&1 | tee receipts/woodland-live.log
           grep -Fx 'ASHFALL_WOODLAND_PRODUCTION_V7: PASS' receipts/woodland-live.log
-          if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked' receipts/woodland-live.log; then exit 1; fi
+          if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' receipts/woodland-live.log; then exit 1; fi
       - name: Capture production landmark moonlight and flashlight
         run: |
           set -euo pipefail

@@ -9,6 +9,7 @@ on:
       - 'tests/test_environment_audit.py'
       - 'tests/reproduce_a01_baseline.py'
       - 'tests/test_disposition.json'
+      - 'tests/reusable_scene_inventory.json'
       - 'tests/check_test_disposition.py'
       - 'tests/**/*.gd'
       - 'tests/**/*.py'
@@ -194,7 +195,7 @@ jobs:
           grep -F 'ASHFALL_MOVEMENT_ACCEPTANCE:' receipts/a04/smoke_player_movement.log || failed=1
           grep -F 'ASHFALL_PRODUCTION_GEOMETRY: PASS' receipts/a04/smoke_production_geometry.log || failed=1
           if ! LIBGL_ALWAYS_SOFTWARE=1 timeout 420s xvfb-run -a "$GODOT" --verbose --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --path . --script res://tests/smoke_environment.gd 2>&1 | tee receipts/a04/asset-library.log; then failed=1; fi
-          grep -Fx 'ASHFALL_REUSABLE_LIBRARY: PASS scenes=87' receipts/a04/asset-library.log || failed=1
+          grep -Fx 'ASHFALL_REUSABLE_LIBRARY: PASS scenes=89' receipts/a04/asset-library.log || failed=1
           if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' receipts/a04/asset-library.log; then failed=1; fi
           test "$failed" -eq 0
           echo 'AF00_A04_ACCEPTANCE: PASS'

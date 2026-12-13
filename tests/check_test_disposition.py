@@ -32,7 +32,8 @@ def validate(root, manifest):
             errors.append("Invalid disposition: " + path)
         if entry["status"] == "replace" and not entry["findings"]:
             errors.append("Replacement without concrete finding: " + path)
-        data = (root / path).read_bytes()
+        # Reviewed Git blobs use LF. Windows checkouts may expand LF to CRLF.
+        data = (root / path).read_bytes().replace(b"\r\n", b"\n")
         if path != SELF and blob_sha(data) != entry["reviewed_blob"]:
             errors.append("Reviewed test changed; reconcile disposition: " + path)
         lines = data.decode("utf-8").splitlines()

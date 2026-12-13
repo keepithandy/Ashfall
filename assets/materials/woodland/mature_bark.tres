@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" load_steps=6 format=3]
+[ext_resource type="Shader" path="res://assets/shaders/woodland/woodland_bark.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/materials/production/bark_brown_02/albedo.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/materials/production/bark_brown_02/normal.jpg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/materials/production/bark_brown_02/roughness.jpg" id="4"]
+[ext_resource type="Texture2D" path="res://assets/materials/production/bark_brown_02/ao.jpg" id="5"]
+[resource]
+shader = ExtResource("1")
+shader_parameter/bark_albedo = ExtResource("2")
+shader_parameter/bark_normal = ExtResource("3")
+shader_parameter/bark_roughness = ExtResource("4")
+shader_parameter/bark_ao = ExtResource("5")
+shader_parameter/wind_strength = 0.7

@@ -124,6 +124,14 @@
       "reviewed_blob": "4216a5c472f9900eb05c9c69522baab629d98253",
       "findings": []
     },
+    "tests/render_woodland_v7.gd": {
+      "status": "fixture",
+      "owner": "World/Art",
+      "scope": "Standalone woodland story render and visual review captures.",
+      "followup": "Retain strict woodland acceptance; rerun on the integrated candidate. No Windows visual or performance acceptance implied.",
+      "reviewed_blob": "c68bea183c20143cca9f4ede7230eed4f90c28e4",
+      "findings": []
+    },
     "tests/reproduce_a01_baseline.py": {
       "status": "fixture",
       "owner": "Build",
@@ -407,6 +415,14 @@
         }
       ]
     },
+    "tests/smoke_extract_e01.gd": {
+      "status": "live",
+      "owner": "Gameplay/QA",
+      "scope": "E01 continuous F5 reception and direct-scene field board runs with controller movement, prompt checks, records transfer and single settlement.",
+      "followup": "Keep the two routes independent. E02 covers interruptions and E04 needs an unassisted player with the threat enabled.",
+      "reviewed_blob": "f34f7ac6c80bd55fcd55c661e340bb58922485ab",
+      "findings": []
+    },
     "tests/smoke_field_integration.gd": {
       "status": "replace",
       "owner": "Gameplay/QA",
@@ -435,6 +451,14 @@
       "scope": "Field theme component contract.",
       "followup": "Keep as isolated evidence only; do not infer live placement.",
       "reviewed_blob": "f141db6540f78bb7f939c61c811d7f029cfb7a7b",
+      "findings": []
+    },
+    "tests/smoke_forest_floor_v2.gd": {
+      "status": "fixture",
+      "owner": "World/Art",
+      "scope": "Isolated forest floor geometry and dressing fixture.",
+      "followup": "Retain strict woodland acceptance; rerun on the integrated candidate. No Windows visual or performance acceptance implied.",
+      "reviewed_blob": "29d8820a8a2d188ab416b4d18cca0b86e90e5336",
       "findings": []
     },
     "tests/smoke_grass_coverage.gd": {
@@ -475,6 +499,14 @@
       "scope": "Production intro layout.",
       "followup": "Keep; execute on the named candidate with its required environment.",
       "reviewed_blob": "5bbc84d19b7dc0532daa9d244814cfdf364bbbdd",
+      "findings": []
+    },
+    "tests/smoke_mature_woodland_v3.gd": {
+      "status": "fixture",
+      "owner": "World/Art",
+      "scope": "Isolated mature tree geometry and tree resource fixture.",
+      "followup": "Retain strict woodland acceptance; rerun on the integrated candidate. No Windows visual or performance acceptance implied.",
+      "reviewed_blob": "b9c52aa7c13f019409ea3a5a97329c42dfa01959",
       "findings": []
     },
     "tests/smoke_player_movement.gd": {
@@ -606,6 +638,46 @@
           "replacement": "Standalone historical kitchen image; current startup must not index absent houses."
         }
       ]
+    },
+    "tests/smoke_woodland_atmosphere_v4.gd": {
+      "status": "fixture",
+      "owner": "World/Art",
+      "scope": "Isolated woodland audio and falling-leaf behavior fixture.",
+      "followup": "Retain strict woodland acceptance; rerun on the integrated candidate. No Windows visual or performance acceptance implied.",
+      "reviewed_blob": "1d0d1d06d72cd78e3dcf862cf0dcac0d65481d7c",
+      "findings": []
+    },
+    "tests/smoke_woodland_ecology_v5.gd": {
+      "status": "fixture",
+      "owner": "World/Art",
+      "scope": "Isolated woodland ecology placement fixture.",
+      "followup": "Retain strict woodland acceptance; rerun on the integrated candidate. No Windows visual or performance acceptance implied.",
+      "reviewed_blob": "b43fd88496b0e6df3bdfebd4a192e73595bf0c63",
+      "findings": []
+    },
+    "tests/smoke_woodland_production_v7.gd": {
+      "status": "live",
+      "owner": "World/Art",
+      "scope": "Actual Crossroads woodland placement, clearance, collision and approach CPU/physics gate.",
+      "followup": "Retain strict woodland acceptance; rerun on the integrated candidate. No Windows visual or performance acceptance implied.",
+      "reviewed_blob": "e0040a71b046fd0efcd5787ab76a36857ac3f464",
+      "findings": []
+    },
+    "tests/smoke_woodland_story_v6.gd": {
+      "status": "fixture",
+      "owner": "World/Art",
+      "scope": "Woodland story placement and approach fixture.",
+      "followup": "Retain strict woodland acceptance; rerun on the integrated candidate. No Windows visual or performance acceptance implied.",
+      "reviewed_blob": "d7751b13a839f08da0653554ad94b285f11d3491",
+      "findings": []
+    },
+    "tests/smoke_woodland_v1.gd": {
+      "status": "fixture",
+      "owner": "World/Art",
+      "scope": "Isolated background dressing and tree placement fixture.",
+      "followup": "Retain strict woodland acceptance; rerun on the integrated candidate. No Windows visual or performance acceptance implied.",
+      "reviewed_blob": "27f2168e5e08f0fb14ffb5bef302b8a83ab0ecbd",
+      "findings": []
     },
     "tests/smoke_worn_white_house_v2.gd": {
       "status": "replace",

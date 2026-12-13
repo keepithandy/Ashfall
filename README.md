@@ -17,16 +17,19 @@
 
 **A realistic, first-person extraction survival horror game set in a quiet, increasingly dangerous rural world.**
 
-[Overview](#01--the-game) · [Playtest](#02--enter-crossroads) · [World](#03--the-world) · [Dashboard](#04--development-intelligence) · [**Master roadmap**](docs/ASHFALL_MASTER_ROADMAP.md) · [Documentation](#09--field-library)
+[Overview](#01--the-game) · [Playtest](#02--enter-crossroads) · [World](#03--the-world) · [Dashboard](#04--development-intelligence) · [**Master roadmap**](ROADMAP.md) · [Documentation](#09--field-library)
 
 </div>
+
+> [!TIP]
+> **[Open the master roadmap](ROADMAP.md)**
+>
+> [Current work](ROADMAP.md#field-card) · [All phases](ROADMAP.md#phase-index) · [Next tickets](ROADMAP.md#first-ten-tickets) · [Evidence and tests](ROADMAP.md#test-bench) · [Resume work](ROADMAP.md#restart-in-five-minutes)
 
 ---
 
 > [!IMPORTANT]
 > **Internal playtest · December 11, 2026.** Operation 01 starts at [police reception](docs/ASHFALL_POLICE_MISSION_START.md). The [MP-04 reset](docs/masterplan/MP04_RESIDENTIAL_RESET.md) retired the twelve residential placements and reserved 30 plots. Six mission cases remain. The household counts, images and walkthrough targets below describe earlier builds. Current Windows mission and export acceptance remain open.
->
-> **[Open the production field guide](docs/ASHFALL_MASTER_ROADMAP.md)** · [Phase keywords](docs/ASHFALL_MASTER_ROADMAP.md#phase-index) · [First ten tickets](docs/ASHFALL_MASTER_ROADMAP.md#first-ten-tickets) · [Resume after a break](docs/ASHFALL_MASTER_ROADMAP.md#restart-in-five-minutes)
 
 ## 01 · The Game
 
@@ -77,7 +80,7 @@ flowchart LR
 <tr><td>Godot 4.7.2<br>GDScript / Godot scenes<br>Compatibility (OpenGL)<br>1280 × 720 default viewport</td><td>Single-player extraction prototype<br>First-person movement<br>Police reception and field briefing<br>One hostile, unarmed player</td></tr>
 </table>
 
-Open [`project.godot`](project.godot) in Godot 4.7.2, press **F5**, and choose **ENTER SAFEHOUSE**. The intro displays the project version. For a separate persistent save profile, use `tools/Play-Ashfall.ps1 -PlaytestProfile`. See the [Operation 01 rules](docs/ASHFALL_MASTER_ROADMAP.md#operation-01-contract) and [earlier playtest notes](docs/PRODUCTION_ASSET_PASS_03.md). This checkpoint is a Godot project without a bundled standalone executable.
+Open [`project.godot`](project.godot) in Godot 4.7.2, press **F5**, and choose **ENTER SAFEHOUSE**. The intro displays the project version. For a separate persistent save profile, use `tools/Play-Ashfall.ps1 -PlaytestProfile`. See the [Operation 01 rules](ROADMAP.md#operation-01-contract) and [earlier playtest notes](docs/PRODUCTION_ASSET_PASS_03.md). This checkpoint is a Godot project without a bundled standalone executable.
 
 ### Windows — recommended
 
@@ -122,7 +125,7 @@ The lightweight startup scene displays loading feedback, requests level resource
 
 ### Crossroads / Area 01
 
-See the [current village plan](docs/ASHFALL_MASTER_ROADMAP.md#village-plan) for the post-reset districts and route tests. The following snapshot and diagrams document the earlier twelve-home layout.
+See the [current village plan](ROADMAP.md#village-plan) for the post-reset districts and route tests. The following snapshot and diagrams document the earlier twelve-home layout.
 
 | World element | Authored scope |
 | :--- | :--- |
@@ -167,7 +170,7 @@ A planned logging district with dense forest, clearings, a creek, sawmill, worke
 
 ## 04 · Development Intelligence
 
-The scene counts and readiness matrix below are historical. Use the [dated repository review](docs/ASHFALL_MASTER_ROADMAP.md#repository-review) for current source evidence and open checks.
+The scene counts and readiness matrix below are historical. Use the [dated repository review](ROADMAP.md#repository-review) for current source evidence and open checks.
 
 <div align="center">
 
@@ -419,7 +422,7 @@ python3 tests/audit_environment.py
 
 ### Historical walkthrough acceptance targets
 
-For the post-reset layout, follow the [route tests](docs/ASHFALL_MASTER_ROADMAP.md#route-tests) and [first-time player protocol](docs/ASHFALL_MASTER_ROADMAP.md#first-time-player-protocol).
+For the post-reset layout, follow the [route tests](ROADMAP.md#route-tests) and [first-time player protocol](ROADMAP.md#first-time-player-protocol).
 
 The documented target includes 20 entrance round trips, 12 residences, 16 original side-room visits, at least 40 indoor/outdoor transitions, terrain seam probes and the expected furnishings and village details. The representative continuous route is southern arrival → main road → first homestead → interior → arrival; additional house tests use localized starts. These are test requirements, not current pass counts. Captures must be inspected for visual defects.
 
@@ -441,9 +444,9 @@ The documented target includes 20 entrance round trips, 12 residences, 16 origin
 
 ## 07 · Production Roadmap
 
-**[Ashfall master roadmap · Crossroads to 1.0 and beyond](docs/ASHFALL_MASTER_ROADMAP.md)**
+**[Ashfall master roadmap · Crossroads to 1.0 and beyond](ROADMAP.md)**
 
-Start with [ANCHOR](docs/ASHFALL_MASTER_ROADMAP.md#af00-anchor) to align validation with the post-reset map, then [EXTRACT](docs/ASHFALL_MASTER_ROADMAP.md#af01-extract) and [RETURN](docs/ASHFALL_MASTER_ROADMAP.md#af02-return) to prove the first two trips. The guide maps the original game milestones below to the new phase keywords and keeps the MP work packages separate.
+The [ANCHOR baseline](https://github.com/keepithandy/Ashfall/blob/e6f9603c07d578504d4cf3ba7f968f7fbceaf91e/docs/production/AF00_A05_CLEAN_BUILD.md) passed on PR #72 at `ae00c50`, including two Windows debug launches. [EXTRACT E01](https://github.com/keepithandy/Ashfall/blob/e6f9603c07d578504d4cf3ba7f968f7fbceaf91e/docs/production/AF01_E01_ROUTE.md) verified the reception and field board round trips in headless tests. [E02](https://github.com/keepithandy/Ashfall/blob/e6f9603c07d578504d4cf3ba7f968f7fbceaf91e/docs/production/AF01_E02_RETRY.md) verified cancellation and retry at both exits. E03 checks essential audio cues.
 
 **Active environmental development direction — Crossroads Village Masterplan V3 (December 10):** [MP-00–MP-09 production roadmap](docs/CROSSROADS_VILLAGE_MASTERPLAN_V3.md). Owner-approved concept; proposed scope and measured in-engine acceptance remain distinct. Begin with the existing western creek candidate and preserve the live police mission while developing the terrain, route network and districts in staged batches.
 

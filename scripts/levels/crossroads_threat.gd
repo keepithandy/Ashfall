@@ -58,10 +58,13 @@ func _ready() -> void:
     add_child(foot)
     for file in ["StoneL1.ogg","StoneR1.ogg","SandL1.ogg","SandR1.ogg"]:
         var path := "res://assets/audio/recordings/"+str(file)
-        if ResourceLoader.exists(path):
+        if OS.get_environment("ASHFALL_AUDIO_NO_PACK")!="1" and ResourceLoader.exists(path):
             var clip := ResourceLoader.load(path) as AudioStream
             if clip!=null:
                 step_clips.append(clip)
+    if step_clips.is_empty():
+        var baseline = preload("res://scripts/levels/crossroads_baseline_audio.gd")
+        step_clips = [baseline.make_step(true,2),baseline.make_step(true,3)]
     hide()
 
 func _road_point(z: float) -> Vector3:

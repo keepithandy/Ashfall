@@ -32,9 +32,11 @@ func _ready() -> void:
     if has_node("Water"):
         return
     _water()
-    _trail(PROFILE.CREEK_TRAIL,"EastBankTrail")
-    _trail(PROFILE.CREEK_OVERLOOK,"OverlookTrail")
+    _trail(PROFILE.CREEK_TRAIL,"EastBankTrail",0.68,true,true)
+    _trail(PROFILE.CREEK_OVERLOOK,"OverlookTrail",0.68,true,false)
     _trail(land.creek_bank_trail(),"ContinuousEastBankTrail")
+    _trail_junction(Vector2(-117.0,-23.0),1.12,"FootbridgeTrailJunction")
+    _trail_junction(Vector2(land.creek_x(PROFILE.FARM_CROSSING_Z)+15.5,PROFILE.FARM_CROSSING_Z),1.45,"FarmTrailJunction")
     _bridge()
     _farm_bridge()
     _banks()
@@ -133,42 +135,122 @@ func _water_vertex(st: SurfaceTool,point: Vector3,info: Color) -> void:
     st.set_color(info)
     st.add_vertex(point)
 
-func _trail(path: Array,label: String,half_width: float=0.68) -> void:
+# Round the visual centreline locally, without moving bridge endpoints or
+# changing the authoritative route/terrain used by gameplay.
+func _append_trail_segment(points: Array[Vector2],finish: Vector2) -> void:
+    var start: Vector2 = points[-1]
+    var distance := start.distance_to(finish)
+    if distance<0.0001:
+        return
+    var count := maxi(1,ceili(distance/0.5))
+    for i in range(1,count+1):
+        points.append(start.lerp(finish,float(i)/float(count)))
+
+func _trail_points(path: Array,half_width: float) -> Array[Vector2]:
+    var points: Array[Vector2] = []
+    if path.is_empty():
+        return points
+    points.append(path[0])
+    for i in range(1,path.size()-1):
+        var corner: Vector2 = path[i]
+        var previous: Vector2 = path[i-1]
+        var following: Vector2 = path[i+1]
+        var incoming := corner-previous
+        var outgoing := following-corner
+        if incoming.length_squared()<0.000001 or outgoing.length_squared()<0.000001:
+            _append_trail_segment(points,corner)
+            continue
+        # Limit the cut to the existing corridor and never consume a short leg.
+        var trim := minf(minf(half_width*1.4,0.95),minf(incoming.length(),outgoing.length())*0.30)
+        var enter := corner-incoming.normalized()*trim
+        var exit := corner+outgoing.normalized()*trim
+        _append_trail_segment(points,enter)
+        for j in range(1,5):
+            var t := float(j)/4.0
+            _append_trail_segment(points,enter.lerp(corner,t).lerp(corner.lerp(exit,t),t))
+    if path.size()>1:
+        _append_trail_segment(points,path[-1])
+    return points
+
+func _trail_material() -> ShaderMaterial:
+    var material := GRAVEL.material_for(GRAVEL.Surface.YARD_WALK)
+    material.set_shader_parameter("edge_softness",1.55)
+    return material
+
+func _trail(path: Array,label: String,half_width: float=0.68,join_start: bool=false,join_end: bool=false) -> void:
+    var points := _trail_points(path,half_width)
+    if points.size()<2:
+        return
     var st := SurfaceTool.new()
     st.begin(Mesh.PRIMITIVE_TRIANGLES)
-    st.set_material(GRAVEL.material_for(GRAVEL.Surface.YARD_WALK))
-    var prev := PackedVector3Array()
-    var length := 0.0
-    var previous_along := 0.0
-    var total := 0.0
-    for i in range(path.size()-1):
-        var start: Vector2 = path[i]
-        total += start.distance_to(path[i+1])
-    for i in range(path.size()-1):
-        var a: Vector2 = path[i]
-        var b: Vector2 = path[i+1]
-        var axis := (b-a).normalized()
-        var side := Vector2(-axis.y,axis.x)
-        var count := maxi(1,ceili(a.distance_to(b)/0.5))
-        for j in range(count+1):
-            if i>0 and j==0:
-                continue
-            var t := float(j)/float(count)
-            var at := a.lerp(b,t)
-            var left := at-side*half_width
-            var right := at+side*half_width
-            var row := PackedVector3Array([Vector3(left.x,_ground(left.x,left.y)+0.043,left.y),Vector3(right.x,_ground(right.x,right.y)+0.043,right.y)])
-            var along := length+a.distance_to(at)
-            if prev.size()==2:
-                for k in [0,2,1,1,2,3]:
-                    var v := prev[k] if k<2 else row[k-2]
-                    var station := previous_along if k<2 else along
-                    st.set_uv(Vector2(v.x,v.z)/4.0)
-                    st.set_uv2(Vector2(-1.0 if k%2==0 else 1.0,minf(station,total-station)))
-                    st.add_vertex(v)
-            prev = row
-            previous_along = along
-        length += a.distance_to(b)
+    st.set_material(_trail_material())
+    # Multiple cross-section samples follow the physical terrain rather
+    # than bridging uneven banks with a single wide quad.
+    var bands := maxi(4,ceili(half_width*4.0)*2)
+    var distances := PackedFloat32Array()
+    distances.resize(points.size())
+    for i in range(1,points.size()):
+        distances[i] = distances[i-1]+points[i-1].distance_to(points[i])
+    var total := distances[-1]
+    for i in range(points.size()):
+        # A shared tangent at each station prevents the twisted wedges
+        # created when each original segment supplies its own side vector.
+        var tangent := (points[mini(i+1,points.size()-1)]-points[maxi(i-1,0)]).normalized()
+        var side := Vector2(-tangent.y,tangent.x)
+        var to_start := 1.0 if join_start else distances[i]
+        var to_end := 1.0 if join_end else total-distances[i]
+        for j in range(bands+1):
+            var across := float(j)/float(bands)*2.0-1.0
+            var at := points[i]+side*half_width*across
+            st.set_uv(at/4.0)
+            st.set_uv2(Vector2(across,minf(to_start,to_end)))
+            st.add_vertex(Vector3(at.x,_ground(at.x,at.y)+0.043,at.y))
+    var stride := bands+1
+    for i in range(points.size()-1):
+        for j in range(bands):
+            var a := i*stride+j
+            var b := a+stride
+            for index in [a,b,a+1,a+1,b,b+1]:
+                st.add_index(index)
+    st.generate_normals()
+    st.generate_tangents()
+    var mesh := MeshInstance3D.new()
+    mesh.name = label
+    mesh.mesh = st.commit()
+    mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    add_child(mesh)
+
+# Small, terrain-conforming gravel fans unite the intersecting ribbons.
+# Radial UV2 uses the same world-space gravel and irregular feather as
+# the trail, instead of leaving a hard polygon or adding a collision slab.
+func _trail_junction(at: Vector2,radius: float,label: String) -> void:
+    var st := SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    st.set_material(_trail_material())
+    var segments := 24
+    var rings := 4
+    st.set_uv(at/4.0)
+    st.set_uv2(Vector2(0.0,1.0))
+    st.add_vertex(Vector3(at.x,_ground(at.x,at.y)+0.056,at.y))
+    for ring in range(1,rings+1):
+        var fraction := float(ring)/float(rings)
+        for i in range(segments):
+            var angle := TAU*float(i)/float(segments)
+            var point := at+Vector2(cos(angle),sin(angle))*radius*fraction
+            st.set_uv(point/4.0)
+            st.set_uv2(Vector2(fraction,1.0))
+            st.add_vertex(Vector3(point.x,_ground(point.x,point.y)+0.056,point.y))
+    for i in range(segments):
+        var next := (i+1)%segments
+        for index in [0,1+i,1+next]:
+            st.add_index(index)
+        for ring in range(rings-1):
+            var a := 1+ring*segments+i
+            var b := 1+ring*segments+next
+            var c := a+segments
+            var d := b+segments
+            for index in [a,c,b,b,c,d]:
+                st.add_index(index)
     st.generate_normals()
     st.generate_tangents()
     var mesh := MeshInstance3D.new()
@@ -327,8 +409,8 @@ func _farm_bridge() -> void:
     # Wider gravel access from the existing cart track; the west side
     # terminates in a short headland until future agricultural parcels.
     var route: Array[Vector2] = land.farm_crossing_path()
-    _trail([route[0],route[1]],"WestFarmCrossingApproach",half_width)
-    _trail([route[2],route[3]],"EastFarmCrossingApproach",half_width)
+    _trail([route[0],route[1]],"WestFarmCrossingApproach",half_width,false,true)
+    _trail([route[2],route[3]],"EastFarmCrossingApproach",half_width,true,true)
     print("CROSSROADS_FARM_CROSSING: deck_y=",deck_y," maximum_center_grade=",farm_bridge_max_grade," min_underdeck_clearance=",farm_bridge_min_underdeck_clearance)
 
 func _banks() -> void:

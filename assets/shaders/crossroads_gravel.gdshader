@@ -8,6 +8,7 @@ uniform sampler2D gravel_ao : filter_linear_mipmap, repeat_enable;
 uniform float tile_metres = 3.0;
 uniform int route_mode = 1;
 uniform float inward = 0.0;
+uniform float edge_softness : hint_range(0.5, 2.0) = 1.0;
 
 varying vec2 world_xz;
 
@@ -33,7 +34,7 @@ void fragment() {
     float across = UV2.x;
     float verge_distance = 1.0 - abs(across);
     float clumping = scatter(world_xz * 3.7);
-    float edge_width = mix(0.13, 0.40, clumping);
+    float edge_width = mix(0.13, 0.40, clumping) * edge_softness;
     float feather = smoothstep(0.0, edge_width, verge_distance);
     float end = smoothstep(0.0, 0.77, UV2.y);
     float opacity = 1.0;

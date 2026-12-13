@@ -75,6 +75,31 @@ func _run() -> void:
     ok = ok and creek.creek_stones>40 and creek.core_water_missing_rows==0
     ok = ok and creek.extended_water_missing_rows==0
     ok = ok and creek.has_node("ContinuousEastBankTrail")
+    # Visual smoothing keeps the bridge endpoints exact and samples the
+    # rounded corner instead of reproducing an abrupt right-angle vertex.
+    var elbow: Array[Vector2] = [Vector2.ZERO,Vector2(4.0,0.0),Vector2(4.0,4.0)]
+    var rounded: Array[Vector2] = creek._trail_points(elbow,0.68)
+    ok = ok and rounded.size()>elbow.size()
+    ok = ok and rounded[0]==elbow[0] and rounded[-1]==elbow[-1]
+    ok = ok and not rounded.has(elbow[1])
+    for i in range(rounded.size()-1):
+        ok = ok and rounded[i].distance_to(rounded[i+1])<=0.501
+    for label in ["EastBankTrail","OverlookTrail","ContinuousEastBankTrail","FootbridgeTrailJunction","FarmTrailJunction"]:
+        var trail := creek.get_node_or_null(label) as MeshInstance3D
+        if trail==null or trail.mesh==null:
+            ok = false
+            continue
+        var trail_arrays := trail.mesh.surface_get_arrays(0)
+        var trail_vertices: PackedVector3Array = trail_arrays[Mesh.ARRAY_VERTEX]
+        var trail_uv2: PackedVector2Array = trail_arrays[Mesh.ARRAY_TEX_UV2]
+        ok = ok and trail_vertices.size()>0 and trail_vertices.size()==trail_uv2.size()
+        ok = ok and trail.get_child_count()==0
+        var finish := trail.mesh.surface_get_material(0) as ShaderMaterial
+        ok = ok and finish!=null
+        if finish!=null:
+            ok = ok and is_equal_approx(float(finish.get_shader_parameter("edge_softness")),1.55)
+        if label=="EastBankTrail":
+            ok = ok and trail_uv2[0].y>=0.77 and trail_uv2[-1].y>=0.77
     for z in [-300.0,-225.0,225.0,300.0]:
         var x := land.creek_x(z)
         var h := land.surface_height_at(x,z)

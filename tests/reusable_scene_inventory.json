@@ -77,6 +77,8 @@
   "scenes/nature/mossy_boulder.tscn",
   "scenes/nature/reed_clump.tscn",
   "scenes/nature/tree_stump.tscn",
+  "scenes/nature/woodland/mature_woodland_review.tscn",
+  "scenes/nature/woodland/woodland_story_review.tscn",
   "scenes/props/cardboard_box.tscn",
   "scenes/props/county_transit_shelter.tscn",
   "scenes/props/retail_cash_register.tscn",

@@ -230,7 +230,8 @@ func _run() -> void:
     for j in range(1,8):
         sound.call("update_walk",Vector3(5+float(j)*0.1,0,8.5),true,true,0.1,0.64,true,false)
     check(int(sound.get("footsteps"))==before_steps+2 and str(sound.get("last_step_surface"))=="tile","Crouch step on tile missing")
-    check(is_equal_approx((sound.get("foot") as AudioStreamPlayer3D).volume_db,-29.0),"Crouch volume wrong")
+    check(is_equal_approx((sound.get("foot") as AudioStreamPlayer3D).volume_db,-28.0),"Crouch volume wrong")
+    check((sound.get("foot") as AudioStreamPlayer3D).bus==&"PlayerFoley","Safehouse steps not on shared player mix bus")
     sound.call("reset_walk")
     sound.call("update_walk",Vector3(5,0,8.5),true,true,0.1,0.64,true,false)
     for j in range(1,8):

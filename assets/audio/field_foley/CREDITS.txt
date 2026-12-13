@@ -1,0 +1,124 @@
+ASHFALL / FIELD FOLEY — THIRD-PARTY SOUND CREDITS
+
+24 mono Ogg Vorbis clips, copied byte-for-byte (only renamed) from
+C-Dogs SDL, release 2.4.0, commit 57782a74ae245d868487094d201d0e56e94a9390.
+Upstream mastered the recordings; Ashfall has not remastered them.
+https://github.com/cxong/cdogs-sdl/tree/57782a74ae245d868487094d201d0e56e94a9390/sounds/footsteps
+Original collection: https://opengameart.org/content/footsteps-on-different-surfaces
+Each group uses upstream 0.ogg through 3.ogg, renamed 1 through 4.
+The L/R playback slots are variants, not verified original left/right takes.
+
+grass: footstep-grass.wav by swuing (CC BY 3.0)
+https://freesound.org/people/swuing/sounds/38874/
+gravel: Gravel Footsteps pack by Ali_6868 (CC0 1.0)
+https://freesound.org/people/Ali_6868/packs/21608/
+wood: footstep-wood.wav by swuing (CC BY 3.0)
+https://freesound.org/people/swuing/sounds/38876/
+metal: fboots on aluminum ladder 01 by Eelke (CC BY 4.0)
+https://freesound.org/people/Eelke/sounds/462598/
+concrete (upstream boots): footstep-concrete.wav by swuing (CC BY 3.0)
+https://www.freesound.org/people/swuing/sounds/38873/
+shallow_water (upstream water): Water Footsteps by EminYILDIRIM (CC BY 4.0)
+https://freesound.org/people/EminYILDIRIM/sounds/608663/
+and footstep-concrete.wav by swuing (CC BY 3.0)
+https://www.freesound.org/people/swuing/sounds/38873/
+
+Licenses:
+https://creativecommons.org/licenses/by/3.0/
+https://creativecommons.org/licenses/by/4.0/
+https://creativecommons.org/publicdomain/zero/1.0/
+Per-group upstream license.txt files are at the pinned tree above.
+No claim of exclusive rights over these recordings.
+Original source-page license recheck and listening acceptance remain required
+before release approval.
+
+Git blob identities (source and destination identical):
+grass_1.ogg ed598ec51357066048990bf8db70c48f46e3ec19
+grass_2.ogg 5782652b497f41b404ec24b6db429873cc811d48
+grass_3.ogg 3c73fa247c43a1309d64228e07b6707ec4ed88cb
+grass_4.ogg 32aa7c19219d28df43cc248de00bebeece3f3158
+gravel_1.ogg 508dfc45daf5c46a945270f986b223d2496d7156
+gravel_2.ogg d323858fb02bb1a5ad079c26f57fa03326059ead
+gravel_3.ogg e3d22d4d9ecfa63bad4e95dec72ebdb15e8ec51a
+gravel_4.ogg e79b8de301eb507677a9a61ec9d8260dfdd5755f
+wood_1.ogg 92dbfd0ba9945b9d62394dc0dd4269706f3dea01
+wood_2.ogg 9085869bb25a857daa3bf3cd77280cddd2eedffa
+wood_3.ogg 803cba469c7779fb54612f9647a9bf335bf750da
+wood_4.ogg af212132d871f6af201b651644fbbb14b0056bd9
+metal_1.ogg 4eee5b995b45503b9d631e9f44c49c0997719838
+metal_2.ogg 833751880bfbcc3d5fecbcc3775ed3dea9c036f8
+metal_3.ogg 07f0d11012dcfae9559c7c2a72f21737902b2b27
+metal_4.ogg a3a1c57efb7590f3df235e59f0979c66a658f6b7
+concrete_1.ogg 9f303b87aa83ae308fafa5c8b88de0e2bb96b18e
+concrete_2.ogg 04aee021f18fa358ef3e5bc21b713c5f031dfd41
+concrete_3.ogg ba987dda9be2ecd4e1f09f4aa0c75b7ee81e202e
+concrete_4.ogg f9eeb37b500d2fe6cb1dcdb5f71cb38808fe7915
+shallow_water_1.ogg 0e3a1cb8f11d4847dfcec538f839b421cd9ba4b0
+shallow_water_2.ogg 72a3b694a557806d5d3e130ea7a3f69a2040d3ca
+shallow_water_3.ogg 3f31e726abafdf94bfa72bc2938593eefd0dba0f
+shallow_water_4.ogg 7a4ee34c41489bdd4c47450c59485674f6eca2c9
+
+E03.1 interaction recordings (all copied byte-for-byte, renamed only)
+
+rubberduck — 100 CC0 SFX (CC0 1.0, published 2018):
+https://opengameart.org/content/100-cc0-sfx
+Mirror: https://github.com/Robj1925/free-sfx-library/tree/813cc8a0956de622a273504a2d173e1462894e3b/sounds/lavender-cc0-sounds/100-CC0-SFX
+Original filenames retained for door_open, door_close_01, door_close_03,
+wooded_box_open, switch_01 and switch_02. These six clips are stereo 48 kHz;
+spatial presentation and levels require listening acceptance.
+
+C-Dogs SDL pinned tree identified above, sounds/:
+- drawer_slide.ogg = door.ogg; drawer_stop.ogg = door_close.ogg.
+  Derived from Slide by jberkuta14, CC0 1.0:
+  https://www.freesound.org/people/jberkuta14/sounds/134894/
+  Used as sliding compartment proxies, not verified drawer recordings.
+- item_pickup.ogg = pickup.ogg, derived from picking_up_DVDs.wav by
+  daboy291, CC0 1.0: https://www.freesound.org/people/daboy291/sounds/138078/
+- blocked_latch.ogg = click.ogg, derived from Stapler_Hands_05.wav by
+  Simon_Lacelle, CC BY 4.0: https://freesound.org/people/Simon_Lacelle/sounds/67352/
+  A mechanical feedback proxy, not a verified door latch recording.
+
+door_open.ogg 785905c30c8585b9d2fe650aa292f12742d6b05b
+door_close_01.ogg 2dc7d2d88646fc0b2ecb4c3f535cb8812fb75cd3
+door_close_03.ogg 8cbe0de49bee3f2d1f886b9f688975356f207880
+wooded_box_open.ogg dd3942922ef98f77c7f91dbf247b90327b9e4f1c
+switch_01.ogg 9f3b28363b368d47a433c7ffaacc27f2eacfeade
+switch_02.ogg b0eb0e5ca1c39710ba6cb1f7ffbdee20bdd5a404
+drawer_slide.ogg 0da299ace306f7c0797261d18488f611fc42e3ec
+drawer_stop.ogg 55c999068053f1dc2600f1432c26dc456d76843c
+item_pickup.ogg 2238f3b621fb9b75c4e23b623c101e841908b8cc
+blocked_latch.ogg a065b35c288c2724dee48a6fdaf7bb002755dd17
+
+E03.2 environment loops (CC0 1.0 per upstream attribution)
+
+Copied without byte changes from Terrarium, pinned commit aadc04b5cba78c555f367887a6ecfddae8224f93:
+https://github.com/BrenoBertucci/Terrarium/tree/aadc04b5cba78c555f367887a6ecfddae8224f93/assets/audio
+Upstream credits: https://github.com/BrenoBertucci/Terrarium/blob/aadc04b5cba78c555f367887a6ecfddae8224f93/assets/audio/CREDITS.md
+- forest_bed.ogg = forest.ogg, Forest Ambience by TinyWorlds: https://opengameart.org/content/forest-ambience
+- wind_bed.ogg = wind.ogg, wind1 by Luke.RUSTLTD: https://opengameart.org/content/wind1 (synthesized wind, not a field recording)
+- room_bed.ogg = indoor.ogg, room tone by Littleboot: https://freesound.org/people/Littleboot/sounds/147300/
+- river_bed.ogg = waves.ogg, Sea and river wave sounds by RandomMind: https://opengameart.org/content/sea-and-river-wave-sounds (Vistula short recording; proxy for creek)
+Upstream reports mono 44.1 kHz re-encoding, level matching and short loop crossfades. Original source license recheck and nighttime suitability/loop seam audition remain release gates.
+License: https://creativecommons.org/publicdomain/zero/1.0/
+forest_bed.ogg 2ab1cb6f62b2e8aae9f560648d4f0f44fc97fe98
+wind_bed.ogg 2025cb481e33d668a044a76ee801868235d6e35c
+room_bed.ogg 57324043245e2bacf65d769c9cdd31415246dd7c
+river_bed.ogg b58f1c972d28bbbc43cb8886925d011dac78b2a1
+
+E03.2b clothing and equipment: Kenney RPG Audio (CC0 1.0, verified on https://kenney.nl/assets/rpg-audio). Copied byte-for-byte from https://github.com/Robj1925/free-sfx-library/tree/813cc8a0956de622a273504a2d173e1462894e3b/sounds/lavender-cc0-sounds/kenney_rpgaudio/Audio . cloth_1..3 = cloth1..3.ogg; gear_1..2 = beltHandle1..2.ogg (belt handling proxies). Original author Kenney; https://creativecommons.org/publicdomain/zero/1.0/ .
+cloth_1.ogg b76853a893383a0facfb230a368404d136eff1a3
+cloth_2.ogg 45e783913da1c3022c72a52fdda6e6101f98b8fd
+cloth_3.ogg f995ff2cc04df4dc5df7078c6639708b5b20f67c
+gear_1.ogg 041a19b89fccf69a40455146bfb52f12cb4c5675
+gear_2.ogg d0af0a5fa5540176f11e2f87a6c4e46c93e60156
+Breath prototypes generated by player_physical_foley.gd; no human recording. Landing reuses attributed surface contact with impact-dependent pitch/gain.
+
+E03.3 threat audio (CC0 1.0): contact_1..4 are derived from bone shell by blukotek (https://freesound.org/people/blukotek/sounds/249319/), copied from the pinned C-Dogs SDL sounds/footsteps/bones/0..3.ogg identified above. Bone contacts are texture proxies. Breath and grunt candidates by rubberduck from https://opengameart.org/content/80-cc0-creature-sfx and https://opengameart.org/content/80-cc0-creture-sfx-2 (original pages list CC0), byte-identical from the pinned free-sfx-library mirror identified above: breath.ogg, breath_02.ogg, grunt_01.ogg, grunt_02.ogg. No listening verification or remastering claimed.
+threat_contact_1.ogg 14b4930fa38fff8d0cf54d4831d93c70d4306ac1
+threat_contact_2.ogg 04969a7c73e9e07e3224c7f3b4ab39ab5c26cc7c
+threat_contact_3.ogg d5fc094c623eca0109d74e14c1e5922a59bc64e5
+threat_contact_4.ogg e743dcb151b2c85e6325690cfa000adb9d990918
+threat_breath_1.ogg cfe7a7d929d993173fc90abe3a545a8932e47543
+threat_breath_2.ogg adfd8c62c436159ee33e8f0bc173eee0e7d81276
+threat_grunt_1.ogg 87a5c6535b5d7d3607cef1fbbba2a853c5722c46
+threat_grunt_2.ogg f50951d2b51941f287b10c75b6ba6e09fc7c71e3

@@ -176,9 +176,13 @@ func _run() -> void:
     root.add_child(ambient)
     ambient.install()
     ok = ok and ambient.voices.size()==13
-    ok = ok and ambient.stream.data.size()==CREEK_AUDIO.RATE*CREEK_AUDIO.SECONDS*2
-    ok = ok and ambient.stream.loop_mode==AudioStreamWAV.LOOP_FORWARD
-    ok = ok and ambient.stream.loop_end==CREEK_AUDIO.RATE*CREEK_AUDIO.SECONDS
+    var original := CREEK_AUDIO.make_loop()
+    ok = ok and original.data.size()==CREEK_AUDIO.RATE*CREEK_AUDIO.SECONDS*2
+    ok = ok and original.loop_mode==AudioStreamWAV.LOOP_FORWARD
+    ok = ok and original.loop_end==CREEK_AUDIO.RATE*CREEK_AUDIO.SECONDS
+    ok = ok and ambient.stream!=null and ambient.stream.loop and ambient.stream.get_length()>8.0
+    for voice in ambient.voices:
+        ok = ok and voice.stream==ambient.stream and voice.max_distance==54.0
     ok = ok and CREEK_AUDIO.target_db(5.0,true)<CREEK_AUDIO.target_db(5.0,false)-20.0
     ok = ok and CREEK_AUDIO.target_db(50.0,false)<CREEK_AUDIO.target_db(5.0,false)
     ambient.shutdown()

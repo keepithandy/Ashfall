@@ -9,3 +9,6 @@ Footstep mirror: https://github.com/petroulacl/fps-asset-kit/tree/a19b7458a59359
 
 ## Phase 01 surface-routing pass
 The existing 11 clips remain the fallback. Optional additional local recordings can be named `grass_L1.ogg`, `grass_L2.ogg`, `grass_R1.ogg`, `grass_R2.ogg` (repeat for gravel, asphalt, wood, concrete, metal). Use licensed real recordings and update this receipt with authors/source/license/checksums before distribution. These extra files are not supplied by this commit. Road and room classifications now select the appropriate named group when available; otherwise use the existing sand/stone clips. Pitch variation is not a substitute for real materials. Monster hearing, stride distances and field-noise emission unchanged.
+
+## E03 shipping field foley
+24 tracked mono Ogg clips in `field_foley/` are separate from the optional review pack. See [per-source credits, licenses, pinned revision and blob identities](field_foley/CREDITS.txt). These are original recordings mastered upstream, copied without byte changes. Independent listening and original-source license recheck remain release gates.

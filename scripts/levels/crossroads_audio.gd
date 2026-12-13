@@ -1,10 +1,28 @@
 extends Node3D
-## Optional recorded ambience with original fallback footsteps.
+const PLAYER_MIX = preload("res://scripts/levels/player_foley_mix.gd")
+const PRESENCE = preload("res://scripts/levels/player_physical_foley.gd")
+var presence: PRESENCE
+## Shipped ambience and material contacts; optional review recordings take precedence.
 signal field_noise(at: Vector3, radius: float)
 const BASELINE = preload("res://scripts/levels/crossroads_baseline_audio.gd")
 const THREAT_BRAIN = preload("res://scripts/levels/crossroads_threat_brain.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const PREFIX := "res://assets/audio/recordings/"
+const SHIPPED_BEDS := {
+    "forest.ogg": preload("res://assets/audio/field_foley/forest_bed.ogg"),
+    "wind.ogg": preload("res://assets/audio/field_foley/wind_bed.ogg"),
+    "indoor.ogg": preload("res://assets/audio/field_foley/room_bed.ogg")
+}
+
+# Shipping recordings are explicit dependencies, independent of the optional pack.
+const FIELD_FOLEY := {
+    "grass": [preload("res://assets/audio/field_foley/grass_1.ogg"), preload("res://assets/audio/field_foley/grass_2.ogg"), preload("res://assets/audio/field_foley/grass_3.ogg"), preload("res://assets/audio/field_foley/grass_4.ogg")],
+    "gravel": [preload("res://assets/audio/field_foley/gravel_1.ogg"), preload("res://assets/audio/field_foley/gravel_2.ogg"), preload("res://assets/audio/field_foley/gravel_3.ogg"), preload("res://assets/audio/field_foley/gravel_4.ogg")],
+    "wood": [preload("res://assets/audio/field_foley/wood_1.ogg"), preload("res://assets/audio/field_foley/wood_2.ogg"), preload("res://assets/audio/field_foley/wood_3.ogg"), preload("res://assets/audio/field_foley/wood_4.ogg")],
+    "metal": [preload("res://assets/audio/field_foley/metal_1.ogg"), preload("res://assets/audio/field_foley/metal_2.ogg"), preload("res://assets/audio/field_foley/metal_3.ogg"), preload("res://assets/audio/field_foley/metal_4.ogg")],
+    "concrete": [preload("res://assets/audio/field_foley/concrete_1.ogg"), preload("res://assets/audio/field_foley/concrete_2.ogg"), preload("res://assets/audio/field_foley/concrete_3.ogg"), preload("res://assets/audio/field_foley/concrete_4.ogg")],
+    "shallow_water": [preload("res://assets/audio/field_foley/shallow_water_1.ogg"), preload("res://assets/audio/field_foley/shallow_water_2.ogg"), preload("res://assets/audio/field_foley/shallow_water_3.ogg"), preload("res://assets/audio/field_foley/shallow_water_4.ogg")]
+}
 const NIGHT_AUDIO = preload("res://scripts/levels/crossroads_night_audio.gd")
 const CREEK_AUDIO = preload("res://scripts/levels/crossroads_creek_audio.gd")
 var land = PROFILE.new()
@@ -53,8 +71,14 @@ func _ready() -> void:
     foot.name = "PlayerFootsteps"
     foot.unit_size = 1.5
     foot.max_distance = 12.0
-    foot.position = Vector3(0,-0.65,0)
-    player.get_node("Head").add_child(foot)
+    foot.position = Vector3(0,0.12,0)
+    foot.bus = PLAYER_MIX.install_bus()
+    player.add_child(foot)
+    presence = PRESENCE.new()
+    presence.name = "PlayerPhysicalFoley"
+    add_child(presence)
+    player.connect("landed",_on_player_landed)
+    player.connect("arrival_reset",_reset_player_presence)
     step_sets["soil_L"] = _steps(["SandL1.ogg","SandL2.ogg"])
     step_sets["soil_R"] = _steps(["SandR1.ogg","SandR2.ogg"])
     step_sets["stone_L"] = _steps(["StoneL1.ogg","StoneL2.ogg"])
@@ -64,6 +88,23 @@ func _ready() -> void:
         for side in ["L","R"]:
             var group := str(surface)+"_"+str(side)
             step_sets[group] = _steps([group+"1.ogg",group+"2.ogg"])
+    # Optional named recordings can override shipped recordings; generic
+    # optional contacts never override a more specific shipped material.
+    for surface in FIELD_FOLEY:
+        var bank: Array = FIELD_FOLEY[surface]
+        for side in ["L","R"]:
+            var group := str(surface)+"_"+str(side)
+            if step_sets[group].is_empty():
+                var offset := 0 if side=="L" else 2
+                step_sets[group] = [bank[offset],bank[offset+1]]
+    # Fill remaining missing materials with original contact when needed.
+    for surface in BASELINE.SURFACES:
+        for side in ["L","R"]:
+            var group := str(surface)+"_"+str(side)
+            var generic := ("soil" if surface in ["grass","wet_soil","shallow_water"] else "stone")+"_"+str(side)
+            if step_sets[group].is_empty() and step_sets[generic].is_empty():
+                var variant := 0 if side=="L" else 2
+                step_sets[group] = [BASELINE.make_surface_step(surface,variant),BASELINE.make_surface_step(surface,variant+1)]
     for material in ["soil","stone"]:
         for side in ["L","R"]:
             var key := str(material)+"_"+str(side)
@@ -90,7 +131,13 @@ func _bed(file: String) -> AudioStreamPlayer:
     var bed := AudioStreamPlayer.new()
     bed.name = file.get_basename()
     bed.stream = _clip(file,true)
-    bed.volume_db = -55.0
+    if bed.stream==null:
+        var shipped := SHIPPED_BEDS.get(file) as AudioStreamOggVorbis
+        if shipped!=null:
+            var loop := shipped.duplicate() as AudioStreamOggVorbis
+            loop.loop = true
+            bed.stream = loop
+    bed.volume_db = -60.0
     add_child(bed)
     if bed.stream != null:
         bed.play()
@@ -199,8 +246,8 @@ func _recording_group(surface: String,side: String) -> String:
     var primary := surface+"_"+side
     if not (step_sets.get(primary,[]) as Array).is_empty():
         return primary
-    # No fabricated splash recording: if optional wet clips are absent,
-    # use the existing soil recording, not a new hearing event.
+    # Retain generic recorded fallback where the optional pack supplies it.
+    # Original no-pack material contacts are selected by the primary group.
     var fallback := "soil" if surface in ["grass","soil","wet_soil","shallow_water"] else "stone"
     return fallback+"_"+side
 
@@ -212,9 +259,11 @@ func _physics_process(delta: float) -> void:
     night_audio.advance(delta,p,inside)
     creek_audio.advance(delta,p,inside)
     var woodland := smoothstep(15.0,95.0,absf(p.x))
-    forest.volume_db = move_toward(forest.volume_db,-47.0 if inside else lerpf(-30.0,-19.0,woodland),delta*18.0)
-    wind.volume_db = move_toward(wind.volume_db,-43.0 if inside else lerpf(-21.0,-28.0,woodland),delta*18.0)
-    room.volume_db = move_toward(room.volume_db,-31.0 if inside else -55.0,delta*18.0)
+    # Conservative candidate levels leave room for directional footsteps.
+    # Forest density and exposure determine the balance, not threat state.
+    forest.volume_db = move_toward(forest.volume_db,-60.0 if inside else lerpf(-44.0,-29.0,woodland),delta*12.0)
+    wind.volume_db = move_toward(wind.volume_db,-53.0 if inside else lerpf(-29.0,-38.0,woodland),delta*12.0)
+    room.volume_db = move_toward(room.volume_db,-35.0 if inside else -60.0,delta*12.0)
     if is_instance_valid(woodland_audio):
         woodland_audio.advance(delta,p,inside)
     if is_instance_valid(falling_leaves):
@@ -222,11 +271,14 @@ func _physics_process(delta: float) -> void:
     var distance := Vector2(p.x-last_position.x,p.z-last_position.z).length()
     var vertical := absf(p.y-last_position.y)
     last_position = p
+    var enabled := bool(player.call("field_input_active"))
     if distance > 2.0 or vertical > 1.0:
+        presence.reset()
         travel = 0.0
         foot.stop()
         next_foot = 0
         return
+    presence.advance(delta,p,float(player.get("stamina")),player.is_on_floor() and distance>=0.002,enabled)
     if not player.is_on_floor() or distance < 0.002:
         return
     travel += distance
@@ -253,11 +305,25 @@ func _physics_process(delta: float) -> void:
     foot.stream=clips[index]
     recorded_surface = group.get_slice("_",0)
     surface_counts[current_surface] = int(surface_counts.get(current_surface,0))+1
-    var pitch_bias := 0.94 if current_surface=="wood" else (1.06 if current_surface=="gravel" else 1.0)
-    foot.pitch_scale=rng.randf_range(0.94,1.06)*pitch_bias
-    foot.volume_db=(-15.0 if crouched else (-4.0 if sprinting else -8.0))+rng.randf_range(-2.0,0.0)
+    foot.pitch_scale = PLAYER_MIX.step_pitch(crouched,sprinting,rng.randf_range(0.98,1.02))
+    foot.volume_db = PLAYER_MIX.step_db(recorded_surface,crouched,sprinting,rng.randf_range(-1.0,0.0))
     foot.play()
     played_steps += 1
+    if enabled:
+        presence.on_step(p,crouched,sprinting,float(player.call("_burden")))
+
+func _reset_player_presence() -> void:
+    if is_instance_valid(presence):
+        presence.reset()
+
+func _on_player_landed(impact: float) -> void:
+    if not is_instance_valid(presence) or not bool(player.call("field_input_active")):
+        return
+    _location(player.global_position)
+    var group := _recording_group(current_surface,"L" if next_foot==0 else "R")
+    var contacts: Array = step_sets.get(group,[])
+    if not contacts.is_empty():
+        presence.on_land(player.global_position,impact,bool(player.get("crouched")),contacts[0] as AudioStream,true)
 
 func install_woodland(pines: Array[Vector3],broadleaf: Array[Vector3]) -> void:
     if is_instance_valid(woodland_audio):
@@ -288,5 +354,7 @@ func shutdown_audio() -> void:
         night_audio.shutdown()
     if is_instance_valid(creek_audio):
         creek_audio.shutdown()
+    if is_instance_valid(presence):
+        presence.shutdown()
     step_sets.clear()
     last_step_by_group.clear()

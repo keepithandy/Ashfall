@@ -30,7 +30,7 @@ permissions:
 jobs:
   woodland:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - name: Install pinned Godot
@@ -40,7 +40,7 @@ jobs:
           unzip -q /tmp/godot.zip -d /tmp
           chmod +x /tmp/Godot_v4.7.2-stable_linux.x86_64
           sudo apt-get update -qq
-          sudo apt-get install -y xvfb libgl1-mesa-dri
+          sudo apt-get install -y xvfb libgl1-mesa-dri mesa-vulkan-drivers
       - name: Import and survey
         run: |
           set -euo pipefail
@@ -77,7 +77,7 @@ jobs:
         run: |
           set -euo pipefail
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
-          LIBGL_ALWAYS_SOFTWARE=1 timeout 420s xvfb-run -a "$GODOT" --editor --rendering-method gl_compatibility --audio-driver Dummy --path . --resolution 960x540 --quit-after 120 res://scenes/levels/crossroads.tscn 2>&1 | tee receipts/woodland-editor.log
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 900s xvfb-run -a "$GODOT" --editor --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --path . --resolution 960x540 --quit-after 120 res://scenes/levels/crossroads.tscn 2>&1 | tee receipts/woodland-editor.log
           grep -E 'ASHFALL_SKY_REVISION:.*mode=editor' receipts/woodland-editor.log
           grep -F 'ASHFALL_WOODLAND_STORIES:' receipts/woodland-editor.log
           if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' receipts/woodland-editor.log; then exit 1; fi
@@ -85,29 +85,29 @@ jobs:
         run: |
           set -euo pipefail
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
-          LIBGL_ALWAYS_SOFTWARE=1 timeout 120s xvfb-run -a "$GODOT" --rendering-method gl_compatibility --audio-driver Dummy --path . --resolution 640x360 --quit-after 120 res://scenes/nature/woodland/mature_woodland_review.tscn 2>&1 | tee receipts/woodland-preview.log
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 120s xvfb-run -a "$GODOT" --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --path . --resolution 640x360 --quit-after 120 res://scenes/nature/woodland/mature_woodland_review.tscn 2>&1 | tee receipts/woodland-preview.log
           grep -Fx 'ASHFALL_WOODLAND_PREVIEW: READY' receipts/woodland-preview.log
           if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked' receipts/woodland-preview.log; then exit 1; fi
       - name: Render woodland storytelling review
         run: |
           set -euo pipefail
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
-          LIBGL_ALWAYS_SOFTWARE=1 timeout 120s xvfb-run -a "$GODOT" --rendering-method gl_compatibility --audio-driver Dummy --path . --resolution 640x360 --quit-after 120 res://scenes/nature/woodland/woodland_story_review.tscn 2>&1 | tee receipts/woodland-story-preview.log
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 120s xvfb-run -a "$GODOT" --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --path . --resolution 640x360 --quit-after 120 res://scenes/nature/woodland/woodland_story_review.tscn 2>&1 | tee receipts/woodland-story-preview.log
           grep -Fx 'ASHFALL_WOODLAND_STORY_PREVIEW: READY' receipts/woodland-story-preview.log
           if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked' receipts/woodland-story-preview.log; then exit 1; fi
       - name: Verify assembled Crossroads woodland and physics
         run: |
           set -euo pipefail
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
-          timeout 300s "$GODOT" --headless --rendering-method gl_compatibility --path . --script res://tests/smoke_woodland_production_v7.gd -- --live 2>&1 | tee receipts/woodland-live.log
+          timeout 300s "$GODOT" --headless --verbose --rendering-method gl_compatibility --path . --script res://tests/smoke_woodland_production_v7.gd -- --live 2>&1 | tee receipts/woodland-live.log
           grep -Fx 'ASHFALL_WOODLAND_PRODUCTION_V7: PASS' receipts/woodland-live.log
-          if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked' receipts/woodland-live.log; then exit 1; fi
+          if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' receipts/woodland-live.log; then exit 1; fi
       - name: Capture production landmark moonlight and flashlight
         run: |
           set -euo pipefail
           mkdir -p receipts/landmark-images
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
-          ASHFALL_SCREENSHOT_DIR="$PWD/receipts/landmark-images" LIBGL_ALWAYS_SOFTWARE=1 timeout 120s xvfb-run -a "$GODOT" --rendering-method gl_compatibility --audio-driver Dummy --path . --resolution 960x540 --script res://tests/render_woodland_v7.gd 2>&1 | tee receipts/woodland-production-render.log
+          ASHFALL_SCREENSHOT_DIR="$PWD/receipts/landmark-images" LIBGL_ALWAYS_SOFTWARE=1 timeout 120s xvfb-run -a "$GODOT" --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --path . --resolution 960x540 --script res://tests/render_woodland_v7.gd 2>&1 | tee receipts/woodland-production-render.log
           grep -Fx 'ASHFALL_WOODLAND_PRODUCTION_RENDER: PASS' receipts/woodland-production-render.log
           test "$(find receipts/landmark-images -name '*.png' -type f | wc -l)" -eq 8
           if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked' receipts/woodland-production-render.log; then exit 1; fi

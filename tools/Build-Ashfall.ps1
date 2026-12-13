@@ -52,6 +52,8 @@ foreach ($File in @($Exe,$Pck)) {
         throw "Expected exported file missing or empty: $File"
     }
 }
+$AudioCredits = Join-Path $Directory 'FIELD-FOLEY-CREDITS.txt'
+Copy-Item -LiteralPath (Join-Path $Project 'assets/audio/field_foley/CREDITS.txt') -Destination $AudioCredits
 $Manifest = [ordered]@{
     project = 'Ashfall'
     revision = "$Revision"
@@ -61,7 +63,7 @@ $Manifest = [ordered]@{
     releaseApproved = $false
     audioPackIncluded = $false
     files = @(
-        foreach ($File in @($Exe,$Pck)) {
+        foreach ($File in @($Exe,$Pck,$AudioCredits)) {
             [ordered]@{ name = [IO.Path]::GetFileName($File); bytes = (Get-Item -LiteralPath $File).Length; sha256 = (Get-FileHash -LiteralPath $File -Algorithm SHA256).Hash.ToLowerInvariant() }
         }
     )

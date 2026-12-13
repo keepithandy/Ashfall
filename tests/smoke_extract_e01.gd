@@ -50,6 +50,12 @@ func _run() -> void:
     var environment = current_scene.get_node("EnvironmentalAudio")
     _check(environment.loaded_clips==0,"Expected no optional audio")
     _check(not field.threat.step_clips.is_empty(),"Missing threat footfalls")
+    _check_no_pack_contacts(environment)
+    _check_recorded_interactions()
+    _check_shipped_ambience(environment)
+    _check_player_mix(environment)
+    _check_physical_presence(environment)
+    _check_threat_audio()
     previous = player.global_position
     player.connect("arrival_reset",func(): resets += 1)
     physics_frame.connect(_track)
@@ -59,9 +65,160 @@ func _run() -> void:
     _check(resets==0,"Unexpected arrival reset")
     _check(max_step<0.5,"Discontinuous movement: %s m in one physics tick" % max_step)
     _check(not settlement.is_empty(),"Missing extraction receipt")
-    _check(environment.played_steps>100,"No audible fallback steps on the continuous route")
+    _check(environment.played_steps>100,"No scheduled footfalls on the continuous route")
     print("E03_AUDIO steps=",environment.played_steps," surfaces=",environment.surface_counts," threat_clips=",field.threat.step_clips.size())
     await _shutdown()
+
+# Exercise the actual installed streams and routing, not just the generator.
+# Dummy audio can prove availability, never perceived audibility.
+func _check_no_pack_contacts(environment: Node) -> void:
+    var signatures: Dictionary = {}
+    for surface in ["grass","gravel","asphalt","wood","concrete","metal","wet_soil","shallow_water","soil","stone"]:
+        for side in ["L","R"]:
+            var group := str(surface)+"_"+str(side)
+            _check(environment.call("_recording_group",surface,side)==group,"Missing no-pack route: "+group)
+            var streams: Array = environment.get("step_sets").get(group,[])
+            _check(streams.size()==2,"Expected two contacts: "+group)
+            for index in range(streams.size()):
+                if surface in ["grass","gravel","wood","metal","concrete","shallow_water"]:
+                    var recorded := streams[index] as AudioStreamOggVorbis
+                    if not _check(recorded!=null,"Missing shipped recorded contact: "+group):
+                        continue
+                    var number := index+1 if side=="L" else index+3
+                    var expected := "res://assets/audio/field_foley/" + "%s_%d.ogg" % [surface,number]
+                    _check(recorded.resource_path==expected and recorded.get_length()>0.03 and recorded.get_length()<2.0 and not recorded.loop,"Invalid shipped contact: "+group)
+                    _check(not signatures.has(expected),"Duplicate recorded contact: "+group)
+                    signatures[expected] = group
+                    continue
+                var clip := streams[index] as AudioStreamWAV
+                if not _check(clip!=null,"Expected original WAV: "+group):
+                    continue
+                _check(clip.mix_rate==22050 and clip.data.size()>0 and clip.get_length()>0.0,"Invalid contact: "+group)
+                var bytes := clip.data
+                var digest := bytes.hex_encode().sha256_text()
+                # Generic soil/stone intentionally reuse left/right variants.
+                if surface not in ["soil","stone"]:
+                    _check(not signatures.has(digest),"Duplicate surface contact: "+group)
+                    signatures[digest] = group
+                var peak := 0
+                for i in range(0,bytes.size(),2):
+                    peak = maxi(peak,absi(bytes.decode_s16(i)))
+                _check(peak>100 and peak<32767,"Silent or clipped contact: "+group)
+    var threat_streams: Array = field.threat.step_clips
+    _check(threat_streams.size()==2,"Expected two threat contacts")
+    for stream in threat_streams:
+        var clip := stream as AudioStreamWAV
+        if not _check(clip!=null,"Expected original threat WAV"):
+            continue
+        _check(clip.get_length()>0.30 and clip.data.size()>0,"Invalid threat contact")
+        var digest := clip.data.hex_encode().sha256_text()
+        _check(not signatures.has(digest),"Threat duplicates a field contact")
+        signatures[digest] = "threat"
+    print("E03_CONTACTS distinct_material_and_threat=",signatures.size())
+
+func _check_threat_audio() -> void:
+    const THREAT_AUDIO = preload("res://scripts/levels/crossroads_threat_audio.gd")
+    var audio = field.threat.threat_audio
+    if not _check(is_instance_valid(audio),"Missing threat physical audio"):
+        return
+    _check(audio.get_parent()==field.threat and audio.contact.position.y<0.2 and audio.vocal.position.y>1.0,"Threat audio not attached to creature")
+    _check(audio.contact.bus!=&"PlayerFoley" and audio.vocal.bus!=&"PlayerFoley","Threat uses player EQ")
+    _check(THREAT_AUDIO.CONTACTS.size()==4 and THREAT_AUDIO.BREATH.size()==2 and THREAT_AUDIO.GRUNTS.size()==2,"Missing threat recordings")
+    for clip in THREAT_AUDIO.CONTACTS+THREAT_AUDIO.BREATH+THREAT_AUDIO.GRUNTS:
+        _check(clip is AudioStreamOggVorbis and clip.get_length()>0.02 and not clip.loop,"Invalid creature recording")
+    _check(THREAT_AUDIO.contact_gain(true)>THREAT_AUDIO.contact_gain(false),"Threat pursuit contact policy wrong")
+    _check(not THREAT_AUDIO.voice_allowed(20.0,false,true) and not THREAT_AUDIO.voice_allowed(4.0,true,true) and not THREAT_AUDIO.voice_allowed(4.0,false,false),"Threat voice restrictions missing")
+    _check(THREAT_AUDIO.voice_interval(false,0)>=12.0 and THREAT_AUDIO.voice_interval(true,0)>=6.0,"Creature vocal cadence too frequent")
+    audio.reset()
+    audio.advance(1.0,4.0,true,false,true)
+    _check(audio.vocal_events==0,"Creature announced immediate pursuit")
+    audio.silence()
+    _check(audio.contact.stream==null and audio.vocal.stream==null,"Threat audio retained streams")
+    print("E03_3_THREAT_AUDIO: verified bank and restraint policy")
+
+func _check_physical_presence(environment: Node) -> void:
+    const PRESENCE = preload("res://scripts/levels/player_physical_foley.gd")
+    var f = environment.get("presence")
+    if not _check(is_instance_valid(f),"Missing player physical foley"):
+        return
+    for voice in [f.cloth,f.gear,f.breath,f.landing]:
+        _check(voice.bus==&"PlayerFoley","Physical foley escaped player bus")
+    _check(PRESENCE.CLOTH.size()==3 and PRESENCE.GEAR.size()==2,"Missing physical recordings")
+    for clip in PRESENCE.CLOTH+PRESENCE.GEAR:
+        _check(clip is AudioStreamOggVorbis and clip.get_length()>0.02 and not clip.loop,"Invalid physical contact")
+    _check(PRESENCE.cloth_interval(true,false)>PRESENCE.cloth_interval(false,true),"Crouch cloth cadence wrong")
+    _check(PRESENCE.gear_interval(true,true,1.0)==0 and PRESENCE.gear_interval(false,false,0.0)==0,"Unnecessary gear noise")
+    _check(PRESENCE.gear_interval(false,false,0.8)>0,"Loaded gear layer missing")
+    _check(PRESENCE.breath_intensity(100.0)==0.0 and PRESENCE.breath_intensity(10.0)>0.0,"Exertion threshold wrong")
+    _check(PRESENCE.landing_gain(11.0,false)>PRESENCE.landing_gain(3.0,false),"Landing intensity wrong")
+    f.reset()
+    var before: int = f.breath_events
+    f.advance(1.0,player.global_position,100.0,false,true)
+    _check(f.breath_events==before,"Healthy idle breath triggered")
+    f.advance(0.1,player.global_position,10.0,true,true)
+    _check(f.breath_events==before+1,"Winded movement failed to trigger breath")
+    f.advance(6.0,player.global_position,10.0,false,true)
+    _check(f.recovery_left==0.0 and not f.breath.playing,"Breathing outlived recovery")
+    f.reset()
+    _check(f.cloth.stream==null and f.gear.stream==null and f.breath.stream==null and f.landing.stream==null,"Physical foley reset retained streams")
+    print("E03_2B_PRESENCE: checked recording bank, movement policy and bounded recovery")
+
+func _check_player_mix(environment: Node) -> void:
+    var mix = preload("res://scripts/levels/player_foley_mix.gd")
+    var voice := environment.get("foot") as AudioStreamPlayer3D
+    _check(voice.get_parent()==player and is_equal_approx(voice.position.y,0.12),"Player steps must originate near feet")
+    var bus := AudioServer.get_bus_index(voice.bus)
+    _check(voice.bus==mix.BUS and bus>0,"Missing dedicated player bus")
+    if bus>0:
+        _check(AudioServer.get_bus_send(bus)==&"Master" and AudioServer.get_bus_effect_count(bus)==2,"Player-only EQ chain missing")
+    for surface in mix.MATERIAL_DB:
+        var walk: float = mix.step_db(surface,false,false)
+        var crouch: float = mix.step_db(surface,true,false)
+        var sprint: float = mix.step_db(surface,false,true)
+        _check(walk<=-22.0 and crouch<=walk-5.0 and sprint<=-18.0 and sprint>walk,"Invalid player gain: "+surface)
+        _check(mix.step_pitch(false,false,2.0)<=1.02,"Excessive pitch variation")
+    print("E03_2A_PLAYER_MIX: PASS candidate gain and perspective")
+
+func _check_shipped_ambience(environment: Node) -> void:
+    # The no-pack switch excludes the review pack, not shipped sound assets.
+    for key in ["forest","wind","room"]:
+        var bed := environment.get(key) as AudioStreamPlayer
+        if not _check(is_instance_valid(bed),"Missing ambience bed: "+key):
+            continue
+        var clip := bed.stream as AudioStreamOggVorbis
+        if not _check(clip!=null,"Missing shipped ambience: "+key):
+            continue
+        _check(clip.loop and clip.get_length()>8.0,"Invalid ambience loop: "+key)
+    var creek = environment.get("creek_audio")
+    _check(creek.stream is AudioStreamOggVorbis and creek.stream.loop and creek.stream.get_length()>8.0,"Invalid river recording")
+    _check(creek.voices.size()==13,"Unexpected creek emitter count")
+    for voice in creek.voices:
+        _check(voice.stream==creek.stream,"Creek emitter missing river loop")
+    print("E03_2_AMBIENCE beds=3 river_reaches=",creek.voices.size())
+
+func _check_recorded_interactions() -> void:
+    var bank: Dictionary = field.cues.RECORDED
+    var count := 0
+    var paths: Dictionary = {}
+    for kind in ["door","door_close","drawer","case","pickup","switch","blocked"]:
+        var choices: Array = bank.get(kind,[])
+        _check(not choices.is_empty(),"Missing recorded interaction: "+kind)
+        for choice in choices:
+            var clip := choice as AudioStreamOggVorbis
+            if not _check(clip!=null,"Invalid recorded interaction: "+kind):
+                continue
+            _check(clip.get_length()>0.02 and clip.get_length()<5.0 and not clip.loop,"Invalid interaction duration/loop: "+kind)
+            _check(not paths.has(clip.resource_path),"Duplicate interaction recording: "+kind)
+            paths[clip.resource_path] = true
+            count += 1
+        # Validate actual routing without changing the live expedition state.
+        if not choices.is_empty():
+            var voice_index: int = field.cues.next_voice
+            field.cues.play_at(kind,player.global_position,-30.0)
+            _check(field.cues.voices[voice_index].stream==choices[0],"Wrong recorded cue routed: "+kind)
+            field.cues.silence()
+    _check(count==10,"Expected ten recorded interaction variants")
+    print("E03_1_INTERACTIONS count=",count)
 
 func _start() -> bool:
     var deadline := Time.get_ticks_msec()+180000
@@ -329,22 +486,27 @@ func _shutdown() -> void:
     level.process_mode = Node.PROCESS_MODE_DISABLED
     level.get_node("EnvironmentalAudio").call("shutdown_audio")
     if field.cues!=null:
-        field.cues.silence()
-        for voice in field.cues.voices:
-            voice.stream = null
-        field.cues.clips.clear()
+        field.cues.shutdown()
+    if is_instance_valid(field.threat) and is_instance_valid(field.threat.foot):
+        field.threat.foot.stop()
+        field.threat.foot.stream = null
+        field.threat.step_clips.clear()
     if is_instance_valid(field.interface_player):
         field.interface_player.stop()
         field.interface_player.stream = null
     # Fixed FPS advances simulated time faster than the audio mixer.
-    OS.delay_msec(600)
-    await process_frame
-    await create_timer(0.5).timeout
+    # Advance the main thread and the real-time audio mixer together; a
+    # simulation timer alone can expire before Dummy audio releases playbacks.
+    for i in range(30):
+        await process_frame
+        OS.delay_msec(25)
     current_scene = null
     level.queue_free()
     await process_frame
     await physics_frame
-    await create_timer(0.5).timeout
+    for i in range(30):
+        await process_frame
+        OS.delay_msec(25)
     call_deferred("_finish")
 
 func _finish() -> void:

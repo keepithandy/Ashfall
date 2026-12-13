@@ -1,6 +1,9 @@
 extends Node3D
-## Original procedural cues reused from Crossroads. Optional installed room
-## recording is additive, never required for loading this independent scene.
+const PLAYER_MIX = preload("res://scripts/levels/player_foley_mix.gd")
+const PRESENCE = preload("res://scripts/levels/player_physical_foley.gd")
+var presence: PRESENCE
+## Physical cues reused from Crossroads and a shipped room recording.
+## Optional review room audio can override the shipped bed.
 const CUES = preload("res://scripts/levels/crossroads_field_cues.gd")
 const RATE := 22050
 var cues: Node3D
@@ -52,7 +55,11 @@ func _ready() -> void:
     foot.name = "IndoorFootsteps"
     foot.max_distance = 9.0
     foot.unit_size = 1.4
+    foot.bus = PLAYER_MIX.install_bus()
     add_child(foot)
+    presence = PRESENCE.new()
+    presence.name = "PlayerPhysicalFoley"
+    add_child(presence)
     for surface in ["concrete","tile","rubber"]:
         var variants: Array[AudioStream] = []
         for variant in range(4):
@@ -71,17 +78,25 @@ func _ready() -> void:
     var water_stream := _water_loop()
     wash_water = _water_emitter("WashroomWater",Vector3(8.22,1.05,8.6),water_stream)
     kitchen_water = _water_emitter("KitchenWater",Vector3(8.22,1.05,11.1),water_stream)
+    var selected := _optional_room()
+    if selected==null:
+        selected = preload("res://assets/audio/field_foley/room_bed.ogg")
+    var loop := selected.duplicate() as AudioStreamOggVorbis
+    loop.loop = true
+    indoor = AudioStreamPlayer.new()
+    indoor.stream = loop
+    indoor.volume_db = -35.0
+    add_child(indoor)
+    indoor.play()
+
+func _optional_room() -> AudioStreamOggVorbis:
+    if OS.get_environment("ASHFALL_AUDIO_NO_PACK")=="1":
+        return null
     var path := "res://assets/audio/recordings/indoor.ogg"
     if ResourceLoader.exists(path):
         var stream := ResourceLoader.load(path) as AudioStreamOggVorbis
-        if stream!=null:
-            stream = stream.duplicate() as AudioStreamOggVorbis
-            stream.loop = true
-            indoor = AudioStreamPlayer.new()
-            indoor.stream = stream
-            indoor.volume_db = -32.0
-            add_child(indoor)
-            indoor.play()
+        return stream
+    return null
 
 func _hum() -> AudioStreamWAV:
     var wave := AudioStreamWAV.new()
@@ -219,12 +234,14 @@ func _step_clip(surface: String,variant: int) -> AudioStreamWAV:
     return clip
 
 func reset_walk() -> void:
+    if is_instance_valid(presence):
+        presence.reset()
     has_position = false
     walked = 0.0
     if is_instance_valid(foot):
         foot.stop()
 
-func update_walk(at: Vector3,grounded: bool,enabled: bool,delta: float,stride_length: float=0.91,crouched: bool=false,sprinting: bool=false) -> void:
+func update_walk(at: Vector3,grounded: bool,enabled: bool,delta: float,stride_length: float=0.91,crouched: bool=false,sprinting: bool=false,stamina: float=100.0,burden: float=0.0) -> void:
     if not has_position:
         has_position = true
         last_position = at
@@ -232,7 +249,12 @@ func update_walk(at: Vector3,grounded: bool,enabled: bool,delta: float,stride_le
     var distance := Vector2(at.x-last_position.x,at.z-last_position.z).length()
     last_position = at
     # Teleports, modal movement and airborne frames never generate footsteps.
-    if not enabled or not grounded or distance>1.0 or delta<=0.0:
+    if not enabled or distance>1.0 or delta<=0.0:
+        presence.reset()
+        walked = 0.0
+        return
+    presence.advance(delta,at,stamina,grounded and distance>=0.001,enabled)
+    if not grounded:
         walked = 0.0
         return
     if distance<0.001:
@@ -251,10 +273,16 @@ func update_walk(at: Vector3,grounded: bool,enabled: bool,delta: float,stride_le
     foot.stream = variants[variant]
     step_index += 1
     foot.global_position = at+Vector3(0,0.08,0)
-    foot.volume_db = -29.0 if crouched else (-17.0 if sprinting else -21.0)
-    foot.pitch_scale = 0.96 if crouched else (1.06 if sprinting else 1.0)
+    foot.volume_db = PLAYER_MIX.step_db(surface,crouched,sprinting)
+    foot.pitch_scale = PLAYER_MIX.step_pitch(crouched,sprinting)
     foot.play()
     footsteps += 1
+    presence.on_step(at,crouched,sprinting,burden)
+
+func play_landing(at: Vector3,impact: float,crouched: bool,enabled: bool) -> void:
+    var variants: Array = foot_clips.get(surface_at(at),[])
+    if not variants.is_empty():
+        presence.on_land(at,impact,crouched,variants[0] as AudioStream,enabled)
 
 func play_interaction(kind: String,at: Vector3) -> void:
     if is_instance_valid(cues):
@@ -279,3 +307,5 @@ func silence() -> void:
 
 func _exit_tree() -> void:
     silence()
+    if is_instance_valid(presence):
+        presence.shutdown()

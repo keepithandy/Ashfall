@@ -336,6 +336,9 @@ func _shutdown() -> void:
     if is_instance_valid(field.interface_player):
         field.interface_player.stop()
         field.interface_player.stream = null
+    # Fixed FPS advances simulated time faster than the audio mixer.
+    OS.delay_msec(600)
+    await process_frame
     await create_timer(0.5).timeout
     current_scene = null
     level.queue_free()

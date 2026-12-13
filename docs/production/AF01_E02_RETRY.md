@@ -23,4 +23,4 @@ Without records, the desk asks for the records and the board reopens the assignm
 
 Run the [E01 commands](AF01_E01_ROUTE.md#reproduce) to repeat both routes. The CI route logs include E02_SPACE, E02_BEFORE, E02_AFTER and the final E01_RESULT. The 7.8-second GIF samples the rendered desk attempt every 12 physics ticks. For PNG frames set ASHFALL_E02_CAPTURE to an existing output directory and replace --headless with --disable-render-loop on the desk command.
 
-The board was tested headlessly. On-disk persistence, physical keyboard input and comprehension by an uncoached player remain unverified. Next is [E03 audio parity](../ASHFALL_MASTER_ROADMAP.md#first-ten-tickets).
+The board was tested headlessly. On-disk persistence, physical keyboard input and comprehension by an uncoached player remain unverified. Next is [E03 audio parity](../../ROADMAP.md#first-ten-tickets).

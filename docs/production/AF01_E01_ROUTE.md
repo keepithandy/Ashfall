@@ -1,6 +1,6 @@
 # AF01 EXTRACT / E01 — continuous expedition
 
-[Draft PR #73](https://github.com/keepithandy/Ashfall/pull/73) · [Test](../../tests/smoke_extract_e01.gd) · [Roadmap](../ASHFALL_MASTER_ROADMAP.md#af01-extract)
+[Draft PR #73](https://github.com/keepithandy/Ashfall/pull/73) · [Test](../../tests/smoke_extract_e01.gd) · [Roadmap](../../ROADMAP.md#af01-extract)
 
 ## Windows evidence · 12 December 2026
 

@@ -2,7 +2,7 @@
 
 **Passed on 12 December 2026** · [PR #72](https://github.com/keepithandy/Ashfall/pull/72) · [`ae00c506a35393e6bea0a147ddf0e1b94bc8c50e`](https://github.com/keepithandy/Ashfall/tree/ae00c506a35393e6bea0a147ddf0e1b94bc8c50e) · [Actions run 49032080939](https://github.com/keepithandy/Ashfall/actions/runs/49032080939)
 
-This is the technical baseline for [EXTRACT E01](../ASHFALL_MASTER_ROADMAP.md#af01-extract). The candidate still needs the continuous mission, player observation and persistence checks in the [Windows handoff](AF00_WINDOWS_PLAYTEST_HANDOFF.md). It has no release approval.
+This is the technical baseline for [EXTRACT E01](../../ROADMAP.md#af01-extract). The candidate still needs the continuous mission, player observation and persistence checks in the [Windows handoff](AF00_WINDOWS_PLAYTEST_HANDOFF.md). It has no release approval.
 
 ## What passed on this revision
 

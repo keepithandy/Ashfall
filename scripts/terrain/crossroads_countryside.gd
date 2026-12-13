@@ -21,6 +21,23 @@ var woodland_infill_trees := 0
 var woodland_infill_batches := 0
 var woodland_coverage_cells := 0
 var grass_woodland_mask: Image
+var _floor_anchors: Array[Vector2] = []
+var _dead_tree_anchors: Array[Vector2] = []
+var _scrub_anchors: Array[Vector3] = []
+
+func woodland_obstacles() -> Array[Vector3]:
+    var result: Array[Vector3] = _scrub_anchors.duplicate()
+    for at in _dead_tree_anchors:
+        result.append(Vector3(at.x,at.y,0.95))
+    return result
+var _pine_audio_anchors: Array[Vector3] = []
+var _broadleaf_audio_anchors: Array[Vector3] = []
+
+func woodland_species_anchors(kind: String) -> Array[Vector3]:
+    return _pine_audio_anchors.duplicate() if kind=="Pine" else _broadleaf_audio_anchors.duplicate()
+
+func forest_floor_anchors() -> Array[Vector2]:
+    return _floor_anchors.duplicate()
 
 
 func _ready() -> void:
@@ -33,6 +50,10 @@ func rebuild() -> void:
     var root := Node3D.new()
     root.name = "Farmland"
     add_child(root)
+    _pine_audio_anchors.clear()
+    _broadleaf_audio_anchors.clear()
+    _dead_tree_anchors.clear()
+    _scrub_anchors.clear()
     fields = 0
     terrain_vertices = 0
     terrain_triangles = 0
@@ -142,8 +163,6 @@ func _tree_belt(parent: Node3D) -> void:
     var rng := RandomNumberGenerator.new()
     rng.seed = 23877
     distant_trees = 0
-    var pine_crown := LIVING_TREES.crown("pine",true)
-    var broadleaf_crown := LIVING_TREES.crown("broadleaf",true)
     var ridge_trees := 0
     var ridge_positions: Array[Vector2] = []
     for i in range(185):
@@ -198,7 +217,13 @@ func _tree_belt(parent: Node3D) -> void:
         var s := rng.randf_range(0.85, 1.42)
         tree.scale = Vector3.ONE * s
         if not dead:
-            LIVING_TREES.dress_tree(tree,broadleaf_crown if deciduous else pine_crown)
+            if deciduous:
+                _broadleaf_audio_anchors.append(tree.position)
+            else:
+                _pine_audio_anchors.append(tree.position)
+        if dead:
+            _dead_tree_anchors.append(Vector2(at_x,at_z))
+        LIVING_TREES.dress_mature_tree(tree,"dead" if dead else ("broadleaf" if deciduous else "pine"),LIVING_TREES.stand_variant(Vector2(at_x,at_z),i),true)
         VEGETATION_STYLE.apply(tree)
         forest.add_child(tree)
         if tree is CollisionObject3D:
@@ -308,8 +333,10 @@ func _woodland_patches(parent: Node3D) -> void:
                 var pose := _mountain_plant_pose(at,rng,width,height)
                 if patch<2 and rng.randf()<0.72:
                     pines.append(pose)
+                    _pine_audio_anchors.append(pose.origin)
                 else:
                     deciduous.append(pose)
+                    _broadleaf_audio_anchors.append(pose.origin)
             # Understory groups stay at the lower forest margins, with
             # ferns and young shrubs at irregular spacing.
             for j in range(15):
@@ -326,14 +353,16 @@ func _woodland_patches(parent: Node3D) -> void:
                     continue
                 scrub_positions.append(at)
                 var size := rng.randf_range(0.65,1.35)
+                _scrub_anchors.append(Vector3(at.x,at.y,0.85*size))
                 if j%3==0:
                     ferns.append(_mountain_plant_pose(at,rng,size,size))
                 else:
                     scrub.append(_mountain_plant_pose(at,rng,size,rng.randf_range(0.7,1.25)))
         # Shared lower-detail articulated meshes retain trunks and natural
         # silhouettes. Batches are bounded to each landform for culling.
-        _mountain_batch(group,"Pines",LIVING_TREES.crown("pine",true,true,i%2),pines,690.0)
-        _mountain_batch(group,"Broadleaf",LIVING_TREES.crown("broadleaf",true,true,(i+1)%2),deciduous,690.0)
+        _mountain_batch(group,"Pines",LIVING_TREES.crown("pine",true,true,i%2,"white_pine"),pines,690.0)
+        var taxon := LIVING_TREES.ECO.species_for("broadleaf",origin,i)
+        _mountain_batch(group,"Broadleaf",LIVING_TREES.crown("broadleaf",true,true,(i+1)%2,taxon),deciduous,690.0)
         _mountain_batch(group,"Scrub",LIVING_TREES.crown("shrub",true,false,i%2),scrub,160.0)
         _mountain_batch(group,"Ferns",UNDERSTORY.fern(i%2),ferns,90.0)
         mountain_woodland_trees += pines.size()+deciduous.size()
@@ -373,23 +402,17 @@ func _woodland_infill(parent: Node3D) -> void:
     parent.add_child(root)
     var mask := Image.create_empty(350,375,false,Image.FORMAT_R8)
     var occupied: Dictionary = {}
-    # Include both previously accepted layers in the ground mask and spacing.
-    for child in parent.get_node("FarTreeLine").get_children():
-        var tree := child as Node3D
-        if tree!=null:
-            var at := Vector2(tree.position.x,tree.position.z)
+    _floor_anchors.clear()
+    # Use original accepted CPU placement data, not renderer readback.
+    # Dead trunks reserve spacing but do not cast a living canopy mask.
+    for at in _dead_tree_anchors:
+        _forest_reserve(occupied,at,0.0)
+    for sources in [_pine_audio_anchors,_broadleaf_audio_anchors]:
+        for at3 in sources:
+            var at := Vector2(at3.x,at3.z)
             _forest_reserve(occupied,at,0.0)
             _forest_stamp(mask,at,6.0)
-    for group in parent.get_node("MountainWoodland").get_children():
-        for child in group.get_children():
-            var batch := child as MultiMeshInstance3D
-            if batch==null or str(batch.name) not in ["Pines","Broadleaf"]:
-                continue
-            for i in range(batch.multimesh.instance_count):
-                var at3 := batch.multimesh.get_instance_transform(i).origin
-                var at := Vector2(at3.x,at3.z)
-                _forest_reserve(occupied,at,0.0)
-                _forest_stamp(mask,at,6.0)
+            _floor_anchors.append(at)
     var rng := RandomNumberGenerator.new()
     rng.seed = 561093
     var habitat := FastNoiseLite.new()
@@ -435,14 +458,22 @@ func _woodland_infill(parent: Node3D) -> void:
             var height := rng.randf_range(0.85,1.55)
             var width := rng.randf_range(0.74,1.38)
             var kind := "pine" if habitat.get_noise_2d(at.x+211.0,at.y-102.0)>-0.18 else "broadleaf"
-            var variant := rng.randi_range(0,1)
+            # Consume the old RNG draw to keep all accepted root poses.
+            var legacy_variant := rng.randi_range(0,1)
+            var variant := LIVING_TREES.stand_variant(at,legacy_variant+floori(at.x+at.y))
             var key := "%s|%d|%d|%d" % [kind,variant,floori(at.x/64.0),floori(at.y/64.0)]
             if not cells.has(key):
                 var poses: Array[Transform3D] = []
                 cells[key] = poses
             var poses: Array[Transform3D] = cells[key]
-            poses.append(_mountain_plant_pose(at,rng,width,height))
+            var pose := _mountain_plant_pose(at,rng,width,height)
+            poses.append(pose)
+            if kind=="pine":
+                _pine_audio_anchors.append(pose.origin)
+            else:
+                _broadleaf_audio_anchors.append(pose.origin)
             _forest_stamp(mask,at,6.5*width)
+            _floor_anchors.append(at)
             count += 1
             woodland_infill_trees += 1
     for key in cells:
@@ -451,8 +482,10 @@ func _woodland_infill(parent: Node3D) -> void:
         var variant := int(parts[1])
         var poses: Array[Transform3D] = cells[key]
         var label := str(key).replace("|","_")
-        _mountain_batch(root,label+"_Near",LIVING_TREES.crown(kind,true,true,variant),poses,115.0)
-        _mountain_batch(root,label+"_Distance",LIVING_TREES.woodland_crown(kind,variant),poses,690.0)
+        var at := Vector2(poses[0].origin.x,poses[0].origin.z)
+        var taxon := LIVING_TREES.ECO.species_for(kind,at,variant)
+        _mountain_batch(root,label+"_Near",LIVING_TREES.crown(kind,true,true,variant,taxon),poses,115.0)
+        _mountain_batch(root,label+"_Distance",LIVING_TREES.woodland_crown(kind,variant,taxon),poses,690.0)
         var far := root.get_node(label+"_Distance") as MultiMeshInstance3D
         far.visibility_range_begin = 115.0
         woodland_infill_batches += 2

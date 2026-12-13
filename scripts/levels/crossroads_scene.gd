@@ -1,6 +1,8 @@
 @tool
 extends Node3D
 ## Scene composition only: existing assets, terrain-matched routes and seeded vegetation.
+const FOREST_FLOOR = preload("res://scripts/environment/woodland/forest_floor.gd")
+const WOODLAND_STORY = preload("res://scripts/environment/woodland/woodland_story.gd")
 const VEGETATION_STAMPS = preload("res://scripts/levels/crossroads_vegetation_stamps.gd")
 const GROUND_DRESSING = preload("res://scripts/levels/crossroads_ground_dressing.gd")
 const GRASS_LIBRARY = preload("res://scripts/environment/ashfall_grass_library.gd")
@@ -86,11 +88,38 @@ func _ready() -> void:
         var earth := ground.get_active_material(0) as ShaderMaterial
         if earth!=null:
             earth.set_shader_parameter("grass_ground_integration",float(grass.get("ground_integration")))
+    if not has_node("ForestFloor"):
+        var floor_layer := FOREST_FLOOR.new()
+        floor_layer.name = "ForestFloor"
+        floor_layer.ecology_enabled = true
+        floor_layer.protect_trunks = true
+        add_child(floor_layer)
+        var anchors: Array[Vector2] = []
+        var background := get_node_or_null("DistantLandscape")
+        if background!=null and background.has_method("forest_floor_anchors"):
+            anchors.append_array(background.call("forest_floor_anchors"))
+        var countryside := get_node_or_null("Countryside")
+        var country_image: Image
+        if countryside!=null:
+            if countryside.has_method("forest_floor_anchors"):
+                anchors.append_array(countryside.call("forest_floor_anchors"))
+            country_image = countryside.get("grass_woodland_mask")
+        # The local woodland crowns are already grounded and accepted.
+        var local_trees := get_node_or_null("LocalNature/TreeStands")
+        if local_trees!=null:
+            for child in local_trees.get_children():
+                if child is Node3D and child.has_node("LivingCrown"):
+                    anchors.append(Vector2(child.position.x,child.position.z))
+        floor_layer.rebuild(anchors,country_image)
+    if not Engine.is_editor_hint():
+        _install_woodland_atmosphere()
     if not has_node("AgriculturalLandscape"):
         var agriculture := AGRICULTURE.new()
         agriculture.name = "AgriculturalLandscape"
         add_child(agriculture)
     er02_ground_stamps = GROUND_DRESSING.build($LocalNature,land,_clear)
+    if not has_node("WoodlandStories"):
+        _build_woodland_stories()
     # Retain the standalone stamp library; the terrain-wide layer replaces
     # the overlapping mixed grass stamp pilot in this level.
     er01_vegetation_stamps = 0
@@ -442,51 +471,64 @@ func _clear(x: float, z: float, margin: float) -> bool:
             return false
     return true
 
-func _build_nature() -> void:
+func initial_woodland_poses() -> Array[Dictionary]:
     rng.seed = 120519
-    var trees := Node3D.new()
-    trees.name = "TreeStands"
-    $LocalNature.add_child(trees)
-    var pine_crown := LIVING_TREES.crown("pine")
-    var broadleaf_crown := LIVING_TREES.crown("broadleaf")
-    var pine_distance := LIVING_TREES.crown("pine",true)
-    var broadleaf_distance := LIVING_TREES.crown("broadleaf",true)
-    var pine_variant := LIVING_TREES.crown("pine",false,false,1)
-    var broadleaf_variant := LIVING_TREES.crown("broadleaf",false,false,1)
-    var pine_variant_far := LIVING_TREES.crown("pine",true,false,1)
-    var broadleaf_variant_far := LIVING_TREES.crown("broadleaf",true,false,1)
-    crown_variants_used = 4
+    var result: Array[Dictionary] = []
+    var occupied: Array[Vector2] = []
     for i in range(232):
         var side := -1.0 if i % 2 == 0 else 1.0
         var x := side * rng.randf_range(52.0, 153.0)
         var z := rng.randf_range(-194.0, 194.0)
         if not _clear(x, z, 2.5):
             continue
+        # Consume exactly the old pose draws even if the trunk is rejected.
+        var yaw := rng.randf_range(-PI,PI)
+        var size := rng.randf_range(0.85,1.35)
+        var at := Vector2(x,z)
+        var clear := true
+        for other in occupied:
+            if at.distance_squared_to(other)<3.24:
+                clear = false
+                break
+        if not clear:
+            continue
+        occupied.append(at)
+        result.append({"i":i,"at":at,"yaw":yaw,"scale":size})
+    return result
+
+func _build_nature() -> void:
+    var trees := Node3D.new()
+    trees.name = "TreeStands"
+    $LocalNature.add_child(trees)
+    crown_variants_used = 8 # two species, four cached age/silhouette variants
+    for spec in initial_woodland_poses():
+        var i := int(spec["i"])
+        var at: Vector2 = spec["at"]
+        var x := at.x
+        var z := at.y
         var dead := i%29==0
         var deciduous := not dead and i%3!=0
         var packed: PackedScene = BARE if dead or deciduous else PINE
         var tree := packed.instantiate() as Node3D
         tree.name = "WoodlandTree%03d" % i
         tree.position = Vector3(x, _ground(x, z), z)
-        tree.rotation.y = rng.randf_range(-PI, PI)
-        tree.scale = Vector3.ONE * rng.randf_range(0.85, 1.35)
+        tree.rotation.y = float(spec["yaw"])
+        tree.scale = Vector3.ONE * float(spec["scale"])
         if not dead:
-            var alternate := i%5<2
-            var near_mesh := (broadleaf_variant if deciduous else pine_variant) if alternate else (broadleaf_crown if deciduous else pine_crown)
-            var far_mesh := (broadleaf_variant_far if deciduous else pine_variant_far) if alternate else (broadleaf_distance if deciduous else pine_distance)
-            LIVING_TREES.dress_tree(tree,near_mesh,far_mesh)
+            LIVING_TREES.dress_mature_tree(tree,"broadleaf" if deciduous else "pine",LIVING_TREES.stand_variant(Vector2(x,z),i))
             if deciduous:
                 living_broadleaf += 1
             else:
                 living_pines += 1
         else:
+            LIVING_TREES.dress_mature_tree(tree,"dead",i%4)
             bare_trees += 1
         VEGETATION_STYLE.apply(tree)
         trees.add_child(tree)
         LIVING_TREES.ground_roots(tree,land)
         trees_placed += 1
-    _fill_village_woodland(trees,pine_crown,broadleaf_crown,pine_distance,broadleaf_distance)
-    _fill_ridge_woodland(trees,pine_variant,broadleaf_variant,pine_variant_far,broadleaf_variant_far)
+    _fill_village_woodland(trees)
+    _fill_ridge_woodland(trees)
     _woodland_floor(trees)
     for i in range(2100):
         var x := rng.randf_range(-132.0, 132.0)
@@ -523,7 +565,7 @@ func _build_nature() -> void:
 
 # Additional physical trees in the existing woodland belt, outside home
 # yards and back tracks. Separate seed preserves all previous placements.
-func _fill_village_woodland(trees: Node3D,pine: Mesh,broadleaf: Mesh,pine_far: Mesh,broadleaf_far: Mesh) -> void:
+func _fill_village_woodland(trees: Node3D) -> void:
     var random := RandomNumberGenerator.new()
     random.seed = 867149
     var occupied: Array[Vector2] = []
@@ -557,7 +599,7 @@ func _fill_village_woodland(trees: Node3D,pine: Mesh,broadleaf: Mesh,pine_far: M
         tree.position = Vector3(x,center,z)
         tree.rotation.y = random.randf_range(-PI,PI)
         tree.scale = Vector3.ONE*random.randf_range(0.82,1.15)
-        LIVING_TREES.dress_tree(tree,broadleaf if deciduous else pine,broadleaf_far if deciduous else pine_far)
+        LIVING_TREES.dress_mature_tree(tree,"broadleaf" if deciduous else "pine",LIVING_TREES.stand_variant(at,i))
         VEGETATION_STYLE.apply(tree)
         trees.add_child(tree)
         LIVING_TREES.ground_roots(tree,land)
@@ -573,7 +615,7 @@ func _fill_village_woodland(trees: Node3D,pine: Mesh,broadleaf: Mesh,pine_far: M
     print("CROSSROADS_VILLAGE_WOODLAND: extra_trees=",village_edge_trees)
 
 # Distinct irregular groves on the outer slopes; never blanket the village.
-func _fill_ridge_woodland(trees: Node3D,pine: Mesh,broadleaf: Mesh,pine_far: Mesh,broadleaf_far: Mesh) -> void:
+func _fill_ridge_woodland(trees: Node3D) -> void:
     var random := RandomNumberGenerator.new()
     random.seed = 918263
     var occupied: Array[Vector2] = []
@@ -604,7 +646,7 @@ func _fill_ridge_woodland(trees: Node3D,pine: Mesh,broadleaf: Mesh,pine_far: Mes
         tree.position = Vector3(at.x,h,at.y)
         tree.rotation.y = random.randf_range(-PI,PI)
         tree.scale = Vector3.ONE*random.randf_range(0.77,1.17)
-        LIVING_TREES.dress_tree(tree,broadleaf if deciduous else pine,broadleaf_far if deciduous else pine_far)
+        LIVING_TREES.dress_mature_tree(tree,"broadleaf" if deciduous else "pine",LIVING_TREES.stand_variant(at,i))
         VEGETATION_STYLE.apply(tree)
         trees.add_child(tree)
         LIVING_TREES.ground_roots(tree,land)
@@ -721,3 +763,101 @@ func _create_batches() -> void:
 func _ground(x: float, z: float) -> float:
     return land.surface_height_at(x,z)
 
+
+func _install_woodland_atmosphere() -> void:
+    var audio := get_node_or_null("EnvironmentalAudio")
+    if audio==null or not audio.has_method("install_woodland"):
+        return
+    var pines: Array[Vector3] = []
+    var broadleaf: Array[Vector3] = []
+    var background := get_node_or_null("DistantLandscape")
+    if background!=null and background.has_method("woodland_species_anchors"):
+        pines.append_array(background.call("woodland_species_anchors","Pine"))
+        broadleaf.append_array(background.call("woodland_species_anchors","Broadleaf"))
+    var countryside := get_node_or_null("Countryside")
+    if countryside!=null and countryside.has_method("woodland_species_anchors"):
+        pines.append_array(countryside.call("woodland_species_anchors","Pine"))
+        broadleaf.append_array(countryside.call("woodland_species_anchors","Broadleaf"))
+    for path in ["LocalNature/TreeStands"]:
+        var stand := get_node_or_null(path)
+        if stand==null:
+            continue
+        for child in stand.get_children():
+            if child is Node3D:
+                var kind := str(child.get_meta("woodland_species",""))
+                if kind=="pine":
+                    pines.append(child.global_position)
+                elif kind=="broadleaf":
+                    broadleaf.append(child.global_position)
+    audio.call("install_woodland",pines,broadleaf)
+
+func _build_woodland_stories() -> void:
+    var layer := WOODLAND_STORY.new()
+    layer.name = "WoodlandStories"
+    layer.production_enabled = true
+    add_child(layer)
+    var tree_anchors: Array[Vector2] = []
+    for path in ["DistantLandscape","Countryside"]:
+        var source := get_node_or_null(path)
+        if source!=null and source.has_method("forest_floor_anchors"):
+            tree_anchors.append_array(source.call("forest_floor_anchors"))
+    var local := get_node_or_null("LocalNature/TreeStands")
+    if local!=null:
+        for tree in local.get_children():
+            if tree is Node3D:
+                tree_anchors.append(Vector2(tree.position.x,tree.position.z))
+    var obstacles: Array[Vector3] = []
+    var floor_layer := get_node_or_null("ForestFloor")
+    if floor_layer!=null:
+        var groups: Dictionary = floor_layer.get("placements")
+        for key in groups:
+            var kind := int(str(key).get_slice("|",0))
+            for value in groups[key]:
+                var pose: Transform3D = value
+                var radius := FOREST_FLOOR.footprint(kind,pose.basis.get_scale().x)
+                obstacles.append(Vector3(pose.origin.x,pose.origin.z,radius))
+    # Include previously omitted shrub/stone/fern batch roots, country
+    # understory and accepted ER02 stamps using CPU placement data.
+    for key in batches:
+        var kind := str(key).get_slice("|",0)
+        var base_radius := 1.10 if kind=="Shrub" else 0.75
+        for value in batches[key]:
+            var pose: Transform3D = value
+            obstacles.append(Vector3(pose.origin.x,pose.origin.z,base_radius*pose.basis.get_scale().x))
+    var distant := get_node_or_null("DistantLandscape")
+    if distant!=null:
+        var groups: Dictionary = distant.get("placements")
+        for key in groups:
+            var kind := str(key).get_slice("|",0)
+            if kind in ["Pine","Broadleaf","Grass"]:
+                continue
+            for value in groups[key]:
+                var pose: Transform3D = value
+                obstacles.append(Vector3(pose.origin.x,pose.origin.z,0.90*pose.basis.get_scale().x))
+    var country := get_node_or_null("Countryside")
+    if country!=null and country.has_method("woodland_obstacles"):
+        obstacles.append_array(country.call("woodland_obstacles"))
+    var stamps := get_node_or_null("LocalNature/ER02GroundDressing")
+    if stamps!=null:
+        for stamp in stamps.get_children():
+            if stamp is Node3D:
+                var footprint: Vector2 = stamp.get_meta("er02_footprint",Vector2.ZERO)
+                obstacles.append(Vector3(stamp.position.x,stamp.position.z,footprint.length()*0.5+0.65))
+    layer.rebuild(tree_anchors,obstacles)
+    var grass := get_node_or_null("AshfallGrassCoverage") as Node3D
+    if grass!=null:
+        # Small irregular openings in existing grass along the old foot
+        # traces. No continuous path, terrain modification or new grass.
+        var exclusions: Array[Rect2] = grass.get("exclusion_rects")
+        for site in layer.sites:
+            var trail: Array[Vector2] = site["trail"]
+            for i in range(trail.size()):
+                if i%5==4:
+                    continue
+                var local_point := grass.to_local(Vector3(trail[i].x,0,trail[i].y))
+                var center := Vector2(local_point.x,local_point.z)
+                var size := Vector2(0.48,0.48)
+                var rectangle := Rect2(center-size*0.5,size)
+                if not exclusions.has(rectangle):
+                    exclusions.append(rectangle)
+        grass.set("exclusion_rects",exclusions)

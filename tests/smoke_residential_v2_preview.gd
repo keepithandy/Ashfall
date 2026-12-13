@@ -39,7 +39,7 @@ func _run() -> void:
         require(cabinets.size()==12 and is_instance_valid(cabinet) and house.is_ancestor_of(cabinet),"Residential stock registry incorrect")
         var doors: Dictionary = interiors.get("operable_entry_doors")
         for label in ["front","rear","kitchen","living","bedroom","bathroom"]:
-            var id := "door_entry_WornWhiteHouse_"+label
+            var id: String = "door_entry_WornWhiteHouse_"+str(label)
             require(doors.has(id) and house.is_ancestor_of(doors[id]),"Door registry missing: "+id)
             if doors.has(id):
                 var leaf := (doors[id] as Node3D).get_node("Leaf")

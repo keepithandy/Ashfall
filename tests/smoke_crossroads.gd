@@ -292,7 +292,7 @@ func _run() -> void:
     player.reset_arrival()
     await _settle(20)
     # Two additional grounded viewpoints. This is not a full traversal or human visual review.
-    var site: Dictionary = PROFILE.HOMES[0]
+    var site: Dictionary = PROFILE.LEGACY_HOMES[0]
     var door: Vector2 = terrain.door_approach(site)
     var road: Vector2 = terrain.approach_start(site)
     var at := road.lerp(door,0.32)
@@ -367,7 +367,7 @@ func _walk_to(player: CharacterBody3D,target: Vector2,label: String,max_frames: 
     return reached
 
 func _walkthrough(level: Node3D,player: CharacterBody3D) -> void:
-    var site: Dictionary = PROFILE.HOMES[0]
+    var site: Dictionary = PROFILE.LEGACY_HOMES[0]
     var house := level.get_node("Houses/"+str(site["name"])) as Node3D
     var arrival := Vector2(player.position.x,player.position.z)
     var approach: Vector2 = terrain.approach_start(site)
@@ -388,7 +388,7 @@ func _walkthrough(level: Node3D,player: CharacterBody3D) -> void:
     print("Walkthrough: southern arrival > first residence > arrival completed.")
 
 func _walk_hillside(level: Node3D,player: CharacterBody3D) -> void:
-    var site: Dictionary = PROFILE.HOMES[PROFILE.BLUE_SILL]
+    var site: Dictionary = PROFILE.LEGACY_HOMES[PROFILE.BLUE_SILL]
     var home := level.get_node("Houses/BlueSillSouth") as Node3D
     var entry: Vector2 = terrain.door_approach(site)
     var gate := Vector2(terrain.plot_front_x(site,PROFILE.BLUE_SILL),entry.y)

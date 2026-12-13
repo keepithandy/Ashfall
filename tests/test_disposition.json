@@ -143,9 +143,9 @@
     "tests/smoke_anchor_live_registry.gd": {
       "status": "live",
       "owner": "World/QA",
-      "scope": "A03 actual assembled Crossroads plot meshes, ground collision samples, civic/case bindings, negative case ID control.",
-      "followup": "Keep exact-head live registry gate; A04 owns startup/render/route physics, E01 uninterrupted reception extraction.",
-      "reviewed_blob": "bef74a085a870d017091d4241e1b413c9b611e9c",
+      "scope": "A03 assembled plot meshes, ground collision, outdoor civic cache anchors, six unique case bindings and collision, absence of civic and hall architecture, negative case ID control.",
+      "followup": "Keep exact-head registry gate; verify residual footprint collision independently. A04 owns startup/render/route physics; E01 owns uninterrupted reception extraction.",
+      "reviewed_blob": "b6a6e5eed60a242e805cb5ff76af5efea3fcea84",
       "findings": []
     },
     "tests/smoke_anchor_physics.gd": {
@@ -207,9 +207,9 @@
     "tests/smoke_crossroads_creek.gd": {
       "status": "live",
       "owner": "World",
-      "scope": "Creek source and physical crossing checks.",
+      "scope": "Creek source and physical crossings; rounded trail corner, exact endpoints, sampling spacing, UV2 edge data, trail material and non-collision checks.",
       "followup": "Keep; execute on the named candidate with its required environment.",
-      "reviewed_blob": "e6a4f27154a3d8e08cbc8df1ca0ca160566ae337",
+      "reviewed_blob": "5e7e9ef9ddc0182410b8ba81c0109e95adc97d59",
       "findings": []
     },
     "tests/smoke_crossroads_masterplan.gd": {
@@ -324,8 +324,8 @@
       "status": "replace",
       "owner": "World/QA",
       "scope": "Large mixed old-world physics/gameplay suite; explicit legacy flag does not restore empty profile constants.",
-      "followup": "A03 current map registry and A04 live physics split; preserve legacy geometry and mechanical assertions as separate fixtures; E01 owns uninterrupted extraction. A04 current subset has separate gates in smoke_anchor_startup.gd, smoke_anchor_physics.gd and smoke_anchor_surface_routing.gd; original mixed file retained unchanged for historical assertions and remaining fixture extraction.",
-      "reviewed_blob": "1a49a9011f40dcb543883e0062abc06bf5b13d92",
+      "followup": "A03 current map registry and A04 live physics split; preserve legacy geometry and mechanical assertions as separate fixtures; E01 owns uninterrupted extraction. A04 current subset has separate gates in smoke_anchor_startup.gd, smoke_anchor_physics.gd and smoke_anchor_surface_routing.gd; original mixed file retained unchanged for historical assertions and remaining fixture extraction. Parser-only reconciliation uses archived site descriptors; legacy runtime still requires isolated fixtures.",
+      "reviewed_blob": "c543da082bec0f5c81c13ff0920b693f2960ba1e",
       "findings": [
         {
           "anchor": "OS.set_environment(\"ASHFALL_LEGACY_RESIDENTIAL_TEST\",\"1\")",
@@ -418,9 +418,9 @@
     "tests/smoke_extract_e01.gd": {
       "status": "live",
       "owner": "Gameplay/QA",
-      "scope": "E01 continuous F5 reception and direct-scene field board runs with controller movement, prompt checks, records transfer and single settlement.",
+      "scope": "E01 continuous F5 reception and direct-scene field board runs with controller movement, outdoor utility cache guidance and approach, records transfer and single settlement.",
       "followup": "Keep the two routes independent. E02 covers interruptions and E04 needs an unassisted player with the threat enabled.",
-      "reviewed_blob": "f34f7ac6c80bd55fcd55c661e340bb58922485ab",
+      "reviewed_blob": "7704fedc3989d33c91f62545534a9a4603faea92",
       "findings": []
     },
     "tests/smoke_field_integration.gd": {
@@ -545,8 +545,8 @@
       "status": "replace",
       "owner": "Architecture/QA",
       "scope": "Obsolete integrated 12-home preview despite legacy flag disabled.",
-      "followup": "AF05 move detailed V2 interior/door checks to independent asset fixture; A03 verifies no active legacy residences. Stop treating old full-world preview as live acceptance.",
-      "reviewed_blob": "817e2a6a107750c47baa2186734f27cce1f1589c",
+      "followup": "AF05 move detailed V2 interior/door checks to independent asset fixture; A03 verifies no active legacy residences. Stop treating old full-world preview as live acceptance. Explicit door ID type fixes parser inference only; isolated fixture remains required.",
+      "reviewed_blob": "68e92e7dde270bcd4db7ca669883cdeab343853d",
       "findings": [
         {
           "anchor": "require(houses.get_child_count()==12",

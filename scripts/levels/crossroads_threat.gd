@@ -64,7 +64,7 @@ func _ready() -> void:
                 step_clips.append(clip)
     if step_clips.is_empty():
         var baseline = preload("res://scripts/levels/crossroads_baseline_audio.gd")
-        step_clips = [baseline.make_step(true,2),baseline.make_step(true,3)]
+        step_clips = [baseline.make_threat_step(0),baseline.make_threat_step(1)]
     hide()
 
 func _road_point(z: float) -> Vector3:

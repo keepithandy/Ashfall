@@ -67,7 +67,10 @@ func case_errors(level: Node3D,caches: Dictionary,source_names: Dictionary) -> A
             errors.append("case tag mismatch: "+id)
         if int(physical.get(id,0))!=1:
             errors.append("case tag not unique: "+id)
-        if body.get_parent()!=building or not body.position.is_equal_approx(spec["position"]):
+        var local: Vector3 = spec["position"]
+        var at := body.global_position
+        var grade: float = land.surface_height_at(at.x,at.z)
+        if body.get_parent()!=building or not Vector2(body.position.x,body.position.z).is_equal_approx(Vector2(local.x,local.z)) or at.y<grade or at.y-grade>0.6:
             errors.append("case location mismatch: "+id)
         var hit := _active_shape(body)
         if (body.collision_layer & 1)==0 or hit==null or not hit.shape is BoxShape3D:
@@ -244,8 +247,13 @@ func _inspect_registry(level: Node3D,field: Node) -> void:
             require(building!=null,"Missing civic anchor: "+name)
             if building!=null:
                 var at: Vector2 = spec["center"]
-                require(Vector2(building.position.x,building.position.z).is_equal_approx(at) and building.has_node("ContinuousFoundation"),"Civic position/foundation: "+name)
+                require(Vector2(building.position.x,building.position.z).is_equal_approx(at) and bool(building.get_meta("outdoor_cache_site",false)),"Outdoor civic anchor: "+name)
+                for child in building.get_children():
+                    require(str(child.name).begins_with("RecoveryCase_"),"Unexpected remaining civic architecture: "+str(child.get_path()))
                 civic.append(name)
+        require(int(destinations.get("buildings"))==0,"No generated civic buildings")
+        var everyday := level.get_node("EverydayWorld")
+        require(not everyday.has_node("VillageCommunityHall") and not everyday.has_node("HallEntranceRamp") and int(everyday.get("public_buildings"))==0,"No community hall or foundation ramp")
         report["civic"] = civic
         var props = field.props
         require(props.spawned==6,"Six constructed cases")

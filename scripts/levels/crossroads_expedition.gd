@@ -621,7 +621,7 @@ func _phase_message() -> String:
         STATE.Phase.ACTIVE:
             if ledger.objective_carried():
                 return "RETURN TO SOUTH ROAD\nService records secured   /   Pack "+_kg(ledger.weight_g())+" of 8.00 kg"
-            return "RECOVER SEALED SERVICE RECORDS\nVillage Utility Station   /   Pack "+_kg(ledger.weight_g())+" of 8.00 kg"
+            return "RECOVER SEALED SERVICE RECORDS\nUtility records cache   /   Pack "+_kg(ledger.weight_g())+" of 8.00 kg"
         STATE.Phase.EXTRACTED: return "EXTRACTION COMPLETE\n"+_kg(ledger.recovered_grams)+" recovered   /   TAB for report"
         STATE.Phase.ABANDONED: return "EXPEDITION ABANDONED\nReturn to the safehouse or field board to prepare again."
     return ""
@@ -1686,7 +1686,7 @@ func _render_panel() -> void:
         heading.text = "South Road / Police safehouse"
         description.text = "Recovery credits: %d. Prepare gear, trade recovered supplies and unlock permanent field equipment. Only extracted supplies are stored." % int(profile.data["credits"])
         _row("Operation 01: Service records","Briefing",_show_briefing,profile.usable)
-        _row("Workshop reserve: "+("Access authorized — return to the repair workshop" if int(profile.data["completed"])>0 else "Locked until first successful recovery"))
+        _row("Workshop reserve: "+("Access authorized — return to the outdoor mechanic's cache" if int(profile.data["completed"])>0 else "Locked until first successful recovery"))
         _row("Persistent stash and selected loadout","Loadout",_show_stash,profile.usable)
         _row("Buy provisions or sell recovered salvage","Trade",_show_market,profile.usable)
         _row("Permanent field equipment","Upgrades",_show_upgrades,profile.usable)
@@ -1706,10 +1706,10 @@ func _render_panel() -> void:
         _row("Return to safehouse","Back",_show_safehouse)
     elif open_view=="briefing":
         heading.text = "Operation 01  /  Service records"
-        description.text = "Recover the sealed service records from the Village Utility Station north of the repair workshop. Return to police reception or the South Road field board to extract. Search other supply cases if desired; your pack holds 8 kg."
+        description.text = "Recover the sealed service records from the outdoor utility cache north of the former repair site. Return to police reception or the South Road field board to extract. Search other supply cases if desired; your pack holds 8 kg."
         _row("Primary objective: sealed service records")
         _row("Optional objective: extract with at least 3 kg of supplies")
-        _row("Follow the village road north to the signed utility station.")
+        _row("Follow the village road north to the former utility site and look for the outdoor records case.")
         _row("Leave 0.90 kg free for the required records.")
         _row("Hostile activity reported along the northern road.")
         if int(profile.data["completed"])>0:
@@ -2216,7 +2216,7 @@ func _objective_guidance() -> String:
     if ledger.phase!=STATE.Phase.ACTIVE:
         return ""
     var carrying: bool = ledger.objective_carried()
-    var target: Node3D = props.safehouse.desk if carrying else get_node_or_null("../VillageDestinations/VillageUtilityStation") as Node3D
+    var target: Node3D = props.safehouse.desk if carrying else props.caches.get("utility_records") as Node3D
     var guidance := ""
     if target!=null:
         var delta := target.global_position-player.global_position
@@ -2227,7 +2227,7 @@ func _objective_guidance() -> String:
         if flat.length()<3.0:
             guidance = "Objective nearby"
     var optional_g: int = RULES.optional_mass(ledger.pack,STATE.ITEMS)
-    var destination := "Return to police reception (or field board)" if carrying else "Recover records at Village Utility Station"
+    var destination := "Return to police reception (or field board)" if carrying else "Recover records at the utility cache"
     guidance = destination+" — "+guidance if not guidance.is_empty() else destination
     guidance += "   |   Supplies "+_kg(optional_g)+" / 3.00 kg"
     if not carrying and STATE.CAPACITY_G-ledger.weight_g()<int(STATE.ITEMS[STATE.OBJECTIVE]["grams"]):

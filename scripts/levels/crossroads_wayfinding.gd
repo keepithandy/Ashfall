@@ -9,7 +9,7 @@ const SIGN_SITES := [
     {"name":"SouthJunctionFingerpost","at":Vector2(8.5,192.0),"yaw":PI,"left":"EAST FARM LANE","right":"WEST CART TRACK"},
     {"name":"NorthJunctionFingerpost","at":Vector2(7.0,-192.0),"yaw":0.0,"left":"WEST CART TRACK","right":"EAST FARM LANE"},
     {"name":"DepotApproachSign","at":Vector2(-88.0,69.8),"yaw":0.0,"left":"","right":"FARM SUPPLIES"},
-    {"name":"EquipmentApproachSign","at":Vector2(-88.0,96.8),"yaw":0.0,"left":"","right":"EQUIPMENT SHED"},
+    {"name":"EquipmentApproachSign","at":Vector2(-88.0,96.8),"yaw":0.0,"left":"","right":"EQUIPMENT CACHE"},
     {"name":"WestResidentialFingerpost","at":Vector2(-6.5,-56.0),"yaw":0.0,"left":"WEST LANE","right":""},
     {"name":"NorthHamletFingerpost","at":Vector2(6.5,-124.0),"yaw":0.0,"left":"","right":"HAMLET LANE"},
     {"name":"CentreEastFingerpost","at":Vector2(11.0,19.0),"yaw":0.0,"left":"","right":"EAST LANE"}

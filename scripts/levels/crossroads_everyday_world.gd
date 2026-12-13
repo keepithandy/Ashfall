@@ -59,8 +59,6 @@ var cement: StandardMaterial3D
 static func blocks_planting(at: Vector2,margin: float=0.0) -> bool:
     if SAFEHOUSE.blocks_planting(at,margin):
         return true
-    if absf(at.x-HALL_AT.x)<4.0+margin and absf(at.y-HALL_AT.y)<4.8+margin:
-        return true
     if absf(at.x-GREEN_AT.x)<3.4+margin and absf(at.y-GREEN_AT.y)<2.8+margin:
         return true
     if at.x>6.0-margin and at.x<24.5+margin and absf(at.y-42.0)<0.95+margin:
@@ -596,78 +594,8 @@ func _path_strip(root: Node3D,a: Vector2,b: Vector2,width: float,material: Mater
 func _public_places() -> void:
     var paving := cement.duplicate() as StandardMaterial3D
     paving.cull_mode = BaseMaterial3D.CULL_DISABLED
-    var wall := PLASTER.duplicate() as StandardMaterial3D
-    var window := _mat(Color(0.40,0.48,0.45),0.62)
-    window.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-    window.albedo_color.a = 0.24
-    var hall := Node3D.new()
-    hall.name = "VillageCommunityHall"
-    var high := -INF
-    var low := INF
-    for x in [-3.0,0.0,3.0]:
-        for z in [-4.0,0.0,4.0]:
-            var h: float = land.surface_height_at(HALL_AT.x+x,HALL_AT.y+z)
-            high = maxf(high,h)
-            low = minf(low,h)
-    hall.position = Vector3(HALL_AT.x,high+0.04,HALL_AT.y)
-    hall.rotation.y = -PI*0.5
-    hall.set_meta("interior_size",Vector2(8,6))
-    hall.set_meta("entry_edge",3.0)
-    add_child(hall)
-    var foundation := maxf(0.20,high-low+0.12)
-    _box(hall,"HallFoundation",Vector3(0,-foundation*0.5,0),Vector3(8,foundation,6),cement,true)
-    _box(hall,"RearWall",Vector3(0,1.45,-2.88),Vector3(8,2.9,0.24),wall,true)
-    for side in [-1.0,1.0]:
-        var s := float(side)
-        _box(hall,"SideWall",Vector3(s*3.88,1.45,0),Vector3(0.24,2.9,6),wall,true)
-        # Front: two windows and a generous central open entrance.
-        var x := s*2.55
-        _box(hall,"WindowSillWall",Vector3(x,0.48,2.88),Vector3(2.90,0.96,0.24),wall,true)
-        _box(hall,"WindowHeader",Vector3(x,2.57,2.88),Vector3(2.90,0.66,0.24),wall,true)
-        for edge in [-1.0,1.0]:
-            _box(hall,"WindowJamb",Vector3(x+float(edge)*1.06,1.60,2.88),Vector3(0.78,1.28,0.24),wall,true)
-        _box(hall,"Glazing",Vector3(x,1.60,2.88),Vector3(1.34,1.28,0.045),window,true)
-        _public_bench(hall,Vector3(s*2.72,0,-2.0),0)
-    _box(hall,"EntranceLintel",Vector3(0,2.56,2.88),Vector3(2.22,0.68,0.24),wall,true)
-    _box(hall,"Ceiling",Vector3(0,2.88,0),Vector3(8,0.15,6),PUBLIC_FINISH.PLASTER)
-    PUBLIC_FINISH.new().install(hall,Vector2(8,6),2.9,0.98,2.22,2.22)
-    _public_sign(hall,"COMMUNITY HALL",Vector3(0,2.56,3.05),0.0028)
-    _box(hall,"MeetingTable",Vector3(0,0.79,-1.65),Vector3(1.6,0.10,0.72),timber,true)
-    for x in [-0.64,0.64]:
-        for z in [-1.88,-1.42]:
-            _box(hall,"TableLeg",Vector3(x,0.37,z),Vector3(0.075,0.74,0.075),timber)
-    _box(hall,"CommunityNoticeboard",Vector3(0,1.68,-2.73),Vector3(1.85,0.95,0.09),timber)
-    for i in range(4):
-        _box(hall,"PinnedNotice",Vector3(-0.62+float(i)*0.40,1.70,-2.67),Vector3(0.27,0.39,0.012),cement)
-    _abandoned_meeting(hall)
-    # Collision-matched short sill ramp, then a sampled pedestrian route.
-    var ramp := SurfaceTool.new()
-    ramp.begin(Mesh.PRIMITIVE_TRIANGLES)
-    ramp.set_material(paving)
-    var corners: Array[Vector3] = [hall.to_global(Vector3(-0.95,0.008,2.95)),hall.to_global(Vector3(0.95,0.008,2.95)),hall.to_global(Vector3(-0.95,0,4.6)),hall.to_global(Vector3(0.95,0,4.6))]
-    for i in [2,3]:
-        corners[i].y = land.surface_height_at(corners[i].x,corners[i].z)+0.025
-    for index in [0,1,2,1,3,2]:
-        var p := corners[index]
-        ramp.set_uv(Vector2(p.x,p.z))
-        ramp.set_normal(Vector3.UP)
-        ramp.add_vertex(p)
-    var ramp_mesh := ramp.commit()
-    var body := StaticBody3D.new()
-    body.name = "HallEntranceRamp"
-    body.collision_layer = 1
-    body.collision_mask = 0
-    add_child(body)
-    var visual := MeshInstance3D.new()
-    visual.mesh = ramp_mesh
-    body.add_child(visual)
-    var hit := CollisionShape3D.new()
-    var shape := ramp_mesh.create_trimesh_shape() as ConcavePolygonShape3D
-    shape.backface_collision = true
-    hit.shape = shape
-    body.add_child(hit)
-    public_buildings += 1
-    _path_strip(self,Vector2(land.main_road_x(42.0)+3.1,42),Vector2(22.4,42),1.65,paving)
+    # The community hall and its foundation/ramp are retired; keep the open green.
+    _path_strip(self,Vector2(land.main_road_x(42.0)+3.1,42),Vector2(17,42),1.65,paving)
     _path_strip(self,Vector2(17,42),GREEN_AT,1.35,paving)
     var green := Node3D.new()
     green.name = "VillageMeetingGreen"

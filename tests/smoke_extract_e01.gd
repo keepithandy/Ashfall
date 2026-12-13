@@ -203,7 +203,7 @@ func _expedition() -> void:
         return
     await _settle(8)
     print("E01_GUIDANCE ",field.status.text)
-    _check("Village Utility Station" in field.status.text and "3.00 kg" in field.status.text,"Missing destination or supply target")
+    _check("utility cache" in field.status.text.to_lower() and "3.00 kg" in field.status.text,"Missing destination or supply target")
     var missing := "Recover" if route=="desk" else "Review current assignment"
     if not await _interact(aim,target,missing):
         return
@@ -278,9 +278,9 @@ func _expedition() -> void:
     _check(data.last_report.get(STATE.OBJECTIVE,0)==1 and not data.stash.has(STATE.OBJECTIVE),"Incorrect records delivery")
 
 func _recover(utility: Node3D) -> bool:
-    var edge: float = utility.get_meta("entry_edge")
-    var entrance := utility.to_global(Vector3(0,0,edge+4.25))
-    var interior := utility.to_global(Vector3(0,0,edge-1.9))
+    # Former building footprint is now open terrain; approach the actual case.
+    var entrance := utility.to_global(Vector3(0,0,7.25))
+    var interior := utility.to_global(Vector3(0,0,1.1))
     var stand := utility.to_global(Vector3(0.68,0,0.55))
     for point in [entrance,interior,stand]:
         if not await _walk_to(point,"Utility case approach"):

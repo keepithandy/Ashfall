@@ -2,7 +2,7 @@
 extends Node3D
 const CARDBOARD = preload("res://scripts/architecture/cardboard_box.gd")
 const CASH_REGISTER = preload("res://scenes/props/retail_cash_register.tscn")
-## Permanent-purpose rural destinations and their original playable footprints.
+## Reserved civic sites. Crossroads temporarily uses outdoor mission caches instead of buildings.
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const GRAVEL = preload("res://scripts/terrain/crossroads_gravel.gd")
 const WOOD = preload("res://assets/materials/shared/wood.tres")
@@ -71,28 +71,17 @@ func _mat(color: Color,roughness: float=0.9) -> StandardMaterial3D:
     return m
 
 func _build() -> void:
-    if has_node("VillageGeneralStore"):
+    if get_child_count()>0:
         return
-    concrete = CONCRETE.duplicate() as StandardMaterial3D
-    concrete.albedo_color = Color(0.86,0.83,0.76)
-    concrete.normal_scale = 0.28
-    concrete.ao_light_affect = 0.12
-    concrete.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-    timber = WOOD.duplicate() as StandardMaterial3D
-    timber.albedo_color = Color(0.74,0.65,0.51)
-    dark = WOOD.duplicate() as StandardMaterial3D
-    dark.albedo_color = Color(0.47,0.39,0.29)
-    steel = _mat(Color(0.28,0.33,0.30),0.65)
-    steel.metallic = 0.45
-    glass = _mat(Color(0.68,0.78,0.77,0.27),0.40)
-    glass.metallic_specular = 0.16
-    glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-    paint = _mat(Color(0.39,0.49,0.40))
-    paper = _mat(Color(0.70,0.57,0.39))
-    gravel = GRAVEL.material_for(GRAVEL.Surface.SERVICE_APRON)
     for site in SITES:
-        _destination(site)
-    print("CROSSROADS_DESTINATIONS: buildings=",buildings," entrances=",entrances," shelves=",shelving_units," crates=",stock_crates," trucks=",trucks," repair_bays=",repair_bays," utility_cabinets=",utility_cabinets," equipment_racks=",equipment_racks)
+        var center: Vector2 = site["center"]
+        var root := Node3D.new()
+        root.name = str(site["name"])
+        root.position = Vector3(center.x,_ground(center),center.y)
+        root.rotation.y = float(site["yaw"])
+        root.set_meta("outdoor_cache_site",true)
+        add_child(root)
+    print("CROSSROADS_DESTINATIONS: outdoor_sites=",get_child_count()," buildings=",buildings)
 
 func _box(parent: Node3D,label: String,at: Vector3,size: Vector3,material: Material,solid: bool=false,turn: Vector3=Vector3.ZERO) -> Node3D:
     # Allocate exactly one parent; unattached nodes are not RefCounted.

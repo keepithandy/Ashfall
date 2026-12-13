@@ -83,7 +83,7 @@ func build(level: Node3D) -> bool:
     for spec in SITES.SOURCES:
         var building := level.get_node_or_null("VillageDestinations/"+str(spec["building"])) as Node3D
         if building==null:
-            push_error("Expedition source building missing: "+str(spec["building"]))
+            push_error("Expedition outdoor cache site missing: "+str(spec["building"]))
             return false
         _cache(building,spec)
     _board()
@@ -102,7 +102,17 @@ func _cache(parent: Node3D,spec: Dictionary) -> void:
     body.name = "RecoveryCase_"+id
     body.collision_layer = 1
     body.collision_mask = 0
-    body.position = spec["position"]
+    # Ground the outdoor case at its highest terrain corner, not the old floor.
+    var local: Vector3 = spec["position"]
+    local.y = 0.0
+    var world := parent.to_global(local)
+    var ground_y: float = land.surface_height_at(world.x,world.z)
+    for sx in [-1.0,1.0]:
+        for sz in [-1.0,1.0]:
+            var corner := parent.to_global(local+Vector3(float(sx)*w*0.5,0,float(sz)*d*0.5))
+            ground_y = maxf(ground_y,land.surface_height_at(corner.x,corner.z))
+    world.y = ground_y+0.025
+    body.position = parent.to_local(world)
     body.set_meta("expedition_target",id)
     parent.add_child(body)
     _hit(body,Vector3(0,h*0.5,0),size)

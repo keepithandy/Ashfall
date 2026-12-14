@@ -247,9 +247,9 @@
     "tests/smoke_crossroads_progress.gd": {
       "status": "live",
       "owner": "Gameplay/Save",
-      "scope": "Persistent recovery, v1/v2 migration, R01 balances, R02 second-trip restart, and R03 unreadable inactive snapshot protection.",
+      "scope": "Persistent recovery, v1/v2 migration, R01 balances, R02 restart and R03 SV06/SV09/SV10 save protection.",
       "followup": "Keep; execute on the named candidate with its required environment.",
-      "reviewed_blob": "9599824f6e22097bdbf88886fc325bc2916cb7c1",
+      "reviewed_blob": "edb89b56dd2a800ee25ce46e87601e349177e67d",
       "findings": []
     },
     "tests/smoke_crossroads_residential_terraces.gd": {

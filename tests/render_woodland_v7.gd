@@ -16,7 +16,8 @@ func _run() -> void:
     var flashlight := SpotLight3D.new()
     flashlight.light_color = Color(0.96,0.93,0.84)
     flashlight.light_energy = 3.4
-    flashlight.spot_range = 27.0
+    flashlight.spot_range = 15.0
+    flashlight.spot_attenuation = 2.0
     flashlight.spot_angle = 33.0
     flashlight.shadow_enabled = true
     camera.add_child(flashlight)

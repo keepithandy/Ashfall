@@ -76,6 +76,8 @@ func _run() -> void:
     torch.light_energy = player_torch.light_energy
     torch.light_color = player_torch.light_color
     torch.spot_range = player_torch.spot_range
+    torch.spot_attenuation = player_torch.spot_attenuation
+    torch.spot_angle_attenuation = player_torch.spot_angle_attenuation
     torch.spot_angle = player_torch.spot_angle
     torch.shadow_enabled = player_torch.shadow_enabled
     camera.add_child(torch)

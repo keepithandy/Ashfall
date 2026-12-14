@@ -235,8 +235,8 @@ func _run() -> void:
         push_error("Flashlight shadow atlas precision preset missing")
         quit(1)
         return
-    if not field_light.shadow_enabled or not is_equal_approx(field_light.shadow_bias,0.40) or not is_equal_approx(field_light.shadow_normal_bias,3.0) or not is_equal_approx(field_light.spot_range,27.0):
-        push_error("Flashlight shadow bias or range preset missing")
+    if not field_light.shadow_enabled or not is_equal_approx(field_light.shadow_bias,0.40) or not is_equal_approx(field_light.shadow_normal_bias,3.0) or not is_equal_approx(field_light.spot_range,15.0) or not is_equal_approx(field_light.spot_attenuation,2.0):
+        push_error("Flashlight shadow bias, range or attenuation preset missing")
         quit(1)
         return
     var interiors := current_scene.get_node("InteriorFinishing")

@@ -104,7 +104,8 @@ near = 0.08
 position = Vector3(0.16, -0.12, -0.12)
 visible = false
 light_energy = 3.4
-spot_range = 27.0
+spot_range = 15.0
+spot_attenuation = 2.0
 spot_angle = 33.0
 shadow_enabled = true
 

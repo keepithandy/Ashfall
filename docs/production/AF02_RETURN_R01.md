@@ -26,6 +26,19 @@ A failed write preserves the previous report and credits. Abandonment clears the
 
 [CI on `4497d1d`](https://github.com/keepithandy/Ashfall/actions/runs/49204532248) passed. [A03 logs](https://github.com/keepithandy/Ashfall/actions/runs/49204532248/job/151370012954) show 2,988/2,988 [expedition checks](../../tests/smoke_expedition_state.gd) and 161/161 [progression checks](../../tests/smoke_crossroads_progress.gd), including failed-write retry, duplicate settlement rejection and reload.
 
+## Stash, market and credit reconciliation
+
+Each successful return closes the period that began at the previous return. The profile keeps the closed period in `last_balance` and records later activity separately in `balance`. The new opening doubles as the previous closing. An older profile starts tracking from the first observed transaction. Each period stores totals by item ID, so repeated purchases do not grow a transaction log.
+
+```text
+closing units = opening + bought + deposited − sold − repair parts − forfeited − staged
+closing credits = opening + sales + extraction reward − purchases − upgrades
+```
+
+Apply the first equation separately to each stash item. Staging removes the loadout once. Interrupted deployments move their staged counts to forfeited. Deposits exclude the delivered records. The report counts gross finds separately and the credit calculation excludes estimated resale value.
+
+The save checks both equations, the number of market transactions and the installed upgrades on write and reload. A batch counts as one trade. Each new facility consumes its recipe once. Reconciliation uses the v2 price and recipe tables, so a future rebalance needs to preserve those terms for existing periods or migrate them explicitly.
+
 ## Review example
 
 In `_test_durable_accounting()`, the player starts with two food tins and 60 credits. Stage one tin, find two more, consume one and collect the records. Extract without trading.
@@ -37,11 +50,18 @@ In `_test_durable_accounting()`, the player starts with two food tins and 60 cre
 | Saved stash | 2 opening − 1 staged + 2 deposited = **3 tins**, a net gain of **1 tin** |
 | Saved credits | 60 opening + 60 reward = **120 credits**. Reloading or repeating settlement grants nothing extra. |
 
-## Remaining R01 checks
+### A trip with trading and repairs
 
-- [ ] Reconcile each item from opening to closing stash across staging, deposits, purchases, sales and repair inputs. Track credit changes from rewards, trades and upgrades over the same period.
+The [panel test](../../tests/smoke_return_balance.gd) opens with two tins, a camera, a coil, a fuse and 60 CR. Sell the camera, buy two tins, install the field harness and repair distribution. Stage one tin, pick up two, use one and return with two. The stash closes with **five tins**. The camera, coil and fuse each close at zero.
+
+The closed balance is **60 CR** (60 opening + 90 sale − 30 purchases − 120 harness + 60 reward). Buying water afterward leaves **38 CR**. History shows both balances after reload.
+
+## R01 verification
+
+- [x] [Progression tests](../../tests/smoke_crossroads_progress.gd) cover item and credit reconciliation, legacy profiles and fallback from a snapshot with a valid checksum but invalid balances.
+- [x] On Windows with Godot 4.7.2 headless, compare the live extraction and history panel text against the saved stash and credits. A03 runs the same check after import.
 - [ ] On Windows, capture the live report and reopened history for the same run. Compare both with `last_report`, `last_accounting`, `stash` and `credits` in the committed snapshot. Record the build and evidence in the [save matrix](../../ROADMAP.md#save-and-economy-matrix).
-- [ ] Verify an interrupted run and a failed save followed by retry on a disposable profile. Confirm that the last successful report survives and the retry pays once.
+- [x] On a disposable profile, verify interruption, failed settlement, retry and duplicate rejection. The last successful report survives and the retry pays once.
 
 ## Delivery sequence
 

@@ -1599,6 +1599,34 @@ func _accounting_rows(detail: Dictionary) -> void:
     _row("Used: %d units / discarded: %d units" % [int(STATE.recovery_summary(detail["used"])["units"]),int(STATE.recovery_summary(detail["discarded"])["units"])])
     _row("Returned: %d units / reward: %d CR" % [int(STATE.recovery_summary(detail["held"])["units"]),int(profile.data["last_reward"])])
 
+func _balance_rows(balance: Dictionary,title: String,show_items: bool) -> void:
+    if balance.is_empty():
+        return
+    var units := {}
+    for key in ["opening","closing","staged","deposited","bought","sold","repairs","forfeited"]:
+        units[key] = int(STATE.recovery_summary(balance[key])["units"])
+    _row(title,"",Callable(),true,Color(0.75,0.83,0.68))
+    _row("Stash   /   %d opening   /   %d closing   /   %+d net" % [units["opening"],units["closing"],int(units["closing"])-int(units["opening"])])
+    _row("Staged %d   /   deposited %d   /   bought %d   /   sold %d" % [units["staged"],units["deposited"],units["bought"],units["sold"]])
+    if int(units["repairs"])+int(units["forfeited"])>0:
+        _row("Repair parts used %d   /   lost on failed trips %d" % [units["repairs"],units["forfeited"]])
+    _row("Credits   /   %d opening   /   %d closing   /   %+d net" % [balance["opening_credits"],balance["closing_credits"],int(balance["closing_credits"])-int(balance["opening_credits"])])
+    _row("Reward +%d CR   /   sales +%d CR   /   purchases -%d CR   /   upgrades -%d CR" % [balance["reward"],balance["sale_income"],balance["purchase_cost"],balance["upgrade_cost"]])
+    if not show_items:
+        return
+    # Include items that were spent or sold down to zero, even if they
+    # never appeared on the return manifest.
+    var changes := {"staged":"staged","deposited":"deposited","bought":"bought","sold":"sold","repairs":"used in repairs","forfeited":"lost"}
+    var changed := {}
+    for key in changes:
+        changed.merge(balance[key])
+    for id in _visible_inventory(changed):
+        var parts: Array[String] = []
+        for key in changes:
+            if balance[key].has(id):
+                parts.append("%d %s" % [balance[key][id],changes[key]])
+        _row("%s   /   %d to %d   /   %s" % [STATE.ITEMS[id]["name"],balance["opening"].get(id,0),balance["closing"].get(id,0),", ".join(parts)])
+
 func _summary_rows(items: Dictionary) -> void:
     var summary := STATE.recovery_summary(items)
     _row("Records: "+("Delivered" if bool(summary["records"]) else "Not recorded"))
@@ -1811,6 +1839,11 @@ func _render_panel() -> void:
             _accounting_rows(detail)
         elif not report.is_empty():
             _row("Detailed accounting unavailable for this earlier recovery.")
+        _balance_rows(profile.balance_report(),"THROUGH THIS EXTRACTION",true)
+        var current := profile.balance_report(true)
+        if current.get("has_activity",false):
+            _balance_rows(current,"SINCE THIS EXTRACTION",true)
+        _pack_section_header(rows,"Returned manifest")
         if not report.is_empty() and _visible_inventory(report).is_empty():
             _row("No recovered items match this category.")
         for id in _visible_inventory(report):
@@ -1871,6 +1904,7 @@ func _render_panel() -> void:
             _row("Recovered cargo   /   %s   /   %d CR estimated resale" % [_kg(ledger.recovered_grams),ECONOMY.salvage_value(contents)])
             _row("Career   /   %d returns   /   %d abandoned   /   %d CR balance" % [int(profile.data["completed"]),int(profile.data["abandoned"]),int(profile.data["credits"])])
             _accounting_rows(profile.data.get("last_accounting",{}))
+            _balance_rows(profile.balance_report(),"THROUGH THIS EXTRACTION",false)
             _pack_section_header(rows,"Returned manifest")
         if contents.is_empty():
             _row("No items carried.")

@@ -247,9 +247,9 @@
     "tests/smoke_crossroads_progress.gd": {
       "status": "live",
       "owner": "Gameplay/Save",
-      "scope": "Persistent recovery, legacy save migration and economy. R01 durable accounting validation, failure/retry, reload, abandonment and legacy caller behavior.",
+      "scope": "Persistent recovery, v1/v2 migration and R01 balances across market batches, upgrades, repairs, interruption, failed writes, retry, reload and invalid snapshots.",
       "followup": "Keep; execute on the named candidate with its required environment.",
-      "reviewed_blob": "fae631b9c0b741200baf0a40804f4eddb4a0be61",
+      "reviewed_blob": "abdc45841c30b757619ea0d3b6e7e2ea4b28149f",
       "findings": []
     },
     "tests/smoke_crossroads_residential_terraces.gd": {
@@ -571,6 +571,14 @@
       "scope": "Reusable cash register scene.",
       "followup": "Keep as isolated evidence only; do not infer live placement.",
       "reviewed_blob": "46b38c40ea1fb11334c07e2f303da79df5a4f219",
+      "findings": []
+    },
+    "tests/smoke_return_balance.gd": {
+      "status": "live",
+      "owner": "Gameplay/Save",
+      "scope": "R01 extraction and history panel totals against the saved stash, trades, upgrades, repairs and later spending.",
+      "followup": "A03 renders both panels against a disposable profile after importing the project.",
+      "reviewed_blob": "f62706bdc067c094e64ae529be6d9c828dc3f023",
       "findings": []
     },
     "tests/smoke_rural_cottage_v2.gd": {

@@ -114,6 +114,7 @@ jobs:
           grep -F 'AF02_R01_DURABLE:' receipts/a03/progress.log
           grep -F 'AF02_R01_BALANCE:' receipts/a03/progress.log
           grep -F 'AF02_R02_SECOND_TRIP:' receipts/a03/progress.log
+          grep -F 'AF02_R03_INACTIVE:' receipts/a03/progress.log
           grep -F 'ASHFALL_PROGRESS_CONDITION:' receipts/a03/progress.log
           if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' receipts/a03/progress.log; then exit 1; fi
           timeout 90s "$GODOT" --headless --rendering-method gl_compatibility --path . --script res://tests/smoke_return_balance.gd 2>&1 | tee receipts/a03/return-balance.log

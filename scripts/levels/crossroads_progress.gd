@@ -382,6 +382,9 @@ func _commit(next: Dictionary) -> bool:
     # safety check, not a substitute for exclusive multi-process locking.
     var disk_a := _read(_path(0))
     var disk_b := _read(_path(1))
+    if (disk_a.is_empty() and FileAccess.file_exists(_path(0))) or (disk_b.is_empty() and FileAccess.file_exists(_path(1))):
+        message = "A recovery snapshot is unreadable. Existing files preserved; resolve the save before continuing."
+        return false
     if active_slot<0:
         if FileAccess.file_exists(_path(0)) or FileAccess.file_exists(_path(1)):
             message = "Recovery data changed outside this session. Restart before continuing."

@@ -40,6 +40,16 @@ func _verify(panel: ReportView,path: String) -> String:
     var seed := {run.OBJECTIVE:1,"food_tin":2,"camera":1,"wire_coil":1,"fuse":1}
     if not (store.open_profile(path) and store.begin_run({}) and store.settle(seed)):
         return "Could not seed the report profile"
+    var secured := store.data.duplicate(true)
+    panel.open_view = "market"
+    panel.protected_items = {"fuse":true}
+    panel.selected_loadout = {"wire_coil":1}
+    panel._market("sell","fuse")
+    panel._market("sell","wire_coil")
+    if store.data!=secured or not store.open_profile(path) or store.data!=secured:
+        return "SV10 reserved parts sold"
+    panel.protected_items.clear()
+    panel.selected_loadout.clear()
     if not (store.market("sell","camera") and store.market("buy","food_tin",2)):
         return "Could not trade recovered goods"
     if not (store.market("upgrade","field_harness") and store.repair_facility("station_distribution")):
@@ -75,4 +85,20 @@ func _verify(panel: ReportView,path: String) -> String:
         return "Missing current balance"
     if not later.contains("60 opening   /   60 closing") or store.data["credits"]!=38:
         return "Current spending rewrote the prior settlement"
+    if not store.begin_run(loadout) or not run.begin():
+        return "SV03 loaded deployment failed"
+    run.pack = loadout.duplicate()
+    var active := store.data.duplicate(true)
+    panel._show_abandon()
+    for button in panel.rows.find_children("*","Button",true,false):
+        if button.text=="Back":
+            button.pressed.emit()
+            break
+    if panel.open_view!="pause" or run.phase!=run.Phase.ACTIVE or run.pack!=loadout or store.data!=active:
+        return "SV03 cancellation changed the active trip"
+    if not run.abandon() or not store.abandon_active() or store.abandon_active():
+        return "SV03 abandonment did not resolve once"
+    if not store.open_profile(path) or store.data["abandoned"]!=1 or store.data["stash"]["food_tin"]!=4:
+        return "SV03 loadout was returned or charged twice"
+    print("AF02_R03_UI: SV03 cancellation and SV10 reserved sales passed")
     return ""

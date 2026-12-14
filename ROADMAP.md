@@ -270,7 +270,7 @@ Each phase has a **start condition**, ordered work, an **exit** and a boundary. 
 
 1. **R01 · Accounting** · [Draft PR #80](https://github.com/keepithandy/Ashfall/pull/80) · [Implementation and audit](docs/production/AF02_RETURN_R01.md) · [Review example](docs/production/AF02_RETURN_R01.md#review-example). The report separates gross pickups, used goods, discards and deposits. Stash and credit balances include staging, losses, trades, upgrades and repairs. Automated checks compare the live report and history with the save. Capture the packaged Windows run for review.
 2. **R02 · Second run** · Automated coverage in [PR #80](https://github.com/keepithandy/Ashfall/pull/80) verifies a successful return, restart, reserve pickup, reopening without refill, failed second run and surviving authorization. A packaged Windows walk through the briefing and workshop remains to be observed.
-3. **R03 · Recovery** · The [save test matrix](#save-and-economy-matrix) has disposable profile coverage for failed writes, duplicate settlement, interrupted runs, migration, corruption and stale writers. [PR #80](https://github.com/keepithandy/Ashfall/pull/80) also preserves an unreadable inactive slot. Finish the human save flow and the remaining matrix cases before closing R03.
+3. **R03 · Recovery** · [PR #80](https://github.com/keepithandy/Ashfall/pull/80) covers [SV01–SV11](#save-and-economy-matrix) with disposable profiles. A03 records the automated results. Capture the packaged Windows player walkthrough separately. SV12 belongs to CHAIN.
 4. **R04 · Meaning** · Follow one credit purchase and one station repair from discovery to visible consequence. Compare the harness on the same loaded walk and the ration kit on the same detour. Listen for the player’s explanation before revealing numbers.
 5. **R05 · Balance** · Compare a cautious run, a scavenging run and an optional-target run. Check if the 3 kg goal counts carried-in supplies in ways players misunderstand. Decide whether to describe gross carried weight or introduce a separately tested recovered-only metric.
 
@@ -857,6 +857,18 @@ The current build script checks tracked changes, the pinned engine, existing out
 </details>
 
 ### Save and economy matrix
+
+**AF02 RETURN / R03 · Recovery** — A03 runs the [progression](tests/smoke_crossroads_progress.gd), [report and menu](tests/smoke_return_balance.gd), [storage](tests/smoke_safehouse_storage.gd) and [field inventory](tests/smoke_expedition_state.gd) checks. The Windows headless run passed 242 progression and 2,988 expedition checks. See the A03 artifact for logs.
+
+| Cases | Observed on disposable profiles |
+| --- | --- |
+| SV01–SV02 | Started empty. Three tool kits, two water bottles and five dressings fit exactly at 7,100 g. A sixth dressing was rejected with both file hashes unchanged. Manual pickup uses the separate field capacity check. |
+| SV03–SV05 | Back canceled abandonment. Resolving the run later charged one loadout. Two normal reopens counted one interruption. Replay after reload left one deposit and 60 CR. |
+| SV06–SV07 | Blocking the temporary file preserved both snapshots and the active run. Retry paid once. One corrupt copy produced a warning and blocked writes. Two corrupt copies blocked progression. |
+| SV08–SV09 | Migration granted no back pay. Stale writers and conflicting revisions were rejected. Simultaneous process locking remains a separate release decision. |
+| SV10–SV11 | Market controls rejected staged and protected parts. Repair persisted once. Reserve access survived failure and reopening did not refill stock. |
+
+Reopens here use the profile loader. The menu check presses Back and resolves abandonment through the ledger. The packaged Windows observation still covers actual process exit, movement after cancellation and the physical workshop route.
 
 The existing v2 profile uses two checked snapshots and an inactive-slot write. Keep a library of synthetic old and current saves outside the player’s personal data. For each case capture initial state, attempted action, immediate state, both files and state after restart.
 

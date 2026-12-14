@@ -249,7 +249,7 @@
       "owner": "Gameplay/Save",
       "scope": "Persistent recovery, v1/v2 migration, R01 balances, R02 restart and R03 SV06/SV09/SV10 save protection.",
       "followup": "Keep; execute on the named candidate with its required environment.",
-      "reviewed_blob": "edb89b56dd2a800ee25ce46e87601e349177e67d",
+      "reviewed_blob": "c099fe76542c92f4e5e0b0f5560d835439aac3b4",
       "findings": []
     },
     "tests/smoke_crossroads_residential_terraces.gd": {
@@ -578,7 +578,7 @@
       "owner": "Gameplay/Save",
       "scope": "R01 extraction and history panel totals against the saved stash, trades, upgrades, repairs and later spending.",
       "followup": "A03 renders both panels against a disposable profile after importing the project.",
-      "reviewed_blob": "f62706bdc067c094e64ae529be6d9c828dc3f023",
+      "reviewed_blob": "36fda6ee256d871bbe4789d57d850e988c331d5a",
       "findings": []
     },
     "tests/smoke_rural_cottage_v2.gd": {

@@ -104,6 +104,7 @@ func _run() -> void:
     _test_failed_inactive_slot()
     _test_revision_conflict()
     _test_protected_write_failure()
+    _test_recovery_matrix()
     var ledger := STATE.new()
     var condition := CONDITION.new()
     check(ledger.begin(),"Condition test run could not start")
@@ -448,3 +449,43 @@ func _test_protected_write_failure() -> void:
     check(reopened.open_profile(path) and reopened.data==store.data and reopened.data["stash"].is_empty(),"SV10 repair did not persist exact recipe")
     _clean()
     print("AF02_R03_SV06_SV10: failed write and protected repair preserve stock")
+
+func _slots() -> Array:
+    var files := []
+    for suffix in [".0.json",".1.json"]:
+        files.append(FileAccess.get_sha256(path+suffix) if FileAccess.file_exists(path+suffix) else "missing")
+    return files
+
+func _test_recovery_matrix() -> void:
+    _clean()
+    var store := STORE.new()
+    check(store.open_profile(path) and store.data["credits"]==0 and store.data["upgrades"].is_empty() and store.begin_run({}),"SV01 fresh start failed")
+    var loadout := {"tool_kit":3,"water":2,"bandage":5}
+    var haul := loadout.duplicate()
+    haul[STATE.OBJECTIVE] = 1
+    check(store.mass(loadout)==7100 and store.settle(haul),"SV02 full recovery failed")
+    var saved := store.data.duplicate(true)
+    var files := _slots()
+    check(store.open_profile(path) and not store.settle(haul) and not store.market("sell",STATE.OBJECTIVE),"SV05 replay or record sale accepted")
+    check(store.data==saved and saved["stash"]==loadout and saved["credits"]==60 and _slots()==files,"SV05 reload changed payout or stock")
+    check(store.market("buy","bandage"),"SV02 extra dressing unavailable")
+    var overflow := loadout.duplicate()
+    overflow["bandage"] += 1
+    saved = store.data.duplicate(true)
+    files = _slots()
+    check(not store.begin_run(overflow) and store.data==saved and _slots()==files,"SV02 overflow changed stock")
+    check(store.begin_run(loadout) and store.data["stash"]=={"bandage":1},"SV02 exact boundary refused")
+    saved = store.data.duplicate(true)
+    files = _slots()
+    # Obstruct the actual temporary file after the stale-writer checks.
+    var temp := ProjectSettings.globalize_path(store._path(1-store.active_slot)+".tmp")
+    check(DirAccess.make_dir_absolute(temp)==OK,"SV06 could not block destination")
+    check(not store.settle(haul) and store.message.contains("save unavailable") and store.data==saved and _slots()==files,"SV06 failed write advanced recovery")
+    check(DirAccess.remove_absolute(temp)==OK and store.settle(haul),"SV06 retry failed")
+    check(store.open_profile(path) and store.data["credits"]==95 and store.data["stash"]==overflow and not store.settle(haul),"SV06 retry did not pay exactly once")
+    check(store.begin_run(loadout) and store.open_profile(path),"SV04 interruption failed")
+    saved = store.data.duplicate(true)
+    files = _slots()
+    check(store.open_profile(path) and store.data==saved and _slots()==files and saved["abandoned"]==1 and saved["stash"]=={"bandage":1},"SV04 second reopen changed forfeiture")
+    print("AF02_R03_RECOVERY: SV01 SV02 SV04 SV05 SV06 ",files)
+    _clean()

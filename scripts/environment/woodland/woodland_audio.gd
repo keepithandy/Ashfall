@@ -1,4 +1,5 @@
 extends Node3D
+const PRODUCTION_MIX = preload("res://scripts/levels/production_audio_mix.gd")
 ## Presentation only. No gameplay noise signals or threat references.
 const RATE := 16000
 const SECONDS := 6
@@ -93,6 +94,7 @@ func install(pines: Array[Vector3],broadleaf: Array[Vector3]) -> void:
     creak_clips = [make_sound(true,true),make_sound(false,true)]
     for i in range(MAX_VOICES):
         var voice := AudioStreamPlayer3D.new()
+        voice.bus = PRODUCTION_MIX.route(PRODUCTION_MIX.WORLD)
         voice.name = "CanopyWind%d" % i
         voice.max_distance = RANGE
         voice.unit_size = 10.0
@@ -100,6 +102,7 @@ func install(pines: Array[Vector3],broadleaf: Array[Vector3]) -> void:
         add_child(voice)
         voices.append(voice)
     creak = AudioStreamPlayer3D.new()
+    creak.bus = PRODUCTION_MIX.route(PRODUCTION_MIX.WORLD)
     creak.name = "WoodStress"
     creak.max_distance = 30.0
     creak.unit_size = 5.0

@@ -1,4 +1,5 @@
 extends Node3D
+const PRODUCTION_MIX = preload("res://scripts/levels/production_audio_mix.gd")
 ## First-person interaction and expedition controller. The ledger is the only
 ## authority for stock, weight, objective possession, and successful extraction.
 const INFRASTRUCTURE = preload("res://scripts/architecture/police_station_infrastructure.gd")
@@ -262,6 +263,7 @@ func _style(color: Color,border: Color=Color(0.39,0.45,0.39)) -> StyleBoxFlat:
 func _build_interface() -> void:
     if not is_instance_valid(interface_player):
         interface_player = AudioStreamPlayer.new()
+        interface_player.bus = PRODUCTION_MIX.route(PRODUCTION_MIX.UI)
         interface_player.name = "InterfaceAudio"
         add_child(interface_player)
     ui = CanvasLayer.new()

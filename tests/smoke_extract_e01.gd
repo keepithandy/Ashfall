@@ -54,6 +54,7 @@ func _run() -> void:
     _check_recorded_interactions()
     _check_shipped_ambience(environment)
     _check_player_mix(environment)
+    _check_production_mix(environment)
     _check_physical_presence(environment)
     _check_threat_audio()
     previous = player.global_position
@@ -162,6 +163,30 @@ func _check_physical_presence(environment: Node) -> void:
     f.reset()
     _check(f.cloth.stream==null and f.gear.stream==null and f.breath.stream==null and f.landing.stream==null,"Physical foley reset retained streams")
     print("E03_2B_PRESENCE: checked recording bank, movement policy and bounded recovery")
+
+func _check_production_mix(environment: Node) -> void:
+    const MIX = preload("res://scripts/levels/production_audio_mix.gd")
+    for bus_name in MIX.TRIMS:
+        var index := AudioServer.get_bus_index(bus_name)
+        if _check(index>0,"Production mix bus missing: "+str(bus_name)):
+            _check(AudioServer.get_bus_send(index)==&"Master" and is_equal_approx(AudioServer.get_bus_volume_db(index),float(MIX.TRIMS[bus_name])),"Production category trim wrong: "+str(bus_name))
+    for bed in [environment.get("forest"),environment.get("wind"),environment.get("room")]:
+        _check(bed.bus==MIX.WORLD,"Ambient bed bypasses world mix")
+    for reach in environment.get("creek_audio").voices:
+        _check(reach.bus==MIX.WORLD,"Creek bypasses world mix")
+    var threat_bus := AudioServer.get_bus_index(&"ThreatObstruction")
+    var room_bus := AudioServer.get_bus_index(&"FieldCueRoom")
+    _check(threat_bus>0 and AudioServer.get_bus_send(threat_bus)==MIX.THREAT,"Threat obstruction parent wrong")
+    _check(room_bus>0 and AudioServer.get_bus_send(room_bus)==MIX.INTERACTIONS,"Interaction room parent wrong")
+    _check(field.interface_player.bus==MIX.UI,"Interface bypasses mix")
+    var limiters := 0
+    for i in range(AudioServer.get_bus_effect_count(0)):
+        var effect := AudioServer.get_bus_effect(0,i) as AudioEffectHardLimiter
+        if effect!=null:
+            limiters += 1
+            _check(is_equal_approx(effect.ceiling_db,MIX.LIMIT_DB),"Master limiter ceiling wrong")
+    _check(limiters==1,"Missing or duplicated output limiter")
+    print("E03_5_PRODUCTION_MIX: checked category routing and output protection")
 
 func _check_player_mix(environment: Node) -> void:
     var mix = preload("res://scripts/levels/player_foley_mix.gd")

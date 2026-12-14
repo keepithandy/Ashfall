@@ -1,4 +1,5 @@
 extends Node3D
+const PRODUCTION_MIX = preload("res://scripts/levels/production_audio_mix.gd")
 const PLAYER_MIX = preload("res://scripts/levels/player_foley_mix.gd")
 const PRESENCE = preload("res://scripts/levels/player_physical_foley.gd")
 var presence: PRESENCE
@@ -37,6 +38,7 @@ func _ready() -> void:
     add_child(cues)
     cues.call("set_room",1.0)
     vent = AudioStreamPlayer3D.new()
+    vent.bus = PRODUCTION_MIX.route(PRODUCTION_MIX.WORLD)
     vent.name = "VentilationHum"
     vent.position = Vector3(-8.1,2.4,10.8)
     vent.max_distance = 12.0
@@ -45,6 +47,7 @@ func _ready() -> void:
     vent.stream = _hum()
     add_child(vent)
     electrical = AudioStreamPlayer3D.new()
+    electrical.bus = PRODUCTION_MIX.route(PRODUCTION_MIX.WORLD)
     electrical.name = "DistributionHum"
     electrical.position = Vector3(-8.35,1.45,12.0)
     electrical.max_distance = 5.0
@@ -68,6 +71,7 @@ func _ready() -> void:
             variants.append(_step_clip(surface,variant))
         foot_clips[surface] = variants
     flush_voice = AudioStreamPlayer3D.new()
+    flush_voice.bus = PRODUCTION_MIX.route(PRODUCTION_MIX.WORLD)
     flush_voice.name = "ToiletFlush"
     flush_voice.position = Vector3(4.0,0.65,7.7)
     flush_voice.max_distance = 7.0
@@ -86,6 +90,7 @@ func _ready() -> void:
     var loop := selected.duplicate() as AudioStreamOggVorbis
     loop.loop = true
     indoor = AudioStreamPlayer.new()
+    indoor.bus = PRODUCTION_MIX.route(PRODUCTION_MIX.WORLD)
     indoor.stream = loop
     indoor.volume_db = -35.0
     add_child(indoor)
@@ -168,6 +173,7 @@ func _water_loop() -> AudioStreamWAV:
 
 func _water_emitter(label: String,at: Vector3,stream: AudioStreamWAV) -> AudioStreamPlayer3D:
     var emitter := AudioStreamPlayer3D.new()
+    emitter.bus = PRODUCTION_MIX.route(PRODUCTION_MIX.WORLD)
     emitter.name = label
     emitter.position = at
     emitter.max_distance = 6.0

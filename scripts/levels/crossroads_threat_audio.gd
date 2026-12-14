@@ -1,4 +1,5 @@
 extends Node3D
+const PRODUCTION_MIX = preload("res://scripts/levels/production_audio_mix.gd")
 ## Positional presentation only. Does not invoke perception or alter AI state.
 const CONTACTS = [preload("res://assets/audio/field_foley/threat_contact_1.ogg"),preload("res://assets/audio/field_foley/threat_contact_2.ogg"),preload("res://assets/audio/field_foley/threat_contact_3.ogg"),preload("res://assets/audio/field_foley/threat_contact_4.ogg")]
 const BREATH = [preload("res://assets/audio/field_foley/threat_breath_1.ogg"),preload("res://assets/audio/field_foley/threat_breath_2.ogg")]
@@ -18,7 +19,7 @@ var contact_events := 0
 var vocal_events := 0
 
 func _ready() -> void:
-    obstruction_bus = ACOUSTICS.install_obstruction_bus(ACOUSTICS.THREAT_BUS)
+    obstruction_bus = ACOUSTICS.install_obstruction_bus(ACOUSTICS.THREAT_BUS,PRODUCTION_MIX.route(PRODUCTION_MIX.THREAT))
     ACOUSTICS.apply_obstruction(obstruction_bus,0.0)
     contact = _voice("ContactTexture",0.14,28.0,2.4)
     vocal = _voice("CreatureVoice",1.48,VOICE_RANGE,2.0)

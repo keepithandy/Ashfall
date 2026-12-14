@@ -19,6 +19,8 @@ on:
       - 'project.godot'
       - 'tools/Build-Ashfall.ps1'
       - 'tools/audit_player_foley.py'
+      - 'tools/audit_production_mix.py'
+      - 'assets/ui/audio/**'
       - 'assets/audio/field_foley/**'
       - 'scenes/levels/ashfall_startup.tscn'
       - 'scenes/levels/crossroads.tscn'
@@ -55,6 +57,11 @@ jobs:
           command -v ffmpeg || { sudo apt-get update -qq; sudo apt-get install -y ffmpeg; }
           python3 tools/audit_player_foley.py --output receipts/a01/player-foley | tee receipts/a01/player-foley.log
           grep -F 'E03_2A_FOLEY_AUDIT: PASS 24' receipts/a01/player-foley.log
+      - name: Measure shipped production audio bank
+        run: |
+          set -euo pipefail
+          python3 tools/audit_production_mix.py --output receipts/a01/production-audio.json | tee receipts/a01/production-audio.log
+          grep -F 'E03_5_SOURCE_AUDIT: PASS 56' receipts/a01/production-audio.log
       - name: Exercise isolated negative controls
         run: |
           set -euo pipefail

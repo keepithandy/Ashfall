@@ -1,4 +1,5 @@
 extends RefCounted
+const PRODUCTION_MIX = preload("res://scripts/levels/production_audio_mix.gd")
 ## Listener-side acoustic approximation. No connection to gameplay hearing.
 const SAMPLE_INTERVAL := 0.12
 const CLEAR_HZ := 20000.0
@@ -50,7 +51,7 @@ static func room_effect() -> AudioEffectReverb:
     return effect
 
 static func install_room_bus() -> StringName:
-    var index := bus(CUE_ROOM_BUS)
+    var index := bus(CUE_ROOM_BUS,PRODUCTION_MIX.route(PRODUCTION_MIX.INTERACTIONS))
     if AudioServer.get_bus_effect_count(index)==0:
         AudioServer.add_bus_effect(index,room_effect())
     return CUE_ROOM_BUS

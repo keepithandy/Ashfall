@@ -1,6 +1,7 @@
 extends SceneTree
 const A = preload("res://scripts/levels/field_acoustics.gd")
 const MIX = preload("res://scripts/levels/player_foley_mix.gd")
+const PRODUCTION = preload("res://scripts/levels/production_audio_mix.gd")
 var failures := 0
 
 func _initialize() -> void:
@@ -59,6 +60,19 @@ func _run() -> void:
     MIX.set_indoor(0.0)
     check(is_zero_approx(reverb.wet),"Outdoor wet signal remained")
     check(A.critical_cue("warning") and A.critical_cue("injury") and not A.critical_cue("door"),"Critical cue bypass wrong")
+    # Installation must not overwrite settings or accumulate effects.
+    var previous_db := AudioServer.get_bus_volume_db(0)
+    var previous_mute := AudioServer.is_bus_mute(0)
+    AudioServer.set_bus_volume_db(0,-9.0)
+    AudioServer.set_bus_mute(0,true)
+    PRODUCTION.install()
+    var count := AudioServer.get_bus_count()
+    var effects := AudioServer.get_bus_effect_count(0)
+    PRODUCTION.install()
+    check(AudioServer.get_bus_count()==count and AudioServer.get_bus_effect_count(0)==effects,"Repeated production mix installation duplicated buses or effects")
+    check(is_equal_approx(AudioServer.get_bus_volume_db(0),-9.0) and AudioServer.is_bus_mute(0),"Production mix overwrote owner master settings")
+    AudioServer.set_bus_volume_db(0,previous_db)
+    AudioServer.set_bus_mute(0,previous_mute)
     fixture.queue_free()
     await process_frame
     await physics_frame

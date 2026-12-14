@@ -1,4 +1,5 @@
 extends RefCounted
+const PRODUCTION_MIX = preload("res://scripts/levels/production_audio_mix.gd")
 ## First-person presentation only. No gameplay noise or movement changes.
 const BUS := &"PlayerFoley"
 const ACOUSTICS = preload("res://scripts/levels/field_acoustics.gd")
@@ -9,6 +10,7 @@ const MATERIAL_DB := {
 }
 
 static func install_bus() -> StringName:
+    PRODUCTION_MIX.install()
     if AudioServer.get_bus_index(BUS)>=0:
         return BUS
     AudioServer.add_bus()

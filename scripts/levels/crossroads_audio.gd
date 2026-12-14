@@ -1,4 +1,5 @@
 extends Node3D
+const PRODUCTION_MIX = preload("res://scripts/levels/production_audio_mix.gd")
 const ACOUSTICS = preload("res://scripts/levels/field_acoustics.gd")
 var acoustic_blend := 0.0
 const PLAYER_MIX = preload("res://scripts/levels/player_foley_mix.gd")
@@ -131,6 +132,7 @@ func _clip(file: String, loop: bool) -> AudioStreamOggVorbis:
 
 func _bed(file: String) -> AudioStreamPlayer:
     var bed := AudioStreamPlayer.new()
+    bed.bus = PRODUCTION_MIX.route(PRODUCTION_MIX.WORLD)
     bed.name = file.get_basename()
     bed.stream = _clip(file,true)
     if bed.stream==null:

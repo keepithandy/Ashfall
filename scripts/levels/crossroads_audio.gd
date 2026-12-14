@@ -1,4 +1,6 @@
 extends Node3D
+const ACOUSTICS = preload("res://scripts/levels/field_acoustics.gd")
+var acoustic_blend := 0.0
 const PLAYER_MIX = preload("res://scripts/levels/player_foley_mix.gd")
 const PRESENCE = preload("res://scripts/levels/player_physical_foley.gd")
 var presence: PRESENCE
@@ -256,6 +258,8 @@ func _physics_process(delta: float) -> void:
         return
     var p := player.global_position
     _location(p)
+    acoustic_blend = ACOUSTICS.blend(acoustic_blend,1.0 if inside else 0.0,delta)
+    PLAYER_MIX.set_indoor(acoustic_blend)
     night_audio.advance(delta,p,inside)
     creek_audio.advance(delta,p,inside)
     var woodland := smoothstep(15.0,95.0,absf(p.x))
@@ -341,6 +345,8 @@ func shutdown_audio() -> void:
     # Stop actual Ogg playbacks and drop stream references before tree teardown.
     # Called explicitly by quit/acceptance while audio server is still alive.
     set_physics_process(false)
+    acoustic_blend = 0.0
+    PLAYER_MIX.set_indoor(0.0)
     for bed in [forest,wind,room]:
         if is_instance_valid(bed):
             bed.stop()

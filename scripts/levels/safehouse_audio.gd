@@ -35,6 +35,7 @@ var loop_nominal: Dictionary = {}
 func _ready() -> void:
     cues = CUES.new()
     add_child(cues)
+    cues.call("set_room",1.0)
     vent = AudioStreamPlayer3D.new()
     vent.name = "VentilationHum"
     vent.position = Vector3(-8.1,2.4,10.8)
@@ -56,6 +57,7 @@ func _ready() -> void:
     foot.max_distance = 9.0
     foot.unit_size = 1.4
     foot.bus = PLAYER_MIX.install_bus()
+    PLAYER_MIX.set_indoor(1.0)
     add_child(foot)
     presence = PRESENCE.new()
     presence.name = "PlayerPhysicalFoley"
@@ -88,6 +90,9 @@ func _ready() -> void:
     indoor.volume_db = -35.0
     add_child(indoor)
     indoor.play()
+
+func bind_listener(body: CharacterBody3D) -> void:
+    cues.call("bind_listener",body)
 
 func _optional_room() -> AudioStreamOggVorbis:
     if OS.get_environment("ASHFALL_AUDIO_NO_PACK")=="1":
@@ -307,5 +312,8 @@ func silence() -> void:
 
 func _exit_tree() -> void:
     silence()
+    PLAYER_MIX.set_indoor(0.0)
+    if is_instance_valid(cues):
+        cues.call("set_room",0.0)
     if is_instance_valid(presence):
         presence.shutdown()

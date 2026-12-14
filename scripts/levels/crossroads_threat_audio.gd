@@ -4,6 +4,11 @@ const CONTACTS = [preload("res://assets/audio/field_foley/threat_contact_1.ogg")
 const BREATH = [preload("res://assets/audio/field_foley/threat_breath_1.ogg"),preload("res://assets/audio/field_foley/threat_breath_2.ogg")]
 const GRUNTS = [preload("res://assets/audio/field_foley/threat_grunt_1.ogg"),preload("res://assets/audio/field_foley/threat_grunt_2.ogg")]
 const VOICE_RANGE := 19.0
+const ACOUSTICS = preload("res://scripts/levels/field_acoustics.gd")
+var obstruction_bus: StringName
+var occlusion := 0.0
+var target_occlusion := 0.0
+var sample_wait := 0.0
 var contact: AudioStreamPlayer3D
 var vocal: AudioStreamPlayer3D
 var contact_index := 0
@@ -13,12 +18,15 @@ var contact_events := 0
 var vocal_events := 0
 
 func _ready() -> void:
+    obstruction_bus = ACOUSTICS.install_obstruction_bus(ACOUSTICS.THREAT_BUS)
+    ACOUSTICS.apply_obstruction(obstruction_bus,0.0)
     contact = _voice("ContactTexture",0.14,28.0,2.4)
     vocal = _voice("CreatureVoice",1.48,VOICE_RANGE,2.0)
 
 func _voice(label: String,height: float,radius: float,unit: float) -> AudioStreamPlayer3D:
     var node := AudioStreamPlayer3D.new()
     node.name = label
+    node.bus = obstruction_bus
     node.position.y = height
     node.max_distance = radius
     node.unit_size = unit
@@ -69,7 +77,26 @@ func advance(delta: float,distance: float,pursuing: bool,attack_pending: bool,mo
     vocal_index += 1
     vocal_events += 1
 
+func update_obstruction(delta: float,listener: CharacterBody3D) -> void:
+    sample_wait -= delta
+    if sample_wait<=0.0:
+        sample_wait = ACOUSTICS.SAMPLE_INTERVAL
+        var head := listener.get_node_or_null("Head") as Node3D
+        var ear := head.global_position if head!=null else listener.global_position+Vector3.UP*1.5
+        var exclude: Array[RID] = [listener.get_rid()]
+        var body := get_parent() as CollisionObject3D
+        if body!=null:
+            exclude.append(body.get_rid())
+        target_occlusion = ACOUSTICS.obstruction(get_world_3d().direct_space_state,ear,global_position+Vector3.UP*0.85,exclude)
+    occlusion = ACOUSTICS.blend(occlusion,target_occlusion,delta)
+    ACOUSTICS.apply_obstruction(obstruction_bus,occlusion)
+
 func silence() -> void:
+    occlusion = 0.0
+    target_occlusion = 0.0
+    sample_wait = 0.0
+    if not obstruction_bus.is_empty():
+        ACOUSTICS.apply_obstruction(obstruction_bus,0.0)
     for voice in [contact,vocal]:
         if is_instance_valid(voice):
             voice.stop()

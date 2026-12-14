@@ -61,6 +61,7 @@ func _ready() -> void:
     threat_audio = THREAT_AUDIO.new()
     threat_audio.name = "ThreatPhysicalAudio"
     add_child(threat_audio)
+    foot.bus = threat_audio.obstruction_bus
     for file in ["StoneL1.ogg","StoneR1.ogg","SandL1.ogg","SandR1.ogg"]:
         var path := "res://assets/audio/recordings/"+str(file)
         if OS.get_environment("ASHFALL_AUDIO_NO_PACK")!="1" and ResourceLoader.exists(path):
@@ -261,6 +262,7 @@ func tick(delta: float,player: CharacterBody3D) -> float:
             slow_progress_seconds = 0.0
     else:
         slow_progress_seconds = 0.0
+    threat_audio.update_obstruction(delta,player)
     step_distance += travel
     if step_distance>=0.88:
         step_distance = fmod(step_distance,0.88)

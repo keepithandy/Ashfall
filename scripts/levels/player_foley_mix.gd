@@ -1,6 +1,7 @@
 extends RefCounted
 ## First-person presentation only. No gameplay noise or movement changes.
 const BUS := &"PlayerFoley"
+const ACOUSTICS = preload("res://scripts/levels/field_acoustics.gd")
 const MATERIAL_DB := {
     "grass": 0.0, "gravel": -2.0, "asphalt": -1.0, "wood": -1.5,
     "concrete": -2.0, "metal": -3.0, "wet_soil": 0.0, "shallow_water": -2.0,
@@ -22,7 +23,11 @@ static func install_bus() -> StringName:
     eq.set_band_gain_db(4,-2.0)
     eq.set_band_gain_db(5,-3.0)
     AudioServer.add_bus_effect(index,eq)
+    AudioServer.add_bus_effect(index,ACOUSTICS.room_effect())
     return BUS
+
+static func set_indoor(amount: float) -> void:
+    ACOUSTICS.set_room(BUS,2,amount)
 
 static func step_db(surface: String,crouched: bool,sprinting: bool,variation_db: float=0.0) -> float:
     var movement := -27.0 if crouched else (-18.0 if sprinting else -22.0)

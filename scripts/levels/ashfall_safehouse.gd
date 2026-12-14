@@ -45,6 +45,7 @@ func _ready() -> void:
     sound = SAFEHOUSE_AUDIO.new()
     sound.name = "SafehouseAudio"
     add_child(sound)
+    sound.call("bind_listener",player)
     infrastructure.connect("ventilation_changed",Callable(sound,"set_ventilation"))
     infrastructure.connect("power_changed",Callable(sound,"set_power"))
     infrastructure.connect("water_changed",Callable(sound,"set_water"))

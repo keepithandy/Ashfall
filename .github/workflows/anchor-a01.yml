@@ -186,7 +186,7 @@ jobs:
           set -euo pipefail
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
           failed=0
-          for script in smoke_police_station_asset smoke_interaction_motion smoke_player_movement smoke_production_geometry; do
+          for script in smoke_police_station_asset smoke_interaction_motion smoke_player_movement smoke_production_geometry smoke_audio_acoustics; do
             if ! ASHFALL_HEADLESS_ACCEPTANCE=1 timeout 150s "$GODOT" --headless --verbose --rendering-method gl_compatibility --fixed-fps 60 --path . --script "res://tests/$script.gd" 2>&1 | tee "receipts/a04/$script.log"; then failed=1; fi
             if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' "receipts/a04/$script.log"; then failed=1; fi
           done
@@ -194,6 +194,7 @@ jobs:
           grep -F 'ASHFALL_INTERACTION_ACCEPTANCE: PASS' receipts/a04/smoke_interaction_motion.log || failed=1
           grep -F 'ASHFALL_MOVEMENT_ACCEPTANCE:' receipts/a04/smoke_player_movement.log || failed=1
           grep -F 'ASHFALL_PRODUCTION_GEOMETRY: PASS' receipts/a04/smoke_production_geometry.log || failed=1
+          grep -Fx 'E03_4_ACOUSTICS: PASS' receipts/a04/smoke_audio_acoustics.log || failed=1
           if ! LIBGL_ALWAYS_SOFTWARE=1 timeout 420s xvfb-run -a "$GODOT" --verbose --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --path . --script res://tests/smoke_environment.gd 2>&1 | tee receipts/a04/asset-library.log; then failed=1; fi
           grep -Fx 'ASHFALL_REUSABLE_LIBRARY: PASS scenes=89' receipts/a04/asset-library.log || failed=1
           if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' receipts/a04/asset-library.log; then failed=1; fi

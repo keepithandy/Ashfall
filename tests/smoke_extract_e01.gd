@@ -122,7 +122,7 @@ func _check_threat_audio() -> void:
     if not _check(is_instance_valid(audio),"Missing threat physical audio"):
         return
     _check(audio.get_parent()==field.threat and audio.contact.position.y<0.2 and audio.vocal.position.y>1.0,"Threat audio not attached to creature")
-    _check(audio.contact.bus!=&"PlayerFoley" and audio.vocal.bus!=&"PlayerFoley","Threat uses player EQ")
+    _check(audio.contact.bus==&"ThreatObstruction" and audio.vocal.bus==audio.contact.bus and field.threat.foot.bus==audio.contact.bus,"Threat obstruction routing missing")
     _check(THREAT_AUDIO.CONTACTS.size()==4 and THREAT_AUDIO.BREATH.size()==2 and THREAT_AUDIO.GRUNTS.size()==2,"Missing threat recordings")
     for clip in THREAT_AUDIO.CONTACTS+THREAT_AUDIO.BREATH+THREAT_AUDIO.GRUNTS:
         _check(clip is AudioStreamOggVorbis and clip.get_length()>0.02 and not clip.loop,"Invalid creature recording")
@@ -170,7 +170,10 @@ func _check_player_mix(environment: Node) -> void:
     var bus := AudioServer.get_bus_index(voice.bus)
     _check(voice.bus==mix.BUS and bus>0,"Missing dedicated player bus")
     if bus>0:
-        _check(AudioServer.get_bus_send(bus)==&"Master" and AudioServer.get_bus_effect_count(bus)==2,"Player-only EQ chain missing")
+        _check(AudioServer.get_bus_send(bus)==&"Master" and AudioServer.get_bus_effect_count(bus)==3,"Player-only EQ and indoor reverb chain missing")
+    if bus>0:
+        var effect := AudioServer.get_bus_effect(bus,2) as AudioEffectReverb
+        _check(effect!=null and effect.dry==1.0 and effect.wet<=0.13,"Player indoor reverb out of bounds")
     for surface in mix.MATERIAL_DB:
         var walk: float = mix.step_db(surface,false,false)
         var crouch: float = mix.step_db(surface,true,false)
@@ -216,6 +219,7 @@ func _check_recorded_interactions() -> void:
             var voice_index: int = field.cues.next_voice
             field.cues.play_at(kind,player.global_position,-30.0)
             _check(field.cues.voices[voice_index].stream==choices[0],"Wrong recorded cue routed: "+kind)
+            _check(field.cues.voices[voice_index].bus==field.cues.obstruction_buses[voice_index],"Cue obstruction routing missing: "+kind)
             field.cues.silence()
     _check(count==10,"Expected ten recorded interaction variants")
     print("E03_1_INTERACTIONS count=",count)

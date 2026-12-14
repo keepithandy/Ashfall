@@ -176,6 +176,7 @@ func _install() -> void:
     cues = CUES.new()
     cues.name = "FieldCues"
     add_child(cues)
+    cues.bind_listener(player)
     options.load_options(profile.ephemeral or DisplayServer.get_name()=="headless")
     if get_tree().has_meta("ashfall_session_options"):
         options.assign_values(get_tree().get_meta("ashfall_session_options"))
@@ -807,6 +808,8 @@ func _inventory_shortcut(event: InputEventKey) -> bool:
 func _physics_process(delta: float) -> void:
     if not ready_for_play:
         return
+    if is_instance_valid(cues):
+        cues.set_room(float(get_node("../EnvironmentalAudio").get("acoustic_blend")))
     focus = _ray_target() if open_view.is_empty() else ""
     if requested:
         requested = false

@@ -618,6 +618,12 @@ func _refresh_survival_hud() -> void:
 func _kg(grams: int) -> String:
     return "%.2f kg" % (float(grams)/1000.0)
 
+# The optional target measures the returned non-mission load, not newly found loot.
+# Keep gram precision so 2.995 kg cannot look like a completed 3.00 kg target.
+func _optional_target_text(items: Dictionary) -> String:
+    var grams: int = RULES.optional_mass(items,STATE.ITEMS)
+    return "Optional cargo (incl. loadout): %.3f / 3.00 kg — %s" % [float(grams)/1000.0,"Met" if grams>=3000 else "Below target"]
+
 func _phase_message() -> String:
     match ledger.phase:
         STATE.Phase.READY: return "SOUTH ROAD SAFEHOUSE\nVisit police reception or the field board to prepare an expedition."
@@ -1753,7 +1759,7 @@ func _render_panel() -> void:
         heading.text = "Operation 01  /  Service records"
         description.text = "Recover the sealed service records from the outdoor utility cache north of the former repair site. Return to police reception or the South Road field board to extract. Search other supply cases if desired; your pack holds 8 kg."
         _row("Primary objective: sealed service records")
-        _row("Optional objective: extract with at least 3 kg of supplies")
+        _row("Optional objective: return with at least 3 kg of non-mission cargo, including carried-in supplies. No extra credits.")
         _row("Follow the village road north to the former utility site and look for the outdoor records case.")
         _row("Leave 0.90 kg free for the required records.")
         _row("Hostile activity reported along the northern road.")
@@ -1837,6 +1843,8 @@ func _render_panel() -> void:
         var report: Dictionary = profile.data["last_report"]
         description.text = "Expedition %d   /   %s recovered. Required records delivered; optional items deposited in recovery stash." % [int(profile.data["last_run"]),_kg(profile.mass(report))]
         _summary_rows(report)
+        if not report.is_empty():
+            _row(_optional_target_text(report))
         var detail: Dictionary = profile.data.get("last_accounting",{})
         if not detail.is_empty():
             _accounting_rows(detail)
@@ -1903,7 +1911,7 @@ func _render_panel() -> void:
         if recovered:
             _pack_section_header(rows,"Recovery settlement")
             _row("Service records delivered   /   +%d CR paid" % int(profile.data["last_reward"]))
-            _row("Optional supply target   /   "+("Met" if RULES.optional_mass(contents,STATE.ITEMS)>=3000 else "Missed"))
+            _row(_optional_target_text(contents))
             _row("Recovered cargo   /   %s   /   %d CR estimated resale" % [_kg(ledger.recovered_grams),ECONOMY.salvage_value(contents)])
             _row("Career   /   %d returns   /   %d abandoned   /   %d CR balance" % [int(profile.data["completed"]),int(profile.data["abandoned"]),int(profile.data["credits"])])
             _accounting_rows(profile.data.get("last_accounting",{}))
@@ -2288,10 +2296,9 @@ func _objective_guidance() -> String:
         guidance = "%d m %s (direct)" % [roundi(flat.length()),compass[sector]]
         if flat.length()<3.0:
             guidance = "Objective nearby"
-    var optional_g: int = RULES.optional_mass(ledger.pack,STATE.ITEMS)
     var destination := "Return to police reception (or field board)" if carrying else "Recover records at the utility cache"
     guidance = destination+" — "+guidance if not guidance.is_empty() else destination
-    guidance += "   |   Supplies "+_kg(optional_g)+" / 3.00 kg"
+    guidance += "   |   "+_optional_target_text(ledger.pack)
     if not carrying and STATE.CAPACITY_G-ledger.weight_g()<int(STATE.ITEMS[STATE.OBJECTIVE]["grams"]):
         guidance += "\nPACK SPACE: leave 0.90 kg for records"
     return guidance

@@ -73,3 +73,22 @@ Follow the [RETURN roadmap](../../ROADMAP.md#af02-return) for the full acceptanc
 - **R13** tests two live trips with a restart, an intentional failure and reconciliation of units and credits. RETURN also requires AF01 acceptance.
 
 Keep common and uncommon objects useful. Distinguish reusable tools from ingredients and use practical physical stations. Preserve both exits, the recovery reward, protected staging and old saves. Avoid mandatory rare drops, a grind tree, a second stash or a new currency.
+
+## R05 — Optional cargo balance
+
+The 3 kg target is a descriptive optional goal, not an extra reward. It measures all non-mission cargo carried home, including staged supplies that survive the trip. Consumed and discarded goods no longer count. The 900 g records never count. This pass preserves the 60 CR recovery reward, 8 kg limit, loot stock, trade prices and existing save format. The briefing names the rule; field guidance, extraction report and saved history share the same gram-precise target line. This avoids presenting 2.995 kg as a completed 3.00 kg target.
+
+The following are expected fixture outcomes, not completed human runs. Each starts with the same independent secured stock (three tins and two waters) and 60 CR earned from an earlier recovery. The new trip collects the records and settles once.
+
+| Scenario | Staged / field action | Optional cargo | Target | Estimated resale | Reward |
+| :--- | :--- | ---: | :--- | ---: | ---: |
+| Cautious | Records only | 0 g | Below | 0 CR | 60 CR |
+| Scavenging | Tool kit, mechanical parts, dressing | 2,970 g | Below | 99 CR | 60 CR |
+| Exact target | Stage one water; find two waters and one tin | 3,000 g | Met | 37 CR | 60 CR |
+| Loadout only | Stage three tins and two waters; no optional pickups | 3,050 g | Met | 41 CR | 60 CR |
+| Consumed | Same loadout; use one tin | 2,600 g | Below | 34 CR | 60 CR |
+| Discarded | Same loadout; discard one water | 2,200 g | Below | 31 CR | 60 CR |
+
+The [panel fixture](../../tests/smoke_return_balance.gd) checks the same text before extraction, at return and after reopening the saved profile. It checks exact stash movement, unchanged 60 CR reward, duplicate rejection and resale estimates. The 2,995 g boundary is checked separately. CI for this revision and physical Windows observation remain pending.
+
+**Human acceptance:** compare three real routes on a named packaged candidate with the same tier and starting conditions; record route time, threat exposure, consumables, staged and recovered weight, resale, and whether the player understands the optional target and can explain the next trip. Do not infer travel cost or player comprehension from the headless fixture. Revisit the goal or a separate net-recovery metric only if this evidence supports it.

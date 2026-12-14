@@ -30,6 +30,8 @@ func _run() -> void:
     var failure := _verify(panel,path)
     if failure.is_empty():
         failure = _verify_meaning(panel,path)
+    if failure.is_empty():
+        failure = _verify_optional_balance(panel,path)
     for suffix in [".0.json",".1.json",".0.json.tmp",".1.json.tmp"]:
         if FileAccess.file_exists(path+suffix):
             DirAccess.remove_absolute(ProjectSettings.globalize_path(path+suffix))
@@ -162,4 +164,75 @@ func _verify_meaning(panel: ReportView,path: String) -> String:
     if not (installed and was_dark and lit and unpowered and restored and store.data.stash.is_empty() and store.data.credits==30):
         return "R04 repair materials, credits or lamp state incorrect"
     print("AF02_R04_MEANING: baseline ",baseline," harness ",harness," kit ",kit," lamp off/on/off/on")
+    return ""
+
+# R05 compares reproducible inventories, not observed navigation or player intent.
+# All six trips use the real pickup/consume/discard and durable settlement paths.
+func _verify_optional_balance(panel: ReportView,path: String) -> String:
+    var store := panel.profile
+    var run := panel.ledger
+    if run.phase==run.Phase.ACTIVE:
+        run.abandon()
+    var initial_stock := {"food_tin":3,"water":2}
+    var scenarios := [
+        {"name":"cautious","staged":{},"pickups":[],"held":{},"grams":0,"value":0},
+        {"name":"scavenge","staged":{},"pickups":[["workshop_tools","tool_kit",1],["workshop_tools","spare_parts",1],["store_stock","bandage",1]],"held":{"tool_kit":1,"spare_parts":1,"bandage":1},"grams":2970,"value":99},
+        {"name":"exact target","staged":{"water":1},"pickups":[["store_counter","water",2],["store_counter","food_tin",1]],"held":{"water":3,"food_tin":1},"grams":3000,"value":37},
+        {"name":"loadout only","staged":initial_stock,"pickups":[],"held":initial_stock,"grams":3050,"value":41},
+        {"name":"consumed","staged":initial_stock,"pickups":[],"consume":"food_tin","held":{"food_tin":2,"water":2},"grams":2600,"value":34},
+        {"name":"discarded","staged":initial_stock,"pickups":[],"discard":"water","held":{"food_tin":3,"water":1},"grams":2200,"value":31}
+    ]
+    # Close-to-threshold display must not round up before comparing.
+    if not panel._optional_target_text({"water":2,"spare_parts":1,"gauze":1}).contains("2.995 / 3.00 kg — Below target"):
+        return "R05 near-boundary display rounded up"
+    for scenario in scenarios:
+        var name := str(scenario["name"])
+        for suffix in [".0.json",".1.json"]:
+            if FileAccess.file_exists(path+suffix):
+                DirAccess.remove_absolute(ProjectSettings.globalize_path(path+suffix))
+        var seed := initial_stock.duplicate()
+        seed[run.OBJECTIVE] = 1
+        if not (store.open_profile(path) and store.begin_run({}) and store.settle(seed)):
+            return "R05 seed failed: "+name
+        var staged: Dictionary = scenario["staged"]
+        if not (store.begin_run(staged) and run.begin()):
+            return "R05 deployment failed: "+name
+        run.pack = staged.duplicate()
+        run.accounting_staged = staged.duplicate()
+        for pickup in scenario["pickups"]:
+            if not (run.inspect(pickup[0]) and run.take_many(pickup[0],pickup[1],pickup[2])):
+                return "R05 pickup failed: "+name
+        if scenario.has("consume") and not run.consume(scenario["consume"]):
+            return "R05 consumption failed: "+name
+        if scenario.has("discard") and not run.discard(scenario["discard"]):
+            return "R05 discard failed: "+name
+        if not (run.inspect("utility_records") and run.take("utility_records",run.OBJECTIVE)):
+            return "R05 records pickup failed: "+name
+        var held: Dictionary = scenario["held"].duplicate()
+        held[run.OBJECTIVE] = 1
+        var grams := int(scenario["grams"])
+        var target_line := "Optional cargo (incl. loadout): %.3f / 3.00 kg — %s" % [float(grams)/1000.0,"Met" if grams>=3000 else "Below target"]
+        if run.pack!=held or panel._optional_target_text(run.pack)!=target_line:
+            return "R05 active cargo mismatch: "+name
+        if not (store.settle(run.pack,run.accounting_snapshot()) and run.extract()):
+            return "R05 settlement failed: "+name
+        var live := panel.report_text("pack")
+        var snapshot := store.data.duplicate(true)
+        var expected_stash := initial_stock.duplicate()
+        for id in staged:
+            expected_stash[id] = int(expected_stash[id])-int(staged[id])
+            if expected_stash[id]==0:
+                expected_stash.erase(id)
+        for id in scenario["held"]:
+            expected_stash[id] = int(expected_stash.get(id,0))+int(scenario["held"][id])
+        if snapshot["stash"]!=expected_stash or snapshot["credits"]!=120 or snapshot["last_reward"]!=60 or snapshot["last_report"]!=held:
+            return "R05 payout or stash mismatch: "+name
+        if not live.contains(target_line) or not live.contains("%d CR estimated resale" % int(scenario["value"])):
+            return "R05 live report mismatch: "+name
+        if not store.open_profile(path) or store.data!=snapshot or store.settle(held) or store.data!=snapshot:
+            return "R05 restart or duplicate settlement mismatch: "+name
+        var history := panel.report_text("history")
+        if not history.contains(target_line) or not history.contains("Potential sale value: %d credits" % int(scenario["value"])):
+            return "R05 saved report mismatch: "+name
+        print("AF02_R05_BALANCE: ",name," optional_g=",grams," resale=",scenario["value"]," reward=60")
     return ""

@@ -576,9 +576,9 @@
     "tests/smoke_return_balance.gd": {
       "status": "live",
       "owner": "Gameplay/Save",
-      "scope": "R01 extraction and history panel totals against the saved stash, trades, upgrades, repairs and later spending.",
-      "followup": "A03 renders both panels against a disposable profile after importing the project.",
-      "reviewed_blob": "9c3fd2e7ea1355cfecf37c945511d57236435ddb",
+      "scope": "R01–R05 extraction/history balances, protected stock, recovery, equipment effects and optional cargo comparisons.",
+      "followup": "A03 renders both panels and compares deterministic cargo scenarios against disposable profiles; human route observation remains open.",
+      "reviewed_blob": "3831ac6673ec04bf31e9b9644103f8e369da4c79",
       "findings": []
     },
     "tests/smoke_rural_cottage_v2.gd": {

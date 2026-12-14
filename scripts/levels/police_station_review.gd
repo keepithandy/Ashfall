@@ -13,6 +13,7 @@ var preview_tier := 0
 const REVIEW_VERSION := "PS V11.3 — Preview Compile Hotfix"
 const INFRASTRUCTURE = preload("res://scripts/architecture/police_station_infrastructure.gd")
 const FACILITY = preload("res://scripts/architecture/police_station_facility.gd")
+const METADATA = preload("res://scripts/levels/crossroads_metadata.gd")
 const CUES = preload("res://scripts/levels/crossroads_field_cues.gd")
 var cues: Node3D
 
@@ -59,14 +60,14 @@ func _physics_process(delta: float) -> void:
     if pending:
         pending = false
         if is_instance_valid(requested) and requested==focus and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
-            if focus.has_meta("police_utility"):
-                feedback = str($PoliceStation/Infrastructure.call("request",str(focus.get_meta("expedition_target"))))
+            if focus.has_meta(METADATA.POLICE_UTILITY):
+                feedback = str($PoliceStation/Infrastructure.call("request",METADATA.target(focus)))
                 cues.call("play_at","switch",focus.global_position,-25.0)
                 feedback_time = 1.8
                 requested = null
                 return
-            if focus.has_meta("police_service"):
-                feedback = str(FACILITY.TITLES.get(str(focus.get_meta("expedition_target")),"Facility"))+" — live Crossroads only."
+            if focus.has_meta(METADATA.POLICE_SERVICE):
+                feedback = str(FACILITY.TITLES.get(METADATA.target(focus),"Facility"))+" — live Crossroads only."
                 feedback_time = 1.8
                 requested = null
                 return
@@ -75,7 +76,7 @@ func _physics_process(delta: float) -> void:
             if body==null:
                 body = focus.get_node_or_null("Body") as Node3D
             if body!=null and not feedback.contains("moving"):
-                var kind := str(body.get_meta("police_fixture","door"))
+                var kind := str(body.get_meta(METADATA.POLICE_FIXTURE,"door"))
                 cues.call("play_at","blocked" if feedback.contains("blocked") else ("switch" if kind=="switch" else ("door" if kind=="door" else "drawer")),body.global_position,-22.0)
             feedback_time = 1.8
         requested = null
@@ -83,10 +84,10 @@ func _physics_process(delta: float) -> void:
     if feedback_time>0.0:
         prompt.text = feedback
     elif is_instance_valid(focus):
-        if focus.has_meta("police_utility"):
-            prompt.text = str($PoliceStation/Infrastructure.call("prompt_for",str(focus.get_meta("expedition_target"))))
+        if focus.has_meta(METADATA.POLICE_UTILITY):
+            prompt.text = str($PoliceStation/Infrastructure.call("prompt_for",METADATA.target(focus)))
         else:
-            prompt.text = "[E] Inspect "+str(FACILITY.TITLES.get(str(focus.get_meta("expedition_target")),"Facility")) if focus.has_meta("police_service") else str(focus.call("fixture_prompt"))
+            prompt.text = "[E] Inspect "+str(FACILITY.TITLES.get(METADATA.target(focus),"Facility")) if focus.has_meta(METADATA.POLICE_SERVICE) else str(focus.call("fixture_prompt"))
     else:
         prompt.text = ""
 
@@ -97,9 +98,9 @@ func _door_at_ray() -> Node3D:
     var query := PhysicsRayQueryParameters3D.create(start,start-camera.global_basis.z*2.8,1,[player.get_rid()])
     var hit := get_world_3d().direct_space_state.intersect_ray(query)
     var body := hit.get("collider") as Node3D
-    if body!=null and (body.has_meta("police_service") or body.has_meta("police_utility")):
+    if body!=null and (body.has_meta(METADATA.POLICE_SERVICE) or body.has_meta(METADATA.POLICE_UTILITY)):
         return body
-    if body!=null and body.has_meta("police_fixture") and body.get_parent().has_method("fixture_prompt"):
+    if body!=null and body.has_meta(METADATA.POLICE_FIXTURE) and body.get_parent().has_method("fixture_prompt"):
         return body.get_parent() as Node3D
     return null
 

@@ -2,6 +2,7 @@ extends RefCounted
 ## Shared furnishing placement, conservative house-local box checks. Existing
 ## non-box collision and actual movement are still subject to Godot playtest.
 const BENCHMARK = preload("res://scripts/levels/crossroads_benchmark_homestead.gd")
+const METADATA = preload("res://scripts/levels/crossroads_metadata.gd")
 const FOOTPRINTS := {
     "sofa":Vector3(1.36,0.88,0.69),
     "armchair":Vector3(0.70,0.88,0.69),
@@ -123,7 +124,7 @@ func dress(home: Node3D,root: Node3D,kind: String,dimensions: Vector2,y: float,s
             for label in ["LeftDoor","RightDoor"]:
                 var pivot := node.get_node(label)
                 var leaf := pivot.get_node("Leaf") as AnimatableBody3D
-                doors[str(leaf.get_meta("expedition_target"))] = pivot
+                doors[str(leaf.get_meta(METADATA.TARGET))] = pivot
     group.set_meta("placed_count",placed.size())
     group.set_meta("placed_types",placed)
     group.set_meta("skipped_for_clearance",skipped)

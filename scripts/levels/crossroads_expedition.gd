@@ -18,6 +18,7 @@ const SITES = preload("res://scripts/levels/crossroads_expedition_sites.gd")
 const PROFILE_STORE = preload("res://scripts/levels/crossroads_progress.gd")
 const CONDITION = preload("res://scripts/levels/crossroads_field_condition.gd")
 const PROPS = preload("res://scripts/levels/crossroads_expedition_props.gd")
+const METADATA = preload("res://scripts/levels/crossroads_metadata.gd")
 var ledger := STATE.new()
 var profile := PROFILE_STORE.new()
 var condition := CONDITION.new()
@@ -668,7 +669,7 @@ func _refresh_hud() -> void:
             hint = str(infrastructure.call("prompt_for",focus))
     elif FACILITY.TARGETS.has(focus):
         hint = "[E]  "+str(FACILITY.TITLES[focus]) if _facility_available() else "Finish the expedition before using facility services"
-    elif focus.begins_with("police_") and is_instance_valid(focus_body) and focus_body.has_meta("police_fixture"):
+    elif focus.begins_with("police_") and is_instance_valid(focus_body) and focus_body.has_meta(METADATA.POLICE_FIXTURE):
         var fixture := focus_body.get_parent()
         if fixture!=null and fixture.has_method("fixture_prompt"):
             hint = str(fixture.call("fixture_prompt"))
@@ -691,7 +692,7 @@ func _refresh_hud() -> void:
     elif focus.begins_with("switch_"):
         hint = "[E]  Toggle light switch"
     elif focus.begins_with("cabinet_"):
-        var drawer_open := is_instance_valid(focus_body) and bool(focus_body.get_meta("drawer_open",false))
+        var drawer_open := is_instance_valid(focus_body) and bool(focus_body.get_meta(METADATA.DRAWER_OPEN,false))
         if ledger.phase==STATE.Phase.ACTIVE:
             hint = "[E]  Inspect storage drawer" if drawer_open else "[E]  Search storage drawer"
         else:
@@ -714,10 +715,10 @@ func _ray_target() -> String:
     if hit.is_empty():
         return ""
     var body := hit.get("collider") as Node
-    if body==null or not body.has_meta("expedition_target"):
+    if body==null or not METADATA.has_target(body):
         return ""
     focus_body = body as Node3D
-    var id := str(body.get_meta("expedition_target"))
+    var id := METADATA.target(body)
     if id.begins_with("cabinet_"):
         return DRAWER_TARGET.target_at(id,focus_body.to_local(hit["position"]))
     return id
@@ -763,7 +764,7 @@ func _input(event: InputEvent) -> void:
         _open("pack")
         get_viewport().set_input_as_handled()
     elif key==KEY_E and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
-        requested_police_fixture = is_instance_valid(focus_body) and (focus_body.has_meta("police_fixture") or focus_body.has_meta("police_service") or focus_body.has_meta("police_utility"))
+        requested_police_fixture = is_instance_valid(focus_body) and (focus_body.has_meta(METADATA.POLICE_FIXTURE) or focus_body.has_meta(METADATA.POLICE_SERVICE) or focus_body.has_meta(METADATA.POLICE_UTILITY))
         requested_police_body = focus_body if requested_police_fixture else null
         requested = true
         get_viewport().set_input_as_handled()
@@ -921,7 +922,7 @@ func _interact(id: String) -> void:
         _notify(str(infrastructure.call("request",id)))
         cues.play_at("switch",focus_body.global_position,-25.0)
     elif FACILITY.TARGETS.has(id):
-        if not is_instance_valid(focus_body) or not focus_body.has_meta("police_service") or str(focus_body.get_meta("expedition_target",""))!=id:
+        if not is_instance_valid(focus_body) or not focus_body.has_meta(METADATA.POLICE_SERVICE) or METADATA.target(focus_body)!=id:
             blocked_interactions += 1
             return
         if not _facility_available():
@@ -929,7 +930,7 @@ func _interact(id: String) -> void:
             return
         _open(id)
     elif id.begins_with("police_") and not id.begins_with("police_door_"):
-        if not is_instance_valid(focus_body) or str(focus_body.get_meta("expedition_target",""))!=id or not focus_body.has_meta("police_fixture"):
+        if not is_instance_valid(focus_body) or METADATA.target(focus_body)!=id or not focus_body.has_meta(METADATA.POLICE_FIXTURE):
             blocked_interactions += 1
             return
         var fixture := focus_body.get_parent()
@@ -937,7 +938,7 @@ func _interact(id: String) -> void:
             blocked_interactions += 1
             return
         var result := str(fixture.call("request_toggle"))
-        var kind := str(focus_body.get_meta("police_fixture"))
+        var kind := str(focus_body.get_meta(METADATA.POLICE_FIXTURE))
         _notify(result)
         if result.contains("blocked"):
             cues.play_at("blocked",focus_body.global_position,-23.0)
@@ -948,7 +949,7 @@ func _interact(id: String) -> void:
     elif id.begins_with("door_south_") or id.begins_with("door_entry_") or id.begins_with("police_door_"):
         var message := ""
         if id.begins_with("police_door_"):
-            if not is_instance_valid(focus_body) or not bool(focus_body.get_meta("police_station_door",false)) or str(focus_body.get_meta("expedition_target",""))!=id:
+            if not is_instance_valid(focus_body) or not bool(focus_body.get_meta(METADATA.POLICE_STATION_DOOR,false)) or METADATA.target(focus_body)!=id:
                 blocked_interactions += 1
                 return
             var hinge := focus_body.get_parent()
@@ -969,13 +970,13 @@ func _interact(id: String) -> void:
     elif id=="clue_south_radio":
         _notify("Handwritten warning: NO REPLY. Do not answer knocking.")
     elif id=="clue_bus_suspension":
-        if is_instance_valid(focus_body) and str(focus_body.get_meta("expedition_target",""))==id:
-            notice_title = str(focus_body.get_meta("clue_title","Service suspended"))
-            notice_text = str(focus_body.get_meta("clue_text",""))
+        if is_instance_valid(focus_body) and METADATA.target(focus_body)==id:
+            notice_title = str(focus_body.get_meta(METADATA.CLUE_TITLE,"Service suspended"))
+            notice_text = str(focus_body.get_meta(METADATA.CLUE_TEXT,""))
             _open("lore_notice")
     elif id.begins_with("clue_home_"):
-        if is_instance_valid(focus_body) and str(focus_body.get_meta("expedition_target",""))==id:
-            _notify(str(focus_body.get_meta("clue_text","")).replace("\n"," "))
+        if is_instance_valid(focus_body) and METADATA.target(focus_body)==id:
+            _notify(str(focus_body.get_meta(METADATA.CLUE_TEXT,"")).replace("\n"," "))
     elif id.begins_with("drawer_cabinet_"):
         var message := str(get_node("../InteriorFinishing").call("toggle_compartment",id))
         if not message.is_empty():
@@ -999,7 +1000,7 @@ func _interact(id: String) -> void:
         # During a run an already-open drawer can be inspected again without
         # changing stock. Outside a run retain the normal open/close action.
         var active := ledger.phase==STATE.Phase.ACTIVE
-        var was_open := bool(body.get_meta("drawer_open"))
+        var was_open := bool(body.get_meta(METADATA.DRAWER_OPEN))
         if not active or not was_open:
             ledger.last_message = str(interiors.call("toggle_cabinet",id))
             _notify(ledger.last_message)
@@ -1010,7 +1011,7 @@ func _interact(id: String) -> void:
             cues.play_at("drawer",body.global_position+Vector3.UP,-17.0)
             if threat_enabled and active:
                 threat.hear(player.global_position,6.0,player)
-        if active and bool(body.get_meta("drawer_open")) and ledger.inspect(id):
+        if active and bool(body.get_meta(METADATA.DRAWER_OPEN)) and ledger.inspect(id):
             opened_source = id
             _open("source")
             # Opening a modal silences previous world cues; replay the new
@@ -1078,7 +1079,7 @@ func _close() -> void:
         var interiors := get_node("../InteriorFinishing")
         var drawers: Dictionary = interiors.get("operable_cabinets")
         var body := drawers.get(opened_source) as StaticBody3D
-        if body!=null and bool(body.get_meta("drawer_open")):
+        if body!=null and bool(body.get_meta(METADATA.DRAWER_OPEN)):
             interiors.call("toggle_cabinet",opened_source)
     open_view = ""
     opened_source = ""
@@ -1120,7 +1121,7 @@ func _inventory_icon(id: String) -> TextureRect:
 
 func _item_card(parent: VBoxContainer,id: String) -> HBoxContainer:
     var card := PanelContainer.new()
-    card.set_meta("item_id",id)
+    card.set_meta(METADATA.ITEM_ID,id)
     var tint := _rarity_tint(id)
     var selected := parent==rows and inspected_item==id
     var background := Color(0.15,0.20,0.16) if selected else Color(0.10,0.135,0.115)
@@ -1370,7 +1371,7 @@ func _render_equipment(parent: VBoxContainer,preparing: bool) -> void:
         var item: Dictionary = STATE.ITEMS[id]
         var count := int(ledger.pack.get(id,0))
         var card := PanelContainer.new()
-        card.set_meta("ready_use_id",id)
+        card.set_meta(METADATA.READY_USE_ID,id)
         card.add_theme_stylebox_override("panel",_compact_style(Color(0.10,0.135,0.115),Color(0.36,0.45,0.34)))
         parent.add_child(card)
         var row := HBoxContainer.new()
@@ -1447,7 +1448,7 @@ func _exact_loadout_row(id: String,maximum: int) -> void:
     apply.pressed.connect(func() -> void: _set_exact_loadout(id,int(quantity.value)))
     line.add_child(apply)
     apply.tooltip_text = "Stage the entered total, or drag this control onto the loadout tray."
-    apply.set_meta("staging_item",id)
+    apply.set_meta(METADATA.STAGING_ITEM,id)
     apply.set_drag_forwarding(_stage_drag.bind(id,quantity,apply),Callable(),Callable())
 
 func _stage_drag(_position: Vector2,id: String,quantity: SpinBox,source: Control) -> Variant:
@@ -1465,7 +1466,7 @@ func _stage_drop_allowed(_position: Vector2,data: Variant) -> bool:
         return false
     var id: Variant = data.get("item")
     var quantity: Variant = data.get("quantity")
-    return id is String and source.get_meta("staging_item","")==id and STATE.ITEMS.has(id) and id!=STATE.OBJECTIVE and quantity is int and quantity>=0 and quantity<=STATE.max_loadout_quantity(profile.data["stash"],selected_loadout,id)
+    return id is String and source.get_meta(METADATA.STAGING_ITEM,"")==id and STATE.ITEMS.has(id) and id!=STATE.OBJECTIVE and quantity is int and quantity>=0 and quantity<=STATE.max_loadout_quantity(profile.data["stash"],selected_loadout,id)
 
 func _stage_drop(position: Vector2,data: Variant) -> void:
     if _stage_drop_allowed(position,data):
@@ -1532,7 +1533,7 @@ func _inspect_inventory_item(id: String) -> void:
 func _item_details(id: String,count: int) -> void:
     var item: Dictionary = STATE.ITEMS[id]
     var inspector := PanelContainer.new()
-    inspector.set_meta("inspection_id",id)
+    inspector.set_meta(METADATA.INSPECTION_ID,id)
     inspector.add_theme_stylebox_override("panel",_compact_style(Color(0.075,0.10,0.085),_rarity_tint(id).darkened(0.55)))
     rows.add_child(inspector)
     var content := VBoxContainer.new()
@@ -1545,7 +1546,7 @@ func _item_details(id: String,count: int) -> void:
     content.add_child(inspect)
     if inspected_item!=id:
         return
-    inspector.set_meta("inspection_open",true)
+    inspector.set_meta(METADATA.INSPECTION_OPEN,true)
     var identity := HBoxContainer.new()
     content.add_child(identity)
     var icon := _inventory_icon(id)

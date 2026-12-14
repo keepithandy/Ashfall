@@ -7,6 +7,7 @@ const IRON = preload("res://assets/materials/shared/iron.tres")
 const FIXTURES = preload("res://scripts/architecture/production_household_fixtures.gd")
 const GEOMETRY = preload("res://scripts/architecture/production_geometry.gd")
 const CASE_SURFACE = preload("res://assets/shaders/household_case_surface.gdshader")
+const METADATA = preload("res://scripts/levels/crossroads_metadata.gd")
 const KITCHENS = ["chicken-yard","small-vegetable","vegetable","garden","well","laundry"]
 const WORKSHOPS = ["firewood","workyard","equipment","stacked-wood"]
 # Local, fictional traces of a hurried evacuation. No monster lore implied.
@@ -551,8 +552,8 @@ func dress(root: Node3D,room: Node3D,kind: String,dimensions: Vector2,y: float,s
         clue.position.y = 0.006
         clue.collision_layer = 0
         clue.collision_mask = 0
-        clue.set_meta("expedition_target","clue_home_"+str(site["name"]))
-        clue.set_meta("clue_text",writing.text)
+        METADATA.set_target(clue,"clue_home_"+str(site["name"]))
+        clue.set_meta(METADATA.CLUE_TEXT,writing.text)
         note.add_child(clue)
         var hit := CollisionShape3D.new()
         var shape := BoxShape3D.new()

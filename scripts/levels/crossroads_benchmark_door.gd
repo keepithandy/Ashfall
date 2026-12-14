@@ -2,6 +2,7 @@ extends Node3D
 ## A single physical door leaf and its hardware rotate together.
 ## Initially propped open; refuses to move if a character occupies its sweep.
 const MOTION = preload("res://scripts/levels/crossroads_interaction_motion.gd")
+const METADATA = preload("res://scripts/levels/crossroads_metadata.gd")
 const DURATION := 0.62
 var travel := 0.0
 var start_angle := 0.0
@@ -28,7 +29,7 @@ func configure_leaf(body: CollisionObject3D, shape: CollisionShape3D, id: String
     opened = true
     rotation.y = open_angle
     target_angle = open_angle
-    leaf.set_meta("expedition_target",id)
+    METADATA.set_target(leaf,id)
     set_physics_process(false)
 
 func _clear_at(angle: float) -> bool:

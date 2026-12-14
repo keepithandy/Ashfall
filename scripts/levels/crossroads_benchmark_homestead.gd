@@ -1,5 +1,6 @@
 extends RefCounted
 const CARDBOARD = preload("res://scripts/architecture/cardboard_box.gd")
+const METADATA = preload("res://scripts/levels/crossroads_metadata.gd")
 ## Site-specific finishing only; preserves shared house prefabs and all mission IDs.
 const NAME := "SouthWhiteYard"
 const DOOR = preload("res://scripts/levels/crossroads_benchmark_door.gd")
@@ -476,7 +477,7 @@ func _living_and_bedroom_details(root: Node3D) -> void:
     clue.position = warning.position
     clue.collision_layer = 0
     clue.collision_mask = 0
-    clue.set_meta("expedition_target","clue_south_radio")
+    METADATA.set_target(clue,"clue_south_radio")
     living.add_child(clue)
     var hit := CollisionShape3D.new()
     var shape := BoxShape3D.new()

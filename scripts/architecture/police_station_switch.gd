@@ -1,4 +1,5 @@
 extends Node3D
+const METADATA = preload("res://scripts/levels/crossroads_metadata.gd")
 @export var fixture_id := ""
 @export var room_name := ""
 @export var light_path: NodePath
@@ -15,8 +16,8 @@ var green: StandardMaterial3D
 var dark: StandardMaterial3D
 
 func _ready() -> void:
-    $Body.set_meta("expedition_target",fixture_id)
-    $Body.set_meta("police_fixture","switch")
+    METADATA.set_target($Body,fixture_id)
+    $Body.set_meta(METADATA.POLICE_FIXTURE,"switch")
     lit = lens.get_active_material(0).duplicate() as StandardMaterial3D
     unlit = lit.duplicate() as StandardMaterial3D
     unlit.emission_enabled = false

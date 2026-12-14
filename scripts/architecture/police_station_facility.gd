@@ -4,6 +4,7 @@ extends Node3D
 ## equipment purchases. No new save keys, payout, or secondary inventory.
 const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
 const ECONOMY = preload("res://scripts/levels/crossroads_economy.gd")
+const METADATA = preload("res://scripts/levels/crossroads_metadata.gd")
 const STEEL = preload("res://assets/materials/safehouse/painted_industrial_steel.tres")
 const FABRIC = preload("res://assets/materials/safehouse/field_fabric.tres")
 const LINEN = preload("res://assets/materials/safehouse/washed_linen.tres")
@@ -60,11 +61,11 @@ func _ready() -> void:
     var station := get_parent()
     for id in TARGETS:
         var body := station.get_node_or_null(TARGETS[id]) as StaticBody3D
-        if body==null or body.has_meta("expedition_target"):
+        if body==null or body.has_meta(METADATA.TARGET):
             push_error("PS V5 missing or occupied service fixture: "+id)
             continue
-        body.set_meta("expedition_target",id)
-        body.set_meta("police_service",true)
+        METADATA.set_target(body,id)
+        body.set_meta(METADATA.POLICE_SERVICE,true)
         targets[id] = body
     signs["facility_prepare"] = _sign("PreparationSign","EQUIPMENT / PREPARATION",Vector3(4.6,1.34,-0.70))
     signs["facility_medical"] = _sign("MedicalSign","FIRST AID / RECOVERY",Vector3(5.73,1.53,-4.03))

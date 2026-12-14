@@ -3,6 +3,7 @@ extends Node
 ## Reserve the entire authored extension before opening; release only after
 ## closing. The base cabinet never moves and the ledger owns all stock.
 const MOTION = preload("res://scripts/levels/crossroads_interaction_motion.gd")
+const METADATA = preload("res://scripts/levels/crossroads_metadata.gd")
 const TRAVEL := 0.23
 const DURATION := 0.30
 var drawer_index := 2
@@ -26,8 +27,8 @@ func request_toggle() -> String:
         extension.set_deferred("disabled",false)
     desired_open = not desired_open
     if drawer_index==2:
-        cabinet.set_meta("drawer_open",desired_open)
-        cabinet.set_meta("drawer_moving",true)
+        cabinet.set_meta(METADATA.DRAWER_OPEN,desired_open)
+        cabinet.set_meta(METADATA.DRAWER_MOVING,true)
     set_physics_process(true)
     return "Drawer open." if desired_open else "Drawer closed."
 
@@ -39,7 +40,7 @@ func _physics_process(delta: float) -> void:
         if not desired_open:
             extension.set_deferred("disabled",true)
         if drawer_index==2:
-            cabinet.set_meta("drawer_moving",false)
+            cabinet.set_meta(METADATA.DRAWER_MOVING,false)
         set_physics_process(false)
 
 ## Resolve only hits on the physical front of the cabinet. The top drawer

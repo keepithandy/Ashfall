@@ -582,11 +582,11 @@
       "findings": []
     },
     "tests/smoke_safehouse_scene.gd": {
-      "status": "fixture",
+      "status": "live",
       "owner": "Gameplay/Architecture",
-      "scope": "Explicit legacy hub scene; not current police reception. E03.2a player-only mix and volume acceptance.",
-      "followup": "Keep independent legacy hub evidence; normal startup/reception handled in A04.",
-      "reviewed_blob": "ef520f2fa22393b8adb978fde557f8c277abbdb1",
+      "scope": "Current police-station safehouse preview, facility progression, utility targets, and day/night review controls.",
+      "followup": "Keep aligned with the live police station preview; full Crossroads startup and extraction remain covered by A04/E01.",
+      "reviewed_blob": "68d2d096bc76b56637a618c1986677f66450754c",
       "findings": []
     },
     "tests/smoke_safehouse_storage.gd": {

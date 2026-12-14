@@ -37,3 +37,7 @@ Classify observed issues as technical blocker, misleading feedback, navigation, 
 ## Handoff
 
 R01 can be prepared in a dependent draft with no merge until AF01 gates are resolved. Preserve existing saves, single settlement and two extraction routes. Do not change candidate during observation.
+
+## Audio comparison supplement
+
+The observer should review the source-peak disposition in [E03 audio](AF01_E03_AUDIO.md). A01 now generates a comparison packet alongside its existing player masters. Do not introduce alternate audio during the pinned first-time run; use a separate comparison session. Actual listening and selection remain outstanding.

@@ -60,8 +60,9 @@ jobs:
       - name: Measure shipped production audio bank
         run: |
           set -euo pipefail
-          python3 tools/audit_production_mix.py --output receipts/a01/production-audio.json | tee receipts/a01/production-audio.log
+          python3 tools/audit_production_mix.py --output receipts/a01/production-audio.json --audition-dir receipts/a01/audio-comparison | tee receipts/a01/production-audio.log
           grep -F 'E03_5_SOURCE_AUDIT: PASS 56' receipts/a01/production-audio.log
+          grep -F 'E03_5_PEAK_MASTERS: PASS' receipts/a01/production-audio.log
       - name: Exercise isolated negative controls
         run: |
           set -euo pipefail

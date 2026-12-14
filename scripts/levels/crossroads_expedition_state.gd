@@ -137,11 +137,39 @@ var recovered: Dictionary = {}
 var recovered_grams := 0
 var run_number := 0
 var last_message := ""
+# R01 observation ledger, session-only; never determines payout.
+var accounting_staged: Dictionary = {}
+var accounting_found: Dictionary = {}
+var accounting_used: Dictionary = {}
+var accounting_discarded: Dictionary = {}
+var accounting_lost: Dictionary = {}
+
+func _count_units(target: Dictionary,id: String,quantity: int) -> void:
+    target[id] = int(target.get(id,0))+quantity
+
+func accounting_snapshot() -> Dictionary:
+    var held: Dictionary = recovered if phase==Phase.EXTRACTED else pack
+    var expected: Dictionary = accounting_staged.duplicate(true)
+    for id in accounting_found:
+        _count_units(expected,str(id),int(accounting_found[id]))
+    for removed in [accounting_used,accounting_discarded,accounting_lost,held]:
+        for id in removed:
+            _count_units(expected,str(id),-int(removed[id]))
+    var balanced := true
+    for id in expected:
+        if int(expected[id])!=0:
+            balanced = false
+    return {"staged":accounting_staged.duplicate(true),"found":accounting_found.duplicate(true),"used":accounting_used.duplicate(true),"discarded":accounting_discarded.duplicate(true),"lost":accounting_lost.duplicate(true),"held":held.duplicate(true),"balanced":balanced}
 
 func begin(stock_seed: int=0) -> bool:
     if phase==Phase.ACTIVE:
         return false
     pack.clear()
+    accounting_staged.clear()
+    accounting_found.clear()
+    accounting_used.clear()
+    accounting_discarded.clear()
+    accounting_lost.clear()
     remaining = SOURCES.duplicate(true)
     if stock_seed!=0:
         _vary_stock(stock_seed)
@@ -354,6 +382,7 @@ func take_many(source: String,id: String,quantity: int) -> bool:
     if int(stock[id])==0:
         stock.erase(id)
     pack[id] = int(pack.get(id,0))+quantity
+    _count_units(accounting_found,id,quantity)
     last_message = "Packed: "+str(ITEMS[id]["name"]) if quantity==1 else "Packed: %s x%d" % [ITEMS[id]["name"],quantity]
     return true
 
@@ -503,6 +532,7 @@ func _apply_bulk(source: String,plan: Dictionary) -> int:
         if int(stock[id])==0:
             stock.erase(id)
         pack[id] = int(pack.get(id,0))+count
+        _count_units(accounting_found,str(id),count)
     var units := int(preview["units"])
     last_message = "Packed %d items. %s remaining." % [units,"%.2f kg" % (float(CAPACITY_G-weight_g())/1000.0)]
     return units
@@ -523,6 +553,7 @@ func discard(id: String) -> bool:
     pack[id] = int(pack[id])-1
     if int(pack[id])==0:
         pack.erase(id)
+    _count_units(accounting_discarded,id,1)
     # Discard destroys this unit; it is never returned to its source.
     last_message = "Discarded: "+str(ITEMS[id]["name"])
     return true
@@ -533,6 +564,7 @@ func consume(id: String) -> bool:
     pack[id] = int(pack[id])-1
     if int(pack[id])==0:
         pack.erase(id)
+    _count_units(accounting_used,id,1)
     last_message = "Used: "+str(ITEMS[id]["name"])
     return true
 
@@ -550,6 +582,7 @@ func extract() -> bool:
 func abandon() -> bool:
     if phase!=Phase.ACTIVE:
         return false
+    accounting_lost = pack.duplicate(true)
     pack.clear()
     remaining.clear()
     searched.clear()

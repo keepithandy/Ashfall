@@ -1856,6 +1856,15 @@ func _render_panel() -> void:
             _row("Optional supply target   /   "+("Met" if RULES.optional_mass(contents,STATE.ITEMS)>=3000 else "Missed"))
             _row("Recovered cargo   /   %s   /   %d CR estimated resale" % [_kg(ledger.recovered_grams),ECONOMY.salvage_value(contents)])
             _row("Career   /   %d returns   /   %d abandoned   /   %d CR balance" % [int(profile.data["completed"]),int(profile.data["abandoned"]),int(profile.data["credits"])])
+            var accounting: Dictionary = ledger.accounting_snapshot()
+            if bool(accounting["balanced"]):
+                _pack_section_header(rows,"Expedition accounting")
+                _row("Carried in: %d units" % int(STATE.recovery_summary(accounting["staged"])["units"]))
+                _row("Picked up in field: %d units (gross, includes records)" % int(STATE.recovery_summary(accounting["found"])["units"]))
+                _row("Used: %d units / discarded: %d units" % [int(STATE.recovery_summary(accounting["used"])["units"]),int(STATE.recovery_summary(accounting["discarded"])["units"])])
+                _row("Returned: %d units / reward: %d CR" % [int(STATE.recovery_summary(accounting["held"])["units"]),int(profile.data["last_reward"])])
+            else:
+                _row("Detailed session accounting unavailable; saved recovery remains authoritative.")
             _pack_section_header(rows,"Returned manifest")
         if contents.is_empty():
             _row("No items carried.")
@@ -1904,6 +1913,7 @@ func _accept() -> void:
     var run_number: int = int(profile.data["started"])
     if ledger.begin_live(run_number*73939,run_number==1,int(profile.data["completed"])>0):
         ledger.pack = selected_loadout.duplicate(true)
+        ledger.accounting_staged = selected_loadout.duplicate(true)
         selected_loadout.clear()
         condition.reset()
         run_tier = selected_tier

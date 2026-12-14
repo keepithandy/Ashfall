@@ -22,7 +22,33 @@ func _take_all(ledger: STATE,source: String) -> void:
         for n in range(int(copy[item])):
             check(ledger.take(source,str(item)),"Cannot transfer "+str(item))
 
+func _test_return_accounting() -> void:
+    var run := STATE.new()
+    check(run.begin(),"Accounting start failed")
+    run.pack = {"food_tin":1}
+    run.accounting_staged = run.pack.duplicate(true)
+    check(run.inspect("store_counter") and run.take_many("store_counter","food_tin",2),"Accounting pickup failed")
+    check(run.consume("food_tin") and run.discard("food_tin"),"Accounting removal failed")
+    var before := run.accounting_snapshot()
+    check(not run.take_many("store_counter","food_tin",99) and run.accounting_snapshot()==before,"Rejected pickup changed accounting")
+    check(run.inspect("utility_records") and run.take("utility_records",STATE.OBJECTIVE),"Accounting objective missing")
+    check(run.extract(),"Accounting extraction failed")
+    var report := run.accounting_snapshot()
+    var expected_found := {"food_tin":2}
+    expected_found[STATE.OBJECTIVE] = 1
+    var expected_held := {"food_tin":1}
+    expected_held[STATE.OBJECTIVE] = 1
+    check(bool(report["balanced"]) and report["staged"]=={"food_tin":1} and report["found"]==expected_found,"Accounting inputs wrong")
+    check(report["used"]=={"food_tin":1} and report["discarded"]=={"food_tin":1} and report["held"]==expected_held,"Accounting settlement wrong")
+    check(run.begin() and run.inspect("store_counter"),"Accounting second start failed")
+    check(run.take_selected("store_counter",{"food_tin":2})==2,"Accounting bulk transfer failed")
+    check(run.abandon(),"Accounting abandonment failed")
+    report = run.accounting_snapshot()
+    check(bool(report["balanced"]) and report["staged"].is_empty() and report["found"]=={"food_tin":2} and report["lost"]=={"food_tin":2} and report["held"].is_empty(),"Accounting loss/reset wrong")
+    print("AF02_R01_ACCOUNTING: checked transfer, use, discard, return and loss")
+
 func _run() -> void:
+    _test_return_accounting()
     var ledger := STATE.new()
     var units := 0
     var grams := 0

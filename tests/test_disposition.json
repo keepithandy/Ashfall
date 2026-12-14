@@ -393,9 +393,9 @@
     "tests/smoke_expedition_state.gd": {
       "status": "live",
       "owner": "Gameplay/QA",
-      "scope": "Current civic ledger, catalog, reserve, deterministic stock and explicit retired stock generator fixtures.",
+      "scope": "Current civic ledger, catalog, reserve, deterministic stock and explicit retired stock generator fixtures. R01 session accounting conservation, rejected transfers, bulk pickup, consumption, discard and failure/reset.",
       "followup": "A03 verifies six current cases, rejects all retired source IDs, preserves no-refill, transfer and repeat-run checks; historical generators run independently. Execute focused workflow.",
-      "reviewed_blob": "bbdc9db2aae60a151af0cd3a76cd8b78f678d594",
+      "reviewed_blob": "a8898f10706cd0ecaa1c77cbdd16207d1dd0f35f",
       "findings": [],
       "resolved_a03": [
         {

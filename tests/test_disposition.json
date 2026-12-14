@@ -249,7 +249,7 @@
       "owner": "Gameplay/Save",
       "scope": "Persistent recovery, v1/v2 migration and R01 balances across market batches, upgrades, repairs, interruption, failed writes, retry, reload and invalid snapshots.",
       "followup": "Keep; execute on the named candidate with its required environment.",
-      "reviewed_blob": "abdc45841c30b757619ea0d3b6e7e2ea4b28149f",
+      "reviewed_blob": "7ce73da4a87151c699df123f89ef9a12e8858138",
       "findings": []
     },
     "tests/smoke_crossroads_residential_terraces.gd": {

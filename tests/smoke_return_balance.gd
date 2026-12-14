@@ -4,6 +4,11 @@ extends SceneTree
 class ReportView:
     extends "res://scripts/levels/crossroads_expedition.gd"
 
+    var cues_seen: Array[String] = []
+
+    func _interface_sound(cue: String) -> void:
+        cues_seen.append(cue)
+
     func _ready() -> void:
         _build_interface()
 
@@ -46,6 +51,8 @@ func _verify(panel: ReportView,path: String) -> String:
     panel.selected_loadout = {"wire_coil":1}
     panel._market("sell","fuse")
     panel._market("sell","wire_coil")
+    if panel.cues_seen!=["denied","denied"]:
+        return "SV10 missing denial feedback"
     if store.data!=secured or not store.open_profile(path) or store.data!=secured:
         return "SV10 reserved parts sold"
     panel.protected_items.clear()

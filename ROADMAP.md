@@ -18,14 +18,15 @@ Northline’s first-person extraction survival horror game for Windows PC. Solo 
 
 | Pin this above the backlog | Working decision |
 | :--- | :--- |
-| **NOW** | [EXTRACT · E03](#af01-extract) · Audio checks essential cues; E03 through E03.3 merged in PR #78 with all CI gates green; E03.4 indoor reflections and obstruction and E03.5 production mixing staged in PR #79. Windows listening and audition-master promotion remain outstanding. [E01 routes](https://github.com/keepithandy/Ashfall/blob/e6f9603c07d578504d4cf3ba7f968f7fbceaf91e/docs/production/AF01_E01_ROUTE.md) and [E02 cancellation and retry](https://github.com/keepithandy/Ashfall/blob/e6f9603c07d578504d4cf3ba7f968f7fbceaf91e/docs/production/AF01_E02_RETRY.md) passed on Windows. |
-| **NEXT** | Observe an uncoached Windows run with the threat enabled. Then [AF02 RETURN](#af02-return): save, restart, craft useful supplies and choose a second expedition. |
-| **ALONGSIDE** | Continue bounded Crossroads masterplan work where it preserves the live route. Review woodland separately. Give each change a location, a reason and a before/after test. |
+| **NOW** | [EXTRACT · E04](#af01-extract) · Observe an uncoached Windows run with the threat enabled. [E03–E03.3](https://github.com/keepithandy/Ashfall/pull/78) and [E03.4–E03.5](https://github.com/keepithandy/Ashfall/pull/79) merged. Independent listening and audition-master promotion remain open. [E01 routes](https://github.com/keepithandy/Ashfall/blob/e6f9603c07d578504d4cf3ba7f968f7fbceaf91e/docs/production/AF01_E01_ROUTE.md) and [E02 cancellation and retry](https://github.com/keepithandy/Ashfall/blob/e6f9603c07d578504d4cf3ba7f968f7fbceaf91e/docs/production/AF01_E02_RETRY.md) passed on Windows. |
+| **NEXT** | Use the E04 observations for E05 corrections and a retest. [AF02 RETURN](#af02-return) needs AF01 acceptance before it can close. |
+| **ALONGSIDE** | [R01 accounting · draft PR #80](https://github.com/keepithandy/Ashfall/pull/80) tracks what came home and what the player earned. [Review the saved report](docs/production/AF02_RETURN_R01.md#review-example) and reconcile the stash and credits. |
+| **CROSSROADS** | Continue bounded Crossroads masterplan work where it preserves the live route. Review woodland separately. Give each change a location, a reason and a before/after test. |
 | **PARKED** | Area 02, co-op, additional threats, a renderer switch and a larger campaign need their own decisions. No release date is assumed. |
 | **Stop the line for** | An unreadable save, duplicate settlement, blocked mandatory route, startup failure or critical regression in the candidate. Fix the smallest reproducible cause first. |
 | **Review again** | At the first continuous settlement trace or if the candidate changes. QA should watch for a brief road view during the handoff to reception. |
 
-**Field card updated 12 December 2026** · Original review on 11 December 2026 covered [`main` at `b9eef71`](https://github.com/keepithandy/Ashfall/tree/b9eef71e598edfcb52efaf1e6306e3700bff4e78) · Internal playtest `0.3.0-playtest.5-v7-masterplan`. The field card is the editable planning snapshot. The [source review](#repository-review) is dated evidence. All **AF** phases, targets, future stories and staffing examples are recommendations. They carry no merge, release or spending approval.
+**Field card updated 14 December 2026** · Original review on 11 December 2026 covered [`main` at `b9eef71`](https://github.com/keepithandy/Ashfall/tree/b9eef71e598edfcb52efaf1e6306e3700bff4e78) · Internal playtest `0.3.0-playtest.5-v7-masterplan`. The field card is the editable planning snapshot. The [source review](#repository-review) is dated evidence. All **AF** phases, targets, future stories and staffing examples are recommendations. They carry no merge, release or spending approval.
 
 ### How to use this guide
 
@@ -267,7 +268,7 @@ Each phase has a **start condition**, ordered work, an **exit** and a boundary. 
 
 **Purpose** · Preserve trust across sessions and give the player a specific reason to redeploy. Start with a proven extraction.
 
-1. **R01 · Accounting** · [Draft implementation and audit](docs/production/AF02_RETURN_R01.md): session-level and durable recovery accounting staged; full market reconciliation remains open. Record opening stash, staged units, used goods, finds, discarded units, deposits, credits, sales and purchases. Compare the UI report with the saved snapshot. Separate “brought back” from “earned.”
+1. **R01 · Accounting** · [Draft PR #80](https://github.com/keepithandy/Ashfall/pull/80) · [Implementation and audit](docs/production/AF02_RETURN_R01.md) · [Review example](docs/production/AF02_RETURN_R01.md#review-example). Session counts and saved recovery reports passed automated checks. Reconcile opening and closing stash, staged units, used goods, finds, discards, deposits, sales, purchases and credits. Compare the Windows report with the saved snapshot. Separate “brought back” from “earned.”
 2. **R02 · Second run** · After a successful return, quit, restart and follow the briefing hint to the workshop reserve. Search, take, close and reopen. Fail a subsequent run. Verify authorization survives and the failed pack does not return.
 3. **R03 · Recovery** · Exercise the [save test matrix](#save-and-economy-matrix) with disposable profiles. Confirm a failed write does not award a success or silently consume protected stock.
 4. **R04 · Meaning** · Follow one credit purchase and one station repair from discovery to visible consequence. Compare the harness on the same loaded walk and the ration kit on the same detour. Listen for the player’s explanation before revealing numbers.

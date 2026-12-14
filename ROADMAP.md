@@ -11,8 +11,8 @@ Northline’s first-person extraction survival horror game for Windows PC. Solo 
 ## Field card
 
 > [!IMPORTANT]
-> **Next ticket · `AF01 EXTRACT / E03`**<br>
-> Verify the [E03 audio parity candidate](docs/production/AF01_E03_AUDIO.md) on the cleared Crossroads map: road, outdoor shop and utility caches, and retained police station. Record missing essential cues and verify replacements with an independent listener.
+> **Next ticket · `AF01 EXTRACT / E04` (human evidence pending)**<br>
+> Use the [E04 observation packet](docs/production/AF01_E04_PLAYTEST.md) and the named green Windows candidate. E03.4–E03.5 automated acceptance passed; independent listening and unassisted normal-threat play remain open.
 
 ![Chapter — CURRENT ORDERS](docs/roadmap-assets/orders.svg)
 
@@ -206,7 +206,7 @@ These are proposed issue IDs local to this guide. No GitHub issues have been ope
 | **E03.3 · Monster audio** | Owner approved; staged creature contact textures, sparse breathing and grunts, local emitters and silence/reset. | E03.2b | Independent identification and localization |
 | **E03.4 · Indoor acoustics** | Owner approved; staged bounded room reverb, three-ray wall/doorway obstruction for creature and interaction audio, critical-cue bypass. | E03.3 merged | Physics fixture, both E01 routes, doorway and occlusion listening evidence |
 | **E03.5 · Production mix** | Owner approved; staged separated world, threat, interaction and UI mixes, Master safety limiter and full shipped-bank source audit. | E03.4 candidate | Final audio regression, exported build and independent listening |
-| **E04 · Research** | Observe a first-time player without route hints. Record first wrong turn, first risky choice, extraction attempt and recall of the loss rules. | E01–E03 | Anonymous notes and timestamps, including any coaching |
+| **E04 · Research** | Owner approved; observer packet prepared. Observe a first-time player without route hints. Record first wrong turn, first risky choice, extraction attempt and recall of the loss rules. | E01–E03 | Anonymous notes and timestamps, including any coaching |
 | **E05 · Design** | Fix the most frequent or most severe misunderstanding with one change. Repeat on someone new and rerun affected checks. | E04 | Comparable outcomes and the next unresolved question |
 
 > [!TIP]

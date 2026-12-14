@@ -3,6 +3,7 @@ const STORE = preload("res://scripts/levels/crossroads_progress.gd")
 const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
 const RULES = preload("res://scripts/levels/crossroads_run_rules.gd")
 const CONDITION = preload("res://scripts/levels/crossroads_field_condition.gd")
+const ECONOMY = preload("res://scripts/levels/crossroads_economy.gd")
 var checks := 0
 var failures: Array[String] = []
 var path := ""
@@ -14,6 +15,7 @@ func check(value: bool,message: String) -> void:
     checks += 1
     if not value:
         failures.append(message)
+        print("FAIL: "+message)
 
 func _write(file_path: String,content: String) -> void:
     var file := FileAccess.open(file_path,FileAccess.WRITE)
@@ -24,7 +26,7 @@ func _write(file_path: String,content: String) -> void:
         failures.append("Unable to create test fixture: "+file_path)
 
 func _clean() -> void:
-    for suffix in [".0.json",".1.json",".0.json.tmp",".1.json.tmp"]:
+    for suffix in [".0.json",".1.json",".0.json.tmp",".1.json.tmp",".0.json.corrupt",".1.json.corrupt",".0.json.corrupt.1",".1.json.corrupt.1"]:
         var target: String = path+str(suffix)
         if FileAccess.file_exists(target):
             DirAccess.remove_absolute(ProjectSettings.globalize_path(target))
@@ -102,9 +104,11 @@ func _run() -> void:
     _test_balance()
     _test_second_trip()
     _test_failed_inactive_slot()
+    _test_interrupted_corrupt_sibling()
     _test_revision_conflict()
     _test_protected_write_failure()
     _test_recovery_matrix()
+    _test_balance_catalog_changes()
     var ledger := STATE.new()
     var condition := CONDITION.new()
     check(ledger.begin(),"Condition test run could not start")
@@ -406,11 +410,36 @@ func _test_failed_inactive_slot() -> void:
     var active_path := store._path(store.active_slot)
     var inactive_path := store._path(1-store.active_slot)
     _write(inactive_path,"corrupted inactive snapshot")
-    check(not store.market("sell","food_tin"),"R03 overwrote unreadable inactive snapshot")
-    check(store.data==before and FileAccess.get_file_as_string(inactive_path)=="corrupted inactive snapshot","R03 failed trade lost state or damaged unreadable slot")
+    check(store.market("sell","food_tin"),"R03 could not write after preserving an unreadable inactive snapshot")
+    check(store.data["stash"]=={"food_tin":1} and FileAccess.get_file_as_string(inactive_path+".corrupt")=="corrupted inactive snapshot","R03 trade did not preserve and quarantine the unreadable slot")
     check(FileAccess.file_exists(active_path),"R03 valid active snapshot disappeared")
+    var reopened := STORE.new()
+    check(reopened.open_profile(path) and reopened.data["stash"]=={"food_tin":1} and reopened.data["credits"]==67,"R03 profile did not remain writable after quarantine")
     _clean()
     print("AF02_R03_INACTIVE: checked unreadable inactive slot preserves both files")
+
+func _test_interrupted_corrupt_sibling() -> void:
+    _clean()
+    var store := STORE.new()
+    var haul := {STATE.OBJECTIVE:1,"food_tin":1}
+    check(store.open_profile(path) and store.begin_run({}) and store.settle(haul),"Corrupt sibling recovery seed failed")
+    check(store.begin_run({"food_tin":1}),"Corrupt sibling interrupted run failed to start")
+    var invalid_slot := 1-store.active_slot
+    var invalid_path := store._path(invalid_slot)
+    var quarantined_path := invalid_path+".corrupt"
+    _write(invalid_path,"synthetic damaged snapshot")
+
+    var recovered := STORE.new()
+    check(recovered.open_profile(path) and recovered.usable,"Valid active snapshot was not recovered with a corrupt sibling")
+    check(recovered.data["completed"]==1 and recovered.data["abandoned"]==1 and recovered.data["stash"].is_empty(),"Interrupted loadout or secured recovery was mishandled")
+    check(FileAccess.get_file_as_string(quarantined_path)=="synthetic damaged snapshot","Damaged snapshot was not preserved in quarantine")
+    check(not recovered.message.is_empty() and recovered.message.contains("preserved"),"Recovery did not report its preserved snapshot")
+    var second_open := STORE.new()
+    check(second_open.open_profile(path) and second_open.data==recovered.data and second_open.data["abandoned"]==1,"Reopening charged the interrupted expedition twice")
+    check(second_open.begin_run({}) and second_open.usable,"Recovered profile could not start another expedition")
+    check(FileAccess.get_file_as_string(quarantined_path)=="synthetic damaged snapshot","Later save replaced the quarantined snapshot")
+    _clean()
+    print("AF02_R03_CORRUPT_ACTIVE: quarantined damaged sibling and recovered interrupted run once")
 
 func _test_revision_conflict() -> void:
     _clean()
@@ -489,3 +518,59 @@ func _test_recovery_matrix() -> void:
     check(store.open_profile(path) and store.data==saved and _slots()==files and saved["abandoned"]==1 and saved["stash"]=={"bandage":1},"SV04 second reopen changed forfeiture")
     print("AF02_R03_RECOVERY: SV01 SV02 SV04 SV05 SV06 ",files)
     _clean()
+
+func _test_balance_catalog_changes() -> void:
+    _clean()
+    var store := STORE.new()
+    var haul := {STATE.OBJECTIVE:1,"food_tin":2,"camera":1,"wire_coil":1,"fuse":1}
+    check(store.open_profile(path) and store.begin_run({}) and store.settle(haul),"Catalog change profile seed failed")
+    check(store.market("sell","camera") and store.market("buy","food_tin",2),"Catalog change trade setup failed")
+    check(store.market("upgrade","field_harness") and store.repair_facility("station_distribution"),"Catalog change installation setup failed")
+    check(store.begin_run({}) and store.settle({STATE.OBJECTIVE:1}),"Catalog change closeout failed")
+    var saved := store.data.duplicate(true)
+    var booked: Dictionary = saved["last_balance"]
+    check(booked.has("purchase_cost") and booked["purchase_cost"]==30 and booked["sale_income"]==90,"Booked transaction prices were not persisted")
+    check(booked["repairs"]=={"wire_coil":1,"fuse":1} and booked["reward"]==ECONOMY.REWARD,"Booked repair parts or reward were not persisted")
+
+    # Simulate this profile after a future update changes prices and recipes.
+    booked["purchase_cost"] += 1
+    booked["sale_income"] += 1
+    booked["upgrade_cost"] += 1
+    booked["repairs"].erase("fuse")
+    booked["reward"] += 1
+    saved["last_reward"] = booked["reward"]
+    saved["stash"]["fuse"] = 1
+    saved["balance"]["opening"]["stash"]["fuse"] = 1
+
+    var payload := JSON.stringify(saved)
+    var bytes := JSON.stringify({"payload":payload,"sha256":payload.sha256_text()})
+    _write(path+".0.json",bytes)
+    _write(path+".1.json",bytes)
+
+    var reopened := STORE.new()
+    var recorded_open := reopened.open_profile(path)
+    var current_report := reopened._reconcile(saved["balance"],saved,saved.get("active_staged",{}),{},0)
+    var closed_report := reopened._reconcile(saved["last_balance"],saved["balance"]["opening"],saved["last_balance"]["staged"],saved["last_report"],int(saved["last_reward"]))
+    check(recorded_open and reopened.data==saved,"Recorded balances became unreadable after economy tuning. open="+str(recorded_open)+" profile="+reopened.message+" valid="+str(reopened._valid(saved))+" current="+JSON.stringify(current_report)+" closed="+JSON.stringify(closed_report))
+    var recorded_report := reopened.balance_report()
+    check(recorded_report["details_available"] and recorded_report["purchase_cost"]==31 and recorded_report["sale_income"]==91 and recorded_report["upgrade_cost"]==121 and recorded_report["reward"]==61,"Saved price or reward changed after economy tuning")
+    check(recorded_report["repairs"]=={"wire_coil":1} and recorded_report["closing"].get("fuse",0)==1,"Saved repair recipe changed after economy tuning")
+
+    var legacy := saved.duplicate(true)
+    for period_key in ["balance","last_balance"]:
+        var period: Dictionary = legacy[period_key]
+        for receipt_key in ["purchase_cost","sale_income","upgrade_cost","repairs","reward"]:
+            period.erase(receipt_key)
+    payload = JSON.stringify(legacy)
+    bytes = JSON.stringify({"payload":payload,"sha256":payload.sha256_text()})
+    _write(path+".0.json",bytes)
+    _write(path+".1.json",bytes)
+
+    var old_profile := STORE.new()
+    check(old_profile.open_profile(path) and old_profile.data==legacy,"Earlier PR #80 balance became unreadable after economy tuning")
+    var old_report := old_profile.balance_report()
+    check(not old_report.is_empty() and not old_report["details_available"],"Unrecorded legacy prices were presented as exact")
+    check(old_report["closing"]==saved["balance"]["opening"]["stash"] and old_report["repairs"]=={"wire_coil":1},"Legacy balances or inferred repair consumption changed")
+
+    _clean()
+    print("AF02_R01_CATALOG_STABILITY: saved prices, reward and repair parts survive later catalog changes")

@@ -866,7 +866,7 @@ The current build script checks tracked changes, the pinned engine, existing out
 | --- | --- |
 | SV01–SV02 | Started empty. Three tool kits, two water bottles and five dressings fit exactly at 7,100 g. A sixth dressing was rejected with both file hashes unchanged. Manual pickup uses the separate field capacity check. |
 | SV03–SV05 | Back canceled abandonment. Resolving the run later charged one loadout. Two normal reopens counted one interruption. Replay after reload left one deposit and 60 CR. |
-| SV06–SV07 | Blocking the temporary file preserved both snapshots and the active run. Retry paid once. One corrupt copy produced a warning and blocked writes. Two corrupt copies blocked progression. |
+| SV06–SV07 | Blocking the temporary file preserved both snapshots and the active run. Retry paid once. With one corrupt copy, the valid snapshot stays usable, the bad bytes are quarantined verbatim, and writes resume. An interrupted run is forfeited once. Two corrupt copies preserve both files and block progression. |
 | SV08–SV09 | Migration granted no back pay. Stale writers and conflicting revisions were rejected. Simultaneous process locking remains a separate release decision. |
 | SV10–SV11 | Market controls rejected staged and protected parts. Repair persisted once. Reserve access survived failure and reopening did not refill stock. |
 
@@ -882,7 +882,7 @@ The existing v2 profile uses two checked snapshots and an inactive-slot write. K
 | SV04 | Quit during a loaded run, open normally twice | One abandonment. No restored carried items or lost secured stock. |
 | SV05 | Extract with records, repeat the completion request and relaunch | One report, one 60-credit award and one deposit. No records for sale. |
 | SV06 | Make the save destination unavailable in a fixture | No success acknowledgement or duplicate payout. Recovery or retry path is clear. |
-| SV07 | Damage one copy, then both, in independent tests | Choose the valid snapshot with a warning. With neither usable, preserve files and block unsafe progression. |
+| SV07 | Damage one copy, then both, in independent tests | Keep the valid snapshot usable and quarantine the damaged bytes; resume writes. With neither usable, preserve both files and block unsafe progression. |
 | SV08 | Load a synthetic v1 save and transact | No retroactive reward. Additive v2 values persist after a successful write. |
 | SV09 | Another writer commits first or two conflicting snapshots share a revision | Stale writer or conflicting profile is rejected. Decide explicit multiple-instance behavior before public release. |
 | SV10 | Stage or protect a repair ingredient, then sell or install | UI prevents consuming reserved quantities. Successful repair consumes exactly the recipe once and survives restart. |

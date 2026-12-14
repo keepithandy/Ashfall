@@ -1611,7 +1611,10 @@ func _balance_rows(balance: Dictionary,title: String,show_items: bool) -> void:
     if int(units["repairs"])+int(units["forfeited"])>0:
         _row("Repair parts used %d   /   lost on failed trips %d" % [units["repairs"],units["forfeited"]])
     _row("Credits   /   %d opening   /   %d closing   /   %+d net" % [balance["opening_credits"],balance["closing_credits"],int(balance["closing_credits"])-int(balance["opening_credits"])])
-    _row("Reward +%d CR   /   sales +%d CR   /   purchases -%d CR   /   upgrades -%d CR" % [balance["reward"],balance["sale_income"],balance["purchase_cost"],balance["upgrade_cost"]])
+    if balance.get("details_available",true):
+        _row("Reward +%d CR   /   sales +%d CR   /   purchases -%d CR   /   upgrades -%d CR" % [balance["reward"],balance["sale_income"],balance["purchase_cost"],balance["upgrade_cost"]])
+    else:
+        _row("Earlier transaction prices were not recorded; the saved credit balance is authoritative.")
     if not show_items:
         return
     # Include items that were spent or sold down to zero, even if they

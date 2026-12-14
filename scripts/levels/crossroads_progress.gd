@@ -7,6 +7,7 @@ const ECONOMY = preload("res://scripts/levels/crossroads_economy.gd")
 const VERSION := 2
 const MAX_COUNT := 100000
 const MAX_RUNS := 1000000
+const MAX_BALANCE_VALUE := 9000000000000000
 var data: Dictionary = {}
 var prefix := "user://crossroads_progress_v1"
 var ephemeral := false
@@ -73,7 +74,37 @@ func _normalize_counts(counts: Dictionary) -> void:
 func _new_balance(source: Dictionary) -> Dictionary:
     var opening := {"stash":source["stash"].duplicate(),"credits":source["credits"],
         "upgrades":source["upgrades"].duplicate(),"market_transactions":source["market_transactions"]}
-    return {"opening":opening,"bought":{},"sold":{},"forfeited":{},"trades":0}
+    return {"opening":opening,"bought":{},"sold":{},"forfeited":{},"trades":0,
+        "purchase_cost":0,"sale_income":0,"upgrade_cost":0,"repairs":{}}
+
+func _add_legacy_balance_receipts(period: Dictionary,closing: Dictionary) -> void:
+    if period.has("purchase_cost"):
+        return
+    var purchase_cost := 0
+    var sale_income := 0
+    for id in period["bought"]:
+        if ECONOMY.BUY.has(id):
+            purchase_cost += int(ECONOMY.BUY[id])*int(period["bought"][id])
+    for id in period["sold"]:
+        if ECONOMY.SELL.has(id):
+            sale_income += int(ECONOMY.SELL[id])*int(period["sold"][id])
+    var upgrade_cost := 0
+    var repairs := {}
+    var opening_upgrades: Dictionary = period["opening"]["upgrades"]
+    for id in closing["upgrades"]:
+        if opening_upgrades.has(id):
+            continue
+        if ECONOMY.UPGRADES.has(id):
+            upgrade_cost += int(ECONOMY.UPGRADES[id]["cost"])
+        elif ECONOMY.FACILITY_UPGRADES.has(id):
+            for part in ECONOMY.FACILITY_UPGRADES[id]["parts"]:
+                _add_count(repairs,str(part),int(ECONOMY.FACILITY_UPGRADES[id]["parts"][part]))
+    period["purchase_cost"] = purchase_cost
+    period["sale_income"] = sale_income
+    period["upgrade_cost"] = upgrade_cost
+    period["repairs"] = repairs
+    if period.has("staged"):
+        period["reward"] = int(closing["credits"])-int(period["opening"]["credits"])-sale_income+purchase_cost+upgrade_cost
 
 func _transaction() -> Dictionary:
     var next := data.duplicate(true)
@@ -81,6 +112,14 @@ func _transaction() -> Dictionary:
     # infer any transactions from their historical manifest.
     if not next.has("balance"):
         next["balance"] = _new_balance(data)
+    else:
+        var current_balance: Dictionary = next["balance"]
+        if not current_balance.has("purchase_cost") and bool(_reconcile(current_balance,next,next.get("active_staged",{}),{},0).get("details_available",false)):
+            _add_legacy_balance_receipts(current_balance,next)
+        if next.has("last_balance"):
+            var previous_balance: Dictionary = next["last_balance"]
+            if not previous_balance.has("purchase_cost") and bool(_reconcile(previous_balance,next["balance"]["opening"],previous_balance["staged"],next["last_report"],int(next["last_reward"])).get("details_available",false)):
+                _add_legacy_balance_receipts(previous_balance,next["balance"]["opening"])
     return next
 
 func _add_count(counts: Dictionary,id: String,amount: int) -> void:
@@ -106,7 +145,14 @@ func _valid_upgrades(upgrades: Variant,completed: int) -> bool:
     return true
 
 func _valid_period(period: Variant,completed: int,closed: bool) -> bool:
-    if not period is Dictionary or period.size()!=(6 if closed else 5) or not period.get("opening") is Dictionary:
+    if not period is Dictionary or not period.get("opening") is Dictionary:
+        return false
+    var legacy_size := 6 if closed else 5
+    var recorded_size := 11 if closed else 9
+    var has_receipts: bool = period.has("purchase_cost") and period.has("sale_income") and period.has("upgrade_cost") and period.has("repairs")
+    if (has_receipts and period.size()!=recorded_size) or (not has_receipts and period.size()!=legacy_size):
+        return false
+    if closed and period.has("reward")!=has_receipts:
         return false
     var opening: Dictionary = period["opening"]
     if opening.size()!=4 or not _valid_items(opening.get("stash"),false) or not _valid_upgrades(opening.get("upgrades"),completed):
@@ -118,6 +164,14 @@ func _valid_period(period: Variant,completed: int,closed: bool) -> bool:
     # Cumulative trades can exceed the per-stack cap across multiple batches.
     for key in ["bought","sold","forfeited"]:
         if not _valid_items(period.get(key),false,MAX_COUNT*ECONOMY.MAX_TRANSACTIONS):
+            return false
+    if has_receipts:
+        for key in ["purchase_cost","sale_income","upgrade_cost"]:
+            if not _integer(period.get(key),0,MAX_BALANCE_VALUE):
+                return false
+        if not _valid_items(period["repairs"],false,MAX_COUNT*ECONOMY.MAX_TRANSACTIONS):
+            return false
+        if closed and not _integer(period.get("reward"),0,ECONOMY.MAX_CREDITS):
             return false
     return not closed or (_valid_items(period.get("staged"),false) and mass(period["staged"])<=STATE.CAPACITY_G-int(STATE.ITEMS[STATE.OBJECTIVE]["grams"]))
 
@@ -131,7 +185,8 @@ func _reconcile(period: Dictionary,closing: Dictionary,staged: Dictionary,manife
     var sale_income := 0
     var purchase_cost := 0
     var upgrade_cost := 0
-    var repairs := {}
+    var catalog_repairs := {}
+    var catalog_available := true
     var minimum_trades := 0
     var maximum_trades := 0
     for key in ["bought","sold"]:
@@ -141,13 +196,15 @@ func _reconcile(period: Dictionary,closing: Dictionary,staged: Dictionary,manife
             maximum_trades += quantity
             if key=="bought":
                 if not ECONOMY.BUY.has(id):
-                    return {}
-                purchase_cost += int(ECONOMY.BUY[id])*quantity
+                    catalog_available = false
+                else:
+                    purchase_cost += int(ECONOMY.BUY[id])*quantity
                 _add_count(expected,id,quantity)
             else:
                 if not ECONOMY.SELL.has(id):
-                    return {}
-                sale_income += int(ECONOMY.SELL[id])*quantity
+                    catalog_available = false
+                else:
+                    sale_income += int(ECONOMY.SELL[id])*quantity
                 _add_count(expected,id,-quantity)
     var trades := int(period["trades"])
     if trades<minimum_trades or trades>maximum_trades or not closing["upgrades"].has_all(opening["upgrades"].keys()):
@@ -159,16 +216,23 @@ func _reconcile(period: Dictionary,closing: Dictionary,staged: Dictionary,manife
         transactions += 1
         if ECONOMY.UPGRADES.has(id):
             upgrade_cost += int(ECONOMY.UPGRADES[id]["cost"])
-        else:
+        elif ECONOMY.FACILITY_UPGRADES.has(id):
             var parts: Dictionary = ECONOMY.FACILITY_UPGRADES[id]["parts"]
             for part in parts:
-                _add_count(repairs,part,int(parts[part]))
-    var before_reward := int(opening["credits"])+sale_income-purchase_cost-upgrade_cost
-    if transactions!=int(closing["market_transactions"]) or before_reward<0 or before_reward+reward!=int(closing["credits"]):
+                _add_count(catalog_repairs,part,int(parts[part]))
+        else:
+            catalog_available = false
+    if transactions!=int(closing["market_transactions"]):
         return {}
-    for spent in [repairs,period["forfeited"]]:
-        for id in spent:
-            _add_count(expected,id,-int(spent[id]))
+    var has_receipts := period.has("purchase_cost")
+    var repairs: Dictionary = period["repairs"].duplicate() if has_receipts else catalog_repairs
+    if has_receipts:
+        purchase_cost = int(period["purchase_cost"])
+        sale_income = int(period["sale_income"])
+        upgrade_cost = int(period["upgrade_cost"])
+        catalog_available = true
+    for id in period["forfeited"]:
+        _add_count(expected,id,-int(period["forfeited"][id]))
     if not _valid_items(expected,false):
         return {}
     for id in staged:
@@ -177,17 +241,66 @@ func _reconcile(period: Dictionary,closing: Dictionary,staged: Dictionary,manife
         _add_count(expected,id,-int(staged[id]))
     for id in deposits:
         _add_count(expected,id,int(deposits[id]))
+    var inventory_without_repairs: Dictionary = expected.duplicate()
+    for id in repairs:
+        _add_count(expected,str(id),-int(repairs[id]))
+    var terms_match: bool = expected.size()==closing["stash"].size()
+    if terms_match:
+        for id in expected:
+            if int(expected[id])!=int(closing["stash"].get(id,0)):
+                terms_match = false
+                break
+    if not terms_match and not has_receipts:
+        # Early PR #80 snapshots recorded unit counts but not the terms used
+        # for trades or repairs. Recover repair consumption from the exact
+        # stock difference and mark its historical prices as unavailable.
+        var inferred_repairs := {}
+        var can_infer_repairs := true
+        var installed_facilities := 0
+        for id in closing["upgrades"]:
+            if not opening["upgrades"].has(id) and ECONOMY.FACILITY_UPGRADES.has(id):
+                installed_facilities += 1
+        var all_ids := {}
+        for id in inventory_without_repairs:
+            all_ids[id] = true
+        for id in closing["stash"]:
+            all_ids[id] = true
+        for id in all_ids:
+            var before_repairs := int(inventory_without_repairs.get(id,0))
+            var after_repairs := int(closing["stash"].get(id,0))
+            if after_repairs>before_repairs:
+                can_infer_repairs = false
+                break
+            if before_repairs>after_repairs:
+                inferred_repairs[id] = before_repairs-after_repairs
+        if not can_infer_repairs or (not inferred_repairs.is_empty() and installed_facilities==0) or not _valid_items(inferred_repairs,false):
+            return {}
+        repairs = inferred_repairs
+        expected = closing["stash"].duplicate()
+        catalog_available = false
+        terms_match = true
+    elif not terms_match:
+        return {}
     # Before normalization the JSON reader supplies floats for whole counts.
     if expected.size()!=closing["stash"].size():
         return {}
     for id in expected:
         if int(expected[id])!=int(closing["stash"].get(id,0)):
             return {}
+    var saved_reward := int(period.get("reward",reward))
+    if saved_reward!=reward:
+        return {}
+    var net_change := sale_income-purchase_cost-upgrade_cost
+    var catalog_credits_match := int(opening["credits"])+net_change+saved_reward==int(closing["credits"])
+    if has_receipts and not catalog_credits_match:
+        return {}
+    if not has_receipts and not catalog_credits_match:
+        catalog_available = false
     return {"has_activity":transactions!=int(opening["market_transactions"]) or not staged.is_empty() or not period["forfeited"].is_empty() or not manifest.is_empty(),
         "opening":opening["stash"],"closing":expected,"staged":staged,"deposited":deposits,
-        "bought":period["bought"],"sold":period["sold"],"repairs":repairs,"forfeited":period["forfeited"],
+        "bought":period["bought"],"sold":period["sold"],"repairs":repairs,"forfeited":period["forfeited"],"details_available":catalog_available,
         "opening_credits":int(opening["credits"]),"closing_credits":int(closing["credits"]),
-        "reward":reward,"sale_income":sale_income,"purchase_cost":purchase_cost,"upgrade_cost":upgrade_cost}
+        "reward":saved_reward,"sale_income":sale_income,"purchase_cost":purchase_cost,"upgrade_cost":upgrade_cost}
 
 func _valid_balances(d: Dictionary) -> bool:
     if not d.has("balance"):
@@ -200,12 +313,14 @@ func _valid_balances(d: Dictionary) -> bool:
         return false
     if not d.has("last_balance"):
         return true
-    if int(d["completed"])<1 or int(d["last_reward"])!=ECONOMY.REWARD or not _valid_period(d["last_balance"],int(d["completed"])-1,true):
+    if int(d["completed"])<1 or not _valid_period(d["last_balance"],int(d["completed"])-1,true):
         return false
     var last: Dictionary = d["last_balance"]
+    if last.has("reward") and int(last["reward"])!=int(d["last_reward"]):
+        return false
     if d.has("last_accounting") and last["staged"]!=d["last_accounting"]["staged"]:
         return false
-    return not _reconcile(last,d["balance"]["opening"],last["staged"],d["last_report"],ECONOMY.REWARD).is_empty()
+    return not _reconcile(last,d["balance"]["opening"],last["staged"],d["last_report"],int(d["last_reward"])).is_empty()
 
 func balance_report(current: bool=false) -> Dictionary:
     if current and data.has("balance"):
@@ -236,9 +351,9 @@ func _valid(value: Variant) -> bool:
         for key in ["credits","market_transactions","upgrades","last_reward"]:
             if not d.has(key):
                 return false
-        if not _integer(d["credits"],0,ECONOMY.MAX_CREDITS) or not _integer(d["market_transactions"],0,ECONOMY.MAX_TRANSACTIONS) or not _integer(d["last_reward"],0,ECONOMY.REWARD):
+        if not _integer(d["credits"],0,ECONOMY.MAX_CREDITS) or not _integer(d["market_transactions"],0,ECONOMY.MAX_TRANSACTIONS) or not _integer(d["last_reward"],0,ECONOMY.MAX_CREDITS):
             return false
-        if int(d["last_reward"]) not in [0,ECONOMY.REWARD] or (int(d["completed"])==0 and int(d["last_reward"])!=0):
+        if (int(d["completed"])==0 and int(d["last_reward"])!=0):
             return false
         if not _valid_upgrades(d["upgrades"],int(d["completed"])):
             return false
@@ -317,9 +432,12 @@ func _read(path: String) -> Dictionary:
         for counter in ["credits","market_transactions"]:
             period["opening"][counter] = int(period["opening"][counter])
         _normalize_counts(period["opening"]["stash"])
-        for field in ["bought","sold","forfeited","staged"]:
+        for field in ["bought","sold","forfeited","staged","repairs"]:
             if period.has(field):
                 _normalize_counts(period[field])
+        for field in ["purchase_cost","sale_income","upgrade_cost","reward"]:
+            if period.has(field):
+                period[field] = int(period[field])
     return normalized
 
 func open_profile(path: String="user://crossroads_progress_v1",memory_only: bool=false,inspect_only: bool=false) -> bool:
@@ -350,8 +468,10 @@ func open_profile(path: String="user://crossroads_progress_v1",memory_only: bool
     else:
         data = second
         active_slot = 1
-    if (first.is_empty() and FileAccess.file_exists(_path(0))) or (second.is_empty() and FileAccess.file_exists(_path(1))):
+    var has_unreadable_sibling := (first.is_empty() and FileAccess.file_exists(_path(0))) or (second.is_empty() and FileAccess.file_exists(_path(1)))
+    if has_unreadable_sibling:
         message = "One recovery snapshot was unreadable; using the surviving valid snapshot."
+    var recovery_warning := message
     if bool(data["active"]) and read_only:
         message = "An expedition is active or interrupted. Storage preparation is disabled until the normal recovery flow resolves it."
         return true
@@ -361,7 +481,12 @@ func open_profile(path: String="user://crossroads_progress_v1",memory_only: bool
         if not abandon_active():
             usable = false
             return false
+        var recovery_action_message := message
         message = "An interrupted expedition was abandoned; previously secured supplies retained."
+        if not recovery_warning.is_empty():
+            message += " "+recovery_warning
+        if not recovery_action_message.is_empty() and recovery_action_message!=recovery_warning:
+            message += " "+recovery_action_message
     return true
 
 func _commit(next: Dictionary) -> bool:
@@ -382,9 +507,9 @@ func _commit(next: Dictionary) -> bool:
     # safety check, not a substitute for exclusive multi-process locking.
     var disk_a := _read(_path(0))
     var disk_b := _read(_path(1))
-    if (disk_a.is_empty() and FileAccess.file_exists(_path(0))) or (disk_b.is_empty() and FileAccess.file_exists(_path(1))):
-        message = "A recovery snapshot is unreadable. Existing files preserved; resolve the save before continuing."
-        return false
+    var unreadable_a := disk_a.is_empty() and FileAccess.file_exists(_path(0))
+    var unreadable_b := disk_b.is_empty() and FileAccess.file_exists(_path(1))
+    var preserve_path := ""
     if active_slot<0:
         if FileAccess.file_exists(_path(0)) or FileAccess.file_exists(_path(1)):
             message = "Recovery data changed outside this session. Restart before continuing."
@@ -395,6 +520,8 @@ func _commit(next: Dictionary) -> bool:
         if current.is_empty() or current!=data or (not other.is_empty() and int(other["revision"])>=int(data["revision"])):
             message = "Recovery data changed or became unreadable. Restart before continuing."
             return false
+        if (active_slot==0 and unreadable_b) or (active_slot==1 and unreadable_a):
+            preserve_path = _unused_quarantine_path(_path(1-active_slot))
     var slot := 0 if active_slot!=0 else 1
     var destination := _path(slot)
     var temp := destination+".tmp"
@@ -412,16 +539,31 @@ func _commit(next: Dictionary) -> bool:
         return false
     # Only replace the inactive slot. The current valid slot is never removed.
     var dest_abs := ProjectSettings.globalize_path(destination)
-    if FileAccess.file_exists(destination) and DirAccess.remove_absolute(dest_abs)!=OK:
+    if not preserve_path.is_empty():
+        if DirAccess.rename_absolute(dest_abs,ProjectSettings.globalize_path(preserve_path))!=OK:
+            message = "Cannot preserve the unreadable recovery snapshot. Transaction not applied."
+            return false
+    elif FileAccess.file_exists(destination) and DirAccess.remove_absolute(dest_abs)!=OK:
         message = "Cannot replace older recovery snapshot. Transaction not applied."
         return false
     if DirAccess.rename_absolute(ProjectSettings.globalize_path(temp),dest_abs)!=OK:
         message = "Cannot publish recovery snapshot. Transaction not applied."
+        if not preserve_path.is_empty():
+            message += " The unreadable copy remains preserved at "+preserve_path+"."
         return false
     data = next
     active_slot = slot
-    message = ""
+    message = "Unreadable recovery snapshot preserved at "+preserve_path+"." if not preserve_path.is_empty() else ""
     return true
+
+func _unused_quarantine_path(destination: String) -> String:
+    var base := destination+".corrupt"
+    var candidate := base
+    var suffix := 1
+    while FileAccess.file_exists(candidate) or DirAccess.dir_exists_absolute(ProjectSettings.globalize_path(candidate)):
+        candidate = base+"."+str(suffix)
+        suffix += 1
+    return candidate
 
 func begin_run(loadout: Dictionary) -> bool:
     if not usable or bool(data["active"]) or not _valid_items(loadout,false) or mass(loadout)>STATE.CAPACITY_G-int(STATE.ITEMS[STATE.OBJECTIVE]["grams"]):
@@ -466,6 +608,8 @@ func settle(items: Dictionary,accounting: Dictionary={}) -> bool:
     if data.has("balance"):
         next["last_balance"] = next["balance"]
         next["last_balance"]["staged"] = data["active_staged"].duplicate()
+        if next["last_balance"].has("purchase_cost"):
+            next["last_balance"]["reward"] = ECONOMY.REWARD
         next["balance"] = _new_balance(next)
     return _commit(next)
 
@@ -525,6 +669,13 @@ func market(action: String,id: String,quantity: int=1) -> bool:
         period["trades"] = int(period["trades"])+1
         _add_count(period["bought" if action=="buy" else "sold"],id,quantity)
     next["market_transactions"] = int(next["market_transactions"])+1
+    if next["balance"].has("purchase_cost"):
+        if action=="buy":
+            next["balance"]["purchase_cost"] = int(next["balance"]["purchase_cost"])+int(ECONOMY.BUY[id])*quantity
+        elif action=="sell":
+            next["balance"]["sale_income"] = int(next["balance"]["sale_income"])+int(ECONOMY.SELL[id])*quantity
+        else:
+            next["balance"]["upgrade_cost"] = int(next["balance"]["upgrade_cost"])+int(ECONOMY.UPGRADES[id]["cost"])
     return _commit(next)
 
 # Consume the exact recipe and grant the permanent installation in one
@@ -543,6 +694,8 @@ func repair_facility(id: String,selected: Dictionary={},protected: Dictionary={}
         stash[part] = int(stash[part])-int(parts[part])
         if int(stash[part])==0:
             stash.erase(part)
+        if next["balance"].has("repairs"):
+            _add_count(next["balance"]["repairs"],str(part),int(parts[part]))
     next["upgrades"][id] = true
     next["market_transactions"] = int(next["market_transactions"])+1
     return _commit(next)

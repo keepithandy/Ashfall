@@ -2,6 +2,13 @@ extends Node3D
 ## Recorded interaction contacts plus original threat/injury/distraction cues.
 ## Spatial cues do not create AI hearing by themselves; gameplay emits explicit noise.
 const RATE := 22050
+const ACOUSTICS = preload("res://scripts/levels/field_acoustics.gd")
+var listener: CharacterBody3D
+var room_amount := 0.0
+var obstruction_buses: Array[StringName] = []
+var occlusions: Array[float] = []
+var targets: Array[float] = []
+var sample_wait := 0.0
 const RECORDED := {
     "door": [preload("res://assets/audio/field_foley/door_open.ogg")],
     "door_close": [preload("res://assets/audio/field_foley/door_close_01.ogg"), preload("res://assets/audio/field_foley/door_close_03.ogg")],
@@ -28,7 +35,11 @@ func _ready() -> void:
     clips["stone"] = _make("stone",0.32)
     clips["warning"] = _make("warning",0.54)
     clips["injury"] = _make("injury",0.24)
+    var room_bus := ACOUSTICS.install_room_bus()
     for i in range(4):
+        obstruction_buses.append(ACOUSTICS.install_obstruction_bus(StringName("FieldCueObstruction%d"%i),room_bus))
+        occlusions.append(0.0)
+        targets.append(0.0)
         var voice := AudioStreamPlayer3D.new()
         voice.name = "FieldCue%d" % i
         voice.max_distance = 30.0
@@ -88,7 +99,8 @@ func _make(kind: String,seconds: float) -> AudioStreamWAV:
 func play_at(kind: String,at: Vector3,db: float=-12.0) -> void:
     if not clips.has(kind) or voices.is_empty():
         return
-    var voice := voices[next_voice]
+    var slot := next_voice
+    var voice := voices[slot]
     next_voice = (next_voice+1)%voices.size()
     voice.stop()
     voice.global_position = at
@@ -101,9 +113,44 @@ func play_at(kind: String,at: Vector3,db: float=-12.0) -> void:
         voice.stream = choices[index] as AudioStream
     # Preserve the requested spatial gain and existing gameplay noise rules.
     voice.volume_db = db
+    voice.bus = &"Master" if ACOUSTICS.critical_cue(kind) else obstruction_buses[slot]
+    occlusions[slot] = 0.0
+    targets[slot] = 0.0
+    ACOUSTICS.apply_obstruction(obstruction_buses[slot],0.0)
+    sample_wait = 0.0
     voice.play()
 
+func bind_listener(body: CharacterBody3D) -> void:
+    listener = body
+
+func set_room(amount: float) -> void:
+    room_amount = clampf(amount,0.0,1.0)
+    ACOUSTICS.set_room(ACOUSTICS.CUE_ROOM_BUS,0,room_amount)
+
+func _physics_process(delta: float) -> void:
+    if not is_instance_valid(listener):
+        return
+    sample_wait -= delta
+    var sample := sample_wait<=0.0
+    if sample:
+        sample_wait = ACOUSTICS.SAMPLE_INTERVAL
+    var head := listener.get_node_or_null("Head") as Node3D
+    var ear := head.global_position if head!=null else listener.global_position+Vector3.UP*1.5
+    var exclude: Array[RID] = [listener.get_rid()]
+    for i in range(voices.size()):
+        var voice := voices[i]
+        if not voice.playing or voice.bus==&"Master":
+            continue
+        if sample:
+            targets[i] = ACOUSTICS.obstruction(get_world_3d().direct_space_state,ear,voice.global_position,exclude)
+        occlusions[i] = ACOUSTICS.blend(occlusions[i],targets[i],delta)
+        ACOUSTICS.apply_obstruction(obstruction_buses[i],occlusions[i])
+
 func silence() -> void:
+    for i in range(obstruction_buses.size()):
+        ACOUSTICS.apply_obstruction(obstruction_buses[i],0.0)
+        occlusions[i] = 0.0
+        targets[i] = 0.0
     for voice in voices:
         voice.stop()
         voice.stream = null
@@ -112,3 +159,4 @@ func shutdown() -> void:
     silence()
     clips.clear()
     next_variant.clear()
+    set_room(0.0)

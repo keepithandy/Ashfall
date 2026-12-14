@@ -418,9 +418,9 @@
     "tests/smoke_extract_e01.gd": {
       "status": "live",
       "owner": "Gameplay/QA",
-      "scope": "E01 continuous F5 reception and direct-scene field board runs with controller movement, outdoor utility cache guidance and approach, records transfer and single settlement. Includes no-pack material routing, waveform and threat contact checks. Checks shipped Ogg contact identity and duration plus PCM fallback checks. Includes E03.1 recorded interaction selection and real-time mixer drain. E03.2 recorded loop and spatial emitter checks; prior procedural and route gates retained. E03.2a player-only mix and volume acceptance. E03.2b physical foley bank, shared bus, movement policy and bounded breath recovery. E03.3 threat audio banks, spatial ownership, silence and sparse vocal policy.",
+      "scope": "E01 continuous F5 reception and direct-scene field board runs with controller movement, outdoor utility cache guidance and approach, records transfer and single settlement. Includes no-pack material routing, waveform and threat contact checks. Checks shipped Ogg contact identity and duration plus PCM fallback checks. Includes E03.1 recorded interaction selection and real-time mixer drain. E03.2 recorded loop and spatial emitter checks; prior procedural and route gates retained. E03.2a player-only mix and volume acceptance. E03.2b physical foley bank, shared bus, movement policy and bounded breath recovery. E03.3 threat audio banks, spatial ownership, silence and sparse vocal policy. E03.4 runtime player reverb, threat and interaction bus routing. E03.5 category mix, limiter or idempotent setup and user volume preservation checks.",
       "followup": "Keep the two routes independent. E02 covers interruptions and E04 needs an unassisted player with the threat enabled.",
-      "reviewed_blob": "8e0e4203bf614c5491937ae86ba08298c452a134",
+      "reviewed_blob": "58fdb565fb2c80849605d21fc66572df5703704e",
       "findings": []
     },
     "tests/smoke_field_integration.gd": {
@@ -699,6 +699,14 @@
       "scope": "Temporary positive and negative package fixtures.",
       "followup": "Keep as isolated evidence only; do not infer live placement.",
       "reviewed_blob": "dfd44b1b39e855c0e4672f7223bfd25509ab2525",
+      "findings": []
+    },
+    "tests/smoke_audio_acoustics.gd": {
+      "status": "fixture",
+      "owner": "Audio/QA",
+      "scope": "E03.4 controlled physical wall/doorway rays, filter and gain reset, room effect, bounded blend and critical cue protection. E03.5 category mix, limiter or idempotent setup and user volume preservation checks.",
+      "followup": "Retain A04 independent fixture and E01 integration checks; real Windows listening remains open.",
+      "reviewed_blob": "3a886b75a5bd23d798277b24fa84bd1397505dcd",
       "findings": []
     }
   },

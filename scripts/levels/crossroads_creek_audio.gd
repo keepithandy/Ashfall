@@ -1,4 +1,5 @@
 extends Node3D
+const PRODUCTION_MIX = preload("res://scripts/levels/production_audio_mix.gd")
 ## Spatial river recording candidate; original procedural generator retained.
 ## Presentation only, never emits gameplay hearing signals.
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
@@ -54,6 +55,7 @@ func install() -> void:
     for z in range(-300,301,50):
         var station := float(z)
         var voice := AudioStreamPlayer3D.new()
+        voice.bus = PRODUCTION_MIX.route(PRODUCTION_MIX.WORLD)
         voice.name = "CreekReach_%d" % z
         voice.stream = stream
         voice.position = Vector3(land.creek_x(station),land.creek_water_y(station)+0.20,station)

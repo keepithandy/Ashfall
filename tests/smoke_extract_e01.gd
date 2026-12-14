@@ -54,6 +54,7 @@ func _run() -> void:
     _check_recorded_interactions()
     _check_shipped_ambience(environment)
     _check_player_mix(environment)
+    _check_production_mix(environment)
     _check_physical_presence(environment)
     _check_threat_audio()
     previous = player.global_position
@@ -122,7 +123,7 @@ func _check_threat_audio() -> void:
     if not _check(is_instance_valid(audio),"Missing threat physical audio"):
         return
     _check(audio.get_parent()==field.threat and audio.contact.position.y<0.2 and audio.vocal.position.y>1.0,"Threat audio not attached to creature")
-    _check(audio.contact.bus!=&"PlayerFoley" and audio.vocal.bus!=&"PlayerFoley","Threat uses player EQ")
+    _check(audio.contact.bus==&"ThreatObstruction" and audio.vocal.bus==audio.contact.bus and field.threat.foot.bus==audio.contact.bus,"Threat obstruction routing missing")
     _check(THREAT_AUDIO.CONTACTS.size()==4 and THREAT_AUDIO.BREATH.size()==2 and THREAT_AUDIO.GRUNTS.size()==2,"Missing threat recordings")
     for clip in THREAT_AUDIO.CONTACTS+THREAT_AUDIO.BREATH+THREAT_AUDIO.GRUNTS:
         _check(clip is AudioStreamOggVorbis and clip.get_length()>0.02 and not clip.loop,"Invalid creature recording")
@@ -163,6 +164,30 @@ func _check_physical_presence(environment: Node) -> void:
     _check(f.cloth.stream==null and f.gear.stream==null and f.breath.stream==null and f.landing.stream==null,"Physical foley reset retained streams")
     print("E03_2B_PRESENCE: checked recording bank, movement policy and bounded recovery")
 
+func _check_production_mix(environment: Node) -> void:
+    const MIX = preload("res://scripts/levels/production_audio_mix.gd")
+    for bus_name in MIX.TRIMS:
+        var index := AudioServer.get_bus_index(bus_name)
+        if _check(index>0,"Production mix bus missing: "+str(bus_name)):
+            _check(AudioServer.get_bus_send(index)==&"Master" and is_equal_approx(AudioServer.get_bus_volume_db(index),float(MIX.TRIMS[bus_name])),"Production category trim wrong: "+str(bus_name))
+    for bed in [environment.get("forest"),environment.get("wind"),environment.get("room")]:
+        _check(bed.bus==MIX.WORLD,"Ambient bed bypasses world mix")
+    for reach in environment.get("creek_audio").voices:
+        _check(reach.bus==MIX.WORLD,"Creek bypasses world mix")
+    var threat_bus := AudioServer.get_bus_index(&"ThreatObstruction")
+    var room_bus := AudioServer.get_bus_index(&"FieldCueRoom")
+    _check(threat_bus>0 and AudioServer.get_bus_send(threat_bus)==MIX.THREAT,"Threat obstruction parent wrong")
+    _check(room_bus>0 and AudioServer.get_bus_send(room_bus)==MIX.INTERACTIONS,"Interaction room parent wrong")
+    _check(field.interface_player.bus==MIX.UI,"Interface bypasses mix")
+    var limiters := 0
+    for i in range(AudioServer.get_bus_effect_count(0)):
+        var effect := AudioServer.get_bus_effect(0,i) as AudioEffectHardLimiter
+        if effect!=null:
+            limiters += 1
+            _check(is_equal_approx(effect.ceiling_db,MIX.LIMIT_DB),"Master limiter ceiling wrong")
+    _check(limiters==1,"Missing or duplicated output limiter")
+    print("E03_5_PRODUCTION_MIX: checked category routing and output protection")
+
 func _check_player_mix(environment: Node) -> void:
     var mix = preload("res://scripts/levels/player_foley_mix.gd")
     var voice := environment.get("foot") as AudioStreamPlayer3D
@@ -170,7 +195,10 @@ func _check_player_mix(environment: Node) -> void:
     var bus := AudioServer.get_bus_index(voice.bus)
     _check(voice.bus==mix.BUS and bus>0,"Missing dedicated player bus")
     if bus>0:
-        _check(AudioServer.get_bus_send(bus)==&"Master" and AudioServer.get_bus_effect_count(bus)==2,"Player-only EQ chain missing")
+        _check(AudioServer.get_bus_send(bus)==&"Master" and AudioServer.get_bus_effect_count(bus)==3,"Player-only EQ and indoor reverb chain missing")
+    if bus>0:
+        var effect := AudioServer.get_bus_effect(bus,2) as AudioEffectReverb
+        _check(effect!=null and effect.dry==1.0 and effect.wet<=0.13,"Player indoor reverb out of bounds")
     for surface in mix.MATERIAL_DB:
         var walk: float = mix.step_db(surface,false,false)
         var crouch: float = mix.step_db(surface,true,false)
@@ -216,6 +244,7 @@ func _check_recorded_interactions() -> void:
             var voice_index: int = field.cues.next_voice
             field.cues.play_at(kind,player.global_position,-30.0)
             _check(field.cues.voices[voice_index].stream==choices[0],"Wrong recorded cue routed: "+kind)
+            _check(field.cues.voices[voice_index].bus==field.cues.obstruction_buses[voice_index],"Cue obstruction routing missing: "+kind)
             field.cues.silence()
     _check(count==10,"Expected ten recorded interaction variants")
     print("E03_1_INTERACTIONS count=",count)

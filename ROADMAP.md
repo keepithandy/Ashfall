@@ -11,14 +11,14 @@ Northline’s first-person extraction survival horror game for Windows PC. Solo 
 ## Field card
 
 > [!IMPORTANT]
-> **Next ticket · `AF01 EXTRACT / E03`**<br>
-> Verify the [E03 audio parity candidate](docs/production/AF01_E03_AUDIO.md) on the cleared Crossroads map: road, outdoor shop and utility caches, and retained police station. Record missing essential cues and verify replacements with an independent listener.
+> **Next ticket · `AF01 EXTRACT / E04` (human evidence pending)**<br>
+> Use the [E04 observation packet](docs/production/AF01_E04_PLAYTEST.md) and the named green Windows candidate. E03.4–E03.5 automated acceptance passed; independent listening and unassisted normal-threat play remain open.
 
 ![Chapter — CURRENT ORDERS](docs/roadmap-assets/orders.svg)
 
 | Pin this above the backlog | Working decision |
 | :--- | :--- |
-| **NOW** | [EXTRACT · E03](#af01-extract) · Audio checks essential cues; E03.2 ambience staged. E03.2a player-only gain, EQ and audition-master generation staged; owner listening and clip promotion outstanding before monster audio. [E01 routes](https://github.com/keepithandy/Ashfall/blob/e6f9603c07d578504d4cf3ba7f968f7fbceaf91e/docs/production/AF01_E01_ROUTE.md) and [E02 cancellation and retry](https://github.com/keepithandy/Ashfall/blob/e6f9603c07d578504d4cf3ba7f968f7fbceaf91e/docs/production/AF01_E02_RETRY.md) passed on Windows. |
+| **NOW** | [EXTRACT · E03](#af01-extract) · Audio checks essential cues; E03 through E03.3 merged in PR #78 with all CI gates green; E03.4 indoor reflections and obstruction and E03.5 production mixing staged in PR #79. Windows listening and audition-master promotion remain outstanding. [E01 routes](https://github.com/keepithandy/Ashfall/blob/e6f9603c07d578504d4cf3ba7f968f7fbceaf91e/docs/production/AF01_E01_ROUTE.md) and [E02 cancellation and retry](https://github.com/keepithandy/Ashfall/blob/e6f9603c07d578504d4cf3ba7f968f7fbceaf91e/docs/production/AF01_E02_RETRY.md) passed on Windows. |
 | **NEXT** | Observe an uncoached Windows run with the threat enabled. Then [AF02 RETURN](#af02-return): save, restart, craft useful supplies and choose a second expedition. |
 | **ALONGSIDE** | Continue bounded Crossroads masterplan work where it preserves the live route. Review woodland separately. Give each change a location, a reason and a before/after test. |
 | **PARKED** | Area 02, co-op, additional threats, a renderer switch and a larger campaign need their own decisions. No release date is assumed. |
@@ -204,9 +204,9 @@ These are proposed issue IDs local to this guide. No GitHub issues have been ope
 | **E03.2a · Player audio polish** | Owner playtest: footsteps too loud and unpolished. Remaster actual clips, match perceived levels across surfaces, refine walk/crouch/sprint contacts and first-person mix; audit standalone safehouse parity. Do not change gameplay hearing. | E03.2 candidate | Before/after captures, clip peak and level report, movement and indoor/outdoor listening acceptance |
 | **E03.2b · Player physical presence** | Quiet cloth and equipment, winded breathing, landing contacts; audition the player masters before promotion. | E03.2a | Bounded idle/recovery, clean reset, in-game listening |
 | **E03.3 · Monster audio** | Owner approved; staged creature contact textures, sparse breathing and grunts, local emitters and silence/reset. | E03.2b | Independent identification and localization |
-| **E03.4 · Indoor acoustics** | Refine room transitions, obstruction and distance. | E03.3 | Doorway and occlusion listening evidence |
-| **E03.5 · Production mix** | Balance player, threat, world and UI together; verify default exported build. | E03.4 | Final audio regression and independent listening |
-| **E04 · Research** | Observe a first-time player without route hints. Record first wrong turn, first risky choice, extraction attempt and recall of the loss rules. | E01–E03 | Anonymous notes and timestamps, including any coaching |
+| **E03.4 · Indoor acoustics** | Owner approved; staged bounded room reverb, three-ray wall/doorway obstruction for creature and interaction audio, critical-cue bypass. | E03.3 merged | Physics fixture, both E01 routes, doorway and occlusion listening evidence |
+| **E03.5 · Production mix** | Owner approved; staged separated world, threat, interaction and UI mixes, Master safety limiter and full shipped-bank source audit. | E03.4 candidate | Final audio regression, exported build and independent listening |
+| **E04 · Research** | Owner approved; observer packet prepared. Observe a first-time player without route hints. Record first wrong turn, first risky choice, extraction attempt and recall of the loss rules. | E01–E03 | Anonymous notes and timestamps, including any coaching |
 | **E05 · Design** | Fix the most frequent or most severe misunderstanding with one change. Repeat on someone new and rerun affected checks. | E04 | Comparable outcomes and the next unresolved question |
 
 > [!TIP]

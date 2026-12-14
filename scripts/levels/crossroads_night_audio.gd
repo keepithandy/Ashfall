@@ -1,4 +1,5 @@
 extends Node3D
+const PRODUCTION_MIX = preload("res://scripts/levels/production_audio_mix.gd")
 ## Original procedural environmental sound prototypes. These voices never
 ## emit field_noise or invoke threat perception. Separate RNG from footsteps.
 const RATE := 22050
@@ -17,6 +18,7 @@ func install(houses: Node) -> void:
         if home==null:
             continue
         var voice := AudioStreamPlayer3D.new()
+        voice.bus = PRODUCTION_MIX.route(PRODUCTION_MIX.WORLD)
         voice.name = "UnattendedHouse_"+home_name
         voice.unit_size = 2.5
         voice.max_distance = 26.0

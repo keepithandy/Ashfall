@@ -247,9 +247,9 @@
     "tests/smoke_crossroads_progress.gd": {
       "status": "live",
       "owner": "Gameplay/Save",
-      "scope": "Persistent recovery, legacy save migration and economy.",
+      "scope": "Persistent recovery, legacy save migration and economy. R01 durable accounting validation, failure/retry, reload, abandonment and legacy caller behavior.",
       "followup": "Keep; execute on the named candidate with its required environment.",
-      "reviewed_blob": "720ad201e23c5f6cd033b9824dc17b48fb9ce50c",
+      "reviewed_blob": "fae631b9c0b741200baf0a40804f4eddb4a0be61",
       "findings": []
     },
     "tests/smoke_crossroads_residential_terraces.gd": {

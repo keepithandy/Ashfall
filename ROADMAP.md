@@ -267,7 +267,7 @@ Each phase has a **start condition**, ordered work, an **exit** and a boundary. 
 
 **Purpose** · Preserve trust across sessions and give the player a specific reason to redeploy. Start with a proven extraction.
 
-1. **R01 · Accounting** · [Draft implementation and audit](docs/production/AF02_RETURN_R01.md): session-level movement of supplies first; durable accounting and market reconciliation remain open. Record opening stash, staged units, used goods, finds, discarded units, deposits, credits, sales and purchases. Compare the UI report with the saved snapshot. Separate “brought back” from “earned.”
+1. **R01 · Accounting** · [Draft implementation and audit](docs/production/AF02_RETURN_R01.md): session-level and durable recovery accounting staged; full market reconciliation remains open. Record opening stash, staged units, used goods, finds, discarded units, deposits, credits, sales and purchases. Compare the UI report with the saved snapshot. Separate “brought back” from “earned.”
 2. **R02 · Second run** · After a successful return, quit, restart and follow the briefing hint to the workshop reserve. Search, take, close and reopen. Fail a subsequent run. Verify authorization survives and the failed pack does not return.
 3. **R03 · Recovery** · Exercise the [save test matrix](#save-and-economy-matrix) with disposable profiles. Confirm a failed write does not award a success or silently consume protected stock.
 4. **R04 · Meaning** · Follow one credit purchase and one station repair from discovery to visible consequence. Compare the harness on the same loaded walk and the ration kit on the same detour. Listen for the player’s explanation before revealing numbers.

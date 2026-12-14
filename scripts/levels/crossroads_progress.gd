@@ -41,6 +41,32 @@ func mass(items: Dictionary) -> int:
             grams += int(STATE.ITEMS[id]["grams"])*int(items[id])
     return grams
 
+# Optional v2 detail: old snapshots retain their original manifest, without
+# fabricated historical counts. New reports must balance for every item.
+const ACCOUNT_FIELDS := ["staged","found","used","discarded","lost","held"]
+
+func _valid_accounting(detail: Variant,items: Dictionary) -> bool:
+    if not detail is Dictionary or detail.size()!=ACCOUNT_FIELDS.size()+1 or detail.get("balanced")!=true:
+        return false
+    for field in ACCOUNT_FIELDS:
+        if not detail.has(field) or not _valid_items(detail[field],field in ["found","held"]):
+            return false
+    if not detail["lost"].is_empty() or detail["held"]!=items or int(detail["found"].get(STATE.OBJECTIVE,0))!=1:
+        return false
+    var balance: Dictionary = {}
+    for field in ACCOUNT_FIELDS:
+        var sign := 1 if field in ["staged","found"] else -1
+        for id in detail[field]:
+            balance[id] = int(balance.get(id,0))+sign*int(detail[field][id])
+    for id in balance:
+        if int(balance[id])!=0:
+            return false
+    return true
+
+func _normalize_counts(counts: Dictionary) -> void:
+    for id in counts:
+        counts[id] = int(counts[id])
+
 func _valid(value: Variant) -> bool:
     if not value is Dictionary:
         return false
@@ -85,6 +111,11 @@ func _valid(value: Variant) -> bool:
     if not _valid_items(d["stash"],false) or not _valid_items(d["last_report"],true):
         return false
     var report: Dictionary = d["last_report"]
+    if d.has("active_staged") and (int(d["version"])!=VERSION or not d["active"] or not _valid_items(d["active_staged"],false) or mass(d["active_staged"])>STATE.CAPACITY_G-int(STATE.ITEMS[STATE.OBJECTIVE]["grams"])):
+        return false
+    if d.has("last_accounting"):
+        if int(d["version"])!=VERSION or int(d["completed"])==0 or not _valid_accounting(d["last_accounting"],report):
+            return false
     if int(d["completed"])==0:
         return report.is_empty() and int(d["last_run"])==0
     return int(report.get(STATE.OBJECTIVE,0))==1 and mass(report)<=STATE.CAPACITY_G and int(d["last_run"])>=1 and int(d["last_run"])<=int(d["started"])
@@ -129,9 +160,12 @@ func _read(path: String) -> Dictionary:
     for key in ["version","revision","started","completed","abandoned","last_run","credits","market_transactions","last_reward"]:
         normalized[key] = int(normalized[key])
     for field in ["stash","last_report"]:
-        var counts: Dictionary = normalized[field]
-        for id in counts:
-            counts[id] = int(counts[id])
+        _normalize_counts(normalized[field])
+    if normalized.has("active_staged"):
+        _normalize_counts(normalized["active_staged"])
+    if normalized.has("last_accounting"):
+        for field in ACCOUNT_FIELDS:
+            _normalize_counts(normalized["last_accounting"][field])
     return normalized
 
 func open_profile(path: String="user://crossroads_progress_v1",memory_only: bool=false,inspect_only: bool=false) -> bool:
@@ -247,11 +281,15 @@ func begin_run(loadout: Dictionary) -> bool:
             stash.erase(id)
     next["started"] = int(next["started"])+1
     next["active"] = true
+    next["active_staged"] = loadout.duplicate(true)
     return _commit(next)
 
-func settle(items: Dictionary) -> bool:
+func settle(items: Dictionary,accounting: Dictionary={}) -> bool:
     if not usable or not bool(data["active"]) or not _valid_items(items,true) or int(items.get(STATE.OBJECTIVE,0))!=1 or mass(items)>STATE.CAPACITY_G:
         message = "Invalid extraction transaction."
+        return false
+    if not accounting.is_empty() and (not data.has("active_staged") or not _valid_accounting(accounting,items) or accounting["staged"]!=data["active_staged"]):
+        message = "Recovery accounting does not reconcile. Transaction not applied."
         return false
     var next := data.duplicate(true)
     var stash: Dictionary = next["stash"]
@@ -261,6 +299,10 @@ func settle(items: Dictionary) -> bool:
     next["active"] = false
     next["completed"] = int(next["completed"])+1
     next["last_report"] = items.duplicate(true)
+    next.erase("active_staged")
+    next.erase("last_accounting")
+    if not accounting.is_empty():
+        next["last_accounting"] = accounting.duplicate(true)
     next["last_run"] = int(next["started"])
     next["credits"] = int(next["credits"])+ECONOMY.REWARD
     next["last_reward"] = ECONOMY.REWARD
@@ -272,6 +314,7 @@ func abandon_active() -> bool:
     var next := data.duplicate(true)
     next["active"] = false
     next["abandoned"] = int(next["abandoned"])+1
+    next.erase("active_staged")
     return _commit(next)
 
 # Quantity purchases/sales are one durable transaction, not a series of

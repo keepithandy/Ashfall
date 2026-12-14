@@ -866,7 +866,7 @@ func _physics_process(delta: float) -> void:
             if extract_elapsed>=SITES.EXTRACT_SECONDS:
                 extracting = false
                 extract_elapsed = 0.0
-                if profile.settle(ledger.pack):
+                if profile.settle(ledger.pack,ledger.accounting_snapshot()):
                     if ledger.extract():
                         threat.stop_patrol()
                         props.safehouse.refresh(profile.data)
@@ -1590,6 +1590,15 @@ func _item_details(id: String,count: int) -> void:
         detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
         content.add_child(detail)
 
+func _accounting_rows(detail: Dictionary) -> void:
+    if detail.is_empty() or not bool(detail.get("balanced",false)):
+        _row("Detailed accounting unavailable; saved recovery remains authoritative.")
+        return
+    _row("Carried in: %d units" % int(STATE.recovery_summary(detail["staged"])["units"]))
+    _row("Picked up in field: %d units (gross, includes records)" % int(STATE.recovery_summary(detail["found"])["units"]))
+    _row("Used: %d units / discarded: %d units" % [int(STATE.recovery_summary(detail["used"])["units"]),int(STATE.recovery_summary(detail["discarded"])["units"])])
+    _row("Returned: %d units / reward: %d CR" % [int(STATE.recovery_summary(detail["held"])["units"]),int(profile.data["last_reward"])])
+
 func _summary_rows(items: Dictionary) -> void:
     var summary := STATE.recovery_summary(items)
     _row("Records: "+("Delivered" if bool(summary["records"]) else "Not recorded"))
@@ -1797,6 +1806,11 @@ func _render_panel() -> void:
         var report: Dictionary = profile.data["last_report"]
         description.text = "Expedition %d   /   %s recovered. Required records delivered; optional items deposited in recovery stash." % [int(profile.data["last_run"]),_kg(profile.mass(report))]
         _summary_rows(report)
+        var detail: Dictionary = profile.data.get("last_accounting",{})
+        if not detail.is_empty():
+            _accounting_rows(detail)
+        elif not report.is_empty():
+            _row("Detailed accounting unavailable for this earlier recovery.")
         if not report.is_empty() and _visible_inventory(report).is_empty():
             _row("No recovered items match this category.")
         for id in _visible_inventory(report):
@@ -1856,15 +1870,7 @@ func _render_panel() -> void:
             _row("Optional supply target   /   "+("Met" if RULES.optional_mass(contents,STATE.ITEMS)>=3000 else "Missed"))
             _row("Recovered cargo   /   %s   /   %d CR estimated resale" % [_kg(ledger.recovered_grams),ECONOMY.salvage_value(contents)])
             _row("Career   /   %d returns   /   %d abandoned   /   %d CR balance" % [int(profile.data["completed"]),int(profile.data["abandoned"]),int(profile.data["credits"])])
-            var accounting: Dictionary = ledger.accounting_snapshot()
-            if bool(accounting["balanced"]):
-                _pack_section_header(rows,"Expedition accounting")
-                _row("Carried in: %d units" % int(STATE.recovery_summary(accounting["staged"])["units"]))
-                _row("Picked up in field: %d units (gross, includes records)" % int(STATE.recovery_summary(accounting["found"])["units"]))
-                _row("Used: %d units / discarded: %d units" % [int(STATE.recovery_summary(accounting["used"])["units"]),int(STATE.recovery_summary(accounting["discarded"])["units"])])
-                _row("Returned: %d units / reward: %d CR" % [int(STATE.recovery_summary(accounting["held"])["units"]),int(profile.data["last_reward"])])
-            else:
-                _row("Detailed session accounting unavailable; saved recovery remains authoritative.")
+            _accounting_rows(profile.data.get("last_accounting",{}))
             _pack_section_header(rows,"Returned manifest")
         if contents.is_empty():
             _row("No items carried.")

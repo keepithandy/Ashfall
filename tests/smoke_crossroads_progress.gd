@@ -98,6 +98,7 @@ func _run() -> void:
     _test_safehouse_economy()
     _test_batch_market()
     _test_facility_repairs()
+    _test_durable_accounting()
     var ledger := STATE.new()
     var condition := CONDITION.new()
     check(ledger.begin(),"Condition test run could not start")
@@ -251,3 +252,36 @@ func _test_facility_repairs() -> void:
     check(final_store.data["stash"].is_empty() and final_store.data["upgrades"].size()==3 and int(final_store.data["credits"])==60,"Repair end state incorrect")
     check(int(final_store.data["market_transactions"])==3 and int(final_store.data["completed"])==1,"Repair transaction count or outcome changed")
     _clean()
+
+func _test_durable_accounting() -> void:
+    _clean()
+    var store := STORE.new()
+    check(store.open_profile(path),"R01 fresh profile unavailable")
+    var haul := {STATE.OBJECTIVE:1,"food_tin":2}
+    check(store.begin_run({}) and store.settle(haul),"R01 legacy-style seed recovery failed")
+    check(not store.data.has("last_accounting"),"Legacy-style recovery invented details")
+    var loadout := {"food_tin":1}
+    check(store.begin_run(loadout),"R01 staged start failed")
+    var run := STATE.new()
+    check(run.begin(),"R01 live ledger start failed")
+    run.pack = loadout.duplicate(true)
+    run.accounting_staged = loadout.duplicate(true)
+    check(run.inspect("store_counter") and run.take_many("store_counter","food_tin",2) and run.consume("food_tin"),"R01 field transactions failed")
+    check(run.inspect("utility_records") and run.take("utility_records",STATE.OBJECTIVE),"R01 records unavailable")
+    var detail := run.accounting_snapshot()
+    var prior := store.data.duplicate(true)
+    var bad := detail.duplicate(true)
+    bad["staged"] = {}
+    check(not store.settle(run.pack,bad) and store.data==prior,"R01 invalid detail committed")
+    store.prefix = path+"/missing_directory"
+    check(not store.settle(run.pack,detail) and store.data==prior,"R01 failed write changed report or reward")
+    store.prefix = path
+    check(store.settle(run.pack,detail),"R01 correct settlement rejected")
+    check(store.data["last_accounting"]==detail and int(store.data["stash"]["food_tin"])==3 and int(store.data["credits"])==120,"R01 durable accounting mismatch")
+    check(not store.settle(run.pack,detail),"R01 duplicate settlement accepted")
+    var restarted := STORE.new()
+    check(restarted.open_profile(path) and restarted.data==store.data,"R01 detail lost on reload")
+    check(restarted.begin_run({}) and restarted.abandon_active() and restarted.data["last_accounting"]==detail,"R01 abandonment changed previous report")
+    check(restarted.begin_run({}) and restarted.settle({STATE.OBJECTIVE:1}) and not restarted.data.has("last_accounting"),"R01 older caller reused obsolete detail")
+    _clean()
+    print("AF02_R01_DURABLE: checked accounting, failed-write retry, reload and one-time reward")

@@ -578,7 +578,7 @@
       "owner": "Gameplay/Save",
       "scope": "R01 extraction and history panel totals against the saved stash, trades, upgrades, repairs and later spending.",
       "followup": "A03 renders both panels against a disposable profile after importing the project.",
-      "reviewed_blob": "6828b3b939d54b7aa6831ef39ce1cb69e1f659f4",
+      "reviewed_blob": "9c3fd2e7ea1355cfecf37c945511d57236435ddb",
       "findings": []
     },
     "tests/smoke_rural_cottage_v2.gd": {

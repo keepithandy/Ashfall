@@ -834,7 +834,7 @@ func _physics_process(delta: float) -> void:
         diagnostic_elapsed = 0.0
         _refresh_diagnostics()
     if ledger.phase==STATE.Phase.ACTIVE and open_view.is_empty():
-        condition.advance(delta,bool(player.get("sprinting")),RULES.drain_scale(run_tier)*ECONOMY.drain_multiplier(profile.data["upgrades"]))
+        _advance_field_condition(delta)
         if threat_enabled and threat.active:
             var harm := threat.tick(delta,player)
             if threat.brain.attack_pending and not previously_winding:
@@ -2136,6 +2136,10 @@ func _apply_encumbrance() -> void:
     var equipment_scale := ECONOMY.stamina_multiplier(profile.data.get("upgrades",{})) if ledger.phase==STATE.Phase.ACTIVE else 1.0
     player.set("sprint_cost_scale",RULES.stamina_cost(grams)*equipment_scale)
 
+func _advance_field_condition(delta: float) -> void:
+    var drain := RULES.drain_scale(run_tier)*ECONOMY.drain_multiplier(profile.data["upgrades"])
+    condition.advance(delta,bool(player.get("sprinting")),drain)
+
 func _cycle_difficulty() -> void:
     if open_view=="briefing" and ledger.phase!=STATE.Phase.ACTIVE:
         selected_tier = (selected_tier+1)%RULES.NAMES.size()
@@ -2306,7 +2310,9 @@ func _repair_station(id: String) -> void:
     if open_view!="facility_maintenance" or not _facility_available():
         return
     if profile.repair_facility(id,selected_loadout,protected_items):
-        ledger.last_message = "Facility installation saved. Exact repair materials used."
+        ledger.last_message = "%s complete. Repair materials used." % ECONOMY.FACILITY_UPGRADES[id]["name"]
+        if id=="station_task_lamp":
+            ledger.last_message += " The task lamp now works whenever the station has power."
         props.safehouse.refresh(profile.data)
     else:
         ledger.last_message = profile.message
@@ -2381,7 +2387,7 @@ func _facility_install(id: String) -> void:
     if open_view!="facility_prepare" or not _facility_available() or not ECONOMY.UPGRADES.has(id):
         return
     if profile.market("upgrade",id):
-        ledger.last_message = "Equipment installed and saved."
+        ledger.last_message = "%s fitted. %s" % [ECONOMY.UPGRADES[id]["name"],ECONOMY.UPGRADES[id]["description"]]
         props.safehouse.refresh(profile.data)
     else:
         ledger.last_message = profile.message

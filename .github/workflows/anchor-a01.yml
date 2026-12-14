@@ -123,6 +123,7 @@ jobs:
           timeout 90s "$GODOT" --headless --rendering-method gl_compatibility --path . --script res://tests/smoke_return_balance.gd 2>&1 | tee receipts/a03/return-balance.log
           grep -F 'AF02_R01_REPORT:' receipts/a03/return-balance.log
           grep -F 'AF02_R03_UI:' receipts/a03/return-balance.log
+          grep -F 'AF02_R04_MEANING:' receipts/a03/return-balance.log
           timeout 90s "$GODOT" --headless --rendering-method gl_compatibility --path . --script res://tests/smoke_safehouse_storage.gd 2>&1 | tee receipts/a03/storage.log
           grep -F 'ASHFALL_SAFEHOUSE_STORAGE: PASS' receipts/a03/storage.log
           if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked' receipts/a03/storage.log; then exit 1; fi

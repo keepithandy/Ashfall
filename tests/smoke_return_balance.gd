@@ -28,6 +28,8 @@ func _run() -> void:
     var panel := ReportView.new()
     root.add_child(panel)
     var failure := _verify(panel,path)
+    if failure.is_empty():
+        failure = _verify_meaning(panel,path)
     for suffix in [".0.json",".1.json",".0.json.tmp",".1.json.tmp"]:
         if FileAccess.file_exists(path+suffix):
             DirAccess.remove_absolute(ProjectSettings.globalize_path(path+suffix))
@@ -108,4 +110,56 @@ func _verify(panel: ReportView,path: String) -> String:
     if not store.open_profile(path) or store.data["abandoned"]!=1 or store.data["stash"]["food_tin"]!=4:
         return "SV03 loadout was returned or charged twice"
     print("AF02_R03_UI: SV03 cancellation and SV10 reserved sales passed")
+    return ""
+
+func _measure_field_trip(panel: ReportView) -> Vector3:
+    var walker := preload("res://scripts/levels/exploration_player.gd").new()
+    panel.player = walker
+    panel._apply_encumbrance()
+    panel.condition.reset()
+    # Identical standard-tier detour: walk 98 seconds and sprint the last two.
+    for seconds in [98.0,2.0]:
+        walker._update_gait(Vector2.UP,seconds==2.0,true,5.0,seconds)
+        panel._advance_field_condition(seconds)
+    var spent := Vector3(100.0-walker.stamina,100.0-panel.condition.energy,100.0-panel.condition.hydration)
+    walker.free()
+    return spent
+
+func _verify_meaning(panel: ReportView,path: String) -> String:
+    var store := panel.profile
+    # Start a fresh independent scenario after the preceding fixture.
+    for suffix in [".0.json",".1.json"]:
+        DirAccess.remove_absolute(ProjectSettings.globalize_path(path+suffix))
+    var parts := {panel.ledger.OBJECTIVE:1,"wire_coil":1,"fuse":1,"spare_bulb":1,"electrical_wire":1,"camera":3}
+    if not (store.open_profile(path) and store.begin_run({}) and store.settle(parts) and store.market("sell","camera",3)):
+        return "R04 could not fund equipment from recovered stock"
+    if not panel.ledger.begin():
+        return "R04 could not begin comparison"
+    panel.ledger.pack = {"water":2,"food_tin":2}
+    var baseline := _measure_field_trip(panel)
+    if not store.market("upgrade","field_harness") or not store.open_profile(path):
+        return "R04 harness purchase failed"
+    var harness := _measure_field_trip(panel)
+    if not store.market("upgrade","ration_kit") or not store.open_profile(path):
+        return "R04 ration kit purchase failed"
+    var kit := _measure_field_trip(panel)
+    if not harness.is_equal_approx(baseline*Vector3(0.85,1,1)) or not kit.is_equal_approx(harness*Vector3(1,0.9,0.9)):
+        return "R04 field costs differ from equipment descriptions"
+    var building := preload("res://scenes/buildings/crossroads_police_station.tscn").instantiate()
+    root.add_child(building)
+    var services := building.get_node("FacilityServices")
+    services.refresh(store.data)
+    var lamp := services.get_node("ServiceTaskLamp") as OmniLight3D
+    var was_dark := not lamp.visible
+    var installed := store.repair_facility("station_distribution") and store.repair_facility("station_task_lamp") and store.open_profile(path)
+    services.refresh(store.data)
+    var lit := lamp.visible
+    services.set_supply(false)
+    var unpowered := not lamp.visible
+    services.set_supply(true)
+    var restored := lamp.visible
+    building.free()
+    if not (installed and was_dark and lit and unpowered and restored and store.data.stash.is_empty() and store.data.credits==30):
+        return "R04 repair materials, credits or lamp state incorrect"
+    print("AF02_R04_MEANING: baseline ",baseline," harness ",harness," kit ",kit," lamp off/on/off/on")
     return ""

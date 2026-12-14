@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "reviewed_revision": "22b50f2ab326ad046ee46717c6f064e641a183cb",
+  "reviewed_revision": "0a34063a51278e1365d6266b8976f973924030df",
   "a01_receipt": {
     "revision": "22b50f2ab326ad046ee46717c6f064e641a183cb",
     "run": 48889706916,
@@ -247,9 +247,9 @@
     "tests/smoke_crossroads_progress.gd": {
       "status": "live",
       "owner": "Gameplay/Save",
-      "scope": "Persistent recovery, v1/v2 migration, R01 balances, R02 restart and R03 SV06/SV09/SV10 save protection.",
-      "followup": "Keep; execute on the named candidate with its required environment.",
-      "reviewed_blob": "c099fe76542c92f4e5e0b0f5560d835439aac3b4",
+      "scope": "Persistent recovery, v1/v2 migration, R01 balance receipts across catalog changes, R02 restart, and R03 corrupt-sibling recovery plus SV06/SV09/SV10 save protection.",
+      "followup": "Keep; run the current candidate's Windows recovery, legacy-snapshot and catalog-change regressions.",
+      "reviewed_blob": "68a80bb62e7b061c21a54cf5cc52178e8beecc8d",
       "findings": []
     },
     "tests/smoke_crossroads_residential_terraces.gd": {

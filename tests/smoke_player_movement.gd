@@ -140,6 +140,23 @@ func _run() -> void:
     check(player.stamina <= spent + 0.01,"Stamina recovered before the regen delay")
     await _frames(70)
     check(player.stamina > spent + 3.0,"Stamina did not recover after the delay")
+    # --- V2.1 momentum and reversal --------------------------------------
+    await _place(Vector3(0,0.02,6))
+    Input.action_press("ashfall_forward")
+    await _frames(4)
+    check(_flat_speed() > 0.1 and _flat_speed() < 2.0,"Walk acceleration must be progressive")
+    await _frames(30)
+    Input.action_release("ashfall_forward")
+    Input.action_press("ashfall_back")
+    await _frames(3)
+    check(player.velocity.z < -0.1,"Direction reversal skipped braking")
+    await _frames(35)
+    check(player.velocity.z > 3.0,"Direction reversal did not recover walk speed")
+    _release_all()
+    await _frames(3)
+    check(_flat_speed() > 0.1,"Stopping lost all momentum immediately")
+    await _frames(20)
+    check(_flat_speed() < 0.05,"Stopping failed to settle")
     # --- Sprint only counts as sprint when it is one ---------------------
     for dir in ["ashfall_back","ashfall_left"]:
         await _place(Vector3(0,0.02,2))

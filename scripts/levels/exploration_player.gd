@@ -39,8 +39,11 @@ const GRAVITY := 18.0
 const TERMINAL_SPEED := 40.0
 
 # --- Ground and air handling -------------------------------------------------
-const START_ACCEL := 22.0        # equals the old controller when unloaded
-const STOP_DECEL := 26.0
+const START_ACCEL := 18.0        # unloaded ground acceleration (m/s²)
+const STOP_DECEL := 22.0
+const TURN_BRAKE := 28.0        # brake before reversing direction
+const SPRINT_ACCEL := 14.0      # build sprint momentum progressively
+const GAIT_DECEL := 16.0        # settle from sprint to walk
 const AIR_ACCEL := 3.0           # steering authority in the air
 const AIR_DRAG := 0.6            # momentum bleed with no input in the air
 const LOADED_ACCEL_SCALE := 0.65 # start/stop authority at a full pack
@@ -294,12 +297,13 @@ func _physics_process(delta: float) -> void:
         speed *= STAGGER_SPEED
     if not on_floor:
         speed = maxf(speed,_takeoff_speed)  # airborne momentum carries
-    var rate: float
+    var flat := Vector3(velocity.x,0.0,velocity.z)
+    var wish := direction * speed
     if on_floor:
-        rate = (START_ACCEL if motion != Vector2.ZERO else STOP_DECEL) * lerpf(1.0,LOADED_ACCEL_SCALE,_burden())
+        flat = _ground_velocity(flat,wish,delta)
     else:
-        rate = AIR_ACCEL if motion != Vector2.ZERO else AIR_DRAG
-    var flat := Vector3(velocity.x,0.0,velocity.z).move_toward(direction * speed,rate * delta)
+        var rate := AIR_ACCEL if motion != Vector2.ZERO else AIR_DRAG
+        flat = flat.move_toward(wish,rate * delta)
     velocity.x = flat.x
     velocity.z = flat.z
     # Vertical. The grounded reset must come before the jump or it would erase it.
@@ -318,6 +322,18 @@ func _physics_process(delta: float) -> void:
     if position.y < -20.0 or absf(position.x) > 690.0 or absf(position.z) > 735.0:
         reset_arrival()
     _update_hud()
+
+# Ground momentum uses separate braking and acceleration phases on reversal.
+func _ground_velocity(flat: Vector3,wish: Vector3,delta: float) -> Vector3:
+    var load_scale := lerpf(1.0,LOADED_ACCEL_SCALE,_burden())
+    if wish.is_zero_approx():
+        return flat.move_toward(Vector3.ZERO,STOP_DECEL * load_scale * delta)
+    if flat.dot(wish) < 0.0:
+        return flat.move_toward(Vector3.ZERO,TURN_BRAKE * load_scale * delta)
+    var rate := SPRINT_ACCEL if sprinting else START_ACCEL
+    if flat.length_squared() > wish.length_squared():
+        rate = GAIT_DECEL
+    return flat.move_toward(wish,rate * load_scale * delta)
 
 func _track_ground(on_floor: bool,actual_speed: float,delta: float) -> void:
     if on_floor:

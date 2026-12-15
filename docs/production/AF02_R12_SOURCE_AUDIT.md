@@ -147,3 +147,7 @@ Next: R06/R07 transaction contract and first cooking slice, using this audit as 
 ## R08 source addendum
 
 The historical 100-ID register above predates the three prepared meals and three water/container IDs (106 live catalog entries). R07 implemented the cooking minima; R08 extends them with an empty bottle in store stock, duct tape in the workshop case and a fuse in the equipment case. Existing wire coils and spare parts support the distribution/pump installation recipes. These are live minimums, not additive grants, and legacy deterministic fixtures remain unchanged. Empty bottles also participate in contextual household loot; untreated and potable bottles are recipe-only. Physical routes and full updated source audit remain R12 acceptance work.
+
+## R07.3.1 food behavior addendum
+
+Six existing catalog IDs changed from trade-only to direct consumables: canned_beans, canned_soup, canned_meat, cereal, soda, emergency_rations. The earlier source table is historical; all source categories, weights, rarity and trade values stay unchanged. Canned ingredients still support cooking; powdered milk and dry noodles are preparation-only. Current live catalog remains 107 IDs. No source additions in this increment.

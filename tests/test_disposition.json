@@ -199,9 +199,9 @@
     "tests/smoke_crafting_registry.gd": {
       "status": "fixture",
       "owner": "Gameplay/Save",
-      "scope": "R06–R08 recipe validation, durable cooking, direct food use, water collection/treatment, container returns and interruption regressions.",
+      "scope": "R06–R08 recipes, durable cooking, existing food effects and recovery, water treatment, container returns and interruptions.",
       "followup": "A03 checks disposable profiles and stale writers; packaged player acceptance remains open.",
-      "reviewed_blob": "8004bfbd29eba12d7bbbb626afd9f8152559e67e",
+      "reviewed_blob": "4be3697d5a796b2c19f851c4528a012795f965e2",
       "findings": []
     },
     "tests/smoke_crossroads.gd": {

@@ -28,8 +28,8 @@ func advance(seconds: float,sprinting: bool,drain_multiplier: float=1.0) -> void
 
 func can_use(id: String) -> bool:
     match id:
-        "prepared_beans","prepared_soup","prepared_noodles","prepared_stew","juice": return energy<99.0 or hydration<99.0
-        "food_tin","crackers","dried_fruit","protein_bar": return energy<99.0
+        "prepared_beans","prepared_soup","prepared_noodles","prepared_stew","juice","canned_beans","canned_soup","soda": return energy<99.0 or hydration<99.0
+        "food_tin","crackers","dried_fruit","protein_bar","canned_meat","cereal","emergency_rations": return energy<99.0
         "water","potable_water": return hydration<99.0
         "bandage": return health<99.0
     return false
@@ -56,6 +56,18 @@ func use(ledger: STATE,id: String) -> bool:
         "juice":
             energy = minf(100.0,energy+10.0)
             hydration = minf(100.0,hydration+25.0)
+        "canned_beans":
+            energy = minf(100.0,energy+35.0)
+            hydration = minf(100.0,hydration+5.0)
+        "canned_soup":
+            energy = minf(100.0,energy+20.0)
+            hydration = minf(100.0,hydration+15.0)
+        "canned_meat": energy = minf(100.0,energy+35.0)
+        "cereal": energy = minf(100.0,energy+25.0)
+        "soda":
+            energy = minf(100.0,energy+5.0)
+            hydration = minf(100.0,hydration+20.0)
+        "emergency_rations": energy = minf(100.0,energy+55.0)
         "food_tin": energy = minf(100.0,energy+35.0)
         "water","potable_water": hydration = minf(100.0,hydration+45.0)
         "bandage": health = minf(100.0,health+25.0)

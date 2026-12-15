@@ -1601,6 +1601,12 @@ func _item_details(id: String,count: int) -> void:
             "dried_fruit": behavior = "Use: restores up to 20 energy."
             "protein_bar": behavior = "Use: restores up to 25 energy."
             "juice": behavior = "Use: restores up to 10 energy and 25 hydration."
+            "canned_beans": behavior = "Use: restores up to 35 energy and 5 hydration. Can also be cooked."
+            "canned_soup": behavior = "Use: restores up to 20 energy and 15 hydration. Can also be cooked."
+            "canned_meat": behavior = "Use: restores up to 35 energy. Can also be cooked."
+            "cereal": behavior = "Use: restores up to 25 energy."
+            "soda": behavior = "Use: restores up to 5 energy and 20 hydration."
+            "emergency_rations": behavior = "Use: restores up to 55 energy."
     facts.append(behavior)
     if ECONOMY.SELL.has(id):
         facts.append("Sale estimate: %d CR each / %d CR for stack" % [int(ECONOMY.SELL[id]),int(ECONOMY.SELL[id])*count])

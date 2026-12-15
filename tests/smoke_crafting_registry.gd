@@ -72,6 +72,7 @@ func _run() -> void:
     _durable()
     _water_cycle()
     _simple_food_expansion()
+    _existing_food_catalog()
     if not failures.is_empty():
         for failure in failures:
             push_error(failure)
@@ -237,3 +238,47 @@ func _simple_food_expansion() -> void:
         check(not condition.use(run,id),"Food duplicated: "+id)
     check(run.pack.is_empty() and bool(run.accounting_snapshot()["balanced"]),"Food accounting mismatch")
     print("AF02_R07_3_FOOD: simple recipe and direct consumption checks")
+
+func _existing_food_catalog() -> void:
+    var store := PROFILE.new()
+    var provisions := {"canned_beans":1,"canned_soup":1,"canned_meat":1,"cereal":1,"soda":1,"emergency_rations":1,"instant_noodles":1,"powdered_milk":1,"cookware":1}
+    var recovered := provisions.duplicate(true)
+    recovered[STATE.OBJECTIVE] = 1
+    if not (store.open_profile("user://r0731_memory",true) and store.begin_run({}) and store.settle(recovered) and store.begin_run(provisions)):
+        check(false,"Existing food loadout seed failed")
+        return
+    var run := STATE.new()
+    var condition := CONDITION.new()
+    check(run.begin(),"Existing food run")
+    run.pack = provisions.duplicate(true)
+    run.accounting_staged = provisions.duplicate(true)
+    for id in ["instant_noodles","powdered_milk","cookware","untreated_water"]:
+        check(not condition.can_use(id) and not run.consume(id),"Preparation-only item consumed: "+id)
+    for row in [["canned_beans",35.0,5.0],["canned_soup",20.0,15.0],["canned_meat",35.0,0.0],["cereal",25.0,0.0],["soda",5.0,20.0],["emergency_rations",55.0,0.0]]:
+        var id := str(row[0])
+        condition.energy = 100.0
+        condition.hydration = 100.0
+        check(not condition.use(run,id) and int(run.pack.get(id,0))==1,"Full condition wasted provision: "+id)
+        condition.energy = 20.0
+        condition.hydration = 40.0
+        check(STATE.pack_section(id)==STATE.pack_section("food_tin"),"Food not ready-use: "+id)
+        check(condition.use(run,id) and condition.energy==20.0+float(row[1]) and condition.hydration==40.0+float(row[2]),"Existing provision effect: "+id)
+        check(not condition.use(run,id),"Consumed provision reused: "+id)
+    check(run.inspect("utility_records") and run.take("utility_records",STATE.OBJECTIVE),"Provision run records")
+    var report := run.accounting_snapshot()
+    check(bool(report["balanced"]) and report["used"]=={"canned_beans":1,"canned_soup":1,"canned_meat":1,"cereal":1,"soda":1,"emergency_rations":1},"Provision accounting")
+    check(store.settle(run.pack,report) and store.data["stash"]=={"instant_noodles":1,"powdered_milk":1,"cookware":1},"Used food restored or ingredients lost at settlement")
+    var caps := STATE.new()
+    check(caps.begin(),"Food cap fixture")
+    caps.pack = {"canned_soup":1}
+    condition.energy = 95.0
+    condition.hydration = 95.0
+    check(condition.use(caps,"canned_soup") and condition.energy==100.0 and condition.hydration==100.0,"Food effects exceeded cap")
+    for id in STATE.ITEMS:
+        var item: Dictionary = STATE.ITEMS[id]
+        if item["behavior"]=="consumable":
+            condition.energy = 0.0
+            condition.hydration = 0.0
+            condition.health = 50.0
+            check(condition.can_use(id),"Catalog consumable has no use effect: "+id)
+    print("AF02_R07_3_1_FOOD: existing provisions, bounds and return accounting checked")

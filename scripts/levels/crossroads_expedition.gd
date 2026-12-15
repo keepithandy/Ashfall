@@ -2332,6 +2332,9 @@ func _apply_options() -> void:
     player.set("invert_mouse_y",options.invert_y)
     camera.fov = options.fov
     options.apply_global(get_tree().root)
+    var facility := _facility_component()
+    if facility!=null:
+        facility.call("set_cooking_reduced_motion",options.reduced_motion)
     for path in ["../LivingLandscape/MeadowDetail","../LivingLandscape/MeadowDistance"]:
         var meadow := get_node_or_null(path)
         if meadow==null:
@@ -2436,7 +2439,7 @@ func _render_facility() -> void:
     description.text = "%s | %d completed recoveries" % [FACILITY.tier_name(tier),int(profile.data.get("completed",0))]
     var available := _facility_available()
     if open_view=="facility_cooking" and not profile.craft_job.is_empty() and profile.craft_job.get("station","")=="kitchen":
-        description.text = "Watch the hotplate. Close or cancel to stop without using supplies."
+        description.text = "Preparing at the hotplate. Close or cancel to stop without using supplies." if options.reduced_motion else "Watch the hotplate. Close or cancel to stop without using supplies."
         _row("Preparing "+str(CRAFT.recipe(str(profile.craft_job["id"]))["name"]),"Cancel",_cancel_cooking)
         return
     _row("Next installation: "+("After 1 successful recovery" if tier==0 else ("After 3 successful recoveries" if tier==1 else "All current facility installations complete")))
@@ -2632,7 +2635,7 @@ func _start_cooking(id: String) -> void:
     var station_ready := false
     match station:
         "kitchen":
-            station_ready = _cooking_available()
+            station_ready = _cooking_available() and _ray_target()=="facility_cooking"
         "washroom_tap":
             station_ready = _water_collection_available()
         "medical":
@@ -2655,6 +2658,7 @@ func _cancel_cooking() -> void:
 func _set_cooking_indicator(value: bool,recipe_id: String="") -> void:
     var facility := _facility_component()
     if facility!=null:
+        facility.call("set_cooking_reduced_motion",options.reduced_motion)
         facility.call("set_cooking_active",value,recipe_id)
 
 func _tick_cooking(delta: float) -> void:

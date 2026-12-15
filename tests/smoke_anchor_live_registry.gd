@@ -5,6 +5,8 @@ const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const SITES = preload("res://scripts/levels/crossroads_expedition_sites.gd")
 const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
 const DESTINATIONS = preload("res://scripts/levels/crossroads_destinations.gd")
+const RECOVERY = preload("res://scripts/levels/crossroads_progress.gd")
+const MIX = preload("res://scripts/levels/production_audio_mix.gd")
 const EXPECTED_CASES := ["store_counter","store_stock","depot_stock","workshop_tools","equipment_stock","utility_records"]
 const DISTRICTS := {"N":8,"C":8,"S":5,"W":4,"E":5}
 var failures: Array[String] = []
@@ -305,6 +307,7 @@ func _inspect_registry(level: Node3D,field: Node) -> void:
                 require(target.get_world_3d().direct_space_state.intersect_ray(ray).get("collider")==target,"Live station service ray clear: "+id)
                 require(eye.distance_to(target.global_position)<=SITES.INTERACT_DISTANCE,"Live service within interaction range: "+id)
         print("AF02_R11_LIVE_STATIONS: medical, maintenance and kitchen rays checked")
+        _check_live_cooking(field,safehouse.station,services)
         require(Vector2(safehouse.position.x,safehouse.position.z).is_equal_approx(PROFILE.POLICE_STATION_CENTER) and safehouse.has_node("StationApproach"),"Police anchor and approach")
         require(is_instance_valid(props.board) and _tag(props.board)=="field_board" and is_equal_approx(props.board.position.z,SITES.BOARD_Z),"South road extraction board")
         # Break one actual scene ID, rerun the identical validator, then
@@ -325,3 +328,80 @@ func _inspect_registry(level: Node3D,field: Node) -> void:
     report["checks"] = checks
     report["failures"] = failures
     print("AF00_A03_LIVE_REGISTRY: ",JSON.stringify(report))
+
+# Actual campaign controller, transformed station and real rays. Fixture stock
+# is seeded by a synthetic recovery in a separate memory-only profile, never
+# the owner's save. Synchronous checks restore the original scene state.
+func _check_live_cooking(field: Node,station: Node3D,services: Node) -> void:
+    var hotplate := services.get("targets").get("facility_cooking") as StaticBody3D
+    if not is_instance_valid(hotplate):
+        require(false,"Campaign cooking fixture missing hotplate")
+        return
+    var presentation := hotplate.get_node_or_null("CookingPresentation") as Node3D
+    var heat := hotplate.get_node_or_null("CookingPresentation/Saucepan/CookingHeat") as Node3D
+    require(presentation!=null and heat!=null,"Campaign uses shared cooking presentation")
+    if presentation==null or heat==null:
+        return
+    var camera := field.get("camera") as Camera3D
+    if camera==null or not camera.is_current():
+        require(false,"Campaign cooking fixture needs active camera")
+        return
+    var fixture := RECOVERY.new()
+    if not (fixture.open_profile("user://unused_live_cooking_fixture",true) and fixture.begin_run({}) and fixture.settle({"service_records":1,"canned_beans":2,"cookware":1})):
+        require(false,"Campaign cooking isolated recovery seed")
+        return
+    var previous_profile = field.profile
+    var previous_view: String = field.open_view
+    var previous_selection: Dictionary = field.selected_loadout.duplicate(true)
+    var previous_protection: Dictionary = field.protected_items.duplicate(true)
+    var previous_message: String = field.ledger.last_message
+    var previous_camera := camera.global_transform
+    var previous_motion: bool = field.options.reduced_motion
+    field.profile = fixture
+    field.selected_loadout = {}
+    field.protected_items = {}
+    field.open_view = "facility_cooking"
+    field.options.reduced_motion = false
+    camera.global_position = station.to_global(Vector3(-4.5,1.62,-3.5))
+    camera.look_at(hotplate.global_position)
+    var aimed := camera.global_transform
+    var opening := fixture.data.duplicate(true)
+    require(str(field.call("_ray_target"))=="facility_cooking","Campaign camera ray reaches actual hotplate")
+    field.call("_start_cooking","cook_beans")
+    require(not fixture.craft_job.is_empty() and presentation.visible,"Campaign accepted job starts shared props")
+    field.call("_tick_cooking",6.0)
+    require(fixture.data==opening and float(heat.get("heat_level"))>0.9,"Campaign heat follows clock without early stock commit")
+    var simmer := heat.get_node("SimmerLoop") as AudioStreamPlayer3D
+    require(simmer.bus==MIX.INTERACTIONS and simmer.max_distance<=4.0,"Campaign cooking uses bounded production interaction mix")
+    require(camera.global_transform.is_equal_approx(aimed),"No forced camera motion during cooking")
+    camera.look_at(camera.global_position+Vector3.UP,Vector3.FORWARD)
+    field.call("_tick_cooking",6.0)
+    require(fixture.craft_job.is_empty() and fixture.data==opening and not presentation.visible and not simmer.playing,"Campaign ray loss cancels without settlement or sound")
+    field.call("_start_cooking","cook_beans")
+    require(fixture.craft_job.is_empty() and not presentation.visible,"Campaign rejects start without hotplate ray")
+    camera.global_transform = aimed
+    field.options.reduced_motion = true
+    field.call("_start_cooking","cook_beans")
+    field.call("_tick_cooking",6.0)
+    require(presentation.visible and bool(presentation.get("reduced_motion")) and not (presentation.get_node("Saucepan/StirringSpoon") as Node3D).visible,"Campaign reduced motion retains static cookware without stirring")
+    for visual in heat.get_children():
+        if visual is MeshInstance3D:
+            require(not visual.visible,"Reduced motion suppresses animated steam and bubbles")
+    field.call("_tick_cooking",6.0)
+    require(fixture.craft_job.is_empty() and int(fixture.data["stash"].get("prepared_beans",0))==1 and int(fixture.data["stash"].get("canned_beans",0))==1 and int(fixture.data["stash"].get("cookware",0))==1,"Campaign completion commits exactly one meal, retains cookware")
+    require(int(fixture.data["revision"])==int(opening["revision"])+1 and int(fixture.data["credits"])==int(opening["credits"]),"Campaign preparation changes stock once, not credits")
+    require(str(heat.get("last_cue"))=="complete" and not simmer.playing and not presentation.visible,"Campaign committed completion clears heat and signals success")
+    var completed := fixture.data.duplicate(true)
+    field.call("_tick_cooking",30.0)
+    require(fixture.data==completed,"Campaign repeated tick cannot duplicate output")
+    services.call("set_cooking_active",false)
+    services.call("set_cooking_reduced_motion",previous_motion)
+    field.profile = previous_profile
+    field.selected_loadout = previous_selection
+    field.protected_items = previous_protection
+    field.options.reduced_motion = previous_motion
+    field.open_view = previous_view
+    field.ledger.last_message = previous_message
+    camera.global_transform = previous_camera
+    field.call("_ray_target")
+    print("AF02_R072_LIVE_COOKING: campaign ray, cancellation, clock, reduced motion, mix and single settlement checked")

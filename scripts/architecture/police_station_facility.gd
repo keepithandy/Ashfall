@@ -198,6 +198,10 @@ func _cooking_disc(parent: Node3D,node_name: String,at: Vector3,radius: float,he
 func cooking_available() -> bool:
     return supplied and is_instance_valid(targets.get("facility_cooking"))
 
+func set_cooking_reduced_motion(value: bool) -> void:
+    if is_instance_valid(cooking_props):
+        cooking_props.call("set_reduced_motion",value)
+
 func set_cooking_active(value: bool,recipe_id: String="") -> void:
     cooking_active = value and cooking_available()
     if is_instance_valid(cooking_props):

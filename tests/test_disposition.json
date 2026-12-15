@@ -143,9 +143,9 @@
     "tests/smoke_anchor_live_registry.gd": {
       "status": "live",
       "owner": "World/QA",
-      "scope": "A03 assembled plot meshes, ground collision, outdoor civic cache anchors, six unique case bindings and collision, absence of civic and hall architecture, negative case ID control.",
-      "followup": "Keep exact-head registry gate; verify residual footprint collision independently. A04 owns startup/render/route physics; E01 owns uninterrupted reception extraction.",
-      "reviewed_blob": "a33e075ec8119d20d371558f964b2fb4b82d94a9",
+      "scope": "A03 assembled plot meshes, ground collision, outdoor civic cache anchors, six unique case bindings and collision, absence of civic and hall architecture, negative case ID control. R07.2.4 actual campaign cooking ray/accepted job, isolated recovery, presentation cleanup, reduced motion, production mix and single settlement.",
+      "followup": "Keep exact-head registry gate; verify residual footprint collision independently. A04 owns startup/render/route physics; E01 owns uninterrupted reception extraction. Windows visual/audio and human traversal still required.",
+      "reviewed_blob": "9ea4d1f725cc7e7a7bffa486d124bdd878e2acda",
       "findings": []
     },
     "tests/smoke_anchor_physics.gd": {

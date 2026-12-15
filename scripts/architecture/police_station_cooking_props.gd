@@ -20,6 +20,7 @@ var progress := 0.0
 var pose_phase := "idle"
 var water_only := false
 var heat_effects: Node3D
+var reduced_motion := false
 const PAN_REST := Vector3(0,0.068,-0.018)
 
 func _ready() -> void:
@@ -140,6 +141,13 @@ func _build_ingredients() -> void:
             _box(prop,"Fold",Vector3(0,size.y+0.001,0),Vector3(size.x*0.91,0.002,size.z*0.85),_material(color.darkened(0.12),0.0,0.9))
         prop.hide()
 
+func set_reduced_motion(value: bool) -> void:
+    reduced_motion = value
+    if is_instance_valid(heat_effects):
+        heat_effects.set("reduced_motion",value)
+    if visible:
+        set_job_progress(recipe_id,duration_ms*(1.0-progress))
+
 func set_recipe(id: String) -> void:
     var spec := CRAFT.recipe(id)
     recipe_id = id if spec.get("station","")=="kitchen" else ""
@@ -201,18 +209,18 @@ func set_job_progress(id: String,remaining_ms: float) -> void:
     progress = clampf(1.0-remaining_ms/duration_ms,0.0,1.0)
     var elapsed := progress*duration_ms/1000.0
     var left := clampf(remaining_ms,0.0,duration_ms)/1000.0
-    var placed := smoothstep(0.0,0.85,elapsed)
+    var placed := 1.0 if reduced_motion else smoothstep(0.0,0.85,elapsed)
     saucepan.position = PAN_REST+Vector3(-0.035*(1.0-placed),0.045*(1.0-placed),0)
     saucepan.rotation.y = -0.20*(1.0-placed)
-    var filled := smoothstep(0.85,2.2,elapsed)
+    var filled := (1.0 if elapsed>=2.2 else 0.0) if reduced_motion else smoothstep(0.85,2.2,elapsed)
     contents.visible = filled>0.001
     contents.position.y = lerpf(0.014,0.049,filled)
     contents.scale = Vector3(1.0,lerpf(0.08,1.0,filled),1.0)
-    var stirring := smoothstep(2.2,3.0,elapsed)*(1.0-smoothstep(0.25,1.3,1.3-left))
+    var stirring := smoothstep(2.2,3.0,elapsed)*smoothstep(0.25,1.3,left)
     # The bowl traces the interior; the handle stays above the rolled rim.
     # Water treatment uses the heating/settling poses, not a stirring utensil.
-    spoon.visible = not water_only and elapsed>=2.2 and left>0.18
-    spoon.rotation.y = elapsed*2.0
+    spoon.visible = not reduced_motion and not water_only and elapsed>=2.2 and left>0.18
+    spoon.rotation.y = 0.0 if reduced_motion else elapsed*2.0
     spoon.position.y = 0.002*sin(elapsed*5.0)*stirring
     if elapsed<0.85:
         pose_phase = "placing"

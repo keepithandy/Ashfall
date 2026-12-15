@@ -1,6 +1,6 @@
 # AF02 RETURN / R07.2 — Physical cooking presentation
 
-**Status: DRAFT — R07.2.1–R07.2.3 source implementation staged; runtime and visual review outstanding.**  
+**Status: DRAFT — R07.2.1–R07.2.4 source implementation staged; runtime and visual review outstanding.**  
 Review baseline: `f940130ad68774b4f24e3884c906fb4f7438118e` (December 15, 2026).
 
 [Original cooking PR #80](https://github.com/keepithandy/Ashfall/pull/80) · [Food assets PR #84](https://github.com/keepithandy/Ashfall/pull/84) · [R07 cooking history](AF02_R07_COOKING.md) · [Water](AF02_R08_WATER.md) · [Cooking lab](AF02_COOKING_PLAYTEST.md)
@@ -66,3 +66,7 @@ Deterministic world-space cookware poses sample the accepted recipe's existing r
 ## R07.2.3 — Owner-approved implementation (December 15, 2026)
 
 Fixed the preceding A03 GDScript type inference failure in the lab's active cooking panel (explicit bool in both panel layouts). Introduced six bounded soft billboard wisps and eight small surface bubbles, sampled from the existing recipe clock with an initial heat ramp and final fade. No independent effect timer or particle emitters; all visuals clear at completion/interruption. The original synthesized 22.05 kHz PCM simmer and boil loops, quiet 50 Hz electrical component and short cookware start/completion cues are created in code; no recorded assets or external rights are involved. Spatial emitters are limited to the staff-room area and no AI hearing events are emitted. Successful durable completion alone plays its cue; failed commits and power loss stop effects. Existing recipes, save rules and controls are unchanged. Lab assertions check heat staging, original loop state, water separation, committed completion and interruption cleanup. Sound quality, steam readability and actual Windows frame/audio behavior require independent review; source implementation is not a runtime pass.
+
+## R07.2.4 — Owner-approved implementation (December 15, 2026)
+
+Campaign cooking now requires the real hotplate ray at accepted start as well as throughout the timed job. The existing accessibility preference suppresses placement/stirring movement and animated steam/bubbles while keeping static cookware, status, countdown and local sound. Cooking voices use the existing production interaction mix and short-range distance filtering, honoring master volume/mute. No new light source or threat/audio gameplay coupling; night readability and room-to-corridor listening remain visual/audio acceptance tasks. The assembled Crossroads registry fixture now exercises the real campaign controller and transformed station with a separate ephemeral recovery profile: ray loss, rejected start, reduced motion, no early stock mutation, one completed meal, retained cookware, unchanged credits and no duplicate settlement. It restores the original scene/profile afterward. This is simulated source-level coverage, not human travel, disk persistence evidence or Windows acceptance. Existing durable save fixtures remain in the strict gate. R07.2.5 owns final validation, including rendered kitchen evidence and independent listening.

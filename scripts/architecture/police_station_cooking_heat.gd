@@ -2,6 +2,7 @@ extends Node3D
 ## Original visual and audio synthesis for Ashfall; no downloaded samples.
 ## Bounded reusable meshes sampled from the accepted recipe clock. No stock,
 ## AI noise events, independent simulation timer or particle emitter.
+const MIX = preload("res://scripts/levels/production_audio_mix.gd")
 const RATE := 22050
 const WISP_COUNT := 6
 const BUBBLE_COUNT := 8
@@ -14,6 +15,7 @@ var heat_level := 0.0
 var last_cue := ""
 var water_only := false
 var active := false
+var reduced_motion := false
 
 func _ready() -> void:
     var gradient := Gradient.new()
@@ -69,6 +71,10 @@ func _voice(node_name: String,gain: float,distance: float) -> AudioStreamPlayer3
     voice.volume_db = gain
     voice.max_distance = distance
     voice.unit_size = 0.7
+    voice.bus = MIX.route(MIX.INTERACTIONS)
+    # Local electrical appliance; roll off distant high frequencies naturally.
+    voice.attenuation_filter_cutoff_hz = 6500.0
+    voice.attenuation_filter_db = -12.0
     add_child(voice)
     return voice
 
@@ -88,7 +94,7 @@ func sample_heat(elapsed: float,left: float,surface_y: float) -> void:
         var wisp := wisps[i]
         var age := fposmod(elapsed*0.48+float(i)/float(WISP_COUNT),1.0)
         var alpha := sin(PI*age)*heat_level*(0.12 if water_only else 0.08)
-        wisp.visible = alpha>0.002
+        wisp.visible = not reduced_motion and alpha>0.002
         wisp.position = Vector3(0.043*sin(float(i)*2.4+age*1.7)+0.023*age,surface_y+0.025+0.25*age,0.036*cos(float(i)*2.4))
         wisp.scale = Vector3.ONE*lerpf(0.48,1.25,age)
         (wisp.material_override as StandardMaterial3D).albedo_color.a = alpha
@@ -96,7 +102,7 @@ func sample_heat(elapsed: float,left: float,surface_y: float) -> void:
         var bubble := bubbles[i]
         var phase := fposmod(elapsed*(1.6 if water_only else 0.95)+float(i)*0.381,1.0)
         var pulse := sin(PI*phase)*heat_level
-        bubble.visible = pulse>0.06
+        bubble.visible = not reduced_motion and pulse>0.06
         var angle := float(i)*2.39996
         var radius := 0.018+0.045*float(i%4)/3.0
         bubble.position = Vector3(cos(angle)*radius,surface_y-0.003+0.004*pulse,sin(angle)*radius)

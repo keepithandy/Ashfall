@@ -326,7 +326,7 @@ Owner direction, 13 December 2026: everyday common and uncommon loot should have
 | Ticket | Asset scope | Status / acceptance |
 | :--- | :--- | :--- |
 | FAP-01 · Canned beans | `canned_beans`: life-size steel tin, rolled rims, lid detail, original distressed RIVER label with realistic food imagery. | Owner approved 15 December 2026 at `71de932` in draft #84. Technical verification of import, label seam, readability, material response, table contact and pickup ray in F6 remains open. |
-| FAP-02 · Canned meat | `canned_meat`: distinct tin proportions and product-specific packaging. | Owner authorized production 15 December 2026. First geometry and provisional label candidate staged in #84; photographic-style packaging and in-engine technical/visual review remain open. Authorization is not final asset acceptance. |
+| FAP-02 · Canned meat | `canned_meat`: distinct tin proportions and product-specific packaging. | Owner authorized production 15 December 2026. Short pull-tab tin and revised original shaded food illustration staged in #84. A01 failure from the excluded legacy props directory addressed by moving both food scenes to the active food library; strict audit unchanged. True photographic-style replacement and exact-revision runtime/visual review remain open. Authorization is not final asset acceptance. |
 | FAP-03 · Canned soup | `canned_soup`: appropriate tin silhouette and distinct soup label. | Planned. |
 | FAP-04 · Boxed and dry foods | `cereal`, `instant_noodles`, `powdered_milk`, `crackers`, `dried_fruit`, `protein_bar`, `emergency_rations`. | Planned; one item per review, believable cardboard, foil and packet construction. |
 | FAP-05 · Drinks and reusable containers | `water`, `empty_bottle`, `untreated_water`, `potable_water`, `soda`, `juice`. | Planned; visibly distinguish existing water states without adding new IDs. |
@@ -339,7 +339,7 @@ Owner direction, 13 December 2026: everyday common and uncommon loot should have
 
 **Per-asset acceptance** · Review a close-up and normal walking-distance screenshot in the F6 lab under its inspection lighting, then check the intended night/flashlight conditions when integrated. Inspect silhouette, UV orientation and seam, legibility, tabletop contact, collision/ray reach, material response, import/export dependencies and existing pickup/stock behavior. Record revision, source/rights and screenshot evidence. Automated checks are necessary but not a substitute for the owner’s visual approval.
 
-**Next order** · FAP-01 owner approval recorded. Continue FAP-02 only: owner authorized the scope; complete its photographic-style label and in-game review of the staged short pull-tab tin before final owner acceptance. Retain FAP-01 technical verification; do not begin FAP-03 before FAP-02 final acceptance. Do not change recipes, effects, mass, prices, stock, saves, loot distribution or the R13 integrated survival acceptance gate. Cooking animations remain deferred under R07.2.
+**Next order** · FAP-01 owner approval recorded. Continue FAP-02 only: owner authorized the scope; complete its photographic-style label and in-game review of the staged short pull-tab tin before final owner acceptance. The current shaded meat artwork is an authored illustration, not a photograph. Retain FAP-01 technical verification; do not begin FAP-03 before FAP-02 final acceptance. Do not change recipes, effects, mass, prices, stock, saves, loot distribution or the R13 integrated survival acceptance gate. Cooking animations remain deferred under R07.2.
 
 **Exit**
 

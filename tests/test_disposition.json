@@ -199,9 +199,9 @@
     "tests/smoke_crafting_registry.gd": {
       "status": "fixture",
       "owner": "Gameplay/Save",
-      "scope": "R06/R07 registry, authored supplies, durable meal receipts, failures, consumption and R07.1 interruption guards.",
+      "scope": "R06–R08 recipe validation, durable cooking, water collection/treatment, bottle returns and interruption regressions.",
       "followup": "A03 checks disposable profiles and stale writers; packaged player acceptance remains open.",
-      "reviewed_blob": "a43ca3a76a67a928c46e109ee8c1c4895c88c4bc",
+      "reviewed_blob": "2a0f93c57f5967d0dfbe96d8cc9bc0ecd29a8a39",
       "findings": []
     },
     "tests/smoke_crossroads.gd": {
@@ -411,7 +411,7 @@
       "owner": "Gameplay/QA",
       "scope": "Current civic ledger, catalog, reserve, deterministic stock and explicit retired stock generator fixtures. R01 session accounting conservation, rejected transfers, bulk pickup, consumption, discard and failure/reset.",
       "followup": "A03 verifies six current cases, rejects all retired source IDs, preserves no-refill, transfer and repeat-run checks; historical generators run independently. Execute focused workflow.",
-      "reviewed_blob": "f4d51b9df0c6763da2844fc0bdeeabcf614b42e2",
+      "reviewed_blob": "69921a56f5f42c8111237adf23519f7cb51d6f12",
       "findings": [],
       "resolved_a03": [
         {

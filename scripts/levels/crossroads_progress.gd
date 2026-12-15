@@ -50,14 +50,21 @@ func mass(items: Dictionary) -> int:
 const ACCOUNT_FIELDS := ["staged","found","used","discarded","lost","held"]
 
 func _valid_accounting(detail: Variant,items: Dictionary) -> bool:
-    if not detail is Dictionary or detail.size()!=ACCOUNT_FIELDS.size()+1 or detail.get("balanced")!=true:
+    if not detail is Dictionary or detail.get("balanced")!=true:
+        return false
+    var has_returns: bool = detail.has("drink_returns")
+    if detail.size()!=ACCOUNT_FIELDS.size()+1+(1 if has_returns else 0):
         return false
     for field in ACCOUNT_FIELDS:
         if not detail.has(field) or not _valid_items(detail[field],field in ["found","held"]):
             return false
     if not detail["lost"].is_empty() or detail["held"]!=items or int(detail["found"].get(STATE.OBJECTIVE,0))!=1:
         return false
-    var balance: Dictionary = {}
+    var returned_bottles := int(detail["used"].get("potable_water",0))
+    var drink_returns: Variant = detail.get("drink_returns",{})
+    if not _valid_items(drink_returns,false) or drink_returns!=({"empty_bottle":returned_bottles} if returned_bottles>0 else {}):
+        return false
+    var balance: Dictionary = drink_returns.duplicate(true)
     for field in ACCOUNT_FIELDS:
         var sign := 1 if field in ["staged","found"] else -1
         for id in detail[field]:
@@ -454,6 +461,8 @@ func _read(path: String) -> Dictionary:
     if normalized.has("last_accounting"):
         for field in ACCOUNT_FIELDS:
             _normalize_counts(normalized["last_accounting"][field])
+        if normalized["last_accounting"].has("drink_returns"):
+            _normalize_counts(normalized["last_accounting"]["drink_returns"])
     for key in ["balance","last_balance"]:
         if not normalized.has(key):
             continue

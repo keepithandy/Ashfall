@@ -16,7 +16,7 @@ func check(condition: bool,message: String) -> void:
         failures.append(message)
 
 func _run() -> void:
-    check(REGISTRY.recipe_ids()==["cook_beans","cook_noodles","cook_soup"],"Stable sorted recipe IDs")
+    check(REGISTRY.recipe_ids()==["boil_water_bottle","cook_beans","cook_noodles","cook_noodles_potable","cook_soup","fill_water_bottle"],"Stable sorted recipe IDs")
     var spec := REGISTRY.recipe("cook_noodles")
     spec["ingredients"]["water"] = 99
     check(REGISTRY.recipe("cook_noodles")["ingredients"]["water"]==1,"Recipe copy altered registry")
@@ -70,6 +70,7 @@ func _run() -> void:
         var meal := REGISTRY.plan("cook_"+id,catalog,supplies,"kitchen",true)
         check(meal["ok"] and meal["stash_after"]==expected,"Cooking terms incorrect: "+id)
     _durable()
+    _water_cycle()
     if not failures.is_empty():
         for failure in failures:
             push_error(failure)
@@ -159,3 +160,52 @@ func _interruption_cases(store: PROFILE,path: String) -> void:
     check(not store.advance_craft(20.0,"kitchen",true) and store.data==changed and store.craft_job.is_empty(),"Stale writer published cooking")
     check(store.open_profile(path) and store.data==newest and int(store.data["stash"].get("prepared_noodles",0))==0,"Stale cooking affected newest snapshot")
     print("AF02_R07_1_INTERRUPTION: reservation, protection, revision, reload, read-only and stale-writer cases checked")
+
+func _water_cycle() -> void:
+    var path := "user://r08_water_%d_%d" % [OS.get_process_id(),Time.get_ticks_usec()]
+    var store := PROFILE.new()
+    if not (store.open_profile(path) and store.begin_run({}) and store.settle({"service_records":1,"empty_bottle":1,"cookware":1,"instant_noodles":1})):
+        check(false,"Water profile seed failed")
+        return
+    var before := store.data.duplicate(true)
+    check(not store.start_craft("fill_water_bottle","washroom_tap",false),"Dry tap accepted refill")
+    check(not store.start_craft("fill_water_bottle","kitchen",true),"Wrong refill station accepted")
+    check(not store.start_craft("fill_water_bottle","washroom_tap",true,{"empty_bottle":1}),"Reserved bottle consumed")
+    check(store.start_craft("fill_water_bottle","washroom_tap",true),"Start refill")
+    check(not store.advance_craft(3.0,"washroom_tap",true) and store.data==before,"Early refill changed stock")
+    check(not store.advance_craft(1.0,"washroom_tap",false) and store.data==before,"Tap interruption changed stock")
+    check(store.start_craft("fill_water_bottle","washroom_tap",true) and store.advance_craft(4.0,"washroom_tap",true),"Commit refill")
+    check(store.data["stash"]=={"untreated_water":1,"cookware":1,"instant_noodles":1},"Refill duplicated bottle")
+    check(not store.start_craft("fill_water_bottle","washroom_tap",true),"Refill without empty bottle")
+    check(not store.start_craft("boil_water_bottle","kitchen",false),"Heat unavailable")
+    check(not store.start_craft("boil_water_bottle","kitchen",true,{},{"cookware":true}),"Protected saucepan used")
+    check(store.start_craft("boil_water_bottle","kitchen",true) and store.advance_craft(25.0,"kitchen",true),"Commit treatment")
+    var treated := store.data.duplicate(true)
+    check(store.open_profile(path) and store.data==treated and store.data["stash"]=={"potable_water":1,"cookware":1,"instant_noodles":1},"Treated stock reload")
+    var noodles := REGISTRY.plan("cook_noodles_potable",STATE.ITEMS,store.data["stash"],"kitchen",true)
+    check(noodles["ok"] and noodles["stash_after"]=={"prepared_noodles":1,"empty_bottle":1,"cookware":1},"Treated noodles lost or duplicated container")
+    var run := STATE.new()
+    var condition := CONDITION.new()
+    check(store.begin_run({"potable_water":1}) and run.begin(),"Water deployment")
+    run.pack = {"potable_water":1}
+    run.accounting_staged = run.pack.duplicate()
+    condition.hydration = 40.0
+    check(not condition.can_use("untreated_water") and not condition.use(run,"untreated_water"),"Untreated water consumed")
+    check(condition.use(run,"potable_water") and condition.hydration==85.0 and run.pack=={"empty_bottle":1},"Drinking failed to retain bottle")
+    check(not condition.use(run,"potable_water"),"Water consumed twice")
+    check(run.inspect("utility_records") and run.take("utility_records",STATE.OBJECTIVE),"Water recovery records")
+    var report := run.accounting_snapshot()
+    check(report["balanced"] and report.get("drink_returns",{})=={"empty_bottle":1},"Bottle accounting missing")
+    var invalid := report.duplicate(true)
+    invalid["drink_returns"]["empty_bottle"] = 2
+    check(not store.settle(run.pack,invalid),"Forged extra bottle accepted")
+    check(store.settle(run.pack,report),"Water return settlement failed")
+    var returned := store.data.duplicate(true)
+    check(store.open_profile(path) and store.data==returned and store.data["stash"]=={"empty_bottle":1,"cookware":1,"instant_noodles":1},"Bottle not persisted")
+    check(store.start_craft("fill_water_bottle","washroom_tap",true) and store.advance_craft(4.0,"washroom_tap",true),"Second refill failed")
+    check(int(store.data["stash"].get("untreated_water",0))==1 and not store.data["stash"].has("empty_bottle"),"Second refill duplicated stock")
+    for slot in [0,1]:
+        var file := store._path(slot)
+        if FileAccess.file_exists(file):
+            DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
+    print("AF02_R08_WATER: refill, treatment, drinking, return and repeat checks")

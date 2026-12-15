@@ -30,7 +30,7 @@ func can_use(id: String) -> bool:
     match id:
         "prepared_beans","prepared_soup","prepared_noodles": return energy<99.0 or hydration<99.0
         "food_tin": return energy<99.0
-        "water": return hydration<99.0
+        "water","potable_water": return hydration<99.0
         "bandage": return health<99.0
     return false
 
@@ -48,6 +48,6 @@ func use(ledger: STATE,id: String) -> bool:
             energy = minf(100.0,energy+50.0)
             hydration = minf(100.0,hydration+25.0)
         "food_tin": energy = minf(100.0,energy+35.0)
-        "water": hydration = minf(100.0,hydration+45.0)
+        "water","potable_water": hydration = minf(100.0,hydration+45.0)
         "bandage": health = minf(100.0,health+25.0)
     return true

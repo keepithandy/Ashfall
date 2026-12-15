@@ -69,6 +69,9 @@ const SHAPES := {
     "boots": '<path d="M6 3h8v10l6 3v4H4v-5l2-2zM4 17h16"/>'
 }
 const ITEM_OVERRIDES := {
+    "empty_bottle":"bottle",
+    "untreated_water":"bottle",
+    "potable_water":"bottle",
     "prepared_beans": "tin",
     "prepared_soup": "tin",
     "prepared_noodles": "pouch",

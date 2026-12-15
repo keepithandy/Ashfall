@@ -395,7 +395,7 @@
       "owner": "Gameplay/QA",
       "scope": "Current civic ledger, catalog, reserve, deterministic stock and explicit retired stock generator fixtures. R01 session accounting conservation, rejected transfers, bulk pickup, consumption, discard and failure/reset.",
       "followup": "A03 verifies six current cases, rejects all retired source IDs, preserves no-refill, transfer and repeat-run checks; historical generators run independently. Execute focused workflow.",
-      "reviewed_blob": "cd508a00fa3c46a2ab5db78395416705f29944c7",
+      "reviewed_blob": "3472bbfacc40f1a8bf864b8358cd065fd8ff479e",
       "findings": [],
       "resolved_a03": [
         {
@@ -714,7 +714,7 @@
       "owner": "Gameplay/Save",
       "scope": "R06–R08 recipes, durable cooking, existing food effects and recovery, water treatment, container returns and interruptions.",
       "followup": "A03 checks disposable profiles and stale writers; packaged player acceptance remains open.",
-      "reviewed_blob": "92cd5575c830e828f7112724fed74ef4535cc536",
+      "reviewed_blob": "4e1b6e25ce68c3b9c45095388a8b99b04cfe9ee3",
       "findings": []
     },
     "tests/smoke_return_balance.gd": {

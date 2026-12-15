@@ -27,35 +27,38 @@ func advance(seconds: float,sprinting: bool,drain_multiplier: float=1.0) -> void
     health = maxf(0.0,health-depleted_time*0.35)
 
 func can_use(id: String) -> bool:
-    match id:
+    var parent_id := str(STATE.ITEMS.get(id,{}).get("meal_parent",id))
+    match parent_id:
         "prepared_beans","prepared_soup","prepared_noodles","prepared_stew","prepared_meat_noodles","prepared_milk_cereal","juice","canned_beans","canned_soup","soda": return energy<99.0 or hydration<99.0
         "food_tin","crackers","dried_fruit","protein_bar","canned_meat","cereal","emergency_rations": return energy<99.0
         "water","potable_water": return hydration<99.0
         "bandage": return health<99.0
     return false
 
-func use(ledger: STATE,id: String) -> bool:
-    if not can_use(id) or not ledger.consume(id):
+func use(ledger: STATE,id: String,half: bool=false) -> bool:
+    if not can_use(id) or not ledger.consume(id,half):
         return false
-    match id:
+    var parent_id := str(STATE.ITEMS[id].get("meal_parent",id))
+    var fraction := 0.5 if half or parent_id!=id else 1.0
+    match parent_id:
         "prepared_beans":
-            energy = minf(100.0,energy+45.0)
-            hydration = minf(100.0,hydration+5.0)
+            energy = minf(100.0,energy+45.0*fraction)
+            hydration = minf(100.0,hydration+5.0*fraction)
         "prepared_soup":
-            energy = minf(100.0,energy+30.0)
-            hydration = minf(100.0,hydration+20.0)
+            energy = minf(100.0,energy+30.0*fraction)
+            hydration = minf(100.0,hydration+20.0*fraction)
         "prepared_noodles":
-            energy = minf(100.0,energy+50.0)
-            hydration = minf(100.0,hydration+25.0)
+            energy = minf(100.0,energy+50.0*fraction)
+            hydration = minf(100.0,hydration+25.0*fraction)
         "prepared_meat_noodles":
-            energy = minf(100.0,energy+75.0)
-            hydration = minf(100.0,hydration+25.0)
+            energy = minf(100.0,energy+75.0*fraction)
+            hydration = minf(100.0,hydration+25.0*fraction)
         "prepared_milk_cereal":
-            energy = minf(100.0,energy+55.0)
-            hydration = minf(100.0,hydration+35.0)
+            energy = minf(100.0,energy+55.0*fraction)
+            hydration = minf(100.0,hydration+35.0*fraction)
         "prepared_stew":
-            energy = minf(100.0,energy+65.0)
-            hydration = minf(100.0,hydration+5.0)
+            energy = minf(100.0,energy+65.0*fraction)
+            hydration = minf(100.0,hydration+5.0*fraction)
         "crackers": energy = minf(100.0,energy+15.0)
         "dried_fruit": energy = minf(100.0,energy+20.0)
         "protein_bar": energy = minf(100.0,energy+25.0)

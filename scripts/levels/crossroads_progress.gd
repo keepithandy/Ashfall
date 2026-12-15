@@ -53,7 +53,8 @@ func _valid_accounting(detail: Variant,items: Dictionary) -> bool:
     if not detail is Dictionary or detail.get("balanced")!=true:
         return false
     var has_returns: bool = detail.has("drink_returns")
-    if detail.size()!=ACCOUNT_FIELDS.size()+1+(1 if has_returns else 0):
+    var has_halves: bool = detail.has("meal_halves")
+    if detail.size()!=ACCOUNT_FIELDS.size()+1+(1 if has_returns else 0)+(1 if has_halves else 0):
         return false
     for field in ACCOUNT_FIELDS:
         if not detail.has(field) or not _valid_items(detail[field],field in ["found","held"]):
@@ -64,7 +65,19 @@ func _valid_accounting(detail: Variant,items: Dictionary) -> bool:
     var drink_returns: Variant = detail.get("drink_returns",{})
     if not _valid_items(drink_returns,false) or drink_returns!=({"empty_bottle":returned_bottles} if returned_bottles>0 else {}):
         return false
+    var halves: Variant = detail.get("meal_halves",{})
+    if not _valid_items(halves,false):
+        return false
     var balance: Dictionary = drink_returns.duplicate(true)
+    for full_id in halves:
+        if not STATE.MEAL_HALVES.has(full_id) or int(halves[full_id])>int(detail["used"].get(full_id,0)):
+            return false
+        var leftover := str(STATE.MEAL_HALVES[full_id])
+        balance[leftover] = int(balance.get(leftover,0))+int(halves[full_id])
+    # Leftovers can only be staged or produced by consuming a full meal.
+    for leftover in STATE.MEAL_HALVES.values():
+        if detail["found"].has(leftover):
+            return false
     for field in ACCOUNT_FIELDS:
         var sign := 1 if field in ["staged","found"] else -1
         for id in detail[field]:
@@ -463,6 +476,8 @@ func _read(path: String) -> Dictionary:
             _normalize_counts(normalized["last_accounting"][field])
         if normalized["last_accounting"].has("drink_returns"):
             _normalize_counts(normalized["last_accounting"]["drink_returns"])
+        if normalized["last_accounting"].has("meal_halves"):
+            _normalize_counts(normalized["last_accounting"]["meal_halves"])
     for key in ["balance","last_balance"]:
         if not normalized.has(key):
             continue

@@ -155,3 +155,7 @@ Six existing catalog IDs changed from trade-only to direct consumables: canned_b
 ## R07.3.2 source addendum
 
 Two craft-only meal IDs (prepared_meat_noodles, prepared_milk_cereal) bring the live catalog to 109 entries. Existing contextual food sources supply canned meat, cereal and powdered milk; guaranteed basic cooking supplies and water remain unchanged. Optional recipes do not require new guaranteed loot. No random finished meals, new trade-stock sources or price changes to existing items.
+
+## R07.3.3 portion addendum
+
+Six half-meal IDs are produced only by consuming half of a full meal. They are craft-only for random loot exclusion, have no recipe or authored case source, and are transferable in the existing inventory. Catalog now 115 IDs; unchanged raw ingredient sources. Full R12 live audit still pending.

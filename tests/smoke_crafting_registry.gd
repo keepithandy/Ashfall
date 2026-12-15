@@ -74,6 +74,7 @@ func _run() -> void:
     _simple_food_expansion()
     _existing_food_catalog()
     _combined_meals()
+    _meal_portions()
     if not failures.is_empty():
         for failure in failures:
             push_error(failure)
@@ -333,3 +334,65 @@ func _combined_meals() -> void:
             expected.erase(output)
             check(store.settle(run.pack,run.accounting_snapshot()) and store.data["stash"]==expected,"Combined meal return: "+recipe_id)
     print("AF02_R07_3_2_MEALS: four recipe variants and recovery checks")
+
+func _meal_portions() -> void:
+    # All six full meals have exactly one corresponding half; never split twice.
+    for row in [["prepared_beans","half_beans",430,45,5],["prepared_soup","half_soup",420,30,20],["prepared_noodles","half_noodles",850,50,25],["prepared_stew","half_stew",770,65,5],["prepared_meat_noodles","half_meat_noodles",1190,75,25],["prepared_milk_cereal","half_milk_cereal",1340,55,35]]:
+        var full_id := str(row[0])
+        var half_id := str(row[1])
+        var run := STATE.new()
+        var condition := CONDITION.new()
+        check(run.begin(),"Portion run")
+        run.pack = {full_id:1}
+        run.accounting_staged = run.pack.duplicate(true)
+        condition.energy = 100.0
+        condition.hydration = 100.0
+        check(not condition.use(run,full_id,true) and run.pack=={full_id:1},"Full condition split meal")
+        condition.energy = 0.0
+        condition.hydration = 0.0
+        check(condition.use(run,full_id,true),"Half meal failed: "+full_id)
+        check(run.pack=={half_id:1} and run.weight_g()*2==int(row[2]),"Leftover mass/count: "+full_id)
+        check(condition.energy==float(row[3])/2.0 and condition.hydration==float(row[4])/2.0,"Half effects: "+full_id)
+        check(not condition.use(run,half_id,true) and run.pack=={half_id:1},"Split leftover twice")
+        check(condition.use(run,half_id) and run.pack.is_empty(),"Finish leftover")
+        check(condition.energy==float(row[3]) and condition.hydration==float(row[4]),"Total meal effects changed")
+        check(run.accounting_snapshot()["balanced"],"Two halves did not reconcile")
+    var path := "user://r0733_portions_%d_%d" % [OS.get_process_id(),Time.get_ticks_usec()]
+    var store := PROFILE.new()
+    if not (store.open_profile(path) and store.begin_run({}) and store.settle({"service_records":1,"prepared_stew":1}) and store.begin_run({"prepared_stew":1})):
+        check(false,"Portion save seed failed")
+        return
+    var first := STATE.new()
+    var vitals := CONDITION.new()
+    check(first.begin(),"Portion return start")
+    first.pack = {"prepared_stew":1}
+    first.accounting_staged = first.pack.duplicate(true)
+    vitals.energy = 10.0
+    vitals.hydration = 10.0
+    check(vitals.use(first,"prepared_stew",true),"Eat half before return")
+    check(first.inspect("utility_records") and first.take("utility_records",STATE.OBJECTIVE),"Portion records")
+    var report := first.accounting_snapshot()
+    var forged := report.duplicate(true)
+    forged["meal_halves"]["prepared_stew"] = 2
+    check(not store.settle(first.pack,forged),"Forged leftover receipt accepted")
+    forged = report.duplicate(true)
+    forged.erase("meal_halves")
+    check(not store.settle(first.pack,forged),"Missing leftover receipt accepted")
+    check(store.settle(first.pack,report) and store.data["stash"]=={"half_stew":1},"Leftover not deposited")
+    var saved := store.data.duplicate(true)
+    check(store.open_profile(path) and store.data==saved,"Leftover reload mismatch")
+    check(store.begin_run({"half_stew":1}),"Stage saved half")
+    var second := STATE.new()
+    check(second.begin(),"Second portion run")
+    second.pack = {"half_stew":1}
+    second.accounting_staged = second.pack.duplicate(true)
+    vitals.energy = 0.0
+    vitals.hydration = 0.0
+    check(vitals.use(second,"half_stew") and second.pack.is_empty(),"Consume saved half")
+    check(second.inspect("utility_records") and second.take("utility_records",STATE.OBJECTIVE),"Second portion records")
+    check(store.settle(second.pack,second.accounting_snapshot()) and store.data["stash"].is_empty(),"Leftover duplicated on second return")
+    for slot in [0,1]:
+        var file := store._path(slot)
+        if FileAccess.file_exists(file):
+            DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
+    print("AF02_R07_3_3_PORTIONS: halves, mass, effects, receipt and restart checks")

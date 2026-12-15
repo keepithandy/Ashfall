@@ -1600,6 +1600,12 @@ func _item_details(id: String,count: int) -> void:
             "prepared_meat_noodles": behavior = "Use: restores up to 75 energy and 25 hydration."
             "prepared_milk_cereal": behavior = "Use: restores up to 55 energy and 35 hydration."
             "prepared_stew": behavior = "Use: restores up to 65 energy and 5 hydration."
+            "half_beans": behavior = "Use: restores up to 22.5 energy and 2.5 hydration."
+            "half_soup": behavior = "Use: restores up to 15 energy and 10 hydration."
+            "half_noodles": behavior = "Use: restores up to 25 energy and 12.5 hydration."
+            "half_stew": behavior = "Use: restores up to 32.5 energy and 2.5 hydration."
+            "half_meat_noodles": behavior = "Use: restores up to 37.5 energy and 12.5 hydration."
+            "half_milk_cereal": behavior = "Use: restores up to 27.5 energy and 17.5 hydration."
             "crackers": behavior = "Use: restores up to 15 energy."
             "dried_fruit": behavior = "Use: restores up to 20 energy."
             "protein_bar": behavior = "Use: restores up to 25 energy."
@@ -1637,6 +1643,8 @@ func _accounting_rows(detail: Dictionary) -> void:
     _row("Used: %d units / discarded: %d units" % [int(STATE.recovery_summary(detail["used"])["units"]),int(STATE.recovery_summary(detail["discarded"])["units"])])
     if not detail.get("drink_returns",{}).is_empty():
         _row("Empty bottles retained after drinking: %d" % int(detail["drink_returns"].get("empty_bottle",0)))
+    if not detail.get("meal_halves",{}).is_empty():
+        _row("Meals split: %d" % int(STATE.recovery_summary(detail["meal_halves"])["units"]))
     _row("Returned: %d units / reward: %d CR" % [int(STATE.recovery_summary(detail["held"])["units"]),int(profile.data["last_reward"])])
 
 func _balance_rows(balance: Dictionary,title: String,show_items: bool) -> void:
@@ -1977,7 +1985,9 @@ func _render_panel() -> void:
                 _row(label,"Discard",_discard.bind(str(id)),not protected_items.has(id),_rarity_tint(id),id)
                 _protection_row(id)
                 if str(item["behavior"])=="consumable":
-                    _row("Consume "+str(item["name"]),"Use",_use.bind(str(id)),condition.can_use(str(id)))
+                    _row("Consume "+str(item["name"]),"Eat all" if STATE.MEAL_HALVES.has(id) else "Use",_use.bind(str(id)),condition.can_use(str(id)))
+                    if STATE.MEAL_HALVES.has(id):
+                        _row("Keep the remaining half","Eat half",_use.bind(str(id),true),condition.can_use(str(id)))
             _item_details(id,int(contents[id]))
         if not recovered:
             _render_equipment(companion_rows,false)
@@ -2076,8 +2086,8 @@ func _retry_abandon() -> void:
             ledger.last_message = profile.message
         _render_panel()
 
-func _use(id: String) -> void:
-    if open_view=="pack" and condition.use(ledger,id):
+func _use(id: String,half: bool=false) -> void:
+    if open_view=="pack" and condition.use(ledger,id,half):
         _render_panel()
         _refresh_hud()
 

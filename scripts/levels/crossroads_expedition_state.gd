@@ -9,7 +9,15 @@ const WORKSHOP_RESERVE := "workshop_reserve"
 const RESERVE_STOCK := {"radio_components":1,"circuit_board":1,"bearing":1}
 const OBJECTIVE := "service_records"
 const CRAFT_SUPPLIES := {"store_counter":{"canned_beans":1,"cookware":1},"store_stock":{"canned_soup":1,"instant_noodles":1,"empty_bottle":1},"workshop_tools":{"duct_tape":1},"equipment_stock":{"fuse":1}}
+# A leftover is an ordinary counted item, never a new full meal or a random drop.
+const MEAL_HALVES := {"prepared_beans":"half_beans","prepared_soup":"half_soup","prepared_noodles":"half_noodles","prepared_stew":"half_stew","prepared_meat_noodles":"half_meat_noodles","prepared_milk_cereal":"half_milk_cereal"}
 const ITEMS := {
+    "half_beans":{"id":"half_beans","name":"Prepared beans (half)","rarity":"Common","grams":215,"description":"Remaining half of a prepared meal. Restores 22.5 energy and 2.5 hydration.","category":"food","trade_value":4,"stack_limit":4,"behavior":"consumable","craft_only":true,"meal_parent":"prepared_beans"},
+    "half_soup":{"id":"half_soup","name":"Prepared soup (half)","rarity":"Common","grams":210,"description":"Remaining half of a prepared meal. Restores 15 energy and 10 hydration.","category":"food","trade_value":4,"stack_limit":4,"behavior":"consumable","craft_only":true,"meal_parent":"prepared_soup"},
+    "half_noodles":{"id":"half_noodles","name":"Prepared noodles (half)","rarity":"Common","grams":425,"description":"Remaining half of a prepared meal. Restores 25 energy and 12.5 hydration.","category":"food","trade_value":2,"stack_limit":4,"behavior":"consumable","craft_only":true,"meal_parent":"prepared_noodles"},
+    "half_stew":{"id":"half_stew","name":"Meat and bean stew (half)","rarity":"Common","grams":385,"description":"Remaining half of a prepared meal. Restores 32.5 energy and 2.5 hydration.","category":"food","trade_value":10,"stack_limit":4,"behavior":"consumable","craft_only":true,"meal_parent":"prepared_stew"},
+    "half_meat_noodles":{"id":"half_meat_noodles","name":"Meat noodles (half)","rarity":"Common","grams":595,"description":"Remaining half of a prepared meal. Restores 37.5 energy and 12.5 hydration.","category":"food","trade_value":8,"stack_limit":4,"behavior":"consumable","craft_only":true,"meal_parent":"prepared_meat_noodles"},
+    "half_milk_cereal":{"id":"half_milk_cereal","name":"Milk cereal (half)","rarity":"Common","grams":670,"description":"Remaining half of a prepared meal. Restores 27.5 energy and 17.5 hydration.","category":"food","trade_value":11,"stack_limit":4,"behavior":"consumable","craft_only":true,"meal_parent":"prepared_milk_cereal"},
     "empty_bottle":{"id":"empty_bottle","name":"Empty water bottle","rarity":"Common","grams":100,"description":"Reusable bottle for collecting water at a working tap.","category":"household","trade_value":1,"stack_limit":4,"behavior":"trade_only"},
     "untreated_water":{"id":"untreated_water","name":"Untreated water bottle","rarity":"Common","grams":850,"description":"Collected water. Boil and cool before drinking; cannot be consumed untreated.","category":"food","trade_value":1,"stack_limit":4,"behavior":"trade_only","craft_only":true},
     "potable_water":{"id":"potable_water","name":"Treated water bottle","rarity":"Common","grams":850,"description":"Boiled and cooled water. Drinking restores hydration and retains the empty bottle.","category":"food","trade_value":1,"stack_limit":4,"behavior":"consumable","craft_only":true},
@@ -152,6 +160,7 @@ var accounting_staged: Dictionary = {}
 var accounting_found: Dictionary = {}
 var accounting_used: Dictionary = {}
 var accounting_drink_returns: Dictionary = {}
+var accounting_meal_halves: Dictionary = {}
 var accounting_discarded: Dictionary = {}
 var accounting_lost: Dictionary = {}
 
@@ -165,6 +174,8 @@ func accounting_snapshot() -> Dictionary:
         _count_units(expected,str(id),int(accounting_found[id]))
     for id in accounting_drink_returns:
         _count_units(expected,str(id),int(accounting_drink_returns[id]))
+    for id in accounting_meal_halves:
+        _count_units(expected,str(MEAL_HALVES[id]),int(accounting_meal_halves[id]))
     for removed in [accounting_used,accounting_discarded,accounting_lost,held]:
         for id in removed:
             _count_units(expected,str(id),-int(removed[id]))
@@ -175,6 +186,8 @@ func accounting_snapshot() -> Dictionary:
     var snapshot := {"staged":accounting_staged.duplicate(true),"found":accounting_found.duplicate(true),"used":accounting_used.duplicate(true),"discarded":accounting_discarded.duplicate(true),"lost":accounting_lost.duplicate(true),"held":held.duplicate(true),"balanced":balanced}
     if not accounting_drink_returns.is_empty():
         snapshot["drink_returns"] = accounting_drink_returns.duplicate(true)
+    if not accounting_meal_halves.is_empty():
+        snapshot["meal_halves"] = accounting_meal_halves.duplicate(true)
     return snapshot
 
 func begin(stock_seed: int=0) -> bool:
@@ -185,6 +198,7 @@ func begin(stock_seed: int=0) -> bool:
     accounting_found.clear()
     accounting_used.clear()
     accounting_drink_returns.clear()
+    accounting_meal_halves.clear()
     accounting_discarded.clear()
     accounting_lost.clear()
     remaining = SOURCES.duplicate(true)
@@ -580,17 +594,22 @@ func discard(id: String) -> bool:
     last_message = "Discarded: "+str(ITEMS[id]["name"])
     return true
 
-func consume(id: String) -> bool:
+func consume(id: String,half: bool=false) -> bool:
     if phase!=Phase.ACTIVE or not ITEMS.has(id) or ITEMS[id]["behavior"]!="consumable" or int(pack.get(id,0))<=0:
+        return false
+    if half and not MEAL_HALVES.has(id):
         return false
     pack[id] = int(pack[id])-1
     if int(pack[id])==0:
         pack.erase(id)
     _count_units(accounting_used,id,1)
+    if half:
+        _count_units(pack,str(MEAL_HALVES[id]),1)
+        _count_units(accounting_meal_halves,id,1)
     if id=="potable_water":
         _count_units(pack,"empty_bottle",1)
         _count_units(accounting_drink_returns,"empty_bottle",1)
-    last_message = "Used: "+str(ITEMS[id]["name"])
+    last_message = ("Ate half: " if half else "Used: ")+str(ITEMS[id]["name"])
     return true
 
 func extract() -> bool:

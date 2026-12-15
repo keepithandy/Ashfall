@@ -39,6 +39,8 @@
   "scenes/decorative_interiors/household_30/wardrobe.tscn",
   "scenes/decorative_interiors/household_30/wooden_coffee_table.tscn",
   "scenes/decorative_interiors/household_30_gallery.tscn",
+  "scenes/food/canned_beans.tscn",
+  "scenes/food/canned_meat.tscn",
   "scenes/houses/blue_porch_cottage.tscn",
   "scenes/houses/blue_sill_crossroads.tscn",
   "scenes/houses/checkpoint_house.tscn",

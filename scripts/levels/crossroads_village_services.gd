@@ -330,23 +330,23 @@ func _bench(root: Node3D) -> void:
     benches += 1
 
 func _text(root: Node3D,label: String,words: String,at: Vector3,pixel: float) -> void:
-    var sign := Label3D.new()
-    sign.name = label
-    sign.text = words
-    sign.font_size = 64
-    sign.pixel_size = pixel
-    sign.outline_size = 0
-    sign.modulate = Color(0.15,0.20,0.17)
-    sign.position = at
-    root.add_child(sign)
+    var sign_label := Label3D.new()
+    sign_label.name = label
+    sign_label.text = words
+    sign_label.font_size = 64
+    sign_label.pixel_size = pixel
+    sign_label.outline_size = 0
+    sign_label.modulate = Color(0.15,0.20,0.17)
+    sign_label.position = at
+    root.add_child(sign_label)
 
 func _arrival_landmarks(parent: Node3D) -> void:
     var sign_z := PROFILE.POLICE_SIGN_Z
-    var sign := _node(parent,"SouthVillageNameplate",_ground(Vector2(land.main_road_x(sign_z)+8.0,sign_z)),0.0)
+    var sign_root := _node(parent,"SouthVillageNameplate",_ground(Vector2(land.main_road_x(sign_z)+8.0,sign_z)),0.0)
     for x in [-0.69,0.69]:
-        _beam(sign,"SignPost",Vector3(x,-0.05,0),Vector3(x,2.10,0),0.052,0.052,galvanised)
-        _collision(sign,"PostCollision",Vector3(x,1.0,0),Vector3(0.11,2.0,0.11))
-    MUNICIPAL_SIGN.new().install(sign,"VillageNameplate",Vector3(0,1.78,0),Vector2(1.86,0.46),VILLAGE_SIGN)
+        _beam(sign_root,"SignPost",Vector3(x,-0.05,0),Vector3(x,2.10,0),0.052,0.052,galvanised)
+        _collision(sign_root,"PostCollision",Vector3(x,1.0,0),Vector3(0.11,2.0,0.11))
+    MUNICIPAL_SIGN.new().install(sign_root,"VillageNameplate",Vector3(0,1.78,0),Vector2(1.86,0.46),VILLAGE_SIGN)
     signs += 1
     var stop := BUS_SHELTER.instantiate() as Node3D
     stop.name = "SouthboundBusShelter"

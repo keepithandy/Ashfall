@@ -116,11 +116,11 @@ func _build_field_access() -> void:
             # and the entrance clear. These soft plants add no collision.
             var x := parcel.position.x+0.15 if i==0 else parcel.end.x-0.15
             for j in range(1,18):
-                var at := Vector2(x,parcel.position.y+3.0+float(j)*2.0)
-                if at.y>parcel.end.y-3.0 or absf(at.y-gate.y)<4.2 or j%5==0:
+                var hedge_at := Vector2(x,parcel.position.y+3.0+float(j)*2.0)
+                if hedge_at.y>parcel.end.y-3.0 or absf(hedge_at.y-gate.y)<4.2 or j%5==0:
                     continue
                 var scale_factor := 0.65+0.17*absf(sin(float(j)*2.31))
-                hedge_poses.append(Transform3D(Basis(Vector3.UP,float(j)*1.73).scaled(Vector3(scale_factor,scale_factor*0.72,scale_factor)),_ground_at(at)))
+                hedge_poses.append(Transform3D(Basis(Vector3.UP,float(j)*1.73).scaled(Vector3(scale_factor,scale_factor*0.72,scale_factor)),_ground_at(hedge_at)))
         _batch_field(field,"WeatheredTimber",box,timber,wood)
         _batch_field(field,"BoundaryHedge",hedge,null,hedge_poses)
 
@@ -186,11 +186,11 @@ func _fence_run(parent: Node3D,poses: Array[Transform3D],a: Vector2,b: Vector2) 
         var across := Vector3.UP.cross(along).normalized()
         var up := along.cross(across).normalized()
         # Rails follow the grade between posts, not arbitrary level spans.
-        var basis := Basis(across,up,along)
+        var fence_basis := Basis(across,up,along)
         _timber(parent,poses,Transform3D(Basis.IDENTITY,start+Vector3.UP*0.49),Vector3(0.14,1.18,0.14))
         for height in [0.38,0.85]:
             var center := (start+finish)*0.5+Vector3.UP*float(height)
-            _timber(parent,poses,Transform3D(basis,center),Vector3(0.09,0.14,start.distance_to(finish)))
+            _timber(parent,poses,Transform3D(fence_basis,center),Vector3(0.09,0.14,start.distance_to(finish)))
     # End post is provided by the following perimeter run or gateway pier.
 
 func _batch_field(parent: Node3D,label: String,mesh: Mesh,material: Material,poses: Array[Transform3D]) -> void:
@@ -227,19 +227,19 @@ func _build_service_link() -> void:
         var b: Vector2 = path[i+1]
         var count := maxi(1,ceili(a.distance_to(b)/0.20))
         for j in range(1,count+1):
-            var at := a.lerp(b,float(j)/float(count))
-            stations.append(stations[-1]+points[-1].distance_to(at))
-            points.append(at)
+            var sample_at := a.lerp(b,float(j)/float(count))
+            stations.append(stations[-1]+points[-1].distance_to(sample_at))
+            points.append(sample_at)
     const BANDS := 6
     for i in range(points.size()):
         var tangent := (points[mini(i+1,points.size()-1)]-points[maxi(i-1,0)]).normalized()
         var across := Vector2(-tangent.y,tangent.x)
         for col in range(BANDS+1):
             var f := float(col)/float(BANDS)*2.0-1.0
-            var at := points[i]+across*f*1.45
-            st.set_uv(at/3.0)
+            var ribbon_at := points[i]+across*f*1.45
+            st.set_uv(ribbon_at/3.0)
             st.set_uv2(Vector2(f,minf(stations[i],stations[-1]-stations[i])))
-            st.add_vertex(_ground_at(at)+Vector3.UP*0.035)
+            st.add_vertex(_ground_at(ribbon_at)+Vector3.UP*0.035)
     for i in range(points.size()-1):
         for j in range(BANDS):
             var a := i*(BANDS+1)+j

@@ -152,8 +152,8 @@ func _rebuild() -> void:
             var ground := _sample_ground(Vector3(x, 0.0, z))
             if not ground.is_finite():
                 continue
-            var basis := Basis(Vector3.UP, yaw).scaled(Vector3(scale_factor, vertical, scale_factor))
-            groups[kind].append(Transform3D(basis, ground))
+            var blade_basis := Basis(Vector3.UP, yaw).scaled(Vector3(scale_factor, vertical, scale_factor))
+            groups[kind].append(Transform3D(blade_basis, ground))
     # Guarantee a visible unfiltered flat stamp at minimum dimensions.
     if terrain_mode == 0 and density == 1.0 and exclusion_rects.is_empty() and groups.all(func(items): return items.is_empty()):
         groups[_variant(0.0)].append(Transform3D.IDENTITY)

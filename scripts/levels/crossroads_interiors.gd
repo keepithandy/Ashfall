@@ -518,7 +518,7 @@ func _porch_lamp(root: Node3D,entry_x: float,front: float,floor_y: float) -> voi
     light.shadow_enabled = true
     lamp.add_child(light)
 
-func _electrical_details(root: Node3D,kind: String,size: Vector2,floor_y: float,entry_x: float,site_name: String) -> void:
+func _electrical_details(root: Node3D,_kind: String,size: Vector2,floor_y: float,entry_x: float,site_name: String) -> void:
     var cream := StandardMaterial3D.new()
     cream.albedo_color = Color(0.74,0.71,0.62)
     cream.roughness = 0.65

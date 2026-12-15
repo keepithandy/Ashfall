@@ -55,8 +55,8 @@ func _queue_plant(batches: Dictionary, kind: String, p: Vector2, scale_value: fl
 		batches[key]=[]
 	var world := profile.to_world(p.x,p.y)
 	world.y=profile.surface_height_at(world.x,world.z)-0.05
-	var basis := Basis(Vector3.UP,rng.randf_range(-PI,PI)).scaled(Vector3.ONE*scale_value)
-	var tf := Transform3D(basis,world)
+	var plant_basis := Basis(Vector3.UP,rng.randf_range(-PI,PI)).scaled(Vector3.ONE*scale_value)
+	var tf := Transform3D(plant_basis,world)
 	var items: Array = batches[key]
 	items.append(tf)
 	return tf

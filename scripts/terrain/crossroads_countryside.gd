@@ -209,7 +209,7 @@ func _tree_belt(parent: Node3D) -> void:
             continue
         var dead := i%37==0
         var deciduous := not dead and i%3!=0
-        var packed := BARE if dead or deciduous else PINE
+        var packed: PackedScene = BARE if dead or deciduous else PINE
         var tree := packed.instantiate() as Node3D
         tree.name = "FarTree%03d" % i
         tree.position = Vector3(at_x, land.surface_height_at(at_x, at_z), at_z)
@@ -463,11 +463,11 @@ func _woodland_infill(parent: Node3D) -> void:
             var variant := LIVING_TREES.stand_variant(at,legacy_variant+floori(at.x+at.y))
             var key := "%s|%d|%d|%d" % [kind,variant,floori(at.x/64.0),floori(at.y/64.0)]
             if not cells.has(key):
-                var poses: Array[Transform3D] = []
-                cells[key] = poses
-            var poses: Array[Transform3D] = cells[key]
+                var new_poses: Array[Transform3D] = []
+                cells[key] = new_poses
+            var cell_poses: Array[Transform3D] = cells[key]
             var pose := _mountain_plant_pose(at,rng,width,height)
-            poses.append(pose)
+            cell_poses.append(pose)
             if kind=="pine":
                 _pine_audio_anchors.append(pose.origin)
             else:

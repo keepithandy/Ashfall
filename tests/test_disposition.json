@@ -145,7 +145,7 @@
       "owner": "World/QA",
       "scope": "A03 assembled plot meshes, ground collision, outdoor civic cache anchors, six unique case bindings and collision, absence of civic and hall architecture, negative case ID control.",
       "followup": "Keep exact-head registry gate; verify residual footprint collision independently. A04 owns startup/render/route physics; E01 owns uninterrupted reception extraction.",
-      "reviewed_blob": "b6a6e5eed60a242e805cb5ff76af5efea3fcea84",
+      "reviewed_blob": "a8fa258ae7f71225e98f9bc440bf207fb32aece9",
       "findings": []
     },
     "tests/smoke_anchor_physics.gd": {
@@ -378,7 +378,7 @@
       "status": "fixture",
       "owner": "Art/QA",
       "scope": "Reusable asset and authoring library; old grass patch terrain sampling remains asset-only.",
-      "followup": "Retain exact inventory comparison, including both reviewed woodland preview scenes (89 total). Current streamed grass uses dedicated coverage tests.",
+      "followup": "Retain exact inventory comparison, including both reviewed woodland previews and the two merged FAP food scenes (91 total). Current streamed grass uses dedicated coverage tests.",
       "reviewed_blob": "8b48683dd10550a84e0cb37c34544c705a57782b",
       "findings": []
     },
@@ -660,7 +660,7 @@
       "owner": "World/Art",
       "scope": "Actual Crossroads woodland placement, clearance, collision and approach CPU/physics gate. Full audio producer stop and real-time mixer drain, with orphan-node assertion.",
       "followup": "Retain strict woodland acceptance; rerun on the integrated candidate. No Windows visual or performance acceptance implied.",
-      "reviewed_blob": "2e81666bc0d5d46fad7abde598c9ceac12ff4883",
+      "reviewed_blob": "55e3c82332eb599853181ad704654f639548c561",
       "findings": []
     },
     "tests/smoke_woodland_story_v6.gd": {

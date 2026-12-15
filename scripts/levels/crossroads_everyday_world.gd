@@ -341,25 +341,25 @@ func _yards() -> void:
         var litter_transforms: Array[Transform3D] = []
         for j in range(14):
             var dz := -11.2+float(j)*1.66
-            var at := Vector2(front+side*1.1,z+dz)
-            if absf(dz)>float(site.get("yard_half",13.0)) or absf(at.y-gate.y)<3.8 or blocks_planting(at,0.65) or SERVICES.blocks_planting(land,at):
+            var shrub_at := Vector2(front+side*1.1,z+dz)
+            if absf(dz)>float(site.get("yard_half",13.0)) or absf(shrub_at.y-gate.y)<3.8 or blocks_planting(shrub_at,0.65) or SERVICES.blocks_planting(land,shrub_at):
                 continue
             if j%4!=0:
                 var scale_factor := random.randf_range(0.70,1.15)
-                shrub_transforms.append(Transform3D(Basis(Vector3.UP,random.randf_range(-PI,PI)).scaled(Vector3.ONE*scale_factor),_ground(at)))
+                shrub_transforms.append(Transform3D(Basis(Vector3.UP,random.randf_range(-PI,PI)).scaled(Vector3.ONE*scale_factor),_ground(shrub_at)))
                 hedges += 1
         for j in range(18):
-            var at := Vector2(x+side*random.randf_range(9.8,15.0),z+random.randf_range(-10.0,10.0))
-            if blocks_planting(at) or SERVICES.blocks_planting(land,at) or land.terrace_access_reserved(at,0.20) or land.terrace_wall_reserved(at,0.20) or land.garden_swale_reserved(at,0.20):
+            var litter_at := Vector2(x+side*random.randf_range(9.8,15.0),z+random.randf_range(-10.0,10.0))
+            if blocks_planting(litter_at) or SERVICES.blocks_planting(land,litter_at) or land.terrace_access_reserved(litter_at,0.20) or land.terrace_wall_reserved(litter_at,0.20) or land.garden_swale_reserved(litter_at,0.20):
                 continue
-            litter_transforms.append(Transform3D(Basis(Vector3.UP,random.randf_range(-PI,PI)),_ground(at)))
+            litter_transforms.append(Transform3D(Basis(Vector3.UP,random.randf_range(-PI,PI)),_ground(litter_at)))
             leaf_patches += 1
         _batch(root,"LivingHedgerow",irregular_bush if i%2==1 else bush,shrub_transforms,95.0)
         _batch(root,"OrchardLeafLitter",litter,litter_transforms,42.0)
         _abandoned_yard(root,site,front,gate,i)
-        var at := Vector2(front+side*2.0,z-7.0)
-        if i%3==1 and not blocks_planting(at,0.8) and not SERVICES.blocks_planting(land,at):
-            _bike(root,at,PI*0.5)
+        var bike_at := Vector2(front+side*2.0,z-7.0)
+        if i%3==1 and not blocks_planting(bike_at,0.8) and not SERVICES.blocks_planting(land,bike_at):
+            _bike(root,bike_at,PI*0.5)
         var bin_at := Vector2(front+side*0.8,gate.y-3.5)
         if i%2==0 and not blocks_planting(bin_at,0.5) and not SERVICES.blocks_planting(land,bin_at):
             _bin(root,bin_at)
@@ -413,8 +413,8 @@ func _gap_clear(at: Vector2,margin: float) -> bool:
     return true
 
 func _gap_transform(at: Vector2,random: RandomNumberGenerator,horizontal: float,height: float) -> Transform3D:
-    var basis := Basis(Vector3.UP,random.randf_range(0.0,TAU)).scaled(Vector3(horizontal,height,horizontal))
-    return Transform3D(basis,_ground(at)-Vector3.UP*0.018)
+    var gap_basis := Basis(Vector3.UP,random.randf_range(0.0,TAU)).scaled(Vector3(horizontal,height,horizontal))
+    return Transform3D(gap_basis,_ground(at)-Vector3.UP*0.018)
 
 func _gap_separated(at: Vector2,placed: Array[Vector2],spacing: float) -> bool:
     for other in placed:

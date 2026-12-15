@@ -25,7 +25,7 @@ static func build(variant: int=1,far: bool=false) -> ArrayMesh:
     var heights := [Vector2(0.055,0.19),Vector2(0.105,0.36),Vector2(0.18,0.49),Vector2(0.15,0.43),Vector2(0.07,0.28)]
     var counts := [54,60,48,45,42]
     var extent := 0.37 if variant==0 else 0.32
-    var count: int = counts[variant]/3 if far else counts[variant]
+    var count: int = floori(float(counts[variant])/3.0) if far else counts[variant]
     var height_range: Vector2 = heights[variant]
     # Both tiers share the tip and upper bend. Distant blades can skip the
     # lower segment while retaining their planted position and distribution.
@@ -63,11 +63,11 @@ static func build(variant: int=1,far: bool=false) -> ArrayMesh:
         if variant==3 and i%9==0 and not far:
             var top := center+Vector3.UP*h*1.42+outward*bend*0.44
             var bottom := center+Vector3.UP*h*0.55
-            var seed := Color(0.24,0.29,0.13)
-            _triangle(st,[bottom-across*0.0018,top,bottom+across*0.0018],[Vector2(0,0.4),Vector2(0.5,1),Vector2(1,0.4)],seed,Vector3.UP)
+            var seed_color := Color(0.24,0.29,0.13)
+            _triangle(st,[bottom-across*0.0018,top,bottom+across*0.0018],[Vector2(0,0.4),Vector2(0.5,1),Vector2(1,0.4)],seed_color,Vector3.UP)
             for k in range(4):
                 var point := top-Vector3.UP*float(k)*0.016
-                _triangle(st,[point-across*0.011-Vector3.UP*0.015,point+Vector3.UP*0.016,point+across*0.011-Vector3.UP*0.015],[Vector2(0,0.8),Vector2(0.5,1),Vector2(1,0.8)],seed,Vector3.UP)
+                _triangle(st,[point-across*0.011-Vector3.UP*0.015,point+Vector3.UP*0.016,point+across*0.011-Vector3.UP*0.015],[Vector2(0,0.8),Vector2(0.5,1),Vector2(1,0.8)],seed_color,Vector3.UP)
     st.index()
     var mesh := st.commit()
     grass_meshes[key] = mesh

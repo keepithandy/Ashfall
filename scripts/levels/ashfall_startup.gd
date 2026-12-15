@@ -11,8 +11,6 @@ var settings_overlay: SETTINGS_PANEL
 @onready var version_label: Label = $Center/Stack/Version
 var loading := false
 var prepared_level: PackedScene
-var _load_progress := PackedFloat32Array([0.0])
-var _load_requested := false
 
 func _ready() -> void:
     options.load_options(OS.get_environment("ASHFALL_EPHEMERAL_PROFILE")=="1" or DisplayServer.get_name()=="headless")
@@ -37,29 +35,16 @@ func _ready() -> void:
 func _request_level() -> void:
     if not loading or not is_inside_tree():
         return
-    var error := ResourceLoader.load_threaded_request(LEVEL_PATH,"PackedScene",true)
-    if error != OK:
-        _fail("Crossroads threaded load could not start: "+str(error))
-        return
-    _load_requested = true
-
-func _process(_delta: float) -> void:
-    if not loading or not _load_requested:
-        return
-    var status_code := ResourceLoader.load_threaded_get_status(LEVEL_PATH,_load_progress)
-    progress.value = clampf(_load_progress[0]*100.0,0.0,99.0)
-    if status_code == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-        return
-    _load_requested = false
-    if status_code != ResourceLoader.THREAD_LOAD_LOADED:
-        _fail("Crossroads scene could not be loaded (status "+str(status_code)+")")
-        return
-    prepared_level = ResourceLoader.load_threaded_get(LEVEL_PATH) as PackedScene
+    # The intro has already presented a real frame. Load on the main thread
+    # so replacing this scene cannot strand the threaded loader's RefCounted
+    # dependency state at process exit.
+    var start_ms := Time.get_ticks_msec()
+    prepared_level = ResourceLoader.load(LEVEL_PATH,"PackedScene") as PackedScene
     loading = false
     if prepared_level == null:
         _fail("Crossroads scene returned no PackedScene")
         return
-    print("ASHFALL_STARTUP_RESOURCE_LOAD: threaded status=loaded")
+    print("ASHFALL_STARTUP_RESOURCE_LOAD: main_thread ms=",Time.get_ticks_msec()-start_ms)
     status.text = "Ready. Enter the police safehouse to prepare your expedition."
     progress.value = 100.0
     enter_button.disabled = false

@@ -58,6 +58,11 @@ func _ready() -> void:
     _ground_houses()
     if Engine.is_editor_hint() and DisplayServer.get_name() == "headless":
         return
+    # Capture the normal-launch handoff before the deferred expedition
+    # installer consumes the tree metadata. The scene build yields below;
+    # without this snapshot it can overwrite the police-station arrival with
+    # the legacy road start when it resumes later in the same frame.
+    var start_at_police := get_tree().has_meta("ashfall_start_at_police")
     await _construction_frame("night sky")
     # Match editor and runtime. The native sky also renders a complete night
     # view if the animated fullscreen overlay is culled or hidden.
@@ -68,11 +73,15 @@ func _ready() -> void:
     var arrival := Vector3(x, land.surface_height_at(x, z) + 0.08, z)
     if Engine.is_editor_hint():
         $Player.position = arrival
-    else:
+    elif not start_at_police:
         $Player.set_arrival(arrival, 0.0)
         $Player.get_node("Head/Camera3D").make_current()
         _configure_positional_shadows()
         print("ASHFALL_STARTUP: arrival camera ready at ",arrival)
+    else:
+        $Player.get_node("Head/Camera3D").make_current()
+        _configure_positional_shadows()
+        print("ASHFALL_STARTUP: preserving police-station arrival")
     if not $Roads.has_node("VillageRoad"):
         _build_routes()
     await _construction_frame("routes")
@@ -577,8 +586,8 @@ func _build_nature() -> void:
         if not batches.has(key):
             batches[key] = []
         var transforms: Array = batches[key]
-        var basis := Basis(Vector3.UP, rng.randf_range(-PI, PI)).scaled(Vector3.ONE * rng.randf_range(0.7, 1.3))
-        transforms.append(Transform3D(basis, Vector3(x, _ground(x, z) - 0.015, z)))
+        var grass_basis := Basis(Vector3.UP, rng.randf_range(-PI, PI)).scaled(Vector3.ONE * rng.randf_range(0.7, 1.3))
+        transforms.append(Transform3D(grass_basis, Vector3(x, _ground(x, z) - 0.015, z)))
         vegetation_placed += 1
         if i%128==127:
             await get_tree().process_frame
@@ -725,7 +734,7 @@ func _create_batches() -> void:
     var shared := {"Grass":GRASS_LIBRARY.build(1),"Shrub":LIVING_TREES.crown("shrub"),"Fern":UNDERSTORY.fern()}
     for kind in BATCH_SOURCES.keys():
         var prefab: PackedScene = BATCH_SOURCES[kind]
-        var sample := Node3D.new() if prefab==null else prefab.instantiate() as Node3D
+        var sample: Node3D = Node3D.new() if prefab==null else prefab.instantiate() as Node3D
         if shared.has(kind):
             var plant := MeshInstance3D.new()
             plant.mesh = shared[kind]

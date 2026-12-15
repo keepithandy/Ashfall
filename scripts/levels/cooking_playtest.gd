@@ -8,6 +8,7 @@ const CRAFT = preload("res://scripts/levels/crossroads_crafting_registry.gd")
 const CONDITION = preload("res://scripts/levels/crossroads_field_condition.gd")
 const META = preload("res://scripts/levels/crossroads_metadata.gd")
 const FACILITY = preload("res://scripts/architecture/police_station_facility.gd")
+const CANNED_BEANS = preload("res://scenes/props/food/canned_beans.tscn")
 const INTERACT_DISTANCE := 2.8
 const PICKUP_UNITS := 3
 const LAB_SOURCE := "lab_pickup"
@@ -127,33 +128,40 @@ func _build_pickup(parent: Node3D,id: String,at: Vector3) -> void:
     body.set_meta("lab_item",id)
     body.set_meta("lab_remaining",PICKUP_UNITS)
     parent.add_child(body)
-    var color := Color(0.51,0.57,0.42)
-    var visual := MeshInstance3D.new()
     var shape := BoxShape3D.new()
     shape.size = Vector3(0.26,0.29,0.26)
-    if id.begins_with("canned_") or id in ["food_tin","soda","water","empty_bottle","cookware"]:
-        var cylinder := CylinderMesh.new()
-        cylinder.top_radius = 0.10
-        cylinder.bottom_radius = 0.10
-        cylinder.height = 0.23
-        if id=="cookware":
-            cylinder.top_radius = 0.14
-            cylinder.bottom_radius = 0.14
-            cylinder.height = 0.16
-            color = Color(0.38,0.40,0.39)
-            shape.size = Vector3(0.32,0.29,0.32)
-        elif id in ["water","empty_bottle"]:
-            cylinder.top_radius = 0.065
-            cylinder.bottom_radius = 0.085
-            color = Color(0.38,0.61,0.70)
-        visual.mesh = cylinder
+    if id=="canned_beans":
+        var can_model := CANNED_BEANS.instantiate() as Node3D
+        # Match the existing enlarged lab display; the reusable prop is life-size.
+        can_model.scale = Vector3.ONE * 2.0
+        can_model.position.y = -0.008
+        body.add_child(can_model)
     else:
-        var carton := BoxMesh.new()
-        carton.size = Vector3(0.22,0.23,0.16)
-        visual.mesh = carton
-        color = Color(0.68,0.55,0.34)
-    visual.material_override = _material(color)
-    body.add_child(visual)
+        var color := Color(0.51,0.57,0.42)
+        var visual := MeshInstance3D.new()
+        if id.begins_with("canned_") or id in ["food_tin","soda","water","empty_bottle","cookware"]:
+            var cylinder := CylinderMesh.new()
+            cylinder.top_radius = 0.10
+            cylinder.bottom_radius = 0.10
+            cylinder.height = 0.23
+            if id=="cookware":
+                cylinder.top_radius = 0.14
+                cylinder.bottom_radius = 0.14
+                cylinder.height = 0.16
+                color = Color(0.38,0.40,0.39)
+                shape.size = Vector3(0.32,0.29,0.32)
+            elif id in ["water","empty_bottle"]:
+                cylinder.top_radius = 0.065
+                cylinder.bottom_radius = 0.085
+                color = Color(0.38,0.61,0.70)
+            visual.mesh = cylinder
+        else:
+            var carton := BoxMesh.new()
+            carton.size = Vector3(0.22,0.23,0.16)
+            visual.mesh = carton
+            color = Color(0.68,0.55,0.34)
+        visual.material_override = _material(color)
+        body.add_child(visual)
     var hit := CollisionShape3D.new()
     hit.shape = shape
     body.add_child(hit)

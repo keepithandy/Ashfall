@@ -21,6 +21,10 @@ func _run() -> void:
     var profile = lab.get("profile")
     var pickups: Dictionary = lab.get("pickups")
     check(profile.ephemeral and profile.data["stash"].is_empty(),"Lab must start isolated and empty")
+    var beans := pickups.get("canned_beans") as Node3D
+    check(is_instance_valid(beans) and beans.has_node("CannedBeans/PaperSleeve") and beans.has_node("CannedBeans/TopRim"),"Canned beans art instance")
+    var soup := pickups.get("canned_soup") as Node3D
+    check(is_instance_valid(soup) and not soup.has_node("CannedBeans"),"Other supply art remains unchanged")
     for id in CRAFT.recipe_ids():
         var spec := CRAFT.recipe(id)
         for field in ["ingredients","tools"]:

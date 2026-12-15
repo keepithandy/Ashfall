@@ -1,6 +1,7 @@
 extends "res://scripts/architecture/rural_cottage_v2.gd"
 ## Site-specific V2 residence; standalone gallery and live village use the same asset.
 const INTERIORS = preload("res://scripts/levels/crossroads_interiors.gd")
+const METADATA = preload("res://scripts/levels/crossroads_metadata.gd")
 const DETAILS = preload("res://scripts/levels/crossroads_household_details.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const SITE := "WornWhiteHouse"
@@ -19,7 +20,7 @@ func _ready() -> void:
         var hinge := doors[label] as Node3D
         var leaf := hinge.get_node("Leaf") as AnimatableBody3D
         var id := "door_entry_"+SITE+"_"+str(label).to_lower()
-        leaf.set_meta("expedition_target",id)
+        METADATA.set_target(leaf,id)
         entry_registry[id] = hinge
     # Reuse the exact existing drawer construction and motion contract.
     # The helper is never added to the tree; its scene-wide _ready is not run.
@@ -46,14 +47,14 @@ func _ready() -> void:
             var pivot := wardrobe.get_node(label) as Node3D
             var leaf := pivot.get_node("Leaf") as AnimatableBody3D
             var id := "door_entry_furniture_"+SITE+"_wardrobe_"+("left" if label=="LeftDoor" else "right")
-            leaf.set_meta("expedition_target",id)
+            METADATA.set_target(leaf,id)
             furniture_registry[id] = pivot
     var kitchen := built.get_node("KitchenDining") as Node3D
     var letter := _solid(kitchen,"HouseholdLetter",Vector3(-2.98,0.809,1.57),Vector3(0.16,0.012,0.12),_material(Color(0.72,0.67,0.54),0.96))
-    letter.set_meta("expedition_target","clue_home_"+SITE)
-    letter.set_meta("clue_text","Washing still outside.\nTake the warm coats.")
+    METADATA.set_target(letter,"clue_home_"+SITE)
+    letter.set_meta(METADATA.CLUE_TEXT,"Washing still outside.\nTake the warm coats.")
     _dress_candidate(built)
-    built.set_meta("story_note",letter.get_meta("clue_text"))
+    built.set_meta("story_note",letter.get_meta(METADATA.CLUE_TEXT))
     set_meta("site_id",SITE)
     set_meta("candidate_only",true)
     set_meta("stock_source",SOURCE)

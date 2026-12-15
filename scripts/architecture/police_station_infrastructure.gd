@@ -1,4 +1,5 @@
 extends Node3D
+const METADATA = preload("res://scripts/levels/crossroads_metadata.gd")
 ## Building-local utilities. The profile owns permanent installations; this
 ## node owns reversible controls and short-lived water flow, never inventory.
 const STEEL = preload("res://assets/materials/safehouse/painted_industrial_steel.tres")
@@ -54,8 +55,8 @@ func _ready() -> void:
     _make_control("police_utility_tap",Vector3(5.73,1.24,-4.29),Vector3(0.16,0.13,0.12))
     # Reuse the physical cistern instead of inserting a new obstruction.
     var cistern := station.get_node("Interiors/WashroomUtility/ToiletCistern") as StaticBody3D
-    cistern.set_meta("expedition_target","police_utility_flush")
-    cistern.set_meta("police_utility",true)
+    METADATA.set_target(cistern,"police_utility_flush")
+    cistern.set_meta(METADATA.POLICE_UTILITY,true)
     controls["police_utility_flush"] = cistern
     _box(self,"PumpCase",Vector3(3.45,1.80,-4.47),Vector3(0.50,0.26,0.14),STEEL)
     _box(self,"SupplyPipe",Vector3(4.42,1.20,-4.66),Vector3(1.54,0.045,0.045),STEEL)
@@ -121,8 +122,8 @@ func _make_control(id: String,at: Vector3,size: Vector3) -> void:
     body.position = at
     body.collision_layer = 1
     body.collision_mask = 0
-    body.set_meta("expedition_target",id)
-    body.set_meta("police_utility",true)
+    METADATA.set_target(body,id)
+    body.set_meta(METADATA.POLICE_UTILITY,true)
     add_child(body)
     var hit := CollisionShape3D.new()
     var shape := BoxShape3D.new()

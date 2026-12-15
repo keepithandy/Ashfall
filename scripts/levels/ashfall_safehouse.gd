@@ -4,6 +4,7 @@ extends Node3D
 const SAFEHOUSE_AUDIO = preload("res://scripts/levels/safehouse_audio.gd")
 const STORAGE = preload("res://scripts/levels/safehouse_storage.gd")
 const STORAGE_PANEL = preload("res://scripts/levels/safehouse_storage_panel.gd")
+const METADATA = preload("res://scripts/levels/crossroads_metadata.gd")
 @export var recovery_path := "user://crossroads_progress_v1"
 var storage := STORAGE.new()
 var storage_panel: VBoxContainer
@@ -181,11 +182,11 @@ func _refresh_focus() -> void:
     var body := _look_body()
     focused_body = body
     if body!=null:
-        var id := str(body.get_meta("safehouse_station",""))
+        var id := str(body.get_meta(METADATA.SAFEHOUSE_STATION,""))
         if STATIONS.has(id):
             focus = id
-        utility_kind = str(body.get_meta("safehouse_utility",""))
-        var kind := str(body.get_meta("safehouse_control",""))
+        utility_kind = str(body.get_meta(METADATA.SAFEHOUSE_UTILITY,""))
+        var kind := str(body.get_meta(METADATA.SAFEHOUSE_CONTROL,""))
         if kind in ["door","light"] and body.get_parent().has_method("action_label"):
             control_focus = body.get_parent() as Node3D
             control_kind = kind
@@ -230,7 +231,7 @@ func _station_at_look() -> String:
     var body := _look_body()
     if body==null:
         return ""
-    var id := str(body.get_meta("safehouse_station",""))
+    var id := str(body.get_meta(METADATA.SAFEHOUSE_STATION,""))
     return id if STATIONS.has(id) else ""
 
 # Resolve the actual hit in the physics tick, never use a stale target from

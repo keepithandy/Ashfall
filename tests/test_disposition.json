@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "reviewed_revision": "0a34063a51278e1365d6266b8976f973924030df",
+  "reviewed_revision": "22b50f2ab326ad046ee46717c6f064e641a183cb",
   "a01_receipt": {
     "revision": "22b50f2ab326ad046ee46717c6f064e641a183cb",
     "run": 48889706916,
@@ -52,7 +52,7 @@
       "owner": "World/Art",
       "scope": "Creek and crossing review captures.",
       "followup": "Keep; recheck actual current camera locations and inspect images; no traversal claim.",
-      "reviewed_blob": "dfb0b6309de4c2dd8a2c843b58733338189bf2e9",
+      "reviewed_blob": "71a52c05d10dc5ce2fa569acaaa098785fc439a2",
       "findings": []
     },
     "tests/capture_production_assets.gd": {
@@ -129,7 +129,7 @@
       "owner": "World/Art",
       "scope": "Standalone woodland story render and visual review captures.",
       "followup": "Retain strict woodland acceptance; rerun on the integrated candidate. No Windows visual or performance acceptance implied.",
-      "reviewed_blob": "c68bea183c20143cca9f4ede7230eed4f90c28e4",
+      "reviewed_blob": "c512ff7159e44e8ce5eb7936f0b4d10a558ff657",
       "findings": []
     },
     "tests/reproduce_a01_baseline.py": {
@@ -172,14 +172,6 @@
       "reviewed_blob": "0dd10c093a5489fc28a582acaa6f565d934d60a9",
       "findings": []
     },
-    "tests/smoke_audio_acoustics.gd": {
-      "status": "fixture",
-      "owner": "Audio/QA",
-      "scope": "E03.4 controlled physical wall/doorway rays, filter and gain reset, room effect, bounded blend and critical cue protection. E03.5 category mix, limiter or idempotent setup and user volume preservation checks.",
-      "followup": "Retain A04 independent fixture and E01 integration checks; real Windows listening remains open.",
-      "reviewed_blob": "3a886b75a5bd23d798277b24fa84bd1397505dcd",
-      "findings": []
-    },
     "tests/smoke_cardboard_box.gd": {
       "status": "fixture",
       "owner": "Art",
@@ -195,68 +187,6 @@
       "followup": "Keep as isolated evidence only; do not infer live placement.",
       "reviewed_blob": "425407c6491de99593e9bb8d76e4539b95896b98",
       "findings": []
-    },
-    "tests/smoke_crafting_registry.gd": {
-      "status": "fixture",
-      "owner": "Gameplay/Save",
-      "scope": "R06–R08 recipes, durable cooking, existing food effects and recovery, water treatment, container returns and interruptions.",
-      "followup": "A03 checks disposable profiles and stale writers; packaged player acceptance remains open.",
-      "reviewed_blob": "92cd5575c830e828f7112724fed74ef4535cc536",
-      "findings": []
-    },
-    "tests/smoke_crossroads.gd": {
-      "status": "replace",
-      "owner": "World/QA",
-      "scope": "Large mixed old-world physics/gameplay suite; explicit legacy flag does not restore empty profile constants.",
-      "followup": "A03 current map registry and A04 live physics split; preserve legacy geometry and mechanical assertions as separate fixtures; E01 owns uninterrupted extraction. A04 current subset has separate gates in smoke_anchor_startup.gd, smoke_anchor_physics.gd and smoke_anchor_surface_routing.gd; original mixed file retained unchanged for historical assertions and remaining fixture extraction. Parser-only reconciliation uses archived site descriptors; legacy runtime still requires isolated fixtures.",
-      "reviewed_blob": "c543da082bec0f5c81c13ff0920b693f2960ba1e",
-      "findings": [
-        {
-          "anchor": "OS.set_environment(\"ASHFALL_LEGACY_RESIDENTIAL_TEST\",\"1\")",
-          "disposition": "fixture",
-          "replacement": "Historical intent only; must supply explicit nonempty fixture before running."
-        },
-        {
-          "anchor": "require(houses.get_child_count()==12",
-          "disposition": "replace",
-          "replacement": "Current baseline zero live residences and 30 unique plot reservations (A03)."
-        },
-        {
-          "anchor": "require(cabinets.size()==12",
-          "disposition": "fixture",
-          "replacement": "Keep drawer mechanics in smoke_interaction_motion.gd; future residence registry in AF05."
-        },
-        {
-          "anchor": "var shed_boxes: Dictionary = everyday.get(\"shed_searchables\")",
-          "disposition": "replace",
-          "replacement": "A03 verifies six live cases and no phantom shed/home loot."
-        },
-        {
-          "anchor": "var stamp_layer := level.get_node_or_null(\"LocalNature/ER01VegetationStamps\")",
-          "disposition": "replace",
-          "replacement": "Use streamed coverage live-config and graphical checks."
-        },
-        {
-          "anchor": "var residential := drawers.get(\"cabinet_SouthWhiteYard\")",
-          "disposition": "fixture",
-          "replacement": "Separate old residential interaction path from civic expedition (A03/E01)."
-        },
-        {
-          "anchor": "require(int(living.get(\"grass_placements\"))>3500",
-          "disposition": "replace",
-          "replacement": "Current streaming/clearance budgets, not retired placement totals."
-        },
-        {
-          "anchor": "\"Roads/WestBackTrack\":1,\"Roads/EastBackTrack\":1",
-          "disposition": "replace",
-          "replacement": "Check current named district lanes and walks; A04 live route physics."
-        },
-        {
-          "anchor": "var home := level.get_node(\"Houses/SouthWhiteYard\")",
-          "disposition": "fixture",
-          "replacement": "Old house traversal, collisions and audio as standalone historical fixtures."
-        }
-      ]
     },
     "tests/smoke_crossroads_agriculture.gd": {
       "status": "live",
@@ -353,7 +283,7 @@
       "status": "replace",
       "owner": "World/Audio",
       "scope": "Current road/civic/district routing mixed with silently empty residential loops.",
-      "followup": "A04 retain current road, junction and district checks; replace house loops with actual reserved plot access tests in A03; preserve former frontage as fixture. A04 current subset has separate gates in smoke_anchor_startup.gd, smoke_anchor_physics.gd and smoke_anchor_surface_routing.gd; original mixed file retained unchanged for historical assertions and remaining fixture extraction.",
+      "followup": "A04 retain current road, junction and district checks; replace house loops with actual reserved plot access tests in A03; preserve former frontage as fixture. A04 current subset has separate gates in smoke_anchor_startup.gd, smoke_anchor_physics.gd and smoke_anchor_surface_routing.gd; original mixed file retained for historical assertions and remaining fixture extraction.",
       "reviewed_blob": "3bcca5bb5fb16d49a9494645ed0a3fb90f4aa73d",
       "findings": [
         {
@@ -387,6 +317,60 @@
           "anchor": "for site in PROFILE.HOMES:",
           "disposition": "replace",
           "replacement": "Assert plot reservation and access protection rather than silently testing zero home pads."
+        }
+      ]
+    },
+    "tests/smoke_crossroads.gd": {
+      "status": "replace",
+      "owner": "World/QA",
+      "scope": "Large mixed old-world physics/gameplay suite; explicit legacy flag does not restore empty profile constants.",
+      "followup": "A03 current map registry and A04 live physics split; preserve legacy geometry and mechanical assertions as separate fixtures; E01 owns uninterrupted extraction. A04 current subset has separate gates in smoke_anchor_startup.gd, smoke_anchor_physics.gd and smoke_anchor_surface_routing.gd; original mixed file retained unchanged for historical assertions and remaining fixture extraction. Parser-only reconciliation uses archived site descriptors; legacy runtime still requires isolated fixtures.",
+      "reviewed_blob": "c543da082bec0f5c81c13ff0920b693f2960ba1e",
+      "findings": [
+        {
+          "anchor": "OS.set_environment(\"ASHFALL_LEGACY_RESIDENTIAL_TEST\",\"1\")",
+          "disposition": "fixture",
+          "replacement": "Historical intent only; must supply explicit nonempty fixture before running."
+        },
+        {
+          "anchor": "require(houses.get_child_count()==12",
+          "disposition": "replace",
+          "replacement": "Current baseline zero live residences and 30 unique plot reservations (A03)."
+        },
+        {
+          "anchor": "require(cabinets.size()==12",
+          "disposition": "fixture",
+          "replacement": "Keep drawer mechanics in smoke_interaction_motion.gd; future residence registry in AF05."
+        },
+        {
+          "anchor": "var shed_boxes: Dictionary = everyday.get(\"shed_searchables\")",
+          "disposition": "replace",
+          "replacement": "A03 verifies six live cases and no phantom shed/home loot."
+        },
+        {
+          "anchor": "var stamp_layer := level.get_node_or_null(\"LocalNature/ER01VegetationStamps\")",
+          "disposition": "replace",
+          "replacement": "Use streamed coverage live-config and graphical checks."
+        },
+        {
+          "anchor": "var residential := drawers.get(\"cabinet_SouthWhiteYard\")",
+          "disposition": "fixture",
+          "replacement": "Separate old residential interaction path from civic expedition (A03/E01)."
+        },
+        {
+          "anchor": "require(int(living.get(\"grass_placements\"))>3500",
+          "disposition": "replace",
+          "replacement": "Current streaming/clearance budgets, not retired placement totals."
+        },
+        {
+          "anchor": "\"Roads/WestBackTrack\":1,\"Roads/EastBackTrack\":1",
+          "disposition": "replace",
+          "replacement": "Check current named district lanes and walks; A04 live route physics."
+        },
+        {
+          "anchor": "var home := level.get_node(\"Houses/SouthWhiteYard\")",
+          "disposition": "fixture",
+          "replacement": "Old house traversal, collisions and audio as standalone historical fixtures."
         }
       ]
     },
@@ -589,14 +573,6 @@
       "reviewed_blob": "46b38c40ea1fb11334c07e2f303da79df5a4f219",
       "findings": []
     },
-    "tests/smoke_return_balance.gd": {
-      "status": "live",
-      "owner": "Gameplay/Save",
-      "scope": "R01–R05 extraction/history balances, protected stock, recovery, equipment effects and optional cargo comparisons.",
-      "followup": "A03 renders both panels and compares deterministic cargo scenarios against disposable profiles; human route observation remains open.",
-      "reviewed_blob": "3831ac6673ec04bf31e9b9644103f8e369da4c79",
-      "findings": []
-    },
     "tests/smoke_rural_cottage_v2.gd": {
       "status": "fixture",
       "owner": "Architecture",
@@ -606,11 +582,11 @@
       "findings": []
     },
     "tests/smoke_safehouse_scene.gd": {
-      "status": "fixture",
+      "status": "live",
       "owner": "Gameplay/Architecture",
-      "scope": "Explicit legacy hub scene; not current police reception. E03.2a player-only mix and volume acceptance.",
-      "followup": "Keep independent legacy hub evidence; normal startup/reception handled in A04.",
-      "reviewed_blob": "ef520f2fa22393b8adb978fde557f8c277abbdb1",
+      "scope": "Current police-station safehouse preview, facility progression, utility targets, and day/night review controls.",
+      "followup": "Keep aligned with the live police station preview; full Crossroads startup and extraction remain covered by A04/E01.",
+      "reviewed_blob": "68d2d096bc76b56637a618c1986677f66450754c",
       "findings": []
     },
     "tests/smoke_safehouse_storage.gd": {
@@ -634,7 +610,7 @@
       "owner": "Build/QA",
       "scope": "Valid normal startup and light probe mixed with obsolete house/yard/grass counts and old screenshot paths.",
       "followup": "A04 split current intro, police reception and rendered frame from legacy asset captures; A03 current registries and no phantom map markers. A04 current subset has separate gates in smoke_anchor_startup.gd, smoke_anchor_physics.gd and smoke_anchor_surface_routing.gd; original mixed file retained unchanged for historical assertions and remaining fixture extraction.",
-      "reviewed_blob": "dc17df2803050b9c1be7d3c25a2466643215d35d",
+      "reviewed_blob": "c7a644c0d88061f277f39d78eb30debdf93176dd",
       "findings": [
         {
           "anchor": "int(everyday.get(\"sheds\"))!=3",
@@ -723,6 +699,30 @@
       "scope": "Temporary positive and negative package fixtures.",
       "followup": "Keep as isolated evidence only; do not infer live placement.",
       "reviewed_blob": "dfd44b1b39e855c0e4672f7223bfd25509ab2525",
+      "findings": []
+    },
+    "tests/smoke_audio_acoustics.gd": {
+      "status": "fixture",
+      "owner": "Audio/QA",
+      "scope": "E03.4 controlled physical wall/doorway rays, filter and gain reset, room effect, bounded blend and critical cue protection. E03.5 category mix, limiter or idempotent setup and user volume preservation checks.",
+      "followup": "Retain A04 independent fixture and E01 integration checks; real Windows listening remains open.",
+      "reviewed_blob": "3a886b75a5bd23d798277b24fa84bd1397505dcd",
+      "findings": []
+    },
+    "tests/smoke_crafting_registry.gd": {
+      "status": "fixture",
+      "owner": "Gameplay/Save",
+      "scope": "R06–R08 recipes, durable cooking, existing food effects and recovery, water treatment, container returns and interruptions.",
+      "followup": "A03 checks disposable profiles and stale writers; packaged player acceptance remains open.",
+      "reviewed_blob": "92cd5575c830e828f7112724fed74ef4535cc536",
+      "findings": []
+    },
+    "tests/smoke_return_balance.gd": {
+      "status": "live",
+      "owner": "Gameplay/Save",
+      "scope": "R01–R05 extraction/history balances, protected stock, recovery, equipment effects and optional cargo comparisons.",
+      "followup": "A03 renders both panels and compares deterministic cargo scenarios against disposable profiles; human route observation remains open.",
+      "reviewed_blob": "3831ac6673ec04bf31e9b9644103f8e369da4c79",
       "findings": []
     }
   },

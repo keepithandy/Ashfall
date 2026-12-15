@@ -11,22 +11,31 @@ Northline’s first-person extraction survival horror game for Windows PC. Solo 
 ## Field card
 
 > [!IMPORTANT]
-> **Next ticket · `AF01 EXTRACT / E04` (human evidence pending)**<br>
-> Use the [E04 observation packet](docs/production/AF01_E04_PLAYTEST.md) and the named green Windows candidate. E03.4–E03.5 automated acceptance passed; independent listening and unassisted normal-threat play remain open.
+> **Next gate · `AF01 EXTRACT / E04` (approved; human evidence pending)**<br>
+> First clear the [current test-inventory blocker](https://github.com/keepithandy/Ashfall/actions/runs/49426903278/job/152141527150) and pin a green Windows candidate. Then use the [observer packet](docs/production/AF01_E04_PLAYTEST.md) for one uncoached normal-threat run. The packet still names a historical PR #79 candidate; record the actual build manifest before observing. Independent listening remains open. E05 follows observed evidence, not assumptions.
 
 ![Chapter — CURRENT ORDERS](docs/roadmap-assets/orders.svg)
 
 | Pin this above the backlog | Working decision |
 | :--- | :--- |
-| **NOW** | [EXTRACT · E04](#af01-extract) · Observe an uncoached Windows run with the threat enabled. [E03–E03.3](https://github.com/keepithandy/Ashfall/pull/78) and [E03.4–E03.5](https://github.com/keepithandy/Ashfall/pull/79) merged. Independent listening and audition-master promotion remain open. [E01 routes](https://github.com/keepithandy/Ashfall/blob/e6f9603c07d578504d4cf3ba7f968f7fbceaf91e/docs/production/AF01_E01_ROUTE.md) and [E02 cancellation and retry](https://github.com/keepithandy/Ashfall/blob/e6f9603c07d578504d4cf3ba7f968f7fbceaf91e/docs/production/AF01_E02_RETRY.md) passed on Windows. |
-| **NEXT** | Use the E04 observations for E05 corrections and a retest. [AF02 RETURN](#af02-return) needs AF01 acceptance before it can close. |
-| **ALONGSIDE** | [RETURN R01–R05 · draft PR #80](https://github.com/keepithandy/Ashfall/pull/80) has accounting, second-trip coverage, save recovery, equipment comparisons and an R05 cargo-target clarification. Review the [save matrix](#save-and-economy-matrix) and capture the packaged Windows run. |
-| **CROSSROADS** | Continue bounded Crossroads masterplan work where it preserves the live route. Review woodland separately. Give each change a location, a reason and a before/after test. |
+| **NOW** | [EXTRACT · E04](#af01-extract) · E01 routes and E02 interruption/retry have automated Windows evidence. E03 through E03.3 shipped in [#78](https://github.com/keepithandy/Ashfall/pull/78); E03.4 indoor acoustics and E03.5 production mixing shipped in [#79](https://github.com/keepithandy/Ashfall/pull/79). Recheck the current build before observation and independently listen to the default no-pack mix. |
+| **NEXT** | Use E04 findings to choose one E05 correction and retest with a new player. [AF02 RETURN](#af02-return) R01–R08 and R07.3.2 are implemented in draft [#80](https://github.com/keepithandy/Ashfall/pull/80), not shipped. Current integrated candidate evidence remains open. |
+| **ALONGSIDE** | Preserve the cleared Crossroads route and the merged creek/woodland baseline. Movement V2.1 is a separate draft [#81](https://github.com/keepithandy/Ashfall/pull/81). Give each world change a location, a reason and a before/after test. |
 | **PARKED** | Area 02, co-op, additional threats, a renderer switch and a larger campaign need their own decisions. No release date is assumed. |
 | **Stop the line for** | An unreadable save, duplicate settlement, blocked mandatory route, startup failure or critical regression in the candidate. Fix the smallest reproducible cause first. |
 | **Review again** | At the first continuous settlement trace or if the candidate changes. QA should watch for a brief road view during the handoff to reception. |
 
-**Field card updated 14 December 2026** · Original review on 11 December 2026 covered [`main` at `b9eef71`](https://github.com/keepithandy/Ashfall/tree/b9eef71e598edfcb52efaf1e6306e3700bff4e78) · Internal playtest `0.3.0-playtest.5-v7-masterplan`. The field card is the editable planning snapshot. The [source review](#repository-review) is dated evidence. All **AF** phases, targets, future stories and staffing examples are recommendations. They carry no merge, release or spending approval.
+**Field card updated 14 December 2026 (ET)** · Reviewed [`main` at `496a8b81`](https://github.com/keepithandy/Ashfall/commit/496a8b8101749924d16a6943b85dcdfa9609d6e8). The [original source review](#repository-review) remains a dated baseline. Future targets are plans, not release or spending approval.
+
+### Shipped work and open acceptance
+
+| Area | On main | What still needs proof |
+| :--- | :--- | :--- |
+| ANCHOR and EXTRACT | [ANCHOR #72](https://github.com/keepithandy/Ashfall/pull/72), [E01 routes #73](https://github.com/keepithandy/Ashfall/pull/73) and [E02 retry #75](https://github.com/keepithandy/Ashfall/pull/75) landed. After the map clearance, [ANCHOR](https://github.com/keepithandy/Ashfall/actions/runs/49161827673) and [Woodland](https://github.com/keepithandy/Ashfall/actions/runs/49161827688) passed on `c7ebc3a`. | On reviewed head `496a8b81`, [A02 rejected three changed test fingerprints](https://github.com/keepithandy/Ashfall/actions/runs/49426903278/job/152141527150); A03–A05 did not run from that workflow. Reconcile reviewed tests, then pin a green Windows build. Earlier green runs are not receipts for this head. |
+| Audio | [#78](https://github.com/keepithandy/Ashfall/pull/78) landed field contacts, ambience, interaction, player and creature foley. [#79](https://github.com/keepithandy/Ashfall/pull/79) landed indoor reflections, obstruction and production mixing; its merge passed [ANCHOR](https://github.com/keepithandy/Ashfall/actions/runs/49204403523) and [Woodland](https://github.com/keepithandy/Ashfall/actions/runs/49204403454). The [optional safehouse room recording](https://github.com/keepithandy/Ashfall/commit/99efccb5) was restored separately. | E03 Windows listening, including player footstep balance, doorway transitions and critical-cue clarity. Comparison WAVs are not shipped replacements. E04 human observation and E05 follow-up remain open. |
+| Crossroads world | [Woodland V1–V7 #71](https://github.com/keepithandy/Ashfall/pull/71), [creek-path and bridge-junction smoothing](https://github.com/keepithandy/Ashfall/commit/3dcd5a9a), and [civic building clearance](docs/CROSSROADS_BUILDING_CLEARANCE.md) shipped. Police reception stays; five former civic sites now host six outdoor recovery cases. The 30 residential reservations are not homes. | Human route and visual acceptance on current terrain; the cleared buildings stay out. |
+| Polish and reliability | [Startup, construction and interaction hardening](https://github.com/keepithandy/Ashfall/commit/7a73bc4f); [flashlight range shortened from 27 m to 15 m](https://github.com/keepithandy/Ashfall/commit/fbc9676e); [AR-01 rural mailbox model and source](https://github.com/keepithandy/Ashfall/commit/496a8b81) integrated into the services generator. | Latest-head regression and in-game review still matter. The mailbox asset does not restore residential placements. |
+| RETURN and DREAD | [#74](https://github.com/keepithandy/Ashfall/pull/74) added survival/crafting scope to AF02. [`2b7153af`](https://github.com/keepithandy/Ashfall/commit/2b7153af) expanded AF03 DREAD design and gates. | Both roadmap updates are planning. Draft [#80](https://github.com/keepithandy/Ashfall/pull/80) has R01–R08 source implementation including cooking through R07.3.2; historical R01–R05 test evidence is not a current candidate receipt. DREAD remains planned. Packaged human review and merge are still open. |
 
 ### How to use this guide
 
@@ -128,6 +137,8 @@ Copy one line into a task, meeting agenda or development chat. Read `ROADMAP.md`
 
 ## Repository review
 
+**Historical snapshot: 11 December 2026.** The findings below describe the original review revision, not today's shipped status. See the [field card](#field-card) for what superseded them.
+
 **What was examined** · GitHub default branch, recent pull requests and workflow history, local committed source, tests, export tooling and development notes. GitHub `main` and local `HEAD` pointed to [`b9eef71e598edfcb52efaf1e6306e3700bff4e78`](https://github.com/keepithandy/Ashfall/commit/b9eef71e598edfcb52efaf1e6306e3700bff4e78). The local working tree also had scene, project and import changes. Treat local output and committed-source observations separately.
 
 | Evidence label | Meaning in this guide |
@@ -161,7 +172,7 @@ Copy one line into a task, meeting agenda or development chat. Read `ROADMAP.md`
 | :--- | :--- |
 | **Launch** | [Startup](scripts/levels/ashfall_startup.gd) → ENTER SAFEHOUSE → full Crossroads → police reception. Use F5 or the launcher. Direct F6 road arrival and standalone asset review are separate fixtures. |
 | **Commit** | Select briefing at reception or dispatch. Stage owned supplies. On acceptance, reserve the loadout durably, set the run tier, seed stock once and begin the expedition. Three distractions are available at start. |
-| **Find** | General store `store_counter` and `store_stock`, depot `depot_stock`, workshop `workshop_tools`, equipment shed `equipment_stock`, utility station `utility_records`. [Six physical cases](scripts/levels/crossroads_expedition_sites.gd), five contextual supply sources, one fixed records case. |
+| **Find** | The labels are former sites, not enterable buildings: store `store_counter` and `store_stock`, depot `depot_stock`, workshop `workshop_tools`, equipment shed `equipment_stock`, utility site `utility_records`. All six cases are [outdoors after the clearance](docs/CROSSROADS_BUILDING_CLEARANCE.md); the records case is the fixed objective. |
 | **Carry** | **8,000 g** maximum. **900 g** records. Staging and fitting transfers preserve the space. Manual single-item pickup can use it. Warn the player and let them discard optional goods. The briefing’s **3 kg** supplies target is optional. |
 | **Leave** | With records, press **E** at police reception or the South Road field board. Keep the same target in focus for **3 seconds**. Losing focus interrupts the attempt. Confirm the actual input behavior before changing prompts. |
 | **Settle** | Save first, then report success. One **60-credit** base reward, non-objective items deposited, records in the report. Estimated sale value, returned loadout and new loot need distinct explanations. |
@@ -204,9 +215,9 @@ These are proposed issue IDs local to this guide. No GitHub issues have been ope
 | **E03.2 · Environmental ambience** | Verify shipped forest, wind, room and river loops; distance fades and indoor transitions. | E03.1 candidate | Loop and emitter checks, independent night-route listening |
 | **E03.2a · Player audio polish** | Owner playtest: footsteps too loud and unpolished. Remaster actual clips, match perceived levels across surfaces, refine walk/crouch/sprint contacts and first-person mix; audit standalone safehouse parity. Do not change gameplay hearing. | E03.2 candidate | Before/after captures, clip peak and level report, movement and indoor/outdoor listening acceptance |
 | **E03.2b · Player physical presence** | Quiet cloth and equipment, winded breathing, landing contacts; audition the player masters before promotion. | E03.2a | Bounded idle/recovery, clean reset, in-game listening |
-| **E03.3 · Monster audio** | Owner approved; staged creature contact textures, sparse breathing and grunts, local emitters and silence/reset. | E03.2b | Independent identification and localization |
-| **E03.4 · Indoor acoustics** | Owner approved; staged bounded room reverb, three-ray wall/doorway obstruction for creature and interaction audio, critical-cue bypass. | E03.3 merged | Physics fixture, both E01 routes, doorway and occlusion listening evidence |
-| **E03.5 · Production mix** | Owner approved; staged separated world, threat, interaction and UI mixes, Master safety limiter and full shipped-bank source audit. | E03.4 candidate | Final audio regression, exported build and independent listening |
+| **E03.3 · Monster audio** | Merged in #78: creature contact textures, sparse breathing and grunts, local emitters and silence/reset. | E03.2b | Independent identification and localization |
+| **E03.4 · Indoor acoustics** | Merged in #79: bounded room reverb, three-ray wall/doorway obstruction for creature and interaction audio, critical-cue bypass. | E03.3 merged | Physics fixture, both E01 routes, doorway and occlusion listening evidence |
+| **E03.5 · Production mix** | Merged in #79: separate world, threat, interaction and UI mixes, Master safety limiter and full shipped-bank source audit. | E03.4 merged | Final audio regression, exported build and independent listening |
 | **E04 · Research** | Owner approved; observer packet prepared. Observe a first-time player without route hints. Record first wrong turn, first risky choice, extraction attempt and recall of the loss rules. | E01–E03 | Anonymous notes and timestamps, including any coaching |
 | **E05 · Design** | Fix the most frequent or most severe misunderstanding with one change. Repeat on someone new and rerun affected checks. | E04 | Comparable outcomes and the next unresolved question |
 
@@ -297,7 +308,7 @@ Owner direction, 13 December 2026: everyday common and uncommon loot should have
 | R12 | [100-ID source audit](docs/production/AF02_R12_SOURCE_AUDIT.md) drafted: 8 fixed, 67 contextual, 25 unplaced; three reserve IDs overlap contextual stock. Authored cooking and water/repair fallback committed; physical route proof and expanded catalog reconciliation pending. | Every required ingredient has a reachable source; no mandatory rare roll or unrecoverable zero-stash state. Preserve common/uncommon emphasis. |
 | R13 | Integrated two-expedition survival playtest, restart and intentional failure. | Recover supplies, cook, consume, prepare a second trip, verify remaining stash and failed-run loss against the ledger. Record Windows evidence and player explanation. |
 
-**Delivery order:** retain R01–R05; deliver R06 and R07 together as the first playable crafting increment, then R08–R12 in dependency order (source reconciliation starts before recipes), then R13. AF01 extraction acceptance remains a prerequisite for RETURN closure. R12 source analysis and R06/R07 component and durable cooking implementation are drafted; R07.1 adds a dedicated physical appliance and interruption regression coverage. Owner deferred R07.2 presentation; R08 reusable water collection, treatment and return receipts drafted. R07.3 adds direct food use and one combined recipe without introducing new subsystems. R06–R13 runtime and player acceptance remain open. Before promotion, reconcile this draft with current main and repeat the current candidate gates. Main `0789fe0` passed A01 but [A03 failed](https://github.com/keepithandy/Ashfall/actions/runs/49428378655/job/152147270999) on missing `ResidentialPlotStakes`; A04/A05 were skipped. Prior draft CI does not resolve that baseline failure.
+**Delivery order:** retain R01–R05; deliver R06 and R07 together as the first playable crafting increment, then R08–R12 in dependency order (source reconciliation starts before recipes), then R13. AF01 extraction acceptance remains a prerequisite for RETURN closure. R12 source analysis and R06/R07 component and durable cooking implementation are drafted; R07.1 adds a dedicated physical appliance and interruption regression coverage. Owner deferred R07.2 presentation; R08 reusable water collection, treatment and return receipts drafted. R07.3 adds direct food use and one combined recipe without introducing new subsystems. R06–R13 runtime and player acceptance remain open. Main `0789fe0` integrated into the draft; repeat current candidate gates before promotion. Main `0789fe0` passed A01 but [A03 failed](https://github.com/keepithandy/Ashfall/actions/runs/49428378655/job/152147270999) on missing `ResidentialPlotStakes`; A04/A05 were skipped. Prior draft CI does not resolve that baseline failure.
 
 **Initial planning targets (not acceptance by count alone):** 125 item definitions, 20 consumables, 15 recipes, two physical crafting stations, six facility repairs and basic supported equipment condition. Prefer activating existing items over catalog growth. Longer-term 500+ items, 150+ recipes and additional stations remain optional post-slice expansion, subject to measured cost and usefulness.
 
@@ -319,7 +330,7 @@ Owner direction, 13 December 2026: everyday common and uncommon loot should have
 
 **Purpose** · Make one threat memorable, understandable and technically reliable. Start with a repeatable loop whose consequences are clear.
 
-1. Define three encounter beats on the same route. **Anticipation** at a blind corner, **recognition** near a familiar public building, **relief** when the player regains a clear route. Include long quiet intervals.
+1. Define three encounter beats on the same route. **Anticipation** at a blind corner, **recognition** near a familiar public landmark, **relief** when the player regains a clear route. Include long quiet intervals.
 2. Instrument the existing patrol, investigate, pursue, search and return states in a developer-only view. Record target changes, stalled movement and recovery. Verify doorways, curbs, alleys and route limits with live geometry.
 3. Direct an original silhouette and a coherent movement set. Block out weight shifts, turns, starts, stops and lost-contact behavior. Align footfalls with planted feet and tune animation transitions on slopes. Test readability from the player’s camera in motion.
 4. Test a player who waits, one who makes noise and one who breaks contact. Keep a reasonable retreat opportunity. Compare repeat visits so learning feels useful while exact timing remains uncertain.
@@ -332,6 +343,119 @@ Owner direction, 13 December 2026: everyday common and uncommon loot should have
 - [ ] The no-pack export carries the essential feedback. A quiet stretch still feels believable and separate encounters have time to resolve.
 
 **Hold** · No second enemy type until the first is convincing. Change navigation technology only after a repeatable route failure shows local steering is insufficient.
+
+#### Production expansion — roadmap scope adopted 14 December 2026
+
+**Status:** PLANNED / IMPLEMENTATION PENDING / PHASE ENTRY NOT YET ACCEPTED. The owner requested direct integration of the DREAD production plan into main on 14 December 2026. The original AF03 requirements above remain the minimum; the D01–D16 packages and G01–G16 gates below define the expanded delivery and acceptance standard. Roadmap inclusion is not implementation acceptance, approval to skip upstream gates, or a release decision.
+
+Main baseline: [`534b3766`](https://github.com/keepithandy/Ashfall/commit/534b3766f39f340cae47064c8981edcf424e13c7). AF01 E04/E05 human acceptance and audio listening remain open in the reviewed documents. [AF02 draft PR #80](https://github.com/keepithandy/Ashfall/pull/80) is separate; its R01–R05 implementation evidence is not a completed RETURN gate. No Godot runtime or CI was run for this design review.
+
+#### Player promise
+
+The village should be frightening even when the hostile is absent. The player learns a real place and reliable physical rules, not a scripted sequence. They can misunderstand the history of Crossroads, but should be able to understand why a door failed, why an action made noise, how they might escape and what they stand to lose. Recovery at the police station is a meaningful contrast to danger outside it.
+
+Retain one threat, solo offline play, a moonlit rural setting, common/uncommon practical salvage, the unarmed premise and two functional extraction routes. No surprise damage from decorative sounds, hidden difficulty escalation, mandatory jumpscares, global omniscience or scripted teleport attacks. Never make mandatory recovery depend on an unlucky pacing seed or rare ingredient.
+
+#### Source audit and first risks
+
+| Source on main | Existing foundation | Proposed improvement / verification |
+|---|---|---|
+| `scripts/levels/crossroads_threat_brain.gd` | Five deterministic states; 2.2 s loss of contact, 8 s search, attack windup and cancellation. Noise can refine last-known position; sight requires exposure. | Preserve existing behavior fixtures; distinguish heard and seen evidence, confidence, freshness and reachable investigation; verify no hidden position updates. |
+| `scripts/levels/crossroads_threat.gd` | Six authored patrol Z entries; bounded local steering; fixed search offsets; single-ray perception; blocked/stall counters; run-number-based starting variation. | Trace current live terrain and both exits; deterministic route scenario seeds; bounded fallback; compare richer perception against baseline and profile cost. |
+| `scripts/levels/crossroads_threat_portal.gd` | Single-entry commercial-site portal planner. | Live civic structures are cleared; retain legacy fixture coverage, do not assume live buildings exist. Use a small separate interior fixture and validate against retained station boundary. |
+| `scripts/levels/crossroads_threat_model.gd` | Procedural workwear/covered-face model with articulated gait. | Review silhouette at actual exposure, original production art/rig, planted footfalls, readable starts/stops, contact telegraph and terrain transitions. |
+| `scripts/levels/crossroads_threat_audio.gd`, `field_acoustics.gd` | Positional contact/voice cues, three-ray listener obstruction and reverb; optional recordings with baseline footstep fallback in controller. | Preserve separate perception and playback, align shared material/obstruction meaning, independently calibrate gameplay hearing and mix; verify no-pack export. |
+| `scripts/levels/crossroads_expedition.gd` | 2,461 lines at reviewed source; owns field noise bridge, threat tick, distractions, condition, HUD, extraction and transactions. | Use narrowly scoped adapters; avoid adding all horror systems into this orchestration file. Audit behavior when inventory/menu is open and define it deliberately. |
+| `scripts/levels/crossroads_field_condition.gd`, `crossroads_run_rules.gd` | Energy, hydration, health, consumables; encumbrance reduces mobility and raises stamina cost; four run tiers. | Integrate with accepted RETURN interfaces; balance risk of ordinary salvage; no duplicate inventory, condition or save authority. |
+| `scripts/levels/crossroads_progress.gd` | Version 2 checked snapshots and durable settlement; active runs forfeited on exit. | Avoid new persistent data unless repeated-trip variation needs it; use existing run identity first; migration and failure matrix for any new fields. |
+| `docs/CROSSROADS_BUILDING_CLEARANCE.md` | Police station retained, civic sites now outdoor recovery anchors; six cases preserved. | Author DREAD examples for current terrain, not retired houses. Preserve all six cases, creek, bridges and cleared collision. |
+
+These are source observations, not reproduced defects or runtime claims. Main may advance; re-read source and accepted AF01/AF02 evidence before implementation.
+
+#### Integration into production sequence
+
+AF03 remains after RETURN and before ROUTES. AF01 and AF02 proceed unchanged. Planning, asset research and fixture specifications may be drafted before entry; gameplay changes depend on accepted upstream interfaces and a named baseline. AF04 consumes the tested route/threat contract; AF05 consumes the validated indoor horror fixture and authoring kit; AF06 retests the integrated experience.
+
+| Stage | Focus | Packages |
+| :--- | :--- | :--- |
+| I | Horror architecture and diagnostic foundation | D01, D15.1 |
+| II | Intelligence and perception | D02–D03 |
+| III | Creature identity and acoustics | D04–D05 |
+| IV | Psychological and environmental horror, lighting and interiors | D06–D09 |
+| V | Survival integration, pacing, variation, safehouse and accessibility | D10–D14 |
+| VI | Tooling completion, integrated stabilization and acceptance | D15.2, D16 |
+
+Ticket state: proposed → designed → implemented → technically verified → playtested → polished → accepted. Record evidence at each applicable transition; no skipped or untested requirement is accepted. Keep phase entry, design acceptance and implementation acceptance separate. No schedule, staffing or cost commitment is made.
+
+#### Work packages and dependency order
+
+All tickets start PROPOSED. Estimates and thresholds are design proposals, not measured costs. Deliver each package as an inspectable increment with baseline, diff, positive and negative tests, packaged evidence where required, defect list and rollback plan. A ticket can be partial; do not equate merged code with acceptance. D15 tools start early and mature throughout DREAD.
+
+| Ticket | Dependency | Implementation / measurable deliverable | Required acceptance |
+|---|---|---|---|
+| D01 Horror architecture | AF01/AF02 baselines | Define fair danger, ambiguity, quiet intervals, authored encounter cards, boundaries and baseline traces; agree on player promise and budgets. | Review three contrasting scenarios, one quiet route, scope limits and named baseline; owner accepts design. |
+| D15.1 Diagnostics foundation | D01 | Developer-only structured perception/transition/route traces and seed capture. | Reproduce a known encounter from recorded inputs; normal export hides tools; missing fixture fails explicitly. |
+| D02 Threat intelligence | D15.1 | Separate last-seen/last-heard evidence, expiry, search strategy, bounded target choice and stuck recovery; retain finite states and attack windup. | Hidden stationary/moving player cannot update evidence without a valid stimulus; search expires; missed attack cancels; no unrecoverable stall in fixture matrix. |
+| D03 Sensory simulation | D02 | Typed noise events (source, world position, material, strength, time, gameplay eligibility); obstruction and visual exposure with bounded query budgets. | Paired equal-distance clear/blocked tests, sound versus silence, crouch/sprint, invalid source and cosmetic playback tests; no double event. |
+| D04 Creature identity | D02, D03 | Original reference sheet, production rig and textures, walk/search/turn/run/attack/recovery, footfall sync and silhouette review. | Inspect player-eye-height clips across lighting and slopes; readable telegraph, no major skating/clipping, approved source/license records. |
+| D05 Acoustic horror | D03 | Calibrated local contact/voice/material cues; indoor/outdoor and creek masking; reuse AF01 production mixer and field acoustics. | Clean no-pack Windows export; directional and masking listening session; critical cues remain understandable with alternative accessibility feedback. |
+| D06 Psychological horror | D01, D03 | Small authored library of local, plausible ambient events with cooldowns and explicit cosmetic/gameplay classification. | Threat-disabled quiet route still has believable tension; cosmetic events never enter threat hearing; repeated visits do not play identical event sequence by default. |
+| D07 Environmental storytelling | D06 | Location story cards and a small authored set of grounded clues using current site footprints/props. | Players infer plausible events without narration; required objective remains clear; no restoration of cleared buildings. |
+| D08 Darkness and visibility | D03, D05 | Lighting calibration and bounded exposure proxy using authored zones, occlusion and supported lights; assess player-controlled light only if an implemented tool exists. | Comparable clear/dark/occluded tests at approved brightness range; gamma/accessibility does not silently change gameplay detection; no renderer migration. |
+| D09 Indoor horror | D02–D05, D08 | One separately testable representative interior with door, windows, alternate retreat and physical acoustic transitions. | Full doorway traversal in both directions, contact loss and escape, closed-wall exclusion, no permanent trap; deliver authoring contract to AF05. |
+| D10 Player vulnerability | AF02 acceptance, D03 | Read-only survival/equipment adapters; tune noise/endurance interaction using existing mass and condition systems. | Compare light/heavy and prepared/unprepared trips at equal seed; preserve usable retreat for basic loadout, item accounting and loss rules. |
+| D11 Encounter director | D02–D10 | Bounded scheduler selects allowed ambient/encounter opportunities using phase, cooldown, authored eligible zones and reproducible seeds. | Never teleports active creature or changes brain knowledge; excludes station safe boundary, spawn and unavoidable mandatory approaches; no invalid required route across seed matrix. |
+| D12 Persistent uncertainty | D11, AF02 | Deterministic run-based variation in authored patrol choices, ambient events and optional discoveries. Store only indispensable new state via existing profile authority. | Same seed reproduces director choices; different seeds give variation; restart, failure and migration preserve settlement and required case access. |
+| D13 Safehouse contrast | AF02, D10, D11 | Calm interior, acoustic transition, preparation feedback, explicit safety boundary consistent with existing run lifecycle. | Quiet return and preparation; both extraction routes settle once; no director event breaches agreed safety boundary. |
+| D14 Interface and accessibility | D04, D05, D08, D10 | Essential cue alternatives, subtitles, audio range, brightness, motion settings and readable interaction/loss feedback without omniscient enemy indicators. | Test settings on normal/no-pack export; no gameplay change from mix volume or brightness preference; first-time players can recover from a confusing interaction. |
+| D15.2 Tooling finalization | D02–D14 | Complete scenario recorder, bounded traces, route/vision overlays, event logs, performance harness and export exclusion checks. | Replay recorded scenario conditions with tolerance, capture counters and timings, ensure debug controls unavailable in normal player build. |
+| D16 Integration and acceptance | D01–D15 | Freeze candidate scope, run automated suite and human observation, polish defects, re-run affected tests, obtain separate technical and art acceptance. | All applicable exit gates supported by evidence from one named Windows candidate; no open S0/S1, no silent waiver, owner approval. |
+
+##### Technical implementation contracts
+
+- **Brain owns decisions.** World queries supply evidence, not privileged player position. Sight, hearing and knowledge are distinct. A director cannot order a pursuit or bypass collision/attack rules.
+- **Perception and playback share event meaning, not volume settings.** Gameplay noise emission is explicit and independent of listener mix. Reuse AF01 presentation pipeline. Cosmetic ambience never automatically becomes AI evidence. Noise masking is only introduced if tuned and verified.
+- **No parallel economy.** The existing ledger and profile own inventory, settlement, crafting outputs and persisted state. DREAD reads accepted AF02 values and proposes changes through those owners.
+- **Bounded variation.** Use run identity and a dedicated deterministic random stream, never shared with loot rolls. Record actual encounter seed and event decisions; physics replay is tolerance-based, not guaranteed bit-identical. No mandatory route or reward is changed by pacing.
+- **Current geometry first.** Use an authored route/zone registry checked against live geometry. Avoid replacing local steering with a navmesh until repeatable failures demonstrate the need. Do not reintroduce removed architecture. Interior fixture is excluded from normal play.
+- **Performance first measured, then budgeted.** Preserve GL Compatibility and Godot 4.7.2 until an approved platform change. Bound perception sampling, log size and event concurrency; compare matched cold/warm route captures on agreed target hardware. No unmeasured FPS claims.
+
+#### First playable vertical increment
+
+D01, D15.1, D02 and D03 form a single meaningful gameplay improvement: leave reception, travel along the road, create noise or take a quiet alternative, observe investigation, break contact at actual available terrain, hear the hostile search and continue to either extraction. Use outdoor records case rather than former utility building. Three baseline scenarios: cautious walk, audible distraction, pursuit followed by obscured retreat. No added monster, new loot catalog, new house or save schema in this increment. Demonstrate failed cue/invalid stimulus tests before adding pacing.
+
+#### Scenario and gate matrix
+
+| Gate | Evidence required |
+|---|---|
+| G01 Knowledge | Hidden player movement without sight/noise does not update last known evidence; deterministic tests and live trace. |
+| G02 Perception | Clear versus blocked, crouch versus sprint, different surfaces, cosmetic-only events and nondefault audio/brightness settings. |
+| G03 Navigation | Recorded routes across station boundary, road, woodland edge, slopes and bridge approaches; bounded stall recovery and no geometry penetration. |
+| G04 Art | Original silhouette and rig, credible animation and warning timing; approval at actual player viewpoint. |
+| G05 Packaged sound | No-pack Windows speaker/headphone listening; essential signals survive obstruction/masking or have alternative cues. |
+| G06 Quiet dread | Threat-disabled comparison route and threat-enabled route; player reports plausible uncertainty without forced encounters. |
+| G07 Interiors | Isolated interior fixture; doorway, visibility, acoustic transition and retreat evidence. |
+| G08 Fair escape | Player can avoid or break contact under declared conditions; no guaranteed survival required; no unavoidable spawn death or damage through solid obstruction. |
+| G09 Variation | Proposed 32 or more fixed test seeds plus targeted worst cases; no pacing-generated objective/exit blockage; log choices and actual failures. |
+| G10 Recovery | Safehouse preparation and return intact; agreed safe boundary holds; both extraction targets remain viable. |
+| G11 Persistence | AF02 save/craft/accounting fixtures; old-profile migration only if fields change; failed write/duplicate settlement rejected. |
+| G12 Live mission | All six recovery cases, outdoor objective and both extraction routes verified on current map; no resurrected civic collision. |
+| G13 Performance | Same camera/routes, hardware, quality and timing protocol; p95/p99 and repeatable worst stall, memory and CPU/GPU cost versus baseline. Agree budgets in D01; no threshold invented from CI. |
+| G14 Human quality | Proposed 10–15 independent participants if recruitment allows; retain existing master minimum of five and four who can explain encounter and response. Include returning players and record first attempt, assistance, fair failure and dissent. Small sample is a design signal, not statistical proof. |
+| G15 Defects | No unresolved S0/S1; all S2/S3 issues tracked; no skipped tests called passed. |
+| G16 Approval | Named Windows revision/export hash, complete gate receipt, technical and creative reviews, owner decision. |
+
+Human scenarios: cautious first visit; voluntary detour with useful salvage; waiting and distraction; breaking line of sight; threat heard but not seen; quiet route; second visit across restart; both exits; access settings; failure and recovery. Ask what changed the player's plan and why, whether danger felt avoidable, which sound they believed and what they would do differently. Preserve mystery: observer provides no route or threat instructions.
+
+#### Anti-shortcut and phase boundary policy
+
+No silent deletions or weakened assertions to get green checks. No fixture with zero real test subjects. No production placeholders counted as approved art. No mandatory event whose only proof is an editor screenshot. No transferring required DREAD work into ROUTES or HOMES to close the phase. Any scope change must state player impact, replacement evidence, owner decision and the reopen trigger. A failed major gate holds promotion; later-phase planning may continue without claiming prior acceptance. If content quantity needs reduction, cut duplicate event variants first, not fair perception, recovery integrity, accessible essential cues or packaged testing.
+
+AF04 receives route/threat boundary rules, authored encounter-zone registry and route validation tests. AF05 receives doorway, occlusion, audio and storytelling authoring contract and interior fixture; it owns production homes. AF06 receives approved character/audio assets, playable scenario, performance receipts, known defects and reproducible comparison build.
+
+#### Next DREAD action
+
+Keep the current field card and AF02 tickets unchanged. Re-read the live baseline and accepted upstream evidence before AF03 entry. Begin D01 with a measured baseline and D15.1 diagnostic specification once AF01/AF02 are ready. Record each ticket's evidence and final gate against a named candidate. Later-phase planning may continue, but required DREAD work cannot be silently deferred to close the milestone.
 
 ### AF04 ROUTES
 

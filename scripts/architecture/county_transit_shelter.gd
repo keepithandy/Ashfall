@@ -2,6 +2,7 @@
 extends Node3D
 ## County transit shelter, metre scale. Positive Z is the roadside entrance.
 const GEO = preload("res://scripts/architecture/production_geometry.gd")
+const METADATA = preload("res://scripts/levels/crossroads_metadata.gd")
 const SIGN = preload("res://scripts/architecture/municipal_sign.gd")
 const TIMBER = preload("res://assets/materials/architecture/timber.tres")
 const CONCRETE = preload("res://assets/materials/shared/concrete.tres")
@@ -175,9 +176,9 @@ func _notice(parent: Node3D) -> void:
     # Temporary asset review: no invisible note interactions.
     note.hide()
     note.collision_layer = 0
-    note.set_meta("expedition_target","clue_bus_suspension")
-    note.set_meta("clue_title",NOTE_TITLE)
-    note.set_meta("clue_text",NOTE_TEXT)
+    METADATA.set_target(note,"clue_bus_suspension")
+    note.set_meta(METADATA.CLUE_TITLE,NOTE_TITLE)
+    note.set_meta(METADATA.CLUE_TEXT,NOTE_TEXT)
     var paper := MeshInstance3D.new()
     paper.name = "PrintedWeatheredNotice"
     var quad := QuadMesh.new()

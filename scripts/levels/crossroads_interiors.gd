@@ -4,6 +4,7 @@ const DOOR_MOTION = preload("res://scripts/levels/crossroads_benchmark_door.gd")
 const DRAWER_MOTION = preload("res://scripts/levels/crossroads_drawer_motion.gd")
 const BENCHMARK = preload("res://scripts/levels/crossroads_benchmark_homestead.gd")
 const DETAILS = preload("res://scripts/levels/crossroads_household_details.gd")
+const METADATA = preload("res://scripts/levels/crossroads_metadata.gd")
 const VILLAGE_FURNISHINGS = preload("res://scripts/levels/crossroads_village_furnishings.gd")
 const REALISM = preload("res://scripts/levels/crossroads_realism_finish.gd")
 const PRODUCTION = preload("res://scripts/architecture/production_house_finish.gd")
@@ -431,9 +432,9 @@ func _cabinet(root: Node3D,at: Vector2,y: float,site_name: String) -> void:
             _box(drawer,"DrawerSide",Vector3(float(side)*0.41,-0.075,-0.01),Vector3(0.035,0.15,0.42),wood)
         _box(drawer,"DrawerBack",Vector3(0,-0.075,-0.215),Vector3(0.85,0.15,0.035),wood)
     var id := "cabinet_"+site_name
-    body.set_meta("expedition_target",id)
-    body.set_meta("drawer_open",false)
-    body.set_meta("drawer_moving",false)
+    METADATA.set_target(body,id)
+    body.set_meta(METADATA.DRAWER_OPEN,false)
+    body.set_meta(METADATA.DRAWER_MOVING,false)
     for i in range(3):
         var extension := CollisionShape3D.new()
         extension.name = "OpenDrawerCollision" if i==2 else "OpenDrawerCollision%d"%i
@@ -481,8 +482,8 @@ func toggle_unpowered_switch(id: String) -> String:
     var body := unpowered_switches.get(id) as StaticBody3D
     if body==null:
         return ""
-    var switched := not bool(body.get_meta("switch_on",false))
-    body.set_meta("switch_on",switched)
+    var switched := not bool(body.get_meta(METADATA.SWITCH_ON,false))
+    body.set_meta(METADATA.SWITCH_ON,switched)
     var lever := body.get_node("Toggle") as Node3D
     lever.rotation.x = 0.35 if switched else -0.35
     return "Switch clicked. No power."
@@ -555,8 +556,8 @@ func _electrical_details(root: Node3D,kind: String,size: Vector2,floor_y: float,
     hit.position.z = 0.014
     switch.add_child(hit)
     var id := "switch_"+site_name
-    switch.set_meta("expedition_target",id)
-    switch.set_meta("switch_on",false)
+    METADATA.set_target(switch,id)
+    switch.set_meta(METADATA.SWITCH_ON,false)
     unpowered_switches[id] = switch
     electrical_fixtures += 1
 

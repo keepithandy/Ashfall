@@ -1,6 +1,7 @@
 @tool
 extends Node3D
 ## Scene composition only: existing assets, terrain-matched routes and seeded vegetation.
+signal construction_ready
 const FOREST_FLOOR = preload("res://scripts/environment/woodland/forest_floor.gd")
 const WOODLAND_STORY = preload("res://scripts/environment/woodland/woodland_story.gd")
 const VEGETATION_STAMPS = preload("res://scripts/levels/crossroads_vegetation_stamps.gd")
@@ -50,11 +51,14 @@ var crown_variants_used := 0
 var woodland_grass_placements := 0
 var village_edge_trees := 0
 var batches: Dictionary = {}
+var construction_stage := "waiting"
 
 func _ready() -> void:
+    construction_stage = "grounding houses"
     _ground_houses()
     if Engine.is_editor_hint() and DisplayServer.get_name() == "headless":
         return
+    await _construction_frame("night sky")
     # Match editor and runtime. The native sky also renders a complete night
     # view if the animated fullscreen overlay is culled or hidden.
     _apply_night_sky()
@@ -71,14 +75,17 @@ func _ready() -> void:
         print("ASHFALL_STARTUP: arrival camera ready at ",arrival)
     if not $Roads.has_node("VillageRoad"):
         _build_routes()
+    await _construction_frame("routes")
     if not has_node("WesternCreek"):
         var creek := CREEK.new()
         creek.name = "WesternCreek"
         add_child(creek)
     if not has_node("ResidentialPlotStakes"):
         _build_plots()
+    await _construction_frame("creek and residential plots")
     if not $LocalNature.has_node("TreeStands"):
-        _build_nature()
+        await _build_nature()
+    await _construction_frame("nature")
     var grass := get_node_or_null("AshfallGrassCoverage")
     if grass!=null:
         var country_mask: Image = $Countryside.get("grass_woodland_mask")
@@ -111,15 +118,19 @@ func _ready() -> void:
                 if child is Node3D and child.has_node("LivingCrown"):
                     anchors.append(Vector2(child.position.x,child.position.z))
         floor_layer.rebuild(anchors,country_image)
+    await _construction_frame("forest floor")
     if not Engine.is_editor_hint():
         _install_woodland_atmosphere()
     if not has_node("AgriculturalLandscape"):
         var agriculture := AGRICULTURE.new()
         agriculture.name = "AgriculturalLandscape"
         add_child(agriculture)
+    await _construction_frame("agriculture")
     er02_ground_stamps = GROUND_DRESSING.build($LocalNature,land,_clear)
+    await _construction_frame("ground dressing")
     if not has_node("WoodlandStories"):
         _build_woodland_stories()
+    await _construction_frame("woodland stories")
     # Retain the standalone stamp library; the terrain-wide layer replaces
     # the overlapping mixed grass stamp pilot in this level.
     er01_vegetation_stamps = 0
@@ -127,6 +138,15 @@ func _ready() -> void:
         print("ASHFALL_ER01: vegetation stamps=",er01_vegetation_stamps)
         print("ASHFALL_ER02: ground stamps=",er02_ground_stamps)
         print("ASHFALL_STARTUP: routes and vegetation built in ",Time.get_ticks_msec()-start_ms," ms")
+    construction_stage = "complete"
+    set_meta("construction_ready",true)
+    construction_ready.emit()
+
+func _construction_frame(next_stage: String) -> void:
+    construction_stage = next_stage
+    if not Engine.is_editor_hint():
+        print("ASHFALL_CONSTRUCTION_STAGE: ",next_stage)
+    await get_tree().process_frame
 
 func _configure_positional_shadows() -> void:
     if DisplayServer.get_name()=="headless":
@@ -529,7 +549,7 @@ func _build_nature() -> void:
         trees_placed += 1
     _fill_village_woodland(trees)
     _fill_ridge_woodland(trees)
-    _woodland_floor(trees)
+    await _woodland_floor(trees)
     for i in range(2100):
         var x := rng.randf_range(-132.0, 132.0)
         var z := rng.randf_range(-202.0, 202.0)
@@ -560,8 +580,10 @@ func _build_nature() -> void:
         var basis := Basis(Vector3.UP, rng.randf_range(-PI, PI)).scaled(Vector3.ONE * rng.randf_range(0.7, 1.3))
         transforms.append(Transform3D(basis, Vector3(x, _ground(x, z) - 0.015, z)))
         vegetation_placed += 1
+        if i%128==127:
+            await get_tree().process_frame
     # Terrain-wide streamed grass now supplies the woodland floor geometry.
-    _create_batches()
+    await _create_batches()
 
 # Additional physical trees in the existing woodland belt, outside home
 # yards and back tracks. Separate seed preserves all previous placements.
@@ -665,6 +687,7 @@ func _woodland_floor(trees: Node3D) -> void:
     var span := Vector2(PROFILE.WIDTH,PROFILE.DEPTH)
     var origin := Vector2(global_position.x,global_position.z)-span*0.5
     var map := Image.create_empty(roundi(span.x),roundi(span.y),false,Image.FORMAT_R8)
+    var tree_index := 0
     for node in trees.get_children():
         var tree := node as Node3D
         var crown := tree.get_node_or_null("LivingCrown") as MeshInstance3D
@@ -681,6 +704,9 @@ func _woodland_floor(trees: Node3D) -> void:
                 var amount := 1.0-smoothstep(0.30,1.08,offset.length()+edge)
                 if amount>map.get_pixel(col,row).r:
                     map.set_pixel(col,row,Color(amount,0,0))
+        tree_index += 1
+        if tree_index%12==0:
+            await get_tree().process_frame
     var terrain := $Terrain/WalkableTerrainVisual as MeshInstance3D
     var surface := terrain.get_active_material(0) as ShaderMaterial
     surface.set_shader_parameter("woodland_map_rect",Vector4(origin.x,origin.y,span.x,span.y))
@@ -759,6 +785,7 @@ func _create_batches() -> void:
                     low.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
                     parent.add_child(low)
         sample.free()
+        await get_tree().process_frame
 
 func _ground(x: float, z: float) -> float:
     return land.surface_height_at(x,z)

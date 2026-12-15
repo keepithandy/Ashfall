@@ -4,7 +4,7 @@ extends Node3D
 ## field and plot schedule as the roads and homesteads. No shared asset edits.
 const EXPEDITION_SITES = preload("res://scripts/levels/crossroads_expedition_sites.gd")
 const BUS_SHELTER = preload("res://scenes/props/county_transit_shelter.tscn")
-const ARCHED_MAILBOX = preload("res://assets/models/crossroads/arched_rural_mailbox.obj")
+const RURAL_MAILBOX = preload("res://assets/models/crossroads/ar01_rural_mailbox.glb")
 const MUNICIPAL_SIGN = preload("res://scripts/architecture/municipal_sign.gd")
 const VILLAGE_SIGN = preload("res://assets/textures/signs/crossroads_nameplate.svg")
 const WAYFINDING = preload("res://scripts/levels/crossroads_wayfinding.gd")
@@ -370,21 +370,25 @@ func _mailbox(parent: Node3D,site: Dictionary,index: int) -> void:
     _box(root,"BottomBracket",Vector3(0,1.10,0),Vector3(0.22,0.05,0.38),steel)
     # Alternate six residences without changing placement, collision or addresses.
     if index in [0,3,4,7,8,11]:
-        _visual(root,"ArchedSteelCase",ARCHED_MAILBOX,Vector3(0,1.25,0),paint)
-        _box(root,"InsetAccessDoor",Vector3(0,1.24,-0.221),Vector3(0.26,0.19,0.018),paint)
+        var imported := RURAL_MAILBOX.instantiate()
+        var parts := imported.find_children("*", "MeshInstance3D", true, false)
+        var case_mesh := (parts[0] as MeshInstance3D).mesh
+        imported.free()
+        _visual(root,"ArchedSteelCase",case_mesh,Vector3(0,1.25,-0.06),null)
     else:
         _box(root,"FoldedSteelCase",Vector3(0,1.25,0),Vector3(0.30,0.27,0.43),paint)
         _box(root,"InsetAccessDoor",Vector3(0,1.24,-0.221),Vector3(0.26,0.21,0.018),paint)
-    _box(root,"MailSlot",Vector3(0,1.31,-0.232),Vector3(0.19,0.025,0.012),wire)
-    _box(root,"SlotHood",Vector3(0,1.335,-0.242),Vector3(0.23,0.018,0.04),galvanised)
-    _box(root,"Latch",Vector3(0,1.18,-0.235),Vector3(0.035,0.038,0.018),galvanised)
-    for x in [-0.085,0.085]:
-        _box(root,"DoorHinge",Vector3(x,1.142,-0.224),Vector3(0.04,0.03,0.026),steel)
+        _box(root,"MailSlot",Vector3(0,1.31,-0.232),Vector3(0.19,0.025,0.012),wire)
+        _box(root,"SlotHood",Vector3(0,1.335,-0.242),Vector3(0.23,0.018,0.04),galvanised)
+        _box(root,"Latch",Vector3(0,1.18,-0.235),Vector3(0.035,0.038,0.018),galvanised)
+        for x in [-0.085,0.085]:
+            _box(root,"DoorHinge",Vector3(x,1.142,-0.224),Vector3(0.04,0.03,0.026),steel)
     _collision(root,"PostCollision",Vector3(0,0.56,0),Vector3(0.13,1.12,0.13))
     _collision(root,"BoxCollision",Vector3(0,1.25,0),Vector3(0.30,0.27,0.43))
     # Permanent house number on the approach-facing mailbox; even and odd
     # addresses follow the opposite sides of the main road.
-    _box(root,"EnamelAddressPlate",Vector3(0,1.225,-0.247),Vector3(0.112,0.048,0.006),porcelain)
+    var plate_z := -0.205 if index in [0,3,4,7,8,11] else -0.247
+    _box(root,"EnamelAddressPlate",Vector3(0,1.225,plate_z),Vector3(0.112,0.048,0.006),porcelain)
     var address := Label3D.new()
     address.name = "HouseNumber"
     address.text = "%02d" % (index+1)
@@ -392,7 +396,7 @@ func _mailbox(parent: Node3D,site: Dictionary,index: int) -> void:
     address.pixel_size = 0.00075
     address.outline_size = 0
     address.modulate = Color(0.15,0.20,0.17)
-    address.position = Vector3(0,1.225,-0.252)
+    address.position = Vector3(0,1.225,plate_z-0.005)
     address.rotation.y = PI
     root.add_child(address)
     address_plates += 1

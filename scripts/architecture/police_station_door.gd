@@ -10,8 +10,8 @@ func _ready() -> void:
     var body := $Leaf as CollisionObject3D
     var shape := $Leaf/Collision as CollisionShape3D
     configure_leaf(body,shape,door_id,initial_open_yaw,shut_yaw)
-    body.set_meta("police_station_door",fixture_kind=="door")
-    body.set_meta("police_fixture",fixture_kind)
+    body.set_meta(METADATA.POLICE_STATION_DOOR,fixture_kind=="door")
+    body.set_meta(METADATA.POLICE_FIXTURE,fixture_kind)
     if not starts_open:
         opened = false
         rotation.y = shut_yaw

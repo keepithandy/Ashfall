@@ -2,6 +2,7 @@ extends Node3D
 ## The one physical recovery building in Crossroads. Same ledger owner,
 ## field board and expedition controller as before. No scene transitions.
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
+const METADATA = preload("res://scripts/levels/crossroads_metadata.gd")
 const STATION = preload("res://scenes/buildings/crossroads_police_station.tscn")
 const CONCRETE = preload("res://assets/materials/safehouse/worn_concrete.tres")
 const BAG = preload("res://assets/models/safehouse/canvas_kit_bag.obj")
@@ -38,8 +39,8 @@ func build() -> bool:
         return false
     # One recovery desk; evidence-room interaction opens the same stash
     # already owned by FieldExpedition, not a second inventory.
-    desk.set_meta("expedition_target","safehouse_desk")
-    storage_desk.set_meta("expedition_target","safehouse_storage")
+    METADATA.set_target(desk,"safehouse_desk")
+    METADATA.set_target(storage_desk,"safehouse_storage")
     stock_label = _label("RecoveryCreditDisplay","RECOVERY / TRADE",Vector3(3.75,2.23,1.76),0.0015)
     _label("EvidenceStorageSign","RECOVERY STORAGE",Vector3(-4.6,2.18,1.52),0.0015,PI)
     harness = _upgrade_visual("UnlockedHarness",Vector3(-5.55,1.97,-1.10),Vector3(0.8,0.8,0.8))

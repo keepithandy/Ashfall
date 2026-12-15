@@ -6,6 +6,7 @@ const CARDBOARD = preload("res://scripts/architecture/cardboard_box.gd")
 const PUBLIC_FINISH = preload("res://scripts/architecture/production_public_finish.gd")
 const SAFEHOUSE = preload("res://scripts/levels/crossroads_safehouse.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
+const METADATA = preload("res://scripts/levels/crossroads_metadata.gd")
 const TREES = preload("res://scripts/levels/crossroads_living_trees.gd")
 const GAP_GRASS = preload("res://scripts/environment/ashfall_grass_library.gd")
 const GAP_UNDERSTORY = preload("res://scripts/environment/crossroads_understory_geometry.gd")
@@ -183,7 +184,7 @@ func _shed(site: Dictionary) -> void:
         _box(root,"ShelfBox",Vector3(0.42+float(i)*0.38,0.935,-1.29),Vector3(0.32,0.22,0.31),timber,i==0)
     var storage := root.get_node("ShelfBoxCollision") as StaticBody3D
     var id := "shed_"+str(root.name)
-    storage.set_meta("expedition_target",id)
+    METADATA.set_target(storage,id)
     shed_searchables[id] = storage
     _box(storage,"BoxLid",Vector3(0,0.115,0),Vector3(0.35,0.035,0.33),timber)
     _box(storage,"BoxPull",Vector3(0,0.015,0.17),Vector3(0.11,0.025,0.025),iron)

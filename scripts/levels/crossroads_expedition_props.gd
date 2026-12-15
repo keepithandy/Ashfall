@@ -6,6 +6,7 @@ const LID_ANGLE := -1.70
 const SAFEHOUSE = preload("res://scripts/levels/crossroads_safehouse.gd")
 const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
 const SITES = preload("res://scripts/levels/crossroads_expedition_sites.gd")
+const METADATA = preload("res://scripts/levels/crossroads_metadata.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const WOOD = preload("res://assets/materials/shared/wood.tres")
 const IRON = preload("res://assets/materials/shared/iron.tres")
@@ -113,7 +114,7 @@ func _cache(parent: Node3D,spec: Dictionary) -> void:
             ground_y = maxf(ground_y,land.surface_height_at(corner.x,corner.z))
     world.y = ground_y+0.025
     body.position = parent.to_local(world)
-    body.set_meta("expedition_target",id)
+    METADATA.set_target(body,id)
     parent.add_child(body)
     _hit(body,Vector3(0,h*0.5,0),size)
     _box(body,"CaseBottom",Vector3(0,wall*0.5,0),Vector3(w,wall,d),skin)
@@ -157,7 +158,7 @@ func _board() -> void:
     board.rotation.y = -PI*0.5
     board.collision_layer = 1
     board.collision_mask = 0
-    board.set_meta("expedition_target","field_board")
+    METADATA.set_target(board,"field_board")
     add_child(board)
     for side in [-1.0,1.0]:
         var px := float(side)*0.42

@@ -1,5 +1,6 @@
 extends Node3D
 const MOTION = preload("res://scripts/levels/crossroads_interaction_motion.gd")
+const METADATA = preload("res://scripts/levels/crossroads_metadata.gd")
 const DURATION := 0.42
 @export var fixture_id := ""
 @export var travel_distance := 0.44
@@ -13,8 +14,8 @@ var base_position := Vector3.ZERO
 
 func _ready() -> void:
     base_position = leaf.position
-    leaf.set_meta("expedition_target",fixture_id)
-    leaf.set_meta("police_fixture","drawer")
+    METADATA.set_target(leaf,fixture_id)
+    leaf.set_meta(METADATA.POLICE_FIXTURE,"drawer")
     set_physics_process(false)
 
 func _at(value: float) -> Vector3:

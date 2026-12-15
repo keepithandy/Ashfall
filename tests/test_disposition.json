@@ -660,7 +660,7 @@
       "owner": "World/Art",
       "scope": "Actual Crossroads woodland placement, clearance, collision and approach CPU/physics gate. Full audio producer stop and real-time mixer drain, with orphan-node assertion.",
       "followup": "Retain strict woodland acceptance; rerun on the integrated candidate. No Windows visual or performance acceptance implied.",
-      "reviewed_blob": "2e81666bc0d5d46fad7abde598c9ceac12ff4883",
+      "reviewed_blob": "55e3c82332eb599853181ad704654f639548c561",
       "findings": []
     },
     "tests/smoke_woodland_story_v6.gd": {

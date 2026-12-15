@@ -39,8 +39,11 @@ const GRAVITY := 18.0
 const TERMINAL_SPEED := 40.0
 
 # --- Ground and air handling -------------------------------------------------
-const START_ACCEL := 22.0        # equals the old controller when unloaded
-const STOP_DECEL := 26.0
+const START_ACCEL := 18.0        # unloaded ground acceleration (m/s²)
+const STOP_DECEL := 22.0
+const TURN_BRAKE := 28.0        # brake before reversing direction
+const SPRINT_ACCEL := 14.0      # build sprint momentum progressively
+const GAIT_DECEL := 16.0        # settle from sprint to walk
 const AIR_ACCEL := 3.0           # steering authority in the air
 const AIR_DRAG := 0.6            # momentum bleed with no input in the air
 const LOADED_ACCEL_SCALE := 0.65 # start/stop authority at a full pack
@@ -131,6 +134,7 @@ var _pre_move_vy := 0.0
 # View state
 var _eye := STAND_EYE
 var _follow_y := 0.0             # world height the eye follows; catches up smoothly over steps
+var _step_follow_left := 0.0      # brief smoothing through transient loss of floor contact on a step
 var _dip := 0.0
 var _dip_vel := 0.0
 var _bob_phase := 0.0            # one unit per footfall
@@ -189,6 +193,7 @@ func reset_arrival() -> void:
     _takeoff_speed = 0.0
     _eye = STAND_EYE
     _follow_y = global_position.y
+    _step_follow_left = 0.0
     _dip = 0.0
     _dip_vel = 0.0
     _look_lag = Vector2.ZERO
@@ -294,12 +299,13 @@ func _physics_process(delta: float) -> void:
         speed *= STAGGER_SPEED
     if not on_floor:
         speed = maxf(speed,_takeoff_speed)  # airborne momentum carries
-    var rate: float
+    var flat := Vector3(velocity.x,0.0,velocity.z)
+    var wish := direction * speed
     if on_floor:
-        rate = (START_ACCEL if motion != Vector2.ZERO else STOP_DECEL) * lerpf(1.0,LOADED_ACCEL_SCALE,_burden())
+        flat = _ground_velocity(flat,wish,delta)
     else:
-        rate = AIR_ACCEL if motion != Vector2.ZERO else AIR_DRAG
-    var flat := Vector3(velocity.x,0.0,velocity.z).move_toward(direction * speed,rate * delta)
+        var rate := AIR_ACCEL if motion != Vector2.ZERO else AIR_DRAG
+        flat = flat.move_toward(wish,rate * delta)
     velocity.x = flat.x
     velocity.z = flat.z
     # Vertical. The grounded reset must come before the jump or it would erase it.
@@ -308,6 +314,9 @@ func _physics_process(delta: float) -> void:
     else:
         velocity.y = maxf(velocity.y - GRAVITY * delta,-TERMINAL_SPEED)
     _try_jump(on_floor)
+    _step_follow_left = maxf(0.0,_step_follow_left - delta)
+    if velocity.y > 0.0:
+        _step_follow_left = 0.0 # real jump: follow the body immediately
     _jump_buffer = maxf(0.0,_jump_buffer - delta)
     if on_floor and velocity.y <= 0.0:
         _try_step(Vector3(velocity.x,0,velocity.z) * delta)
@@ -317,7 +326,21 @@ func _physics_process(delta: float) -> void:
         _land(maxf(0.0,-_pre_move_vy))
     if position.y < -20.0 or absf(position.x) > 690.0 or absf(position.z) > 735.0:
         reset_arrival()
+    else:
+        _update_head_follow(delta)
     _update_hud()
+
+# Ground momentum uses separate braking and acceleration phases on reversal.
+func _ground_velocity(flat: Vector3,wish: Vector3,delta: float) -> Vector3:
+    var load_scale := lerpf(1.0,LOADED_ACCEL_SCALE,_burden())
+    if wish.is_zero_approx():
+        return flat.move_toward(Vector3.ZERO,STOP_DECEL * load_scale * delta)
+    if flat.dot(wish) < 0.0:
+        return flat.move_toward(Vector3.ZERO,TURN_BRAKE * load_scale * delta)
+    var rate := SPRINT_ACCEL if sprinting else START_ACCEL
+    if flat.length_squared() > wish.length_squared():
+        rate = GAIT_DECEL
+    return flat.move_toward(wish,rate * load_scale * delta)
 
 func _track_ground(on_floor: bool,actual_speed: float,delta: float) -> void:
     if on_floor:
@@ -414,6 +437,22 @@ func _try_step(motion: Vector3) -> void:
     if landing.get_normal().y >= cos(floor_max_angle) and rise > 0.02 and rise <= STEP_HEIGHT:
         var lift := rise + 0.015
         global_position.y += lift
+        _step_follow_left = (STEP_HEIGHT + 0.05) / EYE_FOLLOW_SPEED
+
+# Resolve the local head offset in the same physics tick as the body moves.
+# Updating only in _process leaves a full step-height pop between physics ticks
+# when render and physics callbacks do not run in lockstep.
+func _update_head_follow(delta: float) -> void:
+    var body_y := global_position.y
+    var step_contact := _step_follow_left > 0.0 and _pre_move_vy <= 0.0 and _pre_move_vy > -SOFT_LANDING
+    if (is_on_floor() or step_contact) and absf(body_y - _follow_y) < STEP_HEIGHT * 2.0:
+        _follow_y = move_toward(_follow_y,body_y,EYE_FOLLOW_SPEED * delta)
+    else:
+        _follow_y = body_y
+    _apply_head_height()
+
+func _apply_head_height() -> void:
+    head.position.y = _eye + (_follow_y - global_position.y) - _dip
 
 func _process(delta: float) -> void:
     _update_view(delta)
@@ -425,18 +464,11 @@ func _update_view(delta: float) -> void:
     var flat := Vector2(real.x,real.z)
     var speed := flat.length()
     var grounded := is_on_floor()
-    # Head: eye height, step smoothing and the landing dip. On the ground the
-    # eye follows the body's real height at a capped speed, so steps, snaps and
-    # slopes never jerk the view; in the air (or after a teleport) it snaps.
+    # Render-rate stance and landing effects; body-height follow is physics-rate.
     _eye = lerpf(_eye,CROUCH_EYE if crouched else STAND_EYE,1.0 - exp(-delta * 12.0))
-    var body_y := global_position.y
-    if grounded and absf(body_y - _follow_y) < STEP_HEIGHT * 2.0:
-        _follow_y = move_toward(_follow_y,body_y,EYE_FOLLOW_SPEED * delta)
-    else:
-        _follow_y = body_y
     _dip_vel += (-DIP_STIFFNESS * _dip - DIP_DAMPING * _dip_vel) * dt
     _dip += _dip_vel * dt
-    head.position.y = _eye + (_follow_y - body_y) - _dip
+    _apply_head_height()
     # Camera: stride-locked bob, strafe roll, breathing and sprint FOV.
     var moving := grounded and speed > 0.15
     if moving:

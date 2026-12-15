@@ -513,8 +513,8 @@
       "status": "fixture",
       "owner": "Gameplay/Physics",
       "scope": "Player controller test harness; movement mechanics not full map traversal.",
-      "followup": "Keep as isolated evidence only; do not infer live placement.",
-      "reviewed_blob": "e487bbdc489180663e87ca940afebd777fdf2c6a",
+      "followup": "Keep as isolated evidence only; V2.1 adds progressive starts, braking, reversal, load and sprint/crouch transitions. Runtime CI and Windows traversal remain separate gates.",
+      "reviewed_blob": "da1c7539c4190907a8146986fe13a66f96f5e90b",
       "findings": []
     },
     "tests/smoke_police_station_asset.gd": {

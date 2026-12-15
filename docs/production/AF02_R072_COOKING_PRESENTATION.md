@@ -83,3 +83,7 @@ The earlier R07.2.3 candidate passed A01/A02 and A03; R07.2.4 has separate CI. N
 - [ ] Record named candidate, screenshots, listening findings and any fixes; merge only with required acceptance evidence. Verify merged main and keep E04/E05/R13 separate.
 
 No rendered result, Windows review, merge or DREAD authorization is claimed by this specification.
+
+### Combined closeout candidate
+
+PR #81 exact head `61e065b4ec973287449fe0dbb5dce5df6bf6b070` (all A01–A05 green) is incorporated as a second parent of the cooking branch after R07.2.5. Only its two movement files and its reviewed test entry are incorporated; cooking changes and reviewed fingerprints are retained. This is an integration candidate for one Windows session, not proof of merged main or owner playtest. Both PRs remain separate until their gates are met. Fresh exact-head CI and the rendered cooking fixture are mandatory; earlier standalone results cannot establish combined acceptance.

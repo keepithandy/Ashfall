@@ -63,6 +63,10 @@ func _run() -> void:
     while not bool(field.get("ready_for_play")) and Time.get_ticks_msec()<deadline:
         await process_frame
     require(bool(field.get("ready_for_play")),"actual field installation")
+    var construction_deadline := Time.get_ticks_msec()+60000
+    while not bool(level.get_meta("construction_ready",false)) and Time.get_ticks_msec()<construction_deadline:
+        await process_frame
+    require(bool(level.get_meta("construction_ready",false)),"actual Crossroads construction")
     await physics_frame
     await physics_frame
     var layer := level.get_node_or_null("WoodlandStories") as STORY

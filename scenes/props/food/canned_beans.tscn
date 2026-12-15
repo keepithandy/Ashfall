@@ -1,6 +1,6 @@
 [gd_scene load_steps=13 format=3]
 
-[ext_resource type="Texture2D" path="res://assets/models/food/canned_beans_label.svg" id="1_label"]
+[ext_resource type="Texture2D" path="res://assets/models/food/canned_beans_label.webp" id="1_label"]
 
 [sub_resource type="Shader" id="Shader_Label"]
 code = "shader_type spatial;
@@ -16,7 +16,8 @@ void fragment() {
     // Explicit cylindrical mapping independent of primitive mesh cap UVs.
     float u = atan(can_local.x, can_local.z) / 6.28318530718 + 0.75;
     float v = clamp(0.5 - can_local.y / 0.090, 0.0, 1.0);
-    ALBEDO = texture(paper_label, vec2(u, v)).rgb;
+    // One photographic panel repeats on both sides of the tin.
+    ALBEDO = texture(paper_label, vec2(u * 2.0, v)).rgb;
     ROUGHNESS = 0.82;
     METALLIC = 0.0;
 }"

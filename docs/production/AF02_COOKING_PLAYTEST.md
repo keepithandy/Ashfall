@@ -13,5 +13,7 @@ This is a test harness, not a shipping level. It reuses the production building,
 ## Food art review (FAP-01 / FAP-02)
 
 - Open the cooking lab and inspect the beans and meat pickups on the outdoor tables. Compare their silhouettes, paper wrap, lid detail, table contact and stock labels. Pick up each once and verify the pantry increases by one and the display stock decreases by one.
-- The beans label uses the existing generated photographic-style WebP; the meat label is original procedural vector artwork with a shaded food illustration and outlined typography, not a photograph. Its 3:1 panel approximates half the meat tin circumference divided by sleeve height. Final photographic-style meat packaging is still outstanding.
+- The beans label uses the existing generated photographic-style WebP. FAP-02.2 uses original AI-generated photographic-style NORTH FIELD packaging, downsampled to a 288 × 96 JPEG for this review candidate. Its 3:1 panel approximates half the meat tin circumference divided by sleeve height. The procedural SVG is superseded and removed; the high-resolution source is not yet committed. Inspect readability and replace the review texture with a higher-resolution source before production art acceptance.
 - The new scenes are in the active food library, separate from excluded legacy props. Do not weaken the environment audit to admit retired assets. No new recipe, loot ID, balance or campaign save behavior is introduced.
+
+The FAP-02.2 texture was generated specifically for this fictional game asset (not a sourced commercial label or actual product photograph). The committed JPEG is a reduced review copy of the generated image. No claims of registered trademark rights are intended by decorative packaging marks.

@@ -1,0 +1,56 @@
+# AF02 RETURN / R07.2 — Physical cooking presentation
+
+**Status: DRAFT PROPOSAL — implementation not started.**  
+Review baseline: `f940130ad68774b4f24e3884c906fb4f7438118e` (December 15, 2026).
+
+[Original cooking PR #80](https://github.com/keepithandy/Ashfall/pull/80) · [Food assets PR #84](https://github.com/keepithandy/Ashfall/pull/84) · [R07 cooking history](AF02_R07_COOKING.md) · [Water](AF02_R08_WATER.md) · [Cooking lab](AF02_COOKING_PLAYTEST.md)
+
+## Goal
+
+Make existing cooking look and sound like preparing actual food in the police station, rather than waiting on a menu timer. This resumes the previously deferred R07.2 presentation work as a proposed bounded RETURN follow-up before DREAD. Keep the functional cooking and survival loop intact.
+
+## Reviewed starting point
+
+- PR #80 shipped timed atomic cooking, a physical hotplate, interruption, six prepared meals, portions and inventory feedback. R08 provides a reusable bottle collection/treatment loop.
+- PR #84 shipped reusable bean and meat tins, currently used only in the isolated cooking lab.
+- The current facility creates a procedural hotplate and switches an off/idle/active indicator material. The campaign and lab drive this indicator through `set_cooking_active`; cooking itself remains governed by the progression owner.
+- Neither existing food meshes nor the indicator establish an authored cooking animation, recipe-specific cookware presentation, or dedicated cooking audio. Existing food art still needs visual review.
+- The previously verified movement candidate #81 is independent; reconcile with its eventual merge before final verification. Do not copy its changes into this work or mark upstream acceptance complete.
+
+## Implementation sequence
+
+| Pass | Deliverable | Exit condition |
+| --- | --- | --- |
+| R07.2.1 — Kitchen presentation | Life-size saucepan with handle and interior on the existing burner; appropriate tin/ingredient and utensil staging; off, ready and heating states. Reuse accepted food assets where appropriate. | Normal walking-height and close-up screenshots in the lab; readable contact, silhouette, materials and usable hotplate ray. |
+| R07.2.2 — Cooking animation | Shared reusable presentation scene and AnimationPlayer or equivalent bounded transitions: place cookware/ingredients, heat, subtle stirring or simmering where appropriate, ready/clear. Start with beans and water, then cover other existing recipe families. | Animation follows authoritative job progress, is visible in normal gameplay and stops cleanly on cancellation. No animation callback grants inventory. |
+| R07.2.3 — Steam and audio | Restrained heat/steam for appropriate foods and water; quiet spatialized burner, simmer, utensil and completion cues. No-pack fallback and documented source rights; no noise events or threat tuning introduced. | Listen in the staff room and nearby corridor, verify no persistent particles, looping sounds, excessive brightness or masking after cancellation. |
+| R07.2.4 — Campaign integration | Reuse the same presentation in the F6 lab and live police station. Keep the existing hotplate target, menus, power and access requirements. Provide visible status alongside the existing timer and accessible text feedback. | Real campaign and lab have equivalent state transitions, no blocked doors or rays, no hidden extra inventory or altered startup. |
+| R07.2.5 — Acceptance | Exact-head Godot regressions, rendered evidence and Windows visual/audio review. | All existing strict gates pass; owner reviews one consolidated candidate before merge. |
+
+These are internal engineering passes, not five separate owner approval requests.
+
+## Technical contract
+
+- `scripts/levels/crossroads_progress.gd`: the existing `craft_job`, `start_craft`, `advance_craft`, and `cancel_craft` remain authoritative. Read accepted job identity, station and remaining time for presentation only. Never call settlement, grant food, consume stock or persist a cosmetic state from an animation or particle callback.
+- `scripts/architecture/police_station_facility.gd`: attach a reusable visual-only presentation beneath the existing hotplate. Keep its registered interaction/collision owner and maintenance target intact. Default to idle/off on instantiation and stop effects on power loss and teardown.
+- `scripts/levels/crossroads_expedition.gd` and `scripts/levels/cooking_playtest.gd`: synchronize presentation from accepted start, ongoing job and actual completion/cancellation. Kitchen effects must not run for medical preparation or washroom filling. Distinguish committed completion from unsuccessful termination, including failed write or stale revision.
+- `scripts/levels/crossroads_crafting_registry.gd` and `scripts/levels/crossroads_expedition_state.gd`: existing IDs, recipe durations, costs, effects, item weights, source minima and receipt semantics remain unchanged.
+- `scenes/food/canned_beans.tscn` and `scenes/food/canned_meat.tscn`: use correctly scaled visual instances, not interactive duplicates. Any new asset must meet import/export and provenance requirements. Do not make a real-world food label claim from fictional art.
+- Camera/input: retain the normal field controller and modal behavior; no forced cutscene, viewpoint snap or mandatory extra minigame. Prefer world-space cookware animation before any first-person hand rig; a hand rig is out of scope for this draft.
+
+## Regression and review
+
+Extend the existing `tests/smoke_cooking_playtest.gd` fixture and relevant facility/crafting tests for:
+
+- Accepted kitchen start, active presentation and correct cleanup on successful single commit.
+- Power loss, closing the menu, losing the ray/distance, reset/scene exit, repeated starts, protected inputs, stale revisions and failed writes; no stock changes or active effects after rejected/interrupted jobs.
+- Subsequent recipe starts and washroom/medical separation; no effects that persist across jobs or instances. Existing inventory, save, water and portion assertions remain.
+- Reconcile changed reviewed test fingerprints in `tests/test_disposition.json` after reviewing actual changes; retain strict scene inventory and update it only for deliberately added reusable assets. Do not weaken any acceptance gate.
+
+Record pinned Godot 4.7.2 import, existing ANCHOR CI, F6 lab screenshots, live staff-room screenshots, normal night/flashlight review, audio/no-pack checks and Windows feedback. A headless pass alone does not establish visual or audio quality.
+
+## Scope boundary
+
+No new recipes, economy rebalancing, spoilage, hunger redesign, loot sources, new rooms, first-person hand rig, campaign-wide food catalog expansion, or AF03 threat work. FAP-03 onward remains separate. This proposed pass does not close E04/E05, R13, or #81. Update the concise master roadmap when the owner adopts the scope; do not start DREAD until closeout is complete.
+
+**Single keyword:** `AF02 COOKING — Physical Presentation & Animation`.

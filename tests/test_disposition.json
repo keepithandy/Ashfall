@@ -538,7 +538,7 @@
       "owner": "Architecture/Gameplay",
       "scope": "Police building and independent preview, cabinets and overgrowth are station-specific.",
       "followup": "Keep as isolated evidence only; do not infer live placement. A04 teardown correction and current library inventory verified by the focused fixture gate (candidate; pending execution).",
-      "reviewed_blob": "bada2c0b5668b649d54382a97dfaab165dc3543b",
+      "reviewed_blob": "4658ec3ed6bc6fcabd998a972b9e7409fe7c474c",
       "findings": []
     },
     "tests/smoke_production_geometry.gd": {

@@ -929,6 +929,10 @@ func _interact(id: String) -> void:
         _notify(str(infrastructure.call("request",id)))
         cues.play_at("switch",focus_body.global_position,-25.0)
     elif FACILITY.TARGETS.has(id):
+        var service := _facility_component()
+        if service==null or service.get("targets").get(id)!=focus_body:
+            blocked_interactions += 1
+            return
         if not is_instance_valid(focus_body) or not focus_body.has_meta("police_service") or str(focus_body.get_meta("expedition_target",""))!=id:
             blocked_interactions += 1
             return
@@ -1048,8 +1052,9 @@ func _interface_sound(cue: String) -> void:
     interface_player.play()
 
 func _open(view: String) -> void:
-    if view!="facility_maintenance" and not profile.craft_job.is_empty():
+    if view!="facility_cooking" and not profile.craft_job.is_empty():
         profile.cancel_craft()
+        _set_cooking_indicator(false)
         ledger.last_message = "Cooking canceled; supplies unchanged."
     extracting = false
     extract_elapsed = 0.0
@@ -1082,6 +1087,7 @@ func _open(view: String) -> void:
 func _close() -> void:
     if not profile.craft_job.is_empty():
         profile.cancel_craft()
+        _set_cooking_indicator(false)
         ledger.last_message = "Cooking canceled; supplies unchanged."
     if is_instance_valid(settings_overlay):
         settings_overlay.discard_preview()
@@ -1758,7 +1764,7 @@ func _render_panel() -> void:
         _row("Permanent field equipment","Upgrades",_show_upgrades,profile.usable)
         _row("Last extraction: +%d credits" % int(profile.data["last_reward"]))
         _row("Facility: "+FACILITY.tier_name(FACILITY.recovery_tier(profile.data)))
-        _row("Visit dispatch for preparation, washroom for first aid, and the staff-room counter for cooking and maintenance.")
+        _row("Visit dispatch for preparation, washroom for first aid, and the staff-room hotplate for cooking or counter for maintenance.")
     elif open_view=="market":
         _render_exchange()
     elif open_view=="upgrades":
@@ -2140,6 +2146,7 @@ func _on_arrival_reset() -> void:
         return
     if not profile.craft_job.is_empty():
         profile.cancel_craft()
+        _set_cooking_indicator(false)
         ledger.last_message = "Cooking canceled; supplies unchanged."
     if ledger.abandon():
         threat.stop_patrol()
@@ -2376,8 +2383,9 @@ func _render_facility() -> void:
             _row("Energy %d / Hydration %d" % [ceili(condition.energy),ceili(condition.hydration)])
             _row("Rest between expeditions. Rest is not available in the field and never grants supplies.","Rest",_facility_recover.bind("rest"),available and (condition.energy<100.0 or condition.hydration<100.0))
             _row("The next deployment already starts with full field condition.")
-        "facility_maintenance":
+        "facility_cooking":
             _render_cooking()
+        "facility_maintenance":
             var facility := _facility_component()
             var repaired := facility!=null and (bool(facility.get("repaired")) or bool(facility.get("permanently_repaired")))
             _row("Inspect service task lamp / "+("Serviced" if repaired else "Inspection due"))
@@ -2398,22 +2406,22 @@ func _render_facility() -> void:
     _row("Return to room","Close",_close)
 
 func _cooking_available() -> bool:
-    # Existing staff-room counter: local ray target and provisional heat gate.
-    if open_view!="facility_maintenance" or not _facility_available() or not is_instance_valid(camera):
+    # Only a locally opened hotplate panel can run a recipe.
+    if open_view!="facility_cooking" or not _facility_available() or not is_instance_valid(camera):
         return false
     var facility := _facility_component()
     var infrastructure := _infrastructure_component()
-    if facility==null or infrastructure==null or not bool(infrastructure.get("breaker_on")):
+    if facility==null or infrastructure==null or not bool(infrastructure.get("breaker_on")) or not bool(facility.call("cooking_available")):
         return false
-    var counter := facility.get("targets").get("facility_maintenance") as Node3D
-    return is_instance_valid(counter) and camera.global_position.distance_to(counter.global_position)<=SITES.INTERACT_DISTANCE+1.0
+    var hotplate := facility.get("targets").get("facility_cooking") as Node3D
+    return is_instance_valid(hotplate) and camera.global_position.distance_to(hotplate.global_position)<=SITES.INTERACT_DISTANCE
 
 func _render_cooking() -> void:
     _row("Staff kitchen / Cooking","",Callable(),true,Color(0.75,0.83,0.68))
     var station_ready := _cooking_available()
     _row("Use your recovered saucepan and supplies. Basic heat requires station power. Prepared meals can be staged for another expedition.")
     if not station_ready:
-        _row("Cooking unavailable: counter access or power required.")
+        _row("Cooking unavailable: hotplate access or power required.")
     if not profile.craft_job.is_empty():
         _row("Preparing "+str(CRAFT.recipe(str(profile.craft_job["id"]))["name"]),"Cancel",_cancel_cooking)
         return
@@ -2435,9 +2443,10 @@ func _render_cooking() -> void:
             _row("%s stored: %d" % [STATE.ITEMS[id]["name"],stash[id]])
 
 func _start_cooking(id: String) -> void:
-    if open_view!="facility_maintenance":
+    if open_view!="facility_cooking":
         return
     if profile.start_craft(id,"kitchen",_cooking_available(),selected_loadout,protected_items):
+        _set_cooking_indicator(true)
         ledger.last_message = "Cooking started. Close or cancel to stop without using supplies."
     else:
         ledger.last_message = profile.message
@@ -2445,19 +2454,28 @@ func _start_cooking(id: String) -> void:
 
 func _cancel_cooking() -> void:
     profile.cancel_craft()
+    _set_cooking_indicator(false)
     ledger.last_message = "Cooking canceled; supplies unchanged."
     _render_panel()
+
+func _set_cooking_indicator(value: bool) -> void:
+    var facility := _facility_component()
+    if facility!=null:
+        facility.call("set_cooking_active",value)
 
 func _tick_cooking(delta: float) -> void:
     if profile.craft_job.is_empty():
         return
     var id := str(profile.craft_job["id"])
-    var completed := profile.advance_craft(delta,"kitchen",_cooking_available(),selected_loadout,protected_items)
+    # Recheck the actual ray in physics; a moved camera or occluder cancels.
+    var available := _cooking_available() and _ray_target()=="facility_cooking"
+    var completed := profile.advance_craft(delta,"kitchen",available,selected_loadout,protected_items)
     if profile.craft_job.is_empty():
+        _set_cooking_indicator(false)
         ledger.last_message = "Cooking complete: "+str(CRAFT.recipe(id)["name"])+". Meal stored; saucepan retained." if completed else profile.message
-        if open_view=="facility_maintenance":
+        if open_view=="facility_cooking":
             _render_panel()
-    elif open_view=="facility_maintenance":
+    elif open_view=="facility_cooking":
         footer.text = "Cooking / %d seconds remaining — close or cancel to stop." % ceili(float(profile.craft_job["remaining_ms"])/1000.0)
 
 func _facility_top_up(desired: Dictionary) -> void:

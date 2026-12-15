@@ -16,7 +16,7 @@ func check(condition: bool,message: String) -> void:
         failures.append(message)
 
 func _run() -> void:
-    check(REGISTRY.recipe_ids()==["boil_water_bottle","cook_beans","cook_meat_noodles","cook_meat_noodles_potable","cook_milk_cereal","cook_milk_cereal_potable","cook_noodles","cook_noodles_potable","cook_soup","cook_stew","fill_water_bottle"],"Stable sorted recipe IDs")
+    check(REGISTRY.recipe_ids()==["boil_water_bottle","cook_beans","cook_meat_noodles","cook_meat_noodles_potable","cook_milk_cereal","cook_milk_cereal_potable","cook_noodles","cook_noodles_potable","cook_soup","cook_stew","fill_water_bottle","prepare_dressing"],"Stable sorted recipe IDs")
     var spec := REGISTRY.recipe("cook_noodles")
     spec["ingredients"]["water"] = 99
     check(REGISTRY.recipe("cook_noodles")["ingredients"]["water"]==1,"Recipe copy altered registry")
@@ -76,6 +76,7 @@ func _run() -> void:
     _combined_meals()
     _meal_portions()
     _menu_requirements()
+    _medical_preparation()
     if not failures.is_empty():
         for failure in failures:
             push_error(failure)
@@ -429,3 +430,51 @@ func _menu_requirements() -> void:
     check(REGISTRY.requirements("fill_water_bottle",STATE.ITEMS,{}).size()==1,"Bottle collection menu terms")
     check(stash==before and selected=={"instant_noodles":1,"water":1} and protected=={"cookware":true},"Menu inspection mutated stock")
     print("AF02_R07_3_4_MENU: ingredient availability and reservation checks")
+
+func _medical_preparation() -> void:
+    var supplies := {"gauze":2,"medical_tape":1,"medical_scissors":1}
+    var store := PROFILE.new()
+    var path := "user://r09_medical_%d_%d" % [OS.get_process_id(),Time.get_ticks_usec()]
+    var haul := supplies.duplicate(true)
+    haul[STATE.OBJECTIVE] = 1
+    haul["sterile_dressing"] = 1
+    if not (store.open_profile(path) and store.begin_run({}) and store.settle(haul)):
+        check(false,"R09 medical seed failed")
+        return
+    var before := store.data.duplicate(true)
+    check(not store.start_craft("prepare_dressing","kitchen",true),"R09 wrong station")
+    check(not store.start_craft("prepare_dressing","medical",false),"R09 unavailable station")
+    check(not store.start_craft("prepare_dressing","medical",true,{"gauze":1}),"R09 reserved gauze")
+    check(not store.start_craft("prepare_dressing","medical",true,{},{"medical_scissors":true}),"R09 protected tool")
+    check(REGISTRY.plan("prepare_dressing",STATE.ITEMS,{"gauze":2,"medical_tape":1},"medical",true)["reason"]=="missing_tool","R09 missing scissors")
+    check(store.start_craft("prepare_dressing","medical",true),"R09 start")
+    check(not store.advance_craft(7.0,"medical",true) and store.data==before,"R09 premature completion")
+    check(not store.advance_craft(1.0,"medical",false) and store.data==before and store.craft_job.is_empty(),"R09 station interruption")
+    check(store.start_craft("prepare_dressing","medical",true),"R09 restart")
+    store.cancel_craft()
+    check(not store.advance_craft(8.0,"medical",true) and store.data==before,"R09 canceled job")
+    check(store.start_craft("prepare_dressing","medical",true) and store.advance_craft(8.0,"medical",true),"R09 completion")
+    check(store.data["stash"]=={"medical_scissors":1,"bandage":1,"sterile_dressing":1},"R09 exact inputs/tool retention")
+    check(int(store.data["credits"])==60 and int(store.data["revision"])==int(before["revision"])+1,"R09 reward or revision changed")
+    var committed := store.data.duplicate(true)
+    check(not store.advance_craft(8.0,"medical",true) and store.open_profile(path) and store.data==committed,"R09 duplicate/reload")
+    var run := STATE.new()
+    var condition := CONDITION.new()
+    var loadout := {"bandage":1,"sterile_dressing":1}
+    check(store.begin_run(loadout) and run.begin(),"R09 deploy")
+    run.pack = loadout.duplicate(true)
+    run.accounting_staged = loadout.duplicate(true)
+    check(not condition.use(run,"sterile_dressing") and run.pack==loadout,"R09 healthy use consumed item")
+    condition.health = 40.0
+    check(condition.use(run,"sterile_dressing") and condition.health==75.0,"R09 sterile effect")
+    check(not condition.use(run,"sterile_dressing"),"R09 reused sterile dressing")
+    check(condition.use(run,"bandage") and condition.health==100.0,"R09 capped health")
+    check(run.inspect("utility_records") and run.take("utility_records",STATE.OBJECTIVE),"R09 objective")
+    check(run.accounting_snapshot()["balanced"] and store.settle(run.pack,run.accounting_snapshot()),"R09 consumption accounting")
+    var returned := store.data.duplicate(true)
+    check(store.open_profile(path) and store.data==returned and store.data["stash"]=={"medical_scissors":1},"R09 return/reload")
+    for slot in [0,1]:
+        var file := store._path(slot)
+        if FileAccess.file_exists(file):
+            DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
+    print("AF02_R09_MEDICAL: checked preparation, retained tool, cancellation, treatment and return")

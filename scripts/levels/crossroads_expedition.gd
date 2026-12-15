@@ -1594,6 +1594,7 @@ func _item_details(id: String,count: int) -> void:
             "water": behavior = "Use: restores up to 45 hydration."
             "potable_water": behavior = "Use: restores up to 45 hydration; returns the empty bottle."
             "bandage": behavior = "Use: restores up to 25 health."
+            "sterile_dressing": behavior = "Use: restores up to 35 health."
             "prepared_beans": behavior = "Use: restores up to 45 energy and 5 hydration."
             "prepared_soup": behavior = "Use: restores up to 30 energy and 20 hydration."
             "prepared_noodles": behavior = "Use: restores up to 50 energy and 25 hydration."
@@ -1616,6 +1617,8 @@ func _item_details(id: String,count: int) -> void:
             "cereal": behavior = "Use: restores up to 25 energy."
             "soda": behavior = "Use: restores up to 5 energy and 20 hydration."
             "emergency_rations": behavior = "Use: restores up to 55 energy."
+    if id in ["gauze","medical_tape","medical_scissors"]:
+        behavior = "Medical preparation material" if id!="medical_scissors" else "Reusable medical preparation tool"
     facts.append(behavior)
     if ECONOMY.SELL.has(id):
         facts.append("Sale estimate: %d CR each / %d CR for stack" % [int(ECONOMY.SELL[id]),int(ECONOMY.SELL[id])*count])
@@ -2406,6 +2409,7 @@ func _render_facility() -> void:
             _row("Dressings in stash: %d / staged: %d" % [int(stash.get("bandage",0)),int(selected_loadout.get("bandage",0))])
             var medical := {"bandage":1 if tier<1 else 3}
             _row("Stage owned dressings","Stage",_facility_top_up.bind(medical),available and FACILITY.top_up(stash,selected_loadout,medical)!=selected_loadout)
+            _render_medical_preparation()
             _render_water_collection()
         "facility_rest":
             _row("Energy %d / Hydration %d" % [ceili(condition.energy),ceili(condition.hydration)])
@@ -2532,11 +2536,35 @@ func _water_collection_available() -> bool:
     var sink := facility.get("targets").get("facility_medical") as Node3D
     return is_instance_valid(sink) and camera.global_position.distance_to(sink.global_position)<=SITES.INTERACT_DISTANCE+0.5
 
+func _medical_preparation_available() -> bool:
+    if open_view!="facility_medical" or not _facility_available() or not is_instance_valid(camera):
+        return false
+    var facility := _facility_component()
+    if facility==null:
+        return false
+    var target := facility.get("targets").get("facility_medical") as Node3D
+    return is_instance_valid(target) and camera.global_position.distance_to(target.global_position)<=SITES.INTERACT_DISTANCE+0.5
+
+func _render_medical_preparation() -> void:
+    _row("Medical preparation","",Callable(),true,Color(0.75,0.83,0.68))
+    if not profile.craft_job.is_empty():
+        if profile.craft_job["station"]=="medical":
+            _row("Assembling dressing","Cancel",_cancel_cooking)
+        return
+    var stash: Dictionary = profile.data.get("stash",{})
+    var preview := profile.craft_preview("prepare_dressing","medical",_medical_preparation_available(),selected_loadout,protected_items)
+    _row("Assemble one field dressing / 8 s","Prepare",_start_cooking.bind("prepare_dressing"),bool(preview["ok"]))
+    _recipe_requirements("prepare_dressing",stash)
+    _row("Produces one field dressing; scissors retained. Sterile dressings can be used directly from the field pack.")
+    if not bool(preview["ok"]):
+        _row(_recipe_block_reason(str(preview["reason"])))
+
 func _render_water_collection() -> void:
     _row("Washroom / Collect water","",Callable(),true,Color(0.75,0.83,0.68))
     _row("Restore distribution and the pump, start the pump, then open the tap. Face the sink cabinet to fill an owned empty bottle. Collected water must be treated at the hotplate.")
     if not profile.craft_job.is_empty():
-        _row("Filling bottle","Cancel",_cancel_cooking)
+        if profile.craft_job["station"]=="washroom_tap":
+            _row("Filling bottle","Cancel",_cancel_cooking)
         return
     var station_ready := _water_collection_available()
     var preview := profile.craft_preview("fill_water_bottle","washroom_tap",station_ready,selected_loadout,protected_items)
@@ -2556,6 +2584,8 @@ func _start_cooking(id: String) -> void:
             station_ready = _cooking_available()
         "washroom_tap":
             station_ready = _water_collection_available()
+        "medical":
+            station_ready = _medical_preparation_available()
         _:
             return
     if profile.start_craft(id,station,station_ready,selected_loadout,protected_items):
@@ -2588,6 +2618,8 @@ func _tick_cooking(delta: float) -> void:
             available = _cooking_available() and _ray_target()=="facility_cooking"
         "washroom_tap":
             available = _water_collection_available() and _ray_target()=="facility_medical"
+        "medical":
+            available = _medical_preparation_available() and _ray_target()=="facility_medical"
     var completed := profile.advance_craft(delta,station,available,selected_loadout,protected_items)
     if profile.craft_job.is_empty():
         _set_cooking_indicator(false)

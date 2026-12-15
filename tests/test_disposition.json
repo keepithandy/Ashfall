@@ -712,9 +712,9 @@
     "tests/smoke_crafting_registry.gd": {
       "status": "fixture",
       "owner": "Gameplay/Save",
-      "scope": "R06–R08 recipes, durable cooking, existing food effects and recovery, water treatment, container returns and interruptions.",
+      "scope": "R06–R08 recipes, durable cooking, existing food effects and recovery, water treatment, container returns and interruptions. R09 medical preparation, reusable scissors, interruption, field treatment and durable settlement.",
       "followup": "A03 checks disposable profiles and stale writers; packaged player acceptance remains open.",
-      "reviewed_blob": "ba46e1569a7ec6300f9f0c60f9e0b703699bff61",
+      "reviewed_blob": "2311d4ac1591515836814a7cffc6c6b456d11361",
       "findings": []
     },
     "tests/smoke_return_balance.gd": {

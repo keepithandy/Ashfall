@@ -317,6 +317,30 @@ Owner direction, 13 December 2026: everyday common and uncommon loot should have
 
 **Design constraints:** ordinary real-world objects and understandable uses; reusable tools are not ingredients; no mandatory crafting grind, separate currency or second stash; no new threat behavior, region or co-op. Use physical stations and readable contextual interactions without eliminating exploration mystery. Preserve both extraction targets, protected staged stock, 8 kg carry limit and one-time settlement. Do not make basic survival depend on a rare random drop.
 
+#### AF02 RETURN — Food & Consumable Asset Production
+
+**Purpose** · Replace the geometric food pickups with recognizable, believable everyday provisions. Give common and uncommon supplies a consistent visual identity at player eye height and in inventory. This is an art-production workstream within RETURN, not a new survival subsystem or a reopening of deferred R07.2 cooking animations.
+
+**Starting point, 15 December 2026** · [Draft PR #84](https://github.com/keepithandy/Ashfall/pull/84) introduces the first reusable canned-beans prop and RIVER label, used by the standalone [F6 cooking lab](docs/production/AF02_COOKING_PLAYTEST.md). The lab's remaining geometric pickups are placeholders; the bean model and updated photographic-style label require exact-revision import and in-game visual acceptance. Do not describe lab integration as campaign-wide asset coverage.
+
+| Ticket | Asset scope | Status / acceptance |
+| :--- | :--- | :--- |
+| FAP-01 · Canned beans | `canned_beans`: life-size steel tin, rolled rims, lid detail, original distressed RIVER label with realistic food imagery. | Draft #84; review the label seam, readability, material response, table contact and pickup ray in F6. No second asset before owner approval. |
+| FAP-02 · Canned meat | `canned_meat`: distinct tin proportions and product-specific packaging. | Planned; avoid merely recoloring beans. |
+| FAP-03 · Canned soup | `canned_soup`: appropriate tin silhouette and distinct soup label. | Planned. |
+| FAP-04 · Boxed and dry foods | `cereal`, `instant_noodles`, `powdered_milk`, `crackers`, `dried_fruit`, `protein_bar`, `emergency_rations`. | Planned; one item per review, believable cardboard, foil and packet construction. |
+| FAP-05 · Drinks and reusable containers | `water`, `empty_bottle`, `untreated_water`, `potable_water`, `soda`, `juice`. | Planned; visibly distinguish existing water states without adding new IDs. |
+| FAP-06 · Cookware | `cookware`: small saucepan with handle, interior, rim and worn metal. | Planned; retain existing reusable-tool behavior. |
+| FAP-07 · Prepared meals | Existing six full meal IDs and corresponding half portions; ordinary serving vessels and visible contents. | Planned; match ledger states without adding new food simulation. |
+| FAP-08 · Legacy tin and inventory art | `food_tin`; consistent icons for accepted food, drinks, cookware and prepared meals. | Planned; reconcile legacy visual references, do not delete or rename item IDs. |
+| FAP-09 · Production integration | Reuse accepted assets in applicable live loot visuals and inventory; confirm availability in the Windows export. | Planned; preserve authored sources, loot rates and interaction ownership. |
+
+**Art standard** · Grounded rural Eastern European packaging with fictional branding, realistic product photography or photographic-style art, readable typography, appropriate package proportions, localized wear and restrained colors. Model in real-world units, keep the reusable asset separate from its enlarged lab presentation, and preserve editable source files and texture provenance. A Blender-authored model may be used where available; Godot-native assets are acceptable if they meet the same visual and performance bar. Use consistent texel density, practical mesh budgets and shared resources where appropriate; do not introduce real brand artwork without appropriate rights.
+
+**Per-asset acceptance** · Review a close-up and normal walking-distance screenshot in the F6 lab under its inspection lighting, then check the intended night/flashlight conditions when integrated. Inspect silhouette, UV orientation and seam, legibility, tabletop contact, collision/ray reach, material response, import/export dependencies and existing pickup/stock behavior. Record revision, source/rights and screenshot evidence. Automated checks are necessary but not a substitute for the owner’s visual approval.
+
+**Next order** · FAP-01 only: finish and review the canned-beans label/model in draft #84. Do not begin canned meat, soup or another food prop until the owner approves this asset. Do not change recipes, effects, mass, prices, stock, saves, loot distribution or the R13 integrated survival acceptance gate. Cooking animations remain deferred under R07.2.
+
 **Exit**
 
 - [ ] A two-trip sequence across a process restart and one intentional failure reconciles to the unit and credit. A second settlement attempt changes nothing.

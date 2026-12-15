@@ -471,7 +471,7 @@ func _render_pantry() -> void:
         _row("Pantry empty. Pick up supplies outside the station.")
     for id in ids:
         var item: Dictionary = STATE.ITEMS[id]
-        var edible := item["behavior"]=="consumable"
+        var edible: bool = str(item["behavior"])=="consumable"
         _row("%s x%d / %d g each" % [item["name"],stock[id],item["grams"]],"Taste" if edible else "",_taste.bind(str(id)) if edible else Callable(),edible)
 
 func _reset_vitals() -> void:

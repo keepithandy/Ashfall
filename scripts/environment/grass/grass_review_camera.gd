@@ -64,5 +64,5 @@ func _process(delta: float) -> void:
         if _sample_left<=0.0:
             _samples.sort()
             var p95 := float(_samples[ceili(_samples.size()*0.95)-1])
-            var median := float(_samples[_samples.size()/2])
+            var median := float(_samples[floori(float(_samples.size())/2.0)])
             print("GRASS REVIEW FRAME SAMPLE ",JSON.stringify({"frames":_samples.size(),"median_ms":median,"p95_ms":p95,"night":_night,"interaction":_grass.get("interaction_enabled"),"resolution":str(get_viewport().get_visible_rect().size),"grass":_grass.call("stats")}))

@@ -16,7 +16,7 @@ func check(condition: bool,message: String) -> void:
         failures.append(message)
 
 func _run() -> void:
-    check(REGISTRY.recipe_ids()==["boil_water_bottle","cook_beans","cook_noodles","cook_noodles_potable","cook_soup","cook_stew","fill_water_bottle"],"Stable sorted recipe IDs")
+    check(REGISTRY.recipe_ids()==["boil_water_bottle","cook_beans","cook_meat_noodles","cook_meat_noodles_potable","cook_milk_cereal","cook_milk_cereal_potable","cook_noodles","cook_noodles_potable","cook_soup","cook_stew","fill_water_bottle"],"Stable sorted recipe IDs")
     var spec := REGISTRY.recipe("cook_noodles")
     spec["ingredients"]["water"] = 99
     check(REGISTRY.recipe("cook_noodles")["ingredients"]["water"]==1,"Recipe copy altered registry")
@@ -73,6 +73,7 @@ func _run() -> void:
     _water_cycle()
     _simple_food_expansion()
     _existing_food_catalog()
+    _combined_meals()
     if not failures.is_empty():
         for failure in failures:
             push_error(failure)
@@ -282,3 +283,53 @@ func _existing_food_catalog() -> void:
             condition.health = 50.0
             check(condition.can_use(id),"Catalog consumable has no use effect: "+id)
     print("AF02_R07_3_1_FOOD: existing provisions, bounds and return accounting checked")
+
+func _combined_meals() -> void:
+    for variant in [["cook_meat_noodles","instant_noodles","canned_meat","prepared_meat_noodles",24.0,75.0,25.0],["cook_milk_cereal","cereal","powdered_milk","prepared_milk_cereal",15.0,55.0,35.0]]:
+        var base_id := str(variant[0])
+        var first := str(variant[1])
+        var second := str(variant[2])
+        var output := str(variant[3])
+        for water_id in ["water","potable_water"]:
+            var recipe_id := base_id+("_potable" if water_id=="potable_water" else "")
+            var inputs := {first:1,second:1,water_id:1,"cookware":1}
+            var expected := {"cookware":1,output:1}
+            if water_id=="potable_water":
+                expected["empty_bottle"] = 1
+            var store := PROFILE.new()
+            var seed := inputs.duplicate(true)
+            seed[STATE.OBJECTIVE] = 1
+            if not (store.open_profile("user://r0732_memory",true) and store.begin_run({}) and store.settle(seed)):
+                check(false,"Combined meal seed: "+recipe_id)
+                continue
+            var before := store.data.duplicate(true)
+            var dirty := inputs.duplicate(true)
+            dirty.erase(water_id)
+            dirty["untreated_water"] = 1
+            check(not REGISTRY.plan(recipe_id,STATE.ITEMS,dirty,"kitchen",true)["ok"],"Untreated substitution accepted: "+recipe_id)
+            check(not store.start_craft(recipe_id,"kitchen",true,{second:1}),"Reserved ingredient accepted: "+recipe_id)
+            check(not store.start_craft(recipe_id,"kitchen",true,{},{"cookware":true}),"Protected tool accepted: "+recipe_id)
+            check(store.start_craft(recipe_id,"kitchen",true),"Combined meal start: "+recipe_id)
+            check(not store.advance_craft(float(variant[4])-1.0,"kitchen",true) and store.data==before,"Early meal completion: "+recipe_id)
+            check(not store.advance_craft(1.0,"kitchen",false) and store.data==before,"Interrupted meal changed stock: "+recipe_id)
+            check(store.start_craft(recipe_id,"kitchen",true) and store.advance_craft(float(variant[4]),"kitchen",true),"Combined meal commit: "+recipe_id)
+            check(store.data["stash"]==expected,"Wrong combined meal output: "+recipe_id)
+            var receipt := store.balance_report(true)
+            check(receipt.get("craft_consumed",{})=={first:1,second:1,water_id:1},"Wrong recipe receipt inputs: "+recipe_id)
+            var produced := expected.duplicate()
+            produced.erase("cookware")
+            check(receipt.get("craft_produced",{})==produced,"Wrong recipe receipt outputs: "+recipe_id)
+            var after := store.data.duplicate(true)
+            check(not store.advance_craft(100.0,"kitchen",true) and store.data==after,"Duplicate completion: "+recipe_id)
+            var run := STATE.new()
+            var condition := CONDITION.new()
+            check(store.begin_run({output:1}) and run.begin(),"Combined meal deployment: "+recipe_id)
+            run.pack = {output:1}
+            run.accounting_staged = run.pack.duplicate(true)
+            condition.energy = 10.0
+            condition.hydration = 20.0
+            check(condition.use(run,output) and condition.energy==10.0+float(variant[5]) and condition.hydration==20.0+float(variant[6]),"Combined meal effects: "+recipe_id)
+            check(run.inspect("utility_records") and run.take("utility_records",STATE.OBJECTIVE),"Combined meal records: "+recipe_id)
+            expected.erase(output)
+            check(store.settle(run.pack,run.accounting_snapshot()) and store.data["stash"]==expected,"Combined meal return: "+recipe_id)
+    print("AF02_R07_3_2_MEALS: four recipe variants and recovery checks")

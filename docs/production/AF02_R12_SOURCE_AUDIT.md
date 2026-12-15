@@ -151,3 +151,7 @@ The historical 100-ID register above predates the three prepared meals and three
 ## R07.3.1 food behavior addendum
 
 Six existing catalog IDs changed from trade-only to direct consumables: canned_beans, canned_soup, canned_meat, cereal, soda, emergency_rations. The earlier source table is historical; all source categories, weights, rarity and trade values stay unchanged. Canned ingredients still support cooking; powdered milk and dry noodles are preparation-only. Current live catalog remains 107 IDs. No source additions in this increment.
+
+## R07.3.2 source addendum
+
+Two craft-only meal IDs (prepared_meat_noodles, prepared_milk_cereal) bring the live catalog to 109 entries. Existing contextual food sources supply canned meat, cereal and powdered milk; guaranteed basic cooking supplies and water remain unchanged. Optional recipes do not require new guaranteed loot. No random finished meals, new trade-stock sources or price changes to existing items.

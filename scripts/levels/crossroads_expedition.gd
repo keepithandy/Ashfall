@@ -1596,6 +1596,8 @@ func _item_details(id: String,count: int) -> void:
             "prepared_beans": behavior = "Use: restores up to 45 energy and 5 hydration."
             "prepared_soup": behavior = "Use: restores up to 30 energy and 20 hydration."
             "prepared_noodles": behavior = "Use: restores up to 50 energy and 25 hydration."
+            "prepared_meat_noodles": behavior = "Use: restores up to 75 energy and 25 hydration."
+            "prepared_milk_cereal": behavior = "Use: restores up to 55 energy and 35 hydration."
             "prepared_stew": behavior = "Use: restores up to 65 energy and 5 hydration."
             "crackers": behavior = "Use: restores up to 15 energy."
             "dried_fruit": behavior = "Use: restores up to 20 energy."
@@ -2455,7 +2457,7 @@ func _render_cooking() -> void:
         if not bool(preview["ok"]):
             _row("Unavailable: "+str(preview["reason"]).replace("_"," ")+".")
     var stash: Dictionary = profile.data.get("stash",{})
-    for id in ["prepared_beans","prepared_soup","prepared_noodles","prepared_stew","untreated_water","potable_water","empty_bottle"]:
+    for id in ["prepared_beans","prepared_soup","prepared_noodles","prepared_stew","prepared_meat_noodles","prepared_milk_cereal","untreated_water","potable_water","empty_bottle"]:
         if stash.has(id):
             _row("%s stored: %d" % [STATE.ITEMS[id]["name"],stash[id]])
 

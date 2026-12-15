@@ -72,6 +72,8 @@ const ITEM_OVERRIDES := {
     "empty_bottle":"bottle",
     "untreated_water":"bottle",
     "potable_water":"bottle",
+    "prepared_meat_noodles": "pouch",
+    "prepared_milk_cereal": "carton",
     "prepared_stew": "tin",
     "prepared_beans": "tin",
     "prepared_soup": "tin",

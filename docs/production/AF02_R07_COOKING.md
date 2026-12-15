@@ -33,3 +33,7 @@ Owner requested a simpler increment rather than broad cooking simulation. Four e
 ## R07.3.1 — Existing food catalog
 
 Six existing provisions are now usable without the hotplate: cold canned beans (+35 energy/+5 hydration), cold canned soup (+20/+15), canned meat (+35/+0), cereal (+25/+0), soda (+5/+20) and emergency rations (+55/+0). Canned foods remain eligible recipe ingredients; cooked versions keep their existing effects. Dry noodles and powdered milk are not directly consumable; milk preparation remains deferred. No new loot IDs, prices, weights, rarity changes, quick-use keys or survival subsystems. Values are provisional. Added direct-use, cap, no-duplication and recovery settlement fixtures. Current Godot runtime and CI unverified.
+
+## R07.3.2 — Two additional meals
+
+Owner approved a small expansion using existing ingredients. Meat noodles: canned meat + dry noodles + drinking water, 24 gameplay seconds, 1190 g, +75 energy/+25 hydration, 17 CR. Milk cereal: cereal + powdered milk + drinking water, 15 seconds, 1340 g, +55/+35, 22 CR. Both retain the saucepan and support separate sealed-water and treated-water variants; treated-water variants return one empty bottle. Untreated water is rejected. Both outputs are craft-only and trade below ingredient cost, even with the returned bottle. No new station, loot source, storage or survival system. Provisional values. Four-variant fixtures cover reserved inputs, heat interruption, atomic completion, exact receipts, field use and subsequent settlement. Runtime verification pending.

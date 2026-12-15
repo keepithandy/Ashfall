@@ -5,6 +5,10 @@ extends RefCounted
 const RECIPES := {
     "cook_beans":{"name":"Warm canned beans","station":"kitchen","duration_ms":12000,"ingredients":{"canned_beans":1},"tools":{"cookware":1},"outputs":{"prepared_beans":1}},
     "cook_stew":{"name":"Meat and bean stew","station":"kitchen","duration_ms":18_000,"ingredients":{"canned_meat":1,"canned_beans":1},"tools":{"cookware":1},"outputs":{"prepared_stew":1}},
+    "cook_meat_noodles":{"name":"Meat noodles (sealed water)","station":"kitchen","duration_ms":24000,"ingredients":{"instant_noodles":1,"canned_meat":1,"water":1},"tools":{"cookware":1},"outputs":{"prepared_meat_noodles":1}},
+    "cook_meat_noodles_potable":{"name":"Meat noodles (treated water)","station":"kitchen","duration_ms":24000,"ingredients":{"instant_noodles":1,"canned_meat":1,"potable_water":1},"tools":{"cookware":1},"outputs":{"prepared_meat_noodles":1,"empty_bottle":1}},
+    "cook_milk_cereal":{"name":"Milk cereal (sealed water)","station":"kitchen","duration_ms":15000,"ingredients":{"cereal":1,"powdered_milk":1,"water":1},"tools":{"cookware":1},"outputs":{"prepared_milk_cereal":1}},
+    "cook_milk_cereal_potable":{"name":"Milk cereal (treated water)","station":"kitchen","duration_ms":15000,"ingredients":{"cereal":1,"powdered_milk":1,"potable_water":1},"tools":{"cookware":1},"outputs":{"prepared_milk_cereal":1,"empty_bottle":1}},
     "cook_soup":{"name":"Warm canned soup","station":"kitchen","duration_ms":12000,"ingredients":{"canned_soup":1},"tools":{"cookware":1},"outputs":{"prepared_soup":1}},
     "cook_noodles":{"name":"Prepare instant noodles","station":"kitchen","duration_ms":20000,"ingredients":{"instant_noodles":1,"water":1},"tools":{"cookware":1},"outputs":{"prepared_noodles":1}},
     "fill_water_bottle":{"name":"Collect untreated water","station":"washroom_tap","duration_ms":4000,"ingredients":{"empty_bottle":1},"tools":{},"outputs":{"untreated_water":1}},

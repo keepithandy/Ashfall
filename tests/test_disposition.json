@@ -201,7 +201,7 @@
       "owner": "Gameplay/Save",
       "scope": "R06–R08 recipes, durable cooking, existing food effects and recovery, water treatment, container returns and interruptions.",
       "followup": "A03 checks disposable profiles and stale writers; packaged player acceptance remains open.",
-      "reviewed_blob": "4be3697d5a796b2c19f851c4528a012795f965e2",
+      "reviewed_blob": "92cd5575c830e828f7112724fed74ef4535cc536",
       "findings": []
     },
     "tests/smoke_crossroads.gd": {
@@ -411,7 +411,7 @@
       "owner": "Gameplay/QA",
       "scope": "Current civic ledger, catalog, reserve, deterministic stock and explicit retired stock generator fixtures. R01 session accounting conservation, rejected transfers, bulk pickup, consumption, discard and failure/reset.",
       "followup": "A03 verifies six current cases, rejects all retired source IDs, preserves no-refill, transfer and repeat-run checks; historical generators run independently. Execute focused workflow.",
-      "reviewed_blob": "9c22f5dbbb692aa86a0797dc97a993ef97db3d86",
+      "reviewed_blob": "cd508a00fa3c46a2ab5db78395416705f29944c7",
       "findings": [],
       "resolved_a03": [
         {

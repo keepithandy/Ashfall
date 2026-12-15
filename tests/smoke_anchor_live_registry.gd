@@ -197,6 +197,10 @@ func _run() -> void:
     while not field.ready_for_play and not field.installation_failed and Time.get_ticks_msec()<deadline:
         await process_frame
     require(field.ready_for_play and field.profile.ephemeral,"Actual isolated field installation")
+    var construction_deadline := Time.get_ticks_msec()+60000
+    while not bool(level.get_meta("construction_ready",false)) and Time.get_ticks_msec()<construction_deadline:
+        await process_frame
+    require(bool(level.get_meta("construction_ready",false)),"Actual Crossroads construction completed")
     await physics_frame
     await physics_frame
     _inspect_registry(level,field)
@@ -233,6 +237,9 @@ func _finish() -> void:
 func _inspect_registry(level: Node3D,field: Node) -> void:
     var report: Dictionary = {}
     if field.ready_for_play:
+        if not bool(level.get_meta("construction_ready",false)):
+            require(false,"Registry inspected before Crossroads construction completed")
+            return
         require(PROFILE.HOMES.is_empty() and PROFILE.RESIDENTIAL_TERRACES.is_empty() and level.get_node("Houses").get_child_count()==0,"No retired houses")
         require(SITES.RESIDENTIAL_KINDS.is_empty() and SITES.SHED_KINDS.is_empty(),"No retired source definitions")
         require((level.get_node("InteriorFinishing").get("operable_cabinets") as Dictionary).is_empty(),"No phantom cabinets")

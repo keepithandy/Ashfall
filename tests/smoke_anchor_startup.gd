@@ -12,7 +12,7 @@ func _capture_first_ready_frame() -> void:
     if first_ready_frame!=null or current_scene==null or current_scene.name!="Crossroads":
         return
     var field := current_scene.get_node_or_null("FieldExpedition")
-    if field==null or not bool(field.get("ready_for_play")) or root.get_camera_3d()==null:
+    if field==null or not bool(field.get("ready_for_play")) or not bool(current_scene.get_meta("play_ready",false)) or root.get_camera_3d()==null:
         return
     first_ready_frame = root.get_texture().get_image()
     if first_ready_frame!=null and not first_ready_frame.is_empty():
@@ -73,6 +73,12 @@ func _run() -> void:
             return
         await process_frame
         field = current_scene.get_node_or_null("FieldExpedition")
+    while not bool(current_scene.get_meta("construction_ready",false)) and Time.get_ticks_msec()<deadline:
+        await process_frame
+    if not bool(current_scene.get_meta("construction_ready",false)):
+        push_error("Full Crossroads construction timed out")
+        quit(1)
+        return
     if root.get_camera_3d()==null:
         push_error("Startup has no active camera")
         quit(1)

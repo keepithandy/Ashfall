@@ -3,6 +3,7 @@ extends RefCounted
 ## owner may publish a plan. This module never writes a profile or grants stock.
 ## Prepared meals are catalogued as craft-only stock; never random loot.
 const RECIPES := {
+    "prepare_dressing":{"name":"Assemble field dressing","station":"medical","duration_ms":8000,"ingredients":{"gauze":2,"medical_tape":1},"tools":{"medical_scissors":1},"outputs":{"bandage":1}},
     "cook_beans":{"name":"Warm canned beans","station":"kitchen","duration_ms":12000,"ingredients":{"canned_beans":1},"tools":{"cookware":1},"outputs":{"prepared_beans":1}},
     "cook_stew":{"name":"Meat and bean stew","station":"kitchen","duration_ms":18_000,"ingredients":{"canned_meat":1,"canned_beans":1},"tools":{"cookware":1},"outputs":{"prepared_stew":1}},
     "cook_meat_noodles":{"name":"Meat noodles (sealed water)","station":"kitchen","duration_ms":24000,"ingredients":{"instant_noodles":1,"canned_meat":1,"water":1},"tools":{"cookware":1},"outputs":{"prepared_meat_noodles":1}},

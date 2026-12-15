@@ -1,4 +1,4 @@
-name: AF00 ANCHOR A01â€“A05 baseline acceptance
+name: AF00 ANCHOR A01–A05 baseline acceptance
 on:
   push:
     branches: [main]

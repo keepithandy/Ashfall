@@ -1,8 +1,11 @@
 # AF01 EXTRACT / E04 — Unassisted observation packet
 
-Status: OWNER APPROVED / READY FOR HUMAN TEST / NOT EXECUTED.
+Status: OWNER APPROVED / CANDIDATE PREFLIGHT IN PROGRESS / HUMAN TEST NOT EXECUTED.
 
 ## Candidate and preflight
+
+The master-recovery package supersedes the historical #79 candidate below only after its manifest, hashes and exact-revision checks are recorded in [MASTER_RECOVERY_2026-12-15.md](MASTER_RECOVERY_2026-12-15.md). Freeze that package for the entire observation. No human acceptance is implied by automated routes.
+
 
 - PR #79 revision `dcd71753f6020ad415eaa4930720d770f3641099`. [ANCHOR](https://github.com/keepithandy/Ashfall/actions/runs/49199664312) and [Woodland](https://github.com/keepithandy/Ashfall/actions/runs/49199664278) completed successfully. [Windows debug candidate](https://github.com/keepithandy/Ashfall/actions/runs/49199664312/artifacts/16713161174). Linux export and launch tests are not Windows runtime proof.
 - Extract the candidate into its own directory. Use a disposable Windows account/profile or back up existing recovery slots before testing; never overwrite an owner's save. Record the manifest revision. No optional audio pack, no developer overlay, normal threat enabled; do not use ASHFALL_DISABLE_THREAT or ephemeral profile for persistence evidence. Record any changed setting.
@@ -36,8 +39,20 @@ Classify observed issues as technical blocker, misleading feedback, navigation, 
 
 ## Handoff
 
-R01 can be prepared in a dependent draft with no merge until AF01 gates are resolved. Preserve existing saves, single settlement and two extraction routes. Do not change candidate during observation.
+R01–R08 are already merged; preserve them. Medical, maintenance and source reconciliation are consolidated in the integration candidate. AF01 remains the acceptance gate. Preserve saves, single settlement and both extraction routes. Do not change the package during observation.
 
 ## Audio comparison supplement
 
 The observer should review the source-peak disposition in [E03 audio](AF01_E03_AUDIO.md). A01 now generates a comparison packet alongside its existing player masters. Do not introduce alternate audio during the pinned first-time run; use a separate comparison session. Actual listening and selection remain outstanding.
+
+## Consolidated RETURN follow-up (observer only)
+
+After the first unaided AF01 attempt has ended and its interview is recorded, conduct a separately labelled assisted systems session on the same frozen package. This is R13 evidence, not a second unassisted first attempt.
+
+1. Record opening stash, credits, equipment charge/condition and selected/protected stock. Recover supplies from existing store/workshop/equipment cases and extract; record exact used, discarded and recovered quantities.
+2. Restart. Compare secured stock and reward to the report. At actual police stations restore required utilities, cook and portion a meal, collect/treat/drink water, prepare a dressing and use treatment when health permits.
+3. Replace a partly depleted battery; repair an owned worn harness with fabric/tape and retained sewing kit. Confirm selected/protected items are not consumed; observe cancellation by closing or looking away during timed preparation.
+4. Prepare a second expedition with remaining supplies; consume some stock, then intentionally fail or abandon. Restart and compare secured stash, committed equipment wear/charge and staged losses. Confirm no duplicate reward, free meal, bottle, dressing, battery or repaired tool.
+5. Ask the player to explain what mattered on the next trip and what was kept/lost. Record their actual words and every assistance given. Keep financial/item counts separate from impressions.
+
+Use a fresh isolated Windows account/profile for this packet. Do not delete or reset the owner's recovery files. Preserve normal threat for AF01. Audio listening covers footsteps versus material, doorway transitions, direction, masking, extraction cancellation/settlement and battery-depletion feedback. Leave unobserved fields blank. Choose E05 only from recorded evidence.

@@ -29,7 +29,7 @@
 ---
 
 > [!IMPORTANT]
-> **Internal playtest · December 11, 2026.** Operation 01 starts at [police reception](docs/ASHFALL_POLICE_MISSION_START.md). The [MP-04 reset](docs/masterplan/MP04_RESIDENTIAL_RESET.md) retired the twelve residential placements and reserved 30 plots. Six mission cases remain. The household counts, images and walkthrough targets below describe earlier builds. Current Windows mission and export acceptance remain open.
+> **Internal playtest · master roadmap recovery, December 15, 2026.** Operation 01 starts at [police reception](docs/ASHFALL_POLICE_MISSION_START.md). The [MP-04 reset](docs/masterplan/MP04_RESIDENTIAL_RESET.md) retired the twelve residential placements and reserved 30 plots. Six mission cases remain. The household counts, images and walkthrough targets below describe earlier builds. Current Windows mission and export acceptance remain open.
 
 ## 01 · The Game
 
@@ -103,7 +103,7 @@ For an existing clean Git checkout, use the last command from its root. Set `GOD
 python tools/install_crossroads_audio.py
 ```
 
-The installer fetches eleven pinned recordings and verifies the downloaded bytes. Audio is optional; the game remains silent if the pack is absent. There are no runtime downloads. See [audio credits](assets/audio/CREDITS.md) and [source records](assets/audio/sources.json).
+The installer fetches eleven pinned recordings and verifies the downloaded bytes. The optional recordings augment the original shipped fallback mix; default no-pack audio remains part of acceptance. There are no runtime downloads. See [audio credits](assets/audio/CREDITS.md) and [source records](assets/audio/sources.json).
 
 ### Field controls
 

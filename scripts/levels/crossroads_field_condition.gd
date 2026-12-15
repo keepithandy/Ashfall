@@ -32,7 +32,7 @@ func can_use(id: String) -> bool:
         "prepared_beans","prepared_soup","prepared_noodles","prepared_stew","prepared_meat_noodles","prepared_milk_cereal","juice","canned_beans","canned_soup","soda": return energy<99.0 or hydration<99.0
         "food_tin","crackers","dried_fruit","protein_bar","canned_meat","cereal","emergency_rations": return energy<99.0
         "water","potable_water": return hydration<99.0
-        "bandage": return health<99.0
+        "bandage","sterile_dressing": return health>0.0 and health<99.0
     return false
 
 func use(ledger: STATE,id: String,half: bool=false) -> bool:
@@ -80,4 +80,5 @@ func use(ledger: STATE,id: String,half: bool=false) -> bool:
         "food_tin": energy = minf(100.0,energy+35.0)
         "water","potable_water": hydration = minf(100.0,hydration+45.0)
         "bandage": health = minf(100.0,health+25.0)
+        "sterile_dressing": health = minf(100.0,health+35.0)
     return true

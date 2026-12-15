@@ -52,12 +52,15 @@ var woodland_grass_placements := 0
 var village_edge_trees := 0
 var batches: Dictionary = {}
 var construction_stage := "waiting"
+var loading_layer: CanvasLayer
 
 func _ready() -> void:
     construction_stage = "grounding houses"
     _ground_houses()
     if Engine.is_editor_hint() and DisplayServer.get_name() == "headless":
         return
+    if not Engine.is_editor_hint():
+        _begin_loading()
     # Capture the normal-launch handoff before the deferred expedition
     # installer consumes the tree metadata. The scene build yields below;
     # without this snapshot it can overwrite the police-station arrival with
@@ -149,7 +152,52 @@ func _ready() -> void:
         print("ASHFALL_STARTUP: routes and vegetation built in ",Time.get_ticks_msec()-start_ms," ms")
     construction_stage = "complete"
     set_meta("construction_ready",true)
+    if not Engine.is_editor_hint():
+        await _finish_loading()
     construction_ready.emit()
+
+func _begin_loading() -> void:
+    $Player.set_physics_process(false)
+    $Player.set_process_unhandled_input(false)
+    $FieldExpedition.set_process_input(false)
+    loading_layer = CanvasLayer.new()
+    loading_layer.name = "CrossroadsLoading"
+    loading_layer.layer = 100
+    add_child(loading_layer)
+    var background := ColorRect.new()
+    background.color = Color(0.025,0.035,0.03,1.0)
+    background.name = "LoadingBackground"
+    loading_layer.add_child(background)
+    background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    var label := Label.new()
+    label.name = "Status"
+    label.text = "Preparing Crossroads..."
+    label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    background.add_child(label)
+    label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+func _finish_loading() -> void:
+    var field := $FieldExpedition
+    var deadline := Time.get_ticks_msec()+60000
+    while not bool(field.get("ready_for_play")) and not bool(field.get("installation_failed")) and Time.get_ticks_msec()<deadline:
+        await get_tree().process_frame
+    if not bool(field.get("ready_for_play")):
+        loading_layer.get_node("LoadingBackground/Status").text = "Crossroads could not start. Please close the game and check the log."
+        push_error("Crossroads handoff failed after construction")
+        return
+    # Let the camera and rendering server consume the station transform
+    # behind the opaque loading screen before exposing the first world frame.
+    await get_tree().physics_frame
+    if DisplayServer.get_name()!="headless":
+        await RenderingServer.frame_post_draw
+    $Player.set_physics_process(true)
+    $Player.set_process_unhandled_input(true)
+    field.set_process_input(true)
+    loading_layer.hide()
+    loading_layer.queue_free()
+    set_meta("play_ready",true)
+    print("ASHFALL_PLAY_READY: station handoff and construction complete")
 
 func _construction_frame(next_stage: String) -> void:
     construction_stage = next_stage

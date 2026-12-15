@@ -217,6 +217,11 @@ func _run() -> void:
         quit(1)
         return
     print("ASHFALL_STARTUP_FRAME: PASS")
+    if root.disable_3d or not startup_player.is_physics_processing() or not startup_player.is_processing_unhandled_input() or not field.is_processing_input() or bool(startup_player.get("controls_locked")):
+        push_error("Loading handoff did not restore rendering and player controls")
+        quit(1)
+        return
+    print("ASHFALL_LOADING_HANDOFF: PASS renderer_and_controls_restored=true")
     var level := current_scene as Node3D
     image = null
     torch_frame = null

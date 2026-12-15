@@ -9,7 +9,7 @@ Starting main: `44fbfd8d1198ed22440a3cc08c3be9f42904be10`. A fresh clone fetched
 | PR | Verified starting status | Recovery action |
 | --- | --- | --- |
 | #81 Movement V2.1 | Open draft, `4f3f734` | Retain separately; physics/stairs/slopes/Windows tuning gates remain. Do not replace the accepted controller inside this recovery batch. |
-| #82 Warnings/startup/registry | Open ready PR, `d6d8a77`; A01/A03/grass passed, A04 failed | Diagnosed exact A04 logs: merged food scenes were absent from the reviewed 89-scene inventory. Reviewed both scene resources, registered them, retained exact scene equality and changed the expected marker to 91. Windows rendered library passed all 91. Corrected UTF-8 descriptions. Current head `b19a21d`; exact CI pending completion. |
+| #82 Warnings/startup/registry | Open ready PR, `d6d8a77`; A01/A03/grass passed, A04 failed | Diagnosed exact A04 logs: merged food scenes were absent from the reviewed 89-scene inventory. Reviewed both scene resources, registered them, retained exact scene equality and changed the expected marker to 91. Windows rendered library passed all 91. Corrected UTF-8 descriptions. Head `b19a21d` passed A01/A03/A04/A05, grass and woodland; merged as `f6b81d565c2c737c0c434cc9125cbbb5d11cd1c5`. |
 | #83 Medical | Open draft, `ecb4dd5`; old A03 failed, downstream skipped | Reconciled newer roadmap and test inventory, preserving current RETURN/source code. Expanded as one R09–R12 integration batch plus AF01 startup hardening. Exact-head CI and merge decision remain pending. |
 | #84 Food | Merged | Preserve beans/meat models and cooking-lab-only integration. No FAP-03 or animation work resumed. |
 
@@ -41,11 +41,11 @@ Windows; Godot `4.7.2.stable.official.ed1daf0bf`; Compatibility renderer. Regres
 | Audio acoustics | PASS; E03.4 regression |
 | Audio decoding/audition audit | PASS; 56 source assets, 24 source peak reviews, 24 player audition masters and 9 nonplayer comparison copies. No shipped sounds promoted or overwritten; source peaks are not output clipping or listening approval. |
 | Full-construction physics | PASS; 688 checks, clean verbose shutdown after readiness fix |
-| Reception route before final equipment/guard pass | PASS; 597.7 m, 62 checkpoints, one settlement, 60 CR |
+| Reception route with final equipment/guard | PASS; 597.7 m, 62 checkpoints, one settlement, 60 CR |
 | Field board route with equipment and loading guard | PASS; 563.0 m, 53 checkpoints, one settlement, 60 CR |
 | Rendered guarded startup | PASS; first playable frame is reception, 33/96 lit samples; orphan nodes 0 and clean shutdown. Previous early-road capture retained only as diagnostic evidence. |
-| Expanded actual live-station registry | Final rerun in progress; do not infer a pass from the earlier 881-check baseline |
-| Exact final CI / Windows debug package | Pending; pin actual manifest and hashes after all final checks |
+| Expanded actual live-station registry | PASS; 890 checks, including actual medical/maintenance/kitchen fixture registration, clear ray and interaction distance |
+| Exact final CI / Windows debug package | Prior integration `d0e970e` passed A01/A03, grass and woodland; A04 exposed hidden-world software-rendering cost and A05 was skipped. Corrected by suspending 3D rendering during construction; original deadlines and strict gates retained. Final rerun/package required |
 
 Raw logs and comparison assets stay in ignored `receipts/recovery/`. The delivered Windows package and consolidated report must identify the final revision, hashes and remaining limitations. Earlier passes do not automatically certify later code.
 
@@ -58,3 +58,7 @@ Raw logs and comparison assets stay in ignored `receipts/recovery/`. The deliver
 5. Close AF01/AF02 only when their technical and human evidence supports it. Begin DREAD’s agreed first production batch from the accepted upstream revision.
 
 Owner involvement is consolidated human observation/listening and later significant DREAD design/art decisions. Equipment tuning is provisional and must be assessed from play. No release readiness, hardware performance budget or human acceptance is claimed.
+
+### Software-renderer correction
+
+The first integrated A04 run (`49649359764`) timed out at full Crossroads construction on Linux software rendering. Windows passed; that did not waive Linux. An opaque 2D loading layer was still allowing every partially built 3D stage to draw. The level now suspends viewport 3D rendering during construction, restores the previous setting before the first playable frame and also restores it when leaving during loading. The 180-second construction deadline and all rendered/brightness/leak checks are unchanged. A new assertion requires rendering and player/controller inputs to be restored. Windows retest passed with zero orphans and clean shutdown; exact-head CI is required before merging #83.

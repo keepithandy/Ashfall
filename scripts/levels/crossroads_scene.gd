@@ -53,6 +53,8 @@ var village_edge_trees := 0
 var batches: Dictionary = {}
 var construction_stage := "waiting"
 var loading_layer: CanvasLayer
+var loading_viewport: Viewport
+var loading_prior_disable_3d := false
 
 func _ready() -> void:
     construction_stage = "grounding houses"
@@ -157,6 +159,11 @@ func _ready() -> void:
     construction_ready.emit()
 
 func _begin_loading() -> void:
+    # An opaque CanvasLayer does not stop the renderer drawing the world
+    # underneath it. Avoid rendering incomplete forests/terrain every yield.
+    loading_viewport = get_viewport()
+    loading_prior_disable_3d = loading_viewport.disable_3d
+    loading_viewport.disable_3d = true
     $Player.set_physics_process(false)
     $Player.set_process_unhandled_input(false)
     $FieldExpedition.set_process_input(false)
@@ -189,6 +196,7 @@ func _finish_loading() -> void:
     # Let the camera and rendering server consume the station transform
     # behind the opaque loading screen before exposing the first world frame.
     await get_tree().physics_frame
+    _restore_loading_renderer()
     if DisplayServer.get_name()!="headless":
         await RenderingServer.frame_post_draw
     $Player.set_physics_process(true)
@@ -198,6 +206,14 @@ func _finish_loading() -> void:
     loading_layer.queue_free()
     set_meta("play_ready",true)
     print("ASHFALL_PLAY_READY: station handoff and construction complete")
+
+func _restore_loading_renderer() -> void:
+    if is_instance_valid(loading_viewport):
+        loading_viewport.disable_3d = loading_prior_disable_3d
+        loading_viewport = null
+
+func _exit_tree() -> void:
+    _restore_loading_renderer()
 
 func _construction_frame(next_stage: String) -> void:
     construction_stage = next_stage

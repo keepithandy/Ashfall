@@ -161,7 +161,7 @@
       "owner": "QA/World",
       "scope": "Current F5-equivalent intro confirmation, police spawn, actual rendered frame and flashlight capture.",
       "followup": "A04 exact-head graphical teardown; A05 repeats clean/warm runs; human Windows and continuous mission acceptance remain separate.",
-      "reviewed_blob": "97899a0c76c7aed19c9cf39dca803c4f60eea0dc",
+      "reviewed_blob": "a94d3ebd66315dbb18d582a0f38d4abcff5de390",
       "findings": []
     },
     "tests/smoke_anchor_surface_routing.gd": {

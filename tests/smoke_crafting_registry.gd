@@ -16,7 +16,7 @@ func check(condition: bool,message: String) -> void:
         failures.append(message)
 
 func _run() -> void:
-    check(REGISTRY.recipe_ids()==["boil_water_bottle","cook_beans","cook_noodles","cook_noodles_potable","cook_soup","fill_water_bottle"],"Stable sorted recipe IDs")
+    check(REGISTRY.recipe_ids()==["boil_water_bottle","cook_beans","cook_noodles","cook_noodles_potable","cook_soup","cook_stew","fill_water_bottle"],"Stable sorted recipe IDs")
     var spec := REGISTRY.recipe("cook_noodles")
     spec["ingredients"]["water"] = 99
     check(REGISTRY.recipe("cook_noodles")["ingredients"]["water"]==1,"Recipe copy altered registry")
@@ -71,6 +71,7 @@ func _run() -> void:
         check(meal["ok"] and meal["stash_after"]==expected,"Cooking terms incorrect: "+id)
     _durable()
     _water_cycle()
+    _simple_food_expansion()
     if not failures.is_empty():
         for failure in failures:
             push_error(failure)
@@ -209,3 +210,30 @@ func _water_cycle() -> void:
         if FileAccess.file_exists(file):
             DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
     print("AF02_R08_WATER: refill, treatment, drinking, return and repeat checks")
+
+func _simple_food_expansion() -> void:
+    var store := PROFILE.new()
+    check(store.open_profile("user://r073_memory",true) and store.begin_run({}) and store.settle({"service_records":1,"canned_meat":1,"canned_beans":1,"cookware":1}),"Stew seed")
+    var before := store.data.duplicate(true)
+    check(not store.start_craft("cook_stew","kitchen",true,{"canned_meat":1}),"Reserved meat consumed")
+    check(store.start_craft("cook_stew","kitchen",true),"Start stew")
+    check(not store.advance_craft(17.0,"kitchen",true) and store.data==before,"Early stew completion")
+    check(store.advance_craft(1.0,"kitchen",true),"Stew completion")
+    check(store.data["stash"]=={"cookware":1,"prepared_stew":1},"Stew ingredients or saucepan incorrect")
+    check(store.balance_report(true).get("craft_consumed",{})=={"canned_meat":1,"canned_beans":1},"Stew receipt inputs")
+    check(store.balance_report(true).get("craft_produced",{})=={"prepared_stew":1},"Stew receipt output")
+    var run := STATE.new()
+    var condition := CONDITION.new()
+    check(run.begin(),"Food use start")
+    run.pack = {"crackers":1,"dried_fruit":1,"protein_bar":1,"juice":1,"prepared_stew":1}
+    run.accounting_staged = run.pack.duplicate(true)
+    check(not condition.use(run,"crackers") and int(run.pack["crackers"])==1,"Full condition consumed snack")
+    for row in [["crackers",15.0,0.0],["dried_fruit",20.0,0.0],["protein_bar",25.0,0.0],["juice",10.0,25.0],["prepared_stew",65.0,5.0]]:
+        var id := str(row[0])
+        condition.energy = 20.0
+        condition.hydration = 40.0
+        check(STATE.pack_section(id)==STATE.pack_section("food_tin"),"Consumable not organized as ready-use: "+id)
+        check(condition.use(run,id) and condition.energy==20.0+float(row[1]) and condition.hydration==40.0+float(row[2]),"Food effect: "+id)
+        check(not condition.use(run,id),"Food duplicated: "+id)
+    check(run.pack.is_empty() and bool(run.accounting_snapshot()["balanced"]),"Food accounting mismatch")
+    print("AF02_R07_3_FOOD: simple recipe and direct consumption checks")

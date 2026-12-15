@@ -13,6 +13,7 @@ const ITEMS := {
     "empty_bottle":{"id":"empty_bottle","name":"Empty water bottle","rarity":"Common","grams":100,"description":"Reusable bottle for collecting water at a working tap.","category":"household","trade_value":1,"stack_limit":4,"behavior":"trade_only"},
     "untreated_water":{"id":"untreated_water","name":"Untreated water bottle","rarity":"Common","grams":850,"description":"Collected water. Boil and cool before drinking; cannot be consumed untreated.","category":"food","trade_value":1,"stack_limit":4,"behavior":"trade_only","craft_only":true},
     "potable_water":{"id":"potable_water","name":"Treated water bottle","rarity":"Common","grams":850,"description":"Boiled and cooled water. Drinking restores hydration and retains the empty bottle.","category":"food","trade_value":1,"stack_limit":4,"behavior":"consumable","craft_only":true},
+    "prepared_stew":{"id":"prepared_stew","name":"Meat and bean stew","rarity":"Common","grams":770,"description":"Canned meat and beans cooked together. Restores 65 energy and 5 hydration.","category":"food","trade_value":20,"stack_limit":4,"behavior":"consumable","craft_only":true},
     "prepared_beans":{"id":"prepared_beans","name":"Prepared beans","rarity":"Common","grams":430,"description":"Prepared at the station. Restores 45 energy and 5 hydration.","category":"food","trade_value":8,"stack_limit":4,"behavior":"consumable","craft_only":true},
     "prepared_soup":{"id":"prepared_soup","name":"Prepared soup","rarity":"Common","grams":420,"description":"Prepared at the station. Restores 30 energy and 20 hydration.","category":"food","trade_value":8,"stack_limit":4,"behavior":"consumable","craft_only":true},
     "prepared_noodles":{"id":"prepared_noodles","name":"Prepared noodles","rarity":"Common","grams":850,"description":"Prepared at the station. Restores 50 energy and 25 hydration.","category":"food","trade_value":5,"stack_limit":4,"behavior":"consumable","craft_only":true},
@@ -27,13 +28,13 @@ const ITEMS := {
     "canned_beans":{"id":"canned_beans","name":"Canned beans","rarity":"Common","grams":430,"description":"Sealed or packaged provisions. Trade stock; not currently consumable.","category":"food","trade_value":8,"stack_limit":6,"behavior":"trade_only"},
     "canned_soup":{"id":"canned_soup","name":"Canned soup","rarity":"Common","grams":420,"description":"Sealed or packaged provisions. Trade stock; not currently consumable.","category":"food","trade_value":8,"stack_limit":6,"behavior":"trade_only"},
     "canned_meat":{"id":"canned_meat","name":"Canned meat","rarity":"Uncommon","grams":340,"description":"Sealed or packaged provisions. Trade stock; not currently consumable.","category":"food","trade_value":14,"stack_limit":5,"behavior":"trade_only"},
-    "crackers":{"id":"crackers","name":"Crackers","rarity":"Common","grams":180,"description":"Sealed or packaged provisions. Trade stock; not currently consumable.","category":"food","trade_value":6,"stack_limit":6,"behavior":"trade_only"},
+    "crackers":{"id":"crackers","name":"Crackers","rarity":"Common","grams":180,"description":"Ready to eat or drink. Restores 15 energy.","category":"food","trade_value":6,"stack_limit":6,"behavior":"consumable"},
     "cereal":{"id":"cereal","name":"Box of cereal","rarity":"Common","grams":320,"description":"Sealed or packaged provisions. Trade stock; not currently consumable.","category":"food","trade_value":9,"stack_limit":4,"behavior":"trade_only"},
-    "dried_fruit":{"id":"dried_fruit","name":"Dried fruit","rarity":"Uncommon","grams":150,"description":"Sealed or packaged provisions. Trade stock; not currently consumable.","category":"food","trade_value":12,"stack_limit":6,"behavior":"trade_only"},
-    "protein_bar":{"id":"protein_bar","name":"Protein bar","rarity":"Common","grams":65,"description":"Sealed or packaged provisions. Trade stock; not currently consumable.","category":"food","trade_value":7,"stack_limit":8,"behavior":"trade_only"},
+    "dried_fruit":{"id":"dried_fruit","name":"Dried fruit","rarity":"Uncommon","grams":150,"description":"Ready to eat or drink. Restores 20 energy.","category":"food","trade_value":12,"stack_limit":6,"behavior":"consumable"},
+    "protein_bar":{"id":"protein_bar","name":"Protein bar","rarity":"Common","grams":65,"description":"Ready to eat or drink. Restores 25 energy.","category":"food","trade_value":7,"stack_limit":8,"behavior":"consumable"},
     "powdered_milk":{"id":"powdered_milk","name":"Powdered milk","rarity":"Uncommon","grams":280,"description":"Sealed or packaged provisions. Trade stock; not currently consumable.","category":"food","trade_value":15,"stack_limit":4,"behavior":"trade_only"},
     "soda":{"id":"soda","name":"Canned soda","rarity":"Common","grams":365,"description":"Sealed or packaged provisions. Trade stock; not currently consumable.","category":"food","trade_value":6,"stack_limit":4,"behavior":"trade_only"},
-    "juice":{"id":"juice","name":"Juice carton","rarity":"Common","grams":260,"description":"Sealed or packaged provisions. Trade stock; not currently consumable.","category":"food","trade_value":7,"stack_limit":4,"behavior":"trade_only"},
+    "juice":{"id":"juice","name":"Juice carton","rarity":"Common","grams":260,"description":"Ready to eat or drink. Restores 10 energy and 25 hydration.","category":"food","trade_value":7,"stack_limit":4,"behavior":"consumable"},
     "instant_noodles":{"id":"instant_noodles","name":"Instant noodles","rarity":"Common","grams":110,"description":"Sealed or packaged provisions. Trade stock; not currently consumable.","category":"food","trade_value":5,"stack_limit":8,"behavior":"trade_only"},
     "emergency_rations":{"id":"emergency_rations","name":"Emergency rations","rarity":"Rare","grams":450,"description":"Sealed or packaged provisions. Trade stock; not currently consumable.","category":"food","trade_value":36,"stack_limit":3,"behavior":"trade_only"},
     "gauze":{"id":"gauze","name":"Gauze roll","rarity":"Common","grams":45,"description":"Recovered medical stock. Trade only; no treatment action yet.","category":"medical","trade_value":8,"stack_limit":8,"behavior":"trade_only"},
@@ -272,7 +273,7 @@ const READY_USE_IDS := ["food_tin","water","bandage"]
 static func pack_section(id: String) -> String:
     if id==OBJECTIVE:
         return PACK_SECTIONS[0]
-    if id in READY_USE_IDS or id=="potable_water":
+    if ITEMS.has(id) and ITEMS[id]["behavior"]=="consumable":
         return PACK_SECTIONS[1]
     return PACK_SECTIONS[2]
 

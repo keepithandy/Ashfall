@@ -25,3 +25,7 @@ Draft-only scope selected for this follow-up: finish the first physical cooking 
 - Existing meal effects, prices, recipe times, capacities and return rewards are unchanged. The appliance is a procedural art pass, not a visually accepted asset.
 
 Verification: source changes and fixture assertions committed to draft #80. No Godot execution, screenshot or packaged Windows playtest performed here; CI results and main-branch conflict resolution remain required.
+
+## R07.3 — Small food expansion
+
+Owner requested a simpler increment rather than broad cooking simulation. Four existing loot items now have practical direct-use effects: crackers (+15 energy), dried fruit (+20 energy), protein bar (+25 energy), juice (+10 energy/+25 hydration). The only new item is meat-and-bean stew: one canned meat and one canned beans, retained saucepan, 18 gameplay seconds, 770 g, +65 energy/+5 hydration, 20 CR sale value (below the 22 CR ingredient value). Canned meat remains a recipe ingredient. Existing sealed and treated water rules, loot weights, fixed source minima, hotkeys, capacity and prior recipe terms are unchanged. All consumables use the existing ready-use inventory section; the original three quick-use keys remain unchanged. No spoilage, nutrition simulation, portions, recipe discovery, animation, additional appliances or new systems. Values are provisional game tuning. Tests added for reserved inputs, timed completion, retained tool, receipt and direct consumption without duplication; runtime not verified.

@@ -124,7 +124,7 @@ func _run() -> void:
     check(int(variant_a.remaining["utility_records"][STATE.OBJECTIVE])==1,"Variant removed required records")
     # Candidate catalog and weighted generator tests. No existing ledger
     # assertions are removed, and the mission remains in its dedicated case.
-    check(STATE.ITEMS.size()==106,"Expanded catalog count changed")
+    check(STATE.ITEMS.size()==107,"Expanded catalog count changed")
     check(LOOT.TABLES.size()==12,"Container type count changed")
     for id in STATE.ITEMS:
         var item: Dictionary = STATE.ITEMS[id]

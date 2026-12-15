@@ -4,6 +4,7 @@ extends RefCounted
 ## Prepared meals are catalogued as craft-only stock; never random loot.
 const RECIPES := {
     "cook_beans":{"name":"Warm canned beans","station":"kitchen","duration_ms":12000,"ingredients":{"canned_beans":1},"tools":{"cookware":1},"outputs":{"prepared_beans":1}},
+    "cook_stew":{"name":"Meat and bean stew","station":"kitchen","duration_ms":18_000,"ingredients":{"canned_meat":1,"canned_beans":1},"tools":{"cookware":1},"outputs":{"prepared_stew":1}},
     "cook_soup":{"name":"Warm canned soup","station":"kitchen","duration_ms":12000,"ingredients":{"canned_soup":1},"tools":{"cookware":1},"outputs":{"prepared_soup":1}},
     "cook_noodles":{"name":"Prepare instant noodles","station":"kitchen","duration_ms":20000,"ingredients":{"instant_noodles":1,"water":1},"tools":{"cookware":1},"outputs":{"prepared_noodles":1}},
     "fill_water_bottle":{"name":"Collect untreated water","station":"washroom_tap","duration_ms":4000,"ingredients":{"empty_bottle":1},"tools":{},"outputs":{"untreated_water":1}},

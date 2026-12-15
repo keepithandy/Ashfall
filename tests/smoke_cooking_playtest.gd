@@ -23,15 +23,17 @@ func _run() -> void:
     check(profile.ephemeral and profile.data["stash"].is_empty(),"Lab must start isolated and empty")
     var beans := pickups.get("canned_beans") as Node3D
     check(is_instance_valid(beans) and beans.has_node("CannedBeans/PaperSleeve") and beans.has_node("CannedBeans/TopRim"),"Canned beans art instance")
+    var meat := pickups.get("canned_meat") as Node3D
+    check(is_instance_valid(meat) and meat.has_node("CannedMeat/PaperSleeve") and meat.has_node("CannedMeat/PullTab"),"Canned meat art instance")
     var soup := pickups.get("canned_soup") as Node3D
-    check(is_instance_valid(soup) and not soup.has_node("CannedBeans"),"Other supply art remains unchanged")
+    check(is_instance_valid(soup) and not soup.has_node("CannedBeans") and not soup.has_node("CannedMeat"),"Other supply art remains unchanged")
     for id in CRAFT.recipe_ids():
         var spec := CRAFT.recipe(id)
         for field in ["ingredients","tools"]:
             for key in spec[field]:
                 if not bool(STATE.ITEMS[key].get("craft_only",false)):
                     check(pickups.has(key),"Missing physical ingredient: "+str(key))
-    for id in ["canned_beans","cookware","empty_bottle","instant_noodles"]:
+    for id in ["canned_beans","canned_meat","cookware","empty_bottle","instant_noodles"]:
         var body := pickups[id] as Node3D
         var origin := body.global_position+Vector3(0,0,0.7)
         var query := PhysicsRayQueryParameters3D.create(origin,body.global_position,1)

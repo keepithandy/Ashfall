@@ -9,6 +9,7 @@ const CONDITION = preload("res://scripts/levels/crossroads_field_condition.gd")
 const META = preload("res://scripts/levels/crossroads_metadata.gd")
 const FACILITY = preload("res://scripts/architecture/police_station_facility.gd")
 const CANNED_BEANS = preload("res://scenes/props/food/canned_beans.tscn")
+const CANNED_MEAT = preload("res://scenes/props/food/canned_meat.tscn")
 const INTERACT_DISTANCE := 2.8
 const PICKUP_UNITS := 3
 const LAB_SOURCE := "lab_pickup"
@@ -136,6 +137,12 @@ func _build_pickup(parent: Node3D,id: String,at: Vector3) -> void:
         can_model.scale = Vector3.ONE * 2.0
         can_model.position.y = -0.008
         body.add_child(can_model)
+    elif id=="canned_meat":
+        var meat_model := CANNED_MEAT.instantiate() as Node3D
+        meat_model.scale = Vector3.ONE * 2.0
+        # Display body is centered 0.12 m above the table; align the lower rim.
+        meat_model.position.y = -0.05
+        body.add_child(meat_model)
     else:
         var color := Color(0.51,0.57,0.42)
         var visual := MeshInstance3D.new()

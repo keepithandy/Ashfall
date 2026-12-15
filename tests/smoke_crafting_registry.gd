@@ -16,7 +16,7 @@ func check(condition: bool,message: String) -> void:
         failures.append(message)
 
 func _run() -> void:
-    check(REGISTRY.recipe_ids()==["boil_water_bottle","cook_beans","cook_meat_noodles","cook_meat_noodles_potable","cook_milk_cereal","cook_milk_cereal_potable","cook_noodles","cook_noodles_potable","cook_soup","cook_stew","fill_water_bottle"],"Stable sorted recipe IDs")
+    check(REGISTRY.recipe_ids()==["boil_water_bottle","cook_beans","cook_meat_noodles","cook_meat_noodles_potable","cook_milk_cereal","cook_milk_cereal_potable","cook_noodles","cook_noodles_potable","cook_soup","cook_stew","fill_water_bottle","prepare_dressing"],"Stable sorted recipe IDs")
     var spec := REGISTRY.recipe("cook_noodles")
     spec["ingredients"]["water"] = 99
     check(REGISTRY.recipe("cook_noodles")["ingredients"]["water"]==1,"Recipe copy altered registry")
@@ -76,6 +76,9 @@ func _run() -> void:
     _combined_meals()
     _meal_portions()
     _menu_requirements()
+    _medical_preparation()
+    _source_reconciliation()
+    _equipment_maintenance()
     if not failures.is_empty():
         for failure in failures:
             push_error(failure)
@@ -429,3 +432,187 @@ func _menu_requirements() -> void:
     check(REGISTRY.requirements("fill_water_bottle",STATE.ITEMS,{}).size()==1,"Bottle collection menu terms")
     check(stash==before and selected=={"instant_noodles":1,"water":1} and protected=={"cookware":true},"Menu inspection mutated stock")
     print("AF02_R07_3_4_MENU: ingredient availability and reservation checks")
+
+func _medical_preparation() -> void:
+    var supplies := {"gauze":2,"medical_tape":1,"medical_scissors":1}
+    var store := PROFILE.new()
+    var path := "user://r09_medical_%d_%d" % [OS.get_process_id(),Time.get_ticks_usec()]
+    var haul := supplies.duplicate(true)
+    haul[STATE.OBJECTIVE] = 1
+    haul["sterile_dressing"] = 1
+    if not (store.open_profile(path) and store.begin_run({}) and store.settle(haul)):
+        check(false,"R09 medical seed failed")
+        return
+    var before := store.data.duplicate(true)
+    check(not store.start_craft("prepare_dressing","kitchen",true),"R09 wrong station")
+    check(not store.start_craft("prepare_dressing","medical",false),"R09 unavailable station")
+    check(not store.start_craft("prepare_dressing","medical",true,{"gauze":1}),"R09 reserved gauze")
+    check(not store.start_craft("prepare_dressing","medical",true,{},{"medical_scissors":true}),"R09 protected tool")
+    check(REGISTRY.plan("prepare_dressing",STATE.ITEMS,{"gauze":2,"medical_tape":1},"medical",true)["reason"]=="missing_tool","R09 missing scissors")
+    check(store.start_craft("prepare_dressing","medical",true),"R09 start")
+    check(not store.advance_craft(7.0,"medical",true) and store.data==before,"R09 premature completion")
+    check(not store.advance_craft(1.0,"medical",false) and store.data==before and store.craft_job.is_empty(),"R09 station interruption")
+    check(store.start_craft("prepare_dressing","medical",true),"R09 restart")
+    store.cancel_craft()
+    check(not store.advance_craft(8.0,"medical",true) and store.data==before,"R09 canceled job")
+    check(store.start_craft("prepare_dressing","medical",true) and store.advance_craft(8.0,"medical",true),"R09 completion")
+    check(store.data["stash"]=={"medical_scissors":1,"bandage":1,"sterile_dressing":1},"R09 exact inputs/tool retention")
+    check(int(store.data["credits"])==60 and int(store.data["revision"])==int(before["revision"])+1,"R09 reward or revision changed")
+    var committed := store.data.duplicate(true)
+    check(not store.advance_craft(8.0,"medical",true) and store.open_profile(path) and store.data==committed,"R09 duplicate/reload")
+    var run := STATE.new()
+    var condition := CONDITION.new()
+    var loadout := {"bandage":1,"sterile_dressing":1}
+    check(store.begin_run(loadout) and run.begin(),"R09 deploy")
+    run.pack = loadout.duplicate(true)
+    run.accounting_staged = loadout.duplicate(true)
+    check(not condition.use(run,"sterile_dressing") and run.pack==loadout,"R09 healthy use consumed item")
+    condition.health = 40.0
+    check(condition.use(run,"sterile_dressing") and condition.health==75.0,"R09 sterile effect")
+    check(not condition.use(run,"sterile_dressing"),"R09 reused sterile dressing")
+    check(condition.use(run,"bandage") and condition.health==100.0,"R09 capped health")
+    check(run.inspect("utility_records") and run.take("utility_records",STATE.OBJECTIVE),"R09 objective")
+    check(run.accounting_snapshot()["balanced"] and store.settle(run.pack,run.accounting_snapshot()),"R09 consumption accounting")
+    var returned := store.data.duplicate(true)
+    check(store.open_profile(path) and store.data==returned and store.data["stash"]=={"medical_scissors":1},"R09 return/reload")
+    for slot in [0,1]:
+        var file := store._path(slot)
+        if FileAccess.file_exists(file):
+            DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
+    print("AF02_R09_MEDICAL: checked preparation, retained tool, cancellation, treatment and return")
+
+func _reachable_recipes(stock: Dictionary) -> Array[String]:
+    var available := {}
+    for source in stock.values():
+        for id in source:
+            if int(source[id])>0:
+                available[id] = true
+    var pending := REGISTRY.recipe_ids()
+    var changed := true
+    while changed:
+        changed = false
+        for id in pending.duplicate():
+            var recipe := REGISTRY.recipe(id)
+            var ready := true
+            for group in ["ingredients","tools"]:
+                for item in recipe[group]:
+                    ready = ready and available.has(item)
+            if ready:
+                for item in recipe["outputs"]:
+                    available[item] = true
+                pending.erase(id)
+                changed = true
+    return pending
+
+func _source_reconciliation() -> void:
+    # Prove definitions without relying on a lucky random roll. Physical case
+    # collision/IDs and the actual player route have separate live gates.
+    var physical := []
+    for site in STATE.SITES.SOURCES:
+        physical.append(site["id"])
+    var guaranteed: Dictionary = STATE.SOURCES.duplicate(true)
+    for source in STATE.CRAFT_SUPPLIES:
+        check(source in physical,"R12 fallback has no physical case: "+str(source))
+        for id in STATE.CRAFT_SUPPLIES[source]:
+            guaranteed[source][id] = maxi(int(guaranteed[source].get(id,0)),int(STATE.CRAFT_SUPPLIES[source][id]))
+    check(_reachable_recipes(guaranteed).is_empty(),"R12 recipe depends on random or unplaced stock")
+    var broken := guaranteed.duplicate(true)
+    broken["store_counter"].erase("cookware")
+    check("cook_beans" in _reachable_recipes(broken),"R12 missing reusable tool negative control")
+    broken = guaranteed.duplicate(true)
+    broken["store_stock"].erase("medical_tape")
+    check("prepare_dressing" in _reachable_recipes(broken),"R12 missing medical input negative control")
+    var totals := {}
+    for source in guaranteed.values():
+        for id in source:
+            totals[id] = int(totals.get(id,0))+int(source[id])
+    for repair in STATE.ECONOMY.FACILITY_UPGRADES.values()+PROFILE.EQUIPMENT_SERVICE.values():
+        for id in repair["parts"]:
+            check(int(totals.get(id,0))>=int(repair["parts"][id]),"R12 repair requires random material: "+str(id))
+        for id in repair.get("tools",{}):
+            check(int(totals.get(id,0))>=int(repair["tools"][id]),"R12 repair tool has no guaranteed source: "+str(id))
+    var rows := []
+    for id in STATE.ITEMS:
+        var fixed := []
+        var contextual := []
+        var recipes := []
+        for source in guaranteed:
+            if guaranteed[source].has(id):
+                fixed.append(source)
+        for source in STATE.SOURCE_KINDS:
+            var table: Array = STATE.LOOT.TABLES[STATE.SOURCE_KINDS[source]]
+            if not id in STATE.LEGACY_IDS and not bool(STATE.ITEMS[id].get("craft_only",false)) and STATE.ITEMS[id]["category"] in table[0]:
+                contextual.append(source)
+        for recipe in REGISTRY.recipe_ids():
+            if REGISTRY.recipe(recipe)["outputs"].has(id):
+                recipes.append(recipe)
+        var portion := str(STATE.ITEMS[id].get("meal_parent",""))
+        rows.append({"id":id,"fixed":fixed,"contextual":contextual,"recipes":recipes,"portion_of":portion,"reserve":STATE.RESERVE_STOCK.has(id)})
+    print("AF02_R12_SOURCES: ",JSON.stringify({"catalog_count":STATE.ITEMS.size(),"items":rows}))
+    print("AF02_R12_SOURCE_CONTRACT: PASS recipes=",REGISTRY.recipe_ids().size())
+
+func _equipment_maintenance() -> void:
+    var store := PROFILE.new()
+    var path := "user://r10_equipment_%d_%d" % [OS.get_process_id(),Time.get_ticks_usec()]
+    check(store.open_profile(path),"R10 fresh profile")
+    check(store.equipment_state()==PROFILE.EQUIPMENT_DEFAULT,"R10 serviceable defaults")
+    check(store.reserve_flashlight_charge()==0,"R10 charged outside expedition")
+    # Write a pre-R10 fixture, then load it without rewriting the old slot.
+    var legacy := store.data.duplicate(true)
+    legacy.erase("equipment")
+    var legacy_file := FileAccess.open(store._path(0),FileAccess.WRITE)
+    var payload := JSON.stringify(legacy)
+    legacy_file.store_string(JSON.stringify({"payload":payload,"sha256":payload.sha256_text()}))
+    legacy_file.close()
+    check(store.open_profile(path) and store.equipment_state()==PROFILE.EQUIPMENT_DEFAULT,"R10 old-save migration")
+    check(FileAccess.get_file_as_string(store._path(0)).contains(payload.json_escape()),"R10 migration rewrote old save")
+    var invalid := store.data.duplicate(true)
+    invalid["equipment"]["flashlight_ms"] = PROFILE.FLASHLIGHT_MS+1
+    check(not store._valid(invalid),"R10 overcharged save accepted")
+    invalid["equipment"] = {"flashlight_ms":0,"harness_condition":-1}
+    check(not store._valid(invalid),"R10 negative condition accepted")
+    check(store.begin_run({}),"R10 first deployment")
+    var reserved := store.reserve_flashlight_charge()
+    check(reserved==10000 and store.equipment_state()["flashlight_ms"]==590000,"R10 prepaid charge")
+    check(not store.service_equipment("flashlight"),"R10 active service accepted")
+    check(store.settle({STATE.OBJECTIVE:1,"batteries":2,"fabric":2,"duct_tape":1,"sewing_kit":1}),"R10 seed materials")
+    var before := store.data.duplicate(true)
+    check(not store.service_equipment("flashlight",{"batteries":2}) and store.data==before,"R10 selected batteries consumed")
+    check(not store.service_equipment("flashlight",{},{"batteries":true}) and store.data==before,"R10 protected batteries consumed")
+    var temp := store._path(1-store.active_slot)+".tmp"
+    check(DirAccess.make_dir_absolute(ProjectSettings.globalize_path(temp))==OK,"R10 block service write")
+    check(not store.service_equipment("flashlight") and store.data==before,"R10 failed write consumed battery")
+    DirAccess.remove_absolute(ProjectSettings.globalize_path(temp))
+    check(store.service_equipment("flashlight") and store.data["stash"]["batteries"]==1 and store.equipment_state()["flashlight_ms"]==PROFILE.FLASHLIGHT_MS,"R10 battery replacement")
+    check(not store.service_equipment("flashlight"),"R10 full battery consumed replacement")
+    check(store.begin_run({}) and store.settle({STATE.OBJECTIVE:1}),"R10 second reward")
+    check(store.market("upgrade","field_harness"),"R10 install existing harness")
+    check(store.begin_run({}) and store.equipment_state()["harness_condition"]==90 and is_equal_approx(store.harness_multiplier(),0.85),"R10 wear and existing harness effect")
+    before = store.data.duplicate(true)
+    temp = store._path(1-store.active_slot)+".tmp"
+    DirAccess.make_dir_absolute(ProjectSettings.globalize_path(temp))
+    check(store.reserve_flashlight_charge()==0 and store.data==before,"R10 failed charge write granted light")
+    DirAccess.remove_absolute(ProjectSettings.globalize_path(temp))
+    check(store.reserve_flashlight_charge()==10000,"R10 charge after failed write")
+    var remaining := int(store.equipment_state()["flashlight_ms"])
+    check(store.open_profile(path) and not store.data["active"] and store.equipment_state()["flashlight_ms"]==remaining and store.equipment_state()["harness_condition"]==90,"R10 interrupted run refilled equipment")
+    var stale := PROFILE.new()
+    check(stale.open_profile(path),"R10 stale fixture")
+    before = store.data.duplicate(true)
+    check(not store.service_equipment("harness",{},{"sewing_kit":true}) and store.data==before,"R10 protected reusable tool")
+    check(store.service_equipment("harness") and store.equipment_state()["harness_condition"]==100 and store.data["stash"].get("sewing_kit")==1 and not store.data["stash"].has("fabric"),"R10 repair consumes materials and retains tool")
+    check(not stale.service_equipment("harness"),"R10 stale repair accepted")
+    check(store.open_profile(path) and store.equipment_state()["harness_condition"]==100 and store.balance_report(true).get("repairs",{})=={"fabric":2,"duct_tape":1} and store.balance_report(true).get("closing",{})==store.data["stash"] and int(store.data["credits"])==0,"R10 service reload/accounting")
+    check(store.begin_run({}),"R10 drain start")
+    var total := 0
+    while true:
+        var charge := store.reserve_flashlight_charge()
+        if charge==0:
+            break
+        total += charge
+    check(total==remaining and store.equipment_state()["flashlight_ms"]==0,"R10 exhaustion or free charge")
+    check(store.abandon_active(),"R10 drain abandon")
+    for slot in [0,1]:
+        if FileAccess.file_exists(store._path(slot)):
+            DirAccess.remove_absolute(ProjectSettings.globalize_path(store._path(slot)))
+    print("AF02_R10_EQUIPMENT: charge, repair, migration, failed-write, stale-writer, interruption and accounting checked")

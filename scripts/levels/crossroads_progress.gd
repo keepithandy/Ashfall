@@ -8,6 +8,12 @@ const CRAFT = preload("res://scripts/levels/crossroads_crafting_registry.gd")
 const VERSION := 2
 const MAX_COUNT := 100000
 const MAX_RUNS := 1000000
+const FLASHLIGHT_MS := 600000
+const EQUIPMENT_DEFAULT := {"flashlight_ms":FLASHLIGHT_MS,"harness_condition":100}
+const EQUIPMENT_SERVICE := {
+    "flashlight":{"parts":{"batteries":1},"tools":{}},
+    "harness":{"parts":{"fabric":2,"duct_tape":1},"tools":{"sewing_kit":1}}
+}
 const MAX_BALANCE_VALUE := 9000000000000000
 var data: Dictionary = {}
 var prefix := "user://crossroads_progress_v1"
@@ -20,7 +26,7 @@ var message := ""
 var craft_job: Dictionary = {}
 
 func _empty() -> Dictionary:
-    return {"version":VERSION,"revision":0,"started":0,"completed":0,"abandoned":0,"active":false,"stash":{},"last_report":{},"last_run":0,"credits":0,"market_transactions":0,"upgrades":{},"last_reward":0}
+    return {"version":VERSION,"revision":0,"started":0,"completed":0,"abandoned":0,"active":false,"stash":{},"last_report":{},"last_run":0,"credits":0,"market_transactions":0,"upgrades":{},"last_reward":0,"equipment":EQUIPMENT_DEFAULT.duplicate()}
 
 func _integer(value: Variant,low: int,high: int) -> bool:
     if not (value is int or value is float):
@@ -176,6 +182,10 @@ func _valid_period(period: Variant,completed: int,closed: bool) -> bool:
         return false
     var legacy_size := 6 if closed else 5
     var recorded_size := 11 if closed else 9
+    if period.has("equipment_transactions"):
+        if not period.has("purchase_cost") or not _integer(period["equipment_transactions"],1,ECONOMY.MAX_TRANSACTIONS):
+            return false
+        recorded_size += 1
     var craft_fields := ["craft_count","craft_consumed","craft_produced"]
     var has_crafts: bool = period.has("craft_count")
     for field in craft_fields:
@@ -256,7 +266,7 @@ func _reconcile(period: Dictionary,closing: Dictionary,staged: Dictionary,manife
     if trades<minimum_trades or trades>maximum_trades or not closing["upgrades"].has_all(opening["upgrades"].keys()):
         return {}
     # Legacy counter tracks all durable safehouse transactions.
-    var transactions := int(opening["market_transactions"])+trades+int(period.get("craft_count",0))
+    var transactions := int(opening["market_transactions"])+trades+int(period.get("craft_count",0))+int(period.get("equipment_transactions",0))
     for id in closing["upgrades"]:
         if opening["upgrades"].has(id):
             continue
@@ -388,6 +398,10 @@ func _valid(value: Variant) -> bool:
     if not value is Dictionary:
         return false
     var d: Dictionary = value
+    if d.has("equipment"):
+        var equipment: Variant = d["equipment"]
+        if not equipment is Dictionary or equipment.size()!=2 or not _integer(equipment.get("flashlight_ms"),0,FLASHLIGHT_MS) or not _integer(equipment.get("harness_condition"),0,100):
+            return false
     for key in ["version","revision","started","completed","abandoned","active","stash","last_report","last_run"]:
         if not d.has(key):
             return false
@@ -461,6 +475,10 @@ func _read(path: String) -> Dictionary:
     # JSON numbers may deserialize as floats. Canonicalize validated counters
     # so equality and stale-writer detection use exactly one representation.
     var normalized: Dictionary = candidate
+    if not normalized.has("equipment"):
+        normalized["equipment"] = EQUIPMENT_DEFAULT.duplicate()
+    for key in EQUIPMENT_DEFAULT:
+        normalized["equipment"][key] = int(normalized["equipment"][key])
     # Read old snapshots without rewriting them. The first successful
     # transaction writes a v2 inactive slot; no retroactive reward grant.
     if int(normalized["version"])==1:
@@ -493,7 +511,7 @@ func _read(path: String) -> Dictionary:
         for field in ["bought","sold","forfeited","staged","repairs","craft_consumed","craft_produced"]:
             if period.has(field):
                 _normalize_counts(period[field])
-        for field in ["purchase_cost","sale_income","upgrade_cost","reward","craft_count"]:
+        for field in ["purchase_cost","sale_income","upgrade_cost","reward","craft_count","equipment_transactions"]:
             if period.has(field):
                 period[field] = int(period[field])
     return normalized
@@ -640,6 +658,66 @@ func begin_run(loadout: Dictionary) -> bool:
     next["started"] = int(next["started"])+1
     next["active"] = true
     next["active_staged"] = loadout.duplicate(true)
+    if not next.has("equipment"):
+        next["equipment"] = EQUIPMENT_DEFAULT.duplicate()
+    if bool(next["upgrades"].get("field_harness",false)):
+        next["equipment"]["harness_condition"] = maxi(0,int(next["equipment"]["harness_condition"])-10)
+    return _commit(next)
+
+func equipment_state() -> Dictionary:
+    return data.get("equipment",EQUIPMENT_DEFAULT).duplicate(true)
+
+func harness_multiplier() -> float:
+    return ECONOMY.stamina_multiplier(data.get("upgrades",{})) if int(equipment_state()["harness_condition"])>0 else 1.0
+
+# Debit before use. A crash cannot refill a battery; at most ten seconds of
+# prepaid lighting are lost when the run ends. No per-frame disk writes.
+func reserve_flashlight_charge() -> int:
+    if not usable or read_only or not bool(data.get("active",false)):
+        return 0
+    var equipment := equipment_state()
+    var amount := mini(10000,int(equipment["flashlight_ms"]))
+    if amount<=0:
+        return 0
+    var next := _transaction()
+    equipment["flashlight_ms"] = int(equipment["flashlight_ms"])-amount
+    next["equipment"] = equipment
+    next["balance"]["equipment_transactions"] = int(next["balance"].get("equipment_transactions",0))+1
+    next["market_transactions"] = int(next["market_transactions"])+1
+    return amount if _commit(next) else 0
+
+func equipment_service_error(id: String,selected: Dictionary={},protected: Dictionary={}) -> String:
+    if not usable or read_only or bool(data.get("active",true)) or not EQUIPMENT_SERVICE.has(id):
+        return "Equipment service unavailable."
+    var equipment := equipment_state()
+    if id=="flashlight" and int(equipment["flashlight_ms"])==FLASHLIGHT_MS:
+        return "Battery already full."
+    if id=="harness" and (not bool(data["upgrades"].get("field_harness",false)) or int(equipment["harness_condition"])==100):
+        return "No worn field harness to repair."
+    var spec: Dictionary = EQUIPMENT_SERVICE[id]
+    for group in ["parts","tools"]:
+        for item in spec[group]:
+            if protected.has(item) or int(data["stash"].get(item,0))-int(selected.get(item,0))<int(spec[group][item]):
+                return "Missing unselected, unlocked materials or reusable tool."
+    return ""
+
+func service_equipment(id: String,selected: Dictionary={},protected: Dictionary={}) -> bool:
+    message = equipment_service_error(id,selected,protected)
+    if not message.is_empty():
+        return false
+    var next := _transaction()
+    var equipment := equipment_state()
+    equipment["flashlight_ms" if id=="flashlight" else "harness_condition"] = FLASHLIGHT_MS if id=="flashlight" else 100
+    next["equipment"] = equipment
+    next["balance"]["equipment_transactions"] = int(next["balance"].get("equipment_transactions",0))+1
+    for item in EQUIPMENT_SERVICE[id]["parts"]:
+        var amount := int(EQUIPMENT_SERVICE[id]["parts"][item])
+        next["stash"][item] = int(next["stash"][item])-amount
+        if int(next["stash"][item])==0:
+            next["stash"].erase(item)
+        if next["balance"].has("repairs"):
+            _add_count(next["balance"]["repairs"],str(item),amount)
+    next["market_transactions"] = int(next["market_transactions"])+1
     return _commit(next)
 
 func settle(items: Dictionary,accounting: Dictionary={}) -> bool:

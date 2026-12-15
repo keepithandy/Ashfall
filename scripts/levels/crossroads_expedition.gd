@@ -23,6 +23,7 @@ const METADATA = preload("res://scripts/levels/crossroads_metadata.gd")
 var ledger := STATE.new()
 var profile := PROFILE_STORE.new()
 var condition := CONDITION.new()
+var flashlight_budget_ms := 0.0
 var selected_loadout: Dictionary = {}
 var inventory_sort := 0
 var inventory_filter := "all"
@@ -819,6 +820,7 @@ func _physics_process(delta: float) -> void:
     if not ready_for_play:
         return
     _tick_cooking(delta)
+    _tick_equipment(delta)
     if is_instance_valid(cues):
         cues.set_room(float(get_node("../EnvironmentalAudio").get("acoustic_blend")))
     focus = _ray_target() if open_view.is_empty() else ""
@@ -1378,8 +1380,8 @@ func _render_equipment(parent: VBoxContainer,preparing: bool) -> void:
     parent.add_child(_label("FIELD EQUIPMENT",17,Color(0.75,0.83,0.68)))
     var upgrades: Dictionary = profile.data.get("upgrades",{})
     _equipment_slot(parent,"Standard backpack","8.00 kg total; mission reserve shares this capacity.",true)
-    _equipment_slot(parent,"Flashlight","Existing field light / F",true)
-    _equipment_slot(parent,"Field harness","15% lower sprint stamina cost when unlocked.",bool(upgrades.get("field_harness",false)))
+    _equipment_slot(parent,"Flashlight","F / %d%% charge; replace batteries at maintenance." % ceili(float(profile.equipment_state()["flashlight_ms"])*100.0/PROFILE_STORE.FLASHLIGHT_MS),true)
+    _equipment_slot(parent,"Field harness","%d%% condition; 15%% lower sprint cost while serviceable." % int(profile.equipment_state()["harness_condition"]),bool(upgrades.get("field_harness",false)))
     _equipment_slot(parent,"Ration kit","10% slower energy and hydration drain when unlocked.",bool(upgrades.get("ration_kit",false)))
     var notice := _label("Permanent equipment is automatically fitted. Recovered clothing and spare packs remain salvage.",12)
     notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1594,6 +1596,7 @@ func _item_details(id: String,count: int) -> void:
             "water": behavior = "Use: restores up to 45 hydration."
             "potable_water": behavior = "Use: restores up to 45 hydration; returns the empty bottle."
             "bandage": behavior = "Use: restores up to 25 health."
+            "sterile_dressing": behavior = "Use: restores up to 35 health."
             "prepared_beans": behavior = "Use: restores up to 45 energy and 5 hydration."
             "prepared_soup": behavior = "Use: restores up to 30 energy and 20 hydration."
             "prepared_noodles": behavior = "Use: restores up to 50 energy and 25 hydration."
@@ -1616,6 +1619,8 @@ func _item_details(id: String,count: int) -> void:
             "cereal": behavior = "Use: restores up to 25 energy."
             "soda": behavior = "Use: restores up to 5 energy and 20 hydration."
             "emergency_rations": behavior = "Use: restores up to 55 energy."
+    if id in ["gauze","medical_tape","medical_scissors"]:
+        behavior = "Medical preparation material" if id!="medical_scissors" else "Reusable medical preparation tool"
     facts.append(behavior)
     if ECONOMY.SELL.has(id):
         facts.append("Sale estimate: %d CR each / %d CR for stack" % [int(ECONOMY.SELL[id]),int(ECONOMY.SELL[id])*count])
@@ -1794,7 +1799,7 @@ func _render_panel() -> void:
         _render_exchange()
     elif open_view=="upgrades":
         heading.text = "Safehouse / Field equipment"
-        description.text = "%d credits. Equipment is permanent, automatically fitted at deployment, and not lost when a run fails." % int(profile.data["credits"])
+        description.text = "%d credits. Equipment ownership is permanent. Service flashlight batteries and harness condition at the station maintenance counter." % int(profile.data["credits"])
         for id in ECONOMY.UPGRADES:
             var upgrade: Dictionary = ECONOMY.UPGRADES[id]
             var owned: bool = profile.data["upgrades"].has(id)
@@ -2015,6 +2020,7 @@ func _accept() -> void:
         ledger.accounting_staged = selected_loadout.duplicate(true)
         selected_loadout.clear()
         condition.reset()
+        flashlight_budget_ms = 0.0
         run_tier = selected_tier
         distractions = 3
         distraction_requested = false
@@ -2196,12 +2202,50 @@ func _on_field_noise(at: Vector3,radius: float) -> void:
 func _apply_encumbrance() -> void:
     var grams: int = ledger.weight_g() if ledger.phase==STATE.Phase.ACTIVE else 0
     player.set("mobility_scale",RULES.mobility(grams))
-    var equipment_scale := ECONOMY.stamina_multiplier(profile.data.get("upgrades",{})) if ledger.phase==STATE.Phase.ACTIVE else 1.0
+    var equipment_scale := profile.harness_multiplier() if ledger.phase==STATE.Phase.ACTIVE else 1.0
     player.set("sprint_cost_scale",RULES.stamina_cost(grams)*equipment_scale)
 
 func _advance_field_condition(delta: float) -> void:
     var drain := RULES.drain_scale(run_tier)*ECONOMY.drain_multiplier(profile.data["upgrades"])
     condition.advance(delta,bool(player.get("sprinting")),drain)
+
+func _tick_equipment(delta: float) -> void:
+    if ledger.phase!=STATE.Phase.ACTIVE or not open_view.is_empty():
+        return
+    var torch := player.get("flashlight") as SpotLight3D
+    if not is_instance_valid(torch) or not torch.visible:
+        return
+    if flashlight_budget_ms<=0.0:
+        flashlight_budget_ms = float(profile.reserve_flashlight_charge())
+        if flashlight_budget_ms<=0.0:
+            torch.visible = false
+            ledger.last_message = "Flashlight unavailable. Replace its battery at the station maintenance counter."
+            if not profile.message.is_empty():
+                ledger.last_message = profile.message
+            return
+    flashlight_budget_ms = maxf(0.0,flashlight_budget_ms-delta*1000.0)
+
+func _equipment_service_available() -> bool:
+    return open_view=="facility_maintenance" and _facility_available() and _ray_target()=="facility_maintenance"
+
+func _service_equipment(id: String) -> void:
+    if not _equipment_service_available():
+        return
+    if profile.service_equipment(id,selected_loadout,protected_items):
+        ledger.last_message = "Battery replaced." if id=="flashlight" else "Field harness repaired; sewing kit retained."
+    else:
+        ledger.last_message = profile.message
+    _render_panel()
+
+func _render_equipment_service() -> void:
+    var equipment := profile.equipment_state()
+    _row("Flashlight charge: %d%% / Harness condition: %d%%" % [ceili(float(equipment["flashlight_ms"])*100.0/PROFILE_STORE.FLASHLIGHT_MS),int(equipment["harness_condition"])])
+    _row("Battery: one recovered battery. Harness: two fabric and one duct tape; sewing kit retained. Selected or protected stock stays reserved.")
+    for id in ["flashlight","harness"]:
+        var reason := profile.equipment_service_error(id,selected_loadout,protected_items)
+        _row("Replace flashlight battery" if id=="flashlight" else "Repair field harness","Service",_service_equipment.bind(id),_equipment_service_available() and reason.is_empty())
+        if not reason.is_empty():
+            _row(reason)
 
 func _cycle_difficulty() -> void:
     if open_view=="briefing" and ledger.phase!=STATE.Phase.ACTIVE:
@@ -2406,6 +2450,7 @@ func _render_facility() -> void:
             _row("Dressings in stash: %d / staged: %d" % [int(stash.get("bandage",0)),int(selected_loadout.get("bandage",0))])
             var medical := {"bandage":1 if tier<1 else 3}
             _row("Stage owned dressings","Stage",_facility_top_up.bind(medical),available and FACILITY.top_up(stash,selected_loadout,medical)!=selected_loadout)
+            _render_medical_preparation()
             _render_water_collection()
         "facility_rest":
             _row("Energy %d / Hydration %d" % [ceili(condition.energy),ceili(condition.hydration)])
@@ -2414,6 +2459,7 @@ func _render_facility() -> void:
         "facility_cooking":
             _render_cooking()
         "facility_maintenance":
+            _render_equipment_service()
             var facility := _facility_component()
             var repaired := facility!=null and (bool(facility.get("repaired")) or bool(facility.get("permanently_repaired")))
             _row("Inspect service task lamp / "+("Serviced" if repaired else "Inspection due"))
@@ -2532,11 +2578,35 @@ func _water_collection_available() -> bool:
     var sink := facility.get("targets").get("facility_medical") as Node3D
     return is_instance_valid(sink) and camera.global_position.distance_to(sink.global_position)<=SITES.INTERACT_DISTANCE+0.5
 
+func _medical_preparation_available() -> bool:
+    if open_view!="facility_medical" or not _facility_available() or not is_instance_valid(camera):
+        return false
+    var facility := _facility_component()
+    if facility==null:
+        return false
+    var target := facility.get("targets").get("facility_medical") as Node3D
+    return is_instance_valid(target) and camera.global_position.distance_to(target.global_position)<=SITES.INTERACT_DISTANCE+0.5
+
+func _render_medical_preparation() -> void:
+    _row("Medical preparation","",Callable(),true,Color(0.75,0.83,0.68))
+    if not profile.craft_job.is_empty():
+        if profile.craft_job["station"]=="medical":
+            _row("Assembling dressing","Cancel",_cancel_cooking)
+        return
+    var stash: Dictionary = profile.data.get("stash",{})
+    var preview := profile.craft_preview("prepare_dressing","medical",_medical_preparation_available(),selected_loadout,protected_items)
+    _row("Assemble one field dressing / 8 s","Prepare",_start_cooking.bind("prepare_dressing"),bool(preview["ok"]))
+    _recipe_requirements("prepare_dressing",stash)
+    _row("Produces one field dressing; scissors retained. Sterile dressings can be used directly from the field pack.")
+    if not bool(preview["ok"]):
+        _row(_recipe_block_reason(str(preview["reason"])))
+
 func _render_water_collection() -> void:
     _row("Washroom / Collect water","",Callable(),true,Color(0.75,0.83,0.68))
     _row("Restore distribution and the pump, start the pump, then open the tap. Face the sink cabinet to fill an owned empty bottle. Collected water must be treated at the hotplate.")
     if not profile.craft_job.is_empty():
-        _row("Filling bottle","Cancel",_cancel_cooking)
+        if profile.craft_job["station"]=="washroom_tap":
+            _row("Filling bottle","Cancel",_cancel_cooking)
         return
     var station_ready := _water_collection_available()
     var preview := profile.craft_preview("fill_water_bottle","washroom_tap",station_ready,selected_loadout,protected_items)
@@ -2556,6 +2626,8 @@ func _start_cooking(id: String) -> void:
             station_ready = _cooking_available()
         "washroom_tap":
             station_ready = _water_collection_available()
+        "medical":
+            station_ready = _medical_preparation_available()
         _:
             return
     if profile.start_craft(id,station,station_ready,selected_loadout,protected_items):
@@ -2588,6 +2660,8 @@ func _tick_cooking(delta: float) -> void:
             available = _cooking_available() and _ray_target()=="facility_cooking"
         "washroom_tap":
             available = _water_collection_available() and _ray_target()=="facility_medical"
+        "medical":
+            available = _medical_preparation_available() and _ray_target()=="facility_medical"
     var completed := profile.advance_craft(delta,station,available,selected_loadout,protected_items)
     if profile.craft_job.is_empty():
         _set_cooking_indicator(false)

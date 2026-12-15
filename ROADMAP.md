@@ -11,21 +11,31 @@ Northline’s first-person extraction survival horror game for Windows PC. Solo 
 ## Field card
 
 > [!IMPORTANT]
-> **Next ticket · `AF01 EXTRACT / E04` (human evidence pending)**<br>
-> Use the [E04 observation packet](docs/production/AF01_E04_PLAYTEST.md) and the named green Windows candidate. E03.4–E03.5 automated acceptance passed; independent listening and unassisted normal-threat play remain open.
+> **Next gate · `AF01 EXTRACT / E04` (approved; human evidence pending)**<br>
+> First clear the [current test-inventory blocker](https://github.com/keepithandy/Ashfall/actions/runs/49426903278/job/152141527150) and pin a green Windows candidate. Then use the [observer packet](docs/production/AF01_E04_PLAYTEST.md) for one uncoached normal-threat run. The packet still names a historical PR #79 candidate; record the actual build manifest before observing. Independent listening remains open. E05 follows observed evidence, not assumptions.
 
 ![Chapter — CURRENT ORDERS](docs/roadmap-assets/orders.svg)
 
 | Pin this above the backlog | Working decision |
 | :--- | :--- |
-| **NOW** | [EXTRACT · E03](#af01-extract) · Audio checks essential cues; E03 through E03.3 merged in PR #78 with all CI gates green; E03.4 indoor reflections and obstruction and E03.5 production mixing staged in PR #79. Windows listening and audition-master promotion remain outstanding. [E01 routes](https://github.com/keepithandy/Ashfall/blob/e6f9603c07d578504d4cf3ba7f968f7fbceaf91e/docs/production/AF01_E01_ROUTE.md) and [E02 cancellation and retry](https://github.com/keepithandy/Ashfall/blob/e6f9603c07d578504d4cf3ba7f968f7fbceaf91e/docs/production/AF01_E02_RETRY.md) passed on Windows. |
-| **NEXT** | Observe an uncoached Windows run with the threat enabled. Then [AF02 RETURN](#af02-return): save, restart, craft useful supplies and choose a second expedition. |
-| **ALONGSIDE** | Continue bounded Crossroads masterplan work where it preserves the live route. Review woodland separately. Give each change a location, a reason and a before/after test. |
+| **NOW** | [EXTRACT · E04](#af01-extract) · E01 routes and E02 interruption/retry have automated Windows evidence. E03 through E03.3 shipped in [#78](https://github.com/keepithandy/Ashfall/pull/78); E03.4 indoor acoustics and E03.5 production mixing shipped in [#79](https://github.com/keepithandy/Ashfall/pull/79). Recheck the current build before observation and independently listen to the default no-pack mix. |
+| **NEXT** | Use E04 findings to choose one E05 correction and retest with a new player. [AF02 RETURN](#af02-return) R01–R05 are being exercised in draft [#80](https://github.com/keepithandy/Ashfall/pull/80), not shipped. Practical crafting remains planned. |
+| **ALONGSIDE** | Preserve the cleared Crossroads route and the merged creek/woodland baseline. Movement V2.1 is a separate draft [#81](https://github.com/keepithandy/Ashfall/pull/81). Give each world change a location, a reason and a before/after test. |
 | **PARKED** | Area 02, co-op, additional threats, a renderer switch and a larger campaign need their own decisions. No release date is assumed. |
 | **Stop the line for** | An unreadable save, duplicate settlement, blocked mandatory route, startup failure or critical regression in the candidate. Fix the smallest reproducible cause first. |
 | **Review again** | At the first continuous settlement trace or if the candidate changes. QA should watch for a brief road view during the handoff to reception. |
 
-**Field card updated 12 December 2026** · Original review on 11 December 2026 covered [`main` at `b9eef71`](https://github.com/keepithandy/Ashfall/tree/b9eef71e598edfcb52efaf1e6306e3700bff4e78) · Internal playtest `0.3.0-playtest.5-v7-masterplan`. The field card is the editable planning snapshot. The [source review](#repository-review) is dated evidence. All **AF** phases, targets, future stories and staffing examples are recommendations. They carry no merge, release or spending approval.
+**Field card updated 14 December 2026 (ET)** · Reviewed [`main` at `496a8b81`](https://github.com/keepithandy/Ashfall/commit/496a8b8101749924d16a6943b85dcdfa9609d6e8). The [original source review](#repository-review) remains a dated baseline. Future targets are plans, not release or spending approval.
+
+### Shipped work and open acceptance
+
+| Area | On main | What still needs proof |
+| :--- | :--- | :--- |
+| ANCHOR and EXTRACT | [ANCHOR #72](https://github.com/keepithandy/Ashfall/pull/72), [E01 routes #73](https://github.com/keepithandy/Ashfall/pull/73) and [E02 retry #75](https://github.com/keepithandy/Ashfall/pull/75) landed. After the map clearance, [ANCHOR](https://github.com/keepithandy/Ashfall/actions/runs/49161827673) and [Woodland](https://github.com/keepithandy/Ashfall/actions/runs/49161827688) passed on `c7ebc3a`. | On reviewed head `496a8b81`, [A02 rejected three changed test fingerprints](https://github.com/keepithandy/Ashfall/actions/runs/49426903278/job/152141527150); A03–A05 did not run from that workflow. Reconcile reviewed tests, then pin a green Windows build. Earlier green runs are not receipts for this head. |
+| Audio | [#78](https://github.com/keepithandy/Ashfall/pull/78) landed field contacts, ambience, interaction, player and creature foley. [#79](https://github.com/keepithandy/Ashfall/pull/79) landed indoor reflections, obstruction and production mixing; its merge passed [ANCHOR](https://github.com/keepithandy/Ashfall/actions/runs/49204403523) and [Woodland](https://github.com/keepithandy/Ashfall/actions/runs/49204403454). The [optional safehouse room recording](https://github.com/keepithandy/Ashfall/commit/99efccb5) was restored separately. | E03 Windows listening, including player footstep balance, doorway transitions and critical-cue clarity. Comparison WAVs are not shipped replacements. E04 human observation and E05 follow-up remain open. |
+| Crossroads world | [Woodland V1–V7 #71](https://github.com/keepithandy/Ashfall/pull/71), [creek-path and bridge-junction smoothing](https://github.com/keepithandy/Ashfall/commit/3dcd5a9a), and [civic building clearance](docs/CROSSROADS_BUILDING_CLEARANCE.md) shipped. Police reception stays; five former civic sites now host six outdoor recovery cases. The 30 residential reservations are not homes. | Human route and visual acceptance on current terrain; the cleared buildings stay out. |
+| Polish and reliability | [Startup, construction and interaction hardening](https://github.com/keepithandy/Ashfall/commit/7a73bc4f); [flashlight range shortened from 27 m to 15 m](https://github.com/keepithandy/Ashfall/commit/fbc9676e); [AR-01 rural mailbox model and source](https://github.com/keepithandy/Ashfall/commit/496a8b81) integrated into the services generator. | Latest-head regression and in-game review still matter. The mailbox asset does not restore residential placements. |
+| RETURN and DREAD | [#74](https://github.com/keepithandy/Ashfall/pull/74) added survival/crafting scope to AF02. [`2b7153af`](https://github.com/keepithandy/Ashfall/commit/2b7153af) expanded AF03 DREAD design and gates. | Both roadmap updates are planning. Draft [#80](https://github.com/keepithandy/Ashfall/pull/80) has R01–R05 implementation and test evidence at named draft revisions; packaged human review and merge are still open. No crafting or DREAD implementation is claimed by these doc updates. |
 
 ### How to use this guide
 
@@ -127,6 +137,8 @@ Copy one line into a task, meeting agenda or development chat. Read `ROADMAP.md`
 
 ## Repository review
 
+**Historical snapshot: 11 December 2026.** The findings below describe the original review revision, not today's shipped status. See the [field card](#field-card) for what superseded them.
+
 **What was examined** · GitHub default branch, recent pull requests and workflow history, local committed source, tests, export tooling and development notes. GitHub `main` and local `HEAD` pointed to [`b9eef71e598edfcb52efaf1e6306e3700bff4e78`](https://github.com/keepithandy/Ashfall/commit/b9eef71e598edfcb52efaf1e6306e3700bff4e78). The local working tree also had scene, project and import changes. Treat local output and committed-source observations separately.
 
 | Evidence label | Meaning in this guide |
@@ -160,7 +172,7 @@ Copy one line into a task, meeting agenda or development chat. Read `ROADMAP.md`
 | :--- | :--- |
 | **Launch** | [Startup](scripts/levels/ashfall_startup.gd) → ENTER SAFEHOUSE → full Crossroads → police reception. Use F5 or the launcher. Direct F6 road arrival and standalone asset review are separate fixtures. |
 | **Commit** | Select briefing at reception or dispatch. Stage owned supplies. On acceptance, reserve the loadout durably, set the run tier, seed stock once and begin the expedition. Three distractions are available at start. |
-| **Find** | General store `store_counter` and `store_stock`, depot `depot_stock`, workshop `workshop_tools`, equipment shed `equipment_stock`, utility station `utility_records`. [Six physical cases](scripts/levels/crossroads_expedition_sites.gd), five contextual supply sources, one fixed records case. |
+| **Find** | The labels are former sites, not enterable buildings: store `store_counter` and `store_stock`, depot `depot_stock`, workshop `workshop_tools`, equipment shed `equipment_stock`, utility site `utility_records`. All six cases are [outdoors after the clearance](docs/CROSSROADS_BUILDING_CLEARANCE.md); the records case is the fixed objective. |
 | **Carry** | **8,000 g** maximum. **900 g** records. Staging and fitting transfers preserve the space. Manual single-item pickup can use it. Warn the player and let them discard optional goods. The briefing’s **3 kg** supplies target is optional. |
 | **Leave** | With records, press **E** at police reception or the South Road field board. Keep the same target in focus for **3 seconds**. Losing focus interrupts the attempt. Confirm the actual input behavior before changing prompts. |
 | **Settle** | Save first, then report success. One **60-credit** base reward, non-objective items deposited, records in the report. Estimated sale value, returned loadout and new loot need distinct explanations. |
@@ -203,9 +215,9 @@ These are proposed issue IDs local to this guide. No GitHub issues have been ope
 | **E03.2 · Environmental ambience** | Verify shipped forest, wind, room and river loops; distance fades and indoor transitions. | E03.1 candidate | Loop and emitter checks, independent night-route listening |
 | **E03.2a · Player audio polish** | Owner playtest: footsteps too loud and unpolished. Remaster actual clips, match perceived levels across surfaces, refine walk/crouch/sprint contacts and first-person mix; audit standalone safehouse parity. Do not change gameplay hearing. | E03.2 candidate | Before/after captures, clip peak and level report, movement and indoor/outdoor listening acceptance |
 | **E03.2b · Player physical presence** | Quiet cloth and equipment, winded breathing, landing contacts; audition the player masters before promotion. | E03.2a | Bounded idle/recovery, clean reset, in-game listening |
-| **E03.3 · Monster audio** | Owner approved; staged creature contact textures, sparse breathing and grunts, local emitters and silence/reset. | E03.2b | Independent identification and localization |
-| **E03.4 · Indoor acoustics** | Owner approved; staged bounded room reverb, three-ray wall/doorway obstruction for creature and interaction audio, critical-cue bypass. | E03.3 merged | Physics fixture, both E01 routes, doorway and occlusion listening evidence |
-| **E03.5 · Production mix** | Owner approved; staged separated world, threat, interaction and UI mixes, Master safety limiter and full shipped-bank source audit. | E03.4 candidate | Final audio regression, exported build and independent listening |
+| **E03.3 · Monster audio** | Merged in #78: creature contact textures, sparse breathing and grunts, local emitters and silence/reset. | E03.2b | Independent identification and localization |
+| **E03.4 · Indoor acoustics** | Merged in #79: bounded room reverb, three-ray wall/doorway obstruction for creature and interaction audio, critical-cue bypass. | E03.3 merged | Physics fixture, both E01 routes, doorway and occlusion listening evidence |
+| **E03.5 · Production mix** | Merged in #79: separate world, threat, interaction and UI mixes, Master safety limiter and full shipped-bank source audit. | E03.4 merged | Final audio regression, exported build and independent listening |
 | **E04 · Research** | Owner approved; observer packet prepared. Observe a first-time player without route hints. Record first wrong turn, first risky choice, extraction attempt and recall of the loss rules. | E01–E03 | Anonymous notes and timestamps, including any coaching |
 | **E05 · Design** | Fix the most frequent or most severe misunderstanding with one change. Repeat on someone new and rerun affected checks. | E04 | Comparable outcomes and the next unresolved question |
 
@@ -266,6 +278,8 @@ Each phase has a **start condition**, ordered work, an **exit** and a boundary. 
 [↑ Index](#phase-index) · [Save matrix](#save-and-economy-matrix) · [DREAD →](#af03-dread)
 
 **Purpose** · Preserve trust across sessions and give the player a specific reason to redeploy. Start with a proven extraction.
+
+**Implementation status** · R01–R05 are in [draft #80](https://github.com/keepithandy/Ashfall/pull/80), covering per-item return accounting, stash and credit reconciliation, restart and retry, equipment and repair feedback, and the optional 3 kg cargo rule. Draft automated receipts do not close the live RETURN gate. The first playable crafting increment (R06/R07) is still planned; audit eligible ingredient sources first.
 
 1. **R01 · Accounting** · Record opening stash, staged units, used goods, finds, discarded units, deposits, credits, sales and purchases. Compare the UI report with the saved snapshot. Separate “brought back” from “earned.”
 2. **R02 · Second run** · After a successful return, quit, restart and follow the briefing hint to the workshop reserve. Search, take, close and reopen. Fail a subsequent run. Verify authorization survives and the failed pack does not return.
@@ -328,7 +342,7 @@ Owner direction, 13 December 2026: everyday common and uncommon loot should have
 
 **Status:** PLANNED / IMPLEMENTATION PENDING / PHASE ENTRY NOT YET ACCEPTED. The owner requested direct integration of the DREAD production plan into main on 14 December 2026. The original AF03 requirements above remain the minimum; the D01–D16 packages and G01–G16 gates below define the expanded delivery and acceptance standard. Roadmap inclusion is not implementation acceptance, approval to skip upstream gates, or a release decision.
 
-Main baseline: [`534b3766`](https://github.com/keepithandy/Ashfall/commit/534b3766f39f340cae47064c8981edcf424e13c7). AF01 E04/E05 human acceptance and audio listening remain open in the reviewed documents. [AF02 draft PR #80](https://github.com/keepithandy/Ashfall/pull/80) is separate; its R01–R03 implementation evidence is not a completed RETURN gate. No Godot runtime or CI was run for this design review.
+Main baseline: [`534b3766`](https://github.com/keepithandy/Ashfall/commit/534b3766f39f340cae47064c8981edcf424e13c7). AF01 E04/E05 human acceptance and audio listening remain open in the reviewed documents. [AF02 draft PR #80](https://github.com/keepithandy/Ashfall/pull/80) is separate; its R01–R05 implementation evidence is not a completed RETURN gate. No Godot runtime or CI was run for this design review.
 
 #### Player promise
 

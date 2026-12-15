@@ -153,7 +153,7 @@ func _valid_period(period: Variant,completed: int,closed: bool) -> bool:
     var legacy_size := 6 if closed else 5
     var recorded_size := 11 if closed else 9
     var craft_fields := ["craft_count","craft_consumed","craft_produced"]
-    var has_crafts := period.has("craft_count")
+    var has_crafts: bool = period.has("craft_count")
     for field in craft_fields:
         if period.has(field)!=has_crafts:
             return false
@@ -163,6 +163,13 @@ func _valid_period(period: Variant,completed: int,closed: bool) -> bool:
             return false
         for field in ["craft_consumed","craft_produced"]:
             if not _valid_items(period[field],false,MAX_COUNT*ECONOMY.MAX_TRANSACTIONS) or period[field].is_empty():
+                return false
+            # Each completed recipe uses and produces at least one unit.
+            # Validate booked terms rather than re-pricing old recipes.
+            var total_units := 0
+            for quantity in period[field].values():
+                total_units += int(quantity)
+            if total_units<int(period["craft_count"]):
                 return false
     var has_receipts: bool = period.has("purchase_cost") and period.has("sale_income") and period.has("upgrade_cost") and period.has("repairs")
     if (has_receipts and period.size()!=recorded_size) or (not has_receipts and period.size()!=legacy_size):

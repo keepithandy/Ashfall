@@ -199,9 +199,9 @@
     "tests/smoke_crafting_registry.gd": {
       "status": "fixture",
       "owner": "Gameplay/Save",
-      "scope": "R06/R07 recipe validation, cooking source minimums, save failure, cancellation, meal consumption and durable reconciliation.",
-      "followup": "A03 executes component and disposable save fixtures; physical kitchen and Windows player acceptance remain open.",
-      "reviewed_blob": "86387b047522114c3d2c361716b0eee31a5270bf",
+      "scope": "R06/R07 registry, authored supplies, durable meal receipts, failures, consumption and R07.1 interruption guards.",
+      "followup": "A03 checks disposable profiles and stale writers; packaged player acceptance remains open.",
+      "reviewed_blob": "a43ca3a76a67a928c46e109ee8c1c4895c88c4bc",
       "findings": []
     },
     "tests/smoke_crossroads.gd": {

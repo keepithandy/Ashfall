@@ -61,8 +61,8 @@ func _run() -> void:
     check(stash==before,"Preview aliases source stash")
     check(REGISTRY.plan("cook_noodles",catalog,stash,"kitchen",true,{"instant_noodles":1})["stash_after"]=={"instant_noodles":1,"cookware":1,"prepared_noodles":1},"Preview was not repeatable")
     for id in ["beans","soup"]:
-        var input := "canned_"+id
-        var output := "prepared_"+id
+        var input := "canned_"+str(id)
+        var output := "prepared_"+str(id)
         var supplies := {"cookware":1}
         supplies[input] = 1
         var expected := {"cookware":1}
@@ -94,6 +94,7 @@ func _durable() -> void:
         check(false,"Craft profile seed failed")
         return
     var before := store.data.duplicate(true)
+    check(store.open_profile(path) and store.data==before and not store.data["balance"].has("craft_count"),"Pre-craft snapshot compatibility")
     check(store.start_craft("cook_noodles","kitchen",true),"Start cooking")
     check(not store.start_craft("cook_beans","kitchen",true),"Concurrent craft accepted")
     check(not store.advance_craft(19.0,"kitchen",true) and store.data==before,"Early completion")
@@ -112,6 +113,9 @@ func _durable() -> void:
     var after := store.data.duplicate(true)
     check(not store.advance_craft(20.0,"kitchen",true) and store.data==after,"Duplicate completion")
     check(store.open_profile(path) and store.data==after,"Craft reload mismatch")
+    var invalid := after.duplicate(true)
+    invalid["balance"]["craft_count"] = 2
+    check(not store._valid_period(invalid["balance"],int(invalid["completed"]),false),"Impossible craft receipt count accepted")
     check(store.start_craft("cook_beans","kitchen",true) and store.advance_craft(12.0,"kitchen",true),"Cook beans")
     check(store.start_craft("cook_soup","kitchen",true) and store.advance_craft(12.0,"kitchen",true),"Cook soup")
     var balance := store.balance_report(true)
@@ -129,6 +133,29 @@ func _durable() -> void:
     check(run.inspect("utility_records") and run.take("utility_records",STATE.OBJECTIVE) and store.settle(run.pack,run.accounting_snapshot()),"Craft return reconciliation")
     var returned := store.data.duplicate(true)
     check(store.open_profile(path) and store.data==returned and store.balance_report().get("craft_count",0)==3,"Craft history reload")
+    _interruption_cases(store,path)
     for suffix in [".0.json",".1.json",".0.json.tmp",".1.json.tmp"]:
         if FileAccess.file_exists(path+suffix):
             DirAccess.remove_absolute(ProjectSettings.globalize_path(path+suffix))
+
+func _interruption_cases(store: PROFILE,path: String) -> void:
+    check(store.market("buy","water"),"Prepare interruption supplies")
+    var reserved := store.data.duplicate(true)
+    check(store.start_craft("cook_noodles","kitchen",true),"Start before selection change")
+    check(not store.advance_craft(20.0,"kitchen",true,{"water":1}) and store.data==reserved and store.craft_job.is_empty(),"New reservation did not cancel")
+    check(store.start_craft("cook_noodles","kitchen",true),"Start before protection change")
+    check(not store.advance_craft(20.0,"kitchen",true,{},{"cookware":true}) and store.data==reserved and store.craft_job.is_empty(),"New tool protection did not cancel")
+    check(store.start_craft("cook_noodles","kitchen",true),"Start before unrelated transaction")
+    check(store.market("buy","food_tin"),"Unrelated transaction failed")
+    var changed := store.data.duplicate(true)
+    check(not store.advance_craft(20.0,"kitchen",true) and store.data==changed and store.craft_job.is_empty(),"Changed revision did not cancel")
+    check(store.start_craft("cook_noodles","kitchen",true),"Start before reload")
+    check(store.open_profile(path) and store.data==changed and store.craft_job.is_empty(),"Reload revived cooking")
+    check(store.open_profile(path,false,true) and not store.start_craft("cook_noodles","kitchen",true) and store.data==changed,"Read-only profile accepted cooking")
+    check(store.open_profile(path) and store.start_craft("cook_noodles","kitchen",true),"Start before stale writer")
+    var other := PROFILE.new()
+    check(other.open_profile(path) and other.market("buy","food_tin"),"Second writer fixture failed")
+    var newest := other.data.duplicate(true)
+    check(not store.advance_craft(20.0,"kitchen",true) and store.data==changed and store.craft_job.is_empty(),"Stale writer published cooking")
+    check(store.open_profile(path) and store.data==newest and int(store.data["stash"].get("prepared_noodles",0))==0,"Stale cooking affected newest snapshot")
+    print("AF02_R07_1_INTERRUPTION: reservation, protection, revision, reload, read-only and stale-writer cases checked")

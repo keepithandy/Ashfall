@@ -712,7 +712,7 @@
     "tests/smoke_crafting_registry.gd": {
       "status": "fixture",
       "owner": "Gameplay/Save",
-      "scope": "R06â€“R08 recipes, durable cooking, existing food effects and recovery, water treatment, container returns and interruptions.",
+      "scope": "R06–R08 recipes, durable cooking, existing food effects and recovery, water treatment, container returns and interruptions.",
       "followup": "A03 checks disposable profiles and stale writers; packaged player acceptance remains open.",
       "reviewed_blob": "ba46e1569a7ec6300f9f0c60f9e0b703699bff61",
       "findings": []
@@ -720,7 +720,7 @@
     "tests/smoke_return_balance.gd": {
       "status": "live",
       "owner": "Gameplay/Save",
-      "scope": "R01â€“R05 extraction/history balances, protected stock, recovery, equipment effects and optional cargo comparisons.",
+      "scope": "R01–R05 extraction/history balances, protected stock, recovery, equipment effects and optional cargo comparisons.",
       "followup": "A03 renders both panels and compares deterministic cargo scenarios against disposable profiles; human route observation remains open.",
       "reviewed_blob": "3831ac6673ec04bf31e9b9644103f8e369da4c79",
       "findings": []

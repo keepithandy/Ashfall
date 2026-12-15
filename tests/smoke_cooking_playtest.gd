@@ -3,6 +3,7 @@ const SCENE = preload("res://scenes/levels/cooking_playtest.tscn")
 const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
 const CRAFT = preload("res://scripts/levels/crossroads_crafting_registry.gd")
 var failures: Array[String] = []
+var capture_dir := OS.get_environment("ASHFALL_COOKING_SCREENSHOT_DIR")
 
 func _initialize() -> void:
     call_deferred("_run")
@@ -18,6 +19,10 @@ func _run() -> void:
     await physics_frame
     lab.set_physics_process(false)
     lab.get_node("Player").set_physics_process(false)
+    # Freeze only the fixture camera controller when taking rendered evidence.
+    # All cooking progression still goes through the real lab physics method.
+    if not capture_dir.is_empty():
+        lab.get_node("Player").set_process(false)
     var profile = lab.get("profile")
     var pickups: Dictionary = lab.get("pickups")
     check(profile.ephemeral and profile.data["stash"].is_empty(),"Lab must start isolated and empty")
@@ -100,6 +105,8 @@ func _run() -> void:
             var loop := heat.get_node("SimmerLoop") as AudioStreamPlayer3D
             check(float(heat.get("heat_level"))>0.5 and loop.stream is AudioStreamWAV and loop.playing,"Original simmer loop follows heat")
             check((heat.get_node("SteamWisp2") as Node3D).visible or (heat.get_node("SteamWisp3") as Node3D).visible,"Bounded steam rises during cooking")
+        if not capture_dir.is_empty():
+            await _capture(lab,camera,hotplate,"01-beans-simmer.png",true)
         lab.call("_physics_process",6.0)
         check(str(presentation.get("pose_phase"))=="settling","End pose is not a completed transaction")
     else:
@@ -147,6 +154,8 @@ func _run() -> void:
         check((presentation.get_node("Saucepan/Contents") as Node3D).visible,"Water surface visible during treatment")
     if heat!=null:
         check(bool(heat.get("water_only")) and float(heat.get("heat_level"))>0.9 and (heat.get_node("SimmerLoop") as AudioStreamPlayer3D).playing,"Water uses boil loop")
+    if not capture_dir.is_empty():
+        await _capture(lab,camera,hotplate,"02-water-boil.png",true)
     infrastructure.call("request","police_utility_breaker")
     lab.call("_physics_process",25.0)
     check(presentation!=null and not presentation.visible and is_zero_approx(float(presentation.get("progress"))),"Interrupted treatment clears cooking props and progress")
@@ -156,6 +165,8 @@ func _run() -> void:
             if visual is MeshInstance3D:
                 check(not visual.visible,"Interrupted job left a visible heat mesh")
     check(profile.craft_job.is_empty() and profile.data["stash"].has("untreated_water") and not profile.data["stash"].has("potable_water"),"Interrupted treatment mutated stock")
+    if not capture_dir.is_empty():
+        await _capture(lab,camera,hotplate,"03-power-off.png",false)
     infrastructure.call("request","police_utility_breaker")
     check(bool(lab.call("_start_recipe","boil_water_bottle")),"Restart treatment")
     check(presentation!=null and is_zero_approx(float(presentation.get("progress"))),"Restart begins at zero, no stale pose")
@@ -188,9 +199,32 @@ func _run() -> void:
         await process_frame
     check(current_scene==null,"Cooking fixture remained alive")
     if failures.is_empty():
+        if not capture_dir.is_empty():
+            print("AF02_R072_RENDERED_EVIDENCE: PASS")
         print("AF02_COOKING_PLAYTEST: PASS")
         quit(0)
     else:
         for failure in failures:
             push_error(failure)
         quit(1)
+
+# Separate real-renderer invocation of the same regression fixture. Capture
+# what the player actually sees, including the active controls; no hidden HUD,
+# free-camera beauty shots or artificial lighting changes.
+func _capture(lab: Node3D,camera: Camera3D,hotplate: Node3D,filename: String,active_job: bool) -> void:
+    if DisplayServer.get_name()=="headless":
+        check(false,"Cooking render evidence requested in headless mode")
+        return
+    await process_frame
+    await RenderingServer.frame_post_draw
+    await RenderingServer.frame_post_draw
+    if active_job:
+        var menu_panel := lab.get("panel") as Control
+        var center := camera.unproject_position(hotplate.global_position+Vector3.UP*0.12)
+        check(not camera.is_position_behind(hotplate.global_position) and root.get_visible_rect().has_point(center),"Hotplate projects into actual view")
+        check(menu_panel!=null and menu_panel.visible and not menu_panel.get_global_rect().has_point(center),"Active cooking panel does not cover saucepan")
+    var frame := root.get_texture().get_image()
+    if frame==null or frame.is_empty():
+        check(false,"Empty rendered cooking frame: "+filename)
+        return
+    check(frame.save_png(capture_dir.path_join(filename))==OK,"Save rendered cooking frame: "+filename)

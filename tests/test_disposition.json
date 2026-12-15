@@ -728,9 +728,9 @@
     "tests/smoke_cooking_playtest.gd": {
       "status": "fixture",
       "owner": "Gameplay/QA",
-      "scope": "Standalone cooking lab, actual interaction rays, timed cooking, isolated profile, portions, timed refill/treatment, returned bottles, power interruption and F9 reset. FAP-01/FAP-02 art presence, distinct tin proportions, label resource, pickup rays and stock conservation. R07.2.1 visual-only cookware and recipe staging, cleanup and station isolation. R07.2.2 deterministic placement, stirring, settling, water-only heating, authoritative progress and restart cleanup. R07.2.3 bounded steam/bubbles, synthesized spatial heat and completion cues, power-loss cleanup.",
-      "followup": "Run headless smoke; walk the scene and verify physical approach, recipe UI and actual timed interactions on Windows. Review food art at close and walking distance; no runtime pass inferred from this source review. Review saucepan/ingredient placement and night rendering on Windows. Review active cooking panel and animation in rendered play. Independent listening and night/flashlight steam review required.",
-      "reviewed_blob": "1a40d24ac4914c551377a6a8e87191d7bebac613",
+      "scope": "Standalone cooking lab, actual interaction rays, timed cooking, isolated profile, portions, timed refill/treatment, returned bottles, power interruption and F9 reset. FAP-01/FAP-02 art presence, distinct tin proportions, label resource, pickup rays and stock conservation. R07.2.1 visual-only cookware and recipe staging, cleanup and station isolation. R07.2.2 deterministic placement, stirring, settling, water-only heating, authoritative progress and restart cleanup. R07.2.3 bounded steam/bubbles, synthesized spatial heat and completion cues, power-loss cleanup. R07.2.5 optional real-renderer invocation captures active meal, water and interrupted-power frames with menu clearance checks.",
+      "followup": "Run headless smoke; walk the scene and verify physical approach, recipe UI and actual timed interactions on Windows. Review food art at close and walking distance; no runtime pass inferred from this source review. Review saucepan/ingredient placement and night rendering on Windows. Review active cooking panel and animation in rendered play. Independent listening and night/flashlight steam review required. Inspect A04 rendered evidence and complete actual Windows listening and playtest.",
+      "reviewed_blob": "6d0b8e86479798427ecd60a9c3bbb81b32aa3d43",
       "findings": []
     }
   },

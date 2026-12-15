@@ -1,6 +1,6 @@
 # AF02 RETURN / R07.2 — Physical cooking presentation
 
-**Status: DRAFT — R07.2.1–R07.2.4 source implementation staged; runtime and visual review outstanding.**  
+**Status: DRAFT — R07.2.1–R07.2.4 source implementation staged; R07.2.5 acceptance authorized, evidence pending.**  
 Review baseline: `f940130ad68774b4f24e3884c906fb4f7438118e` (December 15, 2026).
 
 [Original cooking PR #80](https://github.com/keepithandy/Ashfall/pull/80) · [Food assets PR #84](https://github.com/keepithandy/Ashfall/pull/84) · [R07 cooking history](AF02_R07_COOKING.md) · [Water](AF02_R08_WATER.md) · [Cooking lab](AF02_COOKING_PLAYTEST.md)
@@ -70,3 +70,16 @@ Fixed the preceding A03 GDScript type inference failure in the lab's active cook
 ## R07.2.4 — Owner-approved implementation (December 15, 2026)
 
 Campaign cooking now requires the real hotplate ray at accepted start as well as throughout the timed job. The existing accessibility preference suppresses placement/stirring movement and animated steam/bubbles while keeping static cookware, status, countdown and local sound. Cooking voices use the existing production interaction mix and short-range distance filtering, honoring master volume/mute. No new light source or threat/audio gameplay coupling; night readability and room-to-corridor listening remain visual/audio acceptance tasks. The assembled Crossroads registry fixture now exercises the real campaign controller and transformed station with a separate ephemeral recovery profile: ray loss, rejected start, reduced motion, no early stock mutation, one completed meal, retained cookware, unchanged credits and no duplicate settlement. It restores the original scene/profile afterward. This is simulated source-level coverage, not human travel, disk persistence evidence or Windows acceptance. Existing durable save fixtures remain in the strict gate. R07.2.5 owns final validation, including rendered kitchen evidence and independent listening.
+
+## R07.2.5 — Production acceptance (owner authorized December 15, 2026)
+
+The earlier R07.2.3 candidate passed A01/A02 and A03; R07.2.4 has separate CI. Neither is evidence for the final head. A04 now runs the existing lab smoke a second time with a real Compatibility renderer at 1280 × 720, captures beans stirring, water boiling and the interrupted-power frame, and checks that the active controls do not cover the projected saucepan. Headless and other existing gates remain mandatory. The resulting A04 artifact supplies lab evidence, not a Windows campaign visual or listening pass.
+
+### Merge checklist
+
+- [ ] Exact-head A01–A05, including live registry, cooking regression and rendered screenshots; inspect the screenshots (not only file existence).
+- [ ] Reconcile the independently green movement PR #81 and rerun strict integrated verification; do not treat its prior head as a pass for cooking.
+- [ ] Windows candidate: launch normal Crossroads with a disposable profile; inspect the hotplate at normal eye height, at night and with the existing flashlight. Cook beans, then treat water; compare visible animation and status, normal and reduced motion. Confirm power loss and cancel/close stop effects and preserve ingredients; restore power and complete a fresh job. Listen to simmer/boil and the completion cue with volume/mute, from the staff-room approach and corridor; check that sound does not mask normal threat cues. Review provisional food surfaces and menu clearance at supported resolutions. No new recipe or gameplay scope.
+- [ ] Record named candidate, screenshots, listening findings and any fixes; merge only with required acceptance evidence. Verify merged main and keep E04/E05/R13 separate.
+
+No rendered result, Windows review, merge or DREAD authorization is claimed by this specification.

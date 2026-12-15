@@ -52,7 +52,7 @@
       "owner": "World/Art",
       "scope": "Creek and crossing review captures.",
       "followup": "Keep; recheck actual current camera locations and inspect images; no traversal claim.",
-      "reviewed_blob": "dfb0b6309de4c2dd8a2c843b58733338189bf2e9",
+      "reviewed_blob": "71a52c05d10dc5ce2fa569acaaa098785fc439a2",
       "findings": []
     },
     "tests/capture_production_assets.gd": {
@@ -129,7 +129,7 @@
       "owner": "World/Art",
       "scope": "Standalone woodland story render and visual review captures.",
       "followup": "Retain strict woodland acceptance; rerun on the integrated candidate. No Windows visual or performance acceptance implied.",
-      "reviewed_blob": "c68bea183c20143cca9f4ede7230eed4f90c28e4",
+      "reviewed_blob": "c512ff7159e44e8ce5eb7936f0b4d10a558ff657",
       "findings": []
     },
     "tests/reproduce_a01_baseline.py": {
@@ -283,7 +283,7 @@
       "status": "replace",
       "owner": "World/Audio",
       "scope": "Current road/civic/district routing mixed with silently empty residential loops.",
-      "followup": "A04 retain current road, junction and district checks; replace house loops with actual reserved plot access tests in A03; preserve former frontage as fixture. A04 current subset has separate gates in smoke_anchor_startup.gd, smoke_anchor_physics.gd and smoke_anchor_surface_routing.gd; original mixed file retained unchanged for historical assertions and remaining fixture extraction.",
+      "followup": "A04 retain current road, junction and district checks; replace house loops with actual reserved plot access tests in A03; preserve former frontage as fixture. A04 current subset has separate gates in smoke_anchor_startup.gd, smoke_anchor_physics.gd and smoke_anchor_surface_routing.gd; original mixed file retained for historical assertions and remaining fixture extraction.",
       "reviewed_blob": "3bcca5bb5fb16d49a9494645ed0a3fb90f4aa73d",
       "findings": [
         {
@@ -610,7 +610,7 @@
       "owner": "Build/QA",
       "scope": "Valid normal startup and light probe mixed with obsolete house/yard/grass counts and old screenshot paths.",
       "followup": "A04 split current intro, police reception and rendered frame from legacy asset captures; A03 current registries and no phantom map markers. A04 current subset has separate gates in smoke_anchor_startup.gd, smoke_anchor_physics.gd and smoke_anchor_surface_routing.gd; original mixed file retained unchanged for historical assertions and remaining fixture extraction.",
-      "reviewed_blob": "dc17df2803050b9c1be7d3c25a2466643215d35d",
+      "reviewed_blob": "c7a644c0d88061f277f39d78eb30debdf93176dd",
       "findings": [
         {
           "anchor": "int(everyday.get(\"sheds\"))!=3",

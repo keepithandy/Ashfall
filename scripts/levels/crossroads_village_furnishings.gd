@@ -31,7 +31,7 @@ func _occupied(home: Node3D,y: float) -> Array[AABB]:
         occupied.append(bounds)
     return occupied
 
-func _keep_clear(root: Node3D,y: float) -> Array[AABB]:
+func _keep_clear(root: Node3D,_y: float) -> Array[AABB]:
     var reserve: Array[AABB] = []
     var cabinet := root.get_node("Furnishings/StorageCabinet") as Node3D
     # Existing stock drawers open forward. Retain standing and targeting space.
@@ -70,7 +70,7 @@ func _fits(bounds: AABB,occupied: Array[AABB],reserved: Array[AABB],half: Vector
             return false
     return true
 
-func _place(home: Node3D,group: Node3D,piece: String,half: Vector2,y: float,kind: String,site: String,occupied: Array[AABB],reserved: Array[AABB],weave: Texture2D,preferred_side: float) -> Node3D:
+func _place(_home: Node3D,group: Node3D,piece: String,half: Vector2,y: float,kind: String,site: String,occupied: Array[AABB],reserved: Array[AABB],weave: Texture2D,preferred_side: float) -> Node3D:
     var size: Vector3 = FOOTPRINTS[piece]
     # Try wall-backed pockets first; reject overlap rather than force a prop.
     # A wardrobe's swinging doors need a further 0.34m of front clearance.

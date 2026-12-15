@@ -446,7 +446,7 @@ func _ease_lane_rise(run: float) -> float:
     return maxf(0.0,run-6.0)+transition*transition/12.0
 
 
-func _grade_hillside(x: float,z: float,ground: float,road_x: float,road_grade: float) -> float:
+func _grade_hillside(x: float,z: float,ground: float,_road_x: float,_road_grade: float) -> float:
     var base := ground
     # Retain natural hillside and existing public lane grade, not the old house bench.
     var track_offset := INF
@@ -1449,7 +1449,7 @@ func junction_grade_delta(at: Vector2,original: float,road_grade: float) -> floa
     var target := road_grade-maxf(0.0,offset-3.6)*0.018
     return clampf(target-original,-0.18,0.18)*mask
 
-func on_blue_sill_walk(at: Vector2,margin: float=0.0) -> bool:
+func on_blue_sill_walk(_at: Vector2,_margin: float=0.0) -> bool:
     return false # Legacy private yard walks retired in MP-04.
 
 # Shared approach point for road meshes, plot gates and navigation tests.

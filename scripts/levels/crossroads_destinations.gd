@@ -127,7 +127,6 @@ func _destination(site: Dictionary) -> void:
     var opening: float = site["opening"]
     var purpose := str(site["name"])
     var store := purpose=="VillageGeneralStore"
-    var workshop := purpose=="MotorRepairWorkshop"
     var utility := purpose=="VillageUtilityStation"
     # Sample the complete rotated footprint. A continuous foundation bridges
     # the existing grade without flattening or burying neighboring roads.
@@ -263,14 +262,14 @@ func _approach(root: Node3D,site: Dictionary) -> void:
     root.add_child(apron)
 
 func _label(root: Node3D,words: String,at: Vector3,pixel: float) -> void:
-    var sign := Label3D.new()
-    sign.text = words
-    sign.font_size = 64
-    sign.pixel_size = pixel
-    sign.outline_size = 0
-    sign.modulate = Color(0.20,0.25,0.19)
-    sign.position = at
-    root.add_child(sign)
+    var sign_label := Label3D.new()
+    sign_label.text = words
+    sign_label.font_size = 64
+    sign_label.pixel_size = pixel
+    sign_label.outline_size = 0
+    sign_label.modulate = Color(0.20,0.25,0.19)
+    sign_label.position = at
+    root.add_child(sign_label)
 
 func _shelf(root: Node3D,at: Vector3,wide: float) -> void:
     var rack := Node3D.new()
@@ -773,7 +772,7 @@ func _dress_depot(root: Node3D,half: Vector2) -> void:
     for i in range(3):
         _sack(root,Vector3(3.50+float(i%2)*0.50,0.17,1.04+float(floori(float(i)*0.5))*0.48),float(i)*0.27)
     for i in range(3):
-        _sack(root,Vector3(3.50+float(i%2)*0.50,0.17,2.48+float(i/2)*0.60),float(i)*0.32)
+        _sack(root,Vector3(3.50+float(i%2)*0.50,0.17,2.48+float(floori(float(i)/2.0))*0.60),float(i)*0.32)
     _notice(root,Vector3(-half.x+0.25,1.85,1.50),"DELIVERY RECORD","MON: SEED\nTHU: FERTILIZER\nSAT: COLLECTION",PI*0.5)
 
 func _dress_workshop(root: Node3D,half: Vector2) -> void:

@@ -197,6 +197,10 @@ func _run() -> void:
     while not field.ready_for_play and not field.installation_failed and Time.get_ticks_msec()<deadline:
         await process_frame
     require(field.ready_for_play and field.profile.ephemeral,"Actual isolated field installation")
+    var construction_deadline := Time.get_ticks_msec()+60000
+    while not bool(level.get_meta("construction_ready",false)) and Time.get_ticks_msec()<construction_deadline:
+        await process_frame
+    require(bool(level.get_meta("construction_ready",false)),"Actual Crossroads construction completed")
     await physics_frame
     await physics_frame
     _inspect_registry(level,field)
@@ -233,6 +237,9 @@ func _finish() -> void:
 func _inspect_registry(level: Node3D,field: Node) -> void:
     var report: Dictionary = {}
     if field.ready_for_play:
+        if not bool(level.get_meta("construction_ready",false)):
+            require(false,"Registry inspected before Crossroads construction completed")
+            return
         require(PROFILE.HOMES.is_empty() and PROFILE.RESIDENTIAL_TERRACES.is_empty() and level.get_node("Houses").get_child_count()==0,"No retired houses")
         require(SITES.RESIDENTIAL_KINDS.is_empty() and SITES.SHED_KINDS.is_empty(),"No retired source definitions")
         require((level.get_node("InteriorFinishing").get("operable_cabinets") as Dictionary).is_empty(),"No phantom cabinets")
@@ -285,6 +292,19 @@ func _inspect_registry(level: Node3D,field: Node) -> void:
         report["cases"] = cases
         var safehouse = props.safehouse
         require(is_instance_valid(safehouse.station) and _tag(safehouse.desk)=="safehouse_desk" and _tag(safehouse.storage_desk)=="safehouse_storage","Police reception and recovery storage")
+        # Actual transformed campaign fixtures, not just the standalone asset.
+        # These are standing-cell/ray probes; E04/R13 still own human traversal.
+        var services: Node = safehouse.station.get_node("FacilityServices")
+        var approaches := {"facility_medical":Vector3(5.7,1.62,-3.4),"facility_maintenance":Vector3(-4.5,1.62,-3.5),"facility_cooking":Vector3(-4.5,1.62,-3.5)}
+        for id in approaches:
+            var target := services.get("targets").get(id) as StaticBody3D
+            require(is_instance_valid(target) and _tag(target)==id,"Live station service registered: "+id)
+            if is_instance_valid(target):
+                var eye: Vector3 = safehouse.station.to_global(approaches[id])
+                var ray := PhysicsRayQueryParameters3D.create(eye,target.global_position,1)
+                require(target.get_world_3d().direct_space_state.intersect_ray(ray).get("collider")==target,"Live station service ray clear: "+id)
+                require(eye.distance_to(target.global_position)<=SITES.INTERACT_DISTANCE,"Live service within interaction range: "+id)
+        print("AF02_R11_LIVE_STATIONS: medical, maintenance and kitchen rays checked")
         require(Vector2(safehouse.position.x,safehouse.position.z).is_equal_approx(PROFILE.POLICE_STATION_CENTER) and safehouse.has_node("StationApproach"),"Police anchor and approach")
         require(is_instance_valid(props.board) and _tag(props.board)=="field_board" and is_equal_approx(props.board.position.z,SITES.BOARD_Z),"South road extraction board")
         # Break one actual scene ID, rerun the identical validator, then

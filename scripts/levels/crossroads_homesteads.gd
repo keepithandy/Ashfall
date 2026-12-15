@@ -172,8 +172,8 @@ func _batch(parent: Node3D, label: String, items: Array[Transform3D], mat: Mater
         var weather := 0.76+0.24*absf(sin(at.x*13.17+at.z*8.31+at.y*3.12))
         var damp := 0.94 if at.y-land.surface_height_at(at.x,at.z)<0.65 else 1.0
         mm.set_instance_color(i,Color(weather*damp,weather*damp,weather*damp*0.98))
-    var visible := MultiMeshInstance3D.new()
-    visible.name = label
-    visible.multimesh = mm
-    visible.visibility_range_end = 260.0
-    parent.add_child(visible)
+    var multimesh_node := MultiMeshInstance3D.new()
+    multimesh_node.name = label
+    multimesh_node.multimesh = mm
+    multimesh_node.visibility_range_end = 260.0
+    parent.add_child(multimesh_node)

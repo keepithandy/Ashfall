@@ -4,7 +4,7 @@ Northline's PC-first single-player extraction survival-horror project. Crossroad
 
 ## Development candidate
 
-See the [ANCHOR baseline](production/AF00_A05_CLEAN_BUILD.md) for the tested PR #72 build, the [E01 route checks](production/AF01_E01_ROUTE.md) for both returns and the [Windows handoff](production/AF00_WINDOWS_PLAYTEST_HANDOFF.md) for the remaining player checks. The next [roadmap ticket](../ROADMAP.md#first-ten-tickets) is E03 after the [E02 retry checks](production/AF01_E02_RETRY.md).
+[ROADMAP.md](../ROADMAP.md#field-card) is authoritative. The active phase is AF01 EXTRACT: current candidate verification, one consolidated E04 observation/listening packet, then E05 from actual findings. R01–R08 already merged. R09–R12 integration is tracked in the [recovery ledger](production/MASTER_RECOVERY_2026-12-15.md), with R13 human proof still open. [DREAD preparation](production/AF03_DREAD_ENTRY_PACKAGE.md) does not close upstream gates. Cooking animation and FAP-03 stay deferred.
 
 ### Historical candidate
 

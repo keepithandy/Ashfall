@@ -271,9 +271,9 @@ func _apply() -> void:
 func _process(_delta: float) -> void:
     if deadline==0:
         return
-    var remaining := deadline-Time.get_ticks_msec()
-    confirm_text.text = "Actual window: %s. Reverting in %d seconds unless confirmed." % [str(DisplayServer.window_get_size()),maxi(0,ceili(remaining/1000.0))]
-    if remaining<=0:
+    var remaining_ms := deadline-Time.get_ticks_msec()
+    confirm_text.text = "Actual window: %s. Reverting in %d seconds unless confirmed." % [str(DisplayServer.window_get_size()),maxi(0,ceili(remaining_ms/1000.0))]
+    if remaining_ms<=0:
         _revert()
 
 func _end_preview() -> void:

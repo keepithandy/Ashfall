@@ -14,13 +14,15 @@ const TARGETS := {
     "facility_prepare":"Interiors/DispatchOffice/DispatchDesk",
     "facility_medical":"Interiors/WashroomUtility/SinkCabinet",
     "facility_rest":"Interiors/StaffBreakRoom/BreakTable",
-    "facility_maintenance":"Interiors/StaffBreakRoom/BreakCounter"
+    "facility_maintenance":"Interiors/StaffBreakRoom/BreakCounter",
+    "facility_cooking":"FacilityServices/CookingHotplate"
 }
 const TITLES := {
     "facility_prepare":"Equipment preparation",
     "facility_medical":"Medical recovery",
     "facility_rest":"Staff rest",
-    "facility_maintenance":"Facility maintenance"
+    "facility_maintenance":"Facility maintenance",
+    "facility_cooking":"Staff kitchen / Hotplate"
 }
 var tier := 0
 var repaired := false
@@ -36,6 +38,11 @@ var lamp_lens: MeshInstance3D
 var lens_dark: StandardMaterial3D
 var lens_on: StandardMaterial3D
 var supply_models: Array[Node3D] = []
+var cooking_active := false
+var hotplate_indicator: MeshInstance3D
+var hotplate_idle: StandardMaterial3D
+var hotplate_hot: StandardMaterial3D
+var hotplate_off: StandardMaterial3D
 
 static func recovery_tier(data: Dictionary) -> int:
     var completed := maxi(0,int(data.get("completed",0)))
@@ -59,6 +66,7 @@ static func top_up(stash: Dictionary,selected: Dictionary,desired: Dictionary) -
 
 func _ready() -> void:
     var station := get_parent()
+    _build_hotplate()
     for id in TARGETS:
         var body := station.get_node_or_null(TARGETS[id]) as StaticBody3D
         if body==null or body.has_meta(METADATA.TARGET):
@@ -125,6 +133,74 @@ func _ready() -> void:
     add_child(task_lamp)
     refresh({})
 
+# Compact single-burner electric plate on the existing steel counter.
+# The body is the local interaction target, not a new navigation obstacle.
+func _build_hotplate() -> void:
+    var body := StaticBody3D.new()
+    body.name = "CookingHotplate"
+    body.position = Vector3(-5.57,0.99,-4.12)
+    body.collision_layer = 1
+    body.collision_mask = 0
+    add_child(body)
+    var shell := StandardMaterial3D.new()
+    shell.albedo_color = Color(0.32,0.33,0.30)
+    shell.roughness = 0.7
+    shell.metallic = 0.25
+    var iron := StandardMaterial3D.new()
+    iron.albedo_color = Color(0.09,0.085,0.075)
+    iron.roughness = 0.92
+    iron.metallic = 0.45
+    _box(body,"EnamelHousing",Vector3.ZERO,Vector3(0.28,0.075,0.29),shell)
+    var shape := BoxShape3D.new()
+    shape.size = Vector3(0.28,0.12,0.29)
+    var hit := CollisionShape3D.new()
+    hit.name = "InteractionShape"
+    hit.shape = shape
+    hit.position.y = 0.015
+    body.add_child(hit)
+    _cooking_disc(body,"CastIronBurner",Vector3(0.0,0.048,-0.018),0.105,0.020,iron)
+    _cooking_disc(body,"BurnerInnerRing",Vector3(0.0,0.061,-0.018),0.079,0.006,shell)
+    _cooking_disc(body,"BurnerCenter",Vector3(0.0,0.065,-0.018),0.066,0.006,iron)
+    var knob := _cooking_disc(body,"ControlKnob",Vector3(0.070,0.002,0.154),0.026,0.025,iron)
+    knob.rotation.x = PI/2.0
+    _box(body,"KnobIndex",Vector3(0.070,0.016,0.168),Vector3(0.004,0.015,0.004),shell)
+    hotplate_off = StandardMaterial3D.new()
+    hotplate_off.albedo_color = Color(0.19,0.075,0.035)
+    hotplate_idle = hotplate_off.duplicate() as StandardMaterial3D
+    hotplate_idle.albedo_color = Color(0.46,0.31,0.10)
+    hotplate_hot = hotplate_off.duplicate() as StandardMaterial3D
+    hotplate_hot.albedo_color = Color(0.75,0.20,0.055)
+    hotplate_hot.emission_enabled = true
+    hotplate_hot.emission = Color(0.83,0.24,0.055)
+    hotplate_hot.emission_energy_multiplier = 0.6
+    hotplate_indicator = _box(body,"HeatingIndicator",Vector3(-0.074,0.002,0.146),Vector3(0.018,0.011,0.006),hotplate_off)
+    _sync_cooking()
+
+func _cooking_disc(parent: Node3D,node_name: String,at: Vector3,radius: float,height: float,material: Material) -> MeshInstance3D:
+    var mesh := CylinderMesh.new()
+    mesh.top_radius = radius
+    mesh.bottom_radius = radius
+    mesh.height = height
+    mesh.radial_segments = 32
+    var visual := MeshInstance3D.new()
+    visual.name = node_name
+    visual.mesh = mesh
+    visual.position = at
+    visual.material_override = material
+    parent.add_child(visual)
+    return visual
+
+func cooking_available() -> bool:
+    return supplied and is_instance_valid(targets.get("facility_cooking"))
+
+func set_cooking_active(value: bool) -> void:
+    cooking_active = value and cooking_available()
+    _sync_cooking()
+
+func _sync_cooking() -> void:
+    if is_instance_valid(hotplate_indicator):
+        hotplate_indicator.material_override = hotplate_hot if cooking_active and supplied else (hotplate_idle if supplied else hotplate_off)
+
 func _sign(node_name: String,words: String,at: Vector3,yaw: float=0.0) -> Label3D:
     var label := Label3D.new()
     label.name = node_name
@@ -172,6 +248,9 @@ func _sync_maintenance() -> void:
 
 func set_supply(value: bool) -> void:
     supplied = value
+    if not supplied:
+        cooking_active = false
+    _sync_cooking()
     _sync_maintenance()
 
 func service_lamp() -> bool:

@@ -103,7 +103,7 @@ func observe(position: Vector3, velocity: Vector3, gait: int, grounded: bool, de
             _strength = 0.0
         _previous = position if valid else Vector3.INF
         return
-    var next_gait := clampi(gait,Gait.WALK,Gait.CROUCH)
+    var next_gait := clampi(gait,Gait.WALK,Gait.CROUCH) as Gait
     var next_direction := horizontal.normalized()
     # Close at the last grounded sample before a sharp turn or gait change.
     # Avoid painting a chord across a corner or assigning sprint pressure to

@@ -204,8 +204,8 @@ func _plant(kind: String, pos: Vector2, size: float = 1.0, ignore_road: bool = f
     var key := "%s|%d|%d" % [kind,cx,cz]
     if not placements.has(key):
         placements[key] = []
-    var position := Vector3(pos.x,_ground(pos.x,pos.y)-0.035,pos.y)
-    placements[key].append(Transform3D(Basis(Vector3.UP,angle).scaled(scale_vec),position))
+    var instance_position := Vector3(pos.x,_ground(pos.x,pos.y)-0.035,pos.y)
+    placements[key].append(Transform3D(Basis(Vector3.UP,angle).scaled(scale_vec),instance_position))
     if tree:
         planted_trees += 1
     else:
@@ -273,7 +273,7 @@ func _field_margins() -> void:
                 _plant("Shrub", p + Vector2(2.1, -1.6), rng.randf_range(0.9, 1.3))
     # Original village has existing shrubs; this fills the dead gap between
     # its last fences and the first proper field shelterbelts.
-    for k in range(930):
+    for _iteration in range(930):
         var x := rng.randf_range(-315.0, 315.0)
         var z := rng.randf_range(-385.0, 385.0)
         if absf(x) < 102.0 and absf(z) < 210.0:
@@ -281,16 +281,16 @@ func _field_margins() -> void:
         var p := Vector2(x, z)
         if _open_route(p, 2.0):
             continue
-        var kind := "Grass" if k % 3 != 0 else ("Shrub" if k % 5 == 0 else "Bramble")
+        var kind := "Grass" if _iteration % 3 != 0 else ("Shrub" if _iteration % 5 == 0 else "Bramble")
         _plant(kind, p, rng.randf_range(0.80, 1.35))
 
 
 func _road_edges() -> void:
     # Distant approaches need everyday plant life, not an asphalt ribbon
     # extending into open empty space. Keep a clear carriageway and verges.
-    for sign in [-1.0, 1.0]:
+    for sign_value in [-1.0, 1.0]:
         for j in range(235):
-            var z: float = float(sign) * (226.0 + float(j) * 1.85)
+            var z: float = float(sign_value) * (226.0 + float(j) * 1.85)
             var x := land.main_road_x(z)
             var side := -1.0 if j % 2 == 0 else 1.0
             var offset := side * rng.randf_range(11.5, 23.5)

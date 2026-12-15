@@ -281,6 +281,10 @@ func _start() -> bool:
         await process_frame
     if not _check(field.ready_for_play and field.profile.ephemeral,"Isolated field startup failed"):
         return false
+    while not bool(current_scene.get_meta("construction_ready",false)) and Time.get_ticks_msec()<deadline:
+        await process_frame
+    if not _check(bool(current_scene.get_meta("construction_ready",false)),"Full Crossroads construction before route"):
+        return false
     player = current_scene.get_node("Player") as CharacterBody3D
     await _settle(20)
     if route=="desk":

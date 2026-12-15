@@ -20,14 +20,14 @@ var stats: Dictionary = {}
 var _cells: Dictionary = {}
 var _occupied: Dictionary = {}
 
-static func footprint(kind: int,scale: float) -> float:
-    return float(GEOMETRY.RADII[kind])*scale
+static func footprint(kind: int,size_scale: float) -> float:
+    return float(GEOMETRY.RADII[kind])*size_scale
 
 # Footprint is checked against the actual terrain triangles, with five
 # supporting samples around the pivot. Reject rough transitions rather
 # than suspend wood over terrain or sink a whole log into the hillside.
-func seat(at: Vector2,yaw: float,scale: float,kind: int) -> Variant:
-    var radius := footprint(kind,scale)
+func seat(at: Vector2,yaw: float,size_scale: float,kind: int) -> Variant:
+    var radius := footprint(kind,size_scale)
     if absf(at.x)+radius>700.0 or absf(at.y)+radius>750.0 or _surface.blocked(at,radius+0.20):
         return null
     var frame: Vector4 = _surface.sample_frame(at)
@@ -44,7 +44,7 @@ func seat(at: Vector2,yaw: float,scale: float,kind: int) -> Variant:
         if absf(predicted-sample.x)>MAX_GRADE_ERROR:
             return null
     var tilt := Basis(Quaternion(Vector3.UP,normal))
-    return Transform3D(tilt*Basis(Vector3.UP,yaw).scaled(Vector3.ONE*scale),Vector3(at.x,frame.x-0.018,at.y))
+    return Transform3D(tilt*Basis(Vector3.UP,yaw).scaled(Vector3.ONE*size_scale),Vector3(at.x,frame.x-0.018,at.y))
 
 func _reserve(at: Vector2,radius: float) -> bool:
     var cell := Vector2i(floori(at.x/3.0),floori(at.y/3.0))
@@ -119,20 +119,20 @@ func collect(anchors: Array[Vector2],country_mask: Image=null) -> void:
                 kind = 1
             if ecology_enabled:
                 kind = ecology_kind(kind,at,habitat,exposed)
-            var scale := rng.randf_range(0.65,1.10)
+            var size_scale := rng.randf_range(0.65,1.10)
             if kind==0:
-                scale = rng.randf_range(0.72,1.18)
+                size_scale = rng.randf_range(0.72,1.18)
             var yaw := rng.randf_range(-PI,PI)
             var variant := rng.randi_range(0,1)
             var cell := Vector2i(floori(at.x/CELL),floori(at.y/CELL))
             if int(stats["accepted"])>=MAX_TOTAL or int(_cells.get(cell,0))>=MAX_PER_CELL:
                 stats["rejected_budget"] += 1
                 continue
-            var candidate: Variant = seat(at,yaw,scale,kind)
+            var candidate: Variant = seat(at,yaw,size_scale,kind)
             if candidate==null:
                 stats["rejected_ground"] += 1
                 continue
-            if (protect_trunks and not trunk_clear(at,footprint(kind,scale))) or not _reserve(at,footprint(kind,scale)):
+            if (protect_trunks and not trunk_clear(at,footprint(kind,size_scale))) or not _reserve(at,footprint(kind,size_scale)):
                 stats["rejected_spacing"] += 1
                 continue
             var key := "%d|%d|%d|%d" % [kind,variant,cell.x,cell.y]

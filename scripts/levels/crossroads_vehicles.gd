@@ -238,9 +238,9 @@ func _car_fascia(root: Node3D,form: BODY) -> void:
     for end in [-1.0,1.0]:
         var e := float(end)
         var z := e*half
-        var wrap := form.skin(z-e*0.158,0.489,1.0).x+0.026
+        var bumper_wrap := form.skin(z-e*0.158,0.489,1.0).x+0.026
         var face := form.skin(z,0.489,1.0).x+0.043
-        var sections := [[z-e*0.158,wrap,0.438,0.534,0.032],
+        var sections := [[z-e*0.158,bumper_wrap,0.438,0.534,0.032],
             [z-e*0.019,face+0.023,0.425,0.548,0.039],
             [z+e*0.064,face,0.428,0.54,0.039],
             [z+e*0.091,face-0.028,0.452,0.519,0.029]]

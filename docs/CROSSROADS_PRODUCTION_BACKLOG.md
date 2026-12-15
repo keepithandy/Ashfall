@@ -2,6 +2,10 @@
 
 Owner approved work on all eleven areas. This is a production tracker, not a claim that all 114 tasks have been completed. Crossroads is the only level under active modification. Final art, audio, UX and balance decisions are reserved for Windows playtesting. Main is the owner-authorized internal playtest branch. It is not a release-approved build; the December 10 owner-approved [Village Masterplan V3](CROSSROADS_VILLAGE_MASTERPLAN_V3.md) authorizes staged Crossroads environment planning and development alongside solo mission stabilization; preserve playable main and existing release gates. Area 02 remains deferred until the first solo mission has passed acceptance. Gameplay implementation and environment stabilization proceed in parallel.
 
+## Current authority
+
+15 December recovery: [ROADMAP.md](../ROADMAP.md#field-card) is the sole active development plan. The December 8 CI suspension below is historical and superseded by the owner’s master-recovery instruction to maintain strict CI and regression coverage. The workstream tables retain historical evidence; they do not reopen merged work or authorize competing production order. See the [recovery ledger](production/MASTER_RECOVERY_2026-12-15.md).
+
 ## Acceptance model
 
 December 8 owner directive: automatic full CI and green-CI merge requirements are suspended during internal alpha; manual acceptance remains available. Implemented changes are not accepted by merge alone. Continue independent development without routine owner approvals, preserving the solo-first sequence and release gates. Residential V2 begins with a standalone cottage candidate; live replacement and other house layouts remain open.

@@ -4,9 +4,17 @@ extends RefCounted
 ## acknowledgement. Two checked snapshots protect the previous valid save.
 const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
 const ECONOMY = preload("res://scripts/levels/crossroads_economy.gd")
+const CRAFT = preload("res://scripts/levels/crossroads_crafting_registry.gd")
 const VERSION := 2
 const MAX_COUNT := 100000
 const MAX_RUNS := 1000000
+const FLASHLIGHT_MS := 600000
+const EQUIPMENT_DEFAULT := {"flashlight_ms":FLASHLIGHT_MS,"harness_condition":100}
+const EQUIPMENT_SERVICE := {
+    "flashlight":{"parts":{"batteries":1},"tools":{}},
+    "harness":{"parts":{"fabric":2,"duct_tape":1},"tools":{"sewing_kit":1}}
+}
+const MAX_BALANCE_VALUE := 9000000000000000
 var data: Dictionary = {}
 var prefix := "user://crossroads_progress_v1"
 var ephemeral := false
@@ -14,9 +22,11 @@ var read_only := false
 var active_slot := -1
 var usable := false
 var message := ""
+# Session-only; reopening never resumes a job.
+var craft_job: Dictionary = {}
 
 func _empty() -> Dictionary:
-    return {"version":VERSION,"revision":0,"started":0,"completed":0,"abandoned":0,"active":false,"stash":{},"last_report":{},"last_run":0,"credits":0,"market_transactions":0,"upgrades":{},"last_reward":0}
+    return {"version":VERSION,"revision":0,"started":0,"completed":0,"abandoned":0,"active":false,"stash":{},"last_report":{},"last_run":0,"credits":0,"market_transactions":0,"upgrades":{},"last_reward":0,"equipment":EQUIPMENT_DEFAULT.duplicate()}
 
 func _integer(value: Variant,low: int,high: int) -> bool:
     if not (value is int or value is float):
@@ -24,11 +34,11 @@ func _integer(value: Variant,low: int,high: int) -> bool:
     var number := float(value)
     return is_finite(number) and number==floor(number) and number>=low and number<=high
 
-func _valid_items(items: Variant,allow_records: bool) -> bool:
+func _valid_items(items: Variant,allow_records: bool,limit: int=MAX_COUNT) -> bool:
     if not items is Dictionary:
         return false
     for id in items:
-        if not STATE.ITEMS.has(id) or (id==STATE.OBJECTIVE and not allow_records) or not _integer(items[id],1,MAX_COUNT):
+        if not STATE.ITEMS.has(id) or (id==STATE.OBJECTIVE and not allow_records) or not _integer(items[id],1,limit):
             return false
         if id==STATE.OBJECTIVE and int(items[id])!=1:
             return false
@@ -41,10 +51,357 @@ func mass(items: Dictionary) -> int:
             grams += int(STATE.ITEMS[id]["grams"])*int(items[id])
     return grams
 
+# Optional v2 detail: old snapshots retain their original manifest, without
+# fabricated historical counts. New reports must balance for every item.
+const ACCOUNT_FIELDS := ["staged","found","used","discarded","lost","held"]
+
+func _valid_accounting(detail: Variant,items: Dictionary) -> bool:
+    if not detail is Dictionary or detail.get("balanced")!=true:
+        return false
+    var has_returns: bool = detail.has("drink_returns")
+    var has_halves: bool = detail.has("meal_halves")
+    if detail.size()!=ACCOUNT_FIELDS.size()+1+(1 if has_returns else 0)+(1 if has_halves else 0):
+        return false
+    for field in ACCOUNT_FIELDS:
+        if not detail.has(field) or not _valid_items(detail[field],field in ["found","held"]):
+            return false
+    if not detail["lost"].is_empty() or detail["held"]!=items or int(detail["found"].get(STATE.OBJECTIVE,0))!=1:
+        return false
+    var returned_bottles := int(detail["used"].get("potable_water",0))
+    var drink_returns: Variant = detail.get("drink_returns",{})
+    # JSON decodes integer counters as floats before normalization. Compare
+    # validated counts numerically rather than comparing a freshly built map.
+    if not _valid_items(drink_returns,false):
+        return false
+    if drink_returns.size()!=(1 if returned_bottles>0 else 0) or int(drink_returns.get("empty_bottle",0))!=returned_bottles:
+        return false
+    var halves: Variant = detail.get("meal_halves",{})
+    if not _valid_items(halves,false):
+        return false
+    var balance: Dictionary = drink_returns.duplicate(true)
+    for full_id in halves:
+        if not STATE.MEAL_HALVES.has(full_id) or int(halves[full_id])>int(detail["used"].get(full_id,0)):
+            return false
+        var leftover := str(STATE.MEAL_HALVES[full_id])
+        balance[leftover] = int(balance.get(leftover,0))+int(halves[full_id])
+    # Leftovers can only be staged or produced by consuming a full meal.
+    for leftover in STATE.MEAL_HALVES.values():
+        if detail["found"].has(leftover):
+            return false
+    for field in ACCOUNT_FIELDS:
+        var sign := 1 if field in ["staged","found"] else -1
+        for id in detail[field]:
+            balance[id] = int(balance.get(id,0))+sign*int(detail[field][id])
+    for id in balance:
+        if int(balance[id])!=0:
+            return false
+    return true
+
+func _normalize_counts(counts: Dictionary) -> void:
+    for id in counts:
+        counts[id] = int(counts[id])
+
+# One period runs from the previous recovery through the next successful
+# extraction. Trades and failed launches accumulate by ID, never by event.
+# The next opening is also the previous closing, so the two cannot drift.
+func _new_balance(source: Dictionary) -> Dictionary:
+    var opening := {"stash":source["stash"].duplicate(),"credits":source["credits"],
+        "upgrades":source["upgrades"].duplicate(),"market_transactions":source["market_transactions"]}
+    return {"opening":opening,"bought":{},"sold":{},"forfeited":{},"trades":0,
+        "purchase_cost":0,"sale_income":0,"upgrade_cost":0,"repairs":{}}
+
+func _add_legacy_balance_receipts(period: Dictionary,closing: Dictionary) -> void:
+    if period.has("purchase_cost"):
+        return
+    var purchase_cost := 0
+    var sale_income := 0
+    for id in period["bought"]:
+        if ECONOMY.BUY.has(id):
+            purchase_cost += int(ECONOMY.BUY[id])*int(period["bought"][id])
+    for id in period["sold"]:
+        if ECONOMY.SELL.has(id):
+            sale_income += int(ECONOMY.SELL[id])*int(period["sold"][id])
+    var upgrade_cost := 0
+    var repairs := {}
+    var opening_upgrades: Dictionary = period["opening"]["upgrades"]
+    for id in closing["upgrades"]:
+        if opening_upgrades.has(id):
+            continue
+        if ECONOMY.UPGRADES.has(id):
+            upgrade_cost += int(ECONOMY.UPGRADES[id]["cost"])
+        elif ECONOMY.FACILITY_UPGRADES.has(id):
+            for part in ECONOMY.FACILITY_UPGRADES[id]["parts"]:
+                _add_count(repairs,str(part),int(ECONOMY.FACILITY_UPGRADES[id]["parts"][part]))
+    period["purchase_cost"] = purchase_cost
+    period["sale_income"] = sale_income
+    period["upgrade_cost"] = upgrade_cost
+    period["repairs"] = repairs
+    if period.has("staged"):
+        period["reward"] = int(closing["credits"])-int(period["opening"]["credits"])-sale_income+purchase_cost+upgrade_cost
+
+func _transaction() -> Dictionary:
+    var next := data.duplicate(true)
+    # Start observing old profiles at the first real transaction. Do not
+    # infer any transactions from their historical manifest.
+    if not next.has("balance"):
+        next["balance"] = _new_balance(data)
+    else:
+        var current_balance: Dictionary = next["balance"]
+        if not current_balance.has("purchase_cost") and bool(_reconcile(current_balance,next,next.get("active_staged",{}),{},0).get("details_available",false)):
+            _add_legacy_balance_receipts(current_balance,next)
+        if next.has("last_balance"):
+            var previous_balance: Dictionary = next["last_balance"]
+            if not previous_balance.has("purchase_cost") and bool(_reconcile(previous_balance,next["balance"]["opening"],previous_balance["staged"],next["last_report"],int(next["last_reward"])).get("details_available",false)):
+                _add_legacy_balance_receipts(previous_balance,next["balance"]["opening"])
+    return next
+
+func _add_count(counts: Dictionary,id: String,amount: int) -> void:
+    var total := int(counts.get(id,0))+amount
+    if total==0:
+        counts.erase(id)
+    else:
+        counts[id] = total
+
+func _valid_upgrades(upgrades: Variant,completed: int) -> bool:
+    if not upgrades is Dictionary:
+        return false
+    for id in upgrades:
+        if not upgrades[id] is bool or not upgrades[id]:
+            return false
+        if ECONOMY.FACILITY_UPGRADES.has(id):
+            var spec: Dictionary = ECONOMY.FACILITY_UPGRADES[id]
+            var dependency := str(spec["requires"])
+            if completed<int(spec["returns"]) or (not dependency.is_empty() and not upgrades.has(dependency)):
+                return false
+        elif not ECONOMY.UPGRADES.has(id):
+            return false
+    return true
+
+func _valid_period(period: Variant,completed: int,closed: bool) -> bool:
+    if not period is Dictionary or not period.get("opening") is Dictionary:
+        return false
+    var legacy_size := 6 if closed else 5
+    var recorded_size := 11 if closed else 9
+    if period.has("equipment_transactions"):
+        if not period.has("purchase_cost") or not _integer(period["equipment_transactions"],1,ECONOMY.MAX_TRANSACTIONS):
+            return false
+        recorded_size += 1
+    var craft_fields := ["craft_count","craft_consumed","craft_produced"]
+    var has_crafts: bool = period.has("craft_count")
+    for field in craft_fields:
+        if period.has(field)!=has_crafts:
+            return false
+    if has_crafts:
+        recorded_size += craft_fields.size()
+        if not period.has("purchase_cost") or not _integer(period["craft_count"],1,ECONOMY.MAX_TRANSACTIONS):
+            return false
+        for field in ["craft_consumed","craft_produced"]:
+            if not _valid_items(period[field],false,MAX_COUNT*ECONOMY.MAX_TRANSACTIONS) or period[field].is_empty():
+                return false
+            # Each completed recipe uses and produces at least one unit.
+            # Validate booked terms rather than re-pricing old recipes.
+            var total_units := 0
+            for quantity in period[field].values():
+                total_units += int(quantity)
+            if total_units<int(period["craft_count"]):
+                return false
+    var has_receipts: bool = period.has("purchase_cost") and period.has("sale_income") and period.has("upgrade_cost") and period.has("repairs")
+    if (has_receipts and period.size()!=recorded_size) or (not has_receipts and period.size()!=legacy_size):
+        return false
+    if closed and period.has("reward")!=has_receipts:
+        return false
+    var opening: Dictionary = period["opening"]
+    if opening.size()!=4 or not _valid_items(opening.get("stash"),false) or not _valid_upgrades(opening.get("upgrades"),completed):
+        return false
+    if not _integer(opening.get("credits"),0,ECONOMY.MAX_CREDITS) or not _integer(opening.get("market_transactions"),0,ECONOMY.MAX_TRANSACTIONS):
+        return false
+    if not _integer(period.get("trades"),0,ECONOMY.MAX_TRANSACTIONS):
+        return false
+    # Cumulative trades can exceed the per-stack cap across multiple batches.
+    for key in ["bought","sold","forfeited"]:
+        if not _valid_items(period.get(key),false,MAX_COUNT*ECONOMY.MAX_TRANSACTIONS):
+            return false
+    if has_receipts:
+        for key in ["purchase_cost","sale_income","upgrade_cost"]:
+            if not _integer(period.get(key),0,MAX_BALANCE_VALUE):
+                return false
+        if not _valid_items(period["repairs"],false,MAX_COUNT*ECONOMY.MAX_TRANSACTIONS):
+            return false
+        if closed and not _integer(period.get("reward"),0,ECONOMY.MAX_CREDITS):
+            return false
+    return not closed or (_valid_items(period.get("staged"),false) and mass(period["staged"])<=STATE.CAPACITY_G-int(STATE.ITEMS[STATE.OBJECTIVE]["grams"]))
+
+# Rebuild both balances independently from the opening, catalog and manifest.
+# Use the same calculation for commit validation, disk reads and report rows.
+func _reconcile(period: Dictionary,closing: Dictionary,staged: Dictionary,manifest: Dictionary,reward: int) -> Dictionary:
+    var opening: Dictionary = period["opening"]
+    var expected: Dictionary = opening["stash"].duplicate()
+    var deposits := manifest.duplicate()
+    deposits.erase(STATE.OBJECTIVE)
+    var sale_income := 0
+    var purchase_cost := 0
+    var upgrade_cost := 0
+    var catalog_repairs := {}
+    var catalog_available := true
+    var minimum_trades := 0
+    var maximum_trades := 0
+    for key in ["bought","sold"]:
+        for id in period[key]:
+            var quantity := int(period[key][id])
+            minimum_trades += ceili(float(quantity)/MAX_COUNT)
+            maximum_trades += quantity
+            if key=="bought":
+                if not ECONOMY.BUY.has(id):
+                    catalog_available = false
+                else:
+                    purchase_cost += int(ECONOMY.BUY[id])*quantity
+                _add_count(expected,id,quantity)
+            else:
+                if not ECONOMY.SELL.has(id):
+                    catalog_available = false
+                else:
+                    sale_income += int(ECONOMY.SELL[id])*quantity
+                _add_count(expected,id,-quantity)
+    var trades := int(period["trades"])
+    if trades<minimum_trades or trades>maximum_trades or not closing["upgrades"].has_all(opening["upgrades"].keys()):
+        return {}
+    # Legacy counter tracks all durable safehouse transactions.
+    var transactions := int(opening["market_transactions"])+trades+int(period.get("craft_count",0))+int(period.get("equipment_transactions",0))
+    for id in closing["upgrades"]:
+        if opening["upgrades"].has(id):
+            continue
+        transactions += 1
+        if ECONOMY.UPGRADES.has(id):
+            upgrade_cost += int(ECONOMY.UPGRADES[id]["cost"])
+        elif ECONOMY.FACILITY_UPGRADES.has(id):
+            var parts: Dictionary = ECONOMY.FACILITY_UPGRADES[id]["parts"]
+            for part in parts:
+                _add_count(catalog_repairs,part,int(parts[part]))
+        else:
+            catalog_available = false
+    if transactions!=int(closing["market_transactions"]):
+        return {}
+    var has_receipts := period.has("purchase_cost")
+    var repairs: Dictionary = period["repairs"].duplicate() if has_receipts else catalog_repairs
+    if has_receipts:
+        purchase_cost = int(period["purchase_cost"])
+        sale_income = int(period["sale_income"])
+        upgrade_cost = int(period["upgrade_cost"])
+        catalog_available = true
+    var craft_consumed: Dictionary = period.get("craft_consumed",{})
+    var craft_produced: Dictionary = period.get("craft_produced",{})
+    for id in craft_consumed:
+        _add_count(expected,str(id),-int(craft_consumed[id]))
+    for id in craft_produced:
+        _add_count(expected,str(id),int(craft_produced[id]))
+    for id in period["forfeited"]:
+        _add_count(expected,id,-int(period["forfeited"][id]))
+    if not _valid_items(expected,false):
+        return {}
+    for id in staged:
+        if int(expected.get(id,0))<int(staged[id]):
+            return {}
+        _add_count(expected,id,-int(staged[id]))
+    for id in deposits:
+        _add_count(expected,id,int(deposits[id]))
+    var inventory_without_repairs: Dictionary = expected.duplicate()
+    for id in repairs:
+        _add_count(expected,str(id),-int(repairs[id]))
+    var terms_match: bool = expected.size()==closing["stash"].size()
+    if terms_match:
+        for id in expected:
+            if int(expected[id])!=int(closing["stash"].get(id,0)):
+                terms_match = false
+                break
+    if not terms_match and not has_receipts:
+        # Early PR #80 snapshots recorded unit counts but not the terms used
+        # for trades or repairs. Recover repair consumption from the exact
+        # stock difference and mark its historical prices as unavailable.
+        var inferred_repairs := {}
+        var can_infer_repairs := true
+        var installed_facilities := 0
+        for id in closing["upgrades"]:
+            if not opening["upgrades"].has(id) and ECONOMY.FACILITY_UPGRADES.has(id):
+                installed_facilities += 1
+        var all_ids := {}
+        for id in inventory_without_repairs:
+            all_ids[id] = true
+        for id in closing["stash"]:
+            all_ids[id] = true
+        for id in all_ids:
+            var before_repairs := int(inventory_without_repairs.get(id,0))
+            var after_repairs := int(closing["stash"].get(id,0))
+            if after_repairs>before_repairs:
+                can_infer_repairs = false
+                break
+            if before_repairs>after_repairs:
+                inferred_repairs[id] = before_repairs-after_repairs
+        if not can_infer_repairs or (not inferred_repairs.is_empty() and installed_facilities==0) or not _valid_items(inferred_repairs,false):
+            return {}
+        repairs = inferred_repairs
+        expected = closing["stash"].duplicate()
+        catalog_available = false
+        terms_match = true
+    elif not terms_match:
+        return {}
+    # Before normalization the JSON reader supplies floats for whole counts.
+    if expected.size()!=closing["stash"].size():
+        return {}
+    for id in expected:
+        if int(expected[id])!=int(closing["stash"].get(id,0)):
+            return {}
+    var saved_reward := int(period.get("reward",reward))
+    if saved_reward!=reward:
+        return {}
+    var net_change := sale_income-purchase_cost-upgrade_cost
+    var catalog_credits_match := int(opening["credits"])+net_change+saved_reward==int(closing["credits"])
+    if has_receipts and not catalog_credits_match:
+        return {}
+    if not has_receipts and not catalog_credits_match:
+        catalog_available = false
+    return {"has_activity":transactions!=int(opening["market_transactions"]) or not staged.is_empty() or not period["forfeited"].is_empty() or not manifest.is_empty(),
+        "opening":opening["stash"],"closing":expected,"staged":staged,"deposited":deposits,
+        "bought":period["bought"],"sold":period["sold"],"repairs":repairs,"forfeited":period["forfeited"],"details_available":catalog_available,
+        "craft_count":int(period.get("craft_count",0)),"craft_consumed":craft_consumed,"craft_produced":craft_produced,
+        "opening_credits":int(opening["credits"]),"closing_credits":int(closing["credits"]),
+        "reward":saved_reward,"sale_income":sale_income,"purchase_cost":purchase_cost,"upgrade_cost":upgrade_cost}
+
+func _valid_balances(d: Dictionary) -> bool:
+    if not d.has("balance"):
+        return not d.has("last_balance")
+    if int(d["version"])!=VERSION or not _valid_period(d["balance"],int(d["completed"]),false):
+        return false
+    if bool(d["active"])!=d.has("active_staged"):
+        return false
+    if _reconcile(d["balance"],d,d.get("active_staged",{}),{},0).is_empty():
+        return false
+    if not d.has("last_balance"):
+        return true
+    if int(d["completed"])<1 or not _valid_period(d["last_balance"],int(d["completed"])-1,true):
+        return false
+    var last: Dictionary = d["last_balance"]
+    if last.has("reward") and int(last["reward"])!=int(d["last_reward"]):
+        return false
+    if d.has("last_accounting") and last["staged"]!=d["last_accounting"]["staged"]:
+        return false
+    return not _reconcile(last,d["balance"]["opening"],last["staged"],d["last_report"],int(d["last_reward"])).is_empty()
+
+func balance_report(current: bool=false) -> Dictionary:
+    if current and data.has("balance"):
+        return _reconcile(data["balance"],data,data.get("active_staged",{}),{},0).duplicate(true)
+    if not current and data.has("last_balance"):
+        var last: Dictionary = data["last_balance"]
+        return _reconcile(last,data["balance"]["opening"],last["staged"],data["last_report"],int(data["last_reward"])).duplicate(true)
+    return {}
+
 func _valid(value: Variant) -> bool:
     if not value is Dictionary:
         return false
     var d: Dictionary = value
+    if d.has("equipment"):
+        var equipment: Variant = d["equipment"]
+        if not equipment is Dictionary or equipment.size()!=2 or not _integer(equipment.get("flashlight_ms"),0,FLASHLIGHT_MS) or not _integer(equipment.get("harness_condition"),0,100):
+            return false
     for key in ["version","revision","started","completed","abandoned","active","stash","last_report","last_run"]:
         if not d.has(key):
             return false
@@ -62,19 +419,12 @@ func _valid(value: Variant) -> bool:
         for key in ["credits","market_transactions","upgrades","last_reward"]:
             if not d.has(key):
                 return false
-        if not _integer(d["credits"],0,ECONOMY.MAX_CREDITS) or not _integer(d["market_transactions"],0,ECONOMY.MAX_TRANSACTIONS) or not _integer(d["last_reward"],0,ECONOMY.REWARD) or not d["upgrades"] is Dictionary:
+        if not _integer(d["credits"],0,ECONOMY.MAX_CREDITS) or not _integer(d["market_transactions"],0,ECONOMY.MAX_TRANSACTIONS) or not _integer(d["last_reward"],0,ECONOMY.MAX_CREDITS):
             return false
-        if int(d["last_reward"]) not in [0,ECONOMY.REWARD] or (int(d["completed"])==0 and int(d["last_reward"])!=0):
+        if (int(d["completed"])==0 and int(d["last_reward"])!=0):
             return false
-        for id in d["upgrades"]:
-            if not (ECONOMY.UPGRADES.has(id) or ECONOMY.FACILITY_UPGRADES.has(id)) or not d["upgrades"][id] is bool or not bool(d["upgrades"][id]):
-                return false
-        for id in ECONOMY.FACILITY_UPGRADES:
-            if d["upgrades"].has(id):
-                var spec: Dictionary = ECONOMY.FACILITY_UPGRADES[id]
-                var dependency := str(spec["requires"])
-                if int(d["completed"])<int(spec["returns"]) or (not dependency.is_empty() and not d["upgrades"].has(dependency)):
-                    return false
+        if not _valid_upgrades(d["upgrades"],int(d["completed"])):
+            return false
         transactions = int(d["market_transactions"])
     else:
         for key in ["credits","market_transactions","upgrades","last_reward"]:
@@ -85,6 +435,13 @@ func _valid(value: Variant) -> bool:
     if not _valid_items(d["stash"],false) or not _valid_items(d["last_report"],true):
         return false
     var report: Dictionary = d["last_report"]
+    if d.has("active_staged") and (int(d["version"])!=VERSION or not d["active"] or not _valid_items(d["active_staged"],false) or mass(d["active_staged"])>STATE.CAPACITY_G-int(STATE.ITEMS[STATE.OBJECTIVE]["grams"])):
+        return false
+    if d.has("last_accounting"):
+        if int(d["version"])!=VERSION or int(d["completed"])==0 or not _valid_accounting(d["last_accounting"],report):
+            return false
+    if not _valid_balances(d):
+        return false
     if int(d["completed"])==0:
         return report.is_empty() and int(d["last_run"])==0
     return int(report.get(STATE.OBJECTIVE,0))==1 and mass(report)<=STATE.CAPACITY_G and int(d["last_run"])>=1 and int(d["last_run"])<=int(d["started"])
@@ -118,6 +475,10 @@ func _read(path: String) -> Dictionary:
     # JSON numbers may deserialize as floats. Canonicalize validated counters
     # so equality and stale-writer detection use exactly one representation.
     var normalized: Dictionary = candidate
+    if not normalized.has("equipment"):
+        normalized["equipment"] = EQUIPMENT_DEFAULT.duplicate()
+    for key in EQUIPMENT_DEFAULT:
+        normalized["equipment"][key] = int(normalized["equipment"][key])
     # Read old snapshots without rewriting them. The first successful
     # transaction writes a v2 inactive slot; no retroactive reward grant.
     if int(normalized["version"])==1:
@@ -129,12 +490,34 @@ func _read(path: String) -> Dictionary:
     for key in ["version","revision","started","completed","abandoned","last_run","credits","market_transactions","last_reward"]:
         normalized[key] = int(normalized[key])
     for field in ["stash","last_report"]:
-        var counts: Dictionary = normalized[field]
-        for id in counts:
-            counts[id] = int(counts[id])
+        _normalize_counts(normalized[field])
+    if normalized.has("active_staged"):
+        _normalize_counts(normalized["active_staged"])
+    if normalized.has("last_accounting"):
+        for field in ACCOUNT_FIELDS:
+            _normalize_counts(normalized["last_accounting"][field])
+        if normalized["last_accounting"].has("drink_returns"):
+            _normalize_counts(normalized["last_accounting"]["drink_returns"])
+        if normalized["last_accounting"].has("meal_halves"):
+            _normalize_counts(normalized["last_accounting"]["meal_halves"])
+    for key in ["balance","last_balance"]:
+        if not normalized.has(key):
+            continue
+        var period: Dictionary = normalized[key]
+        period["trades"] = int(period["trades"])
+        for counter in ["credits","market_transactions"]:
+            period["opening"][counter] = int(period["opening"][counter])
+        _normalize_counts(period["opening"]["stash"])
+        for field in ["bought","sold","forfeited","staged","repairs","craft_consumed","craft_produced"]:
+            if period.has(field):
+                _normalize_counts(period[field])
+        for field in ["purchase_cost","sale_income","upgrade_cost","reward","craft_count","equipment_transactions"]:
+            if period.has(field):
+                period[field] = int(period[field])
     return normalized
 
 func open_profile(path: String="user://crossroads_progress_v1",memory_only: bool=false,inspect_only: bool=false) -> bool:
+    craft_job.clear()
     read_only = inspect_only
     prefix = path
     ephemeral = memory_only
@@ -162,8 +545,10 @@ func open_profile(path: String="user://crossroads_progress_v1",memory_only: bool
     else:
         data = second
         active_slot = 1
-    if (first.is_empty() and FileAccess.file_exists(_path(0))) or (second.is_empty() and FileAccess.file_exists(_path(1))):
+    var has_unreadable_sibling := (first.is_empty() and FileAccess.file_exists(_path(0))) or (second.is_empty() and FileAccess.file_exists(_path(1)))
+    if has_unreadable_sibling:
         message = "One recovery snapshot was unreadable; using the surviving valid snapshot."
+    var recovery_warning := message
     if bool(data["active"]) and read_only:
         message = "An expedition is active or interrupted. Storage preparation is disabled until the normal recovery flow resolves it."
         return true
@@ -173,7 +558,12 @@ func open_profile(path: String="user://crossroads_progress_v1",memory_only: bool
         if not abandon_active():
             usable = false
             return false
+        var recovery_action_message := message
         message = "An interrupted expedition was abandoned; previously secured supplies retained."
+        if not recovery_warning.is_empty():
+            message += " "+recovery_warning
+        if not recovery_action_message.is_empty() and recovery_action_message!=recovery_warning:
+            message += " "+recovery_action_message
     return true
 
 func _commit(next: Dictionary) -> bool:
@@ -194,6 +584,9 @@ func _commit(next: Dictionary) -> bool:
     # safety check, not a substitute for exclusive multi-process locking.
     var disk_a := _read(_path(0))
     var disk_b := _read(_path(1))
+    var unreadable_a := disk_a.is_empty() and FileAccess.file_exists(_path(0))
+    var unreadable_b := disk_b.is_empty() and FileAccess.file_exists(_path(1))
+    var preserve_path := ""
     if active_slot<0:
         if FileAccess.file_exists(_path(0)) or FileAccess.file_exists(_path(1)):
             message = "Recovery data changed outside this session. Restart before continuing."
@@ -204,6 +597,8 @@ func _commit(next: Dictionary) -> bool:
         if current.is_empty() or current!=data or (not other.is_empty() and int(other["revision"])>=int(data["revision"])):
             message = "Recovery data changed or became unreadable. Restart before continuing."
             return false
+        if (active_slot==0 and unreadable_b) or (active_slot==1 and unreadable_a):
+            preserve_path = _unused_quarantine_path(_path(1-active_slot))
     var slot := 0 if active_slot!=0 else 1
     var destination := _path(slot)
     var temp := destination+".tmp"
@@ -221,22 +616,37 @@ func _commit(next: Dictionary) -> bool:
         return false
     # Only replace the inactive slot. The current valid slot is never removed.
     var dest_abs := ProjectSettings.globalize_path(destination)
-    if FileAccess.file_exists(destination) and DirAccess.remove_absolute(dest_abs)!=OK:
+    if not preserve_path.is_empty():
+        if DirAccess.rename_absolute(dest_abs,ProjectSettings.globalize_path(preserve_path))!=OK:
+            message = "Cannot preserve the unreadable recovery snapshot. Transaction not applied."
+            return false
+    elif FileAccess.file_exists(destination) and DirAccess.remove_absolute(dest_abs)!=OK:
         message = "Cannot replace older recovery snapshot. Transaction not applied."
         return false
     if DirAccess.rename_absolute(ProjectSettings.globalize_path(temp),dest_abs)!=OK:
         message = "Cannot publish recovery snapshot. Transaction not applied."
+        if not preserve_path.is_empty():
+            message += " The unreadable copy remains preserved at "+preserve_path+"."
         return false
     data = next
     active_slot = slot
-    message = ""
+    message = "Unreadable recovery snapshot preserved at "+preserve_path+"." if not preserve_path.is_empty() else ""
     return true
+
+func _unused_quarantine_path(destination: String) -> String:
+    var base := destination+".corrupt"
+    var candidate := base
+    var suffix := 1
+    while FileAccess.file_exists(candidate) or DirAccess.dir_exists_absolute(ProjectSettings.globalize_path(candidate)):
+        candidate = base+"."+str(suffix)
+        suffix += 1
+    return candidate
 
 func begin_run(loadout: Dictionary) -> bool:
     if not usable or bool(data["active"]) or not _valid_items(loadout,false) or mass(loadout)>STATE.CAPACITY_G-int(STATE.ITEMS[STATE.OBJECTIVE]["grams"]):
         message = "Cannot begin expedition with this loadout."
         return false
-    var next := data.duplicate(true)
+    var next := _transaction()
     var stash: Dictionary = next["stash"]
     for id in loadout:
         if int(stash.get(id,0))<int(loadout[id]):
@@ -247,11 +657,75 @@ func begin_run(loadout: Dictionary) -> bool:
             stash.erase(id)
     next["started"] = int(next["started"])+1
     next["active"] = true
+    next["active_staged"] = loadout.duplicate(true)
+    if not next.has("equipment"):
+        next["equipment"] = EQUIPMENT_DEFAULT.duplicate()
+    if bool(next["upgrades"].get("field_harness",false)):
+        next["equipment"]["harness_condition"] = maxi(0,int(next["equipment"]["harness_condition"])-10)
     return _commit(next)
 
-func settle(items: Dictionary) -> bool:
+func equipment_state() -> Dictionary:
+    return data.get("equipment",EQUIPMENT_DEFAULT).duplicate(true)
+
+func harness_multiplier() -> float:
+    return ECONOMY.stamina_multiplier(data.get("upgrades",{})) if int(equipment_state()["harness_condition"])>0 else 1.0
+
+# Debit before use. A crash cannot refill a battery; at most ten seconds of
+# prepaid lighting are lost when the run ends. No per-frame disk writes.
+func reserve_flashlight_charge() -> int:
+    if not usable or read_only or not bool(data.get("active",false)):
+        return 0
+    var equipment := equipment_state()
+    var amount := mini(10000,int(equipment["flashlight_ms"]))
+    if amount<=0:
+        return 0
+    var next := _transaction()
+    equipment["flashlight_ms"] = int(equipment["flashlight_ms"])-amount
+    next["equipment"] = equipment
+    next["balance"]["equipment_transactions"] = int(next["balance"].get("equipment_transactions",0))+1
+    next["market_transactions"] = int(next["market_transactions"])+1
+    return amount if _commit(next) else 0
+
+func equipment_service_error(id: String,selected: Dictionary={},protected: Dictionary={}) -> String:
+    if not usable or read_only or bool(data.get("active",true)) or not EQUIPMENT_SERVICE.has(id):
+        return "Equipment service unavailable."
+    var equipment := equipment_state()
+    if id=="flashlight" and int(equipment["flashlight_ms"])==FLASHLIGHT_MS:
+        return "Battery already full."
+    if id=="harness" and (not bool(data["upgrades"].get("field_harness",false)) or int(equipment["harness_condition"])==100):
+        return "No worn field harness to repair."
+    var spec: Dictionary = EQUIPMENT_SERVICE[id]
+    for group in ["parts","tools"]:
+        for item in spec[group]:
+            if protected.has(item) or int(data["stash"].get(item,0))-int(selected.get(item,0))<int(spec[group][item]):
+                return "Missing unselected, unlocked materials or reusable tool."
+    return ""
+
+func service_equipment(id: String,selected: Dictionary={},protected: Dictionary={}) -> bool:
+    message = equipment_service_error(id,selected,protected)
+    if not message.is_empty():
+        return false
+    var next := _transaction()
+    var equipment := equipment_state()
+    equipment["flashlight_ms" if id=="flashlight" else "harness_condition"] = FLASHLIGHT_MS if id=="flashlight" else 100
+    next["equipment"] = equipment
+    next["balance"]["equipment_transactions"] = int(next["balance"].get("equipment_transactions",0))+1
+    for item in EQUIPMENT_SERVICE[id]["parts"]:
+        var amount := int(EQUIPMENT_SERVICE[id]["parts"][item])
+        next["stash"][item] = int(next["stash"][item])-amount
+        if int(next["stash"][item])==0:
+            next["stash"].erase(item)
+        if next["balance"].has("repairs"):
+            _add_count(next["balance"]["repairs"],str(item),amount)
+    next["market_transactions"] = int(next["market_transactions"])+1
+    return _commit(next)
+
+func settle(items: Dictionary,accounting: Dictionary={}) -> bool:
     if not usable or not bool(data["active"]) or not _valid_items(items,true) or int(items.get(STATE.OBJECTIVE,0))!=1 or mass(items)>STATE.CAPACITY_G:
         message = "Invalid extraction transaction."
+        return false
+    if not accounting.is_empty() and (not data.has("active_staged") or not _valid_accounting(accounting,items) or accounting["staged"]!=data["active_staged"]):
+        message = "Recovery accounting does not reconcile. Transaction not applied."
         return false
     var next := data.duplicate(true)
     var stash: Dictionary = next["stash"]
@@ -261,9 +735,19 @@ func settle(items: Dictionary) -> bool:
     next["active"] = false
     next["completed"] = int(next["completed"])+1
     next["last_report"] = items.duplicate(true)
+    next.erase("active_staged")
+    next.erase("last_accounting")
+    if not accounting.is_empty():
+        next["last_accounting"] = accounting.duplicate(true)
     next["last_run"] = int(next["started"])
     next["credits"] = int(next["credits"])+ECONOMY.REWARD
     next["last_reward"] = ECONOMY.REWARD
+    if data.has("balance"):
+        next["last_balance"] = next["balance"]
+        next["last_balance"]["staged"] = data["active_staged"].duplicate()
+        if next["last_balance"].has("purchase_cost"):
+            next["last_balance"]["reward"] = ECONOMY.REWARD
+        next["balance"] = _new_balance(next)
     return _commit(next)
 
 func abandon_active() -> bool:
@@ -272,6 +756,10 @@ func abandon_active() -> bool:
     var next := data.duplicate(true)
     next["active"] = false
     next["abandoned"] = int(next["abandoned"])+1
+    if next.has("balance"):
+        for id in next["active_staged"]:
+            _add_count(next["balance"]["forfeited"],id,int(next["active_staged"][id]))
+    next.erase("active_staged")
     return _commit(next)
 
 # Quantity purchases/sales are one durable transaction, not a series of
@@ -283,7 +771,7 @@ func market(action: String,id: String,quantity: int=1) -> bool:
     if quantity<=0 or quantity>MAX_COUNT or (action=="upgrade" and quantity!=1):
         message = "Invalid transaction quantity."
         return false
-    var next := data.duplicate(true)
+    var next := _transaction()
     var stash: Dictionary = next["stash"]
     var credits := int(next["credits"])
     match action:
@@ -313,7 +801,18 @@ func market(action: String,id: String,quantity: int=1) -> bool:
         _:
             message = "Unknown safehouse transaction."
             return false
+    if action in ["buy","sell"]:
+        var period: Dictionary = next["balance"]
+        period["trades"] = int(period["trades"])+1
+        _add_count(period["bought" if action=="buy" else "sold"],id,quantity)
     next["market_transactions"] = int(next["market_transactions"])+1
+    if next["balance"].has("purchase_cost"):
+        if action=="buy":
+            next["balance"]["purchase_cost"] = int(next["balance"]["purchase_cost"])+int(ECONOMY.BUY[id])*quantity
+        elif action=="sell":
+            next["balance"]["sale_income"] = int(next["balance"]["sale_income"])+int(ECONOMY.SELL[id])*quantity
+        else:
+            next["balance"]["upgrade_cost"] = int(next["balance"]["upgrade_cost"])+int(ECONOMY.UPGRADES[id]["cost"])
     return _commit(next)
 
 # Consume the exact recipe and grant the permanent installation in one
@@ -325,13 +824,70 @@ func repair_facility(id: String,selected: Dictionary={},protected: Dictionary={}
     message = ECONOMY.facility_repair_error(data,id,selected,protected)
     if not message.is_empty():
         return false
-    var next := data.duplicate(true)
+    var next := _transaction()
     var stash: Dictionary = next["stash"]
     var parts: Dictionary = ECONOMY.FACILITY_UPGRADES[id]["parts"]
     for part in parts:
         stash[part] = int(stash[part])-int(parts[part])
         if int(stash[part])==0:
             stash.erase(part)
+        if next["balance"].has("repairs"):
+            _add_count(next["balance"]["repairs"],str(part),int(parts[part]))
     next["upgrades"][id] = true
+    next["market_transactions"] = int(next["market_transactions"])+1
+    return _commit(next)
+
+# Caller supplies live station availability. Only completion commits stock.
+func craft_preview(id: String,station: String,station_ready: bool,selected: Dictionary={},protected: Dictionary={}) -> Dictionary:
+    if not usable or read_only or bool(data.get("active",true)):
+        return {"ok":false,"reason":"profile_unavailable"}
+    return CRAFT.plan(id,STATE.ITEMS,data["stash"],station,station_ready,selected,protected)
+
+func start_craft(id: String,station: String,station_ready: bool,selected: Dictionary={},protected: Dictionary={}) -> bool:
+    if not craft_job.is_empty():
+        message = "A preparation job is already in progress."
+        return false
+    var plan := craft_preview(id,station,station_ready,selected,protected)
+    if not bool(plan["ok"]):
+        message = str(plan["reason"])
+        return false
+    craft_job = {"id":id,"station":station,"revision":int(data["revision"]),"remaining_ms":float(plan["duration_ms"])}
+    message = ""
+    return true
+
+func cancel_craft() -> void:
+    craft_job.clear()
+
+func advance_craft(delta: float,station: String,station_ready: bool,selected: Dictionary={},protected: Dictionary={}) -> bool:
+    if craft_job.is_empty():
+        return false
+    var id := str(craft_job["id"])
+    var plan := craft_preview(id,station,station_ready,selected,protected)
+    if not bool(plan["ok"]) or str(craft_job["station"])!=station or int(craft_job["revision"])!=int(data.get("revision",-1)):
+        cancel_craft()
+        message = "Preparation interrupted; no supplies used."
+        return false
+    if not is_finite(delta) or delta<=0.0:
+        return false
+    craft_job["remaining_ms"] = maxf(0.0,float(craft_job["remaining_ms"])-delta*1000.0)
+    if float(craft_job["remaining_ms"])>0.0:
+        return false
+    # Clear before publication. A failed write requires a fresh job.
+    cancel_craft()
+    var next := _transaction()
+    var period: Dictionary = next["balance"]
+    if not period.has("purchase_cost"):
+        message = "Earlier balance terms unavailable; complete a recovery first."
+        return false
+    if not period.has("craft_count"):
+        period["craft_count"] = 0
+        period["craft_consumed"] = {}
+        period["craft_produced"] = {}
+    for id_used in plan["consumed"]:
+        _add_count(period["craft_consumed"],str(id_used),int(plan["consumed"][id_used]))
+    for id_made in plan["produced"]:
+        _add_count(period["craft_produced"],str(id_made),int(plan["produced"][id_made]))
+    period["craft_count"] = int(period["craft_count"])+1
+    next["stash"] = plan["stash_after"]
     next["market_transactions"] = int(next["market_transactions"])+1
     return _commit(next)

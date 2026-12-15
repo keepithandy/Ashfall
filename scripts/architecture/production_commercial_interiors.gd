@@ -129,7 +129,7 @@ func _crates(building: Node3D,root: Node3D) -> void:
         GEOMETRY.merge_direct(group,"CrateDetailSurfaces")
     root.set_meta("crates_fitted",index)
 
-func _store(root: Node3D,half: Vector2) -> void:
+func _store(root: Node3D,_half: Vector2) -> void:
     var counter := _group(root,"ShopCounterFinish",Vector3(-3.58,0,0.52))
     # Customer-facing side of the existing counter; all work is surface
     # mounted, never additional collision or a new cash-register interaction.
@@ -199,7 +199,7 @@ func _utility(root: Node3D,half: Vector2) -> void:
         GEOMETRY.merge_direct(group,"PanelSurfaces")
     # Unpowered equipment only; no emissive indicators or simulated electricity.
 
-func _equipment(root: Node3D,half: Vector2) -> void:
+func _equipment(root: Node3D,_half: Vector2) -> void:
     for side in [-1.0,1.0]:
         var x := float(side)*2.75
         var group := _group(root,"RackFitting",Vector3(x,0,-2.50))

@@ -194,9 +194,9 @@ func tick(delta: float,player: CharacterBody3D) -> float:
     if not active or delta<=0.0:
         return 0.0
     var crouched: bool = player.get("crouched")
-    var visible := can_see(player,crouched)
+    var has_visibility := can_see(player,crouched)
     var target_distance := _flat(brain.target-global_position).length()
-    brain.tick(delta,visible,player.global_position,crouched,target_distance<1.25)
+    brain.tick(delta,has_visibility,player.global_position,crouched,target_distance<1.25)
     var destination := brain.target
     var speed := WALK_SPEED
     match brain.mode:
@@ -229,7 +229,7 @@ func tick(delta: float,player: CharacterBody3D) -> float:
     var offset := _flat(destination-global_position)
     var distance := _flat(player.global_position-global_position).length()
     var moving := offset.length()>(0.16 if using_portal else 0.55)
-    if brain.attack_pending or (brain.mode==BRAIN.Mode.PURSUE and distance<1.25 and visible):
+    if brain.attack_pending or (brain.mode==BRAIN.Mode.PURSUE and distance<1.25 and has_visibility):
         moving = false
     var desired := _steer(offset.normalized(),player) if moving else Vector3.ZERO
     if moving and desired.is_zero_approx():

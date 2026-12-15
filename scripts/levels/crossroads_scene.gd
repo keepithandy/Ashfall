@@ -52,12 +52,22 @@ var woodland_grass_placements := 0
 var village_edge_trees := 0
 var batches: Dictionary = {}
 var construction_stage := "waiting"
+var loading_layer: CanvasLayer
+var loading_viewport: Viewport
+var loading_prior_disable_3d := false
 
 func _ready() -> void:
     construction_stage = "grounding houses"
     _ground_houses()
     if Engine.is_editor_hint() and DisplayServer.get_name() == "headless":
         return
+    if not Engine.is_editor_hint():
+        _begin_loading()
+    # Capture the normal-launch handoff before the deferred expedition
+    # installer consumes the tree metadata. The scene build yields below;
+    # without this snapshot it can overwrite the police-station arrival with
+    # the legacy road start when it resumes later in the same frame.
+    var start_at_police := get_tree().has_meta("ashfall_start_at_police")
     await _construction_frame("night sky")
     # Match editor and runtime. The native sky also renders a complete night
     # view if the animated fullscreen overlay is culled or hidden.
@@ -68,11 +78,15 @@ func _ready() -> void:
     var arrival := Vector3(x, land.surface_height_at(x, z) + 0.08, z)
     if Engine.is_editor_hint():
         $Player.position = arrival
-    else:
+    elif not start_at_police:
         $Player.set_arrival(arrival, 0.0)
         $Player.get_node("Head/Camera3D").make_current()
         _configure_positional_shadows()
         print("ASHFALL_STARTUP: arrival camera ready at ",arrival)
+    else:
+        $Player.get_node("Head/Camera3D").make_current()
+        _configure_positional_shadows()
+        print("ASHFALL_STARTUP: preserving police-station arrival")
     if not $Roads.has_node("VillageRoad"):
         _build_routes()
     await _construction_frame("routes")
@@ -140,7 +154,66 @@ func _ready() -> void:
         print("ASHFALL_STARTUP: routes and vegetation built in ",Time.get_ticks_msec()-start_ms," ms")
     construction_stage = "complete"
     set_meta("construction_ready",true)
+    if not Engine.is_editor_hint():
+        await _finish_loading()
     construction_ready.emit()
+
+func _begin_loading() -> void:
+    # An opaque CanvasLayer does not stop the renderer drawing the world
+    # underneath it. Avoid rendering incomplete forests/terrain every yield.
+    loading_viewport = get_viewport()
+    loading_prior_disable_3d = loading_viewport.disable_3d
+    loading_viewport.disable_3d = true
+    $Player.set_physics_process(false)
+    $Player.set_process_unhandled_input(false)
+    $FieldExpedition.set_process_input(false)
+    loading_layer = CanvasLayer.new()
+    loading_layer.name = "CrossroadsLoading"
+    loading_layer.layer = 100
+    add_child(loading_layer)
+    var background := ColorRect.new()
+    background.color = Color(0.025,0.035,0.03,1.0)
+    background.name = "LoadingBackground"
+    loading_layer.add_child(background)
+    background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    var label := Label.new()
+    label.name = "Status"
+    label.text = "Preparing Crossroads..."
+    label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    background.add_child(label)
+    label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+func _finish_loading() -> void:
+    var field := $FieldExpedition
+    var deadline := Time.get_ticks_msec()+60000
+    while not bool(field.get("ready_for_play")) and not bool(field.get("installation_failed")) and Time.get_ticks_msec()<deadline:
+        await get_tree().process_frame
+    if not bool(field.get("ready_for_play")):
+        loading_layer.get_node("LoadingBackground/Status").text = "Crossroads could not start. Please close the game and check the log."
+        push_error("Crossroads handoff failed after construction")
+        return
+    # Let the camera and rendering server consume the station transform
+    # behind the opaque loading screen before exposing the first world frame.
+    await get_tree().physics_frame
+    _restore_loading_renderer()
+    if DisplayServer.get_name()!="headless":
+        await RenderingServer.frame_post_draw
+    $Player.set_physics_process(true)
+    $Player.set_process_unhandled_input(true)
+    field.set_process_input(true)
+    loading_layer.hide()
+    loading_layer.queue_free()
+    set_meta("play_ready",true)
+    print("ASHFALL_PLAY_READY: station handoff and construction complete")
+
+func _restore_loading_renderer() -> void:
+    if is_instance_valid(loading_viewport):
+        loading_viewport.disable_3d = loading_prior_disable_3d
+        loading_viewport = null
+
+func _exit_tree() -> void:
+    _restore_loading_renderer()
 
 func _construction_frame(next_stage: String) -> void:
     construction_stage = next_stage
@@ -577,8 +650,8 @@ func _build_nature() -> void:
         if not batches.has(key):
             batches[key] = []
         var transforms: Array = batches[key]
-        var basis := Basis(Vector3.UP, rng.randf_range(-PI, PI)).scaled(Vector3.ONE * rng.randf_range(0.7, 1.3))
-        transforms.append(Transform3D(basis, Vector3(x, _ground(x, z) - 0.015, z)))
+        var grass_basis := Basis(Vector3.UP, rng.randf_range(-PI, PI)).scaled(Vector3.ONE * rng.randf_range(0.7, 1.3))
+        transforms.append(Transform3D(grass_basis, Vector3(x, _ground(x, z) - 0.015, z)))
         vegetation_placed += 1
         if i%128==127:
             await get_tree().process_frame
@@ -725,7 +798,7 @@ func _create_batches() -> void:
     var shared := {"Grass":GRASS_LIBRARY.build(1),"Shrub":LIVING_TREES.crown("shrub"),"Fern":UNDERSTORY.fern()}
     for kind in BATCH_SOURCES.keys():
         var prefab: PackedScene = BATCH_SOURCES[kind]
-        var sample := Node3D.new() if prefab==null else prefab.instantiate() as Node3D
+        var sample: Node3D = Node3D.new() if prefab==null else prefab.instantiate() as Node3D
         if shared.has(kind):
             var plant := MeshInstance3D.new()
             plant.mesh = shared[kind]

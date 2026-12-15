@@ -33,6 +33,10 @@ func _run() -> void:
     while not field.ready_for_play and not field.installation_failed and Time.get_ticks_msec()<deadline:
         await process_frame
     require(field.ready_for_play and field.profile.ephemeral,"Isolated current world initialized")
+    var construction_deadline := Time.get_ticks_msec()+60000
+    while not bool(level.get_meta("construction_ready",false)) and Time.get_ticks_msec()<construction_deadline:
+        await process_frame
+    require(bool(level.get_meta("construction_ready",false)),"Full construction before terrain checks and teardown")
     await _settle(12)
     if field.ready_for_play:
         _check_seams(level)

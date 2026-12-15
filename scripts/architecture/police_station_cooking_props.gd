@@ -1,6 +1,7 @@
 extends Node3D
-## R07.2.1: visual-only kitchen staging. No collision, interaction, stock,
-## timers or profile writes. Only accepted kitchen jobs may show ingredients.
+## R07.2.1–2: visual-only kitchen staging and deterministic cooking poses.
+## No collision, interaction, independent job timers, stock or profile writes.
+## Only accepted kitchen jobs may show ingredients and advance presentation.
 const CRAFT = preload("res://scripts/levels/crossroads_crafting_registry.gd")
 const BEANS = preload("res://scenes/food/canned_beans.tscn")
 const MEAT = preload("res://scenes/food/canned_meat.tscn")
@@ -9,6 +10,15 @@ var ingredients: Dictionary = {}
 var recipe_id := ""
 var steel: StandardMaterial3D
 var grip: StandardMaterial3D
+var saucepan: Node3D
+var spoon: Node3D
+var contents: MeshInstance3D
+var contents_material: StandardMaterial3D
+var duration_ms := 0.0
+var progress := 0.0
+var pose_phase := "idle"
+var water_only := false
+const PAN_REST := Vector3(0,0.068,-0.018)
 
 func _ready() -> void:
     steel = _material(Color(0.48,0.50,0.49),0.75,0.43)
@@ -55,8 +65,9 @@ func _build_pan() -> void:
     var pan := Node3D.new()
     pan.name = "Saucepan"
     # The existing burner top is y=.068 in hotplate space.
-    pan.position = Vector3(0,0.068,-0.018)
+    pan.position = PAN_REST
     add_child(pan)
+    saucepan = pan
     _cylinder(pan,"Base",Vector3(0,0.004,0),0.081,0.081,0.008,steel)
     _cylinder(pan,"OuterWall",Vector3(0,0.049,0),0.091,0.081,0.090,steel,false,false)
     _cylinder(pan,"InnerWall",Vector3(0,0.050,0),0.088,0.078,0.086,steel,false,false)
@@ -70,6 +81,29 @@ func _build_pan() -> void:
     _box(pan,"InsulatedHandle",Vector3(0,0.060,0.168),Vector3(0.034,0.022,0.106),grip)
     for x in [-0.009,0.009]:
         _cylinder(pan,"HandleRivet",Vector3(x,0.067,0.093),0.004,0.004,0.004,steel)
+    _build_contents(pan)
+    _build_spoon(pan)
+
+func _build_contents(pan: Node3D) -> void:
+    contents_material = _material(Color(0.38,0.20,0.10),0.0,0.48)
+    contents = _cylinder(pan,"Contents",Vector3(0,0.025,0),0.077,0.077,0.025,contents_material)
+    contents.hide()
+
+func _build_spoon(pan: Node3D) -> void:
+    var wood := _material(Color(0.41,0.28,0.15),0.0,0.88)
+    spoon = Node3D.new()
+    spoon.name = "StirringSpoon"
+    pan.add_child(spoon)
+    var oval := SphereMesh.new()
+    oval.radius = 0.013
+    oval.height = 0.026
+    oval.radial_segments = 16
+    oval.rings = 8
+    var bowl := _mesh(spoon,"Bowl",oval,Vector3(0.034,0.047,0),wood)
+    bowl.scale = Vector3(1.05,0.32,1.6)
+    var handle := _box(spoon,"Handle",Vector3(0.052,0.102,0),Vector3(0.010,0.118,0.009),wood)
+    handle.rotation.z = -0.30
+    spoon.hide()
 
 func _build_ingredients() -> void:
     var rack := Node3D.new()
@@ -104,7 +138,10 @@ func _build_ingredients() -> void:
 func set_recipe(id: String) -> void:
     var spec := CRAFT.recipe(id)
     recipe_id = id if spec.get("station","")=="kitchen" else ""
+    duration_ms = float(spec.get("duration_ms",0)) if not recipe_id.is_empty() else 0.0
+    water_only = recipe_id=="boil_water_bottle"
     visible = not recipe_id.is_empty()
+    _reset_pose()
     for prop in ingredients.values():
         (prop as Node3D).hide()
     if not visible:
@@ -120,3 +157,60 @@ func set_recipe(id: String) -> void:
         prop.position = Vector3(-0.135+float(i)*0.135,-0.07,-0.26)
         prop.rotation.y = -0.22+float(i)*0.18
         prop.show()
+    contents_material.albedo_color = _contents_color()
+    contents_material.roughness = 0.19 if water_only else 0.48
+    set_job_progress(recipe_id,duration_ms)
+
+func _contents_color() -> Color:
+    if water_only:
+        return Color(0.38,0.49,0.51)
+    if recipe_id=="cook_beans" or recipe_id=="cook_stew":
+        return Color(0.39,0.16,0.075)
+    if recipe_id=="cook_soup":
+        return Color(0.57,0.36,0.16)
+    if recipe_id.begins_with("cook_milk_cereal"):
+        return Color(0.72,0.65,0.48)
+    return Color(0.57,0.43,0.23)
+
+func _reset_pose() -> void:
+    progress = 0.0
+    pose_phase = "idle"
+    saucepan.position = PAN_REST
+    saucepan.rotation = Vector3.ZERO
+    contents.position.y = 0.025
+    contents.scale = Vector3.ONE
+    contents.hide()
+    spoon.rotation = Vector3.ZERO
+    spoon.position = Vector3.ZERO
+    spoon.hide()
+
+# Sample bounded poses from the authoritative remaining time rather than running
+# an independent tween or AnimationPlayer clock. A cancellation can reset every
+# transform immediately; there is no completion callback and no inventory access.
+func set_job_progress(id: String,remaining_ms: float) -> void:
+    if not visible or id!=recipe_id or duration_ms<=0.0:
+        return
+    progress = clampf(1.0-remaining_ms/duration_ms,0.0,1.0)
+    var elapsed := progress*duration_ms/1000.0
+    var left := clampf(remaining_ms,0.0,duration_ms)/1000.0
+    var placed := smoothstep(0.0,0.85,elapsed)
+    saucepan.position = PAN_REST+Vector3(-0.035*(1.0-placed),0.045*(1.0-placed),0)
+    saucepan.rotation.y = -0.20*(1.0-placed)
+    var filled := smoothstep(0.85,2.2,elapsed)
+    contents.visible = filled>0.001
+    contents.position.y = lerpf(0.014,0.049,filled)
+    contents.scale = Vector3(1.0,lerpf(0.08,1.0,filled),1.0)
+    var stirring := smoothstep(2.2,3.0,elapsed)*(1.0-smoothstep(0.25,1.3,1.3-left))
+    # The bowl traces the interior; the handle stays above the rolled rim.
+    # Water treatment uses the heating/settling poses, not a stirring utensil.
+    spoon.visible = not water_only and elapsed>=2.2 and left>0.18
+    spoon.rotation.y = elapsed*2.0
+    spoon.position.y = 0.002*sin(elapsed*5.0)*stirring
+    if elapsed<0.85:
+        pose_phase = "placing"
+    elif elapsed<2.2:
+        pose_phase = "preparing"
+    elif left<=1.3:
+        pose_phase = "settling"
+    else:
+        pose_phase = "heating" if water_only else "stirring"

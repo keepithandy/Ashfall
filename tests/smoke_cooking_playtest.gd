@@ -81,11 +81,25 @@ func _run() -> void:
     if presentation!=null:
         check(presentation.visible and str(presentation.get("recipe_id"))=="cook_beans","Accepted recipe shows cookware")
         check(presentation.get_node("Ingredients/canned_beans").visible and not presentation.get_node("Ingredients/canned_meat").visible,"Only accepted ingredients staged")
-    lab.call("_physics_process",11.0)
+    if presentation!=null:
+        check(str(presentation.get("pose_phase"))=="placing" and is_zero_approx(float(presentation.get("progress"))),"Placement starts at accepted time zero")
+        check(not (presentation.get_node("Saucepan/StirringSpoon") as Node3D).visible,"Spoon hidden during placement")
+    lab.call("_physics_process",4.0)
+    if presentation!=null:
+        var spoon := presentation.get_node("Saucepan/StirringSpoon") as Node3D
+        check(str(presentation.get("pose_phase"))=="stirring" and is_equal_approx(float(presentation.get("progress")),4.0/12.0),"Progress samples authoritative clock")
+        check(spoon.visible and (presentation.get_node("Saucepan/Contents") as Node3D).visible,"Meal contents and stirring pose visible")
+        var previous_angle := spoon.rotation.y
+        lab.call("_physics_process",1.0)
+        check(not is_equal_approx(previous_angle,spoon.rotation.y),"Spoon moves with job progress")
+        lab.call("_physics_process",6.0)
+        check(str(presentation.get("pose_phase"))=="settling","End pose is not a completed transaction")
+    else:
+        lab.call("_physics_process",7.0)
     check(not profile.craft_job.is_empty() and not profile.data["stash"].has("prepared_beans"),"Cook completed early")
     lab.call("_physics_process",1.0)
     check(profile.craft_job.is_empty() and int(profile.data["stash"].get("prepared_beans",0))==1,"Live timed cooking completion")
-    check(presentation!=null and not presentation.visible,"Completion clears cooking props")
+    check(presentation!=null and not presentation.visible and str(presentation.get("pose_phase"))=="idle","Completion clears cooking props and pose")
     lab.call("_close_menu")
     lab.call("_open_menu","pantry")
     check(bool(lab.call("_taste","prepared_beans")),"Taste prepared meal")
@@ -117,12 +131,17 @@ func _run() -> void:
     check(bool(lab.call("_start_recipe","boil_water_bottle")),"Start treatment")
     if presentation!=null:
         check(presentation.visible and presentation.get_node("Ingredients/untreated_water").visible and not presentation.get_node("Ingredients/canned_beans").visible,"Treatment stages water only")
+    lab.call("_physics_process",6.0)
+    if presentation!=null:
+        check(str(presentation.get("pose_phase"))=="heating" and not (presentation.get_node("Saucepan/StirringSpoon") as Node3D).visible,"Water heats without stirring")
+        check((presentation.get_node("Saucepan/Contents") as Node3D).visible,"Water surface visible during treatment")
     infrastructure.call("request","police_utility_breaker")
     lab.call("_physics_process",25.0)
-    check(presentation!=null and not presentation.visible,"Interrupted treatment clears cooking props")
+    check(presentation!=null and not presentation.visible and is_zero_approx(float(presentation.get("progress"))),"Interrupted treatment clears cooking props and progress")
     check(profile.craft_job.is_empty() and profile.data["stash"].has("untreated_water") and not profile.data["stash"].has("potable_water"),"Interrupted treatment mutated stock")
     infrastructure.call("request","police_utility_breaker")
     check(bool(lab.call("_start_recipe","boil_water_bottle")),"Restart treatment")
+    check(presentation!=null and is_zero_approx(float(presentation.get("progress"))),"Restart begins at zero, no stale pose")
     lab.call("_physics_process",25.0)
     check(int(profile.data["stash"].get("potable_water",0))==1,"Live timed water treatment")
     lab.call("_close_menu")

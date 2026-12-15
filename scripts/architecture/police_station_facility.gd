@@ -204,6 +204,10 @@ func set_cooking_active(value: bool,recipe_id: String="") -> void:
         cooking_props.call("set_recipe",recipe_id if cooking_active else "")
     _sync_cooking()
 
+func update_cooking_progress(recipe_id: String,remaining_ms: float) -> void:
+    if cooking_active and supplied and is_instance_valid(cooking_props):
+        cooking_props.call("set_job_progress",recipe_id,remaining_ms)
+
 func _sync_cooking() -> void:
     if is_instance_valid(hotplate_indicator):
         hotplate_indicator.material_override = hotplate_hot if cooking_active and supplied else (hotplate_idle if supplied else hotplate_off)

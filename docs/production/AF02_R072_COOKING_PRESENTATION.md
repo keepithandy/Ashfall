@@ -1,6 +1,6 @@
 # AF02 RETURN / R07.2 — Physical cooking presentation
 
-**Status: DRAFT PROPOSAL — implementation not started.**  
+**Status: DRAFT — R07.2.1 and R07.2.2 source implementation staged; runtime and visual review outstanding.**  
 Review baseline: `f940130ad68774b4f24e3884c906fb4f7438118e` (December 15, 2026).
 
 [Original cooking PR #80](https://github.com/keepithandy/Ashfall/pull/80) · [Food assets PR #84](https://github.com/keepithandy/Ashfall/pull/84) · [R07 cooking history](AF02_R07_COOKING.md) · [Water](AF02_R08_WATER.md) · [Cooking lab](AF02_COOKING_PLAYTEST.md)
@@ -58,3 +58,7 @@ No new recipes, economy rebalancing, spoilage, hunger redesign, loot sources, ne
 ## R07.2.1 — Owner-approved implementation (December 15, 2026)
 
 Source implementation staged: open steel saucepan with a rolled rim, inner wall, insulated handle and retained existing hotplate interaction; recipe-specific ingredient props (existing life-size tins plus restrained provisional unbranded package/bottle forms). Props appear only for accepted kitchen recipes and clear on completion, cancellation and loss of power. They are visual-only; the craft owner and all inventory rules are unchanged. Shared facility is used by lab and campaign. Updated lab fixture checks staging, collision absence, and cleanup. Exact-head CI, rendered contact/scale and Windows review remain open. Animation, steam and audio are reserved for later passes.
+
+## R07.2.2 — Owner-approved implementation (December 15, 2026)
+
+Deterministic world-space cookware poses sample the accepted recipe's existing remaining milliseconds: pan placement, contents appearing, spoon rotation for meals, water-only heating and settling. Completion remains the result of the durable craft transaction, never a pose or animation callback. Active kitchen menus dock below the view, retaining their cancel/close controls; full recipe menus return when the job ends. No forced camera motion or first-person hand rig. Current food surfaces and spoon are procedural review geometry, not final art; closed packages remain staged rather than depicting an implausible closed-can pour. Lab assertions verify sampled motion, no early output, water separation and reset. Steam, audio and production visual validation remain separate. Exact-head Godot CI must pass.

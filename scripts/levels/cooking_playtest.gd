@@ -298,6 +298,8 @@ func _physics_process(delta: float) -> void:
             _say("Prepared: "+str(CRAFT.recipe(id)["name"]) if completed else profile.message)
             _render_menu()
         else:
+            if station=="kitchen":
+                facility.call("update_cooking_progress",id,float(profile.craft_job["remaining_ms"]))
             progress_label.text = "%s — %.1f seconds remaining" % [CRAFT.recipe(id)["name"],float(profile.craft_job["remaining_ms"])/1000.0]
     if ledger.phase==STATE.Phase.ACTIVE and menu.is_empty():
         condition.advance(delta,bool(player.get("sprinting")))
@@ -425,6 +427,13 @@ func _toggle_utility(id: String) -> void:
 func _render_menu() -> void:
     if menu.is_empty():
         return
+    var kitchen_active := menu=="kitchen" and not profile.craft_job.is_empty() and profile.craft_job.get("station","")=="kitchen"
+    panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    panel.anchor_top = 1.0 if kitchen_active else 0.0
+    panel.offset_left = 110
+    panel.offset_right = -110
+    panel.offset_top = -195 if kitchen_active else 105
+    panel.offset_bottom = -12 if kitchen_active else -90
     for child in rows.get_children():
         rows.remove_child(child)
         child.queue_free()

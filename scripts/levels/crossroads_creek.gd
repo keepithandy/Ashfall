@@ -433,8 +433,8 @@ func _banks() -> void:
         if not cells.has(key):
             cells[key] = []
         var size := random.randf_range(0.70,1.28)
-        var basis := Basis(Vector3.UP,random.randf_range(0.0,TAU)).scaled(Vector3(size,random.randf_range(0.88,1.45),size))
-        cells[key].append(Transform3D(basis,Vector3(x,_ground(x,z)-0.02,z)))
+        var stone_basis := Basis(Vector3.UP,random.randf_range(0.0,TAU)).scaled(Vector3(size,random.randf_range(0.88,1.45),size))
+        cells[key].append(Transform3D(stone_basis,Vector3(x,_ground(x,z)-0.02,z)))
         bank_clumps += 1
     for key in cells:
         var transforms: Array = cells[key]
@@ -536,8 +536,8 @@ func _bank_finishing() -> void:
         if h<water+0.04 or h>water+1.5:
             continue
         var scale_factor := random.randf_range(0.32,0.58)
-        var basis := Basis(Vector3.UP,random.randf_range(0.0,TAU)).scaled(Vector3(scale_factor,scale_factor*0.60,scale_factor*1.15))
-        _finish_batch_add(stones,at,Transform3D(basis,Vector3(at.x,h-0.06,at.y)))
+        var stabilizer_basis := Basis(Vector3.UP,random.randf_range(0.0,TAU)).scaled(Vector3(scale_factor,scale_factor*0.60,scale_factor*1.15))
+        _finish_batch_add(stones,at,Transform3D(stabilizer_basis,Vector3(at.x,h-0.06,at.y)))
         stabilization_stones += 1
     for i in range(620):
         var z := random.randf_range(-340.0,340.0)
@@ -550,8 +550,8 @@ func _bank_finishing() -> void:
         if h<land.creek_water_y(z)+0.18:
             continue
         var scale_factor := random.randf_range(0.70,1.12)
-        var basis := Basis(Vector3.UP,random.randf_range(0.0,TAU)).scaled(Vector3(scale_factor,scale_factor,scale_factor))
-        _finish_batch_add(sedges,at,Transform3D(basis,Vector3(at.x,h-0.015,z)))
+        var sedge_basis := Basis(Vector3.UP,random.randf_range(0.0,TAU)).scaled(Vector3(scale_factor,scale_factor,scale_factor))
+        _finish_batch_add(sedges,at,Transform3D(sedge_basis,Vector3(at.x,h-0.015,z)))
         rooted_sedges += 1
     _finish_batches(stones,stone_mesh,stone_material,"BankProtectionStone")
     _finish_batches(sedges,UNDERSTORY.sedge(1),null,"RootedBankSedge")

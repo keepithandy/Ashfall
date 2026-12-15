@@ -14,6 +14,7 @@ func check(ok: bool,detail: String) -> void:
 func _run() -> void:
     var lab := SCENE.instantiate() as Node3D
     root.add_child(lab)
+    current_scene = lab
     await physics_frame
     lab.set_physics_process(false)
     lab.get_node("Player").set_physics_process(false)
@@ -39,9 +40,10 @@ func _run() -> void:
     var hotplate := facility.get("targets")["facility_cooking"] as Node3D
     var sink := facility.get("targets")["facility_medical"] as Node3D
     camera.make_current()
+    # Aim and raycast in the same physics tick. The controller updates the camera every render frame.
+    await physics_frame
     camera.global_position = Vector3(-4.5,1.62,-3.5)
     camera.look_at(hotplate.global_position)
-    await physics_frame
     var focused := lab.call("_ray_body") as Node3D
     check(focused==hotplate,"Live hotplate ray")
     lab.set("focus",focused)
@@ -59,9 +61,9 @@ func _run() -> void:
     check(bool(lab.call("_eat","prepared_beans",true)),"Eat half")
     check(bool(lab.call("_return_pack")) and int(profile.data["stash"].get("half_beans",0))==1,"Return half meal")
     lab.call("_close_menu")
+    await physics_frame
     camera.global_position = Vector3(5.7,1.62,-3.4)
     camera.look_at(sink.global_position)
-    await physics_frame
     focused = lab.call("_ray_body") as Node3D
     check(focused==sink,"Live sink ray")
     lab.set("focus",focused)
@@ -72,10 +74,11 @@ func _run() -> void:
     lab.call("_physics_process",4.0)
     check(int(profile.data["stash"].get("untreated_water",0))==1,"Live timed refill")
     lab.call("_close_menu")
+    await physics_frame
     camera.global_position = Vector3(-4.5,1.62,-3.5)
     camera.look_at(hotplate.global_position)
-    await physics_frame
     focused = lab.call("_ray_body") as Node3D
+    check(focused==hotplate,"Live hotplate ray after refill")
     lab.set("focus",focused)
     if is_instance_valid(focused):
         lab.call("_interact",focused)
@@ -92,8 +95,27 @@ func _run() -> void:
     check(bool(lab.call("_taste","potable_water")) and bool(lab.call("_eat","potable_water")),"Drink treated water")
     check(bool(lab.call("_return_pack")) and int(profile.data["stash"].get("empty_bottle",0))==1,"Return empty bottle")
     lab.call("_close_menu")
-    lab.queue_free()
+    # Exercise the input handler while the lab still has a real viewport.
+    var reset := InputEventKey.new()
+    reset.physical_keycode = KEY_F9
+    reset.pressed = true
+    root.push_input(reset)
+    check(root.is_input_handled(),"F9 consumed before the old scene leaves the tree")
+    for i in 5:
+        await process_frame
+        if is_instance_valid(current_scene) and not is_instance_valid(lab):
+            break
+    check(not is_instance_valid(lab) and is_instance_valid(current_scene),"F9 replaced the lab")
+    if is_instance_valid(current_scene):
+        var fresh = current_scene.get("profile")
+        check(fresh!=profile and fresh.ephemeral and fresh.data["stash"].is_empty(),"F9 restored an empty isolated pantry")
+        current_scene.queue_free()
     await process_frame
+    # Let the audio thread release the station loops even under --fixed-fps.
+    var until := Time.get_ticks_msec()+500
+    while Time.get_ticks_msec()<until:
+        await process_frame
+    check(current_scene==null,"Cooking fixture remained alive")
     if failures.is_empty():
         print("AF02_COOKING_PLAYTEST: PASS")
         quit(0)

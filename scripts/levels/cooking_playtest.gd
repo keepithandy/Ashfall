@@ -245,7 +245,8 @@ func _input(event: InputEvent) -> void:
         return
     match event.physical_keycode:
         KEY_F9:
-            get_tree().reload_current_scene()
+            # Keep the viewport attached until this input event is handled.
+            get_tree().reload_current_scene.call_deferred()
         KEY_TAB:
             if menu.is_empty():
                 _open_menu("pantry")

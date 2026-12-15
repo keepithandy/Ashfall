@@ -728,9 +728,9 @@
     "tests/smoke_cooking_playtest.gd": {
       "status": "fixture",
       "owner": "Gameplay/QA",
-      "scope": "Standalone cooking lab, actual interaction rays, timed cooking, isolated profile, portions, timed refill/treatment, returned bottles and power interruption.",
+      "scope": "Standalone cooking lab, actual interaction rays, timed cooking, isolated profile, portions, timed refill/treatment, returned bottles, power interruption and F9 reset.",
       "followup": "Run headless smoke; walk the scene and verify physical approach, recipe UI and actual timed interactions on Windows.",
-      "reviewed_blob": "ecb0d5c13169a0793b5d66e1dddf61e5ca4e8da0",
+      "reviewed_blob": "643e8513d6402a43c46ef628478fed3b2f39e9fa",
       "findings": []
     }
   },

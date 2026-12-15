@@ -229,8 +229,8 @@ func _meadow() -> void:
             cells[key] = empty
         var transforms: Array[Transform3D] = cells[key]
         var factor := ridge_rng.randf_range(0.62,1.30)
-        var basis := Basis(Vector3.UP,ridge_rng.randf_range(0.0,TAU)).scaled(Vector3(factor,ridge_rng.randf_range(0.65,1.13),factor))
-        transforms.append(Transform3D(basis,_ground(at)-Vector3.UP*0.025))
+        var ridge_basis := Basis(Vector3.UP,ridge_rng.randf_range(0.0,TAU)).scaled(Vector3(factor,ridge_rng.randf_range(0.65,1.13),factor))
+        transforms.append(Transform3D(ridge_basis,_ground(at)-Vector3.UP*0.025))
         grass_placements += 1
     for key in cells:
         var cell: Vector3i = key
@@ -288,8 +288,8 @@ func _plant_grass_cover(cells: Dictionary,area: Rect2,spacing: float,countryside
             var transforms: Array[Transform3D] = cells[key]
             var spread := random.randf_range(1.40,1.92) * (1.28 if countryside else 1.0)
             var scale_vec := Vector3(spread,random.randf_range(0.67,1.02),spread)
-            var basis := Basis(Vector3.UP,random.randf_range(0.0,TAU)).scaled(scale_vec)
-            transforms.append(Transform3D(basis,_ground(at)-Vector3.UP*0.027))
+            var understory_basis := Basis(Vector3.UP,random.randf_range(0.0,TAU)).scaled(scale_vec)
+            transforms.append(Transform3D(understory_basis,_ground(at)-Vector3.UP*0.027))
 
 func _leaf(st: SurfaceTool,center: Vector3,axis: Vector3,width_axis: Vector3,length: float,width: float,tint: Color) -> void:
     # Six triangles follow the pointed ovate outline and folded central vein.

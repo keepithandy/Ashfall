@@ -406,7 +406,7 @@ func _start_recipe(id: String) -> bool:
         _say(profile.message)
         _render_menu()
         return false
-    facility.call("set_cooking_active",station=="kitchen")
+    facility.call("set_cooking_active",station=="kitchen",id)
     _render_menu()
     return true
 

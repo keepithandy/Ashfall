@@ -54,3 +54,7 @@ Record pinned Godot 4.7.2 import, existing ANCHOR CI, F6 lab screenshots, live s
 No new recipes, economy rebalancing, spoilage, hunger redesign, loot sources, new rooms, first-person hand rig, campaign-wide food catalog expansion, or AF03 threat work. FAP-03 onward remains separate. This proposed pass does not close E04/E05, R13, or #81. Update the concise master roadmap when the owner adopts the scope; do not start DREAD until closeout is complete.
 
 **Single keyword:** `AF02 COOKING — Physical Presentation & Animation`.
+
+## R07.2.1 — Owner-approved implementation (December 15, 2026)
+
+Source implementation staged: open steel saucepan with a rolled rim, inner wall, insulated handle and retained existing hotplate interaction; recipe-specific ingredient props (existing life-size tins plus restrained provisional unbranded package/bottle forms). Props appear only for accepted kitchen recipes and clear on completion, cancellation and loss of power. They are visual-only; the craft owner and all inventory rules are unchanged. Shared facility is used by lab and campaign. Updated lab fixture checks staging, collision absence, and cleanup. Exact-head CI, rendered contact/scale and Windows review remain open. Animation, steam and audio are reserved for later passes.

@@ -2631,7 +2631,7 @@ func _start_cooking(id: String) -> void:
         _:
             return
     if profile.start_craft(id,station,station_ready,selected_loadout,protected_items):
-        _set_cooking_indicator(station=="kitchen")
+        _set_cooking_indicator(station=="kitchen",id)
         ledger.last_message = "Preparation started. Close or cancel to stop without using supplies."
     else:
         ledger.last_message = profile.message
@@ -2643,10 +2643,10 @@ func _cancel_cooking() -> void:
     ledger.last_message = "Preparation canceled; supplies unchanged."
     _render_panel()
 
-func _set_cooking_indicator(value: bool) -> void:
+func _set_cooking_indicator(value: bool,recipe_id: String="") -> void:
     var facility := _facility_component()
     if facility!=null:
-        facility.call("set_cooking_active",value)
+        facility.call("set_cooking_active",value,recipe_id)
 
 func _tick_cooking(delta: float) -> void:
     if profile.craft_job.is_empty():

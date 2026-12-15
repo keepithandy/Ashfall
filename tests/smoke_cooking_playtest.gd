@@ -61,6 +61,11 @@ func _run() -> void:
     var camera := lab.get_node("Player/Head/Camera3D") as Camera3D
     var hotplate := facility.get("targets")["facility_cooking"] as Node3D
     var sink := facility.get("targets")["facility_medical"] as Node3D
+    var presentation := hotplate.get_node_or_null("CookingPresentation") as Node3D
+    check(presentation!=null and not presentation.visible,"Kitchen props hidden before an accepted job")
+    if presentation!=null:
+        check(presentation.has_node("Saucepan/InnerWall") and presentation.has_node("Saucepan/InsulatedHandle"),"Life-size open saucepan with handle")
+        check(presentation.find_children("*","CollisionObject3D",true,false).is_empty(),"Presentation must not own collision or pickup targets")
     camera.make_current()
     # Aim and raycast in the same physics tick. The controller updates the camera every render frame.
     await physics_frame
@@ -73,10 +78,14 @@ func _run() -> void:
         lab.call("_interact",focused)
     check(str(lab.get("menu"))=="kitchen","Hotplate opened cooking menu")
     check(bool(lab.call("_start_recipe","cook_beans")),"Start actual cooking job")
+    if presentation!=null:
+        check(presentation.visible and str(presentation.get("recipe_id"))=="cook_beans","Accepted recipe shows cookware")
+        check(presentation.get_node("Ingredients/canned_beans").visible and not presentation.get_node("Ingredients/canned_meat").visible,"Only accepted ingredients staged")
     lab.call("_physics_process",11.0)
     check(not profile.craft_job.is_empty() and not profile.data["stash"].has("prepared_beans"),"Cook completed early")
     lab.call("_physics_process",1.0)
     check(profile.craft_job.is_empty() and int(profile.data["stash"].get("prepared_beans",0))==1,"Live timed cooking completion")
+    check(presentation!=null and not presentation.visible,"Completion clears cooking props")
     lab.call("_close_menu")
     lab.call("_open_menu","pantry")
     check(bool(lab.call("_taste","prepared_beans")),"Taste prepared meal")
@@ -93,6 +102,7 @@ func _run() -> void:
         lab.call("_interact",focused)
     check(str(lab.get("menu"))=="washroom_tap","Sink opened water menu")
     check(bool(lab.call("_start_recipe","fill_water_bottle")),"Start water collection")
+    check(presentation!=null and not presentation.visible,"Water collection does not stage kitchen props")
     lab.call("_physics_process",4.0)
     check(int(profile.data["stash"].get("untreated_water",0))==1,"Live timed refill")
     lab.call("_close_menu")
@@ -105,8 +115,11 @@ func _run() -> void:
     if is_instance_valid(focused):
         lab.call("_interact",focused)
     check(bool(lab.call("_start_recipe","boil_water_bottle")),"Start treatment")
+    if presentation!=null:
+        check(presentation.visible and presentation.get_node("Ingredients/untreated_water").visible and not presentation.get_node("Ingredients/canned_beans").visible,"Treatment stages water only")
     infrastructure.call("request","police_utility_breaker")
     lab.call("_physics_process",25.0)
+    check(presentation!=null and not presentation.visible,"Interrupted treatment clears cooking props")
     check(profile.craft_job.is_empty() and profile.data["stash"].has("untreated_water") and not profile.data["stash"].has("potable_water"),"Interrupted treatment mutated stock")
     infrastructure.call("request","police_utility_breaker")
     check(bool(lab.call("_start_recipe","boil_water_bottle")),"Restart treatment")

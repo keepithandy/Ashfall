@@ -35,35 +35,62 @@ func _run() -> void:
         check(int(profile.data["stash"].get(id,0))==1 and int(body.get_meta("lab_remaining"))==2,"Pickup conserved stock: "+id)
     var facility := lab.get_node("PoliceStation/FacilityServices")
     var infrastructure := lab.get_node("PoliceStation/Infrastructure")
-    lab.set("focus",facility.get("targets")["facility_cooking"])
-    lab.call("_open_menu","kitchen")
+    var camera := lab.get_node("Player/Head/Camera3D") as Camera3D
+    var hotplate := facility.get("targets")["facility_cooking"] as Node3D
+    var sink := facility.get("targets")["facility_medical"] as Node3D
+    camera.make_current()
+    camera.global_position = Vector3(-4.5,1.62,-3.5)
+    camera.look_at(hotplate.global_position)
+    await physics_frame
+    var focused := lab.call("_ray_body") as Node3D
+    check(focused==hotplate,"Live hotplate ray")
+    lab.set("focus",focused)
+    if is_instance_valid(focused):
+        lab.call("_interact",focused)
+    check(str(lab.get("menu"))=="kitchen","Hotplate opened cooking menu")
     check(bool(lab.call("_start_recipe","cook_beans")),"Start actual cooking job")
-    lab.call("_physics_process",12.0)
-    # The controller rechecks a real ray. Direct timed completion below
-    # isolates transaction verification from player placement.
-    if not profile.craft_job.is_empty():
-        profile.cancel_craft()
-    if not profile.data["stash"].has("prepared_beans"):
-        lab.set("focus",facility.get("targets")["facility_cooking"])
-        check(bool(lab.call("_start_recipe","cook_beans")),"Restart cooking fixture")
-        check(profile.advance_craft(12.0,"kitchen",true),"Production cooking completion")
+    lab.call("_physics_process",11.0)
+    check(not profile.craft_job.is_empty() and not profile.data["stash"].has("prepared_beans"),"Cook completed early")
+    lab.call("_physics_process",1.0)
+    check(profile.craft_job.is_empty() and int(profile.data["stash"].get("prepared_beans",0))==1,"Live timed cooking completion")
     lab.call("_close_menu")
     lab.call("_open_menu","pantry")
     check(bool(lab.call("_taste","prepared_beans")),"Taste prepared meal")
     check(bool(lab.call("_eat","prepared_beans",true)),"Eat half")
     check(bool(lab.call("_return_pack")) and int(profile.data["stash"].get("half_beans",0))==1,"Return half meal")
     lab.call("_close_menu")
-    lab.set("focus",facility.get("targets")["facility_medical"])
-    lab.call("_open_menu","washroom_tap")
+    camera.global_position = Vector3(5.7,1.62,-3.4)
+    camera.look_at(sink.global_position)
+    await physics_frame
+    focused = lab.call("_ray_body") as Node3D
+    check(focused==sink,"Live sink ray")
+    lab.set("focus",focused)
+    if is_instance_valid(focused):
+        lab.call("_interact",focused)
+    check(str(lab.get("menu"))=="washroom_tap","Sink opened water menu")
     check(bool(lab.call("_start_recipe","fill_water_bottle")),"Start water collection")
-    check(profile.advance_craft(4.0,"washroom_tap",true),"Production refill")
+    lab.call("_physics_process",4.0)
+    check(int(profile.data["stash"].get("untreated_water",0))==1,"Live timed refill")
     lab.call("_close_menu")
-    lab.set("focus",facility.get("targets")["facility_cooking"])
-    lab.call("_open_menu","kitchen")
+    camera.global_position = Vector3(-4.5,1.62,-3.5)
+    camera.look_at(hotplate.global_position)
+    await physics_frame
+    focused = lab.call("_ray_body") as Node3D
+    lab.set("focus",focused)
+    if is_instance_valid(focused):
+        lab.call("_interact",focused)
     check(bool(lab.call("_start_recipe","boil_water_bottle")),"Start treatment")
     infrastructure.call("request","police_utility_breaker")
-    check(not bool(lab.call("_station_ready","kitchen")),"Power isolation did not block station")
-    check(not profile.advance_craft(25.0,"kitchen",false) and profile.data["stash"].has("untreated_water"),"Interrupted treatment mutated stock")
+    lab.call("_physics_process",25.0)
+    check(profile.craft_job.is_empty() and profile.data["stash"].has("untreated_water") and not profile.data["stash"].has("potable_water"),"Interrupted treatment mutated stock")
+    infrastructure.call("request","police_utility_breaker")
+    check(bool(lab.call("_start_recipe","boil_water_bottle")),"Restart treatment")
+    lab.call("_physics_process",25.0)
+    check(int(profile.data["stash"].get("potable_water",0))==1,"Live timed water treatment")
+    lab.call("_close_menu")
+    lab.call("_open_menu","pantry")
+    check(bool(lab.call("_taste","potable_water")) and bool(lab.call("_eat","potable_water")),"Drink treated water")
+    check(bool(lab.call("_return_pack")) and int(profile.data["stash"].get("empty_bottle",0))==1,"Return empty bottle")
     lab.call("_close_menu")
     lab.queue_free()
     await process_frame

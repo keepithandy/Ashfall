@@ -8,7 +8,6 @@ const CRAFT = preload("res://scripts/levels/crossroads_crafting_registry.gd")
 const CONDITION = preload("res://scripts/levels/crossroads_field_condition.gd")
 const META = preload("res://scripts/levels/crossroads_metadata.gd")
 const FACILITY = preload("res://scripts/architecture/police_station_facility.gd")
-const INFRA = preload("res://scripts/architecture/police_station_infrastructure.gd")
 const INTERACT_DISTANCE := 2.8
 const PICKUP_UNITS := 3
 const LAB_SOURCE := "lab_pickup"
@@ -105,9 +104,8 @@ func _build_supplies() -> void:
     add_child(display)
     var ids := supply_ids()
     for table_index in range(4):
-        var center := Vector3(-3.6 if table_index%2==0 else 3.6,0.0,9.6+float(table_index/2)*2.5)
-        # Integer row, two tables on either side of the central approach.
-        center.z = 9.6+float(floori(float(table_index)/2.0))*2.5
+        # Two tables on either side of the central approach.
+        var center := Vector3(-3.6 if table_index%2==0 else 3.6,0.0,9.6+float(floori(float(table_index)/2.0))*2.5)
         _box(display,center+Vector3(0,0.9,0),Vector3(4.1,0.12,0.9),Color(0.33,0.27,0.20),true)
         for x in [-1.8,1.8]:
             for z in [-0.33,0.33]:

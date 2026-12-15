@@ -724,6 +724,14 @@
       "followup": "A03 renders both panels and compares deterministic cargo scenarios against disposable profiles; human route observation remains open.",
       "reviewed_blob": "3831ac6673ec04bf31e9b9644103f8e369da4c79",
       "findings": []
+    },
+    "tests/smoke_cooking_playtest.gd": {
+      "status": "fixture",
+      "owner": "Gameplay/QA",
+      "scope": "Standalone cooking lab, physical supply pickup, isolated profile, meal portions, tap and utility interruption.",
+      "followup": "Run headless smoke; walk the scene and verify physical approach, recipe UI and actual timed interactions on Windows.",
+      "reviewed_blob": "ee0ee4d5444f057f19e33a1595659172ae52f08a",
+      "findings": []
     }
   },
   "a02_receipt": {

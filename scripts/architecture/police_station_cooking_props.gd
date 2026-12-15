@@ -5,6 +5,7 @@ extends Node3D
 const CRAFT = preload("res://scripts/levels/crossroads_crafting_registry.gd")
 const BEANS = preload("res://scenes/food/canned_beans.tscn")
 const MEAT = preload("res://scenes/food/canned_meat.tscn")
+const HEAT = preload("res://scripts/architecture/police_station_cooking_heat.gd")
 
 var ingredients: Dictionary = {}
 var recipe_id := ""
@@ -18,6 +19,7 @@ var duration_ms := 0.0
 var progress := 0.0
 var pose_phase := "idle"
 var water_only := false
+var heat_effects: Node3D
 const PAN_REST := Vector3(0,0.068,-0.018)
 
 func _ready() -> void:
@@ -83,6 +85,9 @@ func _build_pan() -> void:
         _cylinder(pan,"HandleRivet",Vector3(x,0.067,0.093),0.004,0.004,0.004,steel)
     _build_contents(pan)
     _build_spoon(pan)
+    heat_effects = HEAT.new()
+    heat_effects.name = "CookingHeat"
+    pan.add_child(heat_effects)
 
 func _build_contents(pan: Node3D) -> void:
     contents_material = _material(Color(0.38,0.20,0.10),0.0,0.48)
@@ -159,6 +164,7 @@ func set_recipe(id: String) -> void:
         prop.show()
     contents_material.albedo_color = _contents_color()
     contents_material.roughness = 0.19 if water_only else 0.48
+    heat_effects.call("begin_job",water_only)
     set_job_progress(recipe_id,duration_ms)
 
 func _contents_color() -> Color:
@@ -183,6 +189,8 @@ func _reset_pose() -> void:
     spoon.rotation = Vector3.ZERO
     spoon.position = Vector3.ZERO
     spoon.hide()
+    if is_instance_valid(heat_effects):
+        heat_effects.call("stop_job")
 
 # Sample bounded poses from the authoritative remaining time rather than running
 # an independent tween or AnimationPlayer clock. A cancellation can reset every
@@ -214,3 +222,8 @@ func set_job_progress(id: String,remaining_ms: float) -> void:
         pose_phase = "settling"
     else:
         pose_phase = "heating" if water_only else "stirring"
+    heat_effects.call("sample_heat",elapsed,left,contents.position.y+0.0125*contents.scale.y)
+
+func play_completion_cue() -> void:
+    if is_instance_valid(heat_effects):
+        heat_effects.call("complete_job")

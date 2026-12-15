@@ -208,10 +208,16 @@ func update_cooking_progress(recipe_id: String,remaining_ms: float) -> void:
     if cooking_active and supplied and is_instance_valid(cooking_props):
         cooking_props.call("set_job_progress",recipe_id,remaining_ms)
 
+func finish_cooking(completed: bool) -> void:
+    var was_active := cooking_active and supplied
+    set_cooking_active(false)
+    if completed and was_active and is_instance_valid(cooking_props):
+        cooking_props.call("play_completion_cue")
+
 func _sync_cooking() -> void:
     if is_instance_valid(hotplate_indicator):
         hotplate_indicator.material_override = hotplate_hot if cooking_active and supplied else (hotplate_idle if supplied else hotplate_off)
-    if is_instance_valid(cooking_props) and not (cooking_active and supplied):
+    if is_instance_valid(cooking_props) and not (cooking_active and supplied) and (not supplied or cooking_props.visible):
         cooking_props.call("set_recipe","")
 
 func _sign(node_name: String,words: String,at: Vector3,yaw: float=0.0) -> Label3D:

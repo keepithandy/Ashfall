@@ -62,6 +62,8 @@ func _run() -> void:
     var hotplate := facility.get("targets")["facility_cooking"] as Node3D
     var sink := facility.get("targets")["facility_medical"] as Node3D
     var presentation := hotplate.get_node_or_null("CookingPresentation") as Node3D
+    var heat := hotplate.get_node_or_null("CookingPresentation/Saucepan/CookingHeat") as Node3D
+    check(heat!=null and is_zero_approx(float(heat.get("heat_level"))),"No heat before accepted job")
     check(presentation!=null and not presentation.visible,"Kitchen props hidden before an accepted job")
     if presentation!=null:
         check(presentation.has_node("Saucepan/InnerWall") and presentation.has_node("Saucepan/InsulatedHandle"),"Life-size open saucepan with handle")
@@ -84,6 +86,8 @@ func _run() -> void:
     if presentation!=null:
         check(str(presentation.get("pose_phase"))=="placing" and is_zero_approx(float(presentation.get("progress"))),"Placement starts at accepted time zero")
         check(not (presentation.get_node("Saucepan/StirringSpoon") as Node3D).visible,"Spoon hidden during placement")
+    if heat!=null:
+        check(str(heat.get("last_cue"))=="start" and is_zero_approx(float(heat.get("heat_level"))),"Accepted start cue without early heat")
     lab.call("_physics_process",4.0)
     if presentation!=null:
         var spoon := presentation.get_node("Saucepan/StirringSpoon") as Node3D
@@ -92,6 +96,10 @@ func _run() -> void:
         var previous_angle := spoon.rotation.y
         lab.call("_physics_process",1.0)
         check(not is_equal_approx(previous_angle,spoon.rotation.y),"Spoon moves with job progress")
+        if heat!=null:
+            var loop := heat.get_node("SimmerLoop") as AudioStreamPlayer3D
+            check(float(heat.get("heat_level"))>0.5 and loop.stream is AudioStreamWAV and loop.playing,"Original simmer loop follows heat")
+            check((heat.get_node("SteamWisp2") as Node3D).visible or (heat.get_node("SteamWisp3") as Node3D).visible,"Bounded steam rises during cooking")
         lab.call("_physics_process",6.0)
         check(str(presentation.get("pose_phase"))=="settling","End pose is not a completed transaction")
     else:
@@ -100,6 +108,8 @@ func _run() -> void:
     lab.call("_physics_process",1.0)
     check(profile.craft_job.is_empty() and int(profile.data["stash"].get("prepared_beans",0))==1,"Live timed cooking completion")
     check(presentation!=null and not presentation.visible and str(presentation.get("pose_phase"))=="idle","Completion clears cooking props and pose")
+    if heat!=null:
+        check(str(heat.get("last_cue"))=="complete" and not (heat.get_node("SimmerLoop") as AudioStreamPlayer3D).playing,"Only committed completion cues; heat loop stopped")
     lab.call("_close_menu")
     lab.call("_open_menu","pantry")
     check(bool(lab.call("_taste","prepared_beans")),"Taste prepared meal")
@@ -135,9 +145,16 @@ func _run() -> void:
     if presentation!=null:
         check(str(presentation.get("pose_phase"))=="heating" and not (presentation.get_node("Saucepan/StirringSpoon") as Node3D).visible,"Water heats without stirring")
         check((presentation.get_node("Saucepan/Contents") as Node3D).visible,"Water surface visible during treatment")
+    if heat!=null:
+        check(bool(heat.get("water_only")) and float(heat.get("heat_level"))>0.9 and (heat.get_node("SimmerLoop") as AudioStreamPlayer3D).playing,"Water uses boil loop")
     infrastructure.call("request","police_utility_breaker")
     lab.call("_physics_process",25.0)
     check(presentation!=null and not presentation.visible and is_zero_approx(float(presentation.get("progress"))),"Interrupted treatment clears cooking props and progress")
+    if heat!=null:
+        check(is_zero_approx(float(heat.get("heat_level"))) and str(heat.get("last_cue")).is_empty() and not (heat.get_node("SimmerLoop") as AudioStreamPlayer3D).playing and not (heat.get_node("CookwareCue") as AudioStreamPlayer3D).playing,"Power loss clears all cooking effects without completion cue")
+        for visual in heat.get_children():
+            if visual is MeshInstance3D:
+                check(not visual.visible,"Interrupted job left a visible heat mesh")
     check(profile.craft_job.is_empty() and profile.data["stash"].has("untreated_water") and not profile.data["stash"].has("potable_water"),"Interrupted treatment mutated stock")
     infrastructure.call("request","police_utility_breaker")
     check(bool(lab.call("_start_recipe","boil_water_bottle")),"Restart treatment")

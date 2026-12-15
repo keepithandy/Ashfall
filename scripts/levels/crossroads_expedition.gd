@@ -1710,7 +1710,7 @@ func _layout_inventory() -> void:
     # A running kitchen job keeps its cancel controls, but exposes the actual
     # hotplate in the centre of the existing camera view. Restore normal layout
     # when the job ends or the panel switches.
-    var kitchen_active := open_view=="facility_cooking" and profile!=null and not profile.craft_job.is_empty() and profile.craft_job.get("station","")=="kitchen"
+    var kitchen_active: bool = open_view=="facility_cooking" and profile!=null and not profile.craft_job.is_empty() and profile.craft_job.get("station","")=="kitchen"
     panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM if kitchen_active else Control.PRESET_CENTER)
     panel.offset_left = -half_width
     panel.offset_right = half_width
@@ -2673,7 +2673,12 @@ func _tick_cooking(delta: float) -> void:
             available = _medical_preparation_available() and _ray_target()=="facility_medical"
     var completed := profile.advance_craft(delta,station,available,selected_loadout,protected_items)
     if profile.craft_job.is_empty():
-        _set_cooking_indicator(false)
+        if station=="kitchen":
+            var facility := _facility_component()
+            if facility!=null:
+                facility.call("finish_cooking",completed)
+        else:
+            _set_cooking_indicator(false)
         ledger.last_message = "Preparation complete: "+str(CRAFT.recipe(id)["name"])+". Output stored." if completed else profile.message
         if open_view in ["facility_cooking","facility_medical"]:
             _render_panel()

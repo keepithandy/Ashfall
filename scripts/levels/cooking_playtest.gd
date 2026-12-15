@@ -294,7 +294,10 @@ func _physics_process(delta: float) -> void:
         var id := str(profile.craft_job["id"])
         var completed := profile.advance_craft(delta,station,_station_ready(station))
         if profile.craft_job.is_empty():
-            facility.call("set_cooking_active",false)
+            if station=="kitchen":
+                facility.call("finish_cooking",completed)
+            else:
+                facility.call("set_cooking_active",false)
             _say("Prepared: "+str(CRAFT.recipe(id)["name"]) if completed else profile.message)
             _render_menu()
         else:
@@ -427,7 +430,7 @@ func _toggle_utility(id: String) -> void:
 func _render_menu() -> void:
     if menu.is_empty():
         return
-    var kitchen_active := menu=="kitchen" and not profile.craft_job.is_empty() and profile.craft_job.get("station","")=="kitchen"
+    var kitchen_active: bool = menu=="kitchen" and not profile.craft_job.is_empty() and profile.craft_job.get("station","")=="kitchen"
     panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     panel.anchor_top = 1.0 if kitchen_active else 0.0
     panel.offset_left = 110

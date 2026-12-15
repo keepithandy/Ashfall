@@ -1,6 +1,6 @@
 # AF02 RETURN / R07.2 — Physical cooking presentation
 
-**Status: DRAFT — R07.2.1 and R07.2.2 source implementation staged; runtime and visual review outstanding.**  
+**Status: DRAFT — R07.2.1–R07.2.3 source implementation staged; runtime and visual review outstanding.**  
 Review baseline: `f940130ad68774b4f24e3884c906fb4f7438118e` (December 15, 2026).
 
 [Original cooking PR #80](https://github.com/keepithandy/Ashfall/pull/80) · [Food assets PR #84](https://github.com/keepithandy/Ashfall/pull/84) · [R07 cooking history](AF02_R07_COOKING.md) · [Water](AF02_R08_WATER.md) · [Cooking lab](AF02_COOKING_PLAYTEST.md)
@@ -62,3 +62,7 @@ Source implementation staged: open steel saucepan with a rolled rim, inner wall,
 ## R07.2.2 — Owner-approved implementation (December 15, 2026)
 
 Deterministic world-space cookware poses sample the accepted recipe's existing remaining milliseconds: pan placement, contents appearing, spoon rotation for meals, water-only heating and settling. Completion remains the result of the durable craft transaction, never a pose or animation callback. Active kitchen menus dock below the view, retaining their cancel/close controls; full recipe menus return when the job ends. No forced camera motion or first-person hand rig. Current food surfaces and spoon are procedural review geometry, not final art; closed packages remain staged rather than depicting an implausible closed-can pour. Lab assertions verify sampled motion, no early output, water separation and reset. Steam, audio and production visual validation remain separate. Exact-head Godot CI must pass.
+
+## R07.2.3 — Owner-approved implementation (December 15, 2026)
+
+Fixed the preceding A03 GDScript type inference failure in the lab's active cooking panel (explicit bool in both panel layouts). Introduced six bounded soft billboard wisps and eight small surface bubbles, sampled from the existing recipe clock with an initial heat ramp and final fade. No independent effect timer or particle emitters; all visuals clear at completion/interruption. The original synthesized 22.05 kHz PCM simmer and boil loops, quiet 50 Hz electrical component and short cookware start/completion cues are created in code; no recorded assets or external rights are involved. Spatial emitters are limited to the staff-room area and no AI hearing events are emitted. Successful durable completion alone plays its cue; failed commits and power loss stop effects. Existing recipes, save rules and controls are unchanged. Lab assertions check heat staging, original loop state, water separation, committed completion and interruption cleanup. Sound quality, steam readability and actual Windows frame/audio behavior require independent review; source implementation is not a runtime pass.

@@ -2,6 +2,8 @@ extends SceneTree
 ## R06/R07 registry and production meal definitions.
 const REGISTRY = preload("res://scripts/levels/crossroads_crafting_registry.gd")
 const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
+const PROFILE = preload("res://scripts/levels/crossroads_progress.gd")
+const CONDITION = preload("res://scripts/levels/crossroads_field_condition.gd")
 var failures: Array[String] = []
 var checks := 0
 
@@ -67,6 +69,7 @@ func _run() -> void:
         expected[output] = 1
         var meal := REGISTRY.plan("cook_"+id,catalog,supplies,"kitchen",true)
         check(meal["ok"] and meal["stash_after"]==expected,"Cooking terms incorrect: "+id)
+    _durable()
     if not failures.is_empty():
         for failure in failures:
             push_error(failure)
@@ -74,3 +77,58 @@ func _run() -> void:
         return
     print("AF02_R06_REGISTRY: PASS ",checks)
     quit(0)
+
+func _durable() -> void:
+    for seed_value in [1,2,3,99,73939]:
+        var field := STATE.new()
+        check(field.begin_live(seed_value),"Live source start")
+        for source in STATE.CRAFT_SUPPLIES:
+            for id in STATE.CRAFT_SUPPLIES[source]:
+                check(int(field.remaining[source].get(id,0))>=int(STATE.CRAFT_SUPPLIES[source][id]),"Cooking fallback missing")
+        for source in field.remaining:
+            for id in field.remaining[source]:
+                check(not bool(STATE.ITEMS[id].get("craft_only",false)),"Crafted meal spawned in loot")
+    var path := "user://r07_craft_%d_%d" % [OS.get_process_id(),Time.get_ticks_usec()]
+    var store := PROFILE.new()
+    if not (store.open_profile(path) and store.begin_run({}) and store.settle({"service_records":1,"cookware":1,"instant_noodles":2,"water":1,"canned_beans":1,"canned_soup":1})):
+        check(false,"Craft profile seed failed")
+        return
+    var before := store.data.duplicate(true)
+    check(store.start_craft("cook_noodles","kitchen",true),"Start cooking")
+    check(not store.start_craft("cook_beans","kitchen",true),"Concurrent craft accepted")
+    check(not store.advance_craft(19.0,"kitchen",true) and store.data==before,"Early completion")
+    store.cancel_craft()
+    check(not store.advance_craft(30.0,"kitchen",true) and store.data==before,"Canceled craft committed")
+    check(store.start_craft("cook_noodles","kitchen",true),"Restart cooking")
+    check(not store.advance_craft(20.0,"kitchen",false) and store.data==before and store.craft_job.is_empty(),"Station loss committed")
+    check(store.start_craft("cook_noodles","kitchen",true),"Start write failure")
+    var temp := store._path(0 if store.active_slot!=0 else 1)+".tmp"
+    check(DirAccess.make_dir_absolute(ProjectSettings.globalize_path(temp))==OK,"Block temporary save")
+    check(not store.advance_craft(20.0,"kitchen",true) and store.data==before and store.craft_job.is_empty(),"Failed write changed stock")
+    DirAccess.remove_absolute(ProjectSettings.globalize_path(temp))
+    check(store.start_craft("cook_noodles","kitchen",true) and store.advance_craft(20.0,"kitchen",true),"Commit noodles")
+    check(store.data["stash"]=={"cookware":1,"instant_noodles":1,"canned_beans":1,"canned_soup":1,"prepared_noodles":1},"Committed stock wrong")
+    check(int(store.data["credits"])==60 and int(store.data["revision"])==int(before["revision"])+1,"Craft changed credits or revision incorrectly")
+    var after := store.data.duplicate(true)
+    check(not store.advance_craft(20.0,"kitchen",true) and store.data==after,"Duplicate completion")
+    check(store.open_profile(path) and store.data==after,"Craft reload mismatch")
+    check(store.start_craft("cook_beans","kitchen",true) and store.advance_craft(12.0,"kitchen",true),"Cook beans")
+    check(store.start_craft("cook_soup","kitchen",true) and store.advance_craft(12.0,"kitchen",true),"Cook soup")
+    var balance := store.balance_report(true)
+    check(balance.get("craft_count",0)==3 and balance.get("craft_consumed",{})=={"instant_noodles":1,"water":1,"canned_beans":1,"canned_soup":1},"Craft ledger inputs")
+    check(balance.get("craft_produced",{})=={"prepared_noodles":1,"prepared_beans":1,"prepared_soup":1},"Craft ledger outputs")
+    var staged := {"prepared_noodles":1}
+    var run := STATE.new()
+    var condition := CONDITION.new()
+    check(store.begin_run(staged) and run.begin(),"Crafted loadout launch")
+    run.pack = staged.duplicate()
+    run.accounting_staged = staged.duplicate()
+    condition.energy = 30.0
+    condition.hydration = 40.0
+    check(condition.use(run,"prepared_noodles") and condition.energy==80.0 and condition.hydration==65.0,"Meal effects")
+    check(run.inspect("utility_records") and run.take("utility_records",STATE.OBJECTIVE) and store.settle(run.pack,run.accounting_snapshot()),"Craft return reconciliation")
+    var returned := store.data.duplicate(true)
+    check(store.open_profile(path) and store.data==returned and store.balance_report().get("craft_count",0)==3,"Craft history reload")
+    for suffix in [".0.json",".1.json",".0.json.tmp",".1.json.tmp"]:
+        if FileAccess.file_exists(path+suffix):
+            DirAccess.remove_absolute(ProjectSettings.globalize_path(path+suffix))

@@ -199,9 +199,9 @@
     "tests/smoke_crafting_registry.gd": {
       "status": "fixture",
       "owner": "Gameplay/Save",
-      "scope": "R06/R07 recipe validation with production meal definitions; durable and station checks pending.",
-      "followup": "A03 runs component contract; R07 adds production catalog, save transaction and live station proof.",
-      "reviewed_blob": "817aef7fe6169662238b727f70f511791a268e4b",
+      "scope": "R06/R07 recipe validation, cooking source minimums, save failure, cancellation, meal consumption and durable reconciliation.",
+      "followup": "A03 executes component and disposable save fixtures; physical kitchen and Windows player acceptance remain open.",
+      "reviewed_blob": "86387b047522114c3d2c361716b0eee31a5270bf",
       "findings": []
     },
     "tests/smoke_crossroads.gd": {

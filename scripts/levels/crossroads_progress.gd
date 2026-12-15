@@ -4,6 +4,7 @@ extends RefCounted
 ## acknowledgement. Two checked snapshots protect the previous valid save.
 const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
 const ECONOMY = preload("res://scripts/levels/crossroads_economy.gd")
+const CRAFT = preload("res://scripts/levels/crossroads_crafting_registry.gd")
 const VERSION := 2
 const MAX_COUNT := 100000
 const MAX_RUNS := 1000000
@@ -15,6 +16,8 @@ var read_only := false
 var active_slot := -1
 var usable := false
 var message := ""
+# Session-only; reopening never resumes a job.
+var craft_job: Dictionary = {}
 
 func _empty() -> Dictionary:
     return {"version":VERSION,"revision":0,"started":0,"completed":0,"abandoned":0,"active":false,"stash":{},"last_report":{},"last_run":0,"credits":0,"market_transactions":0,"upgrades":{},"last_reward":0}
@@ -149,6 +152,18 @@ func _valid_period(period: Variant,completed: int,closed: bool) -> bool:
         return false
     var legacy_size := 6 if closed else 5
     var recorded_size := 11 if closed else 9
+    var craft_fields := ["craft_count","craft_consumed","craft_produced"]
+    var has_crafts := period.has("craft_count")
+    for field in craft_fields:
+        if period.has(field)!=has_crafts:
+            return false
+    if has_crafts:
+        recorded_size += craft_fields.size()
+        if not period.has("purchase_cost") or not _integer(period["craft_count"],1,ECONOMY.MAX_TRANSACTIONS):
+            return false
+        for field in ["craft_consumed","craft_produced"]:
+            if not _valid_items(period[field],false,MAX_COUNT*ECONOMY.MAX_TRANSACTIONS) or period[field].is_empty():
+                return false
     var has_receipts: bool = period.has("purchase_cost") and period.has("sale_income") and period.has("upgrade_cost") and period.has("repairs")
     if (has_receipts and period.size()!=recorded_size) or (not has_receipts and period.size()!=legacy_size):
         return false
@@ -209,7 +224,8 @@ func _reconcile(period: Dictionary,closing: Dictionary,staged: Dictionary,manife
     var trades := int(period["trades"])
     if trades<minimum_trades or trades>maximum_trades or not closing["upgrades"].has_all(opening["upgrades"].keys()):
         return {}
-    var transactions := int(opening["market_transactions"])+trades
+    # Legacy counter tracks all durable safehouse transactions.
+    var transactions := int(opening["market_transactions"])+trades+int(period.get("craft_count",0))
     for id in closing["upgrades"]:
         if opening["upgrades"].has(id):
             continue
@@ -231,6 +247,12 @@ func _reconcile(period: Dictionary,closing: Dictionary,staged: Dictionary,manife
         sale_income = int(period["sale_income"])
         upgrade_cost = int(period["upgrade_cost"])
         catalog_available = true
+    var craft_consumed: Dictionary = period.get("craft_consumed",{})
+    var craft_produced: Dictionary = period.get("craft_produced",{})
+    for id in craft_consumed:
+        _add_count(expected,str(id),-int(craft_consumed[id]))
+    for id in craft_produced:
+        _add_count(expected,str(id),int(craft_produced[id]))
     for id in period["forfeited"]:
         _add_count(expected,id,-int(period["forfeited"][id]))
     if not _valid_items(expected,false):
@@ -299,6 +321,7 @@ func _reconcile(period: Dictionary,closing: Dictionary,staged: Dictionary,manife
     return {"has_activity":transactions!=int(opening["market_transactions"]) or not staged.is_empty() or not period["forfeited"].is_empty() or not manifest.is_empty(),
         "opening":opening["stash"],"closing":expected,"staged":staged,"deposited":deposits,
         "bought":period["bought"],"sold":period["sold"],"repairs":repairs,"forfeited":period["forfeited"],"details_available":catalog_available,
+        "craft_count":int(period.get("craft_count",0)),"craft_consumed":craft_consumed,"craft_produced":craft_produced,
         "opening_credits":int(opening["credits"]),"closing_credits":int(closing["credits"]),
         "reward":saved_reward,"sale_income":sale_income,"purchase_cost":purchase_cost,"upgrade_cost":upgrade_cost}
 
@@ -432,15 +455,16 @@ func _read(path: String) -> Dictionary:
         for counter in ["credits","market_transactions"]:
             period["opening"][counter] = int(period["opening"][counter])
         _normalize_counts(period["opening"]["stash"])
-        for field in ["bought","sold","forfeited","staged","repairs"]:
+        for field in ["bought","sold","forfeited","staged","repairs","craft_consumed","craft_produced"]:
             if period.has(field):
                 _normalize_counts(period[field])
-        for field in ["purchase_cost","sale_income","upgrade_cost","reward"]:
+        for field in ["purchase_cost","sale_income","upgrade_cost","reward","craft_count"]:
             if period.has(field):
                 period[field] = int(period[field])
     return normalized
 
 func open_profile(path: String="user://crossroads_progress_v1",memory_only: bool=false,inspect_only: bool=false) -> bool:
+    craft_job.clear()
     read_only = inspect_only
     prefix = path
     ephemeral = memory_only
@@ -697,5 +721,60 @@ func repair_facility(id: String,selected: Dictionary={},protected: Dictionary={}
         if next["balance"].has("repairs"):
             _add_count(next["balance"]["repairs"],str(part),int(parts[part]))
     next["upgrades"][id] = true
+    next["market_transactions"] = int(next["market_transactions"])+1
+    return _commit(next)
+
+# Caller supplies live station availability. Only completion commits stock.
+func craft_preview(id: String,station: String,station_ready: bool,selected: Dictionary={},protected: Dictionary={}) -> Dictionary:
+    if not usable or read_only or bool(data.get("active",true)):
+        return {"ok":false,"reason":"profile_unavailable"}
+    return CRAFT.plan(id,STATE.ITEMS,data["stash"],station,station_ready,selected,protected)
+
+func start_craft(id: String,station: String,station_ready: bool,selected: Dictionary={},protected: Dictionary={}) -> bool:
+    if not craft_job.is_empty():
+        message = "A cooking job is already in progress."
+        return false
+    var plan := craft_preview(id,station,station_ready,selected,protected)
+    if not bool(plan["ok"]):
+        message = str(plan["reason"])
+        return false
+    craft_job = {"id":id,"station":station,"revision":int(data["revision"]),"remaining_ms":float(plan["duration_ms"])}
+    message = ""
+    return true
+
+func cancel_craft() -> void:
+    craft_job.clear()
+
+func advance_craft(delta: float,station: String,station_ready: bool,selected: Dictionary={},protected: Dictionary={}) -> bool:
+    if craft_job.is_empty():
+        return false
+    var id := str(craft_job["id"])
+    var plan := craft_preview(id,station,station_ready,selected,protected)
+    if not bool(plan["ok"]) or str(craft_job["station"])!=station or int(craft_job["revision"])!=int(data.get("revision",-1)):
+        cancel_craft()
+        message = "Cooking interrupted; no supplies used."
+        return false
+    if not is_finite(delta) or delta<=0.0:
+        return false
+    craft_job["remaining_ms"] = maxf(0.0,float(craft_job["remaining_ms"])-delta*1000.0)
+    if float(craft_job["remaining_ms"])>0.0:
+        return false
+    # Clear before publication. A failed write requires a fresh job.
+    cancel_craft()
+    var next := _transaction()
+    var period: Dictionary = next["balance"]
+    if not period.has("purchase_cost"):
+        message = "Earlier balance terms unavailable; complete a recovery first."
+        return false
+    if not period.has("craft_count"):
+        period["craft_count"] = 0
+        period["craft_consumed"] = {}
+        period["craft_produced"] = {}
+    for id_used in plan["consumed"]:
+        _add_count(period["craft_consumed"],str(id_used),int(plan["consumed"][id_used]))
+    for id_made in plan["produced"]:
+        _add_count(period["craft_produced"],str(id_made),int(plan["produced"][id_made]))
+    period["craft_count"] = int(period["craft_count"])+1
+    next["stash"] = plan["stash_after"]
     next["market_transactions"] = int(next["market_transactions"])+1
     return _commit(next)

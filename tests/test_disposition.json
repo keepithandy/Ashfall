@@ -247,9 +247,9 @@
     "tests/smoke_crossroads_progress.gd": {
       "status": "live",
       "owner": "Gameplay/Save",
-      "scope": "Persistent recovery, legacy save migration and economy.",
-      "followup": "Keep; execute on the named candidate with its required environment.",
-      "reviewed_blob": "720ad201e23c5f6cd033b9824dc17b48fb9ce50c",
+      "scope": "Persistent recovery, v1/v2 migration, R01 balance receipts across catalog changes, R02 restart, and R03 corrupt-sibling recovery plus SV06/SV09/SV10 save protection.",
+      "followup": "Keep; run the current candidate's Windows recovery, legacy-snapshot and catalog-change regressions.",
+      "reviewed_blob": "68a80bb62e7b061c21a54cf5cc52178e8beecc8d",
       "findings": []
     },
     "tests/smoke_crossroads_residential_terraces.gd": {
@@ -283,7 +283,7 @@
       "status": "replace",
       "owner": "World/Audio",
       "scope": "Current road/civic/district routing mixed with silently empty residential loops.",
-      "followup": "A04 retain current road, junction and district checks; replace house loops with actual reserved plot access tests in A03; preserve former frontage as fixture. A04 current subset has separate gates in smoke_anchor_startup.gd, smoke_anchor_physics.gd and smoke_anchor_surface_routing.gd; original mixed file retained unchanged for historical assertions and remaining fixture extraction.",
+      "followup": "A04 retain current road, junction and district checks; replace house loops with actual reserved plot access tests in A03; preserve former frontage as fixture. A04 current subset has separate gates in smoke_anchor_startup.gd, smoke_anchor_physics.gd and smoke_anchor_surface_routing.gd; original mixed file retained for historical assertions and remaining fixture extraction.",
       "reviewed_blob": "3bcca5bb5fb16d49a9494645ed0a3fb90f4aa73d",
       "findings": [
         {
@@ -393,9 +393,9 @@
     "tests/smoke_expedition_state.gd": {
       "status": "live",
       "owner": "Gameplay/QA",
-      "scope": "Current civic ledger, catalog, reserve, deterministic stock and explicit retired stock generator fixtures.",
+      "scope": "Current civic ledger, catalog, reserve, deterministic stock and explicit retired stock generator fixtures. R01 session accounting conservation, rejected transfers, bulk pickup, consumption, discard and failure/reset.",
       "followup": "A03 verifies six current cases, rejects all retired source IDs, preserves no-refill, transfer and repeat-run checks; historical generators run independently. Execute focused workflow.",
-      "reviewed_blob": "bbdc9db2aae60a151af0cd3a76cd8b78f678d594",
+      "reviewed_blob": "3472bbfacc40f1a8bf864b8358cd065fd8ff479e",
       "findings": [],
       "resolved_a03": [
         {
@@ -522,7 +522,7 @@
       "owner": "Architecture/Gameplay",
       "scope": "Police building and independent preview, cabinets and overgrowth are station-specific.",
       "followup": "Keep as isolated evidence only; do not infer live placement. A04 teardown correction and current library inventory verified by the focused fixture gate (candidate; pending execution).",
-      "reviewed_blob": "bada2c0b5668b649d54382a97dfaab165dc3543b",
+      "reviewed_blob": "4658ec3ed6bc6fcabd998a972b9e7409fe7c474c",
       "findings": []
     },
     "tests/smoke_production_geometry.gd": {
@@ -707,6 +707,30 @@
       "scope": "E03.4 controlled physical wall/doorway rays, filter and gain reset, room effect, bounded blend and critical cue protection. E03.5 category mix, limiter or idempotent setup and user volume preservation checks.",
       "followup": "Retain A04 independent fixture and E01 integration checks; real Windows listening remains open.",
       "reviewed_blob": "3a886b75a5bd23d798277b24fa84bd1397505dcd",
+      "findings": []
+    },
+    "tests/smoke_crafting_registry.gd": {
+      "status": "fixture",
+      "owner": "Gameplay/Save",
+      "scope": "R06–R08 recipes, durable cooking, existing food effects and recovery, water treatment, container returns and interruptions.",
+      "followup": "A03 checks disposable profiles and stale writers; packaged player acceptance remains open.",
+      "reviewed_blob": "ba46e1569a7ec6300f9f0c60f9e0b703699bff61",
+      "findings": []
+    },
+    "tests/smoke_return_balance.gd": {
+      "status": "live",
+      "owner": "Gameplay/Save",
+      "scope": "R01–R05 extraction/history balances, protected stock, recovery, equipment effects and optional cargo comparisons.",
+      "followup": "A03 renders both panels and compares deterministic cargo scenarios against disposable profiles; human route observation remains open.",
+      "reviewed_blob": "3831ac6673ec04bf31e9b9644103f8e369da4c79",
+      "findings": []
+    },
+    "tests/smoke_cooking_playtest.gd": {
+      "status": "fixture",
+      "owner": "Gameplay/QA",
+      "scope": "Standalone cooking lab, actual interaction rays, timed cooking, isolated profile, portions, timed refill/treatment, returned bottles, power interruption and F9 reset. FAP-01/FAP-02 art presence, distinct tin proportions, label resource, pickup rays and stock conservation.",
+      "followup": "Run headless smoke; walk the scene and verify physical approach, recipe UI and actual timed interactions on Windows. Review food art at close and walking distance; no runtime pass inferred from this source review.",
+      "reviewed_blob": "b66d7d2e6615fd2cc812cd4183468abb4c1bfa58",
       "findings": []
     }
   },

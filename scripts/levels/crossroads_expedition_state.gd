@@ -8,7 +8,25 @@ const CAPACITY_G := 8000
 const WORKSHOP_RESERVE := "workshop_reserve"
 const RESERVE_STOCK := {"radio_components":1,"circuit_board":1,"bearing":1}
 const OBJECTIVE := "service_records"
+const CRAFT_SUPPLIES := {"store_counter":{"canned_beans":1,"cookware":1},"store_stock":{"canned_soup":1,"instant_noodles":1,"empty_bottle":1},"workshop_tools":{"duct_tape":1},"equipment_stock":{"fuse":1}}
+# A leftover is an ordinary counted item, never a new full meal or a random drop.
+const MEAL_HALVES := {"prepared_beans":"half_beans","prepared_soup":"half_soup","prepared_noodles":"half_noodles","prepared_stew":"half_stew","prepared_meat_noodles":"half_meat_noodles","prepared_milk_cereal":"half_milk_cereal"}
 const ITEMS := {
+    "half_beans":{"id":"half_beans","name":"Prepared beans (half)","rarity":"Common","grams":215,"description":"Remaining half of a prepared meal. Restores 22.5 energy and 2.5 hydration.","category":"food","trade_value":4,"stack_limit":4,"behavior":"consumable","craft_only":true,"meal_parent":"prepared_beans"},
+    "half_soup":{"id":"half_soup","name":"Prepared soup (half)","rarity":"Common","grams":210,"description":"Remaining half of a prepared meal. Restores 15 energy and 10 hydration.","category":"food","trade_value":4,"stack_limit":4,"behavior":"consumable","craft_only":true,"meal_parent":"prepared_soup"},
+    "half_noodles":{"id":"half_noodles","name":"Prepared noodles (half)","rarity":"Common","grams":425,"description":"Remaining half of a prepared meal. Restores 25 energy and 12.5 hydration.","category":"food","trade_value":2,"stack_limit":4,"behavior":"consumable","craft_only":true,"meal_parent":"prepared_noodles"},
+    "half_stew":{"id":"half_stew","name":"Meat and bean stew (half)","rarity":"Common","grams":385,"description":"Remaining half of a prepared meal. Restores 32.5 energy and 2.5 hydration.","category":"food","trade_value":10,"stack_limit":4,"behavior":"consumable","craft_only":true,"meal_parent":"prepared_stew"},
+    "half_meat_noodles":{"id":"half_meat_noodles","name":"Meat noodles (half)","rarity":"Common","grams":595,"description":"Remaining half of a prepared meal. Restores 37.5 energy and 12.5 hydration.","category":"food","trade_value":8,"stack_limit":4,"behavior":"consumable","craft_only":true,"meal_parent":"prepared_meat_noodles"},
+    "half_milk_cereal":{"id":"half_milk_cereal","name":"Milk cereal (half)","rarity":"Common","grams":670,"description":"Remaining half of a prepared meal. Restores 27.5 energy and 17.5 hydration.","category":"food","trade_value":11,"stack_limit":4,"behavior":"consumable","craft_only":true,"meal_parent":"prepared_milk_cereal"},
+    "empty_bottle":{"id":"empty_bottle","name":"Empty water bottle","rarity":"Common","grams":100,"description":"Reusable bottle for collecting water at a working tap.","category":"household","trade_value":1,"stack_limit":4,"behavior":"trade_only"},
+    "untreated_water":{"id":"untreated_water","name":"Untreated water bottle","rarity":"Common","grams":850,"description":"Collected water. Boil and cool before drinking; cannot be consumed untreated.","category":"food","trade_value":1,"stack_limit":4,"behavior":"trade_only","craft_only":true},
+    "potable_water":{"id":"potable_water","name":"Treated water bottle","rarity":"Common","grams":850,"description":"Boiled and cooled water. Drinking restores hydration and retains the empty bottle.","category":"food","trade_value":1,"stack_limit":4,"behavior":"consumable","craft_only":true},
+    "prepared_meat_noodles":{"id":"prepared_meat_noodles","name":"Meat noodles","rarity":"Common","grams":1190,"description":"Noodles with canned meat. Restores 75 energy and 25 hydration.","category":"food","trade_value":17,"stack_limit":4,"behavior":"consumable","craft_only":true},
+    "prepared_milk_cereal":{"id":"prepared_milk_cereal","name":"Milk cereal","rarity":"Common","grams":1340,"description":"Cereal prepared with powdered milk and drinking water. Restores 55 energy and 35 hydration.","category":"food","trade_value":22,"stack_limit":4,"behavior":"consumable","craft_only":true},
+    "prepared_stew":{"id":"prepared_stew","name":"Meat and bean stew","rarity":"Common","grams":770,"description":"Canned meat and beans cooked together. Restores 65 energy and 5 hydration.","category":"food","trade_value":20,"stack_limit":4,"behavior":"consumable","craft_only":true},
+    "prepared_beans":{"id":"prepared_beans","name":"Prepared beans","rarity":"Common","grams":430,"description":"Prepared at the station. Restores 45 energy and 5 hydration.","category":"food","trade_value":8,"stack_limit":4,"behavior":"consumable","craft_only":true},
+    "prepared_soup":{"id":"prepared_soup","name":"Prepared soup","rarity":"Common","grams":420,"description":"Prepared at the station. Restores 30 energy and 20 hydration.","category":"food","trade_value":8,"stack_limit":4,"behavior":"consumable","craft_only":true},
+    "prepared_noodles":{"id":"prepared_noodles","name":"Prepared noodles","rarity":"Common","grams":850,"description":"Prepared at the station. Restores 50 energy and 25 hydration.","category":"food","trade_value":5,"stack_limit":4,"behavior":"consumable","craft_only":true},
     "food_tin":{"name":"Sealed food tin","rarity":"Common","grams":450,"description":"Shelf-stable provisions.","id":"food_tin","category":"food","trade_value":7,"stack_limit":6,"behavior":"consumable"},
     "water":{"name":"Water bottle","rarity":"Common","grams":850,"description":"Sealed drinking water.","id":"water","category":"food","trade_value":10,"stack_limit":4,"behavior":"consumable"},
     "bandage":{"name":"Field dressing","rarity":"Common","grams":120,"description":"Packed medical supplies.","id":"bandage","category":"medical","trade_value":12,"stack_limit":8,"behavior":"consumable"},
@@ -17,18 +35,18 @@ const ITEMS := {
     "seed_sack":{"name":"Seed sample","rarity":"Common","grams":1100,"description":"Sealed agricultural stock.","id":"seed_sack","category":"household","trade_value":20,"stack_limit":3,"behavior":"trade_only"},
     "wire_coil":{"name":"Cable coil","rarity":"Uncommon","grams":950,"description":"Insulated spare cable.","id":"wire_coil","category":"mechanical","trade_value":24,"stack_limit":4,"behavior":"trade_only"},
     "service_records":{"name":"Sealed service records","rarity":"Objective","grams":900,"description":"Required recovery objective.","id":"service_records","category":"objective","trade_value":0,"stack_limit":1,"behavior":"mission"},
-    "canned_beans":{"id":"canned_beans","name":"Canned beans","rarity":"Common","grams":430,"description":"Sealed or packaged provisions. Trade stock; not currently consumable.","category":"food","trade_value":8,"stack_limit":6,"behavior":"trade_only"},
-    "canned_soup":{"id":"canned_soup","name":"Canned soup","rarity":"Common","grams":420,"description":"Sealed or packaged provisions. Trade stock; not currently consumable.","category":"food","trade_value":8,"stack_limit":6,"behavior":"trade_only"},
-    "canned_meat":{"id":"canned_meat","name":"Canned meat","rarity":"Uncommon","grams":340,"description":"Sealed or packaged provisions. Trade stock; not currently consumable.","category":"food","trade_value":14,"stack_limit":5,"behavior":"trade_only"},
-    "crackers":{"id":"crackers","name":"Crackers","rarity":"Common","grams":180,"description":"Sealed or packaged provisions. Trade stock; not currently consumable.","category":"food","trade_value":6,"stack_limit":6,"behavior":"trade_only"},
-    "cereal":{"id":"cereal","name":"Box of cereal","rarity":"Common","grams":320,"description":"Sealed or packaged provisions. Trade stock; not currently consumable.","category":"food","trade_value":9,"stack_limit":4,"behavior":"trade_only"},
-    "dried_fruit":{"id":"dried_fruit","name":"Dried fruit","rarity":"Uncommon","grams":150,"description":"Sealed or packaged provisions. Trade stock; not currently consumable.","category":"food","trade_value":12,"stack_limit":6,"behavior":"trade_only"},
-    "protein_bar":{"id":"protein_bar","name":"Protein bar","rarity":"Common","grams":65,"description":"Sealed or packaged provisions. Trade stock; not currently consumable.","category":"food","trade_value":7,"stack_limit":8,"behavior":"trade_only"},
-    "powdered_milk":{"id":"powdered_milk","name":"Powdered milk","rarity":"Uncommon","grams":280,"description":"Sealed or packaged provisions. Trade stock; not currently consumable.","category":"food","trade_value":15,"stack_limit":4,"behavior":"trade_only"},
-    "soda":{"id":"soda","name":"Canned soda","rarity":"Common","grams":365,"description":"Sealed or packaged provisions. Trade stock; not currently consumable.","category":"food","trade_value":6,"stack_limit":4,"behavior":"trade_only"},
-    "juice":{"id":"juice","name":"Juice carton","rarity":"Common","grams":260,"description":"Sealed or packaged provisions. Trade stock; not currently consumable.","category":"food","trade_value":7,"stack_limit":4,"behavior":"trade_only"},
-    "instant_noodles":{"id":"instant_noodles","name":"Instant noodles","rarity":"Common","grams":110,"description":"Sealed or packaged provisions. Trade stock; not currently consumable.","category":"food","trade_value":5,"stack_limit":8,"behavior":"trade_only"},
-    "emergency_rations":{"id":"emergency_rations","name":"Emergency rations","rarity":"Rare","grams":450,"description":"Sealed or packaged provisions. Trade stock; not currently consumable.","category":"food","trade_value":36,"stack_limit":3,"behavior":"trade_only"},
+    "canned_beans":{"id":"canned_beans","name":"Canned beans","rarity":"Common","grams":430,"description":"Can be eaten cold or used in cooking. Restores 35 energy and 5 hydration.","category":"food","trade_value":8,"stack_limit":6,"behavior":"consumable"},
+    "canned_soup":{"id":"canned_soup","name":"Canned soup","rarity":"Common","grams":420,"description":"Can be eaten cold or used in cooking. Restores 20 energy and 15 hydration.","category":"food","trade_value":8,"stack_limit":6,"behavior":"consumable"},
+    "canned_meat":{"id":"canned_meat","name":"Canned meat","rarity":"Uncommon","grams":340,"description":"Can be eaten cold or used in cooking. Restores 35 energy.","category":"food","trade_value":14,"stack_limit":5,"behavior":"consumable"},
+    "crackers":{"id":"crackers","name":"Crackers","rarity":"Common","grams":180,"description":"Ready to eat or drink. Restores 15 energy.","category":"food","trade_value":6,"stack_limit":6,"behavior":"consumable"},
+    "cereal":{"id":"cereal","name":"Box of cereal","rarity":"Common","grams":320,"description":"Ready to eat or drink. Restores 25 energy.","category":"food","trade_value":9,"stack_limit":4,"behavior":"consumable"},
+    "dried_fruit":{"id":"dried_fruit","name":"Dried fruit","rarity":"Uncommon","grams":150,"description":"Ready to eat or drink. Restores 20 energy.","category":"food","trade_value":12,"stack_limit":6,"behavior":"consumable"},
+    "protein_bar":{"id":"protein_bar","name":"Protein bar","rarity":"Common","grams":65,"description":"Ready to eat or drink. Restores 25 energy.","category":"food","trade_value":7,"stack_limit":8,"behavior":"consumable"},
+    "powdered_milk":{"id":"powdered_milk","name":"Powdered milk","rarity":"Uncommon","grams":280,"description":"Dry ingredient. Mix with cereal and drinking water at the hotplate.","category":"food","trade_value":15,"stack_limit":4,"behavior":"trade_only"},
+    "soda":{"id":"soda","name":"Canned soda","rarity":"Common","grams":365,"description":"Ready to eat or drink. Restores 5 energy and 20 hydration.","category":"food","trade_value":6,"stack_limit":4,"behavior":"consumable"},
+    "juice":{"id":"juice","name":"Juice carton","rarity":"Common","grams":260,"description":"Ready to eat or drink. Restores 10 energy and 25 hydration.","category":"food","trade_value":7,"stack_limit":4,"behavior":"consumable"},
+    "instant_noodles":{"id":"instant_noodles","name":"Instant noodles","rarity":"Common","grams":110,"description":"Dry noodles. Prepare with drinking water and a saucepan at the hotplate.","category":"food","trade_value":5,"stack_limit":8,"behavior":"trade_only"},
+    "emergency_rations":{"id":"emergency_rations","name":"Emergency rations","rarity":"Rare","grams":450,"description":"Ready to eat or drink. Restores 55 energy.","category":"food","trade_value":36,"stack_limit":3,"behavior":"consumable"},
     "gauze":{"id":"gauze","name":"Gauze roll","rarity":"Common","grams":45,"description":"Recovered medical stock. Trade only; no treatment action yet.","category":"medical","trade_value":8,"stack_limit":8,"behavior":"trade_only"},
     "antiseptic":{"id":"antiseptic","name":"Antiseptic bottle","rarity":"Uncommon","grams":180,"description":"Recovered medical stock. Trade only; no treatment action yet.","category":"medical","trade_value":19,"stack_limit":4,"behavior":"trade_only"},
     "painkillers":{"id":"painkillers","name":"Sealed painkillers","rarity":"Rare","grams":35,"description":"Recovered medical stock. Trade only; no treatment action yet.","category":"medical","trade_value":26,"stack_limit":4,"behavior":"trade_only"},
@@ -61,7 +79,7 @@ const ITEMS := {
     "fabric":{"id":"fabric","name":"Folded fabric","rarity":"Common","grams":240,"description":"Ordinary household salvage for trade.","category":"household","trade_value":9,"stack_limit":4,"behavior":"trade_only"},
     "cup":{"id":"cup","name":"Enamel cup","rarity":"Common","grams":170,"description":"Ordinary household salvage for trade.","category":"household","trade_value":7,"stack_limit":4,"behavior":"trade_only"},
     "cutlery":{"id":"cutlery","name":"Cutlery bundle","rarity":"Common","grams":160,"description":"Ordinary household salvage for trade.","category":"household","trade_value":9,"stack_limit":4,"behavior":"trade_only"},
-    "cookware":{"id":"cookware","name":"Small saucepan","rarity":"Uncommon","grams":680,"description":"Ordinary household salvage for trade.","category":"household","trade_value":19,"stack_limit":2,"behavior":"trade_only"},
+    "cookware":{"id":"cookware","name":"Small saucepan","rarity":"Uncommon","grams":680,"description":"Reusable saucepan for hotplate cooking and water treatment. Retained after preparation.","category":"household","trade_value":19,"stack_limit":2,"behavior":"trade_only"},
     "scrap_metal":{"id":"scrap_metal","name":"Scrap metal","rarity":"Common","grams":500,"description":"Recoverable repair material or component for trade.","category":"mechanical","trade_value":10,"stack_limit":6,"behavior":"trade_only"},
     "screws":{"id":"screws","name":"Box of screws","rarity":"Common","grams":110,"description":"Recoverable repair material or component for trade.","category":"mechanical","trade_value":6,"stack_limit":8,"behavior":"trade_only"},
     "bolts":{"id":"bolts","name":"Box of bolts","rarity":"Common","grams":250,"description":"Recoverable repair material or component for trade.","category":"mechanical","trade_value":10,"stack_limit":5,"behavior":"trade_only"},
@@ -137,11 +155,52 @@ var recovered: Dictionary = {}
 var recovered_grams := 0
 var run_number := 0
 var last_message := ""
+# R01 observation ledger, session-only; never determines payout.
+var accounting_staged: Dictionary = {}
+var accounting_found: Dictionary = {}
+var accounting_used: Dictionary = {}
+var accounting_drink_returns: Dictionary = {}
+var accounting_meal_halves: Dictionary = {}
+var accounting_discarded: Dictionary = {}
+var accounting_lost: Dictionary = {}
+
+func _count_units(target: Dictionary,id: String,quantity: int) -> void:
+    target[id] = int(target.get(id,0))+quantity
+
+func accounting_snapshot() -> Dictionary:
+    var held: Dictionary = recovered if phase==Phase.EXTRACTED else pack
+    var expected: Dictionary = accounting_staged.duplicate(true)
+    for id in accounting_found:
+        _count_units(expected,str(id),int(accounting_found[id]))
+    for id in accounting_drink_returns:
+        _count_units(expected,str(id),int(accounting_drink_returns[id]))
+    for id in accounting_meal_halves:
+        _count_units(expected,str(MEAL_HALVES[id]),int(accounting_meal_halves[id]))
+    for removed in [accounting_used,accounting_discarded,accounting_lost,held]:
+        for id in removed:
+            _count_units(expected,str(id),-int(removed[id]))
+    var balanced := true
+    for id in expected:
+        if int(expected[id])!=0:
+            balanced = false
+    var snapshot := {"staged":accounting_staged.duplicate(true),"found":accounting_found.duplicate(true),"used":accounting_used.duplicate(true),"discarded":accounting_discarded.duplicate(true),"lost":accounting_lost.duplicate(true),"held":held.duplicate(true),"balanced":balanced}
+    if not accounting_drink_returns.is_empty():
+        snapshot["drink_returns"] = accounting_drink_returns.duplicate(true)
+    if not accounting_meal_halves.is_empty():
+        snapshot["meal_halves"] = accounting_meal_halves.duplicate(true)
+    return snapshot
 
 func begin(stock_seed: int=0) -> bool:
     if phase==Phase.ACTIVE:
         return false
     pack.clear()
+    accounting_staged.clear()
+    accounting_found.clear()
+    accounting_used.clear()
+    accounting_drink_returns.clear()
+    accounting_meal_halves.clear()
+    accounting_discarded.clear()
+    accounting_lost.clear()
     remaining = SOURCES.duplicate(true)
     if stock_seed!=0:
         _vary_stock(stock_seed)
@@ -162,6 +221,11 @@ func begin_live(expedition_seed: int, first_run: bool = false, reserve_authorize
         var stock: Dictionary = remaining[source]
         for id in extra:
             stock[id] = int(extra[id])
+    # Authored cooking minimums, not extra rolls. Legacy begin() stays unchanged.
+    for source in CRAFT_SUPPLIES:
+        var supplies: Dictionary = remaining[source]
+        for id in CRAFT_SUPPLIES[source]:
+            supplies[id] = maxi(int(supplies.get(id,0)),int(CRAFT_SUPPLIES[source][id]))
     for source in SITES.RESIDENTIAL_KINDS:
         remaining[source] = LOOT.generate(expedition_seed,str(source),str(SITES.RESIDENTIAL_KINDS[source]),ITEMS)
     for source in SITES.SHED_KINDS:
@@ -225,7 +289,7 @@ const READY_USE_IDS := ["food_tin","water","bandage"]
 static func pack_section(id: String) -> String:
     if id==OBJECTIVE:
         return PACK_SECTIONS[0]
-    if id in READY_USE_IDS:
+    if ITEMS.has(id) and ITEMS[id]["behavior"]=="consumable":
         return PACK_SECTIONS[1]
     return PACK_SECTIONS[2]
 
@@ -354,6 +418,7 @@ func take_many(source: String,id: String,quantity: int) -> bool:
     if int(stock[id])==0:
         stock.erase(id)
     pack[id] = int(pack.get(id,0))+quantity
+    _count_units(accounting_found,id,quantity)
     last_message = "Packed: "+str(ITEMS[id]["name"]) if quantity==1 else "Packed: %s x%d" % [ITEMS[id]["name"],quantity]
     return true
 
@@ -503,6 +568,7 @@ func _apply_bulk(source: String,plan: Dictionary) -> int:
         if int(stock[id])==0:
             stock.erase(id)
         pack[id] = int(pack.get(id,0))+count
+        _count_units(accounting_found,str(id),count)
     var units := int(preview["units"])
     last_message = "Packed %d items. %s remaining." % [units,"%.2f kg" % (float(CAPACITY_G-weight_g())/1000.0)]
     return units
@@ -523,17 +589,27 @@ func discard(id: String) -> bool:
     pack[id] = int(pack[id])-1
     if int(pack[id])==0:
         pack.erase(id)
+    _count_units(accounting_discarded,id,1)
     # Discard destroys this unit; it is never returned to its source.
     last_message = "Discarded: "+str(ITEMS[id]["name"])
     return true
 
-func consume(id: String) -> bool:
-    if phase!=Phase.ACTIVE or not (id in ["food_tin","water","bandage"]) or int(pack.get(id,0))<=0:
+func consume(id: String,half: bool=false) -> bool:
+    if phase!=Phase.ACTIVE or not ITEMS.has(id) or ITEMS[id]["behavior"]!="consumable" or int(pack.get(id,0))<=0:
+        return false
+    if half and not MEAL_HALVES.has(id):
         return false
     pack[id] = int(pack[id])-1
     if int(pack[id])==0:
         pack.erase(id)
-    last_message = "Used: "+str(ITEMS[id]["name"])
+    _count_units(accounting_used,id,1)
+    if half:
+        _count_units(pack,str(MEAL_HALVES[id]),1)
+        _count_units(accounting_meal_halves,id,1)
+    if id=="potable_water":
+        _count_units(pack,"empty_bottle",1)
+        _count_units(accounting_drink_returns,"empty_bottle",1)
+    last_message = ("Ate half: " if half else "Used: ")+str(ITEMS[id]["name"])
     return true
 
 func extract() -> bool:
@@ -550,6 +626,7 @@ func extract() -> bool:
 func abandon() -> bool:
     if phase!=Phase.ACTIVE:
         return false
+    accounting_lost = pack.duplicate(true)
     pack.clear()
     remaining.clear()
     searched.clear()

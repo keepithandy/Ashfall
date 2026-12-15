@@ -17,6 +17,7 @@ const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
 const SITES = preload("res://scripts/levels/crossroads_expedition_sites.gd")
 const PROFILE_STORE = preload("res://scripts/levels/crossroads_progress.gd")
 const CONDITION = preload("res://scripts/levels/crossroads_field_condition.gd")
+const CRAFT = preload("res://scripts/levels/crossroads_crafting_registry.gd")
 const PROPS = preload("res://scripts/levels/crossroads_expedition_props.gd")
 const METADATA = preload("res://scripts/levels/crossroads_metadata.gd")
 var ledger := STATE.new()
@@ -619,6 +620,12 @@ func _refresh_survival_hud() -> void:
 func _kg(grams: int) -> String:
     return "%.2f kg" % (float(grams)/1000.0)
 
+# The optional target measures the returned non-mission load, not newly found loot.
+# Keep gram precision so 2.995 kg cannot look like a completed 3.00 kg target.
+func _optional_target_text(items: Dictionary) -> String:
+    var grams: int = RULES.optional_mass(items,STATE.ITEMS)
+    return "Optional cargo (incl. loadout): %.3f / 3.00 kg — %s" % [float(grams)/1000.0,"Met" if grams>=3000 else "Below target"]
+
 func _phase_message() -> String:
     match ledger.phase:
         STATE.Phase.READY: return "SOUTH ROAD SAFEHOUSE\nVisit police reception or the field board to prepare an expedition."
@@ -811,6 +818,7 @@ func _inventory_shortcut(event: InputEventKey) -> bool:
 func _physics_process(delta: float) -> void:
     if not ready_for_play:
         return
+    _tick_cooking(delta)
     if is_instance_valid(cues):
         cues.set_room(float(get_node("../EnvironmentalAudio").get("acoustic_blend")))
     focus = _ray_target() if open_view.is_empty() else ""
@@ -835,7 +843,7 @@ func _physics_process(delta: float) -> void:
         diagnostic_elapsed = 0.0
         _refresh_diagnostics()
     if ledger.phase==STATE.Phase.ACTIVE and open_view.is_empty():
-        condition.advance(delta,bool(player.get("sprinting")),RULES.drain_scale(run_tier)*ECONOMY.drain_multiplier(profile.data["upgrades"]))
+        _advance_field_condition(delta)
         if threat_enabled and threat.active:
             var harm := threat.tick(delta,player)
             if threat.brain.attack_pending and not previously_winding:
@@ -867,7 +875,7 @@ func _physics_process(delta: float) -> void:
             if extract_elapsed>=SITES.EXTRACT_SECONDS:
                 extracting = false
                 extract_elapsed = 0.0
-                if profile.settle(ledger.pack):
+                if profile.settle(ledger.pack,ledger.accounting_snapshot()):
                     if ledger.extract():
                         threat.stop_patrol()
                         props.safehouse.refresh(profile.data)
@@ -922,6 +930,10 @@ func _interact(id: String) -> void:
         _notify(str(infrastructure.call("request",id)))
         cues.play_at("switch",focus_body.global_position,-25.0)
     elif FACILITY.TARGETS.has(id):
+        var service := _facility_component()
+        if service==null or service.get("targets").get(id)!=focus_body:
+            blocked_interactions += 1
+            return
         if not is_instance_valid(focus_body) or not focus_body.has_meta(METADATA.POLICE_SERVICE) or METADATA.target(focus_body)!=id:
             blocked_interactions += 1
             return
@@ -1041,6 +1053,10 @@ func _interface_sound(cue: String) -> void:
     interface_player.play()
 
 func _open(view: String) -> void:
+    if view!=open_view and not profile.craft_job.is_empty():
+        profile.cancel_craft()
+        _set_cooking_indicator(false)
+        ledger.last_message = "Preparation canceled; supplies unchanged."
     extracting = false
     extract_elapsed = 0.0
     open_view = view
@@ -1070,6 +1086,10 @@ func _open(view: String) -> void:
     _refresh_hud()
 
 func _close() -> void:
+    if not profile.craft_job.is_empty():
+        profile.cancel_craft()
+        _set_cooking_indicator(false)
+        ledger.last_message = "Preparation canceled; supplies unchanged."
     if is_instance_valid(settings_overlay):
         settings_overlay.discard_preview()
         settings_overlay.hide()
@@ -1572,7 +1592,30 @@ func _item_details(id: String,count: int) -> void:
         match id:
             "food_tin": behavior = "Use: restores up to 35 energy."
             "water": behavior = "Use: restores up to 45 hydration."
+            "potable_water": behavior = "Use: restores up to 45 hydration; returns the empty bottle."
             "bandage": behavior = "Use: restores up to 25 health."
+            "prepared_beans": behavior = "Use: restores up to 45 energy and 5 hydration."
+            "prepared_soup": behavior = "Use: restores up to 30 energy and 20 hydration."
+            "prepared_noodles": behavior = "Use: restores up to 50 energy and 25 hydration."
+            "prepared_meat_noodles": behavior = "Use: restores up to 75 energy and 25 hydration."
+            "prepared_milk_cereal": behavior = "Use: restores up to 55 energy and 35 hydration."
+            "prepared_stew": behavior = "Use: restores up to 65 energy and 5 hydration."
+            "half_beans": behavior = "Use: restores up to 22.5 energy and 2.5 hydration."
+            "half_soup": behavior = "Use: restores up to 15 energy and 10 hydration."
+            "half_noodles": behavior = "Use: restores up to 25 energy and 12.5 hydration."
+            "half_stew": behavior = "Use: restores up to 32.5 energy and 2.5 hydration."
+            "half_meat_noodles": behavior = "Use: restores up to 37.5 energy and 12.5 hydration."
+            "half_milk_cereal": behavior = "Use: restores up to 27.5 energy and 17.5 hydration."
+            "crackers": behavior = "Use: restores up to 15 energy."
+            "dried_fruit": behavior = "Use: restores up to 20 energy."
+            "protein_bar": behavior = "Use: restores up to 25 energy."
+            "juice": behavior = "Use: restores up to 10 energy and 25 hydration."
+            "canned_beans": behavior = "Use: restores up to 35 energy and 5 hydration. Can also be cooked."
+            "canned_soup": behavior = "Use: restores up to 20 energy and 15 hydration. Can also be cooked."
+            "canned_meat": behavior = "Use: restores up to 35 energy. Can also be cooked."
+            "cereal": behavior = "Use: restores up to 25 energy."
+            "soda": behavior = "Use: restores up to 5 energy and 20 hydration."
+            "emergency_rations": behavior = "Use: restores up to 55 energy."
     facts.append(behavior)
     if ECONOMY.SELL.has(id):
         facts.append("Sale estimate: %d CR each / %d CR for stack" % [int(ECONOMY.SELL[id]),int(ECONOMY.SELL[id])*count])
@@ -1590,6 +1633,54 @@ func _item_details(id: String,count: int) -> void:
         var detail := _label(fact,13,Color(0.83,0.86,0.80))
         detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
         content.add_child(detail)
+
+func _accounting_rows(detail: Dictionary) -> void:
+    if detail.is_empty() or not bool(detail.get("balanced",false)):
+        _row("Detailed accounting unavailable; saved recovery remains authoritative.")
+        return
+    _row("Carried in: %d units" % int(STATE.recovery_summary(detail["staged"])["units"]))
+    _row("Picked up in field: %d units (gross, includes records)" % int(STATE.recovery_summary(detail["found"])["units"]))
+    _row("Used: %d units / discarded: %d units" % [int(STATE.recovery_summary(detail["used"])["units"]),int(STATE.recovery_summary(detail["discarded"])["units"])])
+    if not detail.get("drink_returns",{}).is_empty():
+        _row("Empty bottles retained after drinking: %d" % int(detail["drink_returns"].get("empty_bottle",0)))
+    if not detail.get("meal_halves",{}).is_empty():
+        _row("Meals split: %d" % int(STATE.recovery_summary(detail["meal_halves"])["units"]))
+    _row("Returned: %d units / reward: %d CR" % [int(STATE.recovery_summary(detail["held"])["units"]),int(profile.data["last_reward"])])
+
+func _balance_rows(balance: Dictionary,title: String,show_items: bool) -> void:
+    if balance.is_empty():
+        return
+    var units := {}
+    for key in ["opening","closing","staged","deposited","bought","sold","repairs","forfeited","craft_consumed","craft_produced"]:
+        units[key] = int(STATE.recovery_summary(balance.get(key,{}))["units"])
+    _row(title,"",Callable(),true,Color(0.75,0.83,0.68))
+    _row("Stash   /   %d opening   /   %d closing   /   %+d net" % [units["opening"],units["closing"],int(units["closing"])-int(units["opening"])])
+    _row("Staged %d   /   deposited %d   /   bought %d   /   sold %d" % [units["staged"],units["deposited"],units["bought"],units["sold"]])
+    if int(units["repairs"])+int(units["forfeited"])>0:
+        _row("Repair parts used %d   /   lost on failed trips %d" % [units["repairs"],units["forfeited"]])
+    if int(balance.get("craft_count",0))>0:
+        _row("Preparation: %d batches / %d input units / %d output units" % [int(balance["craft_count"]),units["craft_consumed"],units["craft_produced"]])
+    _row("Credits   /   %d opening   /   %d closing   /   %+d net" % [balance["opening_credits"],balance["closing_credits"],int(balance["closing_credits"])-int(balance["opening_credits"])])
+    if balance.get("details_available",true):
+        _row("Reward +%d CR   /   sales +%d CR   /   purchases -%d CR   /   upgrades -%d CR" % [balance["reward"],balance["sale_income"],balance["purchase_cost"],balance["upgrade_cost"]])
+    else:
+        _row("Earlier transaction prices were not recorded; the saved credit balance is authoritative.")
+    if not show_items:
+        return
+    # Include items that were spent or sold down to zero, even if they
+    # never appeared on the return manifest.
+    var changes := {"staged":"staged","deposited":"deposited","bought":"bought","sold":"sold","repairs":"used in repairs","forfeited":"lost"}
+    changes["craft_consumed"] = "used in preparation"
+    changes["craft_produced"] = "prepared"
+    var changed := {}
+    for key in changes:
+        changed.merge(balance.get(key,{}))
+    for id in _visible_inventory(changed):
+        var parts: Array[String] = []
+        for key in changes:
+            if balance.get(key,{}).has(id):
+                parts.append("%d %s" % [balance[key][id],changes[key]])
+        _row("%s   /   %d to %d   /   %s" % [STATE.ITEMS[id]["name"],balance["opening"].get(id,0),balance["closing"].get(id,0),", ".join(parts)])
 
 func _summary_rows(items: Dictionary) -> void:
     var summary := STATE.recovery_summary(items)
@@ -1698,7 +1789,7 @@ func _render_panel() -> void:
         _row("Permanent field equipment","Upgrades",_show_upgrades,profile.usable)
         _row("Last extraction: +%d credits" % int(profile.data["last_reward"]))
         _row("Facility: "+FACILITY.tier_name(FACILITY.recovery_tier(profile.data)))
-        _row("Visit dispatch for preparation, washroom for first aid, and staff room for rest and maintenance.")
+        _row("Visit dispatch for preparation, washroom for first aid and bottle filling, and the staff-room hotplate for cooking and water treatment.")
     elif open_view=="market":
         _render_exchange()
     elif open_view=="upgrades":
@@ -1714,7 +1805,7 @@ func _render_panel() -> void:
         heading.text = "Operation 01  /  Service records"
         description.text = "Recover the sealed service records from the outdoor utility cache north of the former repair site. Return to police reception or the South Road field board to extract. Search other supply cases if desired; your pack holds 8 kg."
         _row("Primary objective: sealed service records")
-        _row("Optional objective: extract with at least 3 kg of supplies")
+        _row("Optional objective: return with at least 3 kg of non-mission cargo, including carried-in supplies. No extra credits.")
         _row("Follow the village road north to the former utility site and look for the outdoor records case.")
         _row("Leave 0.90 kg free for the required records.")
         _row("Hostile activity reported along the northern road.")
@@ -1798,6 +1889,18 @@ func _render_panel() -> void:
         var report: Dictionary = profile.data["last_report"]
         description.text = "Expedition %d   /   %s recovered. Required records delivered; optional items deposited in recovery stash." % [int(profile.data["last_run"]),_kg(profile.mass(report))]
         _summary_rows(report)
+        if not report.is_empty():
+            _row(_optional_target_text(report))
+        var detail: Dictionary = profile.data.get("last_accounting",{})
+        if not detail.is_empty():
+            _accounting_rows(detail)
+        elif not report.is_empty():
+            _row("Detailed accounting unavailable for this earlier recovery.")
+        _balance_rows(profile.balance_report(),"THROUGH THIS EXTRACTION",true)
+        var current := profile.balance_report(true)
+        if current.get("has_activity",false):
+            _balance_rows(current,"SINCE THIS EXTRACTION",true)
+        _pack_section_header(rows,"Returned manifest")
         if not report.is_empty() and _visible_inventory(report).is_empty():
             _row("No recovered items match this category.")
         for id in _visible_inventory(report):
@@ -1854,9 +1957,11 @@ func _render_panel() -> void:
         if recovered:
             _pack_section_header(rows,"Recovery settlement")
             _row("Service records delivered   /   +%d CR paid" % int(profile.data["last_reward"]))
-            _row("Optional supply target   /   "+("Met" if RULES.optional_mass(contents,STATE.ITEMS)>=3000 else "Missed"))
+            _row(_optional_target_text(contents))
             _row("Recovered cargo   /   %s   /   %d CR estimated resale" % [_kg(ledger.recovered_grams),ECONOMY.salvage_value(contents)])
             _row("Career   /   %d returns   /   %d abandoned   /   %d CR balance" % [int(profile.data["completed"]),int(profile.data["abandoned"]),int(profile.data["credits"])])
+            _accounting_rows(profile.data.get("last_accounting",{}))
+            _balance_rows(profile.balance_report(),"THROUGH THIS EXTRACTION",false)
             _pack_section_header(rows,"Returned manifest")
         if contents.is_empty():
             _row("No items carried.")
@@ -1879,8 +1984,10 @@ func _render_panel() -> void:
             else:
                 _row(label,"Discard",_discard.bind(str(id)),not protected_items.has(id),_rarity_tint(id),id)
                 _protection_row(id)
-                if str(id) in ["food_tin","water","bandage"]:
-                    _row("Consume "+str(item["name"]),"Use",_use.bind(str(id)),condition.can_use(str(id)))
+                if str(item["behavior"])=="consumable":
+                    _row("Consume "+str(item["name"]),"Eat all" if STATE.MEAL_HALVES.has(id) else "Use",_use.bind(str(id)),condition.can_use(str(id)))
+                    if STATE.MEAL_HALVES.has(id):
+                        _row("Keep the remaining half","Eat half",_use.bind(str(id),true),condition.can_use(str(id)))
             _item_details(id,int(contents[id]))
         if not recovered:
             _render_equipment(companion_rows,false)
@@ -1905,6 +2012,7 @@ func _accept() -> void:
     var run_number: int = int(profile.data["started"])
     if ledger.begin_live(run_number*73939,run_number==1,int(profile.data["completed"])>0):
         ledger.pack = selected_loadout.duplicate(true)
+        ledger.accounting_staged = selected_loadout.duplicate(true)
         selected_loadout.clear()
         condition.reset()
         run_tier = selected_tier
@@ -1978,8 +2086,8 @@ func _retry_abandon() -> void:
             ledger.last_message = profile.message
         _render_panel()
 
-func _use(id: String) -> void:
-    if open_view=="pack" and condition.use(ledger,id):
+func _use(id: String,half: bool=false) -> void:
+    if open_view=="pack" and condition.use(ledger,id,half):
         _render_panel()
         _refresh_hud()
 
@@ -2063,6 +2171,10 @@ func _discard(id: String) -> void:
 func _on_arrival_reset() -> void:
     if not ready_for_play:
         return
+    if not profile.craft_job.is_empty():
+        profile.cancel_craft()
+        _set_cooking_indicator(false)
+        ledger.last_message = "Preparation canceled; supplies unchanged."
     if ledger.abandon():
         threat.stop_patrol()
         _apply_encumbrance()
@@ -2086,6 +2198,10 @@ func _apply_encumbrance() -> void:
     player.set("mobility_scale",RULES.mobility(grams))
     var equipment_scale := ECONOMY.stamina_multiplier(profile.data.get("upgrades",{})) if ledger.phase==STATE.Phase.ACTIVE else 1.0
     player.set("sprint_cost_scale",RULES.stamina_cost(grams)*equipment_scale)
+
+func _advance_field_condition(delta: float) -> void:
+    var drain := RULES.drain_scale(run_tier)*ECONOMY.drain_multiplier(profile.data["upgrades"])
+    condition.advance(delta,bool(player.get("sprinting")),drain)
 
 func _cycle_difficulty() -> void:
     if open_view=="briefing" and ledger.phase!=STATE.Phase.ACTIVE:
@@ -2232,10 +2348,9 @@ func _objective_guidance() -> String:
         guidance = "%d m %s (direct)" % [roundi(flat.length()),compass[sector]]
         if flat.length()<3.0:
             guidance = "Objective nearby"
-    var optional_g: int = RULES.optional_mass(ledger.pack,STATE.ITEMS)
     var destination := "Return to police reception (or field board)" if carrying else "Recover records at the utility cache"
     guidance = destination+" — "+guidance if not guidance.is_empty() else destination
-    guidance += "   |   Supplies "+_kg(optional_g)+" / 3.00 kg"
+    guidance += "   |   "+_optional_target_text(ledger.pack)
     if not carrying and STATE.CAPACITY_G-ledger.weight_g()<int(STATE.ITEMS[STATE.OBJECTIVE]["grams"]):
         guidance += "\nPACK SPACE: leave 0.90 kg for records"
     return guidance
@@ -2257,7 +2372,9 @@ func _repair_station(id: String) -> void:
     if open_view!="facility_maintenance" or not _facility_available():
         return
     if profile.repair_facility(id,selected_loadout,protected_items):
-        ledger.last_message = "Facility installation saved. Exact repair materials used."
+        ledger.last_message = "%s complete. Repair materials used." % ECONOMY.FACILITY_UPGRADES[id]["name"]
+        if id=="station_task_lamp":
+            ledger.last_message += " The task lamp now works whenever the station has power."
         props.safehouse.refresh(profile.data)
     else:
         ledger.last_message = profile.message
@@ -2289,10 +2406,13 @@ func _render_facility() -> void:
             _row("Dressings in stash: %d / staged: %d" % [int(stash.get("bandage",0)),int(selected_loadout.get("bandage",0))])
             var medical := {"bandage":1 if tier<1 else 3}
             _row("Stage owned dressings","Stage",_facility_top_up.bind(medical),available and FACILITY.top_up(stash,selected_loadout,medical)!=selected_loadout)
+            _render_water_collection()
         "facility_rest":
             _row("Energy %d / Hydration %d" % [ceili(condition.energy),ceili(condition.hydration)])
             _row("Rest between expeditions. Rest is not available in the field and never grants supplies.","Rest",_facility_recover.bind("rest"),available and (condition.energy<100.0 or condition.hydration<100.0))
             _row("The next deployment already starts with full field condition.")
+        "facility_cooking":
+            _render_cooking()
         "facility_maintenance":
             var facility := _facility_component()
             var repaired := facility!=null and (bool(facility.get("repaired")) or bool(facility.get("permanently_repaired")))
@@ -2313,6 +2433,170 @@ func _render_facility() -> void:
             _row("Stored salvage value: %d credits (estimate only)" % ECONOMY.salvage_value(stash))
     _row("Return to room","Close",_close)
 
+func _cooking_available() -> bool:
+    # Only a locally opened hotplate panel can run a recipe.
+    if open_view!="facility_cooking" or not _facility_available() or not is_instance_valid(camera):
+        return false
+    var facility := _facility_component()
+    var infrastructure := _infrastructure_component()
+    if facility==null or infrastructure==null or not bool(infrastructure.get("breaker_on")) or not bool(facility.call("cooking_available")):
+        return false
+    var hotplate := facility.get("targets").get("facility_cooking") as Node3D
+    return is_instance_valid(hotplate) and camera.global_position.distance_to(hotplate.global_position)<=SITES.INTERACT_DISTANCE
+
+func _recipe_block_reason(reason: String) -> String:
+    match reason:
+        "station_unavailable": return "Station access or utility supply required."
+        "profile_unavailable": return "Recovery storage is unavailable."
+        "missing_tool": return "Missing available reusable equipment."
+        "missing_ingredient": return "Missing available ingredients."
+        "protected_stock": return "A required item or output is protected."
+        "invalid_selection": return "Review reserved expedition supplies."
+        "output_capacity": return "Output storage limit reached."
+        _: return "Recipe unavailable."
+
+func _recipe_requirements(id: String,stash: Dictionary) -> void:
+    for requirement in CRAFT.requirements(id,STATE.ITEMS,stash,selected_loadout,protected_items):
+        var item_id := str(requirement["id"])
+        var line := "%s — %d/%d available" % [STATE.ITEMS[item_id]["name"],requirement["available"],requirement["needed"]]
+        if bool(requirement["retained"]):
+            line += " / retained"
+        if bool(requirement["protected"]):
+            line += " / protected"
+        if int(requirement["reserved"])>0:
+            line += " / %d staged" % int(requirement["reserved"])
+        if int(requirement["missing"])>0:
+            line += " / %d missing" % int(requirement["missing"])
+        line += " (%d owned)" % int(requirement["owned"])
+        _row(line,"",Callable(),true,Color(0.91,0.80,0.52) if int(requirement["missing"])>0 else Color(0.75,0.83,0.68))
+
+func _render_kitchen_recipe(id: String,stash: Dictionary,preview: Dictionary) -> void:
+    var spec := CRAFT.recipe(id)
+    var ready := bool(preview["ok"])
+    _row("%s / %d s" % [spec["name"],ceili(float(spec["duration_ms"])/1000.0)],"Treat" if id=="boil_water_bottle" else "Cook",_start_cooking.bind(id),ready)
+    _recipe_requirements(id,stash)
+    var outputs := PackedStringArray()
+    for item_id in spec["outputs"]:
+        outputs.append("%s x%d" % [STATE.ITEMS[item_id]["name"],spec["outputs"][item_id]])
+    _row("Produces: "+"; ".join(outputs))
+    if not ready:
+        _row(_recipe_block_reason(str(preview["reason"])))
+
+func _render_cooking() -> void:
+    _row("Staff kitchen / Cooking","",Callable(),true,Color(0.75,0.83,0.68))
+    var station_ready := _cooking_available()
+    _row("Hotplate: "+("available" if station_ready else "unavailable — access or power required"))
+    if not profile.craft_job.is_empty():
+        _row("Preparing "+str(CRAFT.recipe(str(profile.craft_job["id"]))["name"]),"Cancel",_cancel_cooking)
+        return
+    var stash: Dictionary = profile.data.get("stash",{})
+    var ready_ids: Array[String] = []
+    var blocked_ids: Array[String] = []
+    var previews: Dictionary = {}
+    for id in CRAFT.recipe_ids():
+        var spec := CRAFT.recipe(id)
+        if spec["station"]!="kitchen":
+            continue
+        var preview := profile.craft_preview(id,"kitchen",station_ready,selected_loadout,protected_items)
+        previews[id] = preview
+        if bool(preview["ok"]):
+            ready_ids.append(id)
+        else:
+            blocked_ids.append(id)
+    _row("Ready to prepare (%d)" % ready_ids.size(),"",Callable(),true,Color(0.75,0.83,0.68))
+    if ready_ids.is_empty():
+        _row("No recipe currently ready. Review required stock below.")
+    for id in ready_ids:
+        _render_kitchen_recipe(id,stash,previews[id])
+    if not blocked_ids.is_empty():
+        _row("Unavailable (%d)" % blocked_ids.size(),"",Callable(),true,Color(0.91,0.80,0.52))
+        for id in blocked_ids:
+            _render_kitchen_recipe(id,stash,previews[id])
+    _row("Supplies: recover basic provisions and cookware from the former store supply cases. Other food stock varies between expeditions. Use the restored washroom tap to collect water for treatment.")
+    _row("Stored meals and water","",Callable(),true,Color(0.75,0.83,0.68))
+    var stored_ids: Array[String] = ["untreated_water","potable_water","empty_bottle"]
+    for full_id in STATE.MEAL_HALVES:
+        stored_ids.append(str(full_id))
+        stored_ids.append(str(STATE.MEAL_HALVES[full_id]))
+    for id in stored_ids:
+        if int(stash.get(id,0))>0:
+            _row("%s stored: %d" % [STATE.ITEMS[id]["name"],stash[id]])
+
+func _water_collection_available() -> bool:
+    if open_view!="facility_medical" or not _facility_available() or not is_instance_valid(camera):
+        return false
+    var infrastructure := _infrastructure_component()
+    var facility := _facility_component()
+    if infrastructure==null or facility==null or not bool(infrastructure.call("water_available")) or not bool(infrastructure.get("tap_on")):
+        return false
+    var sink := facility.get("targets").get("facility_medical") as Node3D
+    return is_instance_valid(sink) and camera.global_position.distance_to(sink.global_position)<=SITES.INTERACT_DISTANCE+0.5
+
+func _render_water_collection() -> void:
+    _row("Washroom / Collect water","",Callable(),true,Color(0.75,0.83,0.68))
+    _row("Restore distribution and the pump, start the pump, then open the tap. Face the sink cabinet to fill an owned empty bottle. Collected water must be treated at the hotplate.")
+    if not profile.craft_job.is_empty():
+        _row("Filling bottle","Cancel",_cancel_cooking)
+        return
+    var station_ready := _water_collection_available()
+    var preview := profile.craft_preview("fill_water_bottle","washroom_tap",station_ready,selected_loadout,protected_items)
+    _row("Collect one bottle / 4 s","Fill",_start_cooking.bind("fill_water_bottle"),bool(preview["ok"]))
+    var stash: Dictionary = profile.data.get("stash",{})
+    _recipe_requirements("fill_water_bottle",stash)
+    if not bool(preview["ok"]):
+        _row(_recipe_block_reason(str(preview["reason"])))
+    for id in ["empty_bottle","untreated_water","potable_water"]:
+        _row("%s stored: %d" % [STATE.ITEMS[id]["name"],int(stash.get(id,0))])
+
+func _start_cooking(id: String) -> void:
+    var station := str(CRAFT.recipe(id).get("station",""))
+    var station_ready := false
+    match station:
+        "kitchen":
+            station_ready = _cooking_available()
+        "washroom_tap":
+            station_ready = _water_collection_available()
+        _:
+            return
+    if profile.start_craft(id,station,station_ready,selected_loadout,protected_items):
+        _set_cooking_indicator(station=="kitchen")
+        ledger.last_message = "Preparation started. Close or cancel to stop without using supplies."
+    else:
+        ledger.last_message = profile.message
+    _render_panel()
+
+func _cancel_cooking() -> void:
+    profile.cancel_craft()
+    _set_cooking_indicator(false)
+    ledger.last_message = "Preparation canceled; supplies unchanged."
+    _render_panel()
+
+func _set_cooking_indicator(value: bool) -> void:
+    var facility := _facility_component()
+    if facility!=null:
+        facility.call("set_cooking_active",value)
+
+func _tick_cooking(delta: float) -> void:
+    if profile.craft_job.is_empty():
+        return
+    var id := str(profile.craft_job["id"])
+    # Recheck the actual ray in physics; a moved camera or occluder cancels.
+    var station := str(profile.craft_job["station"])
+    var available := false
+    match station:
+        "kitchen":
+            available = _cooking_available() and _ray_target()=="facility_cooking"
+        "washroom_tap":
+            available = _water_collection_available() and _ray_target()=="facility_medical"
+    var completed := profile.advance_craft(delta,station,available,selected_loadout,protected_items)
+    if profile.craft_job.is_empty():
+        _set_cooking_indicator(false)
+        ledger.last_message = "Preparation complete: "+str(CRAFT.recipe(id)["name"])+". Output stored." if completed else profile.message
+        if open_view in ["facility_cooking","facility_medical"]:
+            _render_panel()
+    elif open_view in ["facility_cooking","facility_medical"]:
+        footer.text = "Preparation / %d seconds remaining — close or cancel to stop." % ceili(float(profile.craft_job["remaining_ms"])/1000.0)
+
 func _facility_top_up(desired: Dictionary) -> void:
     if not _facility_available() or not open_view in ["facility_prepare","facility_medical"]:
         return
@@ -2332,7 +2616,7 @@ func _facility_install(id: String) -> void:
     if open_view!="facility_prepare" or not _facility_available() or not ECONOMY.UPGRADES.has(id):
         return
     if profile.market("upgrade",id):
-        ledger.last_message = "Equipment installed and saved."
+        ledger.last_message = "%s fitted. %s" % [ECONOMY.UPGRADES[id]["name"],ECONOMY.UPGRADES[id]["description"]]
         props.safehouse.refresh(profile.data)
     else:
         ledger.last_message = profile.message

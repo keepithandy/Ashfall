@@ -69,6 +69,21 @@ const SHAPES := {
     "boots": '<path d="M6 3h8v10l6 3v4H4v-5l2-2zM4 17h16"/>'
 }
 const ITEM_OVERRIDES := {
+    "empty_bottle":"bottle",
+    "untreated_water":"bottle",
+    "potable_water":"bottle",
+    "prepared_meat_noodles": "pouch",
+    "prepared_milk_cereal": "carton",
+    "half_beans": "tin",
+    "half_soup": "tin",
+    "half_noodles": "pouch",
+    "half_stew": "tin",
+    "half_meat_noodles": "pouch",
+    "half_milk_cereal": "carton",
+    "prepared_stew": "tin",
+    "prepared_beans": "tin",
+    "prepared_soup": "tin",
+    "prepared_noodles": "pouch",
     "calibration_module": "circuit_board",
     "service_records": "objective",
     "radio_components": "circuit_board",

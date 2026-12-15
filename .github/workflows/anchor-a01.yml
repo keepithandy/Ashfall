@@ -110,6 +110,29 @@ jobs:
           timeout 90s "$GODOT" --headless --rendering-method gl_compatibility --path . --script res://tests/smoke_expedition_state.gd 2>&1 | tee receipts/a03/ledger.log
           grep -F 'ASHFALL_EXPEDITION_LEDGER:' receipts/a03/ledger.log
           if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked' receipts/a03/ledger.log; then exit 1; fi
+          timeout 90s "$GODOT" --headless --rendering-method gl_compatibility --path . --script res://tests/smoke_crafting_registry.gd 2>&1 | tee receipts/a03/crafting-registry.log
+          grep -F 'AF02_R06_REGISTRY: PASS' receipts/a03/crafting-registry.log
+          if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' receipts/a03/crafting-registry.log; then exit 1; fi
+          timeout 90s "$GODOT" --headless --verbose --rendering-method gl_compatibility --path . --script res://tests/smoke_crossroads_progress.gd 2>&1 | tee receipts/a03/progress.log
+          grep -F 'AF02_R01_DURABLE:' receipts/a03/progress.log
+          grep -F 'AF02_R01_BALANCE:' receipts/a03/progress.log
+          grep -F 'AF02_R02_SECOND_TRIP:' receipts/a03/progress.log
+          grep -F 'AF02_R03_INACTIVE:' receipts/a03/progress.log
+          grep -F 'AF02_R03_CORRUPT_ACTIVE:' receipts/a03/progress.log
+          grep -F 'AF02_R03_SV09:' receipts/a03/progress.log
+          grep -F 'AF02_R03_SV06_SV10:' receipts/a03/progress.log
+          grep -F 'AF02_R03_RECOVERY:' receipts/a03/progress.log
+          grep -F 'AF02_R01_CATALOG_STABILITY:' receipts/a03/progress.log
+          grep -F 'ASHFALL_PROGRESS_CONDITION:' receipts/a03/progress.log
+          if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' receipts/a03/progress.log; then exit 1; fi
+          timeout 90s "$GODOT" --headless --rendering-method gl_compatibility --path . --script res://tests/smoke_return_balance.gd 2>&1 | tee receipts/a03/return-balance.log
+          grep -F 'AF02_R01_REPORT:' receipts/a03/return-balance.log
+          grep -F 'AF02_R03_UI:' receipts/a03/return-balance.log
+          grep -F 'AF02_R04_MEANING:' receipts/a03/return-balance.log
+          timeout 90s "$GODOT" --headless --rendering-method gl_compatibility --path . --script res://tests/smoke_safehouse_storage.gd 2>&1 | tee receipts/a03/storage.log
+          grep -F 'ASHFALL_SAFEHOUSE_STORAGE: PASS' receipts/a03/storage.log
+          if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked' receipts/a03/storage.log; then exit 1; fi
+          if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked' receipts/a03/return-balance.log; then exit 1; fi
       - name: Verify assembled Crossroads registry and negative ID
         run: |
           set -euo pipefail

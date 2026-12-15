@@ -22,7 +22,33 @@ func _take_all(ledger: STATE,source: String) -> void:
         for n in range(int(copy[item])):
             check(ledger.take(source,str(item)),"Cannot transfer "+str(item))
 
+func _test_return_accounting() -> void:
+    var run := STATE.new()
+    check(run.begin(),"Accounting start failed")
+    run.pack = {"food_tin":1}
+    run.accounting_staged = run.pack.duplicate(true)
+    check(run.inspect("store_counter") and run.take_many("store_counter","food_tin",2),"Accounting pickup failed")
+    check(run.consume("food_tin") and run.discard("food_tin"),"Accounting removal failed")
+    var before := run.accounting_snapshot()
+    check(not run.take_many("store_counter","food_tin",99) and run.accounting_snapshot()==before,"Rejected pickup changed accounting")
+    check(run.inspect("utility_records") and run.take("utility_records",STATE.OBJECTIVE),"Accounting objective missing")
+    check(run.extract(),"Accounting extraction failed")
+    var report := run.accounting_snapshot()
+    var expected_found := {"food_tin":2}
+    expected_found[STATE.OBJECTIVE] = 1
+    var expected_held := {"food_tin":1}
+    expected_held[STATE.OBJECTIVE] = 1
+    check(bool(report["balanced"]) and report["staged"]=={"food_tin":1} and report["found"]==expected_found,"Accounting inputs wrong")
+    check(report["used"]=={"food_tin":1} and report["discarded"]=={"food_tin":1} and report["held"]==expected_held,"Accounting settlement wrong")
+    check(run.begin() and run.inspect("store_counter"),"Accounting second start failed")
+    check(run.take_selected("store_counter",{"food_tin":2})==2,"Accounting bulk transfer failed")
+    check(run.abandon(),"Accounting abandonment failed")
+    report = run.accounting_snapshot()
+    check(bool(report["balanced"]) and report["staged"].is_empty() and report["found"]=={"food_tin":2} and report["lost"]=={"food_tin":2} and report["held"].is_empty(),"Accounting loss/reset wrong")
+    print("AF02_R01_ACCOUNTING: checked transfer, use, discard, return and loss")
+
 func _run() -> void:
+    _test_return_accounting()
     var ledger := STATE.new()
     var units := 0
     var grams := 0
@@ -98,7 +124,7 @@ func _run() -> void:
     check(int(variant_a.remaining["utility_records"][STATE.OBJECTIVE])==1,"Variant removed required records")
     # Candidate catalog and weighted generator tests. No existing ledger
     # assertions are removed, and the mission remains in its dedicated case.
-    check(STATE.ITEMS.size()==100,"Expanded catalog count changed")
+    check(STATE.ITEMS.size()==115,"Expanded catalog count changed")
     check(LOOT.TABLES.size()==12,"Container type count changed")
     for id in STATE.ITEMS:
         var item: Dictionary = STATE.ITEMS[id]
@@ -115,7 +141,7 @@ func _run() -> void:
                 varied = true
             for id in stock:
                 var item: Dictionary = STATE.ITEMS[id]
-                check(id!=STATE.OBJECTIVE and item["category"] in LOOT.TABLES[kind][0],"Ineligible generated item")
+                check(id!=STATE.OBJECTIVE and not bool(item.get("craft_only",false)) and item["category"] in LOOT.TABLES[kind][0],"Ineligible generated item")
                 check(int(stock[id])>0 and int(stock[id])<=int(item["stack_limit"]),"Generated quantity outside limit")
         check(varied,"Different seeds did not vary "+str(kind))
     var live_a := STATE.new()
@@ -346,6 +372,9 @@ func _check_live_stock(run: STATE,seed_value: int,first_run: bool) -> void:
             var extra := LOOT.generate(seed_value,id,str(STATE.SOURCE_KINDS[id]),STATE.ITEMS,STATE.LEGACY_IDS)
             for item in extra:
                 expected[item] = int(extra[item])
+        if STATE.CRAFT_SUPPLIES.has(id):
+            for item in STATE.CRAFT_SUPPLIES[id]:
+                expected[item] = maxi(int(expected.get(item,0)),int(STATE.CRAFT_SUPPLIES[id][item]))
         check(run.remaining.get(id,{})==expected,"Live stock generation mismatch: "+id)
     for group in [SITES.LEGACY_RESIDENTIAL_KINDS,SITES.LEGACY_SHED_KINDS]:
         for id in group:

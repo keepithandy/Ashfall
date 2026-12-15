@@ -21,13 +21,35 @@ func _run() -> void:
     var profile = lab.get("profile")
     var pickups: Dictionary = lab.get("pickups")
     check(profile.ephemeral and profile.data["stash"].is_empty(),"Lab must start isolated and empty")
+    var beans := pickups.get("canned_beans") as Node3D
+    check(is_instance_valid(beans) and beans.has_node("CannedBeans/PaperSleeve") and beans.has_node("CannedBeans/TopRim"),"Canned beans art instance")
+    var meat := pickups.get("canned_meat") as Node3D
+    check(is_instance_valid(meat) and meat.has_node("CannedMeat/PaperSleeve") and meat.has_node("CannedMeat/PullTab"),"Canned meat art instance")
+    if is_instance_valid(beans) and is_instance_valid(meat):
+        var beans_mesh := beans.get_node_or_null("CannedBeans/TinBody") as MeshInstance3D
+        var meat_mesh := meat.get_node_or_null("CannedMeat/TinBody") as MeshInstance3D
+        if beans_mesh != null and meat_mesh != null:
+            var beans_tin := beans_mesh.mesh as CylinderMesh
+            var meat_tin := meat_mesh.mesh as CylinderMesh
+            check(beans_tin != null and meat_tin != null and meat_tin.height < beans_tin.height and meat_tin.top_radius > beans_tin.top_radius,"Canned meat has distinct short-wide proportions")
+        else:
+            check(false,"Food tin geometry missing")
+        var sleeve := meat.get_node_or_null("CannedMeat/PaperSleeve") as MeshInstance3D
+        if sleeve != null:
+            var sleeve_mesh := sleeve.mesh as CylinderMesh
+            var paper := sleeve_mesh.material as ShaderMaterial if sleeve_mesh != null else null
+            check(paper != null and paper.get_shader_parameter("paper_label") is Texture2D,"Canned meat label texture loaded")
+        else:
+            check(false,"Canned meat sleeve missing")
+    var soup := pickups.get("canned_soup") as Node3D
+    check(is_instance_valid(soup) and not soup.has_node("CannedBeans") and not soup.has_node("CannedMeat"),"Other supply art remains unchanged")
     for id in CRAFT.recipe_ids():
         var spec := CRAFT.recipe(id)
         for field in ["ingredients","tools"]:
             for key in spec[field]:
                 if not bool(STATE.ITEMS[key].get("craft_only",false)):
                     check(pickups.has(key),"Missing physical ingredient: "+str(key))
-    for id in ["canned_beans","cookware","empty_bottle","instant_noodles"]:
+    for id in ["canned_beans","canned_meat","cookware","empty_bottle","instant_noodles"]:
         var body := pickups[id] as Node3D
         var origin := body.global_position+Vector3(0,0,0.7)
         var query := PhysicsRayQueryParameters3D.create(origin,body.global_position,1)

@@ -1,0 +1,147 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/models/food/canned_meat_label.jpg" id="1_label"]
+
+[sub_resource type="Shader" id="Shader_Label"]
+code = "shader_type spatial;
+
+uniform sampler2D paper_label : source_color, filter_linear_mipmap, repeat_enable;
+varying vec3 can_local;
+
+void vertex() {
+    can_local = VERTEX;
+}
+
+void fragment() {
+    // Explicit cylindrical mapping independent of primitive mesh cap UVs.
+    float u = atan(can_local.x, can_local.z) / 6.28318530718 + 0.75;
+    float v = clamp(0.5 - can_local.y / 0.052, 0.0, 1.0);
+    // One photographic-style panel repeats on both sides of the tin.
+    ALBEDO = texture(paper_label, vec2(u * 2.0, v)).rgb;
+    ROUGHNESS = 0.82;
+    METALLIC = 0.0;
+}"
+
+[sub_resource type="ShaderMaterial" id="Paper"]
+shader = SubResource("Shader_Label")
+shader_parameter/paper_label = ExtResource("1_label")
+
+[sub_resource type="StandardMaterial3D" id="Steel"]
+albedo_color = Color(0.57, 0.60, 0.59, 1)
+metallic = 0.78
+roughness = 0.38
+
+[sub_resource type="StandardMaterial3D" id="DarkSteel"]
+albedo_color = Color(0.36, 0.38, 0.37, 1)
+metallic = 0.65
+roughness = 0.48
+
+[sub_resource type="StandardMaterial3D" id="BrightSteel"]
+albedo_color = Color(0.67, 0.69, 0.66, 1)
+metallic = 0.8
+roughness = 0.34
+
+[sub_resource type="CylinderMesh" id="Body"]
+material = SubResource("Steel")
+top_radius = 0.048
+bottom_radius = 0.048
+height = 0.066
+radial_segments = 48
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Sleeve"]
+material = SubResource("Paper")
+top_radius = 0.0485
+bottom_radius = 0.0485
+height = 0.052
+radial_segments = 48
+rings = 0
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="CylinderMesh" id="Lid"]
+material = SubResource("DarkSteel")
+top_radius = 0.047
+bottom_radius = 0.047
+height = 0.002
+radial_segments = 48
+rings = 0
+
+[sub_resource type="TorusMesh" id="Rim"]
+material = SubResource("BrightSteel")
+inner_radius = 0.046
+outer_radius = 0.050
+rings = 48
+ring_segments = 8
+
+[sub_resource type="TorusMesh" id="StampOuter"]
+material = SubResource("Steel")
+inner_radius = 0.037
+outer_radius = 0.0385
+rings = 48
+ring_segments = 8
+
+[sub_resource type="TorusMesh" id="StampInner"]
+material = SubResource("Steel")
+inner_radius = 0.028
+outer_radius = 0.029
+rings = 48
+ring_segments = 8
+
+[sub_resource type="TorusMesh" id="PullRing"]
+material = SubResource("BrightSteel")
+inner_radius = 0.007
+outer_radius = 0.011
+rings = 32
+ring_segments = 8
+
+[sub_resource type="CylinderMesh" id="Rivet"]
+material = SubResource("Steel")
+top_radius = 0.003
+bottom_radius = 0.003
+height = 0.0025
+radial_segments = 16
+rings = 0
+
+[node name="CannedMeat" type="Node3D"]
+
+[node name="TinBody" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0)
+mesh = SubResource("Body")
+
+[node name="PaperSleeve" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0)
+mesh = SubResource("Sleeve")
+
+[node name="TopLid" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.033, 0)
+mesh = SubResource("Lid")
+
+[node name="BottomLid" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.033, 0)
+mesh = SubResource("Lid")
+
+[node name="TopRim" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.033, 0)
+mesh = SubResource("Rim")
+
+[node name="BottomRim" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.033, 0)
+mesh = SubResource("Rim")
+
+[node name="LidPressOuter" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.034, 0)
+mesh = SubResource("StampOuter")
+
+[node name="LidPressInner" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.034, 0)
+mesh = SubResource("StampInner")
+
+[node name="PullTab" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.036, 0.008)
+scale = Vector3(0.8, 0.55, 1.4)
+mesh = SubResource("PullRing")
+
+[node name="TabRivet" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.036, -0.006)
+mesh = SubResource("Rivet")

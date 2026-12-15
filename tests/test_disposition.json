@@ -728,9 +728,9 @@
     "tests/smoke_cooking_playtest.gd": {
       "status": "fixture",
       "owner": "Gameplay/QA",
-      "scope": "Standalone cooking lab, actual interaction rays, timed cooking, isolated profile, portions, timed refill/treatment, returned bottles, power interruption and F9 reset.",
-      "followup": "Run headless smoke; walk the scene and verify physical approach, recipe UI and actual timed interactions on Windows.",
-      "reviewed_blob": "643e8513d6402a43c46ef628478fed3b2f39e9fa",
+      "scope": "Standalone cooking lab, actual interaction rays, timed cooking, isolated profile, portions, timed refill/treatment, returned bottles, power interruption and F9 reset. FAP-01/FAP-02 art presence, distinct tin proportions, label resource, pickup rays and stock conservation.",
+      "followup": "Run headless smoke; walk the scene and verify physical approach, recipe UI and actual timed interactions on Windows. Review food art at close and walking distance; no runtime pass inferred from this source review.",
+      "reviewed_blob": "b66d7d2e6615fd2cc812cd4183468abb4c1bfa58",
       "findings": []
     }
   },

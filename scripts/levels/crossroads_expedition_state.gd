@@ -8,7 +8,11 @@ const CAPACITY_G := 8000
 const WORKSHOP_RESERVE := "workshop_reserve"
 const RESERVE_STOCK := {"radio_components":1,"circuit_board":1,"bearing":1}
 const OBJECTIVE := "service_records"
+const CRAFT_SUPPLIES := {"store_counter":{"canned_beans":1,"cookware":1},"store_stock":{"canned_soup":1,"instant_noodles":1}}
 const ITEMS := {
+    "prepared_beans":{"id":"prepared_beans","name":"Prepared beans","rarity":"Common","grams":430,"description":"Prepared at the station. Restores 45 energy and 5 hydration.","category":"food","trade_value":8,"stack_limit":4,"behavior":"consumable","craft_only":true},
+    "prepared_soup":{"id":"prepared_soup","name":"Prepared soup","rarity":"Common","grams":420,"description":"Prepared at the station. Restores 30 energy and 20 hydration.","category":"food","trade_value":8,"stack_limit":4,"behavior":"consumable","craft_only":true},
+    "prepared_noodles":{"id":"prepared_noodles","name":"Prepared noodles","rarity":"Common","grams":850,"description":"Prepared at the station. Restores 50 energy and 25 hydration.","category":"food","trade_value":5,"stack_limit":4,"behavior":"consumable","craft_only":true},
     "food_tin":{"name":"Sealed food tin","rarity":"Common","grams":450,"description":"Shelf-stable provisions.","id":"food_tin","category":"food","trade_value":7,"stack_limit":6,"behavior":"consumable"},
     "water":{"name":"Water bottle","rarity":"Common","grams":850,"description":"Sealed drinking water.","id":"water","category":"food","trade_value":10,"stack_limit":4,"behavior":"consumable"},
     "bandage":{"name":"Field dressing","rarity":"Common","grams":120,"description":"Packed medical supplies.","id":"bandage","category":"medical","trade_value":12,"stack_limit":8,"behavior":"consumable"},
@@ -190,6 +194,11 @@ func begin_live(expedition_seed: int, first_run: bool = false, reserve_authorize
         var stock: Dictionary = remaining[source]
         for id in extra:
             stock[id] = int(extra[id])
+    # Authored cooking minimums, not extra rolls. Legacy begin() stays unchanged.
+    for source in CRAFT_SUPPLIES:
+        var supplies: Dictionary = remaining[source]
+        for id in CRAFT_SUPPLIES[source]:
+            supplies[id] = maxi(int(supplies.get(id,0)),int(CRAFT_SUPPLIES[source][id]))
     for source in SITES.RESIDENTIAL_KINDS:
         remaining[source] = LOOT.generate(expedition_seed,str(source),str(SITES.RESIDENTIAL_KINDS[source]),ITEMS)
     for source in SITES.SHED_KINDS:
@@ -559,7 +568,7 @@ func discard(id: String) -> bool:
     return true
 
 func consume(id: String) -> bool:
-    if phase!=Phase.ACTIVE or not (id in ["food_tin","water","bandage"]) or int(pack.get(id,0))<=0:
+    if phase!=Phase.ACTIVE or not ITEMS.has(id) or ITEMS[id]["behavior"]!="consumable" or int(pack.get(id,0))<=0:
         return false
     pack[id] = int(pack[id])-1
     if int(pack[id])==0:

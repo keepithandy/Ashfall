@@ -199,9 +199,9 @@
     "tests/smoke_crafting_registry.gd": {
       "status": "fixture",
       "owner": "Gameplay/Save",
-      "scope": "R06 pure recipe registry and stock plan; synthetic meal outputs, not durable or physical crafting.",
+      "scope": "R06/R07 recipe validation with production meal definitions; durable and station checks pending.",
       "followup": "A03 runs component contract; R07 adds production catalog, save transaction and live station proof.",
-      "reviewed_blob": "add4b1d2962f88191d4fae094ff3a8e20bdbc188",
+      "reviewed_blob": "817aef7fe6169662238b727f70f511791a268e4b",
       "findings": []
     },
     "tests/smoke_crossroads.gd": {
@@ -411,7 +411,7 @@
       "owner": "Gameplay/QA",
       "scope": "Current civic ledger, catalog, reserve, deterministic stock and explicit retired stock generator fixtures. R01 session accounting conservation, rejected transfers, bulk pickup, consumption, discard and failure/reset.",
       "followup": "A03 verifies six current cases, rejects all retired source IDs, preserves no-refill, transfer and repeat-run checks; historical generators run independently. Execute focused workflow.",
-      "reviewed_blob": "a8898f10706cd0ecaa1c77cbdd16207d1dd0f35f",
+      "reviewed_blob": "f4d51b9df0c6763da2844fc0bdeeabcf614b42e2",
       "findings": [],
       "resolved_a03": [
         {

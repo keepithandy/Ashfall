@@ -1,6 +1,5 @@
 extends SceneTree
-## R06 component contract. Synthetic output entries are deliberately not
-## production catalog changes. R07 owns their real metadata and save wiring.
+## R06/R07 registry and production meal definitions.
 const REGISTRY = preload("res://scripts/levels/crossroads_crafting_registry.gd")
 const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
 var failures: Array[String] = []
@@ -23,9 +22,9 @@ func _run() -> void:
     var catalog: Dictionary = STATE.ITEMS.duplicate(true)
     var stash := {"instant_noodles":2,"water":1,"cookware":1}
     var before := stash.duplicate(true)
-    check(REGISTRY.plan("cook_noodles",catalog,stash,"kitchen",true)["reason"]=="invalid_catalog","Unimplemented outputs must fail closed")
-    for id in ["prepared_beans","prepared_soup","prepared_noodles"]:
-        catalog[id] = {"category":"food","behavior":"consumable"}
+    var incomplete := catalog.duplicate(true)
+    incomplete.erase("prepared_noodles")
+    check(REGISTRY.plan("cook_noodles",incomplete,stash,"kitchen",true)["reason"]=="invalid_catalog","Unknown output must fail closed")
     for id in REGISTRY.recipe_ids():
         check(REGISTRY.definition_error(REGISTRY.recipe(id),catalog).is_empty(),"Invalid recipe "+id)
     var malformed := REGISTRY.recipe("cook_noodles")

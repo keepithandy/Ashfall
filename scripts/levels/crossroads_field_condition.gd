@@ -28,6 +28,7 @@ func advance(seconds: float,sprinting: bool,drain_multiplier: float=1.0) -> void
 
 func can_use(id: String) -> bool:
     match id:
+        "prepared_beans","prepared_soup","prepared_noodles": return energy<99.0 or hydration<99.0
         "food_tin": return energy<99.0
         "water": return hydration<99.0
         "bandage": return health<99.0
@@ -37,6 +38,15 @@ func use(ledger: STATE,id: String) -> bool:
     if not can_use(id) or not ledger.consume(id):
         return false
     match id:
+        "prepared_beans":
+            energy = minf(100.0,energy+45.0)
+            hydration = minf(100.0,hydration+5.0)
+        "prepared_soup":
+            energy = minf(100.0,energy+30.0)
+            hydration = minf(100.0,hydration+20.0)
+        "prepared_noodles":
+            energy = minf(100.0,energy+50.0)
+            hydration = minf(100.0,hydration+25.0)
         "food_tin": energy = minf(100.0,energy+35.0)
         "water": hydration = minf(100.0,hydration+45.0)
         "bandage": health = minf(100.0,health+25.0)

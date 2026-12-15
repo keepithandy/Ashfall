@@ -34,7 +34,7 @@ static func generate(expedition_seed: int, container_id: String, kind: String, c
         var buckets: Array = [[],[],[],[],[]]
         for id in ids:
             var item: Dictionary = catalog[id]
-            if id in excluded or item["category"]=="objective" or not (item["category"] in spec[0]):
+            if id in excluded or bool(item.get("craft_only",false)) or item["category"]=="objective" or not (item["category"] in spec[0]):
                 continue
             if int(stock.get(id,0))>=int(item["stack_limit"]):
                 continue

@@ -124,7 +124,7 @@ func _run() -> void:
     check(int(variant_a.remaining["utility_records"][STATE.OBJECTIVE])==1,"Variant removed required records")
     # Candidate catalog and weighted generator tests. No existing ledger
     # assertions are removed, and the mission remains in its dedicated case.
-    check(STATE.ITEMS.size()==100,"Expanded catalog count changed")
+    check(STATE.ITEMS.size()==103,"Expanded catalog count changed")
     check(LOOT.TABLES.size()==12,"Container type count changed")
     for id in STATE.ITEMS:
         var item: Dictionary = STATE.ITEMS[id]
@@ -141,7 +141,7 @@ func _run() -> void:
                 varied = true
             for id in stock:
                 var item: Dictionary = STATE.ITEMS[id]
-                check(id!=STATE.OBJECTIVE and item["category"] in LOOT.TABLES[kind][0],"Ineligible generated item")
+                check(id!=STATE.OBJECTIVE and not bool(item.get("craft_only",false)) and item["category"] in LOOT.TABLES[kind][0],"Ineligible generated item")
                 check(int(stock[id])>0 and int(stock[id])<=int(item["stack_limit"]),"Generated quantity outside limit")
         check(varied,"Different seeds did not vary "+str(kind))
     var live_a := STATE.new()
@@ -372,6 +372,9 @@ func _check_live_stock(run: STATE,seed_value: int,first_run: bool) -> void:
             var extra := LOOT.generate(seed_value,id,str(STATE.SOURCE_KINDS[id]),STATE.ITEMS,STATE.LEGACY_IDS)
             for item in extra:
                 expected[item] = int(extra[item])
+        if STATE.CRAFT_SUPPLIES.has(id):
+            for item in STATE.CRAFT_SUPPLIES[id]:
+                expected[item] = maxi(int(expected.get(item,0)),int(STATE.CRAFT_SUPPLIES[id][item]))
         check(run.remaining.get(id,{})==expected,"Live stock generation mismatch: "+id)
     for group in [SITES.LEGACY_RESIDENTIAL_KINDS,SITES.LEGACY_SHED_KINDS]:
         for id in group:

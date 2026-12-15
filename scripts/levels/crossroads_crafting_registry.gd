@@ -1,8 +1,7 @@
 extends RefCounted
 ## R06: recipe definitions and pure stock planning. Only the progression
 ## owner may publish a plan. This module never writes a profile or grants stock.
-## Prepared-meal output IDs are reserved for R07; until catalogued, these
-## recipes intentionally fail closed against the production catalog.
+## Prepared meals are catalogued as craft-only stock; never random loot.
 const RECIPES := {
     "cook_beans":{"name":"Warm canned beans","station":"kitchen","duration_ms":12000,"ingredients":{"canned_beans":1},"tools":{"cookware":1},"outputs":{"prepared_beans":1}},
     "cook_soup":{"name":"Warm canned soup","station":"kitchen","duration_ms":12000,"ingredients":{"canned_soup":1},"tools":{"cookware":1},"outputs":{"prepared_soup":1}},

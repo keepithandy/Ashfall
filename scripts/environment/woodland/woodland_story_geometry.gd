@@ -166,8 +166,8 @@ static func build(kind: int) -> Node3D:
             _part(root,"OvergrownFern",FLOOR.build(4,1),Vector3(0.15,0,-0.85),"")
         _:
             _part(root,"RottedRootStump",FLOOR.build(8,1),Vector3(-1.45,0,0.25),"")
-            var log := _part(root,"StormFallenTrunk",FLOOR.build(0,1),Vector3(0.33,0,0.14),"",Vector3(0,0.09,0))
-            log.scale = Vector3(1.45,1.55,1.40)
+            var fallen_trunk := _part(root,"StormFallenTrunk",FLOOR.build(0,1),Vector3(0.33,0,0.14),"",Vector3(0,0.09,0))
+            fallen_trunk.scale = Vector3(1.45,1.55,1.40)
             _part(root,"BrokenCrownBranch",FLOOR.build(1,0),Vector3(1.32,0,-0.87),"",Vector3(0,-0.70,0))
             _part(root,"FungiAtStump",FLOOR.build(6,0),Vector3(-1.55,0,-0.49),"")
             _part(root,"YoungRegeneration",FLOOR.build(5,1),Vector3(0.15,0,1.38),"")

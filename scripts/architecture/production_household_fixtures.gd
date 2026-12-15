@@ -61,7 +61,7 @@ func _outline(row: Vector4,corner_radius: float) -> PackedVector3Array:
             var angle := float(i)*TAU/SECTIONS
             points.append(Vector3(cos(angle)*row.y,row.x,sin(angle)*row.z+row.w))
         return points
-    var steps := SECTIONS/4
+    var steps := floori(float(SECTIONS)/4.0)
     var radius := minf(corner_radius,minf(row.y,row.z)*0.94)
     var signs := [Vector2(1,1),Vector2(-1,1),Vector2(-1,-1),Vector2(1,-1)]
     for quarter in range(4):
@@ -294,7 +294,7 @@ func washroom_surfaces(bath: Node3D) -> void:
     _box(bath,"StoneThreshold",Vector3(3.515,0.005,-1.071),Vector3(0.918,0.010,0.158),sill,0.002)
 
 func toilet(parent: Node3D) -> void:
-    var bowl := _loft("CeramicPan",[
+    var toilet_profile := _loft("CeramicPan",[
         Vector4(0.001,0.101,0.147,-0.040),Vector4(0.014,0.115,0.157,-0.040),
         Vector4(0.053,0.122,0.163,-0.037),Vector4(0.195,0.108,0.124,-0.042),
         Vector4(0.255,0.129,0.163,-0.019),Vector4(0.300,0.163,0.201,0.009),
@@ -304,7 +304,7 @@ func toilet(parent: Node3D) -> void:
         Vector4(0.283,0.068,0.091,0.014),Vector4(0.258,0.039,0.049,-0.005),
         Vector4(0.249,0.011,0.015,-0.012)
     ])
-    _mesh(parent,"CeramicPan",bowl,Vector3.ZERO,ceramic)
+    _mesh(parent,"CeramicPan",toilet_profile,Vector3.ZERO,ceramic)
     _cylinder(parent,"TrapOpening",Vector3(0,0.247,-0.012),0.021,0.011,recess)
     var rim := _loft("SoftSeatRing",[
         Vector4(0.426,0.174,0.234,0.041),Vector4(0.434,0.181,0.242,0.041),
@@ -326,14 +326,14 @@ func toilet(parent: Node3D) -> void:
     GEOMETRY.merge_direct(parent,"ToiletSurfaces")
 
 func basin(parent: Node3D) -> void:
-    var bowl := _loft("CompactCeramicBasin",[
+    var basin_profile := _loft("CompactCeramicBasin",[
         Vector4(0,0.071,0.108,0),Vector4(0.035,0.119,0.164,0),
         Vector4(0.084,0.168,0.223,0),Vector4(0.110,0.179,0.230,0),
         Vector4(0.125,0.175,0.224,0),Vector4(0.128,0.153,0.203,0),
         Vector4(0.113,0.142,0.194,0),Vector4(0.056,0.092,0.138,0),
         Vector4(0.039,0.019,0.020,0),
     ],0.063)
-    _mesh(parent,"CeramicBasin",bowl,Vector3(0,0.738,0),ceramic)
+    _mesh(parent,"CeramicBasin",basin_profile,Vector3(0,0.738,0),ceramic)
     _strainer(parent,Vector3(0,0.777,0),0.025)
     var deck := Node3D.new()
     deck.name = "WallTapDeck"

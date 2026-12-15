@@ -1052,10 +1052,10 @@ func _interface_sound(cue: String) -> void:
     interface_player.play()
 
 func _open(view: String) -> void:
-    if view!="facility_cooking" and not profile.craft_job.is_empty():
+    if view!=open_view and not profile.craft_job.is_empty():
         profile.cancel_craft()
         _set_cooking_indicator(false)
-        ledger.last_message = "Cooking canceled; supplies unchanged."
+        ledger.last_message = "Preparation canceled; supplies unchanged."
     extracting = false
     extract_elapsed = 0.0
     open_view = view
@@ -1088,7 +1088,7 @@ func _close() -> void:
     if not profile.craft_job.is_empty():
         profile.cancel_craft()
         _set_cooking_indicator(false)
-        ledger.last_message = "Cooking canceled; supplies unchanged."
+        ledger.last_message = "Preparation canceled; supplies unchanged."
     if is_instance_valid(settings_overlay):
         settings_overlay.discard_preview()
         settings_overlay.hide()
@@ -1591,6 +1591,7 @@ func _item_details(id: String,count: int) -> void:
         match id:
             "food_tin": behavior = "Use: restores up to 35 energy."
             "water": behavior = "Use: restores up to 45 hydration."
+            "potable_water": behavior = "Use: restores up to 45 hydration; returns the empty bottle."
             "bandage": behavior = "Use: restores up to 25 health."
             "prepared_beans": behavior = "Use: restores up to 45 energy and 5 hydration."
             "prepared_soup": behavior = "Use: restores up to 30 energy and 20 hydration."
@@ -1620,6 +1621,8 @@ func _accounting_rows(detail: Dictionary) -> void:
     _row("Carried in: %d units" % int(STATE.recovery_summary(detail["staged"])["units"]))
     _row("Picked up in field: %d units (gross, includes records)" % int(STATE.recovery_summary(detail["found"])["units"]))
     _row("Used: %d units / discarded: %d units" % [int(STATE.recovery_summary(detail["used"])["units"]),int(STATE.recovery_summary(detail["discarded"])["units"])])
+    if not detail.get("drink_returns",{}).is_empty():
+        _row("Empty bottles retained after drinking: %d" % int(detail["drink_returns"].get("empty_bottle",0)))
     _row("Returned: %d units / reward: %d CR" % [int(STATE.recovery_summary(detail["held"])["units"]),int(profile.data["last_reward"])])
 
 func _balance_rows(balance: Dictionary,title: String,show_items: bool) -> void:
@@ -1634,7 +1637,7 @@ func _balance_rows(balance: Dictionary,title: String,show_items: bool) -> void:
     if int(units["repairs"])+int(units["forfeited"])>0:
         _row("Repair parts used %d   /   lost on failed trips %d" % [units["repairs"],units["forfeited"]])
     if int(balance.get("craft_count",0))>0:
-        _row("Cooking: %d batches / %d ingredients used / %d meals made" % [int(balance["craft_count"]),units["craft_consumed"],units["craft_produced"]])
+        _row("Preparation: %d batches / %d input units / %d output units" % [int(balance["craft_count"]),units["craft_consumed"],units["craft_produced"]])
     _row("Credits   /   %d opening   /   %d closing   /   %+d net" % [balance["opening_credits"],balance["closing_credits"],int(balance["closing_credits"])-int(balance["opening_credits"])])
     if balance.get("details_available",true):
         _row("Reward +%d CR   /   sales +%d CR   /   purchases -%d CR   /   upgrades -%d CR" % [balance["reward"],balance["sale_income"],balance["purchase_cost"],balance["upgrade_cost"]])
@@ -1645,7 +1648,7 @@ func _balance_rows(balance: Dictionary,title: String,show_items: bool) -> void:
     # Include items that were spent or sold down to zero, even if they
     # never appeared on the return manifest.
     var changes := {"staged":"staged","deposited":"deposited","bought":"bought","sold":"sold","repairs":"used in repairs","forfeited":"lost"}
-    changes["craft_consumed"] = "used in cooking"
+    changes["craft_consumed"] = "used in preparation"
     changes["craft_produced"] = "prepared"
     var changed := {}
     for key in changes:
@@ -1764,7 +1767,7 @@ func _render_panel() -> void:
         _row("Permanent field equipment","Upgrades",_show_upgrades,profile.usable)
         _row("Last extraction: +%d credits" % int(profile.data["last_reward"]))
         _row("Facility: "+FACILITY.tier_name(FACILITY.recovery_tier(profile.data)))
-        _row("Visit dispatch for preparation, washroom for first aid, and the staff-room hotplate for cooking or counter for maintenance.")
+        _row("Visit dispatch for preparation, washroom for first aid and bottle filling, and the staff-room hotplate for cooking and water treatment.")
     elif open_view=="market":
         _render_exchange()
     elif open_view=="upgrades":
@@ -2147,7 +2150,7 @@ func _on_arrival_reset() -> void:
     if not profile.craft_job.is_empty():
         profile.cancel_craft()
         _set_cooking_indicator(false)
-        ledger.last_message = "Cooking canceled; supplies unchanged."
+        ledger.last_message = "Preparation canceled; supplies unchanged."
     if ledger.abandon():
         threat.stop_patrol()
         _apply_encumbrance()
@@ -2379,6 +2382,7 @@ func _render_facility() -> void:
             _row("Dressings in stash: %d / staged: %d" % [int(stash.get("bandage",0)),int(selected_loadout.get("bandage",0))])
             var medical := {"bandage":1 if tier<1 else 3}
             _row("Stage owned dressings","Stage",_facility_top_up.bind(medical),available and FACILITY.top_up(stash,selected_loadout,medical)!=selected_loadout)
+            _render_water_collection()
         "facility_rest":
             _row("Energy %d / Hydration %d" % [ceili(condition.energy),ceili(condition.hydration)])
             _row("Rest between expeditions. Rest is not available in the field and never grants supplies.","Rest",_facility_recover.bind("rest"),available and (condition.energy<100.0 or condition.hydration<100.0))
@@ -2419,7 +2423,7 @@ func _cooking_available() -> bool:
 func _render_cooking() -> void:
     _row("Staff kitchen / Cooking","",Callable(),true,Color(0.75,0.83,0.68))
     var station_ready := _cooking_available()
-    _row("Use your recovered saucepan and supplies. Basic heat requires station power. Prepared meals can be staged for another expedition.")
+    _row("Use your recovered saucepan and supplies. Basic heat requires station power. Cook meals or treat collected water for the next expedition.")
     if not station_ready:
         _row("Cooking unavailable: hotplate access or power required.")
     if not profile.craft_job.is_empty():
@@ -2427,6 +2431,8 @@ func _render_cooking() -> void:
         return
     for id in CRAFT.recipe_ids():
         var spec := CRAFT.recipe(id)
+        if spec["station"]!="kitchen":
+            continue
         var parts := PackedStringArray()
         for item_id in spec["ingredients"]:
             parts.append("%s x%d" % [STATE.ITEMS[item_id]["name"],spec["ingredients"][item_id]])
@@ -2438,16 +2444,48 @@ func _render_cooking() -> void:
         if not bool(preview["ok"]):
             _row("Unavailable: "+str(preview["reason"]).replace("_"," ")+".")
     var stash: Dictionary = profile.data.get("stash",{})
-    for id in ["prepared_beans","prepared_soup","prepared_noodles"]:
+    for id in ["prepared_beans","prepared_soup","prepared_noodles","untreated_water","potable_water","empty_bottle"]:
         if stash.has(id):
             _row("%s stored: %d" % [STATE.ITEMS[id]["name"],stash[id]])
 
-func _start_cooking(id: String) -> void:
-    if open_view!="facility_cooking":
+func _water_collection_available() -> bool:
+    if open_view!="facility_medical" or not _facility_available() or not is_instance_valid(camera):
+        return false
+    var infrastructure := _infrastructure_component()
+    var facility := _facility_component()
+    if infrastructure==null or facility==null or not bool(infrastructure.call("water_available")) or not bool(infrastructure.get("tap_on")):
+        return false
+    var sink := facility.get("targets").get("facility_medical") as Node3D
+    return is_instance_valid(sink) and camera.global_position.distance_to(sink.global_position)<=SITES.INTERACT_DISTANCE+0.5
+
+func _render_water_collection() -> void:
+    _row("Washroom / Collect water","",Callable(),true,Color(0.75,0.83,0.68))
+    _row("Restore distribution and the pump, start the pump, then open the tap. Face the sink cabinet to fill an owned empty bottle. Collected water must be treated at the hotplate.")
+    if not profile.craft_job.is_empty():
+        _row("Filling bottle","Cancel",_cancel_cooking)
         return
-    if profile.start_craft(id,"kitchen",_cooking_available(),selected_loadout,protected_items):
-        _set_cooking_indicator(true)
-        ledger.last_message = "Cooking started. Close or cancel to stop without using supplies."
+    var station_ready := _water_collection_available()
+    var preview := profile.craft_preview("fill_water_bottle","washroom_tap",station_ready,selected_loadout,protected_items)
+    _row("Collect one bottle / 4 s","Fill",_start_cooking.bind("fill_water_bottle"),bool(preview["ok"]))
+    if not bool(preview["ok"]):
+        _row("Unavailable: "+str(preview["reason"]).replace("_"," ")+".")
+    var stash: Dictionary = profile.data.get("stash",{})
+    for id in ["empty_bottle","untreated_water","potable_water"]:
+        _row("%s stored: %d" % [STATE.ITEMS[id]["name"],int(stash.get(id,0))])
+
+func _start_cooking(id: String) -> void:
+    var station := str(CRAFT.recipe(id).get("station",""))
+    var station_ready := false
+    match station:
+        "kitchen":
+            station_ready = _cooking_available()
+        "washroom_tap":
+            station_ready = _water_collection_available()
+        _:
+            return
+    if profile.start_craft(id,station,station_ready,selected_loadout,protected_items):
+        _set_cooking_indicator(station=="kitchen")
+        ledger.last_message = "Preparation started. Close or cancel to stop without using supplies."
     else:
         ledger.last_message = profile.message
     _render_panel()
@@ -2455,7 +2493,7 @@ func _start_cooking(id: String) -> void:
 func _cancel_cooking() -> void:
     profile.cancel_craft()
     _set_cooking_indicator(false)
-    ledger.last_message = "Cooking canceled; supplies unchanged."
+    ledger.last_message = "Preparation canceled; supplies unchanged."
     _render_panel()
 
 func _set_cooking_indicator(value: bool) -> void:
@@ -2468,15 +2506,21 @@ func _tick_cooking(delta: float) -> void:
         return
     var id := str(profile.craft_job["id"])
     # Recheck the actual ray in physics; a moved camera or occluder cancels.
-    var available := _cooking_available() and _ray_target()=="facility_cooking"
-    var completed := profile.advance_craft(delta,"kitchen",available,selected_loadout,protected_items)
+    var station := str(profile.craft_job["station"])
+    var available := false
+    match station:
+        "kitchen":
+            available = _cooking_available() and _ray_target()=="facility_cooking"
+        "washroom_tap":
+            available = _water_collection_available() and _ray_target()=="facility_medical"
+    var completed := profile.advance_craft(delta,station,available,selected_loadout,protected_items)
     if profile.craft_job.is_empty():
         _set_cooking_indicator(false)
-        ledger.last_message = "Cooking complete: "+str(CRAFT.recipe(id)["name"])+". Meal stored; saucepan retained." if completed else profile.message
-        if open_view=="facility_cooking":
+        ledger.last_message = "Preparation complete: "+str(CRAFT.recipe(id)["name"])+". Output stored." if completed else profile.message
+        if open_view in ["facility_cooking","facility_medical"]:
             _render_panel()
-    elif open_view=="facility_cooking":
-        footer.text = "Cooking / %d seconds remaining — close or cancel to stop." % ceili(float(profile.craft_job["remaining_ms"])/1000.0)
+    elif open_view in ["facility_cooking","facility_medical"]:
+        footer.text = "Preparation / %d seconds remaining — close or cancel to stop." % ceili(float(profile.craft_job["remaining_ms"])/1000.0)
 
 func _facility_top_up(desired: Dictionary) -> void:
     if not _facility_available() or not open_view in ["facility_prepare","facility_medical"]:

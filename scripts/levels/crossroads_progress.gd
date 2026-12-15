@@ -748,7 +748,7 @@ func craft_preview(id: String,station: String,station_ready: bool,selected: Dict
 
 func start_craft(id: String,station: String,station_ready: bool,selected: Dictionary={},protected: Dictionary={}) -> bool:
     if not craft_job.is_empty():
-        message = "A cooking job is already in progress."
+        message = "A preparation job is already in progress."
         return false
     var plan := craft_preview(id,station,station_ready,selected,protected)
     if not bool(plan["ok"]):
@@ -768,7 +768,7 @@ func advance_craft(delta: float,station: String,station_ready: bool,selected: Di
     var plan := craft_preview(id,station,station_ready,selected,protected)
     if not bool(plan["ok"]) or str(craft_job["station"])!=station or int(craft_job["revision"])!=int(data.get("revision",-1)):
         cancel_craft()
-        message = "Cooking interrupted; no supplies used."
+        message = "Preparation interrupted; no supplies used."
         return false
     if not is_finite(delta) or delta<=0.0:
         return false

@@ -143,3 +143,7 @@ Current uses appear before proposed R07–R10 candidates. Unlisted future uses a
 ## Handoff
 
 Next: R06/R07 transaction contract and first cooking slice, using this audit as a constraint. R08–R11 source and station decisions remain provisional. AF01 E04/E05 human acceptance and R01–R05 Windows player observation remain open.
+
+## R08 source addendum
+
+The historical 100-ID register above predates the three prepared meals and three water/container IDs (106 live catalog entries). R07 implemented the cooking minima; R08 extends them with an empty bottle in store stock, duct tape in the workshop case and a fuse in the equipment case. Existing wire coils and spare parts support the distribution/pump installation recipes. These are live minimums, not additive grants, and legacy deterministic fixtures remain unchanged. Empty bottles also participate in contextual household loot; untreated and potable bottles are recipe-only. Physical routes and full updated source audit remain R12 acceptance work.

@@ -153,9 +153,9 @@ func set_country_woodland_mask(mask: Image) -> void:
 
 ## Public reusable sample contract for future actors. External callers
 ## use this only when interaction_source_path is empty (single source).
-func submit_vegetation_sample(position: Vector3, velocity: Vector3, gait: int, grounded: bool, elapsed: float) -> void:
+func submit_vegetation_sample(sample_position: Vector3, velocity: Vector3, gait: int, grounded: bool, elapsed: float) -> void:
     if interaction_enabled and interaction_source_path.is_empty() and not Engine.is_editor_hint():
-        _disturbance.observe(position,velocity,gait,grounded,elapsed)
+        _disturbance.observe(sample_position,velocity,gait,grounded,elapsed)
 
 func _upload_disturbance(force: bool = false) -> void:
     if _material==null or _litter_material==null:
@@ -541,10 +541,10 @@ func _build_chunk(id: Vector2i,tier: int) -> void:
                     # Partial face alignment keeps most blades upright while
                     # the extra slope-dependent embed reduces floating bases.
                     origin.y = frame.x-global_position.y-0.012-integration*(1.0-normal.y)*0.055
-                var basis := contact_basis(yaw,sx,sy,normal,integration*0.72)
+                var blade_basis := contact_basis(yaw,sx,sy,normal,integration*0.72)
 
                 var bucket := 0 if tier==2 else morph
-                buckets[bucket]["points"].append(Transform3D(basis,origin-chunk_origin))
+                buckets[bucket]["points"].append(Transform3D(blade_basis,origin-chunk_origin))
                 buckets[bucket]["tints"].append(Color(dry,habitat.w,lod_class,(1.0-0.65*habitat.w)*(1.0-0.75*mat)))
                 total += 1
     _surface.clear()
@@ -581,7 +581,7 @@ func _build_chunk(id: Vector2i,tier: int) -> void:
             batch.name = "BotanicalMorph%d" % morph
             node.add_child(batch)
         batch_count += 1
-        triangles += points.size()*int(mesh.surface_get_array_index_len(0)/3)
+        triangles += points.size()*floori(float(mesh.surface_get_array_index_len(0))/3.0)
     if not litter_points.is_empty():
         var litter := MultiMeshInstance3D.new()
         litter.name = "GroundLitter"

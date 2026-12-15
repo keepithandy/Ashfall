@@ -75,6 +75,7 @@ func _run() -> void:
     _existing_food_catalog()
     _combined_meals()
     _meal_portions()
+    _menu_requirements()
     if not failures.is_empty():
         for failure in failures:
             push_error(failure)
@@ -203,7 +204,10 @@ func _water_cycle() -> void:
     var invalid := report.duplicate(true)
     invalid["drink_returns"]["empty_bottle"] = 2
     check(not store.settle(run.pack,invalid),"Forged extra bottle accepted")
-    check(store.settle(run.pack,report),"Water return settlement failed")
+    var json_report: Variant = JSON.parse_string(JSON.stringify(report))
+    var json_items: Variant = JSON.parse_string(JSON.stringify(run.pack))
+    check(store._valid_accounting(json_report,json_items),"Serialized water receipt rejected before normalization")
+    check(store.settle(run.pack,report),"Water return settlement failed: "+store.message)
     var returned := store.data.duplicate(true)
     check(store.open_profile(path) and store.data==returned and store.data["stash"]=={"empty_bottle":1,"cookware":1,"instant_noodles":1},"Bottle not persisted")
     check(store.start_craft("fill_water_bottle","washroom_tap",true) and store.advance_craft(4.0,"washroom_tap",true),"Second refill failed")
@@ -396,3 +400,32 @@ func _meal_portions() -> void:
         if FileAccess.file_exists(file):
             DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
     print("AF02_R07_3_3_PORTIONS: halves, mass, effects, receipt and restart checks")
+
+func _menu_requirements() -> void:
+    var stash := {"instant_noodles":2,"canned_meat":1,"water":1,"cookware":1}
+    var selected := {"instant_noodles":1,"water":1}
+    var protected := {"cookware":true}
+    var before := stash.duplicate(true)
+    var requirements := REGISTRY.requirements("cook_meat_noodles",STATE.ITEMS,stash,selected,protected)
+    var by_id := {}
+    for row in requirements:
+        by_id[row["id"]] = row
+    check(requirements.size()==4,"Menu omitted ingredient or tool")
+    check(by_id.get("instant_noodles",{}).get("available",-1)==1 and by_id.get("instant_noodles",{}).get("reserved",-1)==1,"Menu reserved count")
+    check(by_id.get("water",{}).get("missing",-1)==1 and by_id.get("water",{}).get("owned",-1)==1,"Menu staged water shortage")
+    check(by_id.get("cookware",{}).get("protected",false) and by_id.get("cookware",{}).get("retained",false) and by_id.get("cookware",{}).get("available",-1)==0,"Menu protected reusable tool")
+    check(not REGISTRY.plan("cook_meat_noodles",STATE.ITEMS,stash,"kitchen",true,selected,protected)["ok"],"Blocked menu recipe planned")
+    var ready := REGISTRY.requirements("cook_meat_noodles",STATE.ITEMS,stash)
+    for row in ready:
+        check(int(row["missing"])==0,"Ready ingredient reported missing")
+    check(REGISTRY.plan("cook_meat_noodles",STATE.ITEMS,stash,"kitchen",true)["ok"],"Ready menu recipe rejected")
+    var missing := REGISTRY.requirements("cook_milk_cereal_potable",STATE.ITEMS,stash)
+    var missing_count := 0
+    for row in missing:
+        if int(row["missing"])>0:
+            missing_count += 1
+    check(missing_count==3,"Menu omitted simultaneous shortages")
+    check(REGISTRY.requirements("missing",STATE.ITEMS,stash).is_empty(),"Unknown menu recipe")
+    check(REGISTRY.requirements("fill_water_bottle",STATE.ITEMS,{}).size()==1,"Bottle collection menu terms")
+    check(stash==before and selected=={"instant_noodles":1,"water":1} and protected=={"cookware":true},"Menu inspection mutated stock")
+    print("AF02_R07_3_4_MENU: ingredient availability and reservation checks")

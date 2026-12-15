@@ -62,6 +62,31 @@ static func definition_error(spec: Dictionary,catalog: Dictionary) -> String:
             return "overlapping_output"
     return ""
 
+## Read-only menu detail. The authoritative plan still decides whether a job
+## can start; these rows explain every input rather than only its first error.
+static func requirements(id: String,catalog: Dictionary,stash: Dictionary,selected: Dictionary={},protected: Dictionary={}) -> Array[Dictionary]:
+    var rows: Array[Dictionary] = []
+    var spec := recipe(id)
+    if spec.is_empty() or not definition_error(spec,catalog).is_empty():
+        return rows
+    if not _valid_counts(stash,catalog) or not _valid_counts(selected,catalog):
+        return rows
+    for field in ["ingredients","tools"]:
+        var terms: Dictionary = spec[field]
+        var ids: Array = terms.keys()
+        ids.sort()
+        for key in ids:
+            var item_id := str(key)
+            var owned := int(stash.get(item_id,0))
+            var reserved := int(selected.get(item_id,0))
+            var locked := protected.has(item_id)
+            var available := 0 if locked else maxi(0,owned-reserved)
+            var needed := int(terms[key])
+            rows.append({"id":item_id,"needed":needed,"owned":owned,"reserved":reserved,
+                "protected":locked,"available":available,"missing":maxi(0,needed-available),
+                "retained":field=="tools"})
+    return rows
+
 static func _failure(reason: String) -> Dictionary:
     return {"ok":false,"reason":reason}
 

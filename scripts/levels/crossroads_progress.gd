@@ -63,7 +63,11 @@ func _valid_accounting(detail: Variant,items: Dictionary) -> bool:
         return false
     var returned_bottles := int(detail["used"].get("potable_water",0))
     var drink_returns: Variant = detail.get("drink_returns",{})
-    if not _valid_items(drink_returns,false) or drink_returns!=({"empty_bottle":returned_bottles} if returned_bottles>0 else {}):
+    # JSON decodes integer counters as floats before normalization. Compare
+    # validated counts numerically rather than comparing a freshly built map.
+    if not _valid_items(drink_returns,false):
+        return false
+    if drink_returns.size()!=(1 if returned_bottles>0 else 0) or int(drink_returns.get("empty_bottle",0))!=returned_bottles:
         return false
     var halves: Variant = detail.get("meal_halves",{})
     if not _valid_items(halves,false):

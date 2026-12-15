@@ -2444,32 +2444,82 @@ func _cooking_available() -> bool:
     var hotplate := facility.get("targets").get("facility_cooking") as Node3D
     return is_instance_valid(hotplate) and camera.global_position.distance_to(hotplate.global_position)<=SITES.INTERACT_DISTANCE
 
+func _recipe_block_reason(reason: String) -> String:
+    match reason:
+        "station_unavailable": return "Station access or utility supply required."
+        "profile_unavailable": return "Recovery storage is unavailable."
+        "missing_tool": return "Missing available reusable equipment."
+        "missing_ingredient": return "Missing available ingredients."
+        "protected_stock": return "A required item or output is protected."
+        "invalid_selection": return "Review reserved expedition supplies."
+        "output_capacity": return "Output storage limit reached."
+        _: return "Recipe unavailable."
+
+func _recipe_requirements(id: String,stash: Dictionary) -> void:
+    for requirement in CRAFT.requirements(id,STATE.ITEMS,stash,selected_loadout,protected_items):
+        var item_id := str(requirement["id"])
+        var line := "%s — %d/%d available" % [STATE.ITEMS[item_id]["name"],requirement["available"],requirement["needed"]]
+        if bool(requirement["retained"]):
+            line += " / retained"
+        if bool(requirement["protected"]):
+            line += " / protected"
+        if int(requirement["reserved"])>0:
+            line += " / %d staged" % int(requirement["reserved"])
+        if int(requirement["missing"])>0:
+            line += " / %d missing" % int(requirement["missing"])
+        line += " (%d owned)" % int(requirement["owned"])
+        _row(line,"",Callable(),true,Color(0.91,0.80,0.52) if int(requirement["missing"])>0 else Color(0.75,0.83,0.68))
+
+func _render_kitchen_recipe(id: String,stash: Dictionary,preview: Dictionary) -> void:
+    var spec := CRAFT.recipe(id)
+    var ready := bool(preview["ok"])
+    _row("%s / %d s" % [spec["name"],ceili(float(spec["duration_ms"])/1000.0)],"Treat" if id=="boil_water_bottle" else "Cook",_start_cooking.bind(id),ready)
+    _recipe_requirements(id,stash)
+    var outputs := PackedStringArray()
+    for item_id in spec["outputs"]:
+        outputs.append("%s x%d" % [STATE.ITEMS[item_id]["name"],spec["outputs"][item_id]])
+    _row("Produces: "+"; ".join(outputs))
+    if not ready:
+        _row(_recipe_block_reason(str(preview["reason"])))
+
 func _render_cooking() -> void:
     _row("Staff kitchen / Cooking","",Callable(),true,Color(0.75,0.83,0.68))
     var station_ready := _cooking_available()
-    _row("Use your recovered saucepan and supplies. Basic heat requires station power. Cook meals or treat collected water for the next expedition.")
-    if not station_ready:
-        _row("Cooking unavailable: hotplate access or power required.")
+    _row("Hotplate: "+("available" if station_ready else "unavailable — access or power required"))
     if not profile.craft_job.is_empty():
         _row("Preparing "+str(CRAFT.recipe(str(profile.craft_job["id"]))["name"]),"Cancel",_cancel_cooking)
         return
+    var stash: Dictionary = profile.data.get("stash",{})
+    var ready_ids: Array[String] = []
+    var blocked_ids: Array[String] = []
+    var previews: Dictionary = {}
     for id in CRAFT.recipe_ids():
         var spec := CRAFT.recipe(id)
         if spec["station"]!="kitchen":
             continue
-        var parts := PackedStringArray()
-        for item_id in spec["ingredients"]:
-            parts.append("%s x%d" % [STATE.ITEMS[item_id]["name"],spec["ingredients"][item_id]])
-        for tool_id in spec["tools"]:
-            parts.append("%s (retained)" % STATE.ITEMS[tool_id]["name"])
         var preview := profile.craft_preview(id,"kitchen",station_ready,selected_loadout,protected_items)
-        _row("%s / %d s" % [spec["name"],ceili(float(spec["duration_ms"])/1000.0)],"Cook",_start_cooking.bind(id),bool(preview["ok"]))
-        _row("; ".join(parts))
-        if not bool(preview["ok"]):
-            _row("Unavailable: "+str(preview["reason"]).replace("_"," ")+".")
-    var stash: Dictionary = profile.data.get("stash",{})
-    for id in ["prepared_beans","prepared_soup","prepared_noodles","prepared_stew","prepared_meat_noodles","prepared_milk_cereal","untreated_water","potable_water","empty_bottle"]:
-        if stash.has(id):
+        previews[id] = preview
+        if bool(preview["ok"]):
+            ready_ids.append(id)
+        else:
+            blocked_ids.append(id)
+    _row("Ready to prepare (%d)" % ready_ids.size(),"",Callable(),true,Color(0.75,0.83,0.68))
+    if ready_ids.is_empty():
+        _row("No recipe currently ready. Review required stock below.")
+    for id in ready_ids:
+        _render_kitchen_recipe(id,stash,previews[id])
+    if not blocked_ids.is_empty():
+        _row("Unavailable (%d)" % blocked_ids.size(),"",Callable(),true,Color(0.91,0.80,0.52))
+        for id in blocked_ids:
+            _render_kitchen_recipe(id,stash,previews[id])
+    _row("Supplies: recover basic provisions and cookware from the former store supply cases. Other food stock varies between expeditions. Use the restored washroom tap to collect water for treatment.")
+    _row("Stored meals and water","",Callable(),true,Color(0.75,0.83,0.68))
+    var stored_ids: Array[String] = ["untreated_water","potable_water","empty_bottle"]
+    for full_id in STATE.MEAL_HALVES:
+        stored_ids.append(str(full_id))
+        stored_ids.append(str(STATE.MEAL_HALVES[full_id]))
+    for id in stored_ids:
+        if int(stash.get(id,0))>0:
             _row("%s stored: %d" % [STATE.ITEMS[id]["name"],stash[id]])
 
 func _water_collection_available() -> bool:
@@ -2491,9 +2541,10 @@ func _render_water_collection() -> void:
     var station_ready := _water_collection_available()
     var preview := profile.craft_preview("fill_water_bottle","washroom_tap",station_ready,selected_loadout,protected_items)
     _row("Collect one bottle / 4 s","Fill",_start_cooking.bind("fill_water_bottle"),bool(preview["ok"]))
-    if not bool(preview["ok"]):
-        _row("Unavailable: "+str(preview["reason"]).replace("_"," ")+".")
     var stash: Dictionary = profile.data.get("stash",{})
+    _recipe_requirements("fill_water_bottle",stash)
+    if not bool(preview["ok"]):
+        _row(_recipe_block_reason(str(preview["reason"])))
     for id in ["empty_bottle","untreated_water","potable_water"]:
         _row("%s stored: %d" % [STATE.ITEMS[id]["name"],int(stash.get(id,0))])
 

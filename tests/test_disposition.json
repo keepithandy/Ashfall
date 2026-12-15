@@ -714,7 +714,7 @@
       "owner": "Gameplay/Save",
       "scope": "R06–R08 recipes, durable cooking, existing food effects and recovery, water treatment, container returns and interruptions.",
       "followup": "A03 checks disposable profiles and stale writers; packaged player acceptance remains open.",
-      "reviewed_blob": "4e1b6e25ce68c3b9c45095388a8b99b04cfe9ee3",
+      "reviewed_blob": "ba46e1569a7ec6300f9f0c60f9e0b703699bff61",
       "findings": []
     },
     "tests/smoke_return_balance.gd": {

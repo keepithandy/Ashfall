@@ -325,8 +325,8 @@ Owner direction, 13 December 2026: everyday common and uncommon loot should have
 
 | Ticket | Asset scope | Status / acceptance |
 | :--- | :--- | :--- |
-| FAP-01 · Canned beans | `canned_beans`: life-size steel tin, rolled rims, lid detail, original distressed RIVER label with realistic food imagery. | Draft #84; review the label seam, readability, material response, table contact and pickup ray in F6. No second asset before owner approval. |
-| FAP-02 · Canned meat | `canned_meat`: distinct tin proportions and product-specific packaging. | Planned; avoid merely recoloring beans. |
+| FAP-01 · Canned beans | `canned_beans`: life-size steel tin, rolled rims, lid detail, original distressed RIVER label with realistic food imagery. | Owner approved 15 December 2026 at `71de932` in draft #84. Technical verification of import, label seam, readability, material response, table contact and pickup ray in F6 remains open. |
+| FAP-02 · Canned meat | `canned_meat`: distinct tin proportions and product-specific packaging. | Next authorized production candidate; avoid merely recoloring beans. One asset only, subject to its own review. |
 | FAP-03 · Canned soup | `canned_soup`: appropriate tin silhouette and distinct soup label. | Planned. |
 | FAP-04 · Boxed and dry foods | `cereal`, `instant_noodles`, `powdered_milk`, `crackers`, `dried_fruit`, `protein_bar`, `emergency_rations`. | Planned; one item per review, believable cardboard, foil and packet construction. |
 | FAP-05 · Drinks and reusable containers | `water`, `empty_bottle`, `untreated_water`, `potable_water`, `soda`, `juice`. | Planned; visibly distinguish existing water states without adding new IDs. |
@@ -339,7 +339,7 @@ Owner direction, 13 December 2026: everyday common and uncommon loot should have
 
 **Per-asset acceptance** · Review a close-up and normal walking-distance screenshot in the F6 lab under its inspection lighting, then check the intended night/flashlight conditions when integrated. Inspect silhouette, UV orientation and seam, legibility, tabletop contact, collision/ray reach, material response, import/export dependencies and existing pickup/stock behavior. Record revision, source/rights and screenshot evidence. Automated checks are necessary but not a substitute for the owner’s visual approval.
 
-**Next order** · FAP-01 only: finish and review the canned-beans label/model in draft #84. Do not begin canned meat, soup or another food prop until the owner approves this asset. Do not change recipes, effects, mass, prices, stock, saves, loot distribution or the R13 integrated survival acceptance gate. Cooking animations remain deferred under R07.2.
+**Next order** · FAP-01 owner approval recorded. Proceed to FAP-02 (canned meat) as the next single-asset candidate in draft #84; retain FAP-01 technical verification and do not begin FAP-03 until FAP-02 is owner-approved. Do not change recipes, effects, mass, prices, stock, saves, loot distribution or the R13 integrated survival acceptance gate. Cooking animations remain deferred under R07.2.
 
 **Exit**
 

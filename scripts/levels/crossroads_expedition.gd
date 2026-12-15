@@ -1298,10 +1298,10 @@ func _refresh_transfer_preview() -> void:
         return
     var preview: Dictionary = ledger.bulk_preview(opened_source,source_selection)
     transfer_preview.text = "%d selected / +%s / %d CR\nProjected pack: %s / %s" % [int(preview["units"]),_kg(int(preview["grams"])),int(preview["sale_value"]),_kg(int(preview["projected"])),_kg(int(preview["limit"]))]
-    var visible := _visible_inventory(ledger.remaining.get(opened_source,{}))
+    var visible_items := _visible_inventory(ledger.remaining.get(opened_source,{}))
     var hidden := 0
     for id in source_selection:
-        if not id in visible:
+        if not id in visible_items:
             hidden += int(source_selection[id])
     if hidden>0:
         transfer_preview.text += "  |  %d selected units hidden by filters (included)" % hidden
@@ -1468,8 +1468,8 @@ func _stage_drop_allowed(_position: Vector2,data: Variant) -> bool:
     var quantity: Variant = data.get("quantity")
     return id is String and source.get_meta(METADATA.STAGING_ITEM,"")==id and STATE.ITEMS.has(id) and id!=STATE.OBJECTIVE and quantity is int and quantity>=0 and quantity<=STATE.max_loadout_quantity(profile.data["stash"],selected_loadout,id)
 
-func _stage_drop(position: Vector2,data: Variant) -> void:
-    if _stage_drop_allowed(position,data):
+func _stage_drop(_position: Vector2,data: Variant) -> void:
+    if _stage_drop_allowed(_position,data):
         _set_exact_loadout(data.item,data.quantity)
 
 func _render_staged_loadout() -> void:

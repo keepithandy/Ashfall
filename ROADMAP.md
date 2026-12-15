@@ -12,30 +12,30 @@ Northline’s first-person extraction survival horror game for Windows PC. Solo 
 
 > [!IMPORTANT]
 > **Next gate · `AF01 EXTRACT / E04` (approved; human evidence pending)**<br>
-> First clear the [current test-inventory blocker](https://github.com/keepithandy/Ashfall/actions/runs/49426903278/job/152141527150) and pin a green Windows candidate. Then use the [observer packet](docs/production/AF01_E04_PLAYTEST.md) for one uncoached normal-threat run. The packet still names a historical PR #79 candidate; record the actual build manifest before observing. Independent listening remains open. E05 follows observed evidence, not assumptions.
+> Get [ANCHOR](https://github.com/keepithandy/Ashfall/actions/runs/49452982639) and [Woodland](https://github.com/keepithandy/Ashfall/actions/runs/49452982612) green on the same main revision, then pin its Windows export. Review [#82](https://github.com/keepithandy/Ashfall/pull/82) first: it passed on its branch and addresses Crossroads scene readiness, but has not been merged or verified on main. Then use the [observer packet](docs/production/AF01_E04_PLAYTEST.md) for one uncoached normal-threat run. Record the actual build manifest in place of the packet’s historical #79 candidate. Independent listening is still open. Choose E05 from the observation.
 
 ![Chapter — CURRENT ORDERS](docs/roadmap-assets/orders.svg)
 
 | Pin this above the backlog | Working decision |
 | :--- | :--- |
 | **NOW** | [EXTRACT · E04](#af01-extract) · E01 routes and E02 interruption/retry have automated Windows evidence. E03 through E03.3 shipped in [#78](https://github.com/keepithandy/Ashfall/pull/78); E03.4 indoor acoustics and E03.5 production mixing shipped in [#79](https://github.com/keepithandy/Ashfall/pull/79). Recheck the current build before observation and independently listen to the default no-pack mix. |
-| **NEXT** | Use E04 findings to choose one E05 correction and retest with a new player. [AF02 RETURN](#af02-return) R01–R08 and R07.3.4 are implemented in draft [#80](https://github.com/keepithandy/Ashfall/pull/80), not shipped. Current integrated candidate evidence remains open. |
-| **ALONGSIDE** | Preserve the cleared Crossroads route and the merged creek/woodland baseline. Movement V2.1 is a separate draft [#81](https://github.com/keepithandy/Ashfall/pull/81). Give each world change a location, a reason and a before/after test. |
+| **NEXT** | Use E04 findings to choose one E05 correction and retest with a new player. [AF02 RETURN](#af02-return) R01–R08 merged in [#80](https://github.com/keepithandy/Ashfall/pull/80), with R07.2 presentation deferred. Integrated Windows acceptance remains open. |
+| **ALONGSIDE** | Use the [standalone F6 cooking lab](docs/production/AF02_COOKING_PLAYTEST.md) for focused checks without touching campaign saves. [Movement V2.1 #81](https://github.com/keepithandy/Ashfall/pull/81) and [R09 medical preparation #83](https://github.com/keepithandy/Ashfall/pull/83) are separate drafts. Preserve the cleared Crossroads route and the merged creek/woodland baseline. |
 | **PARKED** | Area 02, co-op, additional threats, a renderer switch and a larger campaign need their own decisions. No release date is assumed. |
 | **Stop the line for** | An unreadable save, duplicate settlement, blocked mandatory route, startup failure or critical regression in the candidate. Fix the smallest reproducible cause first. |
 | **Review again** | At the first continuous settlement trace or if the candidate changes. QA should watch for a brief road view during the handoff to reception. |
 
-**Field card updated 14 December 2026 (ET)** · Reviewed [`main` at `496a8b81`](https://github.com/keepithandy/Ashfall/commit/496a8b8101749924d16a6943b85dcdfa9609d6e8). The [original source review](#repository-review) remains a dated baseline. Future targets are plans, not release or spending approval.
+**Field card updated 15 December 2026 (ET)** · Reviewed [`main` at `379fdc8`](https://github.com/keepithandy/Ashfall/commit/379fdc8a5cf0326f93ca8a0b9f4631eef7c8a1fc). The [original source review](#repository-review) remains a dated baseline. Future targets are plans, not release or spending approval.
 
 ### Shipped work and open acceptance
 
 | Area | On main | What still needs proof |
 | :--- | :--- | :--- |
-| ANCHOR and EXTRACT | [ANCHOR #72](https://github.com/keepithandy/Ashfall/pull/72), [E01 routes #73](https://github.com/keepithandy/Ashfall/pull/73) and [E02 retry #75](https://github.com/keepithandy/Ashfall/pull/75) landed. After the map clearance, [ANCHOR](https://github.com/keepithandy/Ashfall/actions/runs/49161827673) and [Woodland](https://github.com/keepithandy/Ashfall/actions/runs/49161827688) passed on `c7ebc3a`. | On reviewed head `496a8b81`, [A02 rejected three changed test fingerprints](https://github.com/keepithandy/Ashfall/actions/runs/49426903278/job/152141527150); A03–A05 did not run from that workflow. Reconcile reviewed tests, then pin a green Windows build. Earlier green runs are not receipts for this head. |
+| ANCHOR and EXTRACT | [ANCHOR #72](https://github.com/keepithandy/Ashfall/pull/72), [E01 routes #73](https://github.com/keepithandy/Ashfall/pull/73) and [E02 retry #75](https://github.com/keepithandy/Ashfall/pull/75) landed. The [test-inventory reconciliation](https://github.com/keepithandy/Ashfall/commit/0789fe06e66468c0c275ba7772e71ae29e6222c2) cleared the old A02 fingerprint blocker. | On `379fdc8`, [ANCHOR](https://github.com/keepithandy/Ashfall/actions/runs/49452982639) passed A01 but failed A03's live Crossroads registry check; A04 and A05 were skipped, so no matching Windows export was produced. [Woodland](https://github.com/keepithandy/Ashfall/actions/runs/49452982612) failed its assembled-scene check. [#82](https://github.com/keepithandy/Ashfall/pull/82) is an open candidate, not a pass on main. |
 | Audio | [#78](https://github.com/keepithandy/Ashfall/pull/78) landed field contacts, ambience, interaction, player and creature foley. [#79](https://github.com/keepithandy/Ashfall/pull/79) landed indoor reflections, obstruction and production mixing; its merge passed [ANCHOR](https://github.com/keepithandy/Ashfall/actions/runs/49204403523) and [Woodland](https://github.com/keepithandy/Ashfall/actions/runs/49204403454). The [optional safehouse room recording](https://github.com/keepithandy/Ashfall/commit/99efccb5) was restored separately. | E03 Windows listening, including player footstep balance, doorway transitions and critical-cue clarity. Comparison WAVs are not shipped replacements. E04 human observation and E05 follow-up remain open. |
 | Crossroads world | [Woodland V1–V7 #71](https://github.com/keepithandy/Ashfall/pull/71), [creek-path and bridge-junction smoothing](https://github.com/keepithandy/Ashfall/commit/3dcd5a9a), and [civic building clearance](docs/CROSSROADS_BUILDING_CLEARANCE.md) shipped. Police reception stays; five former civic sites now host six outdoor recovery cases. The 30 residential reservations are not homes. | Human route and visual acceptance on current terrain; the cleared buildings stay out. |
 | Polish and reliability | [Startup, construction and interaction hardening](https://github.com/keepithandy/Ashfall/commit/7a73bc4f); [flashlight range shortened from 27 m to 15 m](https://github.com/keepithandy/Ashfall/commit/fbc9676e); [AR-01 rural mailbox model and source](https://github.com/keepithandy/Ashfall/commit/496a8b81) integrated into the services generator. | Latest-head regression and in-game review still matter. The mailbox asset does not restore residential placements. |
-| RETURN and DREAD | [#74](https://github.com/keepithandy/Ashfall/pull/74) added survival/crafting scope to AF02. [`2b7153af`](https://github.com/keepithandy/Ashfall/commit/2b7153af) expanded AF03 DREAD design and gates. | Both roadmap updates are planning. Draft [#80](https://github.com/keepithandy/Ashfall/pull/80) has R01–R08 source implementation including cooking through R07.3.4; historical R01–R05 test evidence is not a current candidate receipt. DREAD remains planned. Packaged human review and merge are still open. |
+| RETURN and DREAD | [#80](https://github.com/keepithandy/Ashfall/pull/80) merged R01–R08: recovery accounting, progression, cooking through R07.3.4 and reusable water. The [standalone cooking lab](docs/production/AF02_COOKING_PLAYTEST.md) and its [pantry script fix](https://github.com/keepithandy/Ashfall/commit/379fdc8a5cf0326f93ca8a0b9f4631eef7c8a1fc) are on main. [AF03 DREAD](#af03-dread) has an expanded production plan only. | Windows lab walkthrough and two-expedition acceptance are open. R07.2 cooking animation and presentation remain deferred; current feedback is the hotplate indicator and countdown. [#83](https://github.com/keepithandy/Ashfall/pull/83) is draft medical prep. DREAD implementation remains planned. |
 
 ### How to use this guide
 
@@ -279,8 +279,8 @@ Each phase has a **start condition**, ordered work, an **exit** and a boundary. 
 
 **Purpose** · Preserve trust across sessions and give the player a specific reason to redeploy. Start with a proven extraction.
 
-1. **R01 · Accounting** · [Draft PR #80](https://github.com/keepithandy/Ashfall/pull/80) · [Implementation and audit](docs/production/AF02_RETURN_R01.md) · [Review example](docs/production/AF02_RETURN_R01.md#review-example). The report separates gross pickups, used goods, discards and deposits. Stash and credit balances include staging, losses, trades, upgrades and repairs. Automated checks compare the live report and history with the save. Capture the packaged Windows run for review.
-2. **R02 · Second run** · Automated coverage in [PR #80](https://github.com/keepithandy/Ashfall/pull/80) verifies a successful return, restart, reserve pickup, reopening without refill, failed second run and surviving authorization. A packaged Windows walk through the briefing and workshop remains to be observed.
+1. **R01 · Accounting** · [Merged PR #80](https://github.com/keepithandy/Ashfall/pull/80) · [Implementation and audit](docs/production/AF02_RETURN_R01.md) · [Review example](docs/production/AF02_RETURN_R01.md#review-example). The report separates gross pickups, used goods, discards and deposits. Stash and credit balances include staging, losses, trades, upgrades and repairs. Automated checks compare the live report and history with the save. Capture the packaged Windows run for review.
+2. **R02 · Second run** · Automated coverage in [PR #80](https://github.com/keepithandy/Ashfall/pull/80) verifies a successful return, restart, reserve pickup, reopening without refill, failed second run and surviving authorization. A packaged Windows walk through the briefing and outdoor workshop cache remains to be observed.
 3. **R03 · Recovery** · [PR #80](https://github.com/keepithandy/Ashfall/pull/80) covers [SV01–SV11](#save-and-economy-matrix) with disposable profiles. A03 records the automated results. Capture the packaged Windows player walkthrough separately. SV12 belongs to CHAIN.
 4. **R04 · Meaning** · Follow one credit purchase and one station repair from discovery to visible consequence. Compare the harness on the same loaded walk and the ration kit on the same detour. Listen for the player’s explanation before revealing numbers.
    - [Automated comparison](tests/smoke_return_balance.gd) on Standard with a 2,600 g pack, 98 seconds walking and two seconds sprinting. The harness reduced stamina spent from 40.095 to 34.081. The ration kit reduced energy spent from 3.570 to 3.213 and hydration spent from 5.610 to 5.049. After reload, the repaired task lamp followed station power.
@@ -288,14 +288,14 @@ Each phase has a **start condition**, ordered work, an **exit** and a boundary. 
 5. **R05 · Balance** · Retain the current 3 kg non-mission cargo rule: carried-in supplies count, consumed/discarded items and the 900 g records do not. No extra payout. Briefing, field guidance, settlement and saved history now describe the same rule; show gram precision around the threshold. [Six deterministic comparisons](tests/smoke_return_balance.gd) exercise cautious, scavenging, exact-target, loadout-only, consumed and discarded cases; [Draft-head Windows CI passed](https://github.com/keepithandy/Ashfall/actions/runs/49390353137) at `33bfedb`. [R05 comparison contract](docs/production/AF02_RETURN_R01.md#r05--optional-cargo-balance).
    - Open player observation: compare actual cautious, scavenging and optional-target routes on the same packaged Windows candidate. Record time, exposure, consumption, cargo, resale and the player's explanation of what counts. Keep the optional goal descriptive until observed evidence justifies changing the economy.
 
-### Survival and crafting expansion — approved direction, implementation pending
+### Survival and crafting expansion: R06–R08 merged, player acceptance open
 
 Owner direction, 13 December 2026: everyday common and uncommon loot should have believable practical uses. Extend RETURN rather than introduce a parallel progression phase. The static catalog audit at `fef2c2b` identified 100 definitions (41 common, 30 uncommon, 15 rare, 9 very rare, 4 exceptional, 1 objective), 96 trade-classified entries, three consumables and one mission item. Some trade entries already serve facility repairs. The 25 IDs outside the current loot path require reconciliation before becoming required ingredients. These are source observations, not runtime acceptance.
 
 | Ticket | Deliverable | Acceptance evidence |
 | :--- | :--- | :--- |
-| R06 / CR01 | Owner-approved; [registry and pure stock planner drafted](docs/production/AF02_R06_CRAFTING.md). Stable IDs, tools, station, duration and output contract; durable transaction, cancellation and production catalog wired in R07 draft. Reuse existing inventory and save ownership. | Reject missing tools, insufficient stock, reserved materials and invalid output capacity; failed writes and canceled jobs do not consume inputs or duplicate outputs. Reload a committed craft exactly once. |
-| R07 / CR02 | Owner-approved; [cooking ledger, prepared meals, field effects and deterministic supply minimums drafted](docs/production/AF02_R07_COOKING.md). Dedicated staff-room hotplate, powered heat gate, timed cancellation and history UI drafted; Windows acceptance pending. | Recover ingredients and cookware on a live route, prepare and consume a meal, verify energy/hydration changes and retained cookware. |
+| R06 / CR01 | Owner-approved; [registry and stock planner merged](docs/production/AF02_R06_CRAFTING.md). Stable IDs, tools, station, duration and output contract; durable transaction, cancellation and production catalog wired in R07. Reuse existing inventory and save ownership. | Reject missing tools, insufficient stock, reserved materials and invalid output capacity; failed writes and canceled jobs do not consume inputs or duplicate outputs. Reload a committed craft exactly once. |
+| R07 / CR02 | Owner-approved; [cooking ledger, prepared meals, field effects and deterministic supply minimums merged](docs/production/AF02_R07_COOKING.md). Dedicated staff-room hotplate, powered heat gate, timed cancellation and history UI landed; Windows acceptance pending. | Recover ingredients and cookware on a live route, prepare and consume a meal, verify energy/hydration changes and retained cookware. |
 | R07.1 | [Physical cooking and interruption hardening](docs/production/AF02_R07_COOKING.md#r071--physical-cooking-and-interruption-hardening): separate hotplate target, heat indicator, live ray, protected stock and stale-save checks. | Verify physical ray and power loss; no consumption or output after interruption; existing maintenance target and routes unchanged. |
 | R07.2 | Deferred by owner: cooking presentation, animation, steam and environmental audio are not needed now. Continue core survival systems. | Revisit only if requested; retain existing functional feedback. |
 | R07.3 | Simple food expansion: four existing ready-to-use provisions, one meat-and-bean stew recipe, consistent ready-use organization. | Verify exact ingredients, retained saucepan, bounded effects and no duplicated food; no new survival subsystems. |
@@ -303,15 +303,15 @@ Owner direction, 13 December 2026: everyday common and uncommon loot should have
 | R07.3.2 | Two combined meals: meat noodles and milk cereal, each using sealed or treated water. Retain saucepan and treated-water bottle. | Verify exact inputs, canceled and completed jobs, capped field effects, no resale gain or duplication. |
 | R07.3.3 | Eat half or all of six prepared meals; store and redeploy leftovers as ordinary counted items with half mass and effects. | Reject repeated splitting, forged receipt and duplicated stock; verify restart and second return. No spoilage or new appliances. |
 | R07.3.4 | Ready recipes first; all missing, staged and protected ingredients/tools shown with owned and usable counts, outputs and stored leftovers. | Menu and planner agree; no stock mutations, no loot-rate changes. Retest serialized water receipts. |
-| R07 playtest | Standalone [cooking lab](docs/production/AF02_COOKING_PLAYTEST.md) for direct ingredient pickup, hotplate cooking, tap collection and tasting/leftovers. Uses a memory-only test profile. | Open scene and run F6; headless fixture plus manual walkthrough pending. |
-| R08 / CR03 | [Reusable bottle cycle drafted](docs/production/AF02_R08_WATER.md): empty/untreated/treated stock, restored pump and running tap collection, hotplate treatment, reusable container return on drinking and alternate noodle recipe. | Refill, treat, drink and persist remaining water; reject unavailable utilities and prevent free duplication. |
-| R09 / CR04 | Practical gauze, tape, dressings and first-aid preparation; reusable scissors where appropriate. | Treatment consumes the correct supplies and changes an implemented health condition; no unsupported injury simulation required. |
+| R07 playtest | Standalone [cooking lab](docs/production/AF02_COOKING_PLAYTEST.md) for direct ingredient pickup, hotplate cooking, tap collection and tasting/leftovers. Uses a memory-only test profile. | Open scene and run F6; headless fixture is in source; manual walkthrough is unverified on the reviewed revision. |
+| R08 / CR03 | [Reusable bottle cycle merged](docs/production/AF02_R08_WATER.md): empty/untreated/treated stock, restored pump and running tap collection, hotplate treatment, reusable container return on drinking and alternate noodle recipe. | Refill, treat, drink and persist remaining water; reject unavailable utilities and prevent free duplication. |
+| R09 / CR04 | [Draft PR #83](https://github.com/keepithandy/Ashfall/pull/83) uses existing gauze, tape and reusable scissors for field dressing preparation at the existing medical station. | Treatment consumes the correct supplies and changes an implemented health condition; no unsupported injury simulation required. |
 | R10 / CR05 | Equipment condition and repair, sewing materials, batteries and tool maintenance where supported. | Repair a supported item using actual materials; condition and charge survive reload; old saves migrate safely. |
 | R11 / CR06 | Physical police station kitchen and utility/workbench interactions; medical preparation location as scope permits. | Reach and operate stations in the live scene, with clear feedback and no blocked mission route. Preserve existing facility repair IDs and consequences. |
 | R12 | [100-ID source audit](docs/production/AF02_R12_SOURCE_AUDIT.md) drafted: 8 fixed, 67 contextual, 25 unplaced; three reserve IDs overlap contextual stock. Authored cooking and water/repair fallback committed; physical route proof and expanded catalog reconciliation pending. | Every required ingredient has a reachable source; no mandatory rare roll or unrecoverable zero-stash state. Preserve common/uncommon emphasis. |
 | R13 | Integrated two-expedition survival playtest, restart and intentional failure. | Recover supplies, cook, consume, prepare a second trip, verify remaining stash and failed-run loss against the ledger. Record Windows evidence and player explanation. |
 
-**Delivery order:** retain R01–R05; deliver R06 and R07 together as the first playable crafting increment, then R08–R12 in dependency order (source reconciliation starts before recipes), then R13. AF01 extraction acceptance remains a prerequisite for RETURN closure. R12 source analysis and R06/R07 component and durable cooking implementation are drafted; R07.1 adds a dedicated physical appliance and interruption regression coverage. Owner deferred R07.2 presentation; R08 reusable water collection, treatment and return receipts drafted. R07.3–R07.3.4 expand direct food use, combined meals, portions and cooking availability without introducing new subsystems. R06–R13 runtime and player acceptance remain open. Main `0789fe0` integrated into the draft; repeat current candidate gates before promotion. Main `0789fe0` passed A01 but [A03 failed](https://github.com/keepithandy/Ashfall/actions/runs/49428378655/job/152147270999) on missing `ResidentialPlotStakes`; A04/A05 were skipped. Prior draft CI does not resolve that baseline failure.
+**Delivery order and acceptance:** R01–R08 are on main; R07.2 presentation and animation remain deferred. R09 is a draft. Keep R10–R12 scoped to supported equipment, physical stations and reachable ingredient sources. With AF01 acceptance and a green exact-revision Windows candidate, run R13 as one integrated two-expedition playtest before closing RETURN. Historical automated passes and the standalone cooking lab do not replace that run.
 
 **Initial planning targets (not acceptance by count alone):** 125 item definitions, 20 consumables, 15 recipes, two physical crafting stations, six facility repairs and basic supported equipment condition. Prefer activating existing items over catalog growth. Longer-term 500+ items, 150+ recipes and additional stations remain optional post-slice expansion, subject to measured cost and usefulness.
 
@@ -351,7 +351,7 @@ Owner direction, 13 December 2026: everyday common and uncommon loot should have
 
 **Status:** PLANNED / IMPLEMENTATION PENDING / PHASE ENTRY NOT YET ACCEPTED. The owner requested direct integration of the DREAD production plan into main on 14 December 2026. The original AF03 requirements above remain the minimum; the D01–D16 packages and G01–G16 gates below define the expanded delivery and acceptance standard. Roadmap inclusion is not implementation acceptance, approval to skip upstream gates, or a release decision.
 
-Main baseline: [`534b3766`](https://github.com/keepithandy/Ashfall/commit/534b3766f39f340cae47064c8981edcf424e13c7). AF01 E04/E05 human acceptance and audio listening remain open in the reviewed documents. [AF02 draft PR #80](https://github.com/keepithandy/Ashfall/pull/80) is separate; its R01–R05 implementation evidence is not a completed RETURN gate. No Godot runtime or CI was run for this design review.
+Main baseline: [`534b3766`](https://github.com/keepithandy/Ashfall/commit/534b3766f39f340cae47064c8981edcf424e13c7). AF01 E04/E05 human acceptance and audio listening remain open in the reviewed documents. [AF02 PR #80, still draft at the time of this review](https://github.com/keepithandy/Ashfall/pull/80) is separate; its R01–R05 implementation evidence is not a completed RETURN gate. No Godot runtime or CI was run for this design review.
 
 #### Player promise
 
@@ -677,37 +677,37 @@ Keep the current field card and AF02 tickets unchanged. Re-read the live baselin
 
 ### Working map
 
-`−Z` is north along the village road. Values below are source anchors in metres, rounded where needed. Building centres are **orientation aids**. An interaction target sits on a fixture inside the building. The diagram is schematic and conveys choices, with no claim that a new link has passed traversal.
+`−Z` is north along the village road. The five former civic footprints are outdoor cache sites in the [cleared baseline](docs/CROSSROADS_BUILDING_CLEARANCE.md); the community hall is absent. Police reception still starts the expedition. The 30 residential stakes reserve plots, not houses. The diagram shows orientation, not validated traversal.
 
 ```text
  WEST / WATER                  VILLAGE SPINE                  EAST / RISE
                                       N ↑
                                North hamlet
                                       │
-                             Utility station  ◆ records
+                             Utility cache  ◆ outdoor records
                                       │
- Footbridge ··· West Lane ···· Workshop       ◇ return incentive
+ Footbridge ··· West Lane ···· Workshop cache  ◇ return incentive
        ║                              │
  Bank trail                    Village green ····· Centre East Lane
        ║                              │                   └─ hillside spur
- Agricultural depot                   │
+ Farm depot cache                      │
  Farm crossing                        │
- Equipment shed                 General store ◇ two optional cases
+ Equipment cache                 Store site  ◇ two outdoor cases
                                       │
                               South Road board ◎
                                 Police reception ◎ start / home
                                       S ↓
 ```
 
-| Orientation reference | Source location `(x, z)` or station | Review the actual player view |
+| Orientation reference | Approximate site anchor `(x, z)` or station | Review the actual player view |
 | :--- | :--- | :--- |
 | Police station centre | `(12, 181)` | Recognition from the road, sightline to the desk, approach after dark |
 | South Road field board | `z = 169` | Distinguish it from the community map board and service signage |
-| General store | `(18, 95)` | Counter and reserve box are distinct searches, easy exit under load |
-| Farm equipment shed / depot | `(−66, 92)` / `(−66, 65)` | Service access between sites, materials visible without entering decorative stock |
+| Former store site | `(18, 95)` | Can the player distinguish and reach both outdoor cases under load? |
+| Former equipment shed / depot sites | `(−66, 92)` / `(−66, 65)` | Can the player recognize and reach both outdoor chests from the farm lanes? |
 | Community map | `(11.5, 35)` | Directions agree with the post-reset streets and the player’s facing |
-| Repair workshop | `(20, −20)` | First-trip recognition, believable return to tool case on a later trip |
-| Utility station | `(18, −83)` | Readable on approach from both directions, case reachable in the tight interior |
+| Former workshop site | `(20, −20)` | Can the player find the outdoor tool case and recognize the reserve on a later trip? |
+| Former utility site | `(18, −83)` | Can the player find the outdoor sealed records case from either approach? |
 | Footbridge / farm crossing | `z = −20` / `z = 79` | Walk each ramp, edge and exit in both directions under production lighting |
 
 Source anchors come from [destination definitions](scripts/levels/crossroads_destinations.gd), [wayfinding](scripts/levels/crossroads_wayfinding.gd), [field sites](scripts/levels/crossroads_expedition_sites.gd) and the [terrain profile](scripts/terrain/crossroads_profile.gd). Regenerate this table if an anchor moves.
@@ -716,20 +716,20 @@ Source anchors come from [destination definitions](scripts/levels/crossroads_des
 
 | Route family | Player proposition to test | Trace and failure signal |
 | :--- | :--- | :--- |
-| **R1 · Spine** | “I know where I am, but I feel exposed.” | Police → store → workshop → utility → police. Stop if signage contradicts the next fork or an interaction needs camera clipping. |
+| **R1 · Spine** | “I know where I am, but I feel exposed.” | Police reception → outdoor store cases → workshop tool case → outdoor utility records → reception. Stop if signage contradicts the next fork or an interaction needs camera clipping. |
 | **R2 · Residential lanes** | “I can break sight and rejoin the road farther up.” | Try West Residential Lane and the northern links. Test before and after occupied pilots. A rear gate pointing into a fenced dead end breaks the promise. |
 | **R3 · Western Creek** | “A longer, quieter detour might pay for itself at the farm.” | Test `WestLaneCreekLink`, east-bank trail, timber footbridge, farm crossing and service lanes as separate segments before joining them. Water sound must leave essential cues intelligible. |
 | **R4 · Orchard and hillside** | “I can get my bearings from height, then choose the descent.” | Walk `CentreEastLane`, `EastHillsideSpur` and the orchard approaches. Record an honest turnaround if the spur ends. Test descent, recovery and distance to a real return path. |
 
 For each trace record **revision · route · direction · tier · load · duration · stalls · wrong turns · optional stops · frame spikes · reason to choose it again**. Compare one light trip with one near capacity. Keep physical walk time separate from search and menu time.
 
-### District production sheet
+### District production sheet (future pilots, not current placements)
 
 | District · stakes | Anchor and visual language | One proposed playable question |
 | :--- | :--- | :--- |
 | **South · S01–S05** | Reception canopy, municipal frontage, older roofs and verge cuts | Can I identify home from the last bend without reading a number? |
 | **Centre · C01–C08** | Green, community hall, storefronts, restrained notices and delivery yards | Can I choose between two searches without losing my orientation? |
-| **North · N01–N08** | Utility silhouette, terraced gardens, narrow lanes and interrupted views | Can I recognize where to turn back after leaving the utility building? |
+| **North · N01–N08** | Utility silhouette, terraced gardens, narrow lanes and interrupted views | Can I recognize where to turn back after finding the outdoor records case? |
 | **West · W01–W04** | Working yards, machinery, long fields, hedges and farm service roads | Is the service route worth the additional time for supplies? |
 | **East · E01–E05** | Orchard rhythm, hillside thresholds, mixed woodland and distant roofs | Can I name a landmark below and find the descent? |
 | **Western Creek · overlay** | Wet soil, quieter pools, gravel bars and two different crossings | Can I hear and recognize where the bank trail reconnects? |
@@ -1003,7 +1003,7 @@ The current build script checks tracked changes, the pinned engine, existing out
 | SV08–SV09 | Migration granted no back pay. Stale writers and conflicting revisions were rejected. Simultaneous process locking remains a separate release decision. |
 | SV10–SV11 | Market controls rejected staged and protected parts. Repair persisted once. Reserve access survived failure and reopening did not refill stock. |
 
-Reopens here use the profile loader. The menu check presses Back and resolves abandonment through the ledger. The packaged Windows observation still covers actual process exit, movement after cancellation and the physical workshop route.
+Reopens here use the profile loader. The menu check presses Back and resolves abandonment through the ledger. The packaged Windows observation still covers actual process exit, movement after cancellation and the outdoor workshop cache route.
 
 The existing v2 profile uses two checked snapshots and an inactive-slot write. Keep a library of synthetic old and current saves outside the player’s personal data. For each case capture initial state, attempted action, immediate state, both files and state after restart.
 
@@ -1056,7 +1056,7 @@ Use the [grass QA targets](docs/ASHFALL_GRASS_QA.md) as a **starting proposal** 
 | Memory | Establish working set and video-memory high-water marks. Investigate sustained growth across ten return cycles. | Compare the same resting scene after each return and inspect shutdown diagnostics. |
 | Content cost | Establish per-view draw, primitive, texture and shadow budgets at `SLICE`. Investigate a repeatable regression over 10% on the same view. | Match camera, time, quality and build mode. Require art and engineering review for a budget change. |
 
-**Reference circuit** · Police reception → open road → general-store aisle with flashlight → village centre → workshop → utility doorway → bank trail → both crossings → farm → wooded turn → station and report. Use validated connections between segments. Add the worst completed home. Compare short controlled samples with one continuous trip.
+**Reference circuit** · Police reception → open road → outdoor store cases → village centre → outdoor workshop case → outdoor utility records → bank trail → both crossings → farm → wooded turn → station and report. Use validated connections between segments. Add a completed home only after one is in the current build. Compare short controlled samples with one continuous trip.
 
 **Measurement discipline** · Take one cold and three comparable warm runs. Keep raw frame samples. Report per-run median, p95, p99 and worst repeatable event. Separate CPU work, GPU timing, first-use shader stalls, streaming and delays caused by capture. The [existing walk sampler](tests/profile_crossroads_walk.gd) measures short South Road, store and western woodland segments at the wrapper’s 1280×720. Fixed simulation speed, software rendering, the FPS overlay and short segment timings cannot certify target-PC performance.
 

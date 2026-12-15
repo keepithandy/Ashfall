@@ -20,7 +20,7 @@ static func material_for(kind: Surface,inward: float=0.0) -> ShaderMaterial:
     var finish := ShaderMaterial.new()
     finish.shader = GRAVEL_SHADER
     var coarse := kind==Surface.SERVICE_APRON
-    var maps := COARSE if coarse else PACKED
+    var maps: Dictionary = COARSE if coarse else PACKED
     for name in maps:
         finish.set_shader_parameter(name,maps[name])
     finish.set_shader_parameter("route_mode",kind)

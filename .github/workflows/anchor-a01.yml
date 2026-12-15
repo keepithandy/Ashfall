@@ -110,6 +110,9 @@ jobs:
           timeout 90s "$GODOT" --headless --rendering-method gl_compatibility --path . --script res://tests/smoke_expedition_state.gd 2>&1 | tee receipts/a03/ledger.log
           grep -F 'ASHFALL_EXPEDITION_LEDGER:' receipts/a03/ledger.log
           if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked' receipts/a03/ledger.log; then exit 1; fi
+          timeout 90s "$GODOT" --headless --rendering-method gl_compatibility --path . --script res://tests/smoke_crafting_registry.gd 2>&1 | tee receipts/a03/crafting-registry.log
+          grep -F 'AF02_R06_REGISTRY: PASS' receipts/a03/crafting-registry.log
+          if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' receipts/a03/crafting-registry.log; then exit 1; fi
           timeout 90s "$GODOT" --headless --verbose --rendering-method gl_compatibility --path . --script res://tests/smoke_crossroads_progress.gd 2>&1 | tee receipts/a03/progress.log
           grep -F 'AF02_R01_DURABLE:' receipts/a03/progress.log
           grep -F 'AF02_R01_BALANCE:' receipts/a03/progress.log

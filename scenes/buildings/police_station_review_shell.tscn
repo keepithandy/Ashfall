@@ -1529,6 +1529,127 @@ shader_parameter/tile_scale = 0.70
 shader_parameter/room_wear = 0.36
 shader_parameter/height_correction = 0
 
+[sub_resource type="StandardMaterial3D" id="V2PartitionPlaster"]
+albedo_color = Color(0.75, 0.73, 0.69, 1)
+albedo_texture = ExtResource("PS8_plaster_albedo")
+roughness = 0.88
+normal_enabled = true
+normal_texture = ExtResource("PS8_plaster_normal")
+uv1_triplanar = true
+uv1_scale = Vector3(0.75, 0.75, 0.75)
+
+[sub_resource type="BoxMesh" id="V2WestSpineBeforeStaffMesh"]
+material = SubResource("V2PartitionPlaster")
+size = Vector3(0.18, 2.85, 1.535)
+
+[sub_resource type="BoxShape3D" id="V2WestSpineBeforeStaffShape"]
+size = Vector3(0.18, 2.85, 1.535)
+
+[sub_resource type="BoxMesh" id="V2StaffHeaderMesh"]
+material = SubResource("V2PartitionPlaster")
+size = Vector3(0.18, 0.65, 1.15)
+
+[sub_resource type="BoxShape3D" id="V2StaffHeaderShape"]
+size = Vector3(0.18, 0.65, 1.15)
+
+[sub_resource type="BoxMesh" id="V2WestSpineBeforeLobbyMesh"]
+material = SubResource("V2PartitionPlaster")
+size = Vector3(0.18, 2.85, 3.825)
+
+[sub_resource type="BoxShape3D" id="V2WestSpineBeforeLobbyShape"]
+size = Vector3(0.18, 2.85, 3.825)
+
+[sub_resource type="BoxMesh" id="V2LobbyHeaderMesh"]
+material = SubResource("V2PartitionPlaster")
+size = Vector3(0.18, 0.65, 1.8)
+
+[sub_resource type="BoxShape3D" id="V2LobbyHeaderShape"]
+size = Vector3(0.18, 0.65, 1.8)
+
+[sub_resource type="BoxMesh" id="V2WestSpineEndMesh"]
+material = SubResource("V2PartitionPlaster")
+size = Vector3(0.18, 2.85, 1.21)
+
+[sub_resource type="BoxShape3D" id="V2WestSpineEndShape"]
+size = Vector3(0.18, 2.85, 1.21)
+
+[sub_resource type="BoxMesh" id="V2EastSpineBeforeRecordsMesh"]
+material = SubResource("V2PartitionPlaster")
+size = Vector3(0.18, 2.85, 1.535)
+
+[sub_resource type="BoxShape3D" id="V2EastSpineBeforeRecordsShape"]
+size = Vector3(0.18, 2.85, 1.535)
+
+[sub_resource type="BoxMesh" id="V2RecordsHeaderMesh"]
+material = SubResource("V2PartitionPlaster")
+size = Vector3(0.18, 0.65, 1.15)
+
+[sub_resource type="BoxShape3D" id="V2RecordsHeaderShape"]
+size = Vector3(0.18, 0.65, 1.15)
+
+[sub_resource type="BoxMesh" id="V2EastSpineBeforeDispatchMesh"]
+material = SubResource("V2PartitionPlaster")
+size = Vector3(0.18, 2.85, 1.85)
+
+[sub_resource type="BoxShape3D" id="V2EastSpineBeforeDispatchShape"]
+size = Vector3(0.18, 2.85, 1.85)
+
+[sub_resource type="BoxMesh" id="V2DispatchHeaderMesh"]
+material = SubResource("V2PartitionPlaster")
+size = Vector3(0.18, 0.65, 1.15)
+
+[sub_resource type="BoxShape3D" id="V2DispatchHeaderShape"]
+size = Vector3(0.18, 0.65, 1.15)
+
+[sub_resource type="BoxMesh" id="V2EastSpineBeforeWashroomMesh"]
+material = SubResource("V2PartitionPlaster")
+size = Vector3(0.18, 2.85, 1.9)
+
+[sub_resource type="BoxShape3D" id="V2EastSpineBeforeWashroomShape"]
+size = Vector3(0.18, 2.85, 1.9)
+
+[sub_resource type="BoxMesh" id="V2WashroomHeaderMesh"]
+material = SubResource("V2PartitionPlaster")
+size = Vector3(0.18, 0.65, 1.05)
+
+[sub_resource type="BoxShape3D" id="V2WashroomHeaderShape"]
+size = Vector3(0.18, 0.65, 1.05)
+
+[sub_resource type="BoxMesh" id="V2EastSpineEndMesh"]
+material = SubResource("V2PartitionPlaster")
+size = Vector3(0.18, 2.85, 0.885)
+
+[sub_resource type="BoxShape3D" id="V2EastSpineEndShape"]
+size = Vector3(0.18, 2.85, 0.885)
+
+[sub_resource type="BoxMesh" id="V2WestRoomDividerMesh"]
+material = SubResource("V2PartitionPlaster")
+size = Vector3(5.43, 2.85, 0.18)
+
+[sub_resource type="BoxShape3D" id="V2WestRoomDividerShape"]
+size = Vector3(5.43, 2.85, 0.18)
+
+[sub_resource type="BoxMesh" id="V2EastRoomDividerMesh"]
+material = SubResource("V2PartitionPlaster")
+size = Vector3(5.43, 2.85, 0.18)
+
+[sub_resource type="BoxShape3D" id="V2EastRoomDividerShape"]
+size = Vector3(5.43, 2.85, 0.18)
+
+[sub_resource type="BoxMesh" id="V2WashroomSideMesh"]
+material = SubResource("V2PartitionPlaster")
+size = Vector3(0.18, 2.85, 2.76)
+
+[sub_resource type="BoxShape3D" id="V2WashroomSideShape"]
+size = Vector3(0.18, 2.85, 2.76)
+
+[sub_resource type="BoxMesh" id="V2WashroomReturnMesh"]
+material = SubResource("V2PartitionPlaster")
+size = Vector3(1.63, 2.85, 0.18)
+
+[sub_resource type="BoxShape3D" id="V2WashroomReturnShape"]
+size = Vector3(1.63, 2.85, 0.18)
+
 [node name="CrossroadsPoliceStation" type="Node3D"]
 metadata/interior_size = Vector2(14, 10)
 metadata/entry_edge = 5.0
@@ -4783,4 +4904,200 @@ position = Vector3(6.82, 2.46, 5.06)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS10Detail26")
 cast_shadow = 0
+
+[node name="Partitions" type="Node3D" parent="Interiors"]
+
+[node name="WestSpineBeforeStaff" type="StaticBody3D" parent="Interiors/Partitions"]
+position = Vector3(-1.24, 1.425, -3.9925)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/WestSpineBeforeStaff"]
+mesh = SubResource("V2WestSpineBeforeStaffMesh")
+
+[node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/WestSpineBeforeStaff"]
+shape = SubResource("V2WestSpineBeforeStaffShape")
+
+[node name="StaffHeader" type="StaticBody3D" parent="Interiors/Partitions"]
+position = Vector3(-1.24, 2.525, -2.65)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/StaffHeader"]
+mesh = SubResource("V2StaffHeaderMesh")
+
+[node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/StaffHeader"]
+shape = SubResource("V2StaffHeaderShape")
+
+[node name="WestSpineBeforeLobby" type="StaticBody3D" parent="Interiors/Partitions"]
+position = Vector3(-1.24, 1.425, -0.1625)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/WestSpineBeforeLobby"]
+mesh = SubResource("V2WestSpineBeforeLobbyMesh")
+
+[node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/WestSpineBeforeLobby"]
+shape = SubResource("V2WestSpineBeforeLobbyShape")
+
+[node name="LobbyHeader" type="StaticBody3D" parent="Interiors/Partitions"]
+position = Vector3(-1.24, 2.525, 2.65)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/LobbyHeader"]
+mesh = SubResource("V2LobbyHeaderMesh")
+
+[node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/LobbyHeader"]
+shape = SubResource("V2LobbyHeaderShape")
+
+[node name="WestSpineEnd" type="StaticBody3D" parent="Interiors/Partitions"]
+position = Vector3(-1.24, 1.425, 4.155)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/WestSpineEnd"]
+mesh = SubResource("V2WestSpineEndMesh")
+
+[node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/WestSpineEnd"]
+shape = SubResource("V2WestSpineEndShape")
+
+[node name="EastSpineBeforeRecords" type="StaticBody3D" parent="Interiors/Partitions"]
+position = Vector3(1.24, 1.425, -3.9925)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/EastSpineBeforeRecords"]
+mesh = SubResource("V2EastSpineBeforeRecordsMesh")
+
+[node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/EastSpineBeforeRecords"]
+shape = SubResource("V2EastSpineBeforeRecordsShape")
+
+[node name="RecordsHeader" type="StaticBody3D" parent="Interiors/Partitions"]
+position = Vector3(1.24, 2.525, -2.65)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/RecordsHeader"]
+mesh = SubResource("V2RecordsHeaderMesh")
+
+[node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/RecordsHeader"]
+shape = SubResource("V2RecordsHeaderShape")
+
+[node name="EastSpineBeforeDispatch" type="StaticBody3D" parent="Interiors/Partitions"]
+position = Vector3(1.24, 1.425, -1.15)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/EastSpineBeforeDispatch"]
+mesh = SubResource("V2EastSpineBeforeDispatchMesh")
+
+[node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/EastSpineBeforeDispatch"]
+shape = SubResource("V2EastSpineBeforeDispatchShape")
+
+[node name="DispatchHeader" type="StaticBody3D" parent="Interiors/Partitions"]
+position = Vector3(1.24, 2.525, 0.35)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/DispatchHeader"]
+mesh = SubResource("V2DispatchHeaderMesh")
+
+[node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/DispatchHeader"]
+shape = SubResource("V2DispatchHeaderShape")
+
+[node name="EastSpineBeforeWashroom" type="StaticBody3D" parent="Interiors/Partitions"]
+position = Vector3(1.24, 1.425, 1.875)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/EastSpineBeforeWashroom"]
+mesh = SubResource("V2EastSpineBeforeWashroomMesh")
+
+[node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/EastSpineBeforeWashroom"]
+shape = SubResource("V2EastSpineBeforeWashroomShape")
+
+[node name="WashroomHeader" type="StaticBody3D" parent="Interiors/Partitions"]
+position = Vector3(1.24, 2.525, 3.35)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/WashroomHeader"]
+mesh = SubResource("V2WashroomHeaderMesh")
+
+[node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/WashroomHeader"]
+shape = SubResource("V2WashroomHeaderShape")
+
+[node name="EastSpineEnd" type="StaticBody3D" parent="Interiors/Partitions"]
+position = Vector3(1.24, 1.425, 4.3175)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/EastSpineEnd"]
+mesh = SubResource("V2EastSpineEndMesh")
+
+[node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/EastSpineEnd"]
+shape = SubResource("V2EastSpineEndShape")
+
+[node name="WestRoomDivider" type="StaticBody3D" parent="Interiors/Partitions"]
+position = Vector3(-4.045, 1.425, -0.95)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/WestRoomDivider"]
+mesh = SubResource("V2WestRoomDividerMesh")
+
+[node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/WestRoomDivider"]
+shape = SubResource("V2WestRoomDividerShape")
+
+[node name="EastRoomDivider" type="StaticBody3D" parent="Interiors/Partitions"]
+position = Vector3(4.045, 1.425, -0.95)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/EastRoomDivider"]
+mesh = SubResource("V2EastRoomDividerMesh")
+
+[node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/EastRoomDivider"]
+shape = SubResource("V2EastRoomDividerShape")
+
+[node name="WashroomSide" type="StaticBody3D" parent="Interiors/Partitions"]
+position = Vector3(3.05, 1.425, 3.38)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/WashroomSide"]
+mesh = SubResource("V2WashroomSideMesh")
+
+[node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/WashroomSide"]
+shape = SubResource("V2WashroomSideShape")
+
+[node name="WashroomReturn" type="StaticBody3D" parent="Interiors/Partitions"]
+position = Vector3(2.145, 1.425, 2)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/WashroomReturn"]
+mesh = SubResource("V2WashroomReturnMesh")
+
+[node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/WashroomReturn"]
+shape = SubResource("V2WashroomReturnShape")
+
+[node name="Lobby" type="Marker3D" parent="PlacementMarkers"]
+position = Vector3(-4, 0.04, 2.65)
+
+[node name="Dispatch" type="Marker3D" parent="PlacementMarkers"]
+position = Vector3(4.8, 0.04, 0.35)
+
+[node name="Staff" type="Marker3D" parent="PlacementMarkers"]
+position = Vector3(-4, 0.04, -2.65)
+
+[node name="Records" type="Marker3D" parent="PlacementMarkers"]
+position = Vector3(4, 0.04, -2.65)
+
+[node name="Washroom" type="Marker3D" parent="PlacementMarkers"]
+position = Vector3(2.15, 0.04, 3.35)
+
+[node name="Corridor" type="Marker3D" parent="PlacementMarkers"]
+position = Vector3(0, 0.04, 0)
 

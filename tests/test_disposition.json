@@ -520,9 +520,9 @@
     "tests/smoke_police_station_asset.gd": {
       "status": "fixture",
       "owner": "Architecture/Gameplay",
-      "scope": "Police building and independent preview, cabinets and overgrowth are station-specific.",
-      "followup": "Keep as isolated evidence only; do not infer live placement. A04 teardown correction and current library inventory verified by the focused fixture gate (candidate; pending execution).",
-      "reviewed_blob": "4658ec3ed6bc6fcabd998a972b9e7409fe7c474c",
+      "scope": "Police building and preserved furnished review, facility progression, utility controls, cabinets and overgrowth; station-specific fixture.",
+      "followup": "Keep isolated furnished regression evidence in police_station_full_review.tscn; do not infer live placement. Runtime acceptance remains required.",
+      "reviewed_blob": "292d5b7019c01b68668620e0a01077ef4b40e710",
       "findings": []
     },
     "tests/smoke_production_geometry.gd": {
@@ -584,9 +584,9 @@
     "tests/smoke_safehouse_scene.gd": {
       "status": "live",
       "owner": "Gameplay/Architecture",
-      "scope": "Current police-station safehouse preview, facility progression, utility targets, and day/night review controls.",
-      "followup": "Keep aligned with the live police station preview; full Crossroads startup and extraction remain covered by A04/E01.",
-      "reviewed_blob": "68d2d096bc76b56637a618c1986677f66450754c",
+      "scope": "Standalone unfurnished police-station V2 architecture review: room partitions, rough openings, aisle, structural collision, entry doors and day/night controls.",
+      "followup": "Keep architecture review isolated; furnished facility progression and utilities remain covered by smoke_police_station_asset; Crossroads startup and extraction remain covered by A04/E01.",
+      "reviewed_blob": "c70334e090494cbe71eb3577dd015a4cc9a26da1",
       "findings": []
     },
     "tests/smoke_safehouse_storage.gd": {

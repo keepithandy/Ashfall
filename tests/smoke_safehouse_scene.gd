@@ -1,5 +1,5 @@
 extends SceneTree
-## Empty architecture review only. Full facility regression remains in smoke_police_station_asset.
+## Unfurnished V2 architecture review only. Full facility regression remains in smoke_police_station_asset.
 const LEVEL = preload("res://scenes/levels/ashfall_safehouse.tscn")
 const METADATA = preload("res://scripts/levels/crossroads_metadata.gd")
 var failures := 0
@@ -22,7 +22,26 @@ func _run() -> void:
     check(level.get_node_or_null("Player/Head/Camera3D") is Camera3D,"Review camera missing")
     check((level.get_node("Player") as Node3D).position.z>5.0,"Review spawn not outside")
     var interior := level.get_node_or_null("PoliceStation/Interiors")
-    check(interior!=null and interior.get_child_count()==0,"Interior is not empty")
+    check(interior!=null and interior.get_child_count()==1,"Unexpected interior content")
+    var partitions := level.get_node_or_null("PoliceStation/Interiors/Partitions")
+    check(partitions!=null and partitions.get_child_count()==16,"V2 partition count changed")
+    if partitions!=null:
+        for child in partitions.get_children():
+            var wall := child as StaticBody3D
+            check(wall!=null and wall.get_node_or_null("Collision") is CollisionShape3D,"Partition missing collision: "+str(child.name))
+    var station := level.get_node("PoliceStation") as Node3D
+    var space := station.get_world_3d().direct_space_state
+    # Low rays cross the five rough door openings; high rays must hit their headers.
+    _check_opening(space,Vector3(-0.85, 1, -2.65),Vector3(-1.65, 1, -2.65),"Staff")
+    _check_opening(space,Vector3(-0.85, 1, 2.65),Vector3(-1.65, 1, 2.65),"Lobby")
+    _check_opening(space,Vector3(0.85, 1, -2.65),Vector3(1.65, 1, -2.65),"Records")
+    _check_opening(space,Vector3(0.85, 1, 0.35),Vector3(1.65, 1, 0.35),"Dispatch")
+    _check_opening(space,Vector3(0.85, 1, 3.35),Vector3(1.65, 1, 3.35),"Washroom")
+    for x in [-0.7,0.0,0.7]:
+        var aisle := PhysicsRayQueryParameters3D.create(Vector3(x,1.0,-3.9),Vector3(x,1.0,3.9),1)
+        check(space.intersect_ray(aisle).is_empty(),"Central aisle obstructed")
+    for marker_name in ["Lobby","Dispatch","Staff","Records","Washroom","Corridor"]:
+        check(station.get_node_or_null("PlacementMarkers/"+marker_name) is Marker3D,"Room marker missing: "+marker_name)
     for path in ["FacilityServices","Infrastructure","PS7Abandonment/Lobby","PS8EnvironmentalRealism/OldHeating","PS9QuietHorror/Records","PS9QuietHorror/GroundLitter","PS10Architecture/Fixtures"]:
         check(level.get_node_or_null("PoliceStation/"+path)==null,"Interior content remained: "+path)
     for path in ["Foundation","Ceiling","RoofDeck"]:
@@ -44,3 +63,9 @@ func _run() -> void:
     check(not is_instance_valid(level),"Review fixture remained alive")
     print("ASHFALL_SAFEHOUSE_V7: ","PASS" if failures==0 else "FAIL")
     quit(0 if failures==0 else 1)
+
+func _check_opening(space: PhysicsDirectSpaceState3D,from: Vector3,to: Vector3,room: String) -> void:
+    var low := PhysicsRayQueryParameters3D.create(from,to,1)
+    check(space.intersect_ray(low).is_empty(),"Opening obstructed: "+room)
+    var high := PhysicsRayQueryParameters3D.create(from+Vector3.UP*1.45,to+Vector3.UP*1.45,1)
+    check(not space.intersect_ray(high).is_empty(),"Door header missing: "+room)

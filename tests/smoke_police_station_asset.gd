@@ -1,7 +1,7 @@
 extends SceneTree
 const BUILDING = preload("res://scenes/buildings/crossroads_police_station.tscn")
 const FACILITY = preload("res://scripts/architecture/police_station_facility.gd")
-const PREVIEW = preload("res://scenes/levels/ashfall_safehouse.tscn")
+const PREVIEW = preload("res://scenes/levels/police_station_full_review.tscn")
 var failures := 0
 func _initialize() -> void:
     call_deferred("_run")

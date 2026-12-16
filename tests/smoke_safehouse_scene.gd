@@ -1,5 +1,5 @@
 extends SceneTree
-## Unfurnished V4.4 architecture review only. Full facility regression remains in smoke_police_station_asset.
+## Unfurnished V4.7 architecture review only. Full facility regression remains in smoke_police_station_asset.
 const LEVEL = preload("res://scenes/levels/ashfall_safehouse.tscn")
 const METADATA = preload("res://scripts/levels/crossroads_metadata.gd")
 var failures := 0
@@ -51,6 +51,7 @@ func _run() -> void:
             var ground_ray := PhysicsRayQueryParameters3D.create(at+Vector3.UP*0.5,at-Vector3.UP*0.5,1)
             var floor_hit := space.intersect_ray(ground_ray)
             check(not floor_hit.is_empty() and is_zero_approx(float((floor_hit.get("position",Vector3.UP) as Vector3).y)),"Floor collision height changed: "+marker)
+    _check_exterior_realism(station,space)
     _check_atmosphere_finishes(station)
     _check_landing_seams(station,space)
     var road := level.get_node("ReviewLot/Road") as MeshInstance3D
@@ -205,3 +206,23 @@ func _check_legacy_wall(mesh: MeshInstance3D) -> void:
         var photo := mat.get_shader_parameter("albedo_map") as Texture2D
         check(photo!=null and photo.resource_path=="res://assets/materials/grey_plaster/albedo.jpg","Original plaster texture missing: "+str(mesh.get_path()))
         check(is_zero_approx(float(mat.get_shader_parameter("exterior"))),"Interior wall using exterior material")
+
+func _check_exterior_realism(station: Node3D,space: PhysicsDirectSpaceState3D) -> void:
+    var canopy := station.get_node("EntranceDetails/FrontCanopy") as StaticBody3D
+    var model := canopy.get_node("Mesh") as MeshInstance3D
+    var signboard := station.get_node("EntranceDetails/FrontSignBacking") as MeshInstance3D
+    var title := station.get_node("EntranceDetails/DepartmentName") as Label3D
+    check(model.mesh is ArrayMesh,"Canopy folded steel model missing")
+    check(canopy.rotation.x>0.10 and canopy.rotation.x<0.20,"Canopy drainage fall missing")
+    check(signboard.position.y-(signboard.mesh as BoxMesh).size.y*0.5>canopy.position.y+0.10,"Sign overlaps canopy")
+    check(title.position.y==signboard.position.y and title.pixel_size>=0.0035,"Sign label placement changed")
+    for detail in ["FrontBeam","WallLedger","Rafter0","Rafter1","Rafter2","FrontFlashing","GutterBottom","GutterWall0","GutterWall1"]:
+        check(canopy.get_node_or_null(detail) is MeshInstance3D,"Canopy construction detail missing: "+detail)
+    for post_name in ["CanopyPost0","CanopyPost2"]:
+        var post := station.get_node("EntranceDetails/"+post_name) as StaticBody3D
+        var post_mesh := post.get_node("Mesh") as MeshInstance3D
+        var post_shape := post.get_node("Collision") as CollisionShape3D
+        check((post_mesh.mesh as BoxMesh).size.is_equal_approx((post_shape.shape as BoxShape3D).size),"Post visual/collision mismatch")
+    for x in [-0.6,0.0,0.6]:
+        var ray := PhysicsRayQueryParameters3D.create(Vector3(x,1.65,7.0),Vector3(x,1.65,5.1),1)
+        check(space.intersect_ray(ray).is_empty(),"Exterior approach obstructed")

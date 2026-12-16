@@ -584,9 +584,9 @@
     "tests/smoke_safehouse_scene.gd": {
       "status": "live",
       "owner": "Gameplay/Architecture",
-      "scope": "Standalone V4 architecture review: partitions, clear openings, modeled door assemblies, hinge travel, lock state, blocked sweeps, room-specific floor finishes, window recesses, trim and day/night controls. V4.1 single-sided plaster, finish shadow separation and review-specific light/depth settings. V4.2 non-overlapping coplanar entrance slabs, matching collision, flush seam and forecourt checks. V4.3 wallpaper/dado and room-specific institutional floor material checks. V4.4 original PS7/PS9 weathered plaster and PS8 concrete/tile/ceiling restored; material identity checks.",
+      "scope": "Standalone V4 architecture review: partitions, clear openings, modeled door assemblies, hinge travel, lock state, blocked sweeps, room-specific floor finishes, window recesses, trim and day/night controls. V4.1 single-sided plaster, finish shadow separation and review-specific light/depth settings. V4.2 non-overlapping coplanar entrance slabs, matching collision, flush seam and forecourt checks. V4.3 wallpaper/dado and room-specific institutional floor material checks. V4.4 original PS7/PS9 weathered plaster and PS8 concrete/tile/ceiling restored; material identity checks. V4.7 sloped modeled canopy, sign clearance, steel post collision and entrance clearance.",
       "followup": "Keep isolated; furnished facility regression remains in smoke_police_station_asset. Visual material and finish acceptance requires Godot playtest.",
-      "reviewed_blob": "fcffe5fb433a68fe5a00c74fb144c7c68625083f",
+      "reviewed_blob": "664b279a276777ec52c6b91653597084be9665a0",
       "findings": []
     },
     "tests/smoke_safehouse_storage.gd": {

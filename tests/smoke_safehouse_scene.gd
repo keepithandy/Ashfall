@@ -1,5 +1,5 @@
 extends SceneTree
-## Unfurnished V4.1 architecture review only. Full facility regression remains in smoke_police_station_asset.
+## Unfurnished V4.2 architecture review only. Full facility regression remains in smoke_police_station_asset.
 const LEVEL = preload("res://scenes/levels/ashfall_safehouse.tscn")
 const METADATA = preload("res://scripts/levels/crossroads_metadata.gd")
 var failures := 0
@@ -51,6 +51,13 @@ func _run() -> void:
             var ground_ray := PhysicsRayQueryParameters3D.create(at+Vector3.UP*0.5,at-Vector3.UP*0.5,1)
             var floor_hit := space.intersect_ray(ground_ray)
             check(not floor_hit.is_empty() and is_zero_approx(float((floor_hit.get("position",Vector3.UP) as Vector3).y)),"Floor collision height changed: "+marker)
+    _check_landing_seams(station,space)
+    var road := level.get_node("ReviewLot/Road") as MeshInstance3D
+    var forecourt := level.get_node("ReviewLot/Forecourt") as MeshInstance3D
+    var road_box := road.mesh as BoxMesh
+    var court_box := forecourt.mesh as BoxMesh
+    check(is_equal_approx(forecourt.position.z+court_box.size.z*0.5,road.position.z-road_box.size.z*0.5),"Road/forecourt surfaces overlap or separate")
+    check(is_equal_approx(forecourt.position.y+court_box.size.y*0.5,road.position.y+road_box.size.y*0.5),"Road/forecourt height mismatch")
     # Low rays cross the five open door assemblies; high rays must hit their headers.
     _check_opening(space,Vector3(-0.85, 1, -2.65),Vector3(-1.65, 1, -2.65),"Staff")
     _check_opening(space,Vector3(-0.85, 1, 2.65),Vector3(-1.65, 1, 2.65),"Lobby")
@@ -148,3 +155,29 @@ func _settle(hinge: Node) -> void:
         await physics_frame
         if not bool(hinge.get("moving")):
             break
+
+# The previous landing meshes overlapped the foundation top by 120/125 mm.
+# Test actual visual and physical slab extents, not authored constants alone.
+func _check_landing_seams(station: Node3D,space: PhysicsDirectSpaceState3D) -> void:
+    var slab_paths := ["EntranceDetails/RearLanding","BuildingShell/Foundation","EntranceDetails/FrontLanding","EntranceDetails/ApproachPaving"]
+    var previous_end := 0.0
+    for index in range(slab_paths.size()):
+        var body := station.get_node(slab_paths[index]) as StaticBody3D
+        var model := body.get_node("Mesh") as MeshInstance3D
+        var collider := body.get_node("Collision") as CollisionShape3D
+        var box := model.mesh as BoxMesh
+        var shape := collider.shape as BoxShape3D
+        check(box!=null and shape!=null,"Landing requires box geometry: "+str(body.name))
+        if box==null or shape==null:
+            return
+        check(box.size.is_equal_approx(shape.size) and model.position.is_equal_approx(collider.position),"Landing visual/collision mismatch: "+str(body.name))
+        var start := model.global_position.z-box.size.z*0.5
+        var end := model.global_position.z+box.size.z*0.5
+        check(is_zero_approx(model.global_position.y+box.size.y*0.5),"Landing top is not flush: "+str(body.name))
+        if index>0:
+            check(absf(start-previous_end)<0.0001,"Landing seam gap or coplanar overlap: "+str(body.name))
+        previous_end = end
+        for z in [start+0.025,end-0.025]:
+            var ray := PhysicsRayQueryParameters3D.create(Vector3(0,0.12,z),Vector3(0,-0.15,z),1)
+            var hit := space.intersect_ray(ray)
+            check(hit.get("collider")==body and absf(float((hit.get("position",Vector3.UP) as Vector3).y))<0.001,"Landing collision seam incorrect: "+str(body.name))

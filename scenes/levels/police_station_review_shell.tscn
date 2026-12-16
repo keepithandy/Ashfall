@@ -709,17 +709,17 @@ size = Vector3(0.14, 0.11, 0.04)
 
 [sub_resource type="BoxMesh" id="Mesh89"]
 material = ExtResource("floor")
-size = Vector3(3.45, 0.18, 1.55)
+size = Vector3(3.45, 0.18, 1.43)
 
 [sub_resource type="BoxShape3D" id="Shape90"]
-size = Vector3(3.45, 0.18, 1.55)
+size = Vector3(3.45, 0.18, 1.43)
 
 [sub_resource type="BoxMesh" id="Mesh91"]
 material = ExtResource("floor")
-size = Vector3(2.2, 0.18, 0.92)
+size = Vector3(2.2, 0.18, 0.795)
 
 [sub_resource type="BoxShape3D" id="Shape92"]
-size = Vector3(2.2, 0.18, 0.92)
+size = Vector3(2.2, 0.18, 0.795)
 
 [sub_resource type="BoxMesh" id="StationDetail9"]
 material = ExtResource("floor")
@@ -743,10 +743,10 @@ size = Vector3(1.65, 0.024, 0.23)
 
 [sub_resource type="BoxMesh" id="StationDetail16"]
 material = ExtResource("floor")
-size = Vector3(2.2, 0.14, 1.12)
+size = Vector3(2.2, 0.14, 1.115)
 
 [sub_resource type="BoxShape3D" id="StationDetail16Shape"]
-size = Vector3(2.2, 0.14, 1.12)
+size = Vector3(2.2, 0.14, 1.115)
 
 [sub_resource type="BoxMesh" id="StationDetail17"]
 material = ExtResource("iron")
@@ -2885,7 +2885,7 @@ omni_range = 3
 shadow_enabled = false
 
 [node name="FrontLanding" type="StaticBody3D" parent="EntranceDetails"]
-position = Vector3(0, -0.09, 5.78)
+position = Vector3(0, -0.09, 5.84)
 rotation = Vector3(0, 0, 0)
 collision_layer = 1
 collision_mask = 0
@@ -2897,7 +2897,7 @@ mesh = SubResource("Mesh89")
 shape = SubResource("Shape90")
 
 [node name="RearLanding" type="StaticBody3D" parent="EntranceDetails"]
-position = Vector3(0, -0.09, -5.46)
+position = Vector3(0, -0.09, -5.5225)
 rotation = Vector3(0, 0, 0)
 collision_layer = 1
 collision_mask = 0
@@ -3209,7 +3209,7 @@ position = Vector3(0, 0.012, 4.88)
 mesh = SubResource("StationDetail15")
 
 [node name="ApproachPaving" type="StaticBody3D" parent="EntranceDetails"]
-position = Vector3(0, -0.07, 7.11)
+position = Vector3(0, -0.07, 7.1125)
 collision_layer = 1
 collision_mask = 0
 

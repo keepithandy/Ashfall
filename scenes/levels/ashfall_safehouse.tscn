@@ -35,7 +35,7 @@ size = Vector3(34, 0.03, 5.8)
 
 [sub_resource type="BoxMesh" id="ForecourtMesh"]
 material = ExtResource("3")
-size = Vector3(15.2, 0.03, 3.0)
+size = Vector3(15.2, 0.03, 2.5)
 
 [sub_resource type="BoxMesh" id="PathMesh"]
 material = ExtResource("5")
@@ -123,7 +123,7 @@ position = Vector3(0, -0.022, 11.1)
 mesh = SubResource("StreetMesh")
 
 [node name="Forecourt" type="MeshInstance3D" parent="ReviewLot"]
-position = Vector3(0, -0.023, 7.2)
+position = Vector3(0, -0.022, 6.95)
 mesh = SubResource("ForecourtMesh")
 
 [node name="Footpath" type="MeshInstance3D" parent="ReviewLot"]

@@ -38,6 +38,7 @@ func _step(frames: int) -> void:
 
 func _run() -> void:
     _baseline_controls()
+    _diagnostic_controls()
     var brain := BRAIN.new()
     brain.reset(Vector3.ZERO)
     check(brain.mode==BRAIN.Mode.PATROL,"Initial state not patrol")
@@ -161,8 +162,17 @@ func _run() -> void:
     enemy.stop_patrol()
     check(not enemy.active and not enemy.visible and enemy.collision_layer==0,"Stopped threat still collidable")
     check(enemy.tick(0.1,player)==0.0,"Stopped threat dealt damage")
+    # Stop actual audio producers and drain the audio server in real time.
+    # Fixed-FPS fixtures otherwise finish before stopped streams are released.
+    enemy.silence_audio()
+    enemy.step_clips.clear()
+    fixture.process_mode = Node.PROCESS_MODE_DISABLED
+    await create_timer(0.5).timeout
     fixture.queue_free()
     await _step(3)
+    await create_timer(0.5).timeout
+    check(not is_instance_valid(fixture),"Threat fixture released")
+    check(int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))==0,"No orphan threat fixture nodes")
     # Release test-owned RefCounted instances before engine shutdown.
     brain = null
     ledger = null
@@ -247,3 +257,82 @@ func _baseline_cost_receipt() -> void:
     baseline_tick_us.sort()
     var n := baseline_tick_us.size()
     print("AF03_D01_COST: ",JSON.stringify({"scope":"synthetic_floor_wall_controller_tick","samples":n,"unit":"us","p50":baseline_tick_us[ceili(n*0.50)-1],"p95":baseline_tick_us[ceili(n*0.95)-1],"p99":baseline_tick_us[ceili(n*0.99)-1],"worst":baseline_tick_us[n-1],"hardware":OS.get_processor_name(),"engine":Engine.get_version_info()["string"],"budget_accepted":false}))
+
+# D15.1 preparation: record/replay only in this test script, never loaded
+# by the game. Do not invent modality ages or route/query results before the
+# real instrumentation seam is enabled on an accepted upstream baseline.
+const DIAGNOSTIC_CAP := 4096
+
+func _recorded_inputs(scenario: String) -> Array[Dictionary]:
+    var inputs: Array[Dictionary] = []
+    match scenario:
+        "quiet":
+            for i in range(120):
+                inputs.append({"kind":"tick","dt":1.0/60.0,"visible":false,"at":[i*0.1,0,9],"crouched":true,"arrived":false})
+        "distraction":
+            inputs = [{"kind":"hear","at":[6,0,4]},{"kind":"tick","dt":0.1,"visible":false,"at":[90,0,90],"crouched":false,"arrived":true},{"kind":"tick","dt":BRAIN.SEARCH_SECONDS+0.1,"visible":false,"at":[-90,0,-90],"crouched":false,"arrived":false},{"kind":"patrol_arrival"}]
+        "retreat":
+            inputs = [{"kind":"tick","dt":0.36,"visible":true,"at":[0,0,4],"crouched":false,"arrived":false},{"kind":"attack","dt":0.1,"distance":1.2,"visible":true},{"kind":"attack","dt":0.1,"distance":2.0,"visible":false},{"kind":"tick","dt":BRAIN.LOST_SECONDS+0.01,"visible":false,"at":[90,0,90],"crouched":false,"arrived":false},{"kind":"tick","dt":BRAIN.SEARCH_SECONDS+0.1,"visible":false,"at":[-90,0,-90],"crouched":false,"arrived":false}]
+    return inputs
+
+func _replay_recorded(scenario: String,inputs: Array,expected_count: int,cap: int=DIAGNOSTIC_CAP) -> Dictionary:
+    if not scenario in ["quiet","distraction","retreat"] or inputs.is_empty() or inputs.size()!=expected_count or cap<1 or cap>DIAGNOSTIC_CAP:
+        return {"ok":false,"reason":"missing_or_incomplete_fixture","records":[],"dropped":0}
+    if inputs.size()>cap:
+        return {"ok":false,"reason":"capacity_exceeded","records":[],"dropped":inputs.size()-cap}
+    var brain := BRAIN.new()
+    brain.reset(Vector3.ZERO)
+    var records: Array[Dictionary] = []
+    for input in inputs:
+        if not input is Dictionary:
+            return {"ok":false,"reason":"invalid_input","records":[],"dropped":0}
+        var kind := str(input.get("kind",""))
+        var before := int(brain.mode)
+        var harm := 0.0
+        match kind:
+            "tick","hear":
+                var at: Variant = input.get("at")
+                if not at is Array or at.size()!=3:
+                    return {"ok":false,"reason":"invalid_position","records":[],"dropped":0}
+                var position := Vector3(float(at[0]),float(at[1]),float(at[2]))
+                if not position.is_finite():
+                    return {"ok":false,"reason":"invalid_position","records":[],"dropped":0}
+                if kind=="hear":
+                    brain.hear(position)
+                else:
+                    var dt := float(input.get("dt",0.0))
+                    if not is_finite(dt) or dt<=0.0 or not input.get("visible") is bool or not input.get("crouched") is bool or not input.get("arrived") is bool:
+                        return {"ok":false,"reason":"invalid_tick","records":[],"dropped":0}
+                    brain.tick(dt,input["visible"],position,input["crouched"],input["arrived"])
+            "attack":
+                var dt := float(input.get("dt",0.0))
+                var distance := float(input.get("distance",-1.0))
+                if not is_finite(dt) or dt<=0.0 or not is_finite(distance) or distance<0.0 or not input.get("visible") is bool:
+                    return {"ok":false,"reason":"invalid_attack","records":[],"dropped":0}
+                harm = brain.advance_attack(dt,distance,input["visible"])
+            "patrol_arrival":
+                brain.arrived_at_patrol()
+            _:
+                return {"ok":false,"reason":"unknown_input","records":[],"dropped":0}
+        records.append({"sequence":records.size()+1,"input":input.duplicate(true),"old_mode":before,"state":_snapshot(brain),"damage":harm})
+    return {"ok":true,"schema":1,"scenario":scenario,"scope":"test_only_brain_replay","seed":0,"records":records,"dropped":0}
+
+func _diagnostic_controls() -> void:
+    for scenario in ["quiet","distraction","retreat"]:
+        var inputs := _recorded_inputs(scenario)
+        var trace := _replay_recorded(scenario,inputs,inputs.size())
+        var decoded: Variant = JSON.parse_string(JSON.stringify(inputs))
+        var repeated := _replay_recorded(scenario,decoded,inputs.size())
+        check(bool(trace.get("ok",false)) and bool(repeated.get("ok",false)) and JSON.stringify(trace)==JSON.stringify(repeated),"D15.1 serialized input replay: "+scenario)
+        var records: Array = trace.get("records",[])
+        check(records.size()==inputs.size() and int(trace.get("dropped",-1))==0,"D15.1 complete ordered trace: "+scenario)
+        if not records.is_empty():
+            var expected := _baseline_replay(scenario)
+            check(records[-1]["state"]==expected[-1],"D15.1 matches D01 final state: "+scenario)
+        print("AF03_D151_REPLAY: ",JSON.stringify({"scenario":scenario,"count":records.size(),"dropped":trace.get("dropped",-1),"equal":JSON.stringify(trace)==JSON.stringify(repeated),"scope":"test_only"}))
+    var missing := _replay_recorded("quiet",[],120)
+    var incomplete := _replay_recorded("quiet",_recorded_inputs("quiet").slice(0,119),120)
+    var overflow := _replay_recorded("quiet",_recorded_inputs("quiet"),120,8)
+    var invalid := _replay_recorded("quiet",[{"kind":"cosmetic"}],1)
+    check(not missing["ok"] and not incomplete["ok"] and not overflow["ok"] and int(overflow["dropped"])==112 and not invalid["ok"],"D15.1 missing, truncated, overflow and invalid inputs fail closed")
+    print("AF03_D151_NEGATIVE_CONTROLS: ",JSON.stringify({"missing":missing["reason"],"truncated":incomplete["reason"],"overflow":overflow["reason"],"dropped":overflow["dropped"],"invalid":invalid["reason"]}))

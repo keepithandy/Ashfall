@@ -243,6 +243,8 @@ jobs:
           test "$(grep -c '^AF03_D01_CONTROL:' receipts/a04/smoke_crossroads_threat.log)" -eq 3 || failed=1
           grep -F 'AF03_D01_MODALITY_OBSERVATION:' receipts/a04/smoke_crossroads_threat.log || failed=1
           grep -F 'AF03_D01_COST:' receipts/a04/smoke_crossroads_threat.log || failed=1
+          test "$(grep -c '^AF03_D151_REPLAY:' receipts/a04/smoke_crossroads_threat.log)" -eq 3 || failed=1
+          grep -F 'AF03_D151_NEGATIVE_CONTROLS:' receipts/a04/smoke_crossroads_threat.log || failed=1
           if ! LIBGL_ALWAYS_SOFTWARE=1 timeout 420s xvfb-run -a "$GODOT" --verbose --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --path . --script res://tests/smoke_environment.gd 2>&1 | tee receipts/a04/asset-library.log; then failed=1; fi
           grep -Fx 'ASHFALL_REUSABLE_LIBRARY: PASS scenes=91' receipts/a04/asset-library.log || failed=1
           if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' receipts/a04/asset-library.log; then failed=1; fi

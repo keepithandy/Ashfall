@@ -64,3 +64,36 @@ Use existing `scripts/levels/crossroads_threat_brain.gd` (brain and modes), `cro
 ### Exit gate
 
 A single named accepted candidate must demonstrate three distinct reproducible encounters and quiet control, correct brain knowledge boundaries, credible pursuit and escape, no regression to earlier gameplay contracts, bounded cost, and independent human tension/fairness review. Report observed failure cases; do not treat deterministic tests as proof of fear. D04 identity and D05 acoustic horror are the next production work only after this batch meets its gate. Engineering subtasks are internal; one owner-facing keyword is sufficient.
+
+## D01 / D15.1 — Approved preparation and source audit
+
+Owner approved the DREAD foundation keyword on December 15, 2026. The first production batch is authorized in scope, with actual behavior changes still gated on the accepted upstream revision. The following encounter contracts and diagnostic requirements are prepared against integrated closeout head `0003a6f1c1f7af1c9fd66b50e3dfa8405e34687a`; no measured threat trace or player outcome is claimed.
+
+### Encounter contracts
+
+| Scenario | Setup and permitted evidence | Pass boundary | Failure evidence |
+| --- | --- | --- | --- |
+| D01-A — Quiet crossing | Current outdoor route, existing patrol, normal lighting; paired standing walk/crouch, equal initial geometry and seed. Quiet control has neither eligible noise nor sight. | Threat stays in patrol/return without evidence; eligible contact builds existing exposure; a player can use terrain and restraint rather than a compulsory scripted chase. | Knowledge from hidden position, cosmetic sound or silent control; unavoidable detection without qualifying contact. |
+| D01-B — Noise investigation | Same start and obstacle geometry; emit one eligible existing distraction; compare clear and occluded, in-range and out-of-range cases. Hold player behind actual cover. | Accepted sound changes investigation location, never manufactures sight; rejected event leaves evidence and target unchanged. Investigation/search eventually resolve unless fresh eligible evidence occurs. | Unbounded refresh from duplicate noise, blind pursuit, damage through cover, or a search target following the hidden player. |
+| D01-C — Contact and escape | Existing clear route with real terrain occluder; acquire sight, break it, change direction behind cover, retreat toward an existing exit. Paired test supplies no new valid sound. | Chase follows visible player or bounded recorded evidence; loss leads to search then return; windup can be evaded; physical movement never crosses protected station boundary. | Knowledge of unobserved movement, instant hit, indefinite pursuit without evidence, clipping, teleport, protected-boundary entry or an escape route that becomes mechanically impossible. |
+
+These are engineering scenarios, not instructions shown to players. The uncoached E04 encounter remains separate; collect actual player language about uncertainty, fairness and fear. Select exact route coordinates only after probing current terrain and recording the accepted map revision.
+
+### Baseline findings to reproduce before editing
+
+| Source seam | Observed source behavior | D02/D03 investigation |
+| --- | --- | --- |
+| `crossroads_threat_brain.gd::hear` | During pursuit after sight loss, sound writes `last_seen` as well as target. | Separate modality evidence and age; reproduce this coupling and test that auditory updates never rewrite visual evidence. |
+| `tick` / `_enter` | Sight exposure gates acquisition; loss and search use timers. Nearby repeated sound refines investigation; other sound can enter investigation again. | Measure refresh/expiry and duplicate handling against quiet controls; do not assume the current timing is unfair without data. |
+| `crossroads_threat.gd::hear` | Rejects inactive/out-of-bounds/range events and uses a single obstruction ray and attenuation; accepts a position and radius without typed identity. | Inventory callers; explicit finite input validation, source/event identity and rejection reason. Preserve equal-distance clear/blocked comparisons. |
+| `can_see` / `_steer` | Sight uses distance/dot candidate and actual collision ray; steering tests up to seven candidate directions with three clearance rays each. | Count actual queries and time, including short-circuiting; compare obstacle, hill and retreat probes. The theoretical 21 steering rays is not a measured frame cost. |
+| `crossroads_expedition.gd` | Player and environment signals, direct interaction calls and distraction impact feed hearing. | Classify each producer as gameplay or cosmetic, trace accepted/rejected events. Cooking audio and UI cues must remain cosmetic. |
+| `smoke_crossroads_threat.gd` | Existing fixture checks hearing, sight, windup, loss, portal routing and physical movement using a test floor/wall. | Preserve these assertions; add assembled current-terrain coverage and deterministic trace checks. Existing ANCHOR does not invoke this particular fixture; environment-foundation dispatch does. Do not infer a current threat fixture pass from green ANCHOR alone. |
+
+### Trace contract (proposal, not a runtime format yet)
+
+Record a schema version, candidate revision, scenario ID, run seed and fixed-step tick. Each event has a monotonic sequence, source kind/ID, stimulus modality, source position, eligibility and rejection reason; state records include previous/new mode, selected target and its modality, seen/heard ages and route outcome. Quantize positions for replay comparison, report actual ray/shape query counts and elapsed measurement separately; timing noise is not a deterministic-state mismatch. No account names, profile contents or player identifiers. Start with a proposed cap of 4,096 records per scenario, explicit overflow count and fail on missing/truncated required replay evidence; review the cap after measuring. Diagnostics must be disabled in normal gameplay/export and may not modify the threat decision itself.
+
+**Required first runtime evidence:** pinned Godot 4.7.2, accepted main and package identity, same input sequence replayed twice, real geometry plus quiet negative control, existing threat fixture pass, p50/p95/p99 and worst query counts and tick cost on named hardware. Propose budget from measurements before changing threat tuning. No invented measurements or new tuning constants. D02/D03 follow this baseline.
+
+**Status:** D01 scenario contracts and D15.1 trace design prepared; runtime baseline and behavior implementation pending upstream human acceptance and merge. No existing gameplay systems reopened.

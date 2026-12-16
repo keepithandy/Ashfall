@@ -10,6 +10,7 @@ const FABRIC = preload("res://assets/materials/safehouse/field_fabric.tres")
 const LINEN = preload("res://assets/materials/safehouse/washed_linen.tres")
 const WOOD = preload("res://assets/materials/safehouse/worktop.tres")
 const BAG = preload("res://assets/models/safehouse/canvas_kit_bag.obj")
+const COOKING_PROPS = preload("res://scripts/architecture/police_station_cooking_props.gd")
 const TARGETS := {
     "facility_prepare":"Interiors/DispatchOffice/DispatchDesk",
     "facility_medical":"Interiors/WashroomUtility/SinkCabinet",
@@ -43,6 +44,7 @@ var hotplate_indicator: MeshInstance3D
 var hotplate_idle: StandardMaterial3D
 var hotplate_hot: StandardMaterial3D
 var hotplate_off: StandardMaterial3D
+var cooking_props: Node3D
 
 static func recovery_tier(data: Dictionary) -> int:
     var completed := maxi(0,int(data.get("completed",0)))
@@ -174,6 +176,9 @@ func _build_hotplate() -> void:
     hotplate_hot.emission = Color(0.83,0.24,0.055)
     hotplate_hot.emission_energy_multiplier = 0.6
     hotplate_indicator = _box(body,"HeatingIndicator",Vector3(-0.074,0.002,0.146),Vector3(0.018,0.011,0.006),hotplate_off)
+    cooking_props = COOKING_PROPS.new()
+    cooking_props.name = "CookingPresentation"
+    body.add_child(cooking_props)
     _sync_cooking()
 
 func _cooking_disc(parent: Node3D,node_name: String,at: Vector3,radius: float,height: float,material: Material) -> MeshInstance3D:
@@ -193,13 +198,31 @@ func _cooking_disc(parent: Node3D,node_name: String,at: Vector3,radius: float,he
 func cooking_available() -> bool:
     return supplied and is_instance_valid(targets.get("facility_cooking"))
 
-func set_cooking_active(value: bool) -> void:
+func set_cooking_reduced_motion(value: bool) -> void:
+    if is_instance_valid(cooking_props):
+        cooking_props.call("set_reduced_motion",value)
+
+func set_cooking_active(value: bool,recipe_id: String="") -> void:
     cooking_active = value and cooking_available()
+    if is_instance_valid(cooking_props):
+        cooking_props.call("set_recipe",recipe_id if cooking_active else "")
     _sync_cooking()
+
+func update_cooking_progress(recipe_id: String,remaining_ms: float) -> void:
+    if cooking_active and supplied and is_instance_valid(cooking_props):
+        cooking_props.call("set_job_progress",recipe_id,remaining_ms)
+
+func finish_cooking(completed: bool) -> void:
+    var was_active := cooking_active and supplied
+    set_cooking_active(false)
+    if completed and was_active and is_instance_valid(cooking_props):
+        cooking_props.call("play_completion_cue")
 
 func _sync_cooking() -> void:
     if is_instance_valid(hotplate_indicator):
         hotplate_indicator.material_override = hotplate_hot if cooking_active and supplied else (hotplate_idle if supplied else hotplate_off)
+    if is_instance_valid(cooking_props) and not (cooking_active and supplied) and (not supplied or cooking_props.visible):
+        cooking_props.call("set_recipe","")
 
 func _sign(node_name: String,words: String,at: Vector3,yaw: float=0.0) -> Label3D:
     var label := Label3D.new()

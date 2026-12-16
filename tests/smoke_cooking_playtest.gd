@@ -3,6 +3,7 @@ const SCENE = preload("res://scenes/levels/cooking_playtest.tscn")
 const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
 const CRAFT = preload("res://scripts/levels/crossroads_crafting_registry.gd")
 var failures: Array[String] = []
+var capture_dir := OS.get_environment("ASHFALL_COOKING_SCREENSHOT_DIR")
 
 func _initialize() -> void:
     call_deferred("_run")
@@ -18,6 +19,10 @@ func _run() -> void:
     await physics_frame
     lab.set_physics_process(false)
     lab.get_node("Player").set_physics_process(false)
+    # Freeze only the fixture camera controller when taking rendered evidence.
+    # All cooking progression still goes through the real lab physics method.
+    if not capture_dir.is_empty():
+        lab.get_node("Player").set_process(false)
     var profile = lab.get("profile")
     var pickups: Dictionary = lab.get("pickups")
     check(profile.ephemeral and profile.data["stash"].is_empty(),"Lab must start isolated and empty")
@@ -61,6 +66,13 @@ func _run() -> void:
     var camera := lab.get_node("Player/Head/Camera3D") as Camera3D
     var hotplate := facility.get("targets")["facility_cooking"] as Node3D
     var sink := facility.get("targets")["facility_medical"] as Node3D
+    var presentation := hotplate.get_node_or_null("CookingPresentation") as Node3D
+    var heat := hotplate.get_node_or_null("CookingPresentation/Saucepan/CookingHeat") as Node3D
+    check(heat!=null and is_zero_approx(float(heat.get("heat_level"))),"No heat before accepted job")
+    check(presentation!=null and not presentation.visible,"Kitchen props hidden before an accepted job")
+    if presentation!=null:
+        check(presentation.has_node("Saucepan/InnerWall") and presentation.has_node("Saucepan/InsulatedHandle"),"Life-size open saucepan with handle")
+        check(presentation.find_children("*","CollisionObject3D",true,false).is_empty(),"Presentation must not own collision or pickup targets")
     camera.make_current()
     # Aim and raycast in the same physics tick. The controller updates the camera every render frame.
     await physics_frame
@@ -73,10 +85,38 @@ func _run() -> void:
         lab.call("_interact",focused)
     check(str(lab.get("menu"))=="kitchen","Hotplate opened cooking menu")
     check(bool(lab.call("_start_recipe","cook_beans")),"Start actual cooking job")
-    lab.call("_physics_process",11.0)
+    if presentation!=null:
+        check(presentation.visible and str(presentation.get("recipe_id"))=="cook_beans","Accepted recipe shows cookware")
+        check(presentation.get_node("Ingredients/canned_beans").visible and not presentation.get_node("Ingredients/canned_meat").visible,"Only accepted ingredients staged")
+    if presentation!=null:
+        check(str(presentation.get("pose_phase"))=="placing" and is_zero_approx(float(presentation.get("progress"))),"Placement starts at accepted time zero")
+        check(not (presentation.get_node("Saucepan/StirringSpoon") as Node3D).visible,"Spoon hidden during placement")
+    if heat!=null:
+        check(str(heat.get("last_cue"))=="start" and is_zero_approx(float(heat.get("heat_level"))),"Accepted start cue without early heat")
+    lab.call("_physics_process",4.0)
+    if presentation!=null:
+        var spoon := presentation.get_node("Saucepan/StirringSpoon") as Node3D
+        check(str(presentation.get("pose_phase"))=="stirring" and is_equal_approx(float(presentation.get("progress")),4.0/12.0),"Progress samples authoritative clock")
+        check(spoon.visible and (presentation.get_node("Saucepan/Contents") as Node3D).visible,"Meal contents and stirring pose visible")
+        var previous_angle := spoon.rotation.y
+        lab.call("_physics_process",1.0)
+        check(not is_equal_approx(previous_angle,spoon.rotation.y),"Spoon moves with job progress")
+        if heat!=null:
+            var loop := heat.get_node("SimmerLoop") as AudioStreamPlayer3D
+            check(float(heat.get("heat_level"))>0.5 and loop.stream is AudioStreamWAV and loop.playing,"Original simmer loop follows heat")
+            check((heat.get_node("SteamWisp2") as Node3D).visible or (heat.get_node("SteamWisp3") as Node3D).visible,"Bounded steam rises during cooking")
+        if not capture_dir.is_empty():
+            await _capture(lab,camera,hotplate,"01-beans-simmer.png",true)
+        lab.call("_physics_process",6.0)
+        check(str(presentation.get("pose_phase"))=="settling","End pose is not a completed transaction")
+    else:
+        lab.call("_physics_process",7.0)
     check(not profile.craft_job.is_empty() and not profile.data["stash"].has("prepared_beans"),"Cook completed early")
     lab.call("_physics_process",1.0)
     check(profile.craft_job.is_empty() and int(profile.data["stash"].get("prepared_beans",0))==1,"Live timed cooking completion")
+    check(presentation!=null and not presentation.visible and str(presentation.get("pose_phase"))=="idle","Completion clears cooking props and pose")
+    if heat!=null:
+        check(str(heat.get("last_cue"))=="complete" and not (heat.get_node("SimmerLoop") as AudioStreamPlayer3D).playing,"Only committed completion cues; heat loop stopped")
     lab.call("_close_menu")
     lab.call("_open_menu","pantry")
     check(bool(lab.call("_taste","prepared_beans")),"Taste prepared meal")
@@ -93,6 +133,7 @@ func _run() -> void:
         lab.call("_interact",focused)
     check(str(lab.get("menu"))=="washroom_tap","Sink opened water menu")
     check(bool(lab.call("_start_recipe","fill_water_bottle")),"Start water collection")
+    check(presentation!=null and not presentation.visible,"Water collection does not stage kitchen props")
     lab.call("_physics_process",4.0)
     check(int(profile.data["stash"].get("untreated_water",0))==1,"Live timed refill")
     lab.call("_close_menu")
@@ -105,11 +146,30 @@ func _run() -> void:
     if is_instance_valid(focused):
         lab.call("_interact",focused)
     check(bool(lab.call("_start_recipe","boil_water_bottle")),"Start treatment")
+    if presentation!=null:
+        check(presentation.visible and presentation.get_node("Ingredients/untreated_water").visible and not presentation.get_node("Ingredients/canned_beans").visible,"Treatment stages water only")
+    lab.call("_physics_process",6.0)
+    if presentation!=null:
+        check(str(presentation.get("pose_phase"))=="heating" and not (presentation.get_node("Saucepan/StirringSpoon") as Node3D).visible,"Water heats without stirring")
+        check((presentation.get_node("Saucepan/Contents") as Node3D).visible,"Water surface visible during treatment")
+    if heat!=null:
+        check(bool(heat.get("water_only")) and float(heat.get("heat_level"))>0.9 and (heat.get_node("SimmerLoop") as AudioStreamPlayer3D).playing,"Water uses boil loop")
+    if not capture_dir.is_empty():
+        await _capture(lab,camera,hotplate,"02-water-boil.png",true)
     infrastructure.call("request","police_utility_breaker")
     lab.call("_physics_process",25.0)
+    check(presentation!=null and not presentation.visible and is_zero_approx(float(presentation.get("progress"))),"Interrupted treatment clears cooking props and progress")
+    if heat!=null:
+        check(is_zero_approx(float(heat.get("heat_level"))) and str(heat.get("last_cue")).is_empty() and not (heat.get_node("SimmerLoop") as AudioStreamPlayer3D).playing and not (heat.get_node("CookwareCue") as AudioStreamPlayer3D).playing,"Power loss clears all cooking effects without completion cue")
+        for visual in heat.get_children():
+            if visual is MeshInstance3D:
+                check(not visual.visible,"Interrupted job left a visible heat mesh")
     check(profile.craft_job.is_empty() and profile.data["stash"].has("untreated_water") and not profile.data["stash"].has("potable_water"),"Interrupted treatment mutated stock")
+    if not capture_dir.is_empty():
+        await _capture(lab,camera,hotplate,"03-power-off.png",false)
     infrastructure.call("request","police_utility_breaker")
     check(bool(lab.call("_start_recipe","boil_water_bottle")),"Restart treatment")
+    check(presentation!=null and is_zero_approx(float(presentation.get("progress"))),"Restart begins at zero, no stale pose")
     lab.call("_physics_process",25.0)
     check(int(profile.data["stash"].get("potable_water",0))==1,"Live timed water treatment")
     lab.call("_close_menu")
@@ -139,9 +199,32 @@ func _run() -> void:
         await process_frame
     check(current_scene==null,"Cooking fixture remained alive")
     if failures.is_empty():
+        if not capture_dir.is_empty():
+            print("AF02_R072_RENDERED_EVIDENCE: PASS")
         print("AF02_COOKING_PLAYTEST: PASS")
         quit(0)
     else:
         for failure in failures:
             push_error(failure)
         quit(1)
+
+# Separate real-renderer invocation of the same regression fixture. Capture
+# what the player actually sees, including the active controls; no hidden HUD,
+# free-camera beauty shots or artificial lighting changes.
+func _capture(lab: Node3D,camera: Camera3D,hotplate: Node3D,filename: String,active_job: bool) -> void:
+    if DisplayServer.get_name()=="headless":
+        check(false,"Cooking render evidence requested in headless mode")
+        return
+    await process_frame
+    await RenderingServer.frame_post_draw
+    await RenderingServer.frame_post_draw
+    if active_job:
+        var menu_panel := lab.get("panel") as Control
+        var center := camera.unproject_position(hotplate.global_position+Vector3.UP*0.12)
+        check(not camera.is_position_behind(hotplate.global_position) and root.get_visible_rect().has_point(center),"Hotplate projects into actual view")
+        check(menu_panel!=null and menu_panel.visible and not menu_panel.get_global_rect().has_point(center),"Active cooking panel does not cover saucepan")
+    var frame := root.get_texture().get_image()
+    if frame==null or frame.is_empty():
+        check(false,"Empty rendered cooking frame: "+filename)
+        return
+    check(frame.save_png(capture_dir.path_join(filename))==OK,"Save rendered cooking frame: "+filename)

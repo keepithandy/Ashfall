@@ -1707,13 +1707,18 @@ func _layout_inventory() -> void:
     var wide := split_open and viewport_size.x>=1000.0
     var half_width := minf(480.0 if wide else 350.0,maxf(220.0,(viewport_size.x-32.0)*0.5))
     var half_height := minf(365.0,maxf(245.0,(viewport_size.y-24.0)*0.5))
+    # A running kitchen job keeps its cancel controls, but exposes the actual
+    # hotplate in the centre of the existing camera view. Restore normal layout
+    # when the job ends or the panel switches.
+    var kitchen_active: bool = open_view=="facility_cooking" and profile!=null and not profile.craft_job.is_empty() and profile.craft_job.get("station","")=="kitchen"
+    panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM if kitchen_active else Control.PRESET_CENTER)
     panel.offset_left = -half_width
     panel.offset_right = half_width
-    panel.offset_top = -half_height
-    panel.offset_bottom = half_height
+    panel.offset_top = -250.0 if kitchen_active else -half_height
+    panel.offset_bottom = -12.0 if kitchen_active else half_height
     description.custom_minimum_size.x = 0
     inventory_columns.vertical = not wide
-    inventory_scroll.custom_minimum_size.y = 100 if split_open and not wide else 120
+    inventory_scroll.custom_minimum_size.y = 48 if kitchen_active else (100 if split_open and not wide else 120)
     companion_scroll.custom_minimum_size = Vector2(300 if wide else 0,100 if split_open and not wide else 0)
     companion_scroll.visible = split_open
     transfer_strip.visible = source_open
@@ -2327,6 +2332,9 @@ func _apply_options() -> void:
     player.set("invert_mouse_y",options.invert_y)
     camera.fov = options.fov
     options.apply_global(get_tree().root)
+    var facility := _facility_component()
+    if facility!=null:
+        facility.call("set_cooking_reduced_motion",options.reduced_motion)
     for path in ["../LivingLandscape/MeadowDetail","../LivingLandscape/MeadowDistance"]:
         var meadow := get_node_or_null(path)
         if meadow==null:
@@ -2430,6 +2438,10 @@ func _render_facility() -> void:
     heading.text = "Police station / "+str(FACILITY.TITLES[open_view])
     description.text = "%s | %d completed recoveries" % [FACILITY.tier_name(tier),int(profile.data.get("completed",0))]
     var available := _facility_available()
+    if open_view=="facility_cooking" and not profile.craft_job.is_empty() and profile.craft_job.get("station","")=="kitchen":
+        description.text = "Preparing at the hotplate. Close or cancel to stop without using supplies." if options.reduced_motion else "Watch the hotplate. Close or cancel to stop without using supplies."
+        _row("Preparing "+str(CRAFT.recipe(str(profile.craft_job["id"]))["name"]),"Cancel",_cancel_cooking)
+        return
     _row("Next installation: "+("After 1 successful recovery" if tier==0 else ("After 3 successful recoveries" if tier==1 else "All current facility installations complete")))
     match open_view:
         "facility_prepare":
@@ -2623,7 +2635,7 @@ func _start_cooking(id: String) -> void:
     var station_ready := false
     match station:
         "kitchen":
-            station_ready = _cooking_available()
+            station_ready = _cooking_available() and _ray_target()=="facility_cooking"
         "washroom_tap":
             station_ready = _water_collection_available()
         "medical":
@@ -2631,7 +2643,7 @@ func _start_cooking(id: String) -> void:
         _:
             return
     if profile.start_craft(id,station,station_ready,selected_loadout,protected_items):
-        _set_cooking_indicator(station=="kitchen")
+        _set_cooking_indicator(station=="kitchen",id)
         ledger.last_message = "Preparation started. Close or cancel to stop without using supplies."
     else:
         ledger.last_message = profile.message
@@ -2643,10 +2655,11 @@ func _cancel_cooking() -> void:
     ledger.last_message = "Preparation canceled; supplies unchanged."
     _render_panel()
 
-func _set_cooking_indicator(value: bool) -> void:
+func _set_cooking_indicator(value: bool,recipe_id: String="") -> void:
     var facility := _facility_component()
     if facility!=null:
-        facility.call("set_cooking_active",value)
+        facility.call("set_cooking_reduced_motion",options.reduced_motion)
+        facility.call("set_cooking_active",value,recipe_id)
 
 func _tick_cooking(delta: float) -> void:
     if profile.craft_job.is_empty():
@@ -2664,12 +2677,22 @@ func _tick_cooking(delta: float) -> void:
             available = _medical_preparation_available() and _ray_target()=="facility_medical"
     var completed := profile.advance_craft(delta,station,available,selected_loadout,protected_items)
     if profile.craft_job.is_empty():
-        _set_cooking_indicator(false)
+        if station=="kitchen":
+            var facility := _facility_component()
+            if facility!=null:
+                facility.call("finish_cooking",completed)
+        else:
+            _set_cooking_indicator(false)
         ledger.last_message = "Preparation complete: "+str(CRAFT.recipe(id)["name"])+". Output stored." if completed else profile.message
         if open_view in ["facility_cooking","facility_medical"]:
             _render_panel()
-    elif open_view in ["facility_cooking","facility_medical"]:
-        footer.text = "Preparation / %d seconds remaining — close or cancel to stop." % ceili(float(profile.craft_job["remaining_ms"])/1000.0)
+    else:
+        if station=="kitchen":
+            var facility := _facility_component()
+            if facility!=null:
+                facility.call("update_cooking_progress",id,float(profile.craft_job["remaining_ms"]))
+        if open_view in ["facility_cooking","facility_medical"]:
+            footer.text = "Preparation / %d seconds remaining — close or cancel to stop." % ceili(float(profile.craft_job["remaining_ms"])/1000.0)
 
 func _facility_top_up(desired: Dictionary) -> void:
     if not _facility_available() or not open_view in ["facility_prepare","facility_medical"]:

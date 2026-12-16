@@ -143,9 +143,9 @@
     "tests/smoke_anchor_live_registry.gd": {
       "status": "live",
       "owner": "World/QA",
-      "scope": "A03 assembled plot meshes, ground collision, outdoor civic cache anchors, six unique case bindings and collision, absence of civic and hall architecture, negative case ID control.",
-      "followup": "Keep exact-head registry gate; verify residual footprint collision independently. A04 owns startup/render/route physics; E01 owns uninterrupted reception extraction.",
-      "reviewed_blob": "a33e075ec8119d20d371558f964b2fb4b82d94a9",
+      "scope": "A03 assembled plot meshes, ground collision, outdoor civic cache anchors, six unique case bindings and collision, absence of civic and hall architecture, negative case ID control. R07.2.4 actual campaign cooking ray/accepted job, isolated recovery, presentation cleanup, reduced motion, production mix and single settlement.",
+      "followup": "Keep exact-head registry gate; verify residual footprint collision independently. A04 owns startup/render/route physics; E01 owns uninterrupted reception extraction. Windows visual/audio and human traversal still required.",
+      "reviewed_blob": "9ea4d1f725cc7e7a7bffa486d124bdd878e2acda",
       "findings": []
     },
     "tests/smoke_anchor_physics.gd": {
@@ -513,8 +513,8 @@
       "status": "fixture",
       "owner": "Gameplay/Physics",
       "scope": "Player controller test harness; movement mechanics not full map traversal.",
-      "followup": "Keep as isolated evidence only; do not infer live placement.",
-      "reviewed_blob": "e487bbdc489180663e87ca940afebd777fdf2c6a",
+      "followup": "Keep as isolated evidence only; V2.1 adds progressive starts, braking, reversal, load and sprint/crouch transitions. Runtime CI and Windows traversal remain separate gates.",
+      "reviewed_blob": "da1c7539c4190907a8146986fe13a66f96f5e90b",
       "findings": []
     },
     "tests/smoke_police_station_asset.gd": {
@@ -728,9 +728,9 @@
     "tests/smoke_cooking_playtest.gd": {
       "status": "fixture",
       "owner": "Gameplay/QA",
-      "scope": "Standalone cooking lab, actual interaction rays, timed cooking, isolated profile, portions, timed refill/treatment, returned bottles, power interruption and F9 reset. FAP-01/FAP-02 art presence, distinct tin proportions, label resource, pickup rays and stock conservation.",
-      "followup": "Run headless smoke; walk the scene and verify physical approach, recipe UI and actual timed interactions on Windows. Review food art at close and walking distance; no runtime pass inferred from this source review.",
-      "reviewed_blob": "b66d7d2e6615fd2cc812cd4183468abb4c1bfa58",
+      "scope": "Standalone cooking lab, actual interaction rays, timed cooking, isolated profile, portions, timed refill/treatment, returned bottles, power interruption and F9 reset. FAP-01/FAP-02 art presence, distinct tin proportions, label resource, pickup rays and stock conservation. R07.2.1 visual-only cookware and recipe staging, cleanup and station isolation. R07.2.2 deterministic placement, stirring, settling, water-only heating, authoritative progress and restart cleanup. R07.2.3 bounded steam/bubbles, synthesized spatial heat and completion cues, power-loss cleanup. R07.2.5 optional real-renderer invocation captures active meal, water and interrupted-power frames with menu clearance checks.",
+      "followup": "Run headless smoke; walk the scene and verify physical approach, recipe UI and actual timed interactions on Windows. Review food art at close and walking distance; no runtime pass inferred from this source review. Review saucepan/ingredient placement and night rendering on Windows. Review active cooking panel and animation in rendered play. Independent listening and night/flashlight steam review required. Inspect A04 rendered evidence and complete actual Windows listening and playtest.",
+      "reviewed_blob": "6d0b8e86479798427ecd60a9c3bbb81b32aa3d43",
       "findings": []
     }
   },

@@ -584,9 +584,9 @@
     "tests/smoke_safehouse_scene.gd": {
       "status": "live",
       "owner": "Gameplay/Architecture",
-      "scope": "Standalone unfurnished police-station V2 architecture review: room partitions, rough openings, aisle, structural collision, entry doors and day/night controls.",
-      "followup": "Keep architecture review isolated; furnished facility progression and utilities remain covered by smoke_police_station_asset; Crossroads startup and extraction remain covered by A04/E01.",
-      "reviewed_blob": "c70334e090494cbe71eb3577dd015a4cc9a26da1",
+      "scope": "Standalone V3 architecture review: partitions, clear openings, modeled door assemblies, hinge travel, lock state, blocked sweeps and day/night controls.",
+      "followup": "Keep isolated; furnished facility regression remains in smoke_police_station_asset. Visual acceptance requires Godot playtest.",
+      "reviewed_blob": "5a35d235ca36f265dbaf557da251f24db9bfd0b4",
       "findings": []
     },
     "tests/smoke_safehouse_storage.gd": {

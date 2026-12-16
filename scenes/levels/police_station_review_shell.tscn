@@ -41,6 +41,23 @@
 [ext_resource type="Texture2D" path="res://assets/materials/rusty_corrugated_iron/roughness.jpg" id="PS10_rust_roughness"]
 [ext_resource type="Texture2D" path="res://assets/materials/rusty_corrugated_iron/ao.jpg" id="PS10_rust_ao"]
 
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/review_doors/lever_backplates.obj" id="V3Lever"]
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/review_doors/cylinder_lock.obj" id="V3Cylinder"]
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/review_doors/three_knuckle_butt_hinge.obj" id="V3Hinge"]
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/review_doors/mortise_latch_face.obj" id="V3Latch"]
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/review_doors/strike_plate.obj" id="V3Strike"]
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/review_doors/front_glazing.obj" id="V3Glazing"]
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/review_doors/frame_front.obj" id="V3FrameFront"]
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/review_doors/frame_rear.obj" id="V3FrameRear"]
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/review_doors/frame_standard.obj" id="V3FrameStandard"]
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/review_doors/frame_wash.obj" id="V3FrameWash"]
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/review_doors/frame_lobby.obj" id="V3FrameLobby"]
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/review_doors/leaf_front.obj" id="V3LeafFront"]
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/review_doors/leaf_rear.obj" id="V3LeafRear"]
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/review_doors/leaf_standard.obj" id="V3LeafStandard"]
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/review_doors/leaf_wash.obj" id="V3LeafWash"]
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/review_doors/leaf_lobby.obj" id="V3LeafLobby"]
+
 [sub_resource type="StandardMaterial3D" id="PS10WindowPaint"]
 albedo_color = Color(0.68, 0.68, 0.59, 1)
 albedo_texture = ExtResource("PS8_timber_albedo")
@@ -53,17 +70,6 @@ ao_enabled = true
 ao_texture = ExtResource("PS8_timber_ao")
 uv1_triplanar = true
 uv1_scale = Vector3(1.5, 1.5, 1.5)
-
-[sub_resource type="StandardMaterial3D" id="PS10DoorPaint"]
-albedo_color = Color(0.43, 0.49, 0.42, 1)
-albedo_texture = ExtResource("PS8_timber_albedo")
-roughness = 0.91
-roughness_texture = ExtResource("PS8_timber_roughness")
-normal_enabled = true
-normal_texture = ExtResource("PS8_timber_normal")
-normal_scale = 0.33
-uv1_triplanar = true
-uv1_scale = Vector3(1.1, 1.1, 1.1)
 
 [sub_resource type="StandardMaterial3D" id="PS10RoofZinc"]
 albedo_color = Color(0.57, 0.58, 0.54, 1)
@@ -160,17 +166,6 @@ size = Vector3(0.018, 0.018, 1.585)
 [sub_resource type="BoxMesh" id="PS10Detail18"]
 material = SubResource("PS10Seal")
 size = Vector3(0.006, 1.08, 0.008)
-
-[sub_resource type="BoxMesh" id="PS10Detail19"]
-material = SubResource("PS10OldBrass")
-size = Vector3(0.078, 0.22, 0.011)
-
-[sub_resource type="CylinderMesh" id="PS10Detail20"]
-material = SubResource("PS10OldBrass")
-top_radius = 0.012
-bottom_radius = 0.012
-height = 0.012
-radial_segments = 12
 
 [sub_resource type="BoxMesh" id="PS10Detail24"]
 material = SubResource("PS10RoofZinc")
@@ -585,14 +580,6 @@ size = Vector3(1.85, 0.55, 0.24)
 [sub_resource type="BoxShape3D" id="Shape23"]
 size = Vector3(1.85, 0.55, 0.24)
 
-[sub_resource type="BoxMesh" id="Mesh24"]
-material = SubResource("Mat_trim")
-size = Vector3(0.08, 2.3, 0.29)
-
-[sub_resource type="BoxMesh" id="Mesh25"]
-material = SubResource("Mat_trim")
-size = Vector3(1.85, 0.08, 0.29)
-
 [sub_resource type="BoxMesh" id="Mesh26"]
 material = SubResource("PS7_brick_1_425")
 size = Vector3(1.775, 2.85, 0.24)
@@ -646,14 +633,6 @@ size = Vector3(1.45, 0.6, 0.24)
 
 [sub_resource type="BoxShape3D" id="Shape40"]
 size = Vector3(1.45, 0.6, 0.24)
-
-[sub_resource type="BoxMesh" id="Mesh41"]
-material = SubResource("Mat_trim")
-size = Vector3(0.08, 2.25, 0.29)
-
-[sub_resource type="BoxMesh" id="Mesh42"]
-material = SubResource("Mat_trim")
-size = Vector3(1.45, 0.08, 0.29)
 
 [sub_resource type="BoxMesh" id="Mesh43"]
 material = SubResource("PS7_brick_1_425")
@@ -925,47 +904,6 @@ size = Vector3(1.65, 2.85, 0.012)
 [sub_resource type="BoxMesh" id="Finish22"]
 material = SubResource("PS7_wall_0_465")
 size = Vector3(1.45, 0.93, 0.012)
-
-[sub_resource type="BoxShape3D" id="FrontWestShape"]
-size = Vector3(0.837, 2.16, 0.07)
-
-[sub_resource type="BoxMesh" id="StationDetail1"]
-material = ExtResource("metal")
-size = Vector3(0.837, 0.98, 0.065)
-
-[sub_resource type="BoxMesh" id="StationDetail2"]
-material = ExtResource("metal")
-size = Vector3(0.09, 1.18, 0.065)
-
-[sub_resource type="BoxMesh" id="StationDetail3"]
-material = ExtResource("metal")
-size = Vector3(0.657, 0.09, 0.065)
-
-[sub_resource type="BoxMesh" id="StationDetail4"]
-material = ExtResource("metal")
-size = Vector3(0.657, 0.11, 0.065)
-
-[sub_resource type="BoxMesh" id="StationDetail5"]
-material = SubResource("Mat_glass")
-size = Vector3(0.657, 0.95, 0.028)
-
-[sub_resource type="BoxMesh" id="StationDetail6"]
-material = ExtResource("iron")
-size = Vector3(0.055, 0.23, 0.07)
-
-[sub_resource type="BoxMesh" id="StationDetail7"]
-material = ExtResource("iron")
-size = Vector3(0.055, 0.09, 0.09)
-
-[sub_resource type="BoxShape3D" id="FrontEastShape"]
-size = Vector3(0.837, 2.16, 0.07)
-
-[sub_resource type="BoxShape3D" id="RearShape"]
-size = Vector3(1.29, 2.12, 0.07)
-
-[sub_resource type="BoxMesh" id="StationDetail8"]
-material = ExtResource("metal")
-size = Vector3(1.29, 2.12, 0.065)
 
 [sub_resource type="BoxMesh" id="StationDetail9"]
 material = ExtResource("floor")
@@ -1650,6 +1588,93 @@ size = Vector3(1.63, 2.85, 0.18)
 [sub_resource type="BoxShape3D" id="V2WashroomReturnShape"]
 size = Vector3(1.63, 2.85, 0.18)
 
+[sub_resource type="BoxShape3D" id="V3FrontJamb"]
+size = Vector3(0.06, 2.24, 0.3)
+
+[sub_resource type="BoxShape3D" id="V3FrontHeader"]
+size = Vector3(1.85, 0.06, 0.3)
+
+[sub_resource type="BoxShape3D" id="V3RearJamb"]
+size = Vector3(0.06, 2.19, 0.3)
+
+[sub_resource type="BoxShape3D" id="V3RearHeader"]
+size = Vector3(1.45, 0.06, 0.3)
+
+[sub_resource type="BoxShape3D" id="V3StandardJamb"]
+size = Vector3(0.06, 2.14, 0.21)
+
+[sub_resource type="BoxShape3D" id="V3StandardHeader"]
+size = Vector3(1.15, 0.06, 0.21)
+
+[sub_resource type="BoxShape3D" id="V3WashJamb"]
+size = Vector3(0.06, 2.14, 0.21)
+
+[sub_resource type="BoxShape3D" id="V3WashHeader"]
+size = Vector3(1.05, 0.06, 0.21)
+
+[sub_resource type="BoxShape3D" id="V3LobbyJamb"]
+size = Vector3(0.06, 2.14, 0.21)
+
+[sub_resource type="BoxShape3D" id="V3LobbyHeader"]
+size = Vector3(1.8, 0.06, 0.21)
+
+[sub_resource type="BoxShape3D" id="V3FrontLeafCollision"]
+size = Vector3(0.853, 2.205, 0.054)
+
+[sub_resource type="BoxShape3D" id="V3RearLeafCollision"]
+size = Vector3(1.314, 2.155, 0.054)
+
+[sub_resource type="BoxShape3D" id="V3StandardLeafCollision"]
+size = Vector3(1.014, 2.105, 0.048)
+
+[sub_resource type="BoxShape3D" id="V3WashLeafCollision"]
+size = Vector3(0.914, 2.105, 0.048)
+
+[sub_resource type="BoxShape3D" id="V3LobbyLeafCollision"]
+size = Vector3(0.828, 2.105, 0.048)
+
+[sub_resource type="StandardMaterial3D" id="V3Frame"]
+albedo_color = Color(0.39, 0.41, 0.37, 1)
+roughness = 0.78
+metallic = 0.12
+
+[sub_resource type="StandardMaterial3D" id="V3Interior"]
+albedo_color = Color(0.56, 0.47, 0.34, 1)
+roughness = 0.83
+metallic = 0
+albedo_texture = ExtResource("PS8_timber_albedo")
+normal_enabled = true
+normal_texture = ExtResource("PS8_timber_normal")
+normal_scale = 0.25
+uv1_triplanar = true
+uv1_scale = Vector3(0.9, 0.9, 0.9)
+
+[sub_resource type="StandardMaterial3D" id="V3Wash"]
+albedo_color = Color(0.47, 0.52, 0.49, 1)
+roughness = 0.78
+metallic = 0
+albedo_texture = ExtResource("PS8_timber_albedo")
+normal_enabled = true
+normal_texture = ExtResource("PS8_timber_normal")
+normal_scale = 0.25
+uv1_triplanar = true
+uv1_scale = Vector3(0.9, 0.9, 0.9)
+
+[sub_resource type="StandardMaterial3D" id="V3Exterior"]
+albedo_color = Color(0.26, 0.32, 0.29, 1)
+roughness = 0.68
+metallic = 0.32
+
+[sub_resource type="StandardMaterial3D" id="V3Hardware"]
+albedo_color = Color(0.31, 0.32, 0.30, 1)
+roughness = 0.38
+metallic = 0.8
+
+[sub_resource type="StandardMaterial3D" id="V3Lock"]
+albedo_color = Color(0.53, 0.46, 0.30, 1)
+roughness = 0.46
+metallic = 0.76
+
 [node name="CrossroadsPoliceStation" type="Node3D"]
 metadata/interior_size = Vector2(14, 10)
 metadata/entry_edge = 5.0
@@ -1840,21 +1865,6 @@ material_override = SubResource("PS9WearVariant4")
 
 [node name="Collision" type="CollisionShape3D" parent="BuildingShell/FrontLintel1"]
 shape = SubResource("Shape23")
-
-[node name="FrontDoorJamb1_0" type="MeshInstance3D" parent="BuildingShell"]
-position = Vector3(-0.885, 1.15, 4.88)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Mesh24")
-
-[node name="FrontDoorJamb1_1" type="MeshInstance3D" parent="BuildingShell"]
-position = Vector3(0.885, 1.15, 4.88)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Mesh24")
-
-[node name="FrontDoorHeader1" type="MeshInstance3D" parent="BuildingShell"]
-position = Vector3(0, 2.26, 4.88)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Mesh25")
 
 [node name="FrontPier2" type="StaticBody3D" parent="BuildingShell"]
 position = Vector3(2.075, 1.425, 4.88)
@@ -2066,21 +2076,6 @@ material_override = SubResource("PS9WearVariant9")
 
 [node name="Collision" type="CollisionShape3D" parent="BuildingShell/RearLintel1"]
 shape = SubResource("Shape40")
-
-[node name="RearDoorJamb1_0" type="MeshInstance3D" parent="BuildingShell"]
-position = Vector3(-0.685, 1.125, -4.88)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Mesh41")
-
-[node name="RearDoorJamb1_1" type="MeshInstance3D" parent="BuildingShell"]
-position = Vector3(0.685, 1.125, -4.88)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Mesh41")
-
-[node name="RearDoorHeader1" type="MeshInstance3D" parent="BuildingShell"]
-position = Vector3(0, 2.21, -4.88)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Mesh42")
 
 [node name="RearPier2" type="StaticBody3D" parent="BuildingShell"]
 position = Vector3(2.275, 1.425, -4.88)
@@ -3092,177 +3087,6 @@ position = Vector3(0, 0, -0.126)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Finish15")
 material_override = SubResource("PS9WearVariant36")
-
-[node name="FrontWest" type="Node3D" parent="EntranceDetails"]
-position = Vector3(-0.845, 0, 4.88)
-rotation = Vector3(0, 1.5708, 0)
-script = ExtResource("door_hinge")
-door_id = "police_door_frontwest"
-initial_open_yaw = 1.5707963267948966
-
-[node name="Leaf" type="AnimatableBody3D" parent="EntranceDetails/FrontWest"]
-position = Vector3(0.4185, 1.105, 0)
-collision_layer = 1
-collision_mask = 0
-sync_to_physics = false
-
-[node name="Collision" type="CollisionShape3D" parent="EntranceDetails/FrontWest/Leaf"]
-shape = SubResource("FrontWestShape")
-
-[node name="LowerPanel" type="MeshInstance3D" parent="EntranceDetails/FrontWest/Leaf"]
-position = Vector3(0, -0.59, 0)
-mesh = SubResource("StationDetail1")
-material_override = SubResource("PS10DoorPaint")
-
-[node name="Stile0" type="MeshInstance3D" parent="EntranceDetails/FrontWest/Leaf"]
-position = Vector3(-0.3735, 0.49, 0)
-mesh = SubResource("StationDetail2")
-material_override = SubResource("PS10DoorPaint")
-
-[node name="Stile2" type="MeshInstance3D" parent="EntranceDetails/FrontWest/Leaf"]
-position = Vector3(0.3735, 0.49, 0)
-mesh = SubResource("StationDetail2")
-material_override = SubResource("PS10DoorPaint")
-
-[node name="TopRail" type="MeshInstance3D" parent="EntranceDetails/FrontWest/Leaf"]
-position = Vector3(0, 1.04, 0)
-mesh = SubResource("StationDetail3")
-material_override = SubResource("PS10DoorPaint")
-
-[node name="MidRail" type="MeshInstance3D" parent="EntranceDetails/FrontWest/Leaf"]
-position = Vector3(0, -0.045, 0)
-mesh = SubResource("StationDetail4")
-material_override = SubResource("PS10DoorPaint")
-
-[node name="Glass" type="MeshInstance3D" parent="EntranceDetails/FrontWest/Leaf"]
-position = Vector3(0, 0.49, 0)
-mesh = SubResource("StationDetail5")
-
-[node name="Handle0" type="MeshInstance3D" parent="EntranceDetails/FrontWest/Leaf"]
-position = Vector3(0.2785, -0.025, -0.065)
-mesh = SubResource("StationDetail6")
-
-[node name="Handle2" type="MeshInstance3D" parent="EntranceDetails/FrontWest/Leaf"]
-position = Vector3(0.2785, -0.025, 0.065)
-mesh = SubResource("StationDetail6")
-
-[node name="HingeKnuckle0" type="MeshInstance3D" parent="EntranceDetails/FrontWest/Leaf"]
-position = Vector3(-0.3925, -0.71, 0)
-mesh = SubResource("StationDetail7")
-
-[node name="HingeKnuckle1" type="MeshInstance3D" parent="EntranceDetails/FrontWest/Leaf"]
-position = Vector3(-0.3925, -0.01, 0)
-mesh = SubResource("StationDetail7")
-
-[node name="HingeKnuckle2" type="MeshInstance3D" parent="EntranceDetails/FrontWest/Leaf"]
-position = Vector3(-0.3925, 0.69, 0)
-mesh = SubResource("StationDetail7")
-
-[node name="FrontEast" type="Node3D" parent="EntranceDetails"]
-position = Vector3(0.845, 0, 4.88)
-rotation = Vector3(0, -1.5708, 0)
-script = ExtResource("door_hinge")
-door_id = "police_door_fronteast"
-initial_open_yaw = -1.5707963267948966
-
-[node name="Leaf" type="AnimatableBody3D" parent="EntranceDetails/FrontEast"]
-position = Vector3(-0.4185, 1.105, 0)
-collision_layer = 1
-collision_mask = 0
-sync_to_physics = false
-
-[node name="Collision" type="CollisionShape3D" parent="EntranceDetails/FrontEast/Leaf"]
-shape = SubResource("FrontEastShape")
-
-[node name="LowerPanel" type="MeshInstance3D" parent="EntranceDetails/FrontEast/Leaf"]
-position = Vector3(0, -0.59, 0)
-mesh = SubResource("StationDetail1")
-material_override = SubResource("PS10DoorPaint")
-
-[node name="Stile0" type="MeshInstance3D" parent="EntranceDetails/FrontEast/Leaf"]
-position = Vector3(-0.3735, 0.49, 0)
-mesh = SubResource("StationDetail2")
-material_override = SubResource("PS10DoorPaint")
-
-[node name="Stile2" type="MeshInstance3D" parent="EntranceDetails/FrontEast/Leaf"]
-position = Vector3(0.3735, 0.49, 0)
-mesh = SubResource("StationDetail2")
-material_override = SubResource("PS10DoorPaint")
-
-[node name="TopRail" type="MeshInstance3D" parent="EntranceDetails/FrontEast/Leaf"]
-position = Vector3(0, 1.04, 0)
-mesh = SubResource("StationDetail3")
-material_override = SubResource("PS10DoorPaint")
-
-[node name="MidRail" type="MeshInstance3D" parent="EntranceDetails/FrontEast/Leaf"]
-position = Vector3(0, -0.045, 0)
-mesh = SubResource("StationDetail4")
-material_override = SubResource("PS10DoorPaint")
-
-[node name="Glass" type="MeshInstance3D" parent="EntranceDetails/FrontEast/Leaf"]
-position = Vector3(0, 0.49, 0)
-mesh = SubResource("StationDetail5")
-
-[node name="Handle0" type="MeshInstance3D" parent="EntranceDetails/FrontEast/Leaf"]
-position = Vector3(-0.2785, -0.025, -0.065)
-mesh = SubResource("StationDetail6")
-
-[node name="Handle2" type="MeshInstance3D" parent="EntranceDetails/FrontEast/Leaf"]
-position = Vector3(-0.2785, -0.025, 0.065)
-mesh = SubResource("StationDetail6")
-
-[node name="HingeKnuckle0" type="MeshInstance3D" parent="EntranceDetails/FrontEast/Leaf"]
-position = Vector3(0.3925, -0.71, 0)
-mesh = SubResource("StationDetail7")
-
-[node name="HingeKnuckle1" type="MeshInstance3D" parent="EntranceDetails/FrontEast/Leaf"]
-position = Vector3(0.3925, -0.01, 0)
-mesh = SubResource("StationDetail7")
-
-[node name="HingeKnuckle2" type="MeshInstance3D" parent="EntranceDetails/FrontEast/Leaf"]
-position = Vector3(0.3925, 0.69, 0)
-mesh = SubResource("StationDetail7")
-
-[node name="Rear" type="Node3D" parent="EntranceDetails"]
-position = Vector3(-0.645, 0, -4.88)
-rotation = Vector3(0, -1.5708, 0)
-script = ExtResource("door_hinge")
-door_id = "police_door_rear"
-initial_open_yaw = -1.5707963267948966
-
-[node name="Leaf" type="AnimatableBody3D" parent="EntranceDetails/Rear"]
-position = Vector3(0.645, 1.085, 0)
-collision_layer = 1
-collision_mask = 0
-sync_to_physics = false
-
-[node name="Collision" type="CollisionShape3D" parent="EntranceDetails/Rear/Leaf"]
-shape = SubResource("RearShape")
-
-[node name="Panel" type="MeshInstance3D" parent="EntranceDetails/Rear/Leaf"]
-position = Vector3(0, 0, 0)
-mesh = SubResource("StationDetail8")
-material_override = SubResource("PS10DoorPaint")
-
-[node name="Handle0" type="MeshInstance3D" parent="EntranceDetails/Rear/Leaf"]
-position = Vector3(0.505, -0.025, -0.065)
-mesh = SubResource("StationDetail6")
-
-[node name="Handle2" type="MeshInstance3D" parent="EntranceDetails/Rear/Leaf"]
-position = Vector3(0.505, -0.025, 0.065)
-mesh = SubResource("StationDetail6")
-
-[node name="HingeKnuckle0" type="MeshInstance3D" parent="EntranceDetails/Rear/Leaf"]
-position = Vector3(-0.619, -0.71, 0)
-mesh = SubResource("StationDetail7")
-
-[node name="HingeKnuckle1" type="MeshInstance3D" parent="EntranceDetails/Rear/Leaf"]
-position = Vector3(-0.619, -0.01, 0)
-mesh = SubResource("StationDetail7")
-
-[node name="HingeKnuckle2" type="MeshInstance3D" parent="EntranceDetails/Rear/Leaf"]
-position = Vector3(-0.619, 0.69, 0)
-mesh = SubResource("StationDetail7")
 
 [node name="FrontBaseCourse0" type="MeshInstance3D" parent="EntranceDetails"]
 position = Vector3(-3.99, 0.16, 5.012)
@@ -4677,78 +4501,6 @@ rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS10Detail16")
 cast_shadow = 0
 
-[node name="PS10EscutcheonBack" type="MeshInstance3D" parent="EntranceDetails/FrontWest/Leaf"]
-position = Vector3(0.2785, -0.025, -0.039)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("PS10Detail19")
-cast_shadow = 0
-
-[node name="PS10KeyCylinderBack" type="MeshInstance3D" parent="EntranceDetails/FrontWest/Leaf"]
-position = Vector3(0.2785, -0.11, -0.048)
-rotation = Vector3(1.570796, 0, 0)
-mesh = SubResource("PS10Detail20")
-cast_shadow = 0
-
-[node name="PS10EscutcheonFront" type="MeshInstance3D" parent="EntranceDetails/FrontWest/Leaf"]
-position = Vector3(0.2785, -0.025, 0.039)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("PS10Detail19")
-cast_shadow = 0
-
-[node name="PS10KeyCylinderFront" type="MeshInstance3D" parent="EntranceDetails/FrontWest/Leaf"]
-position = Vector3(0.2785, -0.11, 0.048)
-rotation = Vector3(1.570796, 0, 0)
-mesh = SubResource("PS10Detail20")
-cast_shadow = 0
-
-[node name="PS10EscutcheonBack" type="MeshInstance3D" parent="EntranceDetails/FrontEast/Leaf"]
-position = Vector3(-0.2785, -0.025, -0.039)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("PS10Detail19")
-cast_shadow = 0
-
-[node name="PS10KeyCylinderBack" type="MeshInstance3D" parent="EntranceDetails/FrontEast/Leaf"]
-position = Vector3(-0.2785, -0.11, -0.048)
-rotation = Vector3(1.570796, 0, 0)
-mesh = SubResource("PS10Detail20")
-cast_shadow = 0
-
-[node name="PS10EscutcheonFront" type="MeshInstance3D" parent="EntranceDetails/FrontEast/Leaf"]
-position = Vector3(-0.2785, -0.025, 0.039)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("PS10Detail19")
-cast_shadow = 0
-
-[node name="PS10KeyCylinderFront" type="MeshInstance3D" parent="EntranceDetails/FrontEast/Leaf"]
-position = Vector3(-0.2785, -0.11, 0.048)
-rotation = Vector3(1.570796, 0, 0)
-mesh = SubResource("PS10Detail20")
-cast_shadow = 0
-
-[node name="PS10EscutcheonBack" type="MeshInstance3D" parent="EntranceDetails/Rear/Leaf"]
-position = Vector3(0.505, -0.025, -0.039)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("PS10Detail19")
-cast_shadow = 0
-
-[node name="PS10KeyCylinderBack" type="MeshInstance3D" parent="EntranceDetails/Rear/Leaf"]
-position = Vector3(0.505, -0.11, -0.048)
-rotation = Vector3(1.570796, 0, 0)
-mesh = SubResource("PS10Detail20")
-cast_shadow = 0
-
-[node name="PS10EscutcheonFront" type="MeshInstance3D" parent="EntranceDetails/Rear/Leaf"]
-position = Vector3(0.505, -0.025, 0.039)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("PS10Detail19")
-cast_shadow = 0
-
-[node name="PS10KeyCylinderFront" type="MeshInstance3D" parent="EntranceDetails/Rear/Leaf"]
-position = Vector3(0.505, -0.11, 0.048)
-rotation = Vector3(1.570796, 0, 0)
-mesh = SubResource("PS10Detail20")
-cast_shadow = 0
-
 [node name="GutterStrapW0" type="MeshInstance3D" parent="PS10Architecture/Drainage"]
 position = Vector3(-7.235, 2.975, -4.6)
 rotation = Vector3(0, 0, 0)
@@ -5100,4 +4852,697 @@ position = Vector3(2.15, 0.04, 3.35)
 
 [node name="Corridor" type="Marker3D" parent="PlacementMarkers"]
 position = Vector3(0, 0.04, 0)
+
+[node name="Doors" type="Node3D" parent="Interiors"]
+
+[node name="FrontFrame" type="StaticBody3D" parent="EntranceDetails"]
+position = Vector3(0, 0, 4.88)
+rotation = Vector3(0, 0, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Model" type="MeshInstance3D" parent="EntranceDetails/FrontFrame"]
+position = Vector3(0, 0, 0)
+mesh = ExtResource("V3FrameFront")
+material_override = SubResource("V3Frame")
+
+[node name="LeftJamb" type="CollisionShape3D" parent="EntranceDetails/FrontFrame"]
+position = Vector3(-0.895, 1.12, 0)
+shape = SubResource("V3FrontJamb")
+
+[node name="RightJamb" type="CollisionShape3D" parent="EntranceDetails/FrontFrame"]
+position = Vector3(0.895, 1.12, 0)
+shape = SubResource("V3FrontJamb")
+
+[node name="Head" type="CollisionShape3D" parent="EntranceDetails/FrontFrame"]
+position = Vector3(0, 2.27, 0)
+shape = SubResource("V3FrontHeader")
+
+[node name="FrontWest" type="Node3D" parent="EntranceDetails"]
+position = Vector3(-0.857, 0, 4.727)
+rotation = Vector3(0, 1.570796, 0)
+script = ExtResource("door_hinge")
+door_id = "police_review_frontwest"
+initial_open_yaw = 1.570796
+shut_yaw = 0
+starts_open = true
+fixture_kind = "door"
+
+[node name="Leaf" type="AnimatableBody3D" parent="EntranceDetails/FrontWest"]
+position = Vector3(0.4265, 1.1225, 0)
+collision_layer = 1
+collision_mask = 0
+sync_to_physics = false
+
+[node name="Collision" type="CollisionShape3D" parent="EntranceDetails/FrontWest/Leaf"]
+position = Vector3(0, 0, 0)
+shape = SubResource("V3FrontLeafCollision")
+
+[node name="Model" type="MeshInstance3D" parent="EntranceDetails/FrontWest/Leaf"]
+position = Vector3(0, 0, 0)
+mesh = ExtResource("V3LeafFront")
+material_override = SubResource("V3Exterior")
+
+[node name="Glazing" type="MeshInstance3D" parent="EntranceDetails/FrontWest/Leaf"]
+position = Vector3(0, 0, 0)
+mesh = ExtResource("V3Glazing")
+material_override = SubResource("Mat_glass")
+
+[node name="LeverSet" type="MeshInstance3D" parent="EntranceDetails/FrontWest/Leaf"]
+position = Vector3(0.3365, -0.1025, 0)
+mesh = ExtResource("V3Lever")
+material_override = SubResource("V3Hardware")
+
+[node name="LockCylinder" type="MeshInstance3D" parent="EntranceDetails/FrontWest/Leaf"]
+position = Vector3(0.3365, -0.1025, 0)
+mesh = ExtResource("V3Cylinder")
+material_override = SubResource("V3Lock")
+
+[node name="MortiseLatch" type="MeshInstance3D" parent="EntranceDetails/FrontWest/Leaf"]
+position = Vector3(0.4245, -0.1025, 0)
+mesh = ExtResource("V3Latch")
+material_override = SubResource("V3Hardware")
+
+[node name="Hinge0" type="MeshInstance3D" parent="EntranceDetails/FrontWest/Leaf"]
+position = Vector3(-0.4265, -0.9025, 0)
+mesh = ExtResource("V3Hinge")
+material_override = SubResource("V3Hardware")
+
+[node name="Hinge1" type="MeshInstance3D" parent="EntranceDetails/FrontWest/Leaf"]
+position = Vector3(-0.4265, -0.0725, 0)
+mesh = ExtResource("V3Hinge")
+material_override = SubResource("V3Hardware")
+
+[node name="Hinge2" type="MeshInstance3D" parent="EntranceDetails/FrontWest/Leaf"]
+position = Vector3(-0.4265, 0.8925, 0)
+mesh = ExtResource("V3Hinge")
+material_override = SubResource("V3Hardware")
+
+[node name="FrontEast" type="Node3D" parent="EntranceDetails"]
+position = Vector3(0.857, 0, 4.727)
+rotation = Vector3(0, 1.570796, 0)
+script = ExtResource("door_hinge")
+door_id = "police_review_fronteast"
+initial_open_yaw = 1.570796
+shut_yaw = 3.141593
+starts_open = true
+fixture_kind = "door"
+
+[node name="Leaf" type="AnimatableBody3D" parent="EntranceDetails/FrontEast"]
+position = Vector3(0.4265, 1.1225, 0)
+collision_layer = 1
+collision_mask = 0
+sync_to_physics = false
+
+[node name="Collision" type="CollisionShape3D" parent="EntranceDetails/FrontEast/Leaf"]
+position = Vector3(0, 0, 0)
+shape = SubResource("V3FrontLeafCollision")
+
+[node name="Model" type="MeshInstance3D" parent="EntranceDetails/FrontEast/Leaf"]
+position = Vector3(0, 0, 0)
+mesh = ExtResource("V3LeafFront")
+material_override = SubResource("V3Exterior")
+
+[node name="Glazing" type="MeshInstance3D" parent="EntranceDetails/FrontEast/Leaf"]
+position = Vector3(0, 0, 0)
+mesh = ExtResource("V3Glazing")
+material_override = SubResource("Mat_glass")
+
+[node name="LeverSet" type="MeshInstance3D" parent="EntranceDetails/FrontEast/Leaf"]
+position = Vector3(0.3365, -0.1025, 0)
+mesh = ExtResource("V3Lever")
+material_override = SubResource("V3Hardware")
+
+[node name="LockCylinder" type="MeshInstance3D" parent="EntranceDetails/FrontEast/Leaf"]
+position = Vector3(0.3365, -0.1025, 0)
+mesh = ExtResource("V3Cylinder")
+material_override = SubResource("V3Lock")
+
+[node name="MeetingStrike" type="MeshInstance3D" parent="EntranceDetails/FrontEast/Leaf"]
+position = Vector3(0.4245, -0.1025, 0)
+mesh = ExtResource("V3Strike")
+material_override = SubResource("V3Hardware")
+
+[node name="Hinge0" type="MeshInstance3D" parent="EntranceDetails/FrontEast/Leaf"]
+position = Vector3(-0.4265, -0.9025, 0)
+mesh = ExtResource("V3Hinge")
+material_override = SubResource("V3Hardware")
+
+[node name="Hinge1" type="MeshInstance3D" parent="EntranceDetails/FrontEast/Leaf"]
+position = Vector3(-0.4265, -0.0725, 0)
+mesh = ExtResource("V3Hinge")
+material_override = SubResource("V3Hardware")
+
+[node name="Hinge2" type="MeshInstance3D" parent="EntranceDetails/FrontEast/Leaf"]
+position = Vector3(-0.4265, 0.8925, 0)
+mesh = ExtResource("V3Hinge")
+material_override = SubResource("V3Hardware")
+
+[node name="RearFrame" type="StaticBody3D" parent="EntranceDetails"]
+position = Vector3(0, 0, -4.88)
+rotation = Vector3(0, 0, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Model" type="MeshInstance3D" parent="EntranceDetails/RearFrame"]
+position = Vector3(0, 0, 0)
+mesh = ExtResource("V3FrameRear")
+material_override = SubResource("V3Frame")
+
+[node name="LeftJamb" type="CollisionShape3D" parent="EntranceDetails/RearFrame"]
+position = Vector3(-0.695, 1.095, 0)
+shape = SubResource("V3RearJamb")
+
+[node name="RightJamb" type="CollisionShape3D" parent="EntranceDetails/RearFrame"]
+position = Vector3(0.695, 1.095, 0)
+shape = SubResource("V3RearJamb")
+
+[node name="Head" type="CollisionShape3D" parent="EntranceDetails/RearFrame"]
+position = Vector3(0, 2.22, 0)
+shape = SubResource("V3RearHeader")
+
+[node name="Strike" type="MeshInstance3D" parent="EntranceDetails/RearFrame"]
+position = Vector3(0.663, 1.02, 0.136)
+mesh = ExtResource("V3Strike")
+material_override = SubResource("V3Hardware")
+
+[node name="Rear" type="Node3D" parent="EntranceDetails"]
+position = Vector3(-0.657, 0, -4.727)
+rotation = Vector3(0, -1.570796, 0)
+script = ExtResource("door_hinge")
+door_id = "police_review_rear"
+initial_open_yaw = -1.570796
+shut_yaw = 0
+starts_open = true
+fixture_kind = "door"
+
+[node name="Leaf" type="AnimatableBody3D" parent="EntranceDetails/Rear"]
+position = Vector3(0.657, 1.0975, 0)
+collision_layer = 1
+collision_mask = 0
+sync_to_physics = false
+
+[node name="Collision" type="CollisionShape3D" parent="EntranceDetails/Rear/Leaf"]
+position = Vector3(0, 0, 0)
+shape = SubResource("V3RearLeafCollision")
+
+[node name="Model" type="MeshInstance3D" parent="EntranceDetails/Rear/Leaf"]
+position = Vector3(0, 0, 0)
+mesh = ExtResource("V3LeafRear")
+material_override = SubResource("V3Exterior")
+
+[node name="LeverSet" type="MeshInstance3D" parent="EntranceDetails/Rear/Leaf"]
+position = Vector3(0.567, -0.0775, 0)
+mesh = ExtResource("V3Lever")
+material_override = SubResource("V3Hardware")
+
+[node name="LockCylinder" type="MeshInstance3D" parent="EntranceDetails/Rear/Leaf"]
+position = Vector3(0.567, -0.0775, 0)
+mesh = ExtResource("V3Cylinder")
+material_override = SubResource("V3Lock")
+
+[node name="MortiseLatch" type="MeshInstance3D" parent="EntranceDetails/Rear/Leaf"]
+position = Vector3(0.655, -0.0775, 0)
+mesh = ExtResource("V3Latch")
+material_override = SubResource("V3Hardware")
+
+[node name="Hinge0" type="MeshInstance3D" parent="EntranceDetails/Rear/Leaf"]
+position = Vector3(-0.657, -0.8775, 0)
+mesh = ExtResource("V3Hinge")
+material_override = SubResource("V3Hardware")
+
+[node name="Hinge1" type="MeshInstance3D" parent="EntranceDetails/Rear/Leaf"]
+position = Vector3(-0.657, -0.0475, 0)
+mesh = ExtResource("V3Hinge")
+material_override = SubResource("V3Hardware")
+
+[node name="Hinge2" type="MeshInstance3D" parent="EntranceDetails/Rear/Leaf"]
+position = Vector3(-0.657, 0.8675, 0)
+mesh = ExtResource("V3Hinge")
+material_override = SubResource("V3Hardware")
+
+[node name="StaffFrame" type="StaticBody3D" parent="Interiors/Doors"]
+position = Vector3(-1.24, 0, -2.65)
+rotation = Vector3(0, -1.570796, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Model" type="MeshInstance3D" parent="Interiors/Doors/StaffFrame"]
+position = Vector3(0, 0, 0)
+mesh = ExtResource("V3FrameStandard")
+material_override = SubResource("V3Frame")
+
+[node name="LeftJamb" type="CollisionShape3D" parent="Interiors/Doors/StaffFrame"]
+position = Vector3(-0.545, 1.07, 0)
+shape = SubResource("V3StandardJamb")
+
+[node name="RightJamb" type="CollisionShape3D" parent="Interiors/Doors/StaffFrame"]
+position = Vector3(0.545, 1.07, 0)
+shape = SubResource("V3StandardJamb")
+
+[node name="Head" type="CollisionShape3D" parent="Interiors/Doors/StaffFrame"]
+position = Vector3(0, 2.17, 0)
+shape = SubResource("V3StandardHeader")
+
+[node name="Strike" type="MeshInstance3D" parent="Interiors/Doors/StaffFrame"]
+position = Vector3(0.513, 1.02, 0.091)
+mesh = ExtResource("V3Strike")
+material_override = SubResource("V3Hardware")
+
+[node name="Staff" type="Node3D" parent="Interiors/Doors"]
+position = Vector3(-1.348, 0, -3.157)
+rotation = Vector3(0, -3.141593, 0)
+script = ExtResource("door_hinge")
+door_id = "police_review_staff"
+initial_open_yaw = -3.141593
+shut_yaw = -1.570796
+starts_open = true
+fixture_kind = "door"
+
+[node name="Leaf" type="AnimatableBody3D" parent="Interiors/Doors/Staff"]
+position = Vector3(0.507, 1.0725, 0)
+collision_layer = 1
+collision_mask = 0
+sync_to_physics = false
+
+[node name="Collision" type="CollisionShape3D" parent="Interiors/Doors/Staff/Leaf"]
+position = Vector3(0, 0, 0)
+shape = SubResource("V3StandardLeafCollision")
+
+[node name="Model" type="MeshInstance3D" parent="Interiors/Doors/Staff/Leaf"]
+position = Vector3(0, 0, 0)
+mesh = ExtResource("V3LeafStandard")
+material_override = SubResource("V3Interior")
+
+[node name="LeverSet" type="MeshInstance3D" parent="Interiors/Doors/Staff/Leaf"]
+position = Vector3(0.417, -0.0525, 0)
+mesh = ExtResource("V3Lever")
+material_override = SubResource("V3Hardware")
+
+[node name="LockCylinder" type="MeshInstance3D" parent="Interiors/Doors/Staff/Leaf"]
+position = Vector3(0.417, -0.0525, 0)
+mesh = ExtResource("V3Cylinder")
+material_override = SubResource("V3Lock")
+
+[node name="MortiseLatch" type="MeshInstance3D" parent="Interiors/Doors/Staff/Leaf"]
+position = Vector3(0.505, -0.0525, 0)
+mesh = ExtResource("V3Latch")
+material_override = SubResource("V3Hardware")
+
+[node name="Hinge0" type="MeshInstance3D" parent="Interiors/Doors/Staff/Leaf"]
+position = Vector3(-0.507, -0.8525, 0)
+mesh = ExtResource("V3Hinge")
+material_override = SubResource("V3Hardware")
+
+[node name="Hinge1" type="MeshInstance3D" parent="Interiors/Doors/Staff/Leaf"]
+position = Vector3(-0.507, -0.0225, 0)
+mesh = ExtResource("V3Hinge")
+material_override = SubResource("V3Hardware")
+
+[node name="Hinge2" type="MeshInstance3D" parent="Interiors/Doors/Staff/Leaf"]
+position = Vector3(-0.507, 0.8425, 0)
+mesh = ExtResource("V3Hinge")
+material_override = SubResource("V3Hardware")
+
+[node name="RecordsFrame" type="StaticBody3D" parent="Interiors/Doors"]
+position = Vector3(1.24, 0, -2.65)
+rotation = Vector3(0, -1.570796, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Model" type="MeshInstance3D" parent="Interiors/Doors/RecordsFrame"]
+position = Vector3(0, 0, 0)
+mesh = ExtResource("V3FrameStandard")
+material_override = SubResource("V3Frame")
+
+[node name="LeftJamb" type="CollisionShape3D" parent="Interiors/Doors/RecordsFrame"]
+position = Vector3(-0.545, 1.07, 0)
+shape = SubResource("V3StandardJamb")
+
+[node name="RightJamb" type="CollisionShape3D" parent="Interiors/Doors/RecordsFrame"]
+position = Vector3(0.545, 1.07, 0)
+shape = SubResource("V3StandardJamb")
+
+[node name="Head" type="CollisionShape3D" parent="Interiors/Doors/RecordsFrame"]
+position = Vector3(0, 2.17, 0)
+shape = SubResource("V3StandardHeader")
+
+[node name="Strike" type="MeshInstance3D" parent="Interiors/Doors/RecordsFrame"]
+position = Vector3(0.513, 1.02, -0.091)
+mesh = ExtResource("V3Strike")
+material_override = SubResource("V3Hardware")
+
+[node name="Records" type="Node3D" parent="Interiors/Doors"]
+position = Vector3(1.348, 0, -3.157)
+rotation = Vector3(0, 0, 0)
+script = ExtResource("door_hinge")
+door_id = "police_review_records"
+initial_open_yaw = 0
+shut_yaw = -1.570796
+starts_open = true
+fixture_kind = "door"
+
+[node name="Leaf" type="AnimatableBody3D" parent="Interiors/Doors/Records"]
+position = Vector3(0.507, 1.0725, 0)
+collision_layer = 1
+collision_mask = 0
+sync_to_physics = false
+
+[node name="Collision" type="CollisionShape3D" parent="Interiors/Doors/Records/Leaf"]
+position = Vector3(0, 0, 0)
+shape = SubResource("V3StandardLeafCollision")
+
+[node name="Model" type="MeshInstance3D" parent="Interiors/Doors/Records/Leaf"]
+position = Vector3(0, 0, 0)
+mesh = ExtResource("V3LeafStandard")
+material_override = SubResource("V3Interior")
+
+[node name="LeverSet" type="MeshInstance3D" parent="Interiors/Doors/Records/Leaf"]
+position = Vector3(0.417, -0.0525, 0)
+mesh = ExtResource("V3Lever")
+material_override = SubResource("V3Hardware")
+
+[node name="LockCylinder" type="MeshInstance3D" parent="Interiors/Doors/Records/Leaf"]
+position = Vector3(0.417, -0.0525, 0)
+mesh = ExtResource("V3Cylinder")
+material_override = SubResource("V3Lock")
+
+[node name="MortiseLatch" type="MeshInstance3D" parent="Interiors/Doors/Records/Leaf"]
+position = Vector3(0.505, -0.0525, 0)
+mesh = ExtResource("V3Latch")
+material_override = SubResource("V3Hardware")
+
+[node name="Hinge0" type="MeshInstance3D" parent="Interiors/Doors/Records/Leaf"]
+position = Vector3(-0.507, -0.8525, 0)
+mesh = ExtResource("V3Hinge")
+material_override = SubResource("V3Hardware")
+
+[node name="Hinge1" type="MeshInstance3D" parent="Interiors/Doors/Records/Leaf"]
+position = Vector3(-0.507, -0.0225, 0)
+mesh = ExtResource("V3Hinge")
+material_override = SubResource("V3Hardware")
+
+[node name="Hinge2" type="MeshInstance3D" parent="Interiors/Doors/Records/Leaf"]
+position = Vector3(-0.507, 0.8425, 0)
+mesh = ExtResource("V3Hinge")
+material_override = SubResource("V3Hardware")
+
+[node name="DispatchFrame" type="StaticBody3D" parent="Interiors/Doors"]
+position = Vector3(1.24, 0, 0.35)
+rotation = Vector3(0, -1.570796, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Model" type="MeshInstance3D" parent="Interiors/Doors/DispatchFrame"]
+position = Vector3(0, 0, 0)
+mesh = ExtResource("V3FrameStandard")
+material_override = SubResource("V3Frame")
+
+[node name="LeftJamb" type="CollisionShape3D" parent="Interiors/Doors/DispatchFrame"]
+position = Vector3(-0.545, 1.07, 0)
+shape = SubResource("V3StandardJamb")
+
+[node name="RightJamb" type="CollisionShape3D" parent="Interiors/Doors/DispatchFrame"]
+position = Vector3(0.545, 1.07, 0)
+shape = SubResource("V3StandardJamb")
+
+[node name="Head" type="CollisionShape3D" parent="Interiors/Doors/DispatchFrame"]
+position = Vector3(0, 2.17, 0)
+shape = SubResource("V3StandardHeader")
+
+[node name="Strike" type="MeshInstance3D" parent="Interiors/Doors/DispatchFrame"]
+position = Vector3(0.513, 1.02, -0.091)
+mesh = ExtResource("V3Strike")
+material_override = SubResource("V3Hardware")
+
+[node name="Dispatch" type="Node3D" parent="Interiors/Doors"]
+position = Vector3(1.348, 0, -0.157)
+rotation = Vector3(0, 0, 0)
+script = ExtResource("door_hinge")
+door_id = "police_review_dispatch"
+initial_open_yaw = 0
+shut_yaw = -1.570796
+starts_open = true
+fixture_kind = "door"
+
+[node name="Leaf" type="AnimatableBody3D" parent="Interiors/Doors/Dispatch"]
+position = Vector3(0.507, 1.0725, 0)
+collision_layer = 1
+collision_mask = 0
+sync_to_physics = false
+
+[node name="Collision" type="CollisionShape3D" parent="Interiors/Doors/Dispatch/Leaf"]
+position = Vector3(0, 0, 0)
+shape = SubResource("V3StandardLeafCollision")
+
+[node name="Model" type="MeshInstance3D" parent="Interiors/Doors/Dispatch/Leaf"]
+position = Vector3(0, 0, 0)
+mesh = ExtResource("V3LeafStandard")
+material_override = SubResource("V3Interior")
+
+[node name="LeverSet" type="MeshInstance3D" parent="Interiors/Doors/Dispatch/Leaf"]
+position = Vector3(0.417, -0.0525, 0)
+mesh = ExtResource("V3Lever")
+material_override = SubResource("V3Hardware")
+
+[node name="LockCylinder" type="MeshInstance3D" parent="Interiors/Doors/Dispatch/Leaf"]
+position = Vector3(0.417, -0.0525, 0)
+mesh = ExtResource("V3Cylinder")
+material_override = SubResource("V3Lock")
+
+[node name="MortiseLatch" type="MeshInstance3D" parent="Interiors/Doors/Dispatch/Leaf"]
+position = Vector3(0.505, -0.0525, 0)
+mesh = ExtResource("V3Latch")
+material_override = SubResource("V3Hardware")
+
+[node name="Hinge0" type="MeshInstance3D" parent="Interiors/Doors/Dispatch/Leaf"]
+position = Vector3(-0.507, -0.8525, 0)
+mesh = ExtResource("V3Hinge")
+material_override = SubResource("V3Hardware")
+
+[node name="Hinge1" type="MeshInstance3D" parent="Interiors/Doors/Dispatch/Leaf"]
+position = Vector3(-0.507, -0.0225, 0)
+mesh = ExtResource("V3Hinge")
+material_override = SubResource("V3Hardware")
+
+[node name="Hinge2" type="MeshInstance3D" parent="Interiors/Doors/Dispatch/Leaf"]
+position = Vector3(-0.507, 0.8425, 0)
+mesh = ExtResource("V3Hinge")
+material_override = SubResource("V3Hardware")
+
+[node name="WashroomFrame" type="StaticBody3D" parent="Interiors/Doors"]
+position = Vector3(1.24, 0, 3.35)
+rotation = Vector3(0, -1.570796, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Model" type="MeshInstance3D" parent="Interiors/Doors/WashroomFrame"]
+position = Vector3(0, 0, 0)
+mesh = ExtResource("V3FrameWash")
+material_override = SubResource("V3Frame")
+
+[node name="LeftJamb" type="CollisionShape3D" parent="Interiors/Doors/WashroomFrame"]
+position = Vector3(-0.495, 1.07, 0)
+shape = SubResource("V3WashJamb")
+
+[node name="RightJamb" type="CollisionShape3D" parent="Interiors/Doors/WashroomFrame"]
+position = Vector3(0.495, 1.07, 0)
+shape = SubResource("V3WashJamb")
+
+[node name="Head" type="CollisionShape3D" parent="Interiors/Doors/WashroomFrame"]
+position = Vector3(0, 2.17, 0)
+shape = SubResource("V3WashHeader")
+
+[node name="Strike" type="MeshInstance3D" parent="Interiors/Doors/WashroomFrame"]
+position = Vector3(0.463, 1.02, -0.091)
+mesh = ExtResource("V3Strike")
+material_override = SubResource("V3Hardware")
+
+[node name="Washroom" type="Node3D" parent="Interiors/Doors"]
+position = Vector3(1.348, 0, 2.893)
+rotation = Vector3(0, 0, 0)
+script = ExtResource("door_hinge")
+door_id = "police_review_washroom"
+initial_open_yaw = 0
+shut_yaw = -1.570796
+starts_open = true
+fixture_kind = "door"
+
+[node name="Leaf" type="AnimatableBody3D" parent="Interiors/Doors/Washroom"]
+position = Vector3(0.457, 1.0725, 0)
+collision_layer = 1
+collision_mask = 0
+sync_to_physics = false
+
+[node name="Collision" type="CollisionShape3D" parent="Interiors/Doors/Washroom/Leaf"]
+position = Vector3(0, 0, 0)
+shape = SubResource("V3WashLeafCollision")
+
+[node name="Model" type="MeshInstance3D" parent="Interiors/Doors/Washroom/Leaf"]
+position = Vector3(0, 0, 0)
+mesh = ExtResource("V3LeafWash")
+material_override = SubResource("V3Wash")
+
+[node name="LeverSet" type="MeshInstance3D" parent="Interiors/Doors/Washroom/Leaf"]
+position = Vector3(0.367, -0.0525, 0)
+mesh = ExtResource("V3Lever")
+material_override = SubResource("V3Hardware")
+
+[node name="LockCylinder" type="MeshInstance3D" parent="Interiors/Doors/Washroom/Leaf"]
+position = Vector3(0.367, -0.0525, 0)
+mesh = ExtResource("V3Cylinder")
+material_override = SubResource("V3Lock")
+
+[node name="MortiseLatch" type="MeshInstance3D" parent="Interiors/Doors/Washroom/Leaf"]
+position = Vector3(0.455, -0.0525, 0)
+mesh = ExtResource("V3Latch")
+material_override = SubResource("V3Hardware")
+
+[node name="Hinge0" type="MeshInstance3D" parent="Interiors/Doors/Washroom/Leaf"]
+position = Vector3(-0.457, -0.8525, 0)
+mesh = ExtResource("V3Hinge")
+material_override = SubResource("V3Hardware")
+
+[node name="Hinge1" type="MeshInstance3D" parent="Interiors/Doors/Washroom/Leaf"]
+position = Vector3(-0.457, -0.0225, 0)
+mesh = ExtResource("V3Hinge")
+material_override = SubResource("V3Hardware")
+
+[node name="Hinge2" type="MeshInstance3D" parent="Interiors/Doors/Washroom/Leaf"]
+position = Vector3(-0.457, 0.8425, 0)
+mesh = ExtResource("V3Hinge")
+material_override = SubResource("V3Hardware")
+
+[node name="LobbyFrame" type="StaticBody3D" parent="Interiors/Doors"]
+position = Vector3(-1.24, 0, 2.65)
+rotation = Vector3(0, -1.570796, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Model" type="MeshInstance3D" parent="Interiors/Doors/LobbyFrame"]
+position = Vector3(0, 0, 0)
+mesh = ExtResource("V3FrameLobby")
+material_override = SubResource("V3Frame")
+
+[node name="LeftJamb" type="CollisionShape3D" parent="Interiors/Doors/LobbyFrame"]
+position = Vector3(-0.87, 1.07, 0)
+shape = SubResource("V3LobbyJamb")
+
+[node name="RightJamb" type="CollisionShape3D" parent="Interiors/Doors/LobbyFrame"]
+position = Vector3(0.87, 1.07, 0)
+shape = SubResource("V3LobbyJamb")
+
+[node name="Head" type="CollisionShape3D" parent="Interiors/Doors/LobbyFrame"]
+position = Vector3(0, 2.17, 0)
+shape = SubResource("V3LobbyHeader")
+
+[node name="LobbySouth" type="Node3D" parent="Interiors/Doors"]
+position = Vector3(-1.348, 0, 1.818)
+rotation = Vector3(0, -3.141593, 0)
+script = ExtResource("door_hinge")
+door_id = "police_review_lobbysouth"
+initial_open_yaw = -3.141593
+shut_yaw = -1.570796
+starts_open = true
+fixture_kind = "door"
+
+[node name="Leaf" type="AnimatableBody3D" parent="Interiors/Doors/LobbySouth"]
+position = Vector3(0.414, 1.0725, 0)
+collision_layer = 1
+collision_mask = 0
+sync_to_physics = false
+
+[node name="Collision" type="CollisionShape3D" parent="Interiors/Doors/LobbySouth/Leaf"]
+position = Vector3(0, 0, 0)
+shape = SubResource("V3LobbyLeafCollision")
+
+[node name="Model" type="MeshInstance3D" parent="Interiors/Doors/LobbySouth/Leaf"]
+position = Vector3(0, 0, 0)
+mesh = ExtResource("V3LeafLobby")
+material_override = SubResource("V3Interior")
+
+[node name="LeverSet" type="MeshInstance3D" parent="Interiors/Doors/LobbySouth/Leaf"]
+position = Vector3(0.324, -0.0525, 0)
+mesh = ExtResource("V3Lever")
+material_override = SubResource("V3Hardware")
+
+[node name="LockCylinder" type="MeshInstance3D" parent="Interiors/Doors/LobbySouth/Leaf"]
+position = Vector3(0.324, -0.0525, 0)
+mesh = ExtResource("V3Cylinder")
+material_override = SubResource("V3Lock")
+
+[node name="MortiseLatch" type="MeshInstance3D" parent="Interiors/Doors/LobbySouth/Leaf"]
+position = Vector3(0.412, -0.0525, 0)
+mesh = ExtResource("V3Latch")
+material_override = SubResource("V3Hardware")
+
+[node name="Hinge0" type="MeshInstance3D" parent="Interiors/Doors/LobbySouth/Leaf"]
+position = Vector3(-0.414, -0.8525, 0)
+mesh = ExtResource("V3Hinge")
+material_override = SubResource("V3Hardware")
+
+[node name="Hinge1" type="MeshInstance3D" parent="Interiors/Doors/LobbySouth/Leaf"]
+position = Vector3(-0.414, -0.0225, 0)
+mesh = ExtResource("V3Hinge")
+material_override = SubResource("V3Hardware")
+
+[node name="Hinge2" type="MeshInstance3D" parent="Interiors/Doors/LobbySouth/Leaf"]
+position = Vector3(-0.414, 0.8425, 0)
+mesh = ExtResource("V3Hinge")
+material_override = SubResource("V3Hardware")
+
+[node name="LobbyNorth" type="Node3D" parent="Interiors/Doors"]
+position = Vector3(-1.348, 0, 3.482)
+rotation = Vector3(0, 3.141593, 0)
+script = ExtResource("door_hinge")
+door_id = "police_review_lobbynorth"
+initial_open_yaw = 3.141593
+shut_yaw = 1.570796
+starts_open = true
+fixture_kind = "door"
+
+[node name="Leaf" type="AnimatableBody3D" parent="Interiors/Doors/LobbyNorth"]
+position = Vector3(0.414, 1.0725, 0)
+collision_layer = 1
+collision_mask = 0
+sync_to_physics = false
+
+[node name="Collision" type="CollisionShape3D" parent="Interiors/Doors/LobbyNorth/Leaf"]
+position = Vector3(0, 0, 0)
+shape = SubResource("V3LobbyLeafCollision")
+
+[node name="Model" type="MeshInstance3D" parent="Interiors/Doors/LobbyNorth/Leaf"]
+position = Vector3(0, 0, 0)
+mesh = ExtResource("V3LeafLobby")
+material_override = SubResource("V3Interior")
+
+[node name="LeverSet" type="MeshInstance3D" parent="Interiors/Doors/LobbyNorth/Leaf"]
+position = Vector3(0.324, -0.0525, 0)
+mesh = ExtResource("V3Lever")
+material_override = SubResource("V3Hardware")
+
+[node name="LockCylinder" type="MeshInstance3D" parent="Interiors/Doors/LobbyNorth/Leaf"]
+position = Vector3(0.324, -0.0525, 0)
+mesh = ExtResource("V3Cylinder")
+material_override = SubResource("V3Lock")
+
+[node name="MeetingStrike" type="MeshInstance3D" parent="Interiors/Doors/LobbyNorth/Leaf"]
+position = Vector3(0.412, -0.0525, 0)
+mesh = ExtResource("V3Strike")
+material_override = SubResource("V3Hardware")
+
+[node name="Hinge0" type="MeshInstance3D" parent="Interiors/Doors/LobbyNorth/Leaf"]
+position = Vector3(-0.414, -0.8525, 0)
+mesh = ExtResource("V3Hinge")
+material_override = SubResource("V3Hardware")
+
+[node name="Hinge1" type="MeshInstance3D" parent="Interiors/Doors/LobbyNorth/Leaf"]
+position = Vector3(-0.414, -0.0225, 0)
+mesh = ExtResource("V3Hinge")
+material_override = SubResource("V3Hardware")
+
+[node name="Hinge2" type="MeshInstance3D" parent="Interiors/Doors/LobbyNorth/Leaf"]
+position = Vector3(-0.414, 0.8425, 0)
+mesh = ExtResource("V3Hinge")
+material_override = SubResource("V3Hardware")
 

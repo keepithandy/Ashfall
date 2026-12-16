@@ -65,7 +65,6 @@ func _ready() -> void:
     night_audio = NIGHT_AUDIO.new()
     night_audio.name = "NightWorldSounds"
     add_child(night_audio)
-    night_audio.install(houses)
     creek_audio = CREEK_AUDIO.new()
     creek_audio.name = "WesternCreekAmbience"
     add_child(creek_audio)
@@ -262,7 +261,14 @@ func _physics_process(delta: float) -> void:
     _location(p)
     acoustic_blend = ACOUSTICS.blend(acoustic_blend,1.0 if inside else 0.0,delta)
     PLAYER_MIX.set_indoor(acoustic_blend)
-    night_audio.advance(delta,p,inside)
+    # Resolve surviving props only after the assembled world has finished
+    # deferred construction. No dependency on threat_enabled or AI mode.
+    var level := get_parent()
+    if not night_audio.installed and bool(level.get_meta("construction_ready",false)):
+        night_audio.install(level.get_node_or_null("EverydayWorld"))
+    var field := level.get_node_or_null("FieldExpedition")
+    var field_control := field!=null and bool(field.get("ready_for_play")) and str(field.get("open_view")).is_empty() and bool(player.call("field_input_active"))
+    night_audio.advance(delta,p,inside,field_control)
     creek_audio.advance(delta,p,inside)
     var woodland := smoothstep(15.0,95.0,absf(p.x))
     # Conservative candidate levels leave room for directional footsteps.

@@ -4,6 +4,7 @@ const MIX = preload("res://scripts/levels/player_foley_mix.gd")
 const PRODUCTION = preload("res://scripts/levels/production_audio_mix.gd")
 const THREAT_AUDIO = preload("res://scripts/levels/crossroads_threat_audio.gd")
 const CREEK = preload("res://scripts/levels/crossroads_creek_audio.gd")
+const NIGHT = preload("res://scripts/levels/crossroads_night_audio.gd")
 var failures := 0
 
 func _initialize() -> void:
@@ -106,6 +107,7 @@ func _run() -> void:
     emitter.silence()
     check(emitter.contact.stream==null and emitter.vocal.stream==null and room.wet==0.0,"D05 clean stop")
     print("AF03_D05_ACOUSTICS: ","PASS" if failures==0 else "FAIL")
+    _ambient_controls(fixture)
     # Real-time drain: fixed-fps physics does not advance the audio thread.
     var deadline := Time.get_ticks_msec()+500
     while Time.get_ticks_msec()<deadline:
@@ -118,3 +120,65 @@ func _run() -> void:
         await process_frame
     print("E03_4_ACOUSTICS: ","PASS" if failures==0 else "FAIL")
     quit(0 if failures==0 else 1)
+
+func _ambient_sequence(fixture: Node3D,seed: int) -> Array:
+    var props := Node3D.new()
+    fixture.add_child(props)
+    var stop := Node3D.new()
+    stop.name = "NorthBusStop"
+    props.add_child(stop)
+    var green := Node3D.new()
+    green.name = "VillageMeetingGreen"
+    green.position = Vector3(100,0,0)
+    props.add_child(green)
+    var bench := Node3D.new()
+    bench.name = "PublicBench"
+    green.add_child(bench)
+    var night := NIGHT.new()
+    fixture.add_child(night)
+    night.install(props,seed)
+    check(night.sites.size()==3 and not night.has_signal("field_noise"),"D06 cosmetic anchored library")
+    night.install(props,seed)
+    check(night.sites.size()==3,"D06 installation idempotent")
+    var sequence: Array = []
+    var previous := -1.0
+    var site_times := {}
+    for i in range(900):
+        var listener_at := Vector3(0,0,12) if int(i/150)%2==0 else Vector3(100,0,12)
+        var before := night.events_played
+        night.advance(1.0,listener_at,false,true)
+        if night.events_played>before:
+            var event: Dictionary = night.last_event.duplicate()
+            check(event["classification"]=="cosmetic","D06 explicit cosmetic classification")
+            check(previous<0.0 or float(event["time"])-previous>=NIGHT.MIN_QUIET,"D06 minimum quiet interval")
+            var site_id := str(event["site"])
+            check(not site_times.has(site_id) or float(event["time"])-float(site_times.get(site_id,0))>=NIGHT.SITE_COOLDOWN,"D06 per-site cooldown")
+            site_times[site_id] = event["time"]
+            previous = event["time"]
+            sequence.append(event)
+    check(sequence.size()>2,"D06 seeded local sequence contains events")
+    var count := night.events_played
+    for i in range(90):
+        night.advance(1.0,Vector3(0,0,12),true,true)
+        night.advance(1.0,Vector3(0,0,12),false,false)
+        night.advance(1.0,Vector3(0,0,1000),false,true)
+    check(night.events_played==count and night.active_voice==null,"D06 indoor/modal/distant silence")
+    night.shutdown()
+    check(night.emitters.is_empty() and night.clips.is_empty() and night.sites.is_empty(),"D06 audio shutdown")
+    return sequence
+
+func _ambient_controls(fixture: Node3D) -> void:
+    var first := _ambient_sequence(fixture,6001)
+    var repeat := _ambient_sequence(fixture,6001)
+    var alternate := _ambient_sequence(fixture,6002)
+    check(first==repeat and first!=alternate,"D06 reproducible seed and varied seed schedules")
+    var missing := NIGHT.new()
+    fixture.add_child(missing)
+    var empty := Node3D.new()
+    fixture.add_child(empty)
+    missing.install(empty,6001)
+    missing.advance(120.0,Vector3.ZERO,false,true)
+    check(missing.sites.is_empty() and missing.events_played==0,"D06 absent landmark produces no phantom source")
+    missing.shutdown()
+    print("AF03_D06_AMBIENT: ",JSON.stringify({"classification":"cosmetic","seeded_events":first.size(),"alternate_events":alternate.size(),"repeat_equal":first==repeat,"different":first!=alternate}))
+    print("AF03_D06_AMBIENT: ","PASS" if failures==0 else "FAIL")

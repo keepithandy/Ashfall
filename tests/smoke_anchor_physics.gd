@@ -54,6 +54,7 @@ func _run() -> void:
         require(player.is_on_floor(),"Grounded after road return")
         print("AF00_A04_ROAD_WALK: start=",start," target=",target," end=",player.position)
         if bool(level.get_meta("construction_ready",false)):
+            _check_ambient_landmarks(level,field)
             await _check_threat_patrol(field,player)
     level.process_mode = Node.PROCESS_MODE_DISABLED
     level.get_node("EnvironmentalAudio").call("shutdown_audio")
@@ -209,3 +210,32 @@ func _drain_audio_wall_clock() -> void:
     var until := Time.get_ticks_msec()+500
     while Time.get_ticks_msec()<until:
         await process_frame
+
+# Actual scene anchors, with threat explicitly disabled. This probe samples
+# nearby outdoor listener positions without claiming a human quiet-route pass.
+func _check_ambient_landmarks(level: Node3D,field: Node) -> void:
+    var audio := level.get_node("EnvironmentalAudio")
+    var night = audio.get("night_audio")
+    require(is_instance_valid(night) and night.installed,"D06 ambient system installed after construction")
+    if not is_instance_valid(night) or not night.installed:
+        return
+    require(night.sites.size()==3,"D06 all three authored live sources resolved")
+    if night.sites.is_empty():
+        return
+    var enemy = field.get("threat")
+    require(not bool(field.get("threat_enabled")) and not enemy.active,"D06 threat-disabled control")
+    var prior_heard: int = enemy.brain.heard_count
+    var prior_mode: int = enemy.brain.mode
+    var prior_target: Vector3 = enemy.brain.target
+    var voice: AudioStreamPlayer3D = night.sites[0]["voice"]
+    var sample := voice.global_position+Vector3(0,0,12)
+    var before: int = night.events_played
+    night.rng.seed = 6001
+    for i in range(360):
+        night.advance(1.0,sample,false,true)
+    var count: int = night.events_played-before
+    require(count>0,"D06 live anchors produce sparse local events")
+    require(enemy.brain.heard_count==prior_heard and enemy.brain.mode==prior_mode and enemy.brain.target==prior_target,"D06 cosmetic cue leaves enemy knowledge unchanged")
+    night.advance(1.0,sample,true,false)
+    require(night.active_voice==null,"D06 recovery quiet and cleanup")
+    print("AF03_D06_WORLD: ",JSON.stringify({"sources":night.sites.size(),"events":count,"classification":"cosmetic","threat_disabled":true,"knowledge_unchanged":enemy.brain.heard_count==prior_heard,"scope":"actual_anchor_probe"}))

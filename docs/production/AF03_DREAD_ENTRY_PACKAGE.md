@@ -97,3 +97,11 @@ Record a schema version, candidate revision, scenario ID, run seed and fixed-ste
 **Required first runtime evidence:** pinned Godot 4.7.2, accepted main and package identity, same input sequence replayed twice, real geometry plus quiet negative control, existing threat fixture pass, p50/p95/p99 and worst query counts and tick cost on named hardware. Propose budget from measurements before changing threat tuning. No invented measurements or new tuning constants. D02/D03 follow this baseline.
 
 **Status:** D01 scenario contracts and D15.1 trace design prepared; runtime baseline and behavior implementation pending upstream human acceptance and merge. No existing gameplay systems reopened.
+
+## D01 — Threat Baseline & Encounter Verification (approved)
+
+Roadmap authority remains root ROADMAP.md and its linked historical D01/D15.1, D02/D03 and G01–G16 specifications. The root field card stays AF00–AF02 CLOSEOUT until actual acceptance. No new roadmap or parallel production sequence.
+
+Test-only preparation extends the existing threat smoke with reproducible quiet, distraction and retreat brain controls, a characterization of the existing auditory write to visual memory, and 85 timing samples from the existing physical floor/wall controller fixture. The ANCHOR A04 mechanical gate now requires this fixture and all three control receipts. The threat brain, physical controller and portal source blobs were confirmed identical between this draft's parent and integrated closeout head `0003a6f`. The draft is still based on pre-closeout main, so CI on it is preliminary, not accepted integrated evidence. No gameplay, tuning, save, renderer or world changes. The timings are synthetic fixture observations, not actual map costs or target hardware budgets; no query instrumentation is introduced before D15.1.
+
+D01 cannot close until #81/#85 merge, upstream E04/E05/R13 human acceptance and final main verification, actual current-terrain scenario and quiet-route observations, candidate/profile/settings/seed/hardware receipt and measured budget review. Re-run the fixture on that revision; do not advance D15.1 runtime instrumentation or D02/D03 changes beforehand.

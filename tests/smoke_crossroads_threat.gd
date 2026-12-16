@@ -8,6 +8,7 @@ const CONDITION = preload("res://scripts/levels/crossroads_field_condition.gd")
 var failures: Array[String] = []
 var checks := 0
 var land := PROFILE.new()
+var baseline_tick_us: Array[int] = []
 
 class TestPlayer extends CharacterBody3D:
     var crouched := false
@@ -36,6 +37,7 @@ func _step(frames: int) -> void:
         await physics_frame
 
 func _run() -> void:
+    _baseline_controls()
     var brain := BRAIN.new()
     brain.reset(Vector3.ZERO)
     check(brain.mode==BRAIN.Mode.PATROL,"Initial state not patrol")
@@ -133,7 +135,9 @@ func _run() -> void:
     enemy.brain.reset(enemy.global_position)
     for i in range(50):
         await physics_frame
+        var started := Time.get_ticks_usec()
         enemy.tick(1.0/60.0,player)
+        baseline_tick_us.append(Time.get_ticks_usec()-started)
     check(enemy.brain.mode==BRAIN.Mode.PURSUE,"Physical tick failed to acquire pursuit")
     check(enemy.grounded_ticks>0,"Threat failed to ground on collision floor")
     check(enemy.global_position.z>z+0.2,"Threat did not physically move")
@@ -142,8 +146,11 @@ func _run() -> void:
     var damage := 0.0
     for i in range(35):
         await physics_frame
+        var started := Time.get_ticks_usec()
         damage += enemy.tick(1.0/60.0,player)
+        baseline_tick_us.append(Time.get_ticks_usec()-started)
     check(damage==22.0,"Physical contact damage missing or repeated")
+    _baseline_cost_receipt()
     var ledger := STATE.new()
     var condition := CONDITION.new()
     ledger.begin()
@@ -165,3 +172,78 @@ func _run() -> void:
     for failure in failures:
         push_error(failure)
     call_deferred("quit",0 if failures.is_empty() else 1)
+
+# D01 preparation: test-only baseline samples of the existing brain. These
+# deliberately preserve current semantics; D15.1 will own production traces.
+# No synthetic physics fixture is a substitute for actual Crossroads routes.
+func _snapshot(brain: RefCounted) -> Dictionary:
+    var target: Vector3 = brain.target
+    var seen: Vector3 = brain.last_seen
+    return {"mode":int(brain.mode),"target":[target.x,target.y,target.z],"last_seen":[seen.x,seen.y,seen.z],"transitions":int(brain.transition_count),"heard":int(brain.heard_count),"sight":int(brain.sight_count),"attacks":int(brain.attack_count),"pending":bool(brain.attack_pending)}
+
+func _baseline_replay(scenario: String) -> Array[Dictionary]:
+    var brain := BRAIN.new()
+    brain.reset(Vector3.ZERO)
+    var records: Array[Dictionary] = []
+    records.append(_snapshot(brain))
+    match scenario:
+        "quiet":
+            for i in range(120):
+                brain.tick(1.0/60.0,false,Vector3(float(i)*0.1,0,9),true,false)
+        "distraction":
+            brain.hear(Vector3(6,0,4))
+            records.append(_snapshot(brain))
+            brain.tick(0.1,false,Vector3(90,0,90),false,true)
+            records.append(_snapshot(brain))
+            brain.tick(BRAIN.SEARCH_SECONDS+0.1,false,Vector3(-90,0,-90),false,false)
+            records.append(_snapshot(brain))
+            brain.arrived_at_patrol()
+        "retreat":
+            brain.tick(0.36,true,Vector3(0,0,4),false,false)
+            records.append(_snapshot(brain))
+            brain.advance_attack(0.1,1.2,true)
+            records.append(_snapshot(brain))
+            brain.advance_attack(0.1,2.0,false)
+            records.append(_snapshot(brain))
+            brain.tick(BRAIN.LOST_SECONDS+0.01,false,Vector3(90,0,90),false,false)
+            records.append(_snapshot(brain))
+            brain.tick(BRAIN.SEARCH_SECONDS+0.1,false,Vector3(-90,0,-90),false,false)
+        _:
+            return []
+    records.append(_snapshot(brain))
+    return records
+
+func _baseline_controls() -> void:
+    for scenario in ["quiet","distraction","retreat"]:
+        var first := _baseline_replay(scenario)
+        var second := _baseline_replay(scenario)
+        check(not first.is_empty() and first==second,"D01 repeated input differs or missing: "+scenario)
+        if first.is_empty():
+            continue
+        match scenario:
+            "quiet":
+                check(first.size()==2 and first[0]==first[1],"D01 quiet negative control acquired evidence")
+            "distraction":
+                check(first.size()==5 and first[1]["mode"]==BRAIN.Mode.INVESTIGATE and first[1]["sight"]==0 and first[2]["mode"]==BRAIN.Mode.SEARCH and first[3]["mode"]==BRAIN.Mode.RETURN and first[4]["mode"]==BRAIN.Mode.PATROL,"D01 investigation progression")
+            "retreat":
+                check(first.size()==6 and first[1]["mode"]==BRAIN.Mode.PURSUE and first[2]["pending"] and not first[3]["pending"] and first[3]["attacks"]==0 and first[4]["mode"]==BRAIN.Mode.SEARCH and first[4]["target"]==[0.0,0.0,4.0] and first[5]["mode"]==BRAIN.Mode.RETURN,"D01 retreat and evaded strike")
+        print("AF03_D01_CONTROL: ",JSON.stringify({"scenario":scenario,"records":first,"repeat_equal":first==second,"scope":"synthetic_brain"}))
+    # Characterize, not bless, the existing lost-contact audio/visual coupling.
+    # This is intentionally a reported observation rather than a permanent
+    # requirement that the defect remain present after D02.
+    var brain := BRAIN.new()
+    brain.reset(Vector3.ZERO)
+    brain.tick(0.36,true,Vector3(0,0,4),false,false)
+    brain.tick(0.1,false,Vector3(90,0,90),false,false)
+    var before: Vector3 = brain.last_seen
+    brain.hear(Vector3(5,0,2))
+    print("AF03_D01_MODALITY_OBSERVATION: ",JSON.stringify({"audio_changed_visual_memory":before!=brain.last_seen,"state":_snapshot(brain)}))
+    check(_baseline_replay("missing").is_empty(),"D01 unknown control must not produce evidence")
+
+func _baseline_cost_receipt() -> void:
+    check(baseline_tick_us.size()==85,"D01 physical timing sample incomplete")
+    if baseline_tick_us.is_empty():
+        return
+    baseline_tick_us.sort()
+    var n := baseline_tick_us.size()
+    print("AF03_D01_COST: ",JSON.stringify({"scope":"synthetic_floor_wall_controller_tick","samples":n,"unit":"us","p50":baseline_tick_us[ceili(n*0.50)-1],"p95":baseline_tick_us[ceili(n*0.95)-1],"p99":baseline_tick_us[ceili(n*0.99)-1],"worst":baseline_tick_us[n-1],"hardware":OS.get_processor_name(),"engine":Engine.get_version_info()["string"],"budget_accepted":false}))

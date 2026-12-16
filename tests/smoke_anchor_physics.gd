@@ -2,6 +2,8 @@ extends SceneTree
 ## Current terrain and roads; no residential or continuous mission assumptions.
 const LEVEL = preload("res://scenes/levels/crossroads.tscn")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
+const THREAT = preload("res://scripts/levels/crossroads_threat.gd")
+const BRAIN = preload("res://scripts/levels/crossroads_threat_brain.gd")
 var terrain = PROFILE.new()
 var failures: Array[String] = []
 var checked := 0
@@ -51,6 +53,8 @@ func _run() -> void:
         require(await _walk_to(player,start,"South Road return",600),"Road walk returned")
         require(player.is_on_floor(),"Grounded after road return")
         print("AF00_A04_ROAD_WALK: start=",start," target=",target," end=",player.position)
+        if bool(level.get_meta("construction_ready",false)):
+            await _check_threat_patrol(field,player)
     level.process_mode = Node.PROCESS_MODE_DISABLED
     level.get_node("EnvironmentalAudio").call("shutdown_audio")
     if field.cues!=null:
@@ -61,12 +65,12 @@ func _run() -> void:
     if is_instance_valid(field.interface_player):
         field.interface_player.stop()
         field.interface_player.stream = null
-    await create_timer(0.5).timeout
+    await _drain_audio_wall_clock()
     current_scene = null
     level.queue_free()
     await process_frame
     await physics_frame
-    await create_timer(0.5).timeout
+    await _drain_audio_wall_clock()
     call_deferred("_finish")
 
 func _finish() -> void:
@@ -162,3 +166,46 @@ func _check_district_route_clearance(level: Node3D) -> void:
                     blocked += 1
                     require(false,"District route obstruction: %s at %s collider=%s" % [label,str(at),str(hits[0].get("collider"))])
     print("MP03_CLEARANCE: samples=",samples," blocked=",blocked)
+
+# Use the real assembled scene's threat, not another generated test floor.
+# Only quiet road patrol and existing territory exclusion are proved here.
+# Crossings beyond the current territory are not silently enabled.
+func _check_threat_patrol(field: Node,player: CharacterBody3D) -> void:
+    var enemy := field.get("threat") as CharacterBody3D
+    require(is_instance_valid(enemy),"D03 current-world threat exists")
+    if not is_instance_valid(enemy):
+        return
+    require(not bool(field.get("threat_enabled")),"D03 fixture owns threat ticks")
+    var safe_point := Vector3(PROFILE.POLICE_STATION_CENTER.x,0,PROFILE.POLICE_STATION_CENTER.y)
+    require(not bool(enemy.call("_in_bounds",safe_point)),"D03 police station remains outside threat territory")
+    enemy.call("start_patrol",1)
+    require(bool(enemy.call("begin_diagnostics")),"D03 current-world diagnostics opt-in")
+    await _settle(3)
+    var origin := enemy.global_position
+    var max_step := 0.0
+    var total_harm := 0.0
+    var inside := true
+    var grounded := 0
+    for i in range(120):
+        await physics_frame
+        var before := enemy.global_position
+        total_harm += float(enemy.call("tick",1.0/60.0,player))
+        var travel := Vector2(enemy.global_position.x-before.x,enemy.global_position.z-before.z).length()
+        max_step = maxf(max_step,travel)
+        inside = inside and bool(enemy.call("_in_bounds",enemy.global_position))
+        if enemy.is_on_floor():
+            grounded += 1
+    var travelled := Vector2(enemy.global_position.x-origin.x,enemy.global_position.z-origin.z).length()
+    require(travelled>0.5 and grounded>0,"D03 real road patrol progresses and grounds")
+    require(inside and max_step<=THREAT.CHASE_SPEED/60.0+0.12,"D03 real patrol stays in bounds without horizontal teleport")
+    require(total_harm==0.0 and int(enemy.brain.mode)==BRAIN.Mode.PATROL,"D03 quiet road patrol does not acquire remote player")
+    require(not bool(enemy.call("hear",safe_point,1000.0,player,"distraction",1,"station_control")),"D03 protected station noise cannot pull threat beyond territory")
+    require(int(enemy.get("diagnostic_tick"))==120 and int(enemy.get("diagnostic_dropped"))==0,"D03 current-world trace complete")
+    print("AF03_D03_WORLD_PATROL: ",JSON.stringify({"scope":"current_crossroads_road_and_station_exclusion","ticks":120,"start":str(origin),"end":str(enemy.global_position),"distance":travelled,"max_step":max_step,"grounded_ticks":grounded,"controller_rays":enemy.get("diagnostic_rays"),"step_shape_queries":enemy.get("diagnostic_shapes"),"dropped":enemy.get("diagnostic_dropped"),"damage":total_harm}))
+    enemy.call("stop_patrol")
+    enemy.step_clips.clear()
+
+func _drain_audio_wall_clock() -> void:
+    var until := Time.get_ticks_msec()+500
+    while Time.get_ticks_msec()<until:
+        await process_frame

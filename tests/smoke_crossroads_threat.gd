@@ -133,7 +133,8 @@ func _run() -> void:
     check(not enemy.can_see(player,false),"Physical wall failed to block sight")
     check(not enemy.hear(player.global_position,14.0,player),"Wall failed to attenuate distant walk")
     check(enemy.hear(player.global_position,32.0,player),"Nearby sprint should penetrate attenuated range")
-    check(enemy.hear(player.global_position,32.0,player,"footstep",1,"player"),"D02 valid gameplay sound")
+    check(enemy.hear(player.global_position,32.0,player,"footstep",1,"player","gravel"),"D02 valid gameplay sound")
+    check(enemy.diagnostic_records[-1]["material"]=="gravel","D03 typed noise retains surface classification")
     var heard_before := enemy.brain.heard_count
     var rays_before := enemy.diagnostic_rays
     var remembered := enemy.brain.last_heard
@@ -170,12 +171,15 @@ func _run() -> void:
     check(enemy.diagnostic_tick==85 and enemy.diagnostic_dropped==0,"D15.1 live controller tick count")
     var traced_ticks := 0
     var traced_rays := 0
+    var traced_shapes := 0
     for record in enemy.diagnostic_records:
         if record["kind"]=="tick":
             traced_ticks += 1
             traced_rays += int(record["controller_rays"])
+            traced_shapes += int(record["step_shape_queries"])
+            check(int(record["controller_rays"])<=23 and int(record["step_shape_queries"])<=4,"D03 explicit controller query ceiling")
     check(traced_ticks==85 and traced_rays>0,"D15.1 actual controller ray counts captured")
-    print("AF03_D151_LIVE: ",JSON.stringify({"ticks":traced_ticks,"controller_rays":traced_rays,"records":enemy.diagnostic_records.size(),"dropped":enemy.diagnostic_dropped,"scope":"synthetic_floor_wall"}))
+    print("AF03_D151_LIVE: ",JSON.stringify({"ticks":traced_ticks,"controller_rays":traced_rays,"step_shape_queries":traced_shapes,"records":enemy.diagnostic_records.size(),"dropped":enemy.diagnostic_dropped,"scope":"synthetic_floor_wall"}))
     var ledger := STATE.new()
     var condition := CONDITION.new()
     ledger.begin()
@@ -183,6 +187,7 @@ func _run() -> void:
     ledger.take("store_stock","bandage")
     condition.health -= damage
     check(condition.use(ledger,"bandage") and condition.health==100.0,"Injury treatment did not recover health")
+    _navigation_controls(enemy)
     enemy.stop_patrol()
     check(not enemy.active and not enemy.visible and enemy.collision_layer==0,"Stopped threat still collidable")
     check(enemy.tick(0.1,player)==0.0,"Stopped threat dealt damage")
@@ -407,3 +412,35 @@ func _intelligence_controls() -> void:
     brain.reset(Vector3.ZERO)
     check(not brain.seen_valid and not brain.heard_valid and not brain.attack_pending,"D02 new run clears evidence and attack")
     print("AF03_D02_INTELLIGENCE: ","PASS" if failures.is_empty() else "FAIL")
+
+# Directed-progress and edge arithmetic controls on the actual controller.
+# These supplement rather than replace the physical and current-world probes.
+func _navigation_controls(enemy: CharacterBody3D) -> void:
+    var edge := Vector3(0,0,THREAT.SOUTH_LIMIT-THREAT.BODY_RADIUS-0.02)
+    var limited: Vector3 = enemy.call("_bounded_horizontal_velocity",edge,Vector3(0,0,4.2),0.1)
+    check(limited.z>=0.0 and edge.z+limited.z*0.1<=THREAT.SOUTH_LIMIT-THREAT.BODY_RADIUS+0.0001,"D03 south edge stops intended capsule motion")
+    var north := Vector3(0,0,THREAT.NORTH_LIMIT+THREAT.BODY_RADIUS+0.02)
+    limited = enemy.call("_bounded_horizontal_velocity",north,Vector3(0,0,-4.2),0.1)
+    check(limited.z<=0.0 and north.z+limited.z*0.1>=THREAT.NORTH_LIMIT+THREAT.BODY_RADIUS-0.0001,"D03 north edge stops intended capsule motion")
+    var outside := Vector3(THREAT.HOME_LIMIT_X+1,0,0)
+    limited = enemy.call("_bounded_horizontal_velocity",outside,Vector3(1,0,0),0.1)
+    check(limited.is_zero_approx(),"D03 outside edge never synthesizes outward or inward speed")
+    limited = enemy.call("_bounded_horizontal_velocity",outside,Vector3(-1,0,0),0.1)
+    check(limited.is_equal_approx(Vector3(-1,0,0)),"D03 inward recovery remains available")
+    enemy.brain.reset(enemy.global_position)
+    var unreachable := enemy.global_position+Vector3(0,0,5)
+    enemy.brain.hear(unreachable)
+    var before := enemy.global_position
+    var previous_recoveries: int = enemy.stalled_recoveries
+    var previous_exhausted: int = enemy.exhausted_routes
+    enemy.set("route_watch_target",Vector3.INF)
+    enemy.set("route_retry_count",0)
+    enemy.call("_watch_route",0.1,unreachable,true,false)
+    for i in range(2):
+        enemy.call("_watch_route",THREAT.STALL_WINDOW+0.01,unreachable,true,false)
+    check(enemy.brain.mode==BRAIN.Mode.RETURN and enemy.exhausted_routes==previous_exhausted+1,"D03 exhausted evidence route returns")
+    check(enemy.stalled_recoveries==previous_recoveries+2 and enemy.global_position==before,"D03 bounded retries without teleport")
+    enemy.brain.reset(enemy.global_position)
+    enemy.brain.tick(0.36,true,unreachable,false,false)
+    check(not enemy.brain.abandon_unreachable_target() and enemy.brain.mode==BRAIN.Mode.PURSUE,"D03 route failure cannot discard current sight")
+    print("AF03_D03_NAVIGATION: ","PASS" if failures.is_empty() else "FAIL")

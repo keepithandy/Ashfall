@@ -2212,7 +2212,12 @@ func _emit_threat_noise(at: Vector3,radius: float,kind: String,source_id: String
     if not threat_enabled or ledger.phase!=STATE.Phase.ACTIVE or not is_instance_valid(threat) or not threat.active:
         return
     threat_noise_sequence += 1
-    threat.hear(at,radius,player,kind,threat_noise_sequence,source_id)
+    # The stride emitter already classified the exact surface before its
+    # gameplay signal. Other producers do not pretend to know a material.
+    var material := "unspecified"
+    if kind=="footstep":
+        material = str(get_node("../EnvironmentalAudio").get("current_surface"))
+    threat.hear(at,radius,player,kind,threat_noise_sequence,source_id,material)
 
 func _apply_encumbrance() -> void:
     var grams: int = ledger.weight_g() if ledger.phase==STATE.Phase.ACTIVE else 0

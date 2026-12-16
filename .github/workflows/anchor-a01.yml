@@ -199,6 +199,7 @@ jobs:
           grep -Fx 'CROSSROADS_SURFACE_ROUTING: PASS' receipts/a04/surface.log
           timeout 240s "$GODOT" --headless --verbose --rendering-method gl_compatibility --path . --script res://tests/smoke_anchor_physics.gd 2>&1 | tee receipts/a04/physics.log
           grep -Fx 'AF00_A04_PHYSICS: PASS' receipts/a04/physics.log
+          grep -F 'AF03_D03_WORLD_PATROL:' receipts/a04/physics.log
           if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' receipts/a04/{surface,physics}.log; then exit 1; fi
       - name: Current intro, police arrival and actual rendered frame
         run: |
@@ -247,6 +248,7 @@ jobs:
           grep -F 'AF03_D151_NEGATIVE_CONTROLS:' receipts/a04/smoke_crossroads_threat.log || failed=1
           grep -F 'AF03_D151_LIVE:' receipts/a04/smoke_crossroads_threat.log || failed=1
           grep -Fx 'AF03_D02_INTELLIGENCE: PASS' receipts/a04/smoke_crossroads_threat.log || failed=1
+          grep -Fx 'AF03_D03_NAVIGATION: PASS' receipts/a04/smoke_crossroads_threat.log || failed=1
           if ! LIBGL_ALWAYS_SOFTWARE=1 timeout 420s xvfb-run -a "$GODOT" --verbose --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --path . --script res://tests/smoke_environment.gd 2>&1 | tee receipts/a04/asset-library.log; then failed=1; fi
           grep -Fx 'ASHFALL_REUSABLE_LIBRARY: PASS scenes=91' receipts/a04/asset-library.log || failed=1
           if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' receipts/a04/asset-library.log; then failed=1; fi

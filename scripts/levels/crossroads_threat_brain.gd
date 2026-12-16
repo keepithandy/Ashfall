@@ -176,6 +176,14 @@ func tick(delta: float,visible: bool,player_at: Vector3,crouched: bool,at_target
             if search_time>=SEARCH_SECONDS or not _choose_evidence():
                 _enter(Mode.RETURN,target)
 
+# Called only after the controller exhausts a non-visible evidence route.
+# This is a navigation failure, not a fabricated observation.
+func abandon_unreachable_target() -> bool:
+    if mode!=Mode.INVESTIGATE and mode!=Mode.SEARCH and not (mode==Mode.PURSUE and lost_time>0.0):
+        return false
+    _enter(Mode.RETURN,target)
+    return true
+
 func arrived_at_patrol() -> void:
     if mode==Mode.RETURN:
         _enter(Mode.PATROL,target)

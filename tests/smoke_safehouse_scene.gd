@@ -52,6 +52,7 @@ func _run() -> void:
             var floor_hit := space.intersect_ray(ground_ray)
             check(not floor_hit.is_empty() and is_zero_approx(float((floor_hit.get("position",Vector3.UP) as Vector3).y)),"Floor collision height changed: "+marker)
     _check_exterior_realism(station,space)
+    _check_roof_and_masonry(station)
     _check_atmosphere_finishes(station)
     _check_landing_seams(station,space)
     var road := level.get_node("ReviewLot/Road") as MeshInstance3D
@@ -226,3 +227,28 @@ func _check_exterior_realism(station: Node3D,space: PhysicsDirectSpaceState3D) -
     for x in [-0.6,0.0,0.6]:
         var ray := PhysicsRayQueryParameters3D.create(Vector3(x,1.65,7.0),Vector3(x,1.65,5.1),1)
         check(space.intersect_ray(ray).is_empty(),"Exterior approach obstructed")
+
+func _check_roof_and_masonry(station: Node3D) -> void:
+    var roof_group := station.get_node("EntranceDetails/PS2Exterior")
+    var roof := roof_group.get_node_or_null("StandingSeamRoof") as MeshInstance3D
+    check(roof!=null and roof.mesh is ArrayMesh,"Standing seam roof mesh missing")
+    if roof!=null and roof.mesh is ArrayMesh:
+        var bounds := roof.mesh.get_aabb()
+        check(bounds.size.x>13.8 and bounds.size.z>9.7 and bounds.size.y>0.17,"Roof profile dimensions changed")
+    check(roof_group.find_children("RoofStandingSeam*","MeshInstance3D",false,false).is_empty(),"Old overlapping seam bars remain")
+    for side in range(2):
+        check(station.get_node_or_null("EntranceDetails/RearBaseCourse"+str(side)) is MeshInstance3D,"Rear masonry base course missing")
+        for end in range(2):
+            check(roof_group.get_node_or_null("DrainFrame"+str(side)+str(end)) is MeshInstance3D,"Roof drainage detail missing")
+    var wall_count := 0
+    for child in station.get_node("BuildingShell").get_children():
+        var name_text := str(child.name)
+        if not (name_text.begins_with("Front") or name_text.begins_with("Rear") or name_text.begins_with("West") or name_text.begins_with("East")):
+            continue
+        if not ("Pier" in name_text or "Sill" in name_text or "Lintel" in name_text) or not child is StaticBody3D:
+            continue
+        var model := child.get_node("Mesh") as MeshInstance3D
+        var material := model.get_active_material(0) as ShaderMaterial
+        check(material!=null and material.shader.resource_path=="res://assets/shaders/police_station_review_masonry.gdshader","Exterior masonry material missing: "+name_text)
+        wall_count += 1
+    check(wall_count==34,"Exterior masonry coverage changed")

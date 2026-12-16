@@ -115,3 +115,46 @@ The preparation branch incorporates the exact green #85 combined head `0003a6f1c
 D01 preliminary standalone run [49682524968](https://github.com/keepithandy/Ashfall/actions/runs/49682524968) produced 62/62 fixture assertions, three repeatable synthetic brain controls, and confirmed the auditory overwrite of visual memory. The 85 synthetic controller ticks on Intel Xeon 6975P-C measured p50 110 us, p95 163 us, p99/worst 563 us. These are not accepted map/hardware budgets. A04 nevertheless failed: 17 leaked objects and six resources still in use, including threat audio streams/playback. The fixture now explicitly stops audio and drains the server before and after freeing its nodes; strict error/leak checks remain in force.
 
 Preparation for D15.1 records actual fixture inputs and replays their serialized representation against a fresh existing brain. Test-only ordered state records include input, previous mode, resulting state and damage, with schema version, scenario and seed (fixed deterministic fixture; no RNG). Capacity is bounded at 4,096; missing, incomplete, overflow and unknown operations fail explicitly. The three controls must reproduce D01 final states; A04 requires three replay receipts and negative controls. No production script loads this test helper. Live source IDs, eligibility/obstruction, modality ages, route outcomes and measured query counts remain to implement after upstream/D01 acceptance; no fictitious fields or budget approval. This is preparatory tooling, not completed D15.1, and no D02/D03 behavior changes are included. ROADMAP.md remains authoritative.
+
+## D02 — Threat intelligence (owner approved; implementation gated)
+
+Owner approved D02. The existing roadmap dependencies are unchanged: D01 actual baseline and D15.1 live diagnostics must be verified on the accepted upstream build before changing threat behavior. At approval #81/#85 are still open; D15.1 exact-head A01/A03 passed and A04 is in progress. The following source-reviewed contract prepares the next changes without adding a new production sequence.
+
+### Knowledge and transition contract
+
+Keep PATROL, INVESTIGATE, PURSUE, SEARCH and RETURN and existing attack windup, reach, damage and cooldown. Distinguish **perception**, **stored evidence**, **chosen target**, and **physical route waypoint**. A target or waypoint is not an observation.
+
+- Sight owns a valid/position/age/sequence record, updated only by eligible unobstructed visual acquisition or sustained contact. Hearing owns a separate record updated only by eligible gameplay stimuli. Reset clears both records; no valid evidence is implied by spawn coordinates.
+- Use simulation time, not wall clock, for evidence ages; reject nonfinite positions/time/radius and events from inactive or invalid sources before mutating knowledge. Keep deterministic tie-breaking. Record accepted/rejected reason and source identity. Duplicate event identities must not increment counters or refresh ages; genuinely separate footsteps may be eligible.
+- Current source reproduces the defect: `hear` writes `last_seen` after contact loss. D02 must prevent this, allow newer valid hearing to select a bounded investigation/search target without manufacturing sight, and give current eligible sight precedence. Hidden stationary or moving positions without evidence never enter memory or target choice.
+- Use the existing 2.2-second sight-loss and 8-second search boundaries and 14-second investigation ceiling as provisional comparison points, not newly accepted tuning. Define explicit expiry with D01 measurements; ensure a quiet sequence returns to patrol, including when a destination cannot be reached. Distinguish fresh eligible evidence from repeated processing of one record. Never reset loss/search time merely because the same record is selected again.
+- Attack remains dependent on current physical sight, range and vertical eligibility, not remembered coordinates or audible evidence. A missed windup must not damage the player. D03 owns physical pursuit/route improvements; D02 owns bounded evidence-driven target choice and a clear handoff when a target is exhausted or unreachable.
+
+### Current gameplay stimulus inventory
+
+| Source seam | Existing behavior | Required D02 treatment |
+| --- | --- | --- |
+| `player.noise_made` and `EnvironmentalAudio.field_noise` → `_on_field_noise` | Both signals share a position/radius handler, gated on ready, active expedition and no open view. | Trace actual emitters, classify eligible footsteps and authored gameplay noise by stable source ID; distinguish an audio playback event from a gameplay event. Do not assume all environmental sound is eligible. |
+| Police non-switch fixture and opening/closing door | Direct hearing call, 4 m; blocked/moving outcomes excluded by existing branch conditions. | Keep physical success eligibility; identify actual fixture/door and location. No artificial repeat on UI notification. |
+| Drawer/cabinet operations | Direct 6 m call on accepted interaction; source menu may replay audible drawer cue. | Only successful physical action may create stimulus; repeated presentation cue does not create another event. |
+| Searchable source interaction | Case radius from brain constant; source position, ledger-inspection branch. | Verify active run and actual source action; separate repeated inspection from distinct physical opening. Preserve ledger ownership. |
+| Distraction impact | Direct 20 m call at impact. | Stable event identity for actual impact; finite in-bounds location, attenuation and deduplication. |
+| Switches, blocked feedback, interface, cooking, threat foley | No corresponding direct hearing call in the reviewed branches. | Keep cosmetic/presentation sounds out of knowledge; verify no indirect adapter route with negative controls. |
+
+### D02 regression obligations
+
+Extend the existing threat fixture and live diagnostic seam, not a second AI controller. Keep all existing assertions and the D15.1 bounded replay gate. Change the D01 audio-overwrite characterization to an asserted absence of the defect **when the production fix lands**, retaining the historical baseline receipt.
+
+| Case | Required observation |
+| --- | --- |
+| Quiet hidden movement vs stationary control | Identical eligible knowledge and target decisions at equal inputs; no visual-memory update, pursuit acquisition or attack. |
+| Clear sight then valid sound behind cover | Last-seen value/age unchanged by sound; last-heard position and independent age update; no fabricated sight or damage. |
+| Reacquire after sound | Fresh sight owns target, sound record remains separate until expiry. |
+| No new evidence through loss/search/return | Bounded transition timeline and explicit invalidation; search does not read hidden coordinates. |
+| Clear/blocked equal distance and outside radius | Only qualifying sound alters knowledge; reject reasons and query counts observable. |
+| Duplicate, invalid, out-of-bounds, inactive and cosmetic stimulus | State, evidence age, target, timers and accepted counters unchanged; invalid payload rejected before ray query where applicable. |
+| Windup + break cover or leave range | No damage; missed-attack cooldown and later valid strike retained. |
+| Unreachable remembered target | Evidence expires or route failure is handed back for bounded search/return; no teleport. Physical obstacle matrix remains D03. |
+| Stop/restart expedition | Fresh empty evidence and no stale source identities or active attack state. |
+
+Do not expand stealth equipment, threat roster, combat, movement, loot, recipes, world or save schema. The implementation must use the current brain/controller/expedition adapter and diagnostics. Exact expiry budgets and source-event schema are provisional until measured on accepted main. No D02 source behavior was changed by this approval record; no runtime pass or phase exit is claimed.

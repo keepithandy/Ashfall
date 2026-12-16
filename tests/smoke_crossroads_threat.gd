@@ -2,6 +2,7 @@ extends SceneTree
 const PORTAL = preload("res://scripts/levels/crossroads_threat_portal.gd")
 const BRAIN = preload("res://scripts/levels/crossroads_threat_brain.gd")
 const THREAT = preload("res://scripts/levels/crossroads_threat.gd")
+const MODEL = preload("res://scripts/levels/crossroads_threat_model.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
 const CONDITION = preload("res://scripts/levels/crossroads_field_condition.gd")
@@ -40,6 +41,7 @@ func _run() -> void:
     _baseline_controls()
     _diagnostic_controls()
     _intelligence_controls()
+    await _creature_controls()
     var brain := BRAIN.new()
     brain.reset(Vector3.ZERO)
     check(brain.mode==BRAIN.Mode.PATROL,"Initial state not patrol")
@@ -444,3 +446,107 @@ func _navigation_controls(enemy: CharacterBody3D) -> void:
     enemy.brain.tick(0.36,true,unreachable,false,false)
     check(not enemy.brain.abandon_unreachable_target() and enemy.brain.mode==BRAIN.Mode.PURSUE,"D03 route failure cannot discard current sight")
     print("AF03_D03_NAVIGATION: ","PASS" if failures.is_empty() else "FAIL")
+
+# D04 isolated art/pose fixture. Screenshots are actual renderer output at
+# player eye height, under controlled lighting, not campaign acceptance.
+func _creature_controls() -> void:
+    var stage := Node3D.new()
+    root.add_child(stage)
+    var model := MODEL.new()
+    stage.add_child(model)
+    model.build()
+    check(model.ankles.size()==2 and model.legs.size()==2 and model.shins.size()==2,"D04 articulated ankle/leg hierarchy")
+    check(model.cloth.albedo_texture!=null and model.trousers.albedo_texture==model.cloth.albedo_texture,"D04 shared original textile texture")
+    check(model.torso.get_node_or_null("OffsetShoulderPatch")!=null and model.head.get_node_or_null("OffsetHoodRepair")!=null,"D04 asymmetric identity")
+    check(model.pose_state=="idle" and model.locomotion_weight==0.0,"D04 initial neutral pose")
+    model.animate(0.2,2.1,false,false,0,0.22)
+    var support_start: Vector3 = model.ankles[0].global_position
+    var support_angle: float = model.ankles[0].global_rotation.x
+    check(model.pose_state=="walk" and model.support_foot==0,"D04 first support phase")
+    model.animate(0.1,2.1,false,false,0,0.44)
+    var support_end: Vector3 = model.ankles[0].global_position
+    check(absf((support_end.z-support_start.z)-0.22)<0.025,"D04 support foot counter-travels displacement")
+    check(absf(support_end.y-MODEL.ANKLE_GROUND)<0.025 and absf(support_angle)<0.025 and absf(model.ankles[0].global_rotation.x)<0.025,"D04 modeled plane sole contact and angle")
+    model.animate(0.1,4.2,true,false,1,0.0)
+    check(model.pose_state=="pursuit" and model.support_foot==1,"D04 contact switches support during pursuit")
+    model.animate(0.2,0.0,false,false,1,0.0,true)
+    check(model.pose_state=="search" and model.locomotion_weight==0.0,"D04 search settles feet")
+    model.animate(0.0,0.0,true,true,1,0.0,false,0.0)
+    var initial_arm: float = model.arms[0].rotation.x
+    model.animate(0.1,0.0,true,true,1,0.0,false,1.0)
+    check(model.pose_state=="windup" and model.arms[0].rotation.x<initial_arm-0.3,"D04 visible attack preparation progresses")
+    model.animate(0.1,0.0,true,true,1,0.0,false,-1.0,1.0)
+    check(model.pose_state=="recovery" and model.arms[0].rotation.x>0.8,"D04 strike and recovery separated from preparation")
+    model.reset_pose()
+    check(model.pose_state=="idle" and model.locomotion_weight==0.0 and model.support_foot==0,"D04 restart resets presentation")
+    var capture_dir := OS.get_environment("ASHFALL_DREAD_SCREENSHOT_DIR")
+    if not capture_dir.is_empty():
+        await _capture_creature(stage,model,capture_dir)
+    stage.queue_free()
+    await process_frame
+    await physics_frame
+    print("AF03_D04_CREATURE: ","PASS" if failures.is_empty() else "FAIL")
+
+func _capture_creature(stage: Node3D,model: Node3D,capture_dir: String) -> void:
+    if DisplayServer.get_name()=="headless":
+        check(false,"D04 render evidence requested in headless mode")
+        return
+    var world := WorldEnvironment.new()
+    var env := Environment.new()
+    env.background_mode = Environment.BG_COLOR
+    env.background_color = Color(0.08,0.10,0.12)
+    env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+    env.ambient_light_color = Color(0.56,0.64,0.78)
+    env.ambient_light_energy = 0.42
+    world.environment = env
+    stage.add_child(world)
+    var ground := MeshInstance3D.new()
+    var plane := PlaneMesh.new()
+    plane.size = Vector2(22,22)
+    ground.mesh = plane
+    var mat := StandardMaterial3D.new()
+    mat.albedo_color = Color(0.20,0.22,0.19)
+    mat.roughness = 1.0
+    ground.material_override = mat
+    stage.add_child(ground)
+    var light := DirectionalLight3D.new()
+    light.rotation_degrees = Vector3(-38,-40,0)
+    light.light_color = Color(0.74,0.82,1.0)
+    light.light_energy = 0.72
+    light.shadow_enabled = true
+    stage.add_child(light)
+    var camera := Camera3D.new()
+    stage.add_child(camera)
+    camera.position = Vector3(0.7,1.62,-3.6)
+    camera.look_at(Vector3(0,1.03,0))
+    camera.make_current()
+    model.reset_pose()
+    await _creature_frame(capture_dir,"01-front-identity.png")
+    camera.position = Vector3(3.4,1.62,-1.2)
+    camera.look_at(Vector3(0,1.03,0))
+    model.animate(0.2,2.1,false,false,0,0.44)
+    await _creature_frame(capture_dir,"02-side-walk.png")
+    camera.position = Vector3(-0.5,1.62,-5.0)
+    camera.look_at(Vector3(0,1.03,0))
+    env.ambient_light_energy = 0.09
+    light.light_energy = 0.16
+    var flashlight := SpotLight3D.new()
+    flashlight.spot_range = 9.0
+    flashlight.spot_angle = 22.0
+    flashlight.light_energy = 3.0
+    camera.add_child(flashlight)
+    model.animate(0.2,0.0,true,true,1,0.0,false,0.9)
+    await _creature_frame(capture_dir,"03-flashlight-windup.png")
+    model.animate(0.1,0.0,true,true,1,0.0,false,-1.0,0.9)
+    await _creature_frame(capture_dir,"04-flashlight-recovery.png")
+    print("AF03_D04_RENDERED_EVIDENCE: ","PASS" if failures.is_empty() else "FAIL")
+
+func _creature_frame(capture_dir: String,filename: String) -> void:
+    await process_frame
+    await RenderingServer.frame_post_draw
+    await RenderingServer.frame_post_draw
+    var frame := root.get_texture().get_image()
+    if frame==null or frame.is_empty():
+        check(false,"D04 empty rendered frame "+filename)
+        return
+    check(frame.save_png(capture_dir.path_join(filename))==OK,"D04 save rendered frame "+filename)

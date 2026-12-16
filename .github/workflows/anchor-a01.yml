@@ -226,6 +226,16 @@ jobs:
           grep -Fx 'AF02_COOKING_PLAYTEST: PASS' receipts/a04/cooking-render.log
           for screenshot in 01-beans-simmer.png 02-water-boil.png 03-power-off.png; do test -s "receipts/a04/cooking/$screenshot"; done
           if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' receipts/a04/cooking-render.log; then exit 1; fi
+      - name: Render D04 creature identity and sampled poses
+        run: |
+          set -euo pipefail
+          GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
+          mkdir -p receipts/a04/dread
+          ASHFALL_DREAD_SCREENSHOT_DIR="$PWD/receipts/a04/dread" ASHFALL_HEADLESS_ACCEPTANCE=1 ASHFALL_AUDIO_NO_PACK=1 LIBGL_ALWAYS_SOFTWARE=1 timeout 180s xvfb-run -a "$GODOT" --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --resolution 1280x720 --path . --script res://tests/smoke_crossroads_threat.gd 2>&1 | tee receipts/a04/dread-render.log
+          grep -Fx 'AF03_D04_RENDERED_EVIDENCE: PASS' receipts/a04/dread-render.log
+          grep -Fx 'AF03_D04_CREATURE: PASS' receipts/a04/dread-render.log
+          for screenshot in 01-front-identity.png 02-side-walk.png 03-flashlight-windup.png 04-flashlight-recovery.png; do test -s "receipts/a04/dread/$screenshot"; done
+          if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' receipts/a04/dread-render.log; then exit 1; fi
       - name: Independent asset and mechanical fixtures
         run: |
           set -euo pipefail
@@ -249,6 +259,7 @@ jobs:
           grep -F 'AF03_D151_LIVE:' receipts/a04/smoke_crossroads_threat.log || failed=1
           grep -Fx 'AF03_D02_INTELLIGENCE: PASS' receipts/a04/smoke_crossroads_threat.log || failed=1
           grep -Fx 'AF03_D03_NAVIGATION: PASS' receipts/a04/smoke_crossroads_threat.log || failed=1
+          grep -Fx 'AF03_D04_CREATURE: PASS' receipts/a04/smoke_crossroads_threat.log || failed=1
           if ! LIBGL_ALWAYS_SOFTWARE=1 timeout 420s xvfb-run -a "$GODOT" --verbose --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --path . --script res://tests/smoke_environment.gd 2>&1 | tee receipts/a04/asset-library.log; then failed=1; fi
           grep -Fx 'ASHFALL_REUSABLE_LIBRARY: PASS scenes=91' receipts/a04/asset-library.log || failed=1
           if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' receipts/a04/asset-library.log; then failed=1; fi

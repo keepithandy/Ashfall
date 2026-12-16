@@ -129,6 +129,7 @@ func start_patrol(run_number: int=1) -> void:
     stalled_recoveries = 0
     slow_progress_seconds = 0.0
     step_ups = 0
+    model.reset_pose()
     route_retry_count = 0
     exhausted_routes = 0
     route_watch_target = Vector3.INF
@@ -320,6 +321,7 @@ func tick(delta: float,player: CharacterBody3D) -> float:
     if brain.attack_pending or (brain.mode==BRAIN.Mode.PURSUE and distance<1.25 and has_visibility):
         moving = false
     var desired := _steer(offset.normalized(),player) if moving else Vector3.ZERO
+    var yaw_before := rotation.y
     if desired.length_squared()>0.01:
         var yaw := atan2(-desired.x,-desired.z)
         rotation.y = lerp_angle(rotation.y,yaw,minf(1.0,delta*7.0))
@@ -341,8 +343,8 @@ func tick(delta: float,player: CharacterBody3D) -> float:
     _watch_route(delta,destination,moving,has_visibility)
     threat_audio.update_obstruction(delta,player)
     step_distance += travel
-    if step_distance>=0.88:
-        step_distance = fmod(step_distance,0.88)
+    if step_distance>=MODEL.CONTACT_SPACING:
+        step_distance = fmod(step_distance,MODEL.CONTACT_SPACING)
         footsteps += 1
         if not step_clips.is_empty():
             foot.stream = step_clips[step_index%step_clips.size()]
@@ -353,12 +355,17 @@ func tick(delta: float,player: CharacterBody3D) -> float:
             threat_audio.step(brain.mode==BRAIN.Mode.PURSUE)
     var vertical_gap := absf(player.global_position.y-global_position.y)
     var attack_distance := _flat(player.global_position-global_position).length()
+    var was_winding: bool = brain.attack_pending
     last_damage = brain.advance_attack(delta,attack_distance,can_see(player,crouched) and vertical_gap<1.25)
     if last_damage>0.0:
         attack_pose = 0.38
+    elif was_winding and not brain.attack_pending:
+        attack_pose = 0.24
     threat_audio.advance(delta,player.global_position.distance_to(global_position),brain.mode==BRAIN.Mode.PURSUE,brain.attack_pending,travel>delta*0.24)
     attack_pose = maxf(0.0,attack_pose-delta)
-    model.animate(delta,travel/maxf(delta,0.0001),brain.mode==BRAIN.Mode.PURSUE,attack_pose>0.0 or brain.attack_pending)
+    var windup := clampf(1.0-brain.windup_remaining/BRAIN.ATTACK_WINDUP,0.0,1.0) if brain.attack_pending else -1.0
+    var turn := angle_difference(yaw_before,rotation.y)
+    model.animate(delta,travel/maxf(delta,0.0001),brain.mode==BRAIN.Mode.PURSUE,attack_pose>0.0 or brain.attack_pending,footsteps,step_distance,brain.mode==BRAIN.Mode.SEARCH,windup,attack_pose/0.38,turn)
     if diagnostics_enabled:
         _trace({"kind":"tick","old_mode":trace_before,"visible":has_visibility,"dt":delta,"direct_destination":str(direct_destination),"route_destination":str(destination),"portal":using_portal,"blocked":moving and desired.is_zero_approx(),"travel":travel,"damage":last_damage,"controller_rays":diagnostic_rays-trace_rays_before,"step_shape_queries":diagnostic_shapes-trace_shapes_before,"route_retries":route_retry_count,"exhausted_routes":exhausted_routes,"elapsed_us":Time.get_ticks_usec()-trace_start})
     return last_damage

@@ -181,3 +181,26 @@ Owner approved the D03 implementation pass on December 15. The root ROADMAP.md r
 - Extend strict threat smoke with edge arithmetic, evidence-route retry, active-sight and material/query controls. Extend existing assembled Crossroads physics fixture with a real road-patrol probe (120 ticks, travel, grounding, maximum step, query counts, no remote harm, station-noise rejection); require receipts in A04. The added real patrol is not all three D01 encounters, and the arithmetic watchdog control is not an obstacle walkthrough. Keep every prior assertion and reviewed test fingerprint. Use real-time audio drain when disposing the now-active world threat.
 
 **Remaining acceptance:** fresh exact-head CI, actual quiet/distraction/retreat pairs including crouch/sprint and surface/settings controls, terrain obstacle/slope/woodland/bridge approach matrix within declared footprint, complete query measurements and accepted hardware budgets, Windows listening and fair escape review, upstream merges and accepted-main reconciliation. D04/D05 remain future production work; no unrelated movement, economy, world, art or save changes. No runtime result is claimed by this commit.
+
+## D04 — Creature identity, appearance & animation (approved draft)
+
+Owner approved D04. The adopted roadmap's D04/G04 requires an original identity, production rig/textures, movement set, footfall synchronization and actual player-view review. This increment stages a procedural art and articulation candidate; it is not a claim of finished production character art or accepted D02/D03. The root ROADMAP.md remains unchanged. D02 A01–A04 passed on [49689492913](https://github.com/keepithandy/Ashfall/actions/runs/49689492913); D03 [49691092186](https://github.com/keepithandy/Ashfall/actions/runs/49691092186) was still in progress at staging.
+
+### Original identity reference brief
+
+| View / element | Direction |
+| --- | --- |
+| Front | Tall human-scale, heavy olive-grey work coat, recessed cloth-covered face under a repaired hood; no glowing eyes or conspicuous monster ornament. |
+| Side | Slightly pitched torso, raised collar, heavy boots, articulated arms; posture changes with movement and windup, not a new collision body. |
+| Rear / silhouette | Asymmetric shoulder repair, back seam and uneven coat hem; recognizable outline under subdued light. |
+| Materials | Muted olive cloth, charcoal trousers and worn dark leather; shared original deterministic woven-fabric texture generated in the model. |
+| Rights / origin | Existing project-authored procedural geometry and new repository-authored mesh, texture and pose code only; no downloaded assets, external character references or licensed animation clips introduced. |
+
+### Implementation and receipts
+
+- Extend the existing rigid-part hierarchy with ankle joints and two-link sagittal leg poses. Visual support phase derives from actual controller displacement and the same 0.88 m contact cadence already used by footsteps. The supporting foot counter-travels in the modeled plane, while the other swings; soles remain level in that plane. Eased locomotion weight handles starts/stops. This is not full terrain-adaptive IK, a skinned production rig or proof of no skating while turning.
+- Separate visual idle, walk, pursuit, search, windup and recovery; use existing brain attack progress and actual heading change. Missed attack has a short visual recovery only. No changes to attack damage, reach, cooldown, collision, speed, target selection, noise radii or economy. Restart resets visual pose.
+- Add strict articulation, texture, symmetry/identity, contact phase, support displacement/sole angle, pursuit/search and attack/recovery controls to existing threat smoke. A04 additionally runs the real Compatibility renderer for four isolated player-height stills: front identity, side walk, flashlight windup and recovery. Retain all earlier checks, manifests and cooking receipts.
+- Pose stills are an engineering reference sheet candidate; independent review and motion clips on actual Crossroads slopes, turns, visibility and player viewpoint still required. Production skinning/deformation, higher-fidelity material/art refinement and motion acceptance remain open. No audio redesign in D04; D05 remains next after the first batch's verification.
+
+**Acceptance:** exact-head CI and actual images must be checked; no visual or runtime success is claimed before evidence. Prior AF00–AF02 human closeout, D01–D03 complete encounter/navigation/budget review, accepted-main reconciliation and G04 owner art approval remain required. One existing threat only, no new art/feature work elsewhere.

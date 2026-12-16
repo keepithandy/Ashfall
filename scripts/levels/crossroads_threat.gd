@@ -35,6 +35,15 @@ var portal_guidance_ticks := 0
 var stalled_recoveries := 0
 var slow_progress_seconds := 0.0
 var step_ups := 0
+const GAMEPLAY_NOISE_KINDS := ["footstep","landing","door","fixture","drawer","case","distraction"]
+var last_noise_event := 0
+# Explicit opt-in from editor/test harness only; no normal export diagnostics.
+const TRACE_CAP := 4096
+var diagnostics_enabled := false
+var diagnostic_records: Array[Dictionary] = []
+var diagnostic_dropped := 0
+var diagnostic_tick := 0
+var diagnostic_rays := 0
 
 func _ready() -> void:
     collision_layer = 0
@@ -85,6 +94,11 @@ func start_patrol(run_number: int=1) -> void:
     global_position = _road_point(PATROL_Z[start_index])
     rotation.y = PI
     brain.reset(global_position)
+    last_noise_event = 0
+    diagnostic_tick = 0
+    diagnostic_rays = 0
+    diagnostic_records.clear()
+    diagnostic_dropped = 0
     velocity = Vector3.ZERO
     step_distance = 0.0
     step_index = 0
@@ -121,7 +135,7 @@ func silence_audio() -> void:
         threat_audio.silence()
 
 func _in_bounds(at: Vector3) -> bool:
-    return absf(at.x)<=HOME_LIMIT_X and at.z>=NORTH_LIMIT and at.z<=SOUTH_LIMIT
+    return at.is_finite() and absf(at.x)<=HOME_LIMIT_X and at.z>=NORTH_LIMIT and at.z<=SOUTH_LIMIT
 
 func _clamped(at: Vector3) -> Vector3:
     var x := clampf(at.x,-HOME_LIMIT_X,HOME_LIMIT_X)
@@ -132,24 +146,70 @@ func _flat(at: Vector3) -> Vector3:
     return Vector3(at.x,0,at.z)
 
 func _clear_ray(a: Vector3,b: Vector3,player: CharacterBody3D) -> bool:
+    if diagnostics_enabled:
+        diagnostic_rays += 1
     var exclude: Array[RID] = [get_rid(),player.get_rid()]
     var query := PhysicsRayQueryParameters3D.create(a,b,1,exclude)
     return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
-func hear(at: Vector3,radius: float,player: CharacterBody3D) -> bool:
-    if not active or not _in_bounds(at):
+func begin_diagnostics() -> bool:
+    if not OS.is_debug_build() or not OS.has_feature("editor"):
         return false
+    diagnostics_enabled = true
+    diagnostic_records.clear()
+    diagnostic_dropped = 0
+    diagnostic_tick = 0
+    diagnostic_rays = 0
+    return true
+
+func _trace(record: Dictionary) -> void:
+    if not diagnostics_enabled:
+        return
+    if diagnostic_records.size()>=TRACE_CAP:
+        diagnostic_dropped += 1
+        return
+    record["tick"] = diagnostic_tick
+    record["sequence"] = diagnostic_records.size()+1
+    record["mode"] = int(brain.mode)
+    record["target"] = str(brain.target)
+    record["modality"] = brain.target_modality
+    record["seen_age"] = brain.seen_age
+    record["heard_age"] = brain.heard_age
+    diagnostic_records.append(record)
+
+func _noise_result(reason: String,kind: String,event_id: int,source_id: String,at: Vector3,radius: float,accepted: bool,occluded: bool=false,queried: bool=false) -> bool:
+    if diagnostics_enabled:
+        _trace({"kind":"hearing","source_kind":kind,"event":event_id,"source_id":source_id,"at":str(at),"radius":str(radius),"accepted":accepted,"reason":reason,"queried":queried,"occluded":occluded})
+    if accepted:
+        heard_events += 1
+    else:
+        ignored_events += 1
+    return accepted
+
+# Untagged calls are retained for existing standalone fixtures. Live
+# expedition producers must use typed, monotonically numbered events.
+func hear(at: Vector3,radius: float,player: CharacterBody3D,kind: String="test",event_id: int=0,source_id: String="fixture") -> bool:
+    if not active or not is_instance_valid(player):
+        return _noise_result("inactive",kind,event_id,source_id,at,radius,false)
+    if (kind!="test" and (not kind in GAMEPLAY_NOISE_KINDS or event_id<=0 or source_id.is_empty())) or (kind=="test" and event_id!=0):
+        return _noise_result("invalid_source",kind,event_id,source_id,at,radius,false)
+    if not at.is_finite() or not is_finite(radius) or radius<=0.0:
+        return _noise_result("invalid_payload",kind,event_id,source_id,at,radius,false)
+    if event_id>0:
+        if event_id<=last_noise_event:
+            return _noise_result("duplicate_or_stale",kind,event_id,source_id,at,radius,false)
+        # Consume identity once even if geometry/range rejects the sound.
+        last_noise_event = event_id
+    if not _in_bounds(at):
+        return _noise_result("outside_bounds",kind,event_id,source_id,at,radius,false)
     var distance := global_position.distance_to(at)
     if distance>radius:
-        ignored_events += 1
-        return false
+        return _noise_result("outside_range",kind,event_id,source_id,at,radius,false)
     var clear := _clear_ray(global_position+Vector3.UP*1.65,at+Vector3.UP*0.8,player)
     if not BRAIN.audible(distance,radius,not clear):
-        ignored_events += 1
-        return false
-    brain.hear(at)
-    heard_events += 1
-    return true
+        return _noise_result("occluded",kind,event_id,source_id,at,radius,false,true,true)
+    var accepted := brain.hear(at)
+    return _noise_result("accepted" if accepted else "invalid_payload",kind,event_id,source_id,at,radius,accepted,not clear,true)
 
 func can_see(player: CharacterBody3D,crouched: bool) -> bool:
     if not active or not _in_bounds(player.global_position):
@@ -191,8 +251,13 @@ func _steer(direction: Vector3,player: CharacterBody3D) -> Vector3:
     return Vector3.ZERO
 
 func tick(delta: float,player: CharacterBody3D) -> float:
-    if not active or delta<=0.0:
+    if not active or not is_finite(delta) or delta<=0.0 or not is_instance_valid(player):
         return 0.0
+    var trace_before := int(brain.mode)
+    var trace_rays_before := diagnostic_rays
+    var trace_start := Time.get_ticks_usec() if diagnostics_enabled else 0
+    if diagnostics_enabled:
+        diagnostic_tick += 1
     var crouched: bool = player.get("crouched")
     var has_visibility := can_see(player,crouched)
     var target_distance := _flat(brain.target-global_position).length()
@@ -282,6 +347,8 @@ func tick(delta: float,player: CharacterBody3D) -> float:
     threat_audio.advance(delta,player.global_position.distance_to(global_position),brain.mode==BRAIN.Mode.PURSUE,brain.attack_pending,travel>delta*0.24)
     attack_pose = maxf(0.0,attack_pose-delta)
     model.animate(delta,travel/maxf(delta,0.0001),brain.mode==BRAIN.Mode.PURSUE,attack_pose>0.0 or brain.attack_pending)
+    if diagnostics_enabled:
+        _trace({"kind":"tick","old_mode":trace_before,"visible":has_visibility,"dt":delta,"direct_destination":str(direct_destination),"route_destination":str(destination),"portal":using_portal,"blocked":moving and desired.is_zero_approx(),"travel":travel,"damage":last_damage,"controller_rays":diagnostic_rays-trace_rays_before,"elapsed_us":Time.get_ticks_usec()-trace_start})
     return last_damage
 
 func _route_destination(destination: Vector3) -> Vector3:

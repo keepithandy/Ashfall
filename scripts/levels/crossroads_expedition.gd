@@ -66,6 +66,7 @@ var failure_manifest: Dictionary = {}
 var failure_reason := ""
 var threat: THREAT
 var threat_enabled := true
+var threat_noise_sequence := 0
 var damage_flash := 0.0
 var warning_label: Label
 var damage_overlay: ColorRect
@@ -132,7 +133,7 @@ func _ready() -> void:
     player = get_node("../Player") as CharacterBody3D
     camera = player.get_node("Head/Camera3D") as Camera3D
     player.connect("arrival_reset",_on_arrival_reset)
-    player.connect("noise_made",_on_field_noise)
+    player.connect("noise_made",_on_field_noise.bind("landing"))
     for spec in SITES.SOURCES:
         source_names[str(spec["id"])] = str(spec["name"])
     for id in SITES.RESIDENTIAL_KINDS:
@@ -176,7 +177,7 @@ func _install() -> void:
     threat = THREAT.new()
     threat.name = "RoadPatroller"
     add_child(threat)
-    get_node("../EnvironmentalAudio").connect("field_noise",_on_field_noise)
+    get_node("../EnvironmentalAudio").connect("field_noise",_on_field_noise.bind("footstep"))
     cues = CUES.new()
     cues.name = "FieldCues"
     add_child(cues)
@@ -959,7 +960,7 @@ func _interact(id: String) -> void:
         elif not result.contains("moving"):
             cues.play_at("switch" if kind=="switch" else "drawer",focus_body.global_position,-22.0)
             if threat_enabled and ledger.phase==STATE.Phase.ACTIVE and kind!="switch":
-                threat.hear(player.global_position,4.0,player)
+                _emit_threat_noise(player.global_position,4.0,"fixture",id)
     elif id.begins_with("door_south_") or id.begins_with("door_entry_") or id.begins_with("police_door_"):
         var message := ""
         if id.begins_with("police_door_"):
@@ -980,7 +981,7 @@ func _interact(id: String) -> void:
         if message=="Opening door." or message=="Closing door.":
             cues.play_at("door_close" if message=="Closing door." else "door",at,-20.0)
             if threat_enabled and ledger.phase==STATE.Phase.ACTIVE:
-                threat.hear(player.global_position,4.0,player)
+                _emit_threat_noise(player.global_position,4.0,"door",id)
     elif id=="clue_south_radio":
         _notify("Handwritten warning: NO REPLY. Do not answer knocking.")
     elif id=="clue_bus_suspension":
@@ -998,7 +999,7 @@ func _interact(id: String) -> void:
             var at := focus_body.global_position+Vector3.UP*0.6 if is_instance_valid(focus_body) else camera.global_position
             cues.play_at("blocked" if message=="Drawer blocked." else "drawer",at,-20.0)
             if message!="Drawer blocked." and threat_enabled and ledger.phase==STATE.Phase.ACTIVE:
-                threat.hear(player.global_position,6.0,player)
+                _emit_threat_noise(player.global_position,6.0,"drawer",id)
     elif id.begins_with("switch_"):
         var message := str(get_node("../InteriorFinishing").call("toggle_unpowered_switch",id))
         if not message.is_empty():
@@ -1024,7 +1025,7 @@ func _interact(id: String) -> void:
                 return
             cues.play_at("drawer",body.global_position+Vector3.UP,-17.0)
             if threat_enabled and active:
-                threat.hear(player.global_position,6.0,player)
+                _emit_threat_noise(player.global_position,6.0,"drawer",id)
         if active and bool(body.get_meta(METADATA.DRAWER_OPEN)) and ledger.inspect(id):
             opened_source = id
             _open("source")
@@ -1032,14 +1033,17 @@ func _interact(id: String) -> void:
             # drawer cue after the transition so the physical action is heard.
             if not was_open:
                 cues.play_at("drawer",body.global_position+Vector3.UP,-17.0)
-    elif source_names.has(id) and ledger.inspect(id):
+    elif source_names.has(id) and ledger.phase==STATE.Phase.ACTIVE and ledger.remaining.has(id):
+        var first_inspection: bool = not ledger.searched.has(id)
+        if not ledger.inspect(id):
+            return
         var body := props.caches.get(id) as Node3D
         if body==null and SITES.SHED_KINDS.has(id):
             var boxes: Dictionary = get_node("../EverydayWorld").get("shed_searchables")
             body = boxes.get(id) as Node3D
         if body!=null:
-            if threat_enabled:
-                threat.hear(body.global_position,THREAT_BRAIN.CASE_HEARING,player)
+            if threat_enabled and first_inspection:
+                _emit_threat_noise(body.global_position,THREAT_BRAIN.CASE_HEARING,"case",id)
         props.refresh_from_ledger(ledger)
         opened_source = id
         _open("source")
@@ -2200,9 +2204,15 @@ func _on_arrival_reset() -> void:
             _close()
         _refresh_hud()
 
-func _on_field_noise(at: Vector3,radius: float) -> void:
-    if ready_for_play and threat_enabled and ledger.phase==STATE.Phase.ACTIVE and open_view.is_empty():
-        threat.hear(at,radius,player)
+func _on_field_noise(at: Vector3,radius: float,kind: String="footstep") -> void:
+    if ready_for_play and open_view.is_empty():
+        _emit_threat_noise(at,radius,kind,"player")
+
+func _emit_threat_noise(at: Vector3,radius: float,kind: String,source_id: String) -> void:
+    if not threat_enabled or ledger.phase!=STATE.Phase.ACTIVE or not is_instance_valid(threat) or not threat.active:
+        return
+    threat_noise_sequence += 1
+    threat.hear(at,radius,player,kind,threat_noise_sequence,source_id)
 
 func _apply_encumbrance() -> void:
     var grams: int = ledger.weight_g() if ledger.phase==STATE.Phase.ACTIVE else 0
@@ -2380,7 +2390,7 @@ func _throw_distraction() -> void:
     _notify("Stone thrown. "+str(distractions)+" remaining.")
     cues.play_at("stone",impact,-9.0)
     if threat_enabled:
-        threat.hear(impact,20.0,player)
+        _emit_threat_noise(impact,20.0,"distraction","stone_impact")
 
 func _notify(words: String) -> void:
     notice_label.text = words

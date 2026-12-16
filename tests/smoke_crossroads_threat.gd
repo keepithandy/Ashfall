@@ -39,6 +39,7 @@ func _step(frames: int) -> void:
 func _run() -> void:
     _baseline_controls()
     _diagnostic_controls()
+    _intelligence_controls()
     var brain := BRAIN.new()
     brain.reset(Vector3.ZERO)
     check(brain.mode==BRAIN.Mode.PATROL,"Initial state not patrol")
@@ -122,6 +123,8 @@ func _run() -> void:
     var enemy := THREAT.new()
     fixture.add_child(enemy)
     enemy.start_patrol()
+    check(not enemy.diagnostics_enabled and enemy.diagnostic_records.is_empty(),"D15.1 diagnostics disabled by default")
+    check(enemy.begin_diagnostics(),"D15.1 editor-only diagnostic opt-in")
     await _step(3)
     check(enemy.active and enemy.visible and enemy.collision_layer==1,"Threat activation failed")
     check(enemy.can_see(player,false),"Clear forward sight failed")
@@ -130,6 +133,18 @@ func _run() -> void:
     check(not enemy.can_see(player,false),"Physical wall failed to block sight")
     check(not enemy.hear(player.global_position,14.0,player),"Wall failed to attenuate distant walk")
     check(enemy.hear(player.global_position,32.0,player),"Nearby sprint should penetrate attenuated range")
+    check(enemy.hear(player.global_position,32.0,player,"footstep",1,"player"),"D02 valid gameplay sound")
+    var heard_before := enemy.brain.heard_count
+    var rays_before := enemy.diagnostic_rays
+    var remembered := enemy.brain.last_heard
+    check(not enemy.hear(player.global_position,32.0,player,"footstep",1,"player"),"D02 duplicate event rejected")
+    check(not enemy.hear(player.global_position,32.0,player,"cosmetic",2,"ui"),"D02 cosmetic event rejected")
+    check(not enemy.hear(Vector3(INF,0,0),32.0,player,"landing",2,"player"),"D02 nonfinite position rejected")
+    check(not enemy.hear(player.global_position,0.0,player,"landing",2,"player"),"D02 invalid radius rejected")
+    check(enemy.brain.heard_count==heard_before and enemy.brain.last_heard==remembered and enemy.diagnostic_rays==rays_before,"D02 rejected stimuli do not query or update knowledge")
+    check(not enemy.hear(Vector3(1000,0,1000),32.0,player,"distraction",2,"stone"),"D02 outside patrol bounds rejected")
+    check(not enemy.hear(player.global_position,32.0,player,"distraction",2,"stone"),"D02 rejected event cannot be replayed")
+    check(enemy.brain.heard_count==heard_before and enemy.diagnostic_rays==rays_before,"D02 stale event does not query or update knowledge")
     wall.queue_free()
     await _step(3)
     check(enemy.can_see(player,false),"Sight did not recover after wall removed")
@@ -152,6 +167,15 @@ func _run() -> void:
         baseline_tick_us.append(Time.get_ticks_usec()-started)
     check(damage==22.0,"Physical contact damage missing or repeated")
     _baseline_cost_receipt()
+    check(enemy.diagnostic_tick==85 and enemy.diagnostic_dropped==0,"D15.1 live controller tick count")
+    var traced_ticks := 0
+    var traced_rays := 0
+    for record in enemy.diagnostic_records:
+        if record["kind"]=="tick":
+            traced_ticks += 1
+            traced_rays += int(record["controller_rays"])
+    check(traced_ticks==85 and traced_rays>0,"D15.1 actual controller ray counts captured")
+    print("AF03_D151_LIVE: ",JSON.stringify({"ticks":traced_ticks,"controller_rays":traced_rays,"records":enemy.diagnostic_records.size(),"dropped":enemy.diagnostic_dropped,"scope":"synthetic_floor_wall"}))
     var ledger := STATE.new()
     var condition := CONDITION.new()
     ledger.begin()
@@ -162,6 +186,7 @@ func _run() -> void:
     enemy.stop_patrol()
     check(not enemy.active and not enemy.visible and enemy.collision_layer==0,"Stopped threat still collidable")
     check(enemy.tick(0.1,player)==0.0,"Stopped threat dealt damage")
+    check(not enemy.hear(player.global_position,32.0,player,"footstep",3,"player"),"D02 inactive threat rejects stimulus")
     # Stop actual audio producers and drain the audio server in real time.
     # Fixed-FPS fixtures otherwise finish before stopped streams are released.
     enemy.silence_audio()
@@ -238,15 +263,15 @@ func _baseline_controls() -> void:
             "retreat":
                 check(first.size()==6 and first[1]["mode"]==BRAIN.Mode.PURSUE and first[2]["pending"] and not first[3]["pending"] and first[3]["attacks"]==0 and first[4]["mode"]==BRAIN.Mode.SEARCH and first[4]["target"]==[0.0,0.0,4.0] and first[5]["mode"]==BRAIN.Mode.RETURN,"D01 retreat and evaded strike")
         print("AF03_D01_CONTROL: ",JSON.stringify({"scenario":scenario,"records":first,"repeat_equal":first==second,"scope":"synthetic_brain"}))
-    # Characterize, not bless, the existing lost-contact audio/visual coupling.
-    # This is intentionally a reported observation rather than a permanent
-    # requirement that the defect remain present after D02.
+    # Historical D01 receipt showed audio_changed_visual_memory=true.
+    # D02 must preserve the visual record when sound changes the target.
     var brain := BRAIN.new()
     brain.reset(Vector3.ZERO)
     brain.tick(0.36,true,Vector3(0,0,4),false,false)
     brain.tick(0.1,false,Vector3(90,0,90),false,false)
     var before: Vector3 = brain.last_seen
     brain.hear(Vector3(5,0,2))
+    check(before==brain.last_seen and brain.last_heard==Vector3(5,0,2),"D02 fixes D01 visual-memory overwrite")
     print("AF03_D01_MODALITY_OBSERVATION: ",JSON.stringify({"audio_changed_visual_memory":before!=brain.last_seen,"state":_snapshot(brain)}))
     check(_baseline_replay("missing").is_empty(),"D01 unknown control must not produce evidence")
 
@@ -344,3 +369,41 @@ func _drain_audio_wall_clock() -> void:
     var deadline := Time.get_ticks_msec()+500
     while Time.get_ticks_msec()<deadline:
         await process_frame
+
+func _intelligence_controls() -> void:
+    var brain := BRAIN.new()
+    brain.reset(Vector3.ZERO)
+    check(not brain.seen_valid and not brain.heard_valid and brain.target_modality=="none","D02 reset has no evidence")
+    brain.tick(0.36,true,Vector3(0,0,4),false,false)
+    check(brain.seen_valid and brain.target_modality=="visual" and brain.seen_age==0.0,"D02 visible acquisition")
+    brain.tick(0.1,false,Vector3(90,0,90),false,false)
+    var prior_seen := brain.last_seen
+    var prior_age := brain.seen_age
+    var prior_loss := brain.lost_time
+    check(brain.hear(Vector3(5,0,2)),"D02 finite sound accepted")
+    check(brain.last_seen==prior_seen and brain.seen_age==prior_age and brain.lost_time==prior_loss,"D02 sound leaves visual evidence and loss timer intact")
+    check(brain.heard_valid and brain.heard_age==0.0 and brain.target_modality=="auditory" and brain.target==Vector3(5,0,2),"D02 recent sound owns target during lost contact")
+    brain.tick(0.1,false,Vector3(-90,0,-90),false,false)
+    check(brain.target==Vector3(5,0,2) and brain.last_seen==prior_seen and brain.heard_age>0.0,"D02 hidden motion cannot redirect search")
+    check(brain.advance_attack(0.1,1.0,false)==0.0 and not brain.attack_pending,"D02 remembered position cannot authorize attack")
+    brain.tick(0.1,true,Vector3(1,0,3),false,false)
+    check(brain.target_modality=="visual" and brain.target==Vector3(1,0,3) and brain.last_heard==Vector3(5,0,2),"D02 current sight takes precedence")
+    brain.tick(BRAIN.LOST_SECONDS+0.01,false,Vector3(99,0,99),false,false)
+    check(brain.mode==BRAIN.Mode.SEARCH and brain.target==Vector3(1,0,3),"D02 last evidence anchors search")
+    brain.tick(BRAIN.SEARCH_SECONDS+0.1,false,Vector3(-99,0,-99),false,false)
+    check(brain.mode==BRAIN.Mode.RETURN and not brain.seen_valid and not brain.heard_valid and brain.target_modality=="none","D02 quiet expiry clears evidence")
+    brain.arrived_at_patrol()
+    check(brain.mode==BRAIN.Mode.PATROL,"D02 returns to patrol")
+    brain.reset(Vector3.ZERO)
+    check(not brain.hear(Vector3(INF,0,0)) and brain.heard_count==0,"D02 brain rejects nonfinite sound")
+    brain.hear(Vector3(4,0,0))
+    brain.tick(5.0,false,Vector3(100,0,0),false,false)
+    brain.hear(Vector3(8,0,0))
+    check(brain.investigate_time==5.0 and brain.target==Vector3(8,0,0),"D02 distinct sound refines without resetting investigation ceiling")
+    brain.tick(9.1,false,Vector3(100,0,0),false,false)
+    check(brain.mode==BRAIN.Mode.SEARCH,"D02 investigation ceiling retained")
+    brain.tick(BRAIN.SEARCH_SECONDS+0.1,false,Vector3(100,0,0),false,false)
+    check(brain.mode==BRAIN.Mode.RETURN and not brain.heard_valid,"D02 exhausted investigation releases evidence")
+    brain.reset(Vector3.ZERO)
+    check(not brain.seen_valid and not brain.heard_valid and not brain.attack_pending,"D02 new run clears evidence and attack")
+    print("AF03_D02_INTELLIGENCE: ","PASS" if failures.is_empty() else "FAIL")

@@ -9,7 +9,7 @@ var feedback := ""
 var feedback_time := 0.0
 var prompt: Label
 var night_review := false
-const REVIEW_VERSION := "Police Station — V3 Door Reconstruction"
+const REVIEW_VERSION := "Police Station — V4 Architectural Finishes"
 const METADATA = preload("res://scripts/levels/crossroads_metadata.gd")
 const CUES = preload("res://scripts/levels/crossroads_field_cues.gd")
 var cues: Node3D

@@ -1,5 +1,5 @@
 extends SceneTree
-## Unfurnished V3 architecture review only. Full facility regression remains in smoke_police_station_asset.
+## Unfurnished V4 architecture review only. Full facility regression remains in smoke_police_station_asset.
 const LEVEL = preload("res://scenes/levels/ashfall_safehouse.tscn")
 const METADATA = preload("res://scripts/levels/crossroads_metadata.gd")
 var failures := 0
@@ -22,7 +22,7 @@ func _run() -> void:
     check(level.get_node_or_null("Player/Head/Camera3D") is Camera3D,"Review camera missing")
     check((level.get_node("Player") as Node3D).position.z>5.0,"Review spawn not outside")
     var interior := level.get_node_or_null("PoliceStation/Interiors")
-    check(interior!=null and interior.get_child_count()==2,"Unexpected interior content")
+    check(interior!=null and interior.get_child_count()==3,"Unexpected interior content")
     var partitions := level.get_node_or_null("PoliceStation/Interiors/Partitions")
     check(partitions!=null and partitions.get_child_count()==16,"V2 partition count changed")
     if partitions!=null:
@@ -31,6 +31,26 @@ func _run() -> void:
             check(wall!=null and wall.get_node_or_null("Collision") is CollisionShape3D,"Partition missing collision: "+str(child.name))
     var station := level.get_node("PoliceStation") as Node3D
     var space := station.get_world_3d().direct_space_state
+    var finishes := station.get_node_or_null("Interiors/Finishes")
+    check(finishes!=null,"V4 finishes missing")
+    if finishes!=null:
+        check(finishes.find_children("*","CollisionObject3D",true,false).is_empty(),"Finish geometry introduced collision bodies")
+        for spec in [["Flooring",7],["Thresholds",5],["Skirting",48],["CeilingTrim",60],["WindowReveals",10]]:
+            var group := finishes.get_node_or_null(str(spec[0]))
+            check(group!=null and group.get_child_count()==int(spec[1]),"V4 finish group mismatch: "+str(spec[0]))
+        for child in finishes.get_node("Flooring").get_children():
+            var plate := child as MeshInstance3D
+            check(plate!=null and plate.mesh is BoxMesh,"Floor finish plate missing")
+            if plate!=null and plate.mesh is BoxMesh:
+                var box := plate.mesh as BoxMesh
+                check(is_equal_approx(plate.position.y+box.size.y*0.5,0.004),"Floor finish is not flush: "+str(child.name))
+        for child in finishes.get_node("WindowReveals").get_children():
+            check(child.get_child_count()==4,"Incomplete window reveal: "+str(child.name))
+        for marker in ["Lobby","Dispatch","Staff","Records","Washroom","Corridor"]:
+            var at := (station.get_node("PlacementMarkers/"+marker) as Node3D).global_position
+            var ground_ray := PhysicsRayQueryParameters3D.create(at+Vector3.UP*0.5,at-Vector3.UP*0.5,1)
+            var floor_hit := space.intersect_ray(ground_ray)
+            check(not floor_hit.is_empty() and is_zero_approx(float((floor_hit.get("position",Vector3.UP) as Vector3).y)),"Floor collision height changed: "+marker)
     # Low rays cross the five open door assemblies; high rays must hit their headers.
     _check_opening(space,Vector3(-0.85, 1, -2.65),Vector3(-1.65, 1, -2.65),"Staff")
     _check_opening(space,Vector3(-0.85, 1, 2.65),Vector3(-1.65, 1, 2.65),"Lobby")

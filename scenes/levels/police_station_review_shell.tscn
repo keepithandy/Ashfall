@@ -56,10 +56,10 @@
 [ext_resource type="Texture2D" path="res://assets/materials/architecture/painted_plaster_wall/albedo.jpg" id="V4PaintAlbedo"]
 [ext_resource type="Texture2D" path="res://assets/materials/architecture/painted_plaster_wall/normal.jpg" id="V4PaintNormal"]
 [ext_resource type="Texture2D" path="res://assets/materials/architecture/painted_plaster_wall/roughness.jpg" id="V4PaintRoughness"]
-[ext_resource type="Texture2D" path="res://assets/materials/production/wood_floor_worn/albedo.jpg" id="V4WoodAlbedo"]
-[ext_resource type="Texture2D" path="res://assets/materials/production/wood_floor_worn/normal.jpg" id="V4WoodNormal"]
-[ext_resource type="Texture2D" path="res://assets/materials/production/wood_floor_worn/roughness.jpg" id="V4WoodRoughness"]
 [ext_resource type="Shader" path="res://assets/shaders/police_station_review_tile.gdshader" id="V4TileShader"]
+
+
+[ext_resource type="Shader" path="res://assets/shaders/police_station_review_wallpaper.gdshader" id="V45Wallpaper"]
 
 
 [sub_resource type="StandardMaterial3D" id="PS10WindowPaint"]
@@ -1239,21 +1239,17 @@ albedo_color = Color(0.53, 0.46, 0.30, 1)
 roughness = 0.46
 metallic = 0.76
 
-[sub_resource type="StandardMaterial3D" id="V4Wall"]
-albedo_color = Color(0.83, 0.81, 0.75, 1)
-roughness = 0.89
-metallic = 0
-albedo_texture = ExtResource("V4PaintAlbedo")
-roughness_texture = ExtResource("V4PaintRoughness")
-normal_enabled = true
-normal_texture = ExtResource("V4PaintNormal")
-normal_scale = 0.32
-uv1_triplanar = true
-uv1_world_triplanar = true
-uv1_scale = Vector3(0.85, 0.85, 0.85)
+[sub_resource type="ShaderMaterial" id="V4Wall"]
+shader = ExtResource("V45Wallpaper")
+shader_parameter/plaster_albedo = ExtResource("V4PaintAlbedo")
+shader_parameter/plaster_normal = ExtResource("V4PaintNormal")
+shader_parameter/plaster_roughness = ExtResource("V4PaintRoughness")
+shader_parameter/paper_color = Color(0.53, 0.49, 0.38, 1)
+shader_parameter/dado_color = Color(0.24, 0.32, 0.27, 1)
+shader_parameter/dado_height = 1.18
 
 [sub_resource type="StandardMaterial3D" id="V4Ceiling"]
-albedo_color = Color(0.90, 0.88, 0.82, 1)
+albedo_color = Color(0.64, 0.63, 0.55, 1)
 roughness = 0.94
 metallic = 0
 albedo_texture = ExtResource("V4PaintAlbedo")
@@ -1265,44 +1261,44 @@ uv1_triplanar = true
 uv1_world_triplanar = true
 uv1_scale = Vector3(0.85, 0.85, 0.85)
 
-[sub_resource type="StandardMaterial3D" id="V4OfficeWood"]
-albedo_color = Color(0.73, 0.65, 0.53, 1)
-roughness = 0.82
-metallic = 0
-albedo_texture = ExtResource("V4WoodAlbedo")
-roughness_texture = ExtResource("V4WoodRoughness")
-normal_enabled = true
-normal_texture = ExtResource("V4WoodNormal")
-normal_scale = 0.32
-uv1_triplanar = true
-uv1_world_triplanar = true
-uv1_scale = Vector3(0.72, 0.72, 0.72)
+[sub_resource type="ShaderMaterial" id="V4OfficeWood"]
+shader = ExtResource("V4TileShader")
+shader_parameter/stone_albedo = ExtResource("PS8_concrete_albedo")
+shader_parameter/stone_normal = ExtResource("PS8_concrete_normal")
+shader_parameter/stone_roughness = ExtResource("PS8_concrete_roughness")
+shader_parameter/tile_color = Color(0.39, 0.36, 0.29, 1)
+shader_parameter/grout_color = Color(0.22, 0.21, 0.17, 1)
+shader_parameter/tile_size = 0.45
+shader_parameter/joint_width = 0.005
+shader_parameter/tile_roughness = 0.84
+shader_parameter/surface_kind = 1
+shader_parameter/alternate_color = Color(0.34, 0.37, 0.32, 1)
 
-[sub_resource type="StandardMaterial3D" id="V4StaffWood"]
-albedo_color = Color(0.62, 0.57, 0.47, 1)
-roughness = 0.84
-metallic = 0
-albedo_texture = ExtResource("V4WoodAlbedo")
-roughness_texture = ExtResource("V4WoodRoughness")
-normal_enabled = true
-normal_texture = ExtResource("V4WoodNormal")
-normal_scale = 0.32
-uv1_triplanar = true
-uv1_world_triplanar = true
-uv1_scale = Vector3(0.72, 0.72, 0.72)
+[sub_resource type="ShaderMaterial" id="V4StaffWood"]
+shader = ExtResource("V4TileShader")
+shader_parameter/stone_albedo = ExtResource("PS8_concrete_albedo")
+shader_parameter/stone_normal = ExtResource("PS8_concrete_normal")
+shader_parameter/stone_roughness = ExtResource("PS8_concrete_roughness")
+shader_parameter/tile_color = Color(0.34, 0.39, 0.32, 1)
+shader_parameter/grout_color = Color(0.23, 0.26, 0.20, 1)
+shader_parameter/tile_size = 0.45
+shader_parameter/joint_width = 0.005
+shader_parameter/tile_roughness = 0.82
+shader_parameter/surface_kind = 1
+shader_parameter/alternate_color = Color(0.34, 0.37, 0.32, 1)
 
 [sub_resource type="StandardMaterial3D" id="V4Skirting"]
-albedo_color = Color(0.35, 0.31, 0.26, 1)
+albedo_color = Color(0.21, 0.25, 0.21, 1)
 roughness = 0.86
 metallic = 0
 
 [sub_resource type="StandardMaterial3D" id="V4WashSkirting"]
-albedo_color = Color(0.50, 0.53, 0.50, 1)
+albedo_color = Color(0.35, 0.39, 0.33, 1)
 roughness = 0.74
 metallic = 0
 
 [sub_resource type="StandardMaterial3D" id="V4Trim"]
-albedo_color = Color(0.69, 0.67, 0.61, 1)
+albedo_color = Color(0.49, 0.50, 0.43, 1)
 roughness = 0.88
 metallic = 0
 albedo_texture = ExtResource("V4PaintAlbedo")
@@ -1315,7 +1311,7 @@ uv1_world_triplanar = true
 uv1_scale = Vector3(0.85, 0.85, 0.85)
 
 [sub_resource type="StandardMaterial3D" id="V4StoneSill"]
-albedo_color = Color(0.61, 0.60, 0.54, 1)
+albedo_color = Color(0.47, 0.47, 0.40, 1)
 roughness = 0.8
 metallic = 0
 
@@ -1329,29 +1325,59 @@ shader = ExtResource("V4TileShader")
 shader_parameter/stone_albedo = ExtResource("PS8_concrete_albedo")
 shader_parameter/stone_normal = ExtResource("PS8_concrete_normal")
 shader_parameter/stone_roughness = ExtResource("PS8_concrete_roughness")
-shader_parameter/tile_color = Color(0.57, 0.56, 0.51, 1)
-shader_parameter/grout_color = Color(0.29, 0.28, 0.25, 1)
-shader_parameter/tile_size = 0.4
+shader_parameter/tile_color = Color(0.37, 0.40, 0.35, 1)
+shader_parameter/grout_color = Color(0.18, 0.20, 0.17, 1)
+shader_parameter/tile_size = 0.3
 shader_parameter/joint_width = 0.005
-shader_parameter/tile_roughness = 0.76
+shader_parameter/tile_roughness = 0.86
+shader_parameter/surface_kind = 0
+shader_parameter/alternate_color = Color(0.34, 0.37, 0.32, 1)
 
 [sub_resource type="ShaderMaterial" id="V4WashTile"]
 shader = ExtResource("V4TileShader")
 shader_parameter/stone_albedo = ExtResource("PS8_concrete_albedo")
 shader_parameter/stone_normal = ExtResource("PS8_concrete_normal")
 shader_parameter/stone_roughness = ExtResource("PS8_concrete_roughness")
-shader_parameter/tile_color = Color(0.73, 0.75, 0.70, 1)
-shader_parameter/grout_color = Color(0.37, 0.38, 0.34, 1)
+shader_parameter/tile_color = Color(0.56, 0.59, 0.50, 1)
+shader_parameter/grout_color = Color(0.22, 0.25, 0.20, 1)
 shader_parameter/tile_size = 0.23
 shader_parameter/joint_width = 0.005
-shader_parameter/tile_roughness = 0.58
+shader_parameter/tile_roughness = 0.67
+shader_parameter/surface_kind = 0
+shader_parameter/alternate_color = Color(0.34, 0.37, 0.32, 1)
+
+[sub_resource type="ShaderMaterial" id="V45LobbyChecker"]
+shader = ExtResource("V4TileShader")
+shader_parameter/stone_albedo = ExtResource("PS8_concrete_albedo")
+shader_parameter/stone_normal = ExtResource("PS8_concrete_normal")
+shader_parameter/stone_roughness = ExtResource("PS8_concrete_roughness")
+shader_parameter/tile_color = Color(0.49, 0.47, 0.39, 1)
+shader_parameter/grout_color = Color(0.20, 0.21, 0.17, 1)
+shader_parameter/tile_size = 0.3
+shader_parameter/joint_width = 0.005
+shader_parameter/tile_roughness = 0.83
+shader_parameter/surface_kind = 3
+shader_parameter/alternate_color = Color(0.27, 0.32, 0.27, 1)
+
+[sub_resource type="ShaderMaterial" id="V45RecordsConcrete"]
+shader = ExtResource("V4TileShader")
+shader_parameter/stone_albedo = ExtResource("PS8_concrete_albedo")
+shader_parameter/stone_normal = ExtResource("PS8_concrete_normal")
+shader_parameter/stone_roughness = ExtResource("PS8_concrete_roughness")
+shader_parameter/tile_color = Color(0.39, 0.40, 0.35, 1)
+shader_parameter/grout_color = Color(0.2, 0.2, 0.18, 1)
+shader_parameter/tile_size = 0.4
+shader_parameter/joint_width = 0.005
+shader_parameter/tile_roughness = 0.92
+shader_parameter/surface_kind = 2
+shader_parameter/alternate_color = Color(0.34, 0.37, 0.32, 1)
 
 [sub_resource type="BoxMesh" id="V4FinishMesh1"]
 material = SubResource("V4PublicTile")
 size = Vector3(2.48, 0.006, 9.52)
 
 [sub_resource type="BoxMesh" id="V4FinishMesh2"]
-material = SubResource("V4PublicTile")
+material = SubResource("V45LobbyChecker")
 size = Vector3(5.52, 0.006, 5.71)
 
 [sub_resource type="BoxMesh" id="V4FinishMesh3"]
@@ -1359,7 +1385,7 @@ material = SubResource("V4StaffWood")
 size = Vector3(5.52, 0.006, 3.81)
 
 [sub_resource type="BoxMesh" id="V4FinishMesh4"]
-material = SubResource("V4OfficeWood")
+material = SubResource("V45RecordsConcrete")
 size = Vector3(5.52, 0.006, 3.81)
 
 [sub_resource type="BoxMesh" id="V4FinishMesh5"]

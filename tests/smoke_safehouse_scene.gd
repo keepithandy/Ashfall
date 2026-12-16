@@ -1,5 +1,5 @@
 extends SceneTree
-## Unfurnished V4.2 architecture review only. Full facility regression remains in smoke_police_station_asset.
+## Unfurnished V4.3 architecture review only. Full facility regression remains in smoke_police_station_asset.
 const LEVEL = preload("res://scenes/levels/ashfall_safehouse.tscn")
 const METADATA = preload("res://scripts/levels/crossroads_metadata.gd")
 var failures := 0
@@ -51,6 +51,7 @@ func _run() -> void:
             var ground_ray := PhysicsRayQueryParameters3D.create(at+Vector3.UP*0.5,at-Vector3.UP*0.5,1)
             var floor_hit := space.intersect_ray(ground_ray)
             check(not floor_hit.is_empty() and is_zero_approx(float((floor_hit.get("position",Vector3.UP) as Vector3).y)),"Floor collision height changed: "+marker)
+    _check_atmosphere_finishes(station)
     _check_landing_seams(station,space)
     var road := level.get_node("ReviewLot/Road") as MeshInstance3D
     var forecourt := level.get_node("ReviewLot/Forecourt") as MeshInstance3D
@@ -181,3 +182,20 @@ func _check_landing_seams(station: Node3D,space: PhysicsDirectSpaceState3D) -> v
             var ray := PhysicsRayQueryParameters3D.create(Vector3(0,0.12,z),Vector3(0,-0.15,z),1)
             var hit := space.intersect_ray(ray)
             check(hit.get("collider")==body and absf(float((hit.get("position",Vector3.UP) as Vector3).y))<0.001,"Landing collision seam incorrect: "+str(body.name))
+
+func _check_atmosphere_finishes(station: Node3D) -> void:
+    var expected := {"Corridor":0,"PublicLobby":3,"StaffRoom":1,"RecordsRoom":2,"DispatchMain":1,"DispatchReturn":1,"Washroom":0}
+    for room in expected:
+        var plate := station.get_node("Interiors/Finishes/Flooring/"+room) as MeshInstance3D
+        var material := plate.get_active_material(0) as ShaderMaterial
+        check(material!=null and material.shader.resource_path=="res://assets/shaders/police_station_review_tile.gdshader","Institutional floor shader missing: "+room)
+        if material!=null:
+            check(int(material.get_shader_parameter("surface_kind"))==int(expected[room]),"Wrong floor finish: "+room)
+    for node in station.get_node("BuildingShell").find_children("InteriorPlaster","MeshInstance3D",true,false):
+        var face := node as MeshInstance3D
+        var material := face.get_active_material(0) as ShaderMaterial
+        check(material!=null and material.shader.resource_path=="res://assets/shaders/police_station_review_wallpaper.gdshader","Wallpaper missing: "+str(face.get_path()))
+    for wall in station.get_node("Interiors/Partitions").get_children():
+        var mesh := wall.get_node("Mesh") as MeshInstance3D
+        var material := mesh.get_active_material(0) as ShaderMaterial
+        check(material!=null and material.shader.resource_path=="res://assets/shaders/police_station_review_wallpaper.gdshader","Institutional partition finish missing: "+str(wall.name))

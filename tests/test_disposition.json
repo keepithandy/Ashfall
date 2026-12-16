@@ -732,6 +732,14 @@
       "followup": "Run headless smoke; walk the scene and verify physical approach, recipe UI and actual timed interactions on Windows. Review food art at close and walking distance; no runtime pass inferred from this source review.",
       "reviewed_blob": "b66d7d2e6615fd2cc812cd4183468abb4c1bfa58",
       "findings": []
+    },
+    "tests/test_verify_windows_candidate.py": {
+      "status": "fixture",
+      "owner": "Build",
+      "scope": "Synthetic Windows package integrity and rejection checks via the real verifier CLI.",
+      "followup": "Run in A01. A05 verifies the built package separately; neither proves Windows launch or player acceptance.",
+      "reviewed_blob": "87f5ca687802d71a5de5e25ee4773c3eb110af6a",
+      "findings": []
     }
   },
   "a02_receipt": {

@@ -1,5 +1,5 @@
 extends SceneTree
-## Unfurnished V4.3 architecture review only. Full facility regression remains in smoke_police_station_asset.
+## Unfurnished V4.4 architecture review only. Full facility regression remains in smoke_police_station_asset.
 const LEVEL = preload("res://scenes/levels/ashfall_safehouse.tscn")
 const METADATA = preload("res://scripts/levels/crossroads_metadata.gd")
 var failures := 0
@@ -35,7 +35,7 @@ func _run() -> void:
     check(finishes!=null,"V4 finishes missing")
     if finishes!=null:
         check(finishes.find_children("*","CollisionObject3D",true,false).is_empty(),"Finish geometry introduced collision bodies")
-        for spec in [["Flooring",7],["Thresholds",5],["Skirting",48],["CeilingTrim",60],["WindowReveals",10]]:
+        for spec in [["Flooring",1],["Thresholds",5],["Skirting",48],["CeilingTrim",60],["WindowReveals",10]]:
             var group := finishes.get_node_or_null(str(spec[0]))
             check(group!=null and group.get_child_count()==int(spec[1]),"V4 finish group mismatch: "+str(spec[0]))
         for child in finishes.get_node("Flooring").get_children():
@@ -184,18 +184,24 @@ func _check_landing_seams(station: Node3D,space: PhysicsDirectSpaceState3D) -> v
             check(hit.get("collider")==body and absf(float((hit.get("position",Vector3.UP) as Vector3).y))<0.001,"Landing collision seam incorrect: "+str(body.name))
 
 func _check_atmosphere_finishes(station: Node3D) -> void:
-    var expected := {"Corridor":0,"PublicLobby":3,"StaffRoom":1,"RecordsRoom":2,"DispatchMain":1,"DispatchReturn":1,"Washroom":0}
-    for room in expected:
-        var plate := station.get_node("Interiors/Finishes/Flooring/"+room) as MeshInstance3D
-        var material := plate.get_active_material(0) as ShaderMaterial
-        check(material!=null and material.shader.resource_path=="res://assets/shaders/police_station_review_tile.gdshader","Institutional floor shader missing: "+room)
-        if material!=null:
-            check(int(material.get_shader_parameter("surface_kind"))==int(expected[room]),"Wrong floor finish: "+room)
+    var foundation := station.get_node("BuildingShell/Foundation/Mesh") as MeshInstance3D
+    var ceiling := station.get_node("BuildingShell/Ceiling/Mesh") as MeshInstance3D
+    var washroom := station.get_node("Interiors/Finishes/Flooring/Washroom") as MeshInstance3D
+    for spec in [[foundation,0],[ceiling,2],[washroom,1]]:
+        var mesh := spec[0] as MeshInstance3D
+        var mat := mesh.get_active_material(0) as ShaderMaterial
+        check(mat!=null and mat.shader.resource_path=="res://assets/shaders/police_station_surfaces.gdshader","Original PS8 surface material missing: "+str(mesh.name))
+        if mat!=null:
+            check(int(mat.get_shader_parameter("surface_kind"))==int(spec[1]),"Original PS8 surface kind changed: "+str(mesh.name))
     for node in station.get_node("BuildingShell").find_children("InteriorPlaster","MeshInstance3D",true,false):
-        var face := node as MeshInstance3D
-        var material := face.get_active_material(0) as ShaderMaterial
-        check(material!=null and material.shader.resource_path=="res://assets/shaders/police_station_review_wallpaper.gdshader","Wallpaper missing: "+str(face.get_path()))
+        _check_legacy_wall(node as MeshInstance3D)
     for wall in station.get_node("Interiors/Partitions").get_children():
-        var mesh := wall.get_node("Mesh") as MeshInstance3D
-        var material := mesh.get_active_material(0) as ShaderMaterial
-        check(material!=null and material.shader.resource_path=="res://assets/shaders/police_station_review_wallpaper.gdshader","Institutional partition finish missing: "+str(wall.name))
+        _check_legacy_wall(wall.get_node("Mesh") as MeshInstance3D)
+
+func _check_legacy_wall(mesh: MeshInstance3D) -> void:
+    var mat := mesh.get_active_material(0) as ShaderMaterial
+    check(mat!=null and mat.shader.resource_path=="res://assets/shaders/police_station_weathered.gdshader","Original PS7/PS9 wall shader missing: "+str(mesh.get_path()))
+    if mat!=null:
+        var photo := mat.get_shader_parameter("albedo_map") as Texture2D
+        check(photo!=null and photo.resource_path=="res://assets/materials/grey_plaster/albedo.jpg","Original plaster texture missing: "+str(mesh.get_path()))
+        check(is_zero_approx(float(mat.get_shader_parameter("exterior"))),"Interior wall using exterior material")

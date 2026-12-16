@@ -56,10 +56,10 @@
 [ext_resource type="Texture2D" path="res://assets/materials/architecture/painted_plaster_wall/albedo.jpg" id="V4PaintAlbedo"]
 [ext_resource type="Texture2D" path="res://assets/materials/architecture/painted_plaster_wall/normal.jpg" id="V4PaintNormal"]
 [ext_resource type="Texture2D" path="res://assets/materials/architecture/painted_plaster_wall/roughness.jpg" id="V4PaintRoughness"]
-[ext_resource type="Shader" path="res://assets/shaders/police_station_review_tile.gdshader" id="V4TileShader"]
-
-
-[ext_resource type="Shader" path="res://assets/shaders/police_station_review_wallpaper.gdshader" id="V45Wallpaper"]
+[ext_resource type="Texture2D" path="res://assets/materials/grey_plaster/albedo.jpg" id="PS7_wall_albedo"]
+[ext_resource type="Texture2D" path="res://assets/materials/grey_plaster/normal.jpg" id="PS7_wall_normal"]
+[ext_resource type="Texture2D" path="res://assets/materials/grey_plaster/roughness.jpg" id="PS7_wall_roughness"]
+[ext_resource type="Texture2D" path="res://assets/materials/grey_plaster/ao.jpg" id="PS7_wall_ao"]
 
 
 [sub_resource type="StandardMaterial3D" id="PS10WindowPaint"]
@@ -1239,54 +1239,6 @@ albedo_color = Color(0.53, 0.46, 0.30, 1)
 roughness = 0.46
 metallic = 0.76
 
-[sub_resource type="ShaderMaterial" id="V4Wall"]
-shader = ExtResource("V45Wallpaper")
-shader_parameter/plaster_albedo = ExtResource("V4PaintAlbedo")
-shader_parameter/plaster_normal = ExtResource("V4PaintNormal")
-shader_parameter/plaster_roughness = ExtResource("V4PaintRoughness")
-shader_parameter/paper_color = Color(0.53, 0.49, 0.38, 1)
-shader_parameter/dado_color = Color(0.24, 0.32, 0.27, 1)
-shader_parameter/dado_height = 1.18
-
-[sub_resource type="StandardMaterial3D" id="V4Ceiling"]
-albedo_color = Color(0.64, 0.63, 0.55, 1)
-roughness = 0.94
-metallic = 0
-albedo_texture = ExtResource("V4PaintAlbedo")
-roughness_texture = ExtResource("V4PaintRoughness")
-normal_enabled = true
-normal_texture = ExtResource("V4PaintNormal")
-normal_scale = 0.32
-uv1_triplanar = true
-uv1_world_triplanar = true
-uv1_scale = Vector3(0.85, 0.85, 0.85)
-
-[sub_resource type="ShaderMaterial" id="V4OfficeWood"]
-shader = ExtResource("V4TileShader")
-shader_parameter/stone_albedo = ExtResource("PS8_concrete_albedo")
-shader_parameter/stone_normal = ExtResource("PS8_concrete_normal")
-shader_parameter/stone_roughness = ExtResource("PS8_concrete_roughness")
-shader_parameter/tile_color = Color(0.39, 0.36, 0.29, 1)
-shader_parameter/grout_color = Color(0.22, 0.21, 0.17, 1)
-shader_parameter/tile_size = 0.45
-shader_parameter/joint_width = 0.005
-shader_parameter/tile_roughness = 0.84
-shader_parameter/surface_kind = 1
-shader_parameter/alternate_color = Color(0.34, 0.37, 0.32, 1)
-
-[sub_resource type="ShaderMaterial" id="V4StaffWood"]
-shader = ExtResource("V4TileShader")
-shader_parameter/stone_albedo = ExtResource("PS8_concrete_albedo")
-shader_parameter/stone_normal = ExtResource("PS8_concrete_normal")
-shader_parameter/stone_roughness = ExtResource("PS8_concrete_roughness")
-shader_parameter/tile_color = Color(0.34, 0.39, 0.32, 1)
-shader_parameter/grout_color = Color(0.23, 0.26, 0.20, 1)
-shader_parameter/tile_size = 0.45
-shader_parameter/joint_width = 0.005
-shader_parameter/tile_roughness = 0.82
-shader_parameter/surface_kind = 1
-shader_parameter/alternate_color = Color(0.34, 0.37, 0.32, 1)
-
 [sub_resource type="StandardMaterial3D" id="V4Skirting"]
 albedo_color = Color(0.21, 0.25, 0.21, 1)
 roughness = 0.86
@@ -1320,84 +1272,16 @@ albedo_color = Color(0.46, 0.43, 0.35, 1)
 roughness = 0.52
 metallic = 0.65
 
-[sub_resource type="ShaderMaterial" id="V4PublicTile"]
-shader = ExtResource("V4TileShader")
-shader_parameter/stone_albedo = ExtResource("PS8_concrete_albedo")
-shader_parameter/stone_normal = ExtResource("PS8_concrete_normal")
-shader_parameter/stone_roughness = ExtResource("PS8_concrete_roughness")
-shader_parameter/tile_color = Color(0.37, 0.40, 0.35, 1)
-shader_parameter/grout_color = Color(0.18, 0.20, 0.17, 1)
-shader_parameter/tile_size = 0.3
-shader_parameter/joint_width = 0.005
-shader_parameter/tile_roughness = 0.86
-shader_parameter/surface_kind = 0
-shader_parameter/alternate_color = Color(0.34, 0.37, 0.32, 1)
-
-[sub_resource type="ShaderMaterial" id="V4WashTile"]
-shader = ExtResource("V4TileShader")
-shader_parameter/stone_albedo = ExtResource("PS8_concrete_albedo")
-shader_parameter/stone_normal = ExtResource("PS8_concrete_normal")
-shader_parameter/stone_roughness = ExtResource("PS8_concrete_roughness")
-shader_parameter/tile_color = Color(0.56, 0.59, 0.50, 1)
-shader_parameter/grout_color = Color(0.22, 0.25, 0.20, 1)
-shader_parameter/tile_size = 0.23
-shader_parameter/joint_width = 0.005
-shader_parameter/tile_roughness = 0.67
-shader_parameter/surface_kind = 0
-shader_parameter/alternate_color = Color(0.34, 0.37, 0.32, 1)
-
-[sub_resource type="ShaderMaterial" id="V45LobbyChecker"]
-shader = ExtResource("V4TileShader")
-shader_parameter/stone_albedo = ExtResource("PS8_concrete_albedo")
-shader_parameter/stone_normal = ExtResource("PS8_concrete_normal")
-shader_parameter/stone_roughness = ExtResource("PS8_concrete_roughness")
-shader_parameter/tile_color = Color(0.49, 0.47, 0.39, 1)
-shader_parameter/grout_color = Color(0.20, 0.21, 0.17, 1)
-shader_parameter/tile_size = 0.3
-shader_parameter/joint_width = 0.005
-shader_parameter/tile_roughness = 0.83
-shader_parameter/surface_kind = 3
-shader_parameter/alternate_color = Color(0.27, 0.32, 0.27, 1)
-
-[sub_resource type="ShaderMaterial" id="V45RecordsConcrete"]
-shader = ExtResource("V4TileShader")
-shader_parameter/stone_albedo = ExtResource("PS8_concrete_albedo")
-shader_parameter/stone_normal = ExtResource("PS8_concrete_normal")
-shader_parameter/stone_roughness = ExtResource("PS8_concrete_roughness")
-shader_parameter/tile_color = Color(0.39, 0.40, 0.35, 1)
-shader_parameter/grout_color = Color(0.2, 0.2, 0.18, 1)
-shader_parameter/tile_size = 0.4
-shader_parameter/joint_width = 0.005
-shader_parameter/tile_roughness = 0.92
-shader_parameter/surface_kind = 2
-shader_parameter/alternate_color = Color(0.34, 0.37, 0.32, 1)
-
-[sub_resource type="BoxMesh" id="V4FinishMesh1"]
-material = SubResource("V4PublicTile")
-size = Vector3(2.48, 0.006, 9.52)
-
-[sub_resource type="BoxMesh" id="V4FinishMesh2"]
-material = SubResource("V45LobbyChecker")
-size = Vector3(5.52, 0.006, 5.71)
-
-[sub_resource type="BoxMesh" id="V4FinishMesh3"]
-material = SubResource("V4StaffWood")
-size = Vector3(5.52, 0.006, 3.81)
-
-[sub_resource type="BoxMesh" id="V4FinishMesh4"]
-material = SubResource("V45RecordsConcrete")
-size = Vector3(5.52, 0.006, 3.81)
-
-[sub_resource type="BoxMesh" id="V4FinishMesh5"]
-material = SubResource("V4OfficeWood")
-size = Vector3(5.52, 0.006, 2.95)
-
-[sub_resource type="BoxMesh" id="V4FinishMesh6"]
-material = SubResource("V4OfficeWood")
-size = Vector3(3.71, 0.006, 2.76)
+[sub_resource type="ShaderMaterial" id="PS8Tile"]
+shader = ExtResource("PS8_surfaces")
+shader_parameter/albedo_map = ExtResource("PS8_concrete_albedo")
+shader_parameter/normal_map = ExtResource("PS8_concrete_normal")
+shader_parameter/roughness_map = ExtResource("PS8_concrete_roughness")
+shader_parameter/ao_map = ExtResource("PS8_concrete_ao")
+shader_parameter/surface_kind = 1
 
 [sub_resource type="BoxMesh" id="V4FinishMesh7"]
-material = SubResource("V4WashTile")
+material = SubResource("PS8Tile")
 size = Vector3(1.81, 0.006, 2.76)
 
 [sub_resource type="BoxMesh" id="V4FinishMesh8"]
@@ -1684,93 +1568,441 @@ size = Vector3(0.165, 0.018, 1.705)
 material = SubResource("V4Trim")
 size = Vector3(0.084, 1.25, 0.018)
 
+[sub_resource type="ShaderMaterial" id="PS9WearVariant36"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
+shader_parameter/normal_map = ExtResource("PS7_wall_normal")
+shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
+shader_parameter/ao_map = ExtResource("PS7_wall_ao")
+shader_parameter/center_height = 1.425
+shader_parameter/exterior = 0.0
+shader_parameter/tile_scale = 0.70
+shader_parameter/room_wear = 0.64
+shader_parameter/height_correction = 0
+
 [sub_resource type="QuadMesh" id="V41PlasterFace1"]
-material = SubResource("V4Wall")
+material = SubResource("PS9WearVariant36")
 size = Vector2(1.725, 2.85)
 
 [sub_resource type="QuadMesh" id="V41PlasterFace2"]
-material = SubResource("V4Wall")
+material = SubResource("PS9WearVariant36")
 size = Vector2(2.05, 0.93)
 
 [sub_resource type="QuadMesh" id="V41PlasterFace3"]
-material = SubResource("V4Wall")
+material = SubResource("PS9WearVariant36")
 size = Vector2(2.05, 0.67)
 
 [sub_resource type="QuadMesh" id="V41PlasterFace4"]
-material = SubResource("V4Wall")
+material = SubResource("PS9WearVariant36")
 size = Vector2(2.3, 2.85)
 
 [sub_resource type="QuadMesh" id="V41PlasterFace5"]
-material = SubResource("V4Wall")
+material = SubResource("PS9WearVariant36")
 size = Vector2(1.85, 0.55)
 
 [sub_resource type="QuadMesh" id="V41PlasterFace6"]
-material = SubResource("V4Wall")
+material = SubResource("PS9WearVariant36")
 size = Vector2(1.775, 2.85)
 
 [sub_resource type="QuadMesh" id="V41PlasterFace7"]
-material = SubResource("V4Wall")
+material = SubResource("PS9WearVariant36")
 size = Vector2(1.65, 1.08)
 
 [sub_resource type="QuadMesh" id="V41PlasterFace8"]
-material = SubResource("V4Wall")
+material = SubResource("PS9WearVariant36")
 size = Vector2(1.65, 0.68)
 
 [sub_resource type="QuadMesh" id="V41PlasterFace9"]
-material = SubResource("V4Wall")
+material = SubResource("PS9WearVariant36")
 size = Vector2(2.85, 2.85)
 
 [sub_resource type="QuadMesh" id="V41PlasterFace10"]
-material = SubResource("V4Wall")
+material = SubResource("PS9WearVariant36")
 size = Vector2(1.45, 0.6)
 
 [sub_resource type="QuadMesh" id="V41PlasterFace11"]
-material = SubResource("V4Wall")
+material = SubResource("PS9WearVariant36")
 size = Vector2(3.1, 2.85)
 
 [sub_resource type="QuadMesh" id="V41PlasterFace12"]
-material = SubResource("V4Wall")
+material = SubResource("PS9WearVariant36")
 size = Vector2(1.35, 1.25)
 
 [sub_resource type="QuadMesh" id="V41PlasterFace13"]
-material = SubResource("V4Wall")
+material = SubResource("PS9WearVariant36")
 size = Vector2(1.35, 0.65)
 
 [sub_resource type="QuadMesh" id="V41PlasterFace14"]
-material = SubResource("V4Wall")
+material = SubResource("PS9WearVariant36")
 size = Vector2(1.825, 2.85)
 
 [sub_resource type="QuadMesh" id="V41PlasterFace15"]
-material = SubResource("V4Wall")
+material = SubResource("PS9WearVariant36")
 size = Vector2(0.785, 2.85)
 
 [sub_resource type="QuadMesh" id="V41PlasterFace16"]
-material = SubResource("V4Wall")
+material = SubResource("PS9WearVariant36")
 size = Vector2(1.45, 1.05)
 
 [sub_resource type="QuadMesh" id="V41PlasterFace17"]
-material = SubResource("V4Wall")
+material = SubResource("PS9WearVariant36")
 size = Vector2(1.45, 0.67)
 
 [sub_resource type="QuadMesh" id="V41PlasterFace18"]
-material = SubResource("V4Wall")
+material = SubResource("PS9WearVariant36")
 size = Vector2(1.75, 2.85)
 
 [sub_resource type="QuadMesh" id="V41PlasterFace19"]
-material = SubResource("V4Wall")
+material = SubResource("PS9WearVariant36")
 size = Vector2(1.65, 1.05)
 
 [sub_resource type="QuadMesh" id="V41PlasterFace20"]
-material = SubResource("V4Wall")
+material = SubResource("PS9WearVariant36")
 size = Vector2(1.65, 0.67)
 
 [sub_resource type="QuadMesh" id="V41PlasterFace21"]
-material = SubResource("V4Wall")
+material = SubResource("PS9WearVariant36")
 size = Vector2(1.65, 2.85)
 
 [sub_resource type="QuadMesh" id="V41PlasterFace22"]
-material = SubResource("V4Wall")
+material = SubResource("PS9WearVariant36")
 size = Vector2(1.45, 0.93)
+
+[sub_resource type="ShaderMaterial" id="PS9WearVariant37"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
+shader_parameter/normal_map = ExtResource("PS7_wall_normal")
+shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
+shader_parameter/ao_map = ExtResource("PS7_wall_ao")
+shader_parameter/center_height = 0.465
+shader_parameter/exterior = 0.0
+shader_parameter/tile_scale = 0.70
+shader_parameter/room_wear = 0.64
+shader_parameter/height_correction = 0
+
+[sub_resource type="ShaderMaterial" id="PS9WearVariant38"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
+shader_parameter/normal_map = ExtResource("PS7_wall_normal")
+shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
+shader_parameter/ao_map = ExtResource("PS7_wall_ao")
+shader_parameter/center_height = 2.515
+shader_parameter/exterior = 0.0
+shader_parameter/tile_scale = 0.70
+shader_parameter/room_wear = 0.64
+shader_parameter/height_correction = 0
+
+[sub_resource type="ShaderMaterial" id="PS9WearVariant39"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
+shader_parameter/normal_map = ExtResource("PS7_wall_normal")
+shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
+shader_parameter/ao_map = ExtResource("PS7_wall_ao")
+shader_parameter/center_height = 2.575
+shader_parameter/exterior = 0.0
+shader_parameter/tile_scale = 0.70
+shader_parameter/room_wear = 0.64
+shader_parameter/height_correction = 0
+
+[sub_resource type="ShaderMaterial" id="PS9WearVariant40"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
+shader_parameter/normal_map = ExtResource("PS7_wall_normal")
+shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
+shader_parameter/ao_map = ExtResource("PS7_wall_ao")
+shader_parameter/center_height = 1.425
+shader_parameter/exterior = 0.0
+shader_parameter/tile_scale = 0.70
+shader_parameter/room_wear = 0.73
+shader_parameter/height_correction = 0
+
+[sub_resource type="ShaderMaterial" id="PS9WearVariant41"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
+shader_parameter/normal_map = ExtResource("PS7_wall_normal")
+shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
+shader_parameter/ao_map = ExtResource("PS7_wall_ao")
+shader_parameter/center_height = 0.54
+shader_parameter/exterior = 0.0
+shader_parameter/tile_scale = 0.70
+shader_parameter/room_wear = 0.73
+shader_parameter/height_correction = 0
+
+[sub_resource type="ShaderMaterial" id="PS9WearVariant42"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
+shader_parameter/normal_map = ExtResource("PS7_wall_normal")
+shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
+shader_parameter/ao_map = ExtResource("PS7_wall_ao")
+shader_parameter/center_height = 2.51
+shader_parameter/exterior = 0.0
+shader_parameter/tile_scale = 0.70
+shader_parameter/room_wear = 0.73
+shader_parameter/height_correction = 0
+
+[sub_resource type="ShaderMaterial" id="PS9WearVariant43"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
+shader_parameter/normal_map = ExtResource("PS7_wall_normal")
+shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
+shader_parameter/ao_map = ExtResource("PS7_wall_ao")
+shader_parameter/center_height = 2.55
+shader_parameter/exterior = 0.0
+shader_parameter/tile_scale = 0.70
+shader_parameter/room_wear = 0.43
+shader_parameter/height_correction = 0
+
+[sub_resource type="ShaderMaterial" id="PS9WearVariant44"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
+shader_parameter/normal_map = ExtResource("PS7_wall_normal")
+shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
+shader_parameter/ao_map = ExtResource("PS7_wall_ao")
+shader_parameter/center_height = 1.425
+shader_parameter/exterior = 0.0
+shader_parameter/tile_scale = 0.70
+shader_parameter/room_wear = 0.92
+shader_parameter/height_correction = 0
+
+[sub_resource type="ShaderMaterial" id="PS9WearVariant45"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
+shader_parameter/normal_map = ExtResource("PS7_wall_normal")
+shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
+shader_parameter/ao_map = ExtResource("PS7_wall_ao")
+shader_parameter/center_height = 0.625
+shader_parameter/exterior = 0.0
+shader_parameter/tile_scale = 0.70
+shader_parameter/room_wear = 0.92
+shader_parameter/height_correction = 0
+
+[sub_resource type="ShaderMaterial" id="PS9WearVariant46"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
+shader_parameter/normal_map = ExtResource("PS7_wall_normal")
+shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
+shader_parameter/ao_map = ExtResource("PS7_wall_ao")
+shader_parameter/center_height = 2.525
+shader_parameter/exterior = 0.0
+shader_parameter/tile_scale = 0.70
+shader_parameter/room_wear = 0.92
+shader_parameter/height_correction = 0
+
+[sub_resource type="ShaderMaterial" id="PS9WearVariant47"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
+shader_parameter/normal_map = ExtResource("PS7_wall_normal")
+shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
+shader_parameter/ao_map = ExtResource("PS7_wall_ao")
+shader_parameter/center_height = 0.525
+shader_parameter/exterior = 0.0
+shader_parameter/tile_scale = 0.70
+shader_parameter/room_wear = 0.73
+shader_parameter/height_correction = 0
+
+[sub_resource type="ShaderMaterial" id="PS9WearVariant48"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
+shader_parameter/normal_map = ExtResource("PS7_wall_normal")
+shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
+shader_parameter/ao_map = ExtResource("PS7_wall_ao")
+shader_parameter/center_height = 2.515
+shader_parameter/exterior = 0.0
+shader_parameter/tile_scale = 0.70
+shader_parameter/room_wear = 0.73
+shader_parameter/height_correction = 0
+
+[sub_resource type="ShaderMaterial" id="PS9WearVariant49"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
+shader_parameter/normal_map = ExtResource("PS7_wall_normal")
+shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
+shader_parameter/ao_map = ExtResource("PS7_wall_ao")
+shader_parameter/center_height = 1.425
+shader_parameter/exterior = 0.0
+shader_parameter/tile_scale = 0.70
+shader_parameter/room_wear = 0.53
+shader_parameter/height_correction = 0
+
+[sub_resource type="ShaderMaterial" id="PS9WearVariant50"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
+shader_parameter/normal_map = ExtResource("PS7_wall_normal")
+shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
+shader_parameter/ao_map = ExtResource("PS7_wall_ao")
+shader_parameter/center_height = 0.525
+shader_parameter/exterior = 0.0
+shader_parameter/tile_scale = 0.70
+shader_parameter/room_wear = 0.53
+shader_parameter/height_correction = 0
+
+[sub_resource type="ShaderMaterial" id="PS9WearVariant51"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
+shader_parameter/normal_map = ExtResource("PS7_wall_normal")
+shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
+shader_parameter/ao_map = ExtResource("PS7_wall_ao")
+shader_parameter/center_height = 2.515
+shader_parameter/exterior = 0.0
+shader_parameter/tile_scale = 0.70
+shader_parameter/room_wear = 0.53
+shader_parameter/height_correction = 0
+
+[sub_resource type="ShaderMaterial" id="PS9WearVariant52"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
+shader_parameter/normal_map = ExtResource("PS7_wall_normal")
+shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
+shader_parameter/ao_map = ExtResource("PS7_wall_ao")
+shader_parameter/center_height = 0.525
+shader_parameter/exterior = 0.0
+shader_parameter/tile_scale = 0.70
+shader_parameter/room_wear = 0.92
+shader_parameter/height_correction = 0
+
+[sub_resource type="ShaderMaterial" id="PS9WearVariant53"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
+shader_parameter/normal_map = ExtResource("PS7_wall_normal")
+shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
+shader_parameter/ao_map = ExtResource("PS7_wall_ao")
+shader_parameter/center_height = 2.515
+shader_parameter/exterior = 0.0
+shader_parameter/tile_scale = 0.70
+shader_parameter/room_wear = 0.92
+shader_parameter/height_correction = 0
+
+[sub_resource type="ShaderMaterial" id="PS9WearVariant54"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
+shader_parameter/normal_map = ExtResource("PS7_wall_normal")
+shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
+shader_parameter/ao_map = ExtResource("PS7_wall_ao")
+shader_parameter/center_height = 0.525
+shader_parameter/exterior = 0.0
+shader_parameter/tile_scale = 0.70
+shader_parameter/room_wear = 0.36
+shader_parameter/height_correction = 0
+
+[sub_resource type="ShaderMaterial" id="PS9WearVariant55"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
+shader_parameter/normal_map = ExtResource("PS7_wall_normal")
+shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
+shader_parameter/ao_map = ExtResource("PS7_wall_ao")
+shader_parameter/center_height = 2.515
+shader_parameter/exterior = 0.0
+shader_parameter/tile_scale = 0.70
+shader_parameter/room_wear = 0.36
+shader_parameter/height_correction = 0
+
+[sub_resource type="ShaderMaterial" id="PS9WearVariant56"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
+shader_parameter/normal_map = ExtResource("PS7_wall_normal")
+shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
+shader_parameter/ao_map = ExtResource("PS7_wall_ao")
+shader_parameter/center_height = 1.425
+shader_parameter/exterior = 0.0
+shader_parameter/tile_scale = 0.70
+shader_parameter/room_wear = 0.36
+shader_parameter/height_correction = 0
+
+[sub_resource type="ShaderMaterial" id="V46OldWall18Full"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
+shader_parameter/normal_map = ExtResource("PS7_wall_normal")
+shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
+shader_parameter/ao_map = ExtResource("PS7_wall_ao")
+shader_parameter/center_height = 1.425
+shader_parameter/exterior = 0.0
+shader_parameter/tile_scale = 0.70
+shader_parameter/room_wear = 0.73
+shader_parameter/height_correction = 0
+
+[sub_resource type="ShaderMaterial" id="V46OldWall20Head"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
+shader_parameter/normal_map = ExtResource("PS7_wall_normal")
+shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
+shader_parameter/ao_map = ExtResource("PS7_wall_ao")
+shader_parameter/center_height = 2.525
+shader_parameter/exterior = 0.0
+shader_parameter/tile_scale = 0.70
+shader_parameter/room_wear = 0.73
+shader_parameter/height_correction = 0
+
+[sub_resource type="ShaderMaterial" id="V46OldWall19Full"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
+shader_parameter/normal_map = ExtResource("PS7_wall_normal")
+shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
+shader_parameter/ao_map = ExtResource("PS7_wall_ao")
+shader_parameter/center_height = 1.425
+shader_parameter/exterior = 0.0
+shader_parameter/tile_scale = 0.70
+shader_parameter/room_wear = 0.53
+shader_parameter/height_correction = 0
+
+[sub_resource type="ShaderMaterial" id="V46OldWall21Head"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
+shader_parameter/normal_map = ExtResource("PS7_wall_normal")
+shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
+shader_parameter/ao_map = ExtResource("PS7_wall_ao")
+shader_parameter/center_height = 2.525
+shader_parameter/exterior = 0.0
+shader_parameter/tile_scale = 0.70
+shader_parameter/room_wear = 0.53
+shader_parameter/height_correction = 0
+
+[sub_resource type="ShaderMaterial" id="V46OldWall22Full"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
+shader_parameter/normal_map = ExtResource("PS7_wall_normal")
+shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
+shader_parameter/ao_map = ExtResource("PS7_wall_ao")
+shader_parameter/center_height = 1.425
+shader_parameter/exterior = 0.0
+shader_parameter/tile_scale = 0.70
+shader_parameter/room_wear = 0.92
+shader_parameter/height_correction = 0
+
+[sub_resource type="ShaderMaterial" id="V46OldWall24Head"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
+shader_parameter/normal_map = ExtResource("PS7_wall_normal")
+shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
+shader_parameter/ao_map = ExtResource("PS7_wall_ao")
+shader_parameter/center_height = 2.525
+shader_parameter/exterior = 0.0
+shader_parameter/tile_scale = 0.70
+shader_parameter/room_wear = 0.92
+shader_parameter/height_correction = 0
+
+[sub_resource type="ShaderMaterial" id="V46OldWall23Full"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
+shader_parameter/normal_map = ExtResource("PS7_wall_normal")
+shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
+shader_parameter/ao_map = ExtResource("PS7_wall_ao")
+shader_parameter/center_height = 1.425
+shader_parameter/exterior = 0.0
+shader_parameter/tile_scale = 0.70
+shader_parameter/room_wear = 0.36
+shader_parameter/height_correction = 0
+
+[sub_resource type="ShaderMaterial" id="V46OldWall25Head"]
+shader = ExtResource("PS7_weather")
+shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
+shader_parameter/normal_map = ExtResource("PS7_wall_normal")
+shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
+shader_parameter/ao_map = ExtResource("PS7_wall_ao")
+shader_parameter/center_height = 2.525
+shader_parameter/exterior = 0.0
+shader_parameter/tile_scale = 0.70
+shader_parameter/room_wear = 0.36
+shader_parameter/height_correction = 0
 
 [node name="CrossroadsPoliceStation" type="Node3D"]
 metadata/interior_size = Vector2(14, 10)
@@ -1811,7 +2043,7 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="BuildingShell/Ceiling"]
 mesh = SubResource("Mesh3")
-material_override = SubResource("V4Ceiling")
+material_override = SubResource("PS8Ceiling")
 
 [node name="Collision" type="CollisionShape3D" parent="BuildingShell/Ceiling"]
 shape = SubResource("Shape4")
@@ -2963,228 +3195,266 @@ position = Vector3(0, 0, -0.132)
 rotation = Vector3(0, 3.141592653589793, 0)
 mesh = SubResource("V41PlasterFace1")
 cast_shadow = 0
+material_override = SubResource("PS9WearVariant36")
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/FrontSill0"]
 position = Vector3(0, 0, -0.132)
 rotation = Vector3(0, 3.141592653589793, 0)
 mesh = SubResource("V41PlasterFace2")
 cast_shadow = 0
+material_override = SubResource("PS9WearVariant37")
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/FrontLintel0"]
 position = Vector3(0, 0, -0.132)
 rotation = Vector3(0, 3.141592653589793, 0)
 mesh = SubResource("V41PlasterFace3")
 cast_shadow = 0
+material_override = SubResource("PS9WearVariant38")
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/FrontPier1"]
 position = Vector3(0, 0, -0.132)
 rotation = Vector3(0, 3.141592653589793, 0)
 mesh = SubResource("V41PlasterFace4")
 cast_shadow = 0
+material_override = SubResource("PS9WearVariant36")
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/FrontLintel1"]
 position = Vector3(0, 0, -0.132)
 rotation = Vector3(0, 3.141592653589793, 0)
 mesh = SubResource("V41PlasterFace5")
 cast_shadow = 0
+material_override = SubResource("PS9WearVariant39")
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/FrontPier2"]
 position = Vector3(0, 0, -0.132)
 rotation = Vector3(0, 3.141592653589793, 0)
 mesh = SubResource("V41PlasterFace4")
 cast_shadow = 0
+material_override = SubResource("PS9WearVariant36")
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/FrontSill2"]
 position = Vector3(0, 0, -0.132)
 rotation = Vector3(0, 3.141592653589793, 0)
 mesh = SubResource("V41PlasterFace2")
 cast_shadow = 0
+material_override = SubResource("PS9WearVariant37")
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/FrontLintel2"]
 position = Vector3(0, 0, -0.132)
 rotation = Vector3(0, 3.141592653589793, 0)
 mesh = SubResource("V41PlasterFace3")
 cast_shadow = 0
+material_override = SubResource("PS9WearVariant38")
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/FrontEnd"]
 position = Vector3(0, 0, -0.132)
 rotation = Vector3(0, 3.141592653589793, 0)
 mesh = SubResource("V41PlasterFace1")
 cast_shadow = 0
+material_override = SubResource("PS9WearVariant36")
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/RearPier0"]
 position = Vector3(0, 0, 0.132)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("V41PlasterFace6")
 cast_shadow = 0
+material_override = SubResource("PS9WearVariant40")
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/RearSill0"]
 position = Vector3(0, 0, 0.132)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("V41PlasterFace7")
 cast_shadow = 0
+material_override = SubResource("PS9WearVariant41")
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/RearLintel0"]
 position = Vector3(0, 0, 0.132)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("V41PlasterFace8")
 cast_shadow = 0
+material_override = SubResource("PS9WearVariant42")
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/RearPier1"]
 position = Vector3(0, 0, 0.132)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("V41PlasterFace9")
 cast_shadow = 0
+material_override = SubResource("PS9WearVariant40")
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/RearLintel1"]
 position = Vector3(0, 0, 0.132)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("V41PlasterFace10")
 cast_shadow = 0
+material_override = SubResource("PS9WearVariant43")
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/RearPier2"]
 position = Vector3(0, 0, 0.132)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("V41PlasterFace11")
 cast_shadow = 0
+material_override = SubResource("PS9WearVariant44")
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/RearSill2"]
 position = Vector3(0, 0, 0.132)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("V41PlasterFace12")
 cast_shadow = 0
+material_override = SubResource("PS9WearVariant45")
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/RearLintel2"]
 position = Vector3(0, 0, 0.132)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("V41PlasterFace13")
 cast_shadow = 0
+material_override = SubResource("PS9WearVariant46")
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/RearEnd"]
 position = Vector3(0, 0, 0.132)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("V41PlasterFace14")
 cast_shadow = 0
+material_override = SubResource("PS9WearVariant44")
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/WestPier0"]
 position = Vector3(0, 0, 0.132)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("V41PlasterFace15")
 cast_shadow = 0
+material_override = SubResource("PS9WearVariant40")
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/WestSill0"]
 position = Vector3(0, 0, 0.132)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("V41PlasterFace16")
 cast_shadow = 0
+material_override = SubResource("PS9WearVariant47")
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/WestLintel0"]
 position = Vector3(0, 0, 0.132)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("V41PlasterFace17")
 cast_shadow = 0
+material_override = SubResource("PS9WearVariant48")
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/WestPier1"]
 position = Vector3(0, 0, 0.132)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("V41PlasterFace18")
 cast_shadow = 0
+material_override = SubResource("PS9WearVariant49")
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/WestSill1"]
 position = Vector3(0, 0, 0.132)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("V41PlasterFace19")
 cast_shadow = 0
+material_override = SubResource("PS9WearVariant50")
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/WestLintel1"]
 position = Vector3(0, 0, 0.132)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("V41PlasterFace20")
 cast_shadow = 0
+material_override = SubResource("PS9WearVariant51")
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/WestPier2"]
 position = Vector3(0, 0, 0.132)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("V41PlasterFace21")
 cast_shadow = 0
+material_override = SubResource("PS9WearVariant36")
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/WestSill2"]
 position = Vector3(0, 0, 0.132)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("V41PlasterFace22")
 cast_shadow = 0
+material_override = SubResource("PS9WearVariant37")
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/WestLintel2"]
 position = Vector3(0, 0, 0.132)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("V41PlasterFace17")
 cast_shadow = 0
+material_override = SubResource("PS9WearVariant38")
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/WestEnd"]
 position = Vector3(0, 0, 0.132)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("V41PlasterFace15")
 cast_shadow = 0
+material_override = SubResource("PS9WearVariant36")
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/EastPier0"]
 position = Vector3(0, 0, -0.132)
 rotation = Vector3(0, 3.141592653589793, 0)
 mesh = SubResource("V41PlasterFace15")
 cast_shadow = 0
+material_override = SubResource("PS9WearVariant44")
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/EastSill0"]
 position = Vector3(0, 0, -0.132)
 rotation = Vector3(0, 3.141592653589793, 0)
 mesh = SubResource("V41PlasterFace16")
 cast_shadow = 0
+material_override = SubResource("PS9WearVariant52")
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/EastLintel0"]
 position = Vector3(0, 0, -0.132)
 rotation = Vector3(0, 3.141592653589793, 0)
 mesh = SubResource("V41PlasterFace17")
 cast_shadow = 0
+material_override = SubResource("PS9WearVariant53")
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/EastPier1"]
 position = Vector3(0, 0, -0.132)
 rotation = Vector3(0, 3.141592653589793, 0)
 mesh = SubResource("V41PlasterFace18")
 cast_shadow = 0
+material_override = SubResource("PS9WearVariant44")
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/EastSill1"]
 position = Vector3(0, 0, -0.132)
 rotation = Vector3(0, 3.141592653589793, 0)
 mesh = SubResource("V41PlasterFace19")
 cast_shadow = 0
+material_override = SubResource("PS9WearVariant54")
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/EastLintel1"]
 position = Vector3(0, 0, -0.132)
 rotation = Vector3(0, 3.141592653589793, 0)
 mesh = SubResource("V41PlasterFace20")
 cast_shadow = 0
+material_override = SubResource("PS9WearVariant55")
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/EastPier2"]
 position = Vector3(0, 0, -0.132)
 rotation = Vector3(0, 3.141592653589793, 0)
 mesh = SubResource("V41PlasterFace21")
 cast_shadow = 0
+material_override = SubResource("PS9WearVariant56")
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/EastSill2"]
 position = Vector3(0, 0, -0.132)
 rotation = Vector3(0, 3.141592653589793, 0)
 mesh = SubResource("V41PlasterFace22")
 cast_shadow = 0
+material_override = SubResource("PS9WearVariant37")
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/EastLintel2"]
 position = Vector3(0, 0, -0.132)
 rotation = Vector3(0, 3.141592653589793, 0)
 mesh = SubResource("V41PlasterFace17")
 cast_shadow = 0
+material_override = SubResource("PS9WearVariant38")
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/EastEnd"]
 position = Vector3(0, 0, -0.132)
 rotation = Vector3(0, 3.141592653589793, 0)
 mesh = SubResource("V41PlasterFace15")
 cast_shadow = 0
+material_override = SubResource("PS9WearVariant36")
 
 [node name="FrontBaseCourse0" type="MeshInstance3D" parent="EntranceDetails"]
 position = Vector3(-3.99, 0.16, 5.012)
@@ -4764,7 +5034,7 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/WestSpineBeforeStaff"]
 mesh = SubResource("V2WestSpineBeforeStaffMesh")
-material_override = SubResource("V4Wall")
+material_override = SubResource("V46OldWall18Full")
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/WestSpineBeforeStaff"]
 shape = SubResource("V2WestSpineBeforeStaffShape")
@@ -4776,7 +5046,7 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/StaffHeader"]
 mesh = SubResource("V2StaffHeaderMesh")
-material_override = SubResource("V4Wall")
+material_override = SubResource("V46OldWall20Head")
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/StaffHeader"]
 shape = SubResource("V2StaffHeaderShape")
@@ -4788,7 +5058,7 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/WestSpineBeforeLobby"]
 mesh = SubResource("V2WestSpineBeforeLobbyMesh")
-material_override = SubResource("V4Wall")
+material_override = SubResource("V46OldWall19Full")
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/WestSpineBeforeLobby"]
 shape = SubResource("V2WestSpineBeforeLobbyShape")
@@ -4800,7 +5070,7 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/LobbyHeader"]
 mesh = SubResource("V2LobbyHeaderMesh")
-material_override = SubResource("V4Wall")
+material_override = SubResource("V46OldWall21Head")
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/LobbyHeader"]
 shape = SubResource("V2LobbyHeaderShape")
@@ -4812,7 +5082,7 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/WestSpineEnd"]
 mesh = SubResource("V2WestSpineEndMesh")
-material_override = SubResource("V4Wall")
+material_override = SubResource("V46OldWall19Full")
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/WestSpineEnd"]
 shape = SubResource("V2WestSpineEndShape")
@@ -4824,7 +5094,7 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/EastSpineBeforeRecords"]
 mesh = SubResource("V2EastSpineBeforeRecordsMesh")
-material_override = SubResource("V4Wall")
+material_override = SubResource("V46OldWall22Full")
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/EastSpineBeforeRecords"]
 shape = SubResource("V2EastSpineBeforeRecordsShape")
@@ -4836,7 +5106,7 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/RecordsHeader"]
 mesh = SubResource("V2RecordsHeaderMesh")
-material_override = SubResource("V4Wall")
+material_override = SubResource("V46OldWall24Head")
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/RecordsHeader"]
 shape = SubResource("V2RecordsHeaderShape")
@@ -4848,7 +5118,7 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/EastSpineBeforeDispatch"]
 mesh = SubResource("V2EastSpineBeforeDispatchMesh")
-material_override = SubResource("V4Wall")
+material_override = SubResource("V46OldWall23Full")
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/EastSpineBeforeDispatch"]
 shape = SubResource("V2EastSpineBeforeDispatchShape")
@@ -4860,7 +5130,7 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/DispatchHeader"]
 mesh = SubResource("V2DispatchHeaderMesh")
-material_override = SubResource("V4Wall")
+material_override = SubResource("V46OldWall25Head")
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/DispatchHeader"]
 shape = SubResource("V2DispatchHeaderShape")
@@ -4872,7 +5142,7 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/EastSpineBeforeWashroom"]
 mesh = SubResource("V2EastSpineBeforeWashroomMesh")
-material_override = SubResource("V4Wall")
+material_override = SubResource("V46OldWall22Full")
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/EastSpineBeforeWashroom"]
 shape = SubResource("V2EastSpineBeforeWashroomShape")
@@ -4884,7 +5154,7 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/WashroomHeader"]
 mesh = SubResource("V2WashroomHeaderMesh")
-material_override = SubResource("V4Wall")
+material_override = SubResource("V46OldWall24Head")
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/WashroomHeader"]
 shape = SubResource("V2WashroomHeaderShape")
@@ -4896,7 +5166,7 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/EastSpineEnd"]
 mesh = SubResource("V2EastSpineEndMesh")
-material_override = SubResource("V4Wall")
+material_override = SubResource("V46OldWall23Full")
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/EastSpineEnd"]
 shape = SubResource("V2EastSpineEndShape")
@@ -4908,7 +5178,7 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/WestRoomDivider"]
 mesh = SubResource("V2WestRoomDividerMesh")
-material_override = SubResource("V4Wall")
+material_override = SubResource("V46OldWall19Full")
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/WestRoomDivider"]
 shape = SubResource("V2WestRoomDividerShape")
@@ -4920,7 +5190,7 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/EastRoomDivider"]
 mesh = SubResource("V2EastRoomDividerMesh")
-material_override = SubResource("V4Wall")
+material_override = SubResource("V46OldWall23Full")
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/EastRoomDivider"]
 shape = SubResource("V2EastRoomDividerShape")
@@ -4932,7 +5202,7 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/WashroomSide"]
 mesh = SubResource("V2WashroomSideMesh")
-material_override = SubResource("V4Wall")
+material_override = SubResource("V46OldWall22Full")
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/WashroomSide"]
 shape = SubResource("V2WashroomSideShape")
@@ -4944,7 +5214,7 @@ collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Interiors/Partitions/WashroomReturn"]
 mesh = SubResource("V2WashroomReturnMesh")
-material_override = SubResource("V4Wall")
+material_override = SubResource("V46OldWall22Full")
 
 [node name="Collision" type="CollisionShape3D" parent="Interiors/Partitions/WashroomReturn"]
 shape = SubResource("V2WashroomReturnShape")
@@ -5672,40 +5942,11 @@ material_override = SubResource("V3Hardware")
 
 [node name="WindowReveals" type="Node3D" parent="Interiors/Finishes"]
 
-[node name="Corridor" type="MeshInstance3D" parent="Interiors/Finishes/Flooring"]
-position = Vector3(0, 0.001, 0)
-mesh = SubResource("V4FinishMesh1")
-cast_shadow = 0
-
-[node name="PublicLobby" type="MeshInstance3D" parent="Interiors/Finishes/Flooring"]
-position = Vector3(-4, 0.001, 1.905)
-mesh = SubResource("V4FinishMesh2")
-cast_shadow = 0
-
-[node name="StaffRoom" type="MeshInstance3D" parent="Interiors/Finishes/Flooring"]
-position = Vector3(-4, 0.001, -2.855)
-mesh = SubResource("V4FinishMesh3")
-cast_shadow = 0
-
-[node name="RecordsRoom" type="MeshInstance3D" parent="Interiors/Finishes/Flooring"]
-position = Vector3(4, 0.001, -2.855)
-mesh = SubResource("V4FinishMesh4")
-cast_shadow = 0
-
-[node name="DispatchMain" type="MeshInstance3D" parent="Interiors/Finishes/Flooring"]
-position = Vector3(4, 0.001, 0.525)
-mesh = SubResource("V4FinishMesh5")
-cast_shadow = 0
-
-[node name="DispatchReturn" type="MeshInstance3D" parent="Interiors/Finishes/Flooring"]
-position = Vector3(4.905, 0.001, 3.38)
-mesh = SubResource("V4FinishMesh6")
-cast_shadow = 0
-
 [node name="Washroom" type="MeshInstance3D" parent="Interiors/Finishes/Flooring"]
 position = Vector3(2.145, 0.001, 3.38)
 mesh = SubResource("V4FinishMesh7")
 cast_shadow = 0
+material_override = SubResource("PS8Tile")
 
 [node name="Staff" type="MeshInstance3D" parent="Interiors/Finishes/Thresholds"]
 position = Vector3(-1.24, 0.006, -2.65)

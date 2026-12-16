@@ -1,5 +1,5 @@
 extends SceneTree
-## Unfurnished V4 architecture review only. Full facility regression remains in smoke_police_station_asset.
+## Unfurnished V4.1 architecture review only. Full facility regression remains in smoke_police_station_asset.
 const LEVEL = preload("res://scenes/levels/ashfall_safehouse.tscn")
 const METADATA = preload("res://scripts/levels/crossroads_metadata.gd")
 var failures := 0
@@ -106,6 +106,26 @@ func _run() -> void:
     check(str(staff.call("request_toggle")).contains("blocked"),"Door sweep did not reject character")
     player.global_position = original
     player.set_physics_process(true)
+    # Keep shadow-casting structural geometry separate from single-sided surface finishes.
+    var plaster_count := 0
+    for child in station.get_node("BuildingShell").find_children("InteriorPlaster","MeshInstance3D",true,false):
+        var face := child as MeshInstance3D
+        plaster_count += 1
+        check(face.mesh is QuadMesh and face.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,"Plaster must be a single non-shadow-casting surface")
+        check(is_equal_approx(absf(face.position.z),0.132),"Plaster face clearance changed")
+    check(plaster_count==38,"Plaster coverage changed")
+    for finish_mesh in station.get_node("Interiors/Finishes").find_children("*","MeshInstance3D",true,false):
+        check((finish_mesh as MeshInstance3D).cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,"Thin finish casts duplicate shadow")
+    var flashlight := level.get_node("Player/Head/Flashlight") as SpotLight3D
+    var daylight := level.get_node("Daylight") as DirectionalLight3D
+    var review_camera := level.get_node("Player/Head/Camera3D") as Camera3D
+    check(flashlight.shadow_enabled and flashlight.shadow_bias>=0.09-0.0001 and flashlight.shadow_normal_bias>=2.0,"Flashlight shadow tuning missing")
+    check(daylight.shadow_enabled and daylight.directional_shadow_max_distance<=32.0,"Review sun shadow range changed")
+    check(review_camera.far<=80.0 and review_camera.near>=0.10-0.0001,"Review depth precision changed")
+    level.call("set_flashlight_shadows",false)
+    check(not flashlight.shadow_enabled,"Shadow comparison toggle failed")
+    level.call("set_flashlight_shadows",true)
+    check(flashlight.shadow_enabled,"Shadow comparison restore failed")
     level.call("set_night_review",true)
     check(is_equal_approx((level.get_node("Daylight") as DirectionalLight3D).light_energy,0.12),"Night review failed")
     level.call("set_night_review",false)

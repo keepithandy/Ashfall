@@ -10,11 +10,6 @@
 [ext_resource type="Texture2D" path="res://assets/materials/public/brick_wall_09/normal.jpg" id="PS7_brick_normal"]
 [ext_resource type="Texture2D" path="res://assets/materials/public/brick_wall_09/roughness.jpg" id="PS7_brick_roughness"]
 [ext_resource type="Texture2D" path="res://assets/materials/public/brick_wall_09/ao.jpg" id="PS7_brick_ao"]
-[ext_resource type="Texture2D" path="res://assets/materials/grey_plaster/albedo.jpg" id="PS7_wall_albedo"]
-[ext_resource type="Texture2D" path="res://assets/materials/grey_plaster/normal.jpg" id="PS7_wall_normal"]
-[ext_resource type="Texture2D" path="res://assets/materials/grey_plaster/roughness.jpg" id="PS7_wall_roughness"]
-[ext_resource type="Texture2D" path="res://assets/materials/grey_plaster/ao.jpg" id="PS7_wall_ao"]
-
 [ext_resource type="Shader" path="res://assets/shaders/police_station_surfaces.gdshader" id="PS8_surfaces"]
 [ext_resource type="Texture2D" path="res://assets/materials/concrete_floor_worn_001/albedo.jpg" id="PS8_concrete_albedo"]
 [ext_resource type="Texture2D" path="res://assets/materials/concrete_floor_worn_001/normal.jpg" id="PS8_concrete_normal"]
@@ -65,6 +60,7 @@
 [ext_resource type="Texture2D" path="res://assets/materials/production/wood_floor_worn/normal.jpg" id="V4WoodNormal"]
 [ext_resource type="Texture2D" path="res://assets/materials/production/wood_floor_worn/roughness.jpg" id="V4WoodRoughness"]
 [ext_resource type="Shader" path="res://assets/shaders/police_station_review_tile.gdshader" id="V4TileShader"]
+
 
 [sub_resource type="StandardMaterial3D" id="PS10WindowPaint"]
 albedo_color = Color(0.68, 0.68, 0.59, 1)
@@ -378,106 +374,6 @@ shader_parameter/ao_map = ExtResource("PS7_brick_ao")
 shader_parameter/center_height = 0.525
 shader_parameter/exterior = 1.0
 shader_parameter/tile_scale = 0.50
-
-[sub_resource type="ShaderMaterial" id="PS7_wall_1_425"]
-shader = ExtResource("PS7_weather")
-shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
-shader_parameter/normal_map = ExtResource("PS7_wall_normal")
-shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
-shader_parameter/ao_map = ExtResource("PS7_wall_ao")
-shader_parameter/center_height = 1.425
-shader_parameter/exterior = 0.0
-shader_parameter/tile_scale = 0.70
-
-[sub_resource type="ShaderMaterial" id="PS7_wall_0_465"]
-shader = ExtResource("PS7_weather")
-shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
-shader_parameter/normal_map = ExtResource("PS7_wall_normal")
-shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
-shader_parameter/ao_map = ExtResource("PS7_wall_ao")
-shader_parameter/center_height = 0.465
-shader_parameter/exterior = 0.0
-shader_parameter/tile_scale = 0.70
-
-[sub_resource type="ShaderMaterial" id="PS7_wall_2_515"]
-shader = ExtResource("PS7_weather")
-shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
-shader_parameter/normal_map = ExtResource("PS7_wall_normal")
-shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
-shader_parameter/ao_map = ExtResource("PS7_wall_ao")
-shader_parameter/center_height = 2.515
-shader_parameter/exterior = 0.0
-shader_parameter/tile_scale = 0.70
-
-[sub_resource type="ShaderMaterial" id="PS7_wall_2_575"]
-shader = ExtResource("PS7_weather")
-shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
-shader_parameter/normal_map = ExtResource("PS7_wall_normal")
-shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
-shader_parameter/ao_map = ExtResource("PS7_wall_ao")
-shader_parameter/center_height = 2.575
-shader_parameter/exterior = 0.0
-shader_parameter/tile_scale = 0.70
-
-[sub_resource type="ShaderMaterial" id="PS7_wall_0_54"]
-shader = ExtResource("PS7_weather")
-shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
-shader_parameter/normal_map = ExtResource("PS7_wall_normal")
-shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
-shader_parameter/ao_map = ExtResource("PS7_wall_ao")
-shader_parameter/center_height = 0.54
-shader_parameter/exterior = 0.0
-shader_parameter/tile_scale = 0.70
-
-[sub_resource type="ShaderMaterial" id="PS7_wall_2_51"]
-shader = ExtResource("PS7_weather")
-shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
-shader_parameter/normal_map = ExtResource("PS7_wall_normal")
-shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
-shader_parameter/ao_map = ExtResource("PS7_wall_ao")
-shader_parameter/center_height = 2.51
-shader_parameter/exterior = 0.0
-shader_parameter/tile_scale = 0.70
-
-[sub_resource type="ShaderMaterial" id="PS7_wall_2_55"]
-shader = ExtResource("PS7_weather")
-shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
-shader_parameter/normal_map = ExtResource("PS7_wall_normal")
-shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
-shader_parameter/ao_map = ExtResource("PS7_wall_ao")
-shader_parameter/center_height = 2.55
-shader_parameter/exterior = 0.0
-shader_parameter/tile_scale = 0.70
-
-[sub_resource type="ShaderMaterial" id="PS7_wall_0_625"]
-shader = ExtResource("PS7_weather")
-shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
-shader_parameter/normal_map = ExtResource("PS7_wall_normal")
-shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
-shader_parameter/ao_map = ExtResource("PS7_wall_ao")
-shader_parameter/center_height = 0.625
-shader_parameter/exterior = 0.0
-shader_parameter/tile_scale = 0.70
-
-[sub_resource type="ShaderMaterial" id="PS7_wall_2_525"]
-shader = ExtResource("PS7_weather")
-shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
-shader_parameter/normal_map = ExtResource("PS7_wall_normal")
-shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
-shader_parameter/ao_map = ExtResource("PS7_wall_ao")
-shader_parameter/center_height = 2.525
-shader_parameter/exterior = 0.0
-shader_parameter/tile_scale = 0.70
-
-[sub_resource type="ShaderMaterial" id="PS7_wall_0_525"]
-shader = ExtResource("PS7_weather")
-shader_parameter/albedo_map = ExtResource("PS7_wall_albedo")
-shader_parameter/normal_map = ExtResource("PS7_wall_normal")
-shader_parameter/roughness_map = ExtResource("PS7_wall_roughness")
-shader_parameter/ao_map = ExtResource("PS7_wall_ao")
-shader_parameter/center_height = 0.525
-shader_parameter/exterior = 0.0
-shader_parameter/tile_scale = 0.70
 
 [sub_resource type="StandardMaterial3D" id="Mat_trim"]
 albedo_color = Color(0.54, 0.55, 0.48, 1)
@@ -824,94 +720,6 @@ size = Vector3(2.2, 0.18, 0.92)
 
 [sub_resource type="BoxShape3D" id="Shape92"]
 size = Vector3(2.2, 0.18, 0.92)
-
-[sub_resource type="BoxMesh" id="Finish1"]
-material = SubResource("PS7_wall_1_425")
-size = Vector3(1.725, 2.85, 0.012)
-
-[sub_resource type="BoxMesh" id="Finish2"]
-material = SubResource("PS7_wall_0_465")
-size = Vector3(2.05, 0.93, 0.012)
-
-[sub_resource type="BoxMesh" id="Finish3"]
-material = SubResource("PS7_wall_2_515")
-size = Vector3(2.05, 0.67, 0.012)
-
-[sub_resource type="BoxMesh" id="Finish4"]
-material = SubResource("PS7_wall_1_425")
-size = Vector3(2.3, 2.85, 0.012)
-
-[sub_resource type="BoxMesh" id="Finish5"]
-material = SubResource("PS7_wall_2_575")
-size = Vector3(1.85, 0.55, 0.012)
-
-[sub_resource type="BoxMesh" id="Finish6"]
-material = SubResource("PS7_wall_1_425")
-size = Vector3(1.775, 2.85, 0.012)
-
-[sub_resource type="BoxMesh" id="Finish7"]
-material = SubResource("PS7_wall_0_54")
-size = Vector3(1.65, 1.08, 0.012)
-
-[sub_resource type="BoxMesh" id="Finish8"]
-material = SubResource("PS7_wall_2_51")
-size = Vector3(1.65, 0.68, 0.012)
-
-[sub_resource type="BoxMesh" id="Finish9"]
-material = SubResource("PS7_wall_1_425")
-size = Vector3(2.85, 2.85, 0.012)
-
-[sub_resource type="BoxMesh" id="Finish10"]
-material = SubResource("PS7_wall_2_55")
-size = Vector3(1.45, 0.6, 0.012)
-
-[sub_resource type="BoxMesh" id="Finish11"]
-material = SubResource("PS7_wall_1_425")
-size = Vector3(3.1, 2.85, 0.012)
-
-[sub_resource type="BoxMesh" id="Finish12"]
-material = SubResource("PS7_wall_0_625")
-size = Vector3(1.35, 1.25, 0.012)
-
-[sub_resource type="BoxMesh" id="Finish13"]
-material = SubResource("PS7_wall_2_525")
-size = Vector3(1.35, 0.65, 0.012)
-
-[sub_resource type="BoxMesh" id="Finish14"]
-material = SubResource("PS7_wall_1_425")
-size = Vector3(1.825, 2.85, 0.012)
-
-[sub_resource type="BoxMesh" id="Finish15"]
-material = SubResource("PS7_wall_1_425")
-size = Vector3(0.785, 2.85, 0.012)
-
-[sub_resource type="BoxMesh" id="Finish16"]
-material = SubResource("PS7_wall_0_525")
-size = Vector3(1.45, 1.05, 0.012)
-
-[sub_resource type="BoxMesh" id="Finish17"]
-material = SubResource("PS7_wall_2_515")
-size = Vector3(1.45, 0.67, 0.012)
-
-[sub_resource type="BoxMesh" id="Finish18"]
-material = SubResource("PS7_wall_1_425")
-size = Vector3(1.75, 2.85, 0.012)
-
-[sub_resource type="BoxMesh" id="Finish19"]
-material = SubResource("PS7_wall_0_525")
-size = Vector3(1.65, 1.05, 0.012)
-
-[sub_resource type="BoxMesh" id="Finish20"]
-material = SubResource("PS7_wall_2_515")
-size = Vector3(1.65, 0.67, 0.012)
-
-[sub_resource type="BoxMesh" id="Finish21"]
-material = SubResource("PS7_wall_1_425")
-size = Vector3(1.65, 2.85, 0.012)
-
-[sub_resource type="BoxMesh" id="Finish22"]
-material = SubResource("PS7_wall_0_465")
-size = Vector3(1.45, 0.93, 0.012)
 
 [sub_resource type="BoxMesh" id="StationDetail9"]
 material = ExtResource("floor")
@@ -1849,6 +1657,94 @@ size = Vector3(0.165, 0.018, 1.705)
 [sub_resource type="BoxMesh" id="V4FinishMesh78"]
 material = SubResource("V4Trim")
 size = Vector3(0.084, 1.25, 0.018)
+
+[sub_resource type="QuadMesh" id="V41PlasterFace1"]
+material = SubResource("V4Wall")
+size = Vector2(1.725, 2.85)
+
+[sub_resource type="QuadMesh" id="V41PlasterFace2"]
+material = SubResource("V4Wall")
+size = Vector2(2.05, 0.93)
+
+[sub_resource type="QuadMesh" id="V41PlasterFace3"]
+material = SubResource("V4Wall")
+size = Vector2(2.05, 0.67)
+
+[sub_resource type="QuadMesh" id="V41PlasterFace4"]
+material = SubResource("V4Wall")
+size = Vector2(2.3, 2.85)
+
+[sub_resource type="QuadMesh" id="V41PlasterFace5"]
+material = SubResource("V4Wall")
+size = Vector2(1.85, 0.55)
+
+[sub_resource type="QuadMesh" id="V41PlasterFace6"]
+material = SubResource("V4Wall")
+size = Vector2(1.775, 2.85)
+
+[sub_resource type="QuadMesh" id="V41PlasterFace7"]
+material = SubResource("V4Wall")
+size = Vector2(1.65, 1.08)
+
+[sub_resource type="QuadMesh" id="V41PlasterFace8"]
+material = SubResource("V4Wall")
+size = Vector2(1.65, 0.68)
+
+[sub_resource type="QuadMesh" id="V41PlasterFace9"]
+material = SubResource("V4Wall")
+size = Vector2(2.85, 2.85)
+
+[sub_resource type="QuadMesh" id="V41PlasterFace10"]
+material = SubResource("V4Wall")
+size = Vector2(1.45, 0.6)
+
+[sub_resource type="QuadMesh" id="V41PlasterFace11"]
+material = SubResource("V4Wall")
+size = Vector2(3.1, 2.85)
+
+[sub_resource type="QuadMesh" id="V41PlasterFace12"]
+material = SubResource("V4Wall")
+size = Vector2(1.35, 1.25)
+
+[sub_resource type="QuadMesh" id="V41PlasterFace13"]
+material = SubResource("V4Wall")
+size = Vector2(1.35, 0.65)
+
+[sub_resource type="QuadMesh" id="V41PlasterFace14"]
+material = SubResource("V4Wall")
+size = Vector2(1.825, 2.85)
+
+[sub_resource type="QuadMesh" id="V41PlasterFace15"]
+material = SubResource("V4Wall")
+size = Vector2(0.785, 2.85)
+
+[sub_resource type="QuadMesh" id="V41PlasterFace16"]
+material = SubResource("V4Wall")
+size = Vector2(1.45, 1.05)
+
+[sub_resource type="QuadMesh" id="V41PlasterFace17"]
+material = SubResource("V4Wall")
+size = Vector2(1.45, 0.67)
+
+[sub_resource type="QuadMesh" id="V41PlasterFace18"]
+material = SubResource("V4Wall")
+size = Vector2(1.75, 2.85)
+
+[sub_resource type="QuadMesh" id="V41PlasterFace19"]
+material = SubResource("V4Wall")
+size = Vector2(1.65, 1.05)
+
+[sub_resource type="QuadMesh" id="V41PlasterFace20"]
+material = SubResource("V4Wall")
+size = Vector2(1.65, 0.67)
+
+[sub_resource type="QuadMesh" id="V41PlasterFace21"]
+material = SubResource("V4Wall")
+size = Vector2(1.65, 2.85)
+
+[sub_resource type="QuadMesh" id="V41PlasterFace22"]
+material = SubResource("V4Wall")
+size = Vector2(1.45, 0.93)
 
 [node name="CrossroadsPoliceStation" type="Node3D"]
 metadata/interior_size = Vector2(14, 10)
@@ -3037,232 +2933,232 @@ position = Vector3(0, 0.04, 7)
 position = Vector3(0, 0.04, -5.85)
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/FrontPier0"]
-position = Vector3(0, 0, -0.126)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish1")
-material_override = SubResource("V4Wall")
+position = Vector3(0, 0, -0.132)
+rotation = Vector3(0, 3.141592653589793, 0)
+mesh = SubResource("V41PlasterFace1")
+cast_shadow = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/FrontSill0"]
-position = Vector3(0, 0, -0.126)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish2")
-material_override = SubResource("V4Wall")
+position = Vector3(0, 0, -0.132)
+rotation = Vector3(0, 3.141592653589793, 0)
+mesh = SubResource("V41PlasterFace2")
+cast_shadow = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/FrontLintel0"]
-position = Vector3(0, 0, -0.126)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish3")
-material_override = SubResource("V4Wall")
+position = Vector3(0, 0, -0.132)
+rotation = Vector3(0, 3.141592653589793, 0)
+mesh = SubResource("V41PlasterFace3")
+cast_shadow = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/FrontPier1"]
-position = Vector3(0, 0, -0.126)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish4")
-material_override = SubResource("V4Wall")
+position = Vector3(0, 0, -0.132)
+rotation = Vector3(0, 3.141592653589793, 0)
+mesh = SubResource("V41PlasterFace4")
+cast_shadow = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/FrontLintel1"]
-position = Vector3(0, 0, -0.126)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish5")
-material_override = SubResource("V4Wall")
+position = Vector3(0, 0, -0.132)
+rotation = Vector3(0, 3.141592653589793, 0)
+mesh = SubResource("V41PlasterFace5")
+cast_shadow = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/FrontPier2"]
-position = Vector3(0, 0, -0.126)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish4")
-material_override = SubResource("V4Wall")
+position = Vector3(0, 0, -0.132)
+rotation = Vector3(0, 3.141592653589793, 0)
+mesh = SubResource("V41PlasterFace4")
+cast_shadow = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/FrontSill2"]
-position = Vector3(0, 0, -0.126)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish2")
-material_override = SubResource("V4Wall")
+position = Vector3(0, 0, -0.132)
+rotation = Vector3(0, 3.141592653589793, 0)
+mesh = SubResource("V41PlasterFace2")
+cast_shadow = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/FrontLintel2"]
-position = Vector3(0, 0, -0.126)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish3")
-material_override = SubResource("V4Wall")
+position = Vector3(0, 0, -0.132)
+rotation = Vector3(0, 3.141592653589793, 0)
+mesh = SubResource("V41PlasterFace3")
+cast_shadow = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/FrontEnd"]
-position = Vector3(0, 0, -0.126)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish1")
-material_override = SubResource("V4Wall")
+position = Vector3(0, 0, -0.132)
+rotation = Vector3(0, 3.141592653589793, 0)
+mesh = SubResource("V41PlasterFace1")
+cast_shadow = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/RearPier0"]
-position = Vector3(0, 0, 0.126)
+position = Vector3(0, 0, 0.132)
 rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish6")
-material_override = SubResource("V4Wall")
+mesh = SubResource("V41PlasterFace6")
+cast_shadow = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/RearSill0"]
-position = Vector3(0, 0, 0.126)
+position = Vector3(0, 0, 0.132)
 rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish7")
-material_override = SubResource("V4Wall")
+mesh = SubResource("V41PlasterFace7")
+cast_shadow = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/RearLintel0"]
-position = Vector3(0, 0, 0.126)
+position = Vector3(0, 0, 0.132)
 rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish8")
-material_override = SubResource("V4Wall")
+mesh = SubResource("V41PlasterFace8")
+cast_shadow = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/RearPier1"]
-position = Vector3(0, 0, 0.126)
+position = Vector3(0, 0, 0.132)
 rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish9")
-material_override = SubResource("V4Wall")
+mesh = SubResource("V41PlasterFace9")
+cast_shadow = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/RearLintel1"]
-position = Vector3(0, 0, 0.126)
+position = Vector3(0, 0, 0.132)
 rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish10")
-material_override = SubResource("V4Wall")
+mesh = SubResource("V41PlasterFace10")
+cast_shadow = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/RearPier2"]
-position = Vector3(0, 0, 0.126)
+position = Vector3(0, 0, 0.132)
 rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish11")
-material_override = SubResource("V4Wall")
+mesh = SubResource("V41PlasterFace11")
+cast_shadow = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/RearSill2"]
-position = Vector3(0, 0, 0.126)
+position = Vector3(0, 0, 0.132)
 rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish12")
-material_override = SubResource("V4Wall")
+mesh = SubResource("V41PlasterFace12")
+cast_shadow = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/RearLintel2"]
-position = Vector3(0, 0, 0.126)
+position = Vector3(0, 0, 0.132)
 rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish13")
-material_override = SubResource("V4Wall")
+mesh = SubResource("V41PlasterFace13")
+cast_shadow = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/RearEnd"]
-position = Vector3(0, 0, 0.126)
+position = Vector3(0, 0, 0.132)
 rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish14")
-material_override = SubResource("V4Wall")
+mesh = SubResource("V41PlasterFace14")
+cast_shadow = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/WestPier0"]
-position = Vector3(0, 0, 0.126)
+position = Vector3(0, 0, 0.132)
 rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish15")
-material_override = SubResource("V4Wall")
+mesh = SubResource("V41PlasterFace15")
+cast_shadow = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/WestSill0"]
-position = Vector3(0, 0, 0.126)
+position = Vector3(0, 0, 0.132)
 rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish16")
-material_override = SubResource("V4Wall")
+mesh = SubResource("V41PlasterFace16")
+cast_shadow = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/WestLintel0"]
-position = Vector3(0, 0, 0.126)
+position = Vector3(0, 0, 0.132)
 rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish17")
-material_override = SubResource("V4Wall")
+mesh = SubResource("V41PlasterFace17")
+cast_shadow = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/WestPier1"]
-position = Vector3(0, 0, 0.126)
+position = Vector3(0, 0, 0.132)
 rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish18")
-material_override = SubResource("V4Wall")
+mesh = SubResource("V41PlasterFace18")
+cast_shadow = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/WestSill1"]
-position = Vector3(0, 0, 0.126)
+position = Vector3(0, 0, 0.132)
 rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish19")
-material_override = SubResource("V4Wall")
+mesh = SubResource("V41PlasterFace19")
+cast_shadow = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/WestLintel1"]
-position = Vector3(0, 0, 0.126)
+position = Vector3(0, 0, 0.132)
 rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish20")
-material_override = SubResource("V4Wall")
+mesh = SubResource("V41PlasterFace20")
+cast_shadow = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/WestPier2"]
-position = Vector3(0, 0, 0.126)
+position = Vector3(0, 0, 0.132)
 rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish21")
-material_override = SubResource("V4Wall")
+mesh = SubResource("V41PlasterFace21")
+cast_shadow = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/WestSill2"]
-position = Vector3(0, 0, 0.126)
+position = Vector3(0, 0, 0.132)
 rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish22")
-material_override = SubResource("V4Wall")
+mesh = SubResource("V41PlasterFace22")
+cast_shadow = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/WestLintel2"]
-position = Vector3(0, 0, 0.126)
+position = Vector3(0, 0, 0.132)
 rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish17")
-material_override = SubResource("V4Wall")
+mesh = SubResource("V41PlasterFace17")
+cast_shadow = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/WestEnd"]
-position = Vector3(0, 0, 0.126)
+position = Vector3(0, 0, 0.132)
 rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish15")
-material_override = SubResource("V4Wall")
+mesh = SubResource("V41PlasterFace15")
+cast_shadow = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/EastPier0"]
-position = Vector3(0, 0, -0.126)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish15")
-material_override = SubResource("V4Wall")
+position = Vector3(0, 0, -0.132)
+rotation = Vector3(0, 3.141592653589793, 0)
+mesh = SubResource("V41PlasterFace15")
+cast_shadow = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/EastSill0"]
-position = Vector3(0, 0, -0.126)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish16")
-material_override = SubResource("V4Wall")
+position = Vector3(0, 0, -0.132)
+rotation = Vector3(0, 3.141592653589793, 0)
+mesh = SubResource("V41PlasterFace16")
+cast_shadow = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/EastLintel0"]
-position = Vector3(0, 0, -0.126)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish17")
-material_override = SubResource("V4Wall")
+position = Vector3(0, 0, -0.132)
+rotation = Vector3(0, 3.141592653589793, 0)
+mesh = SubResource("V41PlasterFace17")
+cast_shadow = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/EastPier1"]
-position = Vector3(0, 0, -0.126)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish18")
-material_override = SubResource("V4Wall")
+position = Vector3(0, 0, -0.132)
+rotation = Vector3(0, 3.141592653589793, 0)
+mesh = SubResource("V41PlasterFace18")
+cast_shadow = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/EastSill1"]
-position = Vector3(0, 0, -0.126)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish19")
-material_override = SubResource("V4Wall")
+position = Vector3(0, 0, -0.132)
+rotation = Vector3(0, 3.141592653589793, 0)
+mesh = SubResource("V41PlasterFace19")
+cast_shadow = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/EastLintel1"]
-position = Vector3(0, 0, -0.126)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish20")
-material_override = SubResource("V4Wall")
+position = Vector3(0, 0, -0.132)
+rotation = Vector3(0, 3.141592653589793, 0)
+mesh = SubResource("V41PlasterFace20")
+cast_shadow = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/EastPier2"]
-position = Vector3(0, 0, -0.126)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish21")
-material_override = SubResource("V4Wall")
+position = Vector3(0, 0, -0.132)
+rotation = Vector3(0, 3.141592653589793, 0)
+mesh = SubResource("V41PlasterFace21")
+cast_shadow = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/EastSill2"]
-position = Vector3(0, 0, -0.126)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish22")
-material_override = SubResource("V4Wall")
+position = Vector3(0, 0, -0.132)
+rotation = Vector3(0, 3.141592653589793, 0)
+mesh = SubResource("V41PlasterFace22")
+cast_shadow = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/EastLintel2"]
-position = Vector3(0, 0, -0.126)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish17")
-material_override = SubResource("V4Wall")
+position = Vector3(0, 0, -0.132)
+rotation = Vector3(0, 3.141592653589793, 0)
+mesh = SubResource("V41PlasterFace17")
+cast_shadow = 0
 
 [node name="InteriorPlaster" type="MeshInstance3D" parent="BuildingShell/EastEnd"]
-position = Vector3(0, 0, -0.126)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Finish15")
-material_override = SubResource("V4Wall")
+position = Vector3(0, 0, -0.132)
+rotation = Vector3(0, 3.141592653589793, 0)
+mesh = SubResource("V41PlasterFace15")
+cast_shadow = 0
 
 [node name="FrontBaseCourse0" type="MeshInstance3D" parent="EntranceDetails"]
 position = Vector3(-3.99, 0.16, 5.012)
@@ -5753,660 +5649,820 @@ material_override = SubResource("V3Hardware")
 [node name="Corridor" type="MeshInstance3D" parent="Interiors/Finishes/Flooring"]
 position = Vector3(0, 0.001, 0)
 mesh = SubResource("V4FinishMesh1")
+cast_shadow = 0
 
 [node name="PublicLobby" type="MeshInstance3D" parent="Interiors/Finishes/Flooring"]
 position = Vector3(-4, 0.001, 1.905)
 mesh = SubResource("V4FinishMesh2")
+cast_shadow = 0
 
 [node name="StaffRoom" type="MeshInstance3D" parent="Interiors/Finishes/Flooring"]
 position = Vector3(-4, 0.001, -2.855)
 mesh = SubResource("V4FinishMesh3")
+cast_shadow = 0
 
 [node name="RecordsRoom" type="MeshInstance3D" parent="Interiors/Finishes/Flooring"]
 position = Vector3(4, 0.001, -2.855)
 mesh = SubResource("V4FinishMesh4")
+cast_shadow = 0
 
 [node name="DispatchMain" type="MeshInstance3D" parent="Interiors/Finishes/Flooring"]
 position = Vector3(4, 0.001, 0.525)
 mesh = SubResource("V4FinishMesh5")
+cast_shadow = 0
 
 [node name="DispatchReturn" type="MeshInstance3D" parent="Interiors/Finishes/Flooring"]
 position = Vector3(4.905, 0.001, 3.38)
 mesh = SubResource("V4FinishMesh6")
+cast_shadow = 0
 
 [node name="Washroom" type="MeshInstance3D" parent="Interiors/Finishes/Flooring"]
 position = Vector3(2.145, 0.001, 3.38)
 mesh = SubResource("V4FinishMesh7")
+cast_shadow = 0
 
 [node name="Staff" type="MeshInstance3D" parent="Interiors/Finishes/Thresholds"]
 position = Vector3(-1.24, 0.006, -2.65)
 mesh = SubResource("V4FinishMesh8")
+cast_shadow = 0
 
 [node name="Lobby" type="MeshInstance3D" parent="Interiors/Finishes/Thresholds"]
 position = Vector3(-1.24, 0.006, 2.65)
 mesh = SubResource("V4FinishMesh9")
+cast_shadow = 0
 
 [node name="Records" type="MeshInstance3D" parent="Interiors/Finishes/Thresholds"]
 position = Vector3(1.24, 0.006, -2.65)
 mesh = SubResource("V4FinishMesh8")
+cast_shadow = 0
 
 [node name="Dispatch" type="MeshInstance3D" parent="Interiors/Finishes/Thresholds"]
 position = Vector3(1.24, 0.006, 0.35)
 mesh = SubResource("V4FinishMesh8")
+cast_shadow = 0
 
 [node name="Washroom" type="MeshInstance3D" parent="Interiors/Finishes/Thresholds"]
 position = Vector3(1.24, 0.006, 3.35)
 mesh = SubResource("V4FinishMesh10")
+cast_shadow = 0
 
 [node name="WestSpineBeforeStaffA" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(-1.339, 0.057, -3.9925)
 mesh = SubResource("V4FinishMesh11")
+cast_shadow = 0
 
 [node name="WestSpineBeforeStaffB" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(-1.141, 0.057, -3.9925)
 mesh = SubResource("V4FinishMesh11")
+cast_shadow = 0
 
 [node name="WestSpineBeforeStaffA" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(-1.342, 2.795, -3.9925)
 mesh = SubResource("V4FinishMesh12")
+cast_shadow = 0
 
 [node name="WestSpineBeforeStaffB" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(-1.138, 2.795, -3.9925)
 mesh = SubResource("V4FinishMesh12")
+cast_shadow = 0
 
 [node name="StaffHeaderA" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(-1.342, 2.795, -2.65)
 mesh = SubResource("V4FinishMesh13")
+cast_shadow = 0
 
 [node name="StaffHeaderB" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(-1.138, 2.795, -2.65)
 mesh = SubResource("V4FinishMesh13")
+cast_shadow = 0
 
 [node name="WestSpineBeforeLobbyA" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(-1.339, 0.057, -0.1625)
 mesh = SubResource("V4FinishMesh14")
+cast_shadow = 0
 
 [node name="WestSpineBeforeLobbyB" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(-1.141, 0.057, -0.1625)
 mesh = SubResource("V4FinishMesh14")
+cast_shadow = 0
 
 [node name="WestSpineBeforeLobbyA" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(-1.342, 2.795, -0.1625)
 mesh = SubResource("V4FinishMesh15")
+cast_shadow = 0
 
 [node name="WestSpineBeforeLobbyB" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(-1.138, 2.795, -0.1625)
 mesh = SubResource("V4FinishMesh15")
+cast_shadow = 0
 
 [node name="LobbyHeaderA" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(-1.342, 2.795, 2.65)
 mesh = SubResource("V4FinishMesh16")
+cast_shadow = 0
 
 [node name="LobbyHeaderB" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(-1.138, 2.795, 2.65)
 mesh = SubResource("V4FinishMesh16")
+cast_shadow = 0
 
 [node name="WestSpineEndA" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(-1.339, 0.057, 4.155)
 mesh = SubResource("V4FinishMesh17")
+cast_shadow = 0
 
 [node name="WestSpineEndB" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(-1.141, 0.057, 4.155)
 mesh = SubResource("V4FinishMesh17")
+cast_shadow = 0
 
 [node name="WestSpineEndA" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(-1.342, 2.795, 4.155)
 mesh = SubResource("V4FinishMesh18")
+cast_shadow = 0
 
 [node name="WestSpineEndB" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(-1.138, 2.795, 4.155)
 mesh = SubResource("V4FinishMesh18")
+cast_shadow = 0
 
 [node name="EastSpineBeforeRecordsA" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(1.141, 0.057, -3.9925)
 mesh = SubResource("V4FinishMesh11")
+cast_shadow = 0
 
 [node name="EastSpineBeforeRecordsB" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(1.339, 0.057, -3.9925)
 mesh = SubResource("V4FinishMesh11")
+cast_shadow = 0
 
 [node name="EastSpineBeforeRecordsA" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(1.138, 2.795, -3.9925)
 mesh = SubResource("V4FinishMesh12")
+cast_shadow = 0
 
 [node name="EastSpineBeforeRecordsB" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(1.342, 2.795, -3.9925)
 mesh = SubResource("V4FinishMesh12")
+cast_shadow = 0
 
 [node name="RecordsHeaderA" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(1.138, 2.795, -2.65)
 mesh = SubResource("V4FinishMesh13")
+cast_shadow = 0
 
 [node name="RecordsHeaderB" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(1.342, 2.795, -2.65)
 mesh = SubResource("V4FinishMesh13")
+cast_shadow = 0
 
 [node name="EastSpineBeforeDispatchA" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(1.141, 0.057, -1.15)
 mesh = SubResource("V4FinishMesh19")
+cast_shadow = 0
 
 [node name="EastSpineBeforeDispatchB" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(1.339, 0.057, -1.15)
 mesh = SubResource("V4FinishMesh19")
+cast_shadow = 0
 
 [node name="EastSpineBeforeDispatchA" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(1.138, 2.795, -1.15)
 mesh = SubResource("V4FinishMesh20")
+cast_shadow = 0
 
 [node name="EastSpineBeforeDispatchB" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(1.342, 2.795, -1.15)
 mesh = SubResource("V4FinishMesh20")
+cast_shadow = 0
 
 [node name="DispatchHeaderA" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(1.138, 2.795, 0.35)
 mesh = SubResource("V4FinishMesh13")
+cast_shadow = 0
 
 [node name="DispatchHeaderB" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(1.342, 2.795, 0.35)
 mesh = SubResource("V4FinishMesh13")
+cast_shadow = 0
 
 [node name="EastSpineBeforeWashroomA" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(1.141, 0.057, 1.875)
 mesh = SubResource("V4FinishMesh21")
+cast_shadow = 0
 
 [node name="EastSpineBeforeWashroomB" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(1.339, 0.057, 1.875)
 mesh = SubResource("V4FinishMesh21")
+cast_shadow = 0
 
 [node name="EastSpineBeforeWashroomA" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(1.138, 2.795, 1.875)
 mesh = SubResource("V4FinishMesh22")
+cast_shadow = 0
 
 [node name="EastSpineBeforeWashroomB" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(1.342, 2.795, 1.875)
 mesh = SubResource("V4FinishMesh22")
+cast_shadow = 0
 
 [node name="WashroomHeaderA" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(1.138, 2.795, 3.35)
 mesh = SubResource("V4FinishMesh23")
+cast_shadow = 0
 
 [node name="WashroomHeaderB" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(1.342, 2.795, 3.35)
 mesh = SubResource("V4FinishMesh23")
+cast_shadow = 0
 
 [node name="EastSpineEndA" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(1.141, 0.057, 4.3175)
 mesh = SubResource("V4FinishMesh24")
+cast_shadow = 0
 
 [node name="EastSpineEndB" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(1.339, 0.057, 4.3175)
 mesh = SubResource("V4FinishMesh25")
+cast_shadow = 0
 
 [node name="EastSpineEndA" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(1.138, 2.795, 4.3175)
 mesh = SubResource("V4FinishMesh26")
+cast_shadow = 0
 
 [node name="EastSpineEndB" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(1.342, 2.795, 4.3175)
 mesh = SubResource("V4FinishMesh26")
+cast_shadow = 0
 
 [node name="WestRoomDividerA" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(-4.045, 0.057, -1.049)
 mesh = SubResource("V4FinishMesh27")
+cast_shadow = 0
 
 [node name="WestRoomDividerB" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(-4.045, 0.057, -0.851)
 mesh = SubResource("V4FinishMesh27")
+cast_shadow = 0
 
 [node name="WestRoomDividerA" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(-4.045, 2.795, -1.052)
 mesh = SubResource("V4FinishMesh28")
+cast_shadow = 0
 
 [node name="WestRoomDividerB" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(-4.045, 2.795, -0.848)
 mesh = SubResource("V4FinishMesh28")
+cast_shadow = 0
 
 [node name="EastRoomDividerA" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(4.045, 0.057, -1.049)
 mesh = SubResource("V4FinishMesh27")
+cast_shadow = 0
 
 [node name="EastRoomDividerB" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(4.045, 0.057, -0.851)
 mesh = SubResource("V4FinishMesh27")
+cast_shadow = 0
 
 [node name="EastRoomDividerA" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(4.045, 2.795, -1.052)
 mesh = SubResource("V4FinishMesh28")
+cast_shadow = 0
 
 [node name="EastRoomDividerB" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(4.045, 2.795, -0.848)
 mesh = SubResource("V4FinishMesh28")
+cast_shadow = 0
 
 [node name="WashroomSideA" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(2.951, 0.057, 3.38)
 mesh = SubResource("V4FinishMesh29")
+cast_shadow = 0
 
 [node name="WashroomSideB" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(3.149, 0.057, 3.38)
 mesh = SubResource("V4FinishMesh30")
+cast_shadow = 0
 
 [node name="WashroomSideA" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(2.948, 2.795, 3.38)
 mesh = SubResource("V4FinishMesh31")
+cast_shadow = 0
 
 [node name="WashroomSideB" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(3.152, 2.795, 3.38)
 mesh = SubResource("V4FinishMesh31")
+cast_shadow = 0
 
 [node name="WashroomReturnA" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(2.145, 0.057, 1.901)
 mesh = SubResource("V4FinishMesh32")
+cast_shadow = 0
 
 [node name="WashroomReturnB" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(2.145, 0.057, 2.099)
 mesh = SubResource("V4FinishMesh33")
+cast_shadow = 0
 
 [node name="WashroomReturnA" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(2.145, 2.795, 1.898)
 mesh = SubResource("V4FinishMesh34")
+cast_shadow = 0
 
 [node name="WashroomReturnB" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(2.145, 2.795, 2.102)
 mesh = SubResource("V4FinishMesh34")
+cast_shadow = 0
 
 [node name="FrontPier0" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(-6.1375, 0.057, 4.739)
 mesh = SubResource("V4FinishMesh35")
+cast_shadow = 0
 
 [node name="FrontPier0" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(-6.1375, 2.795, 4.736)
 mesh = SubResource("V4FinishMesh36")
+cast_shadow = 0
 
 [node name="FrontSill0" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(-4.25, 0.057, 4.739)
 mesh = SubResource("V4FinishMesh37")
+cast_shadow = 0
 
 [node name="FrontLintel0" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(-4.25, 2.795, 4.736)
 mesh = SubResource("V4FinishMesh38")
+cast_shadow = 0
 
 [node name="FrontPier1" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(-2.075, 0.057, 4.739)
 mesh = SubResource("V4FinishMesh39")
+cast_shadow = 0
 
 [node name="FrontPier1" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(-2.075, 2.795, 4.736)
 mesh = SubResource("V4FinishMesh40")
+cast_shadow = 0
 
 [node name="FrontLintel1" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(0, 2.795, 4.736)
 mesh = SubResource("V4FinishMesh41")
+cast_shadow = 0
 
 [node name="FrontPier2" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(2.075, 0.057, 4.739)
 mesh = SubResource("V4FinishMesh42")
+cast_shadow = 0
 
 [node name="FrontPier2" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(2.075, 2.795, 4.736)
 mesh = SubResource("V4FinishMesh40")
+cast_shadow = 0
 
 [node name="FrontSill2" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(4.25, 0.057, 4.739)
 mesh = SubResource("V4FinishMesh37")
+cast_shadow = 0
 
 [node name="FrontLintel2" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(4.25, 2.795, 4.736)
 mesh = SubResource("V4FinishMesh38")
+cast_shadow = 0
 
 [node name="FrontEnd" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(6.1375, 0.057, 4.739)
 mesh = SubResource("V4FinishMesh35")
+cast_shadow = 0
 
 [node name="FrontEnd" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(6.1375, 2.795, 4.736)
 mesh = SubResource("V4FinishMesh36")
+cast_shadow = 0
 
 [node name="RearPier0" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(-6.1125, 0.057, -4.739)
 mesh = SubResource("V4FinishMesh43")
+cast_shadow = 0
 
 [node name="RearPier0" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(-6.1125, 2.795, -4.736)
 mesh = SubResource("V4FinishMesh44")
+cast_shadow = 0
 
 [node name="RearSill0" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(-4.4, 0.057, -4.739)
 mesh = SubResource("V4FinishMesh45")
+cast_shadow = 0
 
 [node name="RearLintel0" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(-4.4, 2.795, -4.736)
 mesh = SubResource("V4FinishMesh46")
+cast_shadow = 0
 
 [node name="RearPier1" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(-2.15, 0.057, -4.739)
 mesh = SubResource("V4FinishMesh47")
+cast_shadow = 0
 
 [node name="RearPier1" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(-2.15, 2.795, -4.736)
 mesh = SubResource("V4FinishMesh48")
+cast_shadow = 0
 
 [node name="RearLintel1" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(0, 2.795, -4.736)
 mesh = SubResource("V4FinishMesh49")
+cast_shadow = 0
 
 [node name="RearPier2" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(2.275, 0.057, -4.739)
 mesh = SubResource("V4FinishMesh50")
+cast_shadow = 0
 
 [node name="RearPier2" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(2.275, 2.795, -4.736)
 mesh = SubResource("V4FinishMesh51")
+cast_shadow = 0
 
 [node name="RearSill2" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(4.5, 0.057, -4.739)
 mesh = SubResource("V4FinishMesh52")
+cast_shadow = 0
 
 [node name="RearLintel2" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(4.5, 2.795, -4.736)
 mesh = SubResource("V4FinishMesh53")
+cast_shadow = 0
 
 [node name="RearEnd" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(6.0875, 0.057, -4.739)
 mesh = SubResource("V4FinishMesh54")
+cast_shadow = 0
 
 [node name="RearEnd" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(6.0875, 2.795, -4.736)
 mesh = SubResource("V4FinishMesh55")
+cast_shadow = 0
 
 [node name="WestPier0" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(-6.739, 0.057, -4.3675)
 mesh = SubResource("V4FinishMesh56")
+cast_shadow = 0
 
 [node name="WestPier0" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(-6.736, 2.795, -4.3675)
 mesh = SubResource("V4FinishMesh57")
+cast_shadow = 0
 
 [node name="WestSill0" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(-6.739, 0.057, -3.25)
 mesh = SubResource("V4FinishMesh58")
+cast_shadow = 0
 
 [node name="WestLintel0" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(-6.736, 2.795, -3.25)
 mesh = SubResource("V4FinishMesh59")
+cast_shadow = 0
 
 [node name="WestPier1" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(-6.739, 0.057, -1.65)
 mesh = SubResource("V4FinishMesh60")
+cast_shadow = 0
 
 [node name="WestPier1" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(-6.736, 2.795, -1.65)
 mesh = SubResource("V4FinishMesh61")
+cast_shadow = 0
 
 [node name="WestSill1" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(-6.739, 0.057, 0.05)
 mesh = SubResource("V4FinishMesh62")
+cast_shadow = 0
 
 [node name="WestLintel1" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(-6.736, 2.795, 0.05)
 mesh = SubResource("V4FinishMesh63")
+cast_shadow = 0
 
 [node name="WestPier2" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(-6.739, 0.057, 1.7)
 mesh = SubResource("V4FinishMesh62")
+cast_shadow = 0
 
 [node name="WestPier2" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(-6.736, 2.795, 1.7)
 mesh = SubResource("V4FinishMesh63")
+cast_shadow = 0
 
 [node name="WestSill2" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(-6.739, 0.057, 3.25)
 mesh = SubResource("V4FinishMesh58")
+cast_shadow = 0
 
 [node name="WestLintel2" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(-6.736, 2.795, 3.25)
 mesh = SubResource("V4FinishMesh59")
+cast_shadow = 0
 
 [node name="WestEnd" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(-6.739, 0.057, 4.3675)
 mesh = SubResource("V4FinishMesh56")
+cast_shadow = 0
 
 [node name="WestEnd" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(-6.736, 2.795, 4.3675)
 mesh = SubResource("V4FinishMesh57")
+cast_shadow = 0
 
 [node name="EastPier0" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(6.739, 0.057, -4.3675)
 mesh = SubResource("V4FinishMesh56")
+cast_shadow = 0
 
 [node name="EastPier0" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(6.736, 2.795, -4.3675)
 mesh = SubResource("V4FinishMesh57")
+cast_shadow = 0
 
 [node name="EastSill0" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(6.739, 0.057, -3.25)
 mesh = SubResource("V4FinishMesh58")
+cast_shadow = 0
 
 [node name="EastLintel0" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(6.736, 2.795, -3.25)
 mesh = SubResource("V4FinishMesh59")
+cast_shadow = 0
 
 [node name="EastPier1" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(6.739, 0.057, -1.65)
 mesh = SubResource("V4FinishMesh60")
+cast_shadow = 0
 
 [node name="EastPier1" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(6.736, 2.795, -1.65)
 mesh = SubResource("V4FinishMesh61")
+cast_shadow = 0
 
 [node name="EastSill1" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(6.739, 0.057, 0.05)
 mesh = SubResource("V4FinishMesh62")
+cast_shadow = 0
 
 [node name="EastLintel1" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(6.736, 2.795, 0.05)
 mesh = SubResource("V4FinishMesh63")
+cast_shadow = 0
 
 [node name="EastPier2" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(6.739, 0.057, 1.7)
 mesh = SubResource("V4FinishMesh62")
+cast_shadow = 0
 
 [node name="EastPier2" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(6.736, 2.795, 1.7)
 mesh = SubResource("V4FinishMesh63")
+cast_shadow = 0
 
 [node name="EastSill2" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(6.739, 0.057, 3.25)
 mesh = SubResource("V4FinishMesh58")
+cast_shadow = 0
 
 [node name="EastLintel2" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(6.736, 2.795, 3.25)
 mesh = SubResource("V4FinishMesh59")
+cast_shadow = 0
 
 [node name="EastEnd" type="MeshInstance3D" parent="Interiors/Finishes/Skirting"]
 position = Vector3(6.739, 0.057, 4.3675)
 mesh = SubResource("V4FinishMesh56")
+cast_shadow = 0
 
 [node name="EastEnd" type="MeshInstance3D" parent="Interiors/Finishes/CeilingTrim"]
 position = Vector3(6.736, 2.795, 4.3675)
 mesh = SubResource("V4FinishMesh57")
+cast_shadow = 0
 
 [node name="FrontGlass0" type="Node3D" parent="Interiors/Finishes/WindowReveals"]
 
 [node name="JambA" type="MeshInstance3D" parent="Interiors/Finishes/WindowReveals/FrontGlass0"]
 position = Vector3(-5.266, 1.555, 4.781)
 mesh = SubResource("V4FinishMesh64")
+cast_shadow = 0
 
 [node name="JambB" type="MeshInstance3D" parent="Interiors/Finishes/WindowReveals/FrontGlass0"]
 position = Vector3(-3.234, 1.555, 4.781)
 mesh = SubResource("V4FinishMesh64")
+cast_shadow = 0
 
 [node name="Head" type="MeshInstance3D" parent="Interiors/Finishes/WindowReveals/FrontGlass0"]
 position = Vector3(-4.25, 2.171, 4.781)
 mesh = SubResource("V4FinishMesh65")
+cast_shadow = 0
 
 [node name="InteriorSill" type="MeshInstance3D" parent="Interiors/Finishes/WindowReveals/FrontGlass0"]
 position = Vector3(-4.25, 0.939, 4.722)
 mesh = SubResource("V4FinishMesh66")
+cast_shadow = 0
 
 [node name="FrontGlass2" type="Node3D" parent="Interiors/Finishes/WindowReveals"]
 
 [node name="JambA" type="MeshInstance3D" parent="Interiors/Finishes/WindowReveals/FrontGlass2"]
 position = Vector3(3.234, 1.555, 4.781)
 mesh = SubResource("V4FinishMesh64")
+cast_shadow = 0
 
 [node name="JambB" type="MeshInstance3D" parent="Interiors/Finishes/WindowReveals/FrontGlass2"]
 position = Vector3(5.266, 1.555, 4.781)
 mesh = SubResource("V4FinishMesh64")
+cast_shadow = 0
 
 [node name="Head" type="MeshInstance3D" parent="Interiors/Finishes/WindowReveals/FrontGlass2"]
 position = Vector3(4.25, 2.171, 4.781)
 mesh = SubResource("V4FinishMesh65")
+cast_shadow = 0
 
 [node name="InteriorSill" type="MeshInstance3D" parent="Interiors/Finishes/WindowReveals/FrontGlass2"]
 position = Vector3(4.25, 0.939, 4.722)
 mesh = SubResource("V4FinishMesh66")
+cast_shadow = 0
 
 [node name="RearGlass0" type="Node3D" parent="Interiors/Finishes/WindowReveals"]
 
 [node name="JambA" type="MeshInstance3D" parent="Interiors/Finishes/WindowReveals/RearGlass0"]
 position = Vector3(-5.216, 1.625, -4.781)
 mesh = SubResource("V4FinishMesh67")
+cast_shadow = 0
 
 [node name="JambB" type="MeshInstance3D" parent="Interiors/Finishes/WindowReveals/RearGlass0"]
 position = Vector3(-3.584, 1.625, -4.781)
 mesh = SubResource("V4FinishMesh67")
+cast_shadow = 0
 
 [node name="Head" type="MeshInstance3D" parent="Interiors/Finishes/WindowReveals/RearGlass0"]
 position = Vector3(-4.4, 2.161, -4.781)
 mesh = SubResource("V4FinishMesh68")
+cast_shadow = 0
 
 [node name="InteriorSill" type="MeshInstance3D" parent="Interiors/Finishes/WindowReveals/RearGlass0"]
 position = Vector3(-4.4, 1.089, -4.722)
 mesh = SubResource("V4FinishMesh69")
+cast_shadow = 0
 
 [node name="RearGlass2" type="Node3D" parent="Interiors/Finishes/WindowReveals"]
 
 [node name="JambA" type="MeshInstance3D" parent="Interiors/Finishes/WindowReveals/RearGlass2"]
 position = Vector3(3.834, 1.725, -4.781)
 mesh = SubResource("V4FinishMesh70")
+cast_shadow = 0
 
 [node name="JambB" type="MeshInstance3D" parent="Interiors/Finishes/WindowReveals/RearGlass2"]
 position = Vector3(5.166, 1.725, -4.781)
 mesh = SubResource("V4FinishMesh70")
+cast_shadow = 0
 
 [node name="Head" type="MeshInstance3D" parent="Interiors/Finishes/WindowReveals/RearGlass2"]
 position = Vector3(4.5, 2.191, -4.781)
 mesh = SubResource("V4FinishMesh71")
+cast_shadow = 0
 
 [node name="InteriorSill" type="MeshInstance3D" parent="Interiors/Finishes/WindowReveals/RearGlass2"]
 position = Vector3(4.5, 1.259, -4.722)
 mesh = SubResource("V4FinishMesh72")
+cast_shadow = 0
 
 [node name="WestGlass0" type="Node3D" parent="Interiors/Finishes/WindowReveals"]
 
 [node name="JambA" type="MeshInstance3D" parent="Interiors/Finishes/WindowReveals/WestGlass0"]
 position = Vector3(-6.781, 1.615, -3.966)
 mesh = SubResource("V4FinishMesh73")
+cast_shadow = 0
 
 [node name="JambB" type="MeshInstance3D" parent="Interiors/Finishes/WindowReveals/WestGlass0"]
 position = Vector3(-6.781, 1.615, -2.534)
 mesh = SubResource("V4FinishMesh73")
+cast_shadow = 0
 
 [node name="Head" type="MeshInstance3D" parent="Interiors/Finishes/WindowReveals/WestGlass0"]
 position = Vector3(-6.781, 2.171, -3.25)
 mesh = SubResource("V4FinishMesh74")
+cast_shadow = 0
 
 [node name="InteriorSill" type="MeshInstance3D" parent="Interiors/Finishes/WindowReveals/WestGlass0"]
 position = Vector3(-6.722, 1.059, -3.25)
 mesh = SubResource("V4FinishMesh75")
+cast_shadow = 0
 
 [node name="WestGlass1" type="Node3D" parent="Interiors/Finishes/WindowReveals"]
 
 [node name="JambA" type="MeshInstance3D" parent="Interiors/Finishes/WindowReveals/WestGlass1"]
 position = Vector3(-6.781, 1.615, -0.766)
 mesh = SubResource("V4FinishMesh73")
+cast_shadow = 0
 
 [node name="JambB" type="MeshInstance3D" parent="Interiors/Finishes/WindowReveals/WestGlass1"]
 position = Vector3(-6.781, 1.615, 0.866)
 mesh = SubResource("V4FinishMesh73")
+cast_shadow = 0
 
 [node name="Head" type="MeshInstance3D" parent="Interiors/Finishes/WindowReveals/WestGlass1"]
 position = Vector3(-6.781, 2.171, 0.05)
 mesh = SubResource("V4FinishMesh76")
+cast_shadow = 0
 
 [node name="InteriorSill" type="MeshInstance3D" parent="Interiors/Finishes/WindowReveals/WestGlass1"]
 position = Vector3(-6.722, 1.059, 0.05)
 mesh = SubResource("V4FinishMesh77")
+cast_shadow = 0
 
 [node name="WestGlass2" type="Node3D" parent="Interiors/Finishes/WindowReveals"]
 
 [node name="JambA" type="MeshInstance3D" parent="Interiors/Finishes/WindowReveals/WestGlass2"]
 position = Vector3(-6.781, 1.555, 2.534)
 mesh = SubResource("V4FinishMesh78")
+cast_shadow = 0
 
 [node name="JambB" type="MeshInstance3D" parent="Interiors/Finishes/WindowReveals/WestGlass2"]
 position = Vector3(-6.781, 1.555, 3.966)
 mesh = SubResource("V4FinishMesh78")
+cast_shadow = 0
 
 [node name="Head" type="MeshInstance3D" parent="Interiors/Finishes/WindowReveals/WestGlass2"]
 position = Vector3(-6.781, 2.171, 3.25)
 mesh = SubResource("V4FinishMesh74")
+cast_shadow = 0
 
 [node name="InteriorSill" type="MeshInstance3D" parent="Interiors/Finishes/WindowReveals/WestGlass2"]
 position = Vector3(-6.722, 0.939, 3.25)
 mesh = SubResource("V4FinishMesh75")
+cast_shadow = 0
 
 [node name="EastGlass0" type="Node3D" parent="Interiors/Finishes/WindowReveals"]
 
 [node name="JambA" type="MeshInstance3D" parent="Interiors/Finishes/WindowReveals/EastGlass0"]
 position = Vector3(6.781, 1.615, -3.966)
 mesh = SubResource("V4FinishMesh73")
+cast_shadow = 0
 
 [node name="JambB" type="MeshInstance3D" parent="Interiors/Finishes/WindowReveals/EastGlass0"]
 position = Vector3(6.781, 1.615, -2.534)
 mesh = SubResource("V4FinishMesh73")
+cast_shadow = 0
 
 [node name="Head" type="MeshInstance3D" parent="Interiors/Finishes/WindowReveals/EastGlass0"]
 position = Vector3(6.781, 2.171, -3.25)
 mesh = SubResource("V4FinishMesh74")
+cast_shadow = 0
 
 [node name="InteriorSill" type="MeshInstance3D" parent="Interiors/Finishes/WindowReveals/EastGlass0"]
 position = Vector3(6.722, 1.059, -3.25)
 mesh = SubResource("V4FinishMesh75")
+cast_shadow = 0
 
 [node name="EastGlass1" type="Node3D" parent="Interiors/Finishes/WindowReveals"]
 
 [node name="JambA" type="MeshInstance3D" parent="Interiors/Finishes/WindowReveals/EastGlass1"]
 position = Vector3(6.781, 1.615, -0.766)
 mesh = SubResource("V4FinishMesh73")
+cast_shadow = 0
 
 [node name="JambB" type="MeshInstance3D" parent="Interiors/Finishes/WindowReveals/EastGlass1"]
 position = Vector3(6.781, 1.615, 0.866)
 mesh = SubResource("V4FinishMesh73")
+cast_shadow = 0
 
 [node name="Head" type="MeshInstance3D" parent="Interiors/Finishes/WindowReveals/EastGlass1"]
 position = Vector3(6.781, 2.171, 0.05)
 mesh = SubResource("V4FinishMesh76")
+cast_shadow = 0
 
 [node name="InteriorSill" type="MeshInstance3D" parent="Interiors/Finishes/WindowReveals/EastGlass1"]
 position = Vector3(6.722, 1.059, 0.05)
 mesh = SubResource("V4FinishMesh77")
+cast_shadow = 0
 
 [node name="EastGlass2" type="Node3D" parent="Interiors/Finishes/WindowReveals"]
 
 [node name="JambA" type="MeshInstance3D" parent="Interiors/Finishes/WindowReveals/EastGlass2"]
 position = Vector3(6.781, 1.555, 2.534)
 mesh = SubResource("V4FinishMesh78")
+cast_shadow = 0
 
 [node name="JambB" type="MeshInstance3D" parent="Interiors/Finishes/WindowReveals/EastGlass2"]
 position = Vector3(6.781, 1.555, 3.966)
 mesh = SubResource("V4FinishMesh78")
+cast_shadow = 0
 
 [node name="Head" type="MeshInstance3D" parent="Interiors/Finishes/WindowReveals/EastGlass2"]
 position = Vector3(6.781, 2.171, 3.25)
 mesh = SubResource("V4FinishMesh74")
+cast_shadow = 0
 
 [node name="InteriorSill" type="MeshInstance3D" parent="Interiors/Finishes/WindowReveals/EastGlass2"]
 position = Vector3(6.722, 0.939, 3.25)
 mesh = SubResource("V4FinishMesh75")
+cast_shadow = 0
 

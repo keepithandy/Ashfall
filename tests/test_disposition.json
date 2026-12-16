@@ -584,9 +584,9 @@
     "tests/smoke_safehouse_scene.gd": {
       "status": "live",
       "owner": "Gameplay/Architecture",
-      "scope": "Standalone V4 architecture review: partitions, clear openings, modeled door assemblies, hinge travel, lock state, blocked sweeps, room-specific floor finishes, window recesses, trim and day/night controls.",
+      "scope": "Standalone V4 architecture review: partitions, clear openings, modeled door assemblies, hinge travel, lock state, blocked sweeps, room-specific floor finishes, window recesses, trim and day/night controls. V4.1 single-sided plaster, finish shadow separation and review-specific light/depth settings.",
       "followup": "Keep isolated; furnished facility regression remains in smoke_police_station_asset. Visual material and finish acceptance requires Godot playtest.",
-      "reviewed_blob": "f0c60972af6d13f60ba17d48a41315fb33284e1a",
+      "reviewed_blob": "4292ac26f7bb95b27852e1be3b1aef90d074975f",
       "findings": []
     },
     "tests/smoke_safehouse_storage.gd": {

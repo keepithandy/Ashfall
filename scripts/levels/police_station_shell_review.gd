@@ -9,7 +9,7 @@ var feedback := ""
 var feedback_time := 0.0
 var prompt: Label
 var night_review := false
-const REVIEW_VERSION := "Police Station — V4 Architectural Finishes"
+const REVIEW_VERSION := "Police Station — V4.1 Surface Stability"
 const METADATA = preload("res://scripts/levels/crossroads_metadata.gd")
 const CUES = preload("res://scripts/levels/crossroads_field_cues.gd")
 var cues: Node3D
@@ -39,6 +39,14 @@ func _ready() -> void:
     add_child(cues)
 
 func _input(event: InputEvent) -> void:
+    # Review-only comparison: isolate flashlight shadow-map artifacts without changing the light beam.
+    if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_F7:
+        var light := $Player/Head/Flashlight as SpotLight3D
+        set_flashlight_shadows(not light.shadow_enabled)
+        feedback = "Flashlight shadows on" if light.shadow_enabled else "Flashlight shadows off"
+        feedback_time = 1.8
+        get_viewport().set_input_as_handled()
+        return
     if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_N:
         set_night_review(not night_review)
         get_viewport().set_input_as_handled()
@@ -90,3 +98,6 @@ func set_night_review(enabled: bool) -> void:
     sky.environment.ambient_light_energy = 0.080 if enabled else 0.50
     sun.light_color = Color(0.48,0.61,0.83) if enabled else Color(0.91,0.93,0.86)
     sun.light_energy = 0.12 if enabled else 0.65
+
+func set_flashlight_shadows(enabled: bool) -> void:
+    ($Player/Head/Flashlight as SpotLight3D).shadow_enabled = enabled

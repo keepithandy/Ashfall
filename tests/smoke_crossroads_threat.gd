@@ -193,6 +193,7 @@ func _run() -> void:
     enemy.stop_patrol()
     check(not enemy.active and not enemy.visible and enemy.collision_layer==0,"Stopped threat still collidable")
     check(enemy.tick(0.1,player)==0.0,"Stopped threat dealt damage")
+    check(enemy.threat_audio.listener_room==0.0 and enemy.threat_audio.occlusion==0.0 and enemy.threat_audio.contact.stream==null and enemy.threat_audio.vocal.stream==null,"D05 stop clears room, obstruction and voices")
     check(not enemy.hear(player.global_position,32.0,player,"footstep",3,"player"),"D02 inactive threat rejects stimulus")
     # Stop actual audio producers and drain the audio server in real time.
     # Fixed-FPS fixtures otherwise finish before stopped streams are released.

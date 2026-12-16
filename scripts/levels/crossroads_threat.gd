@@ -341,18 +341,28 @@ func tick(delta: float,player: CharacterBody3D) -> float:
         grounded_ticks += 1
     var travel := _flat(global_position-before).length()
     _watch_route(delta,destination,moving,has_visibility)
-    threat_audio.update_obstruction(delta,player)
+    var environment_audio: Node = get_parent().get_parent().get_node_or_null("EnvironmentalAudio")
+    var listener_inside := bool(environment_audio.get("inside")) if is_instance_valid(environment_audio) else false
+    threat_audio.update_obstruction(delta,player,listener_inside)
     step_distance += travel
     if step_distance>=MODEL.CONTACT_SPACING:
         step_distance = fmod(step_distance,MODEL.CONTACT_SPACING)
         footsteps += 1
-        if not step_clips.is_empty():
-            foot.stream = step_clips[step_index%step_clips.size()]
+        var surface := "unspecified"
+        if is_instance_valid(environment_audio):
+            surface = str(environment_audio.call("outdoor_surface",Vector2(global_position.x,global_position.z)))
+        var bank: Array = THREAT_AUDIO.surface_bank(surface)
+        if bank.is_empty():
+            bank = step_clips
+        var listener_distance := global_position.distance_to(player.global_position)
+        if not bank.is_empty() and listener_distance<=THREAT_AUDIO.CONTACT_RANGE:
+            foot.stop()
+            foot.stream = bank[step_index%bank.size()]
             foot.pitch_scale = 0.78+float(step_index%3)*0.04
-            foot.volume_db = -9.0 if brain.mode==BRAIN.Mode.PURSUE else -16.0
+            foot.volume_db = THREAT_AUDIO.foot_gain(surface,brain.mode==BRAIN.Mode.PURSUE)
             foot.play()
             step_index += 1
-            threat_audio.step(brain.mode==BRAIN.Mode.PURSUE)
+            threat_audio.step(brain.mode==BRAIN.Mode.PURSUE,surface,listener_distance)
     var vertical_gap := absf(player.global_position.y-global_position.y)
     var attack_distance := _flat(player.global_position-global_position).length()
     var was_winding: bool = brain.attack_pending

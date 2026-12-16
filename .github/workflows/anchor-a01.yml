@@ -250,6 +250,7 @@ jobs:
           grep -F 'ASHFALL_MOVEMENT_ACCEPTANCE:' receipts/a04/smoke_player_movement.log || failed=1
           grep -F 'ASHFALL_PRODUCTION_GEOMETRY: PASS' receipts/a04/smoke_production_geometry.log || failed=1
           grep -Fx 'E03_4_ACOUSTICS: PASS' receipts/a04/smoke_audio_acoustics.log || failed=1
+          grep -Fx 'AF03_D05_ACOUSTICS: PASS' receipts/a04/smoke_audio_acoustics.log || failed=1
           grep -F 'ASHFALL_THREAT_ACCEPTANCE:' receipts/a04/smoke_crossroads_threat.log || failed=1
           test "$(grep -c '^AF03_D01_CONTROL:' receipts/a04/smoke_crossroads_threat.log)" -eq 3 || failed=1
           grep -F 'AF03_D01_MODALITY_OBSERVATION:' receipts/a04/smoke_crossroads_threat.log || failed=1

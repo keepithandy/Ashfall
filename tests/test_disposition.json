@@ -301,9 +301,9 @@
     "tests/smoke_crossroads_threat.gd": {
       "status": "live",
       "owner": "Gameplay",
-      "scope": "Threat perception, attacks and movement behaviors; not an uncoached live run. D01 preparatory deterministic quiet/distraction/retreat controls, existing modality observation and 85 physical fixture tick timing samples. D15.1 preparatory test-only serialized input replay, bounded records, negative controls and audio teardown drain. Draft D02 evidence separation/expiry, live typed-noise rejection and editor-only controller traces. D03 surface identity, step shape/query ceiling, bounded edge motion and directed stall/route exhaustion controls. D04 original procedural creature rig, contact phase, modeled-plane foot planting, windup/recovery and optional controlled player-height renders.",
-      "followup": "Keep; execute on the named candidate with its required environment. A04 executes fixture; accepted-main actual terrain, query counts and human evidence still required. Live perception/route instrumentation, actual-terrain costs and Windows acceptance remain gated. Reconcile accepted upstream; current terrain and target hardware measurements, full Windows acceptance and live producer integration review still required. Full contrasting encounter, slope/woodland/bridge-approach and human acceptance matrix still required; no territory expansion. Actual terrain slope/turn clips, production art/rig and independent visual approval remain required.",
-      "reviewed_blob": "c1eaf02ea49d1f0c007da3b24904eba53f3f2704",
+      "scope": "Threat perception, attacks and movement behaviors; not an uncoached live run. D01 preparatory deterministic quiet/distraction/retreat controls, existing modality observation and 85 physical fixture tick timing samples. D15.1 preparatory test-only serialized input replay, bounded records, negative controls and audio teardown drain. Draft D02 evidence separation/expiry, live typed-noise rejection and editor-only controller traces. D03 surface identity, step shape/query ceiling, bounded edge motion and directed stall/route exhaustion controls. D04 original procedural creature rig, contact phase, modeled-plane foot planting, windup/recovery and optional controlled player-height renders. D05 material contacts, bounded sparse voices, listener-room transition and audio shutdown controls.",
+      "followup": "Keep; execute on the named candidate with its required environment. A04 executes fixture; accepted-main actual terrain, query counts and human evidence still required. Live perception/route instrumentation, actual-terrain costs and Windows acceptance remain gated. Reconcile accepted upstream; current terrain and target hardware measurements, full Windows acceptance and live producer integration review still required. Full contrasting encounter, slope/woodland/bridge-approach and human acceptance matrix still required; no territory expansion. Actual terrain slope/turn clips, production art/rig and independent visual approval remain required. Actual no-pack Windows directional/masking listening, visual warning review and calibrated levels remain required.",
+      "reviewed_blob": "3974527f07175200d008e49cf0ffe96d9b3325bb",
       "findings": []
     },
     "tests/smoke_crossroads_western_rise.gd": {
@@ -704,9 +704,9 @@
     "tests/smoke_audio_acoustics.gd": {
       "status": "fixture",
       "owner": "Audio/QA",
-      "scope": "E03.4 controlled physical wall/doorway rays, filter and gain reset, room effect, bounded blend and critical cue protection. E03.5 category mix, limiter or idempotent setup and user volume preservation checks.",
-      "followup": "Retain A04 independent fixture and E01 integration checks; real Windows listening remains open.",
-      "reviewed_blob": "3a886b75a5bd23d798277b24fa84bd1397505dcd",
+      "scope": "E03.4 controlled physical wall/doorway rays, filter and gain reset, room effect, bounded blend and critical cue protection. E03.5 category mix, limiter or idempotent setup and user volume preservation checks. D05 material contacts, bounded sparse voices, listener-room transition and audio shutdown controls.",
+      "followup": "Retain A04 independent fixture and E01 integration checks; real Windows listening remains open. Actual no-pack Windows directional/masking listening, visual warning review and calibrated levels remain required.",
+      "reviewed_blob": "590a6b9ba8432891e86a708f138afd23a4f4b09e",
       "findings": []
     },
     "tests/smoke_crafting_registry.gd": {

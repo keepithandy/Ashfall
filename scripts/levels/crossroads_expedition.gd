@@ -645,7 +645,10 @@ func _refresh_hud() -> void:
     status.text = _phase_message()
     status.visible = open_view.is_empty()
     _refresh_survival_hud()
-    warning_label.text = "INJURED   /   BREAK CONTACT" if damage_flash>0.0 else ""
+    # Text alternative to the existing attack warning, never a detector of
+    # distant threats. Injury takes precedence; no flash/motion required.
+    var contact_warning := ledger.phase==STATE.Phase.ACTIVE and threat_enabled and is_instance_valid(threat) and threat.active and threat.brain.attack_pending
+    warning_label.text = "INJURED   /   BREAK CONTACT" if damage_flash>0.0 else ("HOSTILE CONTACT   /   EVADE" if contact_warning else "")
     warning_label.visible = open_view.is_empty()
     damage_overlay.color.a = 0.0 if options.reduced_flash else minf(0.18,damage_flash*0.18)
     if ledger.phase==STATE.Phase.ACTIVE:

@@ -303,7 +303,7 @@
       "owner": "Gameplay",
       "scope": "Threat perception, attacks and movement behaviors; not an uncoached live run. D01 preparatory deterministic quiet/distraction/retreat controls, existing modality observation and 85 physical fixture tick timing samples. D15.1 preparatory test-only serialized input replay, bounded records, negative controls and audio teardown drain.",
       "followup": "Keep; execute on the named candidate with its required environment. A04 executes fixture; accepted-main actual terrain, query counts and human evidence still required. Live perception/route instrumentation, actual-terrain costs and Windows acceptance remain gated.",
-      "reviewed_blob": "804a587426f9f4d89abac06ca74bfc64180e65c3",
+      "reviewed_blob": "3f33406d722a3c06a3ac4f60d83e3e4f43f5f067",
       "findings": []
     },
     "tests/smoke_crossroads_western_rise.gd": {

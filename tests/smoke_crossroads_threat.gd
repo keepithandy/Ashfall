@@ -167,10 +167,10 @@ func _run() -> void:
     enemy.silence_audio()
     enemy.step_clips.clear()
     fixture.process_mode = Node.PROCESS_MODE_DISABLED
-    await create_timer(0.5).timeout
+    await _drain_audio_wall_clock()
     fixture.queue_free()
     await _step(3)
-    await create_timer(0.5).timeout
+    await _drain_audio_wall_clock()
     check(not is_instance_valid(fixture),"Threat fixture released")
     check(int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))==0,"No orphan threat fixture nodes")
     # Release test-owned RefCounted instances before engine shutdown.
@@ -323,16 +323,24 @@ func _diagnostic_controls() -> void:
         var trace := _replay_recorded(scenario,inputs,inputs.size())
         var decoded: Variant = JSON.parse_string(JSON.stringify(inputs))
         var repeated := _replay_recorded(scenario,decoded,inputs.size())
-        check(bool(trace.get("ok",false)) and bool(repeated.get("ok",false)) and JSON.stringify(trace)==JSON.stringify(repeated),"D15.1 serialized input replay: "+scenario)
+        # Godot JSON decodes all numeric values as floats; compare the
+        # serialized data model rather than integer/float text formatting.
+        var equal: bool = JSON.parse_string(JSON.stringify(trace))==JSON.parse_string(JSON.stringify(repeated))
+        check(bool(trace.get("ok",false)) and bool(repeated.get("ok",false)) and equal,"D15.1 serialized input replay: "+scenario)
         var records: Array = trace.get("records",[])
         check(records.size()==inputs.size() and int(trace.get("dropped",-1))==0,"D15.1 complete ordered trace: "+scenario)
         if not records.is_empty():
             var expected := _baseline_replay(scenario)
             check(records[-1]["state"]==expected[-1],"D15.1 matches D01 final state: "+scenario)
-        print("AF03_D151_REPLAY: ",JSON.stringify({"scenario":scenario,"count":records.size(),"dropped":trace.get("dropped",-1),"equal":JSON.stringify(trace)==JSON.stringify(repeated),"scope":"test_only"}))
+        print("AF03_D151_REPLAY: ",JSON.stringify({"scenario":scenario,"count":records.size(),"dropped":trace.get("dropped",-1),"equal":equal,"scope":"test_only"}))
     var missing := _replay_recorded("quiet",[],120)
     var incomplete := _replay_recorded("quiet",_recorded_inputs("quiet").slice(0,119),120)
     var overflow := _replay_recorded("quiet",_recorded_inputs("quiet"),120,8)
     var invalid := _replay_recorded("quiet",[{"kind":"cosmetic"}],1)
     check(not missing["ok"] and not incomplete["ok"] and not overflow["ok"] and int(overflow["dropped"])==112 and not invalid["ok"],"D15.1 missing, truncated, overflow and invalid inputs fail closed")
     print("AF03_D151_NEGATIVE_CONTROLS: ",JSON.stringify({"missing":missing["reason"],"truncated":incomplete["reason"],"overflow":overflow["reason"],"dropped":overflow["dropped"],"invalid":invalid["reason"]}))
+
+func _drain_audio_wall_clock() -> void:
+    var deadline := Time.get_ticks_msec()+500
+    while Time.get_ticks_msec()<deadline:
+        await process_frame

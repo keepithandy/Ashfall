@@ -584,9 +584,9 @@
     "tests/smoke_safehouse_scene.gd": {
       "status": "live",
       "owner": "Gameplay/Architecture",
-      "scope": "Standalone V4 architecture review: partitions, clear openings, modeled door assemblies, hinge travel, lock state, blocked sweeps, room-specific floor finishes, window recesses, trim and day/night controls. V4.1 single-sided plaster, finish shadow separation and review-specific light/depth settings. V4.2 non-overlapping coplanar entrance slabs, matching collision, flush seam and forecourt checks. V4.3 wallpaper/dado and room-specific institutional floor material checks. V4.4 original PS7/PS9 weathered plaster and PS8 concrete/tile/ceiling restored; material identity checks. V4.7 sloped modeled canopy, sign clearance, steel post collision and entrance clearance. Exterior-only standing seam roof, roof drainage details and softened masonry material coverage.",
+      "scope": "Standalone V4 architecture review: partitions, clear openings, modeled door assemblies, hinge travel, lock state, blocked sweeps, room-specific floor finishes, window recesses, trim and day/night controls. V4.1 single-sided plaster, finish shadow separation and review-specific light/depth settings. V4.2 non-overlapping coplanar entrance slabs, matching collision, flush seam and forecourt checks. V4.3 wallpaper/dado and room-specific institutional floor material checks. V4.4 original PS7/PS9 weathered plaster and PS8 concrete/tile/ceiling restored; material identity checks. V4.7 sloped modeled canopy, sign clearance, steel post collision and entrance clearance. Exterior-only standing seam roof, roof drainage details and softened masonry material coverage. Institutional door replacements: six role-specific steel leaves, vision panels, room signage and unchanged collision envelope.",
       "followup": "Keep isolated; furnished facility regression remains in smoke_police_station_asset. Visual material and finish acceptance requires Godot playtest.",
-      "reviewed_blob": "c500a2e5c7d58fd0cc0e602c41941ec3e51f3baa",
+      "reviewed_blob": "13cb4e78652b130b9e382f5746b7709e70c31a19",
       "findings": []
     },
     "tests/smoke_safehouse_storage.gd": {

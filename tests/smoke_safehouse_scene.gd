@@ -83,6 +83,7 @@ func _run() -> void:
         if hinge!=null:
             var leaf := hinge.get_node_or_null("Leaf")
             check(leaf is AnimatableBody3D and leaf.has_meta(METADATA.POLICE_STATION_DOOR),"Entrance door collision/metadata missing: "+path)
+    _check_institutional_doors(station)
     var door_paths := ["EntranceDetails/FrontWest", "EntranceDetails/FrontEast", "EntranceDetails/Rear", "Interiors/Doors/Staff", "Interiors/Doors/Records", "Interiors/Doors/Dispatch", "Interiors/Doors/Washroom", "Interiors/Doors/LobbySouth", "Interiors/Doors/LobbyNorth"]
     for door_path in door_paths:
         var hinge := station.get_node_or_null(door_path)
@@ -252,3 +253,24 @@ func _check_roof_and_masonry(station: Node3D) -> void:
         check(material!=null and material.shader.resource_path=="res://assets/shaders/police_station_review_masonry.gdshader","Exterior masonry material missing: "+name_text)
         wall_count += 1
     check(wall_count==34,"Exterior masonry coverage changed")
+
+func _check_institutional_doors(station: Node3D) -> void:
+    var roles := {"Staff":"staff","Records":"records","Dispatch":"dispatch","Washroom":"washroom","LobbySouth":"lobby","LobbyNorth":"lobby"}
+    for door_name in roles:
+        var leaf := station.get_node("Interiors/Doors/"+door_name+"/Leaf")
+        var model := leaf.get_node("Model") as MeshInstance3D
+        var collision := leaf.get_node("Collision") as CollisionShape3D
+        var shape := collision.shape as BoxShape3D
+        check(model.mesh.resource_path.ends_with("/institutional_"+str(roles[door_name])+".obj"),"Wrong institutional door: "+door_name)
+        check(model.get_active_material(0) is StandardMaterial3D,"Door coating missing: "+door_name)
+        var paint := model.get_active_material(0) as StandardMaterial3D
+        if paint!=null:
+            check(paint.albedo_texture==null,"Wood/rust texture on new door: "+door_name)
+        var bounds := model.mesh.get_aabb()
+        check(absf(bounds.size.x-shape.size.x)<0.002 and absf(bounds.size.y-shape.size.y)<0.002 and bounds.size.z<=shape.size.z+0.02,"Door model exceeds sweep dimensions: "+door_name)
+        var glazed: bool = door_name=="Dispatch" or door_name.begins_with("Lobby")
+        check((leaf.get_node_or_null("VisionGlass") is MeshInstance3D)==glazed,"Door glazing mismatch: "+door_name)
+        for side in range(2):
+            check(leaf.get_node_or_null("KickPlate"+str(side)) is MeshInstance3D,"Kick plate missing: "+door_name)
+            if not door_name.begins_with("Lobby"):
+                check(leaf.get_node_or_null("RoomLabel"+str(side)) is Label3D,"Room identification missing: "+door_name)

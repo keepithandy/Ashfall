@@ -58,18 +58,22 @@
 [ext_resource type="ArrayMesh" path="res://assets/models/safehouse/review_doors/frame_rear.obj" id="V3FrameRear"]
 [ext_resource type="ArrayMesh" path="res://assets/models/safehouse/review_doors/leaf_rear.obj" id="V3LeafRear"]
 [ext_resource type="ArrayMesh" path="res://assets/models/safehouse/review_doors/frame_standard.obj" id="V3FrameStandard"]
-[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/review_doors/leaf_standard.obj" id="V3LeafStandard"]
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/review_doors/institutional_staff.obj" id="V50StaffLeaf"]
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/review_doors/institutional_records.obj" id="V50RecordsLeaf"]
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/review_doors/institutional_dispatch.obj" id="V50DispatchLeaf"]
 [ext_resource type="ArrayMesh" path="res://assets/models/safehouse/review_doors/frame_wash.obj" id="V3FrameWash"]
-[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/review_doors/leaf_wash.obj" id="V3LeafWash"]
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/review_doors/institutional_washroom.obj" id="V50WashroomLeaf"]
 [ext_resource type="ArrayMesh" path="res://assets/models/safehouse/review_doors/frame_lobby.obj" id="V3FrameLobby"]
-[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/review_doors/leaf_lobby.obj" id="V3LeafLobby"]
-
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/review_doors/institutional_lobby.obj" id="V50LobbyLeaf"]
 [ext_resource type="Texture2D" path="res://assets/materials/architecture/painted_plaster_wall/albedo.jpg" id="V4PaintAlbedo"]
 [ext_resource type="Texture2D" path="res://assets/materials/architecture/painted_plaster_wall/roughness.jpg" id="V4PaintRoughness"]
 [ext_resource type="Texture2D" path="res://assets/materials/architecture/painted_plaster_wall/normal.jpg" id="V4PaintNormal"]
 
 [ext_resource type="ArrayMesh" path="res://assets/models/safehouse/review_exterior/standing_seam_roof.obj" id="V49RoofObj"]
 
+
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/review_doors/institutional_dispatch_glass.obj" id="V50DispatchGlass"]
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/review_doors/institutional_lobby_glass.obj" id="V50LobbyGlass"]
 
 [sub_resource type="ShaderMaterial" id="PS8Floor"]
 shader = ExtResource("PS8_surfaces")
@@ -1731,6 +1735,11 @@ size = Vector3(1.45, 0.06, 0.3)
 [sub_resource type="BoxShape3D" id="V3RearLeafCollision"]
 size = Vector3(1.314, 2.155, 0.054)
 
+[sub_resource type="StandardMaterial3D" id="V50FrameSteel"]
+albedo_color = Color(0.32, 0.35, 0.32, 1)
+roughness = 0.84
+metallic = 0.32
+
 [sub_resource type="BoxShape3D" id="V3StandardJamb"]
 size = Vector3(0.06, 2.14, 0.21)
 
@@ -1740,16 +1749,20 @@ size = Vector3(1.15, 0.06, 0.21)
 [sub_resource type="BoxShape3D" id="V3StandardLeafCollision"]
 size = Vector3(1.014, 2.105, 0.048)
 
-[sub_resource type="StandardMaterial3D" id="V3Interior"]
-albedo_color = Color(0.56, 0.47, 0.34, 1)
-roughness = 0.83
-metallic = 0
-albedo_texture = ExtResource("PS8_timber_albedo")
-normal_enabled = true
-normal_texture = ExtResource("PS8_timber_normal")
-normal_scale = 0.25
-uv1_triplanar = true
-uv1_scale = Vector3(0.9, 0.9, 0.9)
+[sub_resource type="StandardMaterial3D" id="V50StaffSteel"]
+albedo_color = Color(0.43, 0.46, 0.41, 1)
+roughness = 0.78
+metallic = 0.25
+
+[sub_resource type="StandardMaterial3D" id="V50RecordsSteel"]
+albedo_color = Color(0.29, 0.33, 0.32, 1)
+roughness = 0.81
+metallic = 0.38
+
+[sub_resource type="StandardMaterial3D" id="V50DispatchSteel"]
+albedo_color = Color(0.36, 0.41, 0.40, 1)
+roughness = 0.78
+metallic = 0.25
 
 [sub_resource type="BoxShape3D" id="V3WashJamb"]
 size = Vector3(0.06, 2.14, 0.21)
@@ -1760,16 +1773,10 @@ size = Vector3(1.05, 0.06, 0.21)
 [sub_resource type="BoxShape3D" id="V3WashLeafCollision"]
 size = Vector3(0.914, 2.105, 0.048)
 
-[sub_resource type="StandardMaterial3D" id="V3Wash"]
-albedo_color = Color(0.47, 0.52, 0.49, 1)
-roughness = 0.78
-metallic = 0
-albedo_texture = ExtResource("PS8_timber_albedo")
-normal_enabled = true
-normal_texture = ExtResource("PS8_timber_normal")
-normal_scale = 0.25
-uv1_triplanar = true
-uv1_scale = Vector3(0.9, 0.9, 0.9)
+[sub_resource type="StandardMaterial3D" id="V50WashSteel"]
+albedo_color = Color(0.59, 0.62, 0.57, 1)
+roughness = 0.74
+metallic = 0.15
 
 [sub_resource type="BoxShape3D" id="V3LobbyJamb"]
 size = Vector3(0.06, 2.14, 0.21)
@@ -1779,6 +1786,11 @@ size = Vector3(1.8, 0.06, 0.21)
 
 [sub_resource type="BoxShape3D" id="V3LobbyLeafCollision"]
 size = Vector3(0.828, 2.105, 0.048)
+
+[sub_resource type="StandardMaterial3D" id="V50LobbySteel"]
+albedo_color = Color(0.38, 0.43, 0.40, 1)
+roughness = 0.78
+metallic = 0.25
 
 [sub_resource type="ShaderMaterial" id="PS8Tile"]
 shader = ExtResource("PS8_surfaces")
@@ -2206,6 +2218,38 @@ size = Vector3(0.018, 0.032, 1.61)
 [sub_resource type="BoxMesh" id="V49Detail10"]
 material = SubResource("V48SoftRoofTrim")
 size = Vector3(0.018, 0.032, 1.81)
+
+[sub_resource type="StandardMaterial3D" id="V50KickSteel"]
+albedo_color = Color(0.47, 0.49, 0.46, 1)
+roughness = 0.64
+metallic = 0.65
+
+[sub_resource type="BoxMesh" id="V50Detail1"]
+material = SubResource("V50KickSteel")
+size = Vector3(0.904, 0.23, 0.006)
+
+[sub_resource type="StandardMaterial3D" id="V50Plaque"]
+albedo_color = Color(0.13, 0.18, 0.20, 1)
+roughness = 0.79
+metallic = 0.12
+
+[sub_resource type="BoxMesh" id="V50Detail2"]
+material = SubResource("V50Plaque")
+size = Vector3(0.4, 0.075, 0.008)
+
+[sub_resource type="StandardMaterial3D" id="V50VisionGlass"]
+albedo_color = Color(0.55, 0.62, 0.59, 0.24)
+transparency = 1
+roughness = 0.32
+cull_mode = 2
+
+[sub_resource type="BoxMesh" id="V50Detail3"]
+material = SubResource("V50KickSteel")
+size = Vector3(0.804, 0.23, 0.006)
+
+[sub_resource type="BoxMesh" id="V50Detail4"]
+material = SubResource("V50KickSteel")
+size = Vector3(0.718, 0.23, 0.006)
 
 [node name="CrossroadsPoliceStation" type="Node3D"]
 metadata/interior_size = Vector2(14, 10)
@@ -5689,7 +5733,7 @@ collision_mask = 0
 [node name="Model" type="MeshInstance3D" parent="Interiors/Doors/StaffFrame"]
 position = Vector3(0, 0, 0)
 mesh = ExtResource("V3FrameStandard")
-material_override = SubResource("V3Frame")
+material_override = SubResource("V50FrameSteel")
 
 [node name="LeftJamb" type="CollisionShape3D" parent="Interiors/Doors/StaffFrame"]
 position = Vector3(-0.545, 1.07, 0)
@@ -5730,8 +5774,8 @@ shape = SubResource("V3StandardLeafCollision")
 
 [node name="Model" type="MeshInstance3D" parent="Interiors/Doors/Staff/Leaf"]
 position = Vector3(0, 0, 0)
-mesh = ExtResource("V3LeafStandard")
-material_override = SubResource("V3Interior")
+mesh = ExtResource("V50StaffLeaf")
+material_override = SubResource("V50StaffSteel")
 
 [node name="LeverSet" type="MeshInstance3D" parent="Interiors/Doors/Staff/Leaf"]
 position = Vector3(0.417, -0.0525, 0)
@@ -5772,7 +5816,7 @@ collision_mask = 0
 [node name="Model" type="MeshInstance3D" parent="Interiors/Doors/RecordsFrame"]
 position = Vector3(0, 0, 0)
 mesh = ExtResource("V3FrameStandard")
-material_override = SubResource("V3Frame")
+material_override = SubResource("V50FrameSteel")
 
 [node name="LeftJamb" type="CollisionShape3D" parent="Interiors/Doors/RecordsFrame"]
 position = Vector3(-0.545, 1.07, 0)
@@ -5813,8 +5857,8 @@ shape = SubResource("V3StandardLeafCollision")
 
 [node name="Model" type="MeshInstance3D" parent="Interiors/Doors/Records/Leaf"]
 position = Vector3(0, 0, 0)
-mesh = ExtResource("V3LeafStandard")
-material_override = SubResource("V3Interior")
+mesh = ExtResource("V50RecordsLeaf")
+material_override = SubResource("V50RecordsSteel")
 
 [node name="LeverSet" type="MeshInstance3D" parent="Interiors/Doors/Records/Leaf"]
 position = Vector3(0.417, -0.0525, 0)
@@ -5855,7 +5899,7 @@ collision_mask = 0
 [node name="Model" type="MeshInstance3D" parent="Interiors/Doors/DispatchFrame"]
 position = Vector3(0, 0, 0)
 mesh = ExtResource("V3FrameStandard")
-material_override = SubResource("V3Frame")
+material_override = SubResource("V50FrameSteel")
 
 [node name="LeftJamb" type="CollisionShape3D" parent="Interiors/Doors/DispatchFrame"]
 position = Vector3(-0.545, 1.07, 0)
@@ -5896,8 +5940,8 @@ shape = SubResource("V3StandardLeafCollision")
 
 [node name="Model" type="MeshInstance3D" parent="Interiors/Doors/Dispatch/Leaf"]
 position = Vector3(0, 0, 0)
-mesh = ExtResource("V3LeafStandard")
-material_override = SubResource("V3Interior")
+mesh = ExtResource("V50DispatchLeaf")
+material_override = SubResource("V50DispatchSteel")
 
 [node name="LeverSet" type="MeshInstance3D" parent="Interiors/Doors/Dispatch/Leaf"]
 position = Vector3(0.417, -0.0525, 0)
@@ -5938,7 +5982,7 @@ collision_mask = 0
 [node name="Model" type="MeshInstance3D" parent="Interiors/Doors/WashroomFrame"]
 position = Vector3(0, 0, 0)
 mesh = ExtResource("V3FrameWash")
-material_override = SubResource("V3Frame")
+material_override = SubResource("V50FrameSteel")
 
 [node name="LeftJamb" type="CollisionShape3D" parent="Interiors/Doors/WashroomFrame"]
 position = Vector3(-0.495, 1.07, 0)
@@ -5979,8 +6023,8 @@ shape = SubResource("V3WashLeafCollision")
 
 [node name="Model" type="MeshInstance3D" parent="Interiors/Doors/Washroom/Leaf"]
 position = Vector3(0, 0, 0)
-mesh = ExtResource("V3LeafWash")
-material_override = SubResource("V3Wash")
+mesh = ExtResource("V50WashroomLeaf")
+material_override = SubResource("V50WashSteel")
 
 [node name="LeverSet" type="MeshInstance3D" parent="Interiors/Doors/Washroom/Leaf"]
 position = Vector3(0.367, -0.0525, 0)
@@ -6021,7 +6065,7 @@ collision_mask = 0
 [node name="Model" type="MeshInstance3D" parent="Interiors/Doors/LobbyFrame"]
 position = Vector3(0, 0, 0)
 mesh = ExtResource("V3FrameLobby")
-material_override = SubResource("V3Frame")
+material_override = SubResource("V50FrameSteel")
 
 [node name="LeftJamb" type="CollisionShape3D" parent="Interiors/Doors/LobbyFrame"]
 position = Vector3(-0.87, 1.07, 0)
@@ -6057,8 +6101,8 @@ shape = SubResource("V3LobbyLeafCollision")
 
 [node name="Model" type="MeshInstance3D" parent="Interiors/Doors/LobbySouth/Leaf"]
 position = Vector3(0, 0, 0)
-mesh = ExtResource("V3LeafLobby")
-material_override = SubResource("V3Interior")
+mesh = ExtResource("V50LobbyLeaf")
+material_override = SubResource("V50LobbySteel")
 
 [node name="LeverSet" type="MeshInstance3D" parent="Interiors/Doors/LobbySouth/Leaf"]
 position = Vector3(0.324, -0.0525, 0)
@@ -6112,8 +6156,8 @@ shape = SubResource("V3LobbyLeafCollision")
 
 [node name="Model" type="MeshInstance3D" parent="Interiors/Doors/LobbyNorth/Leaf"]
 position = Vector3(0, 0, 0)
-mesh = ExtResource("V3LeafLobby")
-material_override = SubResource("V3Interior")
+mesh = ExtResource("V50LobbyLeaf")
+material_override = SubResource("V50LobbySteel")
 
 [node name="LeverSet" type="MeshInstance3D" parent="Interiors/Doors/LobbyNorth/Leaf"]
 position = Vector3(0.324, -0.0525, 0)
@@ -7330,5 +7374,192 @@ cast_shadow = 0
 position = Vector3(7.089, 0.875, 3.25)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("V49Detail9")
+cast_shadow = 0
+
+[node name="KickPlate0" type="MeshInstance3D" parent="Interiors/Doors/Staff/Leaf"]
+position = Vector3(0, -0.866, -0.027)
+mesh = SubResource("V50Detail1")
+cast_shadow = 0
+
+[node name="RoomPlate0" type="MeshInstance3D" parent="Interiors/Doors/Staff/Leaf"]
+position = Vector3(0, 0.56, -0.028)
+mesh = SubResource("V50Detail2")
+cast_shadow = 0
+
+[node name="RoomLabel0" type="Label3D" parent="Interiors/Doors/Staff/Leaf"]
+position = Vector3(0, 0.56, -0.033)
+rotation = Vector3(0, 3.141593, 0)
+text = "СЛУЖБОВЕ ПРИМІЩЕННЯ"
+font_size = 32
+pixel_size = 0.00085
+outline_size = 0
+modulate = Color(0.83, 0.85, 0.79, 1)
+
+[node name="KickPlate1" type="MeshInstance3D" parent="Interiors/Doors/Staff/Leaf"]
+position = Vector3(0, -0.866, 0.027)
+mesh = SubResource("V50Detail1")
+cast_shadow = 0
+
+[node name="RoomPlate1" type="MeshInstance3D" parent="Interiors/Doors/Staff/Leaf"]
+position = Vector3(0, 0.56, 0.028)
+mesh = SubResource("V50Detail2")
+cast_shadow = 0
+
+[node name="RoomLabel1" type="Label3D" parent="Interiors/Doors/Staff/Leaf"]
+position = Vector3(0, 0.56, 0.033)
+rotation = Vector3(0, 0, 0)
+text = "СЛУЖБОВЕ ПРИМІЩЕННЯ"
+font_size = 32
+pixel_size = 0.00085
+outline_size = 0
+modulate = Color(0.83, 0.85, 0.79, 1)
+
+[node name="KickPlate0" type="MeshInstance3D" parent="Interiors/Doors/Records/Leaf"]
+position = Vector3(0, -0.866, -0.027)
+mesh = SubResource("V50Detail1")
+cast_shadow = 0
+
+[node name="RoomPlate0" type="MeshInstance3D" parent="Interiors/Doors/Records/Leaf"]
+position = Vector3(0, 0.56, -0.028)
+mesh = SubResource("V50Detail2")
+cast_shadow = 0
+
+[node name="RoomLabel0" type="Label3D" parent="Interiors/Doors/Records/Leaf"]
+position = Vector3(0, 0.56, -0.033)
+rotation = Vector3(0, 3.141593, 0)
+text = "АРХІВ / РЕЧОВІ ДОКАЗИ"
+font_size = 32
+pixel_size = 0.00085
+outline_size = 0
+modulate = Color(0.83, 0.85, 0.79, 1)
+
+[node name="KickPlate1" type="MeshInstance3D" parent="Interiors/Doors/Records/Leaf"]
+position = Vector3(0, -0.866, 0.027)
+mesh = SubResource("V50Detail1")
+cast_shadow = 0
+
+[node name="RoomPlate1" type="MeshInstance3D" parent="Interiors/Doors/Records/Leaf"]
+position = Vector3(0, 0.56, 0.028)
+mesh = SubResource("V50Detail2")
+cast_shadow = 0
+
+[node name="RoomLabel1" type="Label3D" parent="Interiors/Doors/Records/Leaf"]
+position = Vector3(0, 0.56, 0.033)
+rotation = Vector3(0, 0, 0)
+text = "АРХІВ / РЕЧОВІ ДОКАЗИ"
+font_size = 32
+pixel_size = 0.00085
+outline_size = 0
+modulate = Color(0.83, 0.85, 0.79, 1)
+
+[node name="VisionGlass" type="MeshInstance3D" parent="Interiors/Doors/Dispatch/Leaf"]
+mesh = ExtResource("V50DispatchGlass")
+material_override = SubResource("V50VisionGlass")
+cast_shadow = 0
+
+[node name="KickPlate0" type="MeshInstance3D" parent="Interiors/Doors/Dispatch/Leaf"]
+position = Vector3(0, -0.866, -0.027)
+mesh = SubResource("V50Detail1")
+cast_shadow = 0
+
+[node name="RoomPlate0" type="MeshInstance3D" parent="Interiors/Doors/Dispatch/Leaf"]
+position = Vector3(0, 0.86, -0.028)
+mesh = SubResource("V50Detail2")
+cast_shadow = 0
+
+[node name="RoomLabel0" type="Label3D" parent="Interiors/Doors/Dispatch/Leaf"]
+position = Vector3(0, 0.86, -0.033)
+rotation = Vector3(0, 3.141593, 0)
+text = "ЧЕРГОВА ЧАСТИНА"
+font_size = 32
+pixel_size = 0.00085
+outline_size = 0
+modulate = Color(0.83, 0.85, 0.79, 1)
+
+[node name="KickPlate1" type="MeshInstance3D" parent="Interiors/Doors/Dispatch/Leaf"]
+position = Vector3(0, -0.866, 0.027)
+mesh = SubResource("V50Detail1")
+cast_shadow = 0
+
+[node name="RoomPlate1" type="MeshInstance3D" parent="Interiors/Doors/Dispatch/Leaf"]
+position = Vector3(0, 0.86, 0.028)
+mesh = SubResource("V50Detail2")
+cast_shadow = 0
+
+[node name="RoomLabel1" type="Label3D" parent="Interiors/Doors/Dispatch/Leaf"]
+position = Vector3(0, 0.86, 0.033)
+rotation = Vector3(0, 0, 0)
+text = "ЧЕРГОВА ЧАСТИНА"
+font_size = 32
+pixel_size = 0.00085
+outline_size = 0
+modulate = Color(0.83, 0.85, 0.79, 1)
+
+[node name="KickPlate0" type="MeshInstance3D" parent="Interiors/Doors/Washroom/Leaf"]
+position = Vector3(0, -0.866, -0.027)
+mesh = SubResource("V50Detail3")
+cast_shadow = 0
+
+[node name="RoomPlate0" type="MeshInstance3D" parent="Interiors/Doors/Washroom/Leaf"]
+position = Vector3(0, 0.56, -0.028)
+mesh = SubResource("V50Detail2")
+cast_shadow = 0
+
+[node name="RoomLabel0" type="Label3D" parent="Interiors/Doors/Washroom/Leaf"]
+position = Vector3(0, 0.56, -0.033)
+rotation = Vector3(0, 3.141593, 0)
+text = "САНВУЗОЛ"
+font_size = 32
+pixel_size = 0.00085
+outline_size = 0
+modulate = Color(0.83, 0.85, 0.79, 1)
+
+[node name="KickPlate1" type="MeshInstance3D" parent="Interiors/Doors/Washroom/Leaf"]
+position = Vector3(0, -0.866, 0.027)
+mesh = SubResource("V50Detail3")
+cast_shadow = 0
+
+[node name="RoomPlate1" type="MeshInstance3D" parent="Interiors/Doors/Washroom/Leaf"]
+position = Vector3(0, 0.56, 0.028)
+mesh = SubResource("V50Detail2")
+cast_shadow = 0
+
+[node name="RoomLabel1" type="Label3D" parent="Interiors/Doors/Washroom/Leaf"]
+position = Vector3(0, 0.56, 0.033)
+rotation = Vector3(0, 0, 0)
+text = "САНВУЗОЛ"
+font_size = 32
+pixel_size = 0.00085
+outline_size = 0
+modulate = Color(0.83, 0.85, 0.79, 1)
+
+[node name="VisionGlass" type="MeshInstance3D" parent="Interiors/Doors/LobbySouth/Leaf"]
+mesh = ExtResource("V50LobbyGlass")
+material_override = SubResource("V50VisionGlass")
+cast_shadow = 0
+
+[node name="KickPlate0" type="MeshInstance3D" parent="Interiors/Doors/LobbySouth/Leaf"]
+position = Vector3(0, -0.866, -0.027)
+mesh = SubResource("V50Detail4")
+cast_shadow = 0
+
+[node name="KickPlate1" type="MeshInstance3D" parent="Interiors/Doors/LobbySouth/Leaf"]
+position = Vector3(0, -0.866, 0.027)
+mesh = SubResource("V50Detail4")
+cast_shadow = 0
+
+[node name="VisionGlass" type="MeshInstance3D" parent="Interiors/Doors/LobbyNorth/Leaf"]
+mesh = ExtResource("V50LobbyGlass")
+material_override = SubResource("V50VisionGlass")
+cast_shadow = 0
+
+[node name="KickPlate0" type="MeshInstance3D" parent="Interiors/Doors/LobbyNorth/Leaf"]
+position = Vector3(0, -0.866, -0.027)
+mesh = SubResource("V50Detail4")
+cast_shadow = 0
+
+[node name="KickPlate1" type="MeshInstance3D" parent="Interiors/Doors/LobbyNorth/Leaf"]
+position = Vector3(0, -0.866, 0.027)
+mesh = SubResource("V50Detail4")
 cast_shadow = 0
 

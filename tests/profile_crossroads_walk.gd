@@ -8,6 +8,9 @@ var frame_ms: Array[float] = []
 var draw_calls: Array[float] = []
 var primitives: Array[float] = []
 var recording := false
+var coverage: Node
+var process_ms: Array[float] = []
+var physics_ms: Array[float] = []
 
 func _run() -> void:
     var output := OS.get_environment("ASHFALL_WALK_PROFILE")
@@ -18,6 +21,7 @@ func _run() -> void:
     OS.set_environment("ASHFALL_EPHEMERAL_PROFILE","1")
     OS.set_environment("ASHFALL_DISABLE_THREAT","0")
     OS.set_environment("ASHFALL_SCREENSHOT_DIR","")
+    OS.set_environment("ASHFALL_LEGACY_RESIDENTIAL_TEST","0")
     DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
     var boot := BOOT.instantiate()
     root.add_child(boot)
@@ -40,20 +44,37 @@ func _run() -> void:
     var level := current_scene as Node3D
     var player := level.get_node("Player") as CharacterBody3D
     var field := level.get_node("FieldExpedition")
+    deadline = Time.get_ticks_msec()+60000
+    while (not bool(field.get("ready_for_play")) or not bool(level.get_meta("construction_ready",false))) and Time.get_ticks_msec()<deadline and not bool(field.get("installation_failed")):
+        await process_frame
+    if not bool(field.get("ready_for_play")) or not bool(level.get_meta("construction_ready",false)):
+        push_error("Crossroads construction or field installation timed out")
+        quit(1)
+        return
+    require(bool(field.get("threat_enabled")),"Expected a playable Crossroads arrival")
+    coverage = level.get_node("AshfallGrassCoverage")
+    var options = field.get("options")
+    var grass_arg := OS.get_environment("ASHFALL_PROFILE_GRASS")
+    var msaa_arg := OS.get_environment("ASHFALL_PROFILE_MSAA")
+    options.grass_range = clampf(grass_arg.to_float(),0.5,1.0) if not grass_arg.is_empty() else 1.0
+    options.msaa = clampi(msaa_arg.to_int(),0,3) if not msaa_arg.is_empty() else 0
+    options.vsync = false
+    options.fps_limit = 0
+    options.telemetry = false
+    field.call("_apply_options")
+    # Startup applies preferences after CLI flags; explicitly reapply here.
+    DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+    Engine.max_fps = 0
     await _settle(35)
-    require(bool(field.get("ready_for_play")) and bool(field.get("threat_enabled")),"Expected a playable Crossroads arrival")
-    var shop := level.get_node("VillageDestinations/VillageGeneralStore") as Node3D
-    var shop_aisle_end := shop.to_global(Vector3(0,0,-2.75))
     var sections: Array[Dictionary] = [
         {"name":"South Road","from":_surface(Vector2(terrain.main_road_x(157.0),157.0)),
             "to":Vector2(terrain.main_road_x(147.0),147.0),"torch":false},
-        {"name":"General store","from":shop.to_global(Vector3(0,0.06,2.55)),
-            "to":Vector2(shop_aisle_end.x,shop_aisle_end.z),"torch":true},
         {"name":"West woodland","from":_surface(Vector2(-101,141)),
             "to":Vector2(-101,131),"torch":false},
     ]
     RenderingServer.frame_post_draw.connect(_record_frame)
     var results: Array[Dictionary] = []
+    results.append(await _sample_reception(player))
     for section in sections:
         results.append(await _sample(player,section))
     RenderingServer.frame_post_draw.disconnect(_record_frame)
@@ -69,7 +90,10 @@ func _run() -> void:
         return
     file.store_string(JSON.stringify({
         "engine":Engine.get_version_info().string,"renderer":RenderingServer.get_current_rendering_method(),
-        "res":[root.size.x,root.size.y],"vsync":"disabled","mission_phase":field.get("ledger").get("phase"),
+        "res":[root.size.x,root.size.y],"vsync":"disabled","fps_cap":Engine.max_fps,
+        "grass_range":options.grass_range,"msaa":options.msaa,"mission_phase":field.get("ledger").get("phase"),
+        "gpu":RenderingServer.get_video_adapter_name(),"cpu":OS.get_processor_name(),
+        "grass_final":coverage.call("stats"),
         "segments":results,
     },"  ")+"\n")
     file.close()
@@ -88,19 +112,66 @@ func _sample(player: CharacterBody3D, section: Dictionary) -> Dictionary:
     (player.get_node("Head/Flashlight") as SpotLight3D).visible = bool(section["torch"])
     await _settle(35)
     require(player.is_on_floor(),"Player didn't settle at "+str(section["name"]))
-    frame_ms.clear()
-    draw_calls.clear()
-    primitives.clear()
-    last_frame = 0
-    recording = true
+    _begin_sample()
     var reached := await _walk_to(player,target,str(section["name"]),400)
     recording = false
     require(reached and frame_ms.size()>=24,"Insufficient timed walking frames")
+    var result := _summary(str(section["name"]),bool(section["torch"]))
+    result["from"] = [start.x,start.y,start.z]
+    result["to"] = [target.x,target.y]
+    return result
+
+func _sample_reception(player: CharacterBody3D) -> Dictionary:
+    # Normal entry places the player in the actual police reception. A
+    # stationary camera sweep avoids obsolete building paths or teleporting
+    # into furniture. This is a render test, not an interior walk.
+    var yaw := player.rotation.y
+    var light := player.get_node("Head/Flashlight") as SpotLight3D
+    light.visible = true
+    _begin_sample()
+    var started := Time.get_ticks_usec()
+    while Time.get_ticks_usec()-started<5000000:
+        var phase := float(Time.get_ticks_usec()-started)/5000000.0
+        player.rotation.y = yaw+TAU*phase
+        await process_frame
+    recording = false
+    player.rotation.y = yaw
+    light.visible = false
+    require(frame_ms.size()>=24,"Insufficient reception sweep frames")
+    return _summary("Police reception sweep",true)
+
+func _begin_sample() -> void:
+    frame_ms.clear()
+    draw_calls.clear()
+    primitives.clear()
+    process_ms.clear()
+    physics_ms.clear()
+    last_frame = 0
+    recording = true
+
+func _summary(section: String,torch: bool) -> Dictionary:
+    var sorted := frame_ms.duplicate()
+    sorted.sort()
+    var count := maxi(1,ceili(sorted.size()*0.01))
+    var slow_total := 0.0
+    var hitch_33 := 0
+    var hitch_50 := 0
+    for i in range(sorted.size()):
+        if i>=sorted.size()-count:
+            slow_total += sorted[i]
+        if sorted[i]>33.333:
+            hitch_33 += 1
+        if sorted[i]>50.0:
+            hitch_50 += 1
     return {
-        "section":section["name"],"from":[start.x,start.y,start.z],"to":[target.x,target.y],
-        "frames":frame_ms.size(),"flashlight":section["torch"],
-        "median_ms":_percentile(frame_ms,0.5),"p95_ms":_percentile(frame_ms,0.95),
+        "section":section,"frames":frame_ms.size(),"flashlight":torch,
+        "median_ms":_percentile(sorted,0.5),"p95_ms":_percentile(sorted,0.95),
+        "p99_ms":_percentile(sorted,0.99),"max_ms":_percentile(sorted,1.0),
+        "one_percent_low_fps":1000.0*count/slow_total if slow_total>0.0 else 0.0,
+        "hitches_over_33ms":hitch_33,"hitches_over_50ms":hitch_50,
         "median_draw_calls":_percentile(draw_calls,0.5),"median_primitives":_percentile(primitives,0.5),
+        "p95_process_ms":_percentile(process_ms,0.95),"p95_physics_ms":_percentile(physics_ms,0.95),
+        "frame_ms":frame_ms.duplicate(),"grass_cumulative":coverage.call("stats"),
     }
 
 func _record_frame() -> void:
@@ -111,6 +182,8 @@ func _record_frame() -> void:
         frame_ms.append(float(now-last_frame)/1000.0)
         draw_calls.append(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
         primitives.append(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
+        process_ms.append(Performance.get_monitor(Performance.TIME_PROCESS)*1000.0)
+        physics_ms.append(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)*1000.0)
     last_frame = now
 
 func _percentile(values: Array[float],fraction: float) -> float:

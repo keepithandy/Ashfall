@@ -9,27 +9,28 @@
 > [!IMPORTANT]
 > **CURRENT KEYWORD: `AF00–AF02 CLOSEOUT`**
 >
-> Finish the existing repository and integrated playtest before starting AF03 DREAD. No new feature phases or side projects during closeout.
+> Main remains in AF00–AF02 closeout. Owner-approved AF03 DREAD draft work is proceeding separately in [PR #86](https://github.com/keepithandy/Ashfall/pull/86), through D12; it has not been merged or accepted. No AF04 entry or bypass of upstream acceptance.
 
-**Last reviewed:** December 15, 2026 · Baseline: [`8a7b101`](https://github.com/keepithandy/Ashfall/commit/8a7b1010802576b0e59ca81d4f7e4fe62b4f9f71).
+**Last reviewed:** December 17, 2026 · Historical baseline: [`8a7b101`](https://github.com/keepithandy/Ashfall/commit/8a7b1010802576b0e59ca81d4f7e4fe62b4f9f71).
 
 | Order | Keyword | Remaining work | Status |
 | :---: | :--- | :--- | :--- |
-| 1 | `PR CLOSEOUT` | Complete and merge [#81 Movement V2.1](https://github.com/keepithandy/Ashfall/pull/81) and [#85 cooking presentation](https://github.com/keepithandy/Ashfall/pull/85); verify [#88](https://github.com/keepithandy/Ashfall/pull/88) package integrity. | Active |
+| 1 | `PR CLOSEOUT` | Complete Windows acceptance and merge [#81](https://github.com/keepithandy/Ashfall/pull/81) and [#85](https://github.com/keepithandy/Ashfall/pull/85). #88 package verification is merged. | Active |
 | 2 | `AF00 ANCHOR` | Verify final integrated main, pin a clean Windows package and record strict CI results. | Verification |
 | 3 | `AF01 EXTRACT` | E04 unassisted extraction and listening; E05 fix and independent retest from observations. | Acceptance |
 | 4 | `AF02 RETURN` | R13 two expeditions, restart, survival preparation and intentional loss. | Acceptance |
-| 5 | `AF03 DREAD` | Start the next major production phase only after all four above are accepted. | Locked |
+| 5 | `AF03 DREAD` | D01–D12 staged in #86; D13–D16 remain. Final acceptance and merge require upstream closeout. | Draft only / acceptance blocked |
 
 ### PR closeout
 
 - [x] PRs #80, #82, #83 and #84 merged.
-- [x] Remote branch inventory reviewed: 85 refs including main. 79 non-main branch heads match merged PR heads; four other non-main heads are already ancestors of main. At that audit only Movement V2.1 remained active; #85 and #86 were subsequently authorized.
+- [x] Remote branch inventory reviewed: 85 refs including main. 79 non-main branch heads match merged PR heads; four other non-main heads are already ancestors of main. That December 15 inventory is historical; #81, #85 and #86 remain open drafts as of this review.
 - [x] #81 reconciled against the reviewed baseline; source and A01/A02 inventory gates passed, A03 integrated systems passed.
-- [x] [#81 historical corrective-head CI](https://github.com/keepithandy/Ashfall/actions/runs/49658276884) passed; fresh reconciled-head CI and Windows movement acceptance remain required.
-- [ ] #85 R07.2: fresh integrated CI, rendered kitchen evidence and Windows visual/listening review.
+- [x] #88 Windows package verification and #94 PERF-03.0 merged.
+- [x] Reconciled #81 and #85 exact-head ANCHOR CI passed ([movement](https://github.com/keepithandy/Ashfall/actions/runs/50102599453), [cooking](https://github.com/keepithandy/Ashfall/actions/runs/50102939810)); human acceptance remains open.
+- [ ] Review #85 kitchen presentation, physical cooking and independent listening on Windows.
 - [ ] Complete Windows movement feel, stairs/slopes and crouch transition review; resolve failures before merge.
-- [ ] Merge #81 and #85 after acceptance, retaining #86 in draft until AF00–AF02 closeout; synchronize local checkout safely.
+- [ ] Merge #81 and #85 after acceptance; reconcile #86 without merging its draft before upstream closeout and DREAD acceptance. Synchronize local checkout safely.
 
 Do not merge abandoned historical branches merely because they still exist. Do not delete branches or overwrite local work or saves to achieve a clean count. The remote audit does not establish local working-tree state.
 
@@ -42,7 +43,7 @@ Do not merge abandoned historical branches merely because they still exist. Do n
 | [AF00 ANCHOR](#af00-anchor) | Stable technical foundation | Verification |
 | [AF01 EXTRACT](#af01-extract) | First complete extraction | Acceptance |
 | [AF02 RETURN](#af02-return) | Persistence, economy, survival and crafting | Acceptance |
-| [AF03 DREAD](#af03-dread) | Horror, threat behavior and atmosphere | Locked — next major phase |
+| [AF03 DREAD](#af03-dread) | Horror, threat behavior and atmosphere | Draft #86 — D01–D12 staged; acceptance blocked |
 | [AF04 ROUTES](#af04-routes) | Village traversal and useful alternate routes | Locked — groundwork exists |
 | [AF05 HOMES](#af05-homes) | Residential architecture and interiors | Locked |
 | [AF06 SLICE](#af06-slice) | One polished representative expedition | Locked |
@@ -59,36 +60,76 @@ Do not merge abandoned historical branches merely because they still exist. Do n
 
 **Implemented:** A01–A05 technical baseline, resource and test audits, current map/physics checks, startup and packaging gates.
 
-**Still needed:** final exact-revision CI, clean/warm import, rendered reception startup, controls and clean shutdown, pinned Windows package. The earlier baseline passed; current integrated code must be verified again. [Recovery ledger](docs/production/MASTER_RECOVERY_2026-12-15.md) · [Main CI](https://github.com/keepithandy/Ashfall/actions/runs/49653434738) · [Woodland CI](https://github.com/keepithandy/Ashfall/actions/runs/49653434802).
+**Still needed:** final exact-revision CI, clean/warm import, rendered reception startup, controls and clean shutdown, pinned Windows package. The earlier baseline passed; current integrated code must be verified again. [Recovery ledger](docs/production/MASTER_RECOVERY_2026-12-15.md) · [Reviewed main CI](https://github.com/keepithandy/Ashfall/actions/runs/50102489217) · [Woodland CI](https://github.com/keepithandy/Ashfall/actions/runs/50102489124). Both passed on `74ffcb135547da3d3b80a2a54b9dbbc90e9281db`; this is not the final integrated candidate.
 
 ### Performance recovery — closeout blocker
 
 Windows playtest reported severe stutter and FPS drops on December 16. Before expanding Crossroads scenery, follow [PERF-01–03: frame pacing recovery and scene production standard](docs/CROSSROADS_PERFORMANCE_STANDARD.md). The live meadow distance option is repaired; current rendered baseline, root-cause isolation and same-route retest remain outstanding. Do not mark this accepted from headless checks alone.
 
-`PERF-03.0` — [production performance foundation](docs/performance/PERFORMANCE_MASTER_PLAN.md), [source audit](docs/performance/PERFORMANCE_AUDIT.md) and [asset standard](docs/performance/ASSET_PRODUCTION_STANDARD.md). First implementation candidate; rendered baseline and strict CI remain acceptance blockers.
+`PERF-03.0` — [production performance foundation](docs/performance/PERFORMANCE_MASTER_PLAN.md), [source audit](docs/performance/PERFORMANCE_AUDIT.md) and [asset standard](docs/performance/ASSET_PRODUCTION_STANDARD.md). Merged via #94 with its automated gates green. Actual rendered baseline, matched-route frame pacing, memory cycles and Windows hardware acceptance remain open.
 
 ## AF01 EXTRACT
 
-**Implemented:** E01–E03.5 — reception and field-board extraction, cancellation/retry, recovery, no-pack audio, footsteps, threat cues and indoor acoustics.
+**Current place: E04 — Unassisted extraction playtest.** E01–E03.5 are implemented on main. E04 was owner-approved and has an observer packet; no independent player acceptance is recorded. E05 follows the actual observations, not speculative changes.
 
-**Still needed:** E04 — one uncoached first-time Windows run with normal threat and independent listening; E05 — correct observed problems and retest with another first-time player. Prove both exits, interruption, full pack and missing-records outcomes without duplicate rewards.
+| Package | Current place | Remaining evidence / work |
+| :--- | :--- | :--- |
+| E01 — Extraction routes and mission completion | Merged; automated route controls | First-time navigation from reception to outdoor records case and both exits on the packaged build |
+| E02 — Cancellation, interruption and recovery | Merged; automated retry/settlement controls | Break focus near 2.9 s, cancel, retry, test missing records/full pack and failed write; no duplicate reward |
+| E03 — Environmental audio foundation | Merged; no-pack stream and fallback checks | Independent pack/no-pack listening, audible direction and masking |
+| E03.1 — Physical interaction audio | Merged | Door, drawer, case, pickup and switch clarity; preserve hearing and transactions |
+| E03.2 — Environmental ambience | Merged | Forest, wind, room and creek transitions, distance fades and night-route listening |
+| E03.2a — Player footstep and movement audio | Merged candidate | Compare material levels, walk/crouch/sprint and safehouse parity; audition masters are not assumed promoted |
+| E03.2b — Breathing, clothing and equipment audio | Merged | Winded/recovery and landing cues; independent in-game balance |
+| E03.3 — Monster audio | Merged #78 | Independent identification, localization and reset/silence review |
+| E03.4 — Indoor acoustics | Merged #79 | Real doorway/occlusion listening and essential cue clarity |
+| E03.5 — Production mixing | Merged #79 | Final normal/no-pack output listening, masking and harshness; source peaks alone are not output clipping |
+| E04 — Unassisted extraction playtest | **Current — approved, human test outstanding** | Record one first-time, uncoached attempt with normal threat and independent listening |
+| E05 — Evidence-led correction and retest | Pending E04 | Fix the most serious observed misunderstanding, rerun affected checks, repeat with another first-time player |
 
-[Observer packet](docs/production/AF01_E04_PLAYTEST.md)
+**Exit sequence:** close outstanding #81/#85 integration and ANCHOR/PERF preflight; pin and verify one integrated Windows package; run E04 without coaching; implement only evidence-driven E05 corrections; independently retest and record both exits, interruption, missing records, full pack and exactly-once settlement. Automated routes are controlled fixtures, not human success.
+
+[Route evidence](docs/production/AF01_E01_ROUTE.md) · [Retry evidence](docs/production/AF01_E02_RETRY.md) · [Audio and listening contract](docs/production/AF01_E03_AUDIO.md) · [Observer packet](docs/production/AF01_E04_PLAYTEST.md) · [Windows package handoff](docs/production/AF00_WINDOWS_PLAYTEST_HANDOFF.md)
 
 ## AF02 RETURN
 
-**Implemented:** R01–R12 — accounting, durable recovery, stash, purchases, repairs, food and cooking, reusable water, medical preparation, flashlight batteries, harness maintenance and 115-ID source reconciliation. Beans and meat models merged in #84. #85 physical cooking presentation is staged; acceptance pending.
+**Current place: R13 — Integrated survival and recovery playtest (after AF01 acceptance).** Core R01–R08 merged through #80; R09–R12 merged through #83. R07.2 presentation is a separately reconciled draft in #85, with CI green but Windows review and merge outstanding. No new production system is required to run the planned acceptance.
 
-**Still needed:** R13 — two actual expeditions across a restart; collect supplies, cook, eat, refill/treat water, prepare medical supplies, service equipment, choose a reason to redeploy, intentionally lose a run and reconcile stock and credits. Confirm interrupted crafts/writes and legacy profiles remain safe. Inspect the existing food assets without reopening new asset production.
+| Package | Current place | Remaining evidence / work |
+| :--- | :--- | :--- |
+| R01 — Accounting and durable reports | Merged #80 | Compare gross pickups, staged/used/discarded/returned stock and credits against saved report |
+| R02 — Second expedition and reserve | Merged #80 | Successful return, restart, workshop reserve access, no refill and failed second run |
+| R03 — Save and recovery | Merged #80 | Windows relaunch, interrupted write/run, legacy migration and no repeated settlement |
+| R04 — Meaningful upgrades and repairs | Merged #80 | Show a purchase and repair consequence; compare harness and ration-kit effects on matched routes |
+| R05 — Optional cargo balance | Merged #80 | Validate 3 kg non-mission cargo rule and exact-threshold, consumed/discarded and loadout-only cases |
+| R06 / CR01 — Crafting registry and transactions | Merged #80 | Tool/stock/capacity controls, canceled/failed writes and committed craft reload |
+| R07 / CR02 — Cooking and prepared meals | Merged #80 | Collect cookware/ingredients, cook and consume on live route; retained cookware and bounded effects |
+| R07.1 — Physical cooking and interruption | Merged #80 | Hotplate ray, heat/power cancellation and no stock loss or duplicate output |
+| R07.2 — Cooking presentation and animation | **Draft #85; exact-head CI green** | Windows visual/listening and physical station review; merge after acceptance |
+| R07.3 — Simple food expansion | Merged #80 | Ready-to-use provisions and meat/bean stew; exact inputs/effects |
+| R07.3.1 — Food catalog activation | Merged #80 | Direct consumption, cooking compatibility and effect caps |
+| R07.3.2 — Multi-ingredient recipes | Merged #80 | Meat noodles and milk cereal; sealed/treated water, reusable tools and cancellation |
+| R07.3.3 — Portions and leftovers | Merged #80 | Half/full portions, stored leftovers, restart and second return without duplication |
+| R07.3.4 — Cooking menu and ingredient availability | Merged #80 | Ready recipes, missing/protected/owned counts and planner agreement; read-only inspection |
+| R07 playtest — Cooking laboratory | Implemented #80 | F6 walkthrough of pickup, hotplate, tap, tasting and leftovers; not a substitute for live R13 |
+| R08 / CR03 — Reusable water cycle | Merged #80 | Refill, treat, drink, preserve container and persisted stock; unavailable-utility controls |
+| R09 / CR04 — Medical preparation | Merged #83 | Gauze/tape and reusable scissors, dressing use and bounded health recovery |
+| R10 / CR05 — Equipment maintenance | Merged #83 | Flashlight charge/batteries, harness condition, retained repair tools and migration |
+| R11 / CR06 — Physical station integration | Merged #83 | Live kitchen, medical, washroom and workbench access; clear feedback and unaffected routes |
+| R12 — Source reconciliation | Merged #83; 115-ID audit baseline | Reach current deterministic inputs/tools and optional stock in actual play; no mandatory rare roll |
+| Food assets / FAP | Existing assets merged, including #84 beans and meat; production separate | Inspect current art and live use; do not reopen FAP-03+ during closeout |
+| R13 — Integrated survival and recovery | **Next — human test outstanding** | Two actual expeditions across restart, complete preparation chain and intentional loss; reconcile stash, credits and history |
 
-[Return accounting](docs/production/AF02_RETURN_R01.md) · [Cooking](docs/production/AF02_R07_COOKING.md) · [Water](docs/production/AF02_R08_WATER.md) · [Equipment](docs/production/AF02_R10_EQUIPMENT.md) · [Sources](docs/production/AF02_R12_CURRENT_SOURCES.md)
+**Exit sequence:** finish AF01 E04/E05 and upstream PR acceptance; on a named verified Windows package recover supplies, cook/eat, collect/treat water, prepare dressing, service battery/harness, choose a reason to redeploy, restart, complete a second expedition and exercise intentional failure (an additional attempt if necessary). Record exact starting/ending inventories, credits, history, canceled/failed crafts and persistence. Preserve the current source/recipe/economy contracts and existing save authority. Do not mark RETURN accepted from a standalone cooking lab or automated ledger tests.
+
+[Return accounting](docs/production/AF02_RETURN_R01.md) · [Crafting](docs/production/AF02_R06_CRAFTING.md) · [Cooking](docs/production/AF02_R07_COOKING.md) · [Cooking lab](docs/production/AF02_COOKING_PLAYTEST.md) · [Water](docs/production/AF02_R08_WATER.md) · [Medical](docs/production/AF02_R09_MEDICAL.md) · [Equipment](docs/production/AF02_R10_EQUIPMENT.md) · [Sources](docs/production/AF02_R12_CURRENT_SOURCES.md)
 
 > [!NOTE]
 > AF00–AF02 close only with real evidence on a named candidate. Approval to work is not proof of a passed test. Existing implementation must be preserved, not rebuilt from scratch.
 
 ## AF03 DREAD
 
-**Next major phase — locked until closeout.** One convincing threat: D01/D15.1 diagnostics and design decisions, D02/D03 first production batch, fair and readable encounters, navigation, original silhouette and animation, sound, tension and recovery. Prove three contrasting encounters and escape opportunities before adding enemies.
+**Owner-approved draft in [PR #86](https://github.com/keepithandy/Ashfall/pull/86), not accepted or merged.** D01–D12 staged; D13 Safehouse Contrast, D14 Interface & Accessibility, D15.2 Tooling Finalization and D16 Integration & Acceptance remain. See the [draft roadmap](https://github.com/keepithandy/Ashfall/blob/development/af03-dread-foundation/ROADMAP.md#af03-dread) for the detailed status. Final acceptance remains blocked by upstream closeout. One convincing threat: D01/D15.1 diagnostics and design decisions, D02/D03 first production batch, fair and readable encounters, navigation, original silhouette and animation, sound, tension and recovery. Prove three contrasting encounters and escape opportunities before adding enemies.
 
 [Adopted DREAD production package](docs/production/AF03_DREAD_ENTRY_PACKAGE.md)
 
@@ -141,6 +182,7 @@ Optional co-op experiment. Requires stable solo persistence, proven demand, sepa
 | Workstream | When to revisit |
 | :--- | :--- |
 | Movement V2.2+ (terrain/traversal, fatigue, feedback, tactical movement) | After V2.1 closeout; align with DREAD/ROUTES as appropriate |
+| R07.2 cooking animations and presentation | Active in #85; Windows review and merge before closeout |
 | FAP-03 onward — additional food art and live integration | Owner resumes after closeout |
 | Residential/civic building restoration | ROUTES/HOMES, from approved plots |
 | New threats, renderer changes, Area 02, co-op | Separate decision; do not expand current closeout |
@@ -168,4 +210,4 @@ The detailed historical plan, research, ticket specifications, test matrices, bu
 
 </details>
 
-**Working rule:** one active phase keyword, one clear next outcome. Engineers handle sub-tickets and CI details internally. Update this page when a gate changes; preserve technical evidence in the relevant production document. No AF03 work until PR closeout, ANCHOR, EXTRACT and RETURN are accepted.
+**Working rule:** one active phase keyword, one clear next outcome. Engineers handle sub-tickets and CI details internally. Update this page when a gate changes; preserve technical evidence in the relevant production document. Owner-approved AF03 draft engineering is separate from acceptance; no final merge or AF04 entry before PR closeout, ANCHOR, EXTRACT, RETURN and PERF gates.

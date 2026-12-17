@@ -262,6 +262,7 @@ func _check_institutional_doors(station: Node3D) -> void:
         _check_enamel_coating(frame_model.get_active_material(0) as ShaderMaterial,frame_name)
         check(frame_model.get_parent().get_node_or_null("AgeFix_A_L_0") is MeshInstance3D,"Frame fasteners missing: "+frame_name)
     var roles := {"Staff":"staff","Records":"records","Dispatch":"dispatch","Washroom":"washroom","LobbySouth":"lobby","LobbyNorth":"lobby"}
+    var plaque_paths := {"Staff":"res://assets/textures/signs/police_door_staff.svg","Records":"res://assets/textures/signs/police_door_records.svg","Dispatch":"res://assets/textures/signs/police_door_dispatch.svg","Washroom":"res://assets/textures/signs/police_door_washroom.svg"}
     for door_name in roles:
         var leaf := station.get_node("Interiors/Doors/"+door_name+"/Leaf")
         var model := leaf.get_node("Model") as MeshInstance3D
@@ -282,7 +283,7 @@ func _check_institutional_doors(station: Node3D) -> void:
                 check(plaque!=null and plaque.mesh is QuadMesh,"Physical room identification missing: "+door_name)
                 if plaque!=null and plaque.mesh is QuadMesh:
                     var finish := plaque.get_active_material(0) as StandardMaterial3D
-                    check(finish!=null and finish.albedo_texture!=null and finish.albedo_texture.resource_path.begins_with("res://assets/textures/signs/police_door_"),"Weathered plaque texture missing: "+door_name)
+                    check(finish!=null and finish.albedo_texture!=null and finish.albedo_texture.resource_path == str(plaque_paths[door_name]),"Weathered plaque texture missing: "+door_name)
 
 func _check_enamel_coating(paint: ShaderMaterial,part_name: String) -> void:
     check(paint!=null,"Institutional enamel missing: "+part_name)

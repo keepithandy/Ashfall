@@ -1,6 +1,7 @@
 extends SceneTree
 const BUILDING = preload("res://scenes/buildings/crossroads_police_station.tscn")
 const FACILITY = preload("res://scripts/architecture/police_station_facility.gd")
+const STATIC_BATCHES = preload("res://scripts/architecture/police_station_static_batches.gd")
 const PREVIEW = preload("res://scenes/levels/police_station_full_review.tscn")
 var failures := 0
 func _initialize() -> void:
@@ -63,6 +64,7 @@ func _run() -> void:
     for path in ["Interiors/PublicLobby/ReceptionCounterTop","Interiors/RecordsEvidence/EvidenceDeskTop","Interiors/DispatchOffice/DispatchDeskTop","Interiors/StaffBreakRoom/BreakTableTop","Interiors/RecordsEvidence/FileCabinet/Drawer0/Leaf/Face","Interiors/WashroomUtility/PS2Furnishings/SinkBowlFloor","Interiors/WashroomUtility/ToiletBase/Mesh"]:
         check((building.get_node(path) as MeshInstance3D).mesh is ArrayMesh,"PS V11 reconstructed mesh missing: "+path)
     check(not (building.get_node("Interiors/WashroomUtility/PS2Furnishings/SinkFront") as MeshInstance3D).visible,"Obsolete sink rim visible")
+    _check_static_batches(building)
     var blocker := CharacterBody3D.new()
     blocker.collision_layer = 2
     blocker.collision_mask = 1
@@ -333,3 +335,25 @@ func _check_exterior_bulkheads(building: Node) -> void:
         check(rear_lens.mesh is ArrayMesh and material != null and is_zero_approx(float(material.get_shader_parameter("glow_strength"))), "Rear diffuser should remain unpowered")
     else:
         check(false, "Rear diffuser missing")
+
+func _check_static_batches(building: Node3D) -> void:
+    var collision_count := building.find_children("*","CollisionShape3D",true,false).size()
+    var body_count := building.find_children("*","CollisionObject3D",true,false).size()
+    var door := building.get_node("EntranceDetails/FrontWest/Leaf")
+    var door_visual := door.get_node("PS10EscutcheonFront") as MeshInstance3D
+    var visible_before := door_visual.visible
+    var stats := STATIC_BATCHES.apply(building)
+    check(int(stats["source_meshes"])>0 and int(stats["estimated_draws_saved"])>0,"Station batching found no reusable details")
+    var instances := 0
+    var batches := 0
+    for node in building.find_children("StaticDetailBatch_*","MultiMeshInstance3D",true,false):
+        var batch := node as MultiMeshInstance3D
+        check(batch.multimesh!=null and batch.multimesh.mesh!=null,"Missing static batch mesh")
+        if batch.multimesh!=null:
+            instances += batch.multimesh.instance_count
+        check(batch.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,"Batch introduced shadows")
+        batches += 1
+    check(instances==int(stats["source_meshes"]) and batches==int(stats["batches"]),"Static batch accounting")
+    check(building.find_children("*","CollisionShape3D",true,false).size()==collision_count and building.find_children("*","CollisionObject3D",true,false).size()==body_count,"Static batching altered collision")
+    check(door_visual.visible==visible_before,"Moving door detail was changed")
+    check(STATIC_BATCHES.apply(building)==stats and building.find_children("StaticDetailBatch_*","MultiMeshInstance3D",true,false).size()==batches,"Static batching not idempotent")

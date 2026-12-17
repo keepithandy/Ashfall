@@ -6,6 +6,7 @@ extends SceneTree
 ##      --path . --script res://tests/smoke_player_movement.gd
 const PLAYER_SCRIPT = preload("res://scripts/levels/exploration_player.gd")
 const BRAIN = preload("res://scripts/levels/crossroads_threat_brain.gd")
+const RULES = preload("res://scripts/levels/crossroads_run_rules.gd")
 var failures: Array[String] = []
 var checks := 0
 var player: CharacterBody3D
@@ -368,6 +369,27 @@ func _run() -> void:
         drains.append(100.0 - player.stamina)
     player.sprint_cost_scale = 1.0
     check(drains[0] > 5.0 and drains[1] / drains[0] > 1.25 and drains[1] / drains[0] < 1.45,"Sprint cost did not scale with load: %s" % str(drains))
+    # D10 paired runs on the same physical course and identical input.
+    var d10_start := failures.size()
+    var recovery_gains: Array[float] = []
+    for scale in [RULES.stamina_recovery(100,100,100),RULES.stamina_recovery(0,0,10)]:
+        await _place(Vector3(0,0.02,6))
+        player.stamina_recovery_scale = scale
+        player.stamina = 10.0
+        await _frames(60)
+        recovery_gains.append(player.stamina-10.0)
+    check(recovery_gains[0]>0.0 and absf(recovery_gains[1]/maxf(recovery_gains[0],0.001)-0.70)<0.04,"D10 condition recovery remains bounded and slower")
+    await _place(Vector3(0,0.02,6))
+    player.stamina_recovery_scale = RULES.stamina_recovery(0,0,10)
+    player.stamina = 0.0
+    player.exhausted = true
+    Input.action_press("ashfall_forward")
+    await _frames(45)
+    check(player.position.z<5.0 and player.is_on_floor(),"D10 depleted player can still retreat on foot")
+    _release_all()
+    player.stamina_recovery_scale = 1.0
+    if failures.size()==d10_start:
+        print("AF03_D10_MOVEMENT: PASS")
     # --- Locks, resets, bounds -------------------------------------------
     await _place(Vector3(0,0.02,2))
     player.controls_locked = true

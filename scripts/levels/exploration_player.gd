@@ -98,6 +98,8 @@ const DEFAULT_KEYS := {
 var controls_locked := false
 var mobility_scale := 1.0
 var sprint_cost_scale := 1.0
+# Field condition affects recovery only, separate from the mass-derived gait.
+var stamina_recovery_scale := 1.0
 var look_scale := 1.0
 var invert_mouse_y := false
 
@@ -366,7 +368,7 @@ func _update_gait(motion: Vector2,want_sprint: bool,on_floor: bool,actual_speed:
         _regen_delay = maxf(0.0,_regen_delay - delta)
         if _regen_delay <= 0.0:
             var resting := crouched or motion == Vector2.ZERO
-            stamina = minf(100.0,stamina + (REGEN_RESTING if resting else REGEN_MOVING) * delta)
+            stamina = minf(100.0,stamina + (REGEN_RESTING if resting else REGEN_MOVING) * delta * clampf(stamina_recovery_scale,RULES.MIN_STAMINA_RECOVERY,1.0))
     if stamina <= 0.0:
         exhausted = true
         sprinting = false

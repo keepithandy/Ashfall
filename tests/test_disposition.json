@@ -151,9 +151,9 @@
     "tests/smoke_anchor_live_registry.gd": {
       "status": "live",
       "owner": "World/QA",
-      "scope": "A03 assembled plot meshes, ground collision, outdoor civic cache anchors, six unique case bindings and collision, absence of civic and hall architecture, negative case ID control. R07.2.4 actual campaign cooking ray/accepted job, isolated recovery, presentation cleanup, reduced motion, production mix and single settlement. D07 two unique mounted documents, actual campaign camera/read UI and range rejection; objective, stock and threat-noise isolation.",
+      "scope": "A03 assembled plot meshes, ground collision, outdoor civic cache anchors, six unique case bindings and collision, absence of civic and hall architecture, negative case ID control. R07.2.4 actual campaign cooking ray/accepted job, isolated recovery, presentation cleanup, reduced motion, production mix and single settlement. D07 two unique mounted documents, actual campaign camera/read UI and range rejection; objective, stock and threat-noise isolation. D10 live read-only vulnerability adapter, equal-seed mass/hearing comparison, treatment/harness and non-active reset.",
       "followup": "Keep exact-head registry gate; verify residual footprint collision independently. A04 owns startup/render/route physics; E01 owns uninterrupted reception extraction. Windows visual/audio and human traversal still required.",
-      "reviewed_blob": "4604e8515a4ee02e7e2e1d3512467e3819ce896f",
+      "reviewed_blob": "fd83d05f716b028c5119bffaae4b6b9f25c0ab8c",
       "findings": []
     },
     "tests/smoke_anchor_physics.gd": {
@@ -544,9 +544,9 @@
     "tests/smoke_player_movement.gd": {
       "status": "fixture",
       "owner": "Gameplay/Physics",
-      "scope": "Player controller test harness; movement mechanics not full map traversal.",
+      "scope": "Player controller test harness; movement mechanics not full map traversal. D10 paired actual stamina recovery and depleted retreat controls.",
       "followup": "Keep as isolated evidence only; V2.1 adds progressive starts, braking, reversal, load and sprint/crouch transitions. Runtime CI and Windows traversal remain separate gates.",
-      "reviewed_blob": "da1c7539c4190907a8146986fe13a66f96f5e90b",
+      "reviewed_blob": "74d9247b6fa4e4b453b525f3e0bd90253a4b0d36",
       "findings": []
     },
     "tests/smoke_police_station_asset.gd": {

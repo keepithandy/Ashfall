@@ -2240,13 +2240,22 @@ func _emit_threat_noise(at: Vector3,radius: float,kind: String,source_id: String
     var material := "unspecified"
     if kind=="footstep":
         material = str(get_node("../EnvironmentalAudio").get("current_surface"))
-    threat.hear(at,radius,player,kind,threat_noise_sequence,source_id,material)
+    threat.hear(at,_dread_noise_radius(radius,kind),player,kind,threat_noise_sequence,source_id,material)
+
+# Only actual locomotion stimuli use burden and exhaustion. Doors, thrown
+# stones, drawers and authored cosmetic events retain their own contracts.
+func _dread_noise_radius(radius: float,kind: String) -> float:
+    if ledger.phase!=STATE.Phase.ACTIVE or kind not in ["footstep","landing"]:
+        return radius
+    return radius*RULES.locomotion_noise(ledger.weight_g(),bool(player.get("exhausted")))
 
 func _apply_encumbrance() -> void:
-    var grams: int = ledger.weight_g() if ledger.phase==STATE.Phase.ACTIVE else 0
+    var active_run := ledger.phase==STATE.Phase.ACTIVE
+    var grams: int = ledger.weight_g() if active_run else 0
     player.set("mobility_scale",RULES.mobility(grams))
-    var equipment_scale := profile.harness_multiplier() if ledger.phase==STATE.Phase.ACTIVE else 1.0
+    var equipment_scale := profile.harness_multiplier() if active_run else 1.0
     player.set("sprint_cost_scale",RULES.stamina_cost(grams)*equipment_scale)
+    player.set("stamina_recovery_scale",RULES.stamina_recovery(condition.energy,condition.hydration,condition.health) if active_run else 1.0)
 
 func _advance_field_condition(delta: float) -> void:
     var drain := RULES.drain_scale(run_tier)*ECONOMY.drain_multiplier(profile.data["upgrades"])

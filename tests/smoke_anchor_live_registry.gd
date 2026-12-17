@@ -7,6 +7,9 @@ const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
 const DESTINATIONS = preload("res://scripts/levels/crossroads_destinations.gd")
 const RECOVERY = preload("res://scripts/levels/crossroads_progress.gd")
 const MIX = preload("res://scripts/levels/production_audio_mix.gd")
+const RULES = preload("res://scripts/levels/crossroads_run_rules.gd")
+const CONDITION = preload("res://scripts/levels/crossroads_field_condition.gd")
+const BRAIN = preload("res://scripts/levels/crossroads_threat_brain.gd")
 const EXPECTED_CASES := ["store_counter","store_stock","depot_stock","workshop_tools","equipment_stock","utility_records"]
 const DISTRICTS := {"N":8,"C":8,"S":5,"W":4,"E":5}
 var failures: Array[String] = []
@@ -208,6 +211,7 @@ func _run() -> void:
     _inspect_registry(level,field)
     if field.ready_for_play and bool(level.get_meta("construction_ready",false)):
         _check_dread_clues(level,field)
+        _check_vulnerability(field)
     # Let all synchronous probe/query references leave scope before
     # dismantling the physics world. Stop producers before stopping audio.
     level.process_mode = Node.PROCESS_MODE_DISABLED
@@ -465,3 +469,79 @@ func _check_dread_clues(level: Node3D,field: Node) -> void:
     require(field.threat.brain.heard_count==original_heard and field.threat_noise_sequence==original_sequence,"D07 reading does not generate gameplay threat noise")
     if failures.size()==before_failures:
         print("AF03_D07_STORY: PASS")
+
+# The real campaign adapter is exercised synchronously with isolated ledger
+# and condition instances, never touching the player's persistent profile.
+func _check_vulnerability(field: Node) -> void:
+    var initial := failures.size()
+    var player := field.get("player") as CharacterBody3D
+    var saved_ledger = field.ledger
+    var saved_condition = field.condition
+    var saved_profile = field.profile
+    var saved_exhausted: bool = player.get("exhausted")
+    var saved_profile_data: Dictionary = saved_profile.data.duplicate(true)
+    var fixture_profile := RECOVERY.new()
+    require(fixture_profile.open_profile("user://unused_d10_fixture",true),"D10 isolated equipment profile")
+    var light := STATE.new()
+    var heavy := STATE.new()
+    require(light.begin(73939) and heavy.begin(73939),"D10 equal-seed ledger pair")
+    require(light.remaining==heavy.remaining,"D10 equal seed yields same source stock")
+    light.pack = {"bandage":1,"water":1}
+    heavy.pack = {"bandage":1,"water":1,"tool_kit":2,"spare_parts":3}
+    require(heavy.weight_g()<=STATE.CAPACITY_G,"D10 heavy comparison within capacity")
+    var condition := CONDITION.new()
+    field.profile = fixture_profile
+    field.condition = condition
+    field.ledger = light
+    player.set("exhausted",false)
+    var light_stock := light.pack.duplicate(true)
+    var heavy_stock := heavy.pack.duplicate(true)
+    var opening_profile := fixture_profile.data.duplicate(true)
+    field.call("_apply_encumbrance")
+    var light_speed: float = player.get("mobility_scale")
+    var light_cost: float = player.get("sprint_cost_scale")
+    var light_noise := float(field.call("_dread_noise_radius",BRAIN.WALK_HEARING,"footstep"))
+    require(is_equal_approx(float(player.get("stamina_recovery_scale")),1.0),"D10 prepared condition retains full recovery")
+    field.ledger = heavy
+    field.call("_apply_encumbrance")
+    var heavy_noise := float(field.call("_dread_noise_radius",BRAIN.WALK_HEARING,"footstep"))
+    require(float(player.get("mobility_scale"))<light_speed and float(player.get("mobility_scale"))>=0.82 and float(player.get("sprint_cost_scale"))>light_cost,"D10 existing mass speed and cost remain authoritative")
+    require(heavy_noise>light_noise and heavy_noise<=BRAIN.WALK_HEARING*1.15,"D10 heavy footsteps modestly louder")
+    var distance := (light_noise+heavy_noise)*0.5
+    require(not BRAIN.audible(distance,light_noise,false) and BRAIN.audible(distance,heavy_noise,false),"D10 paired equal-distance hearing difference")
+    player.set("exhausted",true)
+    require(float(field.call("_dread_noise_radius",BRAIN.WALK_HEARING,"footstep"))>heavy_noise,"D10 exhausted moving player is louder")
+    require(float(field.call("_dread_noise_radius",BRAIN.CROUCH_HEARING,"footstep"))<=BRAIN.CROUCH_HEARING*1.20 and float(field.call("_dread_noise_radius",20.0,"distraction"))==20.0,"D10 bounded crouch and unchanged distraction")
+    require(float(field.call("_dread_noise_radius",4.0,"door"))==4.0 and float(field.call("_dread_noise_radius",32.0,"landing"))<=32.0*1.20,"D10 typed noise isolation")
+    condition.energy = 10.0
+    condition.hydration = 10.0
+    condition.health = 10.0
+    field.call("_apply_encumbrance")
+    var depleted := float(player.get("stamina_recovery_scale"))
+    require(is_equal_approx(depleted,0.70),"D10 injury and dehydration have recovery floor")
+    require(fixture_profile.data==opening_profile and light.pack==light_stock and heavy.pack==heavy_stock,"D10 adapters are read-only")
+    # Existing consumables remain the only authority for restoring condition.
+    require(condition.use(heavy,"bandage") and condition.use(heavy,"water"),"D10 existing treatment and hydration are usable")
+    condition.energy = 100.0
+    field.call("_apply_encumbrance")
+    require(float(player.get("stamina_recovery_scale"))>depleted and not heavy.pack.has("bandage") and not heavy.pack.has("water"),"D10 recovery responds to consumed supplies exactly once")
+    require(not condition.use(heavy,"bandage"),"D10 no repeated treatment without stock")
+    fixture_profile.data["upgrades"]["field_harness"] = true
+    fixture_profile.data["equipment"] = {"flashlight_ms":600000,"harness_condition":100}
+    field.call("_apply_encumbrance")
+    var repaired_cost := float(player.get("sprint_cost_scale"))
+    fixture_profile.data["equipment"]["harness_condition"] = 0
+    field.call("_apply_encumbrance")
+    require(is_equal_approx(repaired_cost,float(player.get("sprint_cost_scale"))*0.85),"D10 functioning harness reduces existing stamina cost; broken harness does not")
+    heavy.phase = STATE.Phase.EXTRACTED
+    field.call("_apply_encumbrance")
+    require(is_equal_approx(float(player.get("mobility_scale")),1.0) and is_equal_approx(float(player.get("sprint_cost_scale")),1.0) and is_equal_approx(float(player.get("stamina_recovery_scale")),1.0),"D10 recovery phase clears field penalties")
+    require(float(field.call("_dread_noise_radius",14.0,"footstep"))==14.0,"D10 non-active noise unchanged")
+    field.profile = saved_profile
+    field.ledger = saved_ledger
+    field.condition = saved_condition
+    player.set("exhausted",saved_exhausted)
+    field.call("_apply_encumbrance")
+    require(saved_profile.data==saved_profile_data,"D10 owner profile untouched")
+    if failures.size()==initial:
+        print("AF03_D10_VULNERABILITY: PASS")

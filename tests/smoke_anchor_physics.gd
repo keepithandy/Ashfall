@@ -206,6 +206,34 @@ func _check_threat_patrol(field: Node,player: CharacterBody3D) -> void:
     require(int(enemy.get("diagnostic_tick"))==120 and int(enemy.get("diagnostic_dropped"))==0,"D03 current-world trace complete")
     print("AF03_D03_WORLD_PATROL: ",JSON.stringify({"scope":"current_crossroads_road_and_station_exclusion","ticks":120,"start":str(origin),"end":str(enemy.global_position),"distance":travelled,"max_step":max_step,"grounded_ticks":grounded,"controller_rays":enemy.get("diagnostic_rays"),"step_shape_queries":enemy.get("diagnostic_shapes"),"dropped":enemy.get("diagnostic_dropped"),"damage":total_harm}))
     enemy.call("stop_patrol")
+    # Exercise the other configured starts on the actual assembled road,
+    # not just waypoint arithmetic. These short probes are not full routes.
+    var matrix_initial := failures.size()
+    var matrix: Array[Dictionary] = [{"run":1,"ticks":120,"distance":travelled,"grounded":grounded,"damage":total_harm}]
+    for run_number in range(2,7):
+        enemy.call("start_patrol",run_number)
+        await _settle(3)
+        var at := enemy.global_position
+        var grounded_count := 0
+        var harm := 0.0
+        var bounded := true
+        for i in range(60):
+            await physics_frame
+            var previous := enemy.global_position
+            harm += float(enemy.call("tick",1.0/60.0,player))
+            var horizontal := Vector2(enemy.global_position.x-previous.x,enemy.global_position.z-previous.z).length()
+            bounded = bounded and bool(enemy.call("_in_bounds",enemy.global_position)) and horizontal<=THREAT.CHASE_SPEED/60.0+0.12
+            if enemy.is_on_floor():
+                grounded_count += 1
+        var displacement := Vector2(enemy.global_position.x-at.x,enemy.global_position.z-at.z).length()
+        require(bounded and grounded_count>0 and displacement>0.2,"D16 configured road patrol progresses in bounds: run "+str(run_number))
+        require(harm==0.0 and int(enemy.brain.mode)==BRAIN.Mode.PATROL,"D16 remote player remains unknown: run "+str(run_number))
+        require(int(enemy.get("diagnostic_tick"))==60 and int(enemy.get("diagnostic_dropped"))==0,"D16 trace complete: run "+str(run_number))
+        matrix.append({"run":run_number,"ticks":60,"distance":displacement,"grounded":grounded_count,"damage":harm})
+        enemy.call("stop_patrol")
+    print("AF03_D16_WORLD_MATRIX: ",JSON.stringify(matrix))
+    if failures.size()==matrix_initial:
+        print("AF03_D16_WORLD: PASS")
     enemy.step_clips.clear()
 
 func _drain_audio_wall_clock() -> void:

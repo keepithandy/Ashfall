@@ -233,6 +233,7 @@ jobs:
           grep -Fx 'AF03_D06_PHASE_GATE: PASS' receipts/a04/physics.log
           grep -Fx 'AF03_D08_WORLD: PASS' receipts/a04/physics.log
           grep -Fx 'AF03_D11_WORLD: PASS' receipts/a04/physics.log
+          grep -Fx 'AF03_D16_WORLD: PASS' receipts/a04/physics.log
           if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' receipts/a04/{surface,physics}.log; then exit 1; fi
       - name: Current intro, police arrival and actual rendered frame
         run: |
@@ -452,3 +453,47 @@ jobs:
           name: af00-a05-windows-debug-candidate
           path: ${{ runner.temp }}/ashfall-debug/
           if-no-files-found: error
+
+  d16:
+    needs: [a01, a03, a04, a05]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: af00-a01-audit-receipts
+          path: ${{ runner.temp }}/d16/a01
+      - uses: actions/download-artifact@v4
+        with:
+          name: af00-a03-live-registry
+          path: ${{ runner.temp }}/d16/a03
+      - uses: actions/download-artifact@v4
+        with:
+          name: af01-e01-routes
+          path: ${{ runner.temp }}/d16/e01
+      - uses: actions/download-artifact@v4
+        with:
+          name: af00-a04-startup-physics-fixtures
+          path: ${{ runner.temp }}/d16/a04
+      - uses: actions/download-artifact@v4
+        with:
+          name: af00-a05-clean-build-receipts
+          path: ${{ runner.temp }}/d16/a05
+      - name: Reconcile exact-candidate evidence without human acceptance claims
+        run: |
+          set -euo pipefail
+          mkdir -p receipts/d16
+          python3 tools/dread/check_candidate.py "$RUNNER_TEMP/d16" --revision "$(git rev-parse HEAD)" --output receipts/d16/automated-evidence.json
+          # Fail closed if a stale receipt is accidentally combined.
+          printf '%040d\n' 0 > "$RUNNER_TEMP/d16/e01/revision.txt"
+          if python3 tools/dread/check_candidate.py "$RUNNER_TEMP/d16" --revision "$(git rev-parse HEAD)" --output receipts/d16/negative.json; then exit 1; fi
+          test ! -e receipts/d16/negative.json
+          echo 'AF03_D16_REVISION_NEGATIVE: PASS'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: af03-d16-automated-evidence
+          path: receipts/d16/

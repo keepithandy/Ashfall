@@ -780,6 +780,15 @@ func _physical_replay(fixture: Node3D,player: CharacterBody3D,origin: Vector3) -
         var changed := receipts[1].duplicate(true)
         changed["records"][-1]["enemy_position"][0] += 1.0
         check(not RECORDER.compare(receipts[0],changed),"D15.2 drift outside tolerance rejected")
+        var malformed := receipts[0].duplicate(true)
+        malformed["records"][-1]["route_position"] = [1.0,2.0]
+        check(not RECORDER.complete(malformed) and not RECORDER.compare(receipts[0],malformed),"D16 malformed replay coordinates rejected")
+        malformed = receipts[0].duplicate(true)
+        malformed["records"][-1]["target_position"] = [NAN,0.0,0.0]
+        check(not RECORDER.complete(malformed),"D16 nonfinite replay coordinates rejected")
+        malformed = receipts[0].duplicate(true)
+        malformed["revision"] = "different-candidate"
+        check(not RECORDER.compare(receipts[0],malformed),"D16 cross-revision replay rejected")
         print("AF03_D152_COST: ",JSON.stringify(receipts[0]["cost"]))
         var directory := OS.get_environment("ASHFALL_DREAD_TRACE_DIR")
         if not directory.is_empty():

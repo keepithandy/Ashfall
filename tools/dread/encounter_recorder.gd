@@ -37,6 +37,14 @@ static func capture(enemy: Node,scenario: String,revision: String) -> Dictionary
     var records: Array = enemy.diagnostic_records.duplicate(true)
     return {"schema":SCHEMA,"scenario":scenario,"revision":revision,"run":enemy.diagnostic_run,"engine":Engine.get_version_info()["string"],"hardware":OS.get_processor_name(),"count":records.size(),"dropped":enemy.diagnostic_dropped,"ticks":enemy.diagnostic_tick,"records":records,"cost":summarize(records)}
 
+static func valid_point(value: Variant) -> bool:
+    if not value is Array or value.size()!=3:
+        return false
+    for coordinate in value:
+        if not (coordinate is float or coordinate is int) or not is_finite(float(coordinate)):
+            return false
+    return true
+
 static func complete(receipt: Dictionary) -> bool:
     var records: Variant = receipt.get("records")
     if receipt.get("schema")!=SCHEMA or not records is Array or records.is_empty() or records.size()>CAP or int(receipt.get("count",-1))!=records.size() or int(receipt.get("dropped",-1))!=0:
@@ -48,8 +56,14 @@ static func complete(receipt: Dictionary) -> bool:
             return false
         if record.get("kind")=="tick":
             ticks += 1
-            if int(record.get("tick",-1))!=ticks or not record.get("player_position") is Array or not record.get("enemy_position") is Array:
+            if int(record.get("tick",-1))!=ticks:
                 return false
+            for key in ["player_position","enemy_position","route_position","target_position"]:
+                if not valid_point(record.get(key)):
+                    return false
+            for key in ["visible","crouched","portal","blocked"]:
+                if not record.get(key) is bool:
+                    return false
         elif record.get("kind")!="hearing":
             return false
     return ticks>0 and ticks==int(receipt.get("ticks",-1))
@@ -58,7 +72,7 @@ static func point(value: Array) -> Vector3:
     return Vector3(float(value[0]),float(value[1]),float(value[2]))
 
 static func compare(first: Dictionary,second: Dictionary) -> bool:
-    if not complete(first) or not complete(second) or first["count"]!=second["count"] or first["run"]!=second["run"] or first["scenario"]!=second["scenario"]:
+    if not complete(first) or not complete(second) or first["count"]!=second["count"] or first.get("run")!=second.get("run") or first.get("scenario")!=second.get("scenario") or first.get("revision")!=second.get("revision"):
         return false
     for i in range(int(first["count"])):
         var a: Dictionary = first["records"][i]

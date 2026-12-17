@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="768" viewBox="0 0 512 768">
+<rect width="512" height="768" fill="#ded4b6"/><rect x="14" y="14" width="484" height="740" fill="none" stroke="#626b49" stroke-width="7"/><rect x="27" y="29" width="458" height="99" fill="#4e6044"/>
+<text x="256" y="92" fill="#f1ead3" text-anchor="middle" font-family="serif" font-weight="bold" font-size="46" letter-spacing="4">САДОВИЙ</text>
+<text x="256" y="181" fill="#59623e" text-anchor="middle" font-family="serif" font-size="27" letter-spacing="3">НАТУРАЛЬНИЙ</text>
+<text x="256" y="250" fill="#824e37" text-anchor="middle" font-family="serif" font-weight="bold" font-size="67">ЯБЛУЧНИЙ</text><text x="256" y="307" fill="#824e37" text-anchor="middle" font-family="serif" font-size="46">СІК</text>
+<ellipse cx="256" cy="497" rx="145" ry="145" fill="#c9bf98"/><path d="M256 410 C220 370 145 409 149 480 C151 544 192 606 238 593 C248 590 258 590 269 593 C315 606 358 544 359 480 C359 409 290 370 256 410Z" fill="#a04b35" stroke="#704631" stroke-width="7"/>
+<path d="M255 411 Q250 375 265 350" fill="none" stroke="#554c30" stroke-width="10"/><path d="M259 382 Q293 341 330 366 Q310 396 265 392Z" fill="#64754a" stroke="#4f603c" stroke-width="5"/>
+<path d="M176 459 Q169 498 188 526" fill="none" stroke="#cf8262" stroke-width="9" stroke-linecap="round"/>
+<path d="M36 649 H476" stroke="#9a8c69" stroke-width="3"/><text x="256" y="691" fill="#586047" text-anchor="middle" font-family="serif" font-size="24" letter-spacing="2">ЯБЛУКА • СІК</text><text x="256" y="729" fill="#786c54" text-anchor="middle" font-family="sans-serif" font-size="22">250 мл</text></svg>

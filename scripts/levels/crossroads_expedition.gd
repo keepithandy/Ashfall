@@ -17,12 +17,14 @@ const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
 const SITES = preload("res://scripts/levels/crossroads_expedition_sites.gd")
 const PROFILE_STORE = preload("res://scripts/levels/crossroads_progress.gd")
 const CONDITION = preload("res://scripts/levels/crossroads_field_condition.gd")
+const DIRECTOR = preload("res://scripts/levels/crossroads_horror_director.gd")
 const CRAFT = preload("res://scripts/levels/crossroads_crafting_registry.gd")
 const PROPS = preload("res://scripts/levels/crossroads_expedition_props.gd")
 const METADATA = preload("res://scripts/levels/crossroads_metadata.gd")
 var ledger := STATE.new()
 var profile := PROFILE_STORE.new()
 var condition := CONDITION.new()
+var dread_director := DIRECTOR.new()
 var flashlight_budget_ms := 0.0
 var selected_loadout: Dictionary = {}
 var inventory_sort := 0
@@ -828,6 +830,19 @@ func _inventory_shortcut(event: InputEventKey) -> bool:
 # This gate deliberately does not depend on whether the threat is enabled.
 func dread_ambience_active() -> bool:
     return ready_for_play and ledger.phase==STATE.Phase.ACTIVE and open_view.is_empty() and is_instance_valid(player) and bool(player.call("field_input_active"))
+
+# The director observes encounter mode, never gives orders to the brain.
+func _dread_contact() -> bool:
+    return threat_enabled and is_instance_valid(threat) and threat.active and threat.brain.mode in [THREAT_BRAIN.Mode.INVESTIGATE,THREAT_BRAIN.Mode.PURSUE,THREAT_BRAIN.Mode.SEARCH]
+
+func dread_opportunity(delta: float,at: Vector3,inside: bool) -> bool:
+    return dread_director.advance(delta,at,dread_ambience_active(),inside,_dread_contact())
+
+func dread_cue_can_finish(at: Vector3,inside: bool) -> bool:
+    return dread_ambience_active() and not inside and not _dread_contact() and DIRECTOR.zone_allowed(at)
+
+func dread_cue_played() -> void:
+    dread_director.note_cue()
 
 func _physics_process(delta: float) -> void:
     if not ready_for_play:
@@ -2052,6 +2067,7 @@ func _accept() -> void:
         ledger.accounting_staged = selected_loadout.duplicate(true)
         selected_loadout.clear()
         condition.reset()
+        dread_director.begin(run_number*73939+11011)
         flashlight_budget_ms = 0.0
         run_tier = selected_tier
         distractions = 3

@@ -228,6 +228,7 @@ jobs:
           grep -F 'AF03_D06_WORLD:' receipts/a04/physics.log
           grep -Fx 'AF03_D06_PHASE_GATE: PASS' receipts/a04/physics.log
           grep -Fx 'AF03_D08_WORLD: PASS' receipts/a04/physics.log
+          grep -Fx 'AF03_D11_WORLD: PASS' receipts/a04/physics.log
           if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' receipts/a04/{surface,physics}.log; then exit 1; fi
       - name: Current intro, police arrival and actual rendered frame
         run: |
@@ -282,6 +283,7 @@ jobs:
           grep -Fx 'E03_4_ACOUSTICS: PASS' receipts/a04/smoke_audio_acoustics.log || failed=1
           grep -Fx 'AF03_D05_ACOUSTICS: PASS' receipts/a04/smoke_audio_acoustics.log || failed=1
           grep -Fx 'AF03_D06_AMBIENT: PASS' receipts/a04/smoke_audio_acoustics.log || failed=1
+          grep -Fx 'AF03_D11_DIRECTOR: PASS' receipts/a04/smoke_audio_acoustics.log || failed=1
           grep -F 'ASHFALL_THREAT_ACCEPTANCE:' receipts/a04/smoke_crossroads_threat.log || failed=1
           test "$(grep -c '^AF03_D01_CONTROL:' receipts/a04/smoke_crossroads_threat.log)" -eq 3 || failed=1
           grep -F 'AF03_D01_MODALITY_OBSERVATION:' receipts/a04/smoke_crossroads_threat.log || failed=1

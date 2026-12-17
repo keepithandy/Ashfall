@@ -5,6 +5,7 @@ const PRODUCTION = preload("res://scripts/levels/production_audio_mix.gd")
 const THREAT_AUDIO = preload("res://scripts/levels/crossroads_threat_audio.gd")
 const CREEK = preload("res://scripts/levels/crossroads_creek_audio.gd")
 const NIGHT = preload("res://scripts/levels/crossroads_night_audio.gd")
+const DIRECTOR = preload("res://scripts/levels/crossroads_horror_director.gd")
 var failures := 0
 
 func _initialize() -> void:
@@ -108,6 +109,7 @@ func _run() -> void:
     check(emitter.contact.stream==null and emitter.vocal.stream==null and room.wet==0.0,"D05 clean stop")
     print("AF03_D05_ACOUSTICS: ","PASS" if failures==0 else "FAIL")
     _ambient_controls(fixture)
+    _director_controls()
     # Real-time drain: fixed-fps physics does not advance the audio thread.
     var deadline := Time.get_ticks_msec()+500
     while Time.get_ticks_msec()<deadline:
@@ -182,3 +184,46 @@ func _ambient_controls(fixture: Node3D) -> void:
     missing.shutdown()
     print("AF03_D06_AMBIENT: ",JSON.stringify({"classification":"cosmetic","seeded_events":first.size(),"alternate_events":alternate.size(),"repeat_equal":first==repeat,"different":first!=alternate}))
     print("AF03_D06_AMBIENT: ","PASS" if failures==0 else "FAIL")
+
+# Fixed seed matrix with equal input; no AI or physical geometry mutation.
+func _director_trace(seed_value: int) -> Array[int]:
+    var director := DIRECTOR.new()
+    director.begin(seed_value)
+    var trace: Array[int] = []
+    var previous := -100
+    for second in range(700):
+        var contact := second>=180 and second<210
+        var inside := second>=380 and second<400
+        var at := Vector3(17,0,48)
+        var eligible := director.advance(1.0,at,true,inside,contact)
+        if eligible:
+            check(not contact and not inside and second-previous>=35,"D11 opportunity respects quiet and encounter gates")
+            check(not (second>=210 and second<254),"D11 contact recovery interval")
+            trace.append(second)
+            previous = second
+            director.note_cue()
+            var count := director.opportunities
+            director.note_cue()
+            check(director.opportunities==count,"D11 duplicate receipt rejected")
+    check(trace.size()>2,"D11 nonempty opportunities")
+    return trace
+
+func _director_controls() -> void:
+    var before := failures
+    var signatures: Dictionary = {}
+    for seed_value in range(32):
+        var trace := _director_trace(seed_value+11011)
+        check(trace==_director_trace(seed_value+11011),"D11 same seed reproduces opportunities")
+        signatures[str(trace)] = true
+    check(signatures.size()>16,"D11 variation across 32 fixed seeds")
+    var director := DIRECTOR.new()
+    director.begin(9001)
+    for at in [Vector3(12,0,181),Vector3(0,0,169),Vector3(18,0,-83),Vector3(0,0,-83),Vector3(0,0,0),Vector3(INF,0,0)]:
+        check(not DIRECTOR.zone_allowed(at),"D11 protected or non-authored zone excluded")
+        check(not director.advance(600.0,at,true,false,false),"D11 protected zone cannot schedule")
+    check(not director.advance(600.0,Vector3(17,0,48),false,false,false),"D11 inactive phase cannot accumulate opportunity")
+    check(not director.advance(1.0,Vector3(17,0,48),true,false,false),"D11 resumes without backlog")
+    check(not director.advance(600.0,Vector3(17,0,48),true,false,true),"D11 encounter cannot schedule even with large elapsed time")
+    check(not director.advance(1.0,Vector3(17,0,48),true,false,false),"D11 encounter quiet persists")
+    print("AF03_D11_SEEDS: ",JSON.stringify({"seeds":32,"unique":signatures.size(),"classification":"cosmetic_opportunities"}))
+    print("AF03_D11_DIRECTOR: ","PASS" if failures==before else "FAIL")

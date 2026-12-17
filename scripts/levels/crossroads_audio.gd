@@ -262,7 +262,15 @@ func _advance_night_audio(delta: float,listener: Vector3) -> void:
         night_audio.install(level.get_node_or_null("EverydayWorld"))
     var field := level.get_node_or_null("FieldExpedition")
     var field_control := is_instance_valid(field) and field.has_method("dread_ambience_active") and bool(field.call("dread_ambience_active"))
-    night_audio.advance(delta,listener,inside,field_control)
+    # Observe only actual D06 playback, never count a denied opportunity.
+    var before := night_audio.events_played
+    var opportunity := false
+    if is_instance_valid(field) and field.has_method("dread_opportunity"):
+        opportunity = bool(field.call("dread_opportunity",delta,listener,inside))
+    var sustaining := is_instance_valid(field) and field.has_method("dread_cue_can_finish") and bool(field.call("dread_cue_can_finish",listener,inside)) and is_instance_valid(night_audio.active_voice)
+    night_audio.advance(delta,listener,inside,field_control and (opportunity or sustaining))
+    if night_audio.events_played>before:
+        field.call("dread_cue_played")
 
 func _physics_process(delta: float) -> void:
     if player == null:

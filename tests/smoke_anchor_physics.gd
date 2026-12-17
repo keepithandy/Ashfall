@@ -242,6 +242,10 @@ func _check_ambient_landmarks(level: Node3D,field: Node) -> void:
     var saved_mouse := Input.mouse_mode
     var before: int = night.events_played
     var gate_failures := failures.size()
+    var saved_director = field.get("dread_director")
+    var director = saved_director.get_script().new()
+    director.begin(6001)
+    field.set("dread_director",director)
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
     player.set("controls_locked",false)
     field.set("open_view","")
@@ -259,6 +263,12 @@ func _check_ambient_landmarks(level: Node3D,field: Node) -> void:
         audio.call("_advance_night_audio",1.0,sample)
     var count: int = night.events_played-before
     require(count>0,"D06 live anchors produce sparse local events through production adapter")
+    require(director.opportunities==count,"D11 only actual emitted cues are counted")
+    var d11_count: int = night.events_played
+    for i in range(100):
+        audio.call("_advance_night_audio",1.0,Vector3(12,0,181))
+    require(night.events_played==d11_count and night.active_voice==null,"D11 actual adapter excludes station and suppresses current voice")
+    require(director.remaining>=28.0,"D11 no protected-zone backlog")
     require(enemy.brain.heard_count==prior_heard and enemy.brain.mode==prior_mode and enemy.brain.target==prior_target,"D06 cosmetic cue leaves enemy knowledge unchanged")
     var active_count: int = night.events_played
     field.set("open_view","pack")
@@ -279,12 +289,14 @@ func _check_ambient_landmarks(level: Node3D,field: Node) -> void:
     require(night.events_played==active_count and night.active_voice==null,"D06 indoor quiet and cleanup")
     require(float(night.wait)>=28.0,"D06 suppressed time does not accumulate a cue backlog")
     ledger.phase = saved_phase
+    field.set("dread_director",saved_director)
     field.set("open_view",saved_view)
     player.set("controls_locked",saved_lock)
     audio.set("inside",saved_inside)
     Input.mouse_mode = saved_mouse
     if failures.size()==gate_failures:
         print("AF03_D06_PHASE_GATE: PASS")
+        print("AF03_D11_WORLD: PASS")
     print("AF03_D06_WORLD: ",JSON.stringify({"sources":night.sites.size(),"events":count,"classification":"cosmetic","threat_disabled":true,"knowledge_unchanged":enemy.brain.heard_count==prior_heard,"scope":"actual_anchor_probe"}))
 
 # Actual authored Crossroads bands and unchanged rendering/accessibility seam.

@@ -22,6 +22,7 @@ on:
       - 'export_presets.cfg'
       - 'project.godot'
       - 'tools/Build-Ashfall.ps1'
+      - 'tools/verify_windows_candidate.py'
       - 'tools/audit_player_foley.py'
       - 'tools/audit_production_mix.py'
       - 'assets/ui/audio/**'
@@ -81,6 +82,10 @@ jobs:
           set -euo pipefail
           python3 tests/performance/test_tools.py -v
           python3 tools/performance/inventory.py --output receipts/a01/performance-source.json
+      - name: Test the Windows package verifier
+        run: |
+          set -euo pipefail
+          python3 tests/test_verify_windows_candidate.py -v 2>&1 | tee receipts/a01/package-verifier-tests.log
       - name: Check complete A02 test inventory and source anchors
         run: |
           set -euo pipefail
@@ -339,6 +344,7 @@ jobs:
           (package / "build-manifest.json").write_text(data)
           pathlib.Path("receipts/a05/build-manifest.json").write_text(data)
           PY
+          python3 tools/verify_windows_candidate.py "$RUNNER_TEMP/ashfall-debug" --revision "$(git rev-parse HEAD)" | tee receipts/a05/package-integrity.json
           echo 'AF00_A05_DEBUG_EXPORT: PASS'
       - name: Record warnings for disposition
         if: always()

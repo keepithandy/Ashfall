@@ -4,7 +4,23 @@ The [A05 technical baseline](AF00_A05_CLEAN_BUILD.md) passed on [PR #72](https:/
 
 ## Package for the first player run
 
-Extract the [Windows x86_64 candidate](https://github.com/keepithandy/Ashfall/actions/runs/49032080939/artifacts/16641703679) to a fresh folder. Compare both files with the [recorded sizes and SHA-256 hashes](anchor-a05/build-manifest.json). Keep the EXE and PCK together. The package excludes optional recordings. For persistence checks, use a separate Windows test account or a separate playtest profile, with the threat enabled. Keep the same profile across the restart.
+Choose the Windows artifact from a passed A05 run on the revision selected in [the master field card](../../ROADMAP.md#field-card). For E04 use verified integrated main; use an open PR candidate only for the explicitly named review. Record the run URL and full Git SHA from GitHub Actions before downloading `af00-a05-windows-debug-candidate`.
+
+From the repo root, with Python 3 installed, check the ZIP before extracting or check a clean extracted folder:
+
+```powershell
+python .\tools\verify_windows_candidate.py "C:\path\to\candidate.zip" --revision "<full SHA from GitHub Actions>"
+```
+
+This checks the package identity, expected revision, file sizes and SHA-256 hashes against its manifest. It does not authenticate an unknown download, launch Windows, or record player acceptance. Use the artifact from the selected GitHub run. If the check fails, stop rather than mixing executables or manifests from different builds.
+
+Extract the verified ZIP into a fresh folder and keep the EXE and PCK together. From that folder, launch with the existing isolated persistent playtest profile in a fresh PowerShell window:
+
+```powershell
+$env:ASHFALL_PLAYTEST_PROFILE = '1'; .\Ashfall.exe
+```
+
+Use normal threat, no optional recordings, and the same isolated profile for restart evidence. Save the verifier's output alongside the observer receipt, not in the package folder.
 
 Watch the transition after Enter. An early capture showed the road under the police prompt before the lobby appeared. Record whether this recurs, how long it lasts and whether it interferes with control.
 

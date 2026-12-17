@@ -740,6 +740,14 @@
       "followup": "Keep as isolated evidence only; do not infer live placement.",
       "reviewed_blob": "dfd44b1b39e855c0e4672f7223bfd25509ab2525",
       "findings": []
+    },
+    "tests/test_verify_windows_candidate.py": {
+      "status": "fixture",
+      "owner": "Build",
+      "scope": "Synthetic Windows package integrity and rejection checks via the real verifier CLI. Includes wrong-engine and ZIP special-file rejection.",
+      "followup": "Run in A01. A05 verifies the built package separately; neither proves Windows launch or player acceptance.",
+      "reviewed_blob": "262dad39f8c39d522d6b6043e9d9c3b87b33d687",
+      "findings": []
     }
   },
   "a02_receipt": {

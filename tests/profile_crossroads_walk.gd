@@ -1,6 +1,7 @@
 extends "res://tests/smoke_crossroads.gd"
 ## Frame timing with the normal player controller and shipped lighting.
 ## ASHFALL_WALK_PROFILE names the JSON receipt.
+const SURVEY = preload("res://scripts/diagnostics/performance_survey.gd")
 const BOOT = preload("res://scenes/levels/ashfall_startup.tscn")
 
 var last_frame := 0
@@ -23,6 +24,7 @@ func _run() -> void:
     OS.set_environment("ASHFALL_SCREENSHOT_DIR","")
     OS.set_environment("ASHFALL_LEGACY_RESIDENTIAL_TEST","0")
     DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+    var launch_started := Time.get_ticks_msec()
     var boot := BOOT.instantiate()
     root.add_child(boot)
     current_scene = boot
@@ -34,6 +36,8 @@ func _run() -> void:
         push_error("Crossroads intro timed out")
         quit(1)
         return
+    var intro_ms := Time.get_ticks_msec()-launch_started
+    var enter_started := Time.get_ticks_msec()
     enter.pressed.emit()
     while (current_scene==null or current_scene.name!="Crossroads") and Time.get_ticks_msec()<deadline:
         await process_frame
@@ -51,11 +55,16 @@ func _run() -> void:
         push_error("Crossroads construction or field installation timed out")
         quit(1)
         return
+    var ready_ms := Time.get_ticks_msec()-enter_started
     require(bool(field.get("threat_enabled")),"Expected a playable Crossroads arrival")
     coverage = level.get_node("AshfallGrassCoverage")
     var options = field.get("options")
     var grass_arg := OS.get_environment("ASHFALL_PROFILE_GRASS")
     var msaa_arg := OS.get_environment("ASHFALL_PROFILE_MSAA")
+    options.width = clampi(int(OS.get_environment("ASHFALL_PROFILE_WIDTH")),960,7680) if OS.has_environment("ASHFALL_PROFILE_WIDTH") else 1280
+    options.height = clampi(int(OS.get_environment("ASHFALL_PROFILE_HEIGHT")),540,4320) if OS.has_environment("ASHFALL_PROFILE_HEIGHT") else 720
+    options.window_mode = 0
+    options.apply_display()
     options.grass_range = clampf(grass_arg.to_float(),0.5,1.0) if not grass_arg.is_empty() else 1.0
     options.msaa = clampi(msaa_arg.to_int(),0,3) if not msaa_arg.is_empty() else 0
     options.vsync = false
@@ -66,6 +75,7 @@ func _run() -> void:
     DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
     Engine.max_fps = 0
     await _settle(35)
+    var survey := SURVEY.capture(level)
     var sections: Array[Dictionary] = [
         {"name":"South Road","from":_surface(Vector2(terrain.main_road_x(157.0),157.0)),
             "to":Vector2(terrain.main_road_x(147.0),147.0),"torch":false},
@@ -74,7 +84,8 @@ func _run() -> void:
     ]
     RenderingServer.frame_post_draw.connect(_record_frame)
     var results: Array[Dictionary] = []
-    results.append(await _sample_reception(player))
+    var sweep_seconds := clampi(int(OS.get_environment("ASHFALL_PROFILE_SWEEP_SECONDS")),5,60)
+    results.append(await _sample_reception(player,sweep_seconds))
     for section in sections:
         results.append(await _sample(player,section))
     RenderingServer.frame_post_draw.disconnect(_record_frame)
@@ -94,6 +105,12 @@ func _run() -> void:
         "grass_range":options.grass_range,"msaa":options.msaa,"mission_phase":field.get("ledger").get("phase"),
         "gpu":RenderingServer.get_video_adapter_name(),"cpu":OS.get_processor_name(),
         "grass_final":coverage.call("stats"),
+        "startup":{"intro_ms":intro_ms,"enter_to_ready_ms":ready_ms},
+        "scene_survey":survey,"memory_final":SURVEY.memory_snapshot(),
+        "fov":options.fov,"display_driver":DisplayServer.get_name(),
+        "video_driver":RenderingServer.get_video_adapter_api_version(),
+        "audio_driver":AudioServer.get_driver_name(),
+        "benchmark_protocol":2,
         "segments":results,
     },"  ")+"\n")
     file.close()
@@ -121,7 +138,7 @@ func _sample(player: CharacterBody3D, section: Dictionary) -> Dictionary:
     result["to"] = [target.x,target.y]
     return result
 
-func _sample_reception(player: CharacterBody3D) -> Dictionary:
+func _sample_reception(player: CharacterBody3D,seconds: int) -> Dictionary:
     # Normal entry places the player in the actual police reception. A
     # stationary camera sweep avoids obsolete building paths or teleporting
     # into furniture. This is a render test, not an interior walk.
@@ -130,7 +147,8 @@ func _sample_reception(player: CharacterBody3D) -> Dictionary:
     light.visible = true
     _begin_sample()
     var started := Time.get_ticks_usec()
-    while Time.get_ticks_usec()-started<5000000:
+    var duration := seconds*1000000
+    while Time.get_ticks_usec()-started<duration:
         var phase := float(Time.get_ticks_usec()-started)/5000000.0
         player.rotation.y = yaw+TAU*phase
         await process_frame
@@ -138,7 +156,9 @@ func _sample_reception(player: CharacterBody3D) -> Dictionary:
     player.rotation.y = yaw
     light.visible = false
     require(frame_ms.size()>=24,"Insufficient reception sweep frames")
-    return _summary("Police reception sweep",true)
+    var result := _summary("Police reception sweep",true)
+    result["duration_target_seconds"] = seconds
+    return result
 
 func _begin_sample() -> void:
     frame_ms.clear()

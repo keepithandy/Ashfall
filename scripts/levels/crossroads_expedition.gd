@@ -18,6 +18,7 @@ const SITES = preload("res://scripts/levels/crossroads_expedition_sites.gd")
 const PROFILE_STORE = preload("res://scripts/levels/crossroads_progress.gd")
 const CONDITION = preload("res://scripts/levels/crossroads_field_condition.gd")
 const DIRECTOR = preload("res://scripts/levels/crossroads_horror_director.gd")
+const VARIATION = preload("res://scripts/levels/crossroads_run_variation.gd")
 const CRAFT = preload("res://scripts/levels/crossroads_crafting_registry.gd")
 const PROPS = preload("res://scripts/levels/crossroads_expedition_props.gd")
 const METADATA = preload("res://scripts/levels/crossroads_metadata.gd")
@@ -841,6 +842,10 @@ func dread_opportunity(delta: float,at: Vector3,inside: bool) -> bool:
 func dread_cue_can_finish(at: Vector3,inside: bool) -> bool:
     return dread_ambience_active() and not inside and not _dread_contact() and DIRECTOR.zone_allowed(at)
 
+func _dread_document_text(id: String,base_text: String) -> String:
+    var run_number := int(profile.data.get("started",0)) if ledger.phase==STATE.Phase.ACTIVE else 0
+    return VARIATION.document_text(id,base_text,run_number)
+
 func dread_cue_played() -> void:
     dread_director.note_cue()
 
@@ -1024,7 +1029,7 @@ func _interact(id: String) -> void:
         if str(focus_body.get_meta("dread_classification",""))!="cosmetic":
             return
         notice_title = str(focus_body.get_meta(METADATA.CLUE_TITLE,""))
-        notice_text = str(focus_body.get_meta(METADATA.CLUE_TEXT,""))
+        notice_text = _dread_document_text(id,str(focus_body.get_meta(METADATA.CLUE_TEXT,"")))
         if not notice_title.is_empty() and not notice_text.is_empty():
             _open("lore_notice")
     elif id.begins_with("clue_home_"):
@@ -2067,7 +2072,8 @@ func _accept() -> void:
         ledger.accounting_staged = selected_loadout.duplicate(true)
         selected_loadout.clear()
         condition.reset()
-        dread_director.begin(run_number*73939+11011)
+        dread_director.begin(VARIATION.director_seed(run_number))
+        get_node("../EnvironmentalAudio").call("begin_dread_run",VARIATION.ambient_seed(run_number))
         flashlight_budget_ms = 0.0
         run_tier = selected_tier
         distractions = 3

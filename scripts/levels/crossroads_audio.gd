@@ -254,6 +254,10 @@ func _recording_group(surface: String,side: String) -> String:
     var fallback := "soil" if surface in ["grass","soil","wet_soil","shallow_water"] else "stone"
     return fallback+"_"+side
 
+func begin_dread_run(seed_value: int) -> void:
+    if is_instance_valid(night_audio):
+        night_audio.begin_run(seed_value)
+
 func _advance_night_audio(delta: float,listener: Vector3) -> void:
     # Resolve surviving props only after deferred construction. The expedition
     # owns phase eligibility; normal ambient beds and player foley are unchanged.

@@ -2,6 +2,7 @@ extends SceneTree
 const PORTAL = preload("res://scripts/levels/crossroads_threat_portal.gd")
 const BRAIN = preload("res://scripts/levels/crossroads_threat_brain.gd")
 const THREAT = preload("res://scripts/levels/crossroads_threat.gd")
+const VARIATION = preload("res://scripts/levels/crossroads_run_variation.gd")
 const MODEL = preload("res://scripts/levels/crossroads_threat_model.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
@@ -131,6 +132,7 @@ func _run() -> void:
     player.position = Vector3(x,y+0.04,z+8.0)
     var enemy := THREAT.new()
     fixture.add_child(enemy)
+    _patrol_variation_controls(enemy)
     enemy.start_patrol()
     check(not enemy.diagnostics_enabled and enemy.diagnostic_records.is_empty(),"D15.1 diagnostics disabled by default")
     check(enemy.begin_diagnostics(),"D15.1 editor-only diagnostic opt-in")
@@ -693,3 +695,26 @@ func _indoor_controls() -> void:
     check(not is_instance_valid(stage),"D09 fixture released")
     if failures.size()==initial:
         print("AF03_D09_INTERIOR: PASS")
+
+func _patrol_variation_controls(enemy: CharacterBody3D) -> void:
+    var initial := failures.size()
+    var signatures := {}
+    for run_number in range(1,33):
+        enemy.start_patrol(run_number)
+        var start := VARIATION.patrol_start(run_number)
+        var direction := VARIATION.patrol_direction(run_number)
+        var next := posmod(start+direction,THREAT.PATROL_Z.size())
+        check(enemy.patrol_index==next and enemy.patrol_direction==direction and is_equal_approx(enemy.global_position.z,THREAT.PATROL_Z[start]),"D12 actual start follows authored patrol variant")
+        check(enemy.brain.mode==BRAIN.Mode.PATROL and not enemy.brain.seen_valid and not enemy.brain.heard_valid,"D12 new run starts without fabricated evidence")
+        signatures[str([start,next])] = true
+        var visited := {}
+        var index := start
+        for step in range(THREAT.PATROL_Z.size()):
+            visited[index] = true
+            check(THREAT.PATROL_Z[index]>=THREAT.NORTH_LIMIT and THREAT.PATROL_Z[index]<=THREAT.SOUTH_LIMIT,"D12 authored patrol stays within bounds")
+            index = posmod(index+direction,THREAT.PATROL_Z.size())
+        check(visited.size()==THREAT.PATROL_Z.size() and index==start,"D12 patrol cycle retains all waypoints")
+        enemy.stop_patrol()
+    check(signatures.size()==6,"D12 six deterministic start/direction combinations")
+    if failures.size()==initial:
+        print("AF03_D12_PATROL: PASS")

@@ -167,6 +167,7 @@ jobs:
           grep -Fx 'AF00_A03_ACCEPTANCE: PASS' receipts/a03/live-registry.log
           grep -Fx 'AF03_D07_STORY: PASS' receipts/a03/live-registry.log
           grep -Fx 'AF03_D10_VULNERABILITY: PASS' receipts/a03/live-registry.log
+          grep -Fx 'AF03_D12_PERSISTENCE: PASS' receipts/a03/live-registry.log
           grep -F 'AF00_A03_BROKEN_ID:' receipts/a03/live-registry.log
           python3 -c 'import json,pathlib; p=pathlib.Path("receipts/a03"); line=next(x for x in (p/"live-registry.log").read_text().splitlines() if x.startswith("AF00_A03_LIVE_REGISTRY: ")); (p/"registry.json").write_text(json.dumps(json.loads(line.split(": ",1)[1]),indent=2)+"\n")'
           if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' receipts/a03/live-registry.log; then exit 1; fi
@@ -284,6 +285,7 @@ jobs:
           grep -Fx 'AF03_D05_ACOUSTICS: PASS' receipts/a04/smoke_audio_acoustics.log || failed=1
           grep -Fx 'AF03_D06_AMBIENT: PASS' receipts/a04/smoke_audio_acoustics.log || failed=1
           grep -Fx 'AF03_D11_DIRECTOR: PASS' receipts/a04/smoke_audio_acoustics.log || failed=1
+          grep -Fx 'AF03_D12_AMBIENCE: PASS' receipts/a04/smoke_audio_acoustics.log || failed=1
           grep -F 'ASHFALL_THREAT_ACCEPTANCE:' receipts/a04/smoke_crossroads_threat.log || failed=1
           test "$(grep -c '^AF03_D01_CONTROL:' receipts/a04/smoke_crossroads_threat.log)" -eq 3 || failed=1
           grep -F 'AF03_D01_MODALITY_OBSERVATION:' receipts/a04/smoke_crossroads_threat.log || failed=1
@@ -296,6 +298,7 @@ jobs:
           grep -Fx 'AF03_D04_CREATURE: PASS' receipts/a04/smoke_crossroads_threat.log || failed=1
           grep -Fx 'AF03_D08_VISIBILITY: PASS' receipts/a04/smoke_crossroads_threat.log || failed=1
           grep -Fx 'AF03_D09_INTERIOR: PASS' receipts/a04/smoke_crossroads_threat.log || failed=1
+          grep -Fx 'AF03_D12_PATROL: PASS' receipts/a04/smoke_crossroads_threat.log || failed=1
           if ! LIBGL_ALWAYS_SOFTWARE=1 timeout 420s xvfb-run -a "$GODOT" --verbose --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --path . --script res://tests/smoke_environment.gd 2>&1 | tee receipts/a04/asset-library.log; then failed=1; fi
           expected=$(python3 -c 'import json; print(len(json.load(open("tests/reusable_scene_inventory.json"))))')
           grep -Fx "ASHFALL_REUSABLE_LIBRARY: PASS scenes=$expected" receipts/a04/asset-library.log || failed=1

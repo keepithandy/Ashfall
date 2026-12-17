@@ -30,6 +30,7 @@ var last_event: Dictionary = {}
 var active_voice: AudioStreamPlayer3D
 var active_until := 0.0
 var installed := false
+var run_seed := -1
 
 func install(world: Node,seed_override: int=-1) -> void:
     if installed or not is_instance_valid(world):
@@ -37,6 +38,8 @@ func install(world: Node,seed_override: int=-1) -> void:
     installed = true
     if seed_override>=0:
         rng.seed = seed_override
+    elif run_seed>=0:
+        rng.seed = run_seed
     else:
         rng.randomize()
     wait = rng.randf_range(18.0,34.0)
@@ -57,6 +60,21 @@ func install(world: Node,seed_override: int=-1) -> void:
         emitters.append(voice)
         sites.append({"id":spec["id"],"kind":spec["kind"],"anchor":weakref(anchor),"voice":voice,"next_allowed":0.0})
     print("AF03_D06_SITES: ",JSON.stringify({"count":sites.size(),"classification":CLASSIFICATION,"source":"existing_props"}))
+
+# Reset run-local timing and history without rebuilding clips or emitters.
+# A delayed install also honors the seed; no prior run cooldown can leak.
+func begin_run(seed_value: int) -> void:
+    _stop_voice()
+    run_seed = seed_value
+    rng.seed = seed_value
+    wait = rng.randf_range(18.0,34.0)
+    clock = 0.0
+    events_played = 0
+    last_site = ""
+    last_kind = ""
+    last_event.clear()
+    for i in range(sites.size()):
+        sites[i]["next_allowed"] = 0.0
 
 func _clip(metal: bool) -> AudioStreamWAV:
     var stream := AudioStreamWAV.new()

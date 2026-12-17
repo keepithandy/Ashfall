@@ -6,6 +6,7 @@ const THREAT_AUDIO = preload("res://scripts/levels/crossroads_threat_audio.gd")
 const CREEK = preload("res://scripts/levels/crossroads_creek_audio.gd")
 const NIGHT = preload("res://scripts/levels/crossroads_night_audio.gd")
 const DIRECTOR = preload("res://scripts/levels/crossroads_horror_director.gd")
+const VARIATION = preload("res://scripts/levels/crossroads_run_variation.gd")
 var failures := 0
 
 func _initialize() -> void:
@@ -110,6 +111,7 @@ func _run() -> void:
     print("AF03_D05_ACOUSTICS: ","PASS" if failures==0 else "FAIL")
     _ambient_controls(fixture)
     _director_controls()
+    _run_seed_controls(fixture)
     # Real-time drain: fixed-fps physics does not advance the audio thread.
     var deadline := Time.get_ticks_msec()+500
     while Time.get_ticks_msec()<deadline:
@@ -227,3 +229,31 @@ func _director_controls() -> void:
     check(not director.advance(1.0,Vector3(17,0,48),true,false,false),"D11 encounter quiet persists")
     print("AF03_D11_SEEDS: ",JSON.stringify({"seeds":32,"unique":signatures.size(),"classification":"cosmetic_opportunities"}))
     print("AF03_D11_DIRECTOR: ","PASS" if failures==before else "FAIL")
+
+func _run_seed_controls(fixture: Node3D) -> void:
+    var initial := failures
+    var props := Node3D.new()
+    fixture.add_child(props)
+    var stop := Node3D.new()
+    stop.name = "NorthBusStop"
+    props.add_child(stop)
+    var night := NIGHT.new()
+    fixture.add_child(night)
+    night.install(props,0)
+    var traces: Array = []
+    for run_number in [2,3,2]:
+        night.begin_run(VARIATION.ambient_seed(run_number))
+        check(night.clock==0.0 and night.events_played==0 and night.last_event.is_empty() and night.active_voice==null,"D12 run reset clears prior events")
+        for site in night.sites:
+            check(float(site["next_allowed"])==0.0,"D12 previous cooldown cleared")
+        var trace: Array = []
+        for second in range(700):
+            var before := night.events_played
+            night.advance(1.0,Vector3(0,0,12),false,true)
+            if night.events_played>before:
+                trace.append(night.last_event.duplicate())
+        check(trace.size()>1,"D12 actual seeded source emits events")
+        traces.append(trace)
+    check(traces[0]==traces[2] and traces[0]!=traces[1],"D12 equal-run playback repeat and different-run variation")
+    night.shutdown()
+    print("AF03_D12_AMBIENCE: ","PASS" if failures==initial else "FAIL")

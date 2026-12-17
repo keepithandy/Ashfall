@@ -2,6 +2,7 @@ extends CharacterBody3D
 ## Physical enemy for Operation 01. Navigation is bounded local steering,
 ## not a full navmesh: the road patrol is authored, obstacles are queried.
 const BRAIN = preload("res://scripts/levels/crossroads_threat_brain.gd")
+const VARIATION = preload("res://scripts/levels/crossroads_run_variation.gd")
 const THREAT_AUDIO = preload("res://scripts/levels/crossroads_threat_audio.gd")
 var threat_audio: THREAT_AUDIO
 const PORTAL = preload("res://scripts/levels/crossroads_threat_portal.gd")
@@ -25,6 +26,7 @@ var foot: AudioStreamPlayer3D
 var step_clips: Array[AudioStream] = []
 var active := false
 var patrol_index := 0
+var patrol_direction := 1
 var step_distance := 0.0
 var step_index := 0
 var last_damage := 0.0
@@ -101,10 +103,11 @@ func _road_point(z: float) -> Vector3:
 func start_patrol(run_number: int=1) -> void:
     # Repeatable per-run variation, while the first expedition preserves the
     # onboarding patrol used by the existing acceptance fixture.
-    var start_index := 0 if run_number<=1 else posmod(run_number-1,3)
-    patrol_index = (start_index+1)%PATROL_Z.size()
+    var start_index := VARIATION.patrol_start(run_number)
+    patrol_direction = VARIATION.patrol_direction(run_number)
+    patrol_index = posmod(start_index+patrol_direction,PATROL_Z.size())
     global_position = _road_point(PATROL_Z[start_index])
-    rotation.y = PI
+    rotation.y = PI if PATROL_Z[patrol_index]>PATROL_Z[start_index] else 0.0
     brain.reset(global_position)
     last_noise_event = 0
     diagnostic_tick = 0
@@ -315,7 +318,7 @@ func tick(delta: float,player: CharacterBody3D) -> float:
         BRAIN.Mode.PATROL:
             destination = _road_point(PATROL_Z[patrol_index])
             if _flat(destination-global_position).length()<1.1:
-                patrol_index = (patrol_index+1)%PATROL_Z.size()
+                patrol_index = posmod(patrol_index+patrol_direction,PATROL_Z.size())
                 destination = _road_point(PATROL_Z[patrol_index])
         BRAIN.Mode.INVESTIGATE:
             speed = INVESTIGATE_SPEED
@@ -333,7 +336,7 @@ func tick(delta: float,player: CharacterBody3D) -> float:
             destination = _nearest_patrol()
             if _flat(destination-global_position).length()<1.1:
                 brain.arrived_at_patrol()
-                patrol_index = (patrol_index+1)%PATROL_Z.size()
+                patrol_index = posmod(patrol_index+patrol_direction,PATROL_Z.size())
     var direct_destination := destination
     destination = _route_destination(destination)
     var using_portal := destination.distance_to(direct_destination)>0.05

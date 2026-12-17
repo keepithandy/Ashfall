@@ -151,9 +151,9 @@
     "tests/smoke_anchor_live_registry.gd": {
       "status": "live",
       "owner": "World/QA",
-      "scope": "A03 assembled plot meshes, ground collision, outdoor civic cache anchors, six unique case bindings and collision, absence of civic and hall architecture, negative case ID control. R07.2.4 actual campaign cooking ray/accepted job, isolated recovery, presentation cleanup, reduced motion, production mix and single settlement. D07 two unique mounted documents, actual campaign camera/read UI and range rejection; objective, stock and threat-noise isolation. D10 live read-only vulnerability adapter, equal-seed mass/hearing comparison, treatment/harness and non-active reset.",
+      "scope": "A03 assembled plot meshes, ground collision, outdoor civic cache anchors, six unique case bindings and collision, absence of civic and hall architecture, negative case ID control. R07.2.4 actual campaign cooking ray/accepted job, isolated recovery, presentation cleanup, reduced motion, production mix and single settlement. D07 two unique mounted documents, actual campaign camera/read UI and range rejection; objective, stock and threat-noise isolation. D10 live read-only vulnerability adapter, equal-seed mass/hearing comparison, treatment/harness and non-active reset. D12 isolated durable restart/abandon and read-only optional document/required-case seed controls.",
       "followup": "Keep exact-head registry gate; verify residual footprint collision independently. A04 owns startup/render/route physics; E01 owns uninterrupted reception extraction. Windows visual/audio and human traversal still required.",
-      "reviewed_blob": "fd83d05f716b028c5119bffaae4b6b9f25c0ab8c",
+      "reviewed_blob": "3917a02d17112f96b6aefac694508c48af1235ee",
       "findings": []
     },
     "tests/smoke_anchor_physics.gd": {
@@ -183,9 +183,9 @@
     "tests/smoke_audio_acoustics.gd": {
       "status": "fixture",
       "owner": "Audio/QA",
-      "scope": "E03.4 controlled physical wall/doorway rays, filter and gain reset, room effect, bounded blend and critical cue protection. E03.5 category mix, limiter or idempotent setup and user volume preservation checks. D05 material contacts, bounded sparse voices, listener-room transition and audio shutdown controls. D06 surviving-prop cosmetic event scheduling, quiet intervals and seeded controls. D11 32-seed deterministic opportunity matrix, protected zones, pause and encounter recovery.",
+      "scope": "E03.4 controlled physical wall/doorway rays, filter and gain reset, room effect, bounded blend and critical cue protection. E03.5 category mix, limiter or idempotent setup and user volume preservation checks. D05 material contacts, bounded sparse voices, listener-room transition and audio shutdown controls. D06 surviving-prop cosmetic event scheduling, quiet intervals and seeded controls. D11 32-seed deterministic opportunity matrix, protected zones, pause and encounter recovery. D12 actual audio reset/replay and per-run source variation.",
       "followup": "Retain A04 independent fixture and E01 integration checks; real Windows listening remains open. Actual no-pack Windows directional/masking listening, visual warning review and calibrated levels remain required. Human quiet-route comparison and listening acceptance remain outstanding.",
-      "reviewed_blob": "1fe022747712d9e86173407f792d1e1ab2c65612",
+      "reviewed_blob": "1fe18083bd1a43beaf6acbe306361b47aa6cc802",
       "findings": []
     },
     "tests/smoke_cardboard_box.gd": {
@@ -333,9 +333,9 @@
     "tests/smoke_crossroads_threat.gd": {
       "status": "live",
       "owner": "Gameplay",
-      "scope": "Threat perception, attacks and movement behaviors; not an uncoached live run. D01 preparatory deterministic quiet/distraction/retreat controls, existing modality observation and 85 physical fixture tick timing samples. D15.1 preparatory test-only serialized input replay, bounded records, negative controls and audio teardown drain. Draft D02 evidence separation/expiry, live typed-noise rejection and editor-only controller traces. D03 surface identity, step shape/query ceiling, bounded edge motion and directed stall/route exhaustion controls. D04 original procedural creature rig, contact phase, modeled-plane foot planting, windup/recovery and optional controlled player-height renders. D05 material contacts, bounded sparse voices, listener-room transition and audio shutdown controls. D08 paired night exposure, bounded flashlight cone/range, close sight and physical occlusion. D09 standalone representative interior, real Movement V2.1 doorway traversal, alternate rear retreat, door occlusion/contact loss and acoustic transition.",
+      "scope": "Threat perception, attacks and movement behaviors; not an uncoached live run. D01 preparatory deterministic quiet/distraction/retreat controls, existing modality observation and 85 physical fixture tick timing samples. D15.1 preparatory test-only serialized input replay, bounded records, negative controls and audio teardown drain. Draft D02 evidence separation/expiry, live typed-noise rejection and editor-only controller traces. D03 surface identity, step shape/query ceiling, bounded edge motion and directed stall/route exhaustion controls. D04 original procedural creature rig, contact phase, modeled-plane foot planting, windup/recovery and optional controlled player-height renders. D05 material contacts, bounded sparse voices, listener-room transition and audio shutdown controls. D08 paired night exposure, bounded flashlight cone/range, close sight and physical occlusion. D09 standalone representative interior, real Movement V2.1 doorway traversal, alternate rear retreat, door occlusion/contact loss and acoustic transition. D12 actual authored patrol starts and bounded 32-run cycle matrix.",
       "followup": "Keep; execute on the named candidate with its required environment. A04 executes fixture; accepted-main actual terrain, query counts and human evidence still required. Live perception/route instrumentation, actual-terrain costs and Windows acceptance remain gated. Reconcile accepted upstream; current terrain and target hardware measurements, full Windows acceptance and live producer integration review still required. Full contrasting encounter, slope/woodland/bridge-approach and human acceptance matrix still required; no territory expansion. Actual terrain slope/turn clips, production art/rig and independent visual approval remain required. Actual no-pack Windows directional/masking listening, visual warning review and calibrated levels remain required.",
-      "reviewed_blob": "71f09bfc6cd146af04ac3cd529c99992cdb9a97c",
+      "reviewed_blob": "080e88826cf92e7e2793820a7933750625105b26",
       "findings": []
     },
     "tests/smoke_crossroads_western_rise.gd": {

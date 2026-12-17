@@ -10,6 +10,7 @@ const MIX = preload("res://scripts/levels/production_audio_mix.gd")
 const RULES = preload("res://scripts/levels/crossroads_run_rules.gd")
 const CONDITION = preload("res://scripts/levels/crossroads_field_condition.gd")
 const BRAIN = preload("res://scripts/levels/crossroads_threat_brain.gd")
+const VARIATION = preload("res://scripts/levels/crossroads_run_variation.gd")
 const EXPECTED_CASES := ["store_counter","store_stock","depot_stock","workshop_tools","equipment_stock","utility_records"]
 const DISTRICTS := {"N":8,"C":8,"S":5,"W":4,"E":5}
 var failures: Array[String] = []
@@ -212,6 +213,7 @@ func _run() -> void:
     if field.ready_for_play and bool(level.get_meta("construction_ready",false)):
         _check_dread_clues(level,field)
         _check_vulnerability(field)
+        _check_run_variation(field)
     # Let all synchronous probe/query references leave scope before
     # dismantling the physics world. Stop producers before stopping audio.
     level.process_mode = Node.PROCESS_MODE_DISABLED
@@ -545,3 +547,55 @@ func _check_vulnerability(field: Node) -> void:
     require(saved_profile.data==saved_profile_data,"D10 owner profile untouched")
     if failures.size()==initial:
         print("AF03_D10_VULNERABILITY: PASS")
+
+# Isolated on-disk profile, including existing interrupted-run recovery.
+# The accepted run counter alone determines the next variant after restart.
+func _check_run_variation(field: Node) -> void:
+    var initial := failures.size()
+    var saved_profile = field.profile
+    var saved_ledger = field.ledger
+    var saved_data: Dictionary = saved_profile.data.duplicate(true)
+    var prefix := "user://d12_variation_"+str(OS.get_process_id())
+    var files := [prefix+".0.json",prefix+".1.json",prefix+".0.json.tmp",prefix+".1.json.tmp"]
+    for path in files:
+        if FileAccess.file_exists(path):
+            require(false,"D12 isolated fixture path already exists")
+            return
+    var store := RECOVERY.new()
+    var ok := store.open_profile(prefix) and store.begin_run({})
+    require(ok,"D12 isolated first durable run")
+    if ok:
+        var first: int = int(store.data["started"])
+        var before := VARIATION.ambient_seed(first)
+        var reopened := RECOVERY.new()
+        require(reopened.open_profile(prefix),"D12 interrupted run reopen")
+        require(int(reopened.data["started"])==first and int(reopened.data["abandoned"])==1 and not bool(reopened.data["active"]),"D12 existing interrupted-run loss preserved")
+        require(VARIATION.ambient_seed(int(reopened.data["started"]))==before,"D12 durable seed identity survives restart")
+        require(reopened.begin_run({}),"D12 next accepted run")
+        var second: int = int(reopened.data["started"])
+        require(second==first+1 and VARIATION.ambient_seed(second)!=before,"D12 next run has new ambient seed")
+        var ledger := STATE.new()
+        require(ledger.begin_live(second*73939,false,false),"D12 actual next-run ledger")
+        field.profile = reopened
+        field.ledger = ledger
+        var snapshot: Dictionary = reopened.data.duplicate(true)
+        var stock: Dictionary = ledger.remaining.duplicate(true)
+        var base := "Original observation."
+        var words := str(field.call("_dread_document_text","clue_dread_departure",base))
+        require(words!=base and words==str(field.call("_dread_document_text","clue_dread_departure",base)),"D12 optional document remains stable within run")
+        require(str(field.call("_dread_document_text","clue_unknown",base))==base,"D12 non-authored document unchanged")
+        require(reopened.data==snapshot and ledger.remaining==stock and int(ledger.remaining["utility_records"]["service_records"])==1,"D12 lore does not mutate profile or required case")
+        require(ledger.abandon() and reopened.abandon_active(),"D12 existing abandonment authority")
+        require(str(field.call("_dread_document_text","clue_dread_departure",base))==base,"D12 non-active document returns original")
+        field.profile = saved_profile
+        field.ledger = saved_ledger
+    for path in files:
+        if FileAccess.file_exists(path):
+            require(DirAccess.remove_absolute(ProjectSettings.globalize_path(path))==OK,"D12 temporary profile cleanup")
+    require(saved_profile.data==saved_data,"D12 owner profile untouched")
+    for run_number in range(1,33):
+        var seeded := STATE.new()
+        require(seeded.begin_live(run_number*73939,run_number==1,false),"D12 seed ledger starts")
+        require(int(seeded.remaining["utility_records"]["service_records"])==1,"D12 required records available across seed matrix")
+    if failures.size()==initial:
+        print("AF03_D12_PERSISTENCE: PASS")

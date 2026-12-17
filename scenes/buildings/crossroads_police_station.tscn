@@ -96,6 +96,12 @@
 [ext_resource type="ArrayMesh" path="res://assets/models/safehouse/police_station_oval_toilet_seat.obj" id="PS11_oval_toilet_seat"]
 [ext_resource type="ArrayMesh" path="res://assets/models/safehouse/police_station_drawer_pull.obj" id="PS11_drawer_pull"]
 
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/police_station_bulkhead_housing.obj" id="BulkHousing"]
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/police_station_bulkhead_glass.obj" id="BulkGlass"]
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/police_station_bulkhead_gasket.obj" id="BulkGasket"]
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/police_station_bulkhead_fasteners.obj" id="BulkFasteners"]
+[ext_resource type="Shader" path="res://assets/shaders/police_station_bulkhead_finish.gdshader" id="BulkFinish"]
+
 [sub_resource type="StandardMaterial3D" id="PS10WindowPaint"]
 albedo_color = Color(0.68, 0.68, 0.59, 1)
 albedo_texture = ExtResource("PS8_timber_albedo")
@@ -1182,14 +1188,6 @@ bottom_radius = 0.048
 height = 2.9
 radial_segments = 16
 
-[sub_resource type="BoxMesh" id="Mesh87"]
-material = SubResource("Mat_dark")
-size = Vector3(0.18, 0.24, 0.16)
-
-[sub_resource type="BoxMesh" id="Mesh88"]
-material = SubResource("Mat_lamp")
-size = Vector3(0.14, 0.11, 0.04)
-
 [sub_resource type="BoxMesh" id="Mesh89"]
 material = ExtResource("floor")
 size = Vector3(3.45, 0.18, 1.55)
@@ -1803,14 +1801,6 @@ size = Vector3(0.025, 0.17, 0.18)
 [sub_resource type="BoxMesh" id="PS2Mesh12"]
 material = ExtResource("iron")
 size = Vector3(0.045, 1.14, 0.045)
-
-[sub_resource type="BoxMesh" id="PS2Mesh13"]
-material = ExtResource("metal")
-size = Vector3(0.24, 0.17, 0.13)
-
-[sub_resource type="BoxMesh" id="PS2Mesh14"]
-material = SubResource("Mat_glass")
-size = Vector3(0.19, 0.075, 0.045)
 
 [sub_resource type="BoxMesh" id="PS2Mesh15"]
 material = SubResource("Mat_trim")
@@ -3266,6 +3256,39 @@ shader_parameter/tile_scale = 0.70
 shader_parameter/room_wear = 0.36
 shader_parameter/height_correction = 0
 
+[sub_resource type="ShaderMaterial" id="BulkPaint"]
+shader = ExtResource("BulkFinish")
+shader_parameter/base_color = Color(0.23, 0.26, 0.23, 1)
+shader_parameter/wear_color = Color(0.30, 0.29, 0.25, 1)
+shader_parameter/metalness = 0.4
+shader_parameter/surface_roughness = 0.69
+
+[sub_resource type="ShaderMaterial" id="BulkLit"]
+shader = ExtResource("BulkFinish")
+shader_parameter/base_color = Color(0.75, 0.67, 0.48, 1)
+shader_parameter/wear_color = Color(0.35, 0.29, 0.19, 1)
+shader_parameter/glow_color = Color(1, 0.72, 0.40, 1)
+shader_parameter/surface_roughness = 0.40
+shader_parameter/glow_strength = 0.62
+shader_parameter/diffuser = true
+
+[sub_resource type="ShaderMaterial" id="BulkDead"]
+shader = ExtResource("BulkFinish")
+shader_parameter/base_color = Color(0.57, 0.54, 0.44, 1)
+shader_parameter/wear_color = Color(0.24, 0.23, 0.19, 1)
+shader_parameter/surface_roughness = 0.48
+shader_parameter/glow_strength = 0.0
+shader_parameter/diffuser = true
+
+[sub_resource type="StandardMaterial3D" id="BulkSeal"]
+albedo_color = Color(0.045, 0.048, 0.043, 1)
+roughness = 0.93
+
+[sub_resource type="StandardMaterial3D" id="BulkScrew"]
+albedo_color = Color(0.34, 0.33, 0.29, 1)
+metallic = 0.73
+roughness = 0.57
+
 [node name="CrossroadsPoliceStation" type="Node3D"]
 metadata/interior_size = Vector2(14, 10)
 metadata/entry_edge = 5.0
@@ -4384,13 +4407,21 @@ mesh = SubResource("Mesh86")
 
 [node name="FrontLampHousing0" type="MeshInstance3D" parent="EntranceDetails"]
 position = Vector3(-1.17, 2.31, 5.04)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Mesh87")
+mesh = ExtResource("BulkHousing")
+material_override = SubResource("BulkPaint")
+
+[node name="Seal" type="MeshInstance3D" parent="EntranceDetails/FrontLampHousing0"]
+mesh = ExtResource("BulkGasket")
+material_override = SubResource("BulkSeal")
+
+[node name="Fasteners" type="MeshInstance3D" parent="EntranceDetails/FrontLampHousing0"]
+mesh = ExtResource("BulkFasteners")
+material_override = SubResource("BulkScrew")
 
 [node name="FrontLampLens0" type="MeshInstance3D" parent="EntranceDetails"]
-position = Vector3(-1.17, 2.29, 5.13)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Mesh88")
+position = Vector3(-1.17, 2.31, 5.04)
+mesh = ExtResource("BulkGlass")
+material_override = SubResource("BulkLit")
 
 [node name="PorchLamp0" type="OmniLight3D" parent="Lighting"]
 position = Vector3(-1.17, 2.23, 5.28)
@@ -4418,13 +4449,21 @@ mesh = SubResource("Mesh86")
 
 [node name="FrontLampHousing2" type="MeshInstance3D" parent="EntranceDetails"]
 position = Vector3(1.17, 2.31, 5.04)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Mesh87")
+mesh = ExtResource("BulkHousing")
+material_override = SubResource("BulkPaint")
+
+[node name="Seal" type="MeshInstance3D" parent="EntranceDetails/FrontLampHousing2"]
+mesh = ExtResource("BulkGasket")
+material_override = SubResource("BulkSeal")
+
+[node name="Fasteners" type="MeshInstance3D" parent="EntranceDetails/FrontLampHousing2"]
+mesh = ExtResource("BulkFasteners")
+material_override = SubResource("BulkScrew")
 
 [node name="FrontLampLens2" type="MeshInstance3D" parent="EntranceDetails"]
-position = Vector3(1.17, 2.29, 5.13)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Mesh88")
+position = Vector3(1.17, 2.31, 5.04)
+mesh = ExtResource("BulkGlass")
+material_override = SubResource("BulkLit")
 
 [node name="PorchLamp2" type="OmniLight3D" parent="Lighting"]
 position = Vector3(1.17, 2.23, 5.28)
@@ -6304,13 +6343,25 @@ mesh = SubResource("PS2Mesh12")
 
 [node name="RearLampHousing" type="MeshInstance3D" parent="EntranceDetails/PS2Exterior"]
 position = Vector3(0, 2.54, -5.03)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("PS2Mesh13")
+rotation = Vector3(0, 3.14159265, 0)
+scale = Vector3(1.16, 0.8, 0.90)
+mesh = ExtResource("BulkHousing")
+material_override = SubResource("BulkPaint")
+
+[node name="Seal" type="MeshInstance3D" parent="EntranceDetails/PS2Exterior/RearLampHousing"]
+mesh = ExtResource("BulkGasket")
+material_override = SubResource("BulkSeal")
+
+[node name="Fasteners" type="MeshInstance3D" parent="EntranceDetails/PS2Exterior/RearLampHousing"]
+mesh = ExtResource("BulkFasteners")
+material_override = SubResource("BulkScrew")
 
 [node name="RearLampLens" type="MeshInstance3D" parent="EntranceDetails/PS2Exterior"]
-position = Vector3(0, 2.49, -5.11)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("PS2Mesh14")
+position = Vector3(0, 2.54, -5.03)
+rotation = Vector3(0, 3.14159265, 0)
+scale = Vector3(1.16, 0.8, 0.90)
+mesh = ExtResource("BulkGlass")
+material_override = SubResource("BulkDead")
 
 [node name="PS2Finishes" type="Node3D" parent="Interiors"]
 

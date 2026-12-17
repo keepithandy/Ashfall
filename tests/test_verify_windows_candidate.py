@@ -4,12 +4,13 @@
 import hashlib
 import json
 from pathlib import Path
+import stat
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
 import warnings
-from zipfile import ZipFile
+from zipfile import ZipFile, ZipInfo
 
 
 TOOL = Path(__file__).resolve().parents[1] / "tools" / "verify_windows_candidate.py"
@@ -117,6 +118,24 @@ class PackageTests(unittest.TestCase):
         self.manifest["windowsLaunchVerified"] = True
         self.write_manifest()
         self.assert_rejected(self.run_tool(), "windowsLaunchVerified")
+
+    def test_wrong_engine(self):
+        self.manifest["engine"] = "4.7.1.stable.official.fixture"
+        self.write_manifest()
+        self.assert_rejected(self.run_tool(), "not pinned Godot 4.7.2")
+
+    def test_zip_symlink_rejected(self):
+        path = self.root / "symlink.zip"
+        with ZipFile(path, "w") as archive:
+            for entry in self.package.iterdir():
+                if entry.name == "Ashfall.exe":
+                    info = ZipInfo(entry.name)
+                    info.create_system = 3
+                    info.external_attr = (stat.S_IFLNK | 0o777) << 16
+                    archive.writestr(info, entry.read_bytes())
+                else:
+                    archive.write(entry, entry.name)
+        self.assert_rejected(self.run_tool(path), "not a regular file")
 
     def test_non_zip(self):
         path = self.root / "bad.zip"

@@ -1,5 +1,5 @@
 extends SceneTree
-## Unfurnished V4.7 architecture review only. Full facility regression remains in smoke_police_station_asset.
+## V5.2 isolated police architecture and furniture review. Full facility regression remains in smoke_police_station_asset.
 const LEVEL = preload("res://scenes/levels/ashfall_safehouse.tscn")
 const METADATA = preload("res://scripts/levels/crossroads_metadata.gd")
 var failures := 0
@@ -22,7 +22,7 @@ func _run() -> void:
     check(level.get_node_or_null("Player/Head/Camera3D") is Camera3D,"Review camera missing")
     check((level.get_node("Player") as Node3D).position.z>5.0,"Review spawn not outside")
     var interior := level.get_node_or_null("PoliceStation/Interiors")
-    check(interior!=null and interior.get_child_count()==3,"Unexpected interior content")
+    check(interior!=null and interior.get_child_count()==4,"Unexpected interior content")
     var partitions := level.get_node_or_null("PoliceStation/Interiors/Partitions")
     check(partitions!=null and partitions.get_child_count()==16,"V2 partition count changed")
     if partitions!=null:
@@ -51,7 +51,10 @@ func _run() -> void:
             var ground_ray := PhysicsRayQueryParameters3D.create(at+Vector3.UP*0.5,at-Vector3.UP*0.5,1)
             var floor_hit := space.intersect_ray(ground_ray)
             check(not floor_hit.is_empty() and is_zero_approx(float((floor_hit.get("position",Vector3.UP) as Vector3).y)),"Floor collision height changed: "+marker)
+    _check_reception_counter(station,space)
+    _check_dispatch_desk(station,space)
     _check_exterior_realism(station,space)
+    _check_roof_and_masonry(station)
     _check_atmosphere_finishes(station)
     _check_landing_seams(station,space)
     var road := level.get_node("ReviewLot/Road") as MeshInstance3D
@@ -82,6 +85,7 @@ func _run() -> void:
         if hinge!=null:
             var leaf := hinge.get_node_or_null("Leaf")
             check(leaf is AnimatableBody3D and leaf.has_meta(METADATA.POLICE_STATION_DOOR),"Entrance door collision/metadata missing: "+path)
+    _check_institutional_doors(station)
     var door_paths := ["EntranceDetails/FrontWest", "EntranceDetails/FrontEast", "EntranceDetails/Rear", "Interiors/Doors/Staff", "Interiors/Doors/Records", "Interiors/Doors/Dispatch", "Interiors/Doors/Washroom", "Interiors/Doors/LobbySouth", "Interiors/Doors/LobbyNorth"]
     for door_path in door_paths:
         var hinge := station.get_node_or_null(door_path)
@@ -226,3 +230,110 @@ func _check_exterior_realism(station: Node3D,space: PhysicsDirectSpaceState3D) -
     for x in [-0.6,0.0,0.6]:
         var ray := PhysicsRayQueryParameters3D.create(Vector3(x,1.65,7.0),Vector3(x,1.65,5.1),1)
         check(space.intersect_ray(ray).is_empty(),"Exterior approach obstructed")
+
+func _check_roof_and_masonry(station: Node3D) -> void:
+    var roof_group := station.get_node("EntranceDetails/PS2Exterior")
+    var roof := roof_group.get_node_or_null("StandingSeamRoof") as MeshInstance3D
+    check(roof!=null and roof.mesh is ArrayMesh,"Standing seam roof mesh missing")
+    if roof!=null and roof.mesh is ArrayMesh:
+        var bounds := roof.mesh.get_aabb()
+        check(bounds.size.x>13.8 and bounds.size.z>9.7 and bounds.size.y>0.17,"Roof profile dimensions changed")
+    check(roof_group.find_children("RoofStandingSeam*","MeshInstance3D",false,false).is_empty(),"Old overlapping seam bars remain")
+    for side in range(2):
+        check(station.get_node_or_null("EntranceDetails/RearBaseCourse"+str(side)) is MeshInstance3D,"Rear masonry base course missing")
+        for end in range(2):
+            check(roof_group.get_node_or_null("DrainFrame"+str(side)+str(end)) is MeshInstance3D,"Roof drainage detail missing")
+    var wall_count := 0
+    for child in station.get_node("BuildingShell").get_children():
+        var name_text := str(child.name)
+        if not (name_text.begins_with("Front") or name_text.begins_with("Rear") or name_text.begins_with("West") or name_text.begins_with("East")):
+            continue
+        if not ("Pier" in name_text or "Sill" in name_text or "Lintel" in name_text) or not child is StaticBody3D:
+            continue
+        var model := child.get_node("Mesh") as MeshInstance3D
+        var material := model.get_active_material(0) as ShaderMaterial
+        check(material!=null and material.shader.resource_path=="res://assets/shaders/police_station_review_masonry.gdshader","Exterior masonry material missing: "+name_text)
+        wall_count += 1
+    check(wall_count==34,"Exterior masonry coverage changed")
+
+func _check_institutional_doors(station: Node3D) -> void:
+    for frame_name in ["StaffFrame","RecordsFrame","DispatchFrame","WashroomFrame","LobbyFrame"]:
+        var frame_model := station.get_node("Interiors/Doors/"+frame_name+"/Model") as MeshInstance3D
+        _check_enamel_coating(frame_model.get_active_material(0) as ShaderMaterial,frame_name)
+        check(frame_model.get_parent().get_node_or_null("AgeFix_A_L_0") is MeshInstance3D,"Frame fasteners missing: "+frame_name)
+    var roles := {"Staff":"staff","Records":"records","Dispatch":"dispatch","Washroom":"washroom","LobbySouth":"lobby","LobbyNorth":"lobby"}
+    var plaque_paths := {"Staff":"res://assets/textures/signs/police_door_staff.svg","Records":"res://assets/textures/signs/police_door_records.svg","Dispatch":"res://assets/textures/signs/police_door_dispatch.svg","Washroom":"res://assets/textures/signs/police_door_washroom.svg"}
+    for door_name in roles:
+        var leaf := station.get_node("Interiors/Doors/"+door_name+"/Leaf")
+        var model := leaf.get_node("Model") as MeshInstance3D
+        var collision := leaf.get_node("Collision") as CollisionShape3D
+        var shape := collision.shape as BoxShape3D
+        check(model.mesh.resource_path.ends_with("/institutional_"+str(roles[door_name])+".obj"),"Wrong institutional door: "+door_name)
+        check(model.get_active_material(0) is ShaderMaterial,"Door coating missing: "+door_name)
+        var paint := model.get_active_material(0) as ShaderMaterial
+        _check_enamel_coating(paint,door_name)
+        var bounds := model.mesh.get_aabb()
+        check(absf(bounds.size.x-shape.size.x)<0.002 and absf(bounds.size.y-shape.size.y)<0.002 and bounds.size.z<=shape.size.z+0.02,"Door model exceeds sweep dimensions: "+door_name)
+        var glazed: bool = door_name=="Dispatch" or door_name.begins_with("Lobby")
+        check((leaf.get_node_or_null("VisionGlass") is MeshInstance3D)==glazed,"Door glazing mismatch: "+door_name)
+        for side in range(2):
+            check(leaf.get_node_or_null("KickPlate"+str(side)) is MeshInstance3D,"Kick plate missing: "+door_name)
+            if not door_name.begins_with("Lobby"):
+                var plaque := leaf.get_node_or_null("RoomLabel"+str(side)) as MeshInstance3D
+                check(plaque!=null and plaque.mesh is QuadMesh,"Physical room identification missing: "+door_name)
+                if plaque!=null and plaque.mesh is QuadMesh:
+                    var finish := plaque.get_active_material(0) as StandardMaterial3D
+                    check(finish!=null and finish.albedo_texture!=null and finish.albedo_texture.resource_path == str(plaque_paths[door_name]),"Weathered plaque texture missing: "+door_name)
+
+func _check_enamel_coating(paint: ShaderMaterial,part_name: String) -> void:
+    check(paint!=null,"Institutional enamel missing: "+part_name)
+    if paint==null:
+        return
+    check(paint.shader.resource_path=="res://assets/shaders/police_station_door_age.gdshader","Wrong local-space ageing shader: "+part_name)
+    var base := "res://assets/materials/safehouse/institutional_enamel/"
+    for spec in [["enamel_albedo","albedo.png"],["enamel_roughness","roughness.png"],["enamel_normal","normal.png"]]:
+        var tex := paint.get_shader_parameter(spec[0]) as Texture2D
+        check(tex!=null and tex.resource_path==base+str(spec[1]),"Wrong enamel texture: "+part_name+"/"+str(spec[1]))
+        if tex!=null:
+            check(tex.get_width()==256 and tex.get_height()==256,"Enamel texture size changed: "+part_name)
+    check(float(paint.get_shader_parameter("wear"))>0.0 and float(paint.get_shader_parameter("wear"))<=1.0,"Invalid weathering amount: "+part_name)
+
+func _check_reception_counter(station: Node3D,space: PhysicsDirectSpaceState3D) -> void:
+    var furniture := station.get_node("Interiors/Furniture")
+    check(furniture.get_child_count()==2,"V5.2 should contain reception counter and dispatch desk only")
+    var counter := furniture.get_node("ReceptionCounter") as StaticBody3D
+    check(counter!=null,"Reception counter missing")
+    if counter==null:
+        return
+    for name_text in ["Body","Worktop","Metal"]:
+        var model := counter.get_node(name_text) as MeshInstance3D
+        check(model!=null and model.mesh is ArrayMesh,"Reception counter authored mesh missing: "+name_text)
+    check(counter.find_children("*","CollisionShape3D",false,false).size()==6,"Counter collision component count changed")
+    var public_ray := PhysicsRayQueryParameters3D.create(Vector3(-4.5,0.55,1.98),Vector3(-4.5,0.55,0.9),1)
+    check(space.intersect_ray(public_ray).get("collider")==counter,"Counter public fascia not solid")
+    var knee_ray := PhysicsRayQueryParameters3D.create(Vector3(-4.5,0.48,-0.25),Vector3(-4.5,0.48,0.92),1)
+    check(space.intersect_ray(knee_ray).is_empty(),"Staff knee space obstructed")
+    for x in [-6.20,-2.85]:
+        var walk_ray := PhysicsRayQueryParameters3D.create(Vector3(x,0.55,-0.25),Vector3(x,0.55,1.98),1)
+        check(space.intersect_ray(walk_ray).is_empty(),"Counter side access obstructed")
+
+func _check_dispatch_desk(station: Node3D,space: PhysicsDirectSpaceState3D) -> void:
+    var desk := station.get_node("Interiors/Furniture/DispatchDesk") as StaticBody3D
+    check(desk!=null,"Dispatch desk missing")
+    if desk==null:
+        return
+    for part_name in ["Laminate","Steel","Hardware"]:
+        var mesh := desk.get_node(part_name) as MeshInstance3D
+        check(mesh!=null and mesh.mesh is ArrayMesh,"Office desk authored mesh missing: "+part_name)
+    check(desk.find_children("*","CollisionShape3D",false,false).size()==7,"Desk collision component count changed")
+    for marker_name in ["OperatorApproach","VisitorApproach","ChairPosition"]:
+        check(desk.get_node_or_null(marker_name) is Marker3D,"Desk placement marker missing: "+marker_name)
+    var top_ray := PhysicsRayQueryParameters3D.create(Vector3(5.0,1.10,1.25),Vector3(5.0,0.60,1.25),1)
+    check(space.intersect_ray(top_ray).get("collider")==desk,"Desk worktop not solid")
+    var knee_ray := PhysicsRayQueryParameters3D.create(Vector3(4.78,0.40,0.40),Vector3(4.78,0.40,1.25),1)
+    check(space.intersect_ray(knee_ray).is_empty(),"Desk knee space obstructed")
+    var pedestal_ray := PhysicsRayQueryParameters3D.create(Vector3(5.515,0.40,0.40),Vector3(5.515,0.40,1.25),1)
+    check(space.intersect_ray(pedestal_ray).get("collider")==desk,"Desk drawer pedestal not solid")
+    for x in [3.8,6.18]:
+        var walk_ray := PhysicsRayQueryParameters3D.create(Vector3(x,0.55,0.35),Vector3(x,0.55,2.16),1)
+        check(space.intersect_ray(walk_ray).is_empty(),"Desk side access obstructed")

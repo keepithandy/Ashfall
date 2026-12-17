@@ -6,6 +6,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import stat
 import sys
 from zipfile import BadZipFile, ZipFile
 
@@ -54,8 +55,8 @@ def verify_entries(names, open_entry, entry_size, expected_revision):
     if manifest.get("revision") != expected_revision.lower():
         raise ValueError(f"Revision mismatch: expected {expected_revision}, got {manifest.get('revision')}")
     engine = manifest.get("engine")
-    if not isinstance(engine, str) or not engine.strip():
-        raise ValueError("Manifest engine is missing")
+    if not isinstance(engine, str) or not re.fullmatch(r"4\.7\.2\.stable\.official(?:\.[0-9A-Za-z]+)*", engine):
+        raise ValueError("Manifest engine is not pinned Godot 4.7.2 stable official")
     records = manifest.get("files")
     if not isinstance(records, list):
         raise ValueError("Manifest files must be a list")
@@ -109,6 +110,10 @@ def verify(path, revision):
             lambda name: entries[name].stat().st_size, revision,
         )
     with ZipFile(path) as archive:
+        for info in archive.infolist():
+            kind = stat.S_IFMT(info.external_attr >> 16) if info.create_system == 3 else 0
+            if info.is_dir() or kind not in (0, stat.S_IFREG):
+                raise ValueError(f"ZIP member is not a regular file: {info.filename}")
         return verify_entries(
             archive.namelist(), archive.open,
             lambda name: archive.getinfo(name).file_size, revision,

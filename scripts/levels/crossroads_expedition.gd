@@ -58,6 +58,8 @@ var distraction_wait := 0.0
 var distraction_count := 0
 var previously_winding := false
 var meadow_ranges: Dictionary = {}
+# Capture authored distances once; slider changes must not compound.
+var coverage_ranges := Vector3.ZERO
 var diagnostic_label: Label
 var notice_label: Label
 var notice_seconds := 0.0
@@ -2327,6 +2329,16 @@ func _apply_options() -> void:
     player.set("invert_mouse_y",options.invert_y)
     camera.fov = options.fov
     options.apply_global(get_tree().root)
+    # The legacy meadow is retired in live Crossroads. Apply the existing
+    # graphics option to the streamed coverage and all three LOD tiers.
+    var coverage := get_node_or_null("../AshfallGrassCoverage")
+    if coverage != null:
+        if coverage_ranges == Vector3.ZERO:
+            coverage_ranges = Vector3(float(coverage.get("near_distance")), float(coverage.get("mid_distance")), float(coverage.get("render_distance")))
+        var scale := clampf(options.grass_range, 0.5, 1.0)
+        coverage.set("near_distance", coverage_ranges.x * scale)
+        coverage.set("mid_distance", coverage_ranges.y * scale)
+        coverage.set("render_distance", coverage_ranges.z * scale)
     for path in ["../LivingLandscape/MeadowDetail","../LivingLandscape/MeadowDistance"]:
         var meadow := get_node_or_null(path)
         if meadow==null:

@@ -4,6 +4,7 @@ extends Node3D
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const METADATA = preload("res://scripts/levels/crossroads_metadata.gd")
 const STATION = preload("res://scenes/buildings/crossroads_police_station.tscn")
+const STATIC_BATCHES = preload("res://scripts/architecture/police_station_static_batches.gd")
 const CONCRETE = preload("res://assets/materials/safehouse/worn_concrete.tres")
 const BAG = preload("res://assets/models/safehouse/canvas_kit_bag.obj")
 const FABRIC = preload("res://assets/materials/safehouse/field_fabric.tres")
@@ -52,6 +53,7 @@ func build() -> bool:
         review_paving.get_parent().remove_child(review_paving)
         review_paving.queue_free()
     _approach()
+    STATIC_BATCHES.apply(station)
     return true
 
 func arrival_position() -> Vector3:

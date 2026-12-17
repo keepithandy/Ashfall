@@ -5,7 +5,7 @@ import math
 from pathlib import Path
 from statistics import median
 
-MATCH = ("engine","renderer","res","vsync","fps_cap","grass_range","msaa","gpu","cpu","mission_phase")
+MATCH = ("engine","renderer","res","vsync","fps_cap","grass_range","msaa","gpu","cpu","mission_phase","benchmark_protocol","fov","display_driver","video_driver","audio_driver")
 def metrics(samples):
     if not isinstance(samples,list) or len(samples)<24 or any(
         isinstance(x,bool) or not isinstance(x,(int,float)) or not math.isfinite(x) or x<=0 for x in samples
@@ -36,7 +36,7 @@ def read_receipts(folder):
                 raise ValueError("Duplicate section")
             if s["frames"]!=len(s["frame_ms"]):
                 raise ValueError("Sample count mismatch")
-            sections[name]={"route":{k:s.get(k) for k in ("from","to","flashlight")},
+            sections[name]={"route":{k:s.get(k) for k in ("from","to","flashlight","duration_target_seconds")},
                             "metrics":metrics(s["frame_ms"])}
         if not sections:
             raise ValueError("Empty receipt")
@@ -46,6 +46,8 @@ def read_receipts(folder):
 def compare(a,b):
     ma,ra=a
     mb,rb=b
+    if any(ma.get(k)!=mb.get(k) for k in ("resolution","sweep_seconds","normal_audio","grass","msaa_index")):
+        raise ValueError("Benchmark manifest settings differ")
     if len(ra)!=len(rb):
         raise ValueError("Run count differs")
     settings,first=ra[0]

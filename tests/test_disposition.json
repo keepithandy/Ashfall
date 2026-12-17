@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "reviewed_revision": "429ac187603a6146a357066f357b79bcdf32a893",
+  "reviewed_revision": "5afe65bf477224d8aef108f53d0c7e76f6a3cd77",
   "a01_receipt": {
     "revision": "22b50f2ab326ad046ee46717c6f064e641a183cb",
     "run": 48889706916,
@@ -119,9 +119,9 @@
     "tests/profile_crossroads_walk.gd": {
       "status": "live",
       "owner": "Performance",
-      "scope": "Startup-based timed walk profile. PERF reconciliation: Explicit options, police reception sweep and raw-frame statistics.",
+      "scope": "Startup-based timed walk profile. PERF reconciliation: Explicit options, police reception sweep and raw-frame statistics. Protocol 2 adds untimed scene survey, memory, startup and matched metadata.",
       "followup": "Keep; report route, renderer and hardware, not a frame budget pass without measurements.",
-      "reviewed_blob": "3a35b71c1cf4251069d125c22412fbb3be4129e9",
+      "reviewed_blob": "e85ad804717283ecbbfe6fd553fb9fd7b1d8ebf5",
       "findings": []
     },
     "tests/render_field_sizes.gd": {

@@ -55,6 +55,7 @@ func _run() -> void:
         require(player.is_on_floor(),"Grounded after road return")
         print("AF00_A04_ROAD_WALK: start=",start," target=",target," end=",player.position)
         if bool(level.get_meta("construction_ready",false)):
+            _check_d08_exposure(level,field,player)
             _check_ambient_landmarks(level,field)
             await _check_threat_patrol(field,player)
     level.process_mode = Node.PROCESS_MODE_DISABLED
@@ -285,3 +286,24 @@ func _check_ambient_landmarks(level: Node3D,field: Node) -> void:
     if failures.size()==gate_failures:
         print("AF03_D06_PHASE_GATE: PASS")
     print("AF03_D06_WORLD: ",JSON.stringify({"sources":night.sites.size(),"events":count,"classification":"cosmetic","threat_disabled":true,"knowledge_unchanged":enemy.brain.heard_count==prior_heard,"scope":"actual_anchor_probe"}))
+
+# Actual authored Crossroads bands and unchanged rendering/accessibility seam.
+func _check_d08_exposure(level: Node3D,field: Node,player: CharacterBody3D) -> void:
+    var start := failures.size()
+    var z := -104.0
+    var road := Vector3(terrain.main_road_x(z),0,z)
+    var verge := road+Vector3(24,0,0)
+    var open_value := float(level.call("dread_exposure_at",road))
+    var dark_value := float(level.call("dread_exposure_at",verge))
+    require(is_equal_approx(open_value,0.90) and is_equal_approx(dark_value,0.65),"D08 current authored road/verge bands")
+    var previous_flash: bool = field.options.reduced_flash
+    var previous_grass: float = field.options.grass_range
+    field.options.reduced_flash = not previous_flash
+    field.options.grass_range = 0.5
+    require(is_equal_approx(float(level.call("dread_exposure_at",road)),open_value) and is_equal_approx(float(level.call("dread_exposure_at",verge)),dark_value),"D08 presentation options do not change detection proxy")
+    field.options.reduced_flash = previous_flash
+    field.options.grass_range = previous_grass
+    var lamp := player.get_node("Head/Flashlight") as SpotLight3D
+    require(is_instance_valid(lamp) and is_equal_approx(lamp.spot_range,15.0),"D08 live flashlight retains bounded range")
+    if failures.size()==start:
+        print("AF03_D08_WORLD: PASS")

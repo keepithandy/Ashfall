@@ -51,8 +51,20 @@ static func hearing_radius(crouched: bool,sprinting: bool,inside: bool) -> float
 static func audible(distance: float,radius: float,occluded: bool) -> bool:
     return distance <= radius*(OCCLUDED_HEARING if occluded else 1.0)
 
-static func sight_candidate(distance: float,forward_dot: float,crouched: bool) -> bool:
-    return distance<=CLOSE_SIGHT or (distance<=(SIGHT_CROUCHED if crouched else SIGHT_STANDING) and forward_dot>=VIEW_DOT)
+# Provisional D08 gameplay exposure, independent of screen brightness.
+const MIN_NIGHT_EXPOSURE := 0.65
+const OPEN_NIGHT_EXPOSURE := 0.90
+
+static func night_exposure(road_offset: float) -> float:
+    if not is_finite(road_offset):
+        return OPEN_NIGHT_EXPOSURE
+    return lerpf(OPEN_NIGHT_EXPOSURE,MIN_NIGHT_EXPOSURE,smoothstep(5.0,24.0,absf(road_offset)))
+
+static func sight_candidate(distance: float,forward_dot: float,crouched: bool,exposure: float=1.0) -> bool:
+    if not is_finite(distance) or distance<0.0 or not is_finite(forward_dot) or not is_finite(exposure):
+        return false
+    var reach := (SIGHT_CROUCHED if crouched else SIGHT_STANDING)*clampf(exposure,MIN_NIGHT_EXPOSURE,1.0)
+    return distance<=CLOSE_SIGHT or (distance<=reach and forward_dot>=VIEW_DOT)
 
 func reset(at: Vector3) -> void:
     mode = Mode.PATROL

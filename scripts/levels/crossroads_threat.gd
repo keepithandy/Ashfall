@@ -55,6 +55,7 @@ var diagnostic_rays := 0
 var diagnostic_shapes := 0
 var simulation_seconds := 0.0
 var noise_material := "unspecified"
+var last_visibility_exposure := 1.0
 
 func _ready() -> void:
     collision_layer = 0
@@ -111,6 +112,7 @@ func start_patrol(run_number: int=1) -> void:
     diagnostic_shapes = 0
     simulation_seconds = 0.0
     noise_material = "unspecified"
+    last_visibility_exposure = 1.0
     diagnostic_records.clear()
     diagnostic_dropped = 0
     velocity = Vector3.ZERO
@@ -233,15 +235,35 @@ func hear(at: Vector3,radius: float,player: CharacterBody3D,kind: String="test",
     var accepted := brain.hear(at)
     return _noise_result("accepted" if accepted else "invalid_payload",kind,event_id,source_id,at,radius,accepted,not clear,true)
 
+# A visible flashlight aimed at the threat can reveal the player's presence,
+# but never grants sight beyond the original stance range or through a wall.
+# Only the existing player light is supported; no light enumeration/readback.
+func _visibility_exposure(player: CharacterBody3D,eye: Vector3) -> float:
+    var exposure := 1.0
+    var world := player.get_parent()
+    if is_instance_valid(world) and world.has_method("dread_exposure_at"):
+        var authored := float(world.call("dread_exposure_at",player.global_position))
+        if is_finite(authored):
+            exposure = clampf(authored,BRAIN.MIN_NIGHT_EXPOSURE,1.0)
+    var torch := player.get_node_or_null("Head/Flashlight") as SpotLight3D
+    if is_instance_valid(torch) and torch.is_visible_in_tree() and torch.light_energy>0.0:
+        var beam := eye-torch.global_position
+        var reach := beam.length()
+        if reach>0.001 and reach<=torch.spot_range and (-torch.global_basis.z.normalized()).dot(beam/reach)>=cos(deg_to_rad(torch.spot_angle)):
+            exposure = 1.0
+    return exposure
+
 func can_see(player: CharacterBody3D,crouched: bool) -> bool:
-    if not active or not _in_bounds(player.global_position):
+    last_visibility_exposure = 1.0
+    if not active or not is_instance_valid(player) or not _in_bounds(player.global_position):
         return false
     var offset := _flat(player.global_position-global_position)
     var distance := offset.length()
     var forward := -global_basis.z
-    if not BRAIN.sight_candidate(distance,forward.dot(offset.normalized()),crouched):
-        return false
     var eye := global_position+Vector3.UP*1.68
+    last_visibility_exposure = _visibility_exposure(player,eye)
+    if not BRAIN.sight_candidate(distance,forward.dot(offset.normalized()),crouched,last_visibility_exposure):
+        return false
     var target := player.global_position+Vector3.UP*(0.80 if crouched else 1.38)
     return _clear_ray(eye,target,player)
 
@@ -284,6 +306,7 @@ func tick(delta: float,player: CharacterBody3D) -> float:
         diagnostic_tick += 1
     var crouched: bool = player.get("crouched")
     var has_visibility := can_see(player,crouched)
+    var sight_exposure := last_visibility_exposure
     var target_distance := _flat(brain.target-global_position).length()
     brain.tick(delta,has_visibility,player.global_position,crouched,target_distance<1.25)
     var destination := brain.target
@@ -377,7 +400,7 @@ func tick(delta: float,player: CharacterBody3D) -> float:
     var turn := angle_difference(yaw_before,rotation.y)
     model.animate(delta,travel/maxf(delta,0.0001),brain.mode==BRAIN.Mode.PURSUE,attack_pose>0.0 or brain.attack_pending,footsteps,step_distance,brain.mode==BRAIN.Mode.SEARCH,windup,attack_pose/0.38,turn)
     if diagnostics_enabled:
-        _trace({"kind":"tick","old_mode":trace_before,"visible":has_visibility,"dt":delta,"direct_destination":str(direct_destination),"route_destination":str(destination),"portal":using_portal,"blocked":moving and desired.is_zero_approx(),"travel":travel,"damage":last_damage,"controller_rays":diagnostic_rays-trace_rays_before,"step_shape_queries":diagnostic_shapes-trace_shapes_before,"route_retries":route_retry_count,"exhausted_routes":exhausted_routes,"elapsed_us":Time.get_ticks_usec()-trace_start})
+        _trace({"kind":"tick","old_mode":trace_before,"visible":has_visibility,"exposure":sight_exposure,"dt":delta,"direct_destination":str(direct_destination),"route_destination":str(destination),"portal":using_portal,"blocked":moving and desired.is_zero_approx(),"travel":travel,"damage":last_damage,"controller_rays":diagnostic_rays-trace_rays_before,"step_shape_queries":diagnostic_shapes-trace_shapes_before,"route_retries":route_retry_count,"exhausted_routes":exhausted_routes,"elapsed_us":Time.get_ticks_usec()-trace_start})
     return last_damage
 
 func _route_destination(destination: Vector3) -> Vector3:

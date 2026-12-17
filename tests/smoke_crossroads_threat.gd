@@ -14,6 +14,11 @@ var baseline_tick_us: Array[int] = []
 class TestPlayer extends CharacterBody3D:
     var crouched := false
 
+class VisibilityWorld extends Node3D:
+    var exposure := 1.0
+    func dread_exposure_at(_at: Vector3) -> float:
+        return exposure
+
 func _initialize() -> void:
     call_deferred("_run")
 
@@ -104,7 +109,7 @@ func _run() -> void:
     check(PORTAL.next_point(Vector3(0,0,2),Vector3(4,0,6),half,1.55).is_equal_approx(Vector3(0,0,4.5)),"Aligned exit did not cross threshold")
     check(PORTAL.next_point(Vector3(0,0,0),inside_target,half,1.55)==inside_target,"Interior target unnecessarily rerouted")
     # Headless physics fixture: real body, occluder, ray and gravity.
-    var fixture := Node3D.new()
+    var fixture := VisibilityWorld.new()
     root.add_child(fixture)
     var z := -104.0
     var x: float = land.main_road_x(z)
@@ -130,9 +135,44 @@ func _run() -> void:
     await _step(3)
     check(enemy.active and enemy.visible and enemy.collision_layer==1,"Threat activation failed")
     check(enemy.can_see(player,false),"Clear forward sight failed")
+    var d08_start := failures.size()
+    check(is_equal_approx(BRAIN.night_exposure(0.0),0.90) and is_equal_approx(BRAIN.night_exposure(24.0),0.65),"D08 authored exposure endpoints")
+    check(BRAIN.night_exposure(12.0)<0.90 and BRAIN.night_exposure(12.0)>0.65,"D08 continuous verge transition")
+    check(BRAIN.sight_candidate(3.0,-1.0,true,0.65),"D08 close sight unchanged")
+    check(not BRAIN.sight_candidate(9.5,1.0,true,0.65) and BRAIN.sight_candidate(9.5,1.0,true,1.0),"D08 equal distance dark vs exposed")
+    check(not BRAIN.sight_candidate(25.0,1.0,false,2.0),"D08 exposure never expands original reach")
+    check(not BRAIN.sight_candidate(5.0,1.0,false,NAN),"D08 invalid exposure rejected")
+    var original_position := player.global_position
+    player.global_position = original_position+Vector3(0,0,1.5)
+    var visibility_head := Node3D.new()
+    visibility_head.name = "Head"
+    player.add_child(visibility_head)
+    var lamp := SpotLight3D.new()
+    lamp.name = "Flashlight"
+    lamp.position.y = 1.38
+    lamp.spot_range = 15.0
+    lamp.spot_angle = 25.0
+    visibility_head.add_child(lamp)
+    lamp.hide()
+    fixture.exposure = 0.65
+    check(not enemy.can_see(player,true),"D08 dark crouched target outside exposure range")
+    lamp.show()
+    lamp.look_at(lamp.global_position+Vector3.FORWARD*-1.0)
+    check(not enemy.can_see(player,true),"D08 flashlight pointed away grants no exposure")
+    lamp.look_at(enemy.global_position+Vector3.UP*1.68)
+    check(enemy.can_see(player,true),"D08 actual aimed flashlight restores bounded exposure")
+    lamp.spot_range = 2.0
+    check(not enemy.can_see(player,true),"D08 flashlight cannot reveal beyond its range")
+    lamp.spot_range = 15.0
     var wall := _body(fixture,Vector3(x,y+1.5,z+4),Vector3(5,3,0.35))
     await _step(3)
     check(not enemy.can_see(player,false),"Physical wall failed to block sight")
+    check(not enemy.can_see(player,true),"D08 aimed beam cannot bypass physical wall")
+    lamp.hide()
+    fixture.exposure = 1.0
+    player.global_position = original_position
+    if failures.size()==d08_start:
+        print("AF03_D08_VISIBILITY: PASS")
     check(not enemy.hear(player.global_position,14.0,player),"Wall failed to attenuate distant walk")
     check(enemy.hear(player.global_position,32.0,player),"Nearby sprint should penetrate attenuated range")
     check(enemy.hear(player.global_position,32.0,player,"footstep",1,"player","gravel"),"D02 valid gameplay sound")

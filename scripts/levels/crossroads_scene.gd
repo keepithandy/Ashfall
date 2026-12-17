@@ -21,6 +21,7 @@ const NIGHT_VISUAL = preload("res://assets/shaders/crossroads_visible_sky.gdshad
 const NIGHT_NATIVE = preload("res://assets/shaders/crossroads_static_sky.gdshader")
 const NIGHT_LUNAR = preload("res://assets/textures/sky/moon_lroc_512.jpg")
 const NIGHT_MOON_RADIUS := 0.12
+const DREAD_BRAIN = preload("res://scripts/levels/crossroads_threat_brain.gd")
 const NIGHT_SKY_REVISION := "star-map-05-clouds"
 const GRAVEL = preload("res://scripts/terrain/crossroads_gravel.gd")
 const ROAD_ALBEDO = preload("res://assets/materials/concrete_floor_worn_001/albedo.jpg")
@@ -232,6 +233,12 @@ func _configure_positional_shadows() -> void:
     viewport.positional_shadow_atlas_16_bits = false
     viewport.positional_shadow_atlas_quad_0 = Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_1
     print("ASHFALL_FLASHLIGHT_SHADOWS: atlas=",viewport.positional_shadow_atlas_size," depth_16_bits=",viewport.positional_shadow_atlas_16_bits," large_slot=",viewport.positional_shadow_atlas_quad_0)
+
+# Authored road-to-verge exposure proxy, not measured pixel luminance.
+# Smooth bands follow the current main road, independent of graphics options,
+# grass render distance, renderer, accessibility and monitor settings.
+func dread_exposure_at(at: Vector3) -> float:
+    return DREAD_BRAIN.night_exposure(at.x-land.main_road_x(at.z))
 
 func _apply_night_sky() -> void:
     var sky_mesh := $VisibleSky as MeshInstance3D

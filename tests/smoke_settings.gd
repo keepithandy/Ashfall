@@ -37,7 +37,11 @@ func _run() -> void:
     root.add_child(menu)
     menu.configure(model,_commit,_dismiss)
     await process_frame
-    check(menu.tabs.get_tab_count()==5 and menu.fields.size()==17,"Settings categories or controls missing")
+    var expected_keys := OPTIONS.DEFAULTS.keys()
+    var actual_keys := menu.fields.keys()
+    expected_keys.sort()
+    actual_keys.sort()
+    check(menu.tabs.get_tab_count()==5 and actual_keys==expected_keys,"Settings categories or controls missing")
     check(is_equal_approx(float((menu.fields["field_brightness"] as HSlider).value),1.25) and (menu.fields["quiet_ambience"] as CheckButton).button_pressed and (menu.fields["extended_feedback"] as CheckButton).button_pressed,"D14 controls display committed preferences")
     copy.assign_values({"field_brightness":9.0,"quiet_ambience":"invalid","extended_feedback":true})
     check(is_equal_approx(copy.field_brightness,1.30) and not copy.quiet_ambience and copy.extended_feedback,"D14 bounded typed preferences")
@@ -47,7 +51,17 @@ func _run() -> void:
     check(model.snapshot()==values and committed.is_empty(),"Reset mutated committed settings")
     if DisplayServer.get_name()=="headless":
         menu.call("_apply")
-        check(committed==OPTIONS.DEFAULTS,"Apply did not submit defaults")
+        check(committed==OPTIONS.DEFAULTS,"Apply did not submit defaults: "+str(committed))
+        # Apply edited values through the same controls, including discrete slider steps.
+        (menu.fields["field_brightness"] as HSlider).value = 1.25
+        (menu.fields["quiet_ambience"] as CheckButton).button_pressed = true
+        (menu.fields["extended_feedback"] as CheckButton).button_pressed = true
+        menu.call("_apply")
+        var expected := OPTIONS.DEFAULTS.duplicate(true)
+        expected["field_brightness"] = 1.25
+        expected["quiet_ambience"] = true
+        expected["extended_feedback"] = true
+        check(committed==expected,"D16 Apply preserves edited accessibility values: "+str(committed))
     menu.dismiss()
     check(dismissed,"Back did not close settings")
     check(model.save_options(),"Isolated save should succeed without disk writes")

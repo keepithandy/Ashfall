@@ -248,7 +248,11 @@ func _read_controls() -> void:
         elif field is Range:
             if field is SpinBox:
                 (field as SpinBox).apply()
-            values[key] = (field as Range).value
+                values[key] = roundi((field as SpinBox).value)
+            else:
+                # Sliders use at most two decimal places. Normalize binary
+                # step rounding so Reset/Apply round trips canonical defaults.
+                values[key] = roundf((field as Range).value*100.0)/100.0
     draft.assign_values(values)
 
 func _reset() -> void:

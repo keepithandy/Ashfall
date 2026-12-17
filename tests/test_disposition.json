@@ -640,9 +640,9 @@
     "tests/smoke_settings.gd": {
       "status": "fixture",
       "owner": "UI",
-      "scope": "Isolated settings model and menu. D14 bounded settings controls, defaults and snapshot round trip.",
+      "scope": "Isolated settings model and menu. D14 bounded settings controls, defaults and snapshot round trip. D16 exact settings key coverage and default/edited Apply round trips.",
       "followup": "Keep as isolated evidence only; do not infer live placement.",
-      "reviewed_blob": "406b8e2aa40bb7513c4fed591b234edcff5de3cd",
+      "reviewed_blob": "f14ed4fe91c6178c3726e0bd3ae666d5b7c8dfb4",
       "findings": []
     },
     "tests/smoke_startup.gd": {

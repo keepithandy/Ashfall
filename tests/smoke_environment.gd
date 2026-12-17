@@ -3,6 +3,7 @@ extends SceneTree
 var failures: Array[String] = []
 var checked := 0
 var seen: Array[String] = []
+const SURVEY = preload("res://scripts/diagnostics/performance_survey.gd")
 const INVENTORY := "res://tests/reusable_scene_inventory.json"
 
 func _initialize() -> void:
@@ -12,6 +13,7 @@ func _run() -> void:
     await _scan("res://scenes")
     _scan_resources("res://assets")
     _check_ground_dressing()
+    await _check_performance_survey()
     var inventory = JSON.parse_string(FileAccess.get_file_as_string(INVENTORY))
     if not inventory is Array:
         failures.append("Missing reviewed reusable scene inventory")
@@ -276,3 +278,51 @@ func _check_ground_dressing() -> void:
         failures.append("ER-02 dressing added gameplay collision")
     root.remove_child(holder)
     holder.queue_free()
+
+# Small deterministic rendered fixture: no performance threshold or driver-specific
+# VRAM assumption. Repeated teardown checks for leaked nodes, not total RAM growth.
+func _check_performance_survey() -> void:
+    var initial_nodes := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
+    var initial_orphans := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
+    for cycle in range(10):
+        var holder := Node3D.new()
+        root.add_child(holder)
+        var group := Node3D.new()
+        group.name = "SurveyGroup"
+        holder.add_child(group)
+        var mesh := BoxMesh.new()
+        var visual := MeshInstance3D.new()
+        visual.mesh = mesh
+        group.add_child(visual)
+        var hidden := MeshInstance3D.new()
+        hidden.mesh = mesh
+        hidden.visible = false
+        group.add_child(hidden)
+        var batch := MultiMeshInstance3D.new()
+        var multi := MultiMesh.new()
+        multi.transform_format = MultiMesh.TRANSFORM_3D
+        multi.mesh = mesh
+        multi.instance_count = 3
+        multi.visible_instance_count = 2
+        multi.set_instance_transform(0,Transform3D.IDENTITY)
+        multi.set_instance_transform(1,Transform3D(Basis.IDENTITY,Vector3(2,0,0)))
+        batch.multimesh = multi
+        group.add_child(batch)
+        var body := StaticBody3D.new()
+        group.add_child(body)
+        var shape := CollisionShape3D.new()
+        shape.shape = BoxShape3D.new()
+        body.add_child(shape)
+        var lamp := OmniLight3D.new()
+        lamp.shadow_enabled = true
+        group.add_child(lamp)
+        var survey := SURVEY.capture(holder)
+        var counts: Dictionary = survey["groups"]["SurveyGroup"]
+        if counts["visible_mesh_nodes"]!=1 or counts["multimesh_nodes"]!=1 or counts["multimesh_instances"]!=2 or counts["triangle_estimate"]!=36 or counts["enabled_shapes"]!=1 or counts["collision_objects"]!=1 or counts["shadow_lights"]!=1 or survey["unique_meshes_sampled"]!=1:
+            failures.append("Performance census mismatch on fixture cycle "+str(cycle))
+        holder.queue_free()
+        await process_frame
+        await process_frame
+    if int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))!=initial_nodes or int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))!=initial_orphans:
+        failures.append("Performance survey fixture leaked scene nodes")
+    print("PERF_SURVEY_FIXTURE: cycles=10")

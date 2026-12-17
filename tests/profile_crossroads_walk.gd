@@ -49,9 +49,9 @@ func _run() -> void:
     var player := level.get_node("Player") as CharacterBody3D
     var field := level.get_node("FieldExpedition")
     deadline = Time.get_ticks_msec()+60000
-    while (not bool(field.get("ready_for_play")) or not bool(level.get_meta("construction_ready",false))) and Time.get_ticks_msec()<deadline and not bool(field.get("installation_failed")):
+    while (not bool(field.get("ready_for_play")) or not bool(level.get_meta("play_ready",false))) and Time.get_ticks_msec()<deadline and not bool(field.get("installation_failed")):
         await process_frame
-    if not bool(field.get("ready_for_play")) or not bool(level.get_meta("construction_ready",false)):
+    if not bool(field.get("ready_for_play")) or not bool(level.get_meta("play_ready",false)):
         push_error("Crossroads construction or field installation timed out")
         quit(1)
         return
@@ -76,6 +76,8 @@ func _run() -> void:
     Engine.max_fps = 0
     await _settle(35)
     var survey := SURVEY.capture(level)
+    # The census can read renderer resources; keep it outside the timing interval.
+    await _settle(35)
     var sections: Array[Dictionary] = [
         {"name":"South Road","from":_surface(Vector2(terrain.main_road_x(157.0),157.0)),
             "to":Vector2(terrain.main_road_x(147.0),147.0),"torch":false},
@@ -134,6 +136,7 @@ func _sample(player: CharacterBody3D, section: Dictionary) -> Dictionary:
     recording = false
     require(reached and frame_ms.size()>=24,"Insufficient timed walking frames")
     var result := _summary(str(section["name"]),bool(section["torch"]))
+    result["memory_after"] = SURVEY.memory_snapshot()
     result["from"] = [start.x,start.y,start.z]
     result["to"] = [target.x,target.y]
     return result
@@ -158,6 +161,7 @@ func _sample_reception(player: CharacterBody3D,seconds: int) -> Dictionary:
     require(frame_ms.size()>=24,"Insufficient reception sweep frames")
     var result := _summary("Police reception sweep",true)
     result["duration_target_seconds"] = seconds
+    result["memory_after"] = SURVEY.memory_snapshot()
     return result
 
 func _begin_sample() -> void:

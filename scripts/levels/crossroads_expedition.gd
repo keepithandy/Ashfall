@@ -699,6 +699,8 @@ func _refresh_hud() -> void:
         hint = "[E]  Read handwritten warning"
     elif focus=="clue_bus_suspension":
         hint = "[E]  Read transit notice"
+    elif focus.begins_with("clue_dread_"):
+        hint = "[E]  Examine document"
     elif focus.begins_with("clue_home_"):
         hint = "[E]  Read household letter"
     elif focus.begins_with("drawer_cabinet_"):
@@ -998,6 +1000,17 @@ func _interact(id: String) -> void:
         if is_instance_valid(focus_body) and METADATA.target(focus_body)==id:
             notice_title = str(focus_body.get_meta(METADATA.CLUE_TITLE,"Service suspended"))
             notice_text = str(focus_body.get_meta(METADATA.CLUE_TEXT,""))
+            _open("lore_notice")
+    elif id in ["clue_dread_departure","clue_dread_roll_call"]:
+        # Optional lore uses the same closeable reading surface as the transit
+        # notice. Recheck the actual camera ray, not a cached interaction ID.
+        if not open_view.is_empty() or _ray_target()!=id or not is_instance_valid(focus_body):
+            return
+        if str(focus_body.get_meta("dread_classification",""))!="cosmetic":
+            return
+        notice_title = str(focus_body.get_meta(METADATA.CLUE_TITLE,""))
+        notice_text = str(focus_body.get_meta(METADATA.CLUE_TEXT,""))
+        if not notice_title.is_empty() and not notice_text.is_empty():
             _open("lore_notice")
     elif id.begins_with("clue_home_"):
         if is_instance_valid(focus_body) and METADATA.target(focus_body)==id:

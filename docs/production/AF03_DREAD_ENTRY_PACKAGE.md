@@ -227,3 +227,13 @@ The approved D06 work implements the existing roadmap's local ambient library, c
 - Strict A04 retains all previous gates, adds seeded schedule/repeat/different-seed, range/quiet/cooldown, idempotence/missing source and cleanup checks; actual assembled Crossroads probe checks all three live anchors with threat disabled and unchanged enemy knowledge. This is a controlled anchor probe, not a full human route or proof of perceived fear.
 
 D02–D04 CI previously passed. D05 run [49693388454](https://github.com/keepithandy/Ashfall/actions/runs/49693388454) A01/A03/A04 passed, A05 in progress at staging. D06 fresh exact-head CI, actual normal-volume listening and threat-disabled versus enabled quiet-route review, earlier manual gates and upstream merges remain required. D04.1/Blender remains deferred, D07 not started. No ROADMAP.md change.
+
+
+## D07 — Environmental storytelling (owner-approved draft, December 17)
+
+| Existing location | Physical clue | Intended inference (author notes, not shown to player) |
+| --- | --- | --- |
+| North bus shelter / last waiting passenger | Driver's departure sheet mounted beside the existing waiting bag and discarded ticket | An ordinary missed departure became an unexplained abandonment. |
+| Village meeting green / existing west bench | Folded roll-call slip mounted on the backrest | Residents tried to account for each other; the count became unreliable. |
+
+Two small authored documents, attached to surviving props, use the existing ray and closeable lore reading surface. They are optional, cosmetic, read-only and revisitable. No inventory item, new objective, restored structure, progression flag, ambient event, creature change, threat stimulus or new persistent data. Printed headings are physically attached, not floating markers; the full text is available only on deliberate examination. The registry fixture checks real short-range rays, exact displayed text, rejection beyond interaction distance and unchanged stock, sources, objective, phase and gameplay hearing. Strict A03 requires its receipt. Human discovery, readability in current night lighting and inference without coaching remain outstanding; no D07 acceptance inferred. D06.1 corrective CI and upstream AF00–AF02 human/performance gates still apply. D08 not started.

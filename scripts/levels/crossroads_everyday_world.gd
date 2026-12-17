@@ -605,6 +605,7 @@ func _public_places() -> void:
     # Benches face inward; central footpath and seating area remain open.
     _public_bench(green,Vector3(-2.1,land.surface_height_at(14.9,48)-green.position.y,0),PI*0.5)
     _public_bench(green,Vector3(2.1,land.surface_height_at(19.1,48)-green.position.y,0),-PI*0.5)
+    _meeting_green_clue(green.get_node("PublicBench") as Node3D)
     _path_strip(self,GREEN_AT+Vector2(-0.5,-1.8),GREEN_AT+Vector2(-0.5,1.8),3.4,paving)
     public_spaces += 1
     var stop := Node3D.new()
@@ -666,9 +667,45 @@ func _north_waiting_area(stop: Node3D) -> void:
     _box(scene,"DiscardedTicket",Vector3(0.31,0.551,-0.37),Vector3(0.12,0.006,0.07),waste_paper)
     _box(scene,"WaitingNotice",Vector3(0.54,1.36,-0.662),Vector3(0.58,0.32,0.015),waste_paper)
     (scene.get_node("WaitingNotice") as Node3D).hide()
-    _story_text(scene,"WaitingNoticeText","NO SERVICE NORTH\nRETURN TO VILLAGE",Vector3(0.54,1.36,-0.650),0.00155)
+    _dread_note(scene,"DreadDepartureLog","clue_dread_departure",Vector3(0.54,1.36,-0.645),Vector2(0.42,0.25),"LAST DEPARTURE","Driver's departure sheet","18:40 — No vehicle arrived.\n19:10 — The woman with the bag walked back alone.\n20:05 — Someone moved the bag under the bench.\nThe last line has been crossed out.")
     scene.set_meta("story","Last waiting passenger")
     public_story_scenes += 1
+
+# D07: small physical documents mounted on existing surfaces. No floating
+# world-space prompts, loot container, new building or gameplay noise.
+func _meeting_green_clue(bench: Node3D) -> void:
+    if bench==null:
+        return
+    _dread_note(bench,"DreadRollCall","clue_dread_roll_call",Vector3(0.15,0.83,-0.177),Vector2(0.30,0.115),"ROLL CALL","Folded roll-call slip","North lane: 6 present.\nEast lane: 4 present.\nThree names added after the count.\nI was told not to cross them out.")
+
+func _dread_note(parent: Node3D,node_name: String,id: String,at: Vector3,size: Vector2,printed: String,title: String,words: String) -> void:
+    var body := StaticBody3D.new()
+    body.name = node_name
+    body.position = at
+    body.collision_layer = 1
+    body.collision_mask = 0
+    METADATA.set_target(body,id)
+    body.set_meta(METADATA.CLUE_TITLE,title)
+    body.set_meta(METADATA.CLUE_TEXT,words)
+    body.set_meta("dread_classification","cosmetic")
+    parent.add_child(body)
+    var shape := BoxShape3D.new()
+    shape.size = Vector3(size.x,size.y,0.010)
+    var collision := CollisionShape3D.new()
+    collision.shape = shape
+    body.add_child(collision)
+    _box(body,"Paper",Vector3.ZERO,shape.size,waste_paper)
+    var label := Label3D.new()
+    label.name = "PrintedHeading"
+    label.text = printed
+    label.font_size = 40
+    label.pixel_size = minf(size.x/440.0,size.y/145.0)
+    label.outline_size = 0
+    label.modulate = Color(0.21,0.19,0.15)
+    label.position = Vector3(0,size.y*0.19,0.0058)
+    body.add_child(label)
+    for i in range(3):
+        _box(body,"InkLine",Vector3(-size.x*0.06,-size.y*(0.04+float(i)*0.15),0.0055),Vector3(size.x*(0.66-float(i)*0.13),0.003,0.001),iron)
 
 func _entry_ramp(building: Node3D,edge: float,outer: float,half_width: float,material: Material) -> void:
     var st := SurfaceTool.new()

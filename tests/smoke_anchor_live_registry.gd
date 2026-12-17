@@ -206,6 +206,8 @@ func _run() -> void:
     await physics_frame
     await physics_frame
     _inspect_registry(level,field)
+    if field.ready_for_play and bool(level.get_meta("construction_ready",false)):
+        _check_dread_clues(level,field)
     # Let all synchronous probe/query references leave scope before
     # dismantling the physics world. Stop producers before stopping audio.
     level.process_mode = Node.PROCESS_MODE_DISABLED
@@ -405,3 +407,61 @@ func _check_live_cooking(field: Node,station: Node3D,services: Node) -> void:
     camera.global_transform = previous_camera
     field.call("_ray_target")
     print("AF02_R072_LIVE_COOKING: campaign ray, cancellation, clock, reduced motion, mix and single settlement checked")
+
+# Actual assembled clue bodies and campaign camera, with reversible fixture
+# transforms. Verify both successful read and out-of-range rejection.
+func _check_dread_clues(level: Node3D,field: Node) -> void:
+    var before_failures := failures.size()
+    var camera := field.get("camera") as Camera3D
+    var player := level.get_node("Player") as CharacterBody3D
+    var original_camera := camera.global_transform
+    var original_mouse := Input.mouse_mode
+    var original_lock: bool = player.get("controls_locked")
+    var original_profile: Dictionary = field.profile.data.duplicate(true)
+    var original_pack: Dictionary = field.ledger.pack.duplicate(true)
+    var original_phase: int = field.ledger.phase
+    var original_sources: Dictionary = field.ledger.remaining.duplicate(true)
+    var original_objective: String = str(field.call("_objective_guidance"))
+    var original_heard: int = field.threat.brain.heard_count
+    var original_sequence: int = field.threat_noise_sequence
+    var specs := {
+        "clue_dread_departure":"EverydayWorld/NorthBusStop/LastWaitingPassenger/DreadDepartureLog",
+        "clue_dread_roll_call":"EverydayWorld/VillageMeetingGreen/PublicBench/DreadRollCall"
+    }
+    var counts: Dictionary = {}
+    for node in level.find_children("*","StaticBody3D",true,false):
+        var id := _tag(node)
+        if id.begins_with("clue_dread_"):
+            counts[id] = int(counts.get(id,0))+1
+    require(counts.size()==specs.size(),"D07 exact physical clue set")
+    for id in specs:
+        var body := level.get_node_or_null(specs[id]) as StaticBody3D
+        require(is_instance_valid(body) and counts.get(id,0)==1,"D07 unique existing-site clue: "+id)
+        if body==null:
+            continue
+        require(_active_shape(body)!=null and str(body.get_meta("dread_classification",""))=="cosmetic","D07 thin physical cosmetic document: "+id)
+        var title := str(body.get_meta("clue_title",""))
+        var words := str(body.get_meta("clue_text",""))
+        require(not title.is_empty() and words.length()>30,"D07 authored document content: "+id)
+        camera.global_position = body.to_global(Vector3(0,0,0.55))
+        camera.look_at(body.global_position)
+        require(str(field.call("_ray_target"))==id,"D07 real short-range camera ray: "+id)
+        field.call("_interact",id)
+        require(field.open_view=="lore_notice" and field.notice_title==title and field.notice_text==words,"D07 optional reading panel displays exact clue: "+id)
+        if field.open_view=="lore_notice":
+            field.call("_close")
+        camera.global_position = body.to_global(Vector3(0,0,SITES.INTERACT_DISTANCE+2.0))
+        camera.look_at(body.global_position)
+        field.call("_interact",id)
+        require(field.open_view.is_empty(),"D07 distant direct interaction rejected: "+id)
+        if not field.open_view.is_empty():
+            field.call("_close")
+    camera.global_transform = original_camera
+    player.set("controls_locked",original_lock)
+    Input.mouse_mode = original_mouse
+    field.call("_ray_target")
+    require(field.profile.data==original_profile and field.ledger.pack==original_pack and field.ledger.remaining==original_sources and field.ledger.phase==original_phase,"D07 reading does not alter stock, sources, progression or phase")
+    require(str(field.call("_objective_guidance"))==original_objective,"D07 required objective unchanged")
+    require(field.threat.brain.heard_count==original_heard and field.threat_noise_sequence==original_sequence,"D07 reading does not generate gameplay threat noise")
+    if failures.size()==before_failures:
+        print("AF03_D07_STORY: PASS")

@@ -1,6 +1,7 @@
 extends "res://tests/smoke_crossroads.gd"
 ## Frame timing with the normal player controller and shipped lighting.
 ## ASHFALL_WALK_PROFILE names the JSON receipt.
+const SURVEY = preload("res://scripts/diagnostics/performance_survey.gd")
 const BOOT = preload("res://scenes/levels/ashfall_startup.tscn")
 
 var last_frame := 0
@@ -23,6 +24,7 @@ func _run() -> void:
     OS.set_environment("ASHFALL_SCREENSHOT_DIR","")
     OS.set_environment("ASHFALL_LEGACY_RESIDENTIAL_TEST","0")
     DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+    var launch_started := Time.get_ticks_msec()
     var boot := BOOT.instantiate()
     root.add_child(boot)
     current_scene = boot
@@ -34,6 +36,8 @@ func _run() -> void:
         push_error("Crossroads intro timed out")
         quit(1)
         return
+    var intro_ms := Time.get_ticks_msec()-launch_started
+    var enter_started := Time.get_ticks_msec()
     enter.pressed.emit()
     while (current_scene==null or current_scene.name!="Crossroads") and Time.get_ticks_msec()<deadline:
         await process_frame
@@ -45,17 +49,22 @@ func _run() -> void:
     var player := level.get_node("Player") as CharacterBody3D
     var field := level.get_node("FieldExpedition")
     deadline = Time.get_ticks_msec()+60000
-    while (not bool(field.get("ready_for_play")) or not bool(level.get_meta("construction_ready",false))) and Time.get_ticks_msec()<deadline and not bool(field.get("installation_failed")):
+    while (not bool(field.get("ready_for_play")) or not bool(level.get_meta("play_ready",false))) and Time.get_ticks_msec()<deadline and not bool(field.get("installation_failed")):
         await process_frame
-    if not bool(field.get("ready_for_play")) or not bool(level.get_meta("construction_ready",false)):
+    if not bool(field.get("ready_for_play")) or not bool(level.get_meta("play_ready",false)):
         push_error("Crossroads construction or field installation timed out")
         quit(1)
         return
+    var ready_ms := Time.get_ticks_msec()-enter_started
     require(bool(field.get("threat_enabled")),"Expected a playable Crossroads arrival")
     coverage = level.get_node("AshfallGrassCoverage")
     var options = field.get("options")
     var grass_arg := OS.get_environment("ASHFALL_PROFILE_GRASS")
     var msaa_arg := OS.get_environment("ASHFALL_PROFILE_MSAA")
+    options.width = clampi(int(OS.get_environment("ASHFALL_PROFILE_WIDTH")),960,7680) if OS.has_environment("ASHFALL_PROFILE_WIDTH") else 1280
+    options.height = clampi(int(OS.get_environment("ASHFALL_PROFILE_HEIGHT")),540,4320) if OS.has_environment("ASHFALL_PROFILE_HEIGHT") else 720
+    options.window_mode = 0
+    options.apply_display()
     options.grass_range = clampf(grass_arg.to_float(),0.5,1.0) if not grass_arg.is_empty() else 1.0
     options.msaa = clampi(msaa_arg.to_int(),0,3) if not msaa_arg.is_empty() else 0
     options.vsync = false
@@ -66,6 +75,9 @@ func _run() -> void:
     DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
     Engine.max_fps = 0
     await _settle(35)
+    var survey := SURVEY.capture(level)
+    # The census can read renderer resources; keep it outside the timing interval.
+    await _settle(35)
     var sections: Array[Dictionary] = [
         {"name":"South Road","from":_surface(Vector2(terrain.main_road_x(157.0),157.0)),
             "to":Vector2(terrain.main_road_x(147.0),147.0),"torch":false},
@@ -74,9 +86,14 @@ func _run() -> void:
     ]
     RenderingServer.frame_post_draw.connect(_record_frame)
     var results: Array[Dictionary] = []
-    results.append(await _sample_reception(player))
-    for section in sections:
-        results.append(await _sample(player,section))
+    var guided := OS.get_environment("ASHFALL_PROFILE_GUIDED")=="1"
+    if guided:
+        results = await _guided_session(player,field)
+    else:
+        var sweep_seconds := clampi(int(OS.get_environment("ASHFALL_PROFILE_SWEEP_SECONDS")),5,60)
+        results.append(await _sample_reception(player,sweep_seconds))
+        for section in sections:
+            results.append(await _sample(player,section))
     RenderingServer.frame_post_draw.disconnect(_record_frame)
     for failure in failures:
         push_error(failure)
@@ -94,11 +111,80 @@ func _run() -> void:
         "grass_range":options.grass_range,"msaa":options.msaa,"mission_phase":field.get("ledger").get("phase"),
         "gpu":RenderingServer.get_video_adapter_name(),"cpu":OS.get_processor_name(),
         "grass_final":coverage.call("stats"),
+        "startup":{"intro_ms":intro_ms,"enter_to_ready_ms":ready_ms},
+        "scene_survey":survey,"memory_final":SURVEY.memory_snapshot(),
+        "fov":options.fov,"display_driver":DisplayServer.get_name(),
+        "video_driver":RenderingServer.get_video_adapter_api_version(),
+        "audio_driver":AudioServer.get_driver_name(),
+        "benchmark_protocol":2,"mode":"guided" if guided else "controlled",
         "segments":results,
     },"  ")+"\n")
     file.close()
     print("CROSSROADS_WALK_PROFILE: PASS segments=",results.size())
     quit(0)
+
+# User-driven real gameplay; labels are operator annotations, not proof that
+# the actions occurred. No synthetic encounter, free items, or teleporting.
+# F9 starts the first segment and advances after >=60 seconds per segment.
+# F10 aborts with a failing exit rather than emitting a partial PASS receipt.
+func _guided_session(player: CharacterBody3D,field: Node) -> Array[Dictionary]:
+    var labels: Array[String] = ["Police interior and doors","South road traversal","Woodland sprint and camera turns",
+        "Creek and crossing","Inventory and cooking","Active threat encounter","Extraction and return"]
+    var results: Array[Dictionary] = []
+    var original_title := root.title
+    var key_down := false
+    for label in labels:
+        root.title = "PERF: "+label+" — F9 start"
+        print("PERF_GUIDED: prepare ",label,"; F9 to start; F10 abort")
+        while true:
+            var pressed := Input.is_physical_key_pressed(KEY_F9)
+            if Input.is_physical_key_pressed(KEY_F10) or current_scene==null or not is_instance_valid(field):
+                require(false,"Guided session aborted")
+                root.title = original_title
+                return results
+            if pressed and not key_down:
+                key_down = true
+                break
+            key_down = pressed
+            await process_frame
+        var start := player.global_position
+        var started := Time.get_ticks_msec()
+        var phase_before: int = int(field.get("ledger").get("phase"))
+        var light := player.get_node("Head/Flashlight") as SpotLight3D
+        var torch_before := light.visible
+        var threat_before: bool = bool(field.get("threat").get("active"))
+        root.title = "PERF: "+label+" — record >=60s, F9 finish"
+        _begin_sample()
+        while true:
+            var pressed := Input.is_physical_key_pressed(KEY_F9)
+            if Input.is_physical_key_pressed(KEY_F10) or current_scene==null or not is_instance_valid(field):
+                recording = false
+                require(false,"Guided session aborted")
+                root.title = original_title
+                return results
+            if pressed and not key_down and Time.get_ticks_msec()-started>=60000:
+                key_down = true
+                break
+            key_down = pressed
+            await process_frame
+        recording = false
+        require(frame_ms.size()>=24,"Insufficient guided frame samples: "+label)
+        var result := _summary(label,torch_before)
+        result["from"] = [start.x,start.y,start.z]
+        var finish := player.global_position
+        result["to"] = [finish.x,finish.y,finish.z]
+        result["duration_target_seconds"] = 60
+        result["operator_annotation"] = true
+        result["phase_before"] = phase_before
+        result["phase_after"] = int(field.get("ledger").get("phase"))
+        result["threat_active_before"] = threat_before
+        result["threat_active_after"] = bool(field.get("threat").get("active"))
+        result["flashlight_after"] = light.visible
+        result["memory_after"] = SURVEY.memory_snapshot()
+        results.append(result)
+        print("PERF_GUIDED: recorded ",label," frames=",frame_ms.size())
+    root.title = original_title
+    return results
 
 func _surface(at: Vector2) -> Vector3:
     return Vector3(at.x,terrain.surface_height_at(at.x,at.y)+0.11,at.y)
@@ -117,11 +203,12 @@ func _sample(player: CharacterBody3D, section: Dictionary) -> Dictionary:
     recording = false
     require(reached and frame_ms.size()>=24,"Insufficient timed walking frames")
     var result := _summary(str(section["name"]),bool(section["torch"]))
+    result["memory_after"] = SURVEY.memory_snapshot()
     result["from"] = [start.x,start.y,start.z]
     result["to"] = [target.x,target.y]
     return result
 
-func _sample_reception(player: CharacterBody3D) -> Dictionary:
+func _sample_reception(player: CharacterBody3D,seconds: int) -> Dictionary:
     # Normal entry places the player in the actual police reception. A
     # stationary camera sweep avoids obsolete building paths or teleporting
     # into furniture. This is a render test, not an interior walk.
@@ -130,7 +217,8 @@ func _sample_reception(player: CharacterBody3D) -> Dictionary:
     light.visible = true
     _begin_sample()
     var started := Time.get_ticks_usec()
-    while Time.get_ticks_usec()-started<5000000:
+    var duration := seconds*1000000
+    while Time.get_ticks_usec()-started<duration:
         var phase := float(Time.get_ticks_usec()-started)/5000000.0
         player.rotation.y = yaw+TAU*phase
         await process_frame
@@ -138,7 +226,10 @@ func _sample_reception(player: CharacterBody3D) -> Dictionary:
     player.rotation.y = yaw
     light.visible = false
     require(frame_ms.size()>=24,"Insufficient reception sweep frames")
-    return _summary("Police reception sweep",true)
+    var result := _summary("Police reception sweep",true)
+    result["duration_target_seconds"] = seconds
+    result["memory_after"] = SURVEY.memory_snapshot()
+    return result
 
 func _begin_sample() -> void:
     frame_ms.clear()

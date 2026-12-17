@@ -343,12 +343,12 @@ func _build_batches(parent: Node3D) -> void:
             if parts[0] != str(kind):
                 continue
             var instances: Array = placements[key]
+            var render_cells := partition_render_poses(instances)
             for part in range(meshes.size()):
                 var source := meshes[part] as MeshInstance3D
                 if source.mesh == null:
                     continue
-                var mm := MultiMesh.new()
-                mm.transform_format = MultiMesh.TRANSFORM_3D
+                var mesh: Mesh = source.mesh
                 # One botanical silhouette per existing spatial batch:
                 # variation without adding a batch, tree, or collision.
                 if kind in ["Pine","Broadleaf","Shrub"]:
@@ -356,18 +356,16 @@ func _build_batches(parent: Node3D) -> void:
                     var variant := crown_variant(int(parts[1]),int(parts[2]),str(kind))
                     var first: Transform3D = instances[0]
                     var taxon := LIVING_TREES.ECO.species_for(species,Vector2(first.origin.x,first.origin.z),variant)
-                    mm.mesh = LIVING_TREES.crown(species,true,kind!="Shrub",variant,taxon)
-                else:
-                    mm.mesh = source.mesh
+                    mesh = LIVING_TREES.crown(species,true,kind!="Shrub",variant,taxon)
                 # Keep placement/variant selection in the original 170 m cell.
                 # Split only the rendered instances into smaller spatial groups.
-                var render_cells := partition_render_poses(instances)
-                for render_cell in render_cells:
+                for cell_key in render_cells:
+                    var render_cell: Vector2i = cell_key
                     var poses: Array = render_cells[render_cell]
                     var origin := Vector3(render_cell.x*RENDER_CELL,0.0,render_cell.y*RENDER_CELL)
                     var local_mm := MultiMesh.new()
                     local_mm.transform_format = MultiMesh.TRANSFORM_3D
-                    local_mm.mesh = mm.mesh
+                    local_mm.mesh = mesh
                     local_mm.instance_count = poses.size()
                     for i in range(poses.size()):
                         var tf: Transform3D = poses[i] * source.transform
@@ -383,8 +381,6 @@ func _build_batches(parent: Node3D) -> void:
                     batch.visibility_range_end = 770.0 if kind in ["Pine","Broadleaf"] else 160.0
                     group.add_child(batch)
                     draw_batches += 1
-                # The temporary MultiMesh only selects the shared prototype.
-                # Render batches above own the actual instances.
 
         sample.free()
 

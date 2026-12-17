@@ -1,5 +1,5 @@
 extends SceneTree
-## V5.1 isolated police architecture and reception furniture review. Full facility regression remains in smoke_police_station_asset.
+## V5.2 isolated police architecture and furniture review. Full facility regression remains in smoke_police_station_asset.
 const LEVEL = preload("res://scenes/levels/ashfall_safehouse.tscn")
 const METADATA = preload("res://scripts/levels/crossroads_metadata.gd")
 var failures := 0
@@ -52,6 +52,7 @@ func _run() -> void:
             var floor_hit := space.intersect_ray(ground_ray)
             check(not floor_hit.is_empty() and is_zero_approx(float((floor_hit.get("position",Vector3.UP) as Vector3).y)),"Floor collision height changed: "+marker)
     _check_reception_counter(station,space)
+    _check_dispatch_desk(station,space)
     _check_exterior_realism(station,space)
     _check_roof_and_masonry(station)
     _check_atmosphere_finishes(station)
@@ -294,7 +295,7 @@ func _check_enamel_coating(paint: StandardMaterial3D,part_name: String) -> void:
 
 func _check_reception_counter(station: Node3D,space: PhysicsDirectSpaceState3D) -> void:
     var furniture := station.get_node("Interiors/Furniture")
-    check(furniture.get_child_count()==1,"V5.1 should contain only the reception counter")
+    check(furniture.get_child_count()==2,"V5.2 should contain reception counter and dispatch desk only")
     var counter := furniture.get_node("ReceptionCounter") as StaticBody3D
     check(counter!=null,"Reception counter missing")
     if counter==null:
@@ -310,3 +311,24 @@ func _check_reception_counter(station: Node3D,space: PhysicsDirectSpaceState3D) 
     for x in [-6.20,-2.85]:
         var walk_ray := PhysicsRayQueryParameters3D.create(Vector3(x,0.55,-0.25),Vector3(x,0.55,1.98),1)
         check(space.intersect_ray(walk_ray).is_empty(),"Counter side access obstructed")
+
+func _check_dispatch_desk(station: Node3D,space: PhysicsDirectSpaceState3D) -> void:
+    var desk := station.get_node("Interiors/Furniture/DispatchDesk") as StaticBody3D
+    check(desk!=null,"Dispatch desk missing")
+    if desk==null:
+        return
+    for part_name in ["Laminate","Steel","Hardware"]:
+        var mesh := desk.get_node(part_name) as MeshInstance3D
+        check(mesh!=null and mesh.mesh is ArrayMesh,"Office desk authored mesh missing: "+part_name)
+    check(desk.find_children("*","CollisionShape3D",false,false).size()==7,"Desk collision component count changed")
+    for marker_name in ["OperatorApproach","VisitorApproach","ChairPosition"]:
+        check(desk.get_node_or_null(marker_name) is Marker3D,"Desk placement marker missing: "+marker_name)
+    var top_ray := PhysicsRayQueryParameters3D.create(Vector3(5.0,1.10,1.25),Vector3(5.0,0.60,1.25),1)
+    check(space.intersect_ray(top_ray).get("collider")==desk,"Desk worktop not solid")
+    var knee_ray := PhysicsRayQueryParameters3D.create(Vector3(4.78,0.40,0.40),Vector3(4.78,0.40,1.25),1)
+    check(space.intersect_ray(knee_ray).is_empty(),"Desk knee space obstructed")
+    var pedestal_ray := PhysicsRayQueryParameters3D.create(Vector3(5.515,0.40,0.40),Vector3(5.515,0.40,1.25),1)
+    check(space.intersect_ray(pedestal_ray).get("collider")==desk,"Desk drawer pedestal not solid")
+    for x in [3.8,6.18]:
+        var walk_ray := PhysicsRayQueryParameters3D.create(Vector3(x,0.55,0.35),Vector3(x,0.55,2.16),1)
+        check(space.intersect_ray(walk_ray).is_empty(),"Desk side access obstructed")

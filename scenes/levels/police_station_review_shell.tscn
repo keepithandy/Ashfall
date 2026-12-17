@@ -83,6 +83,10 @@
 [ext_resource type="ArrayMesh" path="res://assets/models/safehouse/review_furniture/reception_counter_worktops.obj" id="V52CounterWorktopMesh"]
 [ext_resource type="ArrayMesh" path="res://assets/models/safehouse/review_furniture/reception_counter_hardware.obj" id="V52CounterMetalMesh"]
 
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/review_furniture/office_desk_laminate.obj" id="V53DeskLaminateMesh"]
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/review_furniture/office_desk_steel.obj" id="V53DeskSteelMesh"]
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/review_furniture/office_desk_hardware.obj" id="V53DeskHardwareMesh"]
+
 [sub_resource type="ShaderMaterial" id="PS8Floor"]
 shader = ExtResource("PS8_surfaces")
 shader_parameter/albedo_map = ExtResource("PS8_concrete_albedo")
@@ -2360,6 +2364,66 @@ size = Vector3(2.6, 0.05, 0.25)
 
 [sub_resource type="BoxShape3D" id="V52CounterToeKickShape"]
 size = Vector3(2.41, 0.11, 0.045)
+
+[sub_resource type="StandardMaterial3D" id="V53DeskLaminateMat"]
+albedo_color = Color(0.48, 0.45, 0.39, 1)
+roughness = 0.77
+metallic = 0
+albedo_texture = ExtResource("V51EnamelAlbedo")
+roughness_texture = ExtResource("V51EnamelRoughness")
+normal_enabled = true
+normal_texture = ExtResource("V51EnamelNormal")
+normal_scale = 0.1
+uv1_triplanar = true
+uv1_world_triplanar = false
+uv1_scale = Vector3(1.4, 1.4, 1.4)
+
+[sub_resource type="StandardMaterial3D" id="V53DeskSteelMat"]
+albedo_color = Color(0.40, 0.43, 0.40, 1)
+roughness = 0.83
+metallic = 0.09
+albedo_texture = ExtResource("V51EnamelAlbedo")
+roughness_texture = ExtResource("V51EnamelRoughness")
+normal_enabled = true
+normal_texture = ExtResource("V51EnamelNormal")
+normal_scale = 0.22
+uv1_triplanar = true
+uv1_world_triplanar = false
+uv1_scale = Vector3(1.4, 1.4, 1.4)
+
+[sub_resource type="StandardMaterial3D" id="V53DeskHardwareMat"]
+albedo_color = Color(0.34, 0.36, 0.35, 1)
+roughness = 0.65
+metallic = 0.36
+albedo_texture = ExtResource("V51EnamelAlbedo")
+roughness_texture = ExtResource("V51EnamelRoughness")
+normal_enabled = true
+normal_texture = ExtResource("V51EnamelNormal")
+normal_scale = 0.22
+uv1_triplanar = true
+uv1_world_triplanar = false
+uv1_scale = Vector3(1.4, 1.4, 1.4)
+
+[sub_resource type="BoxShape3D" id="V53DeskTopShape"]
+size = Vector3(1.55, 0.036, 0.72)
+
+[sub_resource type="BoxShape3D" id="V53DeskLeftLeg0Shape"]
+size = Vector3(0.045, 0.71, 0.045)
+
+[sub_resource type="BoxShape3D" id="V53DeskLeftLeg1Shape"]
+size = Vector3(0.045, 0.71, 0.045)
+
+[sub_resource type="BoxShape3D" id="V53DeskLeftRailShape"]
+size = Vector3(0.045, 0.048, 0.59)
+
+[sub_resource type="BoxShape3D" id="V53DeskRearRailShape"]
+size = Vector3(1.37, 0.054, 0.045)
+
+[sub_resource type="BoxShape3D" id="V53DeskPedestalShape"]
+size = Vector3(0.43, 0.7, 0.61)
+
+[sub_resource type="BoxShape3D" id="V53DeskModestyShape"]
+size = Vector3(0.94, 0.27, 0.024)
 
 [node name="CrossroadsPoliceStation" type="Node3D"]
 metadata/interior_size = Vector2(14, 10)
@@ -7721,4 +7785,58 @@ position = Vector3(0, 0, 1.18)
 
 [node name="StaffApproach" type="Marker3D" parent="Interiors/Furniture/ReceptionCounter"]
 position = Vector3(0, 0, -1.05)
+
+[node name="DispatchDesk" type="StaticBody3D" parent="Interiors/Furniture"]
+position = Vector3(5, 0, 1.25)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Laminate" type="MeshInstance3D" parent="Interiors/Furniture/DispatchDesk"]
+mesh = ExtResource("V53DeskLaminateMesh")
+material_override = SubResource("V53DeskLaminateMat")
+
+[node name="Steel" type="MeshInstance3D" parent="Interiors/Furniture/DispatchDesk"]
+mesh = ExtResource("V53DeskSteelMesh")
+material_override = SubResource("V53DeskSteelMat")
+
+[node name="Hardware" type="MeshInstance3D" parent="Interiors/Furniture/DispatchDesk"]
+mesh = ExtResource("V53DeskHardwareMesh")
+material_override = SubResource("V53DeskHardwareMat")
+
+[node name="TopCollision" type="CollisionShape3D" parent="Interiors/Furniture/DispatchDesk"]
+position = Vector3(0, 0.742, 0)
+shape = SubResource("V53DeskTopShape")
+
+[node name="LeftLeg0Collision" type="CollisionShape3D" parent="Interiors/Furniture/DispatchDesk"]
+position = Vector3(-0.705, 0.355, -0.283)
+shape = SubResource("V53DeskLeftLeg0Shape")
+
+[node name="LeftLeg1Collision" type="CollisionShape3D" parent="Interiors/Furniture/DispatchDesk"]
+position = Vector3(-0.705, 0.355, 0.283)
+shape = SubResource("V53DeskLeftLeg1Shape")
+
+[node name="LeftRailCollision" type="CollisionShape3D" parent="Interiors/Furniture/DispatchDesk"]
+position = Vector3(-0.705, 0.687, 0)
+shape = SubResource("V53DeskLeftRailShape")
+
+[node name="RearRailCollision" type="CollisionShape3D" parent="Interiors/Furniture/DispatchDesk"]
+position = Vector3(0, 0.684, 0.284)
+shape = SubResource("V53DeskRearRailShape")
+
+[node name="PedestalCollision" type="CollisionShape3D" parent="Interiors/Furniture/DispatchDesk"]
+position = Vector3(0.515, 0.36, 0)
+shape = SubResource("V53DeskPedestalShape")
+
+[node name="ModestyCollision" type="CollisionShape3D" parent="Interiors/Furniture/DispatchDesk"]
+position = Vector3(-0.235, 0.5, 0.276)
+shape = SubResource("V53DeskModestyShape")
+
+[node name="OperatorApproach" type="Marker3D" parent="Interiors/Furniture/DispatchDesk"]
+position = Vector3(-0.2, 0, -0.92)
+
+[node name="VisitorApproach" type="Marker3D" parent="Interiors/Furniture/DispatchDesk"]
+position = Vector3(0, 0, 0.91)
+
+[node name="ChairPosition" type="Marker3D" parent="Interiors/Furniture/DispatchDesk"]
+position = Vector3(-0.22, 0, -0.63)
 

@@ -9,7 +9,7 @@ Scope: `scenes/levels/ashfall_safehouse.tscn` (F6), using the review shell. The 
 | V3 — architectural doors | Implemented on main |
 | V4 — finishes, seam fixes, exterior roof and masonry, institutional doors and enamel | Implemented on main; user accepted door redesign; latest CI/texture review outstanding |
 | V5.1 — reception counter | Draft implementation; CI and visual acceptance pending |
-| V5.2 — office desk | Planned |
+| V5.2 — office desk | Draft implementation; CI and visual acceptance pending |
 | V5.3 — office chair | Planned |
 | V5.4 — filing cabinet | Planned |
 | V5.5 — storage locker | Planned |

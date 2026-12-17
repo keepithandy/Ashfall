@@ -7,9 +7,9 @@
 ## Field card
 
 > [!IMPORTANT]
-> **CURRENT KEYWORD: `D15.2 — Tooling Finalization` / [PR #86](https://github.com/keepithandy/Ashfall/pull/86)**
+> **CURRENT KEYWORD: `AF03 DREAD — D16.3 Final Verification & Merge Readiness` / [PR #86](https://github.com/keepithandy/Ashfall/pull/86)**
 >
-> Main remains in AF00–AF02 closeout. Owner-approved AF03 DREAD draft work is proceeding separately in [PR #86](https://github.com/keepithandy/Ashfall/pull/86), through D15.2; it has not been merged or accepted. No AF04 entry or bypass of upstream acceptance.
+> Main remains in AF00–AF02 closeout. Owner-approved AF03 DREAD draft work is proceeding separately in [PR #86](https://github.com/keepithandy/Ashfall/pull/86), through D16.3; it has not been merged or accepted. No AF04 entry or bypass of upstream acceptance.
 
 **Last reviewed:** December 17, 2026 · Historical baseline: [`8a7b101`](https://github.com/keepithandy/Ashfall/commit/8a7b1010802576b0e59ca81d4f7e4fe62b4f9f71).
 
@@ -19,7 +19,7 @@
 | 2 | `AF00 ANCHOR` | Verify final integrated main, pin a clean Windows package and record strict CI results. | Verification |
 | 3 | `AF01 EXTRACT` | E04 unassisted extraction and listening; E05 fix and independent retest from observations. | Acceptance |
 | 4 | `AF02 RETURN` | R13 two expeditions, restart, survival preparation and intentional loss. | Acceptance |
-| 5 | `AF03 DREAD` | D01–D15.2 staged in #86; D16 remains. Final acceptance and merge require upstream closeout. | Draft only / acceptance blocked |
+| 5 | `AF03 DREAD` | D16.3 verification in #86. Final acceptance and merge require upstream closeout. | Draft only / acceptance blocked |
 
 ### PR closeout
 
@@ -27,7 +27,7 @@
 - [x] Remote branch inventory reviewed: 85 refs including main. 79 non-main branch heads match merged PR heads; four other non-main heads are already ancestors of main. That December 15 inventory is historical; #81, #85 and #86 remain open drafts as of this review.
 - [x] #81 reconciled against the reviewed baseline; source and A01/A02 inventory gates passed, A03 integrated systems passed.
 - [x] #88 Windows package verification and #94 PERF-03.0 merged.
-- [x] Reconciled #81 and #85 exact-head ANCHOR CI passed ([movement](https://github.com/keepithandy/Ashfall/actions/runs/50102599453), [cooking](https://github.com/keepithandy/Ashfall/actions/runs/50102939810)); human acceptance remains open.
+- [x] Earlier #81 and #85 ANCHOR runs passed ([movement](https://github.com/keepithandy/Ashfall/actions/runs/50102599453), [cooking](https://github.com/keepithandy/Ashfall/actions/runs/50102939810)); human acceptance remains open.
 - [ ] Review #85 kitchen presentation, physical cooking and independent listening on Windows.
 - [ ] Complete Windows movement feel, stairs/slopes and crouch transition review; resolve failures before merge.
 - [ ] Merge #81 and #85 after acceptance; reconcile #86 without merging its draft before upstream closeout and DREAD acceptance. Synchronize local checkout safely.
@@ -43,7 +43,7 @@ Do not merge abandoned historical branches merely because they still exist. Do n
 | [AF00 ANCHOR](#af00-anchor) | Stable technical foundation | Verification |
 | [AF01 EXTRACT](#af01-extract) | First complete extraction | Acceptance |
 | [AF02 RETURN](#af02-return) | Persistence, economy, survival and crafting | Acceptance |
-| [AF03 DREAD](#af03-dread) | Horror, threat behavior and atmosphere | Draft #86 — D01–D15.2 staged; acceptance blocked |
+| [AF03 DREAD](#af03-dread) | Horror, threat behavior and atmosphere | Draft #86 — D16.3 verification, acceptance pending |
 | [AF04 ROUTES](#af04-routes) | Village traversal and useful alternate routes | Locked — groundwork exists |
 | [AF05 HOMES](#af05-homes) | Residential architecture and interiors | Locked |
 | [AF06 SLICE](#af06-slice) | One polished representative expedition | Locked |
@@ -105,7 +105,7 @@ Windows playtest reported severe stutter and FPS drops on December 16. Before ex
 | R06 / CR01 — Crafting registry and transactions | Merged #80 | Tool/stock/capacity controls, canceled/failed writes and committed craft reload |
 | R07 / CR02 — Cooking and prepared meals | Merged #80 | Collect cookware/ingredients, cook and consume on live route; retained cookware and bounded effects |
 | R07.1 — Physical cooking and interruption | Merged #80 | Hotplate ray, heat/power cancellation and no stock loss or duplicate output |
-| R07.2 — Cooking presentation and animation | **Draft #85; exact-head CI green** | Windows visual/listening and physical station review; merge after acceptance |
+| R07.2 — Cooking presentation and animation | **Draft #85, prior CI passed** | Windows visual/listening and physical station review; merge after acceptance |
 | R07.3 — Simple food expansion | Merged #80 | Ready-to-use provisions and meat/bean stew; exact inputs/effects |
 | R07.3.1 — Food catalog activation | Merged #80 | Direct consumption, cooking compatibility and effect caps |
 | R07.3.2 — Multi-ingredient recipes | Merged #80 | Meat noodles and milk cereal; sealed/treated water, reusable tools and cancellation |
@@ -129,26 +129,28 @@ Windows playtest reported severe stutter and FPS drops on December 16. Before ex
 
 ## AF03 DREAD
 
-**Current draft: PR #86 — owner-approved engineering through D15.2.** One convincing threat, no new enemy roster. Implementation is not acceptance; all applicable gates must be proven on one exact Windows candidate.
+**D16.3 — Final verification and merge readiness.** One threat. The table records automated evidence from [60f1068](https://github.com/keepithandy/Ashfall/actions/runs/50147615004) and [woodland](https://github.com/keepithandy/Ashfall/actions/runs/50147615145). Recheck every new head. Use the [Windows acceptance packet](docs/production/AF03_DREAD_WINDOWS_ACCEPTANCE.md) for G01–G16 on one candidate. No Windows or human result is inferred from CI.
 
-| Package | Current place | Remaining evidence |
+| Package | Verified in automation | Remaining evidence |
 | :--- | :--- | :--- |
-| D01 / D15.1 — Encounter contract and diagnostics | Staged | Final measured baseline and human fairness |
-| D02 — Threat intelligence | Staged | Integrated evidence and regression |
-| D03 — Physical pursuit | Staged | Current terrain and retreat matrix |
-| D04 — Creature appearance/animation | Staged | Art review; D04.1 Blender refinement deferred, not accepted |
-| D05 — Creature acoustics | Staged | Independent Windows listening |
-| D06 / D06.1 — Environmental tension | Staged | Integrated phase and quiet controls |
-| D07 — Environmental storytelling | Staged | Uncoached discovery and readability |
-| D08 — Darkness and visibility | Prior exact-head CI passed | Windows lighting and balance |
-| D09 — Indoor horror | Standalone fixture; A04 passed on D09 head | Full integrated CI and unscripted retreat; no live building restored |
-| D10 — Player vulnerability | Staged; A03 passed on D10 head | Integrated movement/escape balance |
-| D11 — Dynamic horror director | Staged | Integrated 32-seed and real adapter checks |
-| D12 — Persistent uncertainty | Exact-head ANCHOR and woodland CI passed | Human route matrix |
-| D13 — Safehouse contrast | Staged | Fresh CI, Windows quiet return and preparation review |
-| D14 — Interface and accessibility | Staged | Fresh CI, rendered brightness, essential cue/low-resolution usability and normal/no-pack listening |
-| D15.2 — Tooling finalization | Current staged implementation | Exact-head recorder/replay, export exclusion and target hardware measurement |
-| D16 — Integration and acceptance | Next | Freeze candidate, full suite, human observations, fix/retest, technical and art acceptance |
+| D01 / D15.1 — Encounter diagnostics | Quiet, distraction and retreat traces replayed consistently | Measure baseline and fairness at player viewpoint |
+| D02 — Threat intelligence | Perception and memory checks passed | Hidden movement and cover on actual routes |
+| D03 — Physical pursuit | Navigation and world patrol checks passed | Traversal, stalls and retreat across terrain |
+| D04 — Creature | Rendered poses and animation checks passed | Art review and decision on deferred D04.1 Blender work |
+| D05 — Creature acoustics | Acoustic checks passed | Windows speakers and headphones, normal and no-pack |
+| D06 / D06.1 — Environmental tension | Ambience and phase checks passed | Compare quiet and normal routes |
+| D07 — Environmental storytelling | Story checks passed | Uncoached discovery and legibility |
+| D08 — Darkness and visibility | Visibility and world checks passed | Lighting balance on Windows |
+| D09 — Indoor horror | Standalone interior fixture passed | Unscripted retreat in fixture, no restored live building |
+| D10 — Vulnerability | Movement and vulnerability checks passed | Prepared and depleted escape |
+| D11 — Director | Director and world checks passed | Full route outcomes across 32+ seeds and worst cases |
+| D12 — Persistent uncertainty | Persistence, patrol and ambience checks passed | Human route comparisons |
+| D13 — Safehouse contrast | Boundary and safehouse checks passed | Quiet return and preparation across restart |
+| D14 — Accessibility | Reset, preset and typed settings passed. Matched brightness increased at 35 of 45 sampled points with mean gain 0.041 | Low resolution, reduced flash, mute and cue clarity |
+| D15.2 — Tooling | Two 60-tick replay receipts with zero dropped records | Verify export exclusion on final build and measure target hardware |
+| D16 — Integration | A01–A04, world matrix and woodland passed | Reconcile all receipts through A05 and D16 on final head, then complete Windows and human review |
+
+**Integration order.** #85 includes #81. The two upstream commits missing from 60f1068 changed only this roadmap. Retain the newer DREAD status when reconciling. After upstream acceptance and merge, compare against main again and rerun validation if the candidate changes. Record the package revision and hash before testing. Require five independent players with at least four unaided explanations, performance and memory measurements, defect dispositions, technical and creative review, and owner approval.
 
 **PR #86 closeout:** preserve existing branches and PERF-03.0; finish D16, reconcile any new main changes, close #81/#85 and AF00–AF02 gates, verify all strict exact-head checks and G01–G16 evidence, record one clean Windows package and hardware/playtest results. No open S0/S1 or waived gates. Merge only after acceptance. [Historical D01–D16 / G01–G16 specifications](https://github.com/keepithandy/Ashfall/blob/8a7b1010802576b0e59ca81d4f7e4fe62b4f9f71/ROADMAP.md).
 

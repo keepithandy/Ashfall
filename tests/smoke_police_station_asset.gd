@@ -13,6 +13,10 @@ func _run() -> void:
     var building := BUILDING.instantiate()
     root.add_child(building)
     _check_roof_surface_separation(building)
+    _check_exterior_bulkheads(building)
+    var shell := preload("res://scenes/levels/police_station_review_shell.tscn").instantiate()
+    _check_exterior_bulkheads(shell)
+    shell.free()
     check(building.get_node_or_null("Player")==null and building.get_node_or_null("WorldEnvironment")==null,"Placeable asset owns player or world")
     check(building.get_script()==null,"Building owns gameplay controller")
     check(building.get_node_or_null("Interiors/PublicLobby/ReceptionCounter") is StaticBody3D,"Reception missing")
@@ -306,3 +310,26 @@ func _check_roof_surface_separation(building: Node3D) -> void:
                 if overlap_u>0.0001 and overlap_v>0.0001:
                     var same_plane := absf(a.position[axis]-b.position[axis])<0.0001 or absf(a.end[axis]-b.end[axis])<0.0001
                     check(not same_plane,"Coplanar roof surfaces: "+paths[i]+" / "+paths[j])
+
+func _check_exterior_bulkheads(building: Node) -> void:
+    for suffix in ["0", "2"]:
+        var housing := building.get_node_or_null("EntranceDetails/FrontLampHousing" + suffix) as MeshInstance3D
+        var lens := building.get_node_or_null("EntranceDetails/FrontLampLens" + suffix) as MeshInstance3D
+        check(housing != null and housing.mesh is ArrayMesh, "Exterior cast housing missing")
+        check(lens != null and lens.mesh is ArrayMesh, "Exterior reeded diffuser missing")
+        if housing != null:
+            check(housing.get_node_or_null("Seal") is MeshInstance3D and housing.get_node_or_null("Fasteners") is MeshInstance3D, "Exterior seal or fasteners missing")
+            check(housing.find_children("*", "CollisionObject3D", true, false).is_empty(), "Exterior lamp added collision")
+        if lens != null:
+            var material := lens.material_override as ShaderMaterial
+            check(material != null and float(material.get_shader_parameter("glow_strength")) > 0.0, "Front diffuser is not powered")
+        var light := building.get_node_or_null("Lighting/PorchLamp" + suffix) as OmniLight3D
+        check(light != null and is_equal_approx(light.omni_range, 3.0), "Porch light range changed")
+    var rear := building.get_node_or_null("EntranceDetails/PS2Exterior/RearLampHousing") as MeshInstance3D
+    var rear_lens := building.get_node_or_null("EntranceDetails/PS2Exterior/RearLampLens") as MeshInstance3D
+    check(rear != null and rear.mesh is ArrayMesh and rear.basis.z.z < 0.0, "Rear bulkhead does not face outside")
+    if rear_lens != null:
+        var material := rear_lens.material_override as ShaderMaterial
+        check(rear_lens.mesh is ArrayMesh and material != null and is_zero_approx(float(material.get_shader_parameter("glow_strength"))), "Rear diffuser should remain unpowered")
+    else:
+        check(false, "Rear diffuser missing")

@@ -254,6 +254,16 @@ func _recording_group(surface: String,side: String) -> String:
     var fallback := "soil" if surface in ["grass","soil","wet_soil","shallow_water"] else "stone"
     return fallback+"_"+side
 
+func _advance_night_audio(delta: float,listener: Vector3) -> void:
+    # Resolve surviving props only after deferred construction. The expedition
+    # owns phase eligibility; normal ambient beds and player foley are unchanged.
+    var level := get_parent()
+    if not night_audio.installed and bool(level.get_meta("construction_ready",false)):
+        night_audio.install(level.get_node_or_null("EverydayWorld"))
+    var field := level.get_node_or_null("FieldExpedition")
+    var field_control := is_instance_valid(field) and field.has_method("dread_ambience_active") and bool(field.call("dread_ambience_active"))
+    night_audio.advance(delta,listener,inside,field_control)
+
 func _physics_process(delta: float) -> void:
     if player == null:
         return
@@ -261,14 +271,7 @@ func _physics_process(delta: float) -> void:
     _location(p)
     acoustic_blend = ACOUSTICS.blend(acoustic_blend,1.0 if inside else 0.0,delta)
     PLAYER_MIX.set_indoor(acoustic_blend)
-    # Resolve surviving props only after the assembled world has finished
-    # deferred construction. No dependency on threat_enabled or AI mode.
-    var level := get_parent()
-    if not night_audio.installed and bool(level.get_meta("construction_ready",false)):
-        night_audio.install(level.get_node_or_null("EverydayWorld"))
-    var field := level.get_node_or_null("FieldExpedition")
-    var field_control := field!=null and bool(field.get("ready_for_play")) and str(field.get("open_view")).is_empty() and bool(player.call("field_input_active"))
-    night_audio.advance(delta,p,inside,field_control)
+    _advance_night_audio(delta,p)
     creek_audio.advance(delta,p,inside)
     var woodland := smoothstep(15.0,95.0,absf(p.x))
     # Conservative candidate levels leave room for directional footsteps.

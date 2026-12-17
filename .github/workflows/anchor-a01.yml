@@ -224,6 +224,7 @@ jobs:
           grep -Fx 'AF00_A04_PHYSICS: PASS' receipts/a04/physics.log
           grep -F 'AF03_D03_WORLD_PATROL:' receipts/a04/physics.log
           grep -F 'AF03_D06_WORLD:' receipts/a04/physics.log
+          grep -Fx 'AF03_D06_PHASE_GATE: PASS' receipts/a04/physics.log
           if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' receipts/a04/{surface,physics}.log; then exit 1; fi
       - name: Current intro, police arrival and actual rendered frame
         run: |

@@ -4,6 +4,7 @@ const LEVEL = preload("res://scenes/levels/crossroads.tscn")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const THREAT = preload("res://scripts/levels/crossroads_threat.gd")
 const BRAIN = preload("res://scripts/levels/crossroads_threat_brain.gd")
+const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
 var terrain = PROFILE.new()
 var failures: Array[String] = []
 var checked := 0
@@ -229,13 +230,58 @@ func _check_ambient_landmarks(level: Node3D,field: Node) -> void:
     var prior_target: Vector3 = enemy.brain.target
     var voice: AudioStreamPlayer3D = night.sites[0]["voice"]
     var sample := voice.global_position+Vector3(0,0,12)
+    # Exercise the production adapter, not a hardcoded eligibility boolean.
+    # Temporary fixture states are restored synchronously before the next tick.
+    var ledger = field.get("ledger")
+    var player := level.get_node("Player") as CharacterBody3D
+    var saved_phase = ledger.phase
+    var saved_view = field.get("open_view")
+    var saved_lock = player.get("controls_locked")
+    var saved_inside = audio.get("inside")
+    var saved_mouse := Input.mouse_mode
     var before: int = night.events_played
+    var gate_failures := failures.size()
+    Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+    player.set("controls_locked",false)
+    field.set("open_view","")
+    audio.set("inside",false)
     night.rng.seed = 6001
+    for phase in [STATE.Phase.READY,STATE.Phase.EXTRACTED,STATE.Phase.ABANDONED]:
+        ledger.phase = phase
+        require(not bool(field.call("dread_ambience_active")),"D06 non-active phase denies ambience: "+str(phase))
+        for i in range(120):
+            audio.call("_advance_night_audio",1.0,sample)
+        require(night.events_played==before and night.active_voice==null,"D06 non-active phase remains quiet: "+str(phase))
+    ledger.phase = STATE.Phase.ACTIVE
+    require(bool(field.call("dread_ambience_active")),"D06 active outdoor control permits ambience without threat")
     for i in range(360):
-        night.advance(1.0,sample,false,true)
+        audio.call("_advance_night_audio",1.0,sample)
     var count: int = night.events_played-before
-    require(count>0,"D06 live anchors produce sparse local events")
+    require(count>0,"D06 live anchors produce sparse local events through production adapter")
     require(enemy.brain.heard_count==prior_heard and enemy.brain.mode==prior_mode and enemy.brain.target==prior_target,"D06 cosmetic cue leaves enemy knowledge unchanged")
-    night.advance(1.0,sample,true,false)
-    require(night.active_voice==null,"D06 recovery quiet and cleanup")
+    var active_count: int = night.events_played
+    field.set("open_view","pack")
+    require(not bool(field.call("dread_ambience_active")),"D06 modal denies ambience")
+    for i in range(120):
+        audio.call("_advance_night_audio",1.0,sample)
+    require(night.events_played==active_count and night.active_voice==null,"D06 modal quiet and cleanup")
+    field.set("open_view","")
+    player.set("controls_locked",true)
+    require(not bool(field.call("dread_ambience_active")),"D06 locked input denies ambience")
+    for i in range(120):
+        audio.call("_advance_night_audio",1.0,sample)
+    require(night.events_played==active_count and night.active_voice==null,"D06 locked input remains quiet")
+    player.set("controls_locked",false)
+    audio.set("inside",true)
+    for i in range(120):
+        audio.call("_advance_night_audio",1.0,sample)
+    require(night.events_played==active_count and night.active_voice==null,"D06 indoor quiet and cleanup")
+    require(float(night.wait)>=28.0,"D06 suppressed time does not accumulate a cue backlog")
+    ledger.phase = saved_phase
+    field.set("open_view",saved_view)
+    player.set("controls_locked",saved_lock)
+    audio.set("inside",saved_inside)
+    Input.mouse_mode = saved_mouse
+    if failures.size()==gate_failures:
+        print("AF03_D06_PHASE_GATE: PASS")
     print("AF03_D06_WORLD: ",JSON.stringify({"sources":night.sites.size(),"events":count,"classification":"cosmetic","threat_disabled":true,"knowledge_unchanged":enemy.brain.heard_count==prior_heard,"scope":"actual_anchor_probe"}))

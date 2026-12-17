@@ -822,6 +822,11 @@ func _inventory_shortcut(event: InputEventKey) -> bool:
                 return true
     return false
 
+# D06 is expedition atmosphere, not a recovery or menu effect.
+# This gate deliberately does not depend on whether the threat is enabled.
+func dread_ambience_active() -> bool:
+    return ready_for_play and ledger.phase==STATE.Phase.ACTIVE and open_view.is_empty() and is_instance_valid(player) and bool(player.call("field_input_active"))
+
 func _physics_process(delta: float) -> void:
     if not ready_for_play:
         return

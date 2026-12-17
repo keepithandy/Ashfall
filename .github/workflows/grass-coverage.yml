@@ -2,6 +2,9 @@ name: Grass coverage asset acceptance
 on:
   pull_request:
     paths:
+      - 'tools/performance/**'
+      - 'tests/profile_crossroads_walk.gd'
+      - 'scripts/diagnostics/**'
       - 'scripts/environment/grass/**'
       - 'scenes/nature/grass/**'
       - 'assets/shaders/ashfall_grass_coverage.gdshader'
@@ -21,6 +24,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Install pinned Godot and Compatibility dependencies
         run: |
           set -euo pipefail

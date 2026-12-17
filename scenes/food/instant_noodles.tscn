@@ -1,0 +1,16 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/food/instant_noodles.obj" id="1_mesh"]
+[ext_resource type="Texture2D" path="res://assets/models/food/instant_noodles_label.svg" id="2_label"]
+
+[sub_resource type="StandardMaterial3D" id="Wrapper"]
+albedo_texture = ExtResource("2_label")
+roughness = 0.48
+metallic = 0.0
+texture_filter = 4
+
+[node name="InstantNoodles" type="Node3D"]
+
+[node name="SealedPacket" type="MeshInstance3D" parent="."]
+mesh = ExtResource("1_mesh")
+material_override = SubResource("Wrapper")

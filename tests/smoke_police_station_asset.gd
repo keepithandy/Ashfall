@@ -1,7 +1,8 @@
 extends SceneTree
 const BUILDING = preload("res://scenes/buildings/crossroads_police_station.tscn")
 const FACILITY = preload("res://scripts/architecture/police_station_facility.gd")
-const PREVIEW = preload("res://scenes/levels/ashfall_safehouse.tscn")
+const STATIC_BATCHES = preload("res://scripts/architecture/police_station_static_batches.gd")
+const PREVIEW = preload("res://scenes/levels/police_station_full_review.tscn")
 var failures := 0
 func _initialize() -> void:
     call_deferred("_run")
@@ -13,6 +14,10 @@ func _run() -> void:
     var building := BUILDING.instantiate()
     root.add_child(building)
     _check_roof_surface_separation(building)
+    _check_exterior_bulkheads(building)
+    var shell := preload("res://scenes/levels/police_station_review_shell.tscn").instantiate()
+    _check_exterior_bulkheads(shell)
+    shell.free()
     check(building.get_node_or_null("Player")==null and building.get_node_or_null("WorldEnvironment")==null,"Placeable asset owns player or world")
     check(building.get_script()==null,"Building owns gameplay controller")
     check(building.get_node_or_null("Interiors/PublicLobby/ReceptionCounter") is StaticBody3D,"Reception missing")
@@ -59,6 +64,7 @@ func _run() -> void:
     for path in ["Interiors/PublicLobby/ReceptionCounterTop","Interiors/RecordsEvidence/EvidenceDeskTop","Interiors/DispatchOffice/DispatchDeskTop","Interiors/StaffBreakRoom/BreakTableTop","Interiors/RecordsEvidence/FileCabinet/Drawer0/Leaf/Face","Interiors/WashroomUtility/PS2Furnishings/SinkBowlFloor","Interiors/WashroomUtility/ToiletBase/Mesh"]:
         check((building.get_node(path) as MeshInstance3D).mesh is ArrayMesh,"PS V11 reconstructed mesh missing: "+path)
     check(not (building.get_node("Interiors/WashroomUtility/PS2Furnishings/SinkFront") as MeshInstance3D).visible,"Obsolete sink rim visible")
+    _check_static_batches(building)
     var blocker := CharacterBody3D.new()
     blocker.collision_layer = 2
     blocker.collision_mask = 1
@@ -306,3 +312,48 @@ func _check_roof_surface_separation(building: Node3D) -> void:
                 if overlap_u>0.0001 and overlap_v>0.0001:
                     var same_plane := absf(a.position[axis]-b.position[axis])<0.0001 or absf(a.end[axis]-b.end[axis])<0.0001
                     check(not same_plane,"Coplanar roof surfaces: "+paths[i]+" / "+paths[j])
+
+func _check_exterior_bulkheads(building: Node) -> void:
+    for suffix in ["0", "2"]:
+        var housing := building.get_node_or_null("EntranceDetails/FrontLampHousing" + suffix) as MeshInstance3D
+        var lens := building.get_node_or_null("EntranceDetails/FrontLampLens" + suffix) as MeshInstance3D
+        check(housing != null and housing.mesh is ArrayMesh, "Exterior cast housing missing")
+        check(lens != null and lens.mesh is ArrayMesh, "Exterior reeded diffuser missing")
+        if housing != null:
+            check(housing.get_node_or_null("Seal") is MeshInstance3D and housing.get_node_or_null("Fasteners") is MeshInstance3D, "Exterior seal or fasteners missing")
+            check(housing.find_children("*", "CollisionObject3D", true, false).is_empty(), "Exterior lamp added collision")
+        if lens != null:
+            var material := lens.material_override as ShaderMaterial
+            check(material != null and float(material.get_shader_parameter("glow_strength")) > 0.0, "Front diffuser is not powered")
+        var light := building.get_node_or_null("Lighting/PorchLamp" + suffix) as OmniLight3D
+        check(light != null and is_equal_approx(light.omni_range, 3.0), "Porch light range changed")
+    var rear := building.get_node_or_null("EntranceDetails/PS2Exterior/RearLampHousing") as MeshInstance3D
+    var rear_lens := building.get_node_or_null("EntranceDetails/PS2Exterior/RearLampLens") as MeshInstance3D
+    check(rear != null and rear.mesh is ArrayMesh and rear.basis.z.z < 0.0, "Rear bulkhead does not face outside")
+    if rear_lens != null:
+        var material := rear_lens.material_override as ShaderMaterial
+        check(rear_lens.mesh is ArrayMesh and material != null and is_zero_approx(float(material.get_shader_parameter("glow_strength"))), "Rear diffuser should remain unpowered")
+    else:
+        check(false, "Rear diffuser missing")
+
+func _check_static_batches(building: Node3D) -> void:
+    var collision_count := building.find_children("*","CollisionShape3D",true,false).size()
+    var body_count := building.find_children("*","CollisionObject3D",true,false).size()
+    var door := building.get_node("EntranceDetails/FrontWest/Leaf")
+    var door_visual := door.get_node("PS10EscutcheonFront") as MeshInstance3D
+    var visible_before := door_visual.visible
+    var stats := STATIC_BATCHES.apply(building)
+    check(int(stats["source_meshes"])>0 and int(stats["estimated_draws_saved"])>0,"Station batching found no reusable details")
+    var instances := 0
+    var batches := 0
+    for node in building.find_children("StaticDetailBatch_*","MultiMeshInstance3D",true,false):
+        var batch := node as MultiMeshInstance3D
+        check(batch.multimesh!=null and batch.multimesh.mesh!=null,"Missing static batch mesh")
+        if batch.multimesh!=null:
+            instances += batch.multimesh.instance_count
+        check(batch.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,"Batch introduced shadows")
+        batches += 1
+    check(instances==int(stats["source_meshes"]) and batches==int(stats["batches"]),"Static batch accounting")
+    check(building.find_children("*","CollisionShape3D",true,false).size()==collision_count and building.find_children("*","CollisionObject3D",true,false).size()==body_count,"Static batching altered collision")
+    check(door_visual.visible==visible_before,"Moving door detail was changed")
+    check(STATIC_BATCHES.apply(building)==stats and building.find_children("StaticDetailBatch_*","MultiMeshInstance3D",true,false).size()==batches,"Static batching not idempotent")

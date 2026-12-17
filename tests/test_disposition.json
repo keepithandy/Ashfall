@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "reviewed_revision": "22b50f2ab326ad046ee46717c6f064e641a183cb",
+  "reviewed_revision": "442f092796f852da8c55b7e24cc5f27ea0749b18",
   "a01_receipt": {
     "revision": "22b50f2ab326ad046ee46717c6f064e641a183cb",
     "run": 48889706916,
@@ -100,6 +100,14 @@
       "reviewed_blob": null,
       "findings": []
     },
+    "tests/performance/test_tools.py": {
+      "status": "fixture",
+      "owner": "Performance/QA",
+      "scope": "Synthetic controls for declaration inventory and raw-frame comparison; not a rendered performance gate.",
+      "followup": "Execute with Python; require separate Windows benchmark and strict engine tests.",
+      "reviewed_blob": "8bdcee85a72ae30118015f84a83344d2804aeab4",
+      "findings": []
+    },
     "tests/probe_police_station_site.gd": {
       "status": "fixture",
       "owner": "Architecture",
@@ -111,9 +119,9 @@
     "tests/profile_crossroads_walk.gd": {
       "status": "live",
       "owner": "Performance",
-      "scope": "Startup-based timed walk profile.",
+      "scope": "Startup-based timed walk profile. PERF reconciliation: Explicit options, police reception sweep and raw-frame statistics. Protocol 2 adds untimed scene survey, memory, startup and matched metadata. Wait for play_ready and capture memory at each checkpoint. Optional guided live gameplay markers and minimum 60-second segments; operator evidence, not automatic acceptance.",
       "followup": "Keep; report route, renderer and hardware, not a frame budget pass without measurements.",
-      "reviewed_blob": "a354fa9b8ede8d33e313ba0691e614e8c136504a",
+      "reviewed_blob": "3309fb85ff8df3d774c455d0443e23f28bf6ff75",
       "findings": []
     },
     "tests/render_field_sizes.gd": {
@@ -172,6 +180,14 @@
       "reviewed_blob": "0dd10c093a5489fc28a582acaa6f565d934d60a9",
       "findings": []
     },
+    "tests/smoke_audio_acoustics.gd": {
+      "status": "fixture",
+      "owner": "Audio/QA",
+      "scope": "E03.4 controlled physical wall/doorway rays, filter and gain reset, room effect, bounded blend and critical cue protection. E03.5 category mix, limiter or idempotent setup and user volume preservation checks.",
+      "followup": "Retain A04 independent fixture and E01 integration checks; real Windows listening remains open.",
+      "reviewed_blob": "3a886b75a5bd23d798277b24fa84bd1397505dcd",
+      "findings": []
+    },
     "tests/smoke_cardboard_box.gd": {
       "status": "fixture",
       "owner": "Art",
@@ -180,12 +196,28 @@
       "reviewed_blob": "624e900cf9ab230cf2c02e630b90fee9b8fe6bfe",
       "findings": []
     },
+    "tests/smoke_cooking_playtest.gd": {
+      "status": "fixture",
+      "owner": "Gameplay/QA",
+      "scope": "Standalone cooking lab, actual interaction rays, timed cooking, isolated profile, portions, timed refill/treatment, returned bottles, power interruption and F9 reset. FAP-01/FAP-02 art presence, distinct tin proportions, label resource, pickup rays and stock conservation. R07.2.1 visual-only cookware and recipe staging, cleanup and station isolation. R07.2.2 deterministic placement, stirring, settling, water-only heating, authoritative progress and restart cleanup. R07.2.3 bounded steam/bubbles, synthesized spatial heat and completion cues, power-loss cleanup. R07.2.5 optional real-renderer invocation captures active meal, water and interrupted-power frames with menu clearance checks.",
+      "followup": "Run headless smoke; walk the scene and verify physical approach, recipe UI and actual timed interactions on Windows. Review food art at close and walking distance; no runtime pass inferred from this source review. Review saucepan/ingredient placement and night rendering on Windows. Review active cooking panel and animation in rendered play. Independent listening and night/flashlight steam review required. Inspect A04 rendered evidence and complete actual Windows listening and playtest.",
+      "reviewed_blob": "6d0b8e86479798427ecd60a9c3bbb81b32aa3d43",
+      "findings": []
+    },
     "tests/smoke_county_transit_shelter.gd": {
       "status": "fixture",
       "owner": "Art/World",
       "scope": "Reusable transit shelter and hidden notice behavior.",
       "followup": "Keep as isolated evidence only; do not infer live placement.",
       "reviewed_blob": "425407c6491de99593e9bb8d76e4539b95896b98",
+      "findings": []
+    },
+    "tests/smoke_crafting_registry.gd": {
+      "status": "fixture",
+      "owner": "Gameplay/Save",
+      "scope": "R06–R12 recipes, recovery, portions, water, medical preparation, equipment charge/repair and deterministic source reconciliation.",
+      "followup": "A03 checks disposable profiles and stale writers; packaged player acceptance remains open.",
+      "reviewed_blob": "ab141519c5c4baac9ff952397132a95a2254125a",
       "findings": []
     },
     "tests/smoke_crossroads_agriculture.gd": {
@@ -323,9 +355,9 @@
     "tests/smoke_crossroads.gd": {
       "status": "replace",
       "owner": "World/QA",
-      "scope": "Large mixed old-world physics/gameplay suite; explicit legacy flag does not restore empty profile constants.",
+      "scope": "Large mixed old-world physics/gameplay suite; explicit legacy flag does not restore empty profile constants. PERF reconciliation: Live grass settings regression; legacy disposition remains unchanged.",
       "followup": "A03 current map registry and A04 live physics split; preserve legacy geometry and mechanical assertions as separate fixtures; E01 owns uninterrupted extraction. A04 current subset has separate gates in smoke_anchor_startup.gd, smoke_anchor_physics.gd and smoke_anchor_surface_routing.gd; original mixed file retained unchanged for historical assertions and remaining fixture extraction. Parser-only reconciliation uses archived site descriptors; legacy runtime still requires isolated fixtures.",
-      "reviewed_blob": "c543da082bec0f5c81c13ff0920b693f2960ba1e",
+      "reviewed_blob": "a1399930b04552e4b1143d093032987fd4508032",
       "findings": [
         {
           "anchor": "OS.set_environment(\"ASHFALL_LEGACY_RESIDENTIAL_TEST\",\"1\")",
@@ -377,9 +409,9 @@
     "tests/smoke_environment.gd": {
       "status": "fixture",
       "owner": "Art/QA",
-      "scope": "Reusable asset and authoring library; old grass patch terrain sampling remains asset-only.",
+      "scope": "Reusable asset and authoring library; old grass patch terrain sampling remains asset-only. PERF: rendered census and ten synthetic fixture teardown cycles.",
       "followup": "Retain exact inventory comparison, including both reviewed woodland previews and the two merged FAP food scenes (91 total). Current streamed grass uses dedicated coverage tests.",
-      "reviewed_blob": "8b48683dd10550a84e0cb37c34544c705a57782b",
+      "reviewed_blob": "71ab4339e0b4be2cf683c41ad49d5e53a16f7bf4",
       "findings": []
     },
     "tests/smoke_exchange_ui.gd": {
@@ -464,9 +496,9 @@
     "tests/smoke_grass_coverage.gd": {
       "status": "live",
       "owner": "World/Rendering",
-      "scope": "Current streamed grass source config plus graphical MultiMesh placement/readback.",
+      "scope": "Current streamed grass source config plus graphical MultiMesh placement/readback. PERF reconciliation: Cooperative build determinism and cancellation checks.",
       "followup": "Keep both --live-config and graphical modes; headless cannot prove graphical readback.",
-      "reviewed_blob": "27c7ede0ab120e2d18b00eaeee11632c4d05ee1c",
+      "reviewed_blob": "1d0eb7cb48aff458f8991a1994f72e63ab9c69a5",
       "findings": []
     },
     "tests/smoke_grass_disturbance.gd": {
@@ -520,9 +552,9 @@
     "tests/smoke_police_station_asset.gd": {
       "status": "fixture",
       "owner": "Architecture/Gameplay",
-      "scope": "Police building and independent preview, cabinets and overgrowth are station-specific.",
-      "followup": "Keep as isolated evidence only; do not infer live placement. A04 teardown correction and current library inventory verified by the focused fixture gate (candidate; pending execution).",
-      "reviewed_blob": "4658ec3ed6bc6fcabd998a972b9e7409fe7c474c",
+      "scope": "Police building and preserved furnished review, facility progression, utility controls, cabinets and overgrowth; station-specific fixture. Includes exterior bulkhead meshes, hardware, orientation and powered/unpowered diffuser checks in both station scenes. PERF reconciliation: Static batch accounting, collision and moving leaf invariants.",
+      "followup": "Keep isolated furnished regression evidence in police_station_full_review.tscn; do not infer live placement. Runtime acceptance remains required.",
+      "reviewed_blob": "712c757c30a0577dd9bacae1e1a4cf7add3f3443",
       "findings": []
     },
     "tests/smoke_production_geometry.gd": {
@@ -573,6 +605,14 @@
       "reviewed_blob": "46b38c40ea1fb11334c07e2f303da79df5a4f219",
       "findings": []
     },
+    "tests/smoke_return_balance.gd": {
+      "status": "live",
+      "owner": "Gameplay/Save",
+      "scope": "R01–R05 extraction/history balances, protected stock, recovery, equipment effects and optional cargo comparisons.",
+      "followup": "A03 renders both panels and compares deterministic cargo scenarios against disposable profiles; human route observation remains open.",
+      "reviewed_blob": "3831ac6673ec04bf31e9b9644103f8e369da4c79",
+      "findings": []
+    },
     "tests/smoke_rural_cottage_v2.gd": {
       "status": "fixture",
       "owner": "Architecture",
@@ -584,9 +624,9 @@
     "tests/smoke_safehouse_scene.gd": {
       "status": "live",
       "owner": "Gameplay/Architecture",
-      "scope": "Current police-station safehouse preview, facility progression, utility targets, and day/night review controls.",
-      "followup": "Keep aligned with the live police station preview; full Crossroads startup and extraction remain covered by A04/E01.",
-      "reviewed_blob": "68d2d096bc76b56637a618c1986677f66450754c",
+      "scope": "Standalone V4 architecture review: partitions, clear openings, modeled door assemblies, hinge travel, lock state, blocked sweeps, room-specific floor finishes, window recesses, trim and day/night controls. V4.1 single-sided plaster, finish shadow separation and review-specific light/depth settings. V4.2 non-overlapping coplanar entrance slabs, matching collision, flush seam and forecourt checks. V4.3 wallpaper/dado and room-specific institutional floor material checks. V4.4 original PS7/PS9 weathered plaster and PS8 concrete/tile/ceiling restored; material identity checks. V4.7 sloped modeled canopy, sign clearance, steel post collision and entrance clearance. Exterior-only standing seam roof, roof drainage details and softened masonry material coverage. Institutional door replacements: six role-specific steel leaves, vision panels, room signage and unchanged collision envelope. Restrained institutional enamel albedo, roughness and normal maps for all six interior leaves and five frames; local-space mapping. V5.1 reception counter: authored mesh components, fascia collision, hollow knee bay and both side approaches. V5.2 dispatch desk: authored laminate/steel/hardware meshes, worktop and pedestal collision, clear knee bay and side approaches. V5.2a: local-space weathered enamel, physical textured room plaques and frame fasteners. PERF reconciliation: Exact authored SVG plaque resources, not a partial resource prefix.",
+      "followup": "Keep isolated; furnished facility regression remains in smoke_police_station_asset. Visual material and finish acceptance requires Godot playtest.",
+      "reviewed_blob": "ecf6f84e46097a2fa8c587dfcb94e79ee412aad9",
       "findings": []
     },
     "tests/smoke_safehouse_storage.gd": {
@@ -674,9 +714,9 @@
     "tests/smoke_woodland_v1.gd": {
       "status": "fixture",
       "owner": "World/Art",
-      "scope": "Isolated background dressing and tree placement fixture.",
+      "scope": "Isolated background dressing and tree placement fixture. PERF reconciliation: Spatial partition membership and unchanged placement assertions.",
       "followup": "Retain strict woodland acceptance; rerun on the integrated candidate. No Windows visual or performance acceptance implied.",
-      "reviewed_blob": "27f2168e5e08f0fb14ffb5bef302b8a83ab0ecbd",
+      "reviewed_blob": "79b92666ade673bf1c05b67af693b74f3fcbc510",
       "findings": []
     },
     "tests/smoke_worn_white_house_v2.gd": {
@@ -701,36 +741,12 @@
       "reviewed_blob": "dfd44b1b39e855c0e4672f7223bfd25509ab2525",
       "findings": []
     },
-    "tests/smoke_audio_acoustics.gd": {
+    "tests/test_verify_windows_candidate.py": {
       "status": "fixture",
-      "owner": "Audio/QA",
-      "scope": "E03.4 controlled physical wall/doorway rays, filter and gain reset, room effect, bounded blend and critical cue protection. E03.5 category mix, limiter or idempotent setup and user volume preservation checks.",
-      "followup": "Retain A04 independent fixture and E01 integration checks; real Windows listening remains open.",
-      "reviewed_blob": "3a886b75a5bd23d798277b24fa84bd1397505dcd",
-      "findings": []
-    },
-    "tests/smoke_crafting_registry.gd": {
-      "status": "fixture",
-      "owner": "Gameplay/Save",
-      "scope": "R06–R12 recipes, recovery, portions, water, medical preparation, equipment charge/repair and deterministic source reconciliation.",
-      "followup": "A03 checks disposable profiles and stale writers; packaged player acceptance remains open.",
-      "reviewed_blob": "ab141519c5c4baac9ff952397132a95a2254125a",
-      "findings": []
-    },
-    "tests/smoke_return_balance.gd": {
-      "status": "live",
-      "owner": "Gameplay/Save",
-      "scope": "R01–R05 extraction/history balances, protected stock, recovery, equipment effects and optional cargo comparisons.",
-      "followup": "A03 renders both panels and compares deterministic cargo scenarios against disposable profiles; human route observation remains open.",
-      "reviewed_blob": "3831ac6673ec04bf31e9b9644103f8e369da4c79",
-      "findings": []
-    },
-    "tests/smoke_cooking_playtest.gd": {
-      "status": "fixture",
-      "owner": "Gameplay/QA",
-      "scope": "Standalone cooking lab, actual interaction rays, timed cooking, isolated profile, portions, timed refill/treatment, returned bottles, power interruption and F9 reset. FAP-01/FAP-02 art presence, distinct tin proportions, label resource, pickup rays and stock conservation. R07.2.1 visual-only cookware and recipe staging, cleanup and station isolation. R07.2.2 deterministic placement, stirring, settling, water-only heating, authoritative progress and restart cleanup. R07.2.3 bounded steam/bubbles, synthesized spatial heat and completion cues, power-loss cleanup. R07.2.5 optional real-renderer invocation captures active meal, water and interrupted-power frames with menu clearance checks.",
-      "followup": "Run headless smoke; walk the scene and verify physical approach, recipe UI and actual timed interactions on Windows. Review food art at close and walking distance; no runtime pass inferred from this source review. Review saucepan/ingredient placement and night rendering on Windows. Review active cooking panel and animation in rendered play. Independent listening and night/flashlight steam review required. Inspect A04 rendered evidence and complete actual Windows listening and playtest.",
-      "reviewed_blob": "6d0b8e86479798427ecd60a9c3bbb81b32aa3d43",
+      "owner": "Build",
+      "scope": "Synthetic Windows package integrity and rejection checks via the real verifier CLI. Includes wrong-engine and ZIP special-file rejection.",
+      "followup": "Run in A01. A05 verifies the built package separately; neither proves Windows launch or player acceptance.",
+      "reviewed_blob": "262dad39f8c39d522d6b6043e9d9c3b87b33d687",
       "findings": []
     }
   },

@@ -9,13 +9,13 @@
 > [!IMPORTANT]
 > **CURRENT KEYWORD: `AF00–AF02 CLOSEOUT`**
 >
-> Finish the existing repository and integrated playtest before starting AF03 DREAD. The owner-authorized R07.2 cooking presentation follow-up (#85) is the only added closeout scope. No further feature phases or side projects.
+> Finish the existing repository and integrated playtest before starting AF03 DREAD. No new feature phases or side projects during closeout.
 
 **Last reviewed:** December 15, 2026 · Baseline: [`8a7b101`](https://github.com/keepithandy/Ashfall/commit/8a7b1010802576b0e59ca81d4f7e4fe62b4f9f71).
 
 | Order | Keyword | Remaining work | Status |
 | :---: | :--- | :--- | :--- |
-| 1 | `PR CLOSEOUT` | Complete and merge [#81 Movement V2.1](https://github.com/keepithandy/Ashfall/pull/81) and [#85 cooking presentation](https://github.com/keepithandy/Ashfall/pull/85). Confirm all intended branch changes are on main. | Active |
+| 1 | `PR CLOSEOUT` | Complete and merge [#81 Movement V2.1](https://github.com/keepithandy/Ashfall/pull/81) and [#85 cooking presentation](https://github.com/keepithandy/Ashfall/pull/85); verify [#88](https://github.com/keepithandy/Ashfall/pull/88) package integrity. | Active |
 | 2 | `AF00 ANCHOR` | Verify final integrated main, pin a clean Windows package and record strict CI results. | Verification |
 | 3 | `AF01 EXTRACT` | E04 unassisted extraction and listening; E05 fix and independent retest from observations. | Acceptance |
 | 4 | `AF02 RETURN` | R13 two expeditions, restart, survival preparation and intentional loss. | Acceptance |
@@ -24,12 +24,12 @@
 ### PR closeout
 
 - [x] PRs #80, #82, #83 and #84 merged.
-- [x] Remote branch inventory reviewed: 85 refs including main. 79 non-main branch heads match merged PR heads; four other non-main heads are already ancestors of main. At that audit only Movement V2.1 remained active; cooking #85 was subsequently authorized.
+- [x] Remote branch inventory reviewed: 85 refs including main. 79 non-main branch heads match merged PR heads; four other non-main heads are already ancestors of main. At that audit only Movement V2.1 remained active; #85 and #86 were subsequently authorized.
 - [x] #81 reconciled against the reviewed baseline; source and A01/A02 inventory gates passed, A03 integrated systems passed.
-- [x] [#81 corrective-head CI](https://github.com/keepithandy/Ashfall/actions/runs/49658276884) passed A01–A05, including 70/70 movement checks.
-- [ ] #85 R07.2 production acceptance: exact-head CI, rendered kitchen evidence and Windows visual/listening review; reconcile with #81.
+- [x] [#81 historical corrective-head CI](https://github.com/keepithandy/Ashfall/actions/runs/49658276884) passed; fresh reconciled-head CI and Windows movement acceptance remain required.
+- [ ] #85 R07.2: fresh integrated CI, rendered kitchen evidence and Windows visual/listening review.
 - [ ] Complete Windows movement feel, stairs/slopes and crouch transition review; resolve failures before merge.
-- [ ] Merge #81 and #85, confirm zero open PRs and no outstanding intended branch changes; synchronize local checkout safely.
+- [ ] Merge #81 and #85 after acceptance, retaining #86 in draft until AF00–AF02 closeout; synchronize local checkout safely.
 
 Do not merge abandoned historical branches merely because they still exist. Do not delete branches or overwrite local work or saves to achieve a clean count. The remote audit does not establish local working-tree state.
 
@@ -61,6 +61,12 @@ Do not merge abandoned historical branches merely because they still exist. Do n
 
 **Still needed:** final exact-revision CI, clean/warm import, rendered reception startup, controls and clean shutdown, pinned Windows package. The earlier baseline passed; current integrated code must be verified again. [Recovery ledger](docs/production/MASTER_RECOVERY_2026-12-15.md) · [Main CI](https://github.com/keepithandy/Ashfall/actions/runs/49653434738) · [Woodland CI](https://github.com/keepithandy/Ashfall/actions/runs/49653434802).
 
+### Performance recovery — closeout blocker
+
+Windows playtest reported severe stutter and FPS drops on December 16. Before expanding Crossroads scenery, follow [PERF-01–03: frame pacing recovery and scene production standard](docs/CROSSROADS_PERFORMANCE_STANDARD.md). The live meadow distance option is repaired; current rendered baseline, root-cause isolation and same-route retest remain outstanding. Do not mark this accepted from headless checks alone.
+
+`PERF-03.0` — [production performance foundation](docs/performance/PERFORMANCE_MASTER_PLAN.md), [source audit](docs/performance/PERFORMANCE_AUDIT.md) and [asset standard](docs/performance/ASSET_PRODUCTION_STANDARD.md). First implementation candidate; rendered baseline and strict CI remain acceptance blockers.
+
 ## AF01 EXTRACT
 
 **Implemented:** E01–E03.5 — reception and field-board extraction, cancellation/retry, recovery, no-pack audio, footsteps, threat cues and indoor acoustics.
@@ -71,9 +77,9 @@ Do not merge abandoned historical branches merely because they still exist. Do n
 
 ## AF02 RETURN
 
-**Implemented:** R01–R12 — accounting, durable recovery, stash, purchases, repairs, food and cooking, reusable water, medical preparation, flashlight batteries, harness maintenance and 115-ID source reconciliation. Beans and meat models merged in #84 (lab). Owner-authorized #85 adds shared physical cooking presentation, animations, steam and audio; implementation staged, acceptance pending.
+**Implemented:** R01–R12 — accounting, durable recovery, stash, purchases, repairs, food and cooking, reusable water, medical preparation, flashlight batteries, harness maintenance and 115-ID source reconciliation. Beans and meat models merged in #84. #85 physical cooking presentation is staged; acceptance pending.
 
-**Still needed:** R13 — two actual expeditions across a restart; collect supplies, cook, eat, refill/treat water, prepare medical supplies, service equipment, choose a reason to redeploy, intentionally lose a run and reconcile stock and credits. Confirm interrupted crafts/writes and legacy profiles remain safe. Complete [R07.2 cooking presentation acceptance](docs/production/AF02_R072_COOKING_PRESENTATION.md) without reopening additional food asset production.
+**Still needed:** R13 — two actual expeditions across a restart; collect supplies, cook, eat, refill/treat water, prepare medical supplies, service equipment, choose a reason to redeploy, intentionally lose a run and reconcile stock and credits. Confirm interrupted crafts/writes and legacy profiles remain safe. Inspect the existing food assets without reopening new asset production.
 
 [Return accounting](docs/production/AF02_RETURN_R01.md) · [Cooking](docs/production/AF02_R07_COOKING.md) · [Water](docs/production/AF02_R08_WATER.md) · [Equipment](docs/production/AF02_R10_EQUIPMENT.md) · [Sources](docs/production/AF02_R12_CURRENT_SOURCES.md)
 

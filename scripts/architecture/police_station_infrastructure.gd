@@ -215,6 +215,8 @@ func _sync() -> void:
     flush_flow.visible = flush_left>0.0
     _play(pump_voice,pump_on)
     _play(water_voice,tap_on or flush_left>0.0)
+    # Only the timed flush needs a frame callback; all other controls are event-driven.
+    set_process(flush_left>0.0)
 
 func _status(id: String,words: String,material: Material) -> void:
     (labels[id] as Label3D).text = words

@@ -50,6 +50,23 @@ func _check() -> void:
                     bins[cell]=[]
                 bins[cell].append([at,radius])
     ok = _expect(counted==accepted and seen_variants.size()==BACKGROUND.CROWN_VARIANTS,"placement totals and crown diversity") and ok
+    # Rendering partitions must preserve every accepted world transform,
+    # including negative coordinates, without changing botanical cells.
+    var partitioned_count := 0
+    for key in original:
+        var cells: Dictionary = BACKGROUND.partition_render_poses(original[key])
+        var recovered: Array = []
+        for cell_key in cells:
+            var cell: Vector2i = cell_key
+            for pose in cells[cell]:
+                var tf: Transform3D = pose
+                ok = _expect(Vector2i(floori(tf.origin.x/BACKGROUND.RENDER_CELL),floori(tf.origin.z/BACKGROUND.RENDER_CELL))==cell,"render cell mismatch") and ok
+                recovered.append(tf)
+                partitioned_count += 1
+        ok = _expect(recovered.size()==original[key].size(),"render partition count") and ok
+        for pose in original[key]:
+            ok = _expect(recovered.has(pose),"render partition lost pose") and ok
+    ok = _expect(partitioned_count==accepted,"render partition total") and ok
     background.collect_placements()
     ok = _expect(original==background.placements and stats==background.placement_stats(),"repeatable placement survey") and ok
     owner.free()

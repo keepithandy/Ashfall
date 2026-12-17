@@ -5,8 +5,8 @@ extends Node3D
 ## Everything here is visual. All vegetation meshes/materials are reused
 ## from the existing Ashfall scenes. No new collisions or game systems.
 ##
-## Instances are partitioned by 170m grid cell and source mesh/material:
-## a handful of draws per cell instead of thousands of costly StaticBody3Ds.
+## Placement/variant cells are 170 m; rendering batches are 64 m cells.
+## Smaller bounds improve culling at the cost of more potential draw calls.
 const LIVING_TREES = preload("res://scripts/levels/crossroads_living_trees.gd")
 const GRASS_LIBRARY = preload("res://scripts/environment/ashfall_grass_library.gd")
 const VEGETATION_STYLE = preload("res://scripts/levels/crossroads_vegetation_style.gd")
@@ -17,6 +17,7 @@ const SHRUB = preload("res://scenes/nature/low_shrub.tscn")
 const BRAMBLE = preload("res://scenes/nature/dry_bramble.tscn")
 const GRASS = preload("res://scenes/nature/extra/dry_grass_tuft.tscn")
 const CELL := 170.0
+const RENDER_CELL := 64.0
 const CLEARANCE = preload("res://scripts/environment/grass/grass_surface.gd")
 const SPACING_CELL := 4.0
 const CROWN_VARIANTS := 4
@@ -303,6 +304,16 @@ func _road_edges() -> void:
                 _plant("Grass" if j % 3 else "Bramble", pos, rng.randf_range(0.9, 1.35))
 
 
+static func partition_render_poses(instances: Array) -> Dictionary:
+    var cells: Dictionary = {}
+    for pose in instances:
+        var tf: Transform3D = pose
+        var cell := Vector2i(floori(tf.origin.x/RENDER_CELL),floori(tf.origin.z/RENDER_CELL))
+        if not cells.has(cell):
+            cells[cell] = []
+        cells[cell].append(tf)
+    return cells
+
 func _build_batches(parent: Node3D) -> void:
     # Each source PackedScene is constructed exactly once, then its already
     # authored mesh and material resources are shared by every instance.
@@ -332,12 +343,12 @@ func _build_batches(parent: Node3D) -> void:
             if parts[0] != str(kind):
                 continue
             var instances: Array = placements[key]
+            var render_cells := partition_render_poses(instances)
             for part in range(meshes.size()):
                 var source := meshes[part] as MeshInstance3D
                 if source.mesh == null:
                     continue
-                var mm := MultiMesh.new()
-                mm.transform_format = MultiMesh.TRANSFORM_3D
+                var mesh: Mesh = source.mesh
                 # One botanical silhouette per existing spatial batch:
                 # variation without adding a batch, tree, or collision.
                 if kind in ["Pine","Broadleaf","Shrub"]:
@@ -345,22 +356,32 @@ func _build_batches(parent: Node3D) -> void:
                     var variant := crown_variant(int(parts[1]),int(parts[2]),str(kind))
                     var first: Transform3D = instances[0]
                     var taxon := LIVING_TREES.ECO.species_for(species,Vector2(first.origin.x,first.origin.z),variant)
-                    mm.mesh = LIVING_TREES.crown(species,true,kind!="Shrub",variant,taxon)
-                else:
-                    mm.mesh = source.mesh
-                mm.instance_count = instances.size()
-                for i in range(instances.size()):
-                    var tf: Transform3D = instances[i]
-                    mm.set_instance_transform(i, tf * source.transform)
-                var batch := MultiMeshInstance3D.new()
-                batch.name = "Chunk_%s_Mesh%d" % [str(key).replace("|", "_"), part]
-                batch.multimesh = mm
-                if source.material_override != null:
-                    batch.material_override = VEGETATION_STYLE.material_for(source.material_override)
-                batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-                batch.visibility_range_end = 770.0
-                group.add_child(batch)
-                draw_batches += 1
+                    mesh = LIVING_TREES.crown(species,true,kind!="Shrub",variant,taxon)
+                # Keep placement/variant selection in the original 170 m cell.
+                # Split only the rendered instances into smaller spatial groups.
+                for cell_key in render_cells:
+                    var render_cell: Vector2i = cell_key
+                    var poses: Array = render_cells[render_cell]
+                    var origin := Vector3(render_cell.x*RENDER_CELL,0.0,render_cell.y*RENDER_CELL)
+                    var local_mm := MultiMesh.new()
+                    local_mm.transform_format = MultiMesh.TRANSFORM_3D
+                    local_mm.mesh = mesh
+                    local_mm.instance_count = poses.size()
+                    for i in range(poses.size()):
+                        var tf: Transform3D = poses[i] * source.transform
+                        tf.origin -= origin
+                        local_mm.set_instance_transform(i,tf)
+                    var batch := MultiMeshInstance3D.new()
+                    batch.position = origin
+                    batch.name = "Chunk_%s_Mesh%d_%d_%d" % [str(key).replace("|","_"),part,render_cell.x,render_cell.y]
+                    batch.multimesh = local_mm
+                    if source.material_override != null:
+                        batch.material_override = VEGETATION_STYLE.material_for(source.material_override)
+                    batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+                    batch.visibility_range_end = 770.0 if kind in ["Pine","Broadleaf"] else 160.0
+                    group.add_child(batch)
+                    draw_batches += 1
+
         sample.free()
 
 

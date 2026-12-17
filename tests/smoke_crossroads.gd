@@ -1030,21 +1030,22 @@ func _check_options(level: Node3D,player: CharacterBody3D) -> void:
     require(is_equal_approx(float(player.get("look_scale")),1.25),"Sensitivity option did not apply")
     controller.call("_cycle_option","flash")
     require(options.reduced_flash,"Reduced flash setting did not apply")
-    var meadow := level.get_node("LivingLandscape/MeadowDetail")
-    var first := meadow.get_child(0) as MultiMeshInstance3D
-    var distant := level.get_node("LivingLandscape/MeadowDistance").get_child(0) as MultiMeshInstance3D
-    var authored_near := first.visibility_range_end
-    var authored_far := distant.visibility_range_end
-    require(authored_near>0.0 and is_equal_approx(authored_near,distant.visibility_range_begin),"Authored meadow detail tiers have a gap")
+    var coverage := level.get_node("AshfallGrassCoverage")
+    var authored := Vector3(float(coverage.get("near_distance")),float(coverage.get("mid_distance")),float(coverage.get("render_distance")))
+    require(authored.x>0.0 and authored.x<authored.y and authored.y<authored.z,"Authored grass tier distances invalid")
     controller.call("_cycle_option","grass")
     require(is_equal_approx(options.grass_range,0.5),"Grass option did not select half distance")
-    require(is_equal_approx(first.visibility_range_end,authored_near*0.5),"Meadow near range did not apply")
-    require(is_equal_approx(distant.visibility_range_begin,authored_near*0.5) and is_equal_approx(distant.visibility_range_end,authored_far*0.5),"Meadow distance tier did not follow graphics option")
+    var half := Vector3(float(coverage.get("near_distance")),float(coverage.get("mid_distance")),float(coverage.get("render_distance")))
+    require(half.is_equal_approx(authored*0.5),"Streamed grass distances did not follow graphics option")
+    controller.call("_apply_options")
+    var repeated := Vector3(float(coverage.get("near_distance")),float(coverage.get("mid_distance")),float(coverage.get("render_distance")))
+    require(repeated.is_equal_approx(half),"Reapplying graphics options compounded grass range")
     options.sensitivity = 1.0
     options.reduced_flash = false
     options.grass_range = 1.0
     controller.call("_apply_options")
-    require(is_equal_approx(first.visibility_range_end,authored_near) and is_equal_approx(distant.visibility_range_end,authored_far),"Meadow ranges were not restored")
+    var restored := Vector3(float(coverage.get("near_distance")),float(coverage.get("mid_distance")),float(coverage.get("render_distance")))
+    require(restored.is_equal_approx(authored),"Streamed grass distances were not restored")
     controller.call("_close")
     require(not bool(player.get("controls_locked")),"Closing settings did not unlock movement")
 

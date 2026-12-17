@@ -13,11 +13,16 @@ on:
       - 'tests/check_test_disposition.py'
       - 'tests/**/*.gd'
       - 'tests/**/*.py'
+      - 'tools/performance/**'
+      - 'tools/Measure-CrossroadsWalk.ps1'
+      - 'scripts/architecture/**'
+      - 'scripts/environment/**'
       - 'scripts/levels/**'
       - 'scripts/terrain/**'
       - 'export_presets.cfg'
       - 'project.godot'
       - 'tools/Build-Ashfall.ps1'
+      - 'tools/verify_windows_candidate.py'
       - 'tools/audit_player_foley.py'
       - 'tools/audit_production_mix.py'
       - 'assets/ui/audio/**'
@@ -25,6 +30,9 @@ on:
       - 'scenes/levels/ashfall_startup.tscn'
       - 'scenes/levels/crossroads.tscn'
       - 'scenes/buildings/crossroads_police_station.tscn'
+      - 'scenes/levels/police_station_review_shell.tscn'
+      - 'scenes/levels/ashfall_safehouse.tscn'
+      - 'assets/models/safehouse/review_doors/**'
       - '.github/workflows/anchor-a01.yml'
   workflow_dispatch:
 permissions:
@@ -69,6 +77,15 @@ jobs:
           python3 tests/test_environment_audit.py 2>&1 | tee receipts/a01/negative-controls.log
           grep -F 'NEGATIVE CONTROL: missing required asset rejected (exit 1)' receipts/a01/negative-controls.log
           echo 'AF00_A01_ACCEPTANCE: PASS'
+      - name: Performance source inventory and regression tool controls
+        run: |
+          set -euo pipefail
+          python3 tests/performance/test_tools.py -v
+          python3 tools/performance/inventory.py --output receipts/a01/performance-source.json
+      - name: Test the Windows package verifier
+        run: |
+          set -euo pipefail
+          python3 tests/test_verify_windows_candidate.py -v 2>&1 | tee receipts/a01/package-verifier-tests.log
       - name: Check complete A02 test inventory and source anchors
         run: |
           set -euo pipefail
@@ -100,6 +117,12 @@ jobs:
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
           timeout 420s "$GODOT" --headless --rendering-method gl_compatibility --path . --editor --import 2>&1 | tee receipts/a03/import.log
           if grep -E 'SCRIPT ERROR:|ERROR:' receipts/a03/import.log; then exit 1; fi
+      - name: Parse rendered benchmark entry point
+        run: |
+          set -euo pipefail
+          GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
+          timeout 90s "$GODOT" --headless --path . --check-only --script res://tests/profile_crossroads_walk.gd 2>&1 | tee receipts/a03/performance-parse.log
+          if grep -E 'SCRIPT ERROR:|ERROR:' receipts/a03/performance-parse.log; then exit 1; fi
       - name: Check current source plots and expedition ledger
         run: |
           set -euo pipefail
@@ -230,17 +253,19 @@ jobs:
           set -euo pipefail
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
           failed=0
-          for script in smoke_police_station_asset smoke_interaction_motion smoke_player_movement smoke_production_geometry smoke_audio_acoustics; do
+          for script in smoke_police_station_asset smoke_safehouse_scene smoke_interaction_motion smoke_player_movement smoke_production_geometry smoke_audio_acoustics; do
             if ! ASHFALL_HEADLESS_ACCEPTANCE=1 timeout 150s "$GODOT" --headless --verbose --rendering-method gl_compatibility --fixed-fps 60 --path . --script "res://tests/$script.gd" 2>&1 | tee "receipts/a04/$script.log"; then failed=1; fi
             if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' "receipts/a04/$script.log"; then failed=1; fi
           done
           grep -Fx 'POLICE_STATION_SMOKE_PASS' receipts/a04/smoke_police_station_asset.log || failed=1
+          grep -Fx 'ASHFALL_SAFEHOUSE_V7: PASS' receipts/a04/smoke_safehouse_scene.log || failed=1
           grep -F 'ASHFALL_INTERACTION_ACCEPTANCE: PASS' receipts/a04/smoke_interaction_motion.log || failed=1
           grep -F 'ASHFALL_MOVEMENT_ACCEPTANCE:' receipts/a04/smoke_player_movement.log || failed=1
           grep -F 'ASHFALL_PRODUCTION_GEOMETRY: PASS' receipts/a04/smoke_production_geometry.log || failed=1
           grep -Fx 'E03_4_ACOUSTICS: PASS' receipts/a04/smoke_audio_acoustics.log || failed=1
           if ! LIBGL_ALWAYS_SOFTWARE=1 timeout 420s xvfb-run -a "$GODOT" --verbose --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --path . --script res://tests/smoke_environment.gd 2>&1 | tee receipts/a04/asset-library.log; then failed=1; fi
-          grep -Fx 'ASHFALL_REUSABLE_LIBRARY: PASS scenes=91' receipts/a04/asset-library.log || failed=1
+          expected=$(python3 -c 'import json; print(len(json.load(open("tests/reusable_scene_inventory.json"))))')
+          grep -Fx "ASHFALL_REUSABLE_LIBRARY: PASS scenes=$expected" receipts/a04/asset-library.log || failed=1
           if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' receipts/a04/asset-library.log; then failed=1; fi
           test "$failed" -eq 0
           echo 'AF00_A04_ACCEPTANCE: PASS'
@@ -329,6 +354,7 @@ jobs:
           (package / "build-manifest.json").write_text(data)
           pathlib.Path("receipts/a05/build-manifest.json").write_text(data)
           PY
+          python3 tools/verify_windows_candidate.py "$RUNNER_TEMP/ashfall-debug" --revision "$(git rev-parse HEAD)" | tee receipts/a05/package-integrity.json
           echo 'AF00_A05_DEBUG_EXPORT: PASS'
       - name: Record warnings for disposition
         if: always()

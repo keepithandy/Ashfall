@@ -65,3 +65,10 @@ Every new building/interior/woodland pass should record:
 Receipts are under `receipts/overhaul/`. Compare the same sites and quality settings across revisions. The historical pass-05 store route and VSync/MSAA settings are not directly comparable.
 
 Status: code and regression assertions staged, Windows rendered baseline and engine test execution not performed by the connector. PERF-01 and PERF-02 remain open until measured; no FPS gain claimed.
+
+## PERF-02.1/02.2 — woodland and architecture
+
+- Woodland shelterbelt render cells now use 64 m partitions without changing original 170 m placement or botanical selection. Distant scrub is limited to 160 m; trees retain their existing 770 m limit. Smaller bounds trade additional potential draws for improved spatial culling. Verify the tradeoff along the woodland route.
+- The production police station has 1,300 authored MeshInstance3D nodes. The live safehouse now batches repeated opaque, single-surface, shadow-free decorative meshes in approved static subtrees, separated by parent and 5 m local cell. No geometry simplification or collision changes. Source nodes remain available but are hidden when represented by a batch; standalone editor/review scene is untouched. Scripted subtrees, moving leaves, collision bodies, glass, shader materials, lighting, stock and utilities remain independent.
+- Startup logs ASHFALL_STATION_STATIC_BATCHES with replaced mesh count, batch count and estimated saved submissions (not measured draw calls). The asset smoke checks idempotence, batch counts, collision counts and moving door preservation. Compare rendered police reception sweep before and after; confirm interior appearance and interactions. Room occlusion and collision simplification remain deferred pending measured evidence.
+- Both passes require rendered Windows validation; no measured FPS gain or CI pass is claimed.

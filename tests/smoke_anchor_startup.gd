@@ -207,7 +207,7 @@ func _run() -> void:
     await process_frame
     await RenderingServer.frame_post_draw
     var torch_frame := root.get_texture().get_image()
-    torch.visible = prior
+    # Keep the same light state for the matched accessibility capture.
     if torch_frame==null or torch_frame.is_empty() or (not output.is_empty() and torch_frame.save_png(output.path_join("01-reception-flashlight.png"))!=OK):
         push_error("Reception flashlight capture failed")
         quit(1)
@@ -219,17 +219,41 @@ func _run() -> void:
     # Render the actual Crossroads presentation adjustment and restore the
     # prior preference before the existing teardown / startup receipt.
     var saved_access: Dictionary = field.options.snapshot()
+    var reference_camera := root.get_camera_3d().global_transform
     field.options.field_brightness = 1.30
     field.call("_apply_options")
     await process_frame
     await RenderingServer.frame_post_draw
     var access_frame := root.get_texture().get_image()
     var access_ok := atmosphere.environment.adjustment_enabled and is_equal_approx(atmosphere.environment.adjustment_brightness,1.30) and is_equal_approx(atmosphere.environment.ambient_light_energy,0.035) and access_frame!=null and not access_frame.is_empty()
+    # Sample the same world pixels, excluding the HUD, with identical torch
+    # state. A property assignment alone does not establish visible benefit.
+    var compared := 0
+    var brighter := 0
+    var gain := 0.0
+    if access_ok:
+        access_ok = access_frame.get_size()==torch_frame.get_size() and torch.visible and reference_camera.origin.distance_to(root.get_camera_3d().global_position)<0.05 and reference_camera.basis.is_equal_approx(root.get_camera_3d().global_basis)
+    if access_ok:
+        for row in range(2,8):
+            for col in range(1,25):
+                var x := int(torch_frame.get_width()*float(col)/25.0)
+                var y := int(torch_frame.get_height()*float(row)/9.0)
+                var base := torch_frame.get_pixel(x,y).get_luminance()
+                if base<0.025 or base>0.75:
+                    continue
+                var difference := access_frame.get_pixel(x,y).get_luminance()-base
+                compared += 1
+                gain += difference
+                if difference>0.005:
+                    brighter += 1
+        access_ok = compared>=3 and brighter>=3 and gain>0.005*float(compared)
+    print("AF03_D14_MATCHED_RENDER: ",JSON.stringify({"samples":compared,"brighter":brighter,"mean_gain":gain/float(maxi(1,compared)),"same_torch":torch.visible,"pass":access_ok}))
     if access_ok and not output.is_empty():
         access_ok = access_frame.save_png(output.path_join("02-accessibility-brightness.png"))==OK
     access_frame = null
     field.options.assign_values(saved_access)
     field.call("_apply_options")
+    torch.visible = prior
     if not access_ok:
         push_error("D14 accessibility renderer probe failed")
         quit(1)

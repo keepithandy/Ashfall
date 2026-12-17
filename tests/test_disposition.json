@@ -167,9 +167,9 @@
     "tests/smoke_anchor_startup.gd": {
       "status": "live",
       "owner": "QA/World",
-      "scope": "Current F5-equivalent intro confirmation, police spawn, actual rendered frame and flashlight capture. D14 actual rendered brightness candidate capture with unchanged authored lighting.",
+      "scope": "Current F5-equivalent intro confirmation, police spawn, actual rendered frame and flashlight capture. D14 actual rendered brightness candidate capture with unchanged authored lighting. D16 matched-camera and matched-flashlight brightness comparison with sampled visible gain.",
       "followup": "A04 exact-head graphical teardown; A05 repeats clean/warm runs; human Windows and continuous mission acceptance remain separate.",
-      "reviewed_blob": "3434f54fb8ee4969713f8af2838c216535ed0814",
+      "reviewed_blob": "c3fc3bdab3983415c323b3980d53c987489ceafe",
       "findings": []
     },
     "tests/smoke_anchor_surface_routing.gd": {

@@ -250,6 +250,8 @@ jobs:
           test -s receipts/a04/screenshots/00-intro.png
           test -s receipts/a04/screenshots/00-startup.png
           test -s receipts/a04/screenshots/01-reception-flashlight.png
+          test -s receipts/a04/screenshots/02-accessibility-brightness.png
+          grep -F 'AF03_D14_MATCHED_RENDER:' receipts/a04/startup.log
           if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' receipts/a04/startup.log; then exit 1; fi
       - name: Render cooking presentation with actual controls
         run: |
@@ -376,7 +378,8 @@ jobs:
             grep -Fx 'AF03_D14_RENDER: PASS' "receipts/a05/$run/startup.log"
             grep -Fx 'AF00_A04_RENDER_DRAIN: PASS' "receipts/a05/$run/startup.log"
             grep -Fx 'AF00_A04_STARTUP: PASS' "receipts/a05/$run/startup.log"
-            for screenshot in 00-intro.png 00-startup.png 01-reception-flashlight.png; do test -s "receipts/a05/$run/$screenshot"; done
+            grep -F 'AF03_D14_MATCHED_RENDER:' "receipts/a05/$run/startup.log"
+            for screenshot in 00-intro.png 00-startup.png 01-reception-flashlight.png 02-accessibility-brightness.png; do test -s "receipts/a05/$run/$screenshot"; done
             if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' "receipts/a05/$run/startup.log"; then exit 1; fi
           done
           echo 'AF00_A05_TWO_LAUNCHES: PASS'

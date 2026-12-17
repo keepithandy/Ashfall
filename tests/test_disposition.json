@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "reviewed_revision": "7d937efd4dfc24696efbf9fe34b40b98e90d6e9a",
+  "reviewed_revision": "442f092796f852da8c55b7e24cc5f27ea0749b18",
   "a01_receipt": {
     "revision": "22b50f2ab326ad046ee46717c6f064e641a183cb",
     "run": 48889706916,
@@ -119,9 +119,9 @@
     "tests/profile_crossroads_walk.gd": {
       "status": "live",
       "owner": "Performance",
-      "scope": "Startup-based timed walk profile. PERF reconciliation: Explicit options, police reception sweep and raw-frame statistics. Protocol 2 adds untimed scene survey, memory, startup and matched metadata. Wait for play_ready and capture memory at each checkpoint.",
+      "scope": "Startup-based timed walk profile. PERF reconciliation: Explicit options, police reception sweep and raw-frame statistics. Protocol 2 adds untimed scene survey, memory, startup and matched metadata. Wait for play_ready and capture memory at each checkpoint. Optional guided live gameplay markers and minimum 60-second segments; operator evidence, not automatic acceptance.",
       "followup": "Keep; report route, renderer and hardware, not a frame budget pass without measurements.",
-      "reviewed_blob": "5addaafd7dd3941e4ca77f80d0b2b5ad4bfe6166",
+      "reviewed_blob": "3309fb85ff8df3d774c455d0443e23f28bf6ff75",
       "findings": []
     },
     "tests/render_field_sizes.gd": {
@@ -411,7 +411,7 @@
       "owner": "Art/QA",
       "scope": "Reusable asset and authoring library; old grass patch terrain sampling remains asset-only. PERF: rendered census and ten synthetic fixture teardown cycles.",
       "followup": "Retain exact inventory comparison, including both reviewed woodland previews and the two merged FAP food scenes (91 total). Current streamed grass uses dedicated coverage tests.",
-      "reviewed_blob": "87e805c0ca961ec5a0ceec17731c88282deed0e5",
+      "reviewed_blob": "71ab4339e0b4be2cf683c41ad49d5e53a16f7bf4",
       "findings": []
     },
     "tests/smoke_exchange_ui.gd": {

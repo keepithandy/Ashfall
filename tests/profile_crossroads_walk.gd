@@ -86,10 +86,14 @@ func _run() -> void:
     ]
     RenderingServer.frame_post_draw.connect(_record_frame)
     var results: Array[Dictionary] = []
-    var sweep_seconds := clampi(int(OS.get_environment("ASHFALL_PROFILE_SWEEP_SECONDS")),5,60)
-    results.append(await _sample_reception(player,sweep_seconds))
-    for section in sections:
-        results.append(await _sample(player,section))
+    var guided := OS.get_environment("ASHFALL_PROFILE_GUIDED")=="1"
+    if guided:
+        results = await _guided_session(player,field)
+    else:
+        var sweep_seconds := clampi(int(OS.get_environment("ASHFALL_PROFILE_SWEEP_SECONDS")),5,60)
+        results.append(await _sample_reception(player,sweep_seconds))
+        for section in sections:
+            results.append(await _sample(player,section))
     RenderingServer.frame_post_draw.disconnect(_record_frame)
     for failure in failures:
         push_error(failure)
@@ -112,12 +116,75 @@ func _run() -> void:
         "fov":options.fov,"display_driver":DisplayServer.get_name(),
         "video_driver":RenderingServer.get_video_adapter_api_version(),
         "audio_driver":AudioServer.get_driver_name(),
-        "benchmark_protocol":2,
+        "benchmark_protocol":2,"mode":"guided" if guided else "controlled",
         "segments":results,
     },"  ")+"\n")
     file.close()
     print("CROSSROADS_WALK_PROFILE: PASS segments=",results.size())
     quit(0)
+
+# User-driven real gameplay; labels are operator annotations, not proof that
+# the actions occurred. No synthetic encounter, free items, or teleporting.
+# F9 starts the first segment and advances after >=60 seconds per segment.
+# F10 aborts with a failing exit rather than emitting a partial PASS receipt.
+func _guided_session(player: CharacterBody3D,field: Node) -> Array[Dictionary]:
+    var labels: Array[String] = ["Police interior and doors","South road traversal","Woodland sprint and camera turns",
+        "Creek and crossing","Inventory and cooking","Active threat encounter","Extraction and return"]
+    var results: Array[Dictionary] = []
+    var original_title := root.title
+    var key_down := false
+    for label in labels:
+        root.title = "PERF: "+label+" — F9 start"
+        print("PERF_GUIDED: prepare ",label,"; F9 to start; F10 abort")
+        while true:
+            var pressed := Input.is_physical_key_pressed(KEY_F9)
+            if Input.is_physical_key_pressed(KEY_F10) or current_scene==null or not is_instance_valid(field):
+                require(false,"Guided session aborted")
+                root.title = original_title
+                return results
+            if pressed and not key_down:
+                key_down = true
+                break
+            key_down = pressed
+            await process_frame
+        var start := player.global_position
+        var started := Time.get_ticks_msec()
+        var phase_before: int = int(field.get("ledger").get("phase"))
+        var light := player.get_node("Head/Flashlight") as SpotLight3D
+        var torch_before := light.visible
+        var threat_before: bool = bool(field.get("threat").get("active"))
+        root.title = "PERF: "+label+" — record >=60s, F9 finish"
+        _begin_sample()
+        while true:
+            var pressed := Input.is_physical_key_pressed(KEY_F9)
+            if Input.is_physical_key_pressed(KEY_F10) or current_scene==null or not is_instance_valid(field):
+                recording = false
+                require(false,"Guided session aborted")
+                root.title = original_title
+                return results
+            if pressed and not key_down and Time.get_ticks_msec()-started>=60000:
+                key_down = true
+                break
+            key_down = pressed
+            await process_frame
+        recording = false
+        require(frame_ms.size()>=24,"Insufficient guided frame samples: "+label)
+        var result := _summary(label,torch_before)
+        result["from"] = [start.x,start.y,start.z]
+        var finish := player.global_position
+        result["to"] = [finish.x,finish.y,finish.z]
+        result["duration_target_seconds"] = 60
+        result["operator_annotation"] = true
+        result["phase_before"] = phase_before
+        result["phase_after"] = int(field.get("ledger").get("phase"))
+        result["threat_active_before"] = threat_before
+        result["threat_active_after"] = bool(field.get("threat").get("active"))
+        result["flashlight_after"] = light.visible
+        result["memory_after"] = SURVEY.memory_snapshot()
+        results.append(result)
+        print("PERF_GUIDED: recorded ",label," frames=",frame_ms.size())
+    root.title = original_title
+    return results
 
 func _surface(at: Vector2) -> Vector3:
     return Vector3(at.x,terrain.surface_height_at(at.x,at.y)+0.11,at.y)

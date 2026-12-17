@@ -282,6 +282,9 @@ func _check_ground_dressing() -> void:
 # Small deterministic rendered fixture: no performance threshold or driver-specific
 # VRAM assumption. Repeated teardown checks for leaked nodes, not total RAM growth.
 func _check_performance_survey() -> void:
+    # Drain earlier library fixtures before taking the baseline.
+    await process_frame
+    await process_frame
     var initial_nodes := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
     var initial_orphans := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
     for cycle in range(10):

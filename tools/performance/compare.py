@@ -5,7 +5,7 @@ import math
 from pathlib import Path
 from statistics import median
 
-MATCH = ("engine","renderer","res","vsync","fps_cap","grass_range","msaa","gpu","cpu","mission_phase","benchmark_protocol","fov","display_driver","video_driver","audio_driver")
+MATCH = ("engine","renderer","res","vsync","fps_cap","grass_range","msaa","gpu","cpu","mission_phase","benchmark_protocol","fov","display_driver","video_driver","audio_driver","mode")
 def metrics(samples):
     if not isinstance(samples,list) or len(samples)<24 or any(
         isinstance(x,bool) or not isinstance(x,(int,float)) or not math.isfinite(x) or x<=0 for x in samples
@@ -29,6 +29,8 @@ def read_receipts(folder):
         if any(k not in receipt for k in MATCH):
             raise ValueError("Missing environment metadata")
         settings={k:receipt[k] for k in MATCH}
+        if settings["mode"]!="controlled":
+            raise ValueError("Guided operator sessions require separate qualitative review; use controlled runs for regression comparison")
         sections={}
         for s in receipt["segments"]:
             name=s["section"]

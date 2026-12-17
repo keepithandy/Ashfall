@@ -1,0 +1,3 @@
+# Police station architecture review — V3 doors
+
+Review-only OBJ meshes in metre units (+Y up): five leaf sizes, five matching frames, front glazing, lever/backplates, cylinder locks, mortise latches, strike plates and three-knuckle hinges. Authored bevel geometry, UVs and normals. Leaf collision uses a matched box; frame collision uses three boxes. Nine leaves start open and rotate into rooms, using the existing E interaction and sweep controller. Lock-state contract is tested; no key/lock gameplay. Hardware is detailed static geometry carried with the leaf, not separately animated. The V2 floor plan and exterior envelope remain fixed. No furnishings added. Import, motion and visual acceptance remain pending Godot verification.

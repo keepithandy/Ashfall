@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/police_station_bulkhead_housing.obj" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/police_station_bulkhead_glass.obj" id="2"]
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/police_station_bulkhead_gasket.obj" id="3"]
+[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/police_station_bulkhead_fasteners.obj" id="4"]
+[ext_resource type="Shader" path="res://assets/shaders/police_station_bulkhead_finish.gdshader" id="finish"]
+
+[sub_resource type="ShaderMaterial" id="Paint"]
+shader = ExtResource("finish")
+shader_parameter/base_color = Color(0.26, 0.25, 0.21, 1)
+shader_parameter/surface_roughness = 0.72
+
+[sub_resource type="ShaderMaterial" id="Glass"]
+shader = ExtResource("finish")
+shader_parameter/base_color = Color(0.69, 0.64, 0.49, 1)
+shader_parameter/wear_color = Color(0.36, 0.33, 0.25, 1)
+shader_parameter/surface_roughness = 0.45
+shader_parameter/diffuser = true
+shader_parameter/glow_strength = 0.0
+resource_local_to_scene = true
+
+[sub_resource type="StandardMaterial3D" id="Rubber"]
+albedo_color = Color(0.045, 0.048, 0.043, 1)
+roughness = 0.93
+
+[sub_resource type="StandardMaterial3D" id="Screw"]
+albedo_color = Color(0.36, 0.33, 0.29, 1)
+metallic = 0.73
+roughness = 0.57
+
+[node name="RoundCagedWallLight" type="Node3D"]
+
+[node name="Fixture" type="Node3D" parent="."]
+position = Vector3(0, 0, 0.055)
+scale = Vector3(1.10, 0.79, 0.85)
+
+[node name="Housing" type="MeshInstance3D" parent="Fixture"]
+mesh = ExtResource("1")
+material_override = SubResource("Paint")
+
+[node name="Diffuser" type="MeshInstance3D" parent="Fixture"]
+mesh = ExtResource("2")
+material_override = SubResource("Glass")
+
+[node name="Gasket" type="MeshInstance3D" parent="Fixture"]
+mesh = ExtResource("3")
+material_override = SubResource("Rubber")
+
+[node name="Fasteners" type="MeshInstance3D" parent="Fixture"]
+mesh = ExtResource("4")
+material_override = SubResource("Screw")
+
+[node name="Light" type="OmniLight3D" parent="."]
+position = Vector3(0, -0.035, 0.25)
+visible = false
+light_color = Color(0.89, 0.69, 0.43, 1)
+light_energy = 0.16
+omni_range = 3.0
+shadow_enabled = false

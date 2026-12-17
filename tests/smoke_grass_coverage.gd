@@ -216,6 +216,23 @@ func _check() -> void:
     var idle_uploads: int = grass.stats()["interaction_uploads"]
     grass._update_interaction(0.04)
     ok = _expect(int(grass.stats()["interaction_uploads"])==idle_uploads, "coverage assertion 217") and ok
+    # Stream the same chunk with a deliberately small budget. The old LOD
+    # remains intact while sampling, and the completed roots must match.
+    grass.build_budget_ms = 0.5
+    grass._wanted[Vector2i.ZERO] = 0
+    await grass._build_chunk(Vector2i.ZERO,0,true)
+    ok = _expect(stable_roots==_snapshot(grass._chunks[Vector2i.ZERO]["node"]), "Sliced build must preserve root identity") and ok
+    ok = _expect(not bool(grass.stats()["stream_busy"]) and int(grass.stats()["slice_count"])>=1, "Sliced build completes and reports work") and ok
+    # Invalidated requests must not publish a replacement chunk.
+    # Zero is a test-only budget to force the first checkpoint to yield.
+    grass.build_budget_ms = 0.0
+    grass._wanted[Vector2i.ZERO] = 1
+    grass._build_chunk(Vector2i.ZERO,1,true)
+    ok = _expect(bool(grass.stats()["stream_busy"]), "Forced slice must suspend") and ok
+    grass._wanted.clear()
+    await process_frame
+    await process_frame
+    ok = _expect(not bool(grass.stats()["stream_busy"]) and int(grass._chunks[Vector2i.ZERO]["tier"])==0, "Cancelled stream must retain previous LOD") and ok
     grass.free()
     # Return from this function so all local Mesh/MultiMesh references are
     # released before flushing deferred frees and ending the render server.

@@ -1,0 +1,85 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/models/food/juice_carton_label.svg" id="1_label"]
+
+[sub_resource type="StandardMaterial3D" id="Carton"]
+albedo_color = Color(0.87, 0.831, 0.714, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Print"]
+albedo_texture = ExtResource("1_label")
+roughness = 0.86
+texture_filter = 1
+texture_repeat = false
+
+[sub_resource type="StandardMaterial3D" id="Fold"]
+albedo_color = Color(0.64, 0.61, 0.52, 1)
+roughness = 0.94
+
+[sub_resource type="StandardMaterial3D" id="Cap"]
+albedo_color = Color(0.306, 0.376, 0.267, 1)
+roughness = 0.68
+
+[sub_resource type="BoxMesh" id="Body"]
+material = SubResource("Carton")
+size = Vector3(0.060, 0.090, 0.047)
+
+[sub_resource type="QuadMesh" id="Panel"]
+material = SubResource("Print")
+size = Vector2(0.0596, 0.0894)
+
+[sub_resource type="BoxMesh" id="Top"]
+material = SubResource("Fold")
+size = Vector3(0.060, 0.001, 0.047)
+
+[sub_resource type="BoxMesh" id="Seal"]
+material = SubResource("Fold")
+size = Vector3(0.059, 0.001, 0.004)
+
+[sub_resource type="CylinderMesh" id="CapMesh"]
+material = SubResource("Cap")
+top_radius = 0.008
+bottom_radius = 0.008
+height = 0.006
+radial_segments = 16
+
+[sub_resource type="CylinderMesh" id="Collar"]
+material = SubResource("Fold")
+top_radius = 0.009
+bottom_radius = 0.0095
+height = 0.0015
+radial_segments = 24
+
+[node name="JuiceCarton" type="Node3D"]
+
+[node name="CartonBody" type="MeshInstance3D" parent="."]
+mesh = SubResource("Body")
+
+[node name="FrontLabel" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0.0236)
+mesh = SubResource("Panel")
+
+[node name="BackLabel" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, -0.0236)
+rotation = Vector3(0, 3.141593, 0)
+mesh = SubResource("Panel")
+
+[node name="FoldedTop" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.0455, 0)
+mesh = SubResource("Top")
+
+[node name="TopSeal" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.0465, -0.004)
+mesh = SubResource("Seal")
+
+[node name="Cap" type="MeshInstance3D" parent="."]
+position = Vector3(-0.015, 0.049, 0.011)
+mesh = SubResource("CapMesh")
+
+[node name="TamperBand" type="MeshInstance3D" parent="."]
+position = Vector3(-0.015, 0.04675, 0.011)
+mesh = SubResource("Collar")
+
+[node name="BottomFold" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.0455, 0)
+mesh = SubResource("Top")

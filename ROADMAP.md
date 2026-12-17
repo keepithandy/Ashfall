@@ -60,6 +60,12 @@ Do not merge abandoned historical branches merely because they still exist. Do n
 
 **Still needed:** final exact-revision CI, clean/warm import, rendered reception startup, controls and clean shutdown, pinned Windows package. The earlier baseline passed; current integrated code must be verified again. [Recovery ledger](docs/production/MASTER_RECOVERY_2026-12-15.md) · [Main CI](https://github.com/keepithandy/Ashfall/actions/runs/49653434738) · [Woodland CI](https://github.com/keepithandy/Ashfall/actions/runs/49653434802).
 
+### Performance recovery — closeout blocker
+
+Windows playtest reported severe stutter and FPS drops on December 16. Before expanding Crossroads scenery, follow [PERF-01–03: frame pacing recovery and scene production standard](docs/CROSSROADS_PERFORMANCE_STANDARD.md). The live meadow distance option is repaired; current rendered baseline, root-cause isolation and same-route retest remain outstanding. Do not mark this accepted from headless checks alone.
+
+`PERF-03.0` — [production performance foundation](docs/performance/PERFORMANCE_MASTER_PLAN.md), [source audit](docs/performance/PERFORMANCE_AUDIT.md) and [asset standard](docs/performance/ASSET_PRODUCTION_STANDARD.md). First implementation candidate; rendered baseline and strict CI remain acceptance blockers.
+
 ## AF01 EXTRACT
 
 **Implemented:** E01–E03.5 — reception and field-board extraction, cancellation/retry, recovery, no-pack audio, footsteps, threat cues and indoor acoustics.

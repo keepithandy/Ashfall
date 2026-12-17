@@ -4,11 +4,10 @@ Status: OWNER APPROVED / CANDIDATE PREFLIGHT IN PROGRESS / HUMAN TEST NOT EXECUT
 
 ## Candidate and preflight
 
-The master-recovery package supersedes the historical #79 candidate below only after its manifest, hashes and exact-revision checks are recorded in [MASTER_RECOVERY_2026-12-15.md](MASTER_RECOVERY_2026-12-15.md). Freeze that package for the entire observation. No human acceptance is implied by automated routes.
+Select one test package following the [master field card](../../ROADMAP.md#field-card) and [Windows package handoff](AF00_WINDOWS_PLAYTEST_HANDOFF.md#package-for-the-first-player-run). Record the workflow run and full Git SHA. Check the downloaded ZIP or extracted folder with the repository verifier before freezing it. Automated route, renderer and package results do not establish Windows runtime or human acceptance.
 
-
-- PR #79 revision `dcd71753f6020ad415eaa4930720d770f3641099`. [ANCHOR](https://github.com/keepithandy/Ashfall/actions/runs/49199664312) and [Woodland](https://github.com/keepithandy/Ashfall/actions/runs/49199664278) completed successfully. [Windows debug candidate](https://github.com/keepithandy/Ashfall/actions/runs/49199664312/artifacts/16713161174). Linux export and launch tests are not Windows runtime proof.
-- Extract the candidate into its own directory. Use a disposable Windows account/profile or back up existing recovery slots before testing; never overwrite an owner's save. Record the manifest revision. No optional audio pack, no developer overlay, normal threat enabled; do not use ASHFALL_DISABLE_THREAT or ephemeral profile for persistence evidence. Record any changed setting.
+- For E04, use the verified integrated main package; an open PR build is for owner review, not the E04 acceptance receipt.
+- Use the existing isolated persistent Windows playtest profile or a disposable Windows account; never overwrite owner saves. Keep the same profile for the separately labelled R13 restart checks. Normal threat, no optional audio pack, no developer overlay; record any changed setting. Do not use the ephemeral profile for persistence evidence.
 - A01 decoded 56 source files and flagged 24 for source peak review; these are not measured output clipping. The 24 earlier footstep audition masters remain unpromoted. Record actual masking/harshness while listening; do not infer from source peaks alone.
 
 ## Observer only (do not give this document or route details to player)

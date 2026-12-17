@@ -291,6 +291,7 @@ jobs:
           grep -Fx 'AF03_D03_NAVIGATION: PASS' receipts/a04/smoke_crossroads_threat.log || failed=1
           grep -Fx 'AF03_D04_CREATURE: PASS' receipts/a04/smoke_crossroads_threat.log || failed=1
           grep -Fx 'AF03_D08_VISIBILITY: PASS' receipts/a04/smoke_crossroads_threat.log || failed=1
+          grep -Fx 'AF03_D09_INTERIOR: PASS' receipts/a04/smoke_crossroads_threat.log || failed=1
           if ! LIBGL_ALWAYS_SOFTWARE=1 timeout 420s xvfb-run -a "$GODOT" --verbose --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --path . --script res://tests/smoke_environment.gd 2>&1 | tee receipts/a04/asset-library.log; then failed=1; fi
           expected=$(python3 -c 'import json; print(len(json.load(open("tests/reusable_scene_inventory.json"))))')
           grep -Fx "ASHFALL_REUSABLE_LIBRARY: PASS scenes=$expected" receipts/a04/asset-library.log || failed=1

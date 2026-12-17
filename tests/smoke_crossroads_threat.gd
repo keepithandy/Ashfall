@@ -6,6 +6,8 @@ const MODEL = preload("res://scripts/levels/crossroads_threat_model.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
 const CONDITION = preload("res://scripts/levels/crossroads_field_condition.gd")
+const INDOOR = preload("res://scenes/levels/dread_interior_fixture.tscn")
+const ACOUSTICS = preload("res://scripts/levels/field_acoustics.gd")
 var failures: Array[String] = []
 var checks := 0
 var land := PROFILE.new()
@@ -245,6 +247,8 @@ func _run() -> void:
     await _step(3)
     await _drain_audio_wall_clock()
     check(not is_instance_valid(fixture),"Threat fixture released")
+    if OS.get_environment("ASHFALL_DREAD_SCREENSHOT_DIR").is_empty():
+        await _indoor_controls()
     check(int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))==0,"No orphan threat fixture nodes")
     # Release test-owned RefCounted instances before engine shutdown.
     brain = null
@@ -591,3 +595,101 @@ func _creature_frame(capture_dir: String,filename: String) -> void:
         check(false,"D04 empty rendered frame "+filename)
         return
     check(frame.save_png(capture_dir.path_join(filename))==OK,"D04 save rendered frame "+filename)
+
+# D09: actual Movement V2.1 player traverses a separately instantiated room.
+# The fixture is not a live village building or human acceptance claim.
+func _indoor_walk(player: CharacterBody3D,target: Vector3) -> bool:
+    Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+    Input.action_press("ashfall_forward")
+    var reached := false
+    for i in range(300):
+        var offset := Vector2(target.x-player.global_position.x,target.z-player.global_position.z)
+        if offset.length()<0.35:
+            reached = true
+            break
+        player.rotation.y = atan2(-offset.x,-offset.y)
+        await physics_frame
+    Input.action_release("ashfall_forward")
+    await _step(16)
+    return reached and player.is_on_floor()
+
+func _indoor_controls() -> void:
+    var initial := failures.size()
+    var stage := INDOOR.instantiate() as Node3D
+    var z := -104.0
+    var x: float = land.main_road_x(z)
+    stage.position = Vector3(x,land.surface_height_at(x,z),z)
+    root.add_child(stage)
+    var player := stage.get_node("Player") as CharacterBody3D
+    var room := stage.get_node("VillageDestinations/WatchRoom") as Node3D
+    var front := room.to_global(Vector3(0,0,5))
+    var entry := room.to_global(Vector3(0,0,1.5))
+    var rear_inside := room.to_global(Vector3(1.6,0,-1.8))
+    var rear_outside := room.to_global(Vector3(1.6,0,-5))
+    var previous_mouse := Input.mouse_mode
+    OS.set_environment("ASHFALL_HEADLESS_ACCEPTANCE","1")
+    await _step(10)
+    check(not bool(stage.call("listener_inside",player.global_position)),"D09 starts outside")
+    check(await _indoor_walk(player,entry),"D09 actual controller enters front doorway")
+    check(bool(stage.call("listener_inside",player.global_position)),"D09 indoor room classification")
+    check(await _indoor_walk(player,front),"D09 actual controller exits front doorway")
+    check(not bool(stage.call("listener_inside",player.global_position)),"D09 outside room classification")
+    check(await _indoor_walk(player,entry),"D09 front doorway re-entry")
+    # Closed front does not trap the player: the offset rear route remains.
+    stage.call("set_front_open",false)
+    await _step(3)
+    check(await _indoor_walk(player,rear_inside),"D09 alternate exit accessible inside room")
+    check(await _indoor_walk(player,rear_outside),"D09 actual controller escapes rear doorway")
+    check(not bool(stage.call("listener_inside",player.global_position)),"D09 rear exit clears room")
+    check(await _indoor_walk(player,rear_inside),"D09 alternate doorway supports reverse traversal")
+    var enemy := THREAT.new()
+    stage.get_node("FieldExpedition").add_child(enemy)
+    enemy.start_patrol()
+    # Controlled placement for paired near-range wall/door observations.
+    # Only the test positions bodies; production pursuit does not teleport.
+    enemy.global_position = room.to_global(Vector3(0,0.04,3.78))
+    enemy.rotation.y = 0.0
+    player.call("set_arrival",room.to_global(Vector3(0,0.04,2.28))-stage.global_position,0.0)
+    player.set("controls_locked",true)
+    await _step(8)
+    var eye := enemy.global_position+Vector3.UP*1.35
+    var ear := player.global_position+Vector3.UP*1.35
+    var excluded: Array[RID] = [player.get_rid(),enemy.get_rid()]
+    var space := stage.get_world_3d().direct_space_state
+    check(not enemy.can_see(player,false),"D09 closed front leaf occludes near sight")
+    check(is_equal_approx(ACOUSTICS.obstruction(space,ear,eye,excluded),1.0),"D09 closed door blocks all three acoustic rays")
+    stage.call("set_front_open",true)
+    await _step(4)
+    check(enemy.can_see(player,false),"D09 open physical doorway restores sight")
+    check(is_zero_approx(ACOUSTICS.obstruction(space,ear,eye,excluded)),"D09 open doorway restores acoustic path")
+    enemy.threat_audio.update_obstruction(0.2,player,bool(stage.call("listener_inside",player.global_position)))
+    check(enemy.threat_audio.listener_room>0.0,"D09 indoor listener room blend")
+    enemy.brain.tick(0.4,enemy.can_see(player,false),player.global_position,false,false)
+    check(enemy.brain.mode==BRAIN.Mode.PURSUE,"D09 actual open-door sight acquires pursuit")
+    var distance := Vector2(player.global_position.x-enemy.global_position.x,player.global_position.z-enemy.global_position.z).length()
+    check(enemy.brain.advance_attack(0.01,distance,enemy.can_see(player,false))==0.0 and enemy.brain.attack_pending,"D09 open doorway contact starts windup")
+    var known := enemy.brain.last_seen
+    stage.call("set_front_open",false)
+    await _step(3)
+    check(enemy.tick(1.0/60.0,player)==0.0 and not enemy.brain.attack_pending,"D09 closed door cancels pending strike without damage")
+    check(not enemy.can_see(player,false),"D09 closed doorway remains opaque")
+    enemy.brain.tick(2.3,enemy.can_see(player,false),player.global_position,false,false)
+    check(enemy.brain.mode==BRAIN.Mode.SEARCH and enemy.brain.last_seen==known,"D09 lost contact searches last seen location")
+    var next: Vector3 = enemy.call("_route_destination",room.to_global(Vector3(0,0,-1)))
+    check(next.is_finite() and absf(room.to_local(next).x)<0.01,"D09 existing portal planner guides toward front entry")
+    player.call("set_arrival",rear_outside-stage.global_position,0.0)
+    await _step(3)
+    enemy.threat_audio.update_obstruction(1.0,player,bool(stage.call("listener_inside",player.global_position)))
+    check(is_zero_approx(enemy.threat_audio.listener_room),"D09 outdoor listener room returns dry")
+    enemy.stop_patrol()
+    enemy.silence_audio()
+    enemy.step_clips.clear()
+    stage.process_mode = Node.PROCESS_MODE_DISABLED
+    Input.mouse_mode = previous_mouse
+    await _drain_audio_wall_clock()
+    stage.queue_free()
+    await _step(3)
+    await _drain_audio_wall_clock()
+    check(not is_instance_valid(stage),"D09 fixture released")
+    if failures.size()==initial:
+        print("AF03_D09_INTERIOR: PASS")

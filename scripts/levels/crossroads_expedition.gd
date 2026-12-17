@@ -18,6 +18,7 @@ const SITES = preload("res://scripts/levels/crossroads_expedition_sites.gd")
 const PROFILE_STORE = preload("res://scripts/levels/crossroads_progress.gd")
 const CONDITION = preload("res://scripts/levels/crossroads_field_condition.gd")
 const DIRECTOR = preload("res://scripts/levels/crossroads_horror_director.gd")
+const SAFETY = preload("res://scripts/levels/crossroads_safehouse_contrast.gd")
 const VARIATION = preload("res://scripts/levels/crossroads_run_variation.gd")
 const CRAFT = preload("res://scripts/levels/crossroads_crafting_registry.gd")
 const PROPS = preload("res://scripts/levels/crossroads_expedition_props.gd")
@@ -644,6 +645,21 @@ func _phase_message() -> String:
         STATE.Phase.ABANDONED: return "EXPEDITION ABANDONED\nReturn to the safehouse or field board to prepare again."
     return ""
 
+# Reaching the protected south is not settlement and grants no resources.
+func _south_road_status() -> String:
+    if ledger.phase==STATE.Phase.ACTIVE:
+        return "SOUTH ROAD / No hostile contact here; expedition still active."
+    if not _facility_available():
+        return "SOUTH ROAD / Recovery unavailable; resolve outstanding save."
+    return "SOUTH ROAD / Recovery and preparation available."
+
+func _preparation_summary() -> String:
+    var equipment: Dictionary = profile.equipment_state()
+    var light_seconds := ceili(float(equipment.get("flashlight_ms",0))/1000.0)
+    var harness_owned := bool(profile.data.get("upgrades",{}).get("field_harness",false))
+    var harness_status := "%d%%" % int(equipment.get("harness_condition",0)) if harness_owned else "Not installed"
+    return "Flashlight: %d s stored charge  /  Harness: %s" % [light_seconds,harness_status]
+
 func _refresh_hud() -> void:
     if not ready_for_play or status==null:
         return
@@ -660,6 +676,8 @@ func _refresh_hud() -> void:
         status.text = ("EXTRACT" if ledger.objective_carried() else "PRIMARY OBJECTIVE")+"\n"+_objective_guidance()
     elif not profile.usable:
         status.text += "\nRecovery save unavailable"
+    if is_instance_valid(player) and SAFETY.protected_south(player.global_position):
+        status.text += "\n"+_south_road_status()
     notice_label.visible = notice_seconds>0.0 and open_view.is_empty()
     dot.visible = open_view.is_empty()
     progress.visible = extracting and open_view.is_empty()
@@ -1846,6 +1864,8 @@ func _render_panel() -> void:
         _row("Permanent field equipment","Upgrades",_show_upgrades,profile.usable)
         _row("Last extraction: +%d credits" % int(profile.data["last_reward"]))
         _row("Facility: "+FACILITY.tier_name(FACILITY.recovery_tier(profile.data)))
+        _row(_preparation_summary())
+        _row("Southern recovery area is outside hostile contact range. Supplies are secured only after extraction saves successfully.")
         _row("Visit dispatch for preparation, washroom for first aid and bottle filling, and the staff-room hotplate for cooking and water treatment.")
     elif open_view=="market":
         _render_exchange()
@@ -1865,7 +1885,7 @@ func _render_panel() -> void:
         _row("Optional objective: return with at least 3 kg of non-mission cargo, including carried-in supplies. No extra credits.")
         _row("Follow the village road north to the former utility site and look for the outdoor records case.")
         _row("Leave 0.90 kg free for the required records.")
-        _row("Hostile activity reported along the northern road.")
+        _row("Hostile activity reported along the northern road. The southern recovery area is outside hostile contact range; returning alone does not settle the expedition.")
         if int(profile.data["completed"])>0:
             _row("Recovered records authorize the workshop reserve compartment. Search the mechanic’s tool case on this run.")
         _row("Crouch to reduce footstep noise; break sight using cover.")

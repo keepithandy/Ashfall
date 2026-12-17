@@ -134,6 +134,15 @@ func _run() -> void:
     fixture.add_child(enemy)
     _patrol_variation_controls(enemy)
     enemy.start_patrol()
+    var d13_start := failures.size()
+    var d13_original := player.global_position
+    player.global_position = Vector3(0,0,118.01)
+    check(not enemy.can_see(player,false),"D13 protected south denies sight")
+    check(not enemy.hear(player.global_position,1000.0,player),"D13 protected south rejects even loud noise")
+    player.global_position = d13_original
+    enemy.start_patrol()
+    if failures.size()==d13_start:
+        print("AF03_D13_BOUNDARY: PASS")
     check(not enemy.diagnostics_enabled and enemy.diagnostic_records.is_empty(),"D15.1 diagnostics disabled by default")
     check(enemy.begin_diagnostics(),"D15.1 editor-only diagnostic opt-in")
     await _step(3)

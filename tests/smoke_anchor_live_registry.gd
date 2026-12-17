@@ -11,6 +11,7 @@ const RULES = preload("res://scripts/levels/crossroads_run_rules.gd")
 const CONDITION = preload("res://scripts/levels/crossroads_field_condition.gd")
 const BRAIN = preload("res://scripts/levels/crossroads_threat_brain.gd")
 const VARIATION = preload("res://scripts/levels/crossroads_run_variation.gd")
+const SAFETY = preload("res://scripts/levels/crossroads_safehouse_contrast.gd")
 const EXPECTED_CASES := ["store_counter","store_stock","depot_stock","workshop_tools","equipment_stock","utility_records"]
 const DISTRICTS := {"N":8,"C":8,"S":5,"W":4,"E":5}
 var failures: Array[String] = []
@@ -214,6 +215,7 @@ func _run() -> void:
         _check_dread_clues(level,field)
         _check_vulnerability(field)
         _check_run_variation(field)
+        _check_safehouse_contrast(field)
     # Let all synchronous probe/query references leave scope before
     # dismantling the physics world. Stop producers before stopping audio.
     level.process_mode = Node.PROCESS_MODE_DISABLED
@@ -599,3 +601,35 @@ func _check_run_variation(field: Node) -> void:
         require(int(seeded.remaining["utility_records"]["service_records"])==1,"D12 required records available across seed matrix")
     if failures.size()==initial:
         print("AF03_D12_PERSISTENCE: PASS")
+
+func _check_safehouse_contrast(field: Node) -> void:
+    var initial := failures.size()
+    var saved_ledger = field.ledger
+    var saved_profile = field.profile
+    var snapshot: Dictionary = saved_profile.data.duplicate(true)
+    var station_at: Vector3 = field.props.safehouse.desk.global_position
+    var board_at: Vector3 = field.props.board.global_position
+    require(SAFETY.protected_south(station_at) and SAFETY.protected_south(board_at),"D13 actual both extraction targets outside threat territory")
+    require(SAFETY.calm_room(station_at,true) and not SAFETY.calm_room(board_at,false),"D13 station interior calm; outdoor board retains ordinary ambience")
+    require(not SAFETY.protected_south(Vector3(0,0,118.0)) and SAFETY.protected_south(Vector3(0,0,118.01)),"D13 boundary agrees with inclusive threat limit")
+    require(not SAFETY.calm_room(Vector3(0,0,0),true),"D13 northern interiors do not gain protected calm mix")
+    var isolated := RECOVERY.new()
+    require(isolated.open_profile("user://unused_d13_fixture",true),"D13 isolated preparation profile")
+    var ledger := STATE.new()
+    field.ledger = ledger
+    field.profile = isolated
+    var before: Dictionary = isolated.data.duplicate(true)
+    require(str(field.call("_south_road_status")).contains("preparation available"),"D13 ready state feedback")
+    var preparation := str(field.call("_preparation_summary"))
+    require(preparation.contains("Flashlight:") and preparation.contains("Not installed"),"D13 actual equipment preparation summary")
+    require(isolated.data==before,"D13 preparation display is read-only")
+    require(isolated.begin_run({}) and ledger.begin_live(73939,true,false),"D13 isolated active expedition")
+    var active_snapshot: Dictionary = isolated.data.duplicate(true)
+    require(str(field.call("_south_road_status")).contains("still active") and not bool(field.call("_facility_available")),"D13 arrival alone grants neither settlement nor preparation")
+    require(not bool(field.call("dread_cue_can_finish",station_at,true)) and not bool(field.call("dread_cue_can_finish",board_at,false)),"D13 both recovery targets suppress director playback")
+    require(isolated.data==active_snapshot and ledger.phase==STATE.Phase.ACTIVE,"D13 boundary display does not settle or change profile")
+    field.ledger = saved_ledger
+    field.profile = saved_profile
+    require(saved_profile.data==snapshot,"D13 owner profile untouched")
+    if failures.size()==initial:
+        print("AF03_D13_SAFEHOUSE: PASS")

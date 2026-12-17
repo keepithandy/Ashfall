@@ -4,7 +4,8 @@ extends RefCounted
 const CONTACT_QUIET := 45.0
 const PAUSE_QUIET := 28.0
 const ZONE_RADIUS := 26.0
-const PROTECTED_SOUTH := 118.0
+const SAFETY = preload("res://scripts/levels/crossroads_safehouse_contrast.gd")
+const PROTECTED_SOUTH := SAFETY.SOUTH_LIMIT
 const UTILITY_APPROACH_Z := -83.0
 const UTILITY_BUFFER := 26.0
 const OPTIONAL_ZONES := [Vector2(-16,-163),Vector2(17,48)]

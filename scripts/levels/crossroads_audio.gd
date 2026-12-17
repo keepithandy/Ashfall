@@ -27,6 +27,7 @@ const FIELD_FOLEY := {
     "shallow_water": [preload("res://assets/audio/field_foley/shallow_water_1.ogg"), preload("res://assets/audio/field_foley/shallow_water_2.ogg"), preload("res://assets/audio/field_foley/shallow_water_3.ogg"), preload("res://assets/audio/field_foley/shallow_water_4.ogg")]
 }
 const NIGHT_AUDIO = preload("res://scripts/levels/crossroads_night_audio.gd")
+const SAFETY = preload("res://scripts/levels/crossroads_safehouse_contrast.gd")
 const CREEK_AUDIO = preload("res://scripts/levels/crossroads_creek_audio.gd")
 var land = PROFILE.new()
 var player: CharacterBody3D
@@ -289,8 +290,9 @@ func _physics_process(delta: float) -> void:
     # Conservative candidate levels leave room for directional footsteps.
     # Forest density and exposure determine the balance, not threat state.
     forest.volume_db = move_toward(forest.volume_db,-60.0 if inside else lerpf(-44.0,-29.0,woodland),delta*12.0)
-    wind.volume_db = move_toward(wind.volume_db,-53.0 if inside else lerpf(-29.0,-38.0,woodland),delta*12.0)
-    room.volume_db = move_toward(room.volume_db,-35.0 if inside else -60.0,delta*12.0)
+    var calm := SAFETY.calm_room(p,inside)
+    wind.volume_db = move_toward(wind.volume_db,-60.0 if calm else (-53.0 if inside else lerpf(-29.0,-38.0,woodland)),delta*12.0)
+    room.volume_db = move_toward(room.volume_db,-40.0 if calm else (-35.0 if inside else -60.0),delta*12.0)
     if is_instance_valid(woodland_audio):
         woodland_audio.advance(delta,p,inside)
     if is_instance_valid(falling_leaves):

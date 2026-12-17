@@ -1,5 +1,5 @@
 extends SceneTree
-## Unfurnished V4.7 architecture review only. Full facility regression remains in smoke_police_station_asset.
+## V5.1 isolated police architecture and reception furniture review. Full facility regression remains in smoke_police_station_asset.
 const LEVEL = preload("res://scenes/levels/ashfall_safehouse.tscn")
 const METADATA = preload("res://scripts/levels/crossroads_metadata.gd")
 var failures := 0
@@ -22,7 +22,7 @@ func _run() -> void:
     check(level.get_node_or_null("Player/Head/Camera3D") is Camera3D,"Review camera missing")
     check((level.get_node("Player") as Node3D).position.z>5.0,"Review spawn not outside")
     var interior := level.get_node_or_null("PoliceStation/Interiors")
-    check(interior!=null and interior.get_child_count()==3,"Unexpected interior content")
+    check(interior!=null and interior.get_child_count()==4,"Unexpected interior content")
     var partitions := level.get_node_or_null("PoliceStation/Interiors/Partitions")
     check(partitions!=null and partitions.get_child_count()==16,"V2 partition count changed")
     if partitions!=null:
@@ -51,6 +51,7 @@ func _run() -> void:
             var ground_ray := PhysicsRayQueryParameters3D.create(at+Vector3.UP*0.5,at-Vector3.UP*0.5,1)
             var floor_hit := space.intersect_ray(ground_ray)
             check(not floor_hit.is_empty() and is_zero_approx(float((floor_hit.get("position",Vector3.UP) as Vector3).y)),"Floor collision height changed: "+marker)
+    _check_reception_counter(station,space)
     _check_exterior_realism(station,space)
     _check_roof_and_masonry(station)
     _check_atmosphere_finishes(station)
@@ -290,3 +291,22 @@ func _check_enamel_coating(paint: StandardMaterial3D,part_name: String) -> void:
     check(paint.normal_enabled and paint.normal_scale>0.0 and paint.normal_scale<=0.4,"Enamel surface relief too strong: "+part_name)
     check(paint.uv1_triplanar and not paint.uv1_world_triplanar,"Enamel must follow moving door: "+part_name)
     check(paint.metallic<=0.16+0.0001,"Paint should not read as bare metal: "+part_name)
+
+func _check_reception_counter(station: Node3D,space: PhysicsDirectSpaceState3D) -> void:
+    var furniture := station.get_node("Interiors/Furniture")
+    check(furniture.get_child_count()==1,"V5.1 should contain only the reception counter")
+    var counter := furniture.get_node("ReceptionCounter") as StaticBody3D
+    check(counter!=null,"Reception counter missing")
+    if counter==null:
+        return
+    for name_text in ["Body","Worktop","Metal"]:
+        var model := counter.get_node(name_text) as MeshInstance3D
+        check(model!=null and model.mesh is ArrayMesh,"Reception counter authored mesh missing: "+name_text)
+    check(counter.find_children("*","CollisionShape3D",false,false).size()==6,"Counter collision component count changed")
+    var public_ray := PhysicsRayQueryParameters3D.create(Vector3(-4.5,0.55,1.98),Vector3(-4.5,0.55,0.9),1)
+    check(space.intersect_ray(public_ray).get("collider")==counter,"Counter public fascia not solid")
+    var knee_ray := PhysicsRayQueryParameters3D.create(Vector3(-4.5,0.48,-0.25),Vector3(-4.5,0.48,0.92),1)
+    check(space.intersect_ray(knee_ray).is_empty(),"Staff knee space obstructed")
+    for x in [-6.20,-2.85]:
+        var walk_ray := PhysicsRayQueryParameters3D.create(Vector3(x,0.55,-0.25),Vector3(x,0.55,1.98),1)
+        check(space.intersect_ray(walk_ray).is_empty(),"Counter side access obstructed")

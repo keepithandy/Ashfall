@@ -2417,7 +2417,7 @@ size = Vector3(0.94, 0.27, 0.024)
 
 [sub_resource type="ShaderMaterial" id="BulkPaint"]
 shader = ExtResource("BulkFinish")
-shader_parameter/base_color = Color(0.115, 0.135, 0.12, 1)
+shader_parameter/base_color = Color(0.23, 0.26, 0.23, 1)
 shader_parameter/wear_color = Color(0.30, 0.29, 0.25, 1)
 shader_parameter/metalness = 0.4
 shader_parameter/surface_roughness = 0.69
@@ -3561,7 +3561,7 @@ mesh = ExtResource("BulkFasteners")
 material_override = SubResource("BulkScrew")
 
 [node name="FrontLampLens0" type="MeshInstance3D" parent="EntranceDetails"]
-position = Vector3(-1.17, 2.295, 5.13)
+position = Vector3(-1.17, 2.31, 5.04)
 mesh = ExtResource("BulkGlass")
 material_override = SubResource("BulkLit")
 
@@ -3603,7 +3603,7 @@ mesh = ExtResource("BulkFasteners")
 material_override = SubResource("BulkScrew")
 
 [node name="FrontLampLens2" type="MeshInstance3D" parent="EntranceDetails"]
-position = Vector3(1.17, 2.295, 5.13)
+position = Vector3(1.17, 2.31, 5.04)
 mesh = ExtResource("BulkGlass")
 material_override = SubResource("BulkLit")
 
@@ -4088,7 +4088,7 @@ mesh = ExtResource("BulkFasteners")
 material_override = SubResource("BulkScrew")
 
 [node name="RearLampLens" type="MeshInstance3D" parent="EntranceDetails/PS2Exterior"]
-position = Vector3(0, 2.528, -5.111)
+position = Vector3(0, 2.54, -5.03)
 rotation = Vector3(0, 3.14159265, 0)
 scale = Vector3(1.16, 0.8, 0.90)
 mesh = ExtResource("BulkGlass")

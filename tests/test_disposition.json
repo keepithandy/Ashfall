@@ -520,9 +520,9 @@
     "tests/smoke_police_station_asset.gd": {
       "status": "fixture",
       "owner": "Architecture/Gameplay",
-      "scope": "Police building and preserved furnished review, facility progression, utility controls, cabinets and overgrowth; station-specific fixture.",
+      "scope": "Police building and preserved furnished review, facility progression, utility controls, cabinets and overgrowth; station-specific fixture. Includes exterior bulkhead meshes, hardware, orientation and powered/unpowered diffuser checks in both station scenes.",
       "followup": "Keep isolated furnished regression evidence in police_station_full_review.tscn; do not infer live placement. Runtime acceptance remains required.",
-      "reviewed_blob": "292d5b7019c01b68668620e0a01077ef4b40e710",
+      "reviewed_blob": "1fe202422e0f00adf25d0e49e56a0097a6daec5a",
       "findings": []
     },
     "tests/smoke_production_geometry.gd": {

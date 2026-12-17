@@ -289,7 +289,7 @@ func _process(delta: float) -> void:
             return
         if not _pending.is_empty():
             var next_id: Vector2i = _pending.pop_front()
-            if _wanted.has(next_id):
+            if _wanted.has(next_id) and (not _chunks.has(next_id) or int(_chunks[next_id]["tier"])!=int(_wanted[next_id])):
                 _build_chunk(next_id,int(_wanted[next_id]),true)
         return
     var started := Time.get_ticks_usec()
@@ -646,6 +646,8 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
     var final_usec := Time.get_ticks_usec()-slice_started
     var elapsed := float(active_usec+final_usec)/1000.0
     if streaming:
+        # A replan during sampling may have queued this same ID again.
+        _pending.erase(id)
         _slice_peak_ms = maxf(_slice_peak_ms,float(final_usec)/1000.0)
         _slice_count += 1
         _stream_busy = false

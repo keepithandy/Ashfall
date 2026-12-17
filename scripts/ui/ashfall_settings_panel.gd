@@ -214,13 +214,20 @@ func _preset_selected(index: int) -> void:
     if index==0:
         return
     syncing = true
-    (fields["width"] as SpinBox).value = PRESETS[index-1].x
-    (fields["height"] as SpinBox).value = PRESETS[index-1].y
+    _write_dimension(fields["width"] as SpinBox,PRESETS[index-1].x)
+    _write_dimension(fields["height"] as SpinBox,PRESETS[index-1].y)
     syncing = false
 
 func _custom_changed(_value: float) -> void:
     if not syncing:
         preset.select(0)
+
+# SpinBox.apply reads its LineEdit, which can still contain a previous
+# resolution until a deferred text refresh. Keep both authoritative values
+# synchronized whenever Reset, preset selection or Revert writes a dimension.
+func _write_dimension(field: SpinBox,value: int) -> void:
+    field.value = value
+    field.get_line_edit().text = str(roundi(field.value))
 
 func _write_controls() -> void:
     syncing = true
@@ -231,6 +238,8 @@ func _write_controls() -> void:
             (field as OptionButton).select(OPTIONS.FPS_LIMITS.find(value) if key=="fps_limit" else int(value))
         elif field is CheckButton:
             (field as CheckButton).button_pressed = bool(value)
+        elif field is SpinBox:
+            _write_dimension(field as SpinBox,int(value))
         elif field is Range:
             (field as Range).value = float(value)
     preset.select(PRESETS.find(Vector2i(draft.width,draft.height))+1)

@@ -167,9 +167,9 @@
     "tests/smoke_anchor_startup.gd": {
       "status": "live",
       "owner": "QA/World",
-      "scope": "Current F5-equivalent intro confirmation, police spawn, actual rendered frame and flashlight capture. D14 actual rendered brightness candidate capture with unchanged authored lighting. D16 matched-camera and matched-flashlight brightness comparison with sampled visible gain.",
+      "scope": "Current F5-equivalent intro confirmation, police spawn, actual rendered frame and flashlight capture. D14 actual rendered brightness candidate capture with unchanged authored lighting. D16 matched-camera and matched-flashlight brightness comparison with sampled visible gain. D16 frozen actual scene comparison and failure image retention.",
       "followup": "A04 exact-head graphical teardown; A05 repeats clean/warm runs; human Windows and continuous mission acceptance remain separate.",
-      "reviewed_blob": "c3fc3bdab3983415c323b3980d53c987489ceafe",
+      "reviewed_blob": "6aa90fb255e5c948456490045fcabbb73ccf4b4d",
       "findings": []
     },
     "tests/smoke_anchor_surface_routing.gd": {
@@ -640,9 +640,9 @@
     "tests/smoke_settings.gd": {
       "status": "fixture",
       "owner": "UI",
-      "scope": "Isolated settings model and menu. D14 bounded settings controls, defaults and snapshot round trip. D16 exact settings key coverage and default/edited Apply round trips.",
+      "scope": "Isolated settings model and menu. D14 bounded settings controls, defaults and snapshot round trip. D16 exact settings key coverage and default/edited Apply round trips. D16 synchronous resolution reset/preset and typed dimension Apply controls.",
       "followup": "Keep as isolated evidence only; do not infer live placement.",
-      "reviewed_blob": "f14ed4fe91c6178c3726e0bd3ae666d5b7c8dfb4",
+      "reviewed_blob": "8aaa08b92627ee5e6830db1dcd20e291658bd981",
       "findings": []
     },
     "tests/smoke_startup.gd": {

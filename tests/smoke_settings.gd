@@ -50,6 +50,7 @@ func _run() -> void:
     menu.call("_reset")
     check(model.snapshot()==values and committed.is_empty(),"Reset mutated committed settings")
     if DisplayServer.get_name()=="headless":
+        check((menu.fields["width"] as SpinBox).get_line_edit().text=="1280" and (menu.fields["height"] as SpinBox).get_line_edit().text=="720","D16 Reset immediately synchronizes dimension text")
         menu.call("_apply")
         check(committed==OPTIONS.DEFAULTS,"Apply did not submit defaults: "+str(committed))
         # Apply edited values through the same controls, including discrete slider steps.
@@ -62,6 +63,17 @@ func _run() -> void:
         expected["quiet_ambience"] = true
         expected["extended_feedback"] = true
         check(committed==expected,"D16 Apply preserves edited accessibility values: "+str(committed))
+        menu.call("_preset_selected",SETTINGS.PRESETS.find(Vector2i(1920,1080))+1)
+        menu.call("_apply")
+        expected["width"] = 1920
+        expected["height"] = 1080
+        check(committed==expected,"D16 immediate preset Apply retains selected resolution")
+        (menu.fields["width"] as SpinBox).get_line_edit().text = "1600"
+        (menu.fields["height"] as SpinBox).get_line_edit().text = "900"
+        menu.call("_apply")
+        expected["width"] = 1600
+        expected["height"] = 900
+        check(committed==expected,"D16 typed dimensions remain authoritative")
     menu.dismiss()
     check(dismissed,"Back did not close settings")
     check(model.save_options(),"Isolated save should succeed without disk writes")

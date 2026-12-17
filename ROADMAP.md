@@ -7,9 +7,9 @@
 ## Field card
 
 > [!IMPORTANT]
-> **CURRENT KEYWORD: `D14 — Interface & Accessibility` / [PR #86](https://github.com/keepithandy/Ashfall/pull/86)**
+> **CURRENT KEYWORD: `D15.2 — Tooling Finalization` / [PR #86](https://github.com/keepithandy/Ashfall/pull/86)**
 >
-> Main remains in AF00–AF02 closeout. Owner-approved AF03 DREAD draft work is proceeding separately in [PR #86](https://github.com/keepithandy/Ashfall/pull/86), through D14; it has not been merged or accepted. No AF04 entry or bypass of upstream acceptance.
+> Main remains in AF00–AF02 closeout. Owner-approved AF03 DREAD draft work is proceeding separately in [PR #86](https://github.com/keepithandy/Ashfall/pull/86), through D15.2; it has not been merged or accepted. No AF04 entry or bypass of upstream acceptance.
 
 **Last reviewed:** December 17, 2026 · Historical baseline: [`8a7b101`](https://github.com/keepithandy/Ashfall/commit/8a7b1010802576b0e59ca81d4f7e4fe62b4f9f71).
 
@@ -19,7 +19,7 @@
 | 2 | `AF00 ANCHOR` | Verify final integrated main, pin a clean Windows package and record strict CI results. | Verification |
 | 3 | `AF01 EXTRACT` | E04 unassisted extraction and listening; E05 fix and independent retest from observations. | Acceptance |
 | 4 | `AF02 RETURN` | R13 two expeditions, restart, survival preparation and intentional loss. | Acceptance |
-| 5 | `AF03 DREAD` | D01–D14 staged in #86; D15.2–D16 remain. Final acceptance and merge require upstream closeout. | Draft only / acceptance blocked |
+| 5 | `AF03 DREAD` | D01–D15.2 staged in #86; D16 remains. Final acceptance and merge require upstream closeout. | Draft only / acceptance blocked |
 
 ### PR closeout
 
@@ -43,7 +43,7 @@ Do not merge abandoned historical branches merely because they still exist. Do n
 | [AF00 ANCHOR](#af00-anchor) | Stable technical foundation | Verification |
 | [AF01 EXTRACT](#af01-extract) | First complete extraction | Acceptance |
 | [AF02 RETURN](#af02-return) | Persistence, economy, survival and crafting | Acceptance |
-| [AF03 DREAD](#af03-dread) | Horror, threat behavior and atmosphere | Draft #86 — D01–D14 staged; acceptance blocked |
+| [AF03 DREAD](#af03-dread) | Horror, threat behavior and atmosphere | Draft #86 — D01–D15.2 staged; acceptance blocked |
 | [AF04 ROUTES](#af04-routes) | Village traversal and useful alternate routes | Locked — groundwork exists |
 | [AF05 HOMES](#af05-homes) | Residential architecture and interiors | Locked |
 | [AF06 SLICE](#af06-slice) | One polished representative expedition | Locked |
@@ -129,7 +129,7 @@ Windows playtest reported severe stutter and FPS drops on December 16. Before ex
 
 ## AF03 DREAD
 
-**Current draft: PR #86 — owner-approved engineering through D14.** One convincing threat, no new enemy roster. Implementation is not acceptance; all applicable gates must be proven on one exact Windows candidate.
+**Current draft: PR #86 — owner-approved engineering through D15.2.** One convincing threat, no new enemy roster. Implementation is not acceptance; all applicable gates must be proven on one exact Windows candidate.
 
 | Package | Current place | Remaining evidence |
 | :--- | :--- | :--- |
@@ -146,11 +146,11 @@ Windows playtest reported severe stutter and FPS drops on December 16. Before ex
 | D11 — Dynamic horror director | Staged | Integrated 32-seed and real adapter checks |
 | D12 — Persistent uncertainty | Exact-head ANCHOR and woodland CI passed | Human route matrix |
 | D13 — Safehouse contrast | Staged | Fresh CI, Windows quiet return and preparation review |
-| D14 — Interface and accessibility | Current staged implementation | Fresh CI, rendered brightness, essential cue/low-resolution usability and normal/no-pack listening |
-| D15.2 — Tooling finalization | Next | Recorder, overlays, bounded event logs, timing, replay and normal export exclusion |
-| D16 — Integration and acceptance | Pending | Freeze candidate, full suite, human observations, fix/retest, technical and art acceptance |
+| D14 — Interface and accessibility | Staged | Fresh CI, rendered brightness, essential cue/low-resolution usability and normal/no-pack listening |
+| D15.2 — Tooling finalization | Current staged implementation | Exact-head recorder/replay, export exclusion and target hardware measurement |
+| D16 — Integration and acceptance | Next | Freeze candidate, full suite, human observations, fix/retest, technical and art acceptance |
 
-**PR #86 closeout:** preserve existing branches and PERF-03.0; finish D15.2–D16, reconcile any new main changes, close #81/#85 and AF00–AF02 gates, verify all strict exact-head checks and G01–G16 evidence, record one clean Windows package and hardware/playtest results. No open S0/S1 or waived gates. Merge only after acceptance. [Historical D01–D16 / G01–G16 specifications](https://github.com/keepithandy/Ashfall/blob/8a7b1010802576b0e59ca81d4f7e4fe62b4f9f71/ROADMAP.md).
+**PR #86 closeout:** preserve existing branches and PERF-03.0; finish D16, reconcile any new main changes, close #81/#85 and AF00–AF02 gates, verify all strict exact-head checks and G01–G16 evidence, record one clean Windows package and hardware/playtest results. No open S0/S1 or waived gates. Merge only after acceptance. [Historical D01–D16 / G01–G16 specifications](https://github.com/keepithandy/Ashfall/blob/8a7b1010802576b0e59ca81d4f7e4fe62b4f9f71/ROADMAP.md).
 
 [Adopted DREAD production package](docs/production/AF03_DREAD_ENTRY_PACKAGE.md)
 

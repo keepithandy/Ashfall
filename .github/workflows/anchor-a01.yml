@@ -14,6 +14,7 @@ on:
       - 'tests/**/*.gd'
       - 'tests/**/*.py'
       - 'tools/performance/**'
+      - 'tools/dread/**'
       - 'tools/Measure-CrossroadsWalk.ps1'
       - 'scripts/architecture/**'
       - 'scripts/environment/**'
@@ -274,6 +275,9 @@ jobs:
           set -euo pipefail
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
           failed=0
+          mkdir -p receipts/a04/dread-traces
+          export ASHFALL_DREAD_TRACE_DIR="$PWD/receipts/a04/dread-traces"
+          export ASHFALL_DREAD_REVISION="$(git rev-parse HEAD)"
           for script in smoke_police_station_asset smoke_safehouse_scene smoke_interaction_motion smoke_player_movement smoke_production_geometry smoke_audio_acoustics smoke_crossroads_threat smoke_settings; do
             if ! ASHFALL_HEADLESS_ACCEPTANCE=1 timeout 150s "$GODOT" --headless --verbose --rendering-method gl_compatibility --fixed-fps 60 --path . --script "res://tests/$script.gd" 2>&1 | tee "receipts/a04/$script.log"; then failed=1; fi
             if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' "receipts/a04/$script.log"; then failed=1; fi
@@ -304,6 +308,8 @@ jobs:
           grep -Fx 'AF03_D12_PATROL: PASS' receipts/a04/smoke_crossroads_threat.log || failed=1
           grep -Fx 'AF03_D13_BOUNDARY: PASS' receipts/a04/smoke_crossroads_threat.log || failed=1
           grep -Fx 'AF03_D14_SETTINGS: PASS' receipts/a04/smoke_settings.log || failed=1
+          grep -Fx 'AF03_D152_REPLAY: PASS' receipts/a04/smoke_crossroads_threat.log || failed=1
+          test -s receipts/a04/dread-traces/physical-replay.json || failed=1
           if ! LIBGL_ALWAYS_SOFTWARE=1 timeout 420s xvfb-run -a "$GODOT" --verbose --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --path . --script res://tests/smoke_environment.gd 2>&1 | tee receipts/a04/asset-library.log; then failed=1; fi
           expected=$(python3 -c 'import json; print(len(json.load(open("tests/reusable_scene_inventory.json"))))')
           grep -Fx "ASHFALL_REUSABLE_LIBRARY: PASS scenes=$expected" receipts/a04/asset-library.log || failed=1
@@ -382,6 +388,22 @@ jobs:
           if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' receipts/a05/export.log; then exit 1; fi
           test -s "$RUNNER_TEMP/ashfall-debug/Ashfall.exe"
           test -s "$RUNNER_TEMP/ashfall-debug/Ashfall.pck"
+          # Mount the actual exported PCK in a separate temporary project.
+          # A successful resource probe proves we did not inspect source files.
+          mkdir -p "$RUNNER_TEMP/dread-export-probe"
+          printf 'config_version=5\n' > "$RUNNER_TEMP/dread-export-probe/project.godot"
+          cat > "$RUNNER_TEMP/dread-export-probe/probe.gd" <<'GDSCRIPT'
+          extends SceneTree
+          func _initialize() -> void:
+              var mounted := ProjectSettings.load_resource_pack(OS.get_environment("ASHFALL_PROBE_PCK"))
+              var production := ResourceLoader.exists("res://scripts/levels/crossroads_threat.gd")
+              var excluded := not ResourceLoader.exists("res://tools/dread/encounter_recorder.gd") and not FileAccess.file_exists("res://tools/dread/encounter_recorder.gd.remap") and not ResourceLoader.exists("res://tests/smoke_crossroads_threat.gd")
+              var ok := mounted and production and excluded
+              print("AF03_D152_EXPORT_EXCLUSION: ","PASS" if ok else "FAIL")
+              quit(0 if ok else 1)
+          GDSCRIPT
+          ASHFALL_PROBE_PCK="$RUNNER_TEMP/ashfall-debug/Ashfall.pck" timeout 60s "$GODOT" --headless --path "$RUNNER_TEMP/dread-export-probe" --script probe.gd 2>&1 | tee receipts/a05/dread-export-exclusion.log
+          grep -Fx 'AF03_D152_EXPORT_EXCLUSION: PASS' receipts/a05/dread-export-exclusion.log
           cp assets/audio/field_foley/CREDITS.txt "$RUNNER_TEMP/ashfall-debug/FIELD-FOLEY-CREDITS.txt"
           python3 - "$RUNNER_TEMP/ashfall-debug" <<'PY'
           import hashlib, json, pathlib, subprocess, sys

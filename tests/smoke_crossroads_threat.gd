@@ -3,6 +3,7 @@ const PORTAL = preload("res://scripts/levels/crossroads_threat_portal.gd")
 const BRAIN = preload("res://scripts/levels/crossroads_threat_brain.gd")
 const THREAT = preload("res://scripts/levels/crossroads_threat.gd")
 const VARIATION = preload("res://scripts/levels/crossroads_run_variation.gd")
+const RECORDER = preload("res://tools/dread/encounter_recorder.gd")
 const MODEL = preload("res://scripts/levels/crossroads_threat_model.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
@@ -252,6 +253,8 @@ func _run() -> void:
     # Fixed-FPS fixtures otherwise finish before stopped streams are released.
     enemy.silence_audio()
     enemy.step_clips.clear()
+    if OS.get_environment("ASHFALL_DREAD_SCREENSHOT_DIR").is_empty():
+        await _physical_replay(fixture,player,Vector3(x,y,z))
     fixture.process_mode = Node.PROCESS_MODE_DISABLED
     await _drain_audio_wall_clock()
     fixture.queue_free()
@@ -727,3 +730,65 @@ func _patrol_variation_controls(enemy: CharacterBody3D) -> void:
     check(signatures.size()==6,"D12 six deterministic start/direction combinations")
     if failures.size()==initial:
         print("AF03_D12_PATROL: PASS")
+
+# Same fixed collision floor and actual controller, replay recorded player
+# positions and crouch state. Fixture controls placement, not live gameplay.
+func _physical_replay(fixture: Node3D,player: CharacterBody3D,origin: Vector3) -> void:
+    var initial := failures.size()
+    var receipts: Array[Dictionary] = []
+    var inputs: Array[Dictionary] = []
+    for attempt in range(2):
+        var enemy := THREAT.new()
+        fixture.add_child(enemy)
+        enemy.start_patrol(1)
+        check(enemy.begin_diagnostics(),"D15.2 actual controller recorder enabled")
+        await _step(3)
+        for tick in range(60):
+            var at := origin+Vector3(0,0.04,8.0+float(tick)*0.025)
+            var crouched := tick>=30
+            if attempt==1:
+                at = RECORDER.point(inputs[tick]["at"])
+                crouched = bool(inputs[tick]["crouched"])
+            else:
+                inputs.append({"at":[at.x,at.y,at.z],"crouched":crouched})
+            player.global_position = at
+            player.crouched = crouched
+            await physics_frame
+            if tick==12:
+                enemy.hear(at,32.0,player,"footstep",1,"fixture","gravel")
+            enemy.tick(1.0/60.0,player)
+        var receipt := RECORDER.capture(enemy,"physical_floor_replay",OS.get_environment("ASHFALL_DREAD_REVISION"))
+        var decoded: Variant = JSON.parse_string(JSON.stringify(receipt))
+        check(decoded is Dictionary and RECORDER.complete(decoded),"D15.2 serialized actual receipt complete")
+        if decoded is Dictionary:
+            receipts.append(decoded)
+        check(int(receipt["cost"]["samples"])==60 and int(receipt["cost"]["peak_rays"])<=23 and int(receipt["cost"]["peak_shapes"])<=4,"D15.2 controller timing and query receipt")
+        enemy.stop_patrol()
+        enemy.silence_audio()
+        enemy.step_clips.clear()
+        enemy.queue_free()
+        await _step(3)
+        await _drain_audio_wall_clock()
+    if receipts.size()==2:
+        check(RECORDER.compare(receipts[0],receipts[1]),"D15.2 physical replay within 0.15m and matching decisions")
+        var truncated := receipts[0].duplicate(true)
+        truncated["records"].pop_back()
+        check(not RECORDER.complete(truncated),"D15.2 missing record rejected")
+        var overflow := receipts[0].duplicate(true)
+        overflow["dropped"] = 1
+        check(not RECORDER.complete(overflow),"D15.2 overflow rejected")
+        var changed := receipts[1].duplicate(true)
+        changed["records"][-1]["enemy_position"][0] += 1.0
+        check(not RECORDER.compare(receipts[0],changed),"D15.2 drift outside tolerance rejected")
+        print("AF03_D152_COST: ",JSON.stringify(receipts[0]["cost"]))
+        var directory := OS.get_environment("ASHFALL_DREAD_TRACE_DIR")
+        if not directory.is_empty():
+            var file := FileAccess.open(directory.path_join("physical-replay.json"),FileAccess.WRITE)
+            check(file!=null,"D15.2 CI trace file opened")
+            if file!=null:
+                file.store_string(JSON.stringify({"inputs":inputs,"receipts":receipts},"  "))
+                file.close()
+    else:
+        check(false,"D15.2 two physical receipts required")
+    if failures.size()==initial:
+        print("AF03_D152_REPLAY: PASS")

@@ -65,6 +65,7 @@ var meadow_ranges: Dictionary = {}
 # Capture authored distances once; slider changes must not compound.
 var coverage_ranges := Vector3.ZERO
 var diagnostic_label: Label
+var dread_review: Node3D
 var notice_label: Label
 var notice_seconds := 0.0
 var diagnostic_elapsed := 0.0
@@ -184,6 +185,12 @@ func _install() -> void:
     threat = THREAT.new()
     threat.name = "RoadPatroller"
     add_child(threat)
+    # Never statically preload editor tooling into the shipping package.
+    if OS.is_debug_build() and OS.has_feature("editor") and OS.get_environment("ASHFALL_DREAD_DIAGNOSTICS")=="1":
+        var recorder = load("res://tools/dread/encounter_recorder.gd")
+        if recorder!=null and threat.begin_diagnostics():
+            dread_review = recorder.new()
+            add_child(dread_review)
     get_node("../EnvironmentalAudio").connect("field_noise",_on_field_noise.bind("footstep"))
     cues = CUES.new()
     cues.name = "FieldCues"
@@ -776,6 +783,10 @@ func _input(event: InputEvent) -> void:
     if not ready_for_play or not event is InputEventKey or not event.pressed or event.echo:
         return
     var key: int = event.physical_keycode
+    if key==KEY_F9 and is_instance_valid(dread_review) and open_view.is_empty():
+        _notify(str(dread_review.call("save_receipt",threat)))
+        get_viewport().set_input_as_handled()
+        return
     if is_instance_valid(settings_overlay):
         if key==KEY_ESCAPE:
             get_viewport().set_input_as_handled()
@@ -2472,6 +2483,12 @@ func _apply_options() -> void:
 
 func _refresh_diagnostics() -> void:
     if diagnostic_label==null:
+        return
+    if is_instance_valid(dread_review):
+        diagnostic_label.visible = open_view.is_empty()
+        diagnostic_label.offset_left = -490
+        diagnostic_label.offset_bottom = 190
+        diagnostic_label.text = str(dread_review.call("refresh",threat,open_view.is_empty()))
         return
     diagnostic_label.visible = options.telemetry
     if options.telemetry:

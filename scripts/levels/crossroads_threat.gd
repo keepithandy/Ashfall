@@ -54,6 +54,7 @@ var diagnostics_enabled := false
 var diagnostic_records: Array[Dictionary] = []
 var diagnostic_dropped := 0
 var diagnostic_tick := 0
+var diagnostic_run := 0
 var diagnostic_rays := 0
 var diagnostic_shapes := 0
 var simulation_seconds := 0.0
@@ -104,6 +105,7 @@ func _road_point(z: float) -> Vector3:
 func start_patrol(run_number: int=1) -> void:
     # Repeatable per-run variation, while the first expedition preserves the
     # onboarding patrol used by the existing acceptance fixture.
+    diagnostic_run = run_number
     var start_index := VARIATION.patrol_start(run_number)
     patrol_direction = VARIATION.patrol_direction(run_number)
     patrol_index = posmod(start_index+patrol_direction,PATROL_Z.size())
@@ -187,6 +189,9 @@ func begin_diagnostics() -> bool:
     diagnostic_rays = 0
     diagnostic_shapes = 0
     return true
+
+static func _trace_point(at: Vector3) -> Array:
+    return [snappedf(at.x,0.001),snappedf(at.y,0.001),snappedf(at.z,0.001)]
 
 func _trace(record: Dictionary) -> void:
     if not diagnostics_enabled:
@@ -404,7 +409,7 @@ func tick(delta: float,player: CharacterBody3D) -> float:
     var turn := angle_difference(yaw_before,rotation.y)
     model.animate(delta,travel/maxf(delta,0.0001),brain.mode==BRAIN.Mode.PURSUE,attack_pose>0.0 or brain.attack_pending,footsteps,step_distance,brain.mode==BRAIN.Mode.SEARCH,windup,attack_pose/0.38,turn)
     if diagnostics_enabled:
-        _trace({"kind":"tick","old_mode":trace_before,"visible":has_visibility,"exposure":sight_exposure,"dt":delta,"direct_destination":str(direct_destination),"route_destination":str(destination),"portal":using_portal,"blocked":moving and desired.is_zero_approx(),"travel":travel,"damage":last_damage,"controller_rays":diagnostic_rays-trace_rays_before,"step_shape_queries":diagnostic_shapes-trace_shapes_before,"route_retries":route_retry_count,"exhausted_routes":exhausted_routes,"elapsed_us":Time.get_ticks_usec()-trace_start})
+        _trace({"player_position":_trace_point(player.global_position),"enemy_position":_trace_point(global_position),"route_position":_trace_point(destination),"target_position":_trace_point(brain.target),"crouched":crouched,"kind":"tick","old_mode":trace_before,"visible":has_visibility,"exposure":sight_exposure,"dt":delta,"direct_destination":str(direct_destination),"route_destination":str(destination),"portal":using_portal,"blocked":moving and desired.is_zero_approx(),"travel":travel,"damage":last_damage,"controller_rays":diagnostic_rays-trace_rays_before,"step_shape_queries":diagnostic_shapes-trace_shapes_before,"route_retries":route_retry_count,"exhausted_routes":exhausted_routes,"elapsed_us":Time.get_ticks_usec()-trace_start})
     return last_damage
 
 func _route_destination(destination: Vector3) -> Vector3:

@@ -37,3 +37,28 @@ The rendered diagnostic now records a one-shot live scene census outside the sam
 Protocol 2 cannot be compared with protocol 1. Engine-reported memory is not Windows working set or reliable GPU memory on every renderer. The survey itself can perturb warm caches; use the same protocol on both revisions. Do not accept a 60-second stationary camera sweep as an expedition traversal.
 
 CI run 49967581369 passed A01 and A03; A04 physics (688 checks), rendered startup, police/safehouse, movement, interactions, geometry and acoustics passed. Reusable library passed 95 scenes but the wrapper expected 91. Use the exact reviewed JSON inventory count (the smoke still checks the exact scene set) and execute performance tools in A01. A05 was skipped; rerun the full chain. The logged 353 station source meshes, 68 batches and estimated 285 saved submissions establish runtime batching activity, not FPS improvement.
+
+## Guided actual gameplay recording
+
+From a clean Windows candidate with Godot 4.7.2:
+
+    & tools/Measure-CrossroadsWalk.ps1 -GodotExe $env:GODOT_EXE -ReceiptName perf-guided -Resolution 1920x1080 -Runs 1 -NormalAudio -Guided
+
+The guide uses an ephemeral profile and the normal game controls. The window title and log show the next segment. Navigate to its starting point, press F9 to record, play for at least 60 seconds, then press F9 again to finish. The next segment waits for F9 before recording. F10 aborts with a failed receipt. Complete police interior/doors, road traversal, woodland sprint/turns, creek crossing, inventory/cooking at the station, active threat, and extraction/return. Record visual and gameplay observations, actual route, settings and any interrupted segments. Do not intentionally alter settings during capture. Guided labels are operator annotations, not automatic proof of actions; the comparator rejects them. A separate controlled run must be used for regression statistics. The 10-cycle rendered fixture checks census geometry/collision counts and node teardown; it does not establish full-game memory stability. For that, record ten genuine extraction/return cycles and compare the same resting view, working set and VRAM at each return.
+
+## Evidence gates (all ten must be accepted)
+
+| Gate | Required proof |
+|---|---|
+| 03.0.1 | Matched before/after rendered runs for grass, woodland and station; accepted visual/interaction differences |
+| 03.0.2 | CPU/GPU capture at the worst views; flashlight/atlas/visibility isolation and measured disposition |
+| 03.0.3 | Tracked source JSON plus real loaded-world census; per-view submitted draw/primitive samples |
+| 03.0.4 | Frame callback index and profiler-reviewed hot paths; no changed interaction timing without regression tests |
+| 03.0.5 | Runtime collider counts and physical fixture gates; collision CPU sample |
+| 03.0.6 | Source sizes, runtime resource counters, OS working set and GPU high-water marks after ten real returns |
+| 03.0.7 | Cold and warm startup, streaming sampling, planning and upload spikes, shader first-use isolation |
+| 03.0.8 | Asset review rules adopted, provisional limits reconciled, numerical site limits based on real reference baseline |
+| 03.0.9 | Python tool controls, benchmark parse and rendered census fixture, controlled and guided receipts |
+| 03.0.10 | Exact-revision A01–A05 green, relevant woodland/grass gates green, clean Windows package and owner acceptance |
+
+No gate is green solely because its code exists or a headless test passes. Keep the PR in draft until actual evidence is available.

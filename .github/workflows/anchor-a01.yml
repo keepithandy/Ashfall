@@ -112,6 +112,12 @@ jobs:
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
           timeout 420s "$GODOT" --headless --rendering-method gl_compatibility --path . --editor --import 2>&1 | tee receipts/a03/import.log
           if grep -E 'SCRIPT ERROR:|ERROR:' receipts/a03/import.log; then exit 1; fi
+      - name: Parse rendered benchmark entry point
+        run: |
+          set -euo pipefail
+          GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
+          timeout 90s "$GODOT" --headless --path . --check-only --script res://tests/profile_crossroads_walk.gd 2>&1 | tee receipts/a03/performance-parse.log
+          if grep -E 'SCRIPT ERROR:|ERROR:' receipts/a03/performance-parse.log; then exit 1; fi
       - name: Check current source plots and expedition ledger
         run: |
           set -euo pipefail

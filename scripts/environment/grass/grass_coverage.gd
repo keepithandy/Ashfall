@@ -53,6 +53,11 @@ var _litter_mesh: ArrayMesh
 var _build_samples: Array[float] = []
 var _build_peak_ms := 0.0
 var _build_total := 0
+var _stream_generation := 0
+var _stream_busy := false
+var _stream_finished_frame := -1
+var _slice_peak_ms := 0.0
+var _slice_count := 0
 var _last_fade_focus := Vector2.INF
 var _chunks: Dictionary = {}
 var _pending: Array[Vector2i] = []
@@ -98,6 +103,11 @@ func _config_key() -> String:
     return str([global_transform,width,depth,density,chunk_size,near_distance,mid_distance,render_distance,blade_height,wind_strength,max_slope_degrees,placement_seed,patch_variation,habitat_strength,wind_direction_degrees,botanical_strength,seasonal_dryness,ground_integration,style,terrain_mode,avoid_infrastructure,exclusion_rects,viewer_path,editor_preview,preview_distance])
 
 func _reset() -> void:
+    # Invalidate any suspended runtime build before replacing its resources.
+    _stream_generation += 1
+    _stream_busy = false
+    _slice_peak_ms = 0.0
+    _slice_count = 0
     for key in _chunks.keys():
         _drop(key)
     _wanted.clear()
@@ -272,6 +282,16 @@ func _process(delta: float) -> void:
         return
     _update_fade(_focus())
     _update_interaction(delta)
+    # Runtime sampling is cooperative: at most one in-flight chunk. Editor
+    # previews and direct correctness/CPU benchmark calls remain synchronous.
+    if not Engine.is_editor_hint():
+        if _stream_busy or _stream_finished_frame==Engine.get_process_frames():
+            return
+        if not _pending.is_empty():
+            var next_id: Vector2i = _pending.pop_front()
+            if _wanted.has(next_id):
+                _build_chunk(next_id,int(_wanted[next_id]),true)
+        return
     var started := Time.get_ticks_usec()
     for i in range(clampi(chunks_per_frame,1,4)):
         if _pending.is_empty() or (i>0 and float(Time.get_ticks_usec()-started)>=build_budget_ms*1000.0):
@@ -409,13 +429,18 @@ static func contact_basis(yaw: float, sx: float, sy: float, normal: Vector3, str
     var tilt := Vector3.UP.lerp(normal,clampf(strength,0.0,1.0)).normalized()
     return Basis(Quaternion(Vector3.UP,tilt))*Basis(Vector3.UP,yaw).scaled(Vector3(sx,sy,sx))
 
-func _build_chunk(id: Vector2i,tier: int) -> void:
+func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
     var started := Time.get_ticks_usec()
+    var slice_started := started
+    var active_usec := 0
+    var generation := _stream_generation
     if tier<0 or tier>2 or _meshes.size()!=3*GEOMETRY.MORPH_COUNT:
         return
     var rect := _bounds(id)
     if not rect.has_area():
         return
+    if streaming:
+        _stream_busy = true
     var chunk_origin := Vector3(rect.position.x,0.0,rect.position.y)
     var slope_cutoff := cos(deg_to_rad(max_slope_degrees))
     var litter_points: Array[Transform3D] = []
@@ -436,6 +461,23 @@ func _build_chunk(id: Vector2i,tier: int) -> void:
     _surface.clear()
     for z in range(floori(rect.position.y),ceili(rect.end.y)):
         for x in range(floori(rect.position.x),ceili(rect.end.x)):
+            # Yield between complete cells, preserving each deterministic RNG
+            # sequence and the previous visible LOD. A single cell or the
+            # final renderer upload can still exceed this soft budget.
+            if streaming and float(Time.get_ticks_usec()-slice_started)>=build_budget_ms*1000.0:
+                var slice_usec := Time.get_ticks_usec()-slice_started
+                active_usec += slice_usec
+                _slice_peak_ms = maxf(_slice_peak_ms,float(slice_usec)/1000.0)
+                _slice_count += 1
+                await get_tree().process_frame
+                if generation!=_stream_generation or not is_inside_tree():
+                    return
+                if not _wanted.has(id) or int(_wanted[id])!=tier:
+                    _surface.clear()
+                    _stream_busy = false
+                    _stream_finished_frame = Engine.get_process_frames()
+                    return
+                slice_started = Time.get_ticks_usec()
             var cell := Vector2(float(x),float(z))
             var center := cell+Vector2(0.5,0.5)
             var world_center := to_global(Vector3(center.x,0,center.y))
@@ -494,6 +536,8 @@ func _build_chunk(id: Vector2i,tier: int) -> void:
             var middle_limit := ceili(float(cell_density)/4.0)
             var far_limit := ceili(float(cell_density)/12.0)
             var patch_height := lerpf(1.0,lerpf(0.65,1.30,patch.x),variation)*height_factor
+            var weights := botanical_weights(habitat,colony,botanical_strength)
+            var seasonal := season*botanical*(1.0-0.65*habitat.z)
             rng.seed = placement_seed+int(x)*73856093+int(z)*19349663
             var shift := rng.randi_range(0,47)
             for i in range(limit):
@@ -506,8 +550,8 @@ func _build_chunk(id: Vector2i,tier: int) -> void:
                 var dry := clampf((patch.y-0.35)*1.5+(sx-1.025)*0.53,0.0,1.0)*variation
                 dry = clampf(dry+0.22*habitat.y-0.30*habitat.z-0.12*habitat.x,0.0,1.0)
                 # Use the same morph, flattening and tint at every distance tier.
-                var morph := _morph_at(fposmod(yaw/TAU+float(shift)*0.61803399,1.0),habitat,colony)
-                var seasonal := season*botanical*(1.0-0.65*habitat.z)
+                var choice := fposmod(yaw/TAU+float(shift)*0.61803399,1.0)
+                var morph := 2 if choice<weights.z else (3 if choice<weights.z+weights.w else (1 if choice<weights.z+weights.w+weights.y else 0))
                 dry = clampf(dry+0.46*seasonal+0.65*mat,0.0,1.0)
                 sy *= lerpf(1.0,0.30,mat)
                 sx *= lerpf(1.0,1.30,mat)
@@ -599,7 +643,13 @@ func _build_chunk(id: Vector2i,tier: int) -> void:
         node.add_child(litter)
     add_child(node)
     _chunks[id] = {"node":node,"tier":tier,"count":total,"batches":batch_count,"triangles":triangles,"litter":litter_points.size()}
-    var elapsed := float(Time.get_ticks_usec()-started)/1000.0
+    var final_usec := Time.get_ticks_usec()-slice_started
+    var elapsed := float(active_usec+final_usec)/1000.0
+    if streaming:
+        _slice_peak_ms = maxf(_slice_peak_ms,float(final_usec)/1000.0)
+        _slice_count += 1
+        _stream_busy = false
+        _stream_finished_frame = Engine.get_process_frames()
     _build_total += 1
     _build_peak_ms = maxf(_build_peak_ms,elapsed)
     _build_samples.append(elapsed)
@@ -624,7 +674,7 @@ func stats() -> Dictionary:
     var sorted := _build_samples.duplicate()
     sorted.sort()
     var p95 := 0.0 if sorted.is_empty() else float(sorted[ceili(sorted.size()*0.95)-1])
-    return {"resident":_chunks.size(),"pending":_pending.size(),"instances":instances,"tiers":tiers,
+    return {"resident":_chunks.size(),"pending":_pending.size(),"stream_busy":_stream_busy,"slice_peak_ms":_slice_peak_ms,"slice_count":_slice_count,"instances":instances,"tiers":tiers,
         "batches":batches+litter_batches,"triangles":triangles+litter*4,"litter":litter,
         "grass_batches":batches,"grass_triangles":triangles,"build_total":_build_total,
         "build_peak_ms":_build_peak_ms,"build_p95_ms":p95,"build_sample_count":sorted.size(),

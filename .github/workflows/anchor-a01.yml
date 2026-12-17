@@ -169,6 +169,7 @@ jobs:
           grep -Fx 'AF03_D10_VULNERABILITY: PASS' receipts/a03/live-registry.log
           grep -Fx 'AF03_D12_PERSISTENCE: PASS' receipts/a03/live-registry.log
           grep -Fx 'AF03_D13_SAFEHOUSE: PASS' receipts/a03/live-registry.log
+          grep -Fx 'AF03_D14_ACCESSIBILITY: PASS' receipts/a03/live-registry.log
           grep -F 'AF00_A03_BROKEN_ID:' receipts/a03/live-registry.log
           python3 -c 'import json,pathlib; p=pathlib.Path("receipts/a03"); line=next(x for x in (p/"live-registry.log").read_text().splitlines() if x.startswith("AF00_A03_LIVE_REGISTRY: ")); (p/"registry.json").write_text(json.dumps(json.loads(line.split(": ",1)[1]),indent=2)+"\n")'
           if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' receipts/a03/live-registry.log; then exit 1; fi
@@ -241,6 +242,7 @@ jobs:
           grep -F 'ASHFALL_INTRO: PASS' receipts/a04/startup.log
           grep -F 'ASHFALL_POLICE_ARRIVAL: PASS' receipts/a04/startup.log
           grep -Fx 'ASHFALL_STARTUP_FRAME: PASS' receipts/a04/startup.log
+          grep -Fx 'AF03_D14_RENDER: PASS' receipts/a04/startup.log
           grep -Fx 'AF00_A04_STARTUP: PASS' receipts/a04/startup.log
           grep -Fx 'AF00_A04_RENDER_DRAIN: PASS' receipts/a04/startup.log
           test -s receipts/a04/screenshots/00-intro.png
@@ -272,7 +274,7 @@ jobs:
           set -euo pipefail
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
           failed=0
-          for script in smoke_police_station_asset smoke_safehouse_scene smoke_interaction_motion smoke_player_movement smoke_production_geometry smoke_audio_acoustics smoke_crossroads_threat; do
+          for script in smoke_police_station_asset smoke_safehouse_scene smoke_interaction_motion smoke_player_movement smoke_production_geometry smoke_audio_acoustics smoke_crossroads_threat smoke_settings; do
             if ! ASHFALL_HEADLESS_ACCEPTANCE=1 timeout 150s "$GODOT" --headless --verbose --rendering-method gl_compatibility --fixed-fps 60 --path . --script "res://tests/$script.gd" 2>&1 | tee "receipts/a04/$script.log"; then failed=1; fi
             if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' "receipts/a04/$script.log"; then failed=1; fi
           done
@@ -301,6 +303,7 @@ jobs:
           grep -Fx 'AF03_D09_INTERIOR: PASS' receipts/a04/smoke_crossroads_threat.log || failed=1
           grep -Fx 'AF03_D12_PATROL: PASS' receipts/a04/smoke_crossroads_threat.log || failed=1
           grep -Fx 'AF03_D13_BOUNDARY: PASS' receipts/a04/smoke_crossroads_threat.log || failed=1
+          grep -Fx 'AF03_D14_SETTINGS: PASS' receipts/a04/smoke_settings.log || failed=1
           if ! LIBGL_ALWAYS_SOFTWARE=1 timeout 420s xvfb-run -a "$GODOT" --verbose --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --path . --script res://tests/smoke_environment.gd 2>&1 | tee receipts/a04/asset-library.log; then failed=1; fi
           expected=$(python3 -c 'import json; print(len(json.load(open("tests/reusable_scene_inventory.json"))))')
           grep -Fx "ASHFALL_REUSABLE_LIBRARY: PASS scenes=$expected" receipts/a04/asset-library.log || failed=1
@@ -363,6 +366,7 @@ jobs:
             grep -F 'ASHFALL_INTRO: PASS' "receipts/a05/$run/startup.log"
             grep -F 'ASHFALL_POLICE_ARRIVAL: PASS' "receipts/a05/$run/startup.log"
             grep -Fx 'ASHFALL_STARTUP_FRAME: PASS' "receipts/a05/$run/startup.log"
+            grep -Fx 'AF03_D14_RENDER: PASS' "receipts/a05/$run/startup.log"
             grep -Fx 'AF00_A04_RENDER_DRAIN: PASS' "receipts/a05/$run/startup.log"
             grep -Fx 'AF00_A04_STARTUP: PASS' "receipts/a05/$run/startup.log"
             for screenshot in 00-intro.png 00-startup.png 01-reception-flashlight.png; do test -s "receipts/a05/$run/$screenshot"; done

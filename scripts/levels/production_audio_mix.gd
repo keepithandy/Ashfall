@@ -33,3 +33,11 @@ static func route(name: StringName) -> StringName:
     if AudioServer.get_bus_index(name)<0:
         install()
     return name
+
+
+# Static player preference, not dynamic ducking. Preserve Master, threat,
+# interaction and interface buses and the existing safety limiter.
+static func apply_quiet_ambience(enabled: bool) -> void:
+    if AudioServer.get_bus_index(WORLD)<0:
+        install()
+    AudioServer.set_bus_volume_db(AudioServer.get_bus_index(WORLD),float(TRIMS[WORLD])-(6.0 if enabled else 0.0))

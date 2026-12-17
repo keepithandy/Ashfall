@@ -23,7 +23,7 @@ func _run() -> void:
     var model := OPTIONS.new()
     model.load_options(true)
     check(model.memory_only and model.snapshot()==OPTIONS.DEFAULTS,"Isolated defaults incorrect")
-    model.assign_values({"width":3440,"height":1440,"window_mode":1,"vsync":false,"fps_limit":144,"msaa":3,"sensitivity":1.55,"invert_y":true,"volume":0.4,"mute":true,"fov":90.0,"grass_range":0.75,"reduced_flash":true,"telemetry":true})
+    model.assign_values({"width":3440,"height":1440,"window_mode":1,"vsync":false,"fps_limit":144,"msaa":3,"sensitivity":1.55,"invert_y":true,"volume":0.4,"mute":true,"fov":90.0,"grass_range":0.75,"reduced_flash":true,"telemetry":true,"field_brightness":1.25,"quiet_ambience":true,"extended_feedback":true})
     var values := model.snapshot()
     var copy := OPTIONS.new()
     copy.assign_values(values)
@@ -37,7 +37,12 @@ func _run() -> void:
     root.add_child(menu)
     menu.configure(model,_commit,_dismiss)
     await process_frame
-    check(menu.tabs.get_tab_count()==5 and menu.fields.size()==14,"Settings categories or controls missing")
+    check(menu.tabs.get_tab_count()==5 and menu.fields.size()==17,"Settings categories or controls missing")
+    check(is_equal_approx(float((menu.fields["field_brightness"] as HSlider).value),1.25) and (menu.fields["quiet_ambience"] as CheckButton).button_pressed and (menu.fields["extended_feedback"] as CheckButton).button_pressed,"D14 controls display committed preferences")
+    copy.assign_values({"field_brightness":9.0,"quiet_ambience":"invalid","extended_feedback":true})
+    check(is_equal_approx(copy.field_brightness,1.30) and not copy.quiet_ambience and copy.extended_feedback,"D14 bounded typed preferences")
+    copy.assign_values({"field_brightness":NAN})
+    check(is_equal_approx(copy.field_brightness,1.0) and not copy.extended_feedback,"D14 old settings and invalid values use defaults")
     menu.call("_reset")
     check(model.snapshot()==values and committed.is_empty(),"Reset mutated committed settings")
     if DisplayServer.get_name()=="headless":
@@ -51,4 +56,5 @@ func _run() -> void:
     for failure in failures:
         push_error(failure)
     print("ASHFALL_SETTINGS: ","PASS" if failures.is_empty() else "FAIL")
+    print("AF03_D14_SETTINGS: ","PASS" if failures.is_empty() else "FAIL")
     quit(0 if failures.is_empty() else 1)

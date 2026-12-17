@@ -216,6 +216,25 @@ func _run() -> void:
         push_error("Startup did not load current plot-reservation layout")
         quit(1)
         return
+    # Render the actual Crossroads presentation adjustment and restore the
+    # prior preference before the existing teardown / startup receipt.
+    var saved_access: Dictionary = field.options.snapshot()
+    field.options.field_brightness = 1.30
+    field.call("_apply_options")
+    await process_frame
+    await RenderingServer.frame_post_draw
+    var access_frame := root.get_texture().get_image()
+    var access_ok := atmosphere.environment.adjustment_enabled and is_equal_approx(atmosphere.environment.adjustment_brightness,1.30) and is_equal_approx(atmosphere.environment.ambient_light_energy,0.035) and access_frame!=null and not access_frame.is_empty()
+    if access_ok and not output.is_empty():
+        access_ok = access_frame.save_png(output.path_join("02-accessibility-brightness.png"))==OK
+    access_frame = null
+    field.options.assign_values(saved_access)
+    field.call("_apply_options")
+    if not access_ok:
+        push_error("D14 accessibility renderer probe failed")
+        quit(1)
+        return
+    print("AF03_D14_RENDER: PASS")
     print("ASHFALL_STARTUP_FRAME: PASS")
     if root.disable_3d or not startup_player.is_physics_processing() or not startup_player.is_processing_unhandled_input() or not field.is_processing_input() or bool(startup_player.get("controls_locked")):
         push_error("Loading handoff did not restore rendering and player controls")

@@ -151,9 +151,9 @@
     "tests/smoke_anchor_live_registry.gd": {
       "status": "live",
       "owner": "World/QA",
-      "scope": "A03 assembled plot meshes, ground collision, outdoor civic cache anchors, six unique case bindings and collision, absence of civic and hall architecture, negative case ID control. R07.2.4 actual campaign cooking ray/accepted job, isolated recovery, presentation cleanup, reduced motion, production mix and single settlement. D07 two unique mounted documents, actual campaign camera/read UI and range rejection; objective, stock and threat-noise isolation. D10 live read-only vulnerability adapter, equal-seed mass/hearing comparison, treatment/harness and non-active reset. D12 isolated durable restart/abandon and read-only optional document/required-case seed controls. D13 actual station/board boundary, read-only preparation feedback and active settlement isolation.",
+      "scope": "A03 assembled plot meshes, ground collision, outdoor civic cache anchors, six unique case bindings and collision, absence of civic and hall architecture, negative case ID control. R07.2.4 actual campaign cooking ray/accepted job, isolated recovery, presentation cleanup, reduced motion, production mix and single settlement. D07 two unique mounted documents, actual campaign camera/read UI and range rejection; objective, stock and threat-noise isolation. D10 live read-only vulnerability adapter, equal-seed mass/hearing comparison, treatment/harness and non-active reset. D12 isolated durable restart/abandon and read-only optional document/required-case seed controls. D13 actual station/board boundary, read-only preparation feedback and active settlement isolation. D14 actual campaign UI, static mix/brightness, cue isolation and restored preferences.",
       "followup": "Keep exact-head registry gate; verify residual footprint collision independently. A04 owns startup/render/route physics; E01 owns uninterrupted reception extraction. Windows visual/audio and human traversal still required.",
-      "reviewed_blob": "e7e9af2e2c43c9104d54e53182cf24b0672e28aa",
+      "reviewed_blob": "9fa2246cf66fa358074f5a50fb62ab995b3712b5",
       "findings": []
     },
     "tests/smoke_anchor_physics.gd": {
@@ -167,9 +167,9 @@
     "tests/smoke_anchor_startup.gd": {
       "status": "live",
       "owner": "QA/World",
-      "scope": "Current F5-equivalent intro confirmation, police spawn, actual rendered frame and flashlight capture.",
+      "scope": "Current F5-equivalent intro confirmation, police spawn, actual rendered frame and flashlight capture. D14 actual rendered brightness candidate capture with unchanged authored lighting.",
       "followup": "A04 exact-head graphical teardown; A05 repeats clean/warm runs; human Windows and continuous mission acceptance remain separate.",
-      "reviewed_blob": "a94d3ebd66315dbb18d582a0f38d4abcff5de390",
+      "reviewed_blob": "3434f54fb8ee4969713f8af2838c216535ed0814",
       "findings": []
     },
     "tests/smoke_anchor_surface_routing.gd": {
@@ -640,9 +640,9 @@
     "tests/smoke_settings.gd": {
       "status": "fixture",
       "owner": "UI",
-      "scope": "Isolated settings model and menu.",
+      "scope": "Isolated settings model and menu. D14 bounded settings controls, defaults and snapshot round trip.",
       "followup": "Keep as isolated evidence only; do not infer live placement.",
-      "reviewed_blob": "4a8eb80d0c9c34daf96ec33172756fa7baf95ac6",
+      "reviewed_blob": "406b8e2aa40bb7513c4fed591b234edcff5de3cd",
       "findings": []
     },
     "tests/smoke_startup.gd": {

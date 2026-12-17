@@ -109,6 +109,8 @@ func _build() -> void:
     _label(audio,"Sound output",21)
     _slider(audio,"volume","Master volume",0.0,1.0,0.01,true)
     _toggle(audio,"mute","Mute all sound")
+    _toggle(audio,"quiet_ambience","Quiet background ambience")
+    _label(audio,"Reduces the world ambience bus by 6 dB in Crossroads. Threat and interaction cue levels are preserved; Master volume and mute still apply.",15,true)
     _label(audio,"Master volume controls all game sound, including environmental audio. Threat hearing and simulation are not changed.",15,true)
     var controls := _page("Controls")
     _label(controls,"Mouse and camera",21)
@@ -121,6 +123,9 @@ func _build() -> void:
     _label(access,"Visual comfort",21)
     _toggle(access,"reduced_motion","Reduce interface motion")
     _toggle(access,"reduced_flash","Reduce injury screen flash")
+    _slider(access,"field_brightness","Crossroads display brightness",1.0,1.30,0.05,true)
+    _toggle(access,"extended_feedback","Longer interaction messages")
+    _label(access,"Brightness adjusts the rendered image only, not enemy sight. Longer messages keep confirmed local actions readable. Essential contact and injury text remains on even with sound muted; there are no distant enemy indicators.",15,true)
     _label(access,"Suppresses the injury damage overlay. The game may still contain dark environments and other light changes.",15,true)
     confirm_box = VBoxContainer.new()
     confirm_box.size_flags_vertical = Control.SIZE_EXPAND_FILL

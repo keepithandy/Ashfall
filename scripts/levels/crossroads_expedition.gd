@@ -74,6 +74,7 @@ var threat: THREAT
 var threat_enabled := true
 var threat_noise_sequence := 0
 var damage_flash := 0.0
+var injury_text_seconds := 0.0
 var warning_label: Label
 var damage_overlay: ColorRect
 var last_damage_time := -100.0
@@ -295,9 +296,10 @@ func _build_interface() -> void:
     warning_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
     warning_label.offset_left = -310
     warning_label.offset_right = 310
-    warning_label.offset_top = 24
-    warning_label.offset_bottom = 53
+    warning_label.offset_top = 8
+    warning_label.offset_bottom = 52
     warning_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    warning_label.add_theme_stylebox_override("normal",_style(Color(0.035,0.025,0.020,0.94),Color(0.65,0.42,0.28)))
     diagnostic_label = _label("",12,Color(0.76,0.83,0.72))
     screen.add_child(diagnostic_label)
     diagnostic_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
@@ -660,6 +662,15 @@ func _preparation_summary() -> String:
     var harness_status := "%d%%" % int(equipment.get("harness_condition",0)) if harness_owned else "Not installed"
     return "Flashlight: %d s stored charge  /  Harness: %s" % [light_seconds,harness_status]
 
+# Essential non-directional captions describe existing contact/injury only.
+# No caption is generated from a hidden creature, ambient source or AI search.
+func _critical_feedback(contact_warning: bool) -> String:
+    if ledger.phase!=STATE.Phase.ACTIVE:
+        return ""
+    if injury_text_seconds>0.0:
+        return "INJURED   /   BREAK CONTACT"
+    return "HOSTILE CONTACT   /   EVADE" if contact_warning else ""
+
 func _refresh_hud() -> void:
     if not ready_for_play or status==null:
         return
@@ -669,9 +680,9 @@ func _refresh_hud() -> void:
     # Text alternative to the existing attack warning, never a detector of
     # distant threats. Injury takes precedence; no flash/motion required.
     var contact_warning := ledger.phase==STATE.Phase.ACTIVE and threat_enabled and is_instance_valid(threat) and threat.active and threat.brain.attack_pending
-    warning_label.text = "INJURED   /   BREAK CONTACT" if damage_flash>0.0 else ("HOSTILE CONTACT   /   EVADE" if contact_warning else "")
-    warning_label.visible = open_view.is_empty()
-    damage_overlay.color.a = 0.0 if options.reduced_flash else minf(0.18,damage_flash*0.18)
+    warning_label.text = _critical_feedback(contact_warning)
+    warning_label.visible = open_view.is_empty() and not warning_label.text.is_empty()
+    damage_overlay.color.a = 0.0 if options.reduced_flash or not open_view.is_empty() or ledger.phase!=STATE.Phase.ACTIVE else minf(0.18,damage_flash*0.18)
     if ledger.phase==STATE.Phase.ACTIVE:
         status.text = ("EXTRACT" if ledger.objective_carried() else "PRIMARY OBJECTIVE")+"\n"+_objective_guidance()
     elif not profile.usable:
@@ -685,7 +696,8 @@ func _refresh_hud() -> void:
     prompt.visible = open_view.is_empty()
     var hint := ""
     if extracting:
-        hint = "Extracting... remain at reception" if extraction_target=="safehouse_desk" else "Extracting... remain at the field board"
+        var location := "reception" if extraction_target=="safehouse_desk" else "the field board"
+        hint = "Extracting: %.1f s remaining / face %s" % [maxf(0.0,SITES.EXTRACT_SECONDS-extract_elapsed),location]
     elif focus=="field_board":
         match ledger.phase:
             STATE.Phase.READY, STATE.Phase.ABANDONED, STATE.Phase.EXTRACTED: hint = "[E]  Field briefing"
@@ -884,6 +896,8 @@ func _physics_process(delta: float) -> void:
         requested_police_fixture = false
         requested_police_body = null
     damage_flash = maxf(0.0,damage_flash-delta*1.8)
+    if open_view.is_empty():
+        injury_text_seconds = maxf(0.0,injury_text_seconds-delta)
     distraction_wait = maxf(0.0,distraction_wait-delta)
     if open_view.is_empty():
         notice_seconds = maxf(0.0,notice_seconds-delta)
@@ -906,6 +920,7 @@ func _physics_process(delta: float) -> void:
                 condition.health = maxf(0.0,condition.health-harm*RULES.damage_scale(run_tier))
                 cues.play_at("injury",player.global_position+Vector3.UP*1.0,-9.0)
                 damage_flash = 1.0
+                injury_text_seconds = 2.5
                 threat_hits += 1
                 last_damage_time = condition.elapsed
                 ledger.last_message = "Injured by hostile contact. Break line of sight and use a dressing when safe."
@@ -2104,6 +2119,7 @@ func _accept() -> void:
         failure_manifest.clear()
         failure_reason = ""
         damage_flash = 0.0
+        injury_text_seconds = 0.0
         last_damage_time = -100.0
         threat_hits = 0
         if threat_enabled:
@@ -2421,6 +2437,10 @@ func _apply_options() -> void:
     player.set("invert_mouse_y",options.invert_y)
     camera.fov = options.fov
     options.apply_global(get_tree().root)
+    var atmosphere := get_node_or_null("../Atmosphere") as WorldEnvironment
+    if atmosphere!=null:
+        options.apply_field_brightness(atmosphere.environment)
+    PRODUCTION_MIX.apply_quiet_ambience(options.quiet_ambience)
     var facility := _facility_component()
     if facility!=null:
         facility.call("set_cooking_reduced_motion",options.reduced_motion)
@@ -2483,7 +2503,7 @@ func _throw_distraction() -> void:
 
 func _notify(words: String) -> void:
     notice_label.text = words
-    notice_seconds = 2.5
+    notice_seconds = 4.5 if options.extended_feedback else 2.5
 
 func _objective_guidance() -> String:
     if ledger.phase!=STATE.Phase.ACTIVE:

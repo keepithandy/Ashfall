@@ -216,6 +216,7 @@ func _run() -> void:
         _check_vulnerability(field)
         _check_run_variation(field)
         _check_safehouse_contrast(field)
+        _check_accessibility(level,field)
     # Let all synchronous probe/query references leave scope before
     # dismantling the physics world. Stop producers before stopping audio.
     level.process_mode = Node.PROCESS_MODE_DISABLED
@@ -633,3 +634,66 @@ func _check_safehouse_contrast(field: Node) -> void:
     require(saved_profile.data==snapshot,"D13 owner profile untouched")
     if failures.size()==initial:
         print("AF03_D13_SAFEHOUSE: PASS")
+
+func _check_accessibility(level: Node3D,field: Node) -> void:
+    var initial := failures.size()
+    var options = field.options
+    var saved: Dictionary = options.snapshot()
+    var old_phase: int = field.ledger.phase
+    var old_view: String = field.open_view
+    var old_flash: float = field.damage_flash
+    var old_injury: float = field.injury_text_seconds
+    var old_notice: float = field.notice_seconds
+    var old_notice_text: String = field.notice_label.text
+    var profile_before: Dictionary = field.profile.data.duplicate(true)
+    var stock_before: Dictionary = field.ledger.remaining.duplicate(true)
+    var enemy = field.threat
+    var heard: int = enemy.brain.heard_count
+    var target: Vector3 = enemy.brain.target
+    var at := Vector3(0,0,-104)
+    var exposure := float(level.call("dread_exposure_at",at))
+    var env := (level.get_node("Atmosphere") as WorldEnvironment).environment
+    var ambient_energy := env.ambient_light_energy
+    var master_before := AudioServer.get_bus_volume_db(0)
+    var threat_bus := AudioServer.get_bus_index(MIX.THREAT)
+    var world_bus := AudioServer.get_bus_index(MIX.WORLD)
+    var threat_gain := AudioServer.get_bus_volume_db(threat_bus)
+    var world_gain := AudioServer.get_bus_volume_db(world_bus)
+    options.field_brightness = 1.30
+    options.quiet_ambience = true
+    options.extended_feedback = true
+    options.reduced_flash = true
+    options.reduced_motion = true
+    options.mute = true
+    field.call("_apply_options")
+    require(env.adjustment_enabled and is_equal_approx(env.adjustment_brightness,1.30) and is_equal_approx(env.ambient_light_energy,ambient_energy),"D14 brightness changes presentation only")
+    require(is_equal_approx(AudioServer.get_bus_volume_db(world_bus),float(MIX.TRIMS[MIX.WORLD])-6.0) and is_equal_approx(AudioServer.get_bus_volume_db(threat_bus),threat_gain) and AudioServer.is_bus_mute(0),"D14 quiet ambience and mute preserve threat cue trim")
+    require(is_equal_approx(float(level.call("dread_exposure_at",at)),exposure),"D14 brightness does not change sight exposure")
+    field.ledger.phase = STATE.Phase.ACTIVE
+    field.open_view = ""
+    field.damage_flash = 1.0
+    field.injury_text_seconds = 2.5
+    field.call("_refresh_hud")
+    require(field.warning_label.visible and field.warning_label.text.contains("INJURED") and is_zero_approx(field.damage_overlay.color.a),"D14 essential injury caption survives mute and reduced flash")
+    field.damage_flash = 0.0
+    field.call("_refresh_hud")
+    require(field.warning_label.visible,"D14 caption lifetime independent of visual flash")
+    field.injury_text_seconds = 0.0
+    require(str(field.call("_critical_feedback",true)).contains("EVADE") and str(field.call("_critical_feedback",false)).is_empty(),"D14 warning only describes actual contact, no hidden target indicator")
+    field.call("_notify","D14 local action fixture")
+    require(is_equal_approx(field.notice_seconds,4.5),"D14 extended local feedback")
+    field.ledger.phase = STATE.Phase.EXTRACTED
+    require(str(field.call("_critical_feedback",true)).is_empty(),"D14 recovery has no stale contact warning")
+    field.ledger.phase = old_phase
+    field.open_view = old_view
+    field.damage_flash = old_flash
+    field.injury_text_seconds = old_injury
+    field.notice_seconds = old_notice
+    field.notice_label.text = old_notice_text
+    options.assign_values(saved)
+    field.call("_apply_options")
+    field.call("_refresh_hud")
+    require(is_equal_approx(AudioServer.get_bus_volume_db(world_bus),world_gain) and is_equal_approx(AudioServer.get_bus_volume_db(0),master_before) and is_equal_approx(env.adjustment_brightness,float(saved["field_brightness"])),"D14 preferences restore without compounding")
+    require(field.profile.data==profile_before and field.ledger.remaining==stock_before and enemy.brain.heard_count==heard and enemy.brain.target==target,"D14 settings leave ledger, profile and threat evidence unchanged")
+    if failures.size()==initial:
+        print("AF03_D14_ACCESSIBILITY: PASS")

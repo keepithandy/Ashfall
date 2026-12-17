@@ -93,6 +93,12 @@
 [ext_resource type="ArrayMesh" path="res://assets/models/safehouse/police_station_bulkhead_fasteners.obj" id="BulkFasteners"]
 [ext_resource type="Shader" path="res://assets/shaders/police_station_bulkhead_finish.gdshader" id="BulkFinish"]
 
+[ext_resource type="Shader" path="res://assets/shaders/police_station_door_age.gdshader" id="DoorAge"]
+[ext_resource type="Texture2D" path="res://assets/textures/signs/police_door_staff.svg" id="DoorSignStaff"]
+[ext_resource type="Texture2D" path="res://assets/textures/signs/police_door_records.svg" id="DoorSignRecords"]
+[ext_resource type="Texture2D" path="res://assets/textures/signs/police_door_dispatch.svg" id="DoorSignDispatch"]
+[ext_resource type="Texture2D" path="res://assets/textures/signs/police_door_washroom.svg" id="DoorSignWashroom"]
+
 [sub_resource type="ShaderMaterial" id="PS8Floor"]
 shader = ExtResource("PS8_surfaces")
 shader_parameter/albedo_map = ExtResource("PS8_concrete_albedo")
@@ -1737,18 +1743,16 @@ size = Vector3(1.45, 0.06, 0.3)
 [sub_resource type="BoxShape3D" id="V3RearLeafCollision"]
 size = Vector3(1.314, 2.155, 0.054)
 
-[sub_resource type="StandardMaterial3D" id="V50FrameSteel"]
-albedo_color = Color(0.32, 0.35, 0.32, 1)
-roughness = 0.84
-metallic = 0.16
-albedo_texture = ExtResource("V51EnamelAlbedo")
-roughness_texture = ExtResource("V51EnamelRoughness")
-normal_enabled = true
-normal_texture = ExtResource("V51EnamelNormal")
-normal_scale = 0.36
-uv1_triplanar = true
-uv1_world_triplanar = false
-uv1_scale = Vector3(1.8, 1.8, 1.8)
+[sub_resource type="ShaderMaterial" id="V50FrameSteel"]
+shader = ExtResource("DoorAge")
+shader_parameter/enamel_albedo = ExtResource("V51EnamelAlbedo")
+shader_parameter/enamel_roughness = ExtResource("V51EnamelRoughness")
+shader_parameter/enamel_normal = ExtResource("V51EnamelNormal")
+shader_parameter/paint_color = Color(0.32, 0.35, 0.32, 1)
+shader_parameter/half_width = 0.545
+shader_parameter/wear = 0.82
+shader_parameter/height_origin = 0
+shader_parameter/frame = true
 
 [sub_resource type="BoxShape3D" id="V3StandardJamb"]
 size = Vector3(0.06, 2.14, 0.21)
@@ -1759,44 +1763,38 @@ size = Vector3(1.15, 0.06, 0.21)
 [sub_resource type="BoxShape3D" id="V3StandardLeafCollision"]
 size = Vector3(1.014, 2.105, 0.048)
 
-[sub_resource type="StandardMaterial3D" id="V50StaffSteel"]
-albedo_color = Color(0.43, 0.46, 0.41, 1)
-roughness = 0.78
-metallic = 0.08
-albedo_texture = ExtResource("V51EnamelAlbedo")
-roughness_texture = ExtResource("V51EnamelRoughness")
-normal_enabled = true
-normal_texture = ExtResource("V51EnamelNormal")
-normal_scale = 0.28
-uv1_triplanar = true
-uv1_world_triplanar = false
-uv1_scale = Vector3(1.25, 1.25, 1.25)
+[sub_resource type="ShaderMaterial" id="V50StaffSteel"]
+shader = ExtResource("DoorAge")
+shader_parameter/enamel_albedo = ExtResource("V51EnamelAlbedo")
+shader_parameter/enamel_roughness = ExtResource("V51EnamelRoughness")
+shader_parameter/enamel_normal = ExtResource("V51EnamelNormal")
+shader_parameter/paint_color = Color(0.43, 0.46, 0.41, 1)
+shader_parameter/half_width = 0.507
+shader_parameter/wear = 0.66
+shader_parameter/height_origin = 1.0725
+shader_parameter/frame = false
 
-[sub_resource type="StandardMaterial3D" id="V50RecordsSteel"]
-albedo_color = Color(0.29, 0.33, 0.32, 1)
-roughness = 0.81
-metallic = 0.08
-albedo_texture = ExtResource("V51EnamelAlbedo")
-roughness_texture = ExtResource("V51EnamelRoughness")
-normal_enabled = true
-normal_texture = ExtResource("V51EnamelNormal")
-normal_scale = 0.28
-uv1_triplanar = true
-uv1_world_triplanar = false
-uv1_scale = Vector3(1.25, 1.25, 1.25)
+[sub_resource type="ShaderMaterial" id="V50RecordsSteel"]
+shader = ExtResource("DoorAge")
+shader_parameter/enamel_albedo = ExtResource("V51EnamelAlbedo")
+shader_parameter/enamel_roughness = ExtResource("V51EnamelRoughness")
+shader_parameter/enamel_normal = ExtResource("V51EnamelNormal")
+shader_parameter/paint_color = Color(0.29, 0.33, 0.32, 1)
+shader_parameter/half_width = 0.507
+shader_parameter/wear = 0.92
+shader_parameter/height_origin = 1.0725
+shader_parameter/frame = false
 
-[sub_resource type="StandardMaterial3D" id="V50DispatchSteel"]
-albedo_color = Color(0.36, 0.41, 0.40, 1)
-roughness = 0.78
-metallic = 0.08
-albedo_texture = ExtResource("V51EnamelAlbedo")
-roughness_texture = ExtResource("V51EnamelRoughness")
-normal_enabled = true
-normal_texture = ExtResource("V51EnamelNormal")
-normal_scale = 0.28
-uv1_triplanar = true
-uv1_world_triplanar = false
-uv1_scale = Vector3(1.25, 1.25, 1.25)
+[sub_resource type="ShaderMaterial" id="V50DispatchSteel"]
+shader = ExtResource("DoorAge")
+shader_parameter/enamel_albedo = ExtResource("V51EnamelAlbedo")
+shader_parameter/enamel_roughness = ExtResource("V51EnamelRoughness")
+shader_parameter/enamel_normal = ExtResource("V51EnamelNormal")
+shader_parameter/paint_color = Color(0.36, 0.41, 0.4, 1)
+shader_parameter/half_width = 0.507
+shader_parameter/wear = 0.72
+shader_parameter/height_origin = 1.0725
+shader_parameter/frame = false
 
 [sub_resource type="BoxShape3D" id="V3WashJamb"]
 size = Vector3(0.06, 2.14, 0.21)
@@ -1807,18 +1805,16 @@ size = Vector3(1.05, 0.06, 0.21)
 [sub_resource type="BoxShape3D" id="V3WashLeafCollision"]
 size = Vector3(0.914, 2.105, 0.048)
 
-[sub_resource type="StandardMaterial3D" id="V50WashSteel"]
-albedo_color = Color(0.59, 0.62, 0.57, 1)
-roughness = 0.74
-metallic = 0.08
-albedo_texture = ExtResource("V51EnamelAlbedo")
-roughness_texture = ExtResource("V51EnamelRoughness")
-normal_enabled = true
-normal_texture = ExtResource("V51EnamelNormal")
-normal_scale = 0.28
-uv1_triplanar = true
-uv1_world_triplanar = false
-uv1_scale = Vector3(1.25, 1.25, 1.25)
+[sub_resource type="ShaderMaterial" id="V50WashSteel"]
+shader = ExtResource("DoorAge")
+shader_parameter/enamel_albedo = ExtResource("V51EnamelAlbedo")
+shader_parameter/enamel_roughness = ExtResource("V51EnamelRoughness")
+shader_parameter/enamel_normal = ExtResource("V51EnamelNormal")
+shader_parameter/paint_color = Color(0.59, 0.62, 0.57, 1)
+shader_parameter/half_width = 0.457
+shader_parameter/wear = 0.96
+shader_parameter/height_origin = 1.0725
+shader_parameter/frame = false
 
 [sub_resource type="BoxShape3D" id="V3LobbyJamb"]
 size = Vector3(0.06, 2.14, 0.21)
@@ -1829,18 +1825,16 @@ size = Vector3(1.8, 0.06, 0.21)
 [sub_resource type="BoxShape3D" id="V3LobbyLeafCollision"]
 size = Vector3(0.828, 2.105, 0.048)
 
-[sub_resource type="StandardMaterial3D" id="V50LobbySteel"]
-albedo_color = Color(0.38, 0.43, 0.40, 1)
-roughness = 0.78
-metallic = 0.08
-albedo_texture = ExtResource("V51EnamelAlbedo")
-roughness_texture = ExtResource("V51EnamelRoughness")
-normal_enabled = true
-normal_texture = ExtResource("V51EnamelNormal")
-normal_scale = 0.28
-uv1_triplanar = true
-uv1_world_triplanar = false
-uv1_scale = Vector3(1.25, 1.25, 1.25)
+[sub_resource type="ShaderMaterial" id="V50LobbySteel"]
+shader = ExtResource("DoorAge")
+shader_parameter/enamel_albedo = ExtResource("V51EnamelAlbedo")
+shader_parameter/enamel_roughness = ExtResource("V51EnamelRoughness")
+shader_parameter/enamel_normal = ExtResource("V51EnamelNormal")
+shader_parameter/paint_color = Color(0.38, 0.43, 0.4, 1)
+shader_parameter/half_width = 0.416
+shader_parameter/wear = 0.69
+shader_parameter/height_origin = 1.0725
+shader_parameter/frame = false
 
 [sub_resource type="ShaderMaterial" id="PS8Tile"]
 shader = ExtResource("PS8_surfaces")
@@ -2447,6 +2441,67 @@ roughness = 0.93
 albedo_color = Color(0.34, 0.33, 0.29, 1)
 metallic = 0.73
 roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="SignMatStaff"]
+albedo_texture = ExtResource("DoorSignStaff")
+roughness = 0.86
+metallic = 0.1
+
+[sub_resource type="QuadMesh" id="SignQuadStaff"]
+material = SubResource("SignMatStaff")
+size = Vector2(0.396, 0.07425)
+
+[sub_resource type="StandardMaterial3D" id="SignMatRecords"]
+albedo_texture = ExtResource("DoorSignRecords")
+roughness = 0.86
+metallic = 0.1
+
+[sub_resource type="QuadMesh" id="SignQuadRecords"]
+material = SubResource("SignMatRecords")
+size = Vector2(0.396, 0.07425)
+
+[sub_resource type="StandardMaterial3D" id="SignMatDispatch"]
+albedo_texture = ExtResource("DoorSignDispatch")
+roughness = 0.86
+metallic = 0.1
+
+[sub_resource type="QuadMesh" id="SignQuadDispatch"]
+material = SubResource("SignMatDispatch")
+size = Vector2(0.396, 0.07425)
+
+[sub_resource type="StandardMaterial3D" id="SignMatWashroom"]
+albedo_texture = ExtResource("DoorSignWashroom")
+roughness = 0.86
+metallic = 0.1
+
+[sub_resource type="QuadMesh" id="SignQuadWashroom"]
+material = SubResource("SignMatWashroom")
+size = Vector2(0.396, 0.07425)
+
+[sub_resource type="StandardMaterial3D" id="AgedFrameFixingMat"]
+albedo_color = Color(0.26, 0.24, 0.20, 1)
+metallic = 0.58
+roughness = 0.72
+
+[sub_resource type="CylinderMesh" id="AgedFrameFixing"]
+material = SubResource("AgedFrameFixingMat")
+top_radius = 0.0045
+bottom_radius = 0.006
+height = 0.003
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="AgedVisionSealMat"]
+albedo_color = Color(0.115, 0.12, 0.105, 1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="AgedVisionSealVertical"]
+material = SubResource("AgedVisionSealMat")
+size = Vector3(0.011, 0.384, 0.005)
+
+[sub_resource type="BoxMesh" id="AgedVisionSealHorizontal"]
+material = SubResource("AgedVisionSealMat")
+size = Vector3(0.228, 0.011, 0.005)
 
 [node name="CrossroadsPoliceStation" type="Node3D"]
 metadata/interior_size = Vector2(14, 10)
@@ -7611,14 +7666,11 @@ position = Vector3(0, 0.56, -0.028)
 mesh = SubResource("V50Detail2")
 cast_shadow = 0
 
-[node name="RoomLabel0" type="Label3D" parent="Interiors/Doors/Staff/Leaf"]
-position = Vector3(0, 0.56, -0.033)
+[node name="RoomLabel0" type="MeshInstance3D" parent="Interiors/Doors/Staff/Leaf"]
+position = Vector3(0, 0.56, -0.0335)
 rotation = Vector3(0, 3.141593, 0)
-text = "СЛУЖБОВЕ ПРИМІЩЕННЯ"
-font_size = 32
-pixel_size = 0.00085
-outline_size = 0
-modulate = Color(0.83, 0.85, 0.79, 1)
+mesh = SubResource("SignQuadStaff")
+cast_shadow = 0
 
 [node name="KickPlate1" type="MeshInstance3D" parent="Interiors/Doors/Staff/Leaf"]
 position = Vector3(0, -0.866, 0.027)
@@ -7630,14 +7682,11 @@ position = Vector3(0, 0.56, 0.028)
 mesh = SubResource("V50Detail2")
 cast_shadow = 0
 
-[node name="RoomLabel1" type="Label3D" parent="Interiors/Doors/Staff/Leaf"]
-position = Vector3(0, 0.56, 0.033)
+[node name="RoomLabel1" type="MeshInstance3D" parent="Interiors/Doors/Staff/Leaf"]
+position = Vector3(0, 0.56, 0.0335)
 rotation = Vector3(0, 0, 0)
-text = "СЛУЖБОВЕ ПРИМІЩЕННЯ"
-font_size = 32
-pixel_size = 0.00085
-outline_size = 0
-modulate = Color(0.83, 0.85, 0.79, 1)
+mesh = SubResource("SignQuadStaff")
+cast_shadow = 0
 
 [node name="KickPlate0" type="MeshInstance3D" parent="Interiors/Doors/Records/Leaf"]
 position = Vector3(0, -0.866, -0.027)
@@ -7649,14 +7698,11 @@ position = Vector3(0, 0.56, -0.028)
 mesh = SubResource("V50Detail2")
 cast_shadow = 0
 
-[node name="RoomLabel0" type="Label3D" parent="Interiors/Doors/Records/Leaf"]
-position = Vector3(0, 0.56, -0.033)
+[node name="RoomLabel0" type="MeshInstance3D" parent="Interiors/Doors/Records/Leaf"]
+position = Vector3(0, 0.56, -0.0335)
 rotation = Vector3(0, 3.141593, 0)
-text = "АРХІВ / РЕЧОВІ ДОКАЗИ"
-font_size = 32
-pixel_size = 0.00085
-outline_size = 0
-modulate = Color(0.83, 0.85, 0.79, 1)
+mesh = SubResource("SignQuadRecords")
+cast_shadow = 0
 
 [node name="KickPlate1" type="MeshInstance3D" parent="Interiors/Doors/Records/Leaf"]
 position = Vector3(0, -0.866, 0.027)
@@ -7668,14 +7714,11 @@ position = Vector3(0, 0.56, 0.028)
 mesh = SubResource("V50Detail2")
 cast_shadow = 0
 
-[node name="RoomLabel1" type="Label3D" parent="Interiors/Doors/Records/Leaf"]
-position = Vector3(0, 0.56, 0.033)
+[node name="RoomLabel1" type="MeshInstance3D" parent="Interiors/Doors/Records/Leaf"]
+position = Vector3(0, 0.56, 0.0335)
 rotation = Vector3(0, 0, 0)
-text = "АРХІВ / РЕЧОВІ ДОКАЗИ"
-font_size = 32
-pixel_size = 0.00085
-outline_size = 0
-modulate = Color(0.83, 0.85, 0.79, 1)
+mesh = SubResource("SignQuadRecords")
+cast_shadow = 0
 
 [node name="VisionGlass" type="MeshInstance3D" parent="Interiors/Doors/Dispatch/Leaf"]
 mesh = ExtResource("V50DispatchGlass")
@@ -7692,14 +7735,11 @@ position = Vector3(0, 0.86, -0.028)
 mesh = SubResource("V50Detail2")
 cast_shadow = 0
 
-[node name="RoomLabel0" type="Label3D" parent="Interiors/Doors/Dispatch/Leaf"]
-position = Vector3(0, 0.86, -0.033)
+[node name="RoomLabel0" type="MeshInstance3D" parent="Interiors/Doors/Dispatch/Leaf"]
+position = Vector3(0, 0.86, -0.0335)
 rotation = Vector3(0, 3.141593, 0)
-text = "ЧЕРГОВА ЧАСТИНА"
-font_size = 32
-pixel_size = 0.00085
-outline_size = 0
-modulate = Color(0.83, 0.85, 0.79, 1)
+mesh = SubResource("SignQuadDispatch")
+cast_shadow = 0
 
 [node name="KickPlate1" type="MeshInstance3D" parent="Interiors/Doors/Dispatch/Leaf"]
 position = Vector3(0, -0.866, 0.027)
@@ -7711,14 +7751,11 @@ position = Vector3(0, 0.86, 0.028)
 mesh = SubResource("V50Detail2")
 cast_shadow = 0
 
-[node name="RoomLabel1" type="Label3D" parent="Interiors/Doors/Dispatch/Leaf"]
-position = Vector3(0, 0.86, 0.033)
+[node name="RoomLabel1" type="MeshInstance3D" parent="Interiors/Doors/Dispatch/Leaf"]
+position = Vector3(0, 0.86, 0.0335)
 rotation = Vector3(0, 0, 0)
-text = "ЧЕРГОВА ЧАСТИНА"
-font_size = 32
-pixel_size = 0.00085
-outline_size = 0
-modulate = Color(0.83, 0.85, 0.79, 1)
+mesh = SubResource("SignQuadDispatch")
+cast_shadow = 0
 
 [node name="KickPlate0" type="MeshInstance3D" parent="Interiors/Doors/Washroom/Leaf"]
 position = Vector3(0, -0.866, -0.027)
@@ -7730,14 +7767,11 @@ position = Vector3(0, 0.56, -0.028)
 mesh = SubResource("V50Detail2")
 cast_shadow = 0
 
-[node name="RoomLabel0" type="Label3D" parent="Interiors/Doors/Washroom/Leaf"]
-position = Vector3(0, 0.56, -0.033)
+[node name="RoomLabel0" type="MeshInstance3D" parent="Interiors/Doors/Washroom/Leaf"]
+position = Vector3(0, 0.56, -0.0335)
 rotation = Vector3(0, 3.141593, 0)
-text = "САНВУЗОЛ"
-font_size = 32
-pixel_size = 0.00085
-outline_size = 0
-modulate = Color(0.83, 0.85, 0.79, 1)
+mesh = SubResource("SignQuadWashroom")
+cast_shadow = 0
 
 [node name="KickPlate1" type="MeshInstance3D" parent="Interiors/Doors/Washroom/Leaf"]
 position = Vector3(0, -0.866, 0.027)
@@ -7749,14 +7783,11 @@ position = Vector3(0, 0.56, 0.028)
 mesh = SubResource("V50Detail2")
 cast_shadow = 0
 
-[node name="RoomLabel1" type="Label3D" parent="Interiors/Doors/Washroom/Leaf"]
-position = Vector3(0, 0.56, 0.033)
+[node name="RoomLabel1" type="MeshInstance3D" parent="Interiors/Doors/Washroom/Leaf"]
+position = Vector3(0, 0.56, 0.0335)
 rotation = Vector3(0, 0, 0)
-text = "САНВУЗОЛ"
-font_size = 32
-pixel_size = 0.00085
-outline_size = 0
-modulate = Color(0.83, 0.85, 0.79, 1)
+mesh = SubResource("SignQuadWashroom")
+cast_shadow = 0
 
 [node name="VisionGlass" type="MeshInstance3D" parent="Interiors/Doors/LobbySouth/Leaf"]
 mesh = ExtResource("V50LobbyGlass")
@@ -7891,3 +7922,522 @@ position = Vector3(0, 0, 0.91)
 [node name="ChairPosition" type="Marker3D" parent="Interiors/Furniture/DispatchDesk"]
 position = Vector3(-0.22, 0, -0.63)
 
+[node name="AgeFix_A_L_0" type="MeshInstance3D" parent="Interiors/Doors/StaffFrame"]
+position = Vector3(-0.5900000000000001, 0.18, -0.131)
+rotation = Vector3(-1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_A_L_1" type="MeshInstance3D" parent="Interiors/Doors/StaffFrame"]
+position = Vector3(-0.5900000000000001, 0.68, -0.131)
+rotation = Vector3(-1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_A_L_2" type="MeshInstance3D" parent="Interiors/Doors/StaffFrame"]
+position = Vector3(-0.5900000000000001, 1.42, -0.131)
+rotation = Vector3(-1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_A_L_3" type="MeshInstance3D" parent="Interiors/Doors/StaffFrame"]
+position = Vector3(-0.5900000000000001, 2.04, -0.131)
+rotation = Vector3(-1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_A_R_0" type="MeshInstance3D" parent="Interiors/Doors/StaffFrame"]
+position = Vector3(0.5900000000000001, 0.18, -0.131)
+rotation = Vector3(-1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_A_R_1" type="MeshInstance3D" parent="Interiors/Doors/StaffFrame"]
+position = Vector3(0.5900000000000001, 0.68, -0.131)
+rotation = Vector3(-1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_A_R_2" type="MeshInstance3D" parent="Interiors/Doors/StaffFrame"]
+position = Vector3(0.5900000000000001, 1.42, -0.131)
+rotation = Vector3(-1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_A_R_3" type="MeshInstance3D" parent="Interiors/Doors/StaffFrame"]
+position = Vector3(0.5900000000000001, 2.04, -0.131)
+rotation = Vector3(-1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_B_L_0" type="MeshInstance3D" parent="Interiors/Doors/StaffFrame"]
+position = Vector3(-0.5900000000000001, 0.18, 0.131)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_B_L_1" type="MeshInstance3D" parent="Interiors/Doors/StaffFrame"]
+position = Vector3(-0.5900000000000001, 0.68, 0.131)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_B_L_2" type="MeshInstance3D" parent="Interiors/Doors/StaffFrame"]
+position = Vector3(-0.5900000000000001, 1.42, 0.131)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_B_L_3" type="MeshInstance3D" parent="Interiors/Doors/StaffFrame"]
+position = Vector3(-0.5900000000000001, 2.04, 0.131)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_B_R_0" type="MeshInstance3D" parent="Interiors/Doors/StaffFrame"]
+position = Vector3(0.5900000000000001, 0.18, 0.131)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_B_R_1" type="MeshInstance3D" parent="Interiors/Doors/StaffFrame"]
+position = Vector3(0.5900000000000001, 0.68, 0.131)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_B_R_2" type="MeshInstance3D" parent="Interiors/Doors/StaffFrame"]
+position = Vector3(0.5900000000000001, 1.42, 0.131)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_B_R_3" type="MeshInstance3D" parent="Interiors/Doors/StaffFrame"]
+position = Vector3(0.5900000000000001, 2.04, 0.131)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_A_L_0" type="MeshInstance3D" parent="Interiors/Doors/RecordsFrame"]
+position = Vector3(-0.5900000000000001, 0.18, -0.131)
+rotation = Vector3(-1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_A_L_1" type="MeshInstance3D" parent="Interiors/Doors/RecordsFrame"]
+position = Vector3(-0.5900000000000001, 0.68, -0.131)
+rotation = Vector3(-1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_A_L_2" type="MeshInstance3D" parent="Interiors/Doors/RecordsFrame"]
+position = Vector3(-0.5900000000000001, 1.42, -0.131)
+rotation = Vector3(-1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_A_L_3" type="MeshInstance3D" parent="Interiors/Doors/RecordsFrame"]
+position = Vector3(-0.5900000000000001, 2.04, -0.131)
+rotation = Vector3(-1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_A_R_0" type="MeshInstance3D" parent="Interiors/Doors/RecordsFrame"]
+position = Vector3(0.5900000000000001, 0.18, -0.131)
+rotation = Vector3(-1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_A_R_1" type="MeshInstance3D" parent="Interiors/Doors/RecordsFrame"]
+position = Vector3(0.5900000000000001, 0.68, -0.131)
+rotation = Vector3(-1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_A_R_2" type="MeshInstance3D" parent="Interiors/Doors/RecordsFrame"]
+position = Vector3(0.5900000000000001, 1.42, -0.131)
+rotation = Vector3(-1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_A_R_3" type="MeshInstance3D" parent="Interiors/Doors/RecordsFrame"]
+position = Vector3(0.5900000000000001, 2.04, -0.131)
+rotation = Vector3(-1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_B_L_0" type="MeshInstance3D" parent="Interiors/Doors/RecordsFrame"]
+position = Vector3(-0.5900000000000001, 0.18, 0.131)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_B_L_1" type="MeshInstance3D" parent="Interiors/Doors/RecordsFrame"]
+position = Vector3(-0.5900000000000001, 0.68, 0.131)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_B_L_2" type="MeshInstance3D" parent="Interiors/Doors/RecordsFrame"]
+position = Vector3(-0.5900000000000001, 1.42, 0.131)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_B_L_3" type="MeshInstance3D" parent="Interiors/Doors/RecordsFrame"]
+position = Vector3(-0.5900000000000001, 2.04, 0.131)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_B_R_0" type="MeshInstance3D" parent="Interiors/Doors/RecordsFrame"]
+position = Vector3(0.5900000000000001, 0.18, 0.131)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_B_R_1" type="MeshInstance3D" parent="Interiors/Doors/RecordsFrame"]
+position = Vector3(0.5900000000000001, 0.68, 0.131)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_B_R_2" type="MeshInstance3D" parent="Interiors/Doors/RecordsFrame"]
+position = Vector3(0.5900000000000001, 1.42, 0.131)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_B_R_3" type="MeshInstance3D" parent="Interiors/Doors/RecordsFrame"]
+position = Vector3(0.5900000000000001, 2.04, 0.131)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_A_L_0" type="MeshInstance3D" parent="Interiors/Doors/DispatchFrame"]
+position = Vector3(-0.5900000000000001, 0.18, -0.131)
+rotation = Vector3(-1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_A_L_1" type="MeshInstance3D" parent="Interiors/Doors/DispatchFrame"]
+position = Vector3(-0.5900000000000001, 0.68, -0.131)
+rotation = Vector3(-1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_A_L_2" type="MeshInstance3D" parent="Interiors/Doors/DispatchFrame"]
+position = Vector3(-0.5900000000000001, 1.42, -0.131)
+rotation = Vector3(-1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_A_L_3" type="MeshInstance3D" parent="Interiors/Doors/DispatchFrame"]
+position = Vector3(-0.5900000000000001, 2.04, -0.131)
+rotation = Vector3(-1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_A_R_0" type="MeshInstance3D" parent="Interiors/Doors/DispatchFrame"]
+position = Vector3(0.5900000000000001, 0.18, -0.131)
+rotation = Vector3(-1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_A_R_1" type="MeshInstance3D" parent="Interiors/Doors/DispatchFrame"]
+position = Vector3(0.5900000000000001, 0.68, -0.131)
+rotation = Vector3(-1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_A_R_2" type="MeshInstance3D" parent="Interiors/Doors/DispatchFrame"]
+position = Vector3(0.5900000000000001, 1.42, -0.131)
+rotation = Vector3(-1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_A_R_3" type="MeshInstance3D" parent="Interiors/Doors/DispatchFrame"]
+position = Vector3(0.5900000000000001, 2.04, -0.131)
+rotation = Vector3(-1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_B_L_0" type="MeshInstance3D" parent="Interiors/Doors/DispatchFrame"]
+position = Vector3(-0.5900000000000001, 0.18, 0.131)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_B_L_1" type="MeshInstance3D" parent="Interiors/Doors/DispatchFrame"]
+position = Vector3(-0.5900000000000001, 0.68, 0.131)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_B_L_2" type="MeshInstance3D" parent="Interiors/Doors/DispatchFrame"]
+position = Vector3(-0.5900000000000001, 1.42, 0.131)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_B_L_3" type="MeshInstance3D" parent="Interiors/Doors/DispatchFrame"]
+position = Vector3(-0.5900000000000001, 2.04, 0.131)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_B_R_0" type="MeshInstance3D" parent="Interiors/Doors/DispatchFrame"]
+position = Vector3(0.5900000000000001, 0.18, 0.131)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_B_R_1" type="MeshInstance3D" parent="Interiors/Doors/DispatchFrame"]
+position = Vector3(0.5900000000000001, 0.68, 0.131)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_B_R_2" type="MeshInstance3D" parent="Interiors/Doors/DispatchFrame"]
+position = Vector3(0.5900000000000001, 1.42, 0.131)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_B_R_3" type="MeshInstance3D" parent="Interiors/Doors/DispatchFrame"]
+position = Vector3(0.5900000000000001, 2.04, 0.131)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_A_L_0" type="MeshInstance3D" parent="Interiors/Doors/WashroomFrame"]
+position = Vector3(-0.54, 0.18, -0.131)
+rotation = Vector3(-1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_A_L_1" type="MeshInstance3D" parent="Interiors/Doors/WashroomFrame"]
+position = Vector3(-0.54, 0.68, -0.131)
+rotation = Vector3(-1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_A_L_2" type="MeshInstance3D" parent="Interiors/Doors/WashroomFrame"]
+position = Vector3(-0.54, 1.42, -0.131)
+rotation = Vector3(-1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_A_L_3" type="MeshInstance3D" parent="Interiors/Doors/WashroomFrame"]
+position = Vector3(-0.54, 2.04, -0.131)
+rotation = Vector3(-1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_A_R_0" type="MeshInstance3D" parent="Interiors/Doors/WashroomFrame"]
+position = Vector3(0.54, 0.18, -0.131)
+rotation = Vector3(-1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_A_R_1" type="MeshInstance3D" parent="Interiors/Doors/WashroomFrame"]
+position = Vector3(0.54, 0.68, -0.131)
+rotation = Vector3(-1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_A_R_2" type="MeshInstance3D" parent="Interiors/Doors/WashroomFrame"]
+position = Vector3(0.54, 1.42, -0.131)
+rotation = Vector3(-1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_A_R_3" type="MeshInstance3D" parent="Interiors/Doors/WashroomFrame"]
+position = Vector3(0.54, 2.04, -0.131)
+rotation = Vector3(-1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_B_L_0" type="MeshInstance3D" parent="Interiors/Doors/WashroomFrame"]
+position = Vector3(-0.54, 0.18, 0.131)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_B_L_1" type="MeshInstance3D" parent="Interiors/Doors/WashroomFrame"]
+position = Vector3(-0.54, 0.68, 0.131)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_B_L_2" type="MeshInstance3D" parent="Interiors/Doors/WashroomFrame"]
+position = Vector3(-0.54, 1.42, 0.131)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_B_L_3" type="MeshInstance3D" parent="Interiors/Doors/WashroomFrame"]
+position = Vector3(-0.54, 2.04, 0.131)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_B_R_0" type="MeshInstance3D" parent="Interiors/Doors/WashroomFrame"]
+position = Vector3(0.54, 0.18, 0.131)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_B_R_1" type="MeshInstance3D" parent="Interiors/Doors/WashroomFrame"]
+position = Vector3(0.54, 0.68, 0.131)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_B_R_2" type="MeshInstance3D" parent="Interiors/Doors/WashroomFrame"]
+position = Vector3(0.54, 1.42, 0.131)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_B_R_3" type="MeshInstance3D" parent="Interiors/Doors/WashroomFrame"]
+position = Vector3(0.54, 2.04, 0.131)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_A_L_0" type="MeshInstance3D" parent="Interiors/Doors/LobbyFrame"]
+position = Vector3(-0.915, 0.18, -0.131)
+rotation = Vector3(-1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_A_L_1" type="MeshInstance3D" parent="Interiors/Doors/LobbyFrame"]
+position = Vector3(-0.915, 0.68, -0.131)
+rotation = Vector3(-1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_A_L_2" type="MeshInstance3D" parent="Interiors/Doors/LobbyFrame"]
+position = Vector3(-0.915, 1.42, -0.131)
+rotation = Vector3(-1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_A_L_3" type="MeshInstance3D" parent="Interiors/Doors/LobbyFrame"]
+position = Vector3(-0.915, 2.04, -0.131)
+rotation = Vector3(-1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_A_R_0" type="MeshInstance3D" parent="Interiors/Doors/LobbyFrame"]
+position = Vector3(0.915, 0.18, -0.131)
+rotation = Vector3(-1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_A_R_1" type="MeshInstance3D" parent="Interiors/Doors/LobbyFrame"]
+position = Vector3(0.915, 0.68, -0.131)
+rotation = Vector3(-1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_A_R_2" type="MeshInstance3D" parent="Interiors/Doors/LobbyFrame"]
+position = Vector3(0.915, 1.42, -0.131)
+rotation = Vector3(-1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_A_R_3" type="MeshInstance3D" parent="Interiors/Doors/LobbyFrame"]
+position = Vector3(0.915, 2.04, -0.131)
+rotation = Vector3(-1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_B_L_0" type="MeshInstance3D" parent="Interiors/Doors/LobbyFrame"]
+position = Vector3(-0.915, 0.18, 0.131)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_B_L_1" type="MeshInstance3D" parent="Interiors/Doors/LobbyFrame"]
+position = Vector3(-0.915, 0.68, 0.131)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_B_L_2" type="MeshInstance3D" parent="Interiors/Doors/LobbyFrame"]
+position = Vector3(-0.915, 1.42, 0.131)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_B_L_3" type="MeshInstance3D" parent="Interiors/Doors/LobbyFrame"]
+position = Vector3(-0.915, 2.04, 0.131)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_B_R_0" type="MeshInstance3D" parent="Interiors/Doors/LobbyFrame"]
+position = Vector3(0.915, 0.18, 0.131)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_B_R_1" type="MeshInstance3D" parent="Interiors/Doors/LobbyFrame"]
+position = Vector3(0.915, 0.68, 0.131)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_B_R_2" type="MeshInstance3D" parent="Interiors/Doors/LobbyFrame"]
+position = Vector3(0.915, 1.42, 0.131)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeFix_B_R_3" type="MeshInstance3D" parent="Interiors/Doors/LobbyFrame"]
+position = Vector3(0.915, 2.04, 0.131)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("AgedFrameFixing")
+cast_shadow = 0
+
+[node name="AgeSeal_A_L" type="MeshInstance3D" parent="Interiors/Doors/Dispatch/Leaf"]
+position = Vector3(-0.115, 0.39, -0.029)
+mesh = SubResource("AgedVisionSealVertical")
+cast_shadow = 0
+
+[node name="AgeSeal_A_R" type="MeshInstance3D" parent="Interiors/Doors/Dispatch/Leaf"]
+position = Vector3(0.115, 0.39, -0.029)
+mesh = SubResource("AgedVisionSealVertical")
+cast_shadow = 0
+
+[node name="AgeSeal_A_Bottom" type="MeshInstance3D" parent="Interiors/Doors/Dispatch/Leaf"]
+position = Vector3(0, 0.201, -0.029)
+mesh = SubResource("AgedVisionSealHorizontal")
+cast_shadow = 0
+
+[node name="AgeSeal_A_Top" type="MeshInstance3D" parent="Interiors/Doors/Dispatch/Leaf"]
+position = Vector3(0, 0.579, -0.029)
+mesh = SubResource("AgedVisionSealHorizontal")
+cast_shadow = 0
+
+[node name="AgeSeal_B_L" type="MeshInstance3D" parent="Interiors/Doors/Dispatch/Leaf"]
+position = Vector3(-0.115, 0.39, 0.029)
+mesh = SubResource("AgedVisionSealVertical")
+cast_shadow = 0
+
+[node name="AgeSeal_B_R" type="MeshInstance3D" parent="Interiors/Doors/Dispatch/Leaf"]
+position = Vector3(0.115, 0.39, 0.029)
+mesh = SubResource("AgedVisionSealVertical")
+cast_shadow = 0
+
+[node name="AgeSeal_B_Bottom" type="MeshInstance3D" parent="Interiors/Doors/Dispatch/Leaf"]
+position = Vector3(0, 0.201, 0.029)
+mesh = SubResource("AgedVisionSealHorizontal")
+cast_shadow = 0
+
+[node name="AgeSeal_B_Top" type="MeshInstance3D" parent="Interiors/Doors/Dispatch/Leaf"]
+position = Vector3(0, 0.579, 0.029)
+mesh = SubResource("AgedVisionSealHorizontal")
+cast_shadow = 0

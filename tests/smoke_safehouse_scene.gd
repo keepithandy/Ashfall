@@ -259,7 +259,8 @@ func _check_roof_and_masonry(station: Node3D) -> void:
 func _check_institutional_doors(station: Node3D) -> void:
     for frame_name in ["StaffFrame","RecordsFrame","DispatchFrame","WashroomFrame","LobbyFrame"]:
         var frame_model := station.get_node("Interiors/Doors/"+frame_name+"/Model") as MeshInstance3D
-        _check_enamel_coating(frame_model.get_active_material(0) as StandardMaterial3D,frame_name)
+        _check_enamel_coating(frame_model.get_active_material(0) as ShaderMaterial,frame_name)
+        check(frame_model.get_parent().get_node_or_null("AgeFix_A_L_0") is MeshInstance3D,"Frame fasteners missing: "+frame_name)
     var roles := {"Staff":"staff","Records":"records","Dispatch":"dispatch","Washroom":"washroom","LobbySouth":"lobby","LobbyNorth":"lobby"}
     for door_name in roles:
         var leaf := station.get_node("Interiors/Doors/"+door_name+"/Leaf")
@@ -267,8 +268,8 @@ func _check_institutional_doors(station: Node3D) -> void:
         var collision := leaf.get_node("Collision") as CollisionShape3D
         var shape := collision.shape as BoxShape3D
         check(model.mesh.resource_path.ends_with("/institutional_"+str(roles[door_name])+".obj"),"Wrong institutional door: "+door_name)
-        check(model.get_active_material(0) is StandardMaterial3D,"Door coating missing: "+door_name)
-        var paint := model.get_active_material(0) as StandardMaterial3D
+        check(model.get_active_material(0) is ShaderMaterial,"Door coating missing: "+door_name)
+        var paint := model.get_active_material(0) as ShaderMaterial
         _check_enamel_coating(paint,door_name)
         var bounds := model.mesh.get_aabb()
         check(absf(bounds.size.x-shape.size.x)<0.002 and absf(bounds.size.y-shape.size.y)<0.002 and bounds.size.z<=shape.size.z+0.02,"Door model exceeds sweep dimensions: "+door_name)
@@ -277,21 +278,24 @@ func _check_institutional_doors(station: Node3D) -> void:
         for side in range(2):
             check(leaf.get_node_or_null("KickPlate"+str(side)) is MeshInstance3D,"Kick plate missing: "+door_name)
             if not door_name.begins_with("Lobby"):
-                check(leaf.get_node_or_null("RoomLabel"+str(side)) is Label3D,"Room identification missing: "+door_name)
+                var plaque := leaf.get_node_or_null("RoomLabel"+str(side)) as MeshInstance3D
+                check(plaque!=null and plaque.mesh is QuadMesh,"Physical room identification missing: "+door_name)
+                if plaque!=null and plaque.mesh is QuadMesh:
+                    var finish := plaque.get_active_material(0) as StandardMaterial3D
+                    check(finish!=null and finish.albedo_texture!=null and finish.albedo_texture.resource_path.begins_with("res://assets/textures/signs/police_door_"),"Weathered plaque texture missing: "+door_name)
 
-func _check_enamel_coating(paint: StandardMaterial3D,part_name: String) -> void:
+func _check_enamel_coating(paint: ShaderMaterial,part_name: String) -> void:
     check(paint!=null,"Institutional enamel missing: "+part_name)
     if paint==null:
         return
+    check(paint.shader.resource_path=="res://assets/shaders/police_station_door_age.gdshader","Wrong local-space ageing shader: "+part_name)
     var base := "res://assets/materials/safehouse/institutional_enamel/"
-    for spec in [[paint.albedo_texture,"albedo.png"],[paint.roughness_texture,"roughness.png"],[paint.normal_texture,"normal.png"]]:
-        var tex := spec[0] as Texture2D
+    for spec in [["enamel_albedo","albedo.png"],["enamel_roughness","roughness.png"],["enamel_normal","normal.png"]]:
+        var tex := paint.get_shader_parameter(spec[0]) as Texture2D
         check(tex!=null and tex.resource_path==base+str(spec[1]),"Wrong enamel texture: "+part_name+"/"+str(spec[1]))
         if tex!=null:
             check(tex.get_width()==256 and tex.get_height()==256,"Enamel texture size changed: "+part_name)
-    check(paint.normal_enabled and paint.normal_scale>0.0 and paint.normal_scale<=0.4,"Enamel surface relief too strong: "+part_name)
-    check(paint.uv1_triplanar and not paint.uv1_world_triplanar,"Enamel must follow moving door: "+part_name)
-    check(paint.metallic<=0.16+0.0001,"Paint should not read as bare metal: "+part_name)
+    check(float(paint.get_shader_parameter("wear"))>0.0 and float(paint.get_shader_parameter("wear"))<=1.0,"Invalid weathering amount: "+part_name)
 
 func _check_reception_counter(station: Node3D,space: PhysicsDirectSpaceState3D) -> void:
     var furniture := station.get_node("Interiors/Furniture")

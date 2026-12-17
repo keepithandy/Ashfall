@@ -4,6 +4,8 @@
   "scenes/architecture/metal_door.tscn",
   "scenes/architecture/roof_4m.tscn",
   "scenes/architecture/wall_door_4m.tscn",
+  "scenes/architecture/wall_light_round.tscn",
+  "scenes/architecture/wall_light_shielded.tscn",
   "scenes/architecture/wall_solid_2m.tscn",
   "scenes/architecture/wall_solid_4m.tscn",
   "scenes/architecture/wall_window_4m.tscn",

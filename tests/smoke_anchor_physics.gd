@@ -42,6 +42,8 @@ func _run() -> void:
     require(bool(level.get_meta("construction_ready",false)),"Full construction before terrain checks and teardown")
     await _settle(12)
     if field.ready_for_play:
+        require(level.find_child("NorthJunctionFingerpost",true,false)==null,"Retired northern track junction has no misleading fingerpost")
+        require(level.find_child("SouthJunctionFingerpost",true,false)!=null,"Existing southern track junction remains signed")
         _check_seams(level)
         _check_district_route_clearance(level)
         _check_road_support(level)

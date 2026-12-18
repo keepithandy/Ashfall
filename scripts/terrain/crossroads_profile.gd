@@ -575,6 +575,9 @@ func creek_bank_trail() -> Array[Vector2]:
             # Divert the trail onto the dry east approach rather than
             # intersecting the elevated farm ramp at ground level.
             var at := Vector2(creek_x(station)+12.0+0.7*sin(station*0.047),station)
+            # Keep the northern endpoint on the lower bank instead of the
+            # steep cross-slope immediately east of it.
+            at.x -= 2.5*(1.0-_smooth(-295.0,-275.0,station))
             var junction := Vector2(creek_x(FARM_CROSSING_Z)+15.5,FARM_CROSSING_Z)
             var influence := 1.0-_smooth(5.0,18.0,absf(station-FARM_CROSSING_Z))
             at.x = lerpf(at.x,junction.x,influence)

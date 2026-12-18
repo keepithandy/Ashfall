@@ -7,9 +7,9 @@
 ## Field card
 
 > [!IMPORTANT]
-> **CURRENT KEYWORD: `AF03 DREAD — D16.3 Final Verification & Merge Readiness` / [PR #86](https://github.com/keepithandy/Ashfall/pull/86)**
+> **CURRENT DRAFT KEYWORD: `AF04 ROUTES — Entry and Current-World Survey`**
 >
-> Main remains in AF00–AF02 closeout. Owner-approved AF03 DREAD draft work is proceeding separately in [PR #86](https://github.com/keepithandy/Ashfall/pull/86), through D16.3; it has not been merged or accepted. No AF04 entry or bypass of upstream acceptance.
+> Main remains in AF00–AF02 closeout. AF03 DREAD is staged through D16.3 in [PR #86](https://github.com/keepithandy/Ashfall/pull/86), not merged or accepted. The owner approved AF04 as the next keyword; this stacked draft begins with the [entry and current-world survey plan](docs/production/AF04_ROUTES_ENTRY.md). Earlier acceptance remains unclaimed.
 
 **Last reviewed:** December 17, 2026 · Historical baseline: [`8a7b101`](https://github.com/keepithandy/Ashfall/commit/8a7b1010802576b0e59ca81d4f7e4fe62b4f9f71).
 
@@ -44,7 +44,7 @@ Do not merge abandoned historical branches merely because they still exist. Do n
 | [AF01 EXTRACT](#af01-extract) | First complete extraction | Acceptance |
 | [AF02 RETURN](#af02-return) | Persistence, economy, survival and crafting | Acceptance |
 | [AF03 DREAD](#af03-dread) | Horror, threat behavior and atmosphere | Draft #86 — D16.3 verification, acceptance pending |
-| [AF04 ROUTES](#af04-routes) | Village traversal and useful alternate routes | Locked — groundwork exists |
+| [AF04 ROUTES](#af04-routes) | Village traversal and useful alternate routes | Owner-approved entry draft — survey pending |
 | [AF05 HOMES](#af05-homes) | Residential architecture and interiors | Locked |
 | [AF06 SLICE](#af06-slice) | One polished representative expedition | Locked |
 | [AF07 CHAIN](#af07-chain) | Linked operations and consequences | Locked |
@@ -158,7 +158,7 @@ Windows playtest reported severe stutter and FPS drops on December 16. Before ex
 
 ## AF04 ROUTES
 
-Reconcile the existing Crossroads masterplan and cleared plots. Finish four useful route families, terrain/road/creek connections, landmarks and district access. Verify both directions, collision, threat movement and performance. [Masterplan V3](docs/CROSSROADS_VILLAGE_MASTERPLAN_V3.md)
+Begin with the [entry and current-world survey plan](docs/production/AF04_ROUTES_ENTRY.md), reconciling the existing Crossroads masterplan and cleared plots. Finish four useful route families, terrain/road/creek connections, landmarks and district access. Verify both directions, collision, threat movement and performance. [Masterplan V3](docs/CROSSROADS_VILLAGE_MASTERPLAN_V3.md)
 
 ## AF05 HOMES
 

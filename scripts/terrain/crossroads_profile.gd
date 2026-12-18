@@ -155,9 +155,8 @@ const BACKGROUND_WOODLAND_CENTERS := [
     Vector2(-435,-474),Vector2(431,479),Vector2(-403,463),Vector2(417,-460),
     Vector2(-153,-489),Vector2(170,473)
 ]
-const CREEK_REACH_FULL := 320.0
-const CREEK_REACH_END := 350.0
-const CREEK_TERMINAL_END := 370.0
+const CREEK_REACH_END := 750.0
+const CREEK_REACH_FULL := CREEK_REACH_END
 const CREEK_BANK_TRAIL_END := 300.0
 # Small irregular dry bank pockets, not new destinations or loot zones.
 # Z station, east/west offset from creek center, transverse/along radii.
@@ -532,7 +531,7 @@ func creek_water_y(z: float) -> float:
     return -0.65+0.0045*z
 
 func creek_strength(z: float) -> float:
-    return 1.0-_smooth(CREEK_REACH_FULL,CREEK_REACH_END,absf(z))
+    return 1.0 if absf(z)<=CREEK_REACH_END else 0.0
 
 # Keep the existing crossing and its immediate approaches at the original
 # grade. Outside this reach, the channel gains irregular natural banks.
@@ -556,7 +555,7 @@ func creek_flood_width(z: float,side: float) -> float:
     return lerpf(9.0,maxf(creek_bank_width(z,side)+4.0,natural),creek_basin_weight(z))
 
 func creek_excludes_planting(at: Vector2,margin: float=0.0) -> bool:
-    if absf(at.y)>=CREEK_REACH_END or at.x>=-110.0 or at.x<=-164.0:
+    if absf(at.y)>CREEK_REACH_END or at.x>=-110.0 or at.x<=-164.0:
         return false
     var offset := at.x-creek_x(at.y)
     var side := -1.0 if offset<0.0 else 1.0
@@ -728,7 +727,7 @@ func farm_crossing_surface_y(at: Vector2,deck_y: float) -> float:
 # cut asymmetric pools, shallows, banks and broad floodplain terraces into
 # the same physical heightfield. The distant stream extension is MP-02.
 func _creek_grade(x: float,z: float,ground: float) -> float:
-    if x>=-110.0 or x<=-164.0 or absf(z)>=CREEK_REACH_END:
+    if x>=-110.0 or x<=-164.0 or absf(z)>CREEK_REACH_END:
         return ground
     var offset := x-creek_x(z)
     var d := absf(offset)
@@ -769,20 +768,6 @@ func _creek_grade(x: float,z: float,ground: float) -> float:
     var revised := lerpf(ground,natural,strength*edge)
     return lerpf(original,revised,natural_weight)
 
-# A wet headwater pocket and a downstream gravel swale taper into dry
-# land rather than leaving the channel as a rectangular ribbon. The
-# northern end is an outlet hint, not a connected simulated catchment.
-func creek_terminal_grade(x: float,z: float,ground: float) -> float:
-    var station := absf(z)
-    if station<=326.0 or station>=CREEK_TERMINAL_END:
-        return ground
-    var reach := _smooth(326.0,350.0,station)*(1.0-_smooth(354.0,CREEK_TERMINAL_END,station))
-    var distance := absf(x-creek_x(z))
-    var width := 5.5 if z<0.0 else 4.0
-    var mask := 1.0-_smooth(width*0.60,width,distance)
-    var dry_sill := creek_water_y(z)+lerpf(-0.28,0.24,_smooth(326.0,348.0,station))
-    return lerpf(ground,dry_sill,reach*mask)
-
 # Outer fields inherit the central rim height. Remove the old channel
 # imprint as the outer coordinates diverge, then grade at the real
 # meander position. At the exact seam return the original rim unchanged.
@@ -794,17 +779,12 @@ func creek_outer_grade(x: float,z: float,ground: float) -> float:
     var carved := creek_trail_grade(Vector2(x,rim_z),_creek_grade(x,rim_z,raw))
     var seam := _smooth(DEPTH*0.5,DEPTH*0.5+8.0,absf(z))
     var uncarved := ground-(carved-raw)
-    var local := creek_trail_grade(Vector2(x,z),_creek_grade(x,z,uncarved))
-    local = creek_terminal_grade(x,z,local)
-    # Widen the natural valley shoulder beyond the carved river channel.
-    # Without this grade, the distant hills rise immediately behind the
-    # creek's narrow flood terrace and resemble a dark vertical trench.
-    # No changes reach the village mesh, footbridge, or farm crossing.
-    var distance := absf(x-creek_x(z))
-    if distance>19.0 and distance<100.0:
-        var shoulder := (1.0-_smooth(24.0,100.0,distance))*creek_strength(z)
-        var gradual_bank := creek_water_y(z)+1.7+0.20*(distance-19.0)
-        local = lerpf(local,minf(local,gradual_bank),shoulder)
+    # Shape one continuous hillside before cutting the shallow stream.
+    # A fixed valley axis keeps the bends from scalloping the slopes.
+    var across := absf(x+130.0)
+    var floor_y := creek_water_y(z)+0.80
+    var hillside := lerpf(floor_y,uncarved,_smooth(18.0,96.0,across))
+    var local := creek_trail_grade(Vector2(x,z),_creek_grade(x,z,hillside))
     return lerpf(ground,local,seam)
 
 # MP-01.1: continuous enclosing valley slopes from the approved V3 art.
@@ -1121,6 +1101,19 @@ func outer_height_at(x: float, z: float) -> float:
     return creek_outer_grade(x,z,ground)
 
 
+# Water construction samples each triangle many times. Only retain
+# heights for that build, never across terrain changes.
+var water_height_cache: Dictionary = {}
+var cache_water_vertices := false
+
+func _sample_vertex(x: float,z: float,outer: bool) -> float:
+    if not cache_water_vertices:
+        return outer_height_at(x,z) if outer else height_at(x,z)
+    var key := Vector2(x,z)
+    if not water_height_cache.has(key):
+        water_height_cache[key] = outer_height_at(x,z) if outer else height_at(x,z)
+    return water_height_cache[key]
+
 func surface_height_at(x: float, z: float) -> float:
     if absf(x) > WIDTH * 0.5 or absf(z) > DEPTH * 0.5:
         return outer_surface_height_at(x, z)
@@ -1135,10 +1128,10 @@ func surface_height_at(x: float, z: float) -> float:
     var tz := gz - float(iz)
     var x0 := -WIDTH * 0.5 + float(ix) * dx
     var z0 := -DEPTH * 0.5 + float(iz) * dz
-    var h00 := height_at(x0, z0)
-    var h10 := height_at(x0 + dx, z0)
-    var h01 := height_at(x0, z0 + dz)
-    var h11 := height_at(x0 + dx, z0 + dz)
+    var h00 := _sample_vertex(x0, z0,false)
+    var h10 := _sample_vertex(x0 + dx, z0,false)
+    var h01 := _sample_vertex(x0, z0 + dz,false)
+    var h11 := _sample_vertex(x0 + dx, z0 + dz,false)
     if tx + tz <= 1.0:
         return h00 + (h10 - h00) * tx + (h01 - h00) * tz
     return h11 + (h01 - h11) * (1.0 - tx) + (h10 - h11) * (1.0 - tz)
@@ -1534,8 +1527,8 @@ func field_axes(label: String) -> Array:
         full_x.append_array(east.slice(1))
         var core_z := _grid(-210.0,210.0,210)
         _outer_axes = {
-            "NorthernFields":[full_x,_promote_axis(_grid(-750.0,-210.0,36),MASTERPLAN_HALF_EXTENT.y)],
-            "SouthernFields":[full_x,_promote_axis(_grid(210.0,750.0,36),MASTERPLAN_HALF_EXTENT.y)],
+            "NorthernFields":[full_x,_promote_axis(_grid(-CREEK_REACH_END,-210.0,36),MASTERPLAN_HALF_EXTENT.y)],
+            "SouthernFields":[full_x,_promote_axis(_grid(210.0,CREEK_REACH_END,36),MASTERPLAN_HALF_EXTENT.y)],
             "WesternFields":[west,core_z],
             "EasternFields":[east,core_z]
         }
@@ -1565,10 +1558,10 @@ func outer_surface_height_at(x: float,z: float) -> float:
     var row := _grid_cell(zs,z)
     var tx := clampf((x-xs[col])/(xs[col+1]-xs[col]),0.0,1.0)
     var tz := clampf((z-zs[row])/(zs[row+1]-zs[row]),0.0,1.0)
-    var a := outer_height_at(xs[col],zs[row])
-    var b := outer_height_at(xs[col+1],zs[row])
-    var c := outer_height_at(xs[col],zs[row+1])
-    var d := outer_height_at(xs[col+1],zs[row+1])
+    var a := _sample_vertex(xs[col],zs[row],true)
+    var b := _sample_vertex(xs[col+1],zs[row],true)
+    var c := _sample_vertex(xs[col],zs[row+1],true)
+    var d := _sample_vertex(xs[col+1],zs[row+1],true)
     if tx+tz <= 1.0:
         return a*(1.0-tx-tz)+b*tx+c*tz
     return d*(tx+tz-1.0)+b*(1.0-tz)+c*(1.0-tx)

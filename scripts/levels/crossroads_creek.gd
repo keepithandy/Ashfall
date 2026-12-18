@@ -77,8 +77,14 @@ func _water() -> void:
     var previous_colors := PackedColorArray()
     # Sample depth across the full physical cross section, not only at
     # the two shore edges. Each row is evaluated once and reused.
-    for i in range(int(PROFILE.CREEK_REACH_END*4.0)+1):
-        var z := -PROFILE.CREEK_REACH_END+float(i)*0.5
+    # Keep half-metre shoreline detail near the village. Beyond the
+    # trail the field mesh has 5–15 m rows, so sample every two metres.
+    land.cache_water_vertices = true
+    var edge := int(PROFILE.CREEK_REACH_END)
+    for i in range(-edge*2,edge*2+1):
+        if absi(i)>640 and i%4!=0:
+            continue
+        var z := float(i)*0.5
         var x: float = land.creek_x(z)
         var y: float = land.creek_water_y(z)
         if _ground(x,z)>=y-0.012:
@@ -110,6 +116,8 @@ func _water() -> void:
             var shore := 1.0-smoothstep(0.0,0.20,minf(u,1.0-u))
             row.append(Vector3(at_x,y,z))
             colors.append(Color(depth,riffle,shore,1.0))
+        if z==-PROFILE.CREEK_REACH_END:
+            _outlet(st,row,colors)
         if previous.size()==WATER_COLUMNS+1:
             for j in range(WATER_COLUMNS):
                 _water_vertex(st,previous[j],previous_colors[j])
@@ -121,6 +129,8 @@ func _water() -> void:
             water_segments += 1
         previous = row
         previous_colors = colors
+    land.cache_water_vertices = false
+    land.water_height_cache.clear()
     if water_segments>0:
         st.generate_tangents()
         var water := MeshInstance3D.new()
@@ -129,11 +139,27 @@ func _water() -> void:
         water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
         add_child(water)
 
-func _water_vertex(st: SurfaceTool,point: Vector3,info: Color) -> void:
-    st.set_normal(Vector3(0.0,1.0,-0.0045).normalized())
-    st.set_uv(Vector2(point.x,point.z))
+# The creek flows north. Share its last shoreline row exactly, then
+# bend the sheet outside the collision mesh and down below the map.
+func _outlet(st: SurfaceTool,row: PackedVector3Array,colors: PackedColorArray) -> void:
+    var previous := Vector3.ZERO
+    for offset in [Vector3(0,-0.12,-0.50),Vector3(0,-0.65,-0.90),Vector3(0,-2,-1.20),Vector3(0,-60,-1.20)]:
+        for j in range(WATER_COLUMNS):
+            _water_vertex(st,row[j],colors[j],offset)
+            _water_vertex(st,row[j+1],colors[j+1],offset)
+            _water_vertex(st,row[j],colors[j],previous)
+            _water_vertex(st,row[j+1],colors[j+1],offset)
+            _water_vertex(st,row[j+1],colors[j+1],previous)
+            _water_vertex(st,row[j],colors[j],previous)
+        previous = offset
+        water_segments += 1
+
+func _water_vertex(st: SurfaceTool,point: Vector3,info: Color,offset: Vector3=Vector3.ZERO) -> void:
+    var normal := Vector3(0.0,1.0,-0.0045).normalized()
+    st.set_normal(normal.slerp(Vector3.FORWARD,clampf(-offset.y,0.0,1.0)))
+    st.set_uv(Vector2(point.x,point.z-offset.length()))
     st.set_color(info)
-    st.add_vertex(point)
+    st.add_vertex(point+offset)
 
 # Round the visual centreline locally, without moving bridge endpoints or
 # changing the authoritative route/terrain used by gameplay.

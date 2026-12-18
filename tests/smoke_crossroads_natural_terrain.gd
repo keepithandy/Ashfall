@@ -32,5 +32,14 @@ func _run() -> void:
         var road := land.main_road_x(z)
         for offset in [-10.0,0.0,10.0]:
             ok = ok and is_equal_approx(land.background_relief(road+offset,z),0.0)
+    # The former dry endpoints must have a continuous west slope
+    # with no extra channels between the bank and the hillside.
+    for z in [-390.0,-350.0,-320.0,320.0,350.0,390.0]:
+        var last := land.outer_height_at(-150.0,z)
+        for x in range(-152,-201,-2):
+            var height := land.outer_height_at(x,z)
+            ok = ok and height>=last-0.05 and height-last<3.0
+            last = height
+            samples += 1
     print("CROSSROADS_NATURAL_TERRAIN: ","PASS" if ok else "FAIL"," samples=",samples)
     quit(0 if ok else 1)

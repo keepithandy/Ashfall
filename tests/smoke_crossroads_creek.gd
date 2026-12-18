@@ -51,10 +51,9 @@ func _run() -> void:
     for z in [-210.0,210.0]:
         for x in range(-164,-109,2):
             ok = (absf(land.outer_height_at(float(x),z)-land.height_at(float(x),z))<0.001) and ok
-    for z in [-350.0,350.0]:
+    for z in [-PROFILE.CREEK_REACH_END,-350.0,350.0,PROFILE.CREEK_REACH_END]:
         var x := land.creek_x(z)
-        ok = (land.creek_terminal_grade(x,z,land.creek_water_y(z)-1.0)>land.creek_water_y(z)) and ok
-        ok = (is_equal_approx(land.creek_terminal_grade(x,z,land.creek_water_y(z)-1.0),land.creek_water_y(z)+0.24)) and ok
+        ok = (land.surface_height_at(x,z)<land.creek_water_y(z)-0.10) and ok
     var path: Array[Vector2] = land.creek_bank_trail()
     ok = (path[0].y==-PROFILE.CREEK_BANK_TRAIL_END and path[-1].y==PROFILE.CREEK_BANK_TRAIL_END) and ok
     ok = (path.has(Vector2(-117.0,-23.0))) and ok
@@ -117,6 +116,9 @@ func _run() -> void:
     if water_mesh==null or water_mesh.mesh==null:
         ok = false
     else:
+        var bounds := water_mesh.mesh.get_aabb()
+        ok = (bounds.position.z < -PROFILE.CREEK_REACH_END and bounds.end.z >= PROFILE.CREEK_REACH_END) and ok
+        ok = (bounds.position.y < land.creek_water_y(-PROFILE.CREEK_REACH_END)-20.0) and ok
         var arrays := water_mesh.mesh.surface_get_arrays(0)
         var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
         var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]

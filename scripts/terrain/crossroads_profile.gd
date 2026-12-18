@@ -575,6 +575,9 @@ func creek_bank_trail() -> Array[Vector2]:
             # Divert the trail onto the dry east approach rather than
             # intersecting the elevated farm ramp at ground level.
             var at := Vector2(creek_x(station)+12.0+0.7*sin(station*0.047),station)
+            # Keep the northern endpoint on the lower bank instead of the
+            # steep cross-slope immediately east of it.
+            at.x -= 2.5*(1.0-_smooth(-295.0,-275.0,station))
             var junction := Vector2(creek_x(FARM_CROSSING_Z)+15.5,FARM_CROSSING_Z)
             var influence := 1.0-_smooth(5.0,18.0,absf(station-FARM_CROSSING_Z))
             at.x = lerpf(at.x,junction.x,influence)
@@ -615,7 +618,7 @@ func creek_clearing_weight(at: Vector2,margin: float=0.0) -> float:
 # both existing crossing approaches unchanged. This is a design profile,
 # not a claim of a measured accessible grade.
 func creek_trail_grade(at: Vector2,ground: float) -> float:
-    if absf(at.y)>CREEK_BANK_TRAIL_END+1.0 or at.x<-145.0 or at.x>-100.0:
+    if absf(at.y)>CREEK_BANK_TRAIL_END+12.0 or at.x<-145.0 or at.x>-100.0:
         return ground
     var crossing_guard := _smooth(10.0,22.0,absf(at.y-CREEK_BRIDGE_Z))*_smooth(7.0,15.0,absf(at.y-FARM_CROSSING_Z))
     if crossing_guard<=0.0 or not creek_bank_trail_reserved(at,1.5):
@@ -632,9 +635,12 @@ func creek_trail_grade(at: Vector2,ground: float) -> float:
         var along := clampf((at-a).dot(segment)/maxf(segment.length_squared(),0.001),0.0,1.0)
         nearest = minf(nearest,at.distance_to(a+segment*along))
     var core := 1.0-_smooth(0.7,2.35,nearest)
-    var end_fade := 1.0-_smooth(CREEK_BANK_TRAIL_END-5.0,CREEK_BANK_TRAIL_END+1.0,absf(at.y))
+    var end_fade := 1.0-_smooth(CREEK_BANK_TRAIL_END-5.0,CREEK_BANK_TRAIL_END+12.0,absf(at.y))
     var target := creek_water_y(at.y)+0.94+0.08*sin(at.y*0.024)
-    return ground+clampf(target-ground,-0.40,0.40)*core*crossing_guard*end_fade
+    # The downstream outer field is lower than the channel. The former
+    # 0.4 m cap left the end of the authored bank path underwater.
+    var lift := lerpf(0.40,1.50,_smooth(245.0,270.0,at.y))
+    return ground+clampf(target-ground,-0.40,lift)*core*crossing_guard*end_fade
 
 # Only classify the active, connected channel corridor. This is a sound
 # material hint, not a water physics volume or permission to swim.

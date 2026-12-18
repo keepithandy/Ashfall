@@ -14,6 +14,7 @@ on:
       - 'tests/**/*.gd'
       - 'tests/**/*.py'
       - 'tools/performance/**'
+      - 'tools/dread/**'
       - 'tools/Measure-CrossroadsWalk.ps1'
       - 'scripts/architecture/**'
       - 'scripts/environment/**'
@@ -165,6 +166,11 @@ jobs:
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
           timeout 240s "$GODOT" --headless --verbose --rendering-method gl_compatibility --path . --script res://tests/smoke_anchor_live_registry.gd 2>&1 | tee receipts/a03/live-registry.log
           grep -Fx 'AF00_A03_ACCEPTANCE: PASS' receipts/a03/live-registry.log
+          grep -Fx 'AF03_D07_STORY: PASS' receipts/a03/live-registry.log
+          grep -Fx 'AF03_D10_VULNERABILITY: PASS' receipts/a03/live-registry.log
+          grep -Fx 'AF03_D12_PERSISTENCE: PASS' receipts/a03/live-registry.log
+          grep -Fx 'AF03_D13_SAFEHOUSE: PASS' receipts/a03/live-registry.log
+          grep -Fx 'AF03_D14_ACCESSIBILITY: PASS' receipts/a03/live-registry.log
           grep -F 'AF00_A03_BROKEN_ID:' receipts/a03/live-registry.log
           python3 -c 'import json,pathlib; p=pathlib.Path("receipts/a03"); line=next(x for x in (p/"live-registry.log").read_text().splitlines() if x.startswith("AF00_A03_LIVE_REGISTRY: ")); (p/"registry.json").write_text(json.dumps(json.loads(line.split(": ",1)[1]),indent=2)+"\n")'
           if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' receipts/a03/live-registry.log; then exit 1; fi
@@ -222,6 +228,12 @@ jobs:
           grep -Fx 'CROSSROADS_SURFACE_ROUTING: PASS' receipts/a04/surface.log
           timeout 240s "$GODOT" --headless --verbose --rendering-method gl_compatibility --path . --script res://tests/smoke_anchor_physics.gd 2>&1 | tee receipts/a04/physics.log
           grep -Fx 'AF00_A04_PHYSICS: PASS' receipts/a04/physics.log
+          grep -F 'AF03_D03_WORLD_PATROL:' receipts/a04/physics.log
+          grep -F 'AF03_D06_WORLD:' receipts/a04/physics.log
+          grep -Fx 'AF03_D06_PHASE_GATE: PASS' receipts/a04/physics.log
+          grep -Fx 'AF03_D08_WORLD: PASS' receipts/a04/physics.log
+          grep -Fx 'AF03_D11_WORLD: PASS' receipts/a04/physics.log
+          grep -Fx 'AF03_D16_WORLD: PASS' receipts/a04/physics.log
           if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' receipts/a04/{surface,physics}.log; then exit 1; fi
       - name: Current intro, police arrival and actual rendered frame
         run: |
@@ -232,18 +244,44 @@ jobs:
           grep -F 'ASHFALL_INTRO: PASS' receipts/a04/startup.log
           grep -F 'ASHFALL_POLICE_ARRIVAL: PASS' receipts/a04/startup.log
           grep -Fx 'ASHFALL_STARTUP_FRAME: PASS' receipts/a04/startup.log
+          grep -Fx 'AF03_D14_RENDER: PASS' receipts/a04/startup.log
           grep -Fx 'AF00_A04_STARTUP: PASS' receipts/a04/startup.log
           grep -Fx 'AF00_A04_RENDER_DRAIN: PASS' receipts/a04/startup.log
           test -s receipts/a04/screenshots/00-intro.png
           test -s receipts/a04/screenshots/00-startup.png
           test -s receipts/a04/screenshots/01-reception-flashlight.png
+          test -s receipts/a04/screenshots/02-accessibility-brightness.png
+          grep -F 'AF03_D14_MATCHED_RENDER:' receipts/a04/startup.log
           if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' receipts/a04/startup.log; then exit 1; fi
+      - name: Render cooking presentation with actual controls
+        run: |
+          set -euo pipefail
+          GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
+          mkdir -p receipts/a04/cooking
+          ASHFALL_COOKING_SCREENSHOT_DIR="$PWD/receipts/a04/cooking" LIBGL_ALWAYS_SOFTWARE=1 timeout 180s xvfb-run -a "$GODOT" --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --resolution 1280x720 --path . --script res://tests/smoke_cooking_playtest.gd 2>&1 | tee receipts/a04/cooking-render.log
+          grep -Fx 'AF02_R072_RENDERED_EVIDENCE: PASS' receipts/a04/cooking-render.log
+          grep -Fx 'AF02_COOKING_PLAYTEST: PASS' receipts/a04/cooking-render.log
+          for screenshot in 01-beans-simmer.png 02-water-boil.png 03-power-off.png; do test -s "receipts/a04/cooking/$screenshot"; done
+          if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' receipts/a04/cooking-render.log; then exit 1; fi
+      - name: Render D04 creature identity and sampled poses
+        run: |
+          set -euo pipefail
+          GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
+          mkdir -p receipts/a04/dread
+          ASHFALL_DREAD_SCREENSHOT_DIR="$PWD/receipts/a04/dread" ASHFALL_HEADLESS_ACCEPTANCE=1 ASHFALL_AUDIO_NO_PACK=1 LIBGL_ALWAYS_SOFTWARE=1 timeout 180s xvfb-run -a "$GODOT" --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --resolution 1280x720 --path . --script res://tests/smoke_crossroads_threat.gd 2>&1 | tee receipts/a04/dread-render.log
+          grep -Fx 'AF03_D04_RENDERED_EVIDENCE: PASS' receipts/a04/dread-render.log
+          grep -Fx 'AF03_D04_CREATURE: PASS' receipts/a04/dread-render.log
+          for screenshot in 01-front-identity.png 02-side-walk.png 03-flashlight-windup.png 04-flashlight-recovery.png; do test -s "receipts/a04/dread/$screenshot"; done
+          if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' receipts/a04/dread-render.log; then exit 1; fi
       - name: Independent asset and mechanical fixtures
         run: |
           set -euo pipefail
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
           failed=0
-          for script in smoke_police_station_asset smoke_safehouse_scene smoke_interaction_motion smoke_player_movement smoke_production_geometry smoke_audio_acoustics; do
+          mkdir -p receipts/a04/dread-traces
+          export ASHFALL_DREAD_TRACE_DIR="$PWD/receipts/a04/dread-traces"
+          export ASHFALL_DREAD_REVISION="$(git rev-parse HEAD)"
+          for script in smoke_police_station_asset smoke_safehouse_scene smoke_interaction_motion smoke_player_movement smoke_production_geometry smoke_audio_acoustics smoke_crossroads_threat smoke_settings; do
             if ! ASHFALL_HEADLESS_ACCEPTANCE=1 timeout 150s "$GODOT" --headless --verbose --rendering-method gl_compatibility --fixed-fps 60 --path . --script "res://tests/$script.gd" 2>&1 | tee "receipts/a04/$script.log"; then failed=1; fi
             if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' "receipts/a04/$script.log"; then failed=1; fi
           done
@@ -251,8 +289,30 @@ jobs:
           grep -Fx 'ASHFALL_SAFEHOUSE_V7: PASS' receipts/a04/smoke_safehouse_scene.log || failed=1
           grep -F 'ASHFALL_INTERACTION_ACCEPTANCE: PASS' receipts/a04/smoke_interaction_motion.log || failed=1
           grep -F 'ASHFALL_MOVEMENT_ACCEPTANCE:' receipts/a04/smoke_player_movement.log || failed=1
+          grep -Fx 'AF03_D10_MOVEMENT: PASS' receipts/a04/smoke_player_movement.log || failed=1
           grep -F 'ASHFALL_PRODUCTION_GEOMETRY: PASS' receipts/a04/smoke_production_geometry.log || failed=1
           grep -Fx 'E03_4_ACOUSTICS: PASS' receipts/a04/smoke_audio_acoustics.log || failed=1
+          grep -Fx 'AF03_D05_ACOUSTICS: PASS' receipts/a04/smoke_audio_acoustics.log || failed=1
+          grep -Fx 'AF03_D06_AMBIENT: PASS' receipts/a04/smoke_audio_acoustics.log || failed=1
+          grep -Fx 'AF03_D11_DIRECTOR: PASS' receipts/a04/smoke_audio_acoustics.log || failed=1
+          grep -Fx 'AF03_D12_AMBIENCE: PASS' receipts/a04/smoke_audio_acoustics.log || failed=1
+          grep -F 'ASHFALL_THREAT_ACCEPTANCE:' receipts/a04/smoke_crossroads_threat.log || failed=1
+          test "$(grep -c '^AF03_D01_CONTROL:' receipts/a04/smoke_crossroads_threat.log)" -eq 3 || failed=1
+          grep -F 'AF03_D01_MODALITY_OBSERVATION:' receipts/a04/smoke_crossroads_threat.log || failed=1
+          grep -F 'AF03_D01_COST:' receipts/a04/smoke_crossroads_threat.log || failed=1
+          test "$(grep -c '^AF03_D151_REPLAY:' receipts/a04/smoke_crossroads_threat.log)" -eq 3 || failed=1
+          grep -F 'AF03_D151_NEGATIVE_CONTROLS:' receipts/a04/smoke_crossroads_threat.log || failed=1
+          grep -F 'AF03_D151_LIVE:' receipts/a04/smoke_crossroads_threat.log || failed=1
+          grep -Fx 'AF03_D02_INTELLIGENCE: PASS' receipts/a04/smoke_crossroads_threat.log || failed=1
+          grep -Fx 'AF03_D03_NAVIGATION: PASS' receipts/a04/smoke_crossroads_threat.log || failed=1
+          grep -Fx 'AF03_D04_CREATURE: PASS' receipts/a04/smoke_crossroads_threat.log || failed=1
+          grep -Fx 'AF03_D08_VISIBILITY: PASS' receipts/a04/smoke_crossroads_threat.log || failed=1
+          grep -Fx 'AF03_D09_INTERIOR: PASS' receipts/a04/smoke_crossroads_threat.log || failed=1
+          grep -Fx 'AF03_D12_PATROL: PASS' receipts/a04/smoke_crossroads_threat.log || failed=1
+          grep -Fx 'AF03_D13_BOUNDARY: PASS' receipts/a04/smoke_crossroads_threat.log || failed=1
+          grep -Fx 'AF03_D14_SETTINGS: PASS' receipts/a04/smoke_settings.log || failed=1
+          grep -Fx 'AF03_D152_REPLAY: PASS' receipts/a04/smoke_crossroads_threat.log || failed=1
+          test -s receipts/a04/dread-traces/physical-replay.json || failed=1
           if ! LIBGL_ALWAYS_SOFTWARE=1 timeout 420s xvfb-run -a "$GODOT" --verbose --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --path . --script res://tests/smoke_environment.gd 2>&1 | tee receipts/a04/asset-library.log; then failed=1; fi
           expected=$(python3 -c 'import json; print(len(json.load(open("tests/reusable_scene_inventory.json"))))')
           grep -Fx "ASHFALL_REUSABLE_LIBRARY: PASS scenes=$expected" receipts/a04/asset-library.log || failed=1
@@ -315,9 +375,11 @@ jobs:
             grep -F 'ASHFALL_INTRO: PASS' "receipts/a05/$run/startup.log"
             grep -F 'ASHFALL_POLICE_ARRIVAL: PASS' "receipts/a05/$run/startup.log"
             grep -Fx 'ASHFALL_STARTUP_FRAME: PASS' "receipts/a05/$run/startup.log"
+            grep -Fx 'AF03_D14_RENDER: PASS' "receipts/a05/$run/startup.log"
             grep -Fx 'AF00_A04_RENDER_DRAIN: PASS' "receipts/a05/$run/startup.log"
             grep -Fx 'AF00_A04_STARTUP: PASS' "receipts/a05/$run/startup.log"
-            for screenshot in 00-intro.png 00-startup.png 01-reception-flashlight.png; do test -s "receipts/a05/$run/$screenshot"; done
+            grep -F 'AF03_D14_MATCHED_RENDER:' "receipts/a05/$run/startup.log"
+            for screenshot in 00-intro.png 00-startup.png 01-reception-flashlight.png 02-accessibility-brightness.png; do test -s "receipts/a05/$run/$screenshot"; done
             if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' "receipts/a05/$run/startup.log"; then exit 1; fi
           done
           echo 'AF00_A05_TWO_LAUNCHES: PASS'
@@ -330,6 +392,22 @@ jobs:
           if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' receipts/a05/export.log; then exit 1; fi
           test -s "$RUNNER_TEMP/ashfall-debug/Ashfall.exe"
           test -s "$RUNNER_TEMP/ashfall-debug/Ashfall.pck"
+          # Mount the actual exported PCK in a separate temporary project.
+          # A successful resource probe proves we did not inspect source files.
+          mkdir -p "$RUNNER_TEMP/dread-export-probe"
+          printf 'config_version=5\n' > "$RUNNER_TEMP/dread-export-probe/project.godot"
+          cat > "$RUNNER_TEMP/dread-export-probe/probe.gd" <<'GDSCRIPT'
+          extends SceneTree
+          func _initialize() -> void:
+              var mounted := ProjectSettings.load_resource_pack(OS.get_environment("ASHFALL_PROBE_PCK"))
+              var production := ResourceLoader.exists("res://scripts/levels/crossroads_threat.gd")
+              var excluded := not ResourceLoader.exists("res://tools/dread/encounter_recorder.gd") and not FileAccess.file_exists("res://tools/dread/encounter_recorder.gd.remap") and not ResourceLoader.exists("res://tests/smoke_crossroads_threat.gd")
+              var ok := mounted and production and excluded
+              print("AF03_D152_EXPORT_EXCLUSION: ","PASS" if ok else "FAIL")
+              quit(0 if ok else 1)
+          GDSCRIPT
+          ASHFALL_PROBE_PCK="$RUNNER_TEMP/ashfall-debug/Ashfall.pck" timeout 60s "$GODOT" --headless --path "$RUNNER_TEMP/dread-export-probe" --script probe.gd 2>&1 | tee receipts/a05/dread-export-exclusion.log
+          grep -Fx 'AF03_D152_EXPORT_EXCLUSION: PASS' receipts/a05/dread-export-exclusion.log
           cp assets/audio/field_foley/CREDITS.txt "$RUNNER_TEMP/ashfall-debug/FIELD-FOLEY-CREDITS.txt"
           python3 - "$RUNNER_TEMP/ashfall-debug" <<'PY'
           import hashlib, json, pathlib, subprocess, sys
@@ -378,3 +456,47 @@ jobs:
           name: af00-a05-windows-debug-candidate
           path: ${{ runner.temp }}/ashfall-debug/
           if-no-files-found: error
+
+  d16:
+    needs: [a01, a03, a04, a05]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: af00-a01-audit-receipts
+          path: ${{ runner.temp }}/d16/a01
+      - uses: actions/download-artifact@v4
+        with:
+          name: af00-a03-live-registry
+          path: ${{ runner.temp }}/d16/a03
+      - uses: actions/download-artifact@v4
+        with:
+          name: af01-e01-routes
+          path: ${{ runner.temp }}/d16/e01
+      - uses: actions/download-artifact@v4
+        with:
+          name: af00-a04-startup-physics-fixtures
+          path: ${{ runner.temp }}/d16/a04
+      - uses: actions/download-artifact@v4
+        with:
+          name: af00-a05-clean-build-receipts
+          path: ${{ runner.temp }}/d16/a05
+      - name: Reconcile exact-candidate evidence without human acceptance claims
+        run: |
+          set -euo pipefail
+          mkdir -p receipts/d16
+          python3 tools/dread/check_candidate.py "$RUNNER_TEMP/d16" --revision "$(git rev-parse HEAD)" --output receipts/d16/automated-evidence.json
+          # Fail closed if a stale receipt is accidentally combined.
+          printf '%040d\n' 0 > "$RUNNER_TEMP/d16/e01/revision.txt"
+          if python3 tools/dread/check_candidate.py "$RUNNER_TEMP/d16" --revision "$(git rev-parse HEAD)" --output receipts/d16/negative.json; then exit 1; fi
+          test ! -e receipts/d16/negative.json
+          echo 'AF03_D16_REVISION_NEGATIVE: PASS'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: af03-d16-automated-evidence
+          path: receipts/d16/

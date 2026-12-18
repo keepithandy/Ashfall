@@ -13,6 +13,10 @@ const CLOSE_SIGHT := 3.5
 const VIEW_DOT := 0.61
 const LOST_SECONDS := 2.2
 const SEARCH_SECONDS := 8.0
+const INVESTIGATE_SECONDS := 14.0
+# Provisional evidence lifetimes derived from existing behavior windows.
+const SEEN_MEMORY_SECONDS := LOST_SECONDS+SEARCH_SECONDS
+const HEARD_MEMORY_SECONDS := INVESTIGATE_SECONDS+SEARCH_SECONDS
 const ATTACK_DISTANCE := 1.65
 const ATTACK_DAMAGE := 22.0
 const ATTACK_COOLDOWN := 1.4
@@ -21,6 +25,12 @@ const MISSED_ATTACK_COOLDOWN := 0.50
 var mode := Mode.PATROL
 var target := Vector3.ZERO
 var last_seen := Vector3.ZERO
+var last_heard := Vector3.ZERO
+var seen_valid := false
+var heard_valid := false
+var seen_age := -1.0
+var heard_age := -1.0
+var target_modality := "none"
 var visual_exposure := 0.0
 var lost_time := 0.0
 var investigate_time := 0.0
@@ -41,13 +51,27 @@ static func hearing_radius(crouched: bool,sprinting: bool,inside: bool) -> float
 static func audible(distance: float,radius: float,occluded: bool) -> bool:
     return distance <= radius*(OCCLUDED_HEARING if occluded else 1.0)
 
-static func sight_candidate(distance: float,forward_dot: float,crouched: bool) -> bool:
-    return distance<=CLOSE_SIGHT or (distance<=(SIGHT_CROUCHED if crouched else SIGHT_STANDING) and forward_dot>=VIEW_DOT)
+# Provisional D08 gameplay exposure, independent of screen brightness.
+const MIN_NIGHT_EXPOSURE := 0.65
+const OPEN_NIGHT_EXPOSURE := 0.90
+
+static func night_exposure(road_offset: float) -> float:
+    if not is_finite(road_offset):
+        return OPEN_NIGHT_EXPOSURE
+    return lerpf(OPEN_NIGHT_EXPOSURE,MIN_NIGHT_EXPOSURE,smoothstep(5.0,24.0,absf(road_offset)))
+
+static func sight_candidate(distance: float,forward_dot: float,crouched: bool,exposure: float=1.0) -> bool:
+    if not is_finite(distance) or distance<0.0 or not is_finite(forward_dot) or not is_finite(exposure):
+        return false
+    var reach := (SIGHT_CROUCHED if crouched else SIGHT_STANDING)*clampf(exposure,MIN_NIGHT_EXPOSURE,1.0)
+    return distance<=CLOSE_SIGHT or (distance<=reach and forward_dot>=VIEW_DOT)
 
 func reset(at: Vector3) -> void:
     mode = Mode.PATROL
     target = at
     last_seen = at
+    last_heard = Vector3.ZERO
+    _clear_evidence()
     visual_exposure = 0.0
     lost_time = 0.0
     investigate_time = 0.0
@@ -72,59 +96,114 @@ func _enter(next: Mode,at: Vector3) -> void:
         search_time = 0.0
     elif next==Mode.PURSUE:
         lost_time = 0.0
+    elif next==Mode.RETURN or next==Mode.PATROL:
+        _clear_evidence()
 
-func hear(at: Vector3) -> void:
+func _clear_evidence() -> void:
+    seen_valid = false
+    heard_valid = false
+    seen_age = -1.0
+    heard_age = -1.0
+    target_modality = "none"
+
+func _age_evidence(delta: float) -> void:
+    if seen_valid:
+        seen_age += delta
+        if seen_age>=SEEN_MEMORY_SECONDS:
+            seen_valid = false
+            seen_age = -1.0
+    if heard_valid:
+        heard_age += delta
+        if heard_age>=HEARD_MEMORY_SECONDS:
+            heard_valid = false
+            heard_age = -1.0
+
+func _choose_evidence() -> bool:
+    # Most recent eligible evidence wins; a tie favors visual evidence.
+    if heard_valid and (not seen_valid or heard_age<seen_age):
+        target = last_heard
+        target_modality = "auditory"
+        return true
+    if seen_valid:
+        target = last_seen
+        target_modality = "visual"
+        return true
+    target_modality = "none"
+    return false
+
+func hear(at: Vector3) -> bool:
+    if not at.is_finite():
+        return false
     heard_count += 1
+    last_heard = at
+    heard_valid = true
+    heard_age = 0.0
     if mode==Mode.PURSUE:
-        # During pursuit, a noise may update the last-known location but
-        # cannot turn an audible event into line-of-sight contact.
+        # Sound never rewrites visual memory or resets visual contact loss.
         if lost_time>0.0:
-            last_seen = at
-            target = at
-        return
-    # Repeated nearby footsteps refine the target without perpetually
-    # resetting the investigation timeout.
-    if mode==Mode.INVESTIGATE and target.distance_to(at)<2.0:
-        target = at
-        return
-    _enter(Mode.INVESTIGATE,at)
+            _choose_evidence()
+        return true
+    # A distinct sound may refine the investigation, but cannot indefinitely
+    # extend the current investigation's original time budget.
+    if mode!=Mode.INVESTIGATE:
+        _enter(Mode.INVESTIGATE,at)
+    target = at
+    target_modality = "auditory"
+    return true
 
 func tick(delta: float,visible: bool,player_at: Vector3,crouched: bool,at_target: bool) -> void:
+    if not is_finite(delta) or delta<=0.0:
+        return
+    _age_evidence(delta)
     attack_wait = maxf(0.0,attack_wait-delta)
-    if visible:
+    if visible and player_at.is_finite():
         visual_exposure = minf(1.0,visual_exposure+delta)
         if mode==Mode.PURSUE or visual_exposure>=(0.65 if crouched else 0.35):
             if mode!=Mode.PURSUE:
                 sight_count += 1
                 _enter(Mode.PURSUE,player_at)
             last_seen = player_at
+            seen_valid = true
+            seen_age = 0.0
             target = player_at
+            target_modality = "visual"
             lost_time = 0.0
     else:
         visual_exposure = maxf(0.0,visual_exposure-delta*2.0)
         if mode==Mode.PURSUE:
             lost_time += delta
-            target = last_seen
-            if lost_time>=LOST_SECONDS:
-                _enter(Mode.SEARCH,last_seen)
+            if not _choose_evidence():
+                _enter(Mode.RETURN,target)
+            elif lost_time>=LOST_SECONDS:
+                _enter(Mode.SEARCH,target)
     match mode:
         Mode.INVESTIGATE:
             investigate_time += delta
-            if at_target or investigate_time>=14.0:
+            if not _choose_evidence():
+                _enter(Mode.RETURN,target)
+            elif at_target or investigate_time>=INVESTIGATE_SECONDS:
                 _enter(Mode.SEARCH,target)
         Mode.SEARCH:
             search_time += delta
-            if search_time>=SEARCH_SECONDS:
+            if search_time>=SEARCH_SECONDS or not _choose_evidence():
                 _enter(Mode.RETURN,target)
+
+# Called only after the controller exhausts a non-visible evidence route.
+# This is a navigation failure, not a fabricated observation.
+func abandon_unreachable_target() -> bool:
+    if mode!=Mode.INVESTIGATE and mode!=Mode.SEARCH and not (mode==Mode.PURSUE and lost_time>0.0):
+        return false
+    _enter(Mode.RETURN,target)
+    return true
 
 func arrived_at_patrol() -> void:
     if mode==Mode.RETURN:
         _enter(Mode.PATROL,target)
 
 func advance_attack(delta: float,distance: float,visible: bool) -> float:
-    if delta<=0.0:
+    if not is_finite(delta) or delta<=0.0:
         return 0.0
-    var eligible := mode==Mode.PURSUE and visible and distance>=0.0 and distance<=ATTACK_DISTANCE
+    var eligible := mode==Mode.PURSUE and visible and is_finite(distance) and distance>=0.0 and distance<=ATTACK_DISTANCE
     if attack_pending:
         if not eligible:
             windup_remaining = 0.0

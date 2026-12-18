@@ -28,3 +28,21 @@ static func optional_mass(items: Dictionary,catalog: Dictionary) -> int:
         if id!="service_records" and catalog.has(id):
             grams += int(catalog[id]["grams"])*int(items[id])
     return grams
+
+
+# D10: read-only field condition adapters. Never change walking speed, jump
+# geometry, inventory or survival drain; a struggling player can still retreat.
+const MIN_STAMINA_RECOVERY := 0.70
+const MAX_LOCOMOTION_NOISE := 1.20
+
+static func stamina_recovery(energy: float,hydration: float,health: float) -> float:
+    if not is_finite(energy) or not is_finite(hydration) or not is_finite(health):
+        return 1.0
+    var reserve := clampf(minf(energy,hydration),0.0,100.0)
+    var reserve_factor := lerpf(0.85,1.0,smoothstep(15.0,55.0,reserve))
+    var injury_factor := lerpf(0.80,1.0,smoothstep(20.0,70.0,clampf(health,0.0,100.0)))
+    return maxf(MIN_STAMINA_RECOVERY,reserve_factor*injury_factor)
+
+static func locomotion_noise(weight_g: int,exhausted: bool) -> float:
+    var burden := clampf(float(weight_g)/float(PACK_GRAMS),0.0,1.0)
+    return minf(MAX_LOCOMOTION_NOISE,1.0+burden*0.15+(0.05 if exhausted else 0.0))

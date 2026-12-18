@@ -6,6 +6,7 @@ extends SceneTree
 ##      --path . --script res://tests/smoke_player_movement.gd
 const PLAYER_SCRIPT = preload("res://scripts/levels/exploration_player.gd")
 const BRAIN = preload("res://scripts/levels/crossroads_threat_brain.gd")
+const RULES = preload("res://scripts/levels/crossroads_run_rules.gd")
 var failures: Array[String] = []
 var checks := 0
 var player: CharacterBody3D
@@ -140,6 +141,52 @@ func _run() -> void:
     check(player.stamina <= spent + 0.01,"Stamina recovered before the regen delay")
     await _frames(70)
     check(player.stamina > spent + 3.0,"Stamina did not recover after the delay")
+    # --- V2.1 momentum and reversal --------------------------------------
+    await _place(Vector3(0,0.02,6))
+    Input.action_press("ashfall_forward")
+    await _frames(4)
+    var unloaded_start := _flat_speed()
+    check(unloaded_start > 0.1 and unloaded_start < 2.0,"Walk acceleration must be progressive")
+    await _frames(30)
+    Input.action_release("ashfall_forward")
+    Input.action_press("ashfall_back")
+    await _frames(3)
+    check(player.velocity.z < -0.1,"Direction reversal skipped braking")
+    await _frames(35)
+    check(player.velocity.z > 3.0,"Direction reversal did not recover walk speed")
+    _release_all()
+    await _frames(3)
+    check(_flat_speed() > 0.1,"Stopping lost all momentum immediately")
+    await _frames(20)
+    check(_flat_speed() < 0.05,"Stopping failed to settle")
+    # Loaded starts must retain the same progressive response at a lower rate.
+    await _place(Vector3(0,0.02,6))
+    player.mobility_scale = 0.82
+    Input.action_press("ashfall_forward")
+    await _frames(4)
+    check(_flat_speed() > 0.1 and _flat_speed() < unloaded_start - 0.1,"Burden did not reduce initial acceleration")
+    _release_all()
+    player.mobility_scale = 1.0
+    # Gait transitions must be progressive without changing steady-state speeds.
+    await _place(Vector3(0,0.02,6))
+    Input.action_press("ashfall_forward")
+    await _frames(30)
+    Input.action_press("ashfall_sprint")
+    await _frames(5)
+    check(_flat_speed() > 3.4 and _flat_speed() < 5.5,"Sprint acceleration was not progressive")
+    await _frames(25)
+    check(absf(_flat_speed() - 5.6) < 0.2,"Sprint transition failed to settle")
+    Input.action_release("ashfall_sprint")
+    await _frames(5)
+    check(_flat_speed() > 3.5 and _flat_speed() < 5.6,"Sprint release did not decelerate progressively")
+    await _frames(20)
+    check(absf(_flat_speed() - 3.4) < 0.15,"Sprint release failed to settle at walk")
+    check(player.set_crouched(true),"Could not crouch during a gait transition")
+    await _frames(3)
+    check(_flat_speed() > 1.65 and _flat_speed() < 3.4,"Crouch transition skipped deceleration")
+    await _frames(20)
+    check(absf(_flat_speed() - 1.65) < 0.12,"Crouch transition failed to settle")
+    _release_all()
     # --- Sprint only counts as sprint when it is one ---------------------
     for dir in ["ashfall_back","ashfall_left"]:
         await _place(Vector3(0,0.02,2))
@@ -322,6 +369,27 @@ func _run() -> void:
         drains.append(100.0 - player.stamina)
     player.sprint_cost_scale = 1.0
     check(drains[0] > 5.0 and drains[1] / drains[0] > 1.25 and drains[1] / drains[0] < 1.45,"Sprint cost did not scale with load: %s" % str(drains))
+    # D10 paired runs on the same physical course and identical input.
+    var d10_start := failures.size()
+    var recovery_gains: Array[float] = []
+    for scale in [RULES.stamina_recovery(100,100,100),RULES.stamina_recovery(0,0,10)]:
+        await _place(Vector3(0,0.02,6))
+        player.stamina_recovery_scale = scale
+        player.stamina = 10.0
+        await _frames(60)
+        recovery_gains.append(player.stamina-10.0)
+    check(recovery_gains[0]>0.0 and absf(recovery_gains[1]/maxf(recovery_gains[0],0.001)-0.70)<0.04,"D10 condition recovery remains bounded and slower")
+    await _place(Vector3(0,0.02,6))
+    player.stamina_recovery_scale = RULES.stamina_recovery(0,0,10)
+    player.stamina = 0.0
+    player.exhausted = true
+    Input.action_press("ashfall_forward")
+    await _frames(45)
+    check(player.position.z<5.0 and player.is_on_floor(),"D10 depleted player can still retreat on foot")
+    _release_all()
+    player.stamina_recovery_scale = 1.0
+    if failures.size()==d10_start:
+        print("AF03_D10_MOVEMENT: PASS")
     # --- Locks, resets, bounds -------------------------------------------
     await _place(Vector3(0,0.02,2))
     player.controls_locked = true

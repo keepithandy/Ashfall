@@ -17,12 +17,16 @@ const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
 const SITES = preload("res://scripts/levels/crossroads_expedition_sites.gd")
 const PROFILE_STORE = preload("res://scripts/levels/crossroads_progress.gd")
 const CONDITION = preload("res://scripts/levels/crossroads_field_condition.gd")
+const DIRECTOR = preload("res://scripts/levels/crossroads_horror_director.gd")
+const SAFETY = preload("res://scripts/levels/crossroads_safehouse_contrast.gd")
+const VARIATION = preload("res://scripts/levels/crossroads_run_variation.gd")
 const CRAFT = preload("res://scripts/levels/crossroads_crafting_registry.gd")
 const PROPS = preload("res://scripts/levels/crossroads_expedition_props.gd")
 const METADATA = preload("res://scripts/levels/crossroads_metadata.gd")
 var ledger := STATE.new()
 var profile := PROFILE_STORE.new()
 var condition := CONDITION.new()
+var dread_director := DIRECTOR.new()
 var flashlight_budget_ms := 0.0
 var selected_loadout: Dictionary = {}
 var inventory_sort := 0
@@ -61,6 +65,7 @@ var meadow_ranges: Dictionary = {}
 # Capture authored distances once; slider changes must not compound.
 var coverage_ranges := Vector3.ZERO
 var diagnostic_label: Label
+var dread_review: Node3D
 var notice_label: Label
 var notice_seconds := 0.0
 var diagnostic_elapsed := 0.0
@@ -68,7 +73,9 @@ var failure_manifest: Dictionary = {}
 var failure_reason := ""
 var threat: THREAT
 var threat_enabled := true
+var threat_noise_sequence := 0
 var damage_flash := 0.0
+var injury_text_seconds := 0.0
 var warning_label: Label
 var damage_overlay: ColorRect
 var last_damage_time := -100.0
@@ -134,7 +141,7 @@ func _ready() -> void:
     player = get_node("../Player") as CharacterBody3D
     camera = player.get_node("Head/Camera3D") as Camera3D
     player.connect("arrival_reset",_on_arrival_reset)
-    player.connect("noise_made",_on_field_noise)
+    player.connect("noise_made",_on_field_noise.bind("landing"))
     for spec in SITES.SOURCES:
         source_names[str(spec["id"])] = str(spec["name"])
     for id in SITES.RESIDENTIAL_KINDS:
@@ -178,7 +185,13 @@ func _install() -> void:
     threat = THREAT.new()
     threat.name = "RoadPatroller"
     add_child(threat)
-    get_node("../EnvironmentalAudio").connect("field_noise",_on_field_noise)
+    # Never statically preload editor tooling into the shipping package.
+    if OS.is_debug_build() and OS.has_feature("editor") and OS.get_environment("ASHFALL_DREAD_DIAGNOSTICS")=="1":
+        var recorder = load("res://tools/dread/encounter_recorder.gd")
+        if recorder!=null and threat.begin_diagnostics():
+            dread_review = recorder.new()
+            add_child(dread_review)
+    get_node("../EnvironmentalAudio").connect("field_noise",_on_field_noise.bind("footstep"))
     cues = CUES.new()
     cues.name = "FieldCues"
     add_child(cues)
@@ -290,9 +303,10 @@ func _build_interface() -> void:
     warning_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
     warning_label.offset_left = -310
     warning_label.offset_right = 310
-    warning_label.offset_top = 24
-    warning_label.offset_bottom = 53
+    warning_label.offset_top = 8
+    warning_label.offset_bottom = 52
     warning_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    warning_label.add_theme_stylebox_override("normal",_style(Color(0.035,0.025,0.020,0.94),Color(0.65,0.42,0.28)))
     diagnostic_label = _label("",12,Color(0.76,0.83,0.72))
     screen.add_child(diagnostic_label)
     diagnostic_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
@@ -640,19 +654,48 @@ func _phase_message() -> String:
         STATE.Phase.ABANDONED: return "EXPEDITION ABANDONED\nReturn to the safehouse or field board to prepare again."
     return ""
 
+# Reaching the protected south is not settlement and grants no resources.
+func _south_road_status() -> String:
+    if ledger.phase==STATE.Phase.ACTIVE:
+        return "SOUTH ROAD / No hostile contact here; expedition still active."
+    if not _facility_available():
+        return "SOUTH ROAD / Recovery unavailable; resolve outstanding save."
+    return "SOUTH ROAD / Recovery and preparation available."
+
+func _preparation_summary() -> String:
+    var equipment: Dictionary = profile.equipment_state()
+    var light_seconds := ceili(float(equipment.get("flashlight_ms",0))/1000.0)
+    var harness_owned := bool(profile.data.get("upgrades",{}).get("field_harness",false))
+    var harness_status := "%d%%" % int(equipment.get("harness_condition",0)) if harness_owned else "Not installed"
+    return "Flashlight: %d s stored charge  /  Harness: %s" % [light_seconds,harness_status]
+
+# Essential non-directional captions describe existing contact/injury only.
+# No caption is generated from a hidden creature, ambient source or AI search.
+func _critical_feedback(contact_warning: bool) -> String:
+    if ledger.phase!=STATE.Phase.ACTIVE:
+        return ""
+    if injury_text_seconds>0.0:
+        return "INJURED   /   BREAK CONTACT"
+    return "HOSTILE CONTACT   /   EVADE" if contact_warning else ""
+
 func _refresh_hud() -> void:
     if not ready_for_play or status==null:
         return
     status.text = _phase_message()
     status.visible = open_view.is_empty()
     _refresh_survival_hud()
-    warning_label.text = "INJURED   /   BREAK CONTACT" if damage_flash>0.0 else ""
-    warning_label.visible = open_view.is_empty()
-    damage_overlay.color.a = 0.0 if options.reduced_flash else minf(0.18,damage_flash*0.18)
+    # Text alternative to the existing attack warning, never a detector of
+    # distant threats. Injury takes precedence; no flash/motion required.
+    var contact_warning := ledger.phase==STATE.Phase.ACTIVE and threat_enabled and is_instance_valid(threat) and threat.active and threat.brain.attack_pending
+    warning_label.text = _critical_feedback(contact_warning)
+    warning_label.visible = open_view.is_empty() and not warning_label.text.is_empty()
+    damage_overlay.color.a = 0.0 if options.reduced_flash or not open_view.is_empty() or ledger.phase!=STATE.Phase.ACTIVE else minf(0.18,damage_flash*0.18)
     if ledger.phase==STATE.Phase.ACTIVE:
         status.text = ("EXTRACT" if ledger.objective_carried() else "PRIMARY OBJECTIVE")+"\n"+_objective_guidance()
     elif not profile.usable:
         status.text += "\nRecovery save unavailable"
+    if is_instance_valid(player) and SAFETY.protected_south(player.global_position):
+        status.text += "\n"+_south_road_status()
     notice_label.visible = notice_seconds>0.0 and open_view.is_empty()
     dot.visible = open_view.is_empty()
     progress.visible = extracting and open_view.is_empty()
@@ -660,7 +703,8 @@ func _refresh_hud() -> void:
     prompt.visible = open_view.is_empty()
     var hint := ""
     if extracting:
-        hint = "Extracting... remain at reception" if extraction_target=="safehouse_desk" else "Extracting... remain at the field board"
+        var location := "reception" if extraction_target=="safehouse_desk" else "the field board"
+        hint = "Extracting: %.1f s remaining / face %s" % [maxf(0.0,SITES.EXTRACT_SECONDS-extract_elapsed),location]
     elif focus=="field_board":
         match ledger.phase:
             STATE.Phase.READY, STATE.Phase.ABANDONED, STATE.Phase.EXTRACTED: hint = "[E]  Field briefing"
@@ -695,6 +739,8 @@ func _refresh_hud() -> void:
         hint = "[E]  Read handwritten warning"
     elif focus=="clue_bus_suspension":
         hint = "[E]  Read transit notice"
+    elif focus.begins_with("clue_dread_"):
+        hint = "[E]  Examine document"
     elif focus.begins_with("clue_home_"):
         hint = "[E]  Read household letter"
     elif focus.begins_with("drawer_cabinet_"):
@@ -737,6 +783,10 @@ func _input(event: InputEvent) -> void:
     if not ready_for_play or not event is InputEventKey or not event.pressed or event.echo:
         return
     var key: int = event.physical_keycode
+    if key==KEY_F9 and is_instance_valid(dread_review) and open_view.is_empty():
+        _notify(str(dread_review.call("save_receipt",threat)))
+        get_viewport().set_input_as_handled()
+        return
     if is_instance_valid(settings_overlay):
         if key==KEY_ESCAPE:
             get_viewport().set_input_as_handled()
@@ -818,6 +868,28 @@ func _inventory_shortcut(event: InputEventKey) -> bool:
                 return true
     return false
 
+# D06 is expedition atmosphere, not a recovery or menu effect.
+# This gate deliberately does not depend on whether the threat is enabled.
+func dread_ambience_active() -> bool:
+    return ready_for_play and ledger.phase==STATE.Phase.ACTIVE and open_view.is_empty() and is_instance_valid(player) and bool(player.call("field_input_active"))
+
+# The director observes encounter mode, never gives orders to the brain.
+func _dread_contact() -> bool:
+    return threat_enabled and is_instance_valid(threat) and threat.active and threat.brain.mode in [THREAT_BRAIN.Mode.INVESTIGATE,THREAT_BRAIN.Mode.PURSUE,THREAT_BRAIN.Mode.SEARCH]
+
+func dread_opportunity(delta: float,at: Vector3,inside: bool) -> bool:
+    return dread_director.advance(delta,at,dread_ambience_active(),inside,_dread_contact())
+
+func dread_cue_can_finish(at: Vector3,inside: bool) -> bool:
+    return dread_ambience_active() and not inside and not _dread_contact() and DIRECTOR.zone_allowed(at)
+
+func _dread_document_text(id: String,base_text: String) -> String:
+    var run_number := int(profile.data.get("started",0)) if ledger.phase==STATE.Phase.ACTIVE else 0
+    return VARIATION.document_text(id,base_text,run_number)
+
+func dread_cue_played() -> void:
+    dread_director.note_cue()
+
 func _physics_process(delta: float) -> void:
     if not ready_for_play:
         return
@@ -835,6 +907,8 @@ func _physics_process(delta: float) -> void:
         requested_police_fixture = false
         requested_police_body = null
     damage_flash = maxf(0.0,damage_flash-delta*1.8)
+    if open_view.is_empty():
+        injury_text_seconds = maxf(0.0,injury_text_seconds-delta)
     distraction_wait = maxf(0.0,distraction_wait-delta)
     if open_view.is_empty():
         notice_seconds = maxf(0.0,notice_seconds-delta)
@@ -857,6 +931,7 @@ func _physics_process(delta: float) -> void:
                 condition.health = maxf(0.0,condition.health-harm*RULES.damage_scale(run_tier))
                 cues.play_at("injury",player.global_position+Vector3.UP*1.0,-9.0)
                 damage_flash = 1.0
+                injury_text_seconds = 2.5
                 threat_hits += 1
                 last_damage_time = condition.elapsed
                 ledger.last_message = "Injured by hostile contact. Break line of sight and use a dressing when safe."
@@ -961,7 +1036,7 @@ func _interact(id: String) -> void:
         elif not result.contains("moving"):
             cues.play_at("switch" if kind=="switch" else "drawer",focus_body.global_position,-22.0)
             if threat_enabled and ledger.phase==STATE.Phase.ACTIVE and kind!="switch":
-                threat.hear(player.global_position,4.0,player)
+                _emit_threat_noise(player.global_position,4.0,"fixture",id)
     elif id.begins_with("door_south_") or id.begins_with("door_entry_") or id.begins_with("police_door_"):
         var message := ""
         if id.begins_with("police_door_"):
@@ -982,13 +1057,24 @@ func _interact(id: String) -> void:
         if message=="Opening door." or message=="Closing door.":
             cues.play_at("door_close" if message=="Closing door." else "door",at,-20.0)
             if threat_enabled and ledger.phase==STATE.Phase.ACTIVE:
-                threat.hear(player.global_position,4.0,player)
+                _emit_threat_noise(player.global_position,4.0,"door",id)
     elif id=="clue_south_radio":
         _notify("Handwritten warning: NO REPLY. Do not answer knocking.")
     elif id=="clue_bus_suspension":
         if is_instance_valid(focus_body) and METADATA.target(focus_body)==id:
             notice_title = str(focus_body.get_meta(METADATA.CLUE_TITLE,"Service suspended"))
             notice_text = str(focus_body.get_meta(METADATA.CLUE_TEXT,""))
+            _open("lore_notice")
+    elif id in ["clue_dread_departure","clue_dread_roll_call"]:
+        # Optional lore uses the same closeable reading surface as the transit
+        # notice. Recheck the actual camera ray, not a cached interaction ID.
+        if not open_view.is_empty() or _ray_target()!=id or not is_instance_valid(focus_body):
+            return
+        if str(focus_body.get_meta("dread_classification",""))!="cosmetic":
+            return
+        notice_title = str(focus_body.get_meta(METADATA.CLUE_TITLE,""))
+        notice_text = _dread_document_text(id,str(focus_body.get_meta(METADATA.CLUE_TEXT,"")))
+        if not notice_title.is_empty() and not notice_text.is_empty():
             _open("lore_notice")
     elif id.begins_with("clue_home_"):
         if is_instance_valid(focus_body) and METADATA.target(focus_body)==id:
@@ -1000,7 +1086,7 @@ func _interact(id: String) -> void:
             var at := focus_body.global_position+Vector3.UP*0.6 if is_instance_valid(focus_body) else camera.global_position
             cues.play_at("blocked" if message=="Drawer blocked." else "drawer",at,-20.0)
             if message!="Drawer blocked." and threat_enabled and ledger.phase==STATE.Phase.ACTIVE:
-                threat.hear(player.global_position,6.0,player)
+                _emit_threat_noise(player.global_position,6.0,"drawer",id)
     elif id.begins_with("switch_"):
         var message := str(get_node("../InteriorFinishing").call("toggle_unpowered_switch",id))
         if not message.is_empty():
@@ -1026,7 +1112,7 @@ func _interact(id: String) -> void:
                 return
             cues.play_at("drawer",body.global_position+Vector3.UP,-17.0)
             if threat_enabled and active:
-                threat.hear(player.global_position,6.0,player)
+                _emit_threat_noise(player.global_position,6.0,"drawer",id)
         if active and bool(body.get_meta(METADATA.DRAWER_OPEN)) and ledger.inspect(id):
             opened_source = id
             _open("source")
@@ -1034,14 +1120,17 @@ func _interact(id: String) -> void:
             # drawer cue after the transition so the physical action is heard.
             if not was_open:
                 cues.play_at("drawer",body.global_position+Vector3.UP,-17.0)
-    elif source_names.has(id) and ledger.inspect(id):
+    elif source_names.has(id) and ledger.phase==STATE.Phase.ACTIVE and ledger.remaining.has(id):
+        var first_inspection: bool = not ledger.searched.has(id)
+        if not ledger.inspect(id):
+            return
         var body := props.caches.get(id) as Node3D
         if body==null and SITES.SHED_KINDS.has(id):
             var boxes: Dictionary = get_node("../EverydayWorld").get("shed_searchables")
             body = boxes.get(id) as Node3D
         if body!=null:
-            if threat_enabled:
-                threat.hear(body.global_position,THREAT_BRAIN.CASE_HEARING,player)
+            if threat_enabled and first_inspection:
+                _emit_threat_noise(body.global_position,THREAT_BRAIN.CASE_HEARING,"case",id)
         props.refresh_from_ledger(ledger)
         opened_source = id
         _open("source")
@@ -1709,13 +1798,18 @@ func _layout_inventory() -> void:
     var wide := split_open and viewport_size.x>=1000.0
     var half_width := minf(480.0 if wide else 350.0,maxf(220.0,(viewport_size.x-32.0)*0.5))
     var half_height := minf(365.0,maxf(245.0,(viewport_size.y-24.0)*0.5))
+    # A running kitchen job keeps its cancel controls, but exposes the actual
+    # hotplate in the centre of the existing camera view. Restore normal layout
+    # when the job ends or the panel switches.
+    var kitchen_active: bool = open_view=="facility_cooking" and profile!=null and not profile.craft_job.is_empty() and profile.craft_job.get("station","")=="kitchen"
+    panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM if kitchen_active else Control.PRESET_CENTER)
     panel.offset_left = -half_width
     panel.offset_right = half_width
-    panel.offset_top = -half_height
-    panel.offset_bottom = half_height
+    panel.offset_top = -250.0 if kitchen_active else -half_height
+    panel.offset_bottom = -12.0 if kitchen_active else half_height
     description.custom_minimum_size.x = 0
     inventory_columns.vertical = not wide
-    inventory_scroll.custom_minimum_size.y = 100 if split_open and not wide else 120
+    inventory_scroll.custom_minimum_size.y = 48 if kitchen_active else (100 if split_open and not wide else 120)
     companion_scroll.custom_minimum_size = Vector2(300 if wide else 0,100 if split_open and not wide else 0)
     companion_scroll.visible = split_open
     transfer_strip.visible = source_open
@@ -1796,6 +1890,8 @@ func _render_panel() -> void:
         _row("Permanent field equipment","Upgrades",_show_upgrades,profile.usable)
         _row("Last extraction: +%d credits" % int(profile.data["last_reward"]))
         _row("Facility: "+FACILITY.tier_name(FACILITY.recovery_tier(profile.data)))
+        _row(_preparation_summary())
+        _row("Southern recovery area is outside hostile contact range. Supplies are secured only after extraction saves successfully.")
         _row("Visit dispatch for preparation, washroom for first aid and bottle filling, and the staff-room hotplate for cooking and water treatment.")
     elif open_view=="market":
         _render_exchange()
@@ -1815,7 +1911,7 @@ func _render_panel() -> void:
         _row("Optional objective: return with at least 3 kg of non-mission cargo, including carried-in supplies. No extra credits.")
         _row("Follow the village road north to the former utility site and look for the outdoor records case.")
         _row("Leave 0.90 kg free for the required records.")
-        _row("Hostile activity reported along the northern road.")
+        _row("Hostile activity reported along the northern road. The southern recovery area is outside hostile contact range; returning alone does not settle the expedition.")
         if int(profile.data["completed"])>0:
             _row("Recovered records authorize the workshop reserve compartment. Search the mechanic’s tool case on this run.")
         _row("Crouch to reduce footstep noise; break sight using cover.")
@@ -2022,6 +2118,8 @@ func _accept() -> void:
         ledger.accounting_staged = selected_loadout.duplicate(true)
         selected_loadout.clear()
         condition.reset()
+        dread_director.begin(VARIATION.director_seed(run_number))
+        get_node("../EnvironmentalAudio").call("begin_dread_run",VARIATION.ambient_seed(run_number))
         flashlight_budget_ms = 0.0
         run_tier = selected_tier
         distractions = 3
@@ -2032,6 +2130,7 @@ func _accept() -> void:
         failure_manifest.clear()
         failure_reason = ""
         damage_flash = 0.0
+        injury_text_seconds = 0.0
         last_damage_time = -100.0
         threat_hits = 0
         if threat_enabled:
@@ -2197,15 +2296,35 @@ func _on_arrival_reset() -> void:
             _close()
         _refresh_hud()
 
-func _on_field_noise(at: Vector3,radius: float) -> void:
-    if ready_for_play and threat_enabled and ledger.phase==STATE.Phase.ACTIVE and open_view.is_empty():
-        threat.hear(at,radius,player)
+func _on_field_noise(at: Vector3,radius: float,kind: String="footstep") -> void:
+    if ready_for_play and open_view.is_empty():
+        _emit_threat_noise(at,radius,kind,"player")
+
+func _emit_threat_noise(at: Vector3,radius: float,kind: String,source_id: String) -> void:
+    if not threat_enabled or ledger.phase!=STATE.Phase.ACTIVE or not is_instance_valid(threat) or not threat.active:
+        return
+    threat_noise_sequence += 1
+    # The stride emitter already classified the exact surface before its
+    # gameplay signal. Other producers do not pretend to know a material.
+    var material := "unspecified"
+    if kind=="footstep":
+        material = str(get_node("../EnvironmentalAudio").get("current_surface"))
+    threat.hear(at,_dread_noise_radius(radius,kind),player,kind,threat_noise_sequence,source_id,material)
+
+# Only actual locomotion stimuli use burden and exhaustion. Doors, thrown
+# stones, drawers and authored cosmetic events retain their own contracts.
+func _dread_noise_radius(radius: float,kind: String) -> float:
+    if ledger.phase!=STATE.Phase.ACTIVE or kind not in ["footstep","landing"]:
+        return radius
+    return radius*RULES.locomotion_noise(ledger.weight_g(),bool(player.get("exhausted")))
 
 func _apply_encumbrance() -> void:
-    var grams: int = ledger.weight_g() if ledger.phase==STATE.Phase.ACTIVE else 0
+    var active_run := ledger.phase==STATE.Phase.ACTIVE
+    var grams: int = ledger.weight_g() if active_run else 0
     player.set("mobility_scale",RULES.mobility(grams))
-    var equipment_scale := profile.harness_multiplier() if ledger.phase==STATE.Phase.ACTIVE else 1.0
+    var equipment_scale := profile.harness_multiplier() if active_run else 1.0
     player.set("sprint_cost_scale",RULES.stamina_cost(grams)*equipment_scale)
+    player.set("stamina_recovery_scale",RULES.stamina_recovery(condition.energy,condition.hydration,condition.health) if active_run else 1.0)
 
 func _advance_field_condition(delta: float) -> void:
     var drain := RULES.drain_scale(run_tier)*ECONOMY.drain_multiplier(profile.data["upgrades"])
@@ -2329,6 +2448,13 @@ func _apply_options() -> void:
     player.set("invert_mouse_y",options.invert_y)
     camera.fov = options.fov
     options.apply_global(get_tree().root)
+    var atmosphere := get_node_or_null("../Atmosphere") as WorldEnvironment
+    if atmosphere!=null:
+        options.apply_field_brightness(atmosphere.environment)
+    PRODUCTION_MIX.apply_quiet_ambience(options.quiet_ambience)
+    var facility := _facility_component()
+    if facility!=null:
+        facility.call("set_cooking_reduced_motion",options.reduced_motion)
     # The legacy meadow is retired in live Crossroads. Apply the existing
     # graphics option to the streamed coverage and all three LOD tiers.
     var coverage := get_node_or_null("../AshfallGrassCoverage")
@@ -2358,6 +2484,12 @@ func _apply_options() -> void:
 func _refresh_diagnostics() -> void:
     if diagnostic_label==null:
         return
+    if is_instance_valid(dread_review):
+        diagnostic_label.visible = open_view.is_empty()
+        diagnostic_label.offset_left = -490
+        diagnostic_label.offset_bottom = 190
+        diagnostic_label.text = str(dread_review.call("refresh",threat,open_view.is_empty()))
+        return
     diagnostic_label.visible = options.telemetry
     if options.telemetry:
         diagnostic_label.text = "FPS %d  /  %d draws\nStatic memory %.0f MiB" % [Engine.get_frames_per_second(),int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),Performance.get_monitor(Performance.MEMORY_STATIC)/1048576.0]
@@ -2384,11 +2516,11 @@ func _throw_distraction() -> void:
     _notify("Stone thrown. "+str(distractions)+" remaining.")
     cues.play_at("stone",impact,-9.0)
     if threat_enabled:
-        threat.hear(impact,20.0,player)
+        _emit_threat_noise(impact,20.0,"distraction","stone_impact")
 
 func _notify(words: String) -> void:
     notice_label.text = words
-    notice_seconds = 2.5
+    notice_seconds = 4.5 if options.extended_feedback else 2.5
 
 func _objective_guidance() -> String:
     if ledger.phase!=STATE.Phase.ACTIVE:
@@ -2442,6 +2574,10 @@ func _render_facility() -> void:
     heading.text = "Police station / "+str(FACILITY.TITLES[open_view])
     description.text = "%s | %d completed recoveries" % [FACILITY.tier_name(tier),int(profile.data.get("completed",0))]
     var available := _facility_available()
+    if open_view=="facility_cooking" and not profile.craft_job.is_empty() and profile.craft_job.get("station","")=="kitchen":
+        description.text = "Preparing at the hotplate. Close or cancel to stop without using supplies." if options.reduced_motion else "Watch the hotplate. Close or cancel to stop without using supplies."
+        _row("Preparing "+str(CRAFT.recipe(str(profile.craft_job["id"]))["name"]),"Cancel",_cancel_cooking)
+        return
     _row("Next installation: "+("After 1 successful recovery" if tier==0 else ("After 3 successful recoveries" if tier==1 else "All current facility installations complete")))
     match open_view:
         "facility_prepare":
@@ -2635,7 +2771,7 @@ func _start_cooking(id: String) -> void:
     var station_ready := false
     match station:
         "kitchen":
-            station_ready = _cooking_available()
+            station_ready = _cooking_available() and _ray_target()=="facility_cooking"
         "washroom_tap":
             station_ready = _water_collection_available()
         "medical":
@@ -2643,7 +2779,7 @@ func _start_cooking(id: String) -> void:
         _:
             return
     if profile.start_craft(id,station,station_ready,selected_loadout,protected_items):
-        _set_cooking_indicator(station=="kitchen")
+        _set_cooking_indicator(station=="kitchen",id)
         ledger.last_message = "Preparation started. Close or cancel to stop without using supplies."
     else:
         ledger.last_message = profile.message
@@ -2655,10 +2791,11 @@ func _cancel_cooking() -> void:
     ledger.last_message = "Preparation canceled; supplies unchanged."
     _render_panel()
 
-func _set_cooking_indicator(value: bool) -> void:
+func _set_cooking_indicator(value: bool,recipe_id: String="") -> void:
     var facility := _facility_component()
     if facility!=null:
-        facility.call("set_cooking_active",value)
+        facility.call("set_cooking_reduced_motion",options.reduced_motion)
+        facility.call("set_cooking_active",value,recipe_id)
 
 func _tick_cooking(delta: float) -> void:
     if profile.craft_job.is_empty():
@@ -2676,12 +2813,22 @@ func _tick_cooking(delta: float) -> void:
             available = _medical_preparation_available() and _ray_target()=="facility_medical"
     var completed := profile.advance_craft(delta,station,available,selected_loadout,protected_items)
     if profile.craft_job.is_empty():
-        _set_cooking_indicator(false)
+        if station=="kitchen":
+            var facility := _facility_component()
+            if facility!=null:
+                facility.call("finish_cooking",completed)
+        else:
+            _set_cooking_indicator(false)
         ledger.last_message = "Preparation complete: "+str(CRAFT.recipe(id)["name"])+". Output stored." if completed else profile.message
         if open_view in ["facility_cooking","facility_medical"]:
             _render_panel()
-    elif open_view in ["facility_cooking","facility_medical"]:
-        footer.text = "Preparation / %d seconds remaining — close or cancel to stop." % ceili(float(profile.craft_job["remaining_ms"])/1000.0)
+    else:
+        if station=="kitchen":
+            var facility := _facility_component()
+            if facility!=null:
+                facility.call("update_cooking_progress",id,float(profile.craft_job["remaining_ms"]))
+        if open_view in ["facility_cooking","facility_medical"]:
+            footer.text = "Preparation / %d seconds remaining — close or cancel to stop." % ceili(float(profile.craft_job["remaining_ms"])/1000.0)
 
 func _facility_top_up(desired: Dictionary) -> void:
     if not _facility_available() or not open_view in ["facility_prepare","facility_medical"]:

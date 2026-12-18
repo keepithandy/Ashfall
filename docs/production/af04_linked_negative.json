@@ -1,0 +1,56 @@
+[
+  {
+    "checkpoints": 0,
+    "delta": -0.999029755592346,
+    "direction": 1,
+    "route": "west_lane_creek_bridge_overlook",
+    "segment": 0,
+    "status": "surface_mismatch",
+    "ticks": 1
+  },
+  {
+    "checkpoints": 0,
+    "delta": -0.995299398899078,
+    "direction": -1,
+    "route": "west_lane_creek_bridge_overlook",
+    "segment": 0,
+    "status": "surface_mismatch",
+    "ticks": 1
+  },
+  {
+    "checkpoints": 0,
+    "delta": -0.999029636383057,
+    "direction": 1,
+    "route": "west_lane_bank_farm_spur_south_junction",
+    "segment": 0,
+    "status": "surface_mismatch",
+    "ticks": 1
+  },
+  {
+    "checkpoints": 0,
+    "delta": -0.999064922332764,
+    "direction": -1,
+    "route": "west_lane_bank_farm_spur_south_junction",
+    "segment": 0,
+    "status": "surface_mismatch",
+    "ticks": 1
+  },
+  {
+    "checkpoints": 0,
+    "delta": -0.999026298522949,
+    "direction": 1,
+    "route": "north_hamlet_east_lane_centre",
+    "segment": 0,
+    "status": "surface_mismatch",
+    "ticks": 1
+  },
+  {
+    "checkpoints": 0,
+    "delta": -0.999178230762482,
+    "direction": -1,
+    "route": "north_hamlet_east_lane_centre",
+    "segment": 0,
+    "status": "surface_mismatch",
+    "ticks": 1
+  }
+]

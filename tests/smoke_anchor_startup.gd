@@ -203,11 +203,16 @@ func _run() -> void:
     # Always capture the current reception with its actual flashlight.
     var torch := startup_player.get_node("Head/Flashlight") as SpotLight3D
     var prior := torch.visible
+    # Freeze the actual scene simulation for both frames. No player sway,
+    # settling, input, or flashlight controller update between captures.
+    var previous_process := current_scene.process_mode
+    current_scene.process_mode = Node.PROCESS_MODE_DISABLED
     torch.visible = true
     await process_frame
     await RenderingServer.frame_post_draw
+    var reference_camera := root.get_camera_3d().global_transform
     var torch_frame := root.get_texture().get_image()
-    torch.visible = prior
+    # Keep the same light state for the matched accessibility capture.
     if torch_frame==null or torch_frame.is_empty() or (not output.is_empty() and torch_frame.save_png(output.path_join("01-reception-flashlight.png"))!=OK):
         push_error("Reception flashlight capture failed")
         quit(1)
@@ -216,6 +221,54 @@ func _run() -> void:
         push_error("Startup did not load current plot-reservation layout")
         quit(1)
         return
+    # Render the actual Crossroads presentation adjustment and restore the
+    # prior preference before the existing teardown / startup receipt.
+    var saved_access: Dictionary = field.options.snapshot()
+    field.options.field_brightness = 1.30
+    field.call("_apply_options")
+    await process_frame
+    await RenderingServer.frame_post_draw
+    var access_frame := root.get_texture().get_image()
+    var access_ok := atmosphere.environment.adjustment_enabled and is_equal_approx(atmosphere.environment.adjustment_brightness,1.30) and is_equal_approx(atmosphere.environment.ambient_light_energy,0.035) and access_frame!=null and not access_frame.is_empty()
+    # Sample the same world pixels, excluding the HUD, with identical torch
+    # state. A property assignment alone does not establish visible benefit.
+    var compared := 0
+    var brighter := 0
+    var gain := 0.0
+    var camera_shift := reference_camera.origin.distance_to(root.get_camera_3d().global_position)
+    var same_basis := reference_camera.basis.is_equal_approx(root.get_camera_3d().global_basis)
+    var matched := access_frame!=null and access_frame.get_size()==torch_frame.get_size() and torch.visible and camera_shift<0.05 and same_basis
+    if access_ok and matched:
+        # Central reception wall and counter, above the interaction hint
+        # and outside the upper-left status and lower control strip.
+        for row in range(3,6):
+            for col in range(4,21):
+                var x := int(torch_frame.get_width()*float(col)/25.0)
+                var y := int(torch_frame.get_height()*float(row)/9.0)
+                var base := torch_frame.get_pixel(x,y).get_luminance()
+                if base<0.025 or base>0.75:
+                    continue
+                var difference := access_frame.get_pixel(x,y).get_luminance()-base
+                compared += 1
+                gain += difference
+                if difference>0.005:
+                    brighter += 1
+    access_ok = access_ok and matched and compared>=3 and brighter>=3 and gain>0.005*float(compared)
+    print("AF03_D14_MATCHED_RENDER: ",JSON.stringify({"samples":compared,"brighter":brighter,"mean_gain":gain/float(maxi(1,compared)),"same_torch":torch.visible,"camera_shift":camera_shift,"same_basis":same_basis,"matched":matched,"adjustment_enabled":atmosphere.environment.adjustment_enabled,"brightness":atmosphere.environment.adjustment_brightness,"pass":access_ok}))
+    # Retain the actual adjusted image even if the comparison fails.
+    if access_frame!=null and not access_frame.is_empty() and not output.is_empty():
+        var saved_image := access_frame.save_png(output.path_join("02-accessibility-brightness.png"))==OK
+        access_ok = access_ok and saved_image
+    access_frame = null
+    field.options.assign_values(saved_access)
+    field.call("_apply_options")
+    torch.visible = prior
+    current_scene.process_mode = previous_process
+    if not access_ok:
+        push_error("D14 accessibility renderer probe failed")
+        quit(1)
+        return
+    print("AF03_D14_RENDER: PASS")
     print("ASHFALL_STARTUP_FRAME: PASS")
     if root.disable_3d or not startup_player.is_physics_processing() or not startup_player.is_processing_unhandled_input() or not field.is_processing_input() or bool(startup_player.get("controls_locked")):
         push_error("Loading handoff did not restore rendering and player controls")

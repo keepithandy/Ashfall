@@ -1,0 +1,86 @@
+[
+  {
+    "checkpoints": 80,
+    "direction": 1,
+    "end": [
+      -156.804138183594,
+      0.855896651744843,
+      -35.4722518920898
+    ],
+    "grounded_ticks": 3716,
+    "max_support_delta": 0.0730280578136444,
+    "route": "west_lane_creek_bridge_overlook",
+    "status": "reached",
+    "ticks": 3716
+  },
+  {
+    "checkpoints": 80,
+    "direction": -1,
+    "end": [
+      1.5964812040329,
+      -0.45907798409462,
+      -49.9999465942383
+    ],
+    "grounded_ticks": 3714,
+    "max_support_delta": 0.0748143494129181,
+    "route": "west_lane_creek_bridge_overlook",
+    "status": "reached",
+    "ticks": 3714
+  },
+  {
+    "checkpoints": 203,
+    "direction": 1,
+    "end": [
+      -2.69723081588745,
+      0.978123962879181,
+      197.931015014648
+    ],
+    "grounded_ticks": 9815,
+    "max_support_delta": 0.0403005480766296,
+    "route": "west_lane_bank_farm_spur_south_junction",
+    "status": "reached",
+    "ticks": 9815
+  },
+  {
+    "checkpoints": 203,
+    "direction": -1,
+    "end": [
+      1.58926844596863,
+      -0.459203213453293,
+      -49.9999465942383
+    ],
+    "grounded_ticks": 9815,
+    "max_support_delta": 0.0423485636711121,
+    "route": "west_lane_bank_farm_spur_south_junction",
+    "status": "reached",
+    "ticks": 9815
+  },
+  {
+    "checkpoints": 130,
+    "direction": 1,
+    "end": [
+      3.95749735832214,
+      0.170893758535385,
+      26.9999580383301
+    ],
+    "grounded_ticks": 6348,
+    "max_support_delta": 0.01244056224823,
+    "route": "north_hamlet_east_lane_centre",
+    "status": "reached",
+    "ticks": 6348
+  },
+  {
+    "checkpoints": 130,
+    "direction": -1,
+    "end": [
+      -1.83024108409882,
+      -0.727940022945404,
+      -131.99951171875
+    ],
+    "grounded_ticks": 6347,
+    "max_support_delta": 0.00956249237060547,
+    "route": "north_hamlet_east_lane_centre",
+    "status": "reached",
+    "ticks": 6347
+  }
+]

@@ -1,13 +1,22 @@
 extends Node3D
-## First enemy art candidate: layered, weathered workwear and a covered face.
-## Procedural geometry, articulated walk/pursuit animation, no external art.
+## D04 original workwear/covered-face art candidate. Articulation is a
+## procedural rigid-part rig; collision and threat decisions stay external.
 var torso: Node3D
 var head: Node3D
 var arms: Array[Node3D] = []
 var forearms: Array[Node3D] = []
 var legs: Array[Node3D] = []
 var shins: Array[Node3D] = []
+var ankles: Array[Node3D] = []
+const CONTACT_SPACING := 0.88
+const UPPER_LEG := 0.44
+const LOWER_LEG := 0.44
+const ANKLE_GROUND := 0.0675
 var gait := 0.0
+var locomotion_weight := 0.0
+var pose_clock := 0.0
+var pose_state := "idle"
+var support_foot := 0
 var cloth: StandardMaterial3D
 var trousers: StandardMaterial3D
 var leather: StandardMaterial3D
@@ -89,6 +98,19 @@ func _shell(root: Node3D,label: String,profiles: Array,mat: Material) -> void:
     node.material_override = mat
     root.add_child(node)
 
+# Original deterministic woven-fabric texture; no downloaded or borrowed art.
+func _weave_texture() -> ImageTexture:
+    var image := Image.create(64,64,false,Image.FORMAT_RGBA8)
+    for y in range(64):
+        for x in range(64):
+            var grain := float(posmod(x*73+y*151+x*y*19,31))/30.0
+            var weave := 0.035 if (x+y)%2==0 else -0.035
+            var broad := 0.035*sin(float(x)*TAU/64.0)*cos(float(y)*TAU/64.0)
+            var tone := clampf(0.84+grain*0.12+weave+broad,0.0,1.0)
+            image.set_pixel(x,y,Color(tone,tone,tone,1.0))
+    image.generate_mipmaps()
+    return ImageTexture.create_from_image(image)
+
 func build() -> void:
     cloth = _mat(Color(0.27,0.30,0.25))
     trousers = _mat(Color(0.20,0.22,0.20))
@@ -97,10 +119,21 @@ func build() -> void:
     face = _mat(Color(0.10,0.12,0.10),0.90)
     seams = _mat(Color(0.19,0.21,0.17))
     hardware = _mat(Color(0.38,0.38,0.31),0.74,0.33)
+    var weave := _weave_texture()
     for m in [cloth,trousers,hood,leather]:
         m.cull_mode = BaseMaterial3D.CULL_DISABLED
+    for m in [cloth,trousers,hood]:
+        m.albedo_texture = weave
+        m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
     torso = _joint(self,"TorsoPivot",Vector3(0,0.98,0))
     _shell(torso,"HeavyWorkCoat",[[-0.12,0.20,0.14,0],[0.05,0.22,0.145,0],[0.22,0.235,0.14,-0.015],[0.48,0.285,0.155,-0.035],[0.62,0.235,0.135,-0.055],[0.69,0.12,0.10,-0.055]],cloth)
+    # Asymmetric repaired collar/shoulder and coat tail: recognizable in
+    # silhouette, without an emissive face or additional equipment.
+    _shell(torso,"LeftShoulderRepair",[[0.39,0.085,0.12,0],[0.50,0.14,0.16,-0.006],[0.62,0.08,0.10,-0.025]],seams)
+    var patch := _box(torso,"OffsetShoulderPatch",Vector3(-0.217,0.50,0.024),Vector3(0.165,0.19,0.24),hood,Vector3(0,0,-0.22))
+    patch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+    _box(torso,"BackRepairStrip",Vector3(0.08,0.29,0.15),Vector3(0.055,0.45,0.014),seams,Vector3(0,0,-0.09))
+    _box(torso,"UnevenCoatHem",Vector3(-0.13,-0.095,0.075),Vector3(0.16,0.17,0.10),cloth,Vector3(0.09,0,0.10))
     _box(torso,"CoatClosure",Vector3(0,0.29,-0.166),Vector3(0.032,0.65,0.014),seams,Vector3(-0.055,0,0))
     for side in [-1.0,1.0]:
         var s := float(side)
@@ -113,6 +146,7 @@ func build() -> void:
     head = _joint(torso,"HeadPivot",Vector3(0,0.69,-0.055))
     _ellipsoid(head,"WeatheredHood",Vector3(0,0.15,-0.022),Vector3(0.30,0.36,0.29),hood)
     _ellipsoid(head,"RecessedFaceCovering",Vector3(0,0.12,-0.133),Vector3(0.208,0.24,0.076),face)
+    _box(head,"OffsetHoodRepair",Vector3(-0.091,0.235,-0.097),Vector3(0.075,0.105,0.065),seams,Vector3(0.15,0,-0.25))
     _box(head,"FilterClothSeam",Vector3(0,0.08,-0.179),Vector3(0.17,0.021,0.012),seams)
     _box(head,"BrowShadow",Vector3(0,0.20,-0.175),Vector3(0.20,0.040,0.018),leather)
     for side in [-1.0,1.0]:
@@ -133,23 +167,79 @@ func build() -> void:
         var shin := _joint(leg,"Knee",Vector3(0,-0.44,0))
         _shell(shin,"WorkTrouserCalf",[[-0.37,0.072,0.075,0],[-0.16,0.088,0.085,0],[0.015,0.085,0.087,0]],trousers)
         _shell(shin,"BootShaft",[[-0.40,0.078,0.085,0],[-0.24,0.075,0.080,0]],leather)
-        _ellipsoid(shin,"BootUpper",Vector3(0,-0.418,-0.043),Vector3(0.17,0.16,0.27),leather)
-        _box(shin,"BootOutsole",Vector3(0,-0.490,-0.043),Vector3(0.17,0.035,0.27),seams)
+        var ankle := _joint(shin,"Ankle",Vector3(0,-LOWER_LEG,0))
+        _ellipsoid(ankle,"BootUpper",Vector3(0,0.022,-0.043),Vector3(0.17,0.16,0.27),leather)
+        _box(ankle,"BootOutsole",Vector3(0,-0.050,-0.043),Vector3(0.17,0.035,0.27),seams)
         for lace in range(3):
-            _box(shin,"Lace",Vector3(0,-0.36,-0.11-float(lace)*0.013),Vector3(0.085,0.012,0.012),hardware)
+            _box(ankle,"Lace",Vector3(0,0.08,-0.11-float(lace)*0.013),Vector3(0.085,0.012,0.012),hardware)
         legs.append(leg)
         shins.append(shin)
+        ankles.append(ankle)
+    reset_pose()
 
-func animate(delta: float,speed: float,pursuing: bool,attacking: bool) -> void:
-    var moving := clampf(speed/4.2,0.0,1.0)
-    gait += delta*(4.1+moving*5.5)
-    torso.position.y = 0.98+absf(sin(gait))*0.026*moving
-    torso.rotation.x = -0.10-(0.12 if pursuing else 0.0)
-    torso.rotation.z = sin(gait)*0.035*moving
-    head.rotation.x = 0.06+sin(gait*0.5)*0.025
+func reset_pose() -> void:
+    locomotion_weight = 0.0
+    pose_clock = 0.0
+    animate(0.0,0.0,false,false,0,0.0,false,-1.0,0.0,0.0)
+
+# Contact phase follows actual displacement and the controller's existing
+# 0.88 m contact cadence. The support boot counter-moves in local Z while
+# the other lifts. Sagittal two-link IK keeps the sole level on the modeled
+# plane; real slope/turn/sideways skating still needs visual review.
+func _pose_leg(index: int,hip_y: float,z: float,lift: float) -> void:
+    var down := maxf(0.05,hip_y-ANKLE_GROUND-lift)
+    var reach := clampf(Vector2(down,z).length(),0.05,UPPER_LEG+LOWER_LEG-0.001)
+    var bend := acos(clampf((reach*reach-UPPER_LEG*UPPER_LEG-LOWER_LEG*LOWER_LEG)/(2.0*UPPER_LEG*LOWER_LEG),-1.0,1.0))
+    var upper := atan2(-z,down)+atan2(LOWER_LEG*sin(bend),UPPER_LEG+LOWER_LEG*cos(bend))
+    legs[index].position.y = hip_y
+    legs[index].rotation.x = upper
+    shins[index].rotation.x = -bend
+    ankles[index].rotation.x = bend-upper
+
+func animate(delta: float,speed: float,pursuing: bool,attacking: bool,contacts: int=0,contact_distance: float=0.0,searching: bool=false,windup: float=-1.0,recovery: float=0.0,turn: float=0.0) -> void:
+    pose_clock = fposmod(pose_clock+maxf(0.0,delta),120.0)
+    var desired := clampf(speed/0.65,0.0,1.0)
+    locomotion_weight = move_toward(locomotion_weight,desired,maxf(0.0,delta)*7.0)
+    var phase := clampf(contact_distance/CONTACT_SPACING,0.0,0.999999)
+    gait = (float(posmod(contacts,2))+phase)*PI
+    support_foot = posmod(contacts,2)
+    var feet: Array[Vector2] = []
+    var max_reach := 0.0
     for i in range(2):
-        var swing := sin(gait+float(i)*PI)
-        legs[i].rotation.x = swing*0.56*moving
-        shins[i].rotation.x = maxf(0.0,-swing)*0.65*moving
-        arms[i].rotation.x = (-0.75 if attacking else -swing*0.40*moving)
-        forearms[i].rotation.x = -0.22-(0.55 if attacking else 0.10*moving)
+        var cycle := fposmod(gait/TAU+float(i)*0.5,1.0)
+        var stance := cycle<0.5
+        var swing := clampf((cycle-0.5)*2.0,0.0,1.0)
+        var z := lerpf(-CONTACT_SPACING*0.5,CONTACT_SPACING*0.5,cycle*2.0) if stance else lerpf(CONTACT_SPACING*0.5,-CONTACT_SPACING*0.5,smoothstep(0.0,1.0,swing))
+        var lift := 0.0 if stance else sin(swing*PI)*(0.14 if pursuing else 0.09)
+        z *= locomotion_weight
+        lift *= locomotion_weight
+        feet.append(Vector2(z,lift))
+        max_reach = maxf(max_reach,absf(z))
+    var hip_y := minf(0.94,ANKLE_GROUND+sqrt(maxf(0.01,pow(UPPER_LEG+LOWER_LEG-0.012,2)-max_reach*max_reach)))
+    torso.position.y = hip_y+0.02
+    pose_state = "pursuit" if pursuing and desired>0.1 else ("walk" if desired>0.1 else ("search" if searching else "idle"))
+    var brace := clampf(windup,0.0,1.0)
+    var recovering := clampf(recovery,0.0,1.0)
+    if windup>=0.0:
+        pose_state = "windup"
+    elif recovering>0.0:
+        pose_state = "recovery"
+    elif attacking:
+        pose_state = "windup"
+    torso.rotation.x = -0.075-0.13*locomotion_weight*(1.0 if pursuing else 0.35)+0.10*brace-0.17*recovering
+    torso.rotation.z = sin(gait)*0.035*locomotion_weight+clampf(turn*0.8,-0.10,0.10)
+    head.rotation.x = 0.035+0.018*sin(pose_clock*2.0)-0.06*brace
+    head.rotation.y = sin(pose_clock*1.35)*0.36 if searching and windup<0.0 and recovering<=0.0 else clampf(turn*1.8,-0.22,0.22)
+    for i in range(2):
+        _pose_leg(i,hip_y,feet[i].x,feet[i].y)
+        var swing := cos(gait+float(i)*PI)
+        var shoulder := -swing*0.38*locomotion_weight
+        var elbow := 0.16+0.12*locomotion_weight
+        if pose_state=="windup":
+            shoulder = lerpf(-0.20,-0.72,brace)
+            elbow = lerpf(0.45,0.95,brace)
+        elif pose_state=="recovery":
+            shoulder = lerpf(shoulder,1.04,recovering)
+            elbow = lerpf(elbow,0.45,recovering)
+        arms[i].rotation.x = shoulder
+        forearms[i].rotation.x = elbow

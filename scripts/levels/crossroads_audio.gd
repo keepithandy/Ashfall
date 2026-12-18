@@ -27,6 +27,7 @@ const FIELD_FOLEY := {
     "shallow_water": [preload("res://assets/audio/field_foley/shallow_water_1.ogg"), preload("res://assets/audio/field_foley/shallow_water_2.ogg"), preload("res://assets/audio/field_foley/shallow_water_3.ogg"), preload("res://assets/audio/field_foley/shallow_water_4.ogg")]
 }
 const NIGHT_AUDIO = preload("res://scripts/levels/crossroads_night_audio.gd")
+const SAFETY = preload("res://scripts/levels/crossroads_safehouse_contrast.gd")
 const CREEK_AUDIO = preload("res://scripts/levels/crossroads_creek_audio.gd")
 var land = PROFILE.new()
 var player: CharacterBody3D
@@ -65,7 +66,6 @@ func _ready() -> void:
     night_audio = NIGHT_AUDIO.new()
     night_audio.name = "NightWorldSounds"
     add_child(night_audio)
-    night_audio.install(houses)
     creek_audio = CREEK_AUDIO.new()
     creek_audio.name = "WesternCreekAmbience"
     add_child(creek_audio)
@@ -255,6 +255,28 @@ func _recording_group(surface: String,side: String) -> String:
     var fallback := "soil" if surface in ["grass","soil","wet_soil","shallow_water"] else "stone"
     return fallback+"_"+side
 
+func begin_dread_run(seed_value: int) -> void:
+    if is_instance_valid(night_audio):
+        night_audio.begin_run(seed_value)
+
+func _advance_night_audio(delta: float,listener: Vector3) -> void:
+    # Resolve surviving props only after deferred construction. The expedition
+    # owns phase eligibility; normal ambient beds and player foley are unchanged.
+    var level := get_parent()
+    if not night_audio.installed and bool(level.get_meta("construction_ready",false)):
+        night_audio.install(level.get_node_or_null("EverydayWorld"))
+    var field := level.get_node_or_null("FieldExpedition")
+    var field_control := is_instance_valid(field) and field.has_method("dread_ambience_active") and bool(field.call("dread_ambience_active"))
+    # Observe only actual D06 playback, never count a denied opportunity.
+    var before := night_audio.events_played
+    var opportunity := false
+    if is_instance_valid(field) and field.has_method("dread_opportunity"):
+        opportunity = bool(field.call("dread_opportunity",delta,listener,inside))
+    var sustaining := is_instance_valid(field) and field.has_method("dread_cue_can_finish") and bool(field.call("dread_cue_can_finish",listener,inside)) and is_instance_valid(night_audio.active_voice)
+    night_audio.advance(delta,listener,inside,field_control and (opportunity or sustaining))
+    if night_audio.events_played>before:
+        field.call("dread_cue_played")
+
 func _physics_process(delta: float) -> void:
     if player == null:
         return
@@ -262,14 +284,15 @@ func _physics_process(delta: float) -> void:
     _location(p)
     acoustic_blend = ACOUSTICS.blend(acoustic_blend,1.0 if inside else 0.0,delta)
     PLAYER_MIX.set_indoor(acoustic_blend)
-    night_audio.advance(delta,p,inside)
+    _advance_night_audio(delta,p)
     creek_audio.advance(delta,p,inside)
     var woodland := smoothstep(15.0,95.0,absf(p.x))
     # Conservative candidate levels leave room for directional footsteps.
     # Forest density and exposure determine the balance, not threat state.
     forest.volume_db = move_toward(forest.volume_db,-60.0 if inside else lerpf(-44.0,-29.0,woodland),delta*12.0)
-    wind.volume_db = move_toward(wind.volume_db,-53.0 if inside else lerpf(-29.0,-38.0,woodland),delta*12.0)
-    room.volume_db = move_toward(room.volume_db,-35.0 if inside else -60.0,delta*12.0)
+    var calm := SAFETY.calm_room(p,inside)
+    wind.volume_db = move_toward(wind.volume_db,-60.0 if calm else (-53.0 if inside else lerpf(-29.0,-38.0,woodland)),delta*12.0)
+    room.volume_db = move_toward(room.volume_db,-40.0 if calm else (-35.0 if inside else -60.0),delta*12.0)
     if is_instance_valid(woodland_audio):
         woodland_audio.advance(delta,p,inside)
     if is_instance_valid(falling_leaves):

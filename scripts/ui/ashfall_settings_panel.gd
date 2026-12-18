@@ -109,6 +109,8 @@ func _build() -> void:
     _label(audio,"Sound output",21)
     _slider(audio,"volume","Master volume",0.0,1.0,0.01,true)
     _toggle(audio,"mute","Mute all sound")
+    _toggle(audio,"quiet_ambience","Quiet background ambience")
+    _label(audio,"Reduces the world ambience bus by 6 dB in Crossroads. Threat and interaction cue levels are preserved; Master volume and mute still apply.",15,true)
     _label(audio,"Master volume controls all game sound, including environmental audio. Threat hearing and simulation are not changed.",15,true)
     var controls := _page("Controls")
     _label(controls,"Mouse and camera",21)
@@ -121,6 +123,9 @@ func _build() -> void:
     _label(access,"Visual comfort",21)
     _toggle(access,"reduced_motion","Reduce interface motion")
     _toggle(access,"reduced_flash","Reduce injury screen flash")
+    _slider(access,"field_brightness","Crossroads display brightness",1.0,1.30,0.05,true)
+    _toggle(access,"extended_feedback","Longer interaction messages")
+    _label(access,"Brightness adjusts the rendered image only, not enemy sight. Longer messages keep confirmed local actions readable. Essential contact and injury text remains on even with sound muted; there are no distant enemy indicators.",15,true)
     _label(access,"Suppresses the injury damage overlay. The game may still contain dark environments and other light changes.",15,true)
     confirm_box = VBoxContainer.new()
     confirm_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -209,13 +214,20 @@ func _preset_selected(index: int) -> void:
     if index==0:
         return
     syncing = true
-    (fields["width"] as SpinBox).value = PRESETS[index-1].x
-    (fields["height"] as SpinBox).value = PRESETS[index-1].y
+    _write_dimension(fields["width"] as SpinBox,PRESETS[index-1].x)
+    _write_dimension(fields["height"] as SpinBox,PRESETS[index-1].y)
     syncing = false
 
 func _custom_changed(_value: float) -> void:
     if not syncing:
         preset.select(0)
+
+# SpinBox.apply reads its LineEdit, which can still contain a previous
+# resolution until a deferred text refresh. Keep both authoritative values
+# synchronized whenever Reset, preset selection or Revert writes a dimension.
+func _write_dimension(field: SpinBox,value: int) -> void:
+    field.value = value
+    field.get_line_edit().text = str(roundi(field.value))
 
 func _write_controls() -> void:
     syncing = true
@@ -226,6 +238,8 @@ func _write_controls() -> void:
             (field as OptionButton).select(OPTIONS.FPS_LIMITS.find(value) if key=="fps_limit" else int(value))
         elif field is CheckButton:
             (field as CheckButton).button_pressed = bool(value)
+        elif field is SpinBox:
+            _write_dimension(field as SpinBox,int(value))
         elif field is Range:
             (field as Range).value = float(value)
     preset.select(PRESETS.find(Vector2i(draft.width,draft.height))+1)
@@ -243,7 +257,11 @@ func _read_controls() -> void:
         elif field is Range:
             if field is SpinBox:
                 (field as SpinBox).apply()
-            values[key] = (field as Range).value
+                values[key] = roundi((field as SpinBox).value)
+            else:
+                # Sliders use at most two decimal places. Normalize binary
+                # step rounding so Reset/Apply round trips canonical defaults.
+                values[key] = roundf((field as Range).value*100.0)/100.0
     draft.assign_values(values)
 
 func _reset() -> void:

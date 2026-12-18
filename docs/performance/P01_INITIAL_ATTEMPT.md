@@ -1,0 +1,9 @@
+# P01 — initial baseline attempt
+
+Candidate: `78237de9166c1c7a8893b26611b2ab01239f752a` (PR #96, based on main `990330c339fb430d9f7aa14ca0cbcc940ed5c7f7`). Reference machine observed: Intel Core i9-14900KF, NVIDIA GeForce RTX 4080 SUPER, driver 32.0.16.1060. Godot 4.7.2, Compatibility/OpenGL, 1920×1080, meadow 100%, MSAA index 0, normal audio, VSync disabled, 60-second reception sweep, three requested runs.
+
+**Result: no valid baseline yet.** The first attempt failed loading required Godot import metadata. After reimporting and retaining generated import files, the second attempt reported the NVIDIA OpenGL device and reached the constructed play state, but the first process exited 0 without writing a timing JSON or the required PASS marker. The strict runner rejected the attempt; runs 2 and 3 did not execute. The renderer process was launched with its window hidden, so this attempt is not evidence of normal presentation performance. The cause of the missing receipt is not established. No frame-time results, performance improvement or gate acceptance are claimed.
+
+The local checkout used Git's private exclude file for generated `.import`, `.uid`, translation files and receipts after the clean clone and import; tracked import metadata was restored. This setup needs investigation and a reproducible clean-import procedure before relying on captured output. Preserve the failed logs locally as diagnostic evidence and do not mix them with future successful receipts.
+
+Next: diagnose why the profiling process ended without the completion marker or receipt, repeat a successful controlled baseline with the intended visible presentation and full metadata, then capture the guided real-play routes and ten genuine return cycles described in the [roadmap](PERFORMANCE_MASTER_PLAN.md). A short reception sweep alone does not complete P01.

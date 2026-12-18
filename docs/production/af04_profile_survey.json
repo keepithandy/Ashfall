@@ -15,6 +15,7 @@
       "id": "N01",
       "max_half_meter_grade_pct": 0.949380423239659,
       "recorded_access_length_m": 8.48721694946289,
+      "recorded_access_peak_3m_grade_pct": 0.828192245250571,
       "recorded_access_peak_grade_pct": 0.943232621904681,
       "road": [
         57.0260009765625,
@@ -40,6 +41,7 @@
       "id": "N02",
       "max_half_meter_grade_pct": 0.87295611510421,
       "recorded_access_length_m": 8.53021788597107,
+      "recorded_access_peak_3m_grade_pct": 0.672216396451249,
       "recorded_access_peak_grade_pct": 0.872931171474549,
       "road": [
         57.9830017089844,
@@ -65,6 +67,7 @@
       "id": "N03",
       "max_half_meter_grade_pct": 1.23312038051914,
       "recorded_access_length_m": 7.34622633457184,
+      "recorded_access_peak_3m_grade_pct": 0.747844551170703,
       "recorded_access_peak_grade_pct": 1.23298297554552,
       "road": [
         53.8580017089844,
@@ -90,6 +93,7 @@
       "id": "N04",
       "max_half_meter_grade_pct": 2.31426250347982,
       "recorded_access_length_m": 11.1444103717804,
+      "recorded_access_peak_3m_grade_pct": 1.92037119631556,
       "recorded_access_peak_grade_pct": 2.33627159111016,
       "road": [
         -66.7419967651367,
@@ -115,6 +119,7 @@
       "id": "N05",
       "max_half_meter_grade_pct": 4.09302214515341,
       "recorded_access_length_m": 9.76319336891174,
+      "recorded_access_peak_3m_grade_pct": 2.85954647188409,
       "recorded_access_peak_grade_pct": 4.09303401014225,
       "road": [
         -52.8530006408691,
@@ -140,6 +145,7 @@
       "id": "N06",
       "max_half_meter_grade_pct": 3.27255791955203,
       "recorded_access_length_m": 23.2840187549591,
+      "recorded_access_peak_3m_grade_pct": 2.89310194104686,
       "recorded_access_peak_grade_pct": 3.27255812245033,
       "road": [
         -0.737999975681305,
@@ -165,6 +171,7 @@
       "id": "N07",
       "max_half_meter_grade_pct": 4.63058553969638,
       "recorded_access_length_m": 23.1826140880585,
+      "recorded_access_peak_3m_grade_pct": 2.44290075407691,
       "recorded_access_peak_grade_pct": 4.63055810967205,
       "road": [
         -2.36500000953674,
@@ -190,6 +197,7 @@
       "id": "N08",
       "max_half_meter_grade_pct": 1.37107435242721,
       "recorded_access_length_m": 19.8634469509125,
+      "recorded_access_peak_3m_grade_pct": 1.29741066570548,
       "recorded_access_peak_grade_pct": 1.37102973241649,
       "road": [
         33.806999206543,
@@ -215,6 +223,7 @@
       "id": "C01",
       "max_half_meter_grade_pct": 11.161631492328,
       "recorded_access_length_m": 6.84502625465393,
+      "recorded_access_peak_3m_grade_pct": 10.0657368859421,
       "recorded_access_peak_grade_pct": 11.1409720535066,
       "road": [
         -59.5999984741211,
@@ -240,6 +249,7 @@
       "id": "C02",
       "max_half_meter_grade_pct": 2.69567036997416,
       "recorded_access_length_m": 25.8131928443909,
+      "recorded_access_peak_3m_grade_pct": 2.62280770762608,
       "recorded_access_peak_grade_pct": 2.69567686263915,
       "road": [
         -0.293000012636185,
@@ -265,6 +275,7 @@
       "id": "C03",
       "max_half_meter_grade_pct": 2.411972105449,
       "recorded_access_length_m": 21.9490168094635,
+      "recorded_access_peak_3m_grade_pct": 1.5558220933461,
       "recorded_access_peak_grade_pct": 2.41197274081721,
       "road": [
         2.06699991226196,
@@ -290,6 +301,7 @@
       "id": "C04",
       "max_half_meter_grade_pct": 2.95253038172658,
       "recorded_access_length_m": 25.9123518466949,
+      "recorded_access_peak_3m_grade_pct": 2.34946969126317,
       "recorded_access_peak_grade_pct": 2.95253336967806,
       "road": [
         2.89400005340576,
@@ -315,6 +327,7 @@
       "id": "C05",
       "max_half_meter_grade_pct": 4.36097434330306,
       "recorded_access_length_m": 13.4934132099152,
+      "recorded_access_peak_3m_grade_pct": 3.37310476814751,
       "recorded_access_peak_grade_pct": 4.35953661343743,
       "road": [
         31.5130004882813,
@@ -340,6 +353,7 @@
       "id": "C06",
       "max_half_meter_grade_pct": 7.08419857993719,
       "recorded_access_length_m": 24.2042424678802,
+      "recorded_access_peak_3m_grade_pct": 4.64883435684765,
       "recorded_access_peak_grade_pct": 7.08421306370257,
       "road": [
         3.19000005722046,
@@ -365,6 +379,7 @@
       "id": "C07",
       "max_half_meter_grade_pct": 2.26355491550115,
       "recorded_access_length_m": 21.7370412349701,
+      "recorded_access_peak_3m_grade_pct": 2.06556335114583,
       "recorded_access_peak_grade_pct": 2.27370179060871,
       "road": [
         2.27600002288818,
@@ -390,6 +405,7 @@
       "id": "C08",
       "max_half_meter_grade_pct": 7.90762497070618,
       "recorded_access_length_m": 25.9314291477203,
+      "recorded_access_peak_3m_grade_pct": 5.11230119226333,
       "recorded_access_peak_grade_pct": 7.90762851430989,
       "road": [
         0.882000029087067,
@@ -415,6 +431,7 @@
       "id": "S01",
       "max_half_meter_grade_pct": 1.71915265052534,
       "recorded_access_length_m": 14.4577385187149,
+      "recorded_access_peak_3m_grade_pct": 1.27009778585213,
       "recorded_access_peak_grade_pct": 1.58285686652206,
       "road": [
         -49.0130004882813,
@@ -440,6 +457,7 @@
       "id": "S02",
       "max_half_meter_grade_pct": 1.0019302984195,
       "recorded_access_length_m": 7.55084180831909,
+      "recorded_access_peak_3m_grade_pct": 0.423211927717102,
       "recorded_access_peak_grade_pct": 0.821999365984125,
       "road": [
         -66.6630020141602,
@@ -465,6 +483,7 @@
       "id": "S03",
       "max_half_meter_grade_pct": 17.1827278432021,
       "recorded_access_length_m": 11.5291590690613,
+      "recorded_access_peak_3m_grade_pct": 18.159087630444,
       "recorded_access_peak_grade_pct": 19.7626021738318,
       "road": [
         76.0820007324219,
@@ -490,6 +509,7 @@
       "id": "S04",
       "max_half_meter_grade_pct": 28.7596268860202,
       "recorded_access_length_m": 18.5,
+      "recorded_access_peak_3m_grade_pct": 25.5535596561544,
       "recorded_access_peak_grade_pct": 28.7596062348783,
       "road": [
         -7.0,
@@ -515,6 +535,7 @@
       "id": "S05",
       "max_half_meter_grade_pct": 15.8613166812709,
       "recorded_access_length_m": 22.1622350215912,
+      "recorded_access_peak_3m_grade_pct": 9.60024332325316,
       "recorded_access_peak_grade_pct": 10.0460431582733,
       "road": [
         59.5250015258789,
@@ -540,6 +561,7 @@
       "id": "W01",
       "max_half_meter_grade_pct": 1.2362967012813,
       "recorded_access_length_m": 7.23369491100311,
+      "recorded_access_peak_3m_grade_pct": 1.10274561548491,
       "recorded_access_peak_grade_pct": 1.12187643257128,
       "road": [
         -89.1679992675781,
@@ -565,6 +587,7 @@
       "id": "W02",
       "max_half_meter_grade_pct": 1.0505224929195,
       "recorded_access_length_m": 9.69275724887848,
+      "recorded_access_peak_3m_grade_pct": 0.538184935405306,
       "recorded_access_peak_grade_pct": 0.693436877499713,
       "road": [
         -91.681999206543,
@@ -590,6 +613,7 @@
       "id": "W03",
       "max_half_meter_grade_pct": 1.16088122468623,
       "recorded_access_length_m": 10.6585433483124,
+      "recorded_access_peak_3m_grade_pct": 0.507037116509074,
       "recorded_access_peak_grade_pct": 0.758701836344423,
       "road": [
         -93.6129989624023,
@@ -615,6 +639,7 @@
       "id": "W04",
       "max_half_meter_grade_pct": 0.905830017027651,
       "recorded_access_length_m": 11.408056974411,
+      "recorded_access_peak_3m_grade_pct": 0.876966098174562,
       "recorded_access_peak_grade_pct": 0.905847076775552,
       "road": [
         -93.1169967651367,
@@ -640,6 +665,7 @@
       "id": "E01",
       "max_half_meter_grade_pct": 1.4134859236639,
       "recorded_access_length_m": 9.89585947990417,
+      "recorded_access_peak_3m_grade_pct": 1.25465099651041,
       "recorded_access_peak_grade_pct": 1.41348732294882,
       "road": [
         115.032997131348,
@@ -665,6 +691,7 @@
       "id": "E02",
       "max_half_meter_grade_pct": 13.9999478876527,
       "recorded_access_length_m": 9.53329432010651,
+      "recorded_access_peak_3m_grade_pct": 13.7887613954141,
       "recorded_access_peak_grade_pct": 14.7366981497895,
       "road": [
         137.0,
@@ -690,6 +717,7 @@
       "id": "E03",
       "max_half_meter_grade_pct": 16.5609648706102,
       "recorded_access_length_m": 8.64214050769806,
+      "recorded_access_peak_3m_grade_pct": 16.3881022886026,
       "recorded_access_peak_grade_pct": 16.5610696783874,
       "road": [
         124.0,
@@ -715,6 +743,7 @@
       "id": "E04",
       "max_half_meter_grade_pct": 12.4433717049265,
       "recorded_access_length_m": 10.5312200784683,
+      "recorded_access_peak_3m_grade_pct": 3.93718552797539,
       "recorded_access_peak_grade_pct": 5.38590152969365,
       "road": [
         137.0,
@@ -740,6 +769,7 @@
       "id": "E05",
       "max_half_meter_grade_pct": 0.884815379320235,
       "recorded_access_length_m": 13.3480778932571,
+      "recorded_access_peak_3m_grade_pct": 0.869732975137932,
       "recorded_access_peak_grade_pct": 0.885246428641431,
       "road": [
         94.5,

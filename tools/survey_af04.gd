@@ -44,6 +44,7 @@ func _initialize() -> void:
         access.append_array(land.plot_access_path(plot))
         var access_length := 0.0
         var access_peak := 0.0
+        var access_points: Array[Vector2] = [access[0]]
         for segment in range(access.size()-1):
             var a: Vector2 = access[segment]
             var b: Vector2 = access[segment+1]
@@ -55,8 +56,19 @@ func _initialize() -> void:
                 var height: float = land.surface_height_at(point.x,point.y)
                 access_peak = maxf(access_peak,absf(height-previous)/maxf(segment_length/steps,0.001)*100.0)
                 previous = height
+                access_points.append(point)
             access_length += segment_length
-        out.plots.append({"id":plot.id,"center":[center.x,center.y],"road":[road.x,road.y],"start":[start.x,start.y],"half":[plot.half.x,plot.half.y],"approach_length_m":length,"center_height_m":last,"approach_grade_pct":(last-first)/maxf(length,0.001)*100.0,"max_half_meter_grade_pct":max_grade,"recorded_access_length_m":access_length,"recorded_access_peak_grade_pct":access_peak})
+        var peak_three_m := 0.0
+        for i in range(access_points.size()):
+            var distance := 0.0
+            for j in range(i+1,access_points.size()):
+                distance += access_points[j-1].distance_to(access_points[j])
+                if distance >= 3.0:
+                    var a: Vector2 = access_points[i]
+                    var b: Vector2 = access_points[j]
+                    peak_three_m = maxf(peak_three_m,absf(land.surface_height_at(b.x,b.y)-land.surface_height_at(a.x,a.y))/distance*100.0)
+                    break
+        out.plots.append({"id":plot.id,"center":[center.x,center.y],"road":[road.x,road.y],"start":[start.x,start.y],"half":[plot.half.x,plot.half.y],"approach_length_m":length,"center_height_m":last,"approach_grade_pct":(last-first)/maxf(length,0.001)*100.0,"max_half_meter_grade_pct":max_grade,"recorded_access_length_m":access_length,"recorded_access_peak_grade_pct":access_peak,"recorded_access_peak_3m_grade_pct":peak_three_m})
     var f := FileAccess.open("res://docs/production/af04_profile_survey.json",FileAccess.WRITE)
     if f == null:
         push_error("Unable to create survey output")

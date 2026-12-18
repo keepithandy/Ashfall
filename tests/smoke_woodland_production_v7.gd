@@ -77,7 +77,7 @@ func _run() -> void:
     var result: Dictionary = {}
     if layer!=null and floor_layer!=null:
         require(layer.sites.size()==4 and layer.stats["missing"].is_empty(),"all four live sites fitted")
-        require(int(floor_layer.stats["accepted"])<=FLOOR.MAX_TOTAL and floor_layer.protect_trunks,"live floor budget and trunk protection")
+        require(int(floor_layer.stats["accepted"])<=FLOOR.MAX_TOTAL and int(floor_layer.stats["kinds"][5])==0,"live floor budget and no saplings")
         var country_anchors: Array[Vector2] = country.call("forest_floor_anchors")
         var pines: Array[Vector3] = country.call("woodland_species_anchors","Pine")
         var deciduous: Array[Vector3] = country.call("woodland_species_anchors","Broadleaf")
@@ -85,7 +85,7 @@ func _run() -> void:
         for at in country_anchors:
             counts[at] = int(counts.get(at,0))+1
             require(at.is_finite() and at!=Vector2.ZERO,"renderer-independent country anchor")
-        require(country_anchors.size()==pines.size()+deciduous.size(),"living country canopy and species anchor accounting")
+        require(country_anchors.is_empty() and pines.is_empty() and deciduous.is_empty(),"no country tree anchors")
         for at in pines+deciduous:
             require(counts.has(Vector2(at.x,at.z)),"country species anchor preserved")
         var local_roots: Array[Vector2] = []
@@ -99,6 +99,7 @@ func _run() -> void:
             if node.has_node("LivingCrown"):
                 living_local.append(at)
         var distant_roots: Array[Vector2] = level.get_node("DistantLandscape").call("forest_floor_anchors")
+        require(local_roots.is_empty() and distant_roots.is_empty(),"no local or distant trees")
         var root_audit := audit_roots([local_roots,country_anchors,distant_roots])
         require(int(root_audit["local_local"])==0,"local physical trunks separated by at least 1.8 m")
         var floor_bins: Dictionary = {}

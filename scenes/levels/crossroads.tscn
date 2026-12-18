@@ -100,8 +100,10 @@ mesh = SubResource("VisibleSkyQuad")
 collision_mask = 0
 
 [node name="Countryside" parent="." unique_id=1140546161 instance=ExtResource("4")]
+trees_enabled = false
 
 [node name="DistantLandscape" parent="." unique_id=1839546933 instance=ExtResource("5")]
+trees_enabled = false
 
 [node name="AshfallGrassCoverage" parent="." instance=ExtResource("22_grass_coverage")]
 width = 1400.0

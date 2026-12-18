@@ -12,6 +12,7 @@ const MAX_GRADE_ERROR := 0.10
 const MAX_SLOPE := 32.0
 const SEED := 711206
 @export var ecology_enabled := false
+@export var saplings_enabled := true
 @export var protect_trunks := false
 var _trunk_bins: Dictionary = {}
 var _surface = SURFACE.new()
@@ -119,6 +120,8 @@ func collect(anchors: Array[Vector2],country_mask: Image=null) -> void:
                 kind = 1
             if ecology_enabled:
                 kind = ecology_kind(kind,at,habitat,exposed)
+            if kind==5 and not saplings_enabled:
+                kind = 4
             var size_scale := rng.randf_range(0.65,1.10)
             if kind==0:
                 size_scale = rng.randf_range(0.72,1.18)

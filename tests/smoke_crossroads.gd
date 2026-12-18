@@ -152,11 +152,11 @@ func _run() -> void:
     require(int(level.get("route_meshes"))==17+PROFILE.DISTRICT_LANES.size()+PROFILE.DISTRICT_WALKS.size(),"Expected legacy routes plus district lanes and walks")
     require(int(level.get("shoulder_meshes"))==2,"Expected both road shoulders")
     require(int(level.get("pedestrian_meshes"))==2,"Expected both terrain-following sidewalks")
-    require(int(level.get("sidewalk_joint_meshes"))==2 and int(level.get("crown_variants_used"))==4,"Missing sidewalk slab detail or alternate tree crowns")
+    require(int(level.get("sidewalk_joint_meshes"))==2 and int(level.get("crown_variants_used"))==0,"Missing sidewalk detail or unexpected trees")
     for sidewalk_name in ["WestSidewalk","EastSidewalk"]:
         var sidewalk := level.get_node_or_null("Roads/"+sidewalk_name) as MeshInstance3D
         require(sidewalk!=null and sidewalk.get_child_count()>0 and sidewalk.get_child(0) is StaticBody3D,"Missing sidewalk collision: "+sidewalk_name)
-    require(int(level.get("trees_placed"))>=100,"Local woodland generation insufficient")
+    require(int(level.get("trees_placed"))==0,"Local trees should be removed")
     _check_living_landscape(level)
     _check_everyday_world(level)
     var everyday := level.get_node("EverydayWorld")
@@ -1142,25 +1142,13 @@ func _check_living_landscape(level: Node3D) -> void:
     var pine := int(level.get("living_pines"))
     var broadleaf := int(level.get("living_broadleaf"))
     var bare := int(level.get("bare_trees"))
-    require(pine>25 and broadleaf>50,"Living woodland diversity insufficient")
-    require(bare*10<pine+broadleaf,"Too many dead tree silhouettes")
-    require(pine+broadleaf+bare==int(level.get("trees_placed")),"Tree counts inconsistent")
-    var crowns := 0
-    for tree in level.get_node("LocalNature/TreeStands").get_children():
-        var flare := tree.get_node_or_null("RootFlare") as MeshInstance3D
-        require(flare!=null and flare.mesh.get_aabb().size.x>0.4 and flare.mesh.get_aabb().size.z>0.4,"Missing grounded root flare")
-        var crown := tree.get_node_or_null("LivingCrown") as MeshInstance3D
-        if crown==null:
-            continue
-        crowns += 1
-        var lod := tree.get_node_or_null("LivingCrownDistance") as MeshInstance3D
-        require(lod!=null,"Missing distant foliage tier")
-        if lod!=null:
-            require(is_equal_approx(crown.visibility_range_end,lod.visibility_range_begin),"Foliage visibility tiers overlap or leave a gap")
-            require(lod.mesh.surface_get_array_len(0)<crown.mesh.surface_get_array_len(0),"Distant foliage must use reduced geometry")
-        var bounds := crown.mesh.get_aabb()
-        require(bounds.size.x>2.2 and bounds.size.z>2.2 and bounds.size.y>2.5,"Living tree crown lacks 3D volume")
-    require(crowns==pine+broadleaf,"Missing living crown geometry")
+    require(pine==0 and broadleaf==0 and bare==0 and int(level.get("trees_placed"))==0,"No local tree species should be placed")
+    require(level.get_node("LocalNature/TreeStands").get_child_count()==0,"No local tree nodes or colliders")
+    require(level.get_node("AgriculturalLandscape/OrchardRows").get_child_count()==0,"No orchard trees")
+    require(level.find_children("OldYardTree*","Node3D",true,false).is_empty(),"No yard trees")
+    require(int(level.get_node("DistantLandscape").get("planted_trees"))==0,"No background trees")
+    var country := level.get_node("Countryside")
+    require(int(country.get("distant_trees"))==0 and int(country.get("mountain_woodland_trees"))==0 and int(country.get("woodland_infill_trees"))==0,"No distant country trees")
     var living := level.get_node("LivingLandscape")
     require(int(living.get("grass_placements"))>3500,"Insufficient meadow coverage")
     require(int(living.get("verge_growth_attempts"))==1600 and int(living.get("verge_growth_placements"))>=400,"Neglected verge coverage missing")

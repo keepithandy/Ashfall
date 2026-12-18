@@ -217,7 +217,7 @@ func _run() -> void:
         push_error("Living landscape missing from Crossroads")
         quit(1)
         return
-    if int(living.get("verge_growth_attempts"))!=1600 or int(living.get("verge_growth_placements"))<400 or int(current_scene.get("sidewalk_joint_meshes"))!=2 or int(current_scene.get("crown_variants_used"))!=4:
+    if int(living.get("verge_growth_attempts"))!=1600 or int(living.get("verge_growth_placements"))<400 or int(current_scene.get("sidewalk_joint_meshes"))!=2 or int(current_scene.get("crown_variants_used"))!=0:
         push_error("Landscape realism pass incomplete")
         quit(1)
         return
@@ -226,7 +226,7 @@ func _run() -> void:
     var gardens := int(living.get("vegetable_gardens"))
     var stores := int(living.get("wood_stores"))
     print("CROSSROADS_LIVING_RECEIPT: grass=",grass," orchard=",orchards," gardens=",gardens," wood_stores=",stores)
-    if grass<3500 or int(living.get("understory_count"))<400 or orchards<15 or gardens!=4 or stores!=4 or int(living.get("verge_stones"))<400 or int(living.get("verge_batches"))<8:
+    if grass<3500 or int(living.get("understory_count"))<400 or orchards!=0 or gardens!=4 or stores!=4 or int(living.get("verge_stones"))<400 or int(living.get("verge_batches"))<8:
         push_error("Living landscape generation incomplete")
         quit(1)
         return

@@ -80,17 +80,11 @@ func _plot(root: Node3D, site: Dictionary, i: int) -> void:
     # Keep front yards and thresholds clear; tree silhouettes sit behind the homes.
     for j in range(2 if i % 3 != 0 else 1):
         var at := Vector2(x + side * (11.0 + float(j) * 2.0), z + (-1.0 if j == 0 else 1.0) * (6.6 + float(i % 2)))
-        var tree := BARE.instantiate() as Node3D
-        tree.name = "OldYardTree%d" % j
-        tree.position = Vector3(at.x,land.surface_height_at(at.x,at.y),at.y)
-        tree.rotation.y = rng.randf_range(-PI,PI)
-        tree.scale = Vector3.ONE * rng.randf_range(0.68,0.88)
+        # Preserve the old random stream and shrub positions without a tree.
+        rng.randf_range(-PI,PI)
+        rng.randf_range(0.68,0.88)
         if land.terrace_wall_reserved(at,0.75) or land.terrace_access_reserved(at,0.85) or land.garden_swale_reserved(at,0.55):
-            tree.free()
             continue
-        VEGETATION_STYLE.apply(tree)
-        plot.add_child(tree)
-        orchard_trees += 1
         var shrub := MeshInstance3D.new()
         shrub.mesh = boundary_crown
         shrub.name = "BoundaryScrub%d" % j

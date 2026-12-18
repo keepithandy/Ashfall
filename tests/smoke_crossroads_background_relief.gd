@@ -22,6 +22,7 @@ func _check() -> void:
         for z in [-210.0,210.0]:
             ok = ok and is_equal_approx(land.outer_height_at(x,z),land.height_at(x,z))
     var country := COUNTRY.new()
+    country.trees_enabled = false
     root.add_child(country)
     await physics_frame
     await physics_frame
@@ -37,11 +38,11 @@ func _check() -> void:
             ok = ok and absf(point.y-h)<0.05
             checked+=1
     var forest := country.get_node("Farmland/FarTreeLine")
-    ok = ok and int(forest.get_meta("ridge_trees",0))>0
+    ok = ok and int(forest.get_meta("ridge_trees",0))==0 and forest.get_child_count()==0
     var woodland := country.get_node("Farmland/MountainWoodland")
     var trees := int(woodland.get_meta("trees",0))
     var understory := int(woodland.get_meta("understory",0))
-    ok = ok and trees>0 and understory>0 and woodland.find_children("*","CollisionObject3D",true,false).is_empty()
+    ok = ok and trees==0 and understory>0 and woodland.find_children("*","CollisionObject3D",true,false).is_empty()
     var actual := 0
     for group in woodland.get_children():
         for child in group.get_children():
@@ -57,7 +58,7 @@ func _check() -> void:
     ok = ok and actual==trees+understory
     var infill := country.get_node("Farmland/WoodlandInfill")
     var infill_count := int(infill.get_meta("trees",0))
-    ok = ok and infill_count>=200 and infill_count<=1920
+    ok = ok and infill_count==0 and infill.get_child_count()==0
     ok = ok and infill.find_children("*","CollisionObject3D",true,false).is_empty()
     var infill_actual := 0
     for child in infill.get_children():

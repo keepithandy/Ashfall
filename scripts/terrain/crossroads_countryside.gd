@@ -10,6 +10,7 @@ const EARTH_SURFACE = preload("res://assets/materials/crossroads_living_earth.tr
 const BARE = preload("res://scenes/nature/bare_tree.tscn")
 const PINE = preload("res://scenes/nature/forest_pine.tscn")
 const UNDERSTORY = preload("res://scripts/environment/crossroads_understory_geometry.gd")
+@export var trees_enabled := true
 var land = PROFILE.new()
 var fields: int = 0
 var terrain_vertices := 0
@@ -160,6 +161,9 @@ func _tree_belt(parent: Node3D) -> void:
     var forest := Node3D.new()
     forest.name = "FarTreeLine"
     parent.add_child(forest)
+    if not trees_enabled:
+        forest.set_meta("ridge_trees",0)
+        return
     var rng := RandomNumberGenerator.new()
     rng.seed = 23877
     distant_trees = 0
@@ -333,10 +337,12 @@ func _woodland_patches(parent: Node3D) -> void:
                 var pose := _mountain_plant_pose(at,rng,width,height)
                 if patch<2 and rng.randf()<0.72:
                     pines.append(pose)
-                    _pine_audio_anchors.append(pose.origin)
+                    if trees_enabled:
+                        _pine_audio_anchors.append(pose.origin)
                 else:
                     deciduous.append(pose)
-                    _broadleaf_audio_anchors.append(pose.origin)
+                    if trees_enabled:
+                        _broadleaf_audio_anchors.append(pose.origin)
             # Understory groups stay at the lower forest margins, with
             # ferns and young shrubs at irregular spacing.
             for j in range(15):
@@ -360,12 +366,14 @@ func _woodland_patches(parent: Node3D) -> void:
                     scrub.append(_mountain_plant_pose(at,rng,size,rng.randf_range(0.7,1.25)))
         # Shared lower-detail articulated meshes retain trunks and natural
         # silhouettes. Batches are bounded to each landform for culling.
-        _mountain_batch(group,"Pines",LIVING_TREES.crown("pine",true,true,i%2,"white_pine"),pines,690.0)
-        var taxon := LIVING_TREES.ECO.species_for("broadleaf",origin,i)
-        _mountain_batch(group,"Broadleaf",LIVING_TREES.crown("broadleaf",true,true,(i+1)%2,taxon),deciduous,690.0)
+        if trees_enabled:
+            _mountain_batch(group,"Pines",LIVING_TREES.crown("pine",true,true,i%2,"white_pine"),pines,690.0)
+            var taxon := LIVING_TREES.ECO.species_for("broadleaf",origin,i)
+            _mountain_batch(group,"Broadleaf",LIVING_TREES.crown("broadleaf",true,true,(i+1)%2,taxon),deciduous,690.0)
         _mountain_batch(group,"Scrub",LIVING_TREES.crown("shrub",true,false,i%2),scrub,160.0)
         _mountain_batch(group,"Ferns",UNDERSTORY.fern(i%2),ferns,90.0)
-        mountain_woodland_trees += pines.size()+deciduous.size()
+        if trees_enabled:
+            mountain_woodland_trees += pines.size()+deciduous.size()
         mountain_scrub += scrub.size()+ferns.size()
     woodland.set_meta("trees",mountain_woodland_trees)
     woodland.set_meta("understory",mountain_scrub)
@@ -403,6 +411,13 @@ func _woodland_infill(parent: Node3D) -> void:
     var mask := Image.create_empty(350,375,false,Image.FORMAT_R8)
     var occupied: Dictionary = {}
     _floor_anchors.clear()
+    if not trees_enabled:
+        root.set_meta("trees",0)
+        root.set_meta("batches",0)
+        root.set_meta("occupied_cells",0)
+        grass_woodland_mask = mask
+        EARTH_SURFACE.set_shader_parameter("country_woodland_mask",ImageTexture.create_from_image(mask))
+        return
     # Use original accepted CPU placement data, not renderer readback.
     # Dead trunks reserve spacing but do not cast a living canopy mask.
     for at in _dead_tree_anchors:

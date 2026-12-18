@@ -66,7 +66,6 @@ func _build() -> void:
         _meadow()
         _permanent_grass()
     _verge()
-    _orchards()
     _yards()
     _understory()
     print("CROSSROADS_LIVING: grass=",grass_placements," batches=",grass_batches," orchard=",orchard_canopies," gardens=",vegetable_gardens," wood_stores=",wood_stores)

@@ -52,6 +52,8 @@ var crown_variants_used := 0
 var woodland_grass_placements := 0
 var village_edge_trees := 0
 var batches: Dictionary = {}
+# Former woodland positions retain floor debris and story landmarks, not trees.
+var former_woodland_anchors: Array[Vector2] = []
 var construction_stage := "waiting"
 var loading_layer: CanvasLayer
 var loading_viewport: Viewport
@@ -114,9 +116,10 @@ func _ready() -> void:
         var floor_layer := FOREST_FLOOR.new()
         floor_layer.name = "ForestFloor"
         floor_layer.ecology_enabled = true
-        floor_layer.protect_trunks = true
+        floor_layer.protect_trunks = false
+        floor_layer.saplings_enabled = false
         add_child(floor_layer)
-        var anchors: Array[Vector2] = []
+        var anchors: Array[Vector2] = former_woodland_anchors.duplicate()
         var background := get_node_or_null("DistantLandscape")
         if background!=null and background.has_method("forest_floor_anchors"):
             anchors.append_array(background.call("forest_floor_anchors"))
@@ -600,35 +603,10 @@ func _build_nature() -> void:
     var trees := Node3D.new()
     trees.name = "TreeStands"
     $LocalNature.add_child(trees)
-    crown_variants_used = 8 # two species, four cached age/silhouette variants
+    # Retain the seeded survey for ground dressing and the existing shrub RNG.
+    former_woodland_anchors.clear()
     for spec in initial_woodland_poses():
-        var i := int(spec["i"])
-        var at: Vector2 = spec["at"]
-        var x := at.x
-        var z := at.y
-        var dead := i%29==0
-        var deciduous := not dead and i%3!=0
-        var packed: PackedScene = BARE if dead or deciduous else PINE
-        var tree := packed.instantiate() as Node3D
-        tree.name = "WoodlandTree%03d" % i
-        tree.position = Vector3(x, _ground(x, z), z)
-        tree.rotation.y = float(spec["yaw"])
-        tree.scale = Vector3.ONE * float(spec["scale"])
-        if not dead:
-            LIVING_TREES.dress_mature_tree(tree,"broadleaf" if deciduous else "pine",LIVING_TREES.stand_variant(Vector2(x,z),i))
-            if deciduous:
-                living_broadleaf += 1
-            else:
-                living_pines += 1
-        else:
-            LIVING_TREES.dress_mature_tree(tree,"dead",i%4)
-            bare_trees += 1
-        VEGETATION_STYLE.apply(tree)
-        trees.add_child(tree)
-        LIVING_TREES.ground_roots(tree,land)
-        trees_placed += 1
-    _fill_village_woodland(trees)
-    _fill_ridge_woodland(trees)
+        former_woodland_anchors.append(spec["at"])
     await _woodland_floor(trees)
     for i in range(2100):
         var x := rng.randf_range(-132.0, 132.0)
@@ -903,7 +881,7 @@ func _build_woodland_stories() -> void:
     layer.name = "WoodlandStories"
     layer.production_enabled = true
     add_child(layer)
-    var tree_anchors: Array[Vector2] = []
+    var tree_anchors: Array[Vector2] = former_woodland_anchors.duplicate()
     for path in ["DistantLandscape","Countryside"]:
         var source := get_node_or_null(path)
         if source!=null and source.has_method("forest_floor_anchors"):

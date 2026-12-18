@@ -94,7 +94,7 @@ func _run() -> void:
             ok = ok and hit["collider"]==terrain
     var orchard := agriculture.get_node("OrchardRows")
     var planted := orchard.get_child_count()
-    ok = ok and planted>0 and planted<=18
+    ok = ok and planted==0
     ok = ok and planted+int(orchard.get_meta("skipped"))==18
     for tree in orchard.get_children():
         var at := Vector2(tree.position.x,tree.position.z)

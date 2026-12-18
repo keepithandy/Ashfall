@@ -24,36 +24,9 @@ func _ready() -> void:
     var orchard := Node3D.new()
     orchard.name = "OrchardRows"
     add_child(orchard)
-    var random := RandomNumberGenerator.new()
-    random.seed = 761401
-    var crowns: Array[Mesh] = [TREES.crown("broadleaf"),TREES.crown("broadleaf",false,false,1)]
-    var distant: Array[Mesh] = [TREES.crown("broadleaf",true),TREES.crown("broadleaf",true,false,1)]
-    var skipped := 0
+    # Keep the orchard parcel and access, but leave all planting slots empty.
+    var skipped := 18
     var planted := 0
-    # Three staggered rows parallel to the farm lane, grass between them,
-    # ample turning space at both ends, occasional missing mature trees.
-    for row in range(3):
-        for slot in range(6):
-            if (row*7+slot)%11==4:
-                skipped += 1
-                continue
-            var at := PROFILE.ORCHARD.position+Vector2(4.0+row*6.0+random.randf_range(-0.32,0.32),6.0+slot*6.0+random.randf_range(-0.40,0.40))
-            if not can_plant(at):
-                skipped += 1
-                continue
-            var tree := BARE.instantiate() as Node3D
-            tree.name = "FruitTree_%d_%d" % [row,slot]
-            tree.position = Vector3(at.x,land.surface_height_at(at.x,at.y),at.y)
-            tree.rotation.y = random.randf_range(-PI,PI)
-            var stature := random.randf_range(0.53,0.76)
-            # Old orchard stock: low broad crowns, with individually varied
-            # trunks, rather than a miniature copy of the surrounding forest.
-            tree.scale = Vector3(stature*1.10,stature*0.80,stature*1.10)
-            TREES.dress_tree(tree,crowns[(row+slot)%2],distant[(row+slot)%2])
-            STYLE.apply(tree)
-            orchard.add_child(tree)
-            TREES.ground_roots(tree,land)
-            planted += 1
     _build_field_access()
     _build_service_link()
     _build_farm_details()

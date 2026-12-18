@@ -3,11 +3,13 @@ const LEVEL = preload("res://scenes/levels/crossroads.tscn")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 var land = PROFILE.new()
 var results: Array = []
+var negative_support := false
 
 func _initialize() -> void:
     call_deferred("_run")
 
 func _run() -> void:
+    negative_support = "--negative-support" in OS.get_cmdline_user_args()
     OS.set_environment("ASHFALL_EPHEMERAL_PROFILE","1")
     OS.set_environment("ASHFALL_DISABLE_THREAT","1")
     OS.set_environment("ASHFALL_HEADLESS_ACCEPTANCE","1")
@@ -128,6 +130,19 @@ func _walk(level: Node3D,player: CharacterBody3D,path: Array,label: String,direc
                 await physics_frame
                 ticks += 1
                 if player.is_on_floor(): grounded_ticks += 1
+                var sample := player.global_position
+                if negative_support: sample.y -= 1.0
+                var support_ray := PhysicsRayQueryParameters3D.create(sample+Vector3.UP*4.0,sample-Vector3.UP*3.0,1)
+                support_ray.exclude = [player.get_rid()]
+                var tick_support := space.intersect_ray(support_ray)
+                if tick_support.is_empty():
+                    Input.action_release("ashfall_forward")
+                    return {"route":label,"direction":direction,"status":"missing_support","segment":segment,"ticks":ticks,"checkpoints":checkpoints}
+                var tick_delta: float = sample.y-Vector3(tick_support.position).y
+                max_support_delta = maxf(max_support_delta,absf(tick_delta))
+                if tick_delta < -0.35 or tick_delta > 0.8:
+                    Input.action_release("ashfall_forward")
+                    return {"route":label,"direction":direction,"status":"surface_mismatch","segment":segment,"delta":tick_delta,"ticks":ticks,"checkpoints":checkpoints}
             if not reached:
                 Input.action_release("ashfall_forward")
                 var collision := player.get_last_slide_collision()
@@ -153,7 +168,8 @@ func _walk(level: Node3D,player: CharacterBody3D,path: Array,label: String,direc
     return {"route":label,"direction":direction,"status":"reached","ticks":ticks,"grounded_ticks":grounded_ticks,"max_support_delta":max_support_delta,"checkpoints":checkpoints,"end":[player.global_position.x,player.global_position.y,player.global_position.z]}
 
 func _write() -> void:
-    var f := FileAccess.open("res://docs/production/af04_linked_walk.json",FileAccess.WRITE)
+    var receipt_path := "res://docs/production/af04_linked_negative.json" if negative_support else "res://docs/production/af04_linked_walk.json"
+    var f := FileAccess.open(receipt_path,FileAccess.WRITE)
     if f:
         f.store_string(JSON.stringify(results,"  "))
         f.close()

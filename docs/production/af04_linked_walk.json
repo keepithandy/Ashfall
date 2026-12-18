@@ -22,5 +22,29 @@
     "route": "west_lane_creek_bridge_overlook",
     "status": "reached",
     "ticks": 3714
+  },
+  {
+    "checkpoints": 203,
+    "direction": 1,
+    "end": [
+      -2.69723081588745,
+      0.978123962879181,
+      197.931015014648
+    ],
+    "route": "west_lane_bank_farm_spur_south_junction",
+    "status": "reached",
+    "ticks": 9815
+  },
+  {
+    "checkpoints": 203,
+    "direction": -1,
+    "end": [
+      1.58926844596863,
+      -0.459203213453293,
+      -49.9999465942383
+    ],
+    "route": "west_lane_bank_farm_spur_south_junction",
+    "status": "reached",
+    "ticks": 9815
   }
 ]

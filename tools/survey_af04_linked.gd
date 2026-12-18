@@ -32,6 +32,23 @@ func _run() -> void:
     linked_path.append(PROFILE.CREEK_OVERLOOK[0])
     linked_path.append_array(PROFILE.CREEK_OVERLOOK)
     var routes := {"west_lane_creek_bridge_overlook":linked_path}
+    var farm_link: Array = land.district_lane_path(0)
+    farm_link.append_array(land.district_walk_path(0))
+    for at in land.creek_bank_trail():
+        if at.y>-55.0 and at.y<=PROFILE.FARM_CROSSING_Z: farm_link.append(at)
+    var crossing: Array = land.farm_crossing_path()
+    # The far bank is a spur: visit it and return over the same crossing
+    # before taking the actual west-track connection south.
+    farm_link.append(crossing[2])
+    farm_link.append(crossing[1])
+    farm_link.append(crossing[0])
+    farm_link.append_array(crossing.slice(1))
+    var southern_track: Array = []
+    for at in PROFILE.WEST_CART_TRACK:
+        if at.y>PROFILE.FARM_CROSSING_Z: southern_track.append(at)
+    southern_track.reverse()
+    farm_link.append_array(southern_track)
+    routes["west_lane_bank_farm_spur_south_junction"] = farm_link
     for name in routes:
         var path: Array = routes[name]
         for direction in [1,-1]:

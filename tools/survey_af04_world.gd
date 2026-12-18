@@ -50,12 +50,13 @@ func _run() -> void:
         quit(1)
         return
     for source in SITES.SOURCES:
-        var building := level.find_child(source.building,true,false) as Node3D
-        if building == null:
-            result.sites.append({"id":source.id,"building":source.building,"status":"missing"})
-        else:
-            var pos: Vector3 = building.to_global(source.position)
-            result.sites.append({"id":source.id,"building":source.building,"position":[pos.x,pos.y,pos.z]})
+        var case_node := level.find_child("RecoveryCase_"+str(source.id),true,false) as Node3D
+        if case_node == null:
+            push_error("Missing assembled mission case: "+str(source.id))
+            quit(1)
+            return
+        var pos: Vector3 = case_node.global_position
+        result.sites.append({"id":source.id,"building":source.building,"position":[pos.x,pos.y,pos.z]})
     for plot in PROFILE.BUILD_PLOTS:
         var hits := []
         var drainage_max := 0.0

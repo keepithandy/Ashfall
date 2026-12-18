@@ -46,5 +46,29 @@
     "route": "west_lane_bank_farm_spur_south_junction",
     "status": "reached",
     "ticks": 9815
+  },
+  {
+    "checkpoints": 130,
+    "direction": 1,
+    "end": [
+      3.95749735832214,
+      0.170893758535385,
+      26.9999580383301
+    ],
+    "route": "north_hamlet_east_lane_centre",
+    "status": "reached",
+    "ticks": 6348
+  },
+  {
+    "checkpoints": 130,
+    "direction": -1,
+    "end": [
+      -1.83024108409882,
+      -0.727940022945404,
+      -131.99951171875
+    ],
+    "route": "north_hamlet_east_lane_centre",
+    "status": "reached",
+    "ticks": 6347
   }
 ]

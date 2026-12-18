@@ -49,6 +49,18 @@ func _run() -> void:
     southern_track.reverse()
     farm_link.append_array(southern_track)
     routes["west_lane_bank_farm_spur_south_junction"] = farm_link
+    # A connected alternative between the north hamlet and village centre:
+    # follow the eastern lane, then return to the road at the centre junction.
+    var east_link: Array = land.district_lane_path(1)
+    var east_track: Array = []
+    for at in PROFILE.EAST_FARM_LANE:
+        if at.y > -138.0 and at.y < 31.0: east_track.append(at)
+    east_track.reverse()
+    east_link.append_array(east_track)
+    var centre_return: Array = land.district_lane_path(2)
+    centre_return.reverse()
+    east_link.append_array(centre_return)
+    routes["north_hamlet_east_lane_centre"] = east_link
     for name in routes:
         var path: Array = routes[name]
         for direction in [1,-1]:
@@ -75,7 +87,10 @@ func _run() -> void:
     await process_frame
     await physics_frame
     await _drain_audio()
-    quit(0)
+    var failed := 0
+    for receipt in results:
+        if receipt.status != "reached": failed += 1
+    quit(1 if failed>0 else 0)
 
 func _drain_audio() -> void:
     var until := Time.get_ticks_msec()+500

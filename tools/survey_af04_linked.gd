@@ -108,6 +108,8 @@ func _walk(level: Node3D,player: CharacterBody3D,path: Array,label: String,direc
     for i in range(15): await physics_frame
     var ticks := 0
     var checkpoints := 0
+    var grounded_ticks := 0
+    var max_support_delta := 0.0
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
     Input.action_press("ashfall_forward")
     for segment in range(path.size()-1):
@@ -125,13 +127,30 @@ func _walk(level: Node3D,player: CharacterBody3D,path: Array,label: String,direc
                 player.rotation.y = atan2(-delta.x,-delta.y)
                 await physics_frame
                 ticks += 1
+                if player.is_on_floor(): grounded_ticks += 1
             if not reached:
                 Input.action_release("ashfall_forward")
                 var collision := player.get_last_slide_collision()
                 return {"route":label,"direction":direction,"status":"blocked","segment":segment,"target":[target.x,target.y],"position":[player.global_position.x,player.global_position.y,player.global_position.z],"contact":str(collision.get_collider()) if collision else "none","ticks":ticks,"checkpoints":checkpoints}
+            # Probe from above the expected surface, so falling beneath an
+            # elevated deck cannot count as successful horizontal progress.
+            var at := player.global_position
+            var surface := PhysicsRayQueryParameters3D.create(at+Vector3.UP*4.0,at-Vector3.UP*3.0,1)
+            surface.exclude = [player.get_rid()]
+            var support := space.intersect_ray(surface)
+            if support.is_empty():
+                Input.action_release("ashfall_forward")
+                return {"route":label,"direction":direction,"status":"missing_support","segment":segment,"position":[at.x,at.y,at.z],"ticks":ticks,"checkpoints":checkpoints}
+            var support_delta: float = at.y-Vector3(support.position).y
+            max_support_delta = maxf(max_support_delta,absf(support_delta))
+            if support_delta < -0.35 or support_delta > 0.8:
+                Input.action_release("ashfall_forward")
+                return {"route":label,"direction":direction,"status":"surface_mismatch","segment":segment,"position":[at.x,at.y,at.z],"support_y":support.position.y,"delta":support_delta,"ticks":ticks,"checkpoints":checkpoints}
             checkpoints += 1
     Input.action_release("ashfall_forward")
-    return {"route":label,"direction":direction,"status":"reached","ticks":ticks,"checkpoints":checkpoints,"end":[player.global_position.x,player.global_position.y,player.global_position.z]}
+    if ticks == 0 or float(grounded_ticks)/float(ticks) < 0.95:
+        return {"route":label,"direction":direction,"status":"insufficient_ground_contact","ticks":ticks,"grounded_ticks":grounded_ticks,"checkpoints":checkpoints}
+    return {"route":label,"direction":direction,"status":"reached","ticks":ticks,"grounded_ticks":grounded_ticks,"max_support_delta":max_support_delta,"checkpoints":checkpoints,"end":[player.global_position.x,player.global_position.y,player.global_position.z]}
 
 func _write() -> void:
     var f := FileAccess.open("res://docs/production/af04_linked_walk.json",FileAccess.WRITE)

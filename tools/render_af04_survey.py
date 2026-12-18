@@ -49,7 +49,7 @@ svg += ['<text x="-230" y="355" font-size="5">Black: main road · brown: profile
         '<text x="-230" y="363" font-size="5">Purple: cases · gold: poles · orange: contact · red cross: walk failure.</text>',
         '<path d="M-220 370h50 M-220 368v4 M-170 368v4" stroke="#222"/><text x="-205" y="376" font-size="4">50 m</text></svg>']
 (out / 'af04_source_plan.svg').write_text('\n'.join(svg),encoding='utf-8')
-fields=['id','center_x_m','center_z_m','frontage_route','approach_length_m','center_height_m','approach_grade_pct','max_half_meter_grade_pct','collision_samples','collision_hits','access_samples','access_hits','max_road_drain_mask','nearest_runoff_vertex_m','nearest_pole_m','nearest_pole','walk_forward','walk_reverse','access_status']
+fields=['id','center_x_m','center_z_m','frontage_route','approach_length_m','center_height_m','approach_grade_pct','max_half_meter_grade_pct','recorded_access_length_m','recorded_access_peak_grade_pct','collision_samples','collision_hits','access_samples','access_hits','max_road_drain_mask','nearest_runoff_vertex_m','nearest_pole_m','nearest_pole','walk_forward','walk_reverse','access_status']
 world_plots={p['id']:p for p in world['plots']}
 with (out / 'af04_plot_ledger.csv').open('w',newline='',encoding='utf-8') as f:
     w=csv.DictWriter(f,fieldnames=fields); w.writeheader()

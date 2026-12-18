@@ -40,7 +40,23 @@ func _initialize() -> void:
             var h: float = land.surface_height_at(point.x,point.y)
             max_grade = maxf(max_grade,absf(h-last)/maxf(length/n,0.001)*100.0)
             last = h
-        out.plots.append({"id":plot.id,"center":[center.x,center.y],"road":[road.x,road.y],"start":[start.x,start.y],"half":[plot.half.x,plot.half.y],"approach_length_m":length,"center_height_m":last,"approach_grade_pct":(last-first)/maxf(length,0.001)*100.0,"max_half_meter_grade_pct":max_grade})
+        var access: Array[Vector2] = [road]
+        access.append_array(land.plot_access_path(plot))
+        var access_length := 0.0
+        var access_peak := 0.0
+        for segment in range(access.size()-1):
+            var a: Vector2 = access[segment]
+            var b: Vector2 = access[segment+1]
+            var segment_length := a.distance_to(b)
+            var steps := maxi(1,ceili(segment_length/0.5))
+            var previous: float = land.surface_height_at(a.x,a.y)
+            for i in range(1,steps+1):
+                var point := a.lerp(b,float(i)/steps)
+                var height: float = land.surface_height_at(point.x,point.y)
+                access_peak = maxf(access_peak,absf(height-previous)/maxf(segment_length/steps,0.001)*100.0)
+                previous = height
+            access_length += segment_length
+        out.plots.append({"id":plot.id,"center":[center.x,center.y],"road":[road.x,road.y],"start":[start.x,start.y],"half":[plot.half.x,plot.half.y],"approach_length_m":length,"center_height_m":last,"approach_grade_pct":(last-first)/maxf(length,0.001)*100.0,"max_half_meter_grade_pct":max_grade,"recorded_access_length_m":access_length,"recorded_access_peak_grade_pct":access_peak})
     var f := FileAccess.open("res://docs/production/af04_profile_survey.json",FileAccess.WRITE)
     if f == null:
         push_error("Unable to create survey output")

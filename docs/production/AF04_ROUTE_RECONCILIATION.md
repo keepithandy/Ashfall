@@ -11,7 +11,7 @@ The [survey map](af04_source_plan.svg) plots 19 profile paths, creek centerline,
 | Creek | Both crossings and the realigned bank trail reached their endpoints in both directions. | Review the adjusted northern bank visually and in a complete expedition. |
 | Hillside | East lane and hillside spur reached their endpoints in both directions. | The spur has a terminal point; do not label it a loop. |
 
-The reset record retires the two northern track returns, so old graph connectivity must not be carried forward without checking the live level. The footprint registry's frontage distances are source candidates; no collision, utility, drainage or controller access inspection has been performed. Profile grades are screened below. Reconcile with current scene geometry before accepting any clearance or route.
+The reset record retires the two northern track returns, so old graph connectivity must not be carried forward without checking the live level. Footprint and access measurements below are sampled candidates; they do not establish final parcel or utility clearance.
 
 ## Measurements and checks
 
@@ -24,5 +24,9 @@ The survey checks footprint and approach proximity to all 14 placed power poles 
 The previous bank failure was not resolved by the downstream dry-trail fix. At z=-297.5 the terrain profile rises from -0.853 m at x=-118 to +0.700 m at x=-117, approximately 155% cross-grade over that metre. The automated player settled around (-118.2,-297.5) against `NorthernFields` and could not reach the next trail checkpoint. The northern trail was shifted up to 2.5 m west onto the lower bank, tapering back to its previous alignment by z=-275. The actual controller subsequently reached both endpoints in both directions.
 
 The previous headless controller survey recorded 98 directional attempts: 96 reached their endpoints and both creek-bank directions failed. The revised bank reached its endpoint in both directions on the subsequent run. It resets the player at each route endpoint; it does not prove a single continuous expedition, human navigation or threat traversal. Main-road walking is bounded to the village spine at z=-206 to 206. The collector records individual results even when a route fails; successful collector execution is not route acceptance.
+
+The route ledger reports controller travel time as physics ticks divided by 60, excluding endpoint placement and settling. These are automated route-following durations, not player travel times or a performance measurement. Wrong-turn recovery and route choice still need a continuous unassisted run.
+
+On candidate `82e20a04df0b205011e4e3d35e8f3e2c4b438ccd`, the existing Godot 4.7.2 E01 mission fixtures passed both exits after the northern-bank change. The reception-desk run followed 62 checkpoints and 598.35 m; the field-board run followed 53 checkpoints and 563.37 m. Each collected the records, exercised focus interruption and retry, and recorded one settlement. These controlled fixtures disable the threat and do not establish an unassisted player's route choice or check every case.
 
 The masterplan smoke's empty-home assertion now handles the MP-04 reset while preserving the nonempty legacy branch. The creek smoke exposed six submerged downstream trail samples; a bounded southern trail lift corrects those samples. Both smokes and the plot source check pass. Assembled ANCHOR physics passed 736 checks, including 351 district clearance samples. The creek test now evaluates all assertions even after an earlier failure. The terrain adjustment remains a candidate pending broader visual review.

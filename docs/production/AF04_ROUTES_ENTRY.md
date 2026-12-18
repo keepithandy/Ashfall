@@ -1,6 +1,6 @@
 # AF04 ROUTES — entry and first survey pass
 
-**Status:** Owner approved AF04 as the next keyword. This is a planning and source-reconciliation draft for review; no route implementation, map survey, traversal, or acceptance is claimed. Stacked on AF03 DREAD PR #86 at `c3e81a4db8e62b5291c6dc9762582054625234f3`.
+**Status:** Owner approved AF04 as the next keyword. The draft now includes the [current-world survey](AF04_ROUTE_RECONCILIATION.md), controller route checks and a northern creek-bank alignment correction. Full phase acceptance remains open. Stacked on AF03 DREAD PR #86 at `c3e81a4db8e62b5291c6dc9762582054625234f3`.
 
 ## Purpose
 

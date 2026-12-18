@@ -59,7 +59,8 @@ with (out / 'af04_plot_ledger.csv').open('w',newline='',encoding='utf-8') as f:
         row.update(center_x_m=p['center'][0],center_z_m=p['center'][1],frontage_route=lots[p['id']]['frontage_route'],collision_samples=wp['samples'],collision_hits=len(wp['blockers']),access_samples=wp['access_samples'],access_hits=len(wp['access_blockers']),max_road_drain_mask=wp['max_drain_mask'],nearest_runoff_vertex_m=wp['nearest_runoff_vertex_m'],nearest_pole_m=wp['nearest_pole_m'],nearest_pole=wp['nearest_pole'],walk_forward=walks[('plot_'+p['id'],1)]['status'],walk_reverse=walks[('plot_'+p['id'],-1)]['status'],access_status='candidate')
         w.writerow(row)
 with (out / 'af04_route_ledger.csv').open('w',newline='',encoding='utf-8') as f:
-    w=csv.writer(f); w.writerow(['route','samples','collision_hits','hit_details','walk_forward','walk_reverse'])
+    w=csv.writer(f); w.writerow(['route','samples','collision_hits','hit_details','walk_forward','forward_seconds','walk_reverse','reverse_seconds'])
     for name, route in sorted(world['routes'].items()):
         details='; '.join(f"{hit['at']}: {', '.join(hit['colliders'])}" for hit in route['blockers'])
-        w.writerow([name,route['samples'],len(route['blockers']),details,walks[(name,1)]['status'],walks[(name,-1)]['status']])
+        forward=walks[(name,1)]; reverse=walks[(name,-1)]
+        w.writerow([name,route['samples'],len(route['blockers']),details,forward['status'],round(forward.get('ticks',0)/60,2),reverse['status'],round(reverse.get('ticks',0)/60,2)])

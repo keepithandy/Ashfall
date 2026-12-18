@@ -161,7 +161,7 @@
       "owner": "QA/World",
       "scope": "Current terrain seams, district clearance, road support and localized real controller walk. D03 actual assembled-road quiet patrol, station territory exclusion, per-step movement and query receipt. D06 surviving-prop cosmetic event scheduling, quiet intervals and seeded controls. D06 production ambience adapter controls for ready, extracted, abandoned, active, modal, locked input and indoor states. D08 authored current-road exposure bands, presentation independence and live flashlight range. D11 live director adapter, emitted-only receipt and station suppression. D16 six configured real-road patrol-start probes; not complete route matrix.",
       "followup": "Wait for full Crossroads construction before terrain/route checks and shutdown; reject all leaks. Full contrasting encounter, slope/woodland/bridge-approach and human acceptance matrix still required; no territory expansion. Human quiet-route comparison and listening acceptance remain outstanding.",
-      "reviewed_blob": "bb9dd0a186622c373c483125524cee0ba77ac0a6",
+      "reviewed_blob": "b06de183ba4b0bdbaa7d02e294136f2d0311e942",
       "findings": []
     },
     "tests/smoke_anchor_startup.gd": {

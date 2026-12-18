@@ -13,6 +13,10 @@ The [survey map](af04_source_plan.svg) plots 19 profile paths, creek centerline,
 
 The reset record retires the two northern track returns, so old graph connectivity must not be carried forward without checking the live level. Footprint and access measurements below are sampled candidates; they do not establish final parcel or utility clearance.
 
+## Northern wayfinding correction
+
+The former north-junction fingerpost at (7, -192) directed travelers toward both back tracks even though the reset removed their northern returns. The sign is retired; the community board continues to draw the current road and lane arrays, the south junction remains signed, and the existing north-hamlet lane sign remains. No road, mission, collision or route connection was added. Godot 4.7.2 assembled physics passed 738 checks, including the absent north post and retained south post; both E01 desk and field-board fixtures passed after the change. This removes a false decision cue; it does not establish unassisted navigation or visual legibility.
+
 ## Measurements and checks
 
 Godot 4.7.2 sampled straight lines from each recorded access start to plot center at intervals no longer than 0.5 m. Six plots have a maximum individual interval over 12%: S03 (17.18%), S04 (28.76%), S05 (15.86%), E02 (14.00%), E03 (16.56%) and E04 (12.44%). This is a screening flag, not a sustained-road-grade measurement or a declaration of impassability.

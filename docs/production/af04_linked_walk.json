@@ -1,0 +1,26 @@
+[
+  {
+    "checkpoints": 80,
+    "direction": 1,
+    "end": [
+      -156.804138183594,
+      0.855896651744843,
+      -35.4722518920898
+    ],
+    "route": "west_lane_creek_bridge_overlook",
+    "status": "reached",
+    "ticks": 3716
+  },
+  {
+    "checkpoints": 80,
+    "direction": -1,
+    "end": [
+      1.5964812040329,
+      -0.45907798409462,
+      -49.9999465942383
+    ],
+    "route": "west_lane_creek_bridge_overlook",
+    "status": "reached",
+    "ticks": 3714
+  }
+]

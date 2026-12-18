@@ -19,6 +19,8 @@ The former north-junction fingerpost at (7, -192) directed travelers toward both
 
 ## Measurements and checks
 
+The [linked-route receipt](af04_linked_walk.json) adds a continuous west residential lane → creek link → bank → footbridge → overlook walk, with no repositioning at internal joins. On the post-wayfinding candidate, Godot 4.7.2 reached all 80 checkpoints in each direction (3,716 and 3,714 physics ticks). The player is placed once at each directional start. This checks the physical route joins; threat and unassisted wayfinding remain outside the fixture. Reproduce with `tools/survey_af04_linked.gd` using the same headless fixed-60 simulation as the individual survey.
+
 Godot 4.7.2 sampled straight lines from each recorded access start to plot center at intervals no longer than 0.5 m. Six plots have a maximum individual interval over 12%: S03 (17.18%), S04 (28.76%), S05 (15.86%), E02 (14.00%), E03 (16.56%) and E04 (12.44%). This is a screening flag, not a sustained-road-grade measurement or a declaration of impassability.
 
 After full level construction, 0.35 m radius spheres were sampled 0.9 m above profile terrain at 25 positions per footprint, at intervals no greater than 1 m on each recorded approach, and at intervals no greater than 5 m along 19 paths. All 750 footprint and 504 approach samples were clear on collision layer 1. Crossing probes intersected the crossings' own collision because they were placed relative to terrain rather than bridge deck; the controller crossed in both directions. Sparse spheres do not prove continuous volume clearance.

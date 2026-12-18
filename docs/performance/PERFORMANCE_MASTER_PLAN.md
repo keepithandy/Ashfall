@@ -1,64 +1,81 @@
-# PERF-03.0 — Production performance foundation
+# Ashfall performance roadmap
 
-Approved scope: ten work packages. This branch is the first implementation slice, not acceptance. Baseline: 4b829df156a9d4e07d51ac1024928a79047433c3. Keep AF00–AF02 closeout active and AF03 locked. See [existing standard](../CROSSROADS_PERFORMANCE_STANDARD.md).
+**Purpose:** eliminate the reported Crossroads stutter, establish a repeatable performance baseline, and keep new game content within measured limits.
 
-| Ticket | First implementation | Remaining evidence |
-|---|---|---|
-| 03.0.1 | Prior grass, woodland and station source review | Rendered A/B for each pass |
-| 03.0.2 | Rendering risk register | GPU profiling, shadow/occlusion tests |
-| 03.0.3 | Tracked scene inventory CLI | Live district and triangle survey |
-| 03.0.4 | Frame callback index, idle utility polling removed | Full call graph and profiler samples |
-| 03.0.5 | Collision declaration counts | Runtime shapes, broadphase and contact cost |
-| 03.0.6 | Asset size inventory | Working set, VRAM, 10 return cycles |
-| 03.0.7 | Streaming findings | Startup and upload traces, cold/warm runs |
-| 03.0.8 | Asset acceptance standard | Set numerical budgets from evidence |
-| 03.0.9 | Raw-frame comparison CLI | Sustained routes, packaged and capped tests |
-| 03.0.10 | Fix exact plaque resource check | Fresh strict CI and Windows build acceptance |
+**Status:** PERF-03.0's instrumentation and production standards were merged in [PR #94](https://github.com/keepithandy/Ashfall/pull/94). AF03 and the current AF04 draft work have since been merged to main for play review. A rendered hardware baseline, root cause, measured improvement and performance acceptance are still open. The merged work is a diagnostic foundation, not an accepted performance result.
 
-## First diagnostic commands (repo root)
+**Current pass: PERF-01 — establish the baseline.** Select and record the exact main revision and build; capture the same representative routes on the owner's Windows machine. Use the evidence to choose the first fix. Do not infer a performance gain or minimum specification from source counts or headless checks.
 
-    python tools/performance/inventory.py --output receipts/performance/source.json
-    python tools/performance/compare.py receipts/overhaul/baseline receipts/overhaul/candidate
+The [Crossroads performance standard](../CROSSROADS_PERFORMANCE_STANDARD.md) contains technical findings and diagnostic settings. The [source audit](PERFORMANCE_AUDIT.md) and [asset standard](ASSET_PRODUCTION_STANDARD.md) record the supporting inventory and production rules. This page is the active order of work; the master [game roadmap](../../ROADMAP.md) remains authoritative for game-phase acceptance.
 
-Use separate receipt names and clean revisions. Same hardware, driver, power plan, resolution, renderer, MSAA, grass, input route and audio mode. Diagnostic short routes are not release acceptance. Do not compare editor and release builds or use headless timings as rendered FPS.
+## Work in order
 
-## Acceptance design
+| Order | Pass | Deliverable | Done when |
+|---|---|---|---|
+| 1 | **PERF-01 — baseline** | A named build, machine/settings record, raw frames and observations for each representative route. | One cold run and three warm runs per controlled configuration are recorded; normal capped presentation is recorded separately. Baseline is reproducible and worst views and hitches are identified. |
+| 2 | **PERF-02 — isolate** | CPU and GPU captures plus one-variable A/B comparisons for the worst cases. | Each material spike or regression has a measured cause or an explicit unresolved investigation; prioritize work by observed cost. |
+| 3 | **PERF-03 — repair and compare** | Small, reversible fixes with matched before/after receipts and gameplay/visual checks. | Each fix improves its targeted metric on the same route and settings, preserves the relevant game behavior and has no unexplained regression. Revert or revise changes that do not help. |
+| 4 | **PERF-04 — stability** | Cold/warm startup and streaming traces; memory and resource samples over ten genuine extraction/return cycles. | Loading and first-use hitches are explained, and memory/high-water behavior is reviewed at the same resting view after each return. |
+| 5 | **PERF-05 — budgets and production** | Reference hardware and quality settings, evidence-based site budgets, and a repeatable asset/scene review. | Owner agrees the target and any exceptions; new content can be compared with the accepted reference without weakening gameplay checks. |
+| 6 | **PERF-06 — integrated acceptance** | Exact-revision CI, relevant grass/woodland checks, a clean Windows package and a final matched-route review. | The candidate meets the agreed goals or has explicitly accepted exceptions, and its receipts and remaining defects are recorded. |
 
-Reference hardware is not selected for minimum spec; use the owner's current Windows machine for initial tuning. 720p is diagnostic; propose 1080p as the reference acceptance resolution. Provisional goal: median and p95 <=16.67 ms, p99 <=25 ms, no unexplained warm >50 ms frame. The historical p95 <=25 ms target is a separate legacy proposal, not a second passing standard. Investigate >10% median-run p95/p99 regression or increased hitch count. Record all runs, not just the best. Do not enforce device-independent draw/triangle limits before obtaining a baseline.
+These labels organize the remaining work; they do not retrospectively rename or mark accepted the earlier PERF-01–03 and PERF-03.0 work. Performance work supports AF04 and later production without claiming those phases are accepted.
 
-Next build out 60-second interior/road/woodland/creek routes, sprint and rapid rotation, flashlight off/on, active threat and extraction, inventory/cooking, normal audio and ten repeat expeditions. Capture cold launch separately from three warm runs and normal capped presentation. Track GPU time separately from CPU process counters, actual frame intervals, renderer memory, OS working set, and high-water marks. No graphics defaults changed. No performance gains measured.
+## Baseline: what to capture
 
-## Protocol 2 and strict CI reconciliation
+Record the commit, build type, machine CPU/GPU, driver, power plan, resolution, renderer, VSync, frame cap, MSAA, meadow range, flashlight and audio settings. Keep raw frame intervals and record the sample size. Use the same machine, route, settings and build type for comparisons; distinguish cold launch from warm runs and capped play from uncapped bottleneck diagnosis.
 
-The rendered diagnostic now records a one-shot live scene census outside the sampled frames: group-wise visible mesh/instance counts, estimated triangle totals (not submitted primitives), enabled collision shapes, active callbacks, light/shadow counts and engine memory counters. Intro and Enter-to-ready timings are separate. The runner supports 720p/1080p, 5–60 second reception sweep and normal audio; road and woodland remain short controlled walks. Example:
+Capture at least 60 seconds per representative site or segment:
 
-    & tools/Measure-CrossroadsWalk.ps1 -GodotExe $env:GODOT_EXE -ReceiptName perf-1080 -Resolution 1920x1080 -SweepSeconds 60 -NormalAudio
+- Police reception and interior traversal, doors and interactions.
+- Southern road, western woodland walking and sprinting, creek crossing and rapid camera rotations.
+- Active expedition with threat and flashlight off/on, inventory and cooking, extraction and return.
 
-Protocol 2 cannot be compared with protocol 1. Engine-reported memory is not Windows working set or reliable GPU memory on every renderer. The survey itself can perturb warm caches; use the same protocol on both revisions. Do not accept a 60-second stationary camera sweep as an expedition traversal.
+Report median, p95, p99 and maximum frame time; counts over 33.3 ms and 50 ms; and 1% low FPS as 1000 divided by the mean of the slowest 1% of frame intervals. Record CPU process/physics time, draw calls, submitted primitives, grass planning/build times and chunk activity. Measure GPU time with appropriate GPU tooling rather than treating rendering counters as GPU timings. Capture OS working set and available GPU memory/high-water data separately from Godot's resource counters.
 
-CI run 49967581369 passed A01 and A03; A04 physics (688 checks), rendered startup, police/safehouse, movement, interactions, geometry and acoustics passed. Reusable library passed 95 scenes but the wrapper expected 91. Use the exact reviewed JSON inventory count (the smoke still checks the exact scene set) and execute performance tools in A01. A05 was skipped; rerun the full chain. The logged 353 station source meshes, 68 batches and estimated 285 saved submissions establish runtime batching activity, not FPS improvement.
+The existing guided gameplay recorder collects operator-labelled segments; those labels do not prove that the actions occurred, and its output is not accepted by the controlled-run comparator. A stationary reception sweep and the synthetic ten-cycle teardown fixture are diagnostics, not substitutes for a real expedition or ten real returns.
 
-## Guided actual gameplay recording
+## Choose fixes from measured bottlenecks
 
-From a clean Windows candidate with Godot 4.7.2:
+1. **Streaming and first use:** investigate chunk sampling, packing and upload, main-thread work, cache behavior and cold material or shader use. Keep scene-tree and rendering mutations on the main thread; bound queues and uploads.
+2. **Vegetation and rendering:** measure spatial batching, culling, distant geometry, interaction shader cost, shadows and material changes. Preserve near-field vegetation, deterministic placement and player interaction.
+3. **Buildings and lighting:** compare shared resources, room/cell-sized batches, visibility and occlusion, collision and shadow casters. Preserve interactive objects, darkness, silhouettes and flashlight readability.
+4. **Scripts and physics:** profile actual callbacks, allocations, UI and collision work before changing cadence or behavior. Preserve movement, threat, hearing, footsteps, extraction, inventory and saves.
 
-    & tools/Measure-CrossroadsWalk.ps1 -GodotExe $env:GODOT_EXE -ReceiptName perf-guided -Resolution 1920x1080 -Runs 1 -NormalAudio -Guided
+Make one material change at a time, retain a baseline, and compare all recorded runs. Measure visual and gameplay effects as well as time; source node counts and estimated saved submissions are not measured FPS.
 
-The guide uses an ephemeral profile and the normal game controls. The window title and log show the next segment. Navigate to its starting point, press F9 to record, play for at least 60 seconds, then press F9 again to finish. The next segment waits for F9 before recording. F10 aborts with a failed receipt. Complete police interior/doors, road traversal, woodland sprint/turns, creek crossing, inventory/cooking at the station, active threat, and extraction/return. Record visual and gameplay observations, actual route, settings and any interrupted segments. Do not intentionally alter settings during capture. Guided labels are operator annotations, not automatic proof of actions; the comparator rejects them. A separate controlled run must be used for regression statistics. The 10-cycle rendered fixture checks census geometry/collision counts and node teardown; it does not establish full-game memory stability. For that, record ten genuine extraction/return cycles and compare the same resting view, working set and VRAM at each return.
+## Proposed targets and regression rule
 
-## Evidence gates (all ten must be accepted)
+For the owner's initial reference Windows machine, 1080p is the proposed acceptance resolution; 720p is diagnostic. The provisional 60 FPS goals are median and p95 frame time at or below 16.67 ms, p99 at or below 25 ms, and no unexplained warm gameplay frame above 50 ms. The older p95 ≤25 ms figure is a historical proposal, not a second passing standard. These are targets to review against the real baseline, not an established minimum spec or a measured pass.
 
-| Gate | Required proof |
+Investigate a greater than 10% regression in median-run p95 or p99, or an increase in hitch count. Agree per-site draw/triangle and memory budgets only after real reference measurements. Record exceptions and the decision behind them; do not select only the best run.
+
+## Tools and repeatability
+
+From the repository root, with Godot 4.7.2 configured:
+
+```powershell
+python tools/performance/inventory.py --output receipts/performance/source.json
+& tools/Measure-CrossroadsWalk.ps1 -GodotExe $env:GODOT_EXE -ReceiptName perf-1080 -Resolution 1920x1080 -SweepSeconds 60 -NormalAudio
+& tools/Measure-CrossroadsWalk.ps1 -GodotExe $env:GODOT_EXE -ReceiptName perf-guided -Resolution 1920x1080 -Runs 1 -NormalAudio -Guided
+python tools/performance/compare.py receipts/overhaul/baseline receipts/overhaul/candidate
+```
+
+Use distinct receipt names and clean revisions. Protocol 2 adds a one-shot scene census outside the sampled frames and separates intro from Enter-to-ready timing; it is not directly comparable with protocol 1. The census can warm caches, so keep the protocol identical in both runs. In guided mode, navigate to each segment's start, press F9 to begin and again after at least 60 seconds; F10 aborts. Record the actual actions, route and interruptions. Use controlled runs, rather than guided labels, for comparator statistics.
+
+## PERF-03.0 evidence still to close
+
+| Package | Remaining evidence |
 |---|---|
-| 03.0.1 | Matched before/after rendered runs for grass, woodland and station; accepted visual/interaction differences |
-| 03.0.2 | CPU/GPU capture at the worst views; flashlight/atlas/visibility isolation and measured disposition |
-| 03.0.3 | Tracked source JSON plus real loaded-world census; per-view submitted draw/primitive samples |
-| 03.0.4 | Frame callback index and profiler-reviewed hot paths; no changed interaction timing without regression tests |
-| 03.0.5 | Runtime collider counts and physical fixture gates; collision CPU sample |
-| 03.0.6 | Source sizes, runtime resource counters, OS working set and GPU high-water marks after ten real returns |
-| 03.0.7 | Cold and warm startup, streaming sampling, planning and upload spikes, shader first-use isolation |
-| 03.0.8 | Asset review rules adopted, provisional limits reconciled, numerical site limits based on real reference baseline |
-| 03.0.9 | Python tool controls, benchmark parse and rendered census fixture, controlled and guided receipts |
-| 03.0.10 | Exact-revision A01–A05 green, relevant woodland/grass gates green, clean Windows package and owner acceptance |
+| 03.0.1 — source review | Matched rendered before/after runs for grass, woodland and station, including visual and interaction review. |
+| 03.0.2 — rendering risks | CPU/GPU captures at worst views, with flashlight, atlas and visibility isolation. |
+| 03.0.3 — scene inventory | Tracked source inventory, loaded-world census and per-view submitted draws/primitives. |
+| 03.0.4 — frame callbacks | Profiler-reviewed hot paths and regression tests for any changed timing. |
+| 03.0.5 — collision | Runtime shapes, broadphase/contact cost and physical fixture checks. |
+| 03.0.6 — memory | Runtime resources, OS working set and available GPU high-water marks across ten genuine returns. |
+| 03.0.7 — streaming | Cold/warm startup, planning and upload spikes, and first-use isolation. |
+| 03.0.8 — asset standard | Adopt review rules and set numerical site limits from the actual baseline. |
+| 03.0.9 — comparison tools | Tool controls, benchmark parsing, rendered census and controlled and guided receipts. |
+| 03.0.10 — integration | Exact-revision A01–A05 and relevant grass/woodland gates, clean Windows package and owner acceptance. |
 
-No gate is green solely because its code exists or a headless test passes. Keep the PR in draft until actual evidence is available.
+Do not mark a gate accepted solely from source code, a synthetic fixture or headless CI. Preserve raw receipts and any known limitations beside the candidate revision.

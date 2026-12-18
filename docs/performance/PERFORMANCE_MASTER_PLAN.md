@@ -4,7 +4,7 @@
 
 **Status:** PERF-03.0's instrumentation and production standards were merged in [PR #94](https://github.com/keepithandy/Ashfall/pull/94). AF03 and the current AF04 draft work have since been merged to main for play review. A rendered hardware baseline, root cause, measured improvement and performance acceptance are still open. The merged work is a diagnostic foundation, not an accepted performance result.
 
-**Current pass: PERF-01 — establish the baseline.** Select and record the exact main revision and build; capture the same representative routes on the owner's Windows machine. Use the evidence to choose the first fix. Do not infer a performance gain or minimum specification from source counts or headless checks.
+**Current pass: P01 — establish the baseline.** Select and record the exact main revision and build; capture the same representative routes on the owner's Windows machine. Use the evidence to choose the first fix. Do not infer a performance gain or minimum specification from source counts or headless checks.
 
 The [Crossroads performance standard](../CROSSROADS_PERFORMANCE_STANDARD.md) contains technical findings and diagnostic settings. The [source audit](PERFORMANCE_AUDIT.md) and [asset standard](ASSET_PRODUCTION_STANDARD.md) record the supporting inventory and production rules. This page is the active order of work; the master [game roadmap](../../ROADMAP.md) remains authoritative for game-phase acceptance.
 
@@ -12,14 +12,14 @@ The [Crossroads performance standard](../CROSSROADS_PERFORMANCE_STANDARD.md) con
 
 | Order | Pass | Deliverable | Done when |
 |---|---|---|---|
-| 1 | **PERF-01 — baseline** | A named build, machine/settings record, raw frames and observations for each representative route. | One cold run and three warm runs per controlled configuration are recorded; normal capped presentation is recorded separately. Baseline is reproducible and worst views and hitches are identified. |
-| 2 | **PERF-02 — isolate** | CPU and GPU captures plus one-variable A/B comparisons for the worst cases. | Each material spike or regression has a measured cause or an explicit unresolved investigation; prioritize work by observed cost. |
-| 3 | **PERF-03 — repair and compare** | Small, reversible fixes with matched before/after receipts and gameplay/visual checks. | Each fix improves its targeted metric on the same route and settings, preserves the relevant game behavior and has no unexplained regression. Revert or revise changes that do not help. |
-| 4 | **PERF-04 — stability** | Cold/warm startup and streaming traces; memory and resource samples over ten genuine extraction/return cycles. | Loading and first-use hitches are explained, and memory/high-water behavior is reviewed at the same resting view after each return. |
-| 5 | **PERF-05 — budgets and production** | Reference hardware and quality settings, evidence-based site budgets, and a repeatable asset/scene review. | Owner agrees the target and any exceptions; new content can be compared with the accepted reference without weakening gameplay checks. |
-| 6 | **PERF-06 — integrated acceptance** | Exact-revision CI, relevant grass/woodland checks, a clean Windows package and a final matched-route review. | The candidate meets the agreed goals or has explicitly accepted exceptions, and its receipts and remaining defects are recorded. |
+| 1 | **P01 — baseline** | A named build, machine/settings record, raw frames and observations for each representative route. | One cold run and three warm runs per controlled configuration are recorded; normal capped presentation is recorded separately. Baseline is reproducible and worst views and hitches are identified. |
+| 2 | **P02 — isolate** | CPU and GPU captures plus one-variable A/B comparisons for the worst cases. | Each material spike or regression has a measured cause or an explicit unresolved investigation; prioritize work by observed cost. |
+| 3 | **P03 — repair and compare** | Small, reversible fixes with matched before/after receipts and gameplay/visual checks. | Each fix improves its targeted metric on the same route and settings, preserves the relevant game behavior and has no unexplained regression. Revert or revise changes that do not help. |
+| 4 | **P04 — stability** | Cold/warm startup and streaming traces; memory and resource samples over ten genuine extraction/return cycles. | Loading and first-use hitches are explained, and memory/high-water behavior is reviewed at the same resting view after each return. |
+| 5 | **P05 — budgets and production** | Reference hardware and quality settings, evidence-based site budgets, and a repeatable asset/scene review. | Owner agrees the target and any exceptions; new content can be compared with the accepted reference without weakening gameplay checks. |
+| 6 | **P06 — integrated acceptance** | Exact-revision CI, relevant grass/woodland checks, a clean Windows package and a final matched-route review. | The candidate meets the agreed goals or has explicitly accepted exceptions, and its receipts and remaining defects are recorded. |
 
-These labels organize the remaining work; they do not retrospectively rename or mark accepted the earlier PERF-01–03 and PERF-03.0 work. Performance work supports AF04 and later production without claiming those phases are accepted.
+P01–P06 organize the remaining work; the earlier PERF-01–03 and PERF-03.0 labels retain their historical meanings. Performance work supports AF04 and later production without claiming those phases are accepted.
 
 ## Baseline: what to capture
 

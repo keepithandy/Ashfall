@@ -787,7 +787,7 @@ func creek_terminal_grade(x: float,z: float,ground: float) -> float:
 # imprint as the outer coordinates diverge, then grade at the real
 # meander position. At the exact seam return the original rim unchanged.
 func creek_outer_grade(x: float,z: float,ground: float) -> float:
-    if absf(z)<=DEPTH*0.5 or x<=-164.0 or x>=-100.0:
+    if absf(z)<=DEPTH*0.5 or x<=-235.0 or x>=-30.0:
         return ground
     var rim_z := signf(z)*DEPTH*0.5
     var raw := _base(x,rim_z)+_hillside_rise(x,rim_z)+western_rise(x,rim_z)+local_ridge_relief(x,rim_z)+valley_formation(x,rim_z)
@@ -796,6 +796,15 @@ func creek_outer_grade(x: float,z: float,ground: float) -> float:
     var uncarved := ground-(carved-raw)
     var local := creek_trail_grade(Vector2(x,z),_creek_grade(x,z,uncarved))
     local = creek_terminal_grade(x,z,local)
+    # Widen the natural valley shoulder beyond the carved river channel.
+    # Without this grade, the distant hills rise immediately behind the
+    # creek's narrow flood terrace and resemble a dark vertical trench.
+    # No changes reach the village mesh, footbridge, or farm crossing.
+    var distance := absf(x-creek_x(z))
+    if distance>19.0 and distance<100.0:
+        var shoulder := (1.0-_smooth(24.0,100.0,distance))*creek_strength(z)
+        var gradual_bank := creek_water_y(z)+1.7+0.20*(distance-19.0)
+        local = lerpf(local,minf(local,gradual_bank),shoulder)
     return lerpf(ground,local,seam)
 
 # MP-01.1: continuous enclosing valley slopes from the approved V3 art.
@@ -1032,7 +1041,9 @@ func background_relief(x: float,z: float) -> float:
     if outside<=0.0:
         return 0.0
     var distance_to_road := absf(x-main_road_x(z))
-    var mask := _smooth(0.0,65.0,outside)*_smooth(22.0,105.0,distance_to_road)
+    # Let the background terrain rise gradually away from the road corridor.
+    # The wider feather prevents a cut-looking silhouette from the valley.
+    var mask := _smooth(0.0,92.0,outside)*_smooth(22.0,135.0,distance_to_road)
     if mask<=0.0:
         return 0.0
     var rise := 0.0
@@ -1057,7 +1068,9 @@ func background_relief(x: float,z: float) -> float:
     # existing 13–15 m outer mesh can actually resolve.
     var folds := noise.get_noise_2d(x*3.1+314.0,z*2.4-178.0)
     var drainage := 1.0-0.085*pow(1.0-absf(folds),2.0)*_smooth(8.0,32.0,rise)
-    return rise*mask*contour*drainage
+    # Slightly lower, broader highlands work better without the tree cover.
+    # Keep the original ridge centers, hill order and deterministic noise.
+    return rise*0.82*mask*contour*drainage
 
 
 # Asymmetric valley shoulders with continuous fade at seams and road.

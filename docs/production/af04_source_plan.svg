@@ -20,6 +20,7 @@
 <polyline points="-150.10,79.00 -144.10,79.00 -116.10,79.00 -96.26,79.00" fill="none" stroke="#ad6b32" stroke-width="1.4"><title>farm_crossing</title></polyline>
 <polyline points="-3.00,-730.00 -5.00,-570.00 -4.00,-390.00 -2.00,-206.00 -4.00,-160.00 -1.00,-108.00 2.00,-55.00 4.00,9.00 2.00,67.00 -0.58,98.00 -0.50,104.00 -0.15,109.00 0.40,114.00 0.25,118.00 -0.85,122.00 -2.55,126.00 -4.30,130.00 -5.90,134.00 -7.00,139.00 -7.00,144.00 -6.10,149.00 -4.40,154.00 -2.90,160.00 -2.53,164.00 -2.00,206.00 1.00,380.00 -1.00,570.00 3.00,730.00" fill="none" stroke="#303030" stroke-width="1.4"><title>main_road</title></polyline>
 <polyline points="-2.10,198.00 -28.00,195.00 -87.00,192.00 -96.00,128.00 -98.00,99.00 -96.00,76.00 -94.00,59.00 -91.00,34.00 -92.00,7.00 -94.00,-20.00 -97.00,-46.00 -95.00,-71.00 -90.00,-98.00 -87.00,-128.00 -91.00,-157.00 -89.00,-188.00" fill="none" stroke="#ad6b32" stroke-width="1.4"><title>west_track</title></polyline>
+<line x1="-127.803298950195" y1="-20.0" x2="-143.803298950195" y2="-20.0" stroke="#8b5c33" stroke-width="2"><title>footbridge</title></line>
 <rect x="66.5" y="-156.5" width="9.0" height="11.0" fill="none" stroke="#536ab2" stroke-width="0.8"/><text x="75.5" y="-151.0" font-size="4">N01</text>
 <rect x="67.5" y="-178.5" width="9.0" height="11.0" fill="none" stroke="#536ab2" stroke-width="0.8"/><text x="76.5" y="-173.0" font-size="4">N02</text>
 <rect x="37.5" y="-184.5" width="9.0" height="11.0" fill="none" stroke="#536ab2" stroke-width="0.8"/><text x="46.5" y="-179.0" font-size="4">N03</text>
@@ -57,8 +58,24 @@
 <circle cx="20.6200008392334" cy="-24.3500003814697" r="2" fill="#9628a0"/><text x="23.6200008392334" y="-26.3500003814697" font-size="3">workshop_tools</text>
 <circle cx="-65.5500030517578" cy="94.5500030517578" r="2" fill="#9628a0"/><text x="-62.5500030517578" y="92.5500030517578" font-size="3">equipment_stock</text>
 <circle cx="17.4500007629395" cy="-81.0199966430664" r="2" fill="#9628a0"/><text x="20.4500007629395" y="-83.0199966430664" font-size="3">utility_records</text>
+<circle cx="-10.7025318145752" cy="190.0" r="1.5" fill="#e28c00"><title>/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_00</title></circle>
+<circle cx="-11.3999996185303" cy="160.0" r="1.5" fill="#e28c00"><title>/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_01</title></circle>
+<circle cx="-10.625" cy="125.0" r="1.5" fill="#e28c00"><title>/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_02</title></circle>
+<circle cx="-8.78999996185303" cy="107.0" r="1.5" fill="#e28c00"><title>/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_03</title></circle>
+<circle cx="-7.24903202056885" cy="76.0" r="1.5" fill="#e28c00"><title>/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_04</title></circle>
+<circle cx="-6.15517234802246" cy="57.0" r="1.5" fill="#e28c00"><title>/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_05</title></circle>
+<circle cx="-4.879310131073" cy="20.0" r="1.5" fill="#e28c00"><title>/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_06</title></circle>
+<circle cx="-4.875" cy="-3.0" r="1.5" fill="#e28c00"><title>/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_07</title></circle>
+<circle cx="-6.125" cy="-43.0" r="1.5" fill="#e28c00"><title>/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_08</title></circle>
+<circle cx="-6.72641515731812" cy="-59.0" r="1.5" fill="#e28c00"><title>/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_09</title></circle>
+<circle cx="-8.82075500488281" cy="-96.0" r="1.5" fill="#e28c00"><title>/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_10</title></circle>
+<circle cx="-9.78846168518066" cy="-113.0" r="1.5" fill="#e28c00"><title>/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_11</title></circle>
+<circle cx="-11.807692527771" cy="-148.0" r="1.5" fill="#e28c00"><title>/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_12</title></circle>
+<circle cx="-11.456521987915" cy="-184.0" r="1.5" fill="#e28c00"><title>/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_13</title></circle>
 <circle cx="-134.770599365234" cy="79.0" r="2" fill="#db4500"><title>farm_crossing: /root/Crossroads/WesternCreek/AgriculturalCreekCrossing/FarmCrossingCollision</title></circle>
 <circle cx="-125.437255859375" cy="79.0" r="2" fill="#db4500"><title>farm_crossing: /root/Crossroads/WesternCreek/AgriculturalCreekCrossing/FarmCrossingCollision</title></circle>
+<path d="M-120.200225830078,-299.499176025391 l4,4 m0,-4 l-4,4" stroke="#d00000" stroke-width="1"><title>creek_bank direction 1: blocked</title></path>
+<path d="M-120.200523376465,-299.466552734375 l4,4 m0,-4 l-4,4" stroke="#d00000" stroke-width="1"><title>creek_bank direction -1: blocked</title></path>
 <text x="-230" y="355" font-size="5">Black: main road · brown: profile routes · blue: creek / plots · red: police</text>
-<text x="-230" y="363" font-size="5">Purple: mission cases · orange: sampled collision · traversal not established.</text>
+<text x="-230" y="363" font-size="5">Purple: cases · gold: poles · orange: contact · red cross: walk failure.</text>
 <path d="M-220 370h50 M-220 368v4 M-170 368v4" stroke="#222"/><text x="-205" y="376" font-size="4">50 m</text></svg>

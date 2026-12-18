@@ -1,0 +1,1190 @@
+[
+  {
+    "checkpoints": 150,
+    "direction": 1,
+    "end": [
+      -2.00741744041443,
+      0.980272173881531,
+      205.421539306641
+    ],
+    "route": "main_road",
+    "status": "reached",
+    "ticks": 7310
+  },
+  {
+    "checkpoints": 150,
+    "direction": -1,
+    "end": [
+      -2.02441191673279,
+      -0.659607529640198,
+      -205.438400268555
+    ],
+    "route": "main_road",
+    "status": "reached",
+    "ticks": 7308
+  },
+  {
+    "checkpoints": 164,
+    "direction": 1,
+    "end": [
+      -89.037841796875,
+      -1.21752035617828,
+      -187.410736083984
+    ],
+    "route": "west_track",
+    "status": "reached",
+    "ticks": 8243
+  },
+  {
+    "checkpoints": 164,
+    "direction": -1,
+    "end": [
+      -2.69661235809326,
+      0.978285074234009,
+      197.931060791016
+    ],
+    "route": "west_track",
+    "status": "reached",
+    "ticks": 8244
+  },
+  {
+    "checkpoints": 156,
+    "direction": 1,
+    "end": [
+      92.0130386352539,
+      -0.520940363407135,
+      -194.452514648438
+    ],
+    "route": "east_lane",
+    "status": "reached",
+    "ticks": 7745
+  },
+  {
+    "checkpoints": 156,
+    "direction": -1,
+    "end": [
+      -1.54088401794434,
+      0.978742361068726,
+      197.920288085938
+    ],
+    "route": "east_lane",
+    "status": "reached",
+    "ticks": 7749
+  },
+  {
+    "checkpoints": 0,
+    "contact": "NorthernFields:<StaticBody3D#164601269058>",
+    "direction": 1,
+    "position": [
+      -118.200225830078,
+      -0.890178918838501,
+      -297.499176025391
+    ],
+    "route": "creek_bank",
+    "segment": 0,
+    "status": "blocked",
+    "target": [
+      -116.298126220703,
+      -297.5
+    ],
+    "ticks": 220
+  },
+  {
+    "checkpoints": 241,
+    "contact": "NorthernFields:<StaticBody3D#164601269058>",
+    "direction": -1,
+    "position": [
+      -118.200523376465,
+      -0.890644490718842,
+      -297.466552734375
+    ],
+    "route": "creek_bank",
+    "segment": 118,
+    "status": "blocked",
+    "target": [
+      -116.298126220703,
+      -297.5
+    ],
+    "ticks": 10991
+  },
+  {
+    "checkpoints": 19,
+    "direction": 1,
+    "end": [
+      -96.8449935913086,
+      0.333068370819092,
+      78.9999313354492
+    ],
+    "route": "farm_crossing",
+    "status": "reached",
+    "ticks": 945
+  },
+  {
+    "checkpoints": 19,
+    "direction": -1,
+    "end": [
+      -149.518768310547,
+      2.61618518829346,
+      78.9959945678711
+    ],
+    "route": "farm_crossing",
+    "status": "reached",
+    "ticks": 957
+  },
+  {
+    "checkpoints": 13,
+    "direction": 1,
+    "end": [
+      -127.262413024902,
+      -0.0389993749558926,
+      -20.1501483917236
+    ],
+    "route": "creek_trail",
+    "status": "reached",
+    "ticks": 610
+  },
+  {
+    "checkpoints": 13,
+    "direction": -1,
+    "end": [
+      -94.5620346069336,
+      0.187526568770409,
+      -20.0807418823242
+    ],
+    "route": "creek_trail",
+    "status": "reached",
+    "ticks": 610
+  },
+  {
+    "checkpoints": 8,
+    "direction": 1,
+    "end": [
+      -156.804229736328,
+      0.855945408344269,
+      -35.4726257324219
+    ],
+    "route": "creek_overlook",
+    "status": "reached",
+    "ticks": 380
+  },
+  {
+    "checkpoints": 8,
+    "direction": -1,
+    "end": [
+      -144.296447753906,
+      -0.360724359750748,
+      -20.2416381835938
+    ],
+    "route": "creek_overlook",
+    "status": "reached",
+    "ticks": 377
+  },
+  {
+    "checkpoints": 6,
+    "direction": 1,
+    "end": [
+      -143.204650878906,
+      -0.210944548249245,
+      -20.0000095367432
+    ],
+    "route": "footbridge",
+    "status": "reached",
+    "ticks": 277
+  },
+  {
+    "checkpoints": 6,
+    "direction": -1,
+    "end": [
+      -128.37109375,
+      -0.00665393564850092,
+      -20.0000114440918
+    ],
+    "route": "footbridge",
+    "status": "reached",
+    "ticks": 278
+  },
+  {
+    "checkpoints": 36,
+    "direction": 1,
+    "end": [
+      -95.7043380737305,
+      0.0419342257082462,
+      -54.95654296875
+    ],
+    "route": "WestResidentialLane",
+    "status": "reached",
+    "ticks": 1746
+  },
+  {
+    "checkpoints": 36,
+    "direction": -1,
+    "end": [
+      1.55737328529358,
+      -0.459751725196838,
+      -49.9999389648438
+    ],
+    "route": "WestResidentialLane",
+    "status": "reached",
+    "ticks": 1745
+  },
+  {
+    "checkpoints": 36,
+    "direction": 1,
+    "end": [
+      92.8035583496094,
+      -0.463483452796936,
+      -137.942962646484
+    ],
+    "route": "NorthHamletLane",
+    "status": "reached",
+    "ticks": 1690
+  },
+  {
+    "checkpoints": 36,
+    "direction": -1,
+    "end": [
+      -1.83885645866394,
+      -0.727788269519806,
+      -131.999496459961
+    ],
+    "route": "NorthHamletLane",
+    "status": "reached",
+    "ticks": 1690
+  },
+  {
+    "checkpoints": 35,
+    "direction": 1,
+    "end": [
+      97.8242340087891,
+      0.206148445606232,
+      30.9717979431152
+    ],
+    "route": "CentreEastLane",
+    "status": "reached",
+    "ticks": 1674
+  },
+  {
+    "checkpoints": 35,
+    "direction": -1,
+    "end": [
+      3.94942688941956,
+      0.170983180403709,
+      26.9999561309814
+    ],
+    "route": "CentreEastLane",
+    "status": "reached",
+    "ticks": 1674
+  },
+  {
+    "checkpoints": 16,
+    "direction": 1,
+    "end": [
+      136.522979736328,
+      4.95065069198608,
+      44.7265396118164
+    ],
+    "route": "EastHillsideSpur",
+    "status": "reached",
+    "ticks": 751
+  },
+  {
+    "checkpoints": 16,
+    "direction": -1,
+    "end": [
+      98.9564819335938,
+      0.218353539705276,
+      31.1173286437988
+    ],
+    "route": "EastHillsideSpur",
+    "status": "reached",
+    "ticks": 726
+  },
+  {
+    "checkpoints": 8,
+    "direction": 1,
+    "end": [
+      -107.450454711914,
+      -1.05482304096222,
+      -179.84748840332
+    ],
+    "route": "WestFarmHeadland",
+    "status": "reached",
+    "ticks": 324
+  },
+  {
+    "checkpoints": 8,
+    "direction": -1,
+    "end": [
+      -90.2787857055664,
+      -1.02326846122742,
+      -177.03108215332
+    ],
+    "route": "WestFarmHeadland",
+    "status": "reached",
+    "ticks": 324
+  },
+  {
+    "checkpoints": 19,
+    "direction": 1,
+    "end": [
+      53.2131500244141,
+      -0.848925352096558,
+      -185.488372802734
+    ],
+    "route": "HamletBackStreet",
+    "status": "reached",
+    "ticks": 943
+  },
+  {
+    "checkpoints": 19,
+    "direction": -1,
+    "end": [
+      52.1570434570313,
+      -0.804705500602722,
+      -134.533966064453
+    ],
+    "route": "HamletBackStreet",
+    "status": "reached",
+    "ticks": 943
+  },
+  {
+    "checkpoints": 17,
+    "direction": 1,
+    "end": [
+      -43.5103759765625,
+      -1.02269077301025,
+      -187.694030761719
+    ],
+    "route": "NorthWestCottageLane",
+    "status": "reached",
+    "ticks": 841
+  },
+  {
+    "checkpoints": 17,
+    "direction": -1,
+    "end": [
+      -88.6667785644531,
+      -1.18057405948639,
+      -184.000442504883
+    ],
+    "route": "NorthWestCottageLane",
+    "status": "reached",
+    "ticks": 841
+  },
+  {
+    "checkpoints": 18,
+    "direction": 1,
+    "end": [
+      80.6246719360352,
+      1.99918723106384,
+      180.549621582031
+    ],
+    "route": "SouthEntranceBranch",
+    "status": "reached",
+    "ticks": 832
+  },
+  {
+    "checkpoints": 18,
+    "direction": -1,
+    "end": [
+      42.5415191650391,
+      6.11267185211182,
+      158.077743530273
+    ],
+    "route": "SouthEntranceBranch",
+    "status": "reached",
+    "ticks": 848
+  },
+  {
+    "checkpoints": 26,
+    "direction": 1,
+    "end": [
+      136.602966308594,
+      8.74638366699219,
+      128.602951049805
+    ],
+    "route": "SoutheastOrchardLane",
+    "status": "reached",
+    "ticks": 1337
+  },
+  {
+    "checkpoints": 26,
+    "direction": -1,
+    "end": [
+      76.5811004638672,
+      3.23598885536194,
+      92.1371383666992
+    ],
+    "route": "SoutheastOrchardLane",
+    "status": "reached",
+    "ticks": 1301
+  },
+  {
+    "checkpoints": 10,
+    "direction": 1,
+    "end": [
+      -122.095184326172,
+      -0.0353609174489975,
+      -55.0287132263184
+    ],
+    "route": "WestLaneCreekLink",
+    "status": "reached",
+    "ticks": 464
+  },
+  {
+    "checkpoints": 10,
+    "direction": -1,
+    "end": [
+      -96.8252944946289,
+      0.040827639400959,
+      -55.0935554504395
+    ],
+    "route": "WestLaneCreekLink",
+    "status": "reached",
+    "ticks": 464
+  },
+  {
+    "checkpoints": 15,
+    "direction": 1,
+    "end": [
+      91.6219787597656,
+      -0.597839534282684,
+      -188.022354125977
+    ],
+    "route": "HamletFootLink",
+    "status": "reached",
+    "ticks": 692
+  },
+  {
+    "checkpoints": 15,
+    "direction": -1,
+    "end": [
+      53.5856094360352,
+      -0.846020579338074,
+      -186.109512329102
+    ],
+    "route": "HamletFootLink",
+    "status": "reached",
+    "ticks": 691
+  },
+  {
+    "checkpoints": 4,
+    "direction": 1,
+    "end": [
+      64.9400177001953,
+      -0.878362596035004,
+      -151.263641357422
+    ],
+    "route": "plot_N01",
+    "status": "reached",
+    "ticks": 145
+  },
+  {
+    "checkpoints": 4,
+    "direction": -1,
+    "end": [
+      57.5899353027344,
+      -0.917705118656158,
+      -151.583404541016
+    ],
+    "route": "plot_N01",
+    "status": "reached",
+    "ticks": 145
+  },
+  {
+    "checkpoints": 4,
+    "direction": 1,
+    "end": [
+      65.9534530639648,
+      -0.852415978908539,
+      -173.262741088867
+    ],
+    "route": "plot_N02",
+    "status": "reached",
+    "ticks": 146
+  },
+  {
+    "checkpoints": 4,
+    "direction": -1,
+    "end": [
+      58.5334358215332,
+      -0.890823662281036,
+      -173.585235595703
+    ],
+    "route": "plot_N02",
+    "status": "reached",
+    "ticks": 146
+  },
+  {
+    "checkpoints": 3,
+    "direction": 1,
+    "end": [
+      47.591064453125,
+      -0.87853068113327,
+      -181.329727172852
+    ],
+    "route": "plot_N03",
+    "status": "reached",
+    "ticks": 125
+  },
+  {
+    "checkpoints": 3,
+    "direction": -1,
+    "end": [
+      53.342830657959,
+      -0.858020842075348,
+      -183.726379394531
+    ],
+    "route": "plot_N03",
+    "status": "reached",
+    "ticks": 125
+  },
+  {
+    "checkpoints": 5,
+    "direction": 1,
+    "end": [
+      -65.6342391967773,
+      -1.37463045120239,
+      -193.974349975586
+    ],
+    "route": "plot_N04",
+    "status": "reached",
+    "ticks": 192
+  },
+  {
+    "checkpoints": 5,
+    "direction": -1,
+    "end": [
+      -66.6829986572266,
+      -1.20832121372223,
+      -184.007522583008
+    ],
+    "route": "plot_N04",
+    "status": "reached",
+    "ticks": 192
+  },
+  {
+    "checkpoints": 4,
+    "direction": 1,
+    "end": [
+      -48.1104965209961,
+      -0.931073606014252,
+      -174.183654785156
+    ],
+    "route": "plot_N05",
+    "status": "reached",
+    "ticks": 168
+  },
+  {
+    "checkpoints": 4,
+    "direction": -1,
+    "end": [
+      -52.5475273132324,
+      -1.11598217487335,
+      -181.578643798828
+    ],
+    "route": "plot_N05",
+    "status": "reached",
+    "ticks": 167
+  },
+  {
+    "checkpoints": 8,
+    "direction": 1,
+    "end": [
+      21.9325580596924,
+      -1.01367878913879,
+      -104.656532287598
+    ],
+    "route": "plot_N06",
+    "status": "reached",
+    "ticks": 406
+  },
+  {
+    "checkpoints": 8,
+    "direction": -1,
+    "end": [
+      -0.153340399265289,
+      -0.908638477325439,
+      -103.406181335449
+    ],
+    "route": "plot_N06",
+    "status": "reached",
+    "ticks": 406
+  },
+  {
+    "checkpoints": 8,
+    "direction": 1,
+    "end": [
+      -24.914026260376,
+      -0.656984508037567,
+      -130.351028442383
+    ],
+    "route": "plot_N07",
+    "status": "reached",
+    "ticks": 404
+  },
+  {
+    "checkpoints": 8,
+    "direction": -1,
+    "end": [
+      -2.9546492099762,
+      -0.7414870262146,
+      -131.618026733398
+    ],
+    "route": "plot_N07",
+    "status": "reached",
+    "ticks": 404
+  },
+  {
+    "checkpoints": 8,
+    "direction": 1,
+    "end": [
+      32.4314117431641,
+      -0.749178647994995,
+      -151.960693359375
+    ],
+    "route": "plot_N08",
+    "status": "reached",
+    "ticks": 346
+  },
+  {
+    "checkpoints": 8,
+    "direction": -1,
+    "end": [
+      33.767692565918,
+      -0.85732364654541,
+      -133.252471923828
+    ],
+    "route": "plot_N08",
+    "status": "reached",
+    "ticks": 346
+  },
+  {
+    "checkpoints": 3,
+    "direction": 1,
+    "end": [
+      -60.3304710388184,
+      1.29515969753265,
+      -45.5403938293457
+    ],
+    "route": "plot_C01",
+    "status": "reached",
+    "ticks": 117
+  },
+  {
+    "checkpoints": 3,
+    "direction": -1,
+    "end": [
+      -59.666332244873,
+      0.771103262901306,
+      -51.2037773132324
+    ],
+    "route": "plot_C01",
+    "status": "reached",
+    "ticks": 116
+  },
+  {
+    "checkpoints": 9,
+    "direction": 1,
+    "end": [
+      -25.4656105041504,
+      0.423960417509079,
+      92.4606323242188
+    ],
+    "route": "plot_C02",
+    "status": "reached",
+    "ticks": 451
+  },
+  {
+    "checkpoints": 9,
+    "direction": -1,
+    "end": [
+      -0.869494497776031,
+      0.855912327766418,
+      94.5067596435547
+    ],
+    "route": "plot_C02",
+    "status": "reached",
+    "ticks": 451
+  },
+  {
+    "checkpoints": 8,
+    "direction": 1,
+    "end": [
+      23.4571189880371,
+      0.588117718696594,
+      65.808235168457
+    ],
+    "route": "plot_C03",
+    "status": "reached",
+    "ticks": 383
+  },
+  {
+    "checkpoints": 8,
+    "direction": -1,
+    "end": [
+      2.61393260955811,
+      0.605612933635712,
+      65.0893707275391
+    ],
+    "route": "plot_C03",
+    "status": "reached",
+    "ticks": 383
+  },
+  {
+    "checkpoints": 9,
+    "direction": 1,
+    "end": [
+      -22.4071102142334,
+      0.0584550872445107,
+      40.1928405761719
+    ],
+    "route": "plot_C04",
+    "status": "reached",
+    "ticks": 452
+  },
+  {
+    "checkpoints": 9,
+    "direction": -1,
+    "end": [
+      2.34209942817688,
+      0.266958981752396,
+      41.0457611083984
+    ],
+    "route": "plot_C04",
+    "status": "reached",
+    "ticks": 453
+  },
+  {
+    "checkpoints": 6,
+    "direction": 1,
+    "end": [
+      31.8530044555664,
+      -0.176020100712776,
+      14.581582069397
+    ],
+    "route": "plot_C05",
+    "status": "reached",
+    "ticks": 233
+  },
+  {
+    "checkpoints": 6,
+    "direction": -1,
+    "end": [
+      31.528923034668,
+      0.0281903240829706,
+      26.8903903961182
+    ],
+    "route": "plot_C05",
+    "status": "reached",
+    "ticks": 233
+  },
+  {
+    "checkpoints": 9,
+    "direction": 1,
+    "end": [
+      -20.4384212493896,
+      0.0215161293745041,
+      -16.1737651824951
+    ],
+    "route": "plot_C06",
+    "status": "reached",
+    "ticks": 423
+  },
+  {
+    "checkpoints": 9,
+    "direction": -1,
+    "end": [
+      2.59568572044373,
+      -0.372449606657028,
+      -16.893669128418
+    ],
+    "route": "plot_C06",
+    "status": "reached",
+    "ticks": 422
+  },
+  {
+    "checkpoints": 8,
+    "direction": 1,
+    "end": [
+      23.4430618286133,
+      -0.510490775108337,
+      -46.8266792297363
+    ],
+    "route": "plot_C07",
+    "status": "reached",
+    "ticks": 379
+  },
+  {
+    "checkpoints": 8,
+    "direction": -1,
+    "end": [
+      2.8400616645813,
+      -0.459438353776932,
+      -46.1825904846191
+    ],
+    "route": "plot_C07",
+    "status": "reached",
+    "ticks": 379
+  },
+  {
+    "checkpoints": 9,
+    "direction": 1,
+    "end": [
+      -24.4276294708252,
+      -0.494162946939468,
+      -73.3157730102539
+    ],
+    "route": "plot_C08",
+    "status": "reached",
+    "ticks": 453
+  },
+  {
+    "checkpoints": 9,
+    "direction": -1,
+    "end": [
+      0.318893671035767,
+      -0.666213274002075,
+      -74.7162780761719
+    ],
+    "route": "plot_C08",
+    "status": "reached",
+    "ticks": 453
+  },
+  {
+    "checkpoints": 6,
+    "direction": 1,
+    "end": [
+      -48.3091735839844,
+      0.550181150436401,
+      180.079116821289
+    ],
+    "route": "plot_S01",
+    "status": "reached",
+    "ticks": 250
+  },
+  {
+    "checkpoints": 6,
+    "direction": -1,
+    "end": [
+      -48.9839248657227,
+      0.601322710514069,
+      193.345443725586
+    ],
+    "route": "plot_S01",
+    "status": "reached",
+    "ticks": 250
+  },
+  {
+    "checkpoints": 4,
+    "direction": 1,
+    "end": [
+      -66.3096389770508,
+      0.290688395500183,
+      186.084014892578
+    ],
+    "route": "plot_S02",
+    "status": "reached",
+    "ticks": 128
+  },
+  {
+    "checkpoints": 4,
+    "direction": -1,
+    "end": [
+      -66.6330032348633,
+      0.292212635278702,
+      192.442764282227
+    ],
+    "route": "plot_S02",
+    "status": "reached",
+    "ticks": 128
+  },
+  {
+    "checkpoints": 5,
+    "direction": 1,
+    "end": [
+      67.682487487793,
+      1.55179810523987,
+      182.09782409668
+    ],
+    "route": "plot_S03",
+    "status": "reached",
+    "ticks": 198
+  },
+  {
+    "checkpoints": 5,
+    "direction": -1,
+    "end": [
+      75.6405639648438,
+      2.99981617927551,
+      175.473007202148
+    ],
+    "route": "plot_S03",
+    "status": "reached",
+    "ticks": 203
+  },
+  {
+    "checkpoints": 7,
+    "direction": 1,
+    "end": [
+      -24.9032230377197,
+      0.555151283740997,
+      141.000061035156
+    ],
+    "route": "plot_S04",
+    "status": "reached",
+    "ticks": 321
+  },
+  {
+    "checkpoints": 7,
+    "direction": -1,
+    "end": [
+      -7.5577278137207,
+      2.34165549278259,
+      141.002380371094
+    ],
+    "route": "plot_S04",
+    "status": "reached",
+    "ticks": 329
+  },
+  {
+    "checkpoints": 8,
+    "direction": 1,
+    "end": [
+      38.0580406188965,
+      7.63004064559937,
+      122.605644226074
+    ],
+    "route": "plot_S05",
+    "status": "reached",
+    "ticks": 386
+  },
+  {
+    "checkpoints": 8,
+    "direction": -1,
+    "end": [
+      58.9603118896484,
+      8.44236660003662,
+      124.690505981445
+    ],
+    "route": "plot_S05",
+    "status": "reached",
+    "ticks": 388
+  },
+  {
+    "checkpoints": 3,
+    "direction": 1,
+    "end": [
+      -82.5245666503906,
+      -0.191982224583626,
+      -105.652389526367
+    ],
+    "route": "plot_W01",
+    "status": "reached",
+    "ticks": 123
+  },
+  {
+    "checkpoints": 3,
+    "direction": -1,
+    "end": [
+      -88.6113815307617,
+      -0.126048237085342,
+      -106.261070251465
+    ],
+    "route": "plot_W01",
+    "status": "reached",
+    "ticks": 123
+  },
+  {
+    "checkpoints": 4,
+    "direction": 1,
+    "end": [
+      -82.5763473510742,
+      0.01497408375144,
+      15.2437734603882
+    ],
+    "route": "plot_W02",
+    "status": "reached",
+    "ticks": 166
+  },
+  {
+    "checkpoints": 4,
+    "direction": -1,
+    "end": [
+      -91.1012649536133,
+      0.0321693755686283,
+      15.5595235824585
+    ],
+    "route": "plot_W02",
+    "status": "reached",
+    "ticks": 166
+  },
+  {
+    "checkpoints": 5,
+    "direction": 1,
+    "end": [
+      -83.5655059814453,
+      0.15113852918148,
+      -15.5135078430176
+    ],
+    "route": "plot_W03",
+    "status": "reached",
+    "ticks": 183
+  },
+  {
+    "checkpoints": 5,
+    "direction": -1,
+    "end": [
+      -93.0312042236328,
+      0.137264370918274,
+      -14.8120746612549
+    ],
+    "route": "plot_W03",
+    "status": "reached",
+    "ticks": 183
+  },
+  {
+    "checkpoints": 5,
+    "direction": 1,
+    "end": [
+      -82.4853668212891,
+      -0.0832477286458015,
+      -79.2011871337891
+    ],
+    "route": "plot_W04",
+    "status": "reached",
+    "ticks": 196
+  },
+  {
+    "checkpoints": 5,
+    "direction": -1,
+    "end": [
+      -92.5296325683594,
+      -0.0188401583582163,
+      -81.0611724853516
+    ],
+    "route": "plot_W04",
+    "status": "reached",
+    "ticks": 196
+  },
+  {
+    "checkpoints": 4,
+    "direction": 1,
+    "end": [
+      117.438987731934,
+      0.280254334211349,
+      25.8513278961182
+    ],
+    "route": "plot_E01",
+    "status": "reached",
+    "ticks": 170
+  },
+  {
+    "checkpoints": 4,
+    "direction": -1,
+    "end": [
+      115.177299499512,
+      0.354200631380081,
+      34.3342132568359
+    ],
+    "route": "plot_E01",
+    "status": "reached",
+    "ticks": 170
+  },
+  {
+    "checkpoints": 4,
+    "direction": 1,
+    "end": [
+      136.394790649414,
+      6.12037706375122,
+      53.9434280395508
+    ],
+    "route": "plot_E02",
+    "status": "reached",
+    "ticks": 166
+  },
+  {
+    "checkpoints": 4,
+    "direction": -1,
+    "end": [
+      136.96110534668,
+      5.19470930099487,
+      45.5835418701172
+    ],
+    "route": "plot_E02",
+    "status": "reached",
+    "ticks": 163
+  },
+  {
+    "checkpoints": 4,
+    "direction": 1,
+    "end": [
+      118.280639648438,
+      13.2917003631592,
+      121.725967407227
+    ],
+    "route": "plot_E03",
+    "status": "reached",
+    "ticks": 152
+  },
+  {
+    "checkpoints": 4,
+    "direction": -1,
+    "end": [
+      123.615600585938,
+      12.1466617584229,
+      116.384399414063
+    ],
+    "route": "plot_E03",
+    "status": "reached",
+    "ticks": 148
+  },
+  {
+    "checkpoints": 5,
+    "direction": 1,
+    "end": [
+      136.380187988281,
+      8.56997108459473,
+      138.938949584961
+    ],
+    "route": "plot_E04",
+    "status": "reached",
+    "ticks": 181
+  },
+  {
+    "checkpoints": 5,
+    "direction": -1,
+    "end": [
+      136.969818115234,
+      8.6418285369873,
+      129.576751708984
+    ],
+    "route": "plot_E04",
+    "status": "reached",
+    "ticks": 181
+  },
+  {
+    "checkpoints": 5,
+    "direction": 1,
+    "end": [
+      106.379753112793,
+      0.739656031131744,
+      70.7518920898438
+    ],
+    "route": "plot_E05",
+    "status": "reached",
+    "ticks": 231
+  },
+  {
+    "checkpoints": 5,
+    "direction": -1,
+    "end": [
+      95.0143280029297,
+      0.780321657657623,
+      66.2056655883789
+    ],
+    "route": "plot_E05",
+    "status": "reached",
+    "ticks": 231
+  }
+]

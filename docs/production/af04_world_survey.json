@@ -1,154 +1,335 @@
 {
+  "drain_vertex_count": 12024,
   "plots": [
     {
+      "access_blockers": [],
+      "access_samples": 11,
       "blockers": [],
       "id": "N01",
-      "samples": 9
+      "max_drain_mask": 0.0,
+      "nearest_pole": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_12",
+      "nearest_pole_m": 68.9281888260801,
+      "nearest_runoff_vertex_m": 54.463332974322,
+      "samples": 25
     },
     {
+      "access_blockers": [],
+      "access_samples": 11,
       "blockers": [],
       "id": "N02",
-      "samples": 9
+      "max_drain_mask": 0.0,
+      "nearest_pole": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_13",
+      "nearest_pole_m": 70.2126791434425,
+      "nearest_runoff_vertex_m": 55.3490146952444,
+      "samples": 25
     },
     {
+      "access_blockers": [],
+      "access_samples": 9,
       "blockers": [],
       "id": "N03",
-      "samples": 9
+      "max_drain_mask": 0.0,
+      "nearest_pole": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_13",
+      "nearest_pole_m": 48.9565200805664,
+      "nearest_runoff_vertex_m": 34.4122734069824,
+      "samples": 25
     },
     {
+      "access_blockers": [],
+      "access_samples": 13,
       "blockers": [],
       "id": "N04",
-      "samples": 9
+      "max_drain_mask": 0.0,
+      "nearest_pole": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_13",
+      "nearest_pole_m": 50.1548881530762,
+      "nearest_runoff_vertex_m": 52.0093879699707,
+      "samples": 25
     },
     {
+      "access_blockers": [],
+      "access_samples": 12,
       "blockers": [],
       "id": "N05",
-      "samples": 9
+      "max_drain_mask": 0.0,
+      "nearest_pole": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_13",
+      "nearest_pole_m": 30.5577125549316,
+      "nearest_runoff_vertex_m": 30.7101001739502,
+      "samples": 25
     },
     {
+      "access_blockers": [],
+      "access_samples": 25,
       "blockers": [],
       "id": "N06",
-      "samples": 9
+      "max_drain_mask": 0.0,
+      "nearest_pole": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_10",
+      "nearest_pole_m": 10.9403874536837,
+      "nearest_runoff_vertex_m": 1.29052863696492,
+      "samples": 25
     },
     {
+      "access_blockers": [],
+      "access_samples": 25,
       "blockers": [],
       "id": "N07",
-      "samples": 9
+      "max_drain_mask": 0.0,
+      "nearest_pole": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_12",
+      "nearest_pole_m": 16.8644543509904,
+      "nearest_runoff_vertex_m": 1.31008320777112,
+      "samples": 25
     },
     {
+      "access_blockers": [],
+      "access_samples": 22,
       "blockers": [],
       "id": "N08",
-      "samples": 9
+      "max_drain_mask": 0.0,
+      "nearest_pole": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_12",
+      "nearest_pole_m": 39.5644378662109,
+      "nearest_runoff_vertex_m": 25.0357456207275,
+      "samples": 25
     },
     {
+      "access_blockers": [],
+      "access_samples": 9,
       "blockers": [],
       "id": "C01",
-      "samples": 9
+      "max_drain_mask": 0.0,
+      "nearest_pole": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_08",
+      "nearest_pole_m": 50.875,
+      "nearest_runoff_vertex_m": 53.3006286621094,
+      "samples": 25
     },
     {
+      "access_blockers": [],
+      "access_samples": 28,
       "blockers": [],
       "id": "C02",
-      "samples": 9
+      "max_drain_mask": 0.0,
+      "nearest_pole": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_03",
+      "nearest_pole_m": 13.1058215302742,
+      "nearest_runoff_vertex_m": 1.90096939855323,
+      "samples": 25
     },
     {
+      "access_blockers": [],
+      "access_samples": 24,
       "blockers": [],
       "id": "C03",
-      "samples": 9
+      "max_drain_mask": 0.0,
+      "nearest_pole": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_05",
+      "nearest_pole_m": 11.5215080482148,
+      "nearest_runoff_vertex_m": 1.25967458943115,
+      "samples": 25
     },
     {
+      "access_blockers": [],
+      "access_samples": 28,
       "blockers": [],
       "id": "C04",
-      "samples": 9
+      "max_drain_mask": 0.0,
+      "nearest_pole": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_05",
+      "nearest_pole_m": 16.2367537282198,
+      "nearest_runoff_vertex_m": 1.86049675963073,
+      "samples": 25
     },
     {
+      "access_blockers": [],
+      "access_samples": 16,
       "blockers": [],
       "id": "C05",
-      "samples": 9
+      "max_drain_mask": 0.0,
+      "nearest_pole": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_06",
+      "nearest_pole_m": 33.4222831726074,
+      "nearest_runoff_vertex_m": 18.0100002288818,
+      "samples": 25
     },
     {
+      "access_blockers": [],
+      "access_samples": 26,
       "blockers": [],
       "id": "C06",
-      "samples": 9
+      "max_drain_mask": 0.0,
+      "nearest_pole": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_07",
+      "nearest_pole_m": 13.6532535015196,
+      "nearest_runoff_vertex_m": 1.25884199955965,
+      "samples": 25
     },
     {
+      "access_blockers": [],
+      "access_samples": 23,
       "blockers": [],
       "id": "C07",
-      "samples": 9
+      "max_drain_mask": 0.0,
+      "nearest_pole": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_08",
+      "nearest_pole_m": 8.97741833251588,
+      "nearest_runoff_vertex_m": 1.33586789669284,
+      "samples": 25
     },
     {
+      "access_blockers": [],
+      "access_samples": 28,
       "blockers": [],
       "id": "C08",
-      "samples": 9
+      "max_drain_mask": 0.0,
+      "nearest_pole": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_09",
+      "nearest_pole_m": 15.2931453533864,
+      "nearest_runoff_vertex_m": 1.41262866927966,
+      "samples": 25
     },
     {
+      "access_blockers": [],
+      "access_samples": 16,
       "blockers": [],
       "id": "S01",
-      "samples": 9
+      "max_drain_mask": 0.0,
+      "nearest_pole": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_01",
+      "nearest_pole_m": 33.2063217163086,
+      "nearest_runoff_vertex_m": 35.0325584411621,
+      "samples": 25
     },
     {
+      "access_blockers": [],
+      "access_samples": 10,
       "blockers": [],
       "id": "S02",
-      "samples": 9
+      "max_drain_mask": 0.0,
+      "nearest_pole": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_00",
+      "nearest_pole_m": 50.9964027404785,
+      "nearest_runoff_vertex_m": 53.1072883605957,
+      "samples": 25
     },
     {
+      "access_blockers": [],
+      "access_samples": 14,
       "blockers": [],
       "id": "S03",
-      "samples": 9
+      "max_drain_mask": 0.0,
+      "nearest_pole": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_00",
+      "nearest_pole_m": 69.2025299072266,
+      "nearest_runoff_vertex_m": 54.6894989013672,
+      "samples": 25
     },
     {
+      "access_blockers": [],
+      "access_samples": 20,
       "blockers": [],
       "id": "S04",
-      "samples": 9
+      "max_drain_mask": 0.0,
+      "nearest_pole": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_02",
+      "nearest_pole_m": 16.0,
+      "nearest_runoff_vertex_m": 2.0,
+      "samples": 25
     },
     {
+      "access_blockers": [],
+      "access_samples": 24,
       "blockers": [],
       "id": "S05",
-      "samples": 9
+      "max_drain_mask": 0.0,
+      "nearest_pole": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_03",
+      "nearest_pole_m": 37.5128517150879,
+      "nearest_runoff_vertex_m": 21.1908988952637,
+      "samples": 25
     },
     {
+      "access_blockers": [],
+      "access_samples": 9,
       "blockers": [],
       "id": "W01",
-      "samples": 9
+      "max_drain_mask": 0.0,
+      "nearest_pole": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_11",
+      "nearest_pole_m": 61.2442054748535,
+      "nearest_runoff_vertex_m": 63.731803894043,
+      "samples": 25
     },
     {
+      "access_blockers": [],
+      "access_samples": 12,
       "blockers": [],
       "id": "W02",
-      "samples": 9
+      "max_drain_mask": 0.0,
+      "nearest_pole": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_06",
+      "nearest_pole_m": 66.1206893920898,
+      "nearest_runoff_vertex_m": 68.5564270019531,
+      "samples": 25
     },
     {
+      "access_blockers": [],
+      "access_samples": 13,
       "blockers": [],
       "id": "W03",
-      "samples": 9
+      "max_drain_mask": 0.0,
+      "nearest_pole": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_07",
+      "nearest_pole_m": 67.4890060424805,
+      "nearest_runoff_vertex_m": 69.0077438354492,
+      "samples": 25
     },
     {
+      "access_blockers": [],
+      "access_samples": 13,
       "blockers": [],
       "id": "W04",
-      "samples": 9
+      "max_drain_mask": 0.0,
+      "nearest_pole": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_10",
+      "nearest_pole_m": 63.326602935791,
+      "nearest_runoff_vertex_m": 65.264762878418,
+      "samples": 25
     },
     {
+      "access_blockers": [],
+      "access_samples": 12,
       "blockers": [],
       "id": "E01",
-      "samples": 9
+      "max_drain_mask": 0.0,
+      "nearest_pole": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_06",
+      "nearest_pole_m": 119.37931060791,
+      "nearest_runoff_vertex_m": 104.637519836426,
+      "samples": 25
     },
     {
+      "access_blockers": [],
+      "access_samples": 12,
       "blockers": [],
       "id": "E02",
-      "samples": 9
+      "max_drain_mask": 0.0,
+      "nearest_pole": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_05",
+      "nearest_pole_m": 137.655166625977,
+      "nearest_runoff_vertex_m": 123.006126403809,
+      "samples": 25
     },
     {
+      "access_blockers": [],
+      "access_samples": 11,
       "blockers": [],
       "id": "E03",
-      "samples": 9
+      "max_drain_mask": 0.0,
+      "nearest_pole": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_03",
+      "nearest_pole_m": 119.057861328125,
+      "nearest_runoff_vertex_m": 103.281829833984,
+      "samples": 25
     },
     {
+      "access_blockers": [],
+      "access_samples": 13,
       "blockers": [],
       "id": "E04",
-      "samples": 9
+      "max_drain_mask": 0.0,
+      "nearest_pole": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_02",
+      "nearest_pole_m": 142.862747192383,
+      "nearest_runoff_vertex_m": 127.091766357422,
+      "samples": 25
     },
     {
+      "access_blockers": [],
+      "access_samples": 15,
       "blockers": [],
       "id": "E05",
-      "samples": 9
+      "max_drain_mask": 0.0,
+      "nearest_pole": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_05",
+      "nearest_pole_m": 101.056735882313,
+      "nearest_runoff_vertex_m": 86.4241561464444,
+      "samples": 25
     }
   ],
   "routes": {
@@ -200,6 +381,14 @@
       "blockers": [],
       "samples": 239
     },
+    "creek_overlook": {
+      "blockers": [],
+      "samples": 5
+    },
+    "creek_trail": {
+      "blockers": [],
+      "samples": 9
+    },
     "east_lane": {
       "blockers": [],
       "samples": 94
@@ -229,7 +418,7 @@
     },
     "footbridge": {
       "blockers": [],
-      "samples": 9
+      "samples": 4
     },
     "main_road": {
       "blockers": [],
@@ -293,6 +482,120 @@
         17.4500007629395,
         -0.951873421669006,
         -81.0199966430664
+      ]
+    }
+  ],
+  "utility_poles": [
+    {
+      "path": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_00",
+      "position": [
+        -10.7025318145752,
+        0.820398330688477,
+        190.0
+      ]
+    },
+    {
+      "path": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_01",
+      "position": [
+        -11.3999996185303,
+        1.11864459514618,
+        160.0
+      ]
+    },
+    {
+      "path": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_02",
+      "position": [
+        -10.625,
+        2.01170539855957,
+        125.0
+      ]
+    },
+    {
+      "path": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_03",
+      "position": [
+        -8.78999996185303,
+        1.42498278617859,
+        107.0
+      ]
+    },
+    {
+      "path": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_04",
+      "position": [
+        -7.24903202056885,
+        0.609978199005127,
+        76.0
+      ]
+    },
+    {
+      "path": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_05",
+      "position": [
+        -6.15517234802246,
+        0.319501340389252,
+        57.0
+      ]
+    },
+    {
+      "path": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_06",
+      "position": [
+        -4.879310131073,
+        -0.0148808248341084,
+        20.0
+      ]
+    },
+    {
+      "path": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_07",
+      "position": [
+        -4.875,
+        -0.22578302025795,
+        -3.0
+      ]
+    },
+    {
+      "path": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_08",
+      "position": [
+        -6.125,
+        -0.618584275245667,
+        -43.0
+      ]
+    },
+    {
+      "path": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_09",
+      "position": [
+        -6.72641515731812,
+        -0.49724018573761,
+        -59.0
+      ]
+    },
+    {
+      "path": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_10",
+      "position": [
+        -8.82075500488281,
+        -0.887120008468628,
+        -96.0
+      ]
+    },
+    {
+      "path": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_11",
+      "position": [
+        -9.78846168518066,
+        -1.03402972221375,
+        -113.0
+      ]
+    },
+    {
+      "path": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_12",
+      "position": [
+        -11.807692527771,
+        -0.617182195186615,
+        -148.0
+      ]
+    },
+    {
+      "path": "/root/Crossroads/VillageInfrastructure/VillageServices/WestRoadPowerline/UtilityPole_13",
+      "position": [
+        -11.456521987915,
+        -0.676230549812317,
+        -184.0
       ]
     }
   ]

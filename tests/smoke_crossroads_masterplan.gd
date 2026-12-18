@@ -76,7 +76,10 @@ func _run() -> void:
     for spec in PROFILE.RESIDENTIAL_TERRACES:
         _require(not covered.has(spec[0]),"Duplicate terrace index")
         covered[spec[0]] = true
-    _require(covered.size()==PROFILE.HOMES.size()-1 and not covered.has(PROFILE.BLUE_SILL),"Residential coverage mismatch")
+    if PROFILE.HOMES.is_empty():
+        _require(covered.is_empty(),"Retired homes must not retain residential terraces")
+    else:
+        _require(covered.size()==PROFILE.HOMES.size()-1 and not covered.has(PROFILE.BLUE_SILL),"Residential coverage mismatch")
     var modified_samples := 0
     for spec in PROFILE.RESIDENTIAL_TERRACES:
         var index: int = spec[0]

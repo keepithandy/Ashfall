@@ -1,0 +1,299 @@
+{
+  "plots": [
+    {
+      "blockers": [],
+      "id": "N01",
+      "samples": 9
+    },
+    {
+      "blockers": [],
+      "id": "N02",
+      "samples": 9
+    },
+    {
+      "blockers": [],
+      "id": "N03",
+      "samples": 9
+    },
+    {
+      "blockers": [],
+      "id": "N04",
+      "samples": 9
+    },
+    {
+      "blockers": [],
+      "id": "N05",
+      "samples": 9
+    },
+    {
+      "blockers": [],
+      "id": "N06",
+      "samples": 9
+    },
+    {
+      "blockers": [],
+      "id": "N07",
+      "samples": 9
+    },
+    {
+      "blockers": [],
+      "id": "N08",
+      "samples": 9
+    },
+    {
+      "blockers": [],
+      "id": "C01",
+      "samples": 9
+    },
+    {
+      "blockers": [],
+      "id": "C02",
+      "samples": 9
+    },
+    {
+      "blockers": [],
+      "id": "C03",
+      "samples": 9
+    },
+    {
+      "blockers": [],
+      "id": "C04",
+      "samples": 9
+    },
+    {
+      "blockers": [],
+      "id": "C05",
+      "samples": 9
+    },
+    {
+      "blockers": [],
+      "id": "C06",
+      "samples": 9
+    },
+    {
+      "blockers": [],
+      "id": "C07",
+      "samples": 9
+    },
+    {
+      "blockers": [],
+      "id": "C08",
+      "samples": 9
+    },
+    {
+      "blockers": [],
+      "id": "S01",
+      "samples": 9
+    },
+    {
+      "blockers": [],
+      "id": "S02",
+      "samples": 9
+    },
+    {
+      "blockers": [],
+      "id": "S03",
+      "samples": 9
+    },
+    {
+      "blockers": [],
+      "id": "S04",
+      "samples": 9
+    },
+    {
+      "blockers": [],
+      "id": "S05",
+      "samples": 9
+    },
+    {
+      "blockers": [],
+      "id": "W01",
+      "samples": 9
+    },
+    {
+      "blockers": [],
+      "id": "W02",
+      "samples": 9
+    },
+    {
+      "blockers": [],
+      "id": "W03",
+      "samples": 9
+    },
+    {
+      "blockers": [],
+      "id": "W04",
+      "samples": 9
+    },
+    {
+      "blockers": [],
+      "id": "E01",
+      "samples": 9
+    },
+    {
+      "blockers": [],
+      "id": "E02",
+      "samples": 9
+    },
+    {
+      "blockers": [],
+      "id": "E03",
+      "samples": 9
+    },
+    {
+      "blockers": [],
+      "id": "E04",
+      "samples": 9
+    },
+    {
+      "blockers": [],
+      "id": "E05",
+      "samples": 9
+    }
+  ],
+  "routes": {
+    "CentreEastLane": {
+      "blockers": [],
+      "samples": 21
+    },
+    "EastHillsideSpur": {
+      "blockers": [],
+      "samples": 10
+    },
+    "HamletBackStreet": {
+      "blockers": [],
+      "samples": 12
+    },
+    "HamletFootLink": {
+      "blockers": [],
+      "samples": 10
+    },
+    "NorthHamletLane": {
+      "blockers": [],
+      "samples": 22
+    },
+    "NorthWestCottageLane": {
+      "blockers": [],
+      "samples": 11
+    },
+    "SouthEntranceBranch": {
+      "blockers": [],
+      "samples": 12
+    },
+    "SoutheastOrchardLane": {
+      "blockers": [],
+      "samples": 16
+    },
+    "WestFarmHeadland": {
+      "blockers": [],
+      "samples": 4
+    },
+    "WestLaneCreekLink": {
+      "blockers": [],
+      "samples": 6
+    },
+    "WestResidentialLane": {
+      "blockers": [],
+      "samples": 23
+    },
+    "creek_bank": {
+      "blockers": [],
+      "samples": 239
+    },
+    "east_lane": {
+      "blockers": [],
+      "samples": 94
+    },
+    "farm_crossing": {
+      "blockers": [
+        {
+          "at": [
+            -134.770599365234,
+            79.0
+          ],
+          "colliders": [
+            "/root/Crossroads/WesternCreek/AgriculturalCreekCrossing/FarmCrossingCollision"
+          ]
+        },
+        {
+          "at": [
+            -125.437255859375,
+            79.0
+          ],
+          "colliders": [
+            "/root/Crossroads/WesternCreek/AgriculturalCreekCrossing/FarmCrossingCollision"
+          ]
+        }
+      ],
+      "samples": 12
+    },
+    "footbridge": {
+      "blockers": [],
+      "samples": 9
+    },
+    "main_road": {
+      "blockers": [],
+      "samples": 308
+    },
+    "west_track": {
+      "blockers": [],
+      "samples": 102
+    }
+  },
+  "sites": [
+    {
+      "building": "VillageGeneralStore",
+      "id": "store_counter",
+      "position": [
+        18.3800010681152,
+        2.04932236671448,
+        91.4199981689453
+      ]
+    },
+    {
+      "building": "VillageGeneralStore",
+      "id": "store_stock",
+      "position": [
+        19.7999992370605,
+        0.986822426319122,
+        98.6500015258789
+      ]
+    },
+    {
+      "building": "AgriculturalDepot",
+      "id": "depot_stock",
+      "position": [
+        -64.0,
+        -0.123714804649353,
+        61.4000015258789
+      ]
+    },
+    {
+      "building": "MotorRepairWorkshop",
+      "id": "workshop_tools",
+      "position": [
+        20.6200008392334,
+        0.516133427619934,
+        -24.3500003814697
+      ]
+    },
+    {
+      "building": "FarmEquipmentShed",
+      "id": "equipment_stock",
+      "position": [
+        -65.5500030517578,
+        0.0870529264211655,
+        94.5500030517578
+      ]
+    },
+    {
+      "building": "VillageUtilityStation",
+      "id": "utility_records",
+      "position": [
+        17.4500007629395,
+        -0.951873421669006,
+        -81.0199966430664
+      ]
+    }
+  ]
+}

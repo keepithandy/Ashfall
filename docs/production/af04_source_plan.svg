@@ -51,6 +51,14 @@
 <rect x="131.5" y="139.5" width="9.0" height="11.0" fill="none" stroke="#536ab2" stroke-width="0.8"/><text x="140.5" y="145.0" font-size="4">E04</text>
 <rect x="107.5" y="67.5" width="9.0" height="11.0" fill="none" stroke="#536ab2" stroke-width="0.8"/><text x="116.5" y="73.0" font-size="4">E05</text>
 <circle cx="12.0" cy="181.0" r="3" fill="#b12e2e"/><text x="16.0" y="181.0" font-size="5">Police</text>
+<circle cx="18.3800010681152" cy="91.4199981689453" r="2" fill="#9628a0"/><text x="21.3800010681152" y="89.4199981689453" font-size="3">store_counter</text>
+<circle cx="19.7999992370605" cy="98.6500015258789" r="2" fill="#9628a0"/><text x="22.7999992370605" y="96.6500015258789" font-size="3">store_stock</text>
+<circle cx="-64.0" cy="61.4000015258789" r="2" fill="#9628a0"/><text x="-61.0" y="59.4000015258789" font-size="3">depot_stock</text>
+<circle cx="20.6200008392334" cy="-24.3500003814697" r="2" fill="#9628a0"/><text x="23.6200008392334" y="-26.3500003814697" font-size="3">workshop_tools</text>
+<circle cx="-65.5500030517578" cy="94.5500030517578" r="2" fill="#9628a0"/><text x="-62.5500030517578" y="92.5500030517578" font-size="3">equipment_stock</text>
+<circle cx="17.4500007629395" cy="-81.0199966430664" r="2" fill="#9628a0"/><text x="20.4500007629395" y="-83.0199966430664" font-size="3">utility_records</text>
+<circle cx="-134.770599365234" cy="79.0" r="2" fill="#db4500"><title>farm_crossing: /root/Crossroads/WesternCreek/AgriculturalCreekCrossing/FarmCrossingCollision</title></circle>
+<circle cx="-125.437255859375" cy="79.0" r="2" fill="#db4500"><title>farm_crossing: /root/Crossroads/WesternCreek/AgriculturalCreekCrossing/FarmCrossingCollision</title></circle>
 <text x="-230" y="355" font-size="5">Black: main road · brown: profile routes · blue: creek / plots · red: police</text>
-<text x="-230" y="363" font-size="5">Profile only: collision, mission anchors and controller traversal are not mapped.</text>
+<text x="-230" y="363" font-size="5">Purple: mission cases · orange: sampled collision · traversal not established.</text>
 <path d="M-220 370h50 M-220 368v4 M-170 368v4" stroke="#222"/><text x="-205" y="376" font-size="4">50 m</text></svg>

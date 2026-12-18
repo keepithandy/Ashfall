@@ -215,7 +215,7 @@
     "tests/smoke_crafting_registry.gd": {
       "status": "fixture",
       "owner": "Gameplay/Save",
-      "scope": "R06–R12 recipes, recovery, portions, water, medical preparation, equipment charge/repair and deterministic source reconciliation.",
+      "scope": "R06\u00e2\u20ac\u201cR12 recipes, recovery, portions, water, medical preparation, equipment charge/repair and deterministic source reconciliation.",
       "followup": "A03 checks disposable profiles and stale writers; packaged player acceptance remains open.",
       "reviewed_blob": "ab141519c5c4baac9ff952397132a95a2254125a",
       "findings": []
@@ -241,21 +241,16 @@
       "owner": "World",
       "scope": "Creek source and physical crossings; rounded trail corner, exact endpoints, sampling spacing, UV2 edge data, trail material and non-collision checks. E03.2 recorded loop and spatial emitter checks; prior procedural and route gates retained.",
       "followup": "Keep; execute on the named candidate with its required environment.",
-      "reviewed_blob": "6119d2e6db3a0f44e6cb18e06c778cdf4451d846",
+      "reviewed_blob": "a1693b1a9b1e447a33982595009805e1cfc18aee",
       "findings": []
     },
     "tests/smoke_crossroads_masterplan.gd": {
       "status": "replace",
       "owner": "World/QA",
-      "scope": "Mixed current terrain/seam/road checks and obsolete terrace coverage.",
+      "scope": "Current terrain/seam checks and reset-aware terrace coverage; historical terrace fixtures remain open.",
       "followup": "A04 split terrain and protected corridors into live suite; retire old live terrace assertion, retain explicit nonempty terrace fixture for AF05.",
-      "reviewed_blob": "4392eba8b5cd7aa93835c9c2ce98ae537c61edba",
+      "reviewed_blob": "7b1ae4893e68f9cadfb4bb5d579dc8f9c7bc2ad6",
       "findings": [
-        {
-          "anchor": "covered.size()==PROFILE.HOMES.size()-1",
-          "disposition": "retire",
-          "replacement": "Zero homes gives minus one; replace with MP04 source/live plot contract."
-        },
         {
           "anchor": "for spec in PROFILE.RESIDENTIAL_TERRACES:",
           "disposition": "fixture",
@@ -608,7 +603,7 @@
     "tests/smoke_return_balance.gd": {
       "status": "live",
       "owner": "Gameplay/Save",
-      "scope": "R01–R05 extraction/history balances, protected stock, recovery, equipment effects and optional cargo comparisons.",
+      "scope": "R01\u00e2\u20ac\u201cR05 extraction/history balances, protected stock, recovery, equipment effects and optional cargo comparisons.",
       "followup": "A03 renders both panels and compares deterministic cargo scenarios against disposable profiles; human route observation remains open.",
       "reviewed_blob": "3831ac6673ec04bf31e9b9644103f8e369da4c79",
       "findings": []

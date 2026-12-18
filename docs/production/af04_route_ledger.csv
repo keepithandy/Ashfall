@@ -1,0 +1,18 @@
+route,samples,collision_hits,hit_details,status
+CentreEastLane,21,0,,sampled; controller traversal pending
+EastHillsideSpur,10,0,,sampled; controller traversal pending
+HamletBackStreet,12,0,,sampled; controller traversal pending
+HamletFootLink,10,0,,sampled; controller traversal pending
+NorthHamletLane,22,0,,sampled; controller traversal pending
+NorthWestCottageLane,11,0,,sampled; controller traversal pending
+SouthEntranceBranch,12,0,,sampled; controller traversal pending
+SoutheastOrchardLane,16,0,,sampled; controller traversal pending
+WestFarmHeadland,4,0,,sampled; controller traversal pending
+WestLaneCreekLink,6,0,,sampled; controller traversal pending
+WestResidentialLane,23,0,,sampled; controller traversal pending
+creek_bank,239,0,,sampled; controller traversal pending
+east_lane,94,0,,sampled; controller traversal pending
+farm_crossing,12,2,"[-134.770599365234, 79.0]: /root/Crossroads/WesternCreek/AgriculturalCreekCrossing/FarmCrossingCollision; [-125.437255859375, 79.0]: /root/Crossroads/WesternCreek/AgriculturalCreekCrossing/FarmCrossingCollision",sampled; controller traversal pending
+footbridge,9,0,,sampled; controller traversal pending
+main_road,308,0,,sampled; controller traversal pending
+west_track,102,0,,sampled; controller traversal pending

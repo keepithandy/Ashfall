@@ -36,6 +36,18 @@ function Assert-WindowsX64Executable {
     }
 }
 
+function Get-CleanSourceRevision {
+    $Revision = & git -C $Root rev-parse --verify HEAD
+    if ($LASTEXITCODE -ne 0 -or $Revision -cnotmatch '^[0-9a-f]{40}$') { throw 'Cannot pin the Git source revision.' }
+    # Only exclude generated output; refuse local edits and untracked source files.
+    $Changes = & git -C $Root status --porcelain=v1 --untracked-files=all -- . ':(exclude,top)builds/**'
+    if ($LASTEXITCODE -ne 0) { throw 'Could not inspect the Git worktree.' }
+    if ($Changes) { throw 'Package from a clean Git checkout so the ZIP can name its exact source revision.' }
+    return $Revision
+}
+
+$ReleaseVersion = '0.1'
+$SourceRevision = if (-not $ExportOnly) { Get-CleanSourceRevision }
 $Output = Join-Path $Root 'builds/Ashfall'
 $Exe = Join-Path $Output 'Ashfall.exe'
 $Zip = Join-Path $Root 'builds/Ashfall-Crossroads-v0.1-Windows.zip'
@@ -72,9 +84,20 @@ Explore Crossroads, recover supplies and discover the police station.
     if (-not (Test-Path -LiteralPath $Credits -PathType Leaf)) { throw 'Required field audio credits are missing.' }
     $StagedCredits = Join-Path $Stage 'AUDIO-CREDITS.txt'
     Copy-Item -LiteralPath $Credits -Destination $StagedCredits
-    $Files = @($StagedExe, $Readme, $StagedCredits)
+    if ((Get-CleanSourceRevision) -cne $SourceRevision) { throw 'The Git source revision changed during export.' }
+    $Manifest = Join-Path $Stage 'BUILD-INFO.json'
+    [ordered]@{
+        version = $ReleaseVersion
+        source_commit = $SourceRevision
+        export_preset = 'Windows Public Playtest'
+        platform = 'windows-x86_64'
+        executable = 'Ashfall.exe'
+        executable_sha256 = (Get-FileHash -LiteralPath $StagedExe -Algorithm SHA256).Hash.ToLowerInvariant()
+    } | ConvertTo-Json | Set-Content -LiteralPath $Manifest -Encoding UTF8
+    $Files = @($StagedExe, $Readme, $StagedCredits, $Manifest)
     Compress-Archive -LiteralPath $Files -DestinationPath $Zip -Force
-    Get-FileHash -LiteralPath $Zip -Algorithm SHA256
+    $Hash = (Get-FileHash -LiteralPath $Zip -Algorithm SHA256).Hash.ToLowerInvariant()
+    "$Hash  $([IO.Path]::GetFileName($Zip))" | Set-Content -LiteralPath ($Zip + '.sha256') -Encoding ASCII
     Write-Host "Package created: $Zip"
 } finally {
     Remove-Item -LiteralPath $Stage -Recurse -Force

@@ -61,6 +61,13 @@ var _stream_busy := false
 var _stream_finished_frame := -1
 var _slice_peak_ms := 0.0
 var _slice_count := 0
+# CPU time spent in buffer assignment and scene attachment. GPU execution
+# can occur later, so these are not GPU timings.
+var _submission_call_peak_ms := 0.0
+var _submission_count := 0
+var _submission_deferred_count := 0
+var _submission_max_bytes := 0
+var _last_submission_frame := -1
 var _last_fade_focus := Vector2.INF
 var _chunks: Dictionary = {}
 var _retired_chunks: Array[Node3D] = []
@@ -113,6 +120,11 @@ func _reset() -> void:
     _stream_busy = false
     _slice_peak_ms = 0.0
     _slice_count = 0
+    _submission_call_peak_ms = 0.0
+    _submission_count = 0
+    _submission_deferred_count = 0
+    _submission_max_bytes = 0
+    _last_submission_frame = -1
     for key in _chunks.keys():
         _drop(key)
     _wanted.clear()
@@ -751,8 +763,34 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
                         return
                     slice_started = Time.get_ticks_usec()
                 _write_grass_instance(packed,i,points[offset+i],tints[offset+i])
+            # Do not add a renderer submission to a slice that already used
+            # its CPU budget, or submit two streamed batches in one frame.
+            var submit_frame := Engine.get_process_frames()
+            if streaming and (_last_submission_frame==submit_frame or float(Time.get_ticks_usec()-slice_started)>=build_budget_ms*1000.0):
+                var slice_usec := Time.get_ticks_usec()-slice_started
+                active_usec += slice_usec
+                _slice_peak_ms = maxf(_slice_peak_ms,float(slice_usec)/1000.0)
+                _slice_count += 1
+                _submission_deferred_count += 1
+                while Engine.get_process_frames()==submit_frame:
+                    await get_tree().process_frame
+                    if generation!=_stream_generation or not is_inside_tree():
+                        if is_instance_valid(node):
+                            node.free()
+                        return
+                    if not _wanted.has(id) or int(_wanted[id])!=tier:
+                        node.free()
+                        _stream_busy = false
+                        _stream_finished_frame = Engine.get_process_frames()
+                        return
+                slice_started = Time.get_ticks_usec()
+            var submit_started := Time.get_ticks_usec()
             mm.buffer = packed
             batch.multimesh = mm
+            _submission_call_peak_ms = maxf(_submission_call_peak_ms,float(Time.get_ticks_usec()-submit_started)/1000.0)
+            _submission_count += 1
+            _submission_max_bytes = maxi(_submission_max_bytes,packed.size()*4)
+            _last_submission_frame = Engine.get_process_frames()
             batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
             batch.extra_cull_margin = 0.5
             batch_count += 1
@@ -884,6 +922,8 @@ func stats() -> Dictionary:
     return {"resident":_chunks.size(),"pending":_pending.size(),"retired_chunks":_retired_chunks.size(),"stream_busy":_stream_busy,"slice_peak_ms":_slice_peak_ms,"slice_count":_slice_count,"instances":instances,"tiers":tiers,
         "batches":batches+litter_batches,"triangles":triangles+litter*4,"litter":litter,
         "grass_batches":batches,"grass_triangles":triangles,"build_total":_build_total,
+        "submission_count":_submission_count,"submission_deferred_count":_submission_deferred_count,
+        "submission_call_peak_ms":_submission_call_peak_ms,"submission_max_bytes":_submission_max_bytes,
         "build_peak_ms":_build_peak_ms,"build_p95_ms":p95,"build_sample_count":sorted.size(),
         "plan_peak_ms":_plan_peak_ms,"rebuild_count":_rebuild_count,"eviction_count":_eviction_count,"cap_limited":_cap_limited,
         "interaction":_disturbance.stats(),"interaction_updates":_interaction_updates,"interaction_peak_ms":_interaction_peak_ms,

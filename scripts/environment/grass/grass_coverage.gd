@@ -9,8 +9,8 @@ const MAX_RESIDENT := 256
 # Bound hidden chunks awaiting renderer-resource release. Streaming pauses
 # rather than allowing a long movement path to accumulate retired meshes.
 const MAX_RETIRED_CHUNKS := 8
-const STREAM_BATCH_LARGE := 1024
-const STREAM_BATCH_SMALL := 512
+const STREAM_BATCH_LARGE := 2048
+const STREAM_BATCH_SMALL := 1024
 const STREAM_SLOW_STREAK := 2
 const STREAM_FAST_STREAK := 64
 @export_enum("Flat local","Crossroads terrain") var terrain_mode: int = 1

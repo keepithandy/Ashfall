@@ -927,7 +927,8 @@ func dread_cue_played() -> void:
 func _physics_process(delta: float) -> void:
     if not ready_for_play:
         return
-    _tick_cooking(delta)
+    if not profile.craft_job.is_empty():
+        _tick_cooking(delta)
     _tick_equipment(delta)
     if is_instance_valid(cues):
         cues.set_room(float(get_node("../EnvironmentalAudio").get("acoustic_blend")))
@@ -940,11 +941,13 @@ func _physics_process(delta: float) -> void:
             blocked_interactions += 1
         requested_police_fixture = false
         requested_police_body = null
-    damage_flash = maxf(0.0,damage_flash-delta*1.8)
-    if open_view.is_empty():
+    if damage_flash>0.0:
+        damage_flash = maxf(0.0,damage_flash-delta*1.8)
+    if injury_text_seconds>0.0 and open_view.is_empty():
         injury_text_seconds = maxf(0.0,injury_text_seconds-delta)
-    distraction_wait = maxf(0.0,distraction_wait-delta)
-    if open_view.is_empty():
+    if distraction_wait>0.0:
+        distraction_wait = maxf(0.0,distraction_wait-delta)
+    if notice_seconds>0.0 and open_view.is_empty():
         notice_seconds = maxf(0.0,notice_seconds-delta)
     _apply_encumbrance()
     if distraction_requested:

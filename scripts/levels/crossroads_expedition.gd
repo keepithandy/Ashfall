@@ -2337,10 +2337,18 @@ func _dread_noise_radius(radius: float,kind: String) -> float:
 func _apply_encumbrance() -> void:
     var active_run := ledger.phase==STATE.Phase.ACTIVE
     var grams: int = ledger.weight_g() if active_run else 0
-    player.set("mobility_scale",RULES.mobility(grams))
+    # Compare against live properties so resets and external writes remain visible.
+    # Exact comparisons preserve the existing per-tick movement and recovery values.
+    var mobility: float = RULES.mobility(grams)
+    if player.get("mobility_scale") != mobility:
+        player.set("mobility_scale",mobility)
     var equipment_scale := profile.harness_multiplier() if active_run else 1.0
-    player.set("sprint_cost_scale",RULES.stamina_cost(grams)*equipment_scale)
-    player.set("stamina_recovery_scale",RULES.stamina_recovery(condition.energy,condition.hydration,condition.health) if active_run else 1.0)
+    var sprint_cost: float = RULES.stamina_cost(grams)*equipment_scale
+    if player.get("sprint_cost_scale") != sprint_cost:
+        player.set("sprint_cost_scale",sprint_cost)
+    var recovery: float = RULES.stamina_recovery(condition.energy,condition.hydration,condition.health) if active_run else 1.0
+    if player.get("stamina_recovery_scale") != recovery:
+        player.set("stamina_recovery_scale",recovery)
 
 func _advance_field_condition(delta: float) -> void:
     var drain := RULES.drain_scale(run_tier)*ECONOMY.drain_multiplier(profile.data["upgrades"])

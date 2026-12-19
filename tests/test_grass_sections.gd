@@ -17,9 +17,67 @@ func _run() -> void:
     grass._reset()
     var id := Vector2i.ZERO
     grass._wanted[id] = 0
+    grass._build_chunk(id,0,true)
+    var saw_early := false
+    var early_frame := -1
+    for frame in range(3000):
+        await process_frame
+        if grass._chunks.has(id) or not grass._stream_busy:
+            break
+        for child in grass.get_children():
+            if child is MultiMeshInstance3D and child.visible:
+                var ready_sections := 0
+                var visible_sections := 0
+                for section in child.get_children():
+                    if section is Node3D:
+                        if section.get_child_count()>0:
+                            ready_sections += 1
+                        if section.visible:
+                            visible_sections += 1
+                if visible_sections>0 and ready_sections<4:
+                    saw_early = true
+                    early_frame = frame
+        if saw_early:
+            break
+    var ok := _expect(saw_early,"Initial grass was not visible before the chunk completed")
+    # Cancellation after the first visible section must remove the partial
+    # chunk and leave no published entry.
+    grass._wanted.clear()
+    for frame in range(8):
+        await process_frame
+        if not grass._stream_busy:
+            break
+    ok = _expect(not grass._stream_busy and not grass._chunks.has(id),"Cancelled initial build was published") and ok
+    ok = _expect(not is_instance_valid(grass._stream_stage),"Cancelled initial build retained its stage") and ok
+    for child in grass.get_children():
+        ok = _expect(not (child is MultiMeshInstance3D),"Cancelled initial build left visible grass") and ok
+
+    # A graphics change during an initial partial build must remove that
+    # stage immediately, before the suspended build resumes.
+    grass._wanted[id] = 0
+    grass._build_chunk(id,0,true)
+    var saw_reset_stage := false
+    for frame in range(3000):
+        await process_frame
+        if is_instance_valid(grass._stream_stage) and grass._stream_stage.visible and not grass._chunks.has(id):
+            saw_reset_stage = true
+            grass._reset()
+            ok = _expect(not is_instance_valid(grass._stream_stage),"Reset kept a partially visible stage") and ok
+            break
+        if not grass._stream_busy:
+            break
+    for frame in range(4):
+        await process_frame
+    ok = _expect(saw_reset_stage and not grass._stream_busy and not grass._chunks.has(id),"Reset did not cancel an initial partial build") and ok
+    for child in grass.get_children():
+        ok = _expect(not (child is MultiMeshInstance3D),"Reset left a partial initial chunk") and ok
+
+    grass._wanted[id] = 0
     await grass._build_chunk(id,0,true)
     var original: Node3D = grass._chunks[id]["node"]
-    var ok := _expect(original.has_meta("grass_sections"),"Initial chunk lacks sections")
+    ok = _expect(original.has_meta("grass_sections"),"Initial chunk lacks sections") and ok
+    ok = _expect(not is_instance_valid(grass._stream_stage),"Completed chunk retained its staging reference") and ok
+    print("GRASS_INITIAL_SECTION: first visible poll=",early_frame)
     var total_instances := 0
     for section in original.get_children():
         var section_instances := 0

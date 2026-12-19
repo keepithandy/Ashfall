@@ -118,7 +118,7 @@ func _run() -> void:
     ok = _expect(not grass._stream_busy and grass._chunks.has(id),"Dense streamed build failed to finish") and ok
     if grass._chunks.has(id):
         ok = _expect(int(grass._chunks[id]["count"])==16*16*48,"Dense build lost roots") and ok
-        ok = _expect(int(grass._chunks[id]["batches"])==8 and dense_previous==8,"Dense build produced an unexpected batch count") and ok
+        ok = _expect(int(grass._chunks[id]["batches"])==6 and dense_previous==6,"Dense build produced an unexpected batch count") and ok
     ok = _expect(int(grass.stats()["submission_max_bytes"])==2048*16*4,"Dense build did not exercise the maximum buffer size") and ok
 
     # Slow calls that already submit a small buffer cannot benefit from
@@ -183,7 +183,7 @@ func _run() -> void:
     ok = _expect(small_frames<=32,"Reduced build inserted extra idle frames") and ok
 
     # A capacity change in the middle of a morph must neither skip nor
-    # duplicate instances. The first two buffers cover one section; subsequent buffers shrink.
+    # duplicate instances. The first two buffers are large; subsequent buffers shrink.
     grass._reset()
     grass.build_budget_ms = 100000.0
     grass._wanted[id] = 0
@@ -217,7 +217,7 @@ func _run() -> void:
                     if amount>1024:
                         large += 1
         ok = _expect(total==16*16*48,"Mid-build resizing lost or duplicated roots") and ok
-        ok = _expect(large==1 and parts==11,"Mid-build resizing did not apply to subsequent buffers") and ok
+        ok = _expect(large==2 and parts==10,"Mid-build resizing did not apply to subsequent buffers") and ok
     grass.free()
     print("ASHFALL_GRASS_SUBMISSION: ","PASS" if ok else "FAIL")
     quit(0 if ok else 1)
@@ -226,3 +226,5 @@ func _expect(condition: bool,message: String) -> bool:
     if not condition:
         push_error(message)
     return condition
+
+

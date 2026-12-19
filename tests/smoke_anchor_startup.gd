@@ -116,7 +116,7 @@ func _run() -> void:
         push_error("Production nighttime sky is not enabled")
         quit(1)
         return
-    if float(visual_material.get_shader_parameter("night_moon_radius"))<0.119 or float(visual_material.get_shader_parameter("star_strength"))<0.99:
+    if absf(float(visual_material.get_shader_parameter("night_moon_radius"))-0.10)>0.001 or float(visual_material.get_shader_parameter("star_strength"))<0.99:
         push_error("Production full moon or star map has reverted")
         quit(1)
         return
@@ -125,7 +125,7 @@ func _run() -> void:
         push_error("Production restrained moonlight settings are not active")
         quit(1)
         return
-    if float(lighting_material.get_shader_parameter("night_moon_radius"))<0.119 or float(lighting_material.get_shader_parameter("star_strength"))<0.99:
+    if absf(float(lighting_material.get_shader_parameter("night_moon_radius"))-0.10)>0.001 or float(lighting_material.get_shader_parameter("star_strength"))<0.99:
         push_error("Native editor/fallback sky is missing the new preset")
         quit(1)
         return

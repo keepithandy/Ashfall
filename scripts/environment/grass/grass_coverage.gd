@@ -597,6 +597,10 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
     node.position = chunk_origin
     node.name = "GrassChunk_%d_%d" % [id.x,id.y]
     node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    # Stage each completed batch in the scene while the old tier remains visible.
+    if streaming:
+        node.visible = false
+        add_child(node)
     var batch_count := 0
     var triangles := 0
     for morph in range(GEOMETRY.MORPH_COUNT):
@@ -609,7 +613,8 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
             _slice_count += 1
             await get_tree().process_frame
             if generation!=_stream_generation or not is_inside_tree():
-                node.free()
+                if is_instance_valid(node):
+                    node.free()
                 return
             if not _wanted.has(id) or int(_wanted[id])!=tier:
                 node.free()
@@ -633,7 +638,8 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
                 _slice_count += 1
                 await get_tree().process_frame
                 if generation!=_stream_generation or not is_inside_tree():
-                    node.free()
+                    if is_instance_valid(node):
+                        node.free()
                     return
                 if not _wanted.has(id) or int(_wanted[id])!=tier:
                     node.free()
@@ -660,7 +666,8 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
                     _slice_count += 1
                     await get_tree().process_frame
                     if generation!=_stream_generation or not is_inside_tree():
-                        node.free()
+                        if is_instance_valid(node):
+                            node.free()
                         return
                     if not _wanted.has(id) or int(_wanted[id])!=tier:
                         node.free()
@@ -676,6 +683,22 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
             batch_count += 1
             triangles += part_count*floori(float(mesh.surface_get_array_index_len(0))/3.0)
             offset += part_count
+            if streaming:
+                var slice_usec := Time.get_ticks_usec()-slice_started
+                active_usec += slice_usec
+                _slice_peak_ms = maxf(_slice_peak_ms,float(slice_usec)/1000.0)
+                _slice_count += 1
+                await get_tree().process_frame
+                if generation!=_stream_generation or not is_inside_tree():
+                    if is_instance_valid(node):
+                        node.free()
+                    return
+                if not _wanted.has(id) or int(_wanted[id])!=tier:
+                    node.free()
+                    _stream_busy = false
+                    _stream_finished_frame = Engine.get_process_frames()
+                    return
+                slice_started = Time.get_ticks_usec()
     if not litter_points.is_empty():
         var litter := MultiMeshInstance3D.new()
         litter.name = "GroundLitter"
@@ -694,7 +717,8 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
                 _slice_count += 1
                 await get_tree().process_frame
                 if generation!=_stream_generation or not is_inside_tree():
-                    node.free()
+                    if is_instance_valid(node):
+                        node.free()
                     return
                 if not _wanted.has(id) or int(_wanted[id])!=tier:
                     node.free()
@@ -709,7 +733,10 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
     if _chunks.has(id):
         _rebuild_count += 1
     _drop(id)
-    add_child(node)
+    if streaming:
+        node.visible = true
+    else:
+        add_child(node)
     _chunks[id] = {"node":node,"tier":tier,"count":total,"batches":batch_count,"triangles":triangles,"litter":litter_points.size()}
     var final_usec := Time.get_ticks_usec()-slice_started
     var elapsed := float(active_usec+final_usec)/1000.0

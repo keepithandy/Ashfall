@@ -622,6 +622,9 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
         if points.is_empty():
             continue
         var batch := node if morph==0 else MultiMeshInstance3D.new()
+        if morph!=0:
+            batch.name = "BotanicalMorph%d" % morph
+            node.add_child(batch)
         var mm := MultiMesh.new()
         mm.transform_format = MultiMesh.TRANSFORM_3D
         var mesh := _meshes[tier*GEOMETRY.MORPH_COUNT+morph] as ArrayMesh
@@ -629,32 +632,59 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
         mm.use_custom_data = true
         mm.instance_count = points.size()
         for i in range(points.size()):
+            if streaming and i>0 and i%64==0 and float(Time.get_ticks_usec()-slice_started)>=build_budget_ms*1000.0:
+                var slice_usec := Time.get_ticks_usec()-slice_started
+                active_usec += slice_usec
+                _slice_peak_ms = maxf(_slice_peak_ms,float(slice_usec)/1000.0)
+                _slice_count += 1
+                await get_tree().process_frame
+                if generation!=_stream_generation or not is_inside_tree():
+                    node.free()
+                    return
+                if not _wanted.has(id) or int(_wanted[id])!=tier:
+                    node.free()
+                    _stream_busy = false
+                    _stream_finished_frame = Engine.get_process_frames()
+                    return
+                slice_started = Time.get_ticks_usec()
             mm.set_instance_transform(i,points[i])
             mm.set_instance_custom_data(i,tints[i])
         batch.multimesh = mm
         batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
         # Include bounded shader bend, wind and slope-aligned tips.
         batch.extra_cull_margin = 0.5
-        if morph!=0:
-            batch.name = "BotanicalMorph%d" % morph
-            node.add_child(batch)
         batch_count += 1
         triangles += points.size()*floori(float(mesh.surface_get_array_index_len(0))/3.0)
     if not litter_points.is_empty():
         var litter := MultiMeshInstance3D.new()
         litter.name = "GroundLitter"
         litter.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        node.add_child(litter)
         var mm := MultiMesh.new()
         mm.transform_format = MultiMesh.TRANSFORM_3D
         mm.mesh = _litter_mesh
         mm.use_custom_data = true
         mm.instance_count = litter_points.size()
         for i in range(litter_points.size()):
+            if streaming and i>0 and i%64==0 and float(Time.get_ticks_usec()-slice_started)>=build_budget_ms*1000.0:
+                var slice_usec := Time.get_ticks_usec()-slice_started
+                active_usec += slice_usec
+                _slice_peak_ms = maxf(_slice_peak_ms,float(slice_usec)/1000.0)
+                _slice_count += 1
+                await get_tree().process_frame
+                if generation!=_stream_generation or not is_inside_tree():
+                    node.free()
+                    return
+                if not _wanted.has(id) or int(_wanted[id])!=tier:
+                    node.free()
+                    _stream_busy = false
+                    _stream_finished_frame = Engine.get_process_frames()
+                    return
+                slice_started = Time.get_ticks_usec()
             mm.set_instance_transform(i,litter_points[i])
             mm.set_instance_custom_data(i,Color(0.0,0.0,1.0,0.0))
         litter.multimesh = mm
         litter.extra_cull_margin = 0.05
-        node.add_child(litter)
     if _chunks.has(id):
         _rebuild_count += 1
     _drop(id)

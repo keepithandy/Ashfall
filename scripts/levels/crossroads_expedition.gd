@@ -601,7 +601,7 @@ func _refresh_survival_hud() -> void:
     if not survival_hud.visible:
         return
     var torch := player.get("flashlight") as SpotLight3D
-    survival_header.text = "FIELD CONDITION    /    LIGHT "+("ON" if torch.visible else "OFF")
+    var header_text := "FIELD CONDITION    /    LIGHT "+("ON" if torch.visible else "OFF")
     var stamina := float(player.get("stamina"))
     var grams: int = ledger.weight_g()
     var reserve := 0 if ledger.objective_carried() else int(STATE.ITEMS[STATE.OBJECTIVE]["grams"])
@@ -615,7 +615,9 @@ func _refresh_survival_hud() -> void:
     var quiet := condition.health>85.0 and condition.hydration>85.0 and condition.energy>85.0 and stamina>=99.0 and free>=reserve and not extracting and damage_flash<=0.0
     for id in ["water","energy","stamina"]:
         (survival_meters[id] as Control).get_parent().visible = not quiet
-    survival_header.text += "   /   STABLE" if quiet else ""
+    header_text += "   /   STABLE" if quiet else ""
+    if survival_header.text != header_text:
+        survival_header.text = header_text
     survival_hud.offset_top = survival_hud.offset_bottom-survival_hud.get_combined_minimum_size().y
     survival_supplies.text = "Food %d  /  Water %d  /  Dressings %d  /  Stones %d" % [int(ledger.pack.get("food_tin",0)),int(ledger.pack.get("water",0)),int(ledger.pack.get("bandage",0)),distractions]
     var alerts: Array[String] = []
@@ -681,7 +683,7 @@ func _critical_feedback(contact_warning: bool) -> String:
 func _refresh_hud() -> void:
     if not ready_for_play or status==null:
         return
-    status.text = _phase_message()
+    var status_text := ""
     status.visible = open_view.is_empty()
     _refresh_survival_hud()
     # Text alternative to the existing attack warning, never a detector of
@@ -691,11 +693,15 @@ func _refresh_hud() -> void:
     warning_label.visible = open_view.is_empty() and not warning_label.text.is_empty()
     damage_overlay.color.a = 0.0 if options.reduced_flash or not open_view.is_empty() or ledger.phase!=STATE.Phase.ACTIVE else minf(0.18,damage_flash*0.18)
     if ledger.phase==STATE.Phase.ACTIVE:
-        status.text = ("EXTRACT" if ledger.objective_carried() else "PRIMARY OBJECTIVE")+"\n"+_objective_guidance()
-    elif not profile.usable:
-        status.text += "\nRecovery save unavailable"
+        status_text = ("EXTRACT" if ledger.objective_carried() else "PRIMARY OBJECTIVE")+"\n"+_objective_guidance()
+    else:
+        status_text = _phase_message()
+        if not profile.usable:
+            status_text += "\nRecovery save unavailable"
     if is_instance_valid(player) and SAFETY.protected_south(player.global_position):
-        status.text += "\n"+_south_road_status()
+        status_text += "\n"+_south_road_status()
+    if status.text != status_text:
+        status.text = status_text
     notice_label.visible = notice_seconds>0.0 and open_view.is_empty()
     dot.visible = open_view.is_empty()
     progress.visible = extracting and open_view.is_empty()

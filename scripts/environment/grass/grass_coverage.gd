@@ -79,6 +79,10 @@ var _fast_submission_streak := 0
 var _capacity_changes := 0
 var _last_fade_focus := Vector2.INF
 var _chunks: Dictionary = {}
+# Keep at most one previously rendered tier for a quick boundary reversal.
+var _cached_tier: Dictionary = {}
+var _cached_reuses := 0
+var _cached_ttl := 0.0
 var _retired_chunks: Array[Node3D] = []
 var _last_retired_frame := -1
 var _pending: Array[Vector2i] = []
@@ -139,6 +143,8 @@ func _reset() -> void:
     _slow_submission_streak = 0
     _fast_submission_streak = 0
     _capacity_changes = 0
+    _cached_reuses = 0
+    _discard_cached_tier()
     for key in _chunks.keys():
         _drop(key)
     _wanted.clear()
@@ -294,6 +300,10 @@ func _update_fade(focus: Vector2) -> void:
         material.set_shader_parameter("fade_distances",distances)
 
 func _process(delta: float) -> void:
+    if not _cached_tier.is_empty():
+        _cached_ttl -= delta
+        if _cached_ttl<=0.0:
+            _discard_cached_tier()
     _drain_retired_chunk()
     _clock += delta
     if _clock>=0.2 or _signature.is_empty():
@@ -405,6 +415,8 @@ func _plan(focus: Vector2) -> void:
     _plan_peak_ms = maxf(_plan_peak_ms,float(Time.get_ticks_usec()-started)/1000.0)
 
 func _drop(id: Vector2i) -> void:
+    if not _cached_tier.is_empty() and _cached_tier["id"]==id:
+        _discard_cached_tier()
     if not _chunks.has(id):
         return
     var node: Node3D = _chunks[id]["node"]
@@ -412,6 +424,15 @@ func _drop(id: Vector2i) -> void:
         remove_child(node)
         node.queue_free()
     _chunks.erase(id)
+
+# Only one hidden predecessor is retained. Its buffers are released using the
+# same paced retirement as any replaced chunk when it is no longer reusable.
+func _discard_cached_tier() -> void:
+    if not _cached_tier.is_empty():
+        var old: Node3D = _cached_tier["node"]
+        _cached_tier.clear()
+        _cached_ttl = 0.0
+        _retire_chunk(old)
 
 # A replaced chunk is hidden immediately, then one child is released per
 # frame. The old root is released last. Scene removal can trigger renderer
@@ -566,6 +587,76 @@ func _set_handoff_density(chunk: Node3D,target_tier: int,fraction: float) -> voi
             var visible := clampi(selected-offset,0,mm.instance_count)
             mm.visible_instance_count = -1 if visible==mm.instance_count else visible
 
+# Publish a built or reused tier through the same cancellation-safe handoff.
+func _publish_streamed_tier(id: Vector2i,tier: int,node: Node3D,sections: Array[Node3D],generation: int,slice_started: int,active_usec: int) -> Dictionary:
+    var section_count := sections.size()
+    var previous: Node3D = _chunks[id]["node"] if _chunks.has(id) else null
+    var previous_tier := int(_chunks[id]["tier"]) if _chunks.has(id) else -1
+    var partitioned := is_instance_valid(previous) and previous.has_meta("grass_sections") and previous.get_child_count()==section_count and previous.has_meta("handoff_prefixes")
+    if previous==null:
+        node.visible = true
+        for section in sections:
+            section.visible = true
+    elif partitioned and previous_tier!=tier:
+        var upgrading := tier<previous_tier
+        var rendered := node if upgrading else previous
+        var target_tier := previous_tier if upgrading else tier
+        if upgrading:
+            _set_handoff_density(node,target_tier,0.0)
+            for section in sections:
+                section.visible = true
+            # Common roots remain visible as the sole active tier changes.
+            previous.visible = false
+            node.visible = true
+        for handoff_step in range(1,9):
+            var fraction := float(handoff_step)/8.0 if upgrading else 1.0-float(handoff_step)/8.0
+            _set_handoff_density(rendered,target_tier,fraction)
+            var slice_usec := Time.get_ticks_usec()-slice_started
+            active_usec += slice_usec
+            _slice_peak_ms = maxf(_slice_peak_ms,float(slice_usec)/1000.0)
+            _slice_count += 1
+            await get_tree().process_frame
+            if generation!=_stream_generation or not is_inside_tree() or not _wanted.has(id) or int(_wanted[id])!=tier or not _chunks.has(id) or _chunks[id]["node"]!=previous:
+                if is_instance_valid(previous) and not previous.is_queued_for_deletion():
+                    _set_handoff_density(previous,previous_tier,1.0)
+                    previous.visible = true
+                if is_instance_valid(node):
+                    _discard_stream_stage(node)
+                if generation==_stream_generation and is_inside_tree():
+                    _stream_busy = false
+                    _stream_finished_frame = Engine.get_process_frames()
+                return {}
+            slice_started = Time.get_ticks_usec()
+        if not upgrading:
+            previous.visible = false
+            for section in sections:
+                section.visible = true
+            node.visible = true
+    else:
+        # Same-tier rebuilds and unpartitioned predecessors swap atomically.
+        if is_instance_valid(previous):
+            previous.visible = false
+        for section in sections:
+            section.visible = true
+        node.visible = true
+    node.set_meta("grass_sections",true)
+    node.set_meta("handoff_prefixes",true)
+    if _chunks.has(id):
+        _rebuild_count += 1
+        var old_node: Node3D = _chunks[id]["node"]
+        var old_entry: Dictionary = _chunks[id]
+        _chunks.erase(id)
+        _discard_cached_tier()
+        if previous_tier!=tier and old_node.has_meta("grass_sections") and old_node.has_meta("handoff_prefixes"):
+            _set_handoff_density(old_node,int(old_entry["tier"]),1.0)
+            old_node.visible = false
+            _cached_tier = old_entry.duplicate()
+            _cached_tier["id"] = id
+            _cached_ttl = 3.0
+        else:
+            _retire_chunk(old_node)
+    return {"slice_started":slice_started,"active_usec":active_usec}
+
 func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
     var started := Time.get_ticks_usec()
     var slice_started := started
@@ -578,6 +669,25 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
         return
     if streaming:
         _stream_busy = true
+    if streaming and not _cached_tier.is_empty() and _cached_tier["id"]==id and int(_cached_tier["tier"])==tier and _chunks.has(id):
+        var entry := _cached_tier
+        _cached_tier = {}
+        var cached_node: Node3D = entry["node"]
+        _stream_stage = cached_node
+        var cached_sections: Array[Node3D] = []
+        for child in cached_node.get_children():
+            cached_sections.append(child)
+        var handoff := await _publish_streamed_tier(id,tier,cached_node,cached_sections,generation,slice_started,active_usec)
+        if handoff.is_empty():
+            return
+        _stream_stage = null
+        entry.erase("id")
+        _chunks[id] = entry
+        _cached_reuses += 1
+        _pending.erase(id)
+        _stream_busy = false
+        _stream_finished_frame = Engine.get_process_frames()
+        return
     var chunk_origin := Vector3(rect.position.x,0.0,rect.position.y)
     var slope_cutoff := cos(deg_to_rad(max_slope_degrees))
     var litter_points: Array[Transform3D] = []
@@ -944,62 +1054,11 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
             litter.extra_cull_margin = 0.05
             litter_batch_count += 1
     if streaming:
-        var previous: Node3D = _chunks[id]["node"] if _chunks.has(id) else null
-        var previous_tier := int(_chunks[id]["tier"]) if _chunks.has(id) else -1
-        var partitioned := is_instance_valid(previous) and previous.has_meta("grass_sections") and previous.get_child_count()==section_count and previous.has_meta("handoff_prefixes")
-        if previous==null:
-            node.visible = true
-            for section in sections:
-                section.visible = true
-        elif partitioned and previous_tier!=tier:
-            var upgrading := tier<previous_tier
-            var rendered := node if upgrading else previous
-            var target_tier := previous_tier if upgrading else tier
-            if upgrading:
-                _set_handoff_density(node,target_tier,0.0)
-                for section in sections:
-                    section.visible = true
-                # Common roots remain visible as the sole active tier changes.
-                previous.visible = false
-                node.visible = true
-            for handoff_step in range(1,9):
-                var fraction := float(handoff_step)/8.0 if upgrading else 1.0-float(handoff_step)/8.0
-                _set_handoff_density(rendered,target_tier,fraction)
-                var slice_usec := Time.get_ticks_usec()-slice_started
-                active_usec += slice_usec
-                _slice_peak_ms = maxf(_slice_peak_ms,float(slice_usec)/1000.0)
-                _slice_count += 1
-                await get_tree().process_frame
-                if generation!=_stream_generation or not is_inside_tree() or not _wanted.has(id) or int(_wanted[id])!=tier or not _chunks.has(id) or _chunks[id]["node"]!=previous:
-                    if is_instance_valid(previous) and not previous.is_queued_for_deletion():
-                        _set_handoff_density(previous,previous_tier,1.0)
-                        previous.visible = true
-                    if is_instance_valid(node):
-                        _discard_stream_stage(node)
-                    if generation==_stream_generation and is_inside_tree():
-                        _stream_busy = false
-                        _stream_finished_frame = Engine.get_process_frames()
-                    return
-                slice_started = Time.get_ticks_usec()
-            if not upgrading:
-                previous.visible = false
-                for section in sections:
-                    section.visible = true
-                node.visible = true
-        else:
-            # Same-tier rebuilds and unpartitioned predecessors swap atomically.
-            if is_instance_valid(previous):
-                previous.visible = false
-            for section in sections:
-                section.visible = true
-            node.visible = true
-        node.set_meta("grass_sections",true)
-        node.set_meta("handoff_prefixes",true)
-        if _chunks.has(id):
-            _rebuild_count += 1
-            var old_node: Node3D = _chunks[id]["node"]
-            _chunks.erase(id)
-            _retire_chunk(old_node)
+        var handoff := await _publish_streamed_tier(id,tier,node,sections,generation,slice_started,active_usec)
+        if handoff.is_empty():
+            return
+        slice_started = int(handoff["slice_started"])
+        active_usec = int(handoff["active_usec"])
     else:
         if _chunks.has(id):
             _rebuild_count += 1
@@ -1043,7 +1102,7 @@ func stats() -> Dictionary:
     return {"resident":_chunks.size(),"pending":_pending.size(),"retired_chunks":_retired_chunks.size(),"stream_busy":_stream_busy,"slice_peak_ms":_slice_peak_ms,"slice_count":_slice_count,"instances":instances,"tiers":tiers,
         "batches":batches+litter_batches,"triangles":triangles+litter*4,"litter":litter,
         "grass_batches":batches,"grass_triangles":triangles,"build_total":_build_total,
-        "submission_count":_submission_count,"submission_deferred_count":_submission_deferred_count,
+        "submission_count":_submission_count,"submission_deferred_count":_submission_deferred_count,"cached_tier_reuses":_cached_reuses,"cached_tiers":int(not _cached_tier.is_empty()),
         "submission_call_peak_ms":_submission_call_peak_ms,"submission_max_bytes":_submission_max_bytes,
         "stream_batch_capacity":_stream_batch_capacity,"capacity_changes":_capacity_changes,
         "build_peak_ms":_build_peak_ms,"build_p95_ms":p95,"build_sample_count":sorted.size(),

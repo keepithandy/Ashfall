@@ -9,6 +9,10 @@ const MAX_RESIDENT := 256
 # Bound hidden chunks awaiting renderer-resource release. Streaming pauses
 # rather than allowing a long movement path to accumulate retired meshes.
 const MAX_RETIRED_CHUNKS := 8
+const STREAM_BATCH_LARGE := 1024
+const STREAM_BATCH_SMALL := 512
+const STREAM_SLOW_STREAK := 2
+const STREAM_FAST_STREAK := 64
 @export_enum("Flat local","Crossroads terrain") var terrain_mode: int = 1
 @export_enum("Short","Meadow","Overgrown","Woodland") var style: int = 1
 @export_range(4.0,1500.0,1.0) var width: float = 360.0
@@ -68,6 +72,10 @@ var _submission_count := 0
 var _submission_deferred_count := 0
 var _submission_max_bytes := 0
 var _last_submission_frame := -1
+var _stream_batch_capacity := STREAM_BATCH_LARGE
+var _slow_submission_streak := 0
+var _fast_submission_streak := 0
+var _capacity_changes := 0
 var _last_fade_focus := Vector2.INF
 var _chunks: Dictionary = {}
 var _retired_chunks: Array[Node3D] = []
@@ -125,6 +133,10 @@ func _reset() -> void:
     _submission_deferred_count = 0
     _submission_max_bytes = 0
     _last_submission_frame = -1
+    _stream_batch_capacity = STREAM_BATCH_LARGE
+    _slow_submission_streak = 0
+    _fast_submission_streak = 0
+    _capacity_changes = 0
     for key in _chunks.keys():
         _drop(key)
     _wanted.clear()
@@ -497,6 +509,30 @@ static func _write_grass_instance(buffer: PackedFloat32Array,index: int,transfor
     buffer[start+14] = tint.b
     buffer[start+15] = tint.a
 
+# Adapt only to repeated expensive CPU calls. Deferred GPU time is not
+# observable here. Hysteresis avoids changing the limit after one outlier.
+func _record_stream_submission(elapsed_ms: float) -> void:
+    var budget := maxf(build_budget_ms,0.5)
+    if elapsed_ms>budget:
+        _slow_submission_streak += 1
+        _fast_submission_streak = 0
+        if _slow_submission_streak>=STREAM_SLOW_STREAK:
+            _slow_submission_streak = 0
+            if _stream_batch_capacity!=STREAM_BATCH_SMALL:
+                _stream_batch_capacity = STREAM_BATCH_SMALL
+                _capacity_changes += 1
+    elif elapsed_ms<budget*0.25:
+        _slow_submission_streak = 0
+        if _stream_batch_capacity==STREAM_BATCH_SMALL:
+            _fast_submission_streak += 1
+            if _fast_submission_streak>=STREAM_FAST_STREAK:
+                _stream_batch_capacity = STREAM_BATCH_LARGE
+                _capacity_changes += 1
+                _fast_submission_streak = 0
+    else:
+        _slow_submission_streak = 0
+        _fast_submission_streak = 0
+
 func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
     var started := Time.get_ticks_usec()
     var slice_started := started
@@ -710,25 +746,8 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
             continue
         # Bound each runtime allocation. Editor and direct diagnostic builds
         # keep their original single MultiMesh per morph.
-        var capacity := 1024 if streaming else points.size()
         var offset := 0
         while offset<points.size():
-            if streaming and offset>0:
-                var slice_usec := Time.get_ticks_usec()-slice_started
-                active_usec += slice_usec
-                _slice_peak_ms = maxf(_slice_peak_ms,float(slice_usec)/1000.0)
-                _slice_count += 1
-                await get_tree().process_frame
-                if generation!=_stream_generation or not is_inside_tree():
-                    if is_instance_valid(node):
-                        node.free()
-                    return
-                if not _wanted.has(id) or int(_wanted[id])!=tier:
-                    node.free()
-                    _stream_busy = false
-                    _stream_finished_frame = Engine.get_process_frames()
-                    return
-                slice_started = Time.get_ticks_usec()
             var batch := node if not streaming and morph==0 and offset==0 else MultiMeshInstance3D.new()
             if batch!=node:
                 batch.name = "BotanicalMorph%dPart%d" % [morph,offset]
@@ -741,6 +760,7 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
             var mesh := _meshes[tier*GEOMETRY.MORPH_COUNT+morph] as ArrayMesh
             mm.mesh = mesh
             mm.use_custom_data = true
+            var capacity := _stream_batch_capacity if streaming else points.size()
             var part_count := mini(capacity,points.size()-offset)
             mm.instance_count = part_count
             var packed := PackedFloat32Array()
@@ -787,7 +807,10 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
             var submit_started := Time.get_ticks_usec()
             mm.buffer = packed
             batch.multimesh = mm
-            _submission_call_peak_ms = maxf(_submission_call_peak_ms,float(Time.get_ticks_usec()-submit_started)/1000.0)
+            var submission_ms := float(Time.get_ticks_usec()-submit_started)/1000.0
+            _submission_call_peak_ms = maxf(_submission_call_peak_ms,submission_ms)
+            if streaming:
+                _record_stream_submission(submission_ms)
             _submission_count += 1
             _submission_max_bytes = maxi(_submission_max_bytes,packed.size()*4)
             _last_submission_frame = Engine.get_process_frames()
@@ -924,6 +947,7 @@ func stats() -> Dictionary:
         "grass_batches":batches,"grass_triangles":triangles,"build_total":_build_total,
         "submission_count":_submission_count,"submission_deferred_count":_submission_deferred_count,
         "submission_call_peak_ms":_submission_call_peak_ms,"submission_max_bytes":_submission_max_bytes,
+        "stream_batch_capacity":_stream_batch_capacity,"capacity_changes":_capacity_changes,
         "build_peak_ms":_build_peak_ms,"build_p95_ms":p95,"build_sample_count":sorted.size(),
         "plan_peak_ms":_plan_peak_ms,"rebuild_count":_rebuild_count,"eviction_count":_eviction_count,"cap_limited":_cap_limited,
         "interaction":_disturbance.stats(),"interaction_updates":_interaction_updates,"interaction_peak_ms":_interaction_peak_ms,

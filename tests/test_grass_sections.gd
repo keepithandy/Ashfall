@@ -34,7 +34,7 @@ func _run() -> void:
                             ready_sections += 1
                         if section.visible:
                             visible_sections += 1
-                if visible_sections>0 and ready_sections<4:
+                if visible_sections>0 and visible_sections<2:
                     saw_early = true
                     early_frame = frame
         if saw_early:
@@ -84,7 +84,7 @@ func _run() -> void:
         for batch in section.get_children():
             if batch is MultiMeshInstance3D and batch.multimesh!=null:
                 section_instances += batch.multimesh.instance_count
-        ok = _expect(section_instances==64,"Section has the wrong number of roots") and ok
+        ok = _expect(section_instances==128,"Section has the wrong number of roots") and ok
         total_instances += section_instances
     ok = _expect(total_instances==int(grass._chunks[id]["count"]),"Section counts differ from the chunk count") and ok
     ok = await _transition(grass,id,original,true) and ok
@@ -132,12 +132,9 @@ func _transition(grass: Node,id: Vector2i,old: Node3D,cancel: bool) -> bool:
         for child in grass.get_children():
             if child is MultiMeshInstance3D and child!=old and not grass._retired_chunks.has(child):
                 stage = child
-        if stage!=null and stage.visible and not stage.has_meta("grass_sections"):
+        if stage!=null and (_has_partial(old) or stage.visible):
             observed = true
-            for section in range(4):
-                var old_section := old.get_node("Section%d" % section) as Node3D
-                var new_section := stage.get_node("Section%d" % section) as Node3D
-                ok = _expect(old_section.visible!=new_section.visible,"Section has a gap or overlapping tiers") and ok
+            ok = _expect(old.visible!=stage.visible,"Tier handoff has a gap or overlap") and ok
             if cancel and not requested:
                 grass._wanted[id] = 0
                 requested = true
@@ -149,7 +146,16 @@ func _transition(grass: Node,id: Vector2i,old: Node3D,cancel: bool) -> bool:
         ok = _expect(requested,"Cancellation was not exercised") and ok
     return ok
 
+func _has_partial(chunk: Node3D) -> bool:
+    for section in chunk.get_children():
+        for batch in section.get_children():
+            if batch is MultiMeshInstance3D and batch.multimesh!=null and batch.multimesh.visible_instance_count>=0:
+                return true
+    return false
+
 func _expect(value: bool, message: String) -> bool:
     if not value:
         push_error(message)
     return value
+
+

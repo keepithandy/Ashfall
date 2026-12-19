@@ -465,6 +465,26 @@ static func contact_basis(yaw: float, sx: float, sy: float, normal: Vector3, str
     var tilt := Vector3.UP.lerp(normal,clampf(strength,0.0,1.0)).normalized()
     return Basis(Quaternion(Vector3.UP,tilt))*Basis(Vector3.UP,yaw).scaled(Vector3(sx,sy,sx))
 
+# RenderingServer stores a 3D transform as three rows followed by custom data.
+static func _write_grass_instance(buffer: PackedFloat32Array,index: int,transform: Transform3D,tint: Color) -> void:
+    var start := index*16
+    buffer[start] = transform.basis.x.x
+    buffer[start+1] = transform.basis.y.x
+    buffer[start+2] = transform.basis.z.x
+    buffer[start+3] = transform.origin.x
+    buffer[start+4] = transform.basis.x.y
+    buffer[start+5] = transform.basis.y.y
+    buffer[start+6] = transform.basis.z.y
+    buffer[start+7] = transform.origin.y
+    buffer[start+8] = transform.basis.x.z
+    buffer[start+9] = transform.basis.y.z
+    buffer[start+10] = transform.basis.z.z
+    buffer[start+11] = transform.origin.z
+    buffer[start+12] = tint.r
+    buffer[start+13] = tint.g
+    buffer[start+14] = tint.b
+    buffer[start+15] = tint.a
+
 func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
     var started := Time.get_ticks_usec()
     var slice_started := started
@@ -711,6 +731,8 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
             mm.use_custom_data = true
             var part_count := mini(capacity,points.size()-offset)
             mm.instance_count = part_count
+            var packed := PackedFloat32Array()
+            packed.resize(part_count*16)
             for i in range(part_count):
                 if streaming and i>0 and i%64==0 and float(Time.get_ticks_usec()-slice_started)>=build_budget_ms*1000.0:
                     var slice_usec := Time.get_ticks_usec()-slice_started
@@ -728,8 +750,8 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
                         _stream_finished_frame = Engine.get_process_frames()
                         return
                     slice_started = Time.get_ticks_usec()
-                mm.set_instance_transform(i,points[offset+i])
-                mm.set_instance_custom_data(i,tints[offset+i])
+                _write_grass_instance(packed,i,points[offset+i],tints[offset+i])
+            mm.buffer = packed
             batch.multimesh = mm
             batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
             batch.extra_cull_margin = 0.5

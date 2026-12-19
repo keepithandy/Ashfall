@@ -55,6 +55,8 @@ var _surface = SAMPLER.new()
 var _patch_noise := FastNoiseLite.new()
 var _meshes: Array[Mesh] = []
 var _material: ShaderMaterial
+var _handoff_material: ShaderMaterial
+var _transition_meshes: Dictionary = {}
 var _litter_material: ShaderMaterial
 var _litter_mesh: ArrayMesh
 var _build_samples: Array[float] = []
@@ -150,6 +152,8 @@ func _reset() -> void:
     _wanted.clear()
     _pending.clear()
     _meshes.clear()
+    _transition_meshes.clear()
+    _handoff_material = null
     _last_focus = Vector2.INF
     _last_fade_focus = Vector2.INF
     _build_samples.clear()
@@ -215,7 +219,9 @@ func _upload_disturbance(force: bool = false) -> void:
     var focus := _focus()
     var world := to_global(Vector3(focus.x,0.0,focus.y))
     var data: Dictionary = _disturbance.payload(Vector2(world.x,world.z),32.0)
-    for material in [_material,_litter_material]:
+    for material in [_material,_litter_material,_handoff_material]:
+        if material==null:
+            continue
         material.set_shader_parameter("interaction_strength",strength if effect else 0.0)
         material.set_shader_parameter("active_source",data["active"])
         material.set_shader_parameter("source_motion",data["motion"])
@@ -295,7 +301,9 @@ func _update_fade(focus: Vector2) -> void:
     _last_fade_focus = focus
     var distances := Vector3(maxf(1.0,near-3.0) if near<radius else radius,
         maxf(1.0,mid-3.0) if mid<radius else radius,radius)
-    for material in [_material,_litter_material]:
+    for material in [_material,_litter_material,_handoff_material]:
+        if material==null:
+            continue
         material.set_shader_parameter("viewer_xz",Vector2(world.x,world.z))
         material.set_shader_parameter("fade_distances",distances)
 
@@ -587,6 +595,52 @@ func _set_handoff_density(chunk: Node3D,target_tier: int,fraction: float) -> voi
             var visible := clampi(selected-offset,0,mm.instance_count)
             mm.visible_instance_count = -1 if visible==mm.instance_count else visible
 
+# Transition-only meshes contain the larger tier's triangles and target
+# positions for the coarser mesh. No second root tier is submitted.
+func _begin_mesh_morph(chunk: Node3D,fine_tier: int,coarse_tier: int) -> ShaderMaterial:
+    # Build all required assets before touching the active batches. A future
+    # out-of-range mesh safely falls back to the existing density handoff.
+    var batches: Array[MultiMeshInstance3D] = []
+    for section in chunk.get_children():
+        for child in section.get_children():
+            if not (child is MultiMeshInstance3D) or not child.has_meta("grass_morph"):
+                continue
+            var batch := child as MultiMeshInstance3D
+            var morph: int = batch.get_meta("grass_morph")
+            var key := Vector3i(fine_tier,coarse_tier,morph)
+            if not _transition_meshes.has(key):
+                var fine: ArrayMesh = _meshes[fine_tier*GEOMETRY.MORPH_COUNT+morph]
+                var coarse_morph := 0 if coarse_tier==2 else morph
+                var coarse: ArrayMesh = _meshes[coarse_tier*GEOMETRY.MORPH_COUNT+coarse_morph]
+                var transition := GEOMETRY.transition_mesh(fine,coarse,_material)
+                if transition==null:
+                    return null
+                _transition_meshes[key] = transition
+            batches.append(batch)
+    if batches.is_empty():
+        return null
+    _handoff_material = _material.duplicate()
+    _handoff_material.set_shader_parameter("detail_active",true)
+    _handoff_material.set_shader_parameter("detail_blend",0.0)
+    for batch in batches:
+        var morph: int = batch.get_meta("grass_morph")
+        var key := Vector3i(fine_tier,coarse_tier,morph)
+        batch.set_meta("normal_mesh",batch.multimesh.mesh)
+        batch.multimesh.mesh = _transition_meshes[key]
+        batch.material_override = _handoff_material
+    return _handoff_material
+
+func _end_mesh_morph(chunk,material: ShaderMaterial) -> void:
+    if is_instance_valid(chunk):
+        for section in chunk.get_children():
+            for batch in section.get_children():
+                if batch is MultiMeshInstance3D and batch.has_meta("normal_mesh"):
+                    batch.multimesh.mesh = batch.get_meta("normal_mesh")
+                    batch.remove_meta("normal_mesh")
+                    batch.material_override = null
+    if _handoff_material==material:
+        _handoff_material = null
+
 # Publish a built or reused tier through the same cancellation-safe handoff.
 func _publish_streamed_tier(id: Vector2i,tier: int,node: Node3D,sections: Array[Node3D],generation: int,slice_started: int,active_usec: int) -> Dictionary:
     var section_count := sections.size()
@@ -601,7 +655,10 @@ func _publish_streamed_tier(id: Vector2i,tier: int,node: Node3D,sections: Array[
         var upgrading := tier<previous_tier
         var rendered := node if upgrading else previous
         var target_tier := previous_tier if upgrading else tier
+        var morph_material := _begin_mesh_morph(rendered,mini(previous_tier,tier),maxi(previous_tier,tier))
         if upgrading:
+            if morph_material!=null:
+                morph_material.set_shader_parameter("detail_blend",1.0)
             _set_handoff_density(node,target_tier,0.0)
             for section in sections:
                 section.visible = true
@@ -611,12 +668,15 @@ func _publish_streamed_tier(id: Vector2i,tier: int,node: Node3D,sections: Array[
         for handoff_step in range(1,9):
             var fraction := float(handoff_step)/8.0 if upgrading else 1.0-float(handoff_step)/8.0
             _set_handoff_density(rendered,target_tier,fraction)
+            if morph_material!=null:
+                morph_material.set_shader_parameter("detail_blend",1.0-fraction)
             var slice_usec := Time.get_ticks_usec()-slice_started
             active_usec += slice_usec
             _slice_peak_ms = maxf(_slice_peak_ms,float(slice_usec)/1000.0)
             _slice_count += 1
             await get_tree().process_frame
             if generation!=_stream_generation or not is_inside_tree() or not _wanted.has(id) or int(_wanted[id])!=tier or not _chunks.has(id) or _chunks[id]["node"]!=previous:
+                _end_mesh_morph(rendered,morph_material)
                 if is_instance_valid(previous) and not previous.is_queued_for_deletion():
                     _set_handoff_density(previous,previous_tier,1.0)
                     previous.visible = true
@@ -627,6 +687,7 @@ func _publish_streamed_tier(id: Vector2i,tier: int,node: Node3D,sections: Array[
                     _stream_finished_frame = Engine.get_process_frames()
                 return {}
             slice_started = Time.get_ticks_usec()
+        _end_mesh_morph(rendered,morph_material)
         if not upgrading:
             previous.visible = false
             for section in sections:
@@ -993,6 +1054,7 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
             if streaming:
                 batch.set_meta("handoff_prefix",prefix)
                 batch.set_meta("handoff_offset",offset)
+                batch.set_meta("grass_morph",morph)
             var submission_ms := float(Time.get_ticks_usec()-submit_started)/1000.0
             _submission_call_peak_ms = maxf(_submission_call_peak_ms,submission_ms)
             if streaming:
@@ -1109,6 +1171,7 @@ func stats() -> Dictionary:
         "plan_peak_ms":_plan_peak_ms,"rebuild_count":_rebuild_count,"eviction_count":_eviction_count,"cap_limited":_cap_limited,
         "interaction":_disturbance.stats(),"interaction_updates":_interaction_updates,"interaction_peak_ms":_interaction_peak_ms,
         "interaction_uploads":_interaction_uploads,"interaction_uploaded_segments":_interaction_uploaded_count}
+
 
 
 

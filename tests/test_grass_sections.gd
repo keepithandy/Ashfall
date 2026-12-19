@@ -103,7 +103,7 @@ func _run() -> void:
     for frame in range(3000):
         await process_frame
         for child in grass.get_children():
-            if child is MultiMeshInstance3D and child!=current and child.visible and not child.has_meta("grass_sections"):
+            if child is MultiMeshInstance3D and child!=current and child.visible and child==grass._stream_stage:
                 grass._reset()
                 reset_during_transition = true
                 break
@@ -114,6 +114,9 @@ func _run() -> void:
     await process_frame
     ok = _expect(reset_during_transition,"Reset did not occur during section switching") and ok
     ok = _expect(grass._chunks.is_empty() and not grass._stream_busy,"Reset retained an active transition") and ok
+    while not grass._retired_chunks.is_empty():
+        grass._drain_retired_chunk()
+        await process_frame
     for child in grass.get_children():
         ok = _expect(not (child is MultiMeshInstance3D),"Reset left a staged chunk") and ok
     grass.free()

@@ -62,6 +62,7 @@ var _build_peak_ms := 0.0
 var _build_total := 0
 var _stream_generation := 0
 var _stream_busy := false
+var _stream_stage: Node3D
 var _stream_finished_frame := -1
 var _slice_peak_ms := 0.0
 var _slice_count := 0
@@ -126,6 +127,7 @@ func _reset() -> void:
     # Invalidate any suspended runtime build before replacing its resources.
     _stream_generation += 1
     _stream_busy = false
+    _discard_stream_stage(_stream_stage)
     _slice_peak_ms = 0.0
     _slice_count = 0
     _submission_call_peak_ms = 0.0
@@ -441,6 +443,15 @@ func _drain_retired_chunk() -> void:
             node.get_parent().remove_child(node)
         node.queue_free()
 
+# A partially visible initial chunk must disappear immediately on reset.
+func _discard_stream_stage(node: Node3D) -> void:
+    if is_instance_valid(node):
+        if _stream_stage==node:
+            _stream_stage = null
+        node.free()
+    else:
+        _stream_stage = null
+
 func _excluded(at: Vector2) -> bool:
     for rectangle in exclusion_rects:
         if rectangle.abs().has_point(at):
@@ -511,10 +522,15 @@ static func _write_grass_instance(buffer: PackedFloat32Array,index: int,transfor
 
 # Adapt only to repeated expensive CPU calls. Deferred GPU time is not
 # observable here. Hysteresis avoids changing the limit after one outlier.
-func _record_stream_submission(elapsed_ms: float) -> void:
+func _record_stream_submission(elapsed_ms: float,instance_count: int) -> void:
     var budget := maxf(build_budget_ms,0.5)
     if elapsed_ms>budget:
-        _slow_submission_streak += 1
+        # Splitting cannot reduce an already small submission. Avoid
+        # increasing draw calls when an unrelated small call is slow.
+        if _stream_batch_capacity==STREAM_BATCH_LARGE and instance_count>STREAM_BATCH_SMALL:
+            _slow_submission_streak += 1
+        else:
+            _slow_submission_streak = 0
         _fast_submission_streak = 0
         if _slow_submission_streak>=STREAM_SLOW_STREAK:
             _slow_submission_streak = 0
@@ -708,6 +724,7 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
     if streaming:
         node.visible = false
         add_child(node)
+        _stream_stage = node
     var sections: Array[Node3D] = []
     if streaming:
         for section in range(section_count):
@@ -722,8 +739,8 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
     for group in range(section_count*GEOMETRY.MORPH_COUNT):
         var section := floori(float(group)/GEOMETRY.MORPH_COUNT)
         var morph := group%GEOMETRY.MORPH_COUNT
-        # Build each visual batch off-tree so the previous tier remains visible.
-        # Spreading batches across frames reduces the final publication spike.
+        # Build each batch under the staged section. Existing tiers remain
+        # visible while their replacements are prepared.
         if streaming and float(Time.get_ticks_usec()-slice_started)>=build_budget_ms*1000.0:
             var slice_usec := Time.get_ticks_usec()-slice_started
             active_usec += slice_usec
@@ -732,10 +749,10 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
             await get_tree().process_frame
             if generation!=_stream_generation or not is_inside_tree():
                 if is_instance_valid(node):
-                    node.free()
+                    _discard_stream_stage(node)
                 return
             if not _wanted.has(id) or int(_wanted[id])!=tier:
-                node.free()
+                _discard_stream_stage(node)
                 _stream_busy = false
                 _stream_finished_frame = Engine.get_process_frames()
                 return
@@ -743,6 +760,11 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
         var points: Array = buckets[group]["points"]
         var tints: Array = buckets[group]["tints"]
         if points.is_empty():
+            # The last morph can be empty. Publish a new chunk's completed
+            # section without waiting for other sections in that case too.
+            if streaming and morph==GEOMETRY.MORPH_COUNT-1 and not _chunks.has(id):
+                node.visible = true
+                sections[section].visible = true
             continue
         # Bound each runtime allocation. Editor and direct diagnostic builds
         # keep their original single MultiMesh per morph.
@@ -774,10 +796,10 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
                     await get_tree().process_frame
                     if generation!=_stream_generation or not is_inside_tree():
                         if is_instance_valid(node):
-                            node.free()
+                            _discard_stream_stage(node)
                         return
                     if not _wanted.has(id) or int(_wanted[id])!=tier:
-                        node.free()
+                        _discard_stream_stage(node)
                         _stream_busy = false
                         _stream_finished_frame = Engine.get_process_frames()
                         return
@@ -796,10 +818,10 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
                     await get_tree().process_frame
                     if generation!=_stream_generation or not is_inside_tree():
                         if is_instance_valid(node):
-                            node.free()
+                            _discard_stream_stage(node)
                         return
                     if not _wanted.has(id) or int(_wanted[id])!=tier:
-                        node.free()
+                        _discard_stream_stage(node)
                         _stream_busy = false
                         _stream_finished_frame = Engine.get_process_frames()
                         return
@@ -810,7 +832,7 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
             var submission_ms := float(Time.get_ticks_usec()-submit_started)/1000.0
             _submission_call_peak_ms = maxf(_submission_call_peak_ms,submission_ms)
             if streaming:
-                _record_stream_submission(submission_ms)
+                _record_stream_submission(submission_ms,part_count)
             _submission_count += 1
             _submission_max_bytes = maxi(_submission_max_bytes,packed.size()*4)
             _last_submission_frame = Engine.get_process_frames()
@@ -827,14 +849,17 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
                 await get_tree().process_frame
                 if generation!=_stream_generation or not is_inside_tree():
                     if is_instance_valid(node):
-                        node.free()
+                        _discard_stream_stage(node)
                     return
                 if not _wanted.has(id) or int(_wanted[id])!=tier:
-                    node.free()
+                    _discard_stream_stage(node)
                     _stream_busy = false
                     _stream_finished_frame = Engine.get_process_frames()
                     return
                 slice_started = Time.get_ticks_usec()
+        if streaming and morph==GEOMETRY.MORPH_COUNT-1 and not _chunks.has(id):
+            node.visible = true
+            sections[section].visible = true
     if not litter_points.is_empty():
         var litter_groups: Array = []
         for section in range(section_count):
@@ -868,9 +893,13 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
         var previous: Node3D = _chunks[id]["node"] if _chunks.has(id) else null
         var partitioned := is_instance_valid(previous) and previous.has_meta("grass_sections")
         node.visible = true
-        if previous==null or partitioned:
+        if previous==null:
+            # Initial sections were exposed as their grass batches finished.
+            for section in sections:
+                section.visible = true
+        elif partitioned:
             # Corresponding regions switch without a rendered frame containing
-            # both tiers or neither tier. Initial chunks appear one region at a time.
+            # both tiers or neither tier.
             for section in range(section_count):
                 if partitioned:
                     (previous.get_node("Section%d" % section) as Node3D).visible = false
@@ -888,7 +917,7 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
                                 if old_section is Node3D:
                                     old_section.visible = true
                         if is_instance_valid(node):
-                            node.free()
+                            _discard_stream_stage(node)
                         if generation==_stream_generation and is_inside_tree():
                             _stream_busy = false
                             _stream_finished_frame = Engine.get_process_frames()
@@ -909,6 +938,8 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
             _rebuild_count += 1
         _drop(id)
         add_child(node)
+    if streaming:
+        _stream_stage = null
     _chunks[id] = {"node":node,"tier":tier,"count":total,"batches":batch_count,"triangles":triangles,"litter":litter_points.size(),"litter_batches":litter_batch_count}
     var final_usec := Time.get_ticks_usec()-slice_started
     var elapsed := float(active_usec+final_usec)/1000.0

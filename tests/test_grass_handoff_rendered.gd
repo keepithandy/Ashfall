@@ -51,6 +51,27 @@ func _run() -> void:
             _expect(observed,"Handoff was not observed")
             _expect(not grass._stream_busy and int(grass._chunks[id]["tier"])==new_tier,"Handoff did not finish")
             print("PREFIX_PAIR ",old_tier,"->",new_tier," observed=",observed)
+            var before_reuse: int = grass.stats()["submission_count"]
+            var previous: Node3D = grass._chunks[id]["node"]
+            var previous_all := _roots(previous,false)
+            grass._wanted[id] = old_tier
+            grass._build_chunk(id,old_tier,true)
+            var reuse_observed := false
+            for frame in range(3000):
+                await process_frame
+                var staged: Node3D = grass._stream_stage
+                if is_instance_valid(staged) and (_has_partial(previous) or staged.visible):
+                    reuse_observed = true
+                    _expect(previous.visible!=staged.visible,"Cached handoff overlapped or hid both tiers")
+                    var active := staged if staged.visible else previous
+                    var visible := _roots(active,true)
+                    for key in old_all:
+                        if previous_all.has(key):
+                            _expect(visible.has(key),"Common root disappeared during cached handoff")
+                if not grass._stream_busy:
+                    break
+            _expect(reuse_observed and grass._chunks[id]["node"]==old,"Cached reversal did not restore old tier")
+            _expect(int(grass.stats()["submission_count"])==before_reuse,"Cached reversal submitted a buffer")
     for pair in [[0,1],[1,0]]:
         await _cancel_during_handoff(grass,id,pair[0],pair[1],false)
         await _cancel_during_handoff(grass,id,pair[0],pair[1],true)

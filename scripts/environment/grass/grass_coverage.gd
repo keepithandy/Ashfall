@@ -6,6 +6,13 @@ const GEOMETRY = preload("res://scripts/environment/grass/grass_geometry.gd")
 const SAMPLER = preload("res://scripts/environment/grass/grass_surface.gd")
 const DISTURBANCE = preload("res://scripts/environment/grass/grass_disturbance.gd")
 const MAX_RESIDENT := 256
+# Bound hidden chunks awaiting renderer-resource release. Streaming pauses
+# rather than allowing a long movement path to accumulate retired meshes.
+const MAX_RETIRED_CHUNKS := 8
+const STREAM_BATCH_LARGE := 2048
+const STREAM_BATCH_SMALL := 1024
+const STREAM_SLOW_STREAK := 2
+const STREAM_FAST_STREAK := 64
 @export_enum("Flat local","Crossroads terrain") var terrain_mode: int = 1
 @export_enum("Short","Meadow","Overgrown","Woodland") var style: int = 1
 @export_range(4.0,1500.0,1.0) var width: float = 360.0
@@ -48,6 +55,8 @@ var _surface = SAMPLER.new()
 var _patch_noise := FastNoiseLite.new()
 var _meshes: Array[Mesh] = []
 var _material: ShaderMaterial
+var _handoff_material: ShaderMaterial
+var _transition_meshes: Dictionary = {}
 var _litter_material: ShaderMaterial
 var _litter_mesh: ArrayMesh
 var _build_samples: Array[float] = []
@@ -55,11 +64,29 @@ var _build_peak_ms := 0.0
 var _build_total := 0
 var _stream_generation := 0
 var _stream_busy := false
+var _stream_stage: Node3D
 var _stream_finished_frame := -1
 var _slice_peak_ms := 0.0
 var _slice_count := 0
+# CPU time spent in buffer assignment and scene attachment. GPU execution
+# can occur later, so these are not GPU timings.
+var _submission_call_peak_ms := 0.0
+var _submission_count := 0
+var _submission_deferred_count := 0
+var _submission_max_bytes := 0
+var _last_submission_frame := -1
+var _stream_batch_capacity := STREAM_BATCH_LARGE
+var _slow_submission_streak := 0
+var _fast_submission_streak := 0
+var _capacity_changes := 0
 var _last_fade_focus := Vector2.INF
 var _chunks: Dictionary = {}
+# Keep at most one previously rendered tier for a quick boundary reversal.
+var _cached_tier: Dictionary = {}
+var _cached_reuses := 0
+var _cached_ttl := 0.0
+var _retired_chunks: Array[Node3D] = []
+var _last_retired_frame := -1
 var _pending: Array[Vector2i] = []
 var _wanted: Dictionary = {}
 var _clock := 0.0
@@ -106,13 +133,27 @@ func _reset() -> void:
     # Invalidate any suspended runtime build before replacing its resources.
     _stream_generation += 1
     _stream_busy = false
+    _discard_stream_stage(_stream_stage)
     _slice_peak_ms = 0.0
     _slice_count = 0
+    _submission_call_peak_ms = 0.0
+    _submission_count = 0
+    _submission_deferred_count = 0
+    _submission_max_bytes = 0
+    _last_submission_frame = -1
+    _stream_batch_capacity = STREAM_BATCH_LARGE
+    _slow_submission_streak = 0
+    _fast_submission_streak = 0
+    _capacity_changes = 0
+    _cached_reuses = 0
+    _discard_cached_tier()
     for key in _chunks.keys():
         _drop(key)
     _wanted.clear()
     _pending.clear()
     _meshes.clear()
+    _transition_meshes.clear()
+    _handoff_material = null
     _last_focus = Vector2.INF
     _last_fade_focus = Vector2.INF
     _build_samples.clear()
@@ -178,7 +219,9 @@ func _upload_disturbance(force: bool = false) -> void:
     var focus := _focus()
     var world := to_global(Vector3(focus.x,0.0,focus.y))
     var data: Dictionary = _disturbance.payload(Vector2(world.x,world.z),32.0)
-    for material in [_material,_litter_material]:
+    for material in [_material,_litter_material,_handoff_material]:
+        if material==null:
+            continue
         material.set_shader_parameter("interaction_strength",strength if effect else 0.0)
         material.set_shader_parameter("active_source",data["active"])
         material.set_shader_parameter("source_motion",data["motion"])
@@ -258,11 +301,18 @@ func _update_fade(focus: Vector2) -> void:
     _last_fade_focus = focus
     var distances := Vector3(maxf(1.0,near-3.0) if near<radius else radius,
         maxf(1.0,mid-3.0) if mid<radius else radius,radius)
-    for material in [_material,_litter_material]:
+    for material in [_material,_litter_material,_handoff_material]:
+        if material==null:
+            continue
         material.set_shader_parameter("viewer_xz",Vector2(world.x,world.z))
         material.set_shader_parameter("fade_distances",distances)
 
 func _process(delta: float) -> void:
+    if not _cached_tier.is_empty():
+        _cached_ttl -= delta
+        if _cached_ttl<=0.0:
+            _discard_cached_tier()
+    _drain_retired_chunk()
     _clock += delta
     if _clock>=0.2 or _signature.is_empty():
         _clock = 0.0
@@ -285,7 +335,7 @@ func _process(delta: float) -> void:
     # Runtime sampling is cooperative: at most one in-flight chunk. Editor
     # previews and direct correctness/CPU benchmark calls remain synchronous.
     if not Engine.is_editor_hint():
-        if _stream_busy or _stream_finished_frame==Engine.get_process_frames():
+        if _stream_busy or _retired_chunks.size()>=MAX_RETIRED_CHUNKS or _stream_finished_frame==Engine.get_process_frames():
             return
         if not _pending.is_empty():
             var next_id: Vector2i = _pending.pop_front()
@@ -373,6 +423,8 @@ func _plan(focus: Vector2) -> void:
     _plan_peak_ms = maxf(_plan_peak_ms,float(Time.get_ticks_usec()-started)/1000.0)
 
 func _drop(id: Vector2i) -> void:
+    if not _cached_tier.is_empty() and _cached_tier["id"]==id:
+        _discard_cached_tier()
     if not _chunks.has(id):
         return
     var node: Node3D = _chunks[id]["node"]
@@ -380,6 +432,54 @@ func _drop(id: Vector2i) -> void:
         remove_child(node)
         node.queue_free()
     _chunks.erase(id)
+
+# Only one hidden predecessor is retained. Its buffers are released using the
+# same paced retirement as any replaced chunk when it is no longer reusable.
+func _discard_cached_tier() -> void:
+    if not _cached_tier.is_empty():
+        var old: Node3D = _cached_tier["node"]
+        _cached_tier.clear()
+        _cached_ttl = 0.0
+        _retire_chunk(old)
+
+# A replaced chunk is hidden immediately, then one child is released per
+# frame. The old root is released last. Scene removal can trigger renderer
+# cleanup, so avoid releasing an entire multi-batch chunk in one frame.
+func _retire_chunk(node: Node3D) -> void:
+    if not is_instance_valid(node):
+        return
+    node.visible = false
+    _retired_chunks.append(node)
+    _last_retired_frame = Engine.get_process_frames()
+
+func _drain_retired_chunk() -> void:
+    if _retired_chunks.is_empty() or _last_retired_frame==Engine.get_process_frames():
+        return
+    var node: Node3D = _retired_chunks[0]
+    if not is_instance_valid(node):
+        _retired_chunks.pop_front()
+        return
+    if node.get_child_count()>0:
+        # Release one leaf at a time, including batches nested in sections.
+        var child := node.get_child(0)
+        while child.get_child_count()>0:
+            child = child.get_child(0)
+        child.get_parent().remove_child(child)
+        child.queue_free()
+    else:
+        _retired_chunks.pop_front()
+        if node.get_parent()!=null:
+            node.get_parent().remove_child(node)
+        node.queue_free()
+
+# A partially visible initial chunk must disappear immediately on reset.
+func _discard_stream_stage(node: Node3D) -> void:
+    if is_instance_valid(node):
+        if _stream_stage==node:
+            _stream_stage = null
+        node.free()
+    else:
+        _stream_stage = null
 
 func _excluded(at: Vector2) -> bool:
     for rectangle in exclusion_rects:
@@ -429,6 +529,195 @@ static func contact_basis(yaw: float, sx: float, sy: float, normal: Vector3, str
     var tilt := Vector3.UP.lerp(normal,clampf(strength,0.0,1.0)).normalized()
     return Basis(Quaternion(Vector3.UP,tilt))*Basis(Vector3.UP,yaw).scaled(Vector3(sx,sy,sx))
 
+# RenderingServer stores a 3D transform as three rows followed by custom data.
+static func _write_grass_instance(buffer: PackedFloat32Array,index: int,transform: Transform3D,tint: Color) -> void:
+    var start := index*16
+    buffer[start] = transform.basis.x.x
+    buffer[start+1] = transform.basis.y.x
+    buffer[start+2] = transform.basis.z.x
+    buffer[start+3] = transform.origin.x
+    buffer[start+4] = transform.basis.x.y
+    buffer[start+5] = transform.basis.y.y
+    buffer[start+6] = transform.basis.z.y
+    buffer[start+7] = transform.origin.y
+    buffer[start+8] = transform.basis.x.z
+    buffer[start+9] = transform.basis.y.z
+    buffer[start+10] = transform.basis.z.z
+    buffer[start+11] = transform.origin.z
+    buffer[start+12] = tint.r
+    buffer[start+13] = tint.g
+    buffer[start+14] = tint.b
+    buffer[start+15] = tint.a
+
+# Adapt only to repeated expensive CPU calls. Deferred GPU time is not
+# observable here. Hysteresis avoids changing the limit after one outlier.
+func _record_stream_submission(elapsed_ms: float,instance_count: int) -> void:
+    var budget := maxf(build_budget_ms,0.5)
+    if elapsed_ms>budget:
+        # Splitting cannot reduce an already small submission. Avoid
+        # increasing draw calls when an unrelated small call is slow.
+        if _stream_batch_capacity==STREAM_BATCH_LARGE and instance_count>STREAM_BATCH_SMALL:
+            _slow_submission_streak += 1
+        else:
+            _slow_submission_streak = 0
+        _fast_submission_streak = 0
+        if _slow_submission_streak>=STREAM_SLOW_STREAK:
+            _slow_submission_streak = 0
+            if _stream_batch_capacity!=STREAM_BATCH_SMALL:
+                _stream_batch_capacity = STREAM_BATCH_SMALL
+                _capacity_changes += 1
+    elif elapsed_ms<budget*0.25:
+        _slow_submission_streak = 0
+        if _stream_batch_capacity==STREAM_BATCH_SMALL:
+            _fast_submission_streak += 1
+            if _fast_submission_streak>=STREAM_FAST_STREAK:
+                _stream_batch_capacity = STREAM_BATCH_LARGE
+                _capacity_changes += 1
+                _fast_submission_streak = 0
+    else:
+        _slow_submission_streak = 0
+        _fast_submission_streak = 0
+
+# Change the visible prefix of each batch while retaining every root needed
+# by the target tier. Batches are ordered by LOD class then stable rank.
+func _set_handoff_density(chunk: Node3D,target_tier: int,fraction: float) -> void:
+    var class_count := 3-clampi(target_tier,0,2)
+    for section in chunk.get_children():
+        for batch in section.get_children():
+            if not (batch is MultiMeshInstance3D) or not batch.has_meta("handoff_prefix"):
+                continue
+            var mm: MultiMesh = batch.multimesh
+            var prefix: PackedInt32Array = batch.get_meta("handoff_prefix")
+            var offset: int = batch.get_meta("handoff_offset")
+            var keep := int(prefix[class_count])
+            var total := int(prefix[3])
+            var selected := keep+roundi(float(total-keep)*clampf(fraction,0.0,1.0))
+            var visible := clampi(selected-offset,0,mm.instance_count)
+            mm.visible_instance_count = -1 if visible==mm.instance_count else visible
+
+# Transition-only meshes contain the larger tier's triangles and target
+# positions for the coarser mesh. No second root tier is submitted.
+func _begin_mesh_morph(chunk: Node3D,fine_tier: int,coarse_tier: int) -> ShaderMaterial:
+    # Build all required assets before touching the active batches. A future
+    # out-of-range mesh safely falls back to the existing density handoff.
+    var batches: Array[MultiMeshInstance3D] = []
+    for section in chunk.get_children():
+        for child in section.get_children():
+            if not (child is MultiMeshInstance3D) or not child.has_meta("grass_morph"):
+                continue
+            var batch := child as MultiMeshInstance3D
+            var morph: int = batch.get_meta("grass_morph")
+            var key := Vector3i(fine_tier,coarse_tier,morph)
+            if not _transition_meshes.has(key):
+                var fine: ArrayMesh = _meshes[fine_tier*GEOMETRY.MORPH_COUNT+morph]
+                var coarse_morph := 0 if coarse_tier==2 else morph
+                var coarse: ArrayMesh = _meshes[coarse_tier*GEOMETRY.MORPH_COUNT+coarse_morph]
+                var transition := GEOMETRY.transition_mesh(fine,coarse,_material)
+                if transition==null:
+                    return null
+                _transition_meshes[key] = transition
+            batches.append(batch)
+    if batches.is_empty():
+        return null
+    _handoff_material = _material.duplicate()
+    _handoff_material.set_shader_parameter("detail_active",true)
+    _handoff_material.set_shader_parameter("detail_blend",0.0)
+    for batch in batches:
+        var morph: int = batch.get_meta("grass_morph")
+        var key := Vector3i(fine_tier,coarse_tier,morph)
+        batch.set_meta("normal_mesh",batch.multimesh.mesh)
+        batch.multimesh.mesh = _transition_meshes[key]
+        batch.material_override = _handoff_material
+    return _handoff_material
+
+func _end_mesh_morph(chunk,material: ShaderMaterial) -> void:
+    if is_instance_valid(chunk):
+        for section in chunk.get_children():
+            for batch in section.get_children():
+                if batch is MultiMeshInstance3D and batch.has_meta("normal_mesh"):
+                    batch.multimesh.mesh = batch.get_meta("normal_mesh")
+                    batch.remove_meta("normal_mesh")
+                    batch.material_override = null
+    if _handoff_material==material:
+        _handoff_material = null
+
+# Publish a built or reused tier through the same cancellation-safe handoff.
+func _publish_streamed_tier(id: Vector2i,tier: int,node: Node3D,sections: Array[Node3D],generation: int,slice_started: int,active_usec: int) -> Dictionary:
+    var section_count := sections.size()
+    var previous: Node3D = _chunks[id]["node"] if _chunks.has(id) else null
+    var previous_tier := int(_chunks[id]["tier"]) if _chunks.has(id) else -1
+    var partitioned := is_instance_valid(previous) and previous.has_meta("grass_sections") and previous.get_child_count()==section_count and previous.has_meta("handoff_prefixes")
+    if previous==null:
+        node.visible = true
+        for section in sections:
+            section.visible = true
+    elif partitioned and previous_tier!=tier:
+        var upgrading := tier<previous_tier
+        var rendered := node if upgrading else previous
+        var target_tier := previous_tier if upgrading else tier
+        var morph_material := _begin_mesh_morph(rendered,mini(previous_tier,tier),maxi(previous_tier,tier))
+        if upgrading:
+            if morph_material!=null:
+                morph_material.set_shader_parameter("detail_blend",1.0)
+            _set_handoff_density(node,target_tier,0.0)
+            for section in sections:
+                section.visible = true
+            # Common roots remain visible as the sole active tier changes.
+            previous.visible = false
+            node.visible = true
+        for handoff_step in range(1,9):
+            var fraction := float(handoff_step)/8.0 if upgrading else 1.0-float(handoff_step)/8.0
+            _set_handoff_density(rendered,target_tier,fraction)
+            if morph_material!=null:
+                morph_material.set_shader_parameter("detail_blend",1.0-fraction)
+            var slice_usec := Time.get_ticks_usec()-slice_started
+            active_usec += slice_usec
+            _slice_peak_ms = maxf(_slice_peak_ms,float(slice_usec)/1000.0)
+            _slice_count += 1
+            await get_tree().process_frame
+            if generation!=_stream_generation or not is_inside_tree() or not _wanted.has(id) or int(_wanted[id])!=tier or not _chunks.has(id) or _chunks[id]["node"]!=previous:
+                _end_mesh_morph(rendered,morph_material)
+                if is_instance_valid(previous) and not previous.is_queued_for_deletion():
+                    _set_handoff_density(previous,previous_tier,1.0)
+                    previous.visible = true
+                if is_instance_valid(node):
+                    _discard_stream_stage(node)
+                if generation==_stream_generation and is_inside_tree():
+                    _stream_busy = false
+                    _stream_finished_frame = Engine.get_process_frames()
+                return {}
+            slice_started = Time.get_ticks_usec()
+        _end_mesh_morph(rendered,morph_material)
+        if not upgrading:
+            previous.visible = false
+            for section in sections:
+                section.visible = true
+            node.visible = true
+    else:
+        # Same-tier rebuilds and unpartitioned predecessors swap atomically.
+        if is_instance_valid(previous):
+            previous.visible = false
+        for section in sections:
+            section.visible = true
+        node.visible = true
+    node.set_meta("grass_sections",true)
+    node.set_meta("handoff_prefixes",true)
+    if _chunks.has(id):
+        _rebuild_count += 1
+        var old_node: Node3D = _chunks[id]["node"]
+        var old_entry: Dictionary = _chunks[id]
+        _chunks.erase(id)
+        _discard_cached_tier()
+        if previous_tier!=tier and old_node.has_meta("grass_sections") and old_node.has_meta("handoff_prefixes"):
+            _set_handoff_density(old_node,int(old_entry["tier"]),1.0)
+            old_node.visible = false
+            _cached_tier = old_entry.duplicate()
+            _cached_tier["id"] = id
+            _cached_ttl = 3.0
+        else:
+            _retire_chunk(old_node)
+    return {"slice_started":slice_started,"active_usec":active_usec}
+
 func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
     var started := Time.get_ticks_usec()
     var slice_started := started
@@ -441,14 +730,37 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
         return
     if streaming:
         _stream_busy = true
+    if streaming and not _cached_tier.is_empty() and _cached_tier["id"]==id and int(_cached_tier["tier"])==tier and _chunks.has(id):
+        var entry := _cached_tier
+        _cached_tier = {}
+        var cached_node: Node3D = entry["node"]
+        _stream_stage = cached_node
+        var cached_sections: Array[Node3D] = []
+        for child in cached_node.get_children():
+            cached_sections.append(child)
+        var handoff := await _publish_streamed_tier(id,tier,cached_node,cached_sections,generation,slice_started,active_usec)
+        if handoff.is_empty():
+            return
+        _stream_stage = null
+        entry.erase("id")
+        _chunks[id] = entry
+        _cached_reuses += 1
+        _pending.erase(id)
+        _stream_busy = false
+        _stream_finished_frame = Engine.get_process_frames()
+        return
     var chunk_origin := Vector3(rect.position.x,0.0,rect.position.y)
     var slope_cutoff := cos(deg_to_rad(max_slope_degrees))
     var litter_points: Array[Transform3D] = []
     var integration := clampf(ground_integration,0.0,1.0)
     var habitat_mix := clampf(habitat_strength,0.0,1.0)
     var buckets: Array[Dictionary] = []
-    for morph in range(GEOMETRY.MORPH_COUNT):
-        buckets.append({"points":[],"tints":[]})
+    var section_count := 2 if streaming else 1
+    var bins_per_group := 24 if streaming else 1
+    for section in range(section_count):
+        for morph in range(GEOMETRY.MORPH_COUNT):
+            for bin_index in range(bins_per_group):
+                buckets.append({"points":[],"tints":[]})
     var total := 0
     var botanical := clampf(botanical_strength,0.0,1.0)
     var season := clampf(seasonal_dryness,0.0,1.0)
@@ -587,62 +899,236 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
                     origin.y = frame.x-global_position.y-0.012-integration*(1.0-normal.y)*0.055
                 var blade_basis := contact_basis(yaw,sx,sy,normal,integration*0.72)
 
-                var bucket := 0 if tier==2 else morph
+                var section := int(at.x>=rect.position.x+rect.size.x*0.5) if streaming else 0
+                var group := section*GEOMETRY.MORPH_COUNT+(0 if tier==2 else morph)
+                # Stable distributed order inside each LOD class. Matching
+                # roots retain the same bin in every tier.
+                var rank := posmod(x*17+z*31+slot*13,8) if streaming else 0
+                var class_index := roundi(lod_class*2.0) if streaming else 0
+                var bucket := group*bins_per_group+class_index*8+rank if streaming else group
                 buckets[bucket]["points"].append(Transform3D(blade_basis,origin-chunk_origin))
                 buckets[bucket]["tints"].append(Color(dry,habitat.w,lod_class,(1.0-0.65*habitat.w)*(1.0-0.75*mat)))
                 total += 1
     _surface.clear()
     # Keep the old tier visible until the replacement is built.
-    if _chunks.has(id):
-        _rebuild_count += 1
-    _drop(id)
     var node := MultiMeshInstance3D.new()
     node.position = chunk_origin
     node.name = "GrassChunk_%d_%d" % [id.x,id.y]
     node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    # Stage each completed batch in the scene while the old tier remains visible.
+    if streaming:
+        node.visible = false
+        add_child(node)
+        _stream_stage = node
+    var sections: Array[Node3D] = []
+    if streaming:
+        for section in range(section_count):
+            var section_node := Node3D.new()
+            section_node.name = "Section%d" % section
+            section_node.visible = false
+            node.add_child(section_node)
+            sections.append(section_node)
     var batch_count := 0
+    var litter_batch_count := 0
     var triangles := 0
-    for morph in range(GEOMETRY.MORPH_COUNT):
-        var points: Array = buckets[morph]["points"]
-        var tints: Array = buckets[morph]["tints"]
+    for group in range(section_count*GEOMETRY.MORPH_COUNT):
+        var section := floori(float(group)/GEOMETRY.MORPH_COUNT)
+        var morph := group%GEOMETRY.MORPH_COUNT
+        # Build each batch under the staged section. Existing tiers remain
+        # visible while their replacements are prepared.
+        if streaming and float(Time.get_ticks_usec()-slice_started)>=build_budget_ms*1000.0:
+            var slice_usec := Time.get_ticks_usec()-slice_started
+            active_usec += slice_usec
+            _slice_peak_ms = maxf(_slice_peak_ms,float(slice_usec)/1000.0)
+            _slice_count += 1
+            await get_tree().process_frame
+            if generation!=_stream_generation or not is_inside_tree():
+                if is_instance_valid(node):
+                    _discard_stream_stage(node)
+                return
+            if not _wanted.has(id) or int(_wanted[id])!=tier:
+                _discard_stream_stage(node)
+                _stream_busy = false
+                _stream_finished_frame = Engine.get_process_frames()
+                return
+            slice_started = Time.get_ticks_usec()
+        var points: Array = []
+        var tints: Array = []
+        var prefix := PackedInt32Array([0,0,0,0])
+        if streaming:
+            for class_index in range(3):
+                for rank in range(8):
+                    if float(Time.get_ticks_usec()-slice_started)>=build_budget_ms*1000.0:
+                        var slice_usec := Time.get_ticks_usec()-slice_started
+                        active_usec += slice_usec
+                        _slice_peak_ms = maxf(_slice_peak_ms,float(slice_usec)/1000.0)
+                        _slice_count += 1
+                        await get_tree().process_frame
+                        if generation!=_stream_generation or not is_inside_tree():
+                            if is_instance_valid(node):
+                                _discard_stream_stage(node)
+                            return
+                        if not _wanted.has(id) or int(_wanted[id])!=tier:
+                            _discard_stream_stage(node)
+                            _stream_busy = false
+                            _stream_finished_frame = Engine.get_process_frames()
+                            return
+                        slice_started = Time.get_ticks_usec()
+                    var bin: Dictionary = buckets[group*bins_per_group+class_index*8+rank]
+                    points.append_array(bin["points"])
+                    tints.append_array(bin["tints"])
+                prefix[class_index+1] = points.size()
+        else:
+            points = buckets[group]["points"]
+            tints = buckets[group]["tints"]
         if points.is_empty():
+            # The last morph can be empty. Publish a new chunk's completed
+            # section without waiting for other sections in that case too.
+            if streaming and morph==GEOMETRY.MORPH_COUNT-1 and not _chunks.has(id):
+                node.visible = true
+                sections[section].visible = true
             continue
-        var batch := node if morph==0 else MultiMeshInstance3D.new()
-        var mm := MultiMesh.new()
-        mm.transform_format = MultiMesh.TRANSFORM_3D
-        var mesh := _meshes[tier*GEOMETRY.MORPH_COUNT+morph] as ArrayMesh
-        mm.mesh = mesh
-        mm.use_custom_data = true
-        mm.instance_count = points.size()
-        for i in range(points.size()):
-            mm.set_instance_transform(i,points[i])
-            mm.set_instance_custom_data(i,tints[i])
-        batch.multimesh = mm
-        batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-        # Include bounded shader bend, wind and slope-aligned tips.
-        batch.extra_cull_margin = 0.5
-        if morph!=0:
-            batch.name = "BotanicalMorph%d" % morph
-            node.add_child(batch)
-        batch_count += 1
-        triangles += points.size()*floori(float(mesh.surface_get_array_index_len(0))/3.0)
+        # Bound each runtime allocation. Editor and direct diagnostic builds
+        # keep their original single MultiMesh per morph.
+        var offset := 0
+        while offset<points.size():
+            var batch := node if not streaming and morph==0 and offset==0 else MultiMeshInstance3D.new()
+            if batch!=node:
+                batch.name = "BotanicalMorph%dPart%d" % [morph,offset]
+                if streaming:
+                    sections[section].add_child(batch)
+                else:
+                    node.add_child(batch)
+            var mm := MultiMesh.new()
+            mm.transform_format = MultiMesh.TRANSFORM_3D
+            var mesh := _meshes[tier*GEOMETRY.MORPH_COUNT+morph] as ArrayMesh
+            mm.mesh = mesh
+            mm.use_custom_data = true
+            var capacity := _stream_batch_capacity if streaming else points.size()
+            var part_count := mini(capacity,points.size()-offset)
+            mm.instance_count = part_count
+            var packed := PackedFloat32Array()
+            packed.resize(part_count*16)
+            for i in range(part_count):
+                if streaming and i>0 and i%64==0 and float(Time.get_ticks_usec()-slice_started)>=build_budget_ms*1000.0:
+                    var slice_usec := Time.get_ticks_usec()-slice_started
+                    active_usec += slice_usec
+                    _slice_peak_ms = maxf(_slice_peak_ms,float(slice_usec)/1000.0)
+                    _slice_count += 1
+                    await get_tree().process_frame
+                    if generation!=_stream_generation or not is_inside_tree():
+                        if is_instance_valid(node):
+                            _discard_stream_stage(node)
+                        return
+                    if not _wanted.has(id) or int(_wanted[id])!=tier:
+                        _discard_stream_stage(node)
+                        _stream_busy = false
+                        _stream_finished_frame = Engine.get_process_frames()
+                        return
+                    slice_started = Time.get_ticks_usec()
+                _write_grass_instance(packed,i,points[offset+i],tints[offset+i])
+            # Do not add a renderer submission to a slice that already used
+            # its CPU budget, or submit two streamed batches in one frame.
+            var submit_frame := Engine.get_process_frames()
+            if streaming and (_last_submission_frame==submit_frame or float(Time.get_ticks_usec()-slice_started)>=build_budget_ms*1000.0):
+                var slice_usec := Time.get_ticks_usec()-slice_started
+                active_usec += slice_usec
+                _slice_peak_ms = maxf(_slice_peak_ms,float(slice_usec)/1000.0)
+                _slice_count += 1
+                _submission_deferred_count += 1
+                while Engine.get_process_frames()==submit_frame:
+                    await get_tree().process_frame
+                    if generation!=_stream_generation or not is_inside_tree():
+                        if is_instance_valid(node):
+                            _discard_stream_stage(node)
+                        return
+                    if not _wanted.has(id) or int(_wanted[id])!=tier:
+                        _discard_stream_stage(node)
+                        _stream_busy = false
+                        _stream_finished_frame = Engine.get_process_frames()
+                        return
+                slice_started = Time.get_ticks_usec()
+            var submit_started := Time.get_ticks_usec()
+            mm.buffer = packed
+            batch.multimesh = mm
+            if streaming:
+                batch.set_meta("handoff_prefix",prefix)
+                batch.set_meta("handoff_offset",offset)
+                batch.set_meta("grass_morph",morph)
+            var submission_ms := float(Time.get_ticks_usec()-submit_started)/1000.0
+            _submission_call_peak_ms = maxf(_submission_call_peak_ms,submission_ms)
+            if streaming:
+                _record_stream_submission(submission_ms,part_count)
+            _submission_count += 1
+            _submission_max_bytes = maxi(_submission_max_bytes,packed.size()*4)
+            _last_submission_frame = Engine.get_process_frames()
+            batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            batch.extra_cull_margin = 0.5
+            batch_count += 1
+            triangles += part_count*floori(float(mesh.surface_get_array_index_len(0))/3.0)
+            offset += part_count
+            if streaming:
+                var slice_usec := Time.get_ticks_usec()-slice_started
+                active_usec += slice_usec
+                _slice_peak_ms = maxf(_slice_peak_ms,float(slice_usec)/1000.0)
+                _slice_count += 1
+                await get_tree().process_frame
+                if generation!=_stream_generation or not is_inside_tree():
+                    if is_instance_valid(node):
+                        _discard_stream_stage(node)
+                    return
+                if not _wanted.has(id) or int(_wanted[id])!=tier:
+                    _discard_stream_stage(node)
+                    _stream_busy = false
+                    _stream_finished_frame = Engine.get_process_frames()
+                    return
+                slice_started = Time.get_ticks_usec()
+        if streaming and morph==GEOMETRY.MORPH_COUNT-1 and not _chunks.has(id):
+            node.visible = true
+            sections[section].visible = true
     if not litter_points.is_empty():
-        var litter := MultiMeshInstance3D.new()
-        litter.name = "GroundLitter"
-        litter.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-        var mm := MultiMesh.new()
-        mm.transform_format = MultiMesh.TRANSFORM_3D
-        mm.mesh = _litter_mesh
-        mm.use_custom_data = true
-        mm.instance_count = litter_points.size()
-        for i in range(litter_points.size()):
-            mm.set_instance_transform(i,litter_points[i])
-            mm.set_instance_custom_data(i,Color(0.0,0.0,1.0,0.0))
-        litter.multimesh = mm
-        litter.extra_cull_margin = 0.05
-        node.add_child(litter)
-    add_child(node)
-    _chunks[id] = {"node":node,"tier":tier,"count":total,"batches":batch_count,"triangles":triangles,"litter":litter_points.size()}
+        var litter_groups: Array = []
+        for section in range(section_count):
+            litter_groups.append([])
+        for point in litter_points:
+            var section := int(point.origin.x>=rect.size.x*0.5) if streaming else 0
+            litter_groups[section].append(point)
+        for section in range(section_count):
+            var group: Array = litter_groups[section]
+            if group.is_empty():
+                continue
+            var litter := MultiMeshInstance3D.new()
+            litter.name = "GroundLitter"
+            litter.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            if streaming:
+                sections[section].add_child(litter)
+            else:
+                node.add_child(litter)
+            var mm := MultiMesh.new()
+            mm.transform_format = MultiMesh.TRANSFORM_3D
+            mm.mesh = _litter_mesh
+            mm.use_custom_data = true
+            mm.instance_count = group.size()
+            for i in range(group.size()):
+                mm.set_instance_transform(i,group[i])
+                mm.set_instance_custom_data(i,Color(0.0,0.0,1.0,0.0))
+            litter.multimesh = mm
+            litter.extra_cull_margin = 0.05
+            litter_batch_count += 1
+    if streaming:
+        var handoff := await _publish_streamed_tier(id,tier,node,sections,generation,slice_started,active_usec)
+        if handoff.is_empty():
+            return
+        slice_started = int(handoff["slice_started"])
+        active_usec = int(handoff["active_usec"])
+    else:
+        if _chunks.has(id):
+            _rebuild_count += 1
+        _drop(id)
+        add_child(node)
+    if streaming:
+        _stream_stage = null
+    _chunks[id] = {"node":node,"tier":tier,"count":total,"batches":batch_count,"triangles":triangles,"litter":litter_points.size(),"litter_batches":litter_batch_count}
     var final_usec := Time.get_ticks_usec()-slice_started
     var elapsed := float(active_usec+final_usec)/1000.0
     if streaming:
@@ -671,15 +1157,22 @@ func stats() -> Dictionary:
         batches += int(item["batches"])
         triangles += int(item["triangles"])
         litter += int(item["litter"])
-        if int(item["litter"])>0:
-            litter_batches += 1
+        litter_batches += int(item.get("litter_batches",1 if int(item["litter"])>0 else 0))
     var sorted := _build_samples.duplicate()
     sorted.sort()
     var p95 := 0.0 if sorted.is_empty() else float(sorted[ceili(sorted.size()*0.95)-1])
-    return {"resident":_chunks.size(),"pending":_pending.size(),"stream_busy":_stream_busy,"slice_peak_ms":_slice_peak_ms,"slice_count":_slice_count,"instances":instances,"tiers":tiers,
+    return {"resident":_chunks.size(),"pending":_pending.size(),"retired_chunks":_retired_chunks.size(),"stream_busy":_stream_busy,"slice_peak_ms":_slice_peak_ms,"slice_count":_slice_count,"instances":instances,"tiers":tiers,
         "batches":batches+litter_batches,"triangles":triangles+litter*4,"litter":litter,
         "grass_batches":batches,"grass_triangles":triangles,"build_total":_build_total,
+        "submission_count":_submission_count,"submission_deferred_count":_submission_deferred_count,"cached_tier_reuses":_cached_reuses,"cached_tiers":int(not _cached_tier.is_empty()),
+        "submission_call_peak_ms":_submission_call_peak_ms,"submission_max_bytes":_submission_max_bytes,
+        "stream_batch_capacity":_stream_batch_capacity,"capacity_changes":_capacity_changes,
         "build_peak_ms":_build_peak_ms,"build_p95_ms":p95,"build_sample_count":sorted.size(),
         "plan_peak_ms":_plan_peak_ms,"rebuild_count":_rebuild_count,"eviction_count":_eviction_count,"cap_limited":_cap_limited,
         "interaction":_disturbance.stats(),"interaction_updates":_interaction_updates,"interaction_peak_ms":_interaction_peak_ms,
         "interaction_uploads":_interaction_uploads,"interaction_uploaded_segments":_interaction_uploaded_count}
+
+
+
+
+

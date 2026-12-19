@@ -148,3 +148,50 @@ static func _tri(st: SurfaceTool,a: Vector3,b: Vector3,c: Vector3,n: Vector3,tin
         st.set_color(tint.darkened((1.0-v)*0.30))
         st.set_uv(Vector2(0.5,v))
         st.add_vertex(points[i])
+
+# One triangle stream interpolates between the full and simplified mesh.
+# Surplus full-detail triangles collapse at the root at the coarse endpoint.
+static func transition_mesh(fine: ArrayMesh,coarse: ArrayMesh,material: ShaderMaterial) -> ArrayMesh:
+    var a := fine.surface_get_arrays(0)
+    var b := coarse.surface_get_arrays(0)
+    var ai: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+    var bi: PackedInt32Array = b[Mesh.ARRAY_INDEX]
+    if bi.size()>ai.size():
+        return null
+    var st := SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    st.set_material(material)
+    for i in range(maxi(ai.size(),bi.size())):
+        var has_a := i<ai.size()
+        var has_b := i<bi.size()
+        var ia := ai[i] if has_a else 0
+        var ib := bi[i] if has_b else 0
+        var ap: Vector3 = a[Mesh.ARRAY_VERTEX][ia] if has_a else Vector3.ZERO
+        var bp: Vector3 = b[Mesh.ARRAY_VERTEX][ib] if has_b else Vector3.ZERO
+        if absf(bp.x)>0.5 or absf(bp.z)>0.5:
+            return null
+        var an: Vector3 = a[Mesh.ARRAY_NORMAL][ia] if has_a else Vector3.UP
+        var bn: Vector3 = b[Mesh.ARRAY_NORMAL][ib] if has_b else Vector3.UP
+        var ac: Color = a[Mesh.ARRAY_COLOR][ia] if has_a else Color.WHITE
+        var bc: Color = b[Mesh.ARRAY_COLOR][ib] if has_b else ac
+        var auv: Vector2 = a[Mesh.ARRAY_TEX_UV][ia] if has_a else Vector2.ZERO
+        var buv: Vector2 = b[Mesh.ARRAY_TEX_UV][ib] if has_b else Vector2.ZERO
+        var auv2: Vector2 = a[Mesh.ARRAY_TEX_UV2][ia] if has_a else Vector2.ZERO
+        var buv2: Vector2 = b[Mesh.ARRAY_TEX_UV2][ib] if has_b else Vector2.ZERO
+        # Transition-only UV channels carry the coarse position, tint ratio,
+        # blade height and both botanical types. Keep the source height in UV.y.
+        # The shader decodes the normalized 22- and 23-bit fields below.
+        st.set_normal(bn)
+        st.set_tangent(Plane(an,1.0))
+        var ratio := Vector3(bc.r/maxf(ac.r,0.001),bc.g/maxf(ac.g,0.001),bc.b/maxf(ac.b,0.001))/3.0
+        var packed := clampi(roundi(ratio.x*31.0),0,31) | (clampi(roundi(ratio.y*31.0),0,31)<<5) | (clampi(roundi(ratio.z*31.0),0,31)<<10) | (clampi(roundi(buv.y*15.0),0,15)<<15) | (clampi(roundi(buv2.x*3.0),0,3)<<19) | (clampi(roundi(auv2.x*3.0),0,3)<<21)
+        var packed_xz := (clampi(roundi((bp.x+0.5)*2047.0),0,2047)<<11) | clampi(roundi((bp.z+0.5)*2047.0),0,2047)
+        st.set_color(ac)
+        st.set_uv(Vector2(float(packed_xz)/4194303.0,auv.y))
+        st.set_uv2(Vector2(float(packed)/8388607.0,bp.y))
+        st.add_vertex(ap)
+    st.index()
+    var mesh := st.commit()
+    mesh.custom_aabb = fine.get_aabb().merge(coarse.get_aabb()).grow(0.001)
+    return mesh
+

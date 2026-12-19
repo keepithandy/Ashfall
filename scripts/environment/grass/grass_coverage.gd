@@ -429,6 +429,36 @@ static func contact_basis(yaw: float, sx: float, sy: float, normal: Vector3, str
     var tilt := Vector3.UP.lerp(normal,clampf(strength,0.0,1.0)).normalized()
     return Basis(Quaternion(Vector3.UP,tilt))*Basis(Vector3.UP,yaw).scaled(Vector3(sx,sy,sx))
 
+# RenderingServer stores a 3D transform as three rows followed by custom data.
+static func _write_grass_instance(buffer: PackedFloat32Array,index: int,transform: Transform3D,tint: Color) -> void:
+    var start := index*16
+    buffer[start] = transform.basis.x.x
+    buffer[start+1] = transform.basis.y.x
+    buffer[start+2] = transform.basis.z.x
+    buffer[start+3] = transform.origin.x
+    buffer[start+4] = transform.basis.x.y
+    buffer[start+5] = transform.basis.y.y
+    buffer[start+6] = transform.basis.z.y
+    buffer[start+7] = transform.origin.y
+    buffer[start+8] = transform.basis.x.z
+    buffer[start+9] = transform.basis.y.z
+    buffer[start+10] = transform.basis.z.z
+    buffer[start+11] = transform.origin.z
+    buffer[start+12] = tint.r
+    buffer[start+13] = tint.g
+    buffer[start+14] = tint.b
+    buffer[start+15] = tint.a
+
+## Submit the same instance data in one call per batch instead of two per root.
+static func _pack_instance_batch(points: Array,tints: Array,fallback_tint: Color = Color.WHITE) -> PackedFloat32Array:
+    var data := PackedFloat32Array()
+    data.resize(points.size()*16)
+    for i in range(points.size()):
+        var transform: Transform3D = points[i]
+        var tint: Color = fallback_tint if tints.is_empty() else tints[i]
+        _write_grass_instance(data,i,transform,tint)
+    return data
+
 func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
     var started := Time.get_ticks_usec()
     var slice_started := started
@@ -592,10 +622,6 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
                 buckets[bucket]["tints"].append(Color(dry,habitat.w,lod_class,(1.0-0.65*habitat.w)*(1.0-0.75*mat)))
                 total += 1
     _surface.clear()
-    # Keep the old tier visible until the replacement is built.
-    if _chunks.has(id):
-        _rebuild_count += 1
-    _drop(id)
     var node := MultiMeshInstance3D.new()
     node.position = chunk_origin
     node.name = "GrassChunk_%d_%d" % [id.x,id.y]
@@ -614,9 +640,7 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
         mm.mesh = mesh
         mm.use_custom_data = true
         mm.instance_count = points.size()
-        for i in range(points.size()):
-            mm.set_instance_transform(i,points[i])
-            mm.set_instance_custom_data(i,tints[i])
+        mm.buffer = _pack_instance_batch(points,tints)
         batch.multimesh = mm
         batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
         # Include bounded shader bend, wind and slope-aligned tips.
@@ -635,12 +659,14 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
         mm.mesh = _litter_mesh
         mm.use_custom_data = true
         mm.instance_count = litter_points.size()
-        for i in range(litter_points.size()):
-            mm.set_instance_transform(i,litter_points[i])
-            mm.set_instance_custom_data(i,Color(0.0,0.0,1.0,0.0))
+        mm.buffer = _pack_instance_batch(litter_points,[],Color(0.0,0.0,1.0,0.0))
         litter.multimesh = mm
         litter.extra_cull_margin = 0.05
         node.add_child(litter)
+    # Keep the old tier visible until the replacement is built.
+    if _chunks.has(id):
+        _rebuild_count += 1
+    _drop(id)
     add_child(node)
     _chunks[id] = {"node":node,"tier":tier,"count":total,"batches":batch_count,"triangles":triangles,"litter":litter_points.size()}
     var final_usec := Time.get_ticks_usec()-slice_started

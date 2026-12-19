@@ -1,18 +1,61 @@
+[CmdletBinding()]
 param(
-    [Parameter(Mandatory=$true)][string]$Godot
+    [Parameter(Mandatory=$true)][string]$Godot,
+    [switch]$ExportOnly
 )
+
 $ErrorActionPreference = 'Stop'
 $Root = Split-Path -Parent $PSScriptRoot
-$Godot = (Get-Command $Godot -ErrorAction Stop).Source
+$Godot = (Get-Command $Godot -CommandType Application -ErrorAction Stop).Source
+# Prefer Godot's console wrapper when installed alongside the GUI executable.
+if (-not $Godot.EndsWith('_console.exe',[StringComparison]::OrdinalIgnoreCase)) {
+    $Console = Join-Path (Split-Path -Parent $Godot) (([IO.Path]::GetFileNameWithoutExtension($Godot)) + '_console.exe')
+    if (Test-Path -LiteralPath $Console -PathType Leaf) { $Godot = $Console }
+}
+
+function Invoke-GodotStep {
+    param([string]$Step,[string]$Arguments)
+    # Start-Process waits even when the supplied Godot binary is a GUI executable.
+    $Process = Start-Process -FilePath $Godot -ArgumentList $Arguments -WorkingDirectory $Root -NoNewWindow -Wait -PassThru
+    if ($Process.ExitCode -ne 0) { throw "Godot $Step failed (exit $($Process.ExitCode))." }
+}
+
+function Assert-WindowsX64Executable {
+    param([string]$Path)
+    $Stream = [IO.File]::OpenRead($Path)
+    try {
+        $Reader = [IO.BinaryReader]::new($Stream)
+        if ($Stream.Length -lt 64 -or $Reader.ReadUInt16() -ne 0x5A4D) { throw 'Export is not a Windows executable.' }
+        $Stream.Position = 0x3C
+        $Offset = $Reader.ReadUInt32()
+        if ($Offset -lt 64 -or $Offset -gt ($Stream.Length - 6)) { throw 'Export has an invalid Windows header.' }
+        $Stream.Position = $Offset
+        if ($Reader.ReadUInt32() -ne 0x00004550 -or $Reader.ReadUInt16() -ne 0x8664) { throw 'Export is not a Windows x64 executable.' }
+    } finally {
+        $Stream.Dispose()
+    }
+}
+
 $Output = Join-Path $Root 'builds/Ashfall'
 $Exe = Join-Path $Output 'Ashfall.exe'
 $Zip = Join-Path $Root 'builds/Ashfall-Crossroads-v0.1-Windows.zip'
 New-Item -ItemType Directory -Force -Path $Output | Out-Null
-if (Test-Path $Exe) { Remove-Item -LiteralPath $Exe }
-& $Godot --headless --path $Root --editor --import
-if ($LASTEXITCODE -ne 0) { throw 'Godot import failed.' }
-& $Godot --headless --path $Root --export-release 'Windows Public Playtest' $Exe
-if ($LASTEXITCODE -ne 0 -or !(Test-Path $Exe)) { throw 'Windows export failed.' }
+$Stage = Join-Path (Split-Path -Parent $Output) ('ashfall-export-' + [Guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $Stage | Out-Null
+try {
+    $StagedExe = Join-Path $Stage 'Ashfall.exe'
+    Invoke-GodotStep -Step 'import' -Arguments ('--headless --path "{0}" --editor --import' -f $Root)
+    Invoke-GodotStep -Step 'release export' -Arguments ('--headless --path "{0}" --export-release "Windows Public Playtest" "{1}"' -f $Root,$StagedExe)
+    if (-not (Test-Path -LiteralPath $StagedExe -PathType Leaf)) { throw 'Godot did not produce Ashfall.exe.' }
+    if (Get-ChildItem -LiteralPath $Stage -Filter '*.pck' -File) { throw 'Unexpected separate game pack. Enable Embed PCK on the Windows Public Playtest preset.' }
+    Assert-WindowsX64Executable -Path $StagedExe
+    Copy-Item -LiteralPath $StagedExe -Destination $Exe -Force
+} finally {
+    Remove-Item -LiteralPath $Stage -Recurse -Force
+}
+Write-Host "Standalone export created: $Exe"
+if ($ExportOnly) { return }
+
 $Readme = Join-Path $Output 'README.txt'
 @'
 ASHFALL - Crossroads Public Playtest v0.1

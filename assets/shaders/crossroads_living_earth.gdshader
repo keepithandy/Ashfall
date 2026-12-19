@@ -63,15 +63,10 @@ void fragment() {
     float green_patch = smoothstep(0.12, 0.86, mix(large_patch, small_patch, 0.40));
     vec3 palette = mix(shade_green, meadow_green, green_patch);
     palette = mix(palette, moss_green, smoothstep(0.59, 0.93, large_patch) * 0.78);
-    vec2 woodland_uv = (ground_position - woodland_map_rect.xy) / woodland_map_rect.zw;
-    float in_village = step(0.0,woodland_uv.x)*step(woodland_uv.x,1.0)*step(0.0,woodland_uv.y)*step(woodland_uv.y,1.0);
-    vec2 country_uv = (ground_position+vec2(700.0,750.0))/vec2(1400.0,1500.0);
     float outside = max(abs(ground_position.x)-180.0,abs(ground_position.y)-210.0);
     float country_weight = smoothstep(0.0,18.0,outside);
-    float canopy = max(texture(woodland_mask,woodland_uv).r*in_village,texture(country_woodland_mask,country_uv).r*country_weight);
-    // Leaf litter and bare soil follow planted crowns, not an arbitrary
-    // repeating pattern. Feather to green at forest edges.
-    float litter = smoothstep(0.12,0.76,canopy*(0.72+0.28*small_patch));
+    // Keep grass beneath trees; canopy masks remain available to habitat systems.
+    float litter = 0.0;
     float slope = 1.0-clamp(normalize(ground_world_normal).y,0.0,1.0);
     float slope_patch = ground_noise(ground_position*0.081+vec2(14.2,-9.3));
     float rock = smoothstep(0.035,0.16,slope)*smoothstep(0.38,0.82,slope_patch)*country_weight*(1.0-litter*0.65);

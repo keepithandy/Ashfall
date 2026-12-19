@@ -549,6 +549,23 @@ func _record_stream_submission(elapsed_ms: float,instance_count: int) -> void:
         _slow_submission_streak = 0
         _fast_submission_streak = 0
 
+# Change the visible prefix of each batch while retaining every root needed
+# by the target tier. Batches are ordered by LOD class then stable rank.
+func _set_handoff_density(chunk: Node3D,target_tier: int,fraction: float) -> void:
+    var class_count := 3-clampi(target_tier,0,2)
+    for section in chunk.get_children():
+        for batch in section.get_children():
+            if not (batch is MultiMeshInstance3D) or not batch.has_meta("handoff_prefix"):
+                continue
+            var mm: MultiMesh = batch.multimesh
+            var prefix: PackedInt32Array = batch.get_meta("handoff_prefix")
+            var offset: int = batch.get_meta("handoff_offset")
+            var keep := int(prefix[class_count])
+            var total := int(prefix[3])
+            var selected := keep+roundi(float(total-keep)*clampf(fraction,0.0,1.0))
+            var visible := clampi(selected-offset,0,mm.instance_count)
+            mm.visible_instance_count = -1 if visible==mm.instance_count else visible
+
 func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
     var started := Time.get_ticks_usec()
     var slice_started := started
@@ -567,10 +584,12 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
     var integration := clampf(ground_integration,0.0,1.0)
     var habitat_mix := clampf(habitat_strength,0.0,1.0)
     var buckets: Array[Dictionary] = []
-    var section_count := 4 if streaming else 1
+    var section_count := 2 if streaming else 1
+    var bins_per_group := 24 if streaming else 1
     for section in range(section_count):
         for morph in range(GEOMETRY.MORPH_COUNT):
-            buckets.append({"points":[],"tints":[]})
+            for bin_index in range(bins_per_group):
+                buckets.append({"points":[],"tints":[]})
     var total := 0
     var botanical := clampf(botanical_strength,0.0,1.0)
     var season := clampf(seasonal_dryness,0.0,1.0)
@@ -709,8 +728,13 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
                     origin.y = frame.x-global_position.y-0.012-integration*(1.0-normal.y)*0.055
                 var blade_basis := contact_basis(yaw,sx,sy,normal,integration*0.72)
 
-                var section := (int(at.x>=rect.position.x+rect.size.x*0.5)+2*int(at.y>=rect.position.y+rect.size.y*0.5)) if streaming else 0
-                var bucket := section*GEOMETRY.MORPH_COUNT+(0 if tier==2 else morph)
+                var section := int(at.x>=rect.position.x+rect.size.x*0.5) if streaming else 0
+                var group := section*GEOMETRY.MORPH_COUNT+(0 if tier==2 else morph)
+                # Stable distributed order inside each LOD class. Matching
+                # roots retain the same bin in every tier.
+                var rank := posmod(x*17+z*31+slot*13,8) if streaming else 0
+                var class_index := roundi(lod_class*2.0) if streaming else 0
+                var bucket := group*bins_per_group+class_index*8+rank if streaming else group
                 buckets[bucket]["points"].append(Transform3D(blade_basis,origin-chunk_origin))
                 buckets[bucket]["tints"].append(Color(dry,habitat.w,lod_class,(1.0-0.65*habitat.w)*(1.0-0.75*mat)))
                 total += 1
@@ -757,8 +781,35 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
                 _stream_finished_frame = Engine.get_process_frames()
                 return
             slice_started = Time.get_ticks_usec()
-        var points: Array = buckets[group]["points"]
-        var tints: Array = buckets[group]["tints"]
+        var points: Array = []
+        var tints: Array = []
+        var prefix := PackedInt32Array([0,0,0,0])
+        if streaming:
+            for class_index in range(3):
+                for rank in range(8):
+                    if float(Time.get_ticks_usec()-slice_started)>=build_budget_ms*1000.0:
+                        var slice_usec := Time.get_ticks_usec()-slice_started
+                        active_usec += slice_usec
+                        _slice_peak_ms = maxf(_slice_peak_ms,float(slice_usec)/1000.0)
+                        _slice_count += 1
+                        await get_tree().process_frame
+                        if generation!=_stream_generation or not is_inside_tree():
+                            if is_instance_valid(node):
+                                _discard_stream_stage(node)
+                            return
+                        if not _wanted.has(id) or int(_wanted[id])!=tier:
+                            _discard_stream_stage(node)
+                            _stream_busy = false
+                            _stream_finished_frame = Engine.get_process_frames()
+                            return
+                        slice_started = Time.get_ticks_usec()
+                    var bin: Dictionary = buckets[group*bins_per_group+class_index*8+rank]
+                    points.append_array(bin["points"])
+                    tints.append_array(bin["tints"])
+                prefix[class_index+1] = points.size()
+        else:
+            points = buckets[group]["points"]
+            tints = buckets[group]["tints"]
         if points.is_empty():
             # The last morph can be empty. Publish a new chunk's completed
             # section without waiting for other sections in that case too.
@@ -829,6 +880,9 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
             var submit_started := Time.get_ticks_usec()
             mm.buffer = packed
             batch.multimesh = mm
+            if streaming:
+                batch.set_meta("handoff_prefix",prefix)
+                batch.set_meta("handoff_offset",offset)
             var submission_ms := float(Time.get_ticks_usec()-submit_started)/1000.0
             _submission_call_peak_ms = maxf(_submission_call_peak_ms,submission_ms)
             if streaming:
@@ -865,7 +919,7 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
         for section in range(section_count):
             litter_groups.append([])
         for point in litter_points:
-            var section := (int(point.origin.x>=rect.size.x*0.5)+2*int(point.origin.z>=rect.size.y*0.5)) if streaming else 0
+            var section := int(point.origin.x>=rect.size.x*0.5) if streaming else 0
             litter_groups[section].append(point)
         for section in range(section_count):
             var group: Array = litter_groups[section]
@@ -891,43 +945,56 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
             litter_batch_count += 1
     if streaming:
         var previous: Node3D = _chunks[id]["node"] if _chunks.has(id) else null
-        var partitioned := is_instance_valid(previous) and previous.has_meta("grass_sections")
-        node.visible = true
+        var previous_tier := int(_chunks[id]["tier"]) if _chunks.has(id) else -1
+        var partitioned := is_instance_valid(previous) and previous.has_meta("grass_sections") and previous.get_child_count()==section_count and previous.has_meta("handoff_prefixes")
         if previous==null:
-            # Initial sections were exposed as their grass batches finished.
+            node.visible = true
             for section in sections:
                 section.visible = true
-        elif partitioned:
-            # Corresponding regions switch without a rendered frame containing
-            # both tiers or neither tier.
-            for section in range(section_count):
-                if partitioned:
-                    (previous.get_node("Section%d" % section) as Node3D).visible = false
-                sections[section].visible = true
-                if section<section_count-1:
-                    var slice_usec := Time.get_ticks_usec()-slice_started
-                    active_usec += slice_usec
-                    _slice_peak_ms = maxf(_slice_peak_ms,float(slice_usec)/1000.0)
-                    _slice_count += 1
-                    await get_tree().process_frame
-                    if generation!=_stream_generation or not is_inside_tree() or not _wanted.has(id) or int(_wanted[id])!=tier or (previous!=null and (not _chunks.has(id) or _chunks[id]["node"]!=previous)):
-                        # Restore every old region if the build is superseded.
-                        if is_instance_valid(previous) and not previous.is_queued_for_deletion():
-                            for old_section in previous.get_children():
-                                if old_section is Node3D:
-                                    old_section.visible = true
-                        if is_instance_valid(node):
-                            _discard_stream_stage(node)
-                        if generation==_stream_generation and is_inside_tree():
-                            _stream_busy = false
-                            _stream_finished_frame = Engine.get_process_frames()
-                        return
-                    slice_started = Time.get_ticks_usec()
+        elif partitioned and previous_tier!=tier:
+            var upgrading := tier<previous_tier
+            var rendered := node if upgrading else previous
+            var target_tier := previous_tier if upgrading else tier
+            if upgrading:
+                _set_handoff_density(node,target_tier,0.0)
+                for section in sections:
+                    section.visible = true
+                # Common roots remain visible as the sole active tier changes.
+                previous.visible = false
+                node.visible = true
+            for handoff_step in range(1,9):
+                var fraction := float(handoff_step)/8.0 if upgrading else 1.0-float(handoff_step)/8.0
+                _set_handoff_density(rendered,target_tier,fraction)
+                var slice_usec := Time.get_ticks_usec()-slice_started
+                active_usec += slice_usec
+                _slice_peak_ms = maxf(_slice_peak_ms,float(slice_usec)/1000.0)
+                _slice_count += 1
+                await get_tree().process_frame
+                if generation!=_stream_generation or not is_inside_tree() or not _wanted.has(id) or int(_wanted[id])!=tier or not _chunks.has(id) or _chunks[id]["node"]!=previous:
+                    if is_instance_valid(previous) and not previous.is_queued_for_deletion():
+                        _set_handoff_density(previous,previous_tier,1.0)
+                        previous.visible = true
+                    if is_instance_valid(node):
+                        _discard_stream_stage(node)
+                    if generation==_stream_generation and is_inside_tree():
+                        _stream_busy = false
+                        _stream_finished_frame = Engine.get_process_frames()
+                    return
+                slice_started = Time.get_ticks_usec()
+            if not upgrading:
+                previous.visible = false
+                for section in sections:
+                    section.visible = true
+                node.visible = true
         else:
-            # Direct editor and fixture builds use the original single batch.
+            # Same-tier rebuilds and unpartitioned predecessors swap atomically.
+            if is_instance_valid(previous):
+                previous.visible = false
             for section in sections:
                 section.visible = true
+            node.visible = true
         node.set_meta("grass_sections",true)
+        node.set_meta("handoff_prefixes",true)
         if _chunks.has(id):
             _rebuild_count += 1
             var old_node: Node3D = _chunks[id]["node"]
@@ -983,3 +1050,7 @@ func stats() -> Dictionary:
         "plan_peak_ms":_plan_peak_ms,"rebuild_count":_rebuild_count,"eviction_count":_eviction_count,"cap_limited":_cap_limited,
         "interaction":_disturbance.stats(),"interaction_updates":_interaction_updates,"interaction_peak_ms":_interaction_peak_ms,
         "interaction_uploads":_interaction_uploads,"interaction_uploaded_segments":_interaction_uploaded_count}
+
+
+
+

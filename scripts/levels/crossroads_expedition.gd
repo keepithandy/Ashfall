@@ -210,8 +210,12 @@ func _install() -> void:
     installation_stage = "player arrival"
     if get_tree().has_meta("ashfall_start_at_police"):
         get_tree().remove_meta("ashfall_start_at_police")
-        player.call("set_arrival",props.safehouse.arrival_position(),props.safehouse.arrival_yaw())
-        _notify("Police safehouse / Look at reception and press E to prepare.")
+        # Temporary countryside playtest arrival; keep the normal-launch handoff.
+        var terrain = preload("res://scripts/terrain/crossroads_profile.gd").new()
+        var arrival_z := 450.0
+        var arrival_x: float = terrain.main_road_x(arrival_z)
+        player.call("set_arrival",Vector3(arrival_x,terrain.surface_height_at(arrival_x,arrival_z)+0.15,arrival_z),0.0)
+        _notify("Southern countryside / Head north toward the village.")
     ready_for_play = true
     _refresh_hud()
     installation_stage = "complete"

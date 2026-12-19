@@ -585,8 +585,11 @@ func _set_survival_meter(id: String,value: float,display: String,warning: bool=f
     var meter := survival_meters[id] as ProgressBar
     var readout := survival_values[id] as Label
     meter.value = value
-    readout.text = display
-    readout.modulate = Color(1.0,0.73,0.48) if warning else Color.WHITE
+    if readout.text != display:
+        readout.text = display
+    var tint := Color(1.0,0.73,0.48) if warning else Color.WHITE
+    if readout.modulate != tint:
+        readout.modulate = tint
 
 func _refresh_survival_hud() -> void:
     var active := ledger.phase==STATE.Phase.ACTIVE
@@ -619,7 +622,9 @@ func _refresh_survival_hud() -> void:
     if survival_header.text != header_text:
         survival_header.text = header_text
     survival_hud.offset_top = survival_hud.offset_bottom-survival_hud.get_combined_minimum_size().y
-    survival_supplies.text = "Food %d  /  Water %d  /  Dressings %d  /  Stones %d" % [int(ledger.pack.get("food_tin",0)),int(ledger.pack.get("water",0)),int(ledger.pack.get("bandage",0)),distractions]
+    var supplies_text := "Food %d  /  Water %d  /  Dressings %d  /  Stones %d" % [int(ledger.pack.get("food_tin",0)),int(ledger.pack.get("water",0)),int(ledger.pack.get("bandage",0)),distractions]
+    if survival_supplies.text != supplies_text:
+        survival_supplies.text = supplies_text
     var alerts: Array[String] = []
     if condition.health<=25.0:
         alerts.append("LOW HEALTH")
@@ -633,7 +638,9 @@ func _refresh_survival_hud() -> void:
         alerts.append("RECORDS NEED 0.90 KG FREE")
     elif free<=800:
         alerts.append("PACK NEARLY FULL")
-    survival_alert.text = " / ".join(alerts)
+    var alert_text := " / ".join(alerts)
+    if survival_alert.text != alert_text:
+        survival_alert.text = alert_text
     survival_alert.visible = not alerts.is_empty()
 
 func _kg(grams: int) -> String:
@@ -689,7 +696,9 @@ func _refresh_hud() -> void:
     # Text alternative to the existing attack warning, never a detector of
     # distant threats. Injury takes precedence; no flash/motion required.
     var contact_warning := ledger.phase==STATE.Phase.ACTIVE and threat_enabled and is_instance_valid(threat) and threat.active and threat.brain.attack_pending
-    warning_label.text = _critical_feedback(contact_warning)
+    var warning_text := _critical_feedback(contact_warning)
+    if warning_label.text != warning_text:
+        warning_label.text = warning_text
     warning_label.visible = open_view.is_empty() and not warning_label.text.is_empty()
     damage_overlay.color.a = 0.0 if options.reduced_flash or not open_view.is_empty() or ledger.phase!=STATE.Phase.ACTIVE else minf(0.18,damage_flash*0.18)
     if ledger.phase==STATE.Phase.ACTIVE:
@@ -764,7 +773,8 @@ func _refresh_hud() -> void:
             hint = "[E]  "+("Inspect " if ledger.searched.has(focus) else "Search ")+str(source_names[focus])
         else:
             hint = "Accept a field assignment first"
-    prompt.text = hint
+    if prompt.text != hint:
+        prompt.text = hint
 
 func _ray_target() -> String:
     focus_body = null

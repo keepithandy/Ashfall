@@ -210,9 +210,11 @@ func _install() -> void:
     installation_stage = "player arrival"
     if get_tree().has_meta("ashfall_start_at_police"):
         get_tree().remove_meta("ashfall_start_at_police")
-        # Temporary countryside playtest arrival; keep the normal-launch handoff.
+        # Public playtest: randomize along the existing southern countryside
+        # arrival corridor, outside the authored village terrain.
         var terrain = preload("res://scripts/terrain/crossroads_profile.gd").new()
-        var arrival_z := 450.0
+        var arrival_sites := [390.0, 410.0, 430.0, 450.0, 470.0, 490.0]
+        var arrival_z: float = arrival_sites.pick_random()
         var arrival_x: float = terrain.main_road_x(arrival_z)
         player.call("set_arrival",Vector3(arrival_x,terrain.surface_height_at(arrival_x,arrival_z)+0.15,arrival_z),0.0)
         _notify("Southern countryside / Head north toward the village.")

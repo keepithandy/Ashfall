@@ -621,18 +621,12 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
         var tints: Array = buckets[morph]["tints"]
         if points.is_empty():
             continue
-        var batch := node if morph==0 else MultiMeshInstance3D.new()
-        if morph!=0:
-            batch.name = "BotanicalMorph%d" % morph
-            node.add_child(batch)
-        var mm := MultiMesh.new()
-        mm.transform_format = MultiMesh.TRANSFORM_3D
-        var mesh := _meshes[tier*GEOMETRY.MORPH_COUNT+morph] as ArrayMesh
-        mm.mesh = mesh
-        mm.use_custom_data = true
-        mm.instance_count = points.size()
-        for i in range(points.size()):
-            if streaming and i>0 and i%64==0 and float(Time.get_ticks_usec()-slice_started)>=build_budget_ms*1000.0:
+        # Bound each runtime allocation. Editor and direct diagnostic builds
+        # keep their original single MultiMesh per morph.
+        var capacity := 1024 if streaming else points.size()
+        var offset := 0
+        while offset<points.size():
+            if streaming and offset>0:
                 var slice_usec := Time.get_ticks_usec()-slice_started
                 active_usec += slice_usec
                 _slice_peak_ms = maxf(_slice_peak_ms,float(slice_usec)/1000.0)
@@ -647,14 +641,41 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
                     _stream_finished_frame = Engine.get_process_frames()
                     return
                 slice_started = Time.get_ticks_usec()
-            mm.set_instance_transform(i,points[i])
-            mm.set_instance_custom_data(i,tints[i])
-        batch.multimesh = mm
-        batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-        # Include bounded shader bend, wind and slope-aligned tips.
-        batch.extra_cull_margin = 0.5
-        batch_count += 1
-        triangles += points.size()*floori(float(mesh.surface_get_array_index_len(0))/3.0)
+            var batch := node if morph==0 and offset==0 else MultiMeshInstance3D.new()
+            if batch!=node:
+                batch.name = "BotanicalMorph%dPart%d" % [morph,offset]
+                node.add_child(batch)
+            var mm := MultiMesh.new()
+            mm.transform_format = MultiMesh.TRANSFORM_3D
+            var mesh := _meshes[tier*GEOMETRY.MORPH_COUNT+morph] as ArrayMesh
+            mm.mesh = mesh
+            mm.use_custom_data = true
+            var part_count := mini(capacity,points.size()-offset)
+            mm.instance_count = part_count
+            for i in range(part_count):
+                if streaming and i>0 and i%64==0 and float(Time.get_ticks_usec()-slice_started)>=build_budget_ms*1000.0:
+                    var slice_usec := Time.get_ticks_usec()-slice_started
+                    active_usec += slice_usec
+                    _slice_peak_ms = maxf(_slice_peak_ms,float(slice_usec)/1000.0)
+                    _slice_count += 1
+                    await get_tree().process_frame
+                    if generation!=_stream_generation or not is_inside_tree():
+                        node.free()
+                        return
+                    if not _wanted.has(id) or int(_wanted[id])!=tier:
+                        node.free()
+                        _stream_busy = false
+                        _stream_finished_frame = Engine.get_process_frames()
+                        return
+                    slice_started = Time.get_ticks_usec()
+                mm.set_instance_transform(i,points[offset+i])
+                mm.set_instance_custom_data(i,tints[offset+i])
+            batch.multimesh = mm
+            batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            batch.extra_cull_margin = 0.5
+            batch_count += 1
+            triangles += part_count*floori(float(mesh.surface_get_array_index_len(0))/3.0)
+            offset += part_count
     if not litter_points.is_empty():
         var litter := MultiMeshInstance3D.new()
         litter.name = "GroundLitter"

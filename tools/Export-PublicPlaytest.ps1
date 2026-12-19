@@ -95,9 +95,62 @@ Explore Crossroads, recover supplies and discover the police station.
         executable_sha256 = (Get-FileHash -LiteralPath $StagedExe -Algorithm SHA256).Hash.ToLowerInvariant()
     } | ConvertTo-Json | Set-Content -LiteralPath $Manifest -Encoding UTF8
     $Files = @($StagedExe, $Readme, $StagedCredits, $Manifest)
-    Compress-Archive -LiteralPath $Files -DestinationPath $Zip -Force
-    $Hash = (Get-FileHash -LiteralPath $Zip -Algorithm SHA256).Hash.ToLowerInvariant()
-    "$Hash  $([IO.Path]::GetFileName($Zip))" | Set-Content -LiteralPath ($Zip + '.sha256') -Encoding ASCII
+    $StagedZip = Join-Path $Stage 'candidate.zip'
+    Compress-Archive -LiteralPath $Files -DestinationPath $StagedZip
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $Archive = [IO.Compression.ZipFile]::OpenRead($StagedZip)
+    try {
+        if ($Archive.Entries.Count -ne $Files.Count) { throw 'Unexpected file count in playtest ZIP.' }
+        foreach ($File in $Files) {
+            $Name = [IO.Path]::GetFileName($File)
+            $MatchesInZip = @($Archive.Entries | Where-Object { $_.FullName -ceq $Name })
+            if ($MatchesInZip.Count -ne 1) { throw "Missing or duplicate ZIP entry: $Name" }
+            $EntryStream = $MatchesInZip[0].Open()
+            try {
+                $ArchivedHash = (Get-FileHash -InputStream $EntryStream -Algorithm SHA256).Hash
+            } finally {
+                $EntryStream.Dispose()
+            }
+            if ($ArchivedHash -ne (Get-FileHash -LiteralPath $File -Algorithm SHA256).Hash) {
+                throw "ZIP entry does not match staged file: $Name"
+            }
+        }
+    } finally {
+        $Archive.Dispose()
+    }
+
+    $Hash = (Get-FileHash -LiteralPath $StagedZip -Algorithm SHA256).Hash.ToLowerInvariant()
+    $StagedChecksum = Join-Path $Stage 'candidate.sha256'
+    "$Hash  $([IO.Path]::GetFileName($Zip))" | Set-Content -LiteralPath $StagedChecksum -Encoding ASCII
+    $Checksum = $Zip + '.sha256'
+    # Keep the ZIP backup outside staging so it survives even if a rollback fails.
+    $Backup = $Zip + '.previous-' + [Guid]::NewGuid().ToString('N')
+    $HadZip = Test-Path -LiteralPath $Zip -PathType Leaf
+    if ($HadZip) {
+        [IO.File]::Replace($StagedZip,$Zip,$Backup)
+    } else {
+        [IO.File]::Move($StagedZip,$Zip)
+    }
+    try {
+        if (Test-Path -LiteralPath $Checksum -PathType Leaf) {
+            [IO.File]::Replace($StagedChecksum,$Checksum,(Join-Path $Stage 'previous.sha256'))
+        } else {
+            [IO.File]::Move($StagedChecksum,$Checksum)
+        }
+    } catch {
+        $PublishError = $_
+        try {
+            if ($HadZip) {
+                [IO.File]::Replace($Backup,$Zip,(Join-Path $Stage 'unpublished.zip'))
+            } else {
+                [IO.File]::Delete($Zip)
+            }
+        } catch {
+            throw "Checksum publication and rollback failed. Prior ZIP backup, if any: $Backup. Rollback error: $_"
+        }
+        throw $PublishError
+    }
+    if ($HadZip) { Remove-Item -LiteralPath $Backup -Force -ErrorAction SilentlyContinue }
     Write-Host "Package created: $Zip"
 } finally {
     Remove-Item -LiteralPath $Stage -Recurse -Force

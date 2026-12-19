@@ -1,5 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled, specular_disabled, world_vertex_coords;
+uniform bool detail_active = false;
+uniform float detail_blend : hint_range(0.0,1.0) = 0.0;
 uniform float wind_strength : hint_range(0.0,1.0) = 0.4;
 uniform vec2 wind_direction = vec2(0.819,0.574);
 uniform vec2 viewer_xz = vec2(0.0);
@@ -39,6 +41,24 @@ vec3 segment_effect(vec3 root, vec4 a, vec4 b, vec2 weights) {
     return vec3(bend,weights.y*influence);
 }
 void vertex() {
+    if (detail_active) {
+        // Transition-only meshes encode the coarse endpoint in otherwise
+        // unused UV components; see grass_geometry.transition_mesh.
+        int packed = int(UV2.x*8388607.0+0.5);
+        vec3 coarse_ratio = vec3(float(packed & 31),float((packed >> 5) & 31),float((packed >> 10) & 31))*(3.0/31.0);
+        float coarse_uv = float((packed >> 15) & 15)/15.0;
+        float coarse_morph = float((packed >> 19) & 3)/3.0;
+        float fine_morph = float((packed >> 21) & 3)/3.0;
+        int packed_xz = int(UV.x*4194303.0+0.5);
+        vec2 coarse_xz = vec2(float((packed_xz >> 11) & 2047),float(packed_xz & 2047))/2047.0-0.5;
+        vec3 coarse_vertex = (MODEL_MATRIX * vec4(coarse_xz.x,UV2.y,coarse_xz.y,1.0)).xyz;
+        VERTEX = mix(VERTEX,coarse_vertex,detail_blend);
+        vec3 mixed_normal = mix(TANGENT,NORMAL,detail_blend);
+        NORMAL = dot(mixed_normal,mixed_normal)>0.000001 ? normalize(mixed_normal) : TANGENT;
+        COLOR.rgb *= mix(vec3(1.0),coarse_ratio,detail_blend);
+        UV.y = mix(UV.y,coarse_uv,detail_blend);
+        UV2.x = mix(fine_morph,coarse_morph,detail_blend);
+    }
     dry_amount = INSTANCE_CUSTOM.x;
     woodland_amount = INSTANCE_CUSTOM.y;
     vec3 root = MODEL_MATRIX[3].xyz;
@@ -136,3 +156,6 @@ void fragment() {
         AO = mix(0.72,1.0,smoothstep(0.0,0.55,UV.y)*ground_integration+(1.0-ground_integration));
     }
 }
+
+
+

@@ -2,6 +2,7 @@ extends SceneTree
 const COVERAGE = preload("res://scenes/nature/grass/ashfall_grass_coverage.tscn")
 var grass
 var camera
+var capture_error := false
 func _initialize() -> void:
     call_deferred("_run")
 func _run() -> void:
@@ -49,7 +50,7 @@ func _run() -> void:
     await grass._build_chunk(id,0,true)
     await _capture("streamed")
     world.free()
-    quit(0)
+    quit(1 if capture_error else 0)
 func _capture(label: String) -> void:
     for i in range(20):
         await process_frame
@@ -59,6 +60,7 @@ func _capture(label: String) -> void:
     if not directory.is_empty():
         var err := im.save_png(directory.path_join("grass-fixture-"+label+".png"))
         if err!=OK:
+            capture_error = true
             push_error("Could not save grass fixture image: "+str(err))
     print("GRASS_CAPTURE ",label," draws=",Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)," primitives=",Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)," stats=",JSON.stringify(grass.stats()))
 

@@ -6,6 +6,9 @@ const GEOMETRY = preload("res://scripts/environment/grass/grass_geometry.gd")
 const SAMPLER = preload("res://scripts/environment/grass/grass_surface.gd")
 const DISTURBANCE = preload("res://scripts/environment/grass/grass_disturbance.gd")
 const MAX_RESIDENT := 256
+# Bound hidden chunks awaiting renderer-resource release. Streaming pauses
+# rather than allowing a long movement path to accumulate retired meshes.
+const MAX_RETIRED_CHUNKS := 8
 @export_enum("Flat local","Crossroads terrain") var terrain_mode: int = 1
 @export_enum("Short","Meadow","Overgrown","Woodland") var style: int = 1
 @export_range(4.0,1500.0,1.0) var width: float = 360.0
@@ -60,6 +63,8 @@ var _slice_peak_ms := 0.0
 var _slice_count := 0
 var _last_fade_focus := Vector2.INF
 var _chunks: Dictionary = {}
+var _retired_chunks: Array[Node3D] = []
+var _last_retired_frame := -1
 var _pending: Array[Vector2i] = []
 var _wanted: Dictionary = {}
 var _clock := 0.0
@@ -263,6 +268,7 @@ func _update_fade(focus: Vector2) -> void:
         material.set_shader_parameter("fade_distances",distances)
 
 func _process(delta: float) -> void:
+    _drain_retired_chunk()
     _clock += delta
     if _clock>=0.2 or _signature.is_empty():
         _clock = 0.0
@@ -285,7 +291,7 @@ func _process(delta: float) -> void:
     # Runtime sampling is cooperative: at most one in-flight chunk. Editor
     # previews and direct correctness/CPU benchmark calls remain synchronous.
     if not Engine.is_editor_hint():
-        if _stream_busy or _stream_finished_frame==Engine.get_process_frames():
+        if _stream_busy or _retired_chunks.size()>=MAX_RETIRED_CHUNKS or _stream_finished_frame==Engine.get_process_frames():
             return
         if not _pending.is_empty():
             var next_id: Vector2i = _pending.pop_front()
@@ -380,6 +386,33 @@ func _drop(id: Vector2i) -> void:
         remove_child(node)
         node.queue_free()
     _chunks.erase(id)
+
+# A replaced chunk is hidden immediately, then one child is released per
+# frame. The old root is released last. Scene removal can trigger renderer
+# cleanup, so avoid releasing an entire multi-batch chunk in one frame.
+func _retire_chunk(node: Node3D) -> void:
+    if not is_instance_valid(node):
+        return
+    node.visible = false
+    _retired_chunks.append(node)
+    _last_retired_frame = Engine.get_process_frames()
+
+func _drain_retired_chunk() -> void:
+    if _retired_chunks.is_empty() or _last_retired_frame==Engine.get_process_frames():
+        return
+    var node: Node3D = _retired_chunks[0]
+    if not is_instance_valid(node):
+        _retired_chunks.pop_front()
+        return
+    if node.get_child_count()>0:
+        var child := node.get_child(0)
+        node.remove_child(child)
+        child.queue_free()
+    else:
+        _retired_chunks.pop_front()
+        if node.get_parent()!=null:
+            node.get_parent().remove_child(node)
+        node.queue_free()
 
 func _excluded(at: Vector2) -> bool:
     for rectangle in exclusion_rects:
@@ -730,12 +763,19 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
             mm.set_instance_custom_data(i,Color(0.0,0.0,1.0,0.0))
         litter.multimesh = mm
         litter.extra_cull_margin = 0.05
-    if _chunks.has(id):
-        _rebuild_count += 1
-    _drop(id)
     if streaming:
+        # Make the replacement visible before retiring the previous tier.
+        # Both changes occur in this frame, without exposing partial chunks.
         node.visible = true
+        if _chunks.has(id):
+            _rebuild_count += 1
+            var old_node: Node3D = _chunks[id]["node"]
+            _chunks.erase(id)
+            _retire_chunk(old_node)
     else:
+        if _chunks.has(id):
+            _rebuild_count += 1
+        _drop(id)
         add_child(node)
     _chunks[id] = {"node":node,"tier":tier,"count":total,"batches":batch_count,"triangles":triangles,"litter":litter_points.size()}
     var final_usec := Time.get_ticks_usec()-slice_started
@@ -771,7 +811,7 @@ func stats() -> Dictionary:
     var sorted := _build_samples.duplicate()
     sorted.sort()
     var p95 := 0.0 if sorted.is_empty() else float(sorted[ceili(sorted.size()*0.95)-1])
-    return {"resident":_chunks.size(),"pending":_pending.size(),"stream_busy":_stream_busy,"slice_peak_ms":_slice_peak_ms,"slice_count":_slice_count,"instances":instances,"tiers":tiers,
+    return {"resident":_chunks.size(),"pending":_pending.size(),"retired_chunks":_retired_chunks.size(),"stream_busy":_stream_busy,"slice_peak_ms":_slice_peak_ms,"slice_count":_slice_count,"instances":instances,"tiers":tiers,
         "batches":batches+litter_batches,"triangles":triangles+litter*4,"litter":litter,
         "grass_batches":batches,"grass_triangles":triangles,"build_total":_build_total,
         "build_peak_ms":_build_peak_ms,"build_p95_ms":p95,"build_sample_count":sorted.size(),

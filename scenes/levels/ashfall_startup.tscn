@@ -2,8 +2,6 @@
 
 [ext_resource type="Script" uid="uid://lmq5a13fcjs1" path="res://scripts/levels/ashfall_startup.gd" id="1"]
 
-[ext_resource type="Script" path="res://scripts/ui/ashfall_title_art.gd" id="2_art"]
-[ext_resource type="Texture2D" path="res://assets/ui/intro_crossroads_night.webp" id="3_landscape"]
 
 [sub_resource type="StyleBoxFlat" id="ButtonNormal"]
 bg_color = Color(0.12, 0.13, 0.12, 1)
@@ -142,12 +140,6 @@ content_margin_right = 12.0
 content_margin_top = 9.0
 content_margin_bottom = 9.0
 
-[sub_resource type="Shader" id="LandscapeFade"]
-code = "shader_type canvas_item;\nvoid fragment(){\n    vec4 photo = texture(TEXTURE, UV);\n    float fade = smoothstep(0.0, 0.43, UV.x);\n    float bottom = mix(1.0, 0.68, smoothstep(0.65,1.0,UV.y));\n    COLOR = vec4(photo.rgb * bottom, fade);\n}"
-
-[sub_resource type="ShaderMaterial" id="LandscapeMaterial"]
-shader = SubResource("LandscapeFade")
-
 [node name="AshfallStartup" type="Control" unique_id=8199659]
 layout_mode = 3
 anchors_preset = 15
@@ -166,32 +158,26 @@ anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.055, 0.057, 0.052, 1)
 
-[node name="CrossroadsLandscape" type="TextureRect" parent="."]
-material = SubResource("LandscapeMaterial")
-texture_filter = 2
-layout_mode = 1
-anchor_left = 0.43
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-texture = ExtResource("3_landscape")
-expand_mode = 1
-stretch_mode = 6
-
 [node name="Center" type="Control" parent="." unique_id=619656469]
 layout_mode = 1
-anchor_right = 0.60
-anchor_bottom = 1.0
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -270.0
+offset_right = 270.0
+offset_top = -235.0
+offset_bottom = 235.0
 mouse_filter = 2
 
 [node name="Stack" type="VBoxContainer" parent="Center" unique_id=70233559]
 layout_mode = 1
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 48.0
-offset_top = 28.0
-offset_right = -18.0
-offset_bottom = -26.0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = -20.0
 theme_override_constants/separation = 10
 
 [node name="BriefingScroll" type="ScrollContainer" parent="Center/Stack"]
@@ -205,11 +191,10 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
-[node name="Wordmark" type="Control" parent="Center/Stack/BriefingScroll/Content"]
-custom_minimum_size = Vector2(0, 172)
+[node name="Title" type="Label" parent="Center/Stack/BriefingScroll/Content"]
 layout_mode = 2
-mouse_filter = 2
-script = ExtResource("2_art")
+theme_override_font_sizes/font_size = 42
+text = "ASHFALL"
 
 [node name="Operation" type="HBoxContainer" parent="Center/Stack/BriefingScroll/Content"]
 layout_mode = 2
@@ -261,7 +246,7 @@ theme_override_constants/separation = 12
 alignment = 0
 
 [node name="Enter" type="Button" parent="Center/Stack/Actions" unique_id=1412660568]
-custom_minimum_size = Vector2(210, 48)
+custom_minimum_size = Vector2(190, 48)
 layout_mode = 2
 theme_override_styles/normal = SubResource("DeployNormal")
 theme_override_styles/hover = SubResource("DeployHover")

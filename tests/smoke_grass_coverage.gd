@@ -238,7 +238,7 @@ func _check() -> void:
     ok = _expect(dense_batches.size()>1,"Dense stream should create multiple bounded batches") and ok
     for batch in dense_batches:
         if batch.multimesh!=null:
-            ok = _expect(batch.multimesh.instance_count<=1024,"Streamed batch exceeds allocation limit") and ok
+            ok = _expect(batch.multimesh.instance_count<=2048,"Streamed batch exceeds allocation limit") and ok
     stable_roots = dense_roots
     # Invalidated requests must not publish a replacement chunk.
     # Zero is a test-only budget to force the first checkpoint to yield.

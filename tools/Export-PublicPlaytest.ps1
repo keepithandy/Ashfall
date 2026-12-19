@@ -49,15 +49,14 @@ try {
     if (-not (Test-Path -LiteralPath $StagedExe -PathType Leaf)) { throw 'Godot did not produce Ashfall.exe.' }
     if (Get-ChildItem -LiteralPath $Stage -Filter '*.pck' -File) { throw 'Unexpected separate game pack. Enable Embed PCK on the Windows Public Playtest preset.' }
     Assert-WindowsX64Executable -Path $StagedExe
-    Copy-Item -LiteralPath $StagedExe -Destination $Exe -Force
-} finally {
-    Remove-Item -LiteralPath $Stage -Recurse -Force
-}
-Write-Host "Standalone export created: $Exe"
-if ($ExportOnly) { return }
+    if ($ExportOnly) {
+        Copy-Item -LiteralPath $StagedExe -Destination $Exe -Force
+        Write-Host "Standalone export created: $Exe"
+        return
+    }
 
-$Readme = Join-Path $Output 'README.txt'
-@'
+    $Readme = Join-Path $Stage 'README.txt'
+    @'
 ASHFALL - Crossroads Public Playtest v0.1
 Northline
 
@@ -68,9 +67,15 @@ and changes to saved progress are possible.
 WASD: Move | F: Flashlight | E: Interact | TAB: Pack | ESC: Menu
 Explore Crossroads, recover supplies and discover the police station.
 '@ | Set-Content -LiteralPath $Readme -Encoding UTF8
-$Files = @($Exe, $Readme)
-$Credits = Join-Path $Root 'assets/audio/field_foley/CREDITS.txt'
-if (Test-Path $Credits) { $Files += $Credits }
-Compress-Archive -LiteralPath $Files -DestinationPath $Zip -Force
-Get-FileHash -LiteralPath $Zip -Algorithm SHA256
-Write-Host "Package created: $Zip"
+
+    $Credits = Join-Path $Root 'assets/audio/field_foley/CREDITS.txt'
+    if (-not (Test-Path -LiteralPath $Credits -PathType Leaf)) { throw 'Required field audio credits are missing.' }
+    $StagedCredits = Join-Path $Stage 'AUDIO-CREDITS.txt'
+    Copy-Item -LiteralPath $Credits -Destination $StagedCredits
+    $Files = @($StagedExe, $Readme, $StagedCredits)
+    Compress-Archive -LiteralPath $Files -DestinationPath $Zip -Force
+    Get-FileHash -LiteralPath $Zip -Algorithm SHA256
+    Write-Host "Package created: $Zip"
+} finally {
+    Remove-Item -LiteralPath $Stage -Recurse -Force
+}

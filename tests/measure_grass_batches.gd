@@ -46,6 +46,16 @@ func _run() -> void:
     grass._build_chunk(id,0)
     await _capture("direct")
     grass._reset()
+    # Optional fixture-only cap; the game keeps its normal adaptive policy.
+    var cap_text := OS.get_environment("ASHFALL_GRASS_BATCH_LIMIT")
+    if not cap_text.is_empty():
+        if cap_text!="1024" and cap_text!="2048":
+            push_error("ASHFALL_GRASS_BATCH_LIMIT must be 1024 or 2048")
+            world.free()
+            quit(1)
+            return
+        grass._stream_batch_capacity = int(cap_text)
+        print("GRASS_CAPTURE requested_batch_limit=",cap_text)
     grass._wanted[id] = 0
     await grass._build_chunk(id,0,true)
     await _capture("streamed")
@@ -63,5 +73,7 @@ func _capture(label: String) -> void:
             capture_error = true
             push_error("Could not save grass fixture image: "+str(err))
     print("GRASS_CAPTURE ",label," draws=",Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)," primitives=",Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)," stats=",JSON.stringify(grass.stats()))
+
+
 
 

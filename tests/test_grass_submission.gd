@@ -121,24 +121,36 @@ func _run() -> void:
         ok = _expect(int(grass._chunks[id]["batches"])==12 and dense_previous==12,"Dense build produced an unexpected batch count") and ok
     ok = _expect(int(grass.stats()["submission_max_bytes"])==1024*16*4,"Dense build did not exercise the maximum buffer size") and ok
 
+    # Slow calls that already submit a small buffer cannot benefit from
+    # splitting, and should not increase draw calls for later dense chunks.
+    grass.build_budget_ms = 2.0
+    grass._record_stream_submission(3.0,512)
+    grass._record_stream_submission(3.0,64)
+    ok = _expect(int(grass.stats()["stream_batch_capacity"])==1024,"Slow small buffers reduced the batch limit") and ok
+    grass._record_stream_submission(3.0,1024)
+    grass._record_stream_submission(3.0,512)
+    grass._record_stream_submission(3.0,1024)
+    ok = _expect(int(grass.stats()["stream_batch_capacity"])==1024,"Slow small buffer did not break the large-buffer streak") and ok
+    grass._record_stream_submission(1.0,512)
+
     # A single outlier must not change the limit. Two expensive CPU calls
     # halve future batches; 64 inexpensive calls restore the original limit.
     grass.build_budget_ms = 2.0
-    grass._record_stream_submission(3.0)
+    grass._record_stream_submission(3.0,1024)
     ok = _expect(int(grass.stats()["stream_batch_capacity"])==1024,"One slow call changed the batch limit") and ok
-    grass._record_stream_submission(1.0)
-    grass._record_stream_submission(3.0)
+    grass._record_stream_submission(1.0,512)
+    grass._record_stream_submission(3.0,1024)
     ok = _expect(int(grass.stats()["stream_batch_capacity"])==1024,"A nonconsecutive slow call changed the limit") and ok
-    grass._record_stream_submission(3.0)
+    grass._record_stream_submission(3.0,1024)
     ok = _expect(int(grass.stats()["stream_batch_capacity"])==512,"Repeated slow calls did not reduce the limit") and ok
     for sample in range(63):
-        grass._record_stream_submission(0.1)
+        grass._record_stream_submission(0.1,512)
     ok = _expect(int(grass.stats()["stream_batch_capacity"])==512,"Batch limit recovered too early") and ok
-    grass._record_stream_submission(1.0)
+    grass._record_stream_submission(1.0,512)
     for sample in range(63):
-        grass._record_stream_submission(0.1)
+        grass._record_stream_submission(0.1,512)
     ok = _expect(int(grass.stats()["stream_batch_capacity"])==512,"A medium call did not reset the recovery streak") and ok
-    grass._record_stream_submission(0.1)
+    grass._record_stream_submission(0.1,512)
     ok = _expect(int(grass.stats()["stream_batch_capacity"])==1024,"Batch limit did not recover") and ok
     ok = _expect(int(grass.stats()["capacity_changes"])==2,"Capacity change count is incorrect") and ok
 
@@ -147,8 +159,8 @@ func _run() -> void:
     grass._reset()
     ok = _expect(int(grass.stats()["stream_batch_capacity"])==1024 and int(grass.stats()["capacity_changes"])==0,"Reset did not restore the batch limit") and ok
     grass.build_budget_ms = 2.0
-    grass._record_stream_submission(3.0)
-    grass._record_stream_submission(3.0)
+    grass._record_stream_submission(3.0,1024)
+    grass._record_stream_submission(3.0,1024)
     grass.build_budget_ms = 100000.0
     grass._wanted[id] = 0
     var small_start := Engine.get_process_frames()
@@ -180,8 +192,8 @@ func _run() -> void:
     for frame in range(3000):
         await process_frame
         if int(grass.stats()["submission_count"])>=2 and grass._stream_busy:
-            grass._record_stream_submission(100001.0)
-            grass._record_stream_submission(100001.0)
+            grass._record_stream_submission(100001.0,1024)
+            grass._record_stream_submission(100001.0,1024)
             changed_during_build = true
             break
         if not grass._stream_busy:

@@ -106,8 +106,8 @@ func _run() -> void:
     grass.build_budget_ms = 100000.0
     grass._reset()
     grass._wanted[id] = 0
-    var dense_previous := 0
     grass._build_chunk(id,0,true)
+    var dense_previous: int = grass.stats()["submission_count"]
     for frame in range(3000):
         await process_frame
         var count: int = grass.stats()["submission_count"]
@@ -120,6 +120,92 @@ func _run() -> void:
         ok = _expect(int(grass._chunks[id]["count"])==16*16*48,"Dense build lost roots") and ok
         ok = _expect(int(grass._chunks[id]["batches"])==12 and dense_previous==12,"Dense build produced an unexpected batch count") and ok
     ok = _expect(int(grass.stats()["submission_max_bytes"])==1024*16*4,"Dense build did not exercise the maximum buffer size") and ok
+
+    # A single outlier must not change the limit. Two expensive CPU calls
+    # halve future batches; 64 inexpensive calls restore the original limit.
+    grass.build_budget_ms = 2.0
+    grass._record_stream_submission(3.0)
+    ok = _expect(int(grass.stats()["stream_batch_capacity"])==1024,"One slow call changed the batch limit") and ok
+    grass._record_stream_submission(1.0)
+    grass._record_stream_submission(3.0)
+    ok = _expect(int(grass.stats()["stream_batch_capacity"])==1024,"A nonconsecutive slow call changed the limit") and ok
+    grass._record_stream_submission(3.0)
+    ok = _expect(int(grass.stats()["stream_batch_capacity"])==512,"Repeated slow calls did not reduce the limit") and ok
+    for sample in range(63):
+        grass._record_stream_submission(0.1)
+    ok = _expect(int(grass.stats()["stream_batch_capacity"])==512,"Batch limit recovered too early") and ok
+    grass._record_stream_submission(1.0)
+    for sample in range(63):
+        grass._record_stream_submission(0.1)
+    ok = _expect(int(grass.stats()["stream_batch_capacity"])==512,"A medium call did not reset the recovery streak") and ok
+    grass._record_stream_submission(0.1)
+    ok = _expect(int(grass.stats()["stream_batch_capacity"])==1024,"Batch limit did not recover") and ok
+    ok = _expect(int(grass.stats()["capacity_changes"])==2,"Capacity change count is incorrect") and ok
+
+    # Exercise a dense build at the reduced limit. All roots remain, each
+    # buffer is bounded, and no empty frame is inserted between parts.
+    grass._reset()
+    ok = _expect(int(grass.stats()["stream_batch_capacity"])==1024 and int(grass.stats()["capacity_changes"])==0,"Reset did not restore the batch limit") and ok
+    grass.build_budget_ms = 2.0
+    grass._record_stream_submission(3.0)
+    grass._record_stream_submission(3.0)
+    grass.build_budget_ms = 100000.0
+    grass._wanted[id] = 0
+    var small_start := Engine.get_process_frames()
+    grass._build_chunk(id,0,true)
+    var small_previous: int = grass.stats()["submission_count"]
+    for frame in range(3000):
+        await process_frame
+        var count: int = grass.stats()["submission_count"]
+        ok = _expect(count-small_previous<=1,"Reduced build submitted multiple buffers in one frame") and ok
+        small_previous = count
+        if not grass._stream_busy:
+            break
+    var small_frames := Engine.get_process_frames()-small_start
+    print("GRASS_SMALL_BATCH: frames=",small_frames," submissions=",small_previous)
+    ok = _expect(not grass._stream_busy and grass._chunks.has(id),"Reduced build failed to finish") and ok
+    if grass._chunks.has(id):
+        ok = _expect(int(grass._chunks[id]["count"])==16*16*48,"Reduced batches lost roots") and ok
+        ok = _expect(int(grass._chunks[id]["batches"])==24 and small_previous==24,"Reduced build produced an unexpected batch count") and ok
+    ok = _expect(int(grass.stats()["submission_max_bytes"])==512*16*4,"Reduced build exceeded its buffer limit") and ok
+    ok = _expect(small_frames<=32,"Reduced build inserted extra idle frames") and ok
+
+    # A capacity change in the middle of a morph must neither skip nor
+    # duplicate instances. The first two buffers are large; the rest shrink.
+    grass._reset()
+    grass.build_budget_ms = 100000.0
+    grass._wanted[id] = 0
+    grass._build_chunk(id,0,true)
+    var changed_during_build := false
+    for frame in range(3000):
+        await process_frame
+        if int(grass.stats()["submission_count"])>=2 and grass._stream_busy:
+            grass._record_stream_submission(100001.0)
+            grass._record_stream_submission(100001.0)
+            changed_during_build = true
+            break
+        if not grass._stream_busy:
+            break
+    for frame in range(3000):
+        if not grass._stream_busy:
+            break
+        await process_frame
+    ok = _expect(changed_during_build and not grass._stream_busy and grass._chunks.has(id),"Mid-build capacity change did not complete") and ok
+    if grass._chunks.has(id):
+        var total := 0
+        var large := 0
+        var parts := 0
+        var root_node: Node3D = grass._chunks[id]["node"]
+        for section in root_node.get_children():
+            for batch in section.get_children():
+                if batch is MultiMeshInstance3D and batch.multimesh!=null:
+                    var amount: int = batch.multimesh.instance_count
+                    total += amount
+                    parts += 1
+                    if amount>512:
+                        large += 1
+        ok = _expect(total==16*16*48,"Mid-build resizing lost or duplicated roots") and ok
+        ok = _expect(large==2 and parts==22,"Mid-build resizing did not apply to subsequent buffers") and ok
     grass.free()
     print("ASHFALL_GRASS_SUBMISSION: ","PASS" if ok else "FAIL")
     quit(0 if ok else 1)

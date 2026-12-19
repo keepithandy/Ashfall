@@ -593,9 +593,6 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
                 total += 1
     _surface.clear()
     # Keep the old tier visible until the replacement is built.
-    if _chunks.has(id):
-        _rebuild_count += 1
-    _drop(id)
     var node := MultiMeshInstance3D.new()
     node.position = chunk_origin
     node.name = "GrassChunk_%d_%d" % [id.x,id.y]
@@ -603,6 +600,23 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
     var batch_count := 0
     var triangles := 0
     for morph in range(GEOMETRY.MORPH_COUNT):
+        # Build each visual batch off-tree so the previous tier remains visible.
+        # Spreading batches across frames reduces the final publication spike.
+        if streaming and float(Time.get_ticks_usec()-slice_started)>=build_budget_ms*1000.0:
+            var slice_usec := Time.get_ticks_usec()-slice_started
+            active_usec += slice_usec
+            _slice_peak_ms = maxf(_slice_peak_ms,float(slice_usec)/1000.0)
+            _slice_count += 1
+            await get_tree().process_frame
+            if generation!=_stream_generation or not is_inside_tree():
+                node.free()
+                return
+            if not _wanted.has(id) or int(_wanted[id])!=tier:
+                node.free()
+                _stream_busy = false
+                _stream_finished_frame = Engine.get_process_frames()
+                return
+            slice_started = Time.get_ticks_usec()
         var points: Array = buckets[morph]["points"]
         var tints: Array = buckets[morph]["tints"]
         if points.is_empty():
@@ -641,6 +655,9 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
         litter.multimesh = mm
         litter.extra_cull_margin = 0.05
         node.add_child(litter)
+    if _chunks.has(id):
+        _rebuild_count += 1
+    _drop(id)
     add_child(node)
     _chunks[id] = {"node":node,"tier":tier,"count":total,"batches":batch_count,"triangles":triangles,"litter":litter_points.size()}
     var final_usec := Time.get_ticks_usec()-slice_started

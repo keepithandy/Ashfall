@@ -584,7 +584,8 @@ func _add_survival_meter(parent: VBoxContainer,id: String,title_text: String,tin
 func _set_survival_meter(id: String,value: float,display: String,warning: bool=false) -> void:
     var meter := survival_meters[id] as ProgressBar
     var readout := survival_values[id] as Label
-    meter.value = value
+    if meter.value != value:
+        meter.value = value
     if readout.text != display:
         readout.text = display
     var tint := Color(1.0,0.73,0.48) if warning else Color.WHITE
@@ -617,11 +618,15 @@ func _refresh_survival_hud() -> void:
     # Healthy supplies and stamina occupy one line until a reading needs attention.
     var quiet := condition.health>85.0 and condition.hydration>85.0 and condition.energy>85.0 and stamina>=99.0 and free>=reserve and not extracting and damage_flash<=0.0
     for id in ["water","energy","stamina"]:
-        (survival_meters[id] as Control).get_parent().visible = not quiet
+        var row := (survival_meters[id] as Control).get_parent() as Control
+        if row.visible == quiet:
+            row.visible = not quiet
     header_text += "   /   STABLE" if quiet else ""
     if survival_header.text != header_text:
         survival_header.text = header_text
-    survival_hud.offset_top = survival_hud.offset_bottom-survival_hud.get_combined_minimum_size().y
+    var top := survival_hud.offset_bottom-survival_hud.get_combined_minimum_size().y
+    if survival_hud.offset_top != top:
+        survival_hud.offset_top = top
     var supplies_text := "Food %d  /  Water %d  /  Dressings %d  /  Stones %d" % [int(ledger.pack.get("food_tin",0)),int(ledger.pack.get("water",0)),int(ledger.pack.get("bandage",0)),distractions]
     if survival_supplies.text != supplies_text:
         survival_supplies.text = supplies_text
@@ -691,7 +696,9 @@ func _refresh_hud() -> void:
     if not ready_for_play or status==null:
         return
     var status_text := ""
-    status.visible = open_view.is_empty()
+    var field_visible := open_view.is_empty()
+    if status.visible != field_visible:
+        status.visible = field_visible
     _refresh_survival_hud()
     # Text alternative to the existing attack warning, never a detector of
     # distant threats. Injury takes precedence; no flash/motion required.
@@ -699,7 +706,9 @@ func _refresh_hud() -> void:
     var warning_text := _critical_feedback(contact_warning)
     if warning_label.text != warning_text:
         warning_label.text = warning_text
-    warning_label.visible = open_view.is_empty() and not warning_label.text.is_empty()
+    var warning_label_visible := field_visible and not warning_label.text.is_empty()
+    if warning_label.visible != warning_label_visible:
+        warning_label.visible = warning_label_visible
     damage_overlay.color.a = 0.0 if options.reduced_flash or not open_view.is_empty() or ledger.phase!=STATE.Phase.ACTIVE else minf(0.18,damage_flash*0.18)
     if ledger.phase==STATE.Phase.ACTIVE:
         status_text = ("EXTRACT" if ledger.objective_carried() else "PRIMARY OBJECTIVE")+"\n"+_objective_guidance()
@@ -711,11 +720,20 @@ func _refresh_hud() -> void:
         status_text += "\n"+_south_road_status()
     if status.text != status_text:
         status.text = status_text
-    notice_label.visible = notice_seconds>0.0 and open_view.is_empty()
-    dot.visible = open_view.is_empty()
-    progress.visible = extracting and open_view.is_empty()
-    progress.value = extract_elapsed
-    prompt.visible = open_view.is_empty()
+    var notice_label_visible := notice_seconds>0.0 and field_visible
+    if notice_label.visible != notice_label_visible:
+        notice_label.visible = notice_label_visible
+    var dot_visible := field_visible
+    if dot.visible != dot_visible:
+        dot.visible = dot_visible
+    var progress_visible := extracting and field_visible
+    if progress.visible != progress_visible:
+        progress.visible = progress_visible
+    if progress.value != extract_elapsed:
+        progress.value = extract_elapsed
+    var prompt_visible := field_visible
+    if prompt.visible != prompt_visible:
+        prompt.visible = prompt_visible
     var hint := ""
     if extracting:
         var location := "reception" if extraction_target=="safehouse_desk" else "the field board"

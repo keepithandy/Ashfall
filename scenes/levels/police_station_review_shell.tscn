@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Material" path="res://assets/materials/safehouse/aged_interior_plaster.tres" id="VISPlaster"]
+
 [ext_resource type="Shader" path="res://assets/shaders/police_station_surfaces.gdshader" id="PS8_surfaces"]
 [ext_resource type="Texture2D" path="res://assets/materials/concrete_floor_worn_001/albedo.jpg" id="PS8_concrete_albedo"]
 [ext_resource type="Texture2D" path="res://assets/materials/concrete_floor_worn_001/normal.jpg" id="PS8_concrete_normal"]
@@ -854,11 +856,11 @@ shader_parameter/room_wear = 0.64
 shader_parameter/height_correction = 0
 
 [sub_resource type="QuadMesh" id="V41PlasterFace1"]
-material = SubResource("PS9WearVariant36")
+material = ExtResource("VISPlaster")
 size = Vector2(1.725, 2.85)
 
 [sub_resource type="QuadMesh" id="V41PlasterFace2"]
-material = SubResource("PS9WearVariant36")
+material = ExtResource("VISPlaster")
 size = Vector2(2.05, 0.93)
 
 [sub_resource type="ShaderMaterial" id="PS9WearVariant37"]
@@ -874,7 +876,7 @@ shader_parameter/room_wear = 0.64
 shader_parameter/height_correction = 0
 
 [sub_resource type="QuadMesh" id="V41PlasterFace3"]
-material = SubResource("PS9WearVariant36")
+material = ExtResource("VISPlaster")
 size = Vector2(2.05, 0.67)
 
 [sub_resource type="ShaderMaterial" id="PS9WearVariant38"]
@@ -890,11 +892,11 @@ shader_parameter/room_wear = 0.64
 shader_parameter/height_correction = 0
 
 [sub_resource type="QuadMesh" id="V41PlasterFace4"]
-material = SubResource("PS9WearVariant36")
+material = ExtResource("VISPlaster")
 size = Vector2(2.3, 2.85)
 
 [sub_resource type="QuadMesh" id="V41PlasterFace5"]
-material = SubResource("PS9WearVariant36")
+material = ExtResource("VISPlaster")
 size = Vector2(1.85, 0.55)
 
 [sub_resource type="ShaderMaterial" id="PS9WearVariant39"]
@@ -910,7 +912,7 @@ shader_parameter/room_wear = 0.64
 shader_parameter/height_correction = 0
 
 [sub_resource type="QuadMesh" id="V41PlasterFace6"]
-material = SubResource("PS9WearVariant36")
+material = ExtResource("VISPlaster")
 size = Vector2(1.775, 2.85)
 
 [sub_resource type="ShaderMaterial" id="PS9WearVariant40"]
@@ -926,7 +928,7 @@ shader_parameter/room_wear = 0.73
 shader_parameter/height_correction = 0
 
 [sub_resource type="QuadMesh" id="V41PlasterFace7"]
-material = SubResource("PS9WearVariant36")
+material = ExtResource("VISPlaster")
 size = Vector2(1.65, 1.08)
 
 [sub_resource type="ShaderMaterial" id="PS9WearVariant41"]
@@ -942,7 +944,7 @@ shader_parameter/room_wear = 0.73
 shader_parameter/height_correction = 0
 
 [sub_resource type="QuadMesh" id="V41PlasterFace8"]
-material = SubResource("PS9WearVariant36")
+material = ExtResource("VISPlaster")
 size = Vector2(1.65, 0.68)
 
 [sub_resource type="ShaderMaterial" id="PS9WearVariant42"]
@@ -958,11 +960,11 @@ shader_parameter/room_wear = 0.73
 shader_parameter/height_correction = 0
 
 [sub_resource type="QuadMesh" id="V41PlasterFace9"]
-material = SubResource("PS9WearVariant36")
+material = ExtResource("VISPlaster")
 size = Vector2(2.85, 2.85)
 
 [sub_resource type="QuadMesh" id="V41PlasterFace10"]
-material = SubResource("PS9WearVariant36")
+material = ExtResource("VISPlaster")
 size = Vector2(1.45, 0.6)
 
 [sub_resource type="ShaderMaterial" id="PS9WearVariant43"]
@@ -978,7 +980,7 @@ shader_parameter/room_wear = 0.43
 shader_parameter/height_correction = 0
 
 [sub_resource type="QuadMesh" id="V41PlasterFace11"]
-material = SubResource("PS9WearVariant36")
+material = ExtResource("VISPlaster")
 size = Vector2(3.1, 2.85)
 
 [sub_resource type="ShaderMaterial" id="PS9WearVariant44"]
@@ -994,7 +996,7 @@ shader_parameter/room_wear = 0.92
 shader_parameter/height_correction = 0
 
 [sub_resource type="QuadMesh" id="V41PlasterFace12"]
-material = SubResource("PS9WearVariant36")
+material = ExtResource("VISPlaster")
 size = Vector2(1.35, 1.25)
 
 [sub_resource type="ShaderMaterial" id="PS9WearVariant45"]
@@ -1010,7 +1012,7 @@ shader_parameter/room_wear = 0.92
 shader_parameter/height_correction = 0
 
 [sub_resource type="QuadMesh" id="V41PlasterFace13"]
-material = SubResource("PS9WearVariant36")
+material = ExtResource("VISPlaster")
 size = Vector2(1.35, 0.65)
 
 [sub_resource type="ShaderMaterial" id="PS9WearVariant46"]
@@ -1026,15 +1028,15 @@ shader_parameter/room_wear = 0.92
 shader_parameter/height_correction = 0
 
 [sub_resource type="QuadMesh" id="V41PlasterFace14"]
-material = SubResource("PS9WearVariant36")
+material = ExtResource("VISPlaster")
 size = Vector2(1.825, 2.85)
 
 [sub_resource type="QuadMesh" id="V41PlasterFace15"]
-material = SubResource("PS9WearVariant36")
+material = ExtResource("VISPlaster")
 size = Vector2(0.785, 2.85)
 
 [sub_resource type="QuadMesh" id="V41PlasterFace16"]
-material = SubResource("PS9WearVariant36")
+material = ExtResource("VISPlaster")
 size = Vector2(1.45, 1.05)
 
 [sub_resource type="ShaderMaterial" id="PS9WearVariant47"]
@@ -1050,7 +1052,7 @@ shader_parameter/room_wear = 0.73
 shader_parameter/height_correction = 0
 
 [sub_resource type="QuadMesh" id="V41PlasterFace17"]
-material = SubResource("PS9WearVariant36")
+material = ExtResource("VISPlaster")
 size = Vector2(1.45, 0.67)
 
 [sub_resource type="ShaderMaterial" id="PS9WearVariant48"]
@@ -1066,7 +1068,7 @@ shader_parameter/room_wear = 0.73
 shader_parameter/height_correction = 0
 
 [sub_resource type="QuadMesh" id="V41PlasterFace18"]
-material = SubResource("PS9WearVariant36")
+material = ExtResource("VISPlaster")
 size = Vector2(1.75, 2.85)
 
 [sub_resource type="ShaderMaterial" id="PS9WearVariant49"]
@@ -1082,7 +1084,7 @@ shader_parameter/room_wear = 0.53
 shader_parameter/height_correction = 0
 
 [sub_resource type="QuadMesh" id="V41PlasterFace19"]
-material = SubResource("PS9WearVariant36")
+material = ExtResource("VISPlaster")
 size = Vector2(1.65, 1.05)
 
 [sub_resource type="ShaderMaterial" id="PS9WearVariant50"]
@@ -1098,7 +1100,7 @@ shader_parameter/room_wear = 0.53
 shader_parameter/height_correction = 0
 
 [sub_resource type="QuadMesh" id="V41PlasterFace20"]
-material = SubResource("PS9WearVariant36")
+material = ExtResource("VISPlaster")
 size = Vector2(1.65, 0.67)
 
 [sub_resource type="ShaderMaterial" id="PS9WearVariant51"]
@@ -1114,11 +1116,11 @@ shader_parameter/room_wear = 0.53
 shader_parameter/height_correction = 0
 
 [sub_resource type="QuadMesh" id="V41PlasterFace21"]
-material = SubResource("PS9WearVariant36")
+material = ExtResource("VISPlaster")
 size = Vector2(1.65, 2.85)
 
 [sub_resource type="QuadMesh" id="V41PlasterFace22"]
-material = SubResource("PS9WearVariant36")
+material = ExtResource("VISPlaster")
 size = Vector2(1.45, 0.93)
 
 [sub_resource type="ShaderMaterial" id="PS9WearVariant52"]

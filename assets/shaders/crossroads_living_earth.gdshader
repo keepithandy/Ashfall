@@ -69,19 +69,9 @@ void fragment() {
     float litter = 0.0;
     float slope = 1.0-clamp(normalize(ground_world_normal).y,0.0,1.0);
     float slope_patch = ground_noise(ground_position*0.081+vec2(14.2,-9.3));
-    float rock = smoothstep(0.035,0.16,slope)*smoothstep(0.38,0.82,slope_patch)*country_weight*(1.0-litter*0.65);
-    // Keep the central road corridor clear of exposed rock even in the distance.
-    rock *= smoothstep(22.0,45.0,abs(ground_position.x));
-    float soil = smoothstep(0.54,0.86,large_patch)*smoothstep(0.015,0.085,slope)*country_weight*(1.0-rock)*0.48;
-    // Shared with grass_surface.exposed_weight(): roots thin in the same
-    // broad irregular patches where the existing soil/gravel shows through.
-    vec2 warp = vec2(sin(ground_position.y*0.037+ground_position.x*0.019)*7.0,sin(ground_position.x*0.043-ground_position.y*0.014)*6.0);
-    vec2 q = ground_position+warp;
-    float broad = sin(q.x*0.087+sin(q.y*0.049)*1.7)*sin(q.y*0.071+q.x*0.023);
-    float fine = sin(q.x*0.29-q.y*0.16)*sin(q.y*0.23+q.x*0.11);
-    float exposed = smoothstep(0.44,0.85,broad*0.72+fine*0.28)*grass_ground_integration;
-    soil = max(soil,exposed*0.80*(1.0-rock));
-    rock = max(rock,exposed*smoothstep(0.025,0.12,slope)*0.48);
+    // Continuous grass on open terrain; exposed materials are restricted to authored creek and crop areas.
+    float rock = 0.0;
+    float soil = 0.0;
     float forest_mix = max(litter,soil);
     vec2 forest_uv = ground_position*0.72;
     vec2 rock_uv = ground_position*0.86;

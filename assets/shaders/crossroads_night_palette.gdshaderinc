@@ -1,7 +1,7 @@
 // Common deterministic sky appearance, used by both native sky and animated foreground-safe overlay.
 uniform bool night_mode = true;
-// Apparent angular radius in radians; 0.12 is a deliberately oversized full moon.
-uniform float night_moon_radius : hint_range(0.024,0.16) = 0.12;
+// Apparent angular radius in radians; 0.10 retains a stylized full moon.
+uniform float night_moon_radius : hint_range(0.024,0.16) = 0.10;
 uniform float star_strength : hint_range(0.0,1.0) = 1.0;
 uniform vec3 sun_direction = vec3(-0.366,0.5,-0.785);
 uniform float cloud_speed : hint_range(0.0,0.04) = 0.0035;

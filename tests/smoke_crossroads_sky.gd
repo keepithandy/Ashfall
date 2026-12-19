@@ -99,10 +99,10 @@ func _run() -> void:
         return
     var moon := _luminance(night.get_pixelv(center))
     # The moon must extend well beyond the previous 0.024 radian radius.
-    var moon_offset := maxi(1,roundi(float(height)*tan(0.10)/(2.0*tan(deg_to_rad(camera.fov)*0.5))))
+    var moon_offset := maxi(1,roundi(float(height)*tan(0.08)/(2.0*tan(deg_to_rad(camera.fov)*0.5))))
     var moon_edge := _luminance(night.get_pixel(center.x+moon_offset,center.y))
     check(moon_edge>0.035,"Large full moon is missing outside the old disk")
-    var outside_offset := maxi(moon_offset+1,roundi(float(height)*tan(0.18)/(2.0*tan(deg_to_rad(camera.fov)*0.5))))
+    var outside_offset := maxi(moon_offset+1,roundi(float(height)*tan(0.115)/(2.0*tan(deg_to_rad(camera.fov)*0.5))))
     var outside := _luminance(night.get_pixel(center.x+outside_offset,center.y))
     check(outside<0.26 and moon_edge>outside+0.035,"Moon lacks contrast with the pitch-black sky")
     # Sample the star field away from the moon, with fixed cloud phase.

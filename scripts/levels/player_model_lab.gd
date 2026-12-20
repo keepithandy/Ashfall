@@ -1,5 +1,5 @@
 extends Node3D
-## Isolated visual blockout. The production movement and flashlight are read-only.
+## Isolated test course and presentation adapter. Production movement is read-only.
 
 const MOVEMENT = preload("res://scripts/levels/exploration_player.gd")
 
@@ -9,18 +9,14 @@ const MOVEMENT = preload("res://scripts/levels/exploration_player.gd")
 @onready var sun: DirectionalLight3D = $Fill
 @onready var caption: Label = $Interface/Instructions
 
-var wrist: Node3D
-var torch_model: Node3D
-var legs: Node3D
-var boots: Array[Node3D] = []
-var glance := 0.0
-var stride := 0.0
+@onready var presentation = $Player/CharacterModel
+
 var dim := false
 
 func _ready() -> void:
     _build_course()
-    _build_viewmodel()
-    _build_lower_body()
+    player.arrival_reset.connect(presentation.reset_pose)
+    presentation.reset_pose()
     _update_caption()
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -34,24 +30,7 @@ func _update_caption() -> void:
 
 func _process(delta: float) -> void:
     var inspecting := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_physical_key_pressed(KEY_T) and not player.sprinting
-    _update_watch(inspecting, delta)
-    # The flashlight mesh follows the live light, never drives it.
-    torch_model.transform = camera.global_transform.affine_inverse() * beam.global_transform
-    var speed := Vector2(player.velocity.x, player.velocity.z).length()
-    if player.is_on_floor() and speed > 0.15:
-        stride += delta * (5.0 + speed)
-    var amplitude := minf(speed * 0.025, 0.14) if player.is_on_floor() else 0.0
-    legs.scale.y = 0.72 if player.crouched else 1.0
-    for i in boots.size():
-        var boot := boots[i]
-        boot.position.z = -0.12 + sin(stride + float(i) * PI) * amplitude
-        boot.position.y = 0.07 + maxf(0.0, cos(stride + float(i) * PI)) * amplitude * 0.35
-
-func _update_watch(inspecting: bool, delta: float) -> void:
-    glance = move_toward(glance, 1.0 if inspecting else 0.0, delta * 4.5)
-    var eased := smoothstep(0.0, 1.0, glance)
-    wrist.position = Vector3(-0.36, -0.42, -0.35).lerp(Vector3(-0.16, -0.11, -0.43), eased)
-    wrist.rotation_degrees = Vector3(-23.0, -22.0, -34.0).lerp(Vector3(-12.0, 7.0, -12.0), eased)
+    presentation.update_pose(delta, camera, beam, player.velocity, player.is_on_floor(), player.crouched, inspecting)
 
 func _build_course() -> void:
     var concrete := Color("#4d5355")
@@ -70,62 +49,6 @@ func _build_course() -> void:
     var ramp := _solid("Ramp", Vector3(2.9,0.35,-4.8), Vector3(1.9,0.16,3.6), Color("#657268"))
     ramp.rotation_degrees.x = 13.0
     _solid("RampLanding", Vector3(2.9,0.42,-7.5), Vector3(1.9,0.84,2.0), concrete)
-
-func _build_viewmodel() -> void:
-    var cloth := Color("#4d5144")
-    var glove := Color("#343937")
-    wrist = Node3D.new()
-    wrist.name = "LeftWrist"
-    camera.add_child(wrist)
-    var sleeve := CylinderMesh.new()
-    sleeve.top_radius = 0.056
-    sleeve.bottom_radius = 0.069
-    sleeve.height = 0.27
-    sleeve.radial_segments = 12
-    sleeve.rings = 2
-    _mesh(wrist, sleeve, cloth, Vector3(0.0,-0.145,0.007))
-    _box(wrist, Vector3(0.105,0.122,0.062), glove, Vector3(0.0,0.047,0.0))
-    _box(wrist, Vector3(0.126,0.037,0.075), Color("#282821"), Vector3(0.0,-0.02,0.01))
-
-    var watch := Node3D.new()
-    watch.name = "WatchSocket"
-    wrist.add_child(watch)
-    watch.position = Vector3(0.0,-0.019,0.046)
-    _box(watch, Vector3(0.095,0.066,0.026), Color("#242522"), Vector3.ZERO)
-    var display := _box(watch, Vector3(0.077,0.045,0.003), Color("#453622"), Vector3(0.0,0.0,0.014))
-    var face := display.material_override as StandardMaterial3D
-    face.emission_enabled = true
-    face.emission = Color("#553d22")
-    var digits := Label3D.new()
-    digits.text = "23:47"
-    digits.font_size = 80
-    digits.pixel_size = 0.00023
-    digits.modulate = Color("#ffd18a")
-    digits.outline_size = 0
-    digits.position.z = 0.017
-    watch.add_child(digits)
-
-    torch_model = Node3D.new()
-    torch_model.name = "RightHandAndFlashlight"
-    camera.add_child(torch_model)
-    var torch := CylinderMesh.new()
-    torch.top_radius = 0.028
-    torch.bottom_radius = 0.028
-    torch.height = 0.19
-    torch.radial_segments = 12
-    var barrel := _mesh(torch_model, torch, Color("#323734"), Vector3(0.02,-0.065,-0.13))
-    barrel.rotation_degrees.x = 90.0
-    _box(torch_model, Vector3(0.078,0.065,0.10), glove, Vector3(0.021,-0.096,-0.10))
-    _box(torch_model, Vector3(0.106,0.096,0.22), cloth, Vector3(0.038,-0.125,0.032))
-
-func _build_lower_body() -> void:
-    legs = Node3D.new()
-    legs.name = "LowerBodyBlockout"
-    player.add_child(legs)
-    for i in 2:
-        var side := -1.0 if i == 0 else 1.0
-        _box(legs, Vector3(0.19,0.47,0.17), Color("#4d5144"), Vector3(side*0.12,0.34,0.018))
-        boots.append(_box(legs, Vector3(0.18,0.14,0.31), Color("#292927"), Vector3(side*0.12,0.07,-0.12)))
 
 func _solid(label: String, at: Vector3, dimensions: Vector3, color: Color) -> StaticBody3D:
     var body := StaticBody3D.new()

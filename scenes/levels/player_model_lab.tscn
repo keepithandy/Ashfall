@@ -1,7 +1,9 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/levels/player_model_lab.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/levels/exploration_player.gd" id="2"]
+
+[ext_resource type="PackedScene" path="res://scenes/player/player_presentation.tscn" id="3"]
 
 [sub_resource type="Environment" id="LabEnvironment"]
 background_mode = 1
@@ -51,6 +53,8 @@ light_energy = 3.4
 shadow_enabled = true
 spot_range = 15.0
 spot_angle = 33.0
+
+[node name="CharacterModel" parent="Player" instance=ExtResource("3")]
 
 [node name="Interface" type="CanvasLayer" parent="."]
 

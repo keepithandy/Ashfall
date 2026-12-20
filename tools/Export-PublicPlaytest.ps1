@@ -56,13 +56,20 @@ $Stage = Join-Path (Split-Path -Parent $Output) ('ashfall-export-' + [Guid]::New
 New-Item -ItemType Directory -Path $Stage | Out-Null
 try {
     $StagedExe = Join-Path $Stage 'Ashfall.exe'
+    $StagedPack = Join-Path $Stage 'Ashfall.pck'
     Invoke-GodotStep -Step 'import' -Arguments ('--headless --path "{0}" --editor --import' -f $Root)
     Invoke-GodotStep -Step 'release export' -Arguments ('--headless --path "{0}" --export-release "Windows Public Playtest" "{1}"' -f $Root,$StagedExe)
     if (-not (Test-Path -LiteralPath $StagedExe -PathType Leaf)) { throw 'Godot did not produce Ashfall.exe.' }
-    if (Get-ChildItem -LiteralPath $Stage -Filter '*.pck' -File) { throw 'Unexpected separate game pack. Enable Embed PCK on the Windows Public Playtest preset.' }
+    if (-not (Test-Path -LiteralPath $StagedPack -PathType Leaf)) { throw 'Export did not produce Ashfall.pck.' }
+    $PackStream = [IO.File]::OpenRead($StagedPack)
+    try {
+        $PackReader = [IO.BinaryReader]::new($PackStream)
+        if ($PackStream.Length -lt 32 -or $PackReader.ReadUInt32() -ne 0x43504447) { throw 'Export has an invalid Godot pack header.' }
+    } finally { $PackStream.Dispose() }
     Assert-WindowsX64Executable -Path $StagedExe
     if ($ExportOnly) {
         Copy-Item -LiteralPath $StagedExe -Destination $Exe -Force
+        Copy-Item -LiteralPath $StagedPack -Destination (Join-Path $Output 'Ashfall.pck') -Force
         Write-Host "Standalone export created: $Exe"
         return
     }
@@ -72,7 +79,8 @@ try {
 ASHFALL - Crossroads Public Playtest v0.1
 Northline
 
-Extract the ZIP and run Ashfall.exe on Windows x64.
+Extract ALL files from the ZIP and run Ashfall.exe on Windows x64.
+Keep Ashfall.pck beside Ashfall.exe. Both files are required.
 This is an unfinished development playtest. Bugs, performance issues,
 and changes to saved progress are possible.
 
@@ -92,9 +100,11 @@ Explore Crossroads, recover supplies and discover the police station.
         export_preset = 'Windows Public Playtest'
         platform = 'windows-x86_64'
         executable = 'Ashfall.exe'
+        game_pack = 'Ashfall.pck'
+        game_pack_sha256 = (Get-FileHash -LiteralPath $StagedPack -Algorithm SHA256).Hash.ToLowerInvariant()
         executable_sha256 = (Get-FileHash -LiteralPath $StagedExe -Algorithm SHA256).Hash.ToLowerInvariant()
     } | ConvertTo-Json | Set-Content -LiteralPath $Manifest -Encoding UTF8
-    $Files = @($StagedExe, $Readme, $StagedCredits, $Manifest)
+    $Files = @($StagedExe, $StagedPack, $Readme, $StagedCredits, $Manifest)
     $StagedZip = Join-Path $Stage 'candidate.zip'
     Compress-Archive -LiteralPath $Files -DestinationPath $StagedZip
     Add-Type -AssemblyName System.IO.Compression.FileSystem

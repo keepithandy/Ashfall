@@ -30,6 +30,8 @@ const WATCH = preload("res://scenes/equipment/wristwatch.tscn")
 var watch_asset: Node3D
 var watch_mount: Node3D
 var watch_minutes := 1427
+var last_watch_minutes := -1
+var last_backlight := false
 
 func _ready() -> void:
     clearance_shape.radius = 0.09
@@ -77,7 +79,7 @@ func update_pose(delta: float, camera: Camera3D, beam: SpotLight3D, velocity: Ve
     rig.apply_grip(true, grip if equipment.uses_left() else ("watch" if watch_allowed else "relaxed"), grip_blend)
     rig.apply_grip(false, grip if equipment.uses_right() else "relaxed", grip_blend)
     if unified_arms and body_visible:
-        if equipment.uses_left() or watch_allowed or not custom:
+        if equipment.uses_left() or glance > 0.001 or not custom:
             _align_hand(true, wrist, left_equipment)
         if equipment.uses_right():
             _align_hand(false, torch_model, right_equipment)
@@ -136,10 +138,12 @@ func _build_lower_body() -> void:
     _ellipsoid(chest, Vector3(0.43,0.22,0.23), jacket, Vector3(0,0.03,0.01))
     var head_proxy := rig.attachment("head","HeadGeometry")
     _ellipsoid(head_proxy, Vector3(0.16,0.23,0.19), Color("#a88b73"), Vector3.ZERO)
-    head_proxy.visible = false
+    head_proxy.visible = true
+    _set_mesh_layers(head_proxy, 4)
     var neck := rig.attachment("neck","NeckGeometry")
     _segment(neck, Vector3.ZERO, Vector3(0,0.13,0), 0.062,0.052,jacket)
-    neck.visible = false
+    neck.visible = true
+    _set_mesh_layers(neck, 4)
     for i in 2:
         var side := -1.0 if i == 0 else 1.0
         var suffix := "_l" if i == 0 else "_r"
@@ -360,5 +364,23 @@ func _sync_watch(inspecting: bool) -> void:
     else:
         socket.position = Vector3(0,-0.045,0)
     socket.visible = left_clearance > 0.20
-    watch_asset.set("minutes_of_day",watch_minutes)
-    watch_asset.set("backlight",inspecting and glance > 0.65)
+    if last_watch_minutes != watch_minutes:
+        watch_asset.set("minutes_of_day",watch_minutes)
+        last_watch_minutes = watch_minutes
+    var lit := inspecting and glance > 0.65
+    if lit != last_backlight:
+        watch_asset.set("backlight",lit)
+        last_backlight = lit
+
+func _set_mesh_layers(root: Node, mask: int) -> void:
+    if root is MeshInstance3D:
+        root.layers = mask
+    for child in root.get_children():
+        _set_mesh_layers(child,mask)
+
+func diagnostic_summary() -> String:
+    var invalid := 0
+    for i in rig.get_bone_count():
+        if not rig.get_bone_global_pose(i).is_finite():
+            invalid += 1
+    return "Bones: %d | Invalid poses: %d | Clearance L/R: %.2f / %.2f | Watch: %.2f" % [rig.get_bone_count(),invalid,left_clearance,right_clearance,glance]

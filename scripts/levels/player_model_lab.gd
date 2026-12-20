@@ -15,11 +15,15 @@ var dim := false
 var lighting_mode := 0
 var inspection_camera: Camera3D
 var inspection_screen: MeshInstance3D
+var inspection_viewport: SubViewport
+var diagnostics := false
+var diagnostic_elapsed := 0.0
 var lab_clock_seconds := 1427.0*60.0
 
 func _ready() -> void:
     _build_course()
     _build_workshop()
+    camera.cull_mask = camera.cull_mask & ~4
     player.arrival_reset.connect(presentation.reset_pose)
     presentation.reset_pose()
     _update_caption()
@@ -30,7 +34,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
             KEY_G: presentation.cycle_equipment()
             KEY_H: presentation.swap_equipment_hand()
             KEY_J: presentation.detach_equipment()
-            KEY_M: inspection_screen.visible = not inspection_screen.visible
+            KEY_M:
+                inspection_screen.visible = not inspection_screen.visible
+                inspection_viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE if inspection_screen.visible else SubViewport.UPDATE_DISABLED
+            KEY_K: diagnostics = not diagnostics
         _update_caption()
     if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_U:
         presentation.set_unified_arms(not presentation.unified_arms)
@@ -42,18 +49,25 @@ func _unhandled_key_input(event: InputEvent) -> void:
         lighting_mode = (lighting_mode + 1) % 3
         dim = lighting_mode != 0
         sun.light_energy = [0.85, 0.14, 0.0][lighting_mode]
+        $WorldEnvironment.environment.ambient_light_energy = [0.38,0.12,0.025][lighting_mode]
         _update_caption()
 
 func _update_caption() -> void:
     caption.text = "PLAYER MODEL LAB  |  WASD / Shift / C / Space  |  F flashlight  |  Hold T watch  |  L light: %s  |  B body: %s  |  U arms: %s  |  R reset" % [["bright","dim","dark"][lighting_mode], "on" if presentation.body_visible else "off", "rig" if presentation.unified_arms else "legacy"]
 
-    caption.text += "  |  M inspection monitor  |  G item: %s  |  H hand: %s  |  J detach" % [presentation.equipment.item(), "left" if presentation.equipment.left_primary else "right"]
+    caption.text += "\nM monitor  |  K diagnostics  |  G item: %s  |  H hand: %s  |  J detach" % [presentation.equipment.item(), "left" if presentation.equipment.left_primary else "right"]
 
 func _physics_process(delta: float) -> void:
     lab_clock_seconds = fmod(lab_clock_seconds+delta*60.0,86400.0)
     presentation.set_watch_minutes(floori(lab_clock_seconds/60.0))
     var inspecting := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_physical_key_pressed(KEY_T) and not player.sprinting
     presentation.update_pose(delta, camera, beam, player.velocity, player.is_on_floor(), player.crouched, inspecting, player.sprinting)
+    if diagnostics:
+        diagnostic_elapsed += delta
+        if diagnostic_elapsed >= 0.25:
+            diagnostic_elapsed = 0.0
+            _update_caption()
+            caption.text += "\n"+presentation.diagnostic_summary()
 
 func _build_course() -> void:
     var concrete := Color("#4d5355")
@@ -143,6 +157,7 @@ func _build_workshop() -> void:
     # Live third-person inspection monitor, not a planar optical reflection.
     var viewport := SubViewport.new()
     viewport.name = "InspectionViewport"
+    inspection_viewport = viewport
     viewport.size = Vector2i(512,768)
     viewport.own_world_3d = false
     viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
@@ -152,12 +167,15 @@ func _build_workshop() -> void:
     inspection_camera.position = Vector3(0,1.3,-9.8)
     inspection_camera.rotation_degrees.y = 180.0
     inspection_camera.fov = 65.0
+    inspection_camera.cull_mask = 1 | 4
     inspection_camera.current = true
     var panel := QuadMesh.new()
     panel.size = Vector2(1.3,1.95)
     inspection_screen = MeshInstance3D.new()
     inspection_screen.name = "BodyInspectionMonitor"
     inspection_screen.mesh = panel
+    inspection_screen.layers = 8
+    camera.cull_mask = camera.cull_mask | 8
     var material := StandardMaterial3D.new()
     material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     material.albedo_texture = viewport.get_texture()

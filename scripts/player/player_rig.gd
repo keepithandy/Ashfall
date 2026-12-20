@@ -80,3 +80,58 @@ func pose_upper_body(stride: float, amplitude: float, crouched: bool, inspecting
         for digit in ["thumb","index","middle","ring","little"]:
             for joint in 3:
                 _rotate("%s_%d%s" % [digit,joint+1,suffix], -0.35 if i == 1 else -0.08)
+
+## Analytic two-link solve in skeleton space. Targets are clamped to the
+## reachable annulus and the supplied pole selects the bend plane.
+## Returns endpoint error in meters; negative means invalid input.
+func solve_limb(first: String, middle: String, end: String, target: Vector3, pole: Vector3, max_bend: float = 2.4) -> float:
+    if not indices.has(first) or not indices.has(middle) or not indices.has(end):
+        return -1.0
+    var a := int(indices[first])
+    var b := int(indices[middle])
+    var c := int(indices[end])
+    if get_bone_parent(b) != a or get_bone_parent(c) != b:
+        return -1.0
+    var root := get_bone_global_pose(a).origin
+    var upper := get_bone_rest(b).origin.length()
+    var lower := get_bone_rest(c).origin.length()
+    if minf(upper,lower) < 0.0001:
+        return -1.0
+    var ray := target-root
+    var axis := ray.normalized() if ray.length_squared() > 0.000001 else Vector3.DOWN
+    var bend := clampf(max_bend,0.05,PI-0.01)
+    var minimum := sqrt(maxf(0.0,upper*upper+lower*lower+2.0*upper*lower*cos(bend)))
+    var distance := clampf(ray.length(),maxf(minimum,absf(upper-lower)+0.0001),upper+lower-0.0001)
+    var bend_axis := pole-root
+    bend_axis -= axis*bend_axis.dot(axis)
+    if bend_axis.length_squared() < 0.000001:
+        bend_axis = Vector3.FORWARD-axis*Vector3.FORWARD.dot(axis)
+    if bend_axis.length_squared() < 0.000001:
+        bend_axis = Vector3.RIGHT-axis*Vector3.RIGHT.dot(axis)
+    bend_axis = bend_axis.normalized()
+    var along := (upper*upper-lower*lower+distance*distance)/(2.0*distance)
+    var height := sqrt(maxf(0.0,upper*upper-along*along))
+    var joint := root+axis*along+bend_axis*height
+    var endpoint := root+axis*distance
+    var end_basis := get_bone_global_pose(c).basis
+    _aim_bone(a,get_bone_rest(b).origin,joint-root)
+    _aim_bone(b,get_bone_rest(c).origin,endpoint-joint)
+    var parent_basis := get_bone_global_pose(b).basis
+    set_bone_pose_rotation(c,(parent_basis.inverse()*end_basis).orthonormalized().get_rotation_quaternion())
+    return get_bone_global_pose(c).origin.distance_to(target)
+
+func _aim_bone(index: int, local_axis: Vector3, desired: Vector3) -> void:
+    var current := get_bone_global_pose(index).basis.orthonormalized()
+    var rotation := Quaternion((current*local_axis).normalized(),desired.normalized())
+    var desired_basis := Basis(rotation)*current
+    var parent := get_bone_parent(index)
+    var parent_basis := get_bone_global_pose(parent).basis if parent >= 0 else Basis.IDENTITY
+    set_bone_pose_rotation(index,(parent_basis.inverse()*desired_basis).orthonormalized().get_rotation_quaternion())
+
+func solve_hand(left: bool, world_target: Vector3, world_pole: Vector3) -> float:
+    var suffix := "_l" if left else "_r"
+    return solve_limb("upper_arm"+suffix,"forearm"+suffix,"hand"+suffix,to_local(world_target),to_local(world_pole),2.4)
+
+func solve_foot(left: bool, world_target: Vector3, world_pole: Vector3) -> float:
+    var suffix := "_l" if left else "_r"
+    return solve_limb("thigh"+suffix,"shin"+suffix,"foot"+suffix,to_local(world_target),to_local(world_pole),2.2)

@@ -28,6 +28,9 @@ func update_pose(delta: float, camera: Camera3D, beam: SpotLight3D, velocity: Ve
     var amplitude := minf(speed * 0.025, 0.14) if grounded else 0.0
     _pose_body(amplitude, crouched)
     rig.pose_upper_body(stride, amplitude, crouched, inspecting)
+    if inspecting:
+        var shoulder := rig.to_global(rig.get_bone_global_pose(rig.find_bone("upper_arm_l")).origin)
+        rig.solve_hand(true, wrist.global_position, shoulder - global_transform.basis.x * 0.3 - global_transform.basis.y * 0.2)
 
 func _pose_body(amplitude: float, crouched: bool) -> void:
     rig.pose_lower_body(stride, amplitude, crouched)

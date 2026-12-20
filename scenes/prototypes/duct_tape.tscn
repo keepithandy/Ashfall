@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3]
+[sub_resource type="StandardMaterial3D" id="Mat"]
+albedo_color = Color(0.28, 0.29, 0.28, 1)
+roughness = 0.8
+[sub_resource type="TorusMesh" id="Mesh"]
+material = SubResource("Mat")
+inner_radius = 0.018
+outer_radius = 0.045
+rings = 24
+ring_segments = 16
+[node name="DuctTape" type="Node3D"]
+[node name="Roll" type="MeshInstance3D" parent="."]
+mesh = SubResource("Mesh")
+

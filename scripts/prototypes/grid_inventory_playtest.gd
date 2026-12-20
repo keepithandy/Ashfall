@@ -26,6 +26,8 @@ var query := ""
 var category := "all"
 
 func _ready() -> void:
+    catalog.append({"id":"bandage","name":"Field dressing","scene":"res://scenes/prototypes/field_dressing.tscn","size":Vector2i(1,1)})
+    catalog.append({"id":"duct_tape","name":"Duct tape","scene":"res://scenes/prototypes/duct_tape.tscn","size":Vector2i(1,1)})
     for id in STATE.ITEMS:
         if not catalog.any(func(entry): return entry.id==id):
             catalog.append({"id":id,"name":STATE.ITEMS[id].name,"scene":"","size":Vector2i(1,1)})

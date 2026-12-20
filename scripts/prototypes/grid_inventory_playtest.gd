@@ -1,15 +1,17 @@
 extends Control
 ## Standalone inventory experiment. Food images are rendered from shipping scenes.
+const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
 const COLS := 8
 const ROWS := 6
 const CELL := 72.0
 const GRID_ORIGIN := Vector2(70,185)
 const IVORY := Color(0.88,0.85,0.76)
 const FOOD := [
-    {"name":"Canned beans","scene":"res://scenes/food/canned_beans.tscn","size":Vector2i(1,2)},
-    {"name":"Canned meat","scene":"res://scenes/food/canned_meat.tscn","size":Vector2i(2,1)},
-    {"name":"Instant noodles","scene":"res://scenes/food/instant_noodles.tscn","size":Vector2i(2,1)},
-    {"name":"Juice carton","scene":"res://scenes/food/juice_carton.tscn","size":Vector2i(1,2)}
+    {"id":"canned_beans","name":"Canned beans","scene":"res://scenes/food/canned_beans.tscn","size":Vector2i(1,2)},
+    {"id":"canned_meat","name":"Canned meat","scene":"res://scenes/food/canned_meat.tscn","size":Vector2i(2,1)},
+    {"id":"instant_noodles","name":"Instant noodles","scene":"res://scenes/food/instant_noodles.tscn","size":Vector2i(2,1)},
+    {"id":"juice","name":"Juice carton","scene":"res://scenes/food/juice_carton.tscn","size":Vector2i(1,2)},
+    {"id":"water","name":"Water bottle","scene":"res://scenes/prototypes/water_bottle.tscn","size":Vector2i(1,2)}
 ]
 var items: Array[Dictionary] = []
 var selected := -1
@@ -17,6 +19,8 @@ var holding := false
 var pointer_offset := Vector2i.ZERO
 var status: Label
 var detail: Label
+var weight_label: Label
+var query := ""
 
 func _ready() -> void:
     set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -24,6 +28,20 @@ func _ready() -> void:
     var title := _label("I N V E N T O R Y",30,Vector2(70,34))
     add_child(title)
     add_child(_label("FIELD PACK     /     Drag items to arrange      R  Rotate",16,Vector2(70,115)))
+    var search := LineEdit.new()
+    search.placeholder_text = "Search items..."
+    search.position = Vector2(70,140)
+    search.size = Vector2(220,32)
+    search.text_changed.connect(func(value): query = value.to_lower(); _refresh())
+    add_child(search)
+    var sort := OptionButton.new()
+    sort.position = Vector2(310,140)
+    sort.add_item("Sort: Name")
+    sort.add_item("Sort: Weight")
+    sort.item_selected.connect(_sort_items)
+    add_child(sort)
+    weight_label = _label("0.00 / 8.00 kg",17,Vector2(510,145))
+    add_child(weight_label)
     detail = _label("Select an item",22,Vector2(720,235))
     add_child(detail)
     status = _label("Drag to move  /  R Rotate  /  Tab Return",16,Vector2(70,655))
@@ -110,11 +128,17 @@ func _refresh() -> void:
         var c: Control = item.image
         c.position = GRID_ORIGIN+Vector2(item.pos)*CELL
         c.size = Vector2(item.size)*CELL
+        c.modulate.a = 1.0 if query.is_empty() or str(FOOD[item.kind].name).to_lower().contains(query) else 0.18
         var model := c.get_child(0).get_child(0).get_child(0) as Node3D
         model.rotation.z = PI/2.0 if item.rotated else 0.0
     if selected>=0:
         var item := items[selected]
-        detail.text = str(FOOD[item.kind].name)+"\n\nDrag to arrange\nR  Rotate"
+        var data: Dictionary = STATE.ITEMS.get(FOOD[item.kind].id,{})
+        detail.text = str(FOOD[item.kind].name)+"\n\n"+str(data.get("description","Existing food asset."))+"\n"+("%.2f kg" % (float(data.get("grams",0))/1000.0))+"\n\nDrag to arrange\nR  Rotate"
+    var grams := 0
+    for item in items:
+        grams += int(STATE.ITEMS.get(FOOD[item.kind].id,{}).get("grams",0))
+    weight_label.text = "%.2f / 8.00 kg" % (grams/1000.0)
     queue_redraw()
 
 func _gui_input(event: InputEvent) -> void:
@@ -147,4 +171,42 @@ func _unhandled_key_input(event: InputEvent) -> void:
             _refresh()
         else:
             status.text = "Not enough space to rotate here."
+
+func _sort_items(mode: int) -> void:
+    var original := items.duplicate()
+    var positions: Array = []
+    for item in items:
+        positions.append(item.pos)
+    items.sort_custom(func(a,b):
+        if mode==0:
+            return str(FOOD[a.kind].name)<str(FOOD[b.kind].name)
+        return int(STATE.ITEMS.get(FOOD[a.kind].id,{}).get("grams",0)) > int(STATE.ITEMS.get(FOOD[b.kind].id,{}).get("grams",0))
+    )
+    var placed: Array[Dictionary] = []
+    for item in items:
+        var found := false
+        for y in ROWS:
+            for x in COLS:
+                var rect := Rect2i(Vector2i(x,y),item.size)
+                var blocked: bool = x+item.size.x>COLS or y+item.size.y>ROWS
+                for other in placed:
+                    blocked = blocked or rect.intersects(Rect2i(other.pos,other.size))
+                if not blocked:
+                    item.pos = Vector2i(x,y)
+                    placed.append(item)
+                    found = true
+                    break
+            if found:
+                break
+        if not found:
+            items = original
+            for i in items.size():
+                items[i].pos = positions[i]
+            status.text = "Items could not be sorted into the available grid."
+            _refresh()
+            return
+    selected = -1
+    detail.text = "Select an item"
+    _refresh()
+
 

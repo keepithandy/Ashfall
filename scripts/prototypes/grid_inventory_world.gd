@@ -24,7 +24,7 @@ func _ready() -> void:
     light.light_energy = 1.5
     add_child(light)
     _box(Vector3(0,-0.1,0),Vector3(12,0.2,12),Color(0.19,0.18,0.16))
-    _box(Vector3(0,0.72,0),Vector3(4,0.12,1.3),Color(0.30,0.25,0.19))
+    _box(Vector3(0,0.72,0),Vector3(5,0.12,1.3),Color(0.30,0.25,0.19))
     camera = Camera3D.new()
     add_child(camera)
     camera.position = player_pos

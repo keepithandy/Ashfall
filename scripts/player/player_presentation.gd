@@ -42,6 +42,8 @@ func update_pose(delta: float, camera: Camera3D, beam: SpotLight3D, velocity: Ve
     _align_body(camera, delta, crouched)
     locomotion.apply(rig,sprinting)
     rig.pose_upper_body(stride, locomotion.strength*0.14, crouched, inspecting)
+    locomotion.apply_upper(rig,inspecting)
+    locomotion.place_feet(rig,grounded)
     var grip_blend := 1.0-exp(-delta*12.0)
     rig.apply_grip(true, "watch" if inspecting else "relaxed", grip_blend)
     rig.apply_grip(false, "flashlight", grip_blend)

@@ -6,7 +6,6 @@ extends Node3D
 @onready var legs: Node3D = $Body/LowerBody
 const RIG = preload("res://scripts/player/player_rig.gd")
 @onready var rig: RIG = $Body/Skeleton3D
-var torso: Node3D
 var glance := 0.0
 var stride := 0.0
 
@@ -28,10 +27,9 @@ func update_pose(delta: float, camera: Camera3D, beam: SpotLight3D, velocity: Ve
         stride += delta * (5.0 + speed)
     var amplitude := minf(speed * 0.025, 0.14) if grounded else 0.0
     _pose_body(amplitude, crouched)
+    rig.pose_upper_body(stride, amplitude, crouched, inspecting)
 
 func _pose_body(amplitude: float, crouched: bool) -> void:
-    torso.position.y = -0.16 if crouched else 0.0
-    torso.rotation.x = -0.18 if crouched else 0.0
     rig.pose_lower_body(stride, amplitude, crouched)
 
 func reset_pose() -> void:
@@ -39,6 +37,7 @@ func reset_pose() -> void:
     stride = 0.0
     _update_watch(false, 0.0)
     _pose_body(0.0, false)
+    rig.pose_upper_body(0.0, 0.0, false, false)
 
 func _update_watch(inspecting: bool, delta: float) -> void:
     glance = move_toward(glance, 1.0 if inspecting else 0.0, delta * 4.5)
@@ -83,25 +82,37 @@ func _build_lower_body() -> void:
     var cloth := Color("#4d5144")
     var jacket := Color("#55594b")
     var boot_color := Color("#292927")
-    torso = Node3D.new()
-    torso.name = "TorsoAssembly"
-    body.add_child(torso)
-    _ellipsoid(torso, Vector3(0.34,0.24,0.23), cloth, Vector3(0,0.91,0.025))
-    _ellipsoid(torso, Vector3(0.38,0.43,0.24), jacket, Vector3(0,1.19,0.025))
-    _ellipsoid(torso, Vector3(0.43,0.22,0.23), jacket, Vector3(0,1.37,0.035))
-    _ellipsoid(torso, Vector3(0.35,0.055,0.245), boot_color, Vector3(0,0.99,0.025))
-    # Head and upper arms are hidden in the local view; separate rig phase will bind them.
-    var head_proxy := _ellipsoid(torso, Vector3(0.16,0.23,0.19), Color("#a88b73"), Vector3(0,1.655,0))
-    head_proxy.name = "HeadProxy"
+    var pelvis := rig.attachment("pelvis","PelvisGeometry")
+    _ellipsoid(pelvis, Vector3(0.34,0.24,0.23), cloth, Vector3(0,0.03,0))
+    _ellipsoid(pelvis, Vector3(0.35,0.055,0.245), boot_color, Vector3(0,0.11,0))
+    var spine := rig.attachment("spine","SpineGeometry")
+    _ellipsoid(spine, Vector3(0.38,0.43,0.24), jacket, Vector3(0,0.13,0))
+    var chest := rig.attachment("chest","ChestGeometry")
+    _ellipsoid(chest, Vector3(0.43,0.22,0.23), jacket, Vector3(0,0.03,0.01))
+    var head_proxy := rig.attachment("head","HeadGeometry")
+    _ellipsoid(head_proxy, Vector3(0.16,0.23,0.19), Color("#a88b73"), Vector3.ZERO)
     head_proxy.visible = false
-    var neck := _segment(torso, Vector3(0,1.43,0), Vector3(0,1.56,0), 0.062,0.052, jacket)
+    var neck := rig.attachment("neck","NeckGeometry")
+    _segment(neck, Vector3.ZERO, Vector3(0,0.13,0), 0.062,0.052,jacket)
     neck.visible = false
     for i in 2:
         var side := -1.0 if i == 0 else 1.0
-        var arm := _segment(torso, Vector3(side*0.205,1.39,0), Vector3(side*0.26,1.09,0), 0.085,0.057,jacket)
-        arm.name = "UpperArmProxy%d" % i
-        arm.visible = false
         var suffix := "_l" if i == 0 else "_r"
+        var arm := rig.attachment("upper_arm"+suffix,"UpperArm"+suffix)
+        _segment(arm, Vector3.ZERO, Vector3(side*0.055,-0.30,0), 0.085,0.057,jacket)
+        arm.visible = false
+        var forearm := rig.attachment("forearm"+suffix,"Forearm"+suffix)
+        _segment(forearm, Vector3.ZERO, Vector3(0,-0.26,0), 0.057,0.043,jacket)
+        forearm.visible = false
+        var hand := rig.attachment("hand"+suffix,"HandGeometry"+suffix)
+        _ellipsoid(hand, Vector3(0.083,0.095,0.045), boot_color, Vector3(0,-0.015,0))
+        hand.visible = false
+        for digit in ["thumb","index","middle","ring","little"]:
+            for joint in 3:
+                var label := "%s_%d%s" % [digit,joint+1,suffix]
+                var finger := rig.attachment(label,"Geometry_"+label)
+                _segment(finger,Vector3.ZERO,Vector3(0,-0.022,0),0.009,0.007,boot_color)
+                finger.visible = false
         var thigh := rig.attachment("thigh"+suffix,"Thigh"+suffix)
         _segment(thigh, Vector3.ZERO, Vector3(0,-0.40,0), 0.105,0.075,cloth)
         var shin := rig.attachment("shin"+suffix,"Shin"+suffix)

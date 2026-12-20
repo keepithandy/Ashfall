@@ -4,6 +4,8 @@ var indices: Dictionary = {}
 
 func build() -> void:
     if get_bone_count() > 0:
+        for i in get_bone_count():
+            indices[get_bone_name(i)] = i
         return
     _bone("root", "", Vector3.ZERO)
     _bone("pelvis", "root", Vector3(0,0.88,0.025))
@@ -22,6 +24,14 @@ func build() -> void:
         _bone("upper_arm"+suffix,"clavicle"+suffix,Vector3(side*0.105,0,0))
         _bone("forearm"+suffix,"upper_arm"+suffix,Vector3(side*0.055,-0.30,0))
         _bone("hand"+suffix,"forearm"+suffix,Vector3(0,-0.26,0))
+        for digit in ["thumb","index","middle","ring","little"]:
+            var digit_index := ["thumb","index","middle","ring","little"].find(digit)
+            var parent_label := "hand"+suffix
+            for joint in 3:
+                var label := "%s_%d%s" % [digit,joint+1,suffix]
+                var offset := Vector3((float(digit_index)-2.0)*0.018*side,-0.035,0) if joint == 0 else Vector3(0,-0.022,0)
+                _bone(label,parent_label,offset)
+                parent_label = label
     reset_bone_poses()
 
 func _bone(label: String, parent_label: String, offset: Vector3) -> void:
@@ -35,8 +45,9 @@ func _bone(label: String, parent_label: String, offset: Vector3) -> void:
 func attachment(label: String, node_label: String) -> BoneAttachment3D:
     var socket := BoneAttachment3D.new()
     socket.name = node_label
-    socket.bone_name = label
     add_child(socket)
+    socket.bone_name = label
+    socket.bone_idx = int(indices[label])
     return socket
 
 func pose_lower_body(stride: float, amplitude: float, crouched: bool) -> void:
@@ -54,3 +65,18 @@ func pose_lower_body(stride: float, amplitude: float, crouched: bool) -> void:
 
 func _rotate(label: String, radians: float) -> void:
     set_bone_pose_rotation(int(indices[label]),Quaternion(Vector3.RIGHT,radians))
+
+func pose_upper_body(stride: float, amplitude: float, crouched: bool, inspecting: bool) -> void:
+    _rotate("spine", -0.12 if crouched else 0.0)
+    _rotate("chest", -0.06 if crouched else 0.0)
+    _rotate("neck", 0.18 if crouched else 0.0)
+    for i in 2:
+        var suffix := "_l" if i == 0 else "_r"
+        var swing := sin(stride+float(i)*PI)*amplitude*2.0
+        var inspecting_left := inspecting and i == 0
+        _rotate("upper_arm"+suffix, clampf(-1.0 if inspecting_left else -swing,-1.8,0.8))
+        _rotate("forearm"+suffix, clampf(-1.35 if inspecting_left else -0.18, -2.4,0.0))
+        _rotate("hand"+suffix, -0.15 if inspecting_left else 0.0)
+        for digit in ["thumb","index","middle","ring","little"]:
+            for joint in 3:
+                _rotate("%s_%d%s" % [digit,joint+1,suffix], -0.35 if i == 1 else -0.08)

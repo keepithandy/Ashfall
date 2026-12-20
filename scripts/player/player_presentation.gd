@@ -9,8 +9,12 @@ const SKIN_BUILDER = preload("res://scripts/player/player_skin_builder.gd")
 @onready var rig: RIG = $Body/Skeleton3D
 var glance := 0.0
 var stride := 0.0
+var body_visible := true
+var equipment_clearance := 1.0
+var clearance_shape := SphereShape3D.new()
 
 func _ready() -> void:
+    clearance_shape.radius = 0.09
     rig.build()
     _build_viewmodel()
     _build_lower_body()
@@ -23,6 +27,7 @@ func update_pose(delta: float, camera: Camera3D, beam: SpotLight3D, velocity: Ve
     $Viewmodel.global_transform = camera.global_transform
     _update_watch(inspecting, delta)
     torch_model.transform = camera.global_transform.affine_inverse() * beam.global_transform
+    _update_camera_clearance(delta, camera)
     var speed := Vector2(velocity.x, velocity.z).length()
     if grounded and speed > 0.15:
         stride += delta * (5.0 + speed)
@@ -42,6 +47,7 @@ func _pose_body(amplitude: float, crouched: bool) -> void:
 func reset_pose() -> void:
     glance = 0.0
     stride = 0.0
+    equipment_clearance = 1.0
     _update_watch(false, 0.0)
     _pose_body(0.0, false)
     rig.pose_upper_body(0.0, 0.0, false, false)
@@ -173,3 +179,31 @@ func _mesh(parent: Node3D, geometry: Mesh, color: Color, at: Vector3, shadows: b
     parent.add_child(instance)
     instance.position = at
     return instance
+
+## Keep the head and duplicate body arms hidden; allow the lab to compare
+## body visibility without changing the camera or movement collision.
+func set_body_visible(enabled: bool) -> void:
+    body_visible = enabled
+    body.visible = enabled
+
+func _update_camera_clearance(delta: float, camera: Camera3D) -> void:
+    # Move equipment downward near solid scenery, not through the near plane.
+    # Layer 1 is the lab's static environment; player collision is layer 2.
+    var query := PhysicsShapeQueryParameters3D.new()
+    query.shape = clearance_shape
+    query.transform = Transform3D(Basis.IDENTITY,camera.global_position)
+    query.motion = -camera.global_transform.basis.z * 0.65
+    query.collision_mask = 1
+    query.collide_with_areas = false
+    var fractions := camera.get_world_3d().direct_space_state.cast_motion(query)
+    var safe := fractions[0] if fractions.size() >= 2 else 1.0
+    var target := clampf(safe,0.0,1.0)
+    equipment_clearance = minf(target,lerpf(equipment_clearance,target,1.0-exp(-delta*10.0)))
+    var lowered := 1.0-equipment_clearance
+    wrist.position.y -= lowered*0.38
+    torch_model.position.y -= lowered*0.38
+    wrist.rotation.x -= lowered*0.45
+    torch_model.rotation.x -= lowered*0.45
+    # At very short clearance, hide equipment rather than intersect scenery.
+    wrist.visible = equipment_clearance > 0.20
+    torch_model.visible = equipment_clearance > 0.20

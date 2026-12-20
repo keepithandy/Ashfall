@@ -20,20 +20,25 @@ func _ready() -> void:
     _update_caption()
 
 func _unhandled_key_input(event: InputEvent) -> void:
+    if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_B:
+        presentation.set_body_visible(not presentation.body_visible)
+        _update_caption()
     if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_L:
         dim = not dim
         sun.light_energy = 0.14 if dim else 0.85
         _update_caption()
 
 func _update_caption() -> void:
-    caption.text = "PLAYER MODEL LAB  |  WASD / Shift / C / Space  |  F flashlight  |  Hold T watch  |  L light: %s  |  R reset" % ("dim" if dim else "bright")
+    caption.text = "PLAYER MODEL LAB  |  WASD / Shift / C / Space  |  F flashlight  |  Hold T watch  |  L light: %s  |  B body: %s  |  R reset" % ["dim" if dim else "bright", "on" if presentation.body_visible else "off"]
 
-func _process(delta: float) -> void:
+func _physics_process(delta: float) -> void:
     var inspecting := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_physical_key_pressed(KEY_T) and not player.sprinting
     presentation.update_pose(delta, camera, beam, player.velocity, player.is_on_floor(), player.crouched, inspecting)
 
 func _build_course() -> void:
     var concrete := Color("#4d5355")
+    _solid("LowCeiling",Vector3(3.2,1.55,3.0),Vector3(2.0,0.18,2.0),concrete)
+    _solid("CloseWall",Vector3(-3.0,1.2,3.0),Vector3(1.6,2.4,0.2),concrete)
     _solid("Floor", Vector3(0.0,-0.15,0.0), Vector3(12.0,0.3,22.0), concrete)
     _solid("BackWall", Vector3(0.0,1.4,10.5), Vector3(12.0,2.8,0.25), concrete)
     _solid("LeftWall", Vector3(-5.8,1.4,0.0), Vector3(0.25,2.8,22.0), concrete)

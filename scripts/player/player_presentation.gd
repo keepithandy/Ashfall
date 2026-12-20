@@ -12,14 +12,21 @@ var stride := 0.0
 var body_visible := true
 var equipment_clearance := 1.0
 var clearance_shape := SphereShape3D.new()
+var unified_arms := true
+var arm_parts: Array[Node3D] = []
+var left_equipment: Node3D
+var right_equipment: Node3D
+var left_clearance := 1.0
+var right_clearance := 1.0
 
 func _ready() -> void:
     clearance_shape.radius = 0.09
     rig.build()
     _build_viewmodel()
     _build_lower_body()
-    rig.attachment("hand_l", "LeftHandSocket")
-    rig.attachment("hand_r", "RightHandSocket")
+    left_equipment = rig.attachment("hand_l", "LeftHandSocket")
+    right_equipment = rig.attachment("hand_r", "RightHandSocket")
+    set_unified_arms(true)
     rig.attachment("forearm_l", "LeftWristSocket")
     _update_watch(false, 0.0)
 
@@ -32,14 +39,16 @@ func update_pose(delta: float, camera: Camera3D, beam: SpotLight3D, velocity: Ve
     if grounded and speed > 0.15:
         stride += delta * (5.0 + speed)
     var amplitude := minf(speed * 0.025, 0.14) if grounded else 0.0
+    _align_body(camera, delta, crouched)
     _pose_body(amplitude, crouched)
     rig.pose_upper_body(stride, amplitude, crouched, inspecting)
     var grip_blend := 1.0-exp(-delta*12.0)
     rig.apply_grip(true, "watch" if inspecting else "relaxed", grip_blend)
     rig.apply_grip(false, "flashlight", grip_blend)
-    if inspecting:
-        var shoulder := rig.to_global(rig.get_bone_global_pose(rig.find_bone("upper_arm_l")).origin)
-        rig.solve_hand(true, wrist.global_position, shoulder - global_transform.basis.x * 0.3 - global_transform.basis.y * 0.2)
+    if unified_arms and body_visible:
+        _align_hand(true, wrist, left_equipment)
+        _align_hand(false, torch_model, right_equipment)
+    _apply_arm_visibility()
 
 func _pose_body(amplitude: float, crouched: bool) -> void:
     rig.pose_lower_body(stride, amplitude, crouched)
@@ -48,6 +57,9 @@ func reset_pose() -> void:
     glance = 0.0
     stride = 0.0
     equipment_clearance = 1.0
+    left_clearance = 1.0
+    right_clearance = 1.0
+    body.position = Vector3.ZERO
     _update_watch(false, 0.0)
     _pose_body(0.0, false)
     rig.pose_upper_body(0.0, 0.0, false, false)
@@ -89,6 +101,7 @@ func _build_viewmodel() -> void:
     torch.height = 0.19
     torch.radial_segments = 12
     var barrel := _mesh(torch_model, torch, Color("#323734"), Vector3(0.02,-0.065,-0.13))
+    barrel.name = "FlashlightBarrel"
     barrel.rotation_degrees.x = 90.0
     _gloved_hand(torch_model, Vector3(0.021,-0.096,-0.10), glove, true)
     _segment(torch_model, Vector3(0.06,-0.16,0.18), Vector3(0.021,-0.096,-0.06), 0.065, 0.045, cloth)
@@ -114,15 +127,18 @@ func _build_lower_body() -> void:
         var side := -1.0 if i == 0 else 1.0
         var suffix := "_l" if i == 0 else "_r"
         var arm := SKIN_BUILDER.build_limb(rig,"upper_arm"+suffix,"forearm"+suffix,"hand"+suffix,Vector3(0.085,0.057,0.043),jacket)
+        arm_parts.append(arm)
         arm.visible = false
         var hand := rig.attachment("hand"+suffix,"HandGeometry"+suffix)
         _ellipsoid(hand, Vector3(0.083,0.095,0.045), boot_color, Vector3(0,-0.015,0))
+        arm_parts.append(hand)
         hand.visible = false
         for digit in ["thumb","index","middle","ring","little"]:
             for joint in 3:
                 var label := "%s_%d%s" % [digit,joint+1,suffix]
                 var finger := rig.attachment(label,"Geometry_"+label)
                 _segment(finger,Vector3.ZERO,Vector3(0,-0.022,0),0.009,0.007,boot_color)
+                arm_parts.append(finger)
                 finger.visible = false
         SKIN_BUILDER.build_limb(rig,"thigh"+suffix,"shin"+suffix,"foot"+suffix,Vector3(0.105,0.075,0.055),cloth)
         var boot := rig.attachment("foot"+suffix,"Boot"+suffix)
@@ -185,25 +201,69 @@ func _mesh(parent: Node3D, geometry: Mesh, color: Color, at: Vector3, shadows: b
 func set_body_visible(enabled: bool) -> void:
     body_visible = enabled
     body.visible = enabled
+    _apply_arm_visibility()
 
 func _update_camera_clearance(delta: float, camera: Camera3D) -> void:
-    # Move equipment downward near solid scenery, not through the near plane.
-    # Layer 1 is the lab's static environment; player collision is layer 2.
+    left_clearance = _clearance(camera,wrist,left_clearance,delta)
+    right_clearance = _clearance(camera,torch_model,right_clearance,delta)
+    equipment_clearance = minf(left_clearance,right_clearance)
+    _lower_equipment(wrist,left_clearance)
+    _lower_equipment(torch_model,right_clearance)
+
+func _clearance(camera: Camera3D, item: Node3D, previous: float, delta: float) -> float:
     var query := PhysicsShapeQueryParameters3D.new()
     query.shape = clearance_shape
     query.transform = Transform3D(Basis.IDENTITY,camera.global_position)
-    query.motion = -camera.global_transform.basis.z * 0.65
+    query.motion = item.global_position-camera.global_position
     query.collision_mask = 1
     query.collide_with_areas = false
-    var fractions := camera.get_world_3d().direct_space_state.cast_motion(query)
+    var space := camera.get_world_3d().direct_space_state
+    var fractions := space.cast_motion(query)
     var safe := fractions[0] if fractions.size() >= 2 else 1.0
-    var target := clampf(safe,0.0,1.0)
-    equipment_clearance = minf(target,lerpf(equipment_clearance,target,1.0-exp(-delta*10.0)))
-    var lowered := 1.0-equipment_clearance
-    wrist.position.y -= lowered*0.38
-    torch_model.position.y -= lowered*0.38
-    wrist.rotation.x -= lowered*0.45
-    torch_model.rotation.x -= lowered*0.45
-    # At very short clearance, hide equipment rather than intersect scenery.
-    wrist.visible = equipment_clearance > 0.20
-    torch_model.visible = equipment_clearance > 0.20
+    query.transform.origin = item.global_position
+    query.motion = Vector3.ZERO
+    if not space.intersect_shape(query,1).is_empty():
+        safe = minf(safe,0.15)
+    return minf(safe,lerpf(previous,safe,1.0-exp(-delta*10.0)))
+
+func _lower_equipment(item: Node3D, clearance: float) -> void:
+    item.position.y -= (1.0-clearance)*0.30
+    item.position.z *= lerpf(0.55,1.0,clearance)
+    item.rotation.x -= (1.0-clearance)*0.45
+
+func _align_body(camera: Camera3D, delta: float, crouched: bool) -> void:
+    # Preserve controller eye position; shift presentation behind the eye.
+    var local_eye := to_local(camera.global_position)
+    var target := Vector3(local_eye.x,0.0,local_eye.z+0.12)
+    if crouched:
+        target.y = clampf(local_eye.y-1.35,-0.25,0.0)
+    body.position = body.position.lerp(target,1.0-exp(-delta*14.0))
+
+func set_unified_arms(enabled: bool) -> void:
+    unified_arms = enabled
+    _apply_arm_visibility()
+
+func _align_hand(left: bool, target: Node3D, socket: Node3D) -> void:
+    var suffix := "_l" if left else "_r"
+    var shoulder := rig.to_global(rig.get_bone_global_pose(rig.find_bone("upper_arm"+suffix)).origin)
+    var side := -1.0 if left else 1.0
+    rig.solve_hand(left,target.global_position,shoulder+global_transform.basis.x*side*0.3-global_transform.basis.y*0.25)
+    var index := rig.find_bone("hand"+suffix)
+    var parent_basis := rig.get_bone_global_pose(rig.get_bone_parent(index)).basis
+    var desired := rig.global_transform.basis.inverse()*target.global_transform.basis*Basis(Vector3.RIGHT,PI)
+    rig.set_bone_pose_rotation(index,(parent_basis.inverse()*desired).orthonormalized().get_rotation_quaternion())
+    # Attach the item to the solved hand, preserving its original viewmodel orientation.
+    var pose := rig.get_bone_global_pose(index)
+    target.global_position = rig.to_global(pose.origin)
+
+func _apply_arm_visibility() -> void:
+    var unified := unified_arms and body_visible
+    for part in arm_parts:
+        var left := part.name.ends_with("_l")
+        part.visible = unified and (left_clearance if left else right_clearance) > 0.20
+    for item in [wrist,torch_model]:
+        var clearance := left_clearance if item == wrist else right_clearance
+        item.visible = clearance > 0.20
+        for child in item.get_children():
+            if child is MeshInstance3D:
+                child.visible = not unified or child.name == "FlashlightBarrel"

@@ -20,6 +20,9 @@ func _ready() -> void:
     _update_caption()
 
 func _unhandled_key_input(event: InputEvent) -> void:
+    if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_U:
+        presentation.set_unified_arms(not presentation.unified_arms)
+        _update_caption()
     if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_B:
         presentation.set_body_visible(not presentation.body_visible)
         _update_caption()
@@ -29,7 +32,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
         _update_caption()
 
 func _update_caption() -> void:
-    caption.text = "PLAYER MODEL LAB  |  WASD / Shift / C / Space  |  F flashlight  |  Hold T watch  |  L light: %s  |  B body: %s  |  R reset" % ["dim" if dim else "bright", "on" if presentation.body_visible else "off"]
+    caption.text = "PLAYER MODEL LAB  |  WASD / Shift / C / Space  |  F flashlight  |  Hold T watch  |  L light: %s  |  B body: %s  |  U arms: %s  |  R reset" % ["dim" if dim else "bright", "on" if presentation.body_visible else "off", "rig" if presentation.unified_arms else "legacy"]
 
 func _physics_process(delta: float) -> void:
     var inspecting := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_physical_key_pressed(KEY_T) and not player.sprinting

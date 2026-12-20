@@ -26,6 +26,10 @@ var equipment_prop: Node3D
 const FLASHLIGHT = preload("res://scenes/equipment/flashlight.tscn")
 var held_flashlight: Node3D
 var flashlight_sway := Vector2.ZERO
+const WATCH = preload("res://scenes/equipment/wristwatch.tscn")
+var watch_asset: Node3D
+var watch_mount: Node3D
+var watch_minutes := 1427
 
 func _ready() -> void:
     clearance_shape.radius = 0.09
@@ -35,7 +39,7 @@ func _ready() -> void:
     left_equipment = rig.attachment("hand_l", "LeftHandSocket")
     right_equipment = rig.attachment("hand_r", "RightHandSocket")
     set_unified_arms(true)
-    rig.attachment("forearm_l", "LeftWristSocket")
+    watch_mount = rig.attachment("hand_l", "LeftWristSocket")
     _update_watch(false, 0.0)
     equipment_prop = Node3D.new()
     equipment_prop.name = "EquipmentProp"
@@ -44,11 +48,11 @@ func _ready() -> void:
 
 func update_pose(delta: float, camera: Camera3D, beam: SpotLight3D, velocity: Vector3, grounded: bool, crouched: bool, inspecting: bool, sprinting: bool = false) -> void:
     $Viewmodel.global_transform = camera.global_transform
-    _update_watch(inspecting, delta)
+    var watch_allowed := inspecting and not sprinting and not equipment.uses_left()
+    _update_watch(watch_allowed, delta)
     torch_model.transform = camera.global_transform.affine_inverse() * beam.global_transform
     equipment.update(delta)
     var custom := equipment.item() != "flashlight" or equipment.left_primary
-    var watch_allowed := inspecting and not equipment.uses_left()
     if custom:
         if equipment.uses_left():
             wrist.transform = equipment.target(true)
@@ -65,8 +69,8 @@ func update_pose(delta: float, camera: Camera3D, beam: SpotLight3D, velocity: Ve
     stride = locomotion.phase
     _align_body(camera, delta, crouched)
     locomotion.apply(rig,sprinting)
-    rig.pose_upper_body(stride, locomotion.strength*0.14, crouched, inspecting)
-    locomotion.apply_upper(rig,inspecting)
+    rig.pose_upper_body(stride, locomotion.strength*0.14, crouched, watch_allowed)
+    locomotion.apply_upper(rig,watch_allowed)
     locomotion.place_feet(rig,grounded)
     var grip_blend := 1.0-exp(-delta*12.0)
     var grip: String = equipment.definition()["grip"]
@@ -80,6 +84,7 @@ func update_pose(delta: float, camera: Camera3D, beam: SpotLight3D, velocity: Ve
     _apply_arm_visibility()
     _update_equipment_prop()
     _sync_flashlight(beam)
+    _sync_watch(watch_allowed)
 
 func _pose_body(amplitude: float, crouched: bool) -> void:
     rig.pose_lower_body(stride, amplitude, crouched)
@@ -100,33 +105,20 @@ func reset_pose() -> void:
     rig.apply_grip(false, "flashlight")
 
 func _update_watch(inspecting: bool, delta: float) -> void:
-    glance = move_toward(glance, 1.0 if inspecting else 0.0, delta * 4.5)
+    glance = move_toward(glance, 1.0 if inspecting else 0.0, delta * (3.2 if inspecting else 4.8))
     var eased := smoothstep(0.0, 1.0, glance)
-    wrist.position = Vector3(-0.36, -0.42, -0.35).lerp(Vector3(-0.16, -0.11, -0.43), eased)
-    wrist.rotation_degrees = Vector3(-23.0, -22.0, -34.0).lerp(Vector3(-12.0, 7.0, -12.0), eased)
+    wrist.position = Vector3(-0.36, -0.42, -0.35).lerp(Vector3(-0.13, -0.12, -0.36), eased)
+    wrist.rotation_degrees = Vector3(-23.0, -22.0, -34.0).lerp(Vector3(-8.0, 4.0, -10.0), eased)
 
 func _build_viewmodel() -> void:
     var cloth := Color("#4d5144")
     var glove := Color("#343937")
     _segment(wrist, Vector3(0,-0.29,0.015), Vector3(0,-0.035,0), 0.066, 0.046, cloth)
     _gloved_hand(wrist, Vector3(0,0.015,0), glove, false)
-    _ellipsoid(wrist, Vector3(0.11,0.038,0.09), Color("#282821"), Vector3(0,-0.02,0))
-
     var watch: Node3D = $Viewmodel/LeftWrist/WatchSocket
-    watch.position = Vector3(0.0,-0.019,0.046)
-    _box(watch, Vector3(0.095,0.066,0.026), Color("#242522"), Vector3.ZERO)
-    var display := _box(watch, Vector3(0.077,0.045,0.003), Color("#453622"), Vector3(0.0,0.0,0.014))
-    var face := display.material_override as StandardMaterial3D
-    face.emission_enabled = true
-    face.emission = Color("#553d22")
-    var digits := Label3D.new()
-    digits.text = "23:47"
-    digits.font_size = 80
-    digits.pixel_size = 0.00023
-    digits.modulate = Color("#ffd18a")
-    digits.outline_size = 0
-    digits.position.z = 0.017
-    watch.add_child(digits)
+    watch.position = Vector3(0,-0.045,0)
+    watch_asset = WATCH.instantiate() as Node3D
+    watch.add_child(watch_asset)
 
     _gloved_hand(torch_model, Vector3(0.021,-0.096,-0.10), glove, true)
     _segment(torch_model, Vector3(0.06,-0.16,0.18), Vector3(0.021,-0.096,-0.06), 0.065, 0.045, cloth)
@@ -331,7 +323,6 @@ func _rebuild_equipment() -> void:
             _box(equipment_prop,Vector3(0.045,0.025,0.045),Color("#30332e"),Vector3(0,0.09,0))
 
 func _update_equipment_prop() -> void:
-    $Viewmodel/LeftWrist/WatchSocket.visible = not equipment.uses_left()
     equipment_prop.visible = equipment.item() != "empty"
     if not equipment_prop.visible:
         return
@@ -357,3 +348,17 @@ func _sync_flashlight(controller_beam: SpotLight3D) -> void:
     emitter.visible = controller_beam.visible and equipment_prop.visible
     emitter.spot_range = controller_beam.spot_range
     emitter.spot_angle = controller_beam.spot_angle
+
+func set_watch_minutes(value: int) -> void:
+    watch_minutes = posmod(value,1440)
+
+func _sync_watch(inspecting: bool) -> void:
+    var socket := $Viewmodel/LeftWrist/WatchSocket as Node3D
+    # Follow the solved wrist in rig mode, retaining the inspection-facing orientation.
+    if unified_arms and body_visible:
+        socket.global_position = watch_mount.global_position + wrist.global_transform.basis*Vector3(0,-0.045,0)
+    else:
+        socket.position = Vector3(0,-0.045,0)
+    socket.visible = left_clearance > 0.20
+    watch_asset.set("minutes_of_day",watch_minutes)
+    watch_asset.set("backlight",inspecting and glance > 0.65)

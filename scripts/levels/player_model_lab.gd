@@ -12,6 +12,7 @@ const MOVEMENT = preload("res://scripts/levels/exploration_player.gd")
 @onready var presentation = $Player/CharacterModel
 
 var dim := false
+var lab_clock_seconds := 1427.0*60.0
 
 func _ready() -> void:
     _build_course()
@@ -43,6 +44,8 @@ func _update_caption() -> void:
     caption.text += "  |  G item: %s  |  H hand: %s  |  J detach" % [presentation.equipment.item(), "left" if presentation.equipment.left_primary else "right"]
 
 func _physics_process(delta: float) -> void:
+    lab_clock_seconds = fmod(lab_clock_seconds+delta*60.0,86400.0)
+    presentation.set_watch_minutes(floori(lab_clock_seconds/60.0))
     var inspecting := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_physical_key_pressed(KEY_T) and not player.sprinting
     presentation.update_pose(delta, camera, beam, player.velocity, player.is_on_floor(), player.crouched, inspecting, player.sprinting)
 
@@ -59,6 +62,10 @@ func _build_course() -> void:
     station.add_child(display_flashlight)
     display_flashlight.position = Vector3(0,0.49,0)
     display_flashlight.rotation_degrees.y = 25.0
+    var display_watch := preload("res://scenes/equipment/wristwatch.tscn").instantiate() as Node3D
+    station.add_child(display_watch)
+    display_watch.position = Vector3(0.25,0.50,0)
+    display_watch.rotation_degrees.x = -90.0
     _solid("LowCeiling",Vector3(3.2,1.55,3.0),Vector3(2.0,0.18,2.0),concrete)
     _solid("CloseWall",Vector3(-3.0,1.2,3.0),Vector3(1.6,2.4,0.2),concrete)
     _solid("Floor", Vector3(0.0,-0.15,0.0), Vector3(12.0,0.3,22.0), concrete)

@@ -55,6 +55,10 @@ func _build_course() -> void:
     sign.pixel_size = 0.003
     station.add_child(sign)
     sign.position = Vector3(0,0.8,0.34)
+    var display_flashlight := preload("res://scenes/equipment/flashlight.tscn").instantiate() as Node3D
+    station.add_child(display_flashlight)
+    display_flashlight.position = Vector3(0,0.49,0)
+    display_flashlight.rotation_degrees.y = 25.0
     _solid("LowCeiling",Vector3(3.2,1.55,3.0),Vector3(2.0,0.18,2.0),concrete)
     _solid("CloseWall",Vector3(-3.0,1.2,3.0),Vector3(1.6,2.4,0.2),concrete)
     _solid("Floor", Vector3(0.0,-0.15,0.0), Vector3(12.0,0.3,22.0), concrete)

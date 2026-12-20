@@ -260,12 +260,12 @@ func _installation_error(message: String) -> void:
     column.add_child(exit)
     exit.pressed.connect(get_tree().quit)
 
-func _label(text: String,size: int,color: Color=Color(0.88,0.89,0.84)) -> Label:
+func _label(text: String,size: int,color: Color=Color(0.91,0.88,0.81)) -> Label:
     var value := Label.new()
     value.text = text
     value.add_theme_font_size_override("font_size",size)
     value.add_theme_color_override("font_color",color)
-    value.add_theme_color_override("font_shadow_color",Color(0.02,0.03,0.02,0.90))
+    value.add_theme_color_override("font_shadow_color",Color(0.018,0.016,0.014,0.90))
     value.add_theme_constant_override("shadow_offset_y",2)
     value.mouse_filter = Control.MOUSE_FILTER_IGNORE
     return value
@@ -332,8 +332,8 @@ func _build_interface() -> void:
     notice_label.hide()
     status = _label("",16)
     var objective_surface := StyleBoxFlat.new()
-    objective_surface.bg_color = Color(0.045,0.06,0.05,0.86)
-    objective_surface.border_color = Color("#92a584")
+    objective_surface.bg_color = Color(0.044,0.041,0.037,0.90)
+    objective_surface.border_color = Color("#bdae8c")
     objective_surface.border_width_left = 2
     objective_surface.content_margin_left = 9
     objective_surface.content_margin_right = 9
@@ -528,7 +528,7 @@ func _build_survival_hud(screen: Control) -> void:
     survival_hud = PanelContainer.new()
     survival_hud.name = "SurvivalHUD"
     survival_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    survival_hud.add_theme_stylebox_override("panel",_compact_style(Color(0.055,0.078,0.065,0.93),Color(0.35,0.43,0.33,0.9)))
+    survival_hud.add_theme_stylebox_override("panel",_compact_style(Color(0.052,0.049,0.045,0.94),Color(0.32,0.28,0.22,0.95)))
     screen.add_child(survival_hud)
     survival_hud.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
     survival_hud.offset_left = 24
@@ -540,7 +540,7 @@ func _build_survival_hud(screen: Control) -> void:
     column.mouse_filter = Control.MOUSE_FILTER_IGNORE
     column.add_theme_constant_override("separation",4)
     survival_hud.add_child(column)
-    survival_header = _label("",16,Color("#c7d4ba"))
+    survival_header = _label("",16,Color("#ecdfc2"))
     column.add_child(survival_header)
     _add_survival_meter(column,"health","Health",Color(0.69,0.39,0.34),100.0)
     _add_survival_meter(column,"water","Hydration",Color(0.40,0.61,0.74),100.0)
@@ -572,7 +572,7 @@ func _add_survival_meter(parent: VBoxContainer,id: String,title_text: String,tin
     meter.max_value = maximum
     meter.show_percentage = false
     var background := StyleBoxFlat.new()
-    background.bg_color = Color(0.14,0.18,0.15)
+    background.bg_color = Color(0.137,0.124,0.106)
     var fill := StyleBoxFlat.new()
     fill.bg_color = tint
     meter.add_theme_stylebox_override("background",background)

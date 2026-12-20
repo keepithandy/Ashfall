@@ -1,6 +1,7 @@
 extends Skeleton3D
 ## Meter-scale, Y-up, -Z forward. Rigid proxy attachments until a skinned asset is imported.
 var indices: Dictionary = {}
+const GRIPS = preload("res://scripts/player/player_grip_poses.gd")
 
 func build() -> void:
     if get_bone_count() > 0:
@@ -77,9 +78,6 @@ func pose_upper_body(stride: float, amplitude: float, crouched: bool, inspecting
         _rotate("upper_arm"+suffix, clampf(-1.0 if inspecting_left else -swing,-1.8,0.8))
         _rotate("forearm"+suffix, clampf(-1.35 if inspecting_left else -0.18, -2.4,0.0))
         _rotate("hand"+suffix, -0.15 if inspecting_left else 0.0)
-        for digit in ["thumb","index","middle","ring","little"]:
-            for joint in 3:
-                _rotate("%s_%d%s" % [digit,joint+1,suffix], -0.35 if i == 1 else -0.08)
 
 ## Analytic two-link solve in skeleton space. Targets are clamped to the
 ## reachable annulus and the supplied pole selects the bend plane.
@@ -135,3 +133,12 @@ func solve_hand(left: bool, world_target: Vector3, world_pole: Vector3) -> float
 func solve_foot(left: bool, world_target: Vector3, world_pole: Vector3) -> float:
     var suffix := "_l" if left else "_r"
     return solve_limb("thigh"+suffix,"shin"+suffix,"foot"+suffix,to_local(world_target),to_local(world_pole),2.2)
+
+func apply_grip(left: bool, pose: String, blend: float = 1.0) -> void:
+    var suffix := "_l" if left else "_r"
+    for digit in GRIPS.DIGITS.size():
+        for joint in 3:
+            var label := "%s_%d%s" % [GRIPS.DIGITS[digit],joint+1,suffix]
+            var index := int(indices[label])
+            var target := GRIPS.rotation(pose,digit,joint,left)
+            set_bone_pose_rotation(index,get_bone_pose_rotation(index).slerp(target,clampf(blend,0.0,1.0)))

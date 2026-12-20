@@ -28,6 +28,9 @@ func update_pose(delta: float, camera: Camera3D, beam: SpotLight3D, velocity: Ve
     var amplitude := minf(speed * 0.025, 0.14) if grounded else 0.0
     _pose_body(amplitude, crouched)
     rig.pose_upper_body(stride, amplitude, crouched, inspecting)
+    var grip_blend := 1.0-exp(-delta*12.0)
+    rig.apply_grip(true, "watch" if inspecting else "relaxed", grip_blend)
+    rig.apply_grip(false, "flashlight", grip_blend)
     if inspecting:
         var shoulder := rig.to_global(rig.get_bone_global_pose(rig.find_bone("upper_arm_l")).origin)
         rig.solve_hand(true, wrist.global_position, shoulder - global_transform.basis.x * 0.3 - global_transform.basis.y * 0.2)
@@ -41,6 +44,8 @@ func reset_pose() -> void:
     _update_watch(false, 0.0)
     _pose_body(0.0, false)
     rig.pose_upper_body(0.0, 0.0, false, false)
+    rig.apply_grip(true, "relaxed")
+    rig.apply_grip(false, "flashlight")
 
 func _update_watch(inspecting: bool, delta: float) -> void:
     glance = move_toward(glance, 1.0 if inspecting else 0.0, delta * 4.5)

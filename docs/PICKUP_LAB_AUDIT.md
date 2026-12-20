@@ -12,7 +12,7 @@ The permanent laboratory is a catalog exploration scene, not an implementation o
 
 ## Scope and status
 
-The lab creates one pickup per current registry entry automatically. Existing beans, meat, noodles and juice scenes are used directly; the water bottle is a simple prototype. Other entries use existing 2D inventory pictograms as temporary pickup stand-ins, not finished 3D item models. Some entries represent crafted outputs, mission items or trade-only stock; their appearance in this lab does not imply an approved production spawn or use action. Item footprints are provisional. Unspecified future roadmap categories are not invented as specific items. The laboratory does not implement crafting, item use, equipment, save persistence, or production source placement.
+The lab creates one pickup per current registry entry automatically. Existing beans, meat, noodles and juice scenes are used directly; the water bottle, field dressing, duct tape, matches, batteries and spare flashlight are simple prototypes. Other entries use existing 2D inventory pictograms as temporary pickup stand-ins, not finished 3D item models. Some entries represent crafted outputs, mission items or trade-only stock; their appearance in this lab does not imply an approved production spawn or use action. Item footprints are provisional. Unspecified future roadmap categories are not invented as specific items. The laboratory does not implement crafting, item use, equipment, save persistence, or production source placement.
 
 The source audit enumerates the following IDs (refer to the source for their individual source and crafting status):
 

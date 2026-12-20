@@ -20,6 +20,18 @@ var left_equipment: Node3D
 var right_equipment: Node3D
 var left_clearance := 1.0
 var right_clearance := 1.0
+const EQUIPMENT = preload("res://scripts/player/player_equipment.gd")
+var equipment := EQUIPMENT.new()
+var equipment_prop: Node3D
+const FLASHLIGHT = preload("res://scenes/equipment/flashlight.tscn")
+var held_flashlight: Node3D
+var flashlight_sway := Vector2.ZERO
+const WATCH = preload("res://scenes/equipment/wristwatch.tscn")
+var watch_asset: Node3D
+var watch_mount: Node3D
+var watch_minutes := 1427
+var last_watch_minutes := -1
+var last_backlight := false
 
 func _ready() -> void:
     clearance_shape.radius = 0.09
@@ -29,34 +41,59 @@ func _ready() -> void:
     left_equipment = rig.attachment("hand_l", "LeftHandSocket")
     right_equipment = rig.attachment("hand_r", "RightHandSocket")
     set_unified_arms(true)
-    rig.attachment("forearm_l", "LeftWristSocket")
+    watch_mount = rig.attachment("hand_l", "LeftWristSocket")
     _update_watch(false, 0.0)
+    equipment_prop = Node3D.new()
+    equipment_prop.name = "EquipmentProp"
+    $Viewmodel.add_child(equipment_prop)
+    _rebuild_equipment()
 
 func update_pose(delta: float, camera: Camera3D, beam: SpotLight3D, velocity: Vector3, grounded: bool, crouched: bool, inspecting: bool, sprinting: bool = false) -> void:
     $Viewmodel.global_transform = camera.global_transform
-    _update_watch(inspecting, delta)
+    var watch_allowed := inspecting and not sprinting and not equipment.uses_left()
+    _update_watch(watch_allowed, delta)
     torch_model.transform = camera.global_transform.affine_inverse() * beam.global_transform
+    equipment.update(delta)
+    var custom := equipment.item() != "flashlight" or equipment.left_primary
+    if custom:
+        if equipment.uses_left():
+            wrist.transform = equipment.target(true)
+        if equipment.uses_right():
+            torch_model.transform = equipment.target(false)
+    if equipment.item() == "flashlight":
+        var target := wrist if equipment.left_primary else torch_model
+        var speed := minf(Vector2(velocity.x,velocity.z).length()/5.0,1.0)
+        flashlight_sway = flashlight_sway.lerp(Vector2(sin(stride)*0.012,cos(stride*2.0)*0.009)*speed,1.0-exp(-delta*12.0))
+        target.position += Vector3(flashlight_sway.x,flashlight_sway.y,0)
+        target.rotation.y += flashlight_sway.x
     _update_camera_clearance(delta, camera)
     locomotion.update(delta,global_transform.basis.inverse()*velocity,grounded,crouched,sprinting)
     stride = locomotion.phase
     _align_body(camera, delta, crouched)
     locomotion.apply(rig,sprinting)
-    rig.pose_upper_body(stride, locomotion.strength*0.14, crouched, inspecting)
-    locomotion.apply_upper(rig,inspecting)
+    rig.pose_upper_body(stride, locomotion.strength*0.14, crouched, watch_allowed)
+    locomotion.apply_upper(rig,watch_allowed)
     locomotion.place_feet(rig,grounded)
     var grip_blend := 1.0-exp(-delta*12.0)
-    rig.apply_grip(true, "watch" if inspecting else "relaxed", grip_blend)
-    rig.apply_grip(false, "flashlight", grip_blend)
+    var grip: String = equipment.definition()["grip"]
+    rig.apply_grip(true, grip if equipment.uses_left() else ("watch" if watch_allowed else "relaxed"), grip_blend)
+    rig.apply_grip(false, grip if equipment.uses_right() else "relaxed", grip_blend)
     if unified_arms and body_visible:
-        _align_hand(true, wrist, left_equipment)
-        _align_hand(false, torch_model, right_equipment)
+        if equipment.uses_left() or glance > 0.001 or not custom:
+            _align_hand(true, wrist, left_equipment)
+        if equipment.uses_right():
+            _align_hand(false, torch_model, right_equipment)
     _apply_arm_visibility()
+    _update_equipment_prop()
+    _sync_flashlight(beam)
+    _sync_watch(watch_allowed)
 
 func _pose_body(amplitude: float, crouched: bool) -> void:
     rig.pose_lower_body(stride, amplitude, crouched)
 
 func reset_pose() -> void:
     locomotion.reset()
+    flashlight_sway = Vector2.ZERO
     glance = 0.0
     stride = 0.0
     equipment_clearance = 1.0
@@ -70,42 +107,21 @@ func reset_pose() -> void:
     rig.apply_grip(false, "flashlight")
 
 func _update_watch(inspecting: bool, delta: float) -> void:
-    glance = move_toward(glance, 1.0 if inspecting else 0.0, delta * 4.5)
+    glance = move_toward(glance, 1.0 if inspecting else 0.0, delta * (3.2 if inspecting else 4.8))
     var eased := smoothstep(0.0, 1.0, glance)
-    wrist.position = Vector3(-0.36, -0.42, -0.35).lerp(Vector3(-0.16, -0.11, -0.43), eased)
-    wrist.rotation_degrees = Vector3(-23.0, -22.0, -34.0).lerp(Vector3(-12.0, 7.0, -12.0), eased)
+    wrist.position = Vector3(-0.36, -0.42, -0.35).lerp(Vector3(-0.13, -0.12, -0.36), eased)
+    wrist.rotation_degrees = Vector3(-23.0, -22.0, -34.0).lerp(Vector3(-8.0, 4.0, -10.0), eased)
 
 func _build_viewmodel() -> void:
     var cloth := Color("#4d5144")
     var glove := Color("#343937")
     _segment(wrist, Vector3(0,-0.29,0.015), Vector3(0,-0.035,0), 0.066, 0.046, cloth)
     _gloved_hand(wrist, Vector3(0,0.015,0), glove, false)
-    _ellipsoid(wrist, Vector3(0.11,0.038,0.09), Color("#282821"), Vector3(0,-0.02,0))
-
     var watch: Node3D = $Viewmodel/LeftWrist/WatchSocket
-    watch.position = Vector3(0.0,-0.019,0.046)
-    _box(watch, Vector3(0.095,0.066,0.026), Color("#242522"), Vector3.ZERO)
-    var display := _box(watch, Vector3(0.077,0.045,0.003), Color("#453622"), Vector3(0.0,0.0,0.014))
-    var face := display.material_override as StandardMaterial3D
-    face.emission_enabled = true
-    face.emission = Color("#553d22")
-    var digits := Label3D.new()
-    digits.text = "23:47"
-    digits.font_size = 80
-    digits.pixel_size = 0.00023
-    digits.modulate = Color("#ffd18a")
-    digits.outline_size = 0
-    digits.position.z = 0.017
-    watch.add_child(digits)
+    watch.position = Vector3(0,-0.045,0)
+    watch_asset = WATCH.instantiate() as Node3D
+    watch.add_child(watch_asset)
 
-    var torch := CylinderMesh.new()
-    torch.top_radius = 0.028
-    torch.bottom_radius = 0.028
-    torch.height = 0.19
-    torch.radial_segments = 12
-    var barrel := _mesh(torch_model, torch, Color("#323734"), Vector3(0.02,-0.065,-0.13))
-    barrel.name = "FlashlightBarrel"
-    barrel.rotation_degrees.x = 90.0
     _gloved_hand(torch_model, Vector3(0.021,-0.096,-0.10), glove, true)
     _segment(torch_model, Vector3(0.06,-0.16,0.18), Vector3(0.021,-0.096,-0.06), 0.065, 0.045, cloth)
 
@@ -122,10 +138,12 @@ func _build_lower_body() -> void:
     _ellipsoid(chest, Vector3(0.43,0.22,0.23), jacket, Vector3(0,0.03,0.01))
     var head_proxy := rig.attachment("head","HeadGeometry")
     _ellipsoid(head_proxy, Vector3(0.16,0.23,0.19), Color("#a88b73"), Vector3.ZERO)
-    head_proxy.visible = false
+    head_proxy.visible = true
+    _set_mesh_layers(head_proxy, 4)
     var neck := rig.attachment("neck","NeckGeometry")
     _segment(neck, Vector3.ZERO, Vector3(0,0.13,0), 0.062,0.052,jacket)
-    neck.visible = false
+    neck.visible = true
+    _set_mesh_layers(neck, 4)
     for i in 2:
         var side := -1.0 if i == 0 else 1.0
         var suffix := "_l" if i == 0 else "_r"
@@ -269,4 +287,100 @@ func _apply_arm_visibility() -> void:
         item.visible = clearance > 0.20
         for child in item.get_children():
             if child is MeshInstance3D:
-                child.visible = not unified or child.name == "FlashlightBarrel"
+                child.visible = not unified
+
+func cycle_equipment() -> void:
+    equipment.cycle()
+    _rebuild_equipment()
+
+func swap_equipment_hand() -> void:
+    equipment.swap_hand()
+    _rebuild_equipment()
+
+func detach_equipment() -> void:
+    equipment.detach()
+    _rebuild_equipment()
+
+func _rebuild_equipment() -> void:
+    for child in equipment_prop.get_children():
+        equipment_prop.remove_child(child)
+        child.queue_free()
+    var id: String = equipment.item()
+    held_flashlight = null
+    if id == "empty":
+        return
+    var size: Vector3 = equipment.definition()["size"]
+    if id == "flashlight":
+        held_flashlight = FLASHLIGHT.instantiate() as Node3D
+        equipment_prop.add_child(held_flashlight)
+        var collision := held_flashlight.get_node("WorldCollision") as StaticBody3D
+        collision.collision_layer = 0
+        collision.collision_mask = 0
+        for part in held_flashlight.get_node("Geometry").get_children():
+            if part is MeshInstance3D:
+                part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    else:
+        _box(equipment_prop,size,Color("#605c49"),Vector3.ZERO)
+        if id == "radio":
+            _segment(equipment_prop,Vector3(0.025,0.06,0),Vector3(0.025,0.18,0),0.006,0.004,Color("#262827"))
+        if id == "canteen":
+            _box(equipment_prop,Vector3(0.045,0.025,0.045),Color("#30332e"),Vector3(0,0.09,0))
+
+func _update_equipment_prop() -> void:
+    equipment_prop.visible = equipment.item() != "empty"
+    if not equipment_prop.visible:
+        return
+    var primary := wrist if equipment.left_primary else torch_model
+    equipment_prop.global_transform = primary.global_transform
+    if equipment.definition()["hands"] == 2:
+        equipment_prop.global_position = (wrist.global_position+torch_model.global_position)*0.5
+        equipment_prop.visible = minf(left_clearance,right_clearance)>0.20
+    else:
+        if is_instance_valid(held_flashlight):
+            var grip := held_flashlight.get_node("Grip") as Marker3D
+            equipment_prop.global_position -= equipment_prop.global_transform.basis*grip.position
+        else:
+            equipment_prop.global_position += primary.global_transform.basis*Vector3(0,0.045,-0.035)
+        equipment_prop.visible = (left_clearance if equipment.left_primary else right_clearance)>0.20
+
+func _sync_flashlight(controller_beam: SpotLight3D) -> void:
+    # Preserve the controller's F toggle and motion; suppress only its emitted energy.
+    controller_beam.light_energy = 0.0
+    if not is_instance_valid(held_flashlight):
+        return
+    var emitter := held_flashlight.get_node("Emitter") as SpotLight3D
+    emitter.visible = controller_beam.visible and equipment_prop.visible
+    emitter.spot_range = controller_beam.spot_range
+    emitter.spot_angle = controller_beam.spot_angle
+
+func set_watch_minutes(value: int) -> void:
+    watch_minutes = posmod(value,1440)
+
+func _sync_watch(inspecting: bool) -> void:
+    var socket := $Viewmodel/LeftWrist/WatchSocket as Node3D
+    # Follow the solved wrist in rig mode, retaining the inspection-facing orientation.
+    if unified_arms and body_visible:
+        socket.global_position = watch_mount.global_position + wrist.global_transform.basis*Vector3(0,-0.045,0)
+    else:
+        socket.position = Vector3(0,-0.045,0)
+    socket.visible = left_clearance > 0.20
+    if last_watch_minutes != watch_minutes:
+        watch_asset.set("minutes_of_day",watch_minutes)
+        last_watch_minutes = watch_minutes
+    var lit := inspecting and glance > 0.65
+    if lit != last_backlight:
+        watch_asset.set("backlight",lit)
+        last_backlight = lit
+
+func _set_mesh_layers(root: Node, mask: int) -> void:
+    if root is MeshInstance3D:
+        root.layers = mask
+    for child in root.get_children():
+        _set_mesh_layers(child,mask)
+
+func diagnostic_summary() -> String:
+    var invalid := 0
+    for i in rig.get_bone_count():
+        if not rig.get_bone_global_pose(i).is_finite():
+            invalid += 1
+    return "Bones: %d | Invalid poses: %d | Clearance L/R: %.2f / %.2f | Watch: %.2f" % [rig.get_bone_count(),invalid,left_clearance,right_clearance,glance]

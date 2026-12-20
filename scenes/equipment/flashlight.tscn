@@ -1,0 +1,232 @@
+[gd_scene load_steps=20 format=3]
+
+[sub_resource type="StandardMaterial3D" id="metal"]
+albedo_color = Color(0.12, 0.14, 0.13, 1)
+metallic = 0.65
+roughness = 0.48
+
+[sub_resource type="StandardMaterial3D" id="rubber"]
+albedo_color = Color(0.055, 0.06, 0.055, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="lens"]
+albedo_color = Color(0.65, 0.72, 0.68, 1)
+metallic = 0.45
+roughness = 0.16
+
+[sub_resource type="BoxMesh" id="switch"]
+size = Vector3(0.019, 0.009, 0.026)
+material = SubResource("rubber")
+
+[sub_resource type="BoxShape3D" id="collision"]
+size = Vector3(0.076, 0.076, 0.224)
+
+[sub_resource type="CylinderMesh" id="Body"]
+material = SubResource("metal")
+top_radius = 0.025
+bottom_radius = 0.025
+height = 0.145
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Head"]
+material = SubResource("metal")
+top_radius = 0.036
+bottom_radius = 0.027
+height = 0.042
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Bezel"]
+material = SubResource("rubber")
+top_radius = 0.038
+bottom_radius = 0.038
+height = 0.012
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Lens"]
+material = SubResource("lens")
+top_radius = 0.032
+bottom_radius = 0.032
+height = 0.004
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="TailCap"]
+material = SubResource("metal")
+top_radius = 0.029
+bottom_radius = 0.029
+height = 0.024
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="GripRing0"]
+material = SubResource("rubber")
+top_radius = 0.027
+bottom_radius = 0.027
+height = 0.005
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="GripRing1"]
+material = SubResource("rubber")
+top_radius = 0.027
+bottom_radius = 0.027
+height = 0.005
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="GripRing2"]
+material = SubResource("rubber")
+top_radius = 0.027
+bottom_radius = 0.027
+height = 0.005
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="GripRing3"]
+material = SubResource("rubber")
+top_radius = 0.027
+bottom_radius = 0.027
+height = 0.005
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="GripRing4"]
+material = SubResource("rubber")
+top_radius = 0.027
+bottom_radius = 0.027
+height = 0.005
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="GripRing5"]
+material = SubResource("rubber")
+top_radius = 0.027
+bottom_radius = 0.027
+height = 0.005
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="GripRing6"]
+material = SubResource("rubber")
+top_radius = 0.027
+bottom_radius = 0.027
+height = 0.005
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="GripRing7"]
+material = SubResource("rubber")
+top_radius = 0.027
+bottom_radius = 0.027
+height = 0.005
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="GripRing8"]
+material = SubResource("rubber")
+top_radius = 0.027
+bottom_radius = 0.027
+height = 0.005
+radial_segments = 32
+rings = 1
+
+[node name="Flashlight" type="Node3D"]
+
+[node name="Geometry" type="Node3D" parent="."]
+
+[node name="Body" type="MeshInstance3D" parent="Geometry"]
+position = Vector3(0, 0, 0.015)
+rotation = Vector3(-1.5707963, 0, 0)
+mesh = SubResource("Body")
+
+[node name="Head" type="MeshInstance3D" parent="Geometry"]
+position = Vector3(0, 0, -0.078)
+rotation = Vector3(-1.5707963, 0, 0)
+mesh = SubResource("Head")
+
+[node name="Bezel" type="MeshInstance3D" parent="Geometry"]
+position = Vector3(0, 0, -0.103)
+rotation = Vector3(-1.5707963, 0, 0)
+mesh = SubResource("Bezel")
+
+[node name="Lens" type="MeshInstance3D" parent="Geometry"]
+position = Vector3(0, 0, -0.11)
+rotation = Vector3(-1.5707963, 0, 0)
+mesh = SubResource("Lens")
+
+[node name="TailCap" type="MeshInstance3D" parent="Geometry"]
+position = Vector3(0, 0, 0.095)
+rotation = Vector3(-1.5707963, 0, 0)
+mesh = SubResource("TailCap")
+
+[node name="GripRing0" type="MeshInstance3D" parent="Geometry"]
+position = Vector3(0, 0, -0.043)
+rotation = Vector3(-1.5707963, 0, 0)
+mesh = SubResource("GripRing0")
+
+[node name="GripRing1" type="MeshInstance3D" parent="Geometry"]
+position = Vector3(0, 0, -0.028999999999999998)
+rotation = Vector3(-1.5707963, 0, 0)
+mesh = SubResource("GripRing1")
+
+[node name="GripRing2" type="MeshInstance3D" parent="Geometry"]
+position = Vector3(0, 0, -0.014999999999999996)
+rotation = Vector3(-1.5707963, 0, 0)
+mesh = SubResource("GripRing2")
+
+[node name="GripRing3" type="MeshInstance3D" parent="Geometry"]
+position = Vector3(0, 0, -0.000999999999999994)
+rotation = Vector3(-1.5707963, 0, 0)
+mesh = SubResource("GripRing3")
+
+[node name="GripRing4" type="MeshInstance3D" parent="Geometry"]
+position = Vector3(0, 0, 0.013000000000000005)
+rotation = Vector3(-1.5707963, 0, 0)
+mesh = SubResource("GripRing4")
+
+[node name="GripRing5" type="MeshInstance3D" parent="Geometry"]
+position = Vector3(0, 0, 0.02700000000000001)
+rotation = Vector3(-1.5707963, 0, 0)
+mesh = SubResource("GripRing5")
+
+[node name="GripRing6" type="MeshInstance3D" parent="Geometry"]
+position = Vector3(0, 0, 0.04100000000000001)
+rotation = Vector3(-1.5707963, 0, 0)
+mesh = SubResource("GripRing6")
+
+[node name="GripRing7" type="MeshInstance3D" parent="Geometry"]
+position = Vector3(0, 0, 0.05500000000000001)
+rotation = Vector3(-1.5707963, 0, 0)
+mesh = SubResource("GripRing7")
+
+[node name="GripRing8" type="MeshInstance3D" parent="Geometry"]
+position = Vector3(0, 0, 0.069)
+rotation = Vector3(-1.5707963, 0, 0)
+mesh = SubResource("GripRing8")
+
+[node name="PowerSwitch" type="MeshInstance3D" parent="Geometry"]
+position = Vector3(0, 0.027, -0.035)
+mesh = SubResource("switch")
+
+[node name="Grip" type="Marker3D" parent="."]
+position = Vector3(0, -0.032, 0.015)
+
+[node name="Emitter" type="SpotLight3D" parent="."]
+position = Vector3(0, 0, -0.114)
+visible = false
+light_color = Color(1, 0.94, 0.82, 1)
+light_energy = 1.5
+shadow_enabled = true
+spot_range = 15.0
+spot_angle = 33.0
+spot_attenuation = 1.3
+
+[node name="WorldCollision" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WorldCollision"]
+shape = SubResource("collision")

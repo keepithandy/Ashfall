@@ -284,7 +284,7 @@ func _night_material(shader: Shader,direction: Vector3) -> ShaderMaterial:
     material.set_shader_parameter("star_strength",1.0)
     material.set_shader_parameter("lunar_albedo",NIGHT_LUNAR)
     material.set_shader_parameter("sun_direction",direction)
-    material.set_shader_parameter("cloud_speed",0.0048)
+    material.set_shader_parameter("cloud_speed",0.0096)
     material.set_shader_parameter("cloud_phase",Vector2.ZERO)
     return material
 

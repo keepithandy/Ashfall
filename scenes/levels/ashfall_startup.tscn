@@ -33,14 +33,13 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 offset_top = 20.0
 offset_bottom = -20.0
-theme_override_constants/separation = 8
+theme_override_constants/separation = 48
 alignment = 1
 
 [node name="Logo" type="TextureRect" parent="Layout"]
-custom_minimum_size = Vector2(500, 0)
+custom_minimum_size = Vector2(500, 120)
 layout_mode = 2
 size_flags_horizontal = 4
-size_flags_vertical = 3
 mouse_filter = 2
 texture = ExtResource("2")
 expand_mode = 1

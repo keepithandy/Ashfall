@@ -178,6 +178,9 @@ func _install() -> void:
             return
     installation_stage = "profile, audio and settings"
     var profile_path := "user://crossroads_playtest_progress_v1" if OS.get_environment("ASHFALL_PLAYTEST_PROFILE")=="1" else "user://crossroads_progress_v1"
+    if get_tree().has_meta("ashfall_profile_path"):
+        profile_path = str(get_tree().get_meta("ashfall_profile_path"))
+        get_tree().remove_meta("ashfall_profile_path")
     profile.open_profile(profile_path,OS.get_environment("ASHFALL_EPHEMERAL_PROFILE")=="1")
     ledger.last_message = profile.message
     props.safehouse.refresh(profile.data)

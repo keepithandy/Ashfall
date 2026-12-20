@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://dbe7j0n6xhp8"
+
+[deps]
+
+files=["res://docs/production/af04_route_ledger.samples.translation", "res://docs/production/af04_route_ledger.collision.translation", "res://docs/production/af04_route_ledger.hit.translation", "res://docs/production/af04_route_ledger.walk.translation", "res://docs/production/af04_route_ledger.forward.translation", "res://docs/production/af04_route_ledger.walk.translation", "res://docs/production/af04_route_ledger.reverse.translation"]
+
+source_file="res://docs/production/af04_route_ledger.csv"
+dest_files=["res://docs/production/af04_route_ledger.samples.translation", "res://docs/production/af04_route_ledger.collision.translation", "res://docs/production/af04_route_ledger.hit.translation", "res://docs/production/af04_route_ledger.walk.translation", "res://docs/production/af04_route_ledger.forward.translation", "res://docs/production/af04_route_ledger.walk.translation", "res://docs/production/af04_route_ledger.reverse.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

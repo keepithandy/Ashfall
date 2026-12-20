@@ -23,22 +23,15 @@ func _ready() -> void:
     mouse_filter = Control.MOUSE_FILTER_STOP
     var title := _label("I N V E N T O R Y",30,Vector2(70,34))
     add_child(title)
-    add_child(_label("PICK UP",17,Vector2(70,110)))
-    for i in FOOD.size():
-        var b := Button.new()
-        b.text = "+ "+str(FOOD[i].name)
-        b.position = Vector2(180+i*170,100)
-        b.size = Vector2(160,38)
-        b.pressed.connect(_pickup.bind(i))
-        add_child(b)
+    add_child(_label("FIELD PACK     /     Drag items to arrange      R  Rotate",16,Vector2(70,115)))
     detail = _label("Select an item",22,Vector2(720,235))
     add_child(detail)
-    status = _label("Pick up an item above. Drag to move; press R to rotate.",16,Vector2(70,655))
+    status = _label("Drag to move  /  R Rotate  /  Tab Return",16,Vector2(70,655))
     add_child(status)
     var back := Button.new()
-    back.text = "Quit playtest"
+    back.text = "Back"
     back.position = Vector2(1030,635)
-    back.pressed.connect(get_tree().quit)
+    back.pressed.connect(func(): hide(); Input.mouse_mode = Input.MOUSE_MODE_CAPTURED)
     add_child(back)
     queue_redraw()
 
@@ -70,7 +63,7 @@ func _fits(pos: Vector2i, dims: Vector2i, exclude: int=-1) -> bool:
             return false
     return true
 
-func _pickup(kind: int) -> void:
+func _pickup(kind: int) -> bool:
     var dims: Vector2i = FOOD[kind].size
     for y in ROWS:
         for x in COLS:
@@ -82,8 +75,9 @@ func _pickup(kind: int) -> void:
                 selected = items.size()-1
                 _refresh()
                 status.text = "Picked up "+str(FOOD[kind].name)+". Drag to move; R rotates."
-                return
+                return true
     status.text = "No room for "+str(FOOD[kind].name)+"."
+    return false
 
 func _model_preview(path: String) -> SubViewportContainer:
     var container := SubViewportContainer.new()
@@ -91,6 +85,7 @@ func _model_preview(path: String) -> SubViewportContainer:
     container.stretch = true
     var view := SubViewport.new()
     view.transparent_bg = true
+    view.own_world_3d = true
     view.size = Vector2i(256,256)
     view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
     container.add_child(view)
@@ -100,7 +95,7 @@ func _model_preview(path: String) -> SubViewportContainer:
     world.add_child(model)
     var camera := Camera3D.new()
     camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-    camera.size = 0.28
+    camera.size = 0.18
     camera.position = Vector3(0.18,0.15,0.28)
     world.add_child(camera)
     camera.rotation = Vector3(-0.42,0.57,0)

@@ -4,6 +4,8 @@ extends Node3D
 @onready var wrist: Node3D = $Viewmodel/LeftWrist
 @onready var torch_model: Node3D = $Viewmodel/RightHandGrip
 @onready var legs: Node3D = $Body/LowerBody
+const LOCOMOTION = preload("res://scripts/player/player_locomotion.gd")
+var locomotion := LOCOMOTION.new()
 const RIG = preload("res://scripts/player/player_rig.gd")
 const SKIN_BUILDER = preload("res://scripts/player/player_skin_builder.gd")
 @onready var rig: RIG = $Body/Skeleton3D
@@ -30,18 +32,16 @@ func _ready() -> void:
     rig.attachment("forearm_l", "LeftWristSocket")
     _update_watch(false, 0.0)
 
-func update_pose(delta: float, camera: Camera3D, beam: SpotLight3D, velocity: Vector3, grounded: bool, crouched: bool, inspecting: bool) -> void:
+func update_pose(delta: float, camera: Camera3D, beam: SpotLight3D, velocity: Vector3, grounded: bool, crouched: bool, inspecting: bool, sprinting: bool = false) -> void:
     $Viewmodel.global_transform = camera.global_transform
     _update_watch(inspecting, delta)
     torch_model.transform = camera.global_transform.affine_inverse() * beam.global_transform
     _update_camera_clearance(delta, camera)
-    var speed := Vector2(velocity.x, velocity.z).length()
-    if grounded and speed > 0.15:
-        stride += delta * (5.0 + speed)
-    var amplitude := minf(speed * 0.025, 0.14) if grounded else 0.0
+    locomotion.update(delta,global_transform.basis.inverse()*velocity,grounded,crouched,sprinting)
+    stride = locomotion.phase
     _align_body(camera, delta, crouched)
-    _pose_body(amplitude, crouched)
-    rig.pose_upper_body(stride, amplitude, crouched, inspecting)
+    locomotion.apply(rig,sprinting)
+    rig.pose_upper_body(stride, locomotion.strength*0.14, crouched, inspecting)
     var grip_blend := 1.0-exp(-delta*12.0)
     rig.apply_grip(true, "watch" if inspecting else "relaxed", grip_blend)
     rig.apply_grip(false, "flashlight", grip_blend)
@@ -54,6 +54,7 @@ func _pose_body(amplitude: float, crouched: bool) -> void:
     rig.pose_lower_body(stride, amplitude, crouched)
 
 func reset_pose() -> void:
+    locomotion.reset()
     glance = 0.0
     stride = 0.0
     equipment_clearance = 1.0

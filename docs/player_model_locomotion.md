@@ -1,0 +1,2 @@
+# PLAYER-01.5 locomotion foundation
+Presentation reads controller velocity, grounded, crouched and sprinting; it never writes movement. Gait phase follows distance traveled, with directional hip motion, knee flexion, crouch blending, airborne tuck and landing compression. Run player_model_lab.tscn with F6. Verify idle, forward/backward, strafe, sprint, crouch, jump, landing, stairs and reset. Pending: terrain foot locking, authored animation clips, rendered acceptance and runtime checks.

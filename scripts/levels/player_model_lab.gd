@@ -36,7 +36,7 @@ func _update_caption() -> void:
 
 func _physics_process(delta: float) -> void:
     var inspecting := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_physical_key_pressed(KEY_T) and not player.sprinting
-    presentation.update_pose(delta, camera, beam, player.velocity, player.is_on_floor(), player.crouched, inspecting)
+    presentation.update_pose(delta, camera, beam, player.velocity, player.is_on_floor(), player.crouched, inspecting, player.sprinting)
 
 func _build_course() -> void:
     var concrete := Color("#4d5355")

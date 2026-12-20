@@ -98,13 +98,13 @@ func _run() -> void:
         quit(1)
         return
     var moon := _luminance(night.get_pixelv(center))
-    # The moon must extend well beyond the previous 0.024 radian radius.
-    var moon_offset := maxi(1,roundi(float(height)*tan(0.10)/(2.0*tan(deg_to_rad(camera.fov)*0.5))))
+    # Keep a visibly oversized moon at 0.06 radians, with a dark sky outside it.
+    var moon_offset := maxi(1,roundi(float(height)*tan(0.048)/(2.0*tan(deg_to_rad(camera.fov)*0.5))))
     var moon_edge := _luminance(night.get_pixel(center.x+moon_offset,center.y))
-    check(moon_edge>0.035,"Large full moon is missing outside the old disk")
-    var outside_offset := maxi(moon_offset+1,roundi(float(height)*tan(0.18)/(2.0*tan(deg_to_rad(camera.fov)*0.5))))
+    check(moon_edge>0.035,"Oversized full moon is missing inside its reduced disk")
+    var outside_offset := maxi(moon_offset+1,roundi(float(height)*tan(0.075)/(2.0*tan(deg_to_rad(camera.fov)*0.5))))
     var outside := _luminance(night.get_pixel(center.x+outside_offset,center.y))
-    check(outside<0.26 and moon_edge>outside+0.035,"Moon lacks contrast with the pitch-black sky")
+    check(outside<0.26 and moon_edge>outside+0.035,"Moon exceeds its reduced disk or lacks contrast with the night sky")
     # Sample the star field away from the moon, with fixed cloud phase.
     # Compare actual frames with stars on/off to distinguish stars from haze.
     camera.look_at(Vector3(0.7,0.65,0.3).normalized(),Vector3.UP)

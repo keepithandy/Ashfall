@@ -24,7 +24,7 @@
 [sub_resource type="ShaderMaterial" id="SkyMaterial"]
 shader = ExtResource("12")
 shader_parameter/night_mode = true
-shader_parameter/night_moon_radius = 0.12
+shader_parameter/night_moon_radius = 0.06
 shader_parameter/star_strength = 1.0
 shader_parameter/sun_direction = Vector3(-0.3659982, 0.5, -0.7848855)
 shader_parameter/lunar_albedo = ExtResource("26_moon")
@@ -40,7 +40,7 @@ sky = SubResource("Sky")
 ambient_light_source = 2
 ambient_light_color = Color(0.65, 0.72, 0.84, 1)
 ambient_light_sky_contribution = 0.0
-ambient_light_energy = 0.035
+ambient_light_energy = 0.03
 reflected_light_source = 1
 tonemap_mode = 2
 fog_enabled = true
@@ -52,7 +52,7 @@ fog_sky_affect = 0.0
 render_priority = 0
 shader = ExtResource("19")
 shader_parameter/night_mode = true
-shader_parameter/night_moon_radius = 0.12
+shader_parameter/night_moon_radius = 0.06
 shader_parameter/star_strength = 1.0
 shader_parameter/sun_direction = Vector3(-0.3659982, 0.5, -0.7848855)
 shader_parameter/cloud_speed = 0.0048
@@ -82,7 +82,7 @@ environment = SubResource("Environment")
 [node name="OvercastDaylight" type="DirectionalLight3D" parent="." unique_id=1926716559]
 transform = Transform3D(-0.90630776, 0.21130916, -0.3659982, 0, 0.8660254, 0.5, 0.42261833, 0.45315388, -0.7848855, 0, 0, 0)
 light_color = Color(0.78, 0.84, 0.95, 1)
-light_energy = 0.18
+light_energy = 0.16
 light_indirect_energy = 0.0
 light_volumetric_fog_energy = 0.0
 shadow_enabled = true

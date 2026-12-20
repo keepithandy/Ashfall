@@ -16,7 +16,13 @@ if (-not $Godot.EndsWith('_console.exe',[StringComparison]::OrdinalIgnoreCase)) 
 function Invoke-GodotStep {
     param([string]$Step,[string]$Arguments)
     # Start-Process waits even when the supplied Godot binary is a GUI executable.
-    $Process = Start-Process -FilePath $Godot -ArgumentList $Arguments -WorkingDirectory $Root -NoNewWindow -Wait -PassThru
+    $LogRoot = Join-Path $Root 'builds'
+    New-Item -ItemType Directory -Force -Path $LogRoot | Out-Null
+    $LogName = ($Step -replace '[^a-zA-Z0-9]','-')
+    $Stdout = Join-Path $LogRoot ($LogName + '.stdout.log')
+    $Stderr = Join-Path $LogRoot ($LogName + '.stderr.log')
+    $Process = Start-Process -FilePath $Godot -ArgumentList $Arguments -WorkingDirectory $Root -NoNewWindow -Wait -PassThru -RedirectStandardOutput $Stdout -RedirectStandardError $Stderr
+    if (Select-String -LiteralPath $Stdout,$Stderr -Pattern 'ERROR:' -Quiet) { throw "Godot $Step logged errors. Inspect $Stdout and $Stderr before packaging." }
     if ($Process.ExitCode -ne 0) { throw "Godot $Step failed (exit $($Process.ExitCode))." }
 }
 

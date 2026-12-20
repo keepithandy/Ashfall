@@ -13,3 +13,6 @@ tmp_export/
 
 # Optional verified audio review pack (see source manifest)
 assets/audio/recordings/
+
+# Generated CSV translation artifacts from the AF04 survey ledgers
+/docs/production/af04_*.translation

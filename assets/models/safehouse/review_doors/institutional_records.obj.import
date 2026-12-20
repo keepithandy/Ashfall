@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://c17of6degdp0g"
+path="res://.godot/imported/institutional_records.obj-14f69f42bd408e71d63347bed547d0cd.mesh"
+
+[deps]
+
+files=["res://.godot/imported/institutional_records.obj-14f69f42bd408e71d63347bed547d0cd.mesh"]
+
+source_file="res://assets/models/safehouse/review_doors/institutional_records.obj"
+dest_files=["res://.godot/imported/institutional_records.obj-14f69f42bd408e71d63347bed547d0cd.mesh", "res://.godot/imported/institutional_records.obj-14f69f42bd408e71d63347bed547d0cd.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

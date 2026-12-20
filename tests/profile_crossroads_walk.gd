@@ -29,7 +29,7 @@ func _run() -> void:
     root.add_child(boot)
     current_scene = boot
     var deadline := Time.get_ticks_msec()+45000
-    var enter := boot.get_node("Center/Stack/Actions/Enter") as Button
+    var enter := boot.get_node("Layout/Actions/Enter") as Button
     while enter.disabled and Time.get_ticks_msec()<deadline:
         await process_frame
     if enter.disabled:

@@ -34,7 +34,7 @@ func _run() -> void:
     root.add_child(boot)
     current_scene = boot
     var deadline := Time.get_ticks_msec()+180000
-    var enter_button := boot.get_node("Center/Stack/Actions/Enter") as Button
+    var enter_button := boot.get_node("Layout/Actions/Enter") as Button
     while enter_button.disabled:
         if Time.get_ticks_msec()>deadline:
             push_error("Intro did not finish loading")
@@ -42,9 +42,8 @@ func _run() -> void:
             return
         await process_frame
     var version := str(ProjectSettings.get_setting("application/config/version"))
-    var version_label := boot.get_node("Center/Stack/Version") as Label
-    if version.is_empty() or not version_label.text.contains(version) or current_scene!=boot or root.get_camera_3d()!=null:
-        push_error("Intro version missing or world entered before confirmation")
+    if version.is_empty() or current_scene!=boot or root.get_camera_3d()!=null:
+        push_error("World entered before confirmation")
         quit(1)
         return
     await RenderingServer.frame_post_draw

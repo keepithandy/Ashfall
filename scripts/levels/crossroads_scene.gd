@@ -182,7 +182,7 @@ func _begin_loading() -> void:
     background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var label := Label.new()
     label.name = "Status"
-    label.text = "Preparing Crossroads..."
+    label.text = "Preparing game..."
     label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
     background.add_child(label)
@@ -194,7 +194,7 @@ func _finish_loading() -> void:
     while not bool(field.get("ready_for_play")) and not bool(field.get("installation_failed")) and Time.get_ticks_msec()<deadline:
         await get_tree().process_frame
     if not bool(field.get("ready_for_play")):
-        loading_layer.get_node("LoadingBackground/Status").text = "Crossroads could not start. Please close the game and check the log."
+        loading_layer.get_node("LoadingBackground/Status").text = "The game could not start. Please close the game and check the log."
         push_error("Crossroads handoff failed after construction")
         return
     # Let the camera and rendering server consume the station transform
@@ -271,9 +271,8 @@ func _apply_night_sky() -> void:
     moonlight.light_energy = 0.16
     moonlight.light_indirect_energy = 0.0
     moonlight.light_volumetric_fog_energy = 0.0
-    var version := str(ProjectSettings.get_setting("application/config/version"))
     if not Engine.is_editor_hint() and DisplayServer.get_name()!="headless":
-        DisplayServer.window_set_title("Ashfall v"+version+" | Crossroads | "+NIGHT_SKY_REVISION)
+        DisplayServer.window_set_title("Ashfall")
     print("ASHFALL_SKY_REVISION: ",NIGHT_SKY_REVISION," mode=","editor" if Engine.is_editor_hint() else "game"," moon_radius=",sky_material.get_shader_parameter("night_moon_radius")," stars=",sky_material.get_shader_parameter("star_strength")," project=",ProjectSettings.globalize_path("res://")," scene=",scene_file_path)
 
 func _night_material(shader: Shader,direction: Vector3) -> ShaderMaterial:

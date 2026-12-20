@@ -40,12 +40,13 @@ func _request_level() -> void:
 
 func _new_game() -> void:
     var prefix := "user://ashfall_game_%d_%d" % [int(Time.get_unix_time_from_system()), Time.get_ticks_usec()]
-    var pointer := FileAccess.open(PROFILE_POINTER,FileAccess.WRITE)
-    if pointer == null:
-        push_error("Unable to create game profile")
-        return
-    pointer.store_string(prefix)
-    pointer.close()
+    if OS.get_environment("ASHFALL_EPHEMERAL_PROFILE") != "1":
+        var pointer := FileAccess.open(PROFILE_POINTER,FileAccess.WRITE)
+        if pointer == null:
+            push_error("Unable to create game profile")
+            return
+        pointer.store_string(prefix)
+        pointer.close()
     current_profile = prefix
     _enter_level(prefix)
 

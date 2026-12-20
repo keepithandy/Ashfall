@@ -20,6 +20,12 @@ func _ready() -> void:
     _update_caption()
 
 func _unhandled_key_input(event: InputEvent) -> void:
+    if event is InputEventKey and event.pressed and not event.echo:
+        match event.physical_keycode:
+            KEY_G: presentation.cycle_equipment()
+            KEY_H: presentation.swap_equipment_hand()
+            KEY_J: presentation.detach_equipment()
+        _update_caption()
     if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_U:
         presentation.set_unified_arms(not presentation.unified_arms)
         _update_caption()
@@ -34,12 +40,21 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func _update_caption() -> void:
     caption.text = "PLAYER MODEL LAB  |  WASD / Shift / C / Space  |  F flashlight  |  Hold T watch  |  L light: %s  |  B body: %s  |  U arms: %s  |  R reset" % ["dim" if dim else "bright", "on" if presentation.body_visible else "off", "rig" if presentation.unified_arms else "legacy"]
 
+    caption.text += "  |  G item: %s  |  H hand: %s  |  J detach" % [presentation.equipment.item(), "left" if presentation.equipment.left_primary else "right"]
+
 func _physics_process(delta: float) -> void:
     var inspecting := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_physical_key_pressed(KEY_T) and not player.sprinting
     presentation.update_pose(delta, camera, beam, player.velocity, player.is_on_floor(), player.crouched, inspecting, player.sprinting)
 
 func _build_course() -> void:
     var concrete := Color("#4d5355")
+    var station := _solid("EquipmentStation",Vector3(3.8,0.45,-1.4),Vector3(1.5,0.9,0.65),Color("#635041"))
+    var sign := Label3D.new()
+    sign.text = "EQUIPMENT LAB\nG: Cycle  H: Swap  J: Detach"
+    sign.font_size = 48
+    sign.pixel_size = 0.003
+    station.add_child(sign)
+    sign.position = Vector3(0,0.8,0.34)
     _solid("LowCeiling",Vector3(3.2,1.55,3.0),Vector3(2.0,0.18,2.0),concrete)
     _solid("CloseWall",Vector3(-3.0,1.2,3.0),Vector3(1.6,2.4,0.2),concrete)
     _solid("Floor", Vector3(0.0,-0.15,0.0), Vector3(12.0,0.3,22.0), concrete)

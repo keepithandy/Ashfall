@@ -4,16 +4,19 @@ extends Node3D
 @onready var wrist: Node3D = $Viewmodel/LeftWrist
 @onready var torch_model: Node3D = $Viewmodel/RightHandGrip
 @onready var legs: Node3D = $Body/LowerBody
-var boots: Array[Node3D] = []
-var thighs: Array[Node3D] = []
-var shins: Array[Node3D] = []
+const RIG = preload("res://scripts/player/player_rig.gd")
+@onready var rig: RIG = $Body/Skeleton3D
 var torso: Node3D
 var glance := 0.0
 var stride := 0.0
 
 func _ready() -> void:
+    rig.build()
     _build_viewmodel()
     _build_lower_body()
+    rig.attachment("hand_l", "LeftHandSocket")
+    rig.attachment("hand_r", "RightHandSocket")
+    rig.attachment("forearm_l", "LeftWristSocket")
     _update_watch(false, 0.0)
 
 func update_pose(delta: float, camera: Camera3D, beam: SpotLight3D, velocity: Vector3, grounded: bool, crouched: bool, inspecting: bool) -> void:
@@ -27,15 +30,9 @@ func update_pose(delta: float, camera: Camera3D, beam: SpotLight3D, velocity: Ve
     _pose_body(amplitude, crouched)
 
 func _pose_body(amplitude: float, crouched: bool) -> void:
-    var bend := 0.62 if crouched else 0.0
-    legs.position.y = -0.16 if crouched else 0.0
     torso.position.y = -0.16 if crouched else 0.0
     torso.rotation.x = -0.18 if crouched else 0.0
-    for i in thighs.size():
-        var swing := sin(stride + float(i) * PI) * amplitude * 3.0
-        thighs[i].rotation.x = -bend + swing
-        shins[i].rotation.x = bend * 1.8 + maxf(0.0, -swing)
-        boots[i].rotation.x = -thighs[i].rotation.x - shins[i].rotation.x
+    rig.pose_lower_body(stride, amplitude, crouched)
 
 func reset_pose() -> void:
     glance = 0.0
@@ -104,24 +101,13 @@ func _build_lower_body() -> void:
         var arm := _segment(torso, Vector3(side*0.205,1.39,0), Vector3(side*0.26,1.09,0), 0.085,0.057,jacket)
         arm.name = "UpperArmProxy%d" % i
         arm.visible = false
-        var thigh := Node3D.new()
-        thigh.name = "Thigh%d" % i
-        legs.add_child(thigh)
-        thigh.position = Vector3(side*0.105,0.88,0.025)
-        thighs.append(thigh)
+        var suffix := "_l" if i == 0 else "_r"
+        var thigh := rig.attachment("thigh"+suffix,"Thigh"+suffix)
         _segment(thigh, Vector3.ZERO, Vector3(0,-0.40,0), 0.105,0.075,cloth)
-        var shin := Node3D.new()
-        shin.name = "Shin%d" % i
-        thigh.add_child(shin)
-        shin.position.y = -0.40
-        shins.append(shin)
+        var shin := rig.attachment("shin"+suffix,"Shin"+suffix)
         _ellipsoid(shin, Vector3(0.15,0.15,0.15), cloth, Vector3.ZERO)
         _segment(shin, Vector3.ZERO, Vector3(0,-0.36,0), 0.077,0.055,cloth)
-        var boot := Node3D.new()
-        boot.name = "Boot%d" % i
-        shin.add_child(boot)
-        boot.position.y = -0.36
-        boots.append(boot)
+        var boot := rig.attachment("foot"+suffix,"Boot"+suffix)
         _ellipsoid(boot, Vector3(0.15,0.18,0.18), boot_color, Vector3(0,0.015,0))
         _ellipsoid(boot, Vector3(0.155,0.115,0.285), boot_color, Vector3(0,-0.045,-0.055))
         _box(boot, Vector3(0.145,0.025,0.25), Color("#1d201e"), Vector3(0,-0.105,-0.055))

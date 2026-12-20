@@ -1,6 +1,7 @@
 extends Control
 ## Standalone inventory experiment. Food images are rendered from shipping scenes.
 const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
+const ICONS = preload("res://scripts/levels/crossroads_inventory_icons.gd")
 const COLS := 8
 const ROWS := 6
 const CELL := 72.0
@@ -13,6 +14,7 @@ const FOOD := [
     {"id":"juice","name":"Juice carton","scene":"res://scenes/food/juice_carton.tscn","size":Vector2i(1,2)},
     {"id":"water","name":"Water bottle","scene":"res://scenes/prototypes/water_bottle.tscn","size":Vector2i(1,2)}
 ]
+var catalog: Array = FOOD.duplicate(true)
 var items: Array[Dictionary] = []
 var selected := -1
 var holding := false
@@ -21,8 +23,12 @@ var status: Label
 var detail: Label
 var weight_label: Label
 var query := ""
+var category := "all"
 
 func _ready() -> void:
+    for id in STATE.ITEMS:
+        if not catalog.any(func(entry): return entry.id==id):
+            catalog.append({"id":id,"name":STATE.ITEMS[id].name,"scene":"","size":Vector2i(1,1)})
     set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     mouse_filter = Control.MOUSE_FILTER_STOP
     var title := _label("I N V E N T O R Y",30,Vector2(70,34))
@@ -34,15 +40,31 @@ func _ready() -> void:
     search.size = Vector2(220,32)
     search.text_changed.connect(func(value): query = value.to_lower(); _refresh())
     add_child(search)
+    var filter := OptionButton.new()
+    filter.position = Vector2(300,140)
+    filter.add_item("All categories")
+    var categories: Array[String] = []
+    for id in STATE.ITEMS:
+        var cat := str(STATE.ITEMS[id].category)
+        if not categories.has(cat):
+            categories.append(cat)
+    categories.sort()
+    for cat in categories:
+        filter.add_item(cat.capitalize())
+    filter.item_selected.connect(func(index): category = "all" if index==0 else categories[index-1]; _refresh())
+    add_child(filter)
     var sort := OptionButton.new()
-    sort.position = Vector2(310,140)
+    sort.position = Vector2(460,140)
     sort.add_item("Sort: Name")
     sort.add_item("Sort: Weight")
+    sort.add_item("Sort: Rarity")
     sort.item_selected.connect(_sort_items)
     add_child(sort)
-    weight_label = _label("0.00 / 8.00 kg",17,Vector2(510,145))
+    weight_label = _label("0.00 / 8.00 kg",17,Vector2(650,145))
     add_child(weight_label)
     detail = _label("Select an item",22,Vector2(720,235))
+    detail.size = Vector2(460,260)
+    detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     add_child(detail)
     status = _label("Drag to move  /  R Rotate  /  Tab Return",16,Vector2(70,655))
     add_child(status)
@@ -82,20 +104,36 @@ func _fits(pos: Vector2i, dims: Vector2i, exclude: int=-1) -> bool:
     return true
 
 func _pickup(kind: int) -> bool:
-    var dims: Vector2i = FOOD[kind].size
+    var total := 0
+    for item in items:
+        total += int(STATE.ITEMS[catalog[item.kind].id].grams)
+    if total + int(STATE.ITEMS[catalog[kind].id].grams) > STATE.CAPACITY_G:
+        status.text = "Pack weight limit reached."
+        return false
+    var dims: Vector2i = catalog[kind].size
     for y in ROWS:
         for x in COLS:
             var pos := Vector2i(x,y)
             if _fits(pos,dims):
-                var image := _model_preview(FOOD[kind].scene)
+                var image := _item_preview(kind)
                 add_child(image)
                 items.append({"kind":kind,"pos":pos,"size":dims,"image":image,"rotated":false})
                 selected = items.size()-1
                 _refresh()
-                status.text = "Picked up "+str(FOOD[kind].name)+". Drag to move; R rotates."
+                status.text = "Picked up "+str(catalog[kind].name)+". Drag to move; R rotates."
                 return true
-    status.text = "No room for "+str(FOOD[kind].name)+"."
+    status.text = "No room for "+str(catalog[kind].name)+"."
     return false
+
+func _item_preview(kind: int) -> Control:
+    if not str(catalog[kind].scene).is_empty():
+        return _model_preview(catalog[kind].scene)
+    var icon := TextureRect.new()
+    icon.texture = ICONS.texture_for(catalog[kind].id, STATE.ITEMS[catalog[kind].id].category)
+    icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    return icon
 
 func _model_preview(path: String) -> SubViewportContainer:
     var container := SubViewportContainer.new()
@@ -128,16 +166,17 @@ func _refresh() -> void:
         var c: Control = item.image
         c.position = GRID_ORIGIN+Vector2(item.pos)*CELL
         c.size = Vector2(item.size)*CELL
-        c.modulate.a = 1.0 if query.is_empty() or str(FOOD[item.kind].name).to_lower().contains(query) else 0.18
-        var model := c.get_child(0).get_child(0).get_child(0) as Node3D
-        model.rotation.z = PI/2.0 if item.rotated else 0.0
+        c.visible = (query.is_empty() or str(catalog[item.kind].name).to_lower().contains(query)) and (category=="all" or STATE.ITEMS[catalog[item.kind].id].category==category)
+        if c is SubViewportContainer:
+            var model := c.get_child(0).get_child(0).get_child(0) as Node3D
+            model.rotation.z = PI/2.0 if item.rotated else 0.0
     if selected>=0:
         var item := items[selected]
-        var data: Dictionary = STATE.ITEMS.get(FOOD[item.kind].id,{})
-        detail.text = str(FOOD[item.kind].name)+"\n\n"+str(data.get("description","Existing food asset."))+"\n"+("%.2f kg" % (float(data.get("grams",0))/1000.0))+"\n\nDrag to arrange\nR  Rotate"
+        var data: Dictionary = STATE.ITEMS.get(catalog[item.kind].id,{})
+        detail.text = str(catalog[item.kind].name)+"\n\n"+str(data.get("description","Existing food asset."))+"\n"+("%.2f kg" % (float(data.get("grams",0))/1000.0))+"\n\nDrag to arrange\nR  Rotate"
     var grams := 0
     for item in items:
-        grams += int(STATE.ITEMS.get(FOOD[item.kind].id,{}).get("grams",0))
+        grams += int(STATE.ITEMS.get(catalog[item.kind].id,{}).get("grams",0))
     weight_label.text = "%.2f / 8.00 kg" % (grams/1000.0)
     queue_redraw()
 
@@ -146,7 +185,7 @@ func _gui_input(event: InputEvent) -> void:
         var cell := Vector2i(floori((event.position.x-GRID_ORIGIN.x)/CELL),floori((event.position.y-GRID_ORIGIN.y)/CELL))
         if event.pressed:
             for i in range(items.size()-1,-1,-1):
-                if Rect2i(items[i].pos,items[i].size).has_point(cell):
+                if items[i].image.visible and Rect2i(items[i].pos,items[i].size).has_point(cell):
                     selected = i
                     pointer_offset = cell-items[i].pos
                     holding = true
@@ -179,8 +218,11 @@ func _sort_items(mode: int) -> void:
         positions.append(item.pos)
     items.sort_custom(func(a,b):
         if mode==0:
-            return str(FOOD[a.kind].name)<str(FOOD[b.kind].name)
-        return int(STATE.ITEMS.get(FOOD[a.kind].id,{}).get("grams",0)) > int(STATE.ITEMS.get(FOOD[b.kind].id,{}).get("grams",0))
+            return str(catalog[a.kind].name)<str(catalog[b.kind].name)
+        if mode==1:
+            return int(STATE.ITEMS[catalog[a.kind].id].grams) > int(STATE.ITEMS[catalog[b.kind].id].grams)
+        var rarity := ["Common","Uncommon","Rare","Very Rare","Exceptional"]
+        return rarity.find(STATE.ITEMS[catalog[a.kind].id].rarity) > rarity.find(STATE.ITEMS[catalog[b.kind].id].rarity)
     )
     var placed: Array[Dictionary] = []
     for item in items:

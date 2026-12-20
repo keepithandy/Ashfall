@@ -31,6 +31,9 @@ func _ready() -> void:
     catalog.append({"id":"matches","name":STATE.ITEMS["matches"].name,"scene":"res://scenes/prototypes/matches.tscn","size":Vector2i(1,1)})
     catalog.append({"id":"batteries","name":STATE.ITEMS["batteries"].name,"scene":"res://scenes/prototypes/batteries.tscn","size":Vector2i(1,1)})
     catalog.append({"id":"spare_flashlight","name":STATE.ITEMS["spare_flashlight"].name,"scene":"res://scenes/prototypes/spare_flashlight.tscn","size":Vector2i(1,2)})
+    catalog.append({"id":"gauze","name":STATE.ITEMS["gauze"].name,"scene":"res://scenes/prototypes/gauze.tscn","size":Vector2i(1,1)})
+    catalog.append({"id":"medical_tape","name":STATE.ITEMS["medical_tape"].name,"scene":"res://scenes/prototypes/medical_tape.tscn","size":Vector2i(1,1)})
+    catalog.append({"id":"rope","name":STATE.ITEMS["rope"].name,"scene":"res://scenes/prototypes/rope.tscn","size":Vector2i(1,1)})
     for id in STATE.ITEMS:
         if not catalog.any(func(entry): return entry.id==id):
             catalog.append({"id":id,"name":STATE.ITEMS[id].name,"scene":"","size":Vector2i(1,1)})

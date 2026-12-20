@@ -46,8 +46,8 @@ func _ready() -> void:
             _box(Vector3(0,0.72,row_z-row*1.0),Vector3(7.0,0.12,0.7),Color(0.30,0.25,0.19))
         var heading := Label3D.new()
         heading.text = str(category).to_upper()
-        heading.font_size = 48
-        heading.pixel_size = 0.006
+        heading.font_size = 64
+        heading.pixel_size = 0.01
         heading.position = Vector3(-4.0,1.65,row_z)
         heading.billboard = BaseMaterial3D.BILLBOARD_ENABLED
         add_child(heading)
@@ -61,6 +61,12 @@ func _ready() -> void:
     prompt.text = "WASD Move   Mouse Look   E Pick up   Tab Inventory   Esc Release mouse"
     prompt.add_theme_font_size_override("font_size",18)
     layer.add_child(prompt)
+    var reticle := Label.new()
+    reticle.text = "+"
+    reticle.set_anchors_preset(Control.PRESET_CENTER)
+    reticle.position = Vector2(-5,-12)
+    reticle.add_theme_font_size_override("font_size",20)
+    layer.add_child(reticle)
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _spawn_pickup(i: int, pickup_position: Vector3) -> void:

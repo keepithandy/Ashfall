@@ -1,0 +1,13 @@
+[gd_scene load_steps=3 format=3]
+[sub_resource type="StandardMaterial3D" id="Mat"]
+albedo_color = Color(0.78, 0.76, 0.67, 1)
+roughness = 0.95
+[sub_resource type="CylinderMesh" id="Mesh"]
+material = SubResource("Mat")
+top_radius = 0.028
+bottom_radius = 0.028
+height = 0.055
+[node name="Gauze" type="Node3D"]
+[node name="Body" type="MeshInstance3D" parent="."]
+mesh = SubResource("Mesh")
+

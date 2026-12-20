@@ -1,7 +1,7 @@
 // Common deterministic sky appearance, used by both native sky and animated foreground-safe overlay.
 uniform bool night_mode = true;
-// Apparent angular radius in radians; 0.06 keeps a deliberately oversized full moon.
-uniform float night_moon_radius : hint_range(0.024,0.16) = 0.06;
+// Apparent angular radius in radians; 0.024 keeps a restrained stylized full moon.
+uniform float night_moon_radius : hint_range(0.024,0.16) = 0.024;
 uniform float star_strength : hint_range(0.0,1.0) = 1.0;
 uniform vec3 sun_direction = vec3(-0.366,0.5,-0.785);
 uniform float cloud_speed : hint_range(0.0,0.04) = 0.0035;
@@ -94,7 +94,7 @@ vec3 crossroads_sky_color(vec3 d, float cloud_time, float pixel) {
             float gray = dot(albedo,vec3(0.2126,0.7152,0.0722));
             lunar_detail = mix(0.20,1.0,pow(clamp(gray,0.0,1.0),0.65));
         }
-        above = mix(above,sun_color*(night_mode ? 0.95 : 1.65)*lunar_detail,disc*transmission);
+        above = mix(above,sun_color*(night_mode ? 0.58 : 1.65)*lunar_detail,disc*transmission);
     }
     vec3 sky_color = mix(night_mode ? vec3(0.0) : vec3(0.37,0.44,0.35),above,smoothstep(-0.14,0.04,d.y));
     // Match the previous environment sky-fog blend without fogging a quad

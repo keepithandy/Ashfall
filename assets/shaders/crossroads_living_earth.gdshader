@@ -16,9 +16,9 @@ uniform sampler2D stone_albedo : source_color, filter_linear_mipmap_anisotropic,
 uniform sampler2D stone_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D stone_roughness : filter_linear_mipmap, repeat_enable;
 
-uniform vec3 shade_green : source_color = vec3(0.105, 0.223, 0.118);
-uniform vec3 meadow_green : source_color = vec3(0.186, 0.322, 0.169);
-uniform vec3 moss_green : source_color = vec3(0.279, 0.373, 0.187);
+uniform vec3 shade_green : source_color = vec3(0.095, 0.158, 0.083);
+uniform vec3 meadow_green : source_color = vec3(0.158, 0.238, 0.112);
+uniform vec3 moss_green : source_color = vec3(0.225, 0.265, 0.125);
 
 uniform vec4 crop_parcel = vec4(-82.0,-164.0,20.0,46.0);
 uniform vec4 pasture_parcel = vec4(-82.0,118.0,21.0,49.0);
@@ -69,9 +69,9 @@ void fragment() {
     float litter = 0.0;
     float slope = 1.0-clamp(normalize(ground_world_normal).y,0.0,1.0);
     float slope_patch = ground_noise(ground_position*0.081+vec2(14.2,-9.3));
-    // Continuous grass on open terrain; exposed materials are restricted to authored creek and crop areas.
+    // Continuous grass with restrained soil pigmentation; stronger exposed materials follow authored creek and crop areas.
     float rock = 0.0;
-    float soil = 0.0;
+    float soil = smoothstep(0.35,0.78,small_patch)*smoothstep(0.25,0.72,large_patch)*0.24;
     float forest_mix = max(litter,soil);
     vec2 forest_uv = ground_position*0.72;
     vec2 rock_uv = ground_position*0.86;

@@ -20,9 +20,9 @@ const AGRICULTURE = preload("res://scripts/levels/crossroads_agriculture.gd")
 const NIGHT_VISUAL = preload("res://assets/shaders/crossroads_visible_sky.gdshader")
 const NIGHT_NATIVE = preload("res://assets/shaders/crossroads_static_sky.gdshader")
 const NIGHT_LUNAR = preload("res://assets/textures/sky/moon_lroc_512.jpg")
-const NIGHT_MOON_RADIUS := 0.06
+const NIGHT_MOON_RADIUS := 0.024
 const DREAD_BRAIN = preload("res://scripts/levels/crossroads_threat_brain.gd")
-const NIGHT_SKY_REVISION := "moon-06-darker-night"
+const NIGHT_SKY_REVISION := "vis-02-moon-024"
 const GRAVEL = preload("res://scripts/terrain/crossroads_gravel.gd")
 const ROAD_ALBEDO = preload("res://assets/materials/concrete_floor_worn_001/albedo.jpg")
 const ROAD_NORMAL = preload("res://assets/materials/concrete_floor_worn_001/normal.jpg")
@@ -268,7 +268,7 @@ func _apply_night_sky() -> void:
     env.fog_sky_affect = 0.0
     # Cool directional moonlight, with shadows and minimal sky fill.
     moonlight.light_color = Color(0.78, 0.84, 0.95)
-    moonlight.light_energy = 0.16
+    moonlight.light_energy = 0.12
     moonlight.light_indirect_energy = 0.0
     moonlight.light_volumetric_fog_energy = 0.0
     var version := str(ProjectSettings.get_setting("application/config/version"))

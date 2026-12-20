@@ -5,6 +5,7 @@ extends Node3D
 @onready var torch_model: Node3D = $Viewmodel/RightHandGrip
 @onready var legs: Node3D = $Body/LowerBody
 const RIG = preload("res://scripts/player/player_rig.gd")
+const SKIN_BUILDER = preload("res://scripts/player/player_skin_builder.gd")
 @onready var rig: RIG = $Body/Skeleton3D
 var glance := 0.0
 var stride := 0.0
@@ -106,12 +107,8 @@ func _build_lower_body() -> void:
     for i in 2:
         var side := -1.0 if i == 0 else 1.0
         var suffix := "_l" if i == 0 else "_r"
-        var arm := rig.attachment("upper_arm"+suffix,"UpperArm"+suffix)
-        _segment(arm, Vector3.ZERO, Vector3(side*0.055,-0.30,0), 0.085,0.057,jacket)
+        var arm := SKIN_BUILDER.build_limb(rig,"upper_arm"+suffix,"forearm"+suffix,"hand"+suffix,Vector3(0.085,0.057,0.043),jacket)
         arm.visible = false
-        var forearm := rig.attachment("forearm"+suffix,"Forearm"+suffix)
-        _segment(forearm, Vector3.ZERO, Vector3(0,-0.26,0), 0.057,0.043,jacket)
-        forearm.visible = false
         var hand := rig.attachment("hand"+suffix,"HandGeometry"+suffix)
         _ellipsoid(hand, Vector3(0.083,0.095,0.045), boot_color, Vector3(0,-0.015,0))
         hand.visible = false
@@ -121,11 +118,7 @@ func _build_lower_body() -> void:
                 var finger := rig.attachment(label,"Geometry_"+label)
                 _segment(finger,Vector3.ZERO,Vector3(0,-0.022,0),0.009,0.007,boot_color)
                 finger.visible = false
-        var thigh := rig.attachment("thigh"+suffix,"Thigh"+suffix)
-        _segment(thigh, Vector3.ZERO, Vector3(0,-0.40,0), 0.105,0.075,cloth)
-        var shin := rig.attachment("shin"+suffix,"Shin"+suffix)
-        _ellipsoid(shin, Vector3(0.15,0.15,0.15), cloth, Vector3.ZERO)
-        _segment(shin, Vector3.ZERO, Vector3(0,-0.36,0), 0.077,0.055,cloth)
+        SKIN_BUILDER.build_limb(rig,"thigh"+suffix,"shin"+suffix,"foot"+suffix,Vector3(0.105,0.075,0.055),cloth)
         var boot := rig.attachment("foot"+suffix,"Boot"+suffix)
         _ellipsoid(boot, Vector3(0.15,0.18,0.18), boot_color, Vector3(0,0.015,0))
         _ellipsoid(boot, Vector3(0.155,0.115,0.285), boot_color, Vector3(0,-0.045,-0.055))

@@ -35,7 +35,7 @@ func _label(parent: Control,value: String,point_size: int=16,muted: bool=false) 
     var label := Label.new()
     label.text = value
     label.add_theme_font_size_override("font_size",point_size)
-    label.add_theme_color_override("font_color",Color(0.66,0.68,0.63) if muted else Color(0.91,0.92,0.86))
+    label.add_theme_color_override("font_color",Color(0.70,0.67,0.60) if muted else Color(0.94,0.90,0.81))
     label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     parent.add_child(label)
     return label
@@ -53,12 +53,12 @@ func _style(color: Color,border: Color) -> StyleBoxFlat:
     style.bg_color = color
     style.border_color = border
     style.set_border_width_all(1)
-    style.set_corner_radius_all(4)
+    style.set_corner_radius_all(0)
     return style
 
 func _build() -> void:
     var shade := ColorRect.new()
-    shade.color = Color(0.015,0.02,0.018,0.94)
+    shade.color = Color(0.018,0.016,0.014,0.94)
     add_child(shade)
     shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var shell := PanelContainer.new()
@@ -68,7 +68,7 @@ func _build() -> void:
     shell.offset_top = 18
     shell.offset_right = -24
     shell.offset_bottom = -18
-    shell.add_theme_stylebox_override("panel",_style(Color(0.075,0.085,0.078),Color(0.34,0.37,0.31)))
+    shell.add_theme_stylebox_override("panel",_style(Color(0.052,0.049,0.045),Color(0.32,0.28,0.22)))
     var margin := MarginContainer.new()
     for side in ["left","right","top","bottom"]:
         margin.add_theme_constant_override("margin_"+side,18)

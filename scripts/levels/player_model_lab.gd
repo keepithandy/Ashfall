@@ -24,6 +24,7 @@ func _ready() -> void:
     _build_course()
     _build_workshop()
     camera.cull_mask = camera.cull_mask & ~4
+    presentation.equipment_changed.connect(_update_caption)
     player.arrival_reset.connect(presentation.reset_pose)
     presentation.reset_pose()
     _update_caption()
@@ -53,14 +54,19 @@ func _unhandled_key_input(event: InputEvent) -> void:
         _update_caption()
 
 func _update_caption() -> void:
-    caption.text = "PLAYER MODEL LAB  |  WASD / Shift / C / Space  |  F flashlight  |  Hold T watch  |  L light: %s  |  B body: %s  |  U arms: %s  |  R reset" % [["bright","dim","dark"][lighting_mode], "on" if presentation.body_visible else "off", "rig" if presentation.unified_arms else "legacy"]
-
-    caption.text += "\nM monitor  |  K diagnostics  |  G item: %s  |  H hand: %s  |  J detach" % [presentation.equipment.item(), "left" if presentation.equipment.left_primary else "right"]
+    var held: String = presentation.equipment.item().replace("_"," ").capitalize()
+    var hand := "left" if presentation.equipment.left_primary else "right"
+    caption.text = "%s  /  %s hand     G  Switch item     H  Swap hand     Hold V  Inspect     F  Beam     J  Detach" % [held, hand]
+    caption.text += "\nWASD  Move    Shift  Sprint    C  Crouch    Space  Jump    T  Watch    R  Reset"
+    caption.text += "\nL  %s light    B  Body %s    U  %s arms    M  Monitor    K  Diagnostics" % [
+        ["Bright","Dim","Dark"][lighting_mode], "on" if presentation.body_visible else "off",
+        "Rig" if presentation.unified_arms else "View"]
 
 func _physics_process(delta: float) -> void:
     lab_clock_seconds = fmod(lab_clock_seconds+delta*60.0,86400.0)
     presentation.set_watch_minutes(floori(lab_clock_seconds/60.0))
     var inspecting := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_physical_key_pressed(KEY_T) and not player.sprinting
+    presentation.inspect_item = Input.is_physical_key_pressed(KEY_V)
     presentation.update_pose(delta, camera, beam, player.velocity, player.is_on_floor(), player.crouched, inspecting, player.sprinting)
     if diagnostics:
         diagnostic_elapsed += delta
@@ -73,7 +79,7 @@ func _build_course() -> void:
     var concrete := Color("#4d5355")
     var station := _solid("EquipmentStation",Vector3(3.8,0.45,-1.4),Vector3(1.5,0.9,0.65),Color("#635041"))
     var sign := Label3D.new()
-    sign.text = "EQUIPMENT LAB\nG: Cycle  H: Swap  J: Detach"
+    sign.text = "EQUIPMENT LAB\nG: Light / Beans  H: Swap hand"
     sign.font_size = 48
     sign.pixel_size = 0.003
     station.add_child(sign)
@@ -82,10 +88,9 @@ func _build_course() -> void:
     station.add_child(display_flashlight)
     display_flashlight.position = Vector3(0,0.49,0)
     display_flashlight.rotation_degrees.y = 25.0
-    var display_watch := preload("res://scenes/equipment/wristwatch.tscn").instantiate() as Node3D
-    station.add_child(display_watch)
-    display_watch.position = Vector3(0.25,0.50,0)
-    display_watch.rotation_degrees.x = -90.0
+    var tin := preload("res://scenes/food/canned_beans.tscn").instantiate() as Node3D
+    station.add_child(tin)
+    tin.position = Vector3(0.25,0.507,0)
     _solid("LowCeiling",Vector3(3.2,1.55,3.0),Vector3(2.0,0.18,2.0),concrete)
     _solid("CloseWall",Vector3(-3.0,1.2,3.0),Vector3(1.6,2.4,0.2),concrete)
     _solid("Floor", Vector3(0.0,-0.15,0.0), Vector3(12.0,0.3,22.0), concrete)

@@ -1,3 +1,5 @@
-# PLAYER-01.7 — Physical flashlight
+# Physical flashlight
 
-Drag res://scenes/equipment/flashlight.tscn into any scene. Editable native Godot mesh nodes, materials, grip marker, spotlight and static collision. Local -Z is the beam direction; world prop defaults off. Toggle Emitter visibility in Inspector for a placed light. The lab uses the same PackedScene for either hand, disables held collision and shadows, aligns the grip marker, and drives the asset emitter from the existing F toggle. Original controller light energy is suppressed only in the lab presentation. A second instance sits on the equipment station. No pickup, battery, inventory or physics-drop behavior yet. Geometry and grip dimensions are provisional; clearance uses existing hand sphere approximation. No runtime or visual checks performed.
+Drag [flashlight.tscn](../scenes/equipment/flashlight.tscn) into a scene. The editable parts include the barrel, rubber grip rings, switch, reflector, bezel, tail and emitter. Local −Z is forward. The standalone prop starts unlit. Toggle Emitter visibility to use the light in a scene.
+
+In the [player model lab](player_equipment_foundation.md) the controller drives the beam and diode together. The held copy disables world collision and shadows, and the glove fits around the switch. The lab has no pickup, battery consumption or physics drop for this prop.

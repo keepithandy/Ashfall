@@ -1,0 +1,21 @@
+[gd_scene load_steps=4 format=3]
+[sub_resource type="StandardMaterial3D" id="Plastic"]
+albedo_color = Color(0.50, 0.70, 0.76, 0.65)
+transparency = 1
+roughness = 0.3
+[sub_resource type="CylinderMesh" id="Bottle"]
+material = SubResource("Plastic")
+top_radius = 0.025
+bottom_radius = 0.027
+height = 0.13
+[sub_resource type="CylinderMesh" id="Cap"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.012
+[node name="WaterBottle" type="Node3D"]
+[node name="Bottle" type="MeshInstance3D" parent="."]
+mesh = SubResource("Bottle")
+[node name="Cap" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.071, 0)
+mesh = SubResource("Cap")
+

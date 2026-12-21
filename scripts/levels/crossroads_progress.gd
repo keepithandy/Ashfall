@@ -668,7 +668,9 @@ func equipment_state() -> Dictionary:
     return data.get("equipment",EQUIPMENT_DEFAULT).duplicate(true)
 
 func harness_multiplier() -> float:
-    return ECONOMY.stamina_multiplier(data.get("upgrades",{})) if int(equipment_state()["harness_condition"])>0 else 1.0
+    # Read only: avoid deep-copying equipment on every physics tick.
+    var equipment: Dictionary = data.get("equipment",EQUIPMENT_DEFAULT)
+    return ECONOMY.stamina_multiplier(data.get("upgrades",{})) if int(equipment["harness_condition"])>0 else 1.0
 
 # Debit before use. A crash cannot refill a battery; at most ten seconds of
 # prepaid lighting are lost when the run ends. No per-frame disk writes.

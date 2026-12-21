@@ -1,0 +1,3 @@
+# PLAYER-01.6 Equipment foundation
+
+Lab only. G cycles flashlight, empty, radio, canteen and crate; H swaps primary hand; J detaches. Existing T watch and F beam remain controller-driven. Equipment definitions select hand count and finger pose; camera-local targets feed existing IK and clearance. Two-hand crate uses midpoint of solved hands; exact contact constraints and physical beam alignment are deferred. Props are procedural proxies, not inventory items. No runtime verification performed. Test all combinations with B/U, crouch, sprint, walls, reset and watch.

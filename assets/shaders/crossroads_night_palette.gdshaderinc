@@ -1,10 +1,10 @@
 // Common deterministic sky appearance, used by both native sky and animated foreground-safe overlay.
 uniform bool night_mode = true;
-// Apparent angular radius in radians; 0.12 is a deliberately oversized full moon.
-uniform float night_moon_radius : hint_range(0.024,0.16) = 0.12;
+// Apparent angular radius in radians; 0.024 keeps a restrained stylized full moon.
+uniform float night_moon_radius : hint_range(0.024,0.16) = 0.024;
 uniform float star_strength : hint_range(0.0,1.0) = 1.0;
 uniform vec3 sun_direction = vec3(-0.366,0.5,-0.785);
-uniform float cloud_speed : hint_range(0.0,0.04) = 0.0035;
+uniform float cloud_speed : hint_range(0.0,0.04) = 0.0096;
 // Authored weather phase; default preserves the original cloud pattern.
 uniform vec2 cloud_phase = vec2(0.0);
 // NASA LROC equirectangular lunar albedo (near side centered at longitude zero).
@@ -66,7 +66,7 @@ vec3 crossroads_sky_color(vec3 d, float cloud_time, float pixel) {
         // More visible moving cloud banks; clear gaps remain exactly black.
         float cloud_mask = smoothstep(0.30,0.72,broad*0.78+fine*0.22);
         float cloud_detail = mix(0.35,1.0,smoothstep(0.30,0.75,fine));
-        vec3 night_cloud = vec3(0.045,0.048,0.055)*cloud_mask*cloud_detail*smoothstep(0.02,0.18,h);
+        vec3 night_cloud = vec3(0.075,0.080,0.092)*cloud_mask*cloud_detail*smoothstep(0.02,0.18,h);
         above = night_cloud+night_stars(d,clouds,dot(d,normalize(sun_direction)),pixel);
     }
     // Direction is copied from the existing scene light, not an independent sun.
@@ -94,7 +94,7 @@ vec3 crossroads_sky_color(vec3 d, float cloud_time, float pixel) {
             float gray = dot(albedo,vec3(0.2126,0.7152,0.0722));
             lunar_detail = mix(0.20,1.0,pow(clamp(gray,0.0,1.0),0.65));
         }
-        above = mix(above,sun_color*(night_mode ? 0.95 : 1.65)*lunar_detail,disc*transmission);
+        above = mix(above,sun_color*(night_mode ? 0.58 : 1.65)*lunar_detail,disc*transmission);
     }
     vec3 sky_color = mix(night_mode ? vec3(0.0) : vec3(0.37,0.44,0.35),above,smoothstep(-0.14,0.04,d.y));
     // Match the previous environment sky-fog blend without fogging a quad

@@ -16,9 +16,9 @@ uniform sampler2D stone_albedo : source_color, filter_linear_mipmap_anisotropic,
 uniform sampler2D stone_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D stone_roughness : filter_linear_mipmap, repeat_enable;
 
-uniform vec3 shade_green : source_color = vec3(0.105, 0.223, 0.118);
-uniform vec3 meadow_green : source_color = vec3(0.186, 0.322, 0.169);
-uniform vec3 moss_green : source_color = vec3(0.279, 0.373, 0.187);
+uniform vec3 shade_green : source_color = vec3(0.095, 0.158, 0.083);
+uniform vec3 meadow_green : source_color = vec3(0.158, 0.238, 0.112);
+uniform vec3 moss_green : source_color = vec3(0.225, 0.265, 0.125);
 
 uniform vec4 crop_parcel = vec4(-82.0,-164.0,20.0,46.0);
 uniform vec4 pasture_parcel = vec4(-82.0,118.0,21.0,49.0);
@@ -63,30 +63,15 @@ void fragment() {
     float green_patch = smoothstep(0.12, 0.86, mix(large_patch, small_patch, 0.40));
     vec3 palette = mix(shade_green, meadow_green, green_patch);
     palette = mix(palette, moss_green, smoothstep(0.59, 0.93, large_patch) * 0.78);
-    vec2 woodland_uv = (ground_position - woodland_map_rect.xy) / woodland_map_rect.zw;
-    float in_village = step(0.0,woodland_uv.x)*step(woodland_uv.x,1.0)*step(0.0,woodland_uv.y)*step(woodland_uv.y,1.0);
-    vec2 country_uv = (ground_position+vec2(700.0,750.0))/vec2(1400.0,1500.0);
     float outside = max(abs(ground_position.x)-180.0,abs(ground_position.y)-210.0);
     float country_weight = smoothstep(0.0,18.0,outside);
-    float canopy = max(texture(woodland_mask,woodland_uv).r*in_village,texture(country_woodland_mask,country_uv).r*country_weight);
-    // Leaf litter and bare soil follow planted crowns, not an arbitrary
-    // repeating pattern. Feather to green at forest edges.
-    float litter = smoothstep(0.12,0.76,canopy*(0.72+0.28*small_patch));
+    // Keep grass beneath trees; canopy masks remain available to habitat systems.
+    float litter = 0.0;
     float slope = 1.0-clamp(normalize(ground_world_normal).y,0.0,1.0);
     float slope_patch = ground_noise(ground_position*0.081+vec2(14.2,-9.3));
-    float rock = smoothstep(0.035,0.16,slope)*smoothstep(0.38,0.82,slope_patch)*country_weight*(1.0-litter*0.65);
-    // Keep the central road corridor clear of exposed rock even in the distance.
-    rock *= smoothstep(22.0,45.0,abs(ground_position.x));
-    float soil = smoothstep(0.54,0.86,large_patch)*smoothstep(0.015,0.085,slope)*country_weight*(1.0-rock)*0.48;
-    // Shared with grass_surface.exposed_weight(): roots thin in the same
-    // broad irregular patches where the existing soil/gravel shows through.
-    vec2 warp = vec2(sin(ground_position.y*0.037+ground_position.x*0.019)*7.0,sin(ground_position.x*0.043-ground_position.y*0.014)*6.0);
-    vec2 q = ground_position+warp;
-    float broad = sin(q.x*0.087+sin(q.y*0.049)*1.7)*sin(q.y*0.071+q.x*0.023);
-    float fine = sin(q.x*0.29-q.y*0.16)*sin(q.y*0.23+q.x*0.11);
-    float exposed = smoothstep(0.44,0.85,broad*0.72+fine*0.28)*grass_ground_integration;
-    soil = max(soil,exposed*0.80*(1.0-rock));
-    rock = max(rock,exposed*smoothstep(0.025,0.12,slope)*0.48);
+    // Continuous grass with restrained soil pigmentation; stronger exposed materials follow authored creek and crop areas.
+    float rock = 0.0;
+    float soil = smoothstep(0.35,0.78,small_patch)*smoothstep(0.25,0.72,large_patch)*0.24;
     float forest_mix = max(litter,soil);
     vec2 forest_uv = ground_position*0.72;
     vec2 rock_uv = ground_position*0.86;

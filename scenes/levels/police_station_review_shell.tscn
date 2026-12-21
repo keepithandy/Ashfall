@@ -1499,7 +1499,7 @@ uv1_scale = Vector3(0.75, 0.75, 0.75)
 
 [sub_resource type="BoxMesh" id="V2WestSpineBeforeStaffMesh"]
 material = SubResource("V2PartitionPlaster")
-size = Vector3(0.18, 2.85, 1.535)
+size = Vector3(0.18, 2.85, 1.695)
 
 [sub_resource type="ShaderMaterial" id="V46OldWall18Full"]
 shader = ExtResource("PS7_weather")
@@ -1514,7 +1514,7 @@ shader_parameter/room_wear = 0.73
 shader_parameter/height_correction = 0
 
 [sub_resource type="BoxShape3D" id="V2WestSpineBeforeStaffShape"]
-size = Vector3(0.18, 2.85, 1.535)
+size = Vector3(0.18, 2.85, 1.695)
 
 [sub_resource type="BoxMesh" id="V2StaffHeaderMesh"]
 material = SubResource("V2PartitionPlaster")
@@ -1575,14 +1575,14 @@ size = Vector3(0.18, 0.65, 1.8)
 
 [sub_resource type="BoxMesh" id="V2WestSpineEndMesh"]
 material = SubResource("V2PartitionPlaster")
-size = Vector3(0.18, 2.85, 1.21)
+size = Vector3(0.18, 2.85, 1.37)
 
 [sub_resource type="BoxShape3D" id="V2WestSpineEndShape"]
-size = Vector3(0.18, 2.85, 1.21)
+size = Vector3(0.18, 2.85, 1.37)
 
 [sub_resource type="BoxMesh" id="V2EastSpineBeforeRecordsMesh"]
 material = SubResource("V2PartitionPlaster")
-size = Vector3(0.18, 2.85, 1.535)
+size = Vector3(0.18, 2.85, 1.695)
 
 [sub_resource type="ShaderMaterial" id="V46OldWall22Full"]
 shader = ExtResource("PS7_weather")
@@ -1597,7 +1597,7 @@ shader_parameter/room_wear = 0.92
 shader_parameter/height_correction = 0
 
 [sub_resource type="BoxShape3D" id="V2EastSpineBeforeRecordsShape"]
-size = Vector3(0.18, 2.85, 1.535)
+size = Vector3(0.18, 2.85, 1.695)
 
 [sub_resource type="BoxMesh" id="V2RecordsHeaderMesh"]
 material = SubResource("V2PartitionPlaster")
@@ -1672,38 +1672,38 @@ size = Vector3(0.18, 0.65, 1.05)
 
 [sub_resource type="BoxMesh" id="V2EastSpineEndMesh"]
 material = SubResource("V2PartitionPlaster")
-size = Vector3(0.18, 2.85, 0.885)
+size = Vector3(0.18, 2.85, 1.045)
 
 [sub_resource type="BoxShape3D" id="V2EastSpineEndShape"]
-size = Vector3(0.18, 2.85, 0.885)
+size = Vector3(0.18, 2.85, 1.045)
 
 [sub_resource type="BoxMesh" id="V2WestRoomDividerMesh"]
 material = SubResource("V2PartitionPlaster")
-size = Vector3(5.43, 2.85, 0.18)
+size = Vector3(5.55, 2.85, 0.18)
 
 [sub_resource type="BoxShape3D" id="V2WestRoomDividerShape"]
-size = Vector3(5.43, 2.85, 0.18)
+size = Vector3(5.55, 2.85, 0.18)
 
 [sub_resource type="BoxMesh" id="V2EastRoomDividerMesh"]
 material = SubResource("V2PartitionPlaster")
-size = Vector3(5.43, 2.85, 0.18)
+size = Vector3(5.55, 2.85, 0.18)
 
 [sub_resource type="BoxShape3D" id="V2EastRoomDividerShape"]
-size = Vector3(5.43, 2.85, 0.18)
+size = Vector3(5.55, 2.85, 0.18)
 
 [sub_resource type="BoxMesh" id="V2WashroomSideMesh"]
 material = SubResource("V2PartitionPlaster")
-size = Vector3(0.18, 2.85, 2.76)
+size = Vector3(0.18, 2.85, 2.88)
 
 [sub_resource type="BoxShape3D" id="V2WashroomSideShape"]
-size = Vector3(0.18, 2.85, 2.76)
+size = Vector3(0.18, 2.85, 2.88)
 
 [sub_resource type="BoxMesh" id="V2WashroomReturnMesh"]
 material = SubResource("V2PartitionPlaster")
-size = Vector3(1.63, 2.85, 0.18)
+size = Vector3(1.75, 2.85, 0.18)
 
 [sub_resource type="BoxShape3D" id="V2WashroomReturnShape"]
-size = Vector3(1.63, 2.85, 0.18)
+size = Vector3(1.75, 2.85, 0.18)
 
 [sub_resource type="StandardMaterial3D" id="V3Frame"]
 albedo_color = Color(0.39, 0.41, 0.37, 1)
@@ -5567,7 +5567,7 @@ cast_shadow = 0
 [node name="Partitions" type="Node3D" parent="Interiors"]
 
 [node name="WestSpineBeforeStaff" type="StaticBody3D" parent="Interiors/Partitions"]
-position = Vector3(-1.24, 1.425, -3.9925)
+position = Vector3(-1.24, 1.425, -4.0725)
 collision_layer = 1
 collision_mask = 0
 
@@ -5615,7 +5615,7 @@ material_override = SubResource("V46OldWall21Head")
 shape = SubResource("V2LobbyHeaderShape")
 
 [node name="WestSpineEnd" type="StaticBody3D" parent="Interiors/Partitions"]
-position = Vector3(-1.24, 1.425, 4.155)
+position = Vector3(-1.24, 1.425, 4.235)
 collision_layer = 1
 collision_mask = 0
 
@@ -5627,7 +5627,7 @@ material_override = SubResource("V46OldWall19Full")
 shape = SubResource("V2WestSpineEndShape")
 
 [node name="EastSpineBeforeRecords" type="StaticBody3D" parent="Interiors/Partitions"]
-position = Vector3(1.24, 1.425, -3.9925)
+position = Vector3(1.24, 1.425, -4.0725)
 collision_layer = 1
 collision_mask = 0
 
@@ -5699,7 +5699,7 @@ material_override = SubResource("V46OldWall24Head")
 shape = SubResource("V2WashroomHeaderShape")
 
 [node name="EastSpineEnd" type="StaticBody3D" parent="Interiors/Partitions"]
-position = Vector3(1.24, 1.425, 4.3175)
+position = Vector3(1.24, 1.425, 4.3975)
 collision_layer = 1
 collision_mask = 0
 

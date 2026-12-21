@@ -16,8 +16,8 @@ uniform vec4 trail_start[32];
 uniform vec4 trail_end[32];
 uniform vec4 trail_weight[32];
 uniform vec4 trail_bounds = vec4(0.0);
-uniform vec3 root_shade : source_color = vec3(0.105,0.223,0.118);
-uniform vec3 root_meadow : source_color = vec3(0.186,0.322,0.169);
+uniform vec3 root_shade : source_color = vec3(0.095,0.158,0.083);
+uniform vec3 root_meadow : source_color = vec3(0.158,0.238,0.112);
 varying float dry_amount;
 varying float root_patch;
 varying float woodland_amount;
@@ -133,8 +133,9 @@ void vertex() {
     }
 }
 void fragment() {
-    vec3 dry_tint = vec3(0.28,0.25,0.13) * mix(0.77,1.0,UV.y);
-    vec3 green = COLOR.rgb * mix(vec3(1.0),vec3(0.72,0.82,0.70),woodland_amount);
+    vec3 dry_tint = vec3(0.24,0.205,0.115) * mix(0.77,1.0,UV.y);
+    vec3 green = COLOR.rgb * mix(vec3(0.88,0.73,0.76),vec3(0.68,0.66,0.59),woodland_amount);
+    green = mix(green,vec3(0.19,0.16,0.085),0.08+0.14*root_patch);
     // Restrained pigment variation without emission or extra textures.
     float pigment = clamp(dry_amount,0.0,1.0);
     vec3 plant = mix(green,dry_tint,pigment*mix(0.60,0.79,UV.y));
@@ -156,6 +157,3 @@ void fragment() {
         AO = mix(0.72,1.0,smoothstep(0.0,0.55,UV.y)*ground_integration+(1.0-ground_integration));
     }
 }
-
-
-

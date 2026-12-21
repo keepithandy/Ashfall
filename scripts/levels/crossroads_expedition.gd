@@ -178,6 +178,9 @@ func _install() -> void:
             return
     installation_stage = "profile, audio and settings"
     var profile_path := "user://crossroads_playtest_progress_v1" if OS.get_environment("ASHFALL_PLAYTEST_PROFILE")=="1" else "user://crossroads_progress_v1"
+    if get_tree().has_meta("ashfall_profile_path"):
+        profile_path = str(get_tree().get_meta("ashfall_profile_path"))
+        get_tree().remove_meta("ashfall_profile_path")
     profile.open_profile(profile_path,OS.get_environment("ASHFALL_EPHEMERAL_PROFILE")=="1")
     ledger.last_message = profile.message
     props.safehouse.refresh(profile.data)
@@ -210,8 +213,12 @@ func _install() -> void:
     installation_stage = "player arrival"
     if get_tree().has_meta("ashfall_start_at_police"):
         get_tree().remove_meta("ashfall_start_at_police")
-        player.call("set_arrival",props.safehouse.arrival_position(),props.safehouse.arrival_yaw())
-        _notify("Police safehouse / Look at reception and press E to prepare.")
+        # Temporary countryside playtest arrival; keep the normal-launch handoff.
+        var terrain = preload("res://scripts/terrain/crossroads_profile.gd").new()
+        var arrival_z := 450.0
+        var arrival_x: float = terrain.main_road_x(arrival_z)
+        player.call("set_arrival",Vector3(arrival_x,terrain.surface_height_at(arrival_x,arrival_z)+0.15,arrival_z),0.0)
+        _notify("Southern countryside / Head north toward the village.")
     ready_for_play = true
     _refresh_hud()
     installation_stage = "complete"
@@ -256,12 +263,12 @@ func _installation_error(message: String) -> void:
     column.add_child(exit)
     exit.pressed.connect(get_tree().quit)
 
-func _label(text: String,size: int,color: Color=Color(0.88,0.89,0.84)) -> Label:
+func _label(text: String,size: int,color: Color=Color(0.91,0.88,0.81)) -> Label:
     var value := Label.new()
     value.text = text
     value.add_theme_font_size_override("font_size",size)
     value.add_theme_color_override("font_color",color)
-    value.add_theme_color_override("font_shadow_color",Color(0.02,0.03,0.02,0.90))
+    value.add_theme_color_override("font_shadow_color",Color(0.018,0.016,0.014,0.90))
     value.add_theme_constant_override("shadow_offset_y",2)
     value.mouse_filter = Control.MOUSE_FILTER_IGNORE
     return value
@@ -328,8 +335,8 @@ func _build_interface() -> void:
     notice_label.hide()
     status = _label("",16)
     var objective_surface := StyleBoxFlat.new()
-    objective_surface.bg_color = Color(0.045,0.06,0.05,0.86)
-    objective_surface.border_color = Color("#92a584")
+    objective_surface.bg_color = Color(0.044,0.041,0.037,0.90)
+    objective_surface.border_color = Color("#bdae8c")
     objective_surface.border_width_left = 2
     objective_surface.content_margin_left = 9
     objective_surface.content_margin_right = 9
@@ -524,7 +531,7 @@ func _build_survival_hud(screen: Control) -> void:
     survival_hud = PanelContainer.new()
     survival_hud.name = "SurvivalHUD"
     survival_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    survival_hud.add_theme_stylebox_override("panel",_compact_style(Color(0.055,0.078,0.065,0.93),Color(0.35,0.43,0.33,0.9)))
+    survival_hud.add_theme_stylebox_override("panel",_compact_style(Color(0.052,0.049,0.045,0.94),Color(0.32,0.28,0.22,0.95)))
     screen.add_child(survival_hud)
     survival_hud.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
     survival_hud.offset_left = 24
@@ -536,7 +543,7 @@ func _build_survival_hud(screen: Control) -> void:
     column.mouse_filter = Control.MOUSE_FILTER_IGNORE
     column.add_theme_constant_override("separation",4)
     survival_hud.add_child(column)
-    survival_header = _label("",16,Color("#c7d4ba"))
+    survival_header = _label("",16,Color("#ecdfc2"))
     column.add_child(survival_header)
     _add_survival_meter(column,"health","Health",Color(0.69,0.39,0.34),100.0)
     _add_survival_meter(column,"water","Hydration",Color(0.40,0.61,0.74),100.0)
@@ -568,7 +575,7 @@ func _add_survival_meter(parent: VBoxContainer,id: String,title_text: String,tin
     meter.max_value = maximum
     meter.show_percentage = false
     var background := StyleBoxFlat.new()
-    background.bg_color = Color(0.14,0.18,0.15)
+    background.bg_color = Color(0.137,0.124,0.106)
     var fill := StyleBoxFlat.new()
     fill.bg_color = tint
     meter.add_theme_stylebox_override("background",background)
@@ -584,9 +591,13 @@ func _add_survival_meter(parent: VBoxContainer,id: String,title_text: String,tin
 func _set_survival_meter(id: String,value: float,display: String,warning: bool=false) -> void:
     var meter := survival_meters[id] as ProgressBar
     var readout := survival_values[id] as Label
-    meter.value = value
-    readout.text = display
-    readout.modulate = Color(1.0,0.73,0.48) if warning else Color.WHITE
+    if meter.value != value:
+        meter.value = value
+    if readout.text != display:
+        readout.text = display
+    var tint := Color(1.0,0.73,0.48) if warning else Color.WHITE
+    if readout.modulate != tint:
+        readout.modulate = tint
 
 func _refresh_survival_hud() -> void:
     var active := ledger.phase==STATE.Phase.ACTIVE
@@ -601,7 +612,7 @@ func _refresh_survival_hud() -> void:
     if not survival_hud.visible:
         return
     var torch := player.get("flashlight") as SpotLight3D
-    survival_header.text = "FIELD CONDITION    /    LIGHT "+("ON" if torch.visible else "OFF")
+    var header_text := "FIELD CONDITION    /    LIGHT "+("ON" if torch.visible else "OFF")
     var stamina := float(player.get("stamina"))
     var grams: int = ledger.weight_g()
     var reserve := 0 if ledger.objective_carried() else int(STATE.ITEMS[STATE.OBJECTIVE]["grams"])
@@ -614,10 +625,18 @@ func _refresh_survival_hud() -> void:
     # Healthy supplies and stamina occupy one line until a reading needs attention.
     var quiet := condition.health>85.0 and condition.hydration>85.0 and condition.energy>85.0 and stamina>=99.0 and free>=reserve and not extracting and damage_flash<=0.0
     for id in ["water","energy","stamina"]:
-        (survival_meters[id] as Control).get_parent().visible = not quiet
-    survival_header.text += "   /   STABLE" if quiet else ""
-    survival_hud.offset_top = survival_hud.offset_bottom-survival_hud.get_combined_minimum_size().y
-    survival_supplies.text = "Food %d  /  Water %d  /  Dressings %d  /  Stones %d" % [int(ledger.pack.get("food_tin",0)),int(ledger.pack.get("water",0)),int(ledger.pack.get("bandage",0)),distractions]
+        var row := (survival_meters[id] as Control).get_parent() as Control
+        if row.visible == quiet:
+            row.visible = not quiet
+    header_text += "   /   STABLE" if quiet else ""
+    if survival_header.text != header_text:
+        survival_header.text = header_text
+    var top := survival_hud.offset_bottom-survival_hud.get_combined_minimum_size().y
+    if survival_hud.offset_top != top:
+        survival_hud.offset_top = top
+    var supplies_text := "Food %d  /  Water %d  /  Dressings %d  /  Stones %d" % [int(ledger.pack.get("food_tin",0)),int(ledger.pack.get("water",0)),int(ledger.pack.get("bandage",0)),distractions]
+    if survival_supplies.text != supplies_text:
+        survival_supplies.text = supplies_text
     var alerts: Array[String] = []
     if condition.health<=25.0:
         alerts.append("LOW HEALTH")
@@ -631,7 +650,9 @@ func _refresh_survival_hud() -> void:
         alerts.append("RECORDS NEED 0.90 KG FREE")
     elif free<=800:
         alerts.append("PACK NEARLY FULL")
-    survival_alert.text = " / ".join(alerts)
+    var alert_text := " / ".join(alerts)
+    if survival_alert.text != alert_text:
+        survival_alert.text = alert_text
     survival_alert.visible = not alerts.is_empty()
 
 func _kg(grams: int) -> String:
@@ -681,26 +702,45 @@ func _critical_feedback(contact_warning: bool) -> String:
 func _refresh_hud() -> void:
     if not ready_for_play or status==null:
         return
-    status.text = _phase_message()
-    status.visible = open_view.is_empty()
+    var status_text := ""
+    var field_visible := open_view.is_empty()
+    if status.visible != field_visible:
+        status.visible = field_visible
     _refresh_survival_hud()
     # Text alternative to the existing attack warning, never a detector of
     # distant threats. Injury takes precedence; no flash/motion required.
     var contact_warning := ledger.phase==STATE.Phase.ACTIVE and threat_enabled and is_instance_valid(threat) and threat.active and threat.brain.attack_pending
-    warning_label.text = _critical_feedback(contact_warning)
-    warning_label.visible = open_view.is_empty() and not warning_label.text.is_empty()
+    var warning_text := _critical_feedback(contact_warning)
+    if warning_label.text != warning_text:
+        warning_label.text = warning_text
+    var warning_label_visible := field_visible and not warning_label.text.is_empty()
+    if warning_label.visible != warning_label_visible:
+        warning_label.visible = warning_label_visible
     damage_overlay.color.a = 0.0 if options.reduced_flash or not open_view.is_empty() or ledger.phase!=STATE.Phase.ACTIVE else minf(0.18,damage_flash*0.18)
     if ledger.phase==STATE.Phase.ACTIVE:
-        status.text = ("EXTRACT" if ledger.objective_carried() else "PRIMARY OBJECTIVE")+"\n"+_objective_guidance()
-    elif not profile.usable:
-        status.text += "\nRecovery save unavailable"
+        status_text = ("EXTRACT" if ledger.objective_carried() else "PRIMARY OBJECTIVE")+"\n"+_objective_guidance()
+    else:
+        status_text = _phase_message()
+        if not profile.usable:
+            status_text += "\nRecovery save unavailable"
     if is_instance_valid(player) and SAFETY.protected_south(player.global_position):
-        status.text += "\n"+_south_road_status()
-    notice_label.visible = notice_seconds>0.0 and open_view.is_empty()
-    dot.visible = open_view.is_empty()
-    progress.visible = extracting and open_view.is_empty()
-    progress.value = extract_elapsed
-    prompt.visible = open_view.is_empty()
+        status_text += "\n"+_south_road_status()
+    if status.text != status_text:
+        status.text = status_text
+    var notice_label_visible := notice_seconds>0.0 and field_visible
+    if notice_label.visible != notice_label_visible:
+        notice_label.visible = notice_label_visible
+    var dot_visible := field_visible
+    if dot.visible != dot_visible:
+        dot.visible = dot_visible
+    var progress_visible := extracting and field_visible
+    if progress.visible != progress_visible:
+        progress.visible = progress_visible
+    if progress.value != extract_elapsed:
+        progress.value = extract_elapsed
+    var prompt_visible := field_visible
+    if prompt.visible != prompt_visible:
+        prompt.visible = prompt_visible
     var hint := ""
     if extracting:
         var location := "reception" if extraction_target=="safehouse_desk" else "the field board"
@@ -758,7 +798,8 @@ func _refresh_hud() -> void:
             hint = "[E]  "+("Inspect " if ledger.searched.has(focus) else "Search ")+str(source_names[focus])
         else:
             hint = "Accept a field assignment first"
-    prompt.text = hint
+    if prompt.text != hint:
+        prompt.text = hint
 
 func _ray_target() -> String:
     focus_body = null
@@ -893,7 +934,8 @@ func dread_cue_played() -> void:
 func _physics_process(delta: float) -> void:
     if not ready_for_play:
         return
-    _tick_cooking(delta)
+    if not profile.craft_job.is_empty():
+        _tick_cooking(delta)
     _tick_equipment(delta)
     if is_instance_valid(cues):
         cues.set_room(float(get_node("../EnvironmentalAudio").get("acoustic_blend")))
@@ -906,11 +948,13 @@ func _physics_process(delta: float) -> void:
             blocked_interactions += 1
         requested_police_fixture = false
         requested_police_body = null
-    damage_flash = maxf(0.0,damage_flash-delta*1.8)
-    if open_view.is_empty():
+    if damage_flash>0.0:
+        damage_flash = maxf(0.0,damage_flash-delta*1.8)
+    if injury_text_seconds>0.0 and open_view.is_empty():
         injury_text_seconds = maxf(0.0,injury_text_seconds-delta)
-    distraction_wait = maxf(0.0,distraction_wait-delta)
-    if open_view.is_empty():
+    if distraction_wait>0.0:
+        distraction_wait = maxf(0.0,distraction_wait-delta)
+    if notice_seconds>0.0 and open_view.is_empty():
         notice_seconds = maxf(0.0,notice_seconds-delta)
     _apply_encumbrance()
     if distraction_requested:
@@ -2321,10 +2365,18 @@ func _dread_noise_radius(radius: float,kind: String) -> float:
 func _apply_encumbrance() -> void:
     var active_run := ledger.phase==STATE.Phase.ACTIVE
     var grams: int = ledger.weight_g() if active_run else 0
-    player.set("mobility_scale",RULES.mobility(grams))
+    # Compare against live properties so resets and external writes remain visible.
+    # Exact comparisons preserve the existing per-tick movement and recovery values.
+    var mobility: float = RULES.mobility(grams)
+    if player.get("mobility_scale") != mobility:
+        player.set("mobility_scale",mobility)
     var equipment_scale := profile.harness_multiplier() if active_run else 1.0
-    player.set("sprint_cost_scale",RULES.stamina_cost(grams)*equipment_scale)
-    player.set("stamina_recovery_scale",RULES.stamina_recovery(condition.energy,condition.hydration,condition.health) if active_run else 1.0)
+    var sprint_cost: float = RULES.stamina_cost(grams)*equipment_scale
+    if player.get("sprint_cost_scale") != sprint_cost:
+        player.set("sprint_cost_scale",sprint_cost)
+    var recovery: float = RULES.stamina_recovery(condition.energy,condition.hydration,condition.health) if active_run else 1.0
+    if player.get("stamina_recovery_scale") != recovery:
+        player.set("stamina_recovery_scale",recovery)
 
 func _advance_field_condition(delta: float) -> void:
     var drain := RULES.drain_scale(run_tier)*ECONOMY.drain_multiplier(profile.data["upgrades"])

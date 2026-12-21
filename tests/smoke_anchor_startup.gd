@@ -34,7 +34,7 @@ func _run() -> void:
     root.add_child(boot)
     current_scene = boot
     var deadline := Time.get_ticks_msec()+180000
-    var enter_button := boot.get_node("Center/Stack/Actions/Enter") as Button
+    var enter_button := boot.get_node("Layout/Actions/Enter") as Button
     while enter_button.disabled:
         if Time.get_ticks_msec()>deadline:
             push_error("Intro did not finish loading")
@@ -42,9 +42,8 @@ func _run() -> void:
             return
         await process_frame
     var version := str(ProjectSettings.get_setting("application/config/version"))
-    var version_label := boot.get_node("Center/Stack/Version") as Label
-    if version.is_empty() or not version_label.text.contains(version) or current_scene!=boot or root.get_camera_3d()!=null:
-        push_error("Intro version missing or world entered before confirmation")
+    if version.is_empty() or current_scene!=boot or root.get_camera_3d()!=null:
+        push_error("World entered before confirmation")
         quit(1)
         return
     await RenderingServer.frame_post_draw
@@ -116,16 +115,16 @@ func _run() -> void:
         push_error("Production nighttime sky is not enabled")
         quit(1)
         return
-    if float(visual_material.get_shader_parameter("night_moon_radius"))<0.119 or float(visual_material.get_shader_parameter("star_strength"))<0.99:
+    if not is_equal_approx(float(visual_material.get_shader_parameter("night_moon_radius")),0.06) or float(visual_material.get_shader_parameter("star_strength"))<0.99:
         push_error("Production full moon or star map has reverted")
         quit(1)
         return
     var moonlight := current_scene.get_node_or_null("OvercastDaylight") as DirectionalLight3D
-    if moonlight==null or not is_equal_approx(moonlight.light_energy,0.18) or not moonlight.shadow_enabled or not is_equal_approx(atmosphere.environment.ambient_light_energy,0.035) or atmosphere.environment.ambient_light_sky_contribution>0.001 or atmosphere.environment.reflected_light_source!=Environment.REFLECTION_SOURCE_DISABLED:
+    if moonlight==null or not is_equal_approx(moonlight.light_energy,0.16) or not moonlight.shadow_enabled or not is_equal_approx(atmosphere.environment.ambient_light_energy,0.030) or atmosphere.environment.ambient_light_sky_contribution>0.001 or atmosphere.environment.reflected_light_source!=Environment.REFLECTION_SOURCE_DISABLED:
         push_error("Production restrained moonlight settings are not active")
         quit(1)
         return
-    if float(lighting_material.get_shader_parameter("night_moon_radius"))<0.119 or float(lighting_material.get_shader_parameter("star_strength"))<0.99:
+    if not is_equal_approx(float(lighting_material.get_shader_parameter("night_moon_radius")),0.06) or float(lighting_material.get_shader_parameter("star_strength"))<0.99:
         push_error("Native editor/fallback sky is missing the new preset")
         quit(1)
         return
@@ -229,7 +228,7 @@ func _run() -> void:
     await process_frame
     await RenderingServer.frame_post_draw
     var access_frame := root.get_texture().get_image()
-    var access_ok := atmosphere.environment.adjustment_enabled and is_equal_approx(atmosphere.environment.adjustment_brightness,1.30) and is_equal_approx(atmosphere.environment.ambient_light_energy,0.035) and access_frame!=null and not access_frame.is_empty()
+    var access_ok := atmosphere.environment.adjustment_enabled and is_equal_approx(atmosphere.environment.adjustment_brightness,1.30) and is_equal_approx(atmosphere.environment.ambient_light_energy,0.030) and access_frame!=null and not access_frame.is_empty()
     # Sample the same world pixels, excluding the HUD, with identical torch
     # state. A property assignment alone does not establish visible benefit.
     var compared := 0

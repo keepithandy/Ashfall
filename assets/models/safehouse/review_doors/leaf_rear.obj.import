@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://d1pci5tcus3ba"
+path="res://.godot/imported/leaf_rear.obj-34d5a558a23ae36301eac00a8b3ef2cc.mesh"
+
+[deps]
+
+files=["res://.godot/imported/leaf_rear.obj-34d5a558a23ae36301eac00a8b3ef2cc.mesh"]
+
+source_file="res://assets/models/safehouse/review_doors/leaf_rear.obj"
+dest_files=["res://.godot/imported/leaf_rear.obj-34d5a558a23ae36301eac00a8b3ef2cc.mesh", "res://.godot/imported/leaf_rear.obj-34d5a558a23ae36301eac00a8b3ef2cc.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

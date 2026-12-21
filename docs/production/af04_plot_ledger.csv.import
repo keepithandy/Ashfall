@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://dd2crph06bc1n"
+
+[deps]
+
+files=["res://docs/production/af04_plot_ledger.center.translation", "res://docs/production/af04_plot_ledger.center.translation", "res://docs/production/af04_plot_ledger.frontage.translation", "res://docs/production/af04_plot_ledger.approach.translation", "res://docs/production/af04_plot_ledger.center.translation", "res://docs/production/af04_plot_ledger.approach.translation", "res://docs/production/af04_plot_ledger.max.translation", "res://docs/production/af04_plot_ledger.recorded.translation", "res://docs/production/af04_plot_ledger.recorded.translation", "res://docs/production/af04_plot_ledger.recorded.translation", "res://docs/production/af04_plot_ledger.collision.translation", "res://docs/production/af04_plot_ledger.collision.translation", "res://docs/production/af04_plot_ledger.access.translation", "res://docs/production/af04_plot_ledger.access.translation", "res://docs/production/af04_plot_ledger.max.translation", "res://docs/production/af04_plot_ledger.nearest.translation", "res://docs/production/af04_plot_ledger.nearest.translation", "res://docs/production/af04_plot_ledger.nearest.translation", "res://docs/production/af04_plot_ledger.walk.translation", "res://docs/production/af04_plot_ledger.walk.translation", "res://docs/production/af04_plot_ledger.access.translation"]
+
+source_file="res://docs/production/af04_plot_ledger.csv"
+dest_files=["res://docs/production/af04_plot_ledger.center.translation", "res://docs/production/af04_plot_ledger.center.translation", "res://docs/production/af04_plot_ledger.frontage.translation", "res://docs/production/af04_plot_ledger.approach.translation", "res://docs/production/af04_plot_ledger.center.translation", "res://docs/production/af04_plot_ledger.approach.translation", "res://docs/production/af04_plot_ledger.max.translation", "res://docs/production/af04_plot_ledger.recorded.translation", "res://docs/production/af04_plot_ledger.recorded.translation", "res://docs/production/af04_plot_ledger.recorded.translation", "res://docs/production/af04_plot_ledger.collision.translation", "res://docs/production/af04_plot_ledger.collision.translation", "res://docs/production/af04_plot_ledger.access.translation", "res://docs/production/af04_plot_ledger.access.translation", "res://docs/production/af04_plot_ledger.max.translation", "res://docs/production/af04_plot_ledger.nearest.translation", "res://docs/production/af04_plot_ledger.nearest.translation", "res://docs/production/af04_plot_ledger.nearest.translation", "res://docs/production/af04_plot_ledger.walk.translation", "res://docs/production/af04_plot_ledger.walk.translation", "res://docs/production/af04_plot_ledger.access.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

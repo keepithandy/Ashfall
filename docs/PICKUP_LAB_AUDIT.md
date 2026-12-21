@@ -12,7 +12,9 @@ The permanent laboratory is a catalog exploration scene, not an implementation o
 
 ## Scope and status
 
-The lab creates one pickup per current registry entry automatically. Existing beans, meat, noodles and juice scenes are used directly; the water bottle, field dressing, duct tape, matches, batteries and spare flashlight are simple prototypes. Other entries use existing 2D inventory pictograms as temporary pickup stand-ins, not finished 3D item models. Some entries represent crafted outputs, mission items or trade-only stock; their appearance in this lab does not imply an approved production spawn or use action. Item footprints are provisional. Unspecified future roadmap categories are not invented as specific items. The laboratory does not implement crafting, item use, equipment, save persistence, or production source placement.
+The lab creates one pickup per current registry entry automatically. It uses the beans, meat, noodles and juice scenes directly. The water bottle, field dressing, duct tape, matches and spare flashlight are simple prototypes. Entries without models use temporary 2D inventory pictograms. Some entries represent crafted outputs, mission items or trade-only stock; their appearance in this lab does not imply an approved production spawn or use action. Item footprints are provisional. Unspecified future roadmap categories are not invented as specific items. The laboratory does not implement crafting, item use, equipment, save persistence, or production source placement.
+
+The Utility table and inventory preview both use [Sealed batteries](../scenes/prototypes/batteries.tscn). The four AA cells form a single 120 g pack that occupies one slot. In Crossroads, the station maintenance counter consumes one recovered pack to restore flashlight charge.
 
 The source audit enumerates the following IDs (refer to the source for their individual source and crafting status):
 

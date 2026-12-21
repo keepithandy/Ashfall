@@ -3,8 +3,8 @@ Owner approved work packages 01.1–01.7, 2026-12-21. Approval authorizes work, 
  
 | Phase | Status | Evidence required |
 |---|---|---|
-| 01.1 Survey reconciliation | Preliminary source review | Pin current revision and reconcile historical receipts |
-| 01.2 Terrain | Approved; pending measurements | Elevation extrema, slope and depression maps, boundary and plot checks |
+| 01.1 Survey reconciliation | Source reconciliation recorded | Pin current revision and reconcile historical receipts |
+| 01.2 Terrain | Sampler committed; execution pending | Elevation extrema, slope and depression maps, boundary and plot checks |
 | 01.3 Roads | Approved; pending inventory | Centerlines, widths, grades, surfaces, junctions, scaled map and defects |
 | 01.4 Creek | Approved; preliminary source review | Both terminals, depths, bank grades, crossings and collision |
 | 01.5 Buildings, districts and landmarks | Approved; pending inventory | Current scene instances, transforms, district assignments, access and landmark visibility |
@@ -96,3 +96,12 @@ Preserve randomized wilderness spawning and existing extraction mechanics. Do no
 - 01.7.7 — Record revision-pinned evidence and defects with coordinates, reproduction steps, severity and affected route; leave untested segments explicitly unknown.
 
 Acceptance requires current controller evidence, including both creek crossings and police reception access. Preserve existing movement and geometry during the audit; repairs belong to subsequent reconstruction phases.
+
+## ROUTES-01.1 / 01.2 implementation receipt
+Baseline main commit 409845818962178f51a68de78d6b187efea54864 (PR creation); reviewed profile blob b33982f54647c9261861e4fe1779a287c5d0d2bd and legacy masterplan survey blob 2f636ed153c68979de5d49b12f450082cd51681d.
+The legacy survey covers only the central 750 x 1000 m rectangle, uses retired HOMES for anchors and samples obsolete creek terminal stations 320–370 m. Historical linked traversal and plot grades are retained as historical evidence only.
+New tool: tools/survey_af04_terrain_inventory.gd (commit 7ba2e71). Run from project root:
+```powershell
+godot --headless --path . --script res://tools/survey_af04_terrain_inventory.gd
+```
+Outputs under user://af04_terrain_inventory: elevation_grid.csv, terrain_elevation.png (5 m contours), terrain_slope.png, terrain_depressions.csv, residential_suitability.csv, creek_boundary_audit.json and terrain_summary.json. North up, 5 m sample spacing, authored outer rectangle 1400 x 1500 m. Summary records profile SHA256 and engine version. Screening thresholds are provisional: slope >30%, local four-neighbor pit >0.5 m, plot relief >1 m or approach grade >12%. These are review flags, not construction acceptance; natural creek depressions may be flagged. Sample extrema are not exact continuous extrema. Live scene boundaries, mesh collision and water termination remain unverified. Tool not executed or parser-tested in this session; do not mark acceptance complete until outputs are reviewed.

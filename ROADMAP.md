@@ -7,32 +7,29 @@
 ## Field card
 
 > [!IMPORTANT]
-> **CURRENT DRAFT KEYWORD: `AF04 ROUTES — Entry and Current-World Survey`**
+> **CURRENT WORK: `AF04 ROUTES — ROUTES-01 Current World Audit & Spatial Mapping`**
 >
-> Main remains in AF00–AF02 closeout. AF03 DREAD is staged through D16.3 in [PR #86](https://github.com/keepithandy/Ashfall/pull/86), not merged or accepted. The owner approved AF04 as the next keyword; this stacked draft begins with the [entry and current-world survey plan](docs/production/AF04_ROUTES_ENTRY.md). Earlier acceptance remains unclaimed.
+> AF03 DREAD and the initial AF04 entry are merged to main for play review. Their acceptance and the AF00–AF02 gates remain open. The owner approved ROUTES-01.1–01.7; the current audit is [draft PR #110](https://github.com/keepithandy/Ashfall/pull/110), with runtime evidence pending. Approval to work is not acceptance.
 
-**Last reviewed:** December 17, 2026 · Historical baseline: [`8a7b101`](https://github.com/keepithandy/Ashfall/commit/8a7b1010802576b0e59ca81d4f7e4fe62b4f9f71).
+**Last reviewed:** December 21, 2026 · Main reviewed: [`4098458`](https://github.com/keepithandy/Ashfall/commit/409845818962178f51a68de78d6b187efea54864) · Historical baseline: [`8a7b101`](https://github.com/keepithandy/Ashfall/commit/8a7b1010802576b0e59ca81d4f7e4fe62b4f9f71).
 
-| Order | Keyword | Remaining work | Status |
-| :---: | :--- | :--- | :--- |
-| 1 | `PR CLOSEOUT` | Complete Windows acceptance and merge [#81](https://github.com/keepithandy/Ashfall/pull/81) and [#85](https://github.com/keepithandy/Ashfall/pull/85). #88 package verification is merged. | Active |
-| 2 | `AF00 ANCHOR` | Verify final integrated main, pin a clean Windows package and record strict CI results. | Verification |
-| 3 | `AF01 EXTRACT` | E04 unassisted extraction and listening; E05 fix and independent retest from observations. | Acceptance |
-| 4 | `AF02 RETURN` | R13 two expeditions, restart, survival preparation and intentional loss. | Acceptance |
-| 5 | `AF03 DREAD` | D16.3 verification in #86. Final acceptance and merge require upstream closeout. | Draft only / acceptance blocked |
+| Work | Remaining outcome | Status |
+| :--- | :--- | :--- |
+| `AF04 ROUTES-01` | Complete the authorized current-world inventory, maps, defect ledger and controller evidence in #110. | Active draft; not accepted |
+| `AF00 ANCHOR / PERF` | Verify the integrated candidate, pin a clean Windows package, establish rendered performance baseline and investigate stutter. | Verification |
+| `AF01 EXTRACT` | E04 unassisted extraction and listening; E05 evidence-led correction and independent retest. | Acceptance |
+| `AF02 RETURN` | R13 two expeditions, restart, survival preparation and intentional loss; review cooking presentation. | Acceptance |
+| `AF03 DREAD` | Repeat applicable checks on the selected integrated revision and complete G01–G16 Windows, hardware and human evidence. | Merged; acceptance pending |
 
-### PR closeout
+### Integration and review
 
-- [x] PRs #80, #82, #83 and #84 merged.
-- [x] Remote branch inventory reviewed: 85 refs including main. 79 non-main branch heads match merged PR heads; four other non-main heads are already ancestors of main. That December 15 inventory is historical; #81, #85 and #86 remain open drafts as of this review.
-- [x] #81 reconciled against the reviewed baseline; source and A01/A02 inventory gates passed, A03 integrated systems passed.
-- [x] #88 Windows package verification and #94 PERF-03.0 merged.
-- [x] Earlier #81 and #85 ANCHOR runs passed ([movement](https://github.com/keepithandy/Ashfall/actions/runs/50102599453), [cooking](https://github.com/keepithandy/Ashfall/actions/runs/50102939810)); human acceptance remains open.
-- [ ] Review #85 kitchen presentation, physical cooking and independent listening on Windows.
-- [ ] Complete Windows movement feel, stairs/slopes and crouch transition review; resolve failures before merge.
-- [ ] Merge #81 and #85 after acceptance; reconcile #86 without merging its draft before upstream closeout and DREAD acceptance. Synchronize local checkout safely.
+- [x] Movement [#81](https://github.com/keepithandy/Ashfall/pull/81), cooking presentation [#85](https://github.com/keepithandy/Ashfall/pull/85) and DREAD [#86](https://github.com/keepithandy/Ashfall/pull/86) merged December 18. Initial AF04 [#95](https://github.com/keepithandy/Ashfall/pull/95) merged into the DREAD branch and reached main with that integration.
+- [x] Windows package verification [#88](https://github.com/keepithandy/Ashfall/pull/88) and performance foundation [#94](https://github.com/keepithandy/Ashfall/pull/94) merged. Earlier [movement](https://github.com/keepithandy/Ashfall/actions/runs/50102599453) and [cooking](https://github.com/keepithandy/Ashfall/actions/runs/50102939810) CI receipts apply only to their recorded revisions.
+- [ ] Review the merged movement feel, stairs/slopes and crouch transitions, and the kitchen presentation, physical cooking and independent listening on Windows; resolve and retest observed defects.
+- [ ] Record current exact-revision CI and clean package evidence, then complete the remaining AF01–AF03 player and hardware acceptance. Merging is not evidence of these passes.
+- [ ] Finish #110's survey and review its revision-pinned evidence. The PR states it must not be merged until authorized.
 
-Do not merge abandoned historical branches merely because they still exist. Do not delete branches or overwrite local work or saves to achieve a clean count. The remote audit does not establish local working-tree state.
+The December 15 remote branch inventory is historical. Preserve existing branches, local work and saves; the inventory does not establish the local working-tree state.
 
 ## Phase index
 
@@ -43,8 +40,8 @@ Do not merge abandoned historical branches merely because they still exist. Do n
 | [AF00 ANCHOR](#af00-anchor) | Stable technical foundation | Verification |
 | [AF01 EXTRACT](#af01-extract) | First complete extraction | Acceptance |
 | [AF02 RETURN](#af02-return) | Persistence, economy, survival and crafting | Acceptance |
-| [AF03 DREAD](#af03-dread) | Horror, threat behavior and atmosphere | Draft #86 — D16.3 verification, acceptance pending |
-| [AF04 ROUTES](#af04-routes) | Village traversal and useful alternate routes | Owner-approved entry draft — survey pending |
+| [AF03 DREAD](#af03-dread) | Horror, threat behavior and atmosphere | Merged #86 — verification and acceptance pending |
+| [AF04 ROUTES](#af04-routes) | Village traversal and useful alternate routes | Entry merged; audit draft #110 active, acceptance pending |
 | [AF05 HOMES](#af05-homes) | Residential architecture and interiors | Locked |
 | [AF06 SLICE](#af06-slice) | One polished representative expedition | Locked |
 | [AF07 CHAIN](#af07-chain) | Linked operations and consequences | Locked |
@@ -64,9 +61,9 @@ Do not merge abandoned historical branches merely because they still exist. Do n
 
 ### Performance recovery — closeout blocker
 
-Windows playtest reported severe stutter and FPS drops on December 16. Before expanding Crossroads scenery, follow [PERF-01–03: frame pacing recovery and scene production standard](docs/CROSSROADS_PERFORMANCE_STANDARD.md). The live meadow distance option is repaired; current rendered baseline, root-cause isolation and same-route retest remain outstanding. Do not mark this accepted from headless checks alone.
+Windows playtest reported severe stutter and FPS drops on December 16. Before expanding Crossroads scenery, follow the active [P01–P06 performance roadmap](docs/performance/PERFORMANCE_MASTER_PLAN.md) and its [technical standard](docs/CROSSROADS_PERFORMANCE_STANDARD.md). The live meadow distance option is repaired; current rendered baseline, root-cause isolation and same-route retest remain outstanding. Do not mark this accepted from headless checks alone.
 
-`PERF-03.0` — [production performance foundation](docs/performance/PERFORMANCE_MASTER_PLAN.md), [source audit](docs/performance/PERFORMANCE_AUDIT.md) and [asset standard](docs/performance/ASSET_PRODUCTION_STANDARD.md). Merged via #94 with its automated gates green. Actual rendered baseline, matched-route frame pacing, memory cycles and Windows hardware acceptance remain open.
+`PERF-03.0` — [production performance foundation](docs/performance/PERFORMANCE_MASTER_PLAN.md), [source audit](docs/performance/PERFORMANCE_AUDIT.md) and [asset standard](docs/performance/ASSET_PRODUCTION_STANDARD.md). Merged via #94 with its automated gates green. P01 baseline remains open: [an initial attempt](docs/performance/P01_INITIAL_ATTEMPT.md) did not produce an accepted timing receipt. [#97](https://github.com/keepithandy/Ashfall/pull/97) merged grass/startup changes with isolated fixture results, not an integrated performance pass; [#98](https://github.com/keepithandy/Ashfall/pull/98) records the proposed PERF-04 hot-path work. Root-cause isolation, matched-route comparisons, ten genuine memory cycles and Windows hardware acceptance remain open.
 
 ## AF01 EXTRACT
 
@@ -87,13 +84,13 @@ Windows playtest reported severe stutter and FPS drops on December 16. Before ex
 | E04 — Unassisted extraction playtest | **Current — approved, human test outstanding** | Record one first-time, uncoached attempt with normal threat and independent listening |
 | E05 — Evidence-led correction and retest | Pending E04 | Fix the most serious observed misunderstanding, rerun affected checks, repeat with another first-time player |
 
-**Exit sequence:** close outstanding #81/#85 integration and ANCHOR/PERF preflight; pin and verify one integrated Windows package; run E04 without coaching; implement only evidence-driven E05 corrections; independently retest and record both exits, interruption, missing records, full pack and exactly-once settlement. Automated routes are controlled fixtures, not human success.
+**Exit sequence:** complete the remaining movement/cooking reviews and ANCHOR/PERF preflight; pin and verify one integrated Windows package; run E04 without coaching; implement only evidence-driven E05 corrections; independently retest and record both exits, interruption, missing records, full pack and exactly-once settlement. Automated routes are controlled fixtures, not human success.
 
 [Route evidence](docs/production/AF01_E01_ROUTE.md) · [Retry evidence](docs/production/AF01_E02_RETRY.md) · [Audio and listening contract](docs/production/AF01_E03_AUDIO.md) · [Observer packet](docs/production/AF01_E04_PLAYTEST.md) · [Windows package handoff](docs/production/AF00_WINDOWS_PLAYTEST_HANDOFF.md)
 
 ## AF02 RETURN
 
-**Current place: R13 — Integrated survival and recovery playtest (after AF01 acceptance).** Core R01–R08 merged through #80; R09–R12 merged through #83. R07.2 presentation is a separately reconciled draft in #85, with CI green but Windows review and merge outstanding. No new production system is required to run the planned acceptance.
+**Current place: R13 — Integrated survival and recovery playtest (after AF01 acceptance).** Core R01–R08 merged through #80; R09–R12 merged through #83. R07.2 presentation merged in #85; Windows visual, physical-station and listening review remains outstanding. No new production system is required to run the planned acceptance.
 
 | Package | Current place | Remaining evidence / work |
 | :--- | :--- | :--- |
@@ -105,7 +102,7 @@ Windows playtest reported severe stutter and FPS drops on December 16. Before ex
 | R06 / CR01 — Crafting registry and transactions | Merged #80 | Tool/stock/capacity controls, canceled/failed writes and committed craft reload |
 | R07 / CR02 — Cooking and prepared meals | Merged #80 | Collect cookware/ingredients, cook and consume on live route; retained cookware and bounded effects |
 | R07.1 — Physical cooking and interruption | Merged #80 | Hotplate ray, heat/power cancellation and no stock loss or duplicate output |
-| R07.2 — Cooking presentation and animation | **Draft #85, prior CI passed** | Windows visual/listening and physical station review; merge after acceptance |
+| R07.2 — Cooking presentation and animation | Merged #85; prior CI passed | Windows visual/listening and physical station review on the chosen build |
 | R07.3 — Simple food expansion | Merged #80 | Ready-to-use provisions and meat/bean stew; exact inputs/effects |
 | R07.3.1 — Food catalog activation | Merged #80 | Direct consumption, cooking compatibility and effect caps |
 | R07.3.2 — Multi-ingredient recipes | Merged #80 | Meat noodles and milk cereal; sealed/treated water, reusable tools and cancellation |
@@ -120,7 +117,7 @@ Windows playtest reported severe stutter and FPS drops on December 16. Before ex
 | Food assets / FAP | Existing assets merged, including #84 beans and meat; production separate | Inspect current art and live use; do not reopen FAP-03+ during closeout |
 | R13 — Integrated survival and recovery | **Next — human test outstanding** | Two actual expeditions across restart, complete preparation chain and intentional loss; reconcile stash, credits and history |
 
-**Exit sequence:** finish AF01 E04/E05 and upstream PR acceptance; on a named verified Windows package recover supplies, cook/eat, collect/treat water, prepare dressing, service battery/harness, choose a reason to redeploy, restart, complete a second expedition and exercise intentional failure (an additional attempt if necessary). Record exact starting/ending inventories, credits, history, canceled/failed crafts and persistence. Preserve the current source/recipe/economy contracts and existing save authority. Do not mark RETURN accepted from a standalone cooking lab or automated ledger tests.
+**Exit sequence:** finish AF01 E04/E05 and the relevant integrated reviews; on a named verified Windows package recover supplies, cook/eat, collect/treat water, prepare dressing, service battery/harness, choose a reason to redeploy, restart, complete a second expedition and exercise intentional failure (an additional attempt if necessary). Record exact starting/ending inventories, credits, history, canceled/failed crafts and persistence. Preserve the current source/recipe/economy contracts and existing save authority. Do not mark RETURN accepted from a standalone cooking lab or automated ledger tests.
 
 [Return accounting](docs/production/AF02_RETURN_R01.md) · [Crafting](docs/production/AF02_R06_CRAFTING.md) · [Cooking](docs/production/AF02_R07_COOKING.md) · [Cooking lab](docs/production/AF02_COOKING_PLAYTEST.md) · [Water](docs/production/AF02_R08_WATER.md) · [Medical](docs/production/AF02_R09_MEDICAL.md) · [Equipment](docs/production/AF02_R10_EQUIPMENT.md) · [Sources](docs/production/AF02_R12_CURRENT_SOURCES.md)
 
@@ -129,7 +126,7 @@ Windows playtest reported severe stutter and FPS drops on December 16. Before ex
 
 ## AF03 DREAD
 
-**D16.3 — Final verification and merge readiness.** One threat. The table records automated evidence from [60f1068](https://github.com/keepithandy/Ashfall/actions/runs/50147615004) and [woodland](https://github.com/keepithandy/Ashfall/actions/runs/50147615145). Recheck every new head. Use the [Windows acceptance packet](docs/production/AF03_DREAD_WINDOWS_ACCEPTANCE.md) for G01–G16 on one candidate. No Windows or human result is inferred from CI.
+**D16.3 — Integrated verification and acceptance.** [#86](https://github.com/keepithandy/Ashfall/pull/86) merged on December 18; acceptance remains open. One threat. The table records automated evidence from [60f1068](https://github.com/keepithandy/Ashfall/actions/runs/50147615004) and [woodland](https://github.com/keepithandy/Ashfall/actions/runs/50147615145). Recheck every new head. Use the [Windows acceptance packet](docs/production/AF03_DREAD_WINDOWS_ACCEPTANCE.md) for G01–G16 on one candidate. No Windows or human result is inferred from CI.
 
 | Package | Verified in automation | Remaining evidence |
 | :--- | :--- | :--- |
@@ -150,15 +147,19 @@ Windows playtest reported severe stutter and FPS drops on December 16. Before ex
 | D15.2 — Tooling | Two 60-tick replay receipts with zero dropped records | Verify export exclusion on final build and measure target hardware |
 | D16 — Integration | A01–A04, world matrix and woodland passed | Reconcile all receipts through A05 and D16 on final head, then complete Windows and human review |
 
-**Integration order.** #85 includes #81. The two upstream commits missing from 60f1068 changed only this roadmap. Retain the newer DREAD status when reconciling. After upstream acceptance and merge, compare against main again and rerun validation if the candidate changes. Record the package revision and hash before testing. Require five independent players with at least four unaided explanations, performance and memory measurements, defect dispositions, technical and creative review, and owner approval.
+**Acceptance after integration.** Reconcile the merged game against the chosen current main candidate and rerun relevant validation for its exact revision. Record the package revision and hash before testing. Require five independent players with at least four unaided explanations, performance and memory measurements, defect dispositions, technical and creative review, and owner approval.
 
-**PR #86 closeout:** preserve existing branches and PERF-03.0; finish D16, reconcile any new main changes, close #81/#85 and AF00–AF02 gates, verify all strict exact-head checks and G01–G16 evidence, record one clean Windows package and hardware/playtest results. No open S0/S1 or waived gates. Merge only after acceptance. [Historical D01–D16 / G01–G16 specifications](https://github.com/keepithandy/Ashfall/blob/8a7b1010802576b0e59ca81d4f7e4fe62b4f9f71/ROADMAP.md).
+**DREAD closeout:** preserve PERF-03.0, complete AF00–AF02 gates, verify strict exact-revision checks and G01–G16 evidence, and record a clean Windows package and hardware/playtest results. No open S0/S1 or waived gates. [Historical D01–D16 / G01–G16 specifications](https://github.com/keepithandy/Ashfall/blob/8a7b1010802576b0e59ca81d4f7e4fe62b4f9f71/ROADMAP.md).
 
 [Adopted DREAD production package](docs/production/AF03_DREAD_ENTRY_PACKAGE.md)
 
 ## AF04 ROUTES
 
-Begin with the [entry and current-world survey plan](docs/production/AF04_ROUTES_ENTRY.md), reconciling the existing Crossroads masterplan and cleared plots. Finish four useful route families, terrain/road/creek connections, landmarks and district access. Verify both directions, collision, threat movement and performance. [Masterplan V3](docs/CROSSROADS_VILLAGE_MASTERPLAN_V3.md)
+The [entry survey](docs/production/AF04_ROUTES_ENTRY.md) and initial route reconciliation from [#95](https://github.com/keepithandy/Ashfall/pull/95) reached main through #86. Earlier survey and controller receipts are revision-specific: the initial survey flagged four plot approaches, and route choice, threat-enabled traversal, integrated expedition and visual review remain open.
+
+**Current audit: [ROUTES-01 / #110](https://github.com/keepithandy/Ashfall/pull/110).** The owner approved 01.1–01.7 on December 21. Source reconciliation is recorded; terrain, road and creek samplers are committed in the draft but parser/runtime execution and results are pending. Creek bank-gradient screening is also authored. Building/landmark, spawn/extraction and collision/traversal inventories remain to be completed; 01.8–01.10 mapping, defects and reconciliation are pending. Current evidence must be revision-pinned. Historical routes and source coordinates are not current runtime passes.
+
+Complete a scaled map and route, plot and defect ledgers. Assess actual buildings and 30 reserved plots, both crossings and police access; test route families in both directions with the real controller, including survival load, darkness and threat, and record collision, visibility and performance. Finish four useful route families and resolve or explicitly retain identified issues. Full phase acceptance remains open. [Masterplan V3](docs/CROSSROADS_VILLAGE_MASTERPLAN_V3.md) · [Survey reconciliation](docs/production/AF04_ROUTE_RECONCILIATION.md)
 
 ## AF05 HOMES
 
@@ -200,13 +201,23 @@ Optional Area 02 experiment. Revisit only after the solo Crossroads production l
 
 Optional co-op experiment. Requires stable solo persistence, proven demand, separate engineering/QA budget and an explicit owner decision.
 
+## Other open review and separate work
+
+| Workstream | Current state and remaining review |
+| :--- | :--- |
+| UI and HUD | Field UI [#60](https://github.com/keepithandy/Ashfall/pull/60), intro [#101](https://github.com/keepithandy/Ashfall/pull/101) and UI-02 [#108](https://github.com/keepithandy/Ashfall/pull/108) merged. Full Crossroads visual and Windows play review remains open for #108. The older [UI quality roadmap](docs/ASHFALL_UI_QUALITY_ROADMAP.md) contains proposed Q01–Q08 work and stale PR status; reconcile it before treating every pass as current or accepted. |
+| Environment visuals | Grass and night sky/terrain changes [#103](https://github.com/keepithandy/Ashfall/pull/103), [#104](https://github.com/keepithandy/Ashfall/pull/104), [#105](https://github.com/keepithandy/Ashfall/pull/105) and [#99](https://github.com/keepithandy/Ashfall/pull/99) merged; applicable current-revision rendered and Windows visual review remains open. The [December 20 gallery](docs/screenshots/2026-12-20-crossroads/) is a partial capture on a local build and is not current-revision acceptance. |
+| Player and inventory labs | Grid inventory [#102](https://github.com/keepithandy/Ashfall/pull/102) and player/equipment labs [#106](https://github.com/keepithandy/Ashfall/pull/106), [#107](https://github.com/keepithandy/Ashfall/pull/107) merged as prototypes. Review the latest inventory layout and run player/equipment tests; production inventory/save integration, final art, exact hand contact and beam alignment are not established. |
+| Police reconstruction | The separate [F6 art roadmap](docs/ASHFALL_POLICE_RECONSTRUCTION_ROADMAP.md) lists furniture, fixtures and visual acceptance still to review. Its status needs reconciliation; it does not automatically change the live station or override the main production order. |
+| Windows playtest release | [#100](https://github.com/keepithandy/Ashfall/pull/100) merged into `release/crossroads-playtest-v0.1`, not main. Its recorded export and package work had not been run or published at that review. Verify the release branch and current evidence before claiming a build, upload or release. |
+
 ## Deferred work
 
 | Workstream | When to revisit |
 | :--- | :--- |
 | Movement V2.2+ (terrain/traversal, fatigue, feedback, tactical movement) | After V2.1 closeout; align with DREAD/ROUTES as appropriate |
-| R07.2 cooking animations and presentation | Active in #85; Windows review and merge before closeout |
-| FAP-03 onward — additional food art and live integration | Owner resumes after closeout |
+| R07.2 cooking animations and presentation | Merged #85; Windows physical, visual and listening review remains open |
+| Food asset production and live integration | FAP-03 asset merged in #90; import/rendered review and any further production or integration remain separate work |
 | Residential/civic building restoration | ROUTES/HOMES, from approved plots |
 | New threats, renderer changes, Area 02, co-op | Separate decision; do not expand current closeout |
 
@@ -233,4 +244,4 @@ The detailed historical plan, research, ticket specifications, test matrices, bu
 
 </details>
 
-**Working rule:** one active phase keyword, one clear next outcome. Engineers handle sub-tickets and CI details internally. Update this page when a gate changes; preserve technical evidence in the relevant production document. Owner-approved AF03 draft engineering is separate from acceptance; no final merge or AF04 entry before PR closeout, ANCHOR, EXTRACT, RETURN and PERF gates.
+**Working rule:** AF04 ROUTES-01 is the current authorized engineering keyword. Update this page when a gate changes and preserve detailed evidence in its production document. AF00–AF03 and performance acceptance remain open alongside the approved survey; do not infer acceptance from a merge.

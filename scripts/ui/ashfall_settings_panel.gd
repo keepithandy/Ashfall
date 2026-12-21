@@ -8,6 +8,11 @@ var draft := OPTIONS.new()
 var apply_callback: Callable
 var close_callback: Callable
 var tabs: TabContainer
+var settings_index: CenterContainer
+var settings_detail: PanelContainer
+var detail_title: Label
+var category_buttons: Array[Button] = []
+var selected_category := 0
 var message: Label
 var confirm_box: VBoxContainer
 var confirm_text: Label
@@ -35,7 +40,7 @@ func _label(parent: Control,value: String,point_size: int=16,muted: bool=false) 
     var label := Label.new()
     label.text = value
     label.add_theme_font_size_override("font_size",point_size)
-    label.add_theme_color_override("font_color",Color(0.66,0.68,0.63) if muted else Color(0.91,0.92,0.86))
+    label.add_theme_color_override("font_color",Color(0.70,0.67,0.60) if muted else Color(0.94,0.90,0.81))
     label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     parent.add_child(label)
     return label
@@ -53,22 +58,24 @@ func _style(color: Color,border: Color) -> StyleBoxFlat:
     style.bg_color = color
     style.border_color = border
     style.set_border_width_all(1)
-    style.set_corner_radius_all(4)
+    style.set_corner_radius_all(0)
     return style
 
 func _build() -> void:
     var shade := ColorRect.new()
-    shade.color = Color(0.015,0.02,0.018,0.94)
+    shade.color = Color.BLACK
     add_child(shade)
     shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    _build_settings_index()
     var shell := PanelContainer.new()
+    settings_detail = shell
     add_child(shell)
     shell.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     shell.offset_left = 24
     shell.offset_top = 18
     shell.offset_right = -24
     shell.offset_bottom = -18
-    shell.add_theme_stylebox_override("panel",_style(Color(0.075,0.085,0.078),Color(0.34,0.37,0.31)))
+    shell.add_theme_stylebox_override("panel",_style(Color(0.052,0.049,0.045),Color(0.32,0.28,0.22)))
     var margin := MarginContainer.new()
     for side in ["left","right","top","bottom"]:
         margin.add_theme_constant_override("margin_"+side,18)
@@ -76,10 +83,9 @@ func _build() -> void:
     var stack := VBoxContainer.new()
     stack.add_theme_constant_override("separation",9)
     margin.add_child(stack)
-    _label(stack,"NORTHLINE  /  ASHFALL",13,true)
-    _label(stack,"Settings",30)
-    _label(stack,"Configure your field experience. Changes are saved only when applied.",15,true)
+    detail_title = _label(stack,"Settings",30)
     tabs = TabContainer.new()
+    tabs.tabs_visible = false
     tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
     stack.add_child(tabs)
     var display := _page("Display")
@@ -143,13 +149,62 @@ func _build() -> void:
     message = _label(stack,"",15,true)
     var actions := HBoxContainer.new()
     stack.add_child(actions)
-    back_button = _button(actions,"Back",dismiss)
-    reset_button = _button(actions,"Reset defaults",_reset)
+    back_button = _button(actions,"[ Back ]",cancel_or_back)
+    reset_button = _button(actions,"[ Reset defaults ]",_reset)
     var spacer := Control.new()
     spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     actions.add_child(spacer)
-    apply_button = _button(actions,"Apply settings",_apply)
-    apply_button.grab_focus()
+    apply_button = _button(actions,"[ Apply settings ]",_apply)
+    _show_settings_index()
+
+func _build_settings_index() -> void:
+    settings_index = CenterContainer.new()
+    add_child(settings_index)
+    settings_index.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    var column := VBoxContainer.new()
+    column.add_theme_constant_override("separation",4)
+    settings_index.add_child(column)
+    var heading := _label(column,"Settings",40)
+    heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    var gap := Control.new()
+    gap.custom_minimum_size.y = 28
+    column.add_child(gap)
+    var names := ["Display","Graphics","Audio","Controls","Accessibility"]
+    for i in names.size():
+        var button := _index_button(column,names[i],_open_category.bind(i))
+        category_buttons.append(button)
+    _index_button(column,"Back",dismiss)
+
+func _index_button(parent: Control,label: String,callback: Callable) -> Button:
+    var button := _button(parent,"[ "+label+" ]",callback)
+    button.custom_minimum_size = Vector2(250,38)
+    button.add_theme_font_size_override("font_size",22)
+    button.add_theme_color_override("font_color",Color(0.67,0.67,0.65))
+    button.add_theme_color_override("font_hover_color",Color(1.0,0.95,0.83))
+    button.add_theme_color_override("font_focus_color",Color(1.0,0.95,0.83))
+    var empty := StyleBoxEmpty.new()
+    for state in ["normal","hover","pressed","disabled"]:
+        button.add_theme_stylebox_override(state,empty)
+    var focus := StyleBoxFlat.new()
+    focus.draw_center = false
+    focus.border_color = Color(0.74,0.68,0.55)
+    focus.border_width_left = 2
+    focus.border_width_right = 2
+    button.add_theme_stylebox_override("focus",focus)
+    return button
+
+func _open_category(index: int) -> void:
+    selected_category = index
+    tabs.current_tab = index
+    detail_title.text = tabs.get_tab_title(index)
+    settings_index.hide()
+    settings_detail.show()
+    back_button.grab_focus()
+
+func _show_settings_index() -> void:
+    settings_detail.hide()
+    settings_index.show()
+    category_buttons[selected_category].grab_focus()
 
 func _page(title: String) -> VBoxContainer:
     var scroll := ScrollContainer.new()
@@ -335,6 +390,8 @@ func dismiss() -> void:
 func cancel_or_back() -> void:
     if deadline!=0:
         _revert()
+    elif settings_detail.visible:
+        _show_settings_index()
     else:
         dismiss()
 
@@ -342,4 +399,3 @@ func _unhandled_key_input(event: InputEvent) -> void:
     if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_ESCAPE:
         get_viewport().set_input_as_handled()
         cancel_or_back()
-

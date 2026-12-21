@@ -334,14 +334,17 @@ func _woodland_patches(parent: Node3D) -> void:
                 occupied.append(at)
                 var width := rng.randf_range(0.74,1.18)
                 var height := rng.randf_range(0.83,1.38)
-                var pose := _mountain_plant_pose(at,rng,width,height)
-                if patch<2 and rng.randf()<0.72:
-                    pines.append(pose)
-                    if trees_enabled:
+                # Preserve the random sequence used by the understory when
+                # tree rendering is disabled, without sampling unused heights.
+                var yaw := rng.randf_range(0.0,TAU)
+                var is_pine := patch<2 and rng.randf()<0.72
+                if trees_enabled:
+                    var pose := Transform3D(Basis(Vector3.UP,yaw).scaled(Vector3(width,height,width)),Vector3(at.x,land.surface_height_at(at.x,at.y)-0.035,at.y))
+                    if is_pine:
+                        pines.append(pose)
                         _pine_audio_anchors.append(pose.origin)
-                else:
-                    deciduous.append(pose)
-                    if trees_enabled:
+                    else:
+                        deciduous.append(pose)
                         _broadleaf_audio_anchors.append(pose.origin)
             # Understory groups stay at the lower forest margins, with
             # ferns and young shrubs at irregular spacing.

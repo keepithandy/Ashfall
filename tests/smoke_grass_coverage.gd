@@ -223,6 +223,23 @@ func _check() -> void:
     await grass._build_chunk(Vector2i.ZERO,0,true)
     ok = _expect(stable_roots==_snapshot(grass._chunks[Vector2i.ZERO]["node"]), "Sliced build must preserve root identity") and ok
     ok = _expect(not bool(grass.stats()["stream_busy"]) and int(grass.stats()["slice_count"])>=1, "Sliced build completes and reports work") and ok
+    # A dense runtime chunk is partitioned without changing roots or tint.
+    grass.botanical_strength = 0.0
+    grass.patch_variation = 0.0
+    grass.build_budget_ms = 0.5
+    grass._reset()
+    grass._build_chunk(Vector2i.ZERO,0)
+    var dense_roots := _snapshot(grass._chunks[Vector2i.ZERO]["node"])
+    grass._wanted[Vector2i.ZERO] = 0
+    await grass._build_chunk(Vector2i.ZERO,0,true)
+    var dense_node: MultiMeshInstance3D = grass._chunks[Vector2i.ZERO]["node"]
+    ok = _expect(dense_roots==_snapshot(dense_node),"Partitioned stream must preserve all roots and tint") and ok
+    var dense_batches: Array[MultiMeshInstance3D] = _grass_batches(dense_node)
+    ok = _expect(dense_batches.size()>1,"Dense stream should create multiple bounded batches") and ok
+    for batch in dense_batches:
+        if batch.multimesh!=null:
+            ok = _expect(batch.multimesh.instance_count<=2048,"Streamed batch exceeds allocation limit") and ok
+    stable_roots = dense_roots
     # Invalidated requests must not publish a replacement chunk.
     # Zero is a test-only budget to force the first checkpoint to yield.
     grass.build_budget_ms = 0.0
@@ -248,11 +265,7 @@ func _finish(ok: bool) -> void:
 # Root identity is independent of the mesh bucket and child traversal order.
 func _snapshot(node: MultiMeshInstance3D) -> Dictionary:
     var result: Dictionary = {}
-    var batches: Array[MultiMeshInstance3D] = [node]
-    for child in node.get_children():
-        if child is MultiMeshInstance3D and child.name!="GroundLitter":
-            batches.append(child)
-    for batch in batches:
+    for batch in _grass_batches(node):
         var mm := batch.multimesh
         if mm==null:
             continue
@@ -262,6 +275,18 @@ func _snapshot(node: MultiMeshInstance3D) -> Dictionary:
             transform.origin += node.position
             result[transform.origin] = [transform,mm.get_instance_custom_data(i)]
     return result
+
+# Streamed chunks contain spatial sections; direct builds remain flat.
+func _grass_batches(node: Node) -> Array[MultiMeshInstance3D]:
+    var batches: Array[MultiMeshInstance3D] = []
+    var pending: Array[Node] = [node]
+    while not pending.is_empty():
+        var current: Node = pending.pop_back()
+        if current is MultiMeshInstance3D and current.name!="GroundLitter":
+            batches.append(current)
+        for child in current.get_children():
+            pending.append(child)
+    return batches
 
 # Evaluate each invariant even after an earlier failure, so CI identifies
 # the failed contract rather than only reporting a final false boolean.

@@ -1,5 +1,5 @@
 # AF04 ROUTES — ROUTES-01 Current World Audit
-Owner approved work packages 01.1–01.5, 2026-12-21. Approval authorizes work, not acceptance.
+Owner approved work packages 01.1–01.6, 2026-12-21. Approval authorizes work, not acceptance.
  
 | Phase | Status | Evidence required |
 |---|---|---|
@@ -8,7 +8,8 @@ Owner approved work packages 01.1–01.5, 2026-12-21. Approval authorizes work, 
 | 01.3 Roads | Approved; pending inventory | Centerlines, widths, grades, surfaces, junctions, scaled map and defects |
 | 01.4 Creek | Approved; preliminary source review | Both terminals, depths, bank grades, crossings and collision |
 | 01.5 Buildings, districts and landmarks | Approved; pending inventory | Current scene instances, transforms, district assignments, access and landmark visibility |
-| 01.6–01.10 | Pending | Spawn/extraction, traversal, map, defects and reconciliation |
+| 01.6 Spawn and extraction | Approved; pending inventory | Live spawn selection, exclusion zones, extraction triggers and route connectivity |
+| 01.7–01.10 | Pending | Traversal, map, defects and reconciliation |
 
 ## Source baseline
 See [terrain profile](../../scripts/terrain/crossroads_profile.gd), [masterplan](../CROSSROADS_VILLAGE_MASTERPLAN_V3.md), [entry](AF04_ROUTES_ENTRY.md) and [historical reconciliation](AF04_ROUTE_RECONCILIATION.md). Historical receipts are not current runtime passes.
@@ -72,3 +73,14 @@ All entries below are authorized for work; none imply completed implementation o
 - 01.5.7 — Spatial map and defect register.
 
 Subphase breakdowns under approved parent keywords are planning scope, not separate owner acceptance records. Keep all evidence and implementation for this audit in PR #110; no merge until authorized.
+
+## ROUTES-01.6 — Wilderness Spawn & Extraction Mapping
+Owner approved 2026-12-21.
+- 01.6.1 — Trace active startup and randomized wilderness spawn selection.
+- 01.6.2 — Map spawn candidates and exclusion zones; verify all spawns outside village.
+- 01.6.3 — Audit terrain support, collision, water and boundary clearance.
+- 01.6.4 — Inventory live extraction triggers, prerequisites and destinations.
+- 01.6.5 — Map connections from spawn regions to village and extraction via four route families.
+- 01.6.6 — Record seeded spawn trials and extraction traversal evidence; flag unreachable or unsafe candidates.
+- 01.6.7 — Produce scaled spawn/extraction map and defect ledger.
+Preserve randomized wilderness spawning and existing extraction mechanics. Do not publish invented coordinates or claim runtime acceptance from source alone.

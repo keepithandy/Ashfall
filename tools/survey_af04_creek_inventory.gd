@@ -59,6 +59,9 @@ func _run() -> void:
     if not _boundary_inventory(land,reach):
         quit(1)
         return
+    if not _bank_inventory(land, reach):
+        quit(1)
+        return
     print("AF04 creek inventory: ",ProjectSettings.globalize_path(OUT))
     quit(0)
 
@@ -96,5 +99,48 @@ func _boundary_inventory(land, reach: int) -> bool:
         ends.append({"end":label,"edge":edge,"center_depth_range_m":[minimum,maximum],"nonpositive_center_samples":dry,"outside_profile_strength":land.creek_strength(float(side*(reach+1))),"live_mesh_edge":"unverified"})
     csv.close()
     report.store_string(JSON.stringify({"schema":"af04-creek-boundary-v1","profile_sha256":FileAccess.get_sha256("res://scripts/terrain/crossroads_profile.gd"),"inward_window_m":30,"offset_half_width_m":20,"ends":ends,"status":"profile screening only; actual mesh bounds, exposed edges and visual continuity require live inspection"}, "\t"))
+    report.close()
+    return true
+
+# Geometric screening, not a hydraulic or soil erosion simulation.
+func _bank_inventory(land, reach: int) -> bool:
+    var csv = FileAccess.open(OUT+"/creek_bank_gradients.csv", FileAccess.WRITE)
+    var report = FileAccess.open(OUT+"/creek_bank_summary.json", FileAccess.WRITE)
+    if csv == null or report == null:
+        return false
+    csv.store_line("z_m,side,x_m,offset_m,terrain_y_m,outward_grade_pct,along_grade_pct,curvature_proxy_per_m,flag")
+    var count = 0
+    var flagged = 0
+    var max_grade = 0.0
+    for z in range(-reach+1, reach):
+        if (z+reach-1)%5 != 0:
+            continue
+        var center: float = land.creek_x(z)
+        for side in [-1.0, 1.0]:
+            var bank: float = land.creek_bank_width(z, side)
+            var flood: float = land.creek_flood_width(z, side)
+            if not is_finite(bank) or not is_finite(flood) or bank < 0.0 or flood < 0.0:
+                return false
+            for offset in range(1, ceili(maxf(bank,flood))+6):
+                var x: float = center+side*offset
+                var h: float = land.surface_height_at(x,z)
+                var inner: float = land.surface_height_at(x-side,z)
+                var outer: float = land.surface_height_at(x+side,z)
+                var north: float = land.surface_height_at(land.creek_x(z-1)+side*offset,z-1)
+                var south: float = land.surface_height_at(land.creek_x(z+1)+side*offset,z+1)
+                if not is_finite(h) or not is_finite(inner) or not is_finite(outer) or not is_finite(north) or not is_finite(south):
+                    return false
+                var grade: float = (outer-inner)*50.0
+                var along_distance: float = Vector2(land.creek_x(z+1)-land.creek_x(z-1),2.0).length()
+                var along: float = (south-north)*100.0/along_distance
+                var curvature: float = outer-2.0*h+inner
+                var flag = "review" if absf(grade)>=50.0 or absf(along)>=30.0 or absf(curvature)>=0.5 else "none"
+                count += 1
+                if flag == "review":
+                    flagged += 1
+                max_grade = maxf(max_grade,absf(grade))
+                csv.store_line("%d,%s,%.3f,%d,%.4f,%.4f,%.4f,%.4f,%s" % [z,"west" if side<0 else "east",x,offset,h,grade,along,curvature,flag])
+    csv.close()
+    report.store_string(JSON.stringify({"schema":"af04-creek-bank-v1","profile_sha256":FileAccess.get_sha256("res://scripts/terrain/crossroads_profile.gd"),"station_spacing_m":5,"offset_spacing_m":1,"samples":count,"review_samples":flagged,"maximum_absolute_outward_grade_pct":max_grade,"screening_thresholds":{"outward_grade_pct":50,"along_grade_pct":30,"height_second_difference_m":0.5},"status":"profile geometry screening only; erosion, soil stability, mesh and collision unverified"}, "\t"))
     report.close()
     return true

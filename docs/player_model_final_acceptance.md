@@ -1,4 +1,6 @@
-# PLAYER-01.10 — Integrated acceptance candidate
+# PLAYER-01.10 — Historical integration checklist
+
+See the [current two-item lab and grip checks](player_equipment_foundation.md) for the revised equipment scope and rendered results. The notes below describe the earlier prototype.
 
 Source refinements: head/neck use a separate render layer visible in the inspection camera but not first person; monitor excluded from its own feed; M disables viewport updates when hidden; L adjusts both directional and ambient light; K displays bone count, invalid transforms, clearance and watch progress at 4 Hz; watch display updates only on changed minute/backlight; return pose retains IK during lowering.
 

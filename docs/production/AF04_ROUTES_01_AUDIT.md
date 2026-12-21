@@ -1,5 +1,5 @@
 # AF04 ROUTES — ROUTES-01 Current World Audit
-Owner approved work packages 01.1–01.6, 2026-12-21. Approval authorizes work, not acceptance.
+Owner approved work packages 01.1–01.7, 2026-12-21. Approval authorizes work, not acceptance.
  
 | Phase | Status | Evidence required |
 |---|---|---|
@@ -9,7 +9,8 @@ Owner approved work packages 01.1–01.6, 2026-12-21. Approval authorizes work, 
 | 01.4 Creek | Approved; preliminary source review | Both terminals, depths, bank grades, crossings and collision |
 | 01.5 Buildings, districts and landmarks | Approved; pending inventory | Current scene instances, transforms, district assignments, access and landmark visibility |
 | 01.6 Spawn and extraction | Approved; pending inventory | Live spawn selection, exclusion zones, extraction triggers and route connectivity |
-| 01.7–01.10 | Pending | Traversal, map, defects and reconciliation |
+| 01.7 Collision and traversal | Authorized to proceed; runtime pending | Controller traversal, support, clearance and bidirectional route receipts |
+| 01.8–01.10 | Pending | Map, defects and reconciliation |
 
 ## Source baseline
 See [terrain profile](../../scripts/terrain/crossroads_profile.gd), [masterplan](../CROSSROADS_VILLAGE_MASTERPLAN_V3.md), [entry](AF04_ROUTES_ENTRY.md) and [historical reconciliation](AF04_ROUTE_RECONCILIATION.md). Historical receipts are not current runtime passes.
@@ -84,3 +85,14 @@ Owner approved 2026-12-21.
 - 01.6.6 — Record seeded spawn trials and extraction traversal evidence; flag unreachable or unsafe candidates.
 - 01.6.7 — Produce scaled spawn/extraction map and defect ledger.
 Preserve randomized wilderness spawning and existing extraction mechanics. Do not publish invented coordinates or claim runtime acceptance from source alone.
+
+## ROUTES-01.7 — Collision & Traversal Assessment
+- 01.7.1 — Reconcile active player collision shape, movement limits, floor detection and collision masks with survey tooling.
+- 01.7.2 — Inspect terrain support, road seams, sidewalk curbs, steep slopes and boundary collision.
+- 01.7.3 — Audit bridge decks, ramps, creek banks, gates, doors and police station access.
+- 01.7.4 — Traverse each route family in both directions using the active player controller; record start/end, elapsed time, stalls, falls and unintended clipping.
+- 01.7.5 — Repeat representative routes under normal survival load, darkness and threat conditions; distinguish isolated geometry tests from gameplay tests.
+- 01.7.6 — Reconcile historical linked-walk receipts with current geometry. Historical grounded runs are not current passes; sparse samples do not prove continuous collision support.
+- 01.7.7 — Record revision-pinned evidence and defects with coordinates, reproduction steps, severity and affected route; leave untested segments explicitly unknown.
+
+Acceptance requires current controller evidence, including both creek crossings and police reception access. Preserve existing movement and geometry during the audit; repairs belong to subsequent reconstruction phases.

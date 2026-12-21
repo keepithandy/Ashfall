@@ -1,0 +1,33 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/player/player_presentation.gd" id="1"]
+
+[ext_resource type="Script" path="res://scripts/player/player_rig.gd" id="2"]
+
+[node name="CharacterModel" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Body" type="Node3D" parent="."]
+
+[node name="Skeleton3D" type="Skeleton3D" parent="Body"]
+script = ExtResource("2")
+
+[node name="LowerBody" type="Node3D" parent="Body"]
+
+[node name="EquipmentSockets" type="Node3D" parent="Body"]
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+
+[node name="AnimationTree" type="AnimationTree" parent="."]
+active = false
+
+[node name="Viewmodel" type="Node3D" parent="."]
+top_level = true
+
+[node name="LeftWrist" type="Node3D" parent="Viewmodel"]
+
+[node name="WatchSocket" type="Marker3D" parent="Viewmodel/LeftWrist"]
+
+[node name="LeftHandGrip" type="Marker3D" parent="Viewmodel/LeftWrist"]
+
+[node name="RightHandGrip" type="Node3D" parent="Viewmodel"]

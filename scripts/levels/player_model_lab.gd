@@ -1,0 +1,195 @@
+extends Node3D
+## Isolated test course and presentation adapter. Production movement is read-only.
+
+const MOVEMENT = preload("res://scripts/levels/exploration_player.gd")
+
+@onready var player: MOVEMENT = $Player
+@onready var camera: Camera3D = $Player/Head/Camera3D
+@onready var beam: SpotLight3D = $Player/Head/Flashlight
+@onready var sun: DirectionalLight3D = $Fill
+@onready var caption: Label = $Interface/Instructions
+
+@onready var presentation = $Player/CharacterModel
+
+var dim := false
+var lighting_mode := 0
+var inspection_camera: Camera3D
+var inspection_screen: MeshInstance3D
+var inspection_viewport: SubViewport
+var diagnostics := false
+var diagnostic_elapsed := 0.0
+var lab_clock_seconds := 1427.0*60.0
+
+func _ready() -> void:
+    _build_course()
+    _build_workshop()
+    camera.cull_mask = camera.cull_mask & ~4
+    player.arrival_reset.connect(presentation.reset_pose)
+    presentation.reset_pose()
+    _update_caption()
+
+func _unhandled_key_input(event: InputEvent) -> void:
+    if event is InputEventKey and event.pressed and not event.echo:
+        match event.physical_keycode:
+            KEY_G: presentation.cycle_equipment()
+            KEY_H: presentation.swap_equipment_hand()
+            KEY_J: presentation.detach_equipment()
+            KEY_M:
+                inspection_screen.visible = not inspection_screen.visible
+                inspection_viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE if inspection_screen.visible else SubViewport.UPDATE_DISABLED
+            KEY_K: diagnostics = not diagnostics
+        _update_caption()
+    if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_U:
+        presentation.set_unified_arms(not presentation.unified_arms)
+        _update_caption()
+    if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_B:
+        presentation.set_body_visible(not presentation.body_visible)
+        _update_caption()
+    if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_L:
+        lighting_mode = (lighting_mode + 1) % 3
+        dim = lighting_mode != 0
+        sun.light_energy = [0.85, 0.14, 0.0][lighting_mode]
+        $WorldEnvironment.environment.ambient_light_energy = [0.38,0.12,0.025][lighting_mode]
+        _update_caption()
+
+func _update_caption() -> void:
+    caption.text = "PLAYER MODEL LAB  |  WASD / Shift / C / Space  |  F flashlight  |  Hold T watch  |  L light: %s  |  B body: %s  |  U arms: %s  |  R reset" % [["bright","dim","dark"][lighting_mode], "on" if presentation.body_visible else "off", "rig" if presentation.unified_arms else "legacy"]
+
+    caption.text += "\nM monitor  |  K diagnostics  |  G item: %s  |  H hand: %s  |  J detach" % [presentation.equipment.item(), "left" if presentation.equipment.left_primary else "right"]
+
+func _physics_process(delta: float) -> void:
+    lab_clock_seconds = fmod(lab_clock_seconds+delta*60.0,86400.0)
+    presentation.set_watch_minutes(floori(lab_clock_seconds/60.0))
+    var inspecting := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_physical_key_pressed(KEY_T) and not player.sprinting
+    presentation.update_pose(delta, camera, beam, player.velocity, player.is_on_floor(), player.crouched, inspecting, player.sprinting)
+    if diagnostics:
+        diagnostic_elapsed += delta
+        if diagnostic_elapsed >= 0.25:
+            diagnostic_elapsed = 0.0
+            _update_caption()
+            caption.text += "\n"+presentation.diagnostic_summary()
+
+func _build_course() -> void:
+    var concrete := Color("#4d5355")
+    var station := _solid("EquipmentStation",Vector3(3.8,0.45,-1.4),Vector3(1.5,0.9,0.65),Color("#635041"))
+    var sign := Label3D.new()
+    sign.text = "EQUIPMENT LAB\nG: Cycle  H: Swap  J: Detach"
+    sign.font_size = 48
+    sign.pixel_size = 0.003
+    station.add_child(sign)
+    sign.position = Vector3(0,0.8,0.34)
+    var display_flashlight := preload("res://scenes/equipment/flashlight.tscn").instantiate() as Node3D
+    station.add_child(display_flashlight)
+    display_flashlight.position = Vector3(0,0.49,0)
+    display_flashlight.rotation_degrees.y = 25.0
+    var display_watch := preload("res://scenes/equipment/wristwatch.tscn").instantiate() as Node3D
+    station.add_child(display_watch)
+    display_watch.position = Vector3(0.25,0.50,0)
+    display_watch.rotation_degrees.x = -90.0
+    _solid("LowCeiling",Vector3(3.2,1.55,3.0),Vector3(2.0,0.18,2.0),concrete)
+    _solid("CloseWall",Vector3(-3.0,1.2,3.0),Vector3(1.6,2.4,0.2),concrete)
+    _solid("Floor", Vector3(0.0,-0.15,0.0), Vector3(12.0,0.3,22.0), concrete)
+    _solid("BackWall", Vector3(0.0,1.4,10.5), Vector3(12.0,2.8,0.25), concrete)
+    _solid("LeftWall", Vector3(-5.8,1.4,0.0), Vector3(0.25,2.8,22.0), concrete)
+    _solid("RightWall", Vector3(5.8,1.4,0.0), Vector3(0.25,2.8,22.0), concrete)
+    _solid("EndWall", Vector3(0.0,1.4,-10.5), Vector3(12.0,2.8,0.25), concrete)
+    _solid("DoorLeft", Vector3(-0.91,1.1,1.0), Vector3(0.42,2.2,0.24), Color("#786653"))
+    _solid("DoorRight", Vector3(0.91,1.1,1.0), Vector3(0.42,2.2,0.24), Color("#786653"))
+    _solid("DoorHeader", Vector3(0.0,2.13,1.0), Vector3(1.45,0.22,0.24), Color("#786653"))
+    _solid("Bench", Vector3(-3.1,0.46,-1.7), Vector3(1.7,0.92,0.72), Color("#635041"))
+    for i in 4:
+        var height := float(i + 1) * 0.16
+        _solid("Stair%d" % i, Vector3(-2.9,height * 0.5,-4.0-float(i)*0.48), Vector3(1.7,height,0.48), Color("#786d5d"))
+    var ramp := _solid("Ramp", Vector3(2.9,0.35,-4.8), Vector3(1.9,0.16,3.6), Color("#657268"))
+    ramp.rotation_degrees.x = 13.0
+    _solid("RampLanding", Vector3(2.9,0.42,-7.5), Vector3(1.9,0.84,2.0), concrete)
+
+func _solid(label: String, at: Vector3, dimensions: Vector3, color: Color) -> StaticBody3D:
+    var body := StaticBody3D.new()
+    body.name = label
+    add_child(body)
+    body.position = at
+    var collision := CollisionShape3D.new()
+    var shape := BoxShape3D.new()
+    shape.size = dimensions
+    collision.shape = shape
+    body.add_child(collision)
+    _box(body,dimensions,color,Vector3.ZERO,true)
+    return body
+
+func _box(parent: Node3D, size: Vector3, color: Color, at: Vector3, shadows: bool = false) -> MeshInstance3D:
+    var box := BoxMesh.new()
+    box.size = size
+    return _mesh(parent,box,color,at,shadows)
+
+func _mesh(parent: Node3D, geometry: Mesh, color: Color, at: Vector3, shadows: bool = false) -> MeshInstance3D:
+    var instance := MeshInstance3D.new()
+    instance.mesh = geometry
+    var material := StandardMaterial3D.new()
+    material.albedo_color = color
+    material.roughness = 0.86
+    instance.material_override = material
+    if not shadows:
+        instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    parent.add_child(instance)
+    instance.position = at
+    return instance
+
+func _build_workshop() -> void:
+    var yellow := Color("#b9a36a")
+    var steel := Color("#343d40")
+    _station_label("01 / EQUIPMENT",Vector3(3.8,2.1,-1.8))
+    _station_label("02 / STAIRS",Vector3(-2.9,2.2,-6.2))
+    _station_label("03 / RAMP",Vector3(2.9,2.2,-8.7))
+    _station_label("04 / CROUCH CLEARANCE",Vector3(3.2,1.95,3.0))
+    _station_label("05 / BODY INSPECTION",Vector3(0,2.4,-10.2))
+    _station_label("06 / WATCH AND BEAM",Vector3(-3.1,2.0,-1.9))
+    for i in 9:
+        _box(self,Vector3(0.9,0.008,0.035),yellow,Vector3(0,0.008,8.0-float(i)*2.0))
+    for i in 3:
+        _solid("DisplayShelf%d"%i,Vector3(5.35,0.45+float(i)*0.48,-1.5),Vector3(0.65,0.06,1.5),steel)
+    _solid("ShelfBack",Vector3(5.65,0.95,-1.5),Vector3(0.08,1.9,1.5),steel)
+    for i in 3:
+        _solid("StepObstacle%d"%i,Vector3(-4.2+float(i)*0.75,0.08+float(i)*0.04,7.0),Vector3(0.55,0.16+float(i)*0.08,0.55),steel)
+    _box(self,Vector3(2.4,0.01,2.0),Color("#656b59"),Vector3(0,0.012,-8.0))
+    for i in 5:
+        _box(self,Vector3(0.8,0.035,0.012),yellow,Vector3(-3.1,0.4+float(i)*0.35,-2.12))
+    # Live third-person inspection monitor, not a planar optical reflection.
+    var viewport := SubViewport.new()
+    viewport.name = "InspectionViewport"
+    inspection_viewport = viewport
+    viewport.size = Vector2i(512,768)
+    viewport.own_world_3d = false
+    viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
+    add_child(viewport)
+    inspection_camera = Camera3D.new()
+    viewport.add_child(inspection_camera)
+    inspection_camera.position = Vector3(0,1.3,-9.8)
+    inspection_camera.rotation_degrees.y = 180.0
+    inspection_camera.fov = 65.0
+    inspection_camera.cull_mask = 1 | 4
+    inspection_camera.current = true
+    var panel := QuadMesh.new()
+    panel.size = Vector2(1.3,1.95)
+    inspection_screen = MeshInstance3D.new()
+    inspection_screen.name = "BodyInspectionMonitor"
+    inspection_screen.mesh = panel
+    inspection_screen.layers = 8
+    camera.cull_mask = camera.cull_mask | 8
+    var material := StandardMaterial3D.new()
+    material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    material.albedo_texture = viewport.get_texture()
+    inspection_screen.material_override = material
+    add_child(inspection_screen)
+    inspection_screen.position = Vector3(0,1.3,-10.3)
+    inspection_screen.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    # Camera faces away from the panel to avoid recursive rendering.
+
+func _station_label(value: String, at: Vector3) -> void:
+    var label := Label3D.new()
+    label.text = value
+    label.font_size = 48
+    label.pixel_size = 0.003
+    label.modulate = Color("#e4d8b6")
+    add_child(label)
+    label.position = at

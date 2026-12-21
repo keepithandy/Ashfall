@@ -1,0 +1,3 @@
+# PLAYER-01.9 — Movement workshop
+
+Open scenes/levels/player_model_lab.tscn and press F6. Six signed stations cover equipment, stairs, ramp, crouch clearance, body inspection and watch/beam. Floor markings and step obstacles provide repeatable routes. Stand on the marked pad facing the live inspection monitor; M toggles the monitor. It is a fixed third-person camera feed, not a true mirror, and shows the existing rig visibility state. L cycles bright/dim/dark directional light (ambient remains). Existing G/H/J/T/F/B/U/R controls remain. Shelves are static display fixtures. No production scene changes. Runtime, monitor framing and obstacle traversal require playtest.

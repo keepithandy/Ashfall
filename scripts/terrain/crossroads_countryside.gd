@@ -336,10 +336,10 @@ func _woodland_patches(parent: Node3D) -> void:
                 var height := rng.randf_range(0.83,1.38)
                 # Preserve the random sequence used by the understory when
                 # tree rendering is disabled, without sampling unused heights.
-                var yaw := rng.randf_range(0.0,TAU)
+                var tree_yaw := rng.randf_range(0.0,TAU)
                 var is_pine := patch<2 and rng.randf()<0.72
                 if trees_enabled:
-                    var pose := Transform3D(Basis(Vector3.UP,yaw).scaled(Vector3(width,height,width)),Vector3(at.x,land.surface_height_at(at.x,at.y)-0.035,at.y))
+                    var pose := Transform3D(Basis(Vector3.UP,tree_yaw).scaled(Vector3(width,height,width)),Vector3(at.x,land.surface_height_at(at.x,at.y)-0.035,at.y))
                     if is_pine:
                         pines.append(pose)
                         _pine_audio_anchors.append(pose.origin)

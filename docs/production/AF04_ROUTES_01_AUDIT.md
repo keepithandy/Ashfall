@@ -5,7 +5,7 @@ Owner approved work packages 01.1–01.7, 2026-12-21. Approval authorizes work, 
 |---|---|---|
 | 01.1 Survey reconciliation | Source reconciliation recorded | Pin current revision and reconcile historical receipts |
 | 01.2 Terrain | Sampler committed; execution pending | Elevation extrema, slope and depression maps, boundary and plot checks |
-| 01.3 Roads | Approved; pending inventory | Centerlines, widths, grades, surfaces, junctions, scaled map and defects |
+| 01.3 Roads | Sampler committed; execution pending | Centerlines, widths, grades, surfaces, junctions, scaled map and defects |
 | 01.4 Creek | Approved; preliminary source review | Both terminals, depths, bank grades, crossings and collision |
 | 01.5 Buildings, districts and landmarks | Approved; pending inventory | Current scene instances, transforms, district assignments, access and landmark visibility |
 | 01.6 Spawn and extraction | Approved; pending inventory | Live spawn selection, exclusion zones, extraction triggers and route connectivity |
@@ -105,3 +105,11 @@ New tool: tools/survey_af04_terrain_inventory.gd (commit 7ba2e71). Run from proj
 godot --headless --path . --script res://tools/survey_af04_terrain_inventory.gd
 ```
 Outputs under user://af04_terrain_inventory: elevation_grid.csv, terrain_elevation.png (5 m contours), terrain_slope.png, terrain_depressions.csv, residential_suitability.csv, creek_boundary_audit.json and terrain_summary.json. North up, 5 m sample spacing, authored outer rectangle 1400 x 1500 m. Summary records profile SHA256 and engine version. Screening thresholds are provisional: slope >30%, local four-neighbor pit >0.5 m, plot relief >1 m or approach grade >12%. These are review flags, not construction acceptance; natural creek depressions may be flagged. Sample extrema are not exact continuous extrema. Live scene boundaries, mesh collision and water termination remain unverified. Tool not executed or parser-tested in this session; do not mark acceptance complete until outputs are reviewed.
+
+## ROUTES-01.3 implementation receipt
+Commit 5584168 adds tools/survey_af04_road_inventory.gd. Run from the project root:
+```powershell
+godot --headless --path . --script res://tools/survey_af04_road_inventory.gd
+```
+Outputs in user://af04_road_inventory: road_samples.csv, road_ledger.csv, road_review_flags.csv, endpoint_connections.csv, road_network.svg, road_summary.json.
+Samples authored centerlines at intervals no greater than 1 m, reports length and terrain grade, and screens endpoint proximity to other routes. Provisional review thresholds: 8% main road, 12% other paths, 3 m endpoint proximity. Proximity is not proof of junction connectivity; legitimate dead ends may be flagged. Sidewalk reference is not actual sidewalk offset; bridge grades are terrain rather than deck measurements. Reserved plot approaches are not confirmed constructed paths. Live materials, widths beyond known constants, interior junctions, wilderness paths not authored in the profile, and collision continuity require additional live scene inventory. Tool not parser-tested or executed; no generated results or acceptance claimed.

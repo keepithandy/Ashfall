@@ -164,8 +164,18 @@ func _location(p: Vector3) -> void:
         if home == null:
             continue
         var local := home.to_local(p)
-        var size: Vector2 = home.get_meta("interior_size",land.house_dimensions(str(site["kind"])))
-        var floor_y: float = float(home.get_meta("interior_floor_y",0.01 if str(site["kind"]) in ["blue_sill","lane_brick"] else 0.16))
+        # Metadata is authoritative; evaluate profile fallbacks only when absent.
+        var size: Vector2
+        if home.has_meta("interior_size"):
+            size = home.get_meta("interior_size")
+        else:
+            size = land.house_dimensions(str(site["kind"]))
+        var floor_y: float
+        if home.has_meta("interior_floor_y"):
+            floor_y = float(home.get_meta("interior_floor_y"))
+        else:
+            var kind := str(site["kind"])
+            floor_y = 0.01 if kind=="blue_sill" or kind=="lane_brick" else 0.16
         if absf(local.x)<size.x*0.5-0.23 and absf(local.z)<size.y*0.5-0.23 and local.y>=floor_y-0.20 and local.y<3.0:
             inside = true
             # The benchmark has a dedicated tiled bathroom.

@@ -149,6 +149,9 @@ const LEGACY_IDS := ["food_tin","water","bandage","tool_kit","spare_parts","seed
 enum Phase { READY, ACTIVE, EXTRACTED, ABANDONED }
 var phase := Phase.READY
 var pack: Dictionary = {}
+# Snapshot rather than mutation flags: callers can edit the public pack directly.
+var _weight_pack_snapshot: Dictionary = {}
+var _cached_weight_g: int = 0
 var remaining: Dictionary = {}
 var searched: Dictionary = {}
 var recovered: Dictionary = {}
@@ -377,9 +380,13 @@ static func preset_loadout(stash: Dictionary,preset: String) -> Dictionary:
     return selected
 
 func weight_g() -> int:
+    if pack == _weight_pack_snapshot:
+        return _cached_weight_g
     var total := 0
     for id in pack:
         total += int(ITEMS[id]["grams"])*int(pack[id])
+    _weight_pack_snapshot = pack.duplicate()
+    _cached_weight_g = total
     return total
 
 func objective_carried() -> bool:

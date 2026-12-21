@@ -68,6 +68,7 @@ func _label(root: Node3D,words: String,at: Vector3,pixel: float) -> Label3D:
     return label
 
 func build(level: Node3D) -> bool:
+    set_physics_process(false)
     wood = WOOD.duplicate() as StandardMaterial3D
     wood.albedo_color = Color(0.68,0.57,0.42)
     metal = _mat(Color(0.30,0.39,0.34),0.69,0.35)
@@ -181,9 +182,12 @@ func _board() -> void:
         _box(board,"CornerFastener",Vector3(float(s)*0.385,1.75,0.064),Vector3(0.018,0.018,0.009),edge)
 
 func refresh_from_ledger(ledger: STATE) -> void:
+    var moving := false
     for id in caches:
         var opened := ledger.phase==STATE.Phase.ACTIVE and ledger.searched.has(id)
         lid_targets[id] = opened
+        if float(lid_progress[id]) != (1.0 if opened else 0.0):
+            moving = true
         var items: Dictionary = stock_visuals[id]
         var remaining: Dictionary = ledger.remaining.get(id,{})
         for item_id in items:
@@ -198,17 +202,24 @@ func refresh_from_ledger(ledger: STATE) -> void:
         else:
             label.text = "RECORDS" if id=="utility_records" else ("TOOLS" if id=="workshop_tools" else "SUPPLIES")
 
+    set_physics_process(moving)
+
 func _physics_process(delta: float) -> void:
+    var moving := false
     # Refreshing stock or picking up an item must not restart the lid motion.
     for id in lids:
         var current := float(lid_progress[id])
         var target := bool(lid_targets[id])
         var next := MOTION.advance(current,target,LID_DURATION,delta)
+        if next != (1.0 if target else 0.0):
+            moving = true
         if next==current:
             continue
         lid_progress[id] = next
         var lid := lids[id] as Node3D
         lid.rotation.x = LID_ANGLE*MOTION.eased(next)
+    if not moving:
+        set_physics_process(false)
 
 func _cylinder(root: Node3D,label: String,at: Vector3,rad: float,height: float,mat: Material) -> MeshInstance3D:
     var cylinder := CylinderMesh.new()

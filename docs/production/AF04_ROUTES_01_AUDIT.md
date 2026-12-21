@@ -29,3 +29,46 @@ Profile blob reviewed: b33982f54647c9261861e4fe1779a287c5d0d2bd.
 
 ## Acceptance
 No geometry changes in this audit. No phase may be marked complete without revision-pinned evidence. Runtime surveys, collision, visibility and Windows playtest remain outstanding. Existing master roadmap gates remain authoritative.
+
+## Approved keyword register
+All entries below are authorized for work; none imply completed implementation or acceptance.
+
+### ROUTES-01.1 — Existing Survey & Repository Reconciliation
+- Reconcile existing survey tools, current source geometry and historical evidence.
+
+### ROUTES-01.2 — Current Terrain & Elevation Inventory
+- 01.2.1 — Measure actual minimum and maximum elevations.
+- 01.2.2 — Generate updated elevation, contour and slope maps.
+- 01.2.3 — Identify excessively steep terrain and unnatural depressions.
+- 01.2.4 — Verify creek termination at actual map boundaries.
+- 01.2.5 — Assess terrain suitability for future residential development.
+
+### ROUTES-01.3 — Road, Sidewalk & Pathway Inventory
+- 01.3.1 — Main road network inventory.
+- 01.3.2 — Secondary roads and agricultural tracks.
+- 01.3.3 — Sidewalk continuity and condition.
+- 01.3.4 — Pedestrian and wilderness pathways.
+- 01.3.5 — Junction connectivity and dead ends.
+- 01.3.6 — Road widths, gradients and surface materials.
+- 01.3.7 — Road network map and defect register.
+
+### ROUTES-01.4 — Creek & Crossing Inventory
+- 01.4.1 — Creek geometry and water elevation inventory.
+- 01.4.2 — Northern and southern map boundary inspection.
+- 01.4.3 — Creek-bank gradients and erosion assessment.
+- 01.4.4 — Pedestrian bridge geometry and collision audit.
+- 01.4.5 — Agricultural crossing and approach audit.
+- 01.4.6 — Creek-bank trail connectivity.
+- 01.4.7 — Water depth and traversal assessment.
+- 01.4.8 — Creek network map and defect register.
+
+### ROUTES-01.5 — Buildings, Districts & Landmarks Inventory
+- 01.5.1 — Existing building inventory.
+- 01.5.2 — Police station and safehouse assessment.
+- 01.5.3 — Village district boundaries.
+- 01.5.4 — Assessment of all 30 residential plot reservations.
+- 01.5.5 — Landmarks and environmental navigation.
+- 01.5.6 — Building accessibility and route connections.
+- 01.5.7 — Spatial map and defect register.
+
+Subphase breakdowns under approved parent keywords are planning scope, not separate owner acceptance records. Keep all evidence and implementation for this audit in PR #110; no merge until authorized.

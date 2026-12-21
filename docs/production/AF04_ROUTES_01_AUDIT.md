@@ -6,7 +6,7 @@ Owner approved work packages 01.1–01.7, 2026-12-21. Approval authorizes work, 
 | 01.1 Survey reconciliation | Source reconciliation recorded | Pin current revision and reconcile historical receipts |
 | 01.2 Terrain | Sampler committed; execution pending | Elevation extrema, slope and depression maps, boundary and plot checks |
 | 01.3 Roads | Sampler committed; execution pending | Centerlines, widths, grades, surfaces, junctions, scaled map and defects |
-| 01.4 Creek | Approved; preliminary source review | Both terminals, depths, bank grades, crossings and collision |
+| 01.4 Creek | 01.4.1 sampler committed; remaining work pending | Both terminals, depths, bank grades, crossings and collision |
 | 01.5 Buildings, districts and landmarks | Approved; pending inventory | Current scene instances, transforms, district assignments, access and landmark visibility |
 | 01.6 Spawn and extraction | Approved; pending inventory | Live spawn selection, exclusion zones, extraction triggers and route connectivity |
 | 01.7 Collision and traversal | Authorized to proceed; runtime pending | Controller traversal, support, clearance and bidirectional route receipts |
@@ -113,3 +113,8 @@ godot --headless --path . --script res://tools/survey_af04_road_inventory.gd
 ```
 Outputs in user://af04_road_inventory: road_samples.csv, road_ledger.csv, road_review_flags.csv, endpoint_connections.csv, road_network.svg, road_summary.json.
 Samples authored centerlines at intervals no greater than 1 m, reports length and terrain grade, and screens endpoint proximity to other routes. Provisional review thresholds: 8% main road, 12% other paths, 3 m endpoint proximity. Proximity is not proof of junction connectivity; legitimate dead ends may be flagged. Sidewalk reference is not actual sidewalk offset; bridge grades are terrain rather than deck measurements. Reserved plot approaches are not confirmed constructed paths. Live materials, widths beyond known constants, interior junctions, wilderness paths not authored in the profile, and collision continuity require additional live scene inventory. Tool not parser-tested or executed; no generated results or acceptance claimed.
+
+## ROUTES-01.4.1 implementation receipt
+Commit 4dffaa8 adds tools/survey_af04_creek_inventory.gd.
+Run: `godot --headless --path . --script res://tools/survey_af04_creek_inventory.gd`.
+Outputs under user://af04_creek_inventory: creek_longitudinal.csv, creek_sections.csv, creek_summary.json. Samples authored creek centerline every 1 m across the full 1500 m reach, cross sections every 10 m with 1 m offsets to ±30 m, signed water-minus-terrain depth, bank and flood widths, centerline length and water elevation extrema. Negative depths indicate profile review candidates, not confirmed dry mesh. Cross-section extent is a provisional sampling window. Profile SHA256 recorded. Parser and runtime execution pending; no measured results or live water/collision acceptance claimed. No geometry modified.

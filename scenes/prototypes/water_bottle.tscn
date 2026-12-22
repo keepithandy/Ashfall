@@ -1,4 +1,6 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scripts/prototypes/water_bottle_visual.gd" id="1"]
 
 [sub_resource type="StandardMaterial3D" id="Plastic"]
 albedo_color = Color(0.48, 0.64, 0.69, 0.72)
@@ -12,6 +14,17 @@ roughness = 0.65
 [sub_resource type="StandardMaterial3D" id="LabelMat"]
 albedo_color = Color(0.73, 0.76, 0.72, 1)
 roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="LiquidMat"]
+albedo_color = Color(0.46, 0.62, 0.65, 1)
+roughness = 0.23
+
+[sub_resource type="CylinderMesh" id="LiquidMesh"]
+material = SubResource("LiquidMat")
+top_radius = 0.024
+bottom_radius = 0.024
+height = 0.096
+radial_segments = 32
 
 [sub_resource type="CylinderMesh" id="Body"]
 material = SubResource("Plastic")
@@ -70,6 +83,7 @@ radial_segments = 48
 rings = 1
 
 [node name="WaterBottle" type="Node3D"]
+script = ExtResource("1")
 
 [node name="Bottle" type="MeshInstance3D" parent="."]
 position = Vector3(0, -0.006, 0)
@@ -114,3 +128,8 @@ mesh = SubResource("Rib")
 [node name="Rib4" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0.041, 0)
 mesh = SubResource("Rib")
+
+[node name="Liquid" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.008, 0)
+mesh = SubResource("LiquidMesh")
+cast_shadow = 0

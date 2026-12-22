@@ -20,6 +20,159 @@ float noise3(vec3 p) {
                mix(mix(hash3(i+vec3(0,0,1)), hash3(i+vec3(1,0,1)), f.x),
                    mix(hash3(i+vec3(0,1,1)), hash3(i+vec3(1,1,1)), f.x), f.y), f.z);
 }
+float label_print(vec2 uv) {
+    float ink = 0.0;
+    if (uv.x >= 0.055 && uv.x < 0.9450000000000001 && uv.y >= 0.07 && uv.y < 0.14500000000000002) {
+        vec2 cell = (uv-vec2(0.055,0.07))/vec2(0.89,0.075)*vec2(114.0,7.0);
+        int letter = int(cell.x)/6;
+        int col = int(cell.x)%6;
+        int row = int(cell.y);
+        int bits = 0;
+        if (letter == 0) { int rows[7] = int[7](17,25,21,19,17,17,17); bits = rows[clamp(row,0,6)]; }
+        if (letter == 1) { int rows[7] = int[7](14,17,17,17,17,17,14); bits = rows[clamp(row,0,6)]; }
+        if (letter == 2) { int rows[7] = int[7](30,17,17,30,20,18,17); bits = rows[clamp(row,0,6)]; }
+        if (letter == 3) { int rows[7] = int[7](31,4,4,4,4,4,4); bits = rows[clamp(row,0,6)]; }
+        if (letter == 4) { int rows[7] = int[7](17,17,17,31,17,17,17); bits = rows[clamp(row,0,6)]; }
+        if (letter == 5) { int rows[7] = int[7](16,16,16,16,16,16,31); bits = rows[clamp(row,0,6)]; }
+        if (letter == 6) { int rows[7] = int[7](31,4,4,4,4,4,31); bits = rows[clamp(row,0,6)]; }
+        if (letter == 7) { int rows[7] = int[7](17,25,21,19,17,17,17); bits = rows[clamp(row,0,6)]; }
+        if (letter == 8) { int rows[7] = int[7](31,16,16,30,16,16,31); bits = rows[clamp(row,0,6)]; }
+        if (letter == 9) { int rows[7] = int[7](0,0,0,0,0,0,0); bits = rows[clamp(row,0,6)]; }
+        if (letter == 10) { int rows[7] = int[7](16,16,16,16,16,16,31); bits = rows[clamp(row,0,6)]; }
+        if (letter == 11) { int rows[7] = int[7](14,17,17,17,17,17,14); bits = rows[clamp(row,0,6)]; }
+        if (letter == 12) { int rows[7] = int[7](15,16,16,23,17,17,15); bits = rows[clamp(row,0,6)]; }
+        if (letter == 13) { int rows[7] = int[7](31,4,4,4,4,4,31); bits = rows[clamp(row,0,6)]; }
+        if (letter == 14) { int rows[7] = int[7](15,16,16,14,1,1,30); bits = rows[clamp(row,0,6)]; }
+        if (letter == 15) { int rows[7] = int[7](31,4,4,4,4,4,4); bits = rows[clamp(row,0,6)]; }
+        if (letter == 16) { int rows[7] = int[7](31,4,4,4,4,4,31); bits = rows[clamp(row,0,6)]; }
+        if (letter == 17) { int rows[7] = int[7](15,16,16,16,16,16,15); bits = rows[clamp(row,0,6)]; }
+        if (letter == 18) { int rows[7] = int[7](15,16,16,14,1,1,30); bits = rows[clamp(row,0,6)]; }
+        if (col < 5) { ink = max(ink,float((bits >> (4-col)) & 1)); }
+    }
+    if (uv.x >= 0.055 && uv.x < 0.7250000000000001 && uv.y >= 0.17 && uv.y < 0.21500000000000002) {
+        vec2 cell = (uv-vec2(0.055,0.17))/vec2(0.67,0.045)*vec2(96.0,7.0);
+        int letter = int(cell.x)/6;
+        int col = int(cell.x)%6;
+        int row = int(cell.y);
+        int bits = 0;
+        if (letter == 0) { int rows[7] = int[7](30,17,17,30,20,18,17); bits = rows[clamp(row,0,6)]; }
+        if (letter == 1) { int rows[7] = int[7](31,16,16,30,16,16,31); bits = rows[clamp(row,0,6)]; }
+        if (letter == 2) { int rows[7] = int[7](15,16,16,23,17,17,15); bits = rows[clamp(row,0,6)]; }
+        if (letter == 3) { int rows[7] = int[7](31,4,4,4,4,4,31); bits = rows[clamp(row,0,6)]; }
+        if (letter == 4) { int rows[7] = int[7](14,17,17,17,17,17,14); bits = rows[clamp(row,0,6)]; }
+        if (letter == 5) { int rows[7] = int[7](17,25,21,19,17,17,17); bits = rows[clamp(row,0,6)]; }
+        if (letter == 6) { int rows[7] = int[7](14,17,17,31,17,17,17); bits = rows[clamp(row,0,6)]; }
+        if (letter == 7) { int rows[7] = int[7](16,16,16,16,16,16,31); bits = rows[clamp(row,0,6)]; }
+        if (letter == 8) { int rows[7] = int[7](0,0,0,0,0,0,0); bits = rows[clamp(row,0,6)]; }
+        if (letter == 9) { int rows[7] = int[7](31,16,16,30,16,16,16); bits = rows[clamp(row,0,6)]; }
+        if (letter == 10) { int rows[7] = int[7](30,17,17,30,20,18,17); bits = rows[clamp(row,0,6)]; }
+        if (letter == 11) { int rows[7] = int[7](31,16,16,30,16,16,31); bits = rows[clamp(row,0,6)]; }
+        if (letter == 12) { int rows[7] = int[7](31,4,4,4,4,4,31); bits = rows[clamp(row,0,6)]; }
+        if (letter == 13) { int rows[7] = int[7](15,16,16,23,17,17,15); bits = rows[clamp(row,0,6)]; }
+        if (letter == 14) { int rows[7] = int[7](17,17,17,31,17,17,17); bits = rows[clamp(row,0,6)]; }
+        if (letter == 15) { int rows[7] = int[7](31,4,4,4,4,4,4); bits = rows[clamp(row,0,6)]; }
+        if (col < 5) { ink = max(ink,float((bits >> (4-col)) & 1)); }
+    }
+    if (uv.x >= 0.055 && uv.x < 0.655 && uv.y >= 0.29 && uv.y < 0.345) {
+        vec2 cell = (uv-vec2(0.055,0.29))/vec2(0.6,0.055)*vec2(78.0,7.0);
+        int letter = int(cell.x)/6;
+        int col = int(cell.x)%6;
+        int row = int(cell.y);
+        int bits = 0;
+        if (letter == 0) { int rows[7] = int[7](31,16,16,30,16,16,16); bits = rows[clamp(row,0,6)]; }
+        if (letter == 1) { int rows[7] = int[7](30,17,17,30,20,18,17); bits = rows[clamp(row,0,6)]; }
+        if (letter == 2) { int rows[7] = int[7](14,17,17,17,17,17,14); bits = rows[clamp(row,0,6)]; }
+        if (letter == 3) { int rows[7] = int[7](0,0,0,0,0,0,0); bits = rows[clamp(row,0,6)]; }
+        if (letter == 4) { int rows[7] = int[7](0,0,0,0,0,0,0); bits = rows[clamp(row,0,6)]; }
+        if (letter == 5) { int rows[7] = int[7](30,17,17,17,17,17,30); bits = rows[clamp(row,0,6)]; }
+        if (letter == 6) { int rows[7] = int[7](31,16,16,30,16,16,31); bits = rows[clamp(row,0,6)]; }
+        if (letter == 7) { int rows[7] = int[7](30,17,17,30,16,16,16); bits = rows[clamp(row,0,6)]; }
+        if (letter == 8) { int rows[7] = int[7](14,17,17,17,17,17,14); bits = rows[clamp(row,0,6)]; }
+        if (letter == 9) { int rows[7] = int[7](31,4,4,4,4,4,4); bits = rows[clamp(row,0,6)]; }
+        if (letter == 10) { int rows[7] = int[7](0,0,0,0,0,0,0); bits = rows[clamp(row,0,6)]; }
+        if (letter == 11) { int rows[7] = int[7](14,17,19,21,25,17,14); bits = rows[clamp(row,0,6)]; }
+        if (letter == 12) { int rows[7] = int[7](2,6,10,18,31,2,2); bits = rows[clamp(row,0,6)]; }
+        if (col < 5) { ink = max(ink,float((bits >> (4-col)) & 1)); }
+    }
+    if (uv.x >= 0.055 && uv.x < 0.745 && uv.y >= 0.41 && uv.y < 0.475) {
+        vec2 cell = (uv-vec2(0.055,0.41))/vec2(0.69,0.065)*vec2(78.0,7.0);
+        int letter = int(cell.x)/6;
+        int col = int(cell.x)%6;
+        int row = int(cell.y);
+        int bits = 0;
+        if (letter == 0) { int rows[7] = int[7](31,4,4,4,4,4,4); bits = rows[clamp(row,0,6)]; }
+        if (letter == 1) { int rows[7] = int[7](14,17,17,17,17,17,14); bits = rows[clamp(row,0,6)]; }
+        if (letter == 2) { int rows[7] = int[7](0,0,0,0,0,0,0); bits = rows[clamp(row,0,6)]; }
+        if (letter == 3) { int rows[7] = int[7](15,16,16,16,16,16,15); bits = rows[clamp(row,0,6)]; }
+        if (letter == 4) { int rows[7] = int[7](30,17,17,30,20,18,17); bits = rows[clamp(row,0,6)]; }
+        if (letter == 5) { int rows[7] = int[7](14,17,17,17,17,17,14); bits = rows[clamp(row,0,6)]; }
+        if (letter == 6) { int rows[7] = int[7](15,16,16,14,1,1,30); bits = rows[clamp(row,0,6)]; }
+        if (letter == 7) { int rows[7] = int[7](15,16,16,14,1,1,30); bits = rows[clamp(row,0,6)]; }
+        if (letter == 8) { int rows[7] = int[7](30,17,17,30,20,18,17); bits = rows[clamp(row,0,6)]; }
+        if (letter == 9) { int rows[7] = int[7](14,17,17,17,17,17,14); bits = rows[clamp(row,0,6)]; }
+        if (letter == 10) { int rows[7] = int[7](14,17,17,31,17,17,17); bits = rows[clamp(row,0,6)]; }
+        if (letter == 11) { int rows[7] = int[7](30,17,17,17,17,17,30); bits = rows[clamp(row,0,6)]; }
+        if (letter == 12) { int rows[7] = int[7](15,16,16,14,1,1,30); bits = rows[clamp(row,0,6)]; }
+        if (col < 5) { ink = max(ink,float((bits >> (4-col)) & 1)); }
+    }
+    if (uv.x >= 0.055 && uv.x < 0.5650000000000001 && uv.y >= 0.52 && uv.y < 0.5650000000000001) {
+        vec2 cell = (uv-vec2(0.055,0.52))/vec2(0.51,0.045)*vec2(60.0,7.0);
+        int letter = int(cell.x)/6;
+        int col = int(cell.x)%6;
+        int row = int(cell.y);
+        int bits = 0;
+        if (letter == 0) { int rows[7] = int[7](30,17,17,30,20,18,17); bits = rows[clamp(row,0,6)]; }
+        if (letter == 1) { int rows[7] = int[7](14,17,17,17,17,17,14); bits = rows[clamp(row,0,6)]; }
+        if (letter == 2) { int rows[7] = int[7](17,17,17,17,17,17,14); bits = rows[clamp(row,0,6)]; }
+        if (letter == 3) { int rows[7] = int[7](31,4,4,4,4,4,4); bits = rows[clamp(row,0,6)]; }
+        if (letter == 4) { int rows[7] = int[7](31,16,16,30,16,16,31); bits = rows[clamp(row,0,6)]; }
+        if (letter == 5) { int rows[7] = int[7](0,0,0,0,0,0,0); bits = rows[clamp(row,0,6)]; }
+        if (letter == 6) { int rows[7] = int[7](14,17,19,21,25,17,14); bits = rows[clamp(row,0,6)]; }
+        if (letter == 7) { int rows[7] = int[7](2,6,10,18,31,2,2); bits = rows[clamp(row,0,6)]; }
+        if (letter == 8) { int rows[7] = int[7](0,0,0,31,0,0,0); bits = rows[clamp(row,0,6)]; }
+        if (letter == 9) { int rows[7] = int[7](30,17,17,30,17,17,30); bits = rows[clamp(row,0,6)]; }
+        if (col < 5) { ink = max(ink,float((bits >> (4-col)) & 1)); }
+    }
+    if (uv.x >= 0.055 && uv.x < 0.7050000000000001 && uv.y >= 0.78 && uv.y < 0.8250000000000001) {
+        vec2 cell = (uv-vec2(0.055,0.78))/vec2(0.65,0.045)*vec2(72.0,7.0);
+        int letter = int(cell.x)/6;
+        int col = int(cell.x)%6;
+        int row = int(cell.y);
+        int bits = 0;
+        if (letter == 0) { int rows[7] = int[7](17,25,21,19,17,17,17); bits = rows[clamp(row,0,6)]; }
+        if (letter == 1) { int rows[7] = int[7](16,16,16,16,16,16,31); bits = rows[clamp(row,0,6)]; }
+        if (letter == 2) { int rows[7] = int[7](0,0,0,31,0,0,0); bits = rows[clamp(row,0,6)]; }
+        if (letter == 3) { int rows[7] = int[7](14,17,19,21,25,17,14); bits = rows[clamp(row,0,6)]; }
+        if (letter == 4) { int rows[7] = int[7](2,6,10,18,31,2,2); bits = rows[clamp(row,0,6)]; }
+        if (letter == 5) { int rows[7] = int[7](14,17,19,21,25,17,14); bits = rows[clamp(row,0,6)]; }
+        if (letter == 6) { int rows[7] = int[7](14,16,16,30,17,17,14); bits = rows[clamp(row,0,6)]; }
+        if (letter == 7) { int rows[7] = int[7](0,0,0,31,0,0,0); bits = rows[clamp(row,0,6)]; }
+        if (letter == 8) { int rows[7] = int[7](14,17,1,2,4,8,31); bits = rows[clamp(row,0,6)]; }
+        if (letter == 9) { int rows[7] = int[7](14,17,17,14,17,17,14); bits = rows[clamp(row,0,6)]; }
+        if (letter == 10) { int rows[7] = int[7](4,12,4,4,4,4,14); bits = rows[clamp(row,0,6)]; }
+        if (letter == 11) { int rows[7] = int[7](14,17,17,14,17,17,14); bits = rows[clamp(row,0,6)]; }
+        if (col < 5) { ink = max(ink,float((bits >> (4-col)) & 1)); }
+    }
+    if (uv.x >= 0.055 && uv.x < 0.505 && uv.y >= 0.89 && uv.y < 0.935) {
+        vec2 cell = (uv-vec2(0.055,0.89))/vec2(0.45,0.045)*vec2(48.0,7.0);
+        int letter = int(cell.x)/6;
+        int col = int(cell.x)%6;
+        int row = int(cell.y);
+        int bits = 0;
+        if (letter == 0) { int rows[7] = int[7](17,18,20,24,20,18,17); bits = rows[clamp(row,0,6)]; }
+        if (letter == 1) { int rows[7] = int[7](31,16,16,30,16,16,31); bits = rows[clamp(row,0,6)]; }
+        if (letter == 2) { int rows[7] = int[7](31,16,16,30,16,16,31); bits = rows[clamp(row,0,6)]; }
+        if (letter == 3) { int rows[7] = int[7](30,17,17,30,16,16,16); bits = rows[clamp(row,0,6)]; }
+        if (letter == 4) { int rows[7] = int[7](0,0,0,0,0,0,0); bits = rows[clamp(row,0,6)]; }
+        if (letter == 5) { int rows[7] = int[7](30,17,17,17,17,17,30); bits = rows[clamp(row,0,6)]; }
+        if (letter == 6) { int rows[7] = int[7](30,17,17,30,20,18,17); bits = rows[clamp(row,0,6)]; }
+        if (letter == 7) { int rows[7] = int[7](17,17,10,4,4,4,4); bits = rows[clamp(row,0,6)]; }
+        if (col < 5) { ink = max(ink,float((bits >> (4-col)) & 1)); }
+    }
+    float bars = step(0.43,hash3(vec3(floor(uv.x*180.0),2.0,1.0)))*step(0.06,uv.x)*step(uv.x,0.94)*step(0.62,uv.y)*step(uv.y,0.75);
+    float rules = (1.0-step(0.003,abs(uv.y-0.245))) + (1.0-step(0.003,abs(uv.y-0.59))) + (1.0-step(0.003,abs(uv.y-0.855)));
+    return clamp(max(ink,max(bars,rules)),0.0,1.0);
+}
 void vertex() {
     carton_pos = VERTEX / vec3(0.44, 0.30, 0.39) + vec3(0.5);
     carton_normal = NORMAL;
@@ -60,7 +213,7 @@ void fragment() {
     float front = smoothstep(0.65,0.92,n.z);
     float slip = front*step(0.12,p.x)*step(p.x,0.40)*step(0.24,p.y)*step(p.y,0.58);
     vec2 label_uv = vec2((p.x-0.12)/0.28, (0.58-p.y)/0.34);
-    vec3 slip_color = texture(shipping_label, clamp(label_uv,vec2(0.0),vec2(1.0))).rgb;
+    vec3 slip_color = mix(vec3(0.64,0.59,0.48),vec3(0.055,0.052,0.045),label_print(clamp(label_uv,vec2(0.0),vec2(0.99999))));
     slip_color *= 0.87 + 0.13*fibre;
     ALBEDO = mix(paper,slip_color,slip*0.96);
     ROUGHNESS = mix(0.89 + 0.09 * fibre, 0.44 + 0.10 * mottling, tape);

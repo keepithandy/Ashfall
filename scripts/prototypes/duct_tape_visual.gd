@@ -40,6 +40,20 @@ func _build_roll() -> ArrayMesh:
 				st.set_color(color * Color(shade, shade, shade, 1.0))
 				st.set_normal(radial * n.x + Vector3.UP * n.y)
 				st.set_uv(Vector2(t / TAU, (v.y + 0.024) / 0.048))
+				st.set_uv2(Vector2(float(k), v.x))
 				st.add_vertex(radial * v.x + Vector3.UP * v.y)
+	# A short lifted end, following the roll before curling outward.
+	for i in range(12):
+		for j in [0, 1, 2, 0, 2, 3]:
+			var u := float(i + (1 if j >= 2 else 0)) / 12.0
+			var t := 0.65 + u * 0.36
+			var radial := Vector3(cos(t), 0, sin(t))
+			var y := -0.022 if j == 0 or j == 3 else 0.022
+			var radius := 0.04515 + 0.0025 * u * u
+			st.set_normal(radial)
+			st.set_color(Color(0.39, 0.41, 0.42))
+			st.set_uv(Vector2(t / TAU, (y + 0.024) / 0.048))
+			st.set_uv2(Vector2(0.0, radius))
+			st.add_vertex(radial * radius + Vector3.UP * y)
 	st.index()
 	return st.commit()

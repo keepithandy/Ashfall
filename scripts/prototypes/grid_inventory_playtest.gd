@@ -176,8 +176,14 @@ func _refresh() -> void:
         c.size = Vector2(item.size)*CELL
         c.visible = (query.is_empty() or str(catalog[item.kind].name).to_lower().contains(query)) and (category=="all" or STATE.ITEMS[catalog[item.kind].id].category==category)
         if c is SubViewportContainer:
-            var model := c.get_child(0).get_child(0).get_child(0) as Node3D
+            var view := c.get_child(0) as SubViewport
+            var model := view.get_child(0).get_child(0) as Node3D
             model.rotation.z = PI/2.0 if item.rotated else 0.0
+            if model.has_meta("preview_pivot"):
+                # Center the elevated table model and keep its long axis at the same scale.
+                var pivot := model.get_node(model.get_meta("preview_pivot")) as Node3D
+                model.position = -(model.basis * pivot.position)
+                view.get_camera_3d().keep_aspect = Camera3D.KEEP_WIDTH if item.size.x>item.size.y else Camera3D.KEEP_HEIGHT
     if selected>=0:
         var item := items[selected]
         var data: Dictionary = STATE.ITEMS.get(catalog[item.kind].id,{})

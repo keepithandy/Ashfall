@@ -1,13 +1,9 @@
-[gd_scene load_steps=3 format=3]
-[sub_resource type="StandardMaterial3D" id="Mat"]
-albedo_color = Color(0.19, 0.20, 0.19, 1)
-roughness = 0.7
-[sub_resource type="CylinderMesh" id="Mesh"]
-material = SubResource("Mat")
-top_radius = 0.017
-bottom_radius = 0.013
-height = 0.14
-[node name="SpareFlashlight" type="Node3D"]
-[node name="Body" type="MeshInstance3D" parent="."]
-mesh = SubResource("Mesh")
+[gd_scene load_steps=2 format=3]
 
+[ext_resource type="PackedScene" path="res://assets/models/pickups/spare_flashlight.glb" id="1_flashlight"]
+
+[node name="SpareFlashlight" type="Node3D"]
+metadata/preview_pivot = NodePath("Body")
+
+[node name="Body" parent="." instance=ExtResource("1_flashlight")]
+position = Vector3(0, 0.02, 0)

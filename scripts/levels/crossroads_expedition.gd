@@ -1190,7 +1190,7 @@ func _interface_sound(cue: String) -> void:
     interface_player.play()
 
 func _open(view: String) -> void:
-    if view!=open_view and not profile.craft_job.is_empty():
+    if view!=open_view and not profile.craft_job.is_empty() and profile.craft_job.get("station","")!="kitchen":
         profile.cancel_craft()
         _set_cooking_indicator(false)
         ledger.last_message = "Preparation canceled; supplies unchanged."
@@ -1223,7 +1223,7 @@ func _open(view: String) -> void:
     _refresh_hud()
 
 func _close() -> void:
-    if not profile.craft_job.is_empty():
+    if not profile.craft_job.is_empty() and profile.craft_job.get("station","")!="kitchen":
         profile.cancel_craft()
         _set_cooking_indicator(false)
         ledger.last_message = "Preparation canceled; supplies unchanged."
@@ -2680,15 +2680,22 @@ func _render_facility() -> void:
     _row("Return to room","Close",_close)
 
 func _cooking_available() -> bool:
-    # Only a locally opened hotplate panel can run a recipe.
-    if open_view!="facility_cooking" or not _facility_available() or not is_instance_valid(camera):
+    if open_view!="facility_cooking" or not is_instance_valid(camera):
+        return false
+    if not _cooking_supply_available():
+        return false
+    var hotplate := _facility_component().get("targets").get("facility_cooking") as Node3D
+    return is_instance_valid(hotplate) and camera.global_position.distance_to(hotplate.global_position)<=SITES.INTERACT_DISTANCE
+
+func _cooking_supply_available() -> bool:
+    if not _facility_available():
         return false
     var facility := _facility_component()
     var infrastructure := _infrastructure_component()
     if facility==null or infrastructure==null or not bool(infrastructure.get("breaker_on")) or not bool(facility.call("cooking_available")):
         return false
     var hotplate := facility.get("targets").get("facility_cooking") as Node3D
-    return is_instance_valid(hotplate) and camera.global_position.distance_to(hotplate.global_position)<=SITES.INTERACT_DISTANCE
+    return is_instance_valid(hotplate)
 
 func _recipe_block_reason(reason: String) -> String:
     match reason:
@@ -2832,7 +2839,7 @@ func _start_cooking(id: String) -> void:
             return
     if profile.start_craft(id,station,station_ready,selected_loadout,protected_items):
         _set_cooking_indicator(station=="kitchen",id)
-        ledger.last_message = "Preparation started. Close or cancel to stop without using supplies."
+        ledger.last_message = "Cooking started. You may walk away." if station=="kitchen" else "Preparation started. Close or cancel to stop without using supplies."
     else:
         ledger.last_message = profile.message
     _render_panel()
@@ -2853,12 +2860,12 @@ func _tick_cooking(delta: float) -> void:
     if profile.craft_job.is_empty():
         return
     var id := str(profile.craft_job["id"])
-    # Recheck the actual ray in physics; a moved camera or occluder cancels.
+    # Kitchen jobs continue unattended; other stations require local interaction.
     var station := str(profile.craft_job["station"])
     var available := false
     match station:
         "kitchen":
-            available = _cooking_available() and _ray_target()=="facility_cooking"
+            available = _cooking_supply_available()
         "washroom_tap":
             available = _water_collection_available() and _ray_target()=="facility_medical"
         "medical":
@@ -2880,7 +2887,7 @@ func _tick_cooking(delta: float) -> void:
             if facility!=null:
                 facility.call("update_cooking_progress",id,float(profile.craft_job["remaining_ms"]))
         if open_view in ["facility_cooking","facility_medical"]:
-            footer.text = "Preparation / %d seconds remaining — close or cancel to stop." % ceili(float(profile.craft_job["remaining_ms"])/1000.0)
+            footer.text = ("Cooking / %d seconds remaining — you may walk away." if station=="kitchen" else "Preparation / %d seconds remaining — close or cancel to stop.") % ceili(float(profile.craft_job["remaining_ms"])/1000.0)
 
 func _facility_top_up(desired: Dictionary) -> void:
     if not _facility_available() or not open_view in ["facility_prepare","facility_medical"]:

@@ -9442,60 +9442,6 @@ rotation = Vector3(1.570796, 0, 0.36)
 mesh = SubResource("PS7Detail21")
 cast_shadow = 0
 
-[node name="LooseSheet0" type="MeshInstance3D" parent="PS7Abandonment/Staff"]
-position = Vector3(-4.25, 0.959, -2.49)
-rotation = Vector3(0, -0.18, 0)
-mesh = SubResource("PS7Detail19")
-cast_shadow = 0
-
-[node name="LooseSheet1" type="MeshInstance3D" parent="PS7Abandonment/Staff"]
-position = Vector3(-4.225, 0.962, -2.503)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("PS7Detail19")
-cast_shadow = 0
-
-[node name="LooseSheet2" type="MeshInstance3D" parent="PS7Abandonment/Staff"]
-position = Vector3(-4.2, 0.965, -2.516)
-rotation = Vector3(0, 0.18, 0)
-mesh = SubResource("PS7Detail19")
-cast_shadow = 0
-
-[node name="PageRule0" type="MeshInstance3D" parent="PS7Abandonment/Staff"]
-position = Vector3(-4.202, 0.971, -2.58)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("PS7Detail20")
-cast_shadow = 0
-
-[node name="PageRule1" type="MeshInstance3D" parent="PS7Abandonment/Staff"]
-position = Vector3(-4.202, 0.971, -2.553)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("PS7Detail20")
-cast_shadow = 0
-
-[node name="PageRule2" type="MeshInstance3D" parent="PS7Abandonment/Staff"]
-position = Vector3(-4.202, 0.971, -2.526)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("PS7Detail20")
-cast_shadow = 0
-
-[node name="PageRule3" type="MeshInstance3D" parent="PS7Abandonment/Staff"]
-position = Vector3(-4.202, 0.971, -2.499)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("PS7Detail20")
-cast_shadow = 0
-
-[node name="PageRule4" type="MeshInstance3D" parent="PS7Abandonment/Staff"]
-position = Vector3(-4.202, 0.971, -2.472)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("PS7Detail20")
-cast_shadow = 0
-
-[node name="Pencil" type="MeshInstance3D" parent="PS7Abandonment/Staff"]
-position = Vector3(-4.41, 0.968, -2.43)
-rotation = Vector3(1.570796, 0, 0.36)
-mesh = SubResource("PS7Detail21")
-cast_shadow = 0
-
 [node name="DispatchNoticeCard" type="MeshInstance3D" parent="PS7Abandonment/Dispatch"]
 visible = false
 position = Vector3(5.52, 1.67, 1.49)
@@ -9529,12 +9475,6 @@ font_size = 36
 pixel_size = 0.00058
 outline_size = 1
 modulate = Color(0.25, 0.17, 0.13, 1)
-
-[node name="CupStain" type="MeshInstance3D" parent="PS7Abandonment/Staff"]
-position = Vector3(-4.22, 0.953, -2.59)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("PS7Detail24")
-cast_shadow = 0
 
 [node name="SoapDish" type="MeshInstance3D" parent="PS7Abandonment/Washroom"]
 position = Vector3(6.01, 1.017, -4.17)
@@ -10099,42 +10039,6 @@ rotation = Vector3(0, 0, 0.12)
 mesh = SubResource("PS8Detail11")
 cast_shadow = 0
 
-[node name="VeneerChip3_0" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FurnitureWear"]
-position = Vector3(-5.1649, 0.932, -2.1035)
-rotation = Vector3(0, 0, -0.12)
-mesh = SubResource("PS8Detail6")
-cast_shadow = 0
-
-[node name="VeneerChip3_1" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FurnitureWear"]
-position = Vector3(-4.97495, 0.932, -2.1035)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("PS8Detail7")
-cast_shadow = 0
-
-[node name="VeneerChip3_2" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FurnitureWear"]
-position = Vector3(-4.70768, 0.932, -2.1035)
-rotation = Vector3(0, 0, 0.12)
-mesh = SubResource("PS8Detail8")
-cast_shadow = 0
-
-[node name="VeneerChip3_3" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FurnitureWear"]
-position = Vector3(-4.5293, 0.932, -2.1035)
-rotation = Vector3(0, 0, -0.12)
-mesh = SubResource("PS8Detail9")
-cast_shadow = 0
-
-[node name="VeneerChip3_4" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FurnitureWear"]
-position = Vector3(-4.32604, 0.932, -2.1035)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("PS8Detail10")
-cast_shadow = 0
-
-[node name="VeneerChip3_5" type="MeshInstance3D" parent="PS8EnvironmentalRealism/FurnitureWear"]
-position = Vector3(-4.0625, 0.932, -2.1035)
-rotation = Vector3(0, 0, 0.12)
-mesh = SubResource("PS8Detail11")
-cast_shadow = 0
-
 [node name="CalendarBoard" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
 position = Vector3(-2.25, 1.92, 1.779)
 rotation = Vector3(0, 0, 0)
@@ -10323,36 +10227,6 @@ cast_shadow = 0
 position = Vector3(-2.974, 2.339, 1.805)
 rotation = Vector3(0, 0, -0.73)
 mesh = SubResource("PS8Detail20")
-cast_shadow = 0
-
-[node name="StaffNotebook" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
-position = Vector3(-4.82, 0.967, -2.64)
-rotation = Vector3(0, -0.23, 0)
-mesh = SubResource("PS8Detail21")
-cast_shadow = 0
-
-[node name="NotebookPages" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
-position = Vector3(-4.82, 0.98, -2.64)
-rotation = Vector3(0, -0.23, 0)
-mesh = SubResource("PS8Detail22")
-cast_shadow = 0
-
-[node name="StaffKeysRing" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
-position = Vector3(-4.25, 0.969, -2.31)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("PS8Detail23")
-cast_shadow = 0
-
-[node name="StaffKey0" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
-position = Vector3(-4.24, 0.971, -2.285)
-rotation = Vector3(0, -0.325, 0)
-mesh = SubResource("PS8Detail24")
-cast_shadow = 0
-
-[node name="StaffKey1" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]
-position = Vector3(-4.224, 0.971, -2.285)
-rotation = Vector3(0, 0.325, 0)
-mesh = SubResource("PS8Detail24")
 cast_shadow = 0
 
 [node name="EvidenceTiedFolder" type="MeshInstance3D" parent="PS8EnvironmentalRealism/AbandonedBelongings"]

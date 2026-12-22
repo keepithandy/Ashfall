@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode diffuse_burley;
 // Original procedural kraft-paper finish. Coordinates follow the shared
 // bevelled carton mesh, so resizing a prop does not move the tape or label.
+uniform sampler2D shipping_label : source_color, filter_linear_mipmap, repeat_disable;
 varying vec3 carton_pos;
 varying vec3 carton_normal;
 
@@ -58,13 +59,10 @@ void fragment() {
     // A faded shipping slip with broken rules and barcode on the front.
     float front = smoothstep(0.65,0.92,n.z);
     float slip = front*step(0.12,p.x)*step(p.x,0.40)*step(0.24,p.y)*step(p.y,0.58);
-    float row = floor(p.y*43.0);
-    float rule = (1.0-smoothstep(0.07,0.19,abs(fract(p.y*43.0)-0.5)))*
-        step(0.15,p.x)*step(p.x,0.31+0.055*hash3(vec3(row,1,2)))*step(0.40,p.y);
-    float barcode = step(0.42,hash3(vec3(floor(p.x*135.0),2,1)))*
-        step(0.15,p.x)*step(p.x,0.36)*step(0.28,p.y)*step(p.y,0.37);
-    vec3 slip_color = mix(vec3(0.57,0.53,0.43),vec3(0.17,0.15,0.12),max(rule,barcode)*0.78);
-    ALBEDO = mix(paper,slip_color,slip*(0.91+0.05*fibre));
+    vec2 label_uv = vec2((p.x-0.12)/0.28, (0.58-p.y)/0.34);
+    vec3 slip_color = texture(shipping_label, clamp(label_uv,vec2(0.0),vec2(1.0))).rgb;
+    slip_color *= 0.87 + 0.13*fibre;
+    ALBEDO = mix(paper,slip_color,slip*0.96);
     ROUGHNESS = mix(0.89 + 0.09 * fibre, 0.44 + 0.10 * mottling, tape);
     SPECULAR = mix(0.12,0.32,tape);
 }

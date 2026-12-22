@@ -1,14 +1,14 @@
 [gd_scene load_steps=3 format=3]
-[sub_resource type="StandardMaterial3D" id="Mat"]
-albedo_color = Color(0.28, 0.29, 0.28, 1)
-roughness = 0.8
-[sub_resource type="TorusMesh" id="Mesh"]
-material = SubResource("Mat")
-inner_radius = 0.018
-outer_radius = 0.045
-rings = 24
-ring_segments = 16
-[node name="DuctTape" type="Node3D"]
-[node name="Roll" type="MeshInstance3D" parent="."]
-mesh = SubResource("Mesh")
 
+[ext_resource type="Script" path="res://scripts/prototypes/duct_tape_visual.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="Mat"]
+vertex_color_use_as_albedo = true
+cull_mode = 2
+roughness = 0.62
+
+[node name="DuctTape" type="Node3D"]
+
+[node name="Roll" type="MeshInstance3D" parent="."]
+material_override = SubResource("Mat")
+script = ExtResource("1")

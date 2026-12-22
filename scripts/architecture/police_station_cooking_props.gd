@@ -15,6 +15,8 @@ var saucepan: Node3D
 var spoon: Node3D
 var contents: MeshInstance3D
 var contents_material: StandardMaterial3D
+var meal_detail: Node3D
+const MEAL = preload("res://scripts/prototypes/prepared_meal_visual.gd")
 var duration_ms := 0.0
 var progress := 0.0
 var pose_phase := "idle"
@@ -112,6 +114,10 @@ func _build_pan() -> void:
 func _build_contents(pan: Node3D) -> void:
     contents_material = _material(Color(0.38,0.20,0.10),0.0,0.48)
     contents = _cylinder(pan,"Contents",Vector3(0,0.025,0),0.077,0.077,0.025,contents_material)
+    meal_detail = MEAL.new()
+    meal_detail.name = "MealDetail"
+    contents.add_child(meal_detail)
+    meal_detail.position.y = 0.0125
     contents.hide()
 
 func _build_spoon(pan: Node3D) -> void:
@@ -188,6 +194,7 @@ func set_recipe(id: String) -> void:
         prop.position = Vector3(-0.135+float(i)*0.135,-0.07,-0.26)
         prop.rotation.y = -0.22+float(i)*0.18
         prop.show()
+    meal_detail.call("set_recipe", recipe_id)
     contents_material.albedo_color = _contents_color()
     contents_material.roughness = 0.19 if water_only else 0.48
     heat_effects.call("begin_job",water_only)

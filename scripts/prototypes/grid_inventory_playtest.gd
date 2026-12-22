@@ -36,6 +36,11 @@ func _ready() -> void:
     catalog.append({"id":"rope","name":STATE.ITEMS["rope"].name,"scene":"res://scenes/prototypes/rope.tscn","size":Vector2i(1,1)})
     for id in ["empty_bottle", "untreated_water", "potable_water"]:
         catalog.append({"id":id,"name":STATE.ITEMS[id].name,"scene":"res://scenes/prototypes/water_bottle.tscn","size":Vector2i(1,1)})
+    catalog.append({"id":"cookware","name":STATE.ITEMS["cookware"].name,"scene":"res://scenes/prototypes/saucepan.tscn","size":Vector2i(1,1)})
+    for kind in ["beans","stew","soup","noodles","meat_noodles","milk_cereal"]:
+        for prefix in ["prepared_","half_"]:
+            var id: String = prefix + kind
+            catalog.append({"id":id,"name":STATE.ITEMS[id].name,"scene":"res://scenes/prototypes/prepared_meal.tscn","size":Vector2i(1,1)})
     for id in STATE.ITEMS:
         if not catalog.any(func(entry): return entry.id==id):
             catalog.append({"id":id,"name":STATE.ITEMS[id].name,"scene":"","size":Vector2i(1,1)})

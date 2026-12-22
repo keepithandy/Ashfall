@@ -12,11 +12,13 @@ The permanent laboratory is a catalog exploration scene, not an implementation o
 
 ## Scope and status
 
-The lab creates one pickup per current registry entry automatically. It uses the beans, meat, noodles and juice scenes directly. The water bottle, field dressing, duct tape and matches are simple prototypes. Entries without models use temporary 2D inventory pictograms. Some entries represent crafted outputs, mission items or trade-only stock; their appearance in this lab does not imply an approved production spawn or use action. Item footprints are provisional. Unspecified future roadmap categories are not invented as specific items. The laboratory does not implement crafting, item use, equipment, save persistence, or production source placement.
+The lab creates one pickup per current registry entry automatically. It uses the beans, meat, noodles and juice scenes directly. The water bottle, field dressing and duct tape are simple prototypes. Entries without models use temporary 2D inventory pictograms. Some entries represent crafted outputs, mission items or trade-only stock; their appearance in this lab does not imply an approved production spawn or use action. Item footprints are provisional. Unspecified future roadmap categories are not invented as specific items. The laboratory does not implement crafting, item use, equipment, save persistence, or production source placement.
 
 The Utility table and inventory preview both use [Sealed batteries](../scenes/prototypes/batteries.tscn). The four AA cells form a single 120 g pack that occupies one slot. In Crossroads, the station maintenance counter consumes one recovered pack to restore flashlight charge.
 
 The [spare flashlight](../scenes/prototypes/spare_flashlight.tscn) shares one model between the Utility table and the 1×2 inventory preview. It weighs 270 g and can be recovered for trade. The [equipped flashlight](../scenes/equipment/flashlight.tscn) handles the beam and battery charge separately.
+
+The [box of matches](../scenes/prototypes/matches.tscn) sits partly open on the Utility table. Its 40 wooden matches form one 20 g trade item that occupies a single slot. The inventory centers the box and uses a closer view for its small footprint.
 
 The source audit enumerates the following IDs (refer to the source for their individual source and crafting status):
 

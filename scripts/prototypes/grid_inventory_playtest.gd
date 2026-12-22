@@ -159,7 +159,7 @@ func _model_preview(path: String) -> SubViewportContainer:
     world.add_child(model)
     var camera := Camera3D.new()
     camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-    camera.size = 0.18
+    camera.size = float(model.get_meta("preview_size", 0.18))
     camera.position = Vector3(0.18,0.15,0.28)
     world.add_child(camera)
     camera.rotation = Vector3(-0.42,0.57,0)
@@ -178,7 +178,13 @@ func _refresh() -> void:
         if c is SubViewportContainer:
             var view := c.get_child(0) as SubViewport
             var model := view.get_child(0).get_child(0) as Node3D
-            model.rotation.z = PI/2.0 if item.rotated else 0.0
+            var turn := PI / 2.0 if item.rotated else 0.0
+            if model.has_meta("preview_tilt"):
+                # Turn flat items around their own vertical axis so the top stays visible.
+                model.rotation_degrees = model.get_meta("preview_tilt")
+                model.rotate_object_local(Vector3.UP, turn)
+            else:
+                model.rotation.z = turn
             if model.has_meta("preview_pivot"):
                 # Center the elevated table model and keep its long axis at the same scale.
                 var pivot := model.get_node(model.get_meta("preview_pivot")) as Node3D

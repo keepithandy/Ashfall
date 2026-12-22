@@ -34,6 +34,8 @@ func _ready() -> void:
     catalog.append({"id":"gauze","name":STATE.ITEMS["gauze"].name,"scene":"res://scenes/prototypes/gauze.tscn","size":Vector2i(1,1)})
     catalog.append({"id":"medical_tape","name":STATE.ITEMS["medical_tape"].name,"scene":"res://scenes/prototypes/medical_tape.tscn","size":Vector2i(1,1)})
     catalog.append({"id":"rope","name":STATE.ITEMS["rope"].name,"scene":"res://scenes/prototypes/rope.tscn","size":Vector2i(1,1)})
+    for id in ["empty_bottle", "untreated_water", "potable_water"]:
+        catalog.append({"id":id,"name":STATE.ITEMS[id].name,"scene":"res://scenes/prototypes/water_bottle.tscn","size":Vector2i(1,1)})
     for id in STATE.ITEMS:
         if not catalog.any(func(entry): return entry.id==id):
             catalog.append({"id":id,"name":STATE.ITEMS[id].name,"scene":"","size":Vector2i(1,1)})
@@ -135,7 +137,7 @@ func _pickup(kind: int) -> bool:
 
 func _item_preview(kind: int) -> Control:
     if not str(catalog[kind].scene).is_empty():
-        return _model_preview(catalog[kind].scene)
+        return _model_preview(catalog[kind].scene, catalog[kind].id)
     var icon := TextureRect.new()
     icon.texture = ICONS.texture_for(catalog[kind].id, STATE.ITEMS[catalog[kind].id].category)
     icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -143,7 +145,7 @@ func _item_preview(kind: int) -> Control:
     icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
     return icon
 
-func _model_preview(path: String) -> SubViewportContainer:
+func _model_preview(path: String, item_id: String) -> SubViewportContainer:
     var container := SubViewportContainer.new()
     container.mouse_filter = Control.MOUSE_FILTER_IGNORE
     container.stretch = true
@@ -157,6 +159,8 @@ func _model_preview(path: String) -> SubViewportContainer:
     view.add_child(world)
     var model := (load(path) as PackedScene).instantiate() as Node3D
     world.add_child(model)
+    if model.has_method("set_item_id"):
+        model.call("set_item_id", item_id)
     var camera := Camera3D.new()
     camera.projection = Camera3D.PROJECTION_ORTHOGONAL
     camera.size = 0.18
@@ -168,7 +172,10 @@ func _model_preview(path: String) -> SubViewportContainer:
     container.set_meta("preview_camera", camera)
     container.set_meta("preview_view", view)
     container.set_meta("preview_dirty", true)
-    container.visibility_changed.connect(func(): _update_model_preview(container))
+    container.visibility_changed.connect(func():
+        container.set_meta("preview_dirty", true)
+        _update_model_preview.call_deferred(container)
+    )
     container.resized.connect(func(): container.set_meta("preview_dirty", true); _update_model_preview(container))
     var light := DirectionalLight3D.new()
     light.rotation_degrees = Vector3(-45,-35,0)
@@ -188,7 +195,13 @@ func _mesh_bounds(node: Node3D, root: Node3D) -> AABB:
     return bounds
 
 func _update_model_preview(c: SubViewportContainer) -> void:
-    if not c.is_visible_in_tree() or not bool(c.get_meta("preview_dirty", false)):
+    if not is_instance_valid(c) or not c.is_inside_tree():
+        return
+    if not c.is_visible_in_tree():
+        var hidden_view := c.get_meta("preview_view") as SubViewport
+        hidden_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
+        return
+    if not bool(c.get_meta("preview_dirty", false)):
         return
     var model := c.get_meta("preview_model") as Node3D
     var camera := c.get_meta("preview_camera") as Camera3D

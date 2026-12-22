@@ -80,8 +80,8 @@ float label_print(vec2 uv) {
         int row = int(cell.y);
         int bits = 0;
         if (letter == 0) { int rows[7] = int[7](31,16,16,30,16,16,16); bits = rows[clamp(row,0,6)]; }
-        if (letter == 1) { int rows[7] = int[7](30,17,17,30,20,18,17); bits = rows[clamp(row,0,6)]; }
-        if (letter == 2) { int rows[7] = int[7](14,17,17,17,17,17,14); bits = rows[clamp(row,0,6)]; }
+        if (letter == 1) { int rows[7] = int[7](14,17,17,17,17,17,14); bits = rows[clamp(row,0,6)]; }
+        if (letter == 2) { int rows[7] = int[7](30,17,17,30,20,18,17); bits = rows[clamp(row,0,6)]; }
         if (letter == 3) { int rows[7] = int[7](0,0,0,0,0,0,0); bits = rows[clamp(row,0,6)]; }
         if (letter == 4) { int rows[7] = int[7](0,0,0,0,0,0,0); bits = rows[clamp(row,0,6)]; }
         if (letter == 5) { int rows[7] = int[7](30,17,17,17,17,17,30); bits = rows[clamp(row,0,6)]; }

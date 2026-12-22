@@ -71,19 +71,38 @@ func _build_pan() -> void:
     pan.position = PAN_REST
     add_child(pan)
     saucepan = pan
-    _cylinder(pan,"Base",Vector3(0,0.004,0),0.081,0.081,0.008,steel)
-    _cylinder(pan,"OuterWall",Vector3(0,0.049,0),0.091,0.081,0.090,steel,false,false)
-    _cylinder(pan,"InnerWall",Vector3(0,0.050,0),0.088,0.078,0.086,steel,false,false)
+    # Keep the original burner contact, interior envelope and animation anchors.
+    var exterior := _material(Color(0.43,0.45,0.44),0.78,0.46)
+    exterior.cull_mode = BaseMaterial3D.CULL_DISABLED
+    var interior := _material(Color(0.53,0.54,0.52),0.72,0.34)
+    interior.cull_mode = BaseMaterial3D.CULL_DISABLED
+    var heat_stain := _material(Color(0.29,0.27,0.23),0.65,0.67)
+    var base_mesh := _cylinder(pan,"Base",Vector3(0,0.004,0),0.081,0.081,0.008,heat_stain)
+    (base_mesh.mesh as CylinderMesh).radial_segments = 48
+    var outer := _cylinder(pan,"OuterWall",Vector3(0,0.049,0),0.091,0.081,0.090,exterior,false,false)
+    (outer.mesh as CylinderMesh).radial_segments = 48
+    var inner := _cylinder(pan,"InnerWall",Vector3(0,0.050,0),0.088,0.078,0.086,interior,false,false)
+    (inner.mesh as CylinderMesh).radial_segments = 48
+    _cylinder(pan,"InteriorFloor",Vector3(0,0.0085,0),0.079,0.079,0.001,interior)
+    _cylinder(pan,"BaseBand",Vector3(0,0.010,0),0.082,0.081,0.004,exterior,false,false)
     var rim := TorusMesh.new()
     rim.inner_radius = 0.088
     rim.outer_radius = 0.094
-    rim.rings = 32
+    rim.rings = 48
     rim.ring_segments = 8
     _mesh(pan,"RolledRim",rim,Vector3(0,0.094,0),steel)
     _box(pan,"HandleTang",Vector3(0,0.058,0.106),Vector3(0.023,0.014,0.050),steel)
-    _box(pan,"InsulatedHandle",Vector3(0,0.060,0.168),Vector3(0.034,0.022,0.106),grip)
+    var handle_mesh := CapsuleMesh.new()
+    handle_mesh.radius = 0.017
+    handle_mesh.height = 0.106
+    handle_mesh.radial_segments = 16
+    handle_mesh.rings = 6
+    var handle := _mesh(pan,"InsulatedHandle",handle_mesh,Vector3(0,0.060,0.168),grip)
+    handle.rotation.x = PI * 0.5
+    handle.scale.z = 0.65
     for x in [-0.009,0.009]:
-        _cylinder(pan,"HandleRivet",Vector3(x,0.067,0.093),0.004,0.004,0.004,steel)
+        var rivet := _cylinder(pan,"HandleRivet",Vector3(x,0.067,0.086),0.004,0.004,0.004,steel)
+        rivet.rotation.x = PI * 0.5
     _build_contents(pan)
     _build_spoon(pan)
     heat_effects = HEAT.new()

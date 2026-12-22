@@ -205,8 +205,10 @@ void fragment() {
     float strip = 1.0-smoothstep(0.073,0.085,abs(p.x-0.5));
     float tape = strip * max(top, end_face*smoothstep(0.67,0.71,p.y));
     float seam = (1.0-smoothstep(0.003,0.007,abs(p.x-0.5))) * top;
-    vec3 adhesive = vec3(0.43,0.32,0.19) * (0.94+0.10*mottling);
-    paper = mix(paper, adhesive, tape*0.9);
+    // Silver-grey cloth-backed duct tape with a fine woven reinforcement.
+    float weave = sin(p.z*1050.0)*sin(p.x*1050.0) * top + sin(p.y*1050.0)*sin(p.x*1050.0)*end_face;
+    vec3 adhesive = vec3(0.43,0.45,0.46) * (0.92+0.10*mottling+0.035*weave);
+    paper = mix(paper, adhesive, tape*0.99);
     float tape_edge = smoothstep(0.067,0.074,abs(p.x-0.5)) * strip * max(top,end_face*smoothstep(0.67,0.71,p.y));
     paper *= 1.0 - seam*0.19 - tape_edge*0.09;
     // A faded shipping slip with broken rules and barcode on the front.
@@ -216,6 +218,6 @@ void fragment() {
     vec3 slip_color = mix(vec3(0.64,0.59,0.48),vec3(0.055,0.052,0.045),label_print(clamp(label_uv,vec2(0.0),vec2(0.99999))));
     slip_color *= 0.87 + 0.13*fibre;
     ALBEDO = mix(paper,slip_color,slip*0.96);
-    ROUGHNESS = mix(0.89 + 0.09 * fibre, 0.44 + 0.10 * mottling, tape);
+    ROUGHNESS = mix(0.89 + 0.09 * fibre, 0.58 + 0.10 * mottling, tape);
     SPECULAR = mix(0.12,0.32,tape);
 }

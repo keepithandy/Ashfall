@@ -148,11 +148,10 @@ func _build_ingredients() -> void:
             _cylinder(prop,"Tin",Vector3(0,0.048,0),0.038,0.038,0.096,steel)
             _cylinder(prop,"PlainSleeve",Vector3(0,0.048,0),0.039,0.039,0.072,_material(Color(0.57,0.29,0.17),0.0,0.86),false,false)
         elif id in ["water","potable_water","untreated_water"]:
-            var bottle := _material(Color(0.32,0.47,0.51),0.0,0.38)
-            _cylinder(prop,"Bottle",Vector3(0,0.083,0),0.034,0.034,0.166,bottle)
-            _cylinder(prop,"Shoulder",Vector3(0,0.175,0),0.014,0.034,0.018,bottle)
-            var cap_color := Color(0.22,0.29,0.35) if id=="water" else (Color(0.24,0.42,0.32) if id=="potable_water" else Color(0.56,0.35,0.18))
-            _cylinder(prop,"Cap",Vector3(0,0.192,0),0.015,0.015,0.016,_material(cap_color,0.0,0.75))
+            var bottle := preload("res://scenes/prototypes/water_bottle.tscn").instantiate() as Node3D
+            bottle.position.y = 0.065
+            prop.add_child(bottle)
+            bottle.call("set_item_id", id)
         else:
             var color := Color(0.63,0.48,0.27) if id=="instant_noodles" else (Color(0.53,0.40,0.26) if id=="cereal" else Color(0.64,0.64,0.52))
             var size := Vector3(0.088,0.034,0.105) if id=="instant_noodles" else Vector3(0.088,0.13,0.057)

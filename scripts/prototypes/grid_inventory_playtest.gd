@@ -34,6 +34,13 @@ func _ready() -> void:
     catalog.append({"id":"gauze","name":STATE.ITEMS["gauze"].name,"scene":"res://scenes/prototypes/gauze.tscn","size":Vector2i(1,1)})
     catalog.append({"id":"medical_tape","name":STATE.ITEMS["medical_tape"].name,"scene":"res://scenes/prototypes/medical_tape.tscn","size":Vector2i(1,1)})
     catalog.append({"id":"rope","name":STATE.ITEMS["rope"].name,"scene":"res://scenes/prototypes/rope.tscn","size":Vector2i(1,1)})
+    for id in ["empty_bottle", "untreated_water", "potable_water"]:
+        catalog.append({"id":id,"name":STATE.ITEMS[id].name,"scene":"res://scenes/prototypes/water_bottle.tscn","size":Vector2i(1,1)})
+    catalog.append({"id":"cookware","name":STATE.ITEMS["cookware"].name,"scene":"res://scenes/prototypes/saucepan.tscn","size":Vector2i(1,1)})
+    for kind in ["beans","stew","soup","noodles","meat_noodles","milk_cereal"]:
+        for prefix in ["prepared_","half_"]:
+            var id: String = prefix + kind
+            catalog.append({"id":id,"name":STATE.ITEMS[id].name,"scene":"res://scenes/prototypes/prepared_meal.tscn","size":Vector2i(1,1)})
     for id in STATE.ITEMS:
         if not catalog.any(func(entry): return entry.id==id):
             catalog.append({"id":id,"name":STATE.ITEMS[id].name,"scene":"","size":Vector2i(1,1)})
@@ -135,7 +142,7 @@ func _pickup(kind: int) -> bool:
 
 func _item_preview(kind: int) -> Control:
     if not str(catalog[kind].scene).is_empty():
-        return _model_preview(catalog[kind].scene)
+        return _model_preview(catalog[kind].scene, catalog[kind].id)
     var icon := TextureRect.new()
     icon.texture = ICONS.texture_for(catalog[kind].id, STATE.ITEMS[catalog[kind].id].category)
     icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -143,7 +150,7 @@ func _item_preview(kind: int) -> Control:
     icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
     return icon
 
-func _model_preview(path: String) -> SubViewportContainer:
+func _model_preview(path: String, item_id: String) -> SubViewportContainer:
     var container := SubViewportContainer.new()
     container.mouse_filter = Control.MOUSE_FILTER_IGNORE
     container.stretch = true
@@ -151,23 +158,69 @@ func _model_preview(path: String) -> SubViewportContainer:
     view.transparent_bg = true
     view.own_world_3d = true
     view.size = Vector2i(256,256)
-    view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+    view.render_target_update_mode = SubViewport.UPDATE_ONCE
     container.add_child(view)
     var world := Node3D.new()
     view.add_child(world)
     var model := (load(path) as PackedScene).instantiate() as Node3D
     world.add_child(model)
+    if model.has_method("set_item_id"):
+        model.call("set_item_id", item_id)
     var camera := Camera3D.new()
     camera.projection = Camera3D.PROJECTION_ORTHOGONAL
     camera.size = 0.18
     camera.position = Vector3(0.18,0.15,0.28)
     world.add_child(camera)
     camera.rotation = Vector3(-0.42,0.57,0)
+    camera.make_current()
+    container.set_meta("preview_model", model)
+    container.set_meta("preview_camera", camera)
+    container.set_meta("preview_view", view)
+    container.set_meta("preview_dirty", true)
+    container.visibility_changed.connect(func():
+        container.set_meta("preview_dirty", true)
+        _update_model_preview.call_deferred(container)
+    )
+    container.resized.connect(func(): container.set_meta("preview_dirty", true); _update_model_preview(container))
     var light := DirectionalLight3D.new()
     light.rotation_degrees = Vector3(-45,-35,0)
     light.light_energy = 2.0
     world.add_child(light)
     return container
+
+func _mesh_bounds(node: Node3D, root: Node3D) -> AABB:
+    var bounds := AABB()
+    if node is MeshInstance3D and node.mesh != null:
+        bounds = (root.global_transform.affine_inverse() * node.global_transform) * node.get_aabb()
+    for child in node.get_children():
+        if child is Node3D:
+            var child_bounds := _mesh_bounds(child, root)
+            if child_bounds.has_volume():
+                bounds = bounds.merge(child_bounds) if bounds.has_volume() else child_bounds
+    return bounds
+
+func _update_model_preview(c: SubViewportContainer) -> void:
+    if not is_instance_valid(c) or not c.is_inside_tree():
+        return
+    if not c.is_visible_in_tree():
+        var hidden_view := c.get_meta("preview_view") as SubViewport
+        hidden_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
+        return
+    if not bool(c.get_meta("preview_dirty", false)):
+        return
+    var model := c.get_meta("preview_model") as Node3D
+    var camera := c.get_meta("preview_camera") as Camera3D
+    var view := c.get_meta("preview_view") as SubViewport
+    var bounds := _mesh_bounds(model, model)
+    if bounds.has_volume():
+        var center := model.transform * bounds.get_center()
+        var radius := bounds.size.length() * 0.5
+        var aspect := maxf(c.size.x, 1.0) / maxf(c.size.y, 1.0)
+        camera.size = maxf(0.01, radius * 2.3 / minf(aspect, 1.0))
+        camera.position = center + Vector3(0.18, 0.15, 0.28).normalized() * maxf(radius * 4.0, 0.35)
+        camera.look_at(center)
+    view.render_target_update_mode = SubViewport.UPDATE_ONCE
+    c.set_meta("preview_dirty", false)
 
 func _refresh() -> void:
     for item in items:
@@ -176,8 +229,12 @@ func _refresh() -> void:
         c.size = Vector2(item.size)*CELL
         c.visible = (query.is_empty() or str(catalog[item.kind].name).to_lower().contains(query)) and (category=="all" or STATE.ITEMS[catalog[item.kind].id].category==category)
         if c is SubViewportContainer:
-            var model := c.get_child(0).get_child(0).get_child(0) as Node3D
-            model.rotation.z = PI/2.0 if item.rotated else 0.0
+            var model := c.get_meta("preview_model") as Node3D
+            var angle := PI/2.0 if item.rotated else 0.0
+            if not is_equal_approx(model.rotation.z, angle):
+                model.rotation.z = angle
+                c.set_meta("preview_dirty", true)
+            _update_model_preview(c)
     if selected>=0:
         var item := items[selected]
         var data: Dictionary = STATE.ITEMS.get(catalog[item.kind].id,{})

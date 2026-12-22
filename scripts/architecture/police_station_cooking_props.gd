@@ -15,6 +15,8 @@ var saucepan: Node3D
 var spoon: Node3D
 var contents: MeshInstance3D
 var contents_material: StandardMaterial3D
+var meal_detail: Node3D
+const MEAL = preload("res://scripts/prototypes/prepared_meal_visual.gd")
 var duration_ms := 0.0
 var progress := 0.0
 var pose_phase := "idle"
@@ -65,25 +67,12 @@ func _box(parent: Node3D,node_name: String,at: Vector3,size: Vector3,mat: Materi
     return _mesh(parent,node_name,mesh,at,mat)
 
 func _build_pan() -> void:
-    var pan := Node3D.new()
+    var pan := preload("res://scenes/prototypes/saucepan.tscn").instantiate() as Node3D
     pan.name = "Saucepan"
     # The existing burner top is y=.068 in hotplate space.
     pan.position = PAN_REST
     add_child(pan)
     saucepan = pan
-    _cylinder(pan,"Base",Vector3(0,0.004,0),0.081,0.081,0.008,steel)
-    _cylinder(pan,"OuterWall",Vector3(0,0.049,0),0.091,0.081,0.090,steel,false,false)
-    _cylinder(pan,"InnerWall",Vector3(0,0.050,0),0.088,0.078,0.086,steel,false,false)
-    var rim := TorusMesh.new()
-    rim.inner_radius = 0.088
-    rim.outer_radius = 0.094
-    rim.rings = 32
-    rim.ring_segments = 8
-    _mesh(pan,"RolledRim",rim,Vector3(0,0.094,0),steel)
-    _box(pan,"HandleTang",Vector3(0,0.058,0.106),Vector3(0.023,0.014,0.050),steel)
-    _box(pan,"InsulatedHandle",Vector3(0,0.060,0.168),Vector3(0.034,0.022,0.106),grip)
-    for x in [-0.009,0.009]:
-        _cylinder(pan,"HandleRivet",Vector3(x,0.067,0.093),0.004,0.004,0.004,steel)
     _build_contents(pan)
     _build_spoon(pan)
     heat_effects = HEAT.new()
@@ -93,6 +82,10 @@ func _build_pan() -> void:
 func _build_contents(pan: Node3D) -> void:
     contents_material = _material(Color(0.38,0.20,0.10),0.0,0.48)
     contents = _cylinder(pan,"Contents",Vector3(0,0.025,0),0.077,0.077,0.025,contents_material)
+    meal_detail = MEAL.new()
+    meal_detail.name = "MealDetail"
+    contents.add_child(meal_detail)
+    meal_detail.position.y = 0.0125
     contents.hide()
 
 func _build_spoon(pan: Node3D) -> void:
@@ -129,11 +122,10 @@ func _build_ingredients() -> void:
             _cylinder(prop,"Tin",Vector3(0,0.048,0),0.038,0.038,0.096,steel)
             _cylinder(prop,"PlainSleeve",Vector3(0,0.048,0),0.039,0.039,0.072,_material(Color(0.57,0.29,0.17),0.0,0.86),false,false)
         elif id in ["water","potable_water","untreated_water"]:
-            var bottle := _material(Color(0.32,0.47,0.51),0.0,0.38)
-            _cylinder(prop,"Bottle",Vector3(0,0.083,0),0.034,0.034,0.166,bottle)
-            _cylinder(prop,"Shoulder",Vector3(0,0.175,0),0.014,0.034,0.018,bottle)
-            var cap_color := Color(0.22,0.29,0.35) if id=="water" else (Color(0.24,0.42,0.32) if id=="potable_water" else Color(0.56,0.35,0.18))
-            _cylinder(prop,"Cap",Vector3(0,0.192,0),0.015,0.015,0.016,_material(cap_color,0.0,0.75))
+            var bottle := preload("res://scenes/prototypes/water_bottle.tscn").instantiate() as Node3D
+            bottle.position.y = 0.065
+            prop.add_child(bottle)
+            bottle.call("set_item_id", id)
         else:
             var color := Color(0.63,0.48,0.27) if id=="instant_noodles" else (Color(0.53,0.40,0.26) if id=="cereal" else Color(0.64,0.64,0.52))
             var size := Vector3(0.088,0.034,0.105) if id=="instant_noodles" else Vector3(0.088,0.13,0.057)
@@ -170,6 +162,7 @@ func set_recipe(id: String) -> void:
         prop.position = Vector3(-0.135+float(i)*0.135,-0.07,-0.26)
         prop.rotation.y = -0.22+float(i)*0.18
         prop.show()
+    meal_detail.call("set_recipe", recipe_id)
     contents_material.albedo_color = _contents_color()
     contents_material.roughness = 0.19 if water_only else 0.48
     heat_effects.call("begin_job",water_only)

@@ -14,7 +14,6 @@ const COOKING_PROPS = preload("res://scripts/architecture/police_station_cooking
 const TARGETS := {
     "facility_prepare":"Interiors/DispatchOffice/DispatchDesk",
     "facility_medical":"Interiors/WashroomUtility/SinkCabinet",
-    "facility_rest":"Interiors/StaffBreakRoom/BreakTable",
     "facility_maintenance":"Interiors/StaffBreakRoom/BreakCounter",
     "facility_cooking":"FacilityServices/CookingHotplate"
 }
@@ -79,7 +78,6 @@ func _ready() -> void:
         targets[id] = body
     signs["facility_prepare"] = _sign("PreparationSign","EQUIPMENT / PREPARATION",Vector3(4.6,1.34,-0.70))
     signs["facility_medical"] = _sign("MedicalSign","FIRST AID / RECOVERY",Vector3(5.73,1.53,-4.03))
-    signs["facility_rest"] = _sign("RestSign","STAFF REST",Vector3(-4.55,1.16,-2.48))
     signs["facility_maintenance"] = _sign("MaintenanceSign","MAINTENANCE / SERVICE",Vector3(-5.60,1.38,-4.05))
     stock_sign = _sign("RecoveryInventory","",Vector3(-4.55,2.35,-1.16),PI)
     maintenance_sign = _sign("ServiceStatus","",Vector3(-5.6,1.18,-4.02))
@@ -90,8 +88,6 @@ func _ready() -> void:
     add_child(basic)
     _box(basic,"DressingCase",Vector3(5.92,1.01,-4.12),Vector3(0.32,0.14,0.24),STEEL)
     _box(basic,"CaseLatch",Vector3(5.92,1.015,-3.99),Vector3(0.07,0.06,0.025),WOOD)
-    _box(basic,"FoldedLinen",Vector3(-4.85,0.99,-2.47),Vector3(0.32,0.11,0.28),LINEN)
-    _box(basic,"LinenFold",Vector3(-4.85,1.05,-2.47),Vector3(0.28,0.025,0.23),FABRIC)
     installations.append(basic)
     var equipped := Node3D.new()
     equipped.name = "EquipmentInstallation"

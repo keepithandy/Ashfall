@@ -5404,11 +5404,6 @@ rotation = Vector3(0, 0, 0)
 mesh = ExtResource("PS11_staff_countertop")
 material_override = SubResource("PS8Steel")
 
-[node name="Mug" type="MeshInstance3D" parent="Interiors/StaffBreakRoom"]
-position = Vector3(-4.23, 1.035, -2.36)
-mesh = ExtResource("mug")
-material_override = ExtResource("ceramic")
-
 [node name="Kettle" type="MeshInstance3D" parent="Interiors/StaffBreakRoom"]
 position = Vector3(-6.08, 1.08, -4.18)
 rotation = Vector3(0, 0, 0)
@@ -5430,76 +5425,6 @@ shape = SubResource("Shape158")
 position = Vector3(-3.65, 0.99, -3.95)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("Mesh159")
-
-[node name="BreakTable" type="StaticBody3D" parent="Interiors/StaffBreakRoom"]
-position = Vector3(-4.55, 0.45, -2.48)
-rotation = Vector3(0, 0, 0)
-collision_layer = 1
-collision_mask = 0
-
-[node name="Collision" type="CollisionShape3D" parent="Interiors/StaffBreakRoom/BreakTable"]
-shape = SubResource("Shape161")
-
-[node name="BreakTableTop" type="MeshInstance3D" parent="Interiors/StaffBreakRoom"]
-position = Vector3(-4.55, 0.925, -2.48)
-rotation = Vector3(0, 0, 0)
-mesh = ExtResource("PS11_staff_tabletop")
-material_override = SubResource("PS8StaffWood")
-
-[node name="BreakChair" type="Node3D" parent="Interiors/StaffBreakRoom"]
-
-
-[node name="Seat" type="StaticBody3D" parent="Interiors/StaffBreakRoom/BreakChair"]
-position = Vector3(-5.1, 0.45, -3.18)
-rotation = Vector3(0, 0, 0)
-collision_layer = 1
-collision_mask = 0
-
-[node name="Mesh" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/BreakChair/Seat"]
-mesh = ExtResource("PS10_seat")
-material_override = SubResource("PS9WearVariant34")
-
-[node name="Collision" type="CollisionShape3D" parent="Interiors/StaffBreakRoom/BreakChair/Seat"]
-shape = SubResource("Shape122")
-
-[node name="Leg0_0" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/BreakChair"]
-position = Vector3(-5.28, 0.21, -3.35)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Mesh123")
-
-[node name="Leg0_2" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/BreakChair"]
-position = Vector3(-5.28, 0.21, -3.01)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Mesh123")
-
-[node name="Leg2_0" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/BreakChair"]
-position = Vector3(-4.92, 0.21, -3.35)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Mesh123")
-
-[node name="Leg2_2" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/BreakChair"]
-position = Vector3(-4.92, 0.21, -3.01)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Mesh123")
-
-[node name="Back" type="StaticBody3D" parent="Interiors/StaffBreakRoom/BreakChair"]
-position = Vector3(-5.1, 0.77, -3.39)
-rotation = Vector3(0, 0, 0)
-collision_layer = 1
-collision_mask = 0
-
-[node name="Mesh" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/BreakChair/Back"]
-mesh = ExtResource("PS10_back")
-material_override = SubResource("PS9WearVariant35")
-rotation = Vector3(1.570796, 0, 0)
-
-[node name="Collision" type="CollisionShape3D" parent="Interiors/StaffBreakRoom/BreakChair/Back"]
-shape = SubResource("Shape125")
-
-[node name="RecoveryBag" type="MeshInstance3D" parent="Interiors/StaffBreakRoom"]
-position = Vector3(-4.43, 1.12, -2.49)
-mesh = ExtResource("bag")
-material_override = ExtResource("fabric")
 
 [node name="Locker" type="StaticBody3D" parent="Interiors/StaffBreakRoom"]
 position = Vector3(-6.35, 0.93, -2.32)
@@ -7698,26 +7623,6 @@ mesh = SubResource("PS2Join4")
 position = Vector3(5.43, 0.71, -0.555)
 mesh = ExtResource("PS11_drawer_pull")
 material_override = ExtResource("iron")
-
-[node name="BreakTableLeg0_0" type="MeshInstance3D" parent="Interiors/StaffBreakRoom"]
-position = Vector3(-5.125, 0.44, -2.75)
-mesh = SubResource("PS2Join1")
-
-[node name="BreakTableLeg0_2" type="MeshInstance3D" parent="Interiors/StaffBreakRoom"]
-position = Vector3(-5.125, 0.44, -2.21)
-mesh = SubResource("PS2Join1")
-
-[node name="BreakTableLeg2_0" type="MeshInstance3D" parent="Interiors/StaffBreakRoom"]
-position = Vector3(-3.975, 0.44, -2.75)
-mesh = SubResource("PS2Join1")
-
-[node name="BreakTableLeg2_2" type="MeshInstance3D" parent="Interiors/StaffBreakRoom"]
-position = Vector3(-3.975, 0.44, -2.21)
-mesh = SubResource("PS2Join1")
-
-[node name="BreakTableRearRail" type="MeshInstance3D" parent="Interiors/StaffBreakRoom"]
-position = Vector3(-4.55, 0.79, -2.78)
-mesh = SubResource("PS2Join8")
 
 [node name="ReceptionEndPanel0" type="MeshInstance3D" parent="Interiors/PublicLobby"]
 position = Vector3(2.1, 0.45, 3)

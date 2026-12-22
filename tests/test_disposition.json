@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "reviewed_revision": "42378c5ae697c27ce6e1cfda03821f9ad6483bc4",
+  "reviewed_revision": "464ed557b0b0fe4da5c772ba25c5092d3cd6531c",
   "a01_receipt": {
     "revision": "22b50f2ab326ad046ee46717c6f064e641a183cb",
     "run": 48889706916,
@@ -119,9 +119,9 @@
     "tests/profile_crossroads_walk.gd": {
       "status": "live",
       "owner": "Performance",
-      "scope": "Startup-based timed walk profile. PERF reconciliation: Explicit options, police reception sweep and raw-frame statistics. Protocol 2 adds untimed scene survey, memory, startup and matched metadata. Wait for play_ready and capture memory at each checkpoint. Optional guided live gameplay markers and minimum 60-second segments; operator evidence, not automatic acceptance.",
+      "scope": "Startup-based timed walk profile. PERF reconciliation: Explicit options, police reception sweep and raw-frame statistics. Protocol 2 adds untimed scene survey, memory, startup and matched metadata. Wait for play_ready and capture memory at each checkpoint. Optional guided live gameplay markers and minimum 60-second segments; operator evidence, not automatic acceptance. Resolve New Game via Layout/Actions/Enter.",
       "followup": "Keep; report route, renderer and hardware, not a frame budget pass without measurements.",
-      "reviewed_blob": "3309fb85ff8df3d774c455d0443e23f28bf6ff75",
+      "reviewed_blob": "f1c81c4b5d0268da12ddb09e5373b74d28bc14bf",
       "findings": []
     },
     "tests/render_field_sizes.gd": {
@@ -167,9 +167,9 @@
     "tests/smoke_anchor_startup.gd": {
       "status": "live",
       "owner": "QA/World",
-      "scope": "Current F5-equivalent intro confirmation, police spawn, actual rendered frame and flashlight capture. D14 actual rendered brightness candidate capture with unchanged authored lighting. D16 matched-camera and matched-flashlight brightness comparison with sampled visible gain. D16 frozen actual scene comparison and failure image retention.",
+      "scope": "Current F5-equivalent intro confirmation, police spawn, actual rendered frame and flashlight capture. D14 actual rendered brightness candidate capture with unchanged authored lighting. D16 matched-camera and matched-flashlight brightness comparison with sampled visible gain. D16 frozen actual scene comparison and failure image retention. Check the New Game path and 0.024 radian moon with 0.12 light energy.",
       "followup": "A04 exact-head graphical teardown; A05 repeats clean/warm runs; human Windows and continuous mission acceptance remain separate.",
-      "reviewed_blob": "6aa90fb255e5c948456490045fcabbb73ccf4b4d",
+      "reviewed_blob": "5ce7b4d64bee1a1043856585291be229c6aa6300",
       "findings": []
     },
     "tests/smoke_anchor_surface_routing.gd": {
@@ -301,9 +301,9 @@
     "tests/smoke_crossroads_sky.gd": {
       "status": "fixture",
       "owner": "Art/Rendering",
-      "scope": "Sky motion and foreground occlusion renderer probe.",
+      "scope": "Sky motion and foreground occlusion renderer probe. Sample the reduced moon disk.",
       "followup": "Retain graphical fixture, then validate actual production startup rendering in A04.",
-      "reviewed_blob": "2d7115d8eeebbbed8ee8a3b3c0f4472c8f990207",
+      "reviewed_blob": "64cb2d7e11ef993d11f2b1d8e06e40e27a31537d",
       "findings": []
     },
     "tests/smoke_crossroads_surface_routing.gd": {
@@ -491,9 +491,9 @@
     "tests/smoke_grass_coverage.gd": {
       "status": "live",
       "owner": "World/Rendering",
-      "scope": "Current streamed grass source config plus graphical MultiMesh placement/readback. PERF reconciliation: Cooperative build determinism and cancellation checks.",
+      "scope": "Current streamed grass source config plus graphical MultiMesh placement/readback. PERF reconciliation: Cooperative build determinism and cancellation checks. Traverse nested grass sections and enforce the 2048 instance limit.",
       "followup": "Keep both --live-config and graphical modes; headless cannot prove graphical readback.",
-      "reviewed_blob": "1d0eb7cb48aff458f8991a1994f72e63ab9c69a5",
+      "reviewed_blob": "ed08126aa9bff371185d13202c21b8068f633ef0",
       "findings": []
     },
     "tests/smoke_grass_disturbance.gd": {
@@ -547,9 +547,9 @@
     "tests/smoke_police_station_asset.gd": {
       "status": "fixture",
       "owner": "Architecture/Gameplay",
-      "scope": "Police building and preserved furnished review, facility progression, utility controls, cabinets and overgrowth; station-specific fixture. Includes exterior bulkhead meshes, hardware, orientation and powered/unpowered diffuser checks in both station scenes. PERF reconciliation: Static batch accounting, collision and moving leaf invariants.",
+      "scope": "Police building and preserved furnished review, facility progression, utility controls, cabinets and overgrowth; station-specific fixture. Includes exterior bulkhead meshes, hardware, orientation and powered/unpowered diffuser checks in both station scenes. PERF reconciliation: Static batch accounting, collision and moving leaf invariants. Check removal of the staff chair, table and recovery bag.",
       "followup": "Keep isolated furnished regression evidence in police_station_full_review.tscn; do not infer live placement. Runtime acceptance remains required.",
-      "reviewed_blob": "712c757c30a0577dd9bacae1e1a4cf7add3f3443",
+      "reviewed_blob": "03478b2ea6411d010447ecc3614d6df3a06e495e",
       "findings": []
     },
     "tests/smoke_production_geometry.gd": {
@@ -643,9 +643,9 @@
     "tests/smoke_startup.gd": {
       "status": "replace",
       "owner": "Build/QA",
-      "scope": "Valid normal startup and light probe mixed with obsolete house/yard/grass counts and old screenshot paths. PERF-04 reconciliation: Zero orchard and crown counts; legacy renderer disposition retained.",
+      "scope": "Valid normal startup and light probe mixed with obsolete house/yard/grass counts and old screenshot paths. PERF-04 reconciliation: Zero orchard and crown counts; legacy renderer disposition retained. Match current moon and light values while retaining legacy findings.",
       "followup": "A04 split current intro, police reception and rendered frame from legacy asset captures; A03 current registries and no phantom map markers. A04 current subset has separate gates in smoke_anchor_startup.gd, smoke_anchor_physics.gd and smoke_anchor_surface_routing.gd; original mixed file retained unchanged for historical assertions and remaining fixture extraction.",
-      "reviewed_blob": "5c3bc2b8d343807197df42a4dd8ff5a607dfed75",
+      "reviewed_blob": "84e369968ec5dd7218eee17858f93e5915a675e0",
       "findings": [
         {
           "anchor": "int(everyday.get(\"sheds\"))!=3",
@@ -750,6 +750,102 @@
       "scope": "Current terrain profile regression: central height parity, outer bank continuity, protected road and west slope.",
       "followup": "Run against current terrain profile; does not establish rendered or collision acceptance.",
       "reviewed_blob": "5554fa5e20e6ca07945da9305cd632607ec5c6e0",
+      "findings": []
+    },
+    "tests/capture_grass_mesh_handoff.gd": {
+      "status": "fixture",
+      "owner": "World/Performance",
+      "scope": "Capture mesh handoff frames.",
+      "followup": "Use a graphical renderer for isolated review.",
+      "reviewed_blob": "24d555fe46b442ecd1d4b0aff9e964cf24b30730",
+      "findings": []
+    },
+    "tests/measure_grass_batches.gd": {
+      "status": "fixture",
+      "owner": "World/Performance",
+      "scope": "Compare grass batch rendering.",
+      "followup": "Use a graphical renderer for isolated review.",
+      "reviewed_blob": "de421657b062b17ab8bdc057f0afc9ae684af6b4",
+      "findings": []
+    },
+    "tests/measure_grass_tier_reversal.gd": {
+      "status": "fixture",
+      "owner": "World/Performance",
+      "scope": "Measure isolated tier reversal.",
+      "followup": "Use a graphical renderer for isolated review.",
+      "reviewed_blob": "dca75f3a2bd202e19b6f503c133b069aee892ae3",
+      "findings": []
+    },
+    "tests/smoke_intro_menu.gd": {
+      "status": "fixture",
+      "owner": "QA/UI",
+      "scope": "Check profile selection and Load availability across menu restarts.",
+      "followup": "Use fresh isolated user data with ASHFALL_INTRO_TEST=1.",
+      "reviewed_blob": "3dba2302c09eb5b609fb4915520ebe1368d4f063",
+      "findings": []
+    },
+    "tests/test_grass_buffer.gd": {
+      "status": "fixture",
+      "owner": "World/Performance",
+      "scope": "Verify packed transforms and custom data.",
+      "followup": "Run in isolation before grass streaming changes.",
+      "reviewed_blob": "c9edf16600da10e54fcc98b7396a129af61c2981",
+      "findings": []
+    },
+    "tests/test_grass_handoff_rendered.gd": {
+      "status": "fixture",
+      "owner": "World/Performance",
+      "scope": "Read back rendered prefix transitions.",
+      "followup": "Use a graphical renderer for isolated review.",
+      "reviewed_blob": "8d45c05b3703bcc5aab59ddcdd317256ff90ad0e",
+      "findings": []
+    },
+    "tests/test_grass_morph_mesh.gd": {
+      "status": "fixture",
+      "owner": "World/Performance",
+      "scope": "Check mesh morph geometry.",
+      "followup": "Run in isolation before grass streaming changes.",
+      "reviewed_blob": "7b641f10dfa644fea25b33fb18e650940ef83c06",
+      "findings": []
+    },
+    "tests/test_grass_morph_rendered.gd": {
+      "status": "fixture",
+      "owner": "World/Performance",
+      "scope": "Compare rendered morph endpoints.",
+      "followup": "Use a graphical renderer for isolated review.",
+      "reviewed_blob": "687ef7ee52743e73a962e151ca5cc3746508eafa",
+      "findings": []
+    },
+    "tests/test_grass_retirement.gd": {
+      "status": "fixture",
+      "owner": "World/Performance",
+      "scope": "Check streamed chunk retirement.",
+      "followup": "Run in isolation before grass streaming changes.",
+      "reviewed_blob": "ff63cfb245b84c59168f21e2c8363347ff6696ba",
+      "findings": []
+    },
+    "tests/test_grass_sections.gd": {
+      "status": "fixture",
+      "owner": "World/Performance",
+      "scope": "Check spatial grass sections.",
+      "followup": "Run in isolation before grass streaming changes.",
+      "reviewed_blob": "9db7c552d4f9c164530570a007cb0197ba1eb645",
+      "findings": []
+    },
+    "tests/test_grass_submission.gd": {
+      "status": "fixture",
+      "owner": "World/Performance",
+      "scope": "Check synthetic streamer submission.",
+      "followup": "Run in isolation before grass streaming changes.",
+      "reviewed_blob": "a70901cab882d3df8825f175cb6b980fc95f2abe",
+      "findings": []
+    },
+    "tests/test_grass_tier_cache.gd": {
+      "status": "fixture",
+      "owner": "World/Performance",
+      "scope": "Check tier cache behavior.",
+      "followup": "Run in isolation before grass streaming changes.",
+      "reviewed_blob": "d310111f99d5489708eb9e883340442c57f1a80b",
       "findings": []
     }
   },

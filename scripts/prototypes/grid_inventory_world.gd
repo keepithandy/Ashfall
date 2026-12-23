@@ -82,6 +82,8 @@ func _spawn_pickup(i: int, pickup_position: Vector3) -> void:
         sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
         model.add_child(sprite)
     add_child(model)
+    if model.has_method("set_item_id"):
+        model.call("set_item_id", str(entry.id))
     model.position = pickup_position
     objects.append({"node":model,"kind":i})
 

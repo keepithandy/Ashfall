@@ -1,11 +1,6 @@
 name: Photographic material candidates
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - tools/acquire_crossroads_materials.py
-      - .github/workflows/material-candidates.yml
 permissions:
   contents: read
 jobs:

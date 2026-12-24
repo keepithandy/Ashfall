@@ -7,11 +7,20 @@ const ROWS := 6
 const CELL := 72.0
 const GRID_ORIGIN := Vector2(70,185)
 const IVORY := Color(0.88,0.85,0.76)
+## Prototype records only. The shared campaign registry and saves are untouched.
+const LAB_FOOD := {
+    "smoked_sprats":{"category":"food","grams":185,"rarity":"Common","description":"A shallow tin of smoked sprats. Inventory lab sample."},
+    "buckwheat":{"category":"food","grams":515,"rarity":"Common","description":"A paper pouch of whole roasted buckwheat. Inventory lab sample."},
+    "pickled_cucumbers":{"category":"food","grams":665,"rarity":"Common","description":"A glass jar of dill pickles. Inventory lab sample."},
+}
 const FOOD := [
     {"id":"canned_beans","name":"Canned beans","scene":"res://scenes/food/canned_beans.tscn","size":Vector2i(1,2)},
     {"id":"canned_meat","name":"Canned meat","scene":"res://scenes/food/canned_meat.tscn","size":Vector2i(2,1)},
     {"id":"instant_noodles","name":"Instant noodles","scene":"res://scenes/food/instant_noodles.tscn","size":Vector2i(2,1)},
     {"id":"juice","name":"Juice carton","scene":"res://scenes/food/juice_carton.tscn","size":Vector2i(1,2)},
+    {"id":"smoked_sprats","name":"Smoked sprats","scene":"res://scenes/food/smoked_sprats.tscn","size":Vector2i(2,1)},
+    {"id":"buckwheat","name":"Roasted buckwheat","scene":"res://scenes/food/buckwheat_pouch.tscn","size":Vector2i(2,2)},
+    {"id":"pickled_cucumbers","name":"Dill pickles","scene":"res://scenes/food/pickled_cucumbers.tscn","size":Vector2i(1,2)},
     {"id":"water","name":"Water bottle","scene":"res://scenes/prototypes/water_bottle.tscn","size":Vector2i(1,2)}
 ]
 var catalog: Array = FOOD.duplicate(true)
@@ -24,6 +33,9 @@ var detail: Label
 var weight_label: Label
 var query := ""
 var category := "all"
+
+func item_data(id: String) -> Dictionary:
+    return LAB_FOOD.get(id, STATE.ITEMS.get(id, {}))
 
 func _ready() -> void:
     catalog.append({"id":"bandage","name":"Field dressing","scene":"res://scenes/prototypes/field_dressing.tscn","size":Vector2i(1,1)})
@@ -121,8 +133,8 @@ func _fits(pos: Vector2i, dims: Vector2i, exclude: int=-1) -> bool:
 func _pickup(kind: int) -> bool:
     var total := 0
     for item in items:
-        total += int(STATE.ITEMS[catalog[item.kind].id].grams)
-    if total + int(STATE.ITEMS[catalog[kind].id].grams) > STATE.CAPACITY_G:
+        total += int(item_data(catalog[item.kind].id).grams)
+    if total + int(item_data(catalog[kind].id).grams) > STATE.CAPACITY_G:
         status.text = "Pack weight limit reached."
         return false
     var dims: Vector2i = catalog[kind].size
@@ -144,7 +156,7 @@ func _item_preview(kind: int) -> Control:
     if not str(catalog[kind].scene).is_empty():
         return _model_preview(catalog[kind].scene, catalog[kind].id)
     var icon := TextureRect.new()
-    icon.texture = ICONS.texture_for(catalog[kind].id, STATE.ITEMS[catalog[kind].id].category)
+    icon.texture = ICONS.texture_for(catalog[kind].id, item_data(catalog[kind].id).category)
     icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
     icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
     icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -227,7 +239,7 @@ func _refresh() -> void:
         var c: Control = item.image
         c.position = GRID_ORIGIN+Vector2(item.pos)*CELL
         c.size = Vector2(item.size)*CELL
-        c.visible = (query.is_empty() or str(catalog[item.kind].name).to_lower().contains(query)) and (category=="all" or STATE.ITEMS[catalog[item.kind].id].category==category)
+        c.visible = (query.is_empty() or str(catalog[item.kind].name).to_lower().contains(query)) and (category=="all" or item_data(catalog[item.kind].id).category==category)
         if c is SubViewportContainer:
             var model := c.get_meta("preview_model") as Node3D
             var angle := PI/2.0 if item.rotated else 0.0
@@ -237,11 +249,11 @@ func _refresh() -> void:
             _update_model_preview(c)
     if selected>=0:
         var item := items[selected]
-        var data: Dictionary = STATE.ITEMS.get(catalog[item.kind].id,{})
+        var data: Dictionary = item_data(catalog[item.kind].id)
         detail.text = str(catalog[item.kind].name)+"\n\n"+str(data.get("description","Existing food asset."))+"\n"+("%.2f kg" % (float(data.get("grams",0))/1000.0))+"\n\nDrag to arrange\nR  Rotate"
     var grams := 0
     for item in items:
-        grams += int(STATE.ITEMS.get(catalog[item.kind].id,{}).get("grams",0))
+        grams += int(item_data(catalog[item.kind].id).get("grams",0))
     weight_label.text = "%.2f / 8.00 kg" % (grams/1000.0)
     queue_redraw()
 
@@ -285,9 +297,9 @@ func _sort_items(mode: int) -> void:
         if mode==0:
             return str(catalog[a.kind].name)<str(catalog[b.kind].name)
         if mode==1:
-            return int(STATE.ITEMS[catalog[a.kind].id].grams) > int(STATE.ITEMS[catalog[b.kind].id].grams)
+            return int(item_data(catalog[a.kind].id).grams) > int(item_data(catalog[b.kind].id).grams)
         var rarity := ["Common","Uncommon","Rare","Very Rare","Exceptional"]
-        return rarity.find(STATE.ITEMS[catalog[a.kind].id].rarity) > rarity.find(STATE.ITEMS[catalog[b.kind].id].rarity)
+        return rarity.find(item_data(catalog[a.kind].id).rarity) > rarity.find(item_data(catalog[b.kind].id).rarity)
     )
     var placed: Array[Dictionary] = []
     for item in items:

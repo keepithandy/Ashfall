@@ -9,7 +9,7 @@
 > [!IMPORTANT]
 > **CURRENT DRAFT: `AF04 ROUTES — ROUTES-01 Current World Audit & Spatial Mapping`**
 >
-> [PR #110](https://github.com/keepithandy/Ashfall/pull/110) contains the survey implementation. Source work through `ROUTES-01.5.3` is authored. Runtime execution and acceptance remain open. Keep the PR unmerged until authorized.
+> [PR #110](https://github.com/keepithandy/Ashfall/pull/110) contains the survey implementation. Source work through `ROUTES-01.5.4` is authored. Runtime execution and acceptance remain open. Keep the PR unmerged until authorized.
 
 **Updated:** December 24, 2026.
 
@@ -19,7 +19,7 @@
 | `ROUTES-01.2` | Terrain and elevation inventory | Sampler authored; execution pending |
 | `ROUTES-01.3` | Road, sidewalk and pathway inventory | Sampler authored; execution pending |
 | `ROUTES-01.4` | Creek and crossing inventory | Tools authored through 01.4.8; verification pending |
-| `ROUTES-01.5` | Buildings, districts and landmarks inventory | 01.5.1–01.5.3 authored; execution pending |
+| `ROUTES-01.5` | Buildings, districts and landmarks inventory | 01.5.1–01.5.4 authored; execution pending |
 | `ROUTES-01.6` | Wilderness spawn and extraction mapping | Pending |
 | `ROUTES-01.7` | Collision and traversal assessment | Pending current controller evidence |
 | `ROUTES-01.8–01.10` | Maps, defects and final reconciliation | Pending |
@@ -39,11 +39,11 @@ Run the tools on a pinned candidate before accepting results. Generated map geom
 
 ### Building inventory
 
-`ROUTES-01.5.1–01.5.3` are approved and authored. Reserved plot inventory records all 30 authored IDs, district counts, oriented footprints, road anchors, approach lengths and sampled terrain relief; vacancy and buildability are not established. `tools/survey_af04_building_inventory.gd` inventories building candidates and resolves the police station and reception through the live expedition safehouse provider. It records station bounds, center offset, collision and door candidates, and service/infrastructure presence. Runtime execution, functional services, extraction and traversal remain unverified. `01.5.4–01.5.7` remain pending.
+`ROUTES-01.5.1–01.5.4` are approved and authored. Reserved plot inventory records all 30 authored IDs, district counts, oriented footprints, road anchors, approach lengths and sampled terrain relief; vacancy and buildability are not established. `tools/survey_af04_building_inventory.gd` inventories building candidates and resolves the police station and reception through the live expedition safehouse provider. It records station bounds, center offset, collision and door candidates, and service/infrastructure presence. Runtime execution, functional services, extraction and traversal remain unverified. District connectivity screening records reservation envelopes and nearest authored route distances for plot anchors and route endpoints. These are not official boundaries or proven traversable connections. `01.5.5–01.5.7` remain pending.
 
 ### Next keyword
 
-`ROUTES-01.5.4 — District Boundary & Connectivity Assessment`
+`ROUTES-01.5.5 — Landmark Inventory & Orientation Assessment`
 
 Earlier AF00–AF03 acceptance and performance gates remain independently open. See the phase sections below for their evidence requirements.
 

@@ -9,7 +9,7 @@
 > [!IMPORTANT]
 > **CURRENT DRAFT: `AF04 ROUTES — ROUTES-01 Current World Audit & Spatial Mapping`**
 >
-> [PR #110](https://github.com/keepithandy/Ashfall/pull/110) contains the survey implementation. Source work through `ROUTES-01.4.8` is authored. Runtime execution and acceptance remain open. Keep the PR unmerged until authorized.
+> [PR #110](https://github.com/keepithandy/Ashfall/pull/110) contains the survey implementation. Source work through `ROUTES-01.5.2` is authored. Runtime execution and acceptance remain open. Keep the PR unmerged until authorized.
 
 **Updated:** December 24, 2026.
 
@@ -19,7 +19,7 @@
 | `ROUTES-01.2` | Terrain and elevation inventory | Sampler authored; execution pending |
 | `ROUTES-01.3` | Road, sidewalk and pathway inventory | Sampler authored; execution pending |
 | `ROUTES-01.4` | Creek and crossing inventory | Tools authored through 01.4.8; verification pending |
-| `ROUTES-01.5` | Buildings, districts and landmarks inventory | 01.5.1 only authored; execution pending |
+| `ROUTES-01.5` | Buildings, districts and landmarks inventory | 01.5.1–01.5.2 authored; execution pending |
 | `ROUTES-01.6` | Wilderness spawn and extraction mapping | Pending |
 | `ROUTES-01.7` | Collision and traversal assessment | Pending current controller evidence |
 | `ROUTES-01.8–01.10` | Maps, defects and final reconciliation | Pending |
@@ -39,11 +39,11 @@ Run the tools on a pinned candidate before accepting results. Generated map geom
 
 ### Building inventory
 
-`ROUTES-01.5.1` only is approved for current implementation. `tools/survey_af04_building_inventory.gd` enumerates existing house and destination candidates with transforms and mesh bounds. Runtime verification remains pending. `01.5.2–01.5.7` remain pending.
+`ROUTES-01.5.1–01.5.2` are approved and authored. `tools/survey_af04_building_inventory.gd` inventories building candidates and resolves the police station and reception through the live expedition safehouse provider. It records station bounds, center offset, collision and door candidates, and service/infrastructure presence. Runtime execution, functional services, extraction and traversal remain unverified. `01.5.3–01.5.7` remain pending.
 
 ### Next keyword
 
-`ROUTES-01.5.2 — Police Station & Safehouse Assessment`
+`ROUTES-01.5.3 — Reserved Plot Inventory`
 
 Earlier AF00–AF03 acceptance and performance gates remain independently open. See the phase sections below for their evidence requirements.
 

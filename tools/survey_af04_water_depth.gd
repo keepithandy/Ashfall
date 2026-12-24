@@ -66,7 +66,7 @@ func _run() -> void:
                 quit(1)
                 return
             # Start below bridge decks to sample the bed rather than the crossing.
-            var origin := Vector3(x,minf(water,ground)+0.02,z)
+            var origin := Vector3(x,minf(water+0.05,ground+2.0),z)
             var query := PhysicsRayQueryParameters3D.create(origin,Vector3(x,minf(water,ground)-15.0,z),1)
             var hit := space.intersect_ray(query)
             var bed: Variant = null

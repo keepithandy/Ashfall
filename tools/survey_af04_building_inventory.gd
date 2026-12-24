@@ -37,6 +37,7 @@ func _run() -> void:
             candidates.append({"path":str(node.get_path()),"source_scene":node.scene_file_path,"group":root_name,"position":[pos.x,pos.y,pos.z],"yaw_rad":node.global_rotation.y,"district":_district(Vector2(pos.x,pos.z)),"bounds":_bounds(node),"classification":"instance candidate"})
     var station_report := _station_assessment(field)
     var plot_report := _reserved_plots()
+    var district_report := _district_connectivity(plot_report)
     if DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT)) != OK:
         quit(1)
         return
@@ -44,7 +45,7 @@ func _run() -> void:
     if f == null:
         quit(1)
         return
-    f.store_string(JSON.stringify({"schema":"af04-buildings-v1","profile_sha256":FileAccess.get_sha256("res://scripts/terrain/crossroads_profile.gd"),"groups":groups,"instance_candidates":candidates,"police_station":station_report,"reserved_plots":plot_report,"status":"Building candidates and police station structural assessment; traversal and functional acceptance pending"},"  "))
+    f.store_string(JSON.stringify({"schema":"af04-buildings-v1","profile_sha256":FileAccess.get_sha256("res://scripts/terrain/crossroads_profile.gd"),"groups":groups,"instance_candidates":candidates,"police_station":station_report,"reserved_plots":plot_report,"district_connectivity":district_report,"status":"Building candidates and police station structural assessment; traversal and functional acceptance pending"},"  "))
     f.close()
     print("AF04_BUILDING_INVENTORY: candidates=",candidates.size())
     quit(0 if station_report.get("present", false) and station_report.get("reception_present", false) and plot_report.get("valid", false) else 1)
@@ -134,3 +135,49 @@ func _reserved_plots() -> Dictionary:
     if counts != {"north":8,"centre":8,"south":5,"west":4,"east":5}:
         issues.append("District counts differ from 30-plot baseline")
     return {"valid":issues.is_empty(),"count":records.size(),"district_counts":counts,"issues":issues,"records":records,"limitations":"Authored oriented footprints and 25-point terrain sampling; occupancy, overlap, collision, access traversal and construction suitability not verified."}
+
+func _district_connectivity(plot_report: Dictionary) -> Dictionary:
+    var land = PROFILE.new()
+    var routes: Dictionary = {"MainRoad":PROFILE.MAIN_ROAD,"WestCartTrack":PROFILE.WEST_CART_TRACK,"EastFarmLane":PROFILE.EAST_FARM_LANE,"EastBankTrail":land.creek_bank_trail()}
+    for i in range(PROFILE.DISTRICT_LANES.size()):
+        routes[PROFILE.DISTRICT_LANES[i]["id"]] = land.district_lane_path(i)
+    for i in range(PROFILE.DISTRICT_WALKS.size()):
+        routes[PROFILE.DISTRICT_WALKS[i]["id"]] = land.district_walk_path(i)
+    var districts: Dictionary = {}
+    var links: Array = []
+    for plot in plot_report["records"]:
+        var name: String = plot["district"]
+        var bounds: Array = districts.get(name,[])
+        for corner in plot["corners_xz"]:
+            if bounds.is_empty():
+                bounds = [corner[0],corner[1],corner[0],corner[1]]
+            else:
+                bounds = [minf(bounds[0],corner[0]),minf(bounds[1],corner[1]),maxf(bounds[2],corner[0]),maxf(bounds[3],corner[1])]
+        districts[name] = bounds
+        var anchor := Vector2(plot["road_xz"][0],plot["road_xz"][1])
+        var nearest := _nearest_route(anchor,routes)
+        links.append({"plot_id":plot["id"],"district":name,"road_anchor":plot["road_xz"],"nearest_route":nearest})
+    var junctions: Array = []
+    for id in routes:
+        var path: Array = routes[id]
+        if path.size()<2: continue
+        var others := routes.duplicate()
+        others.erase(id)
+        for endpoint in [0,path.size()-1]:
+            var at: Vector2 = path[endpoint]
+            junctions.append({"route":id,"endpoint_xz":[at.x,at.y],"nearest_other_route":_nearest_route(at,others)})
+    return {"district_plot_envelopes_minmax_xz":districts,"plot_route_links":links,"route_endpoint_links":junctions,"limitations":"Envelopes are reservation extents, not official district polygons. Nearest centerline distances are geometric screening only; no graph reachability, physical junction or traversal acceptance inferred."}
+
+func _nearest_route(at: Vector2,routes: Dictionary) -> Dictionary:
+    var best := INF
+    var best_id := ""
+    for id in routes:
+        var path: Array = routes[id]
+        for i in range(path.size()-1):
+            var nearest := Geometry2D.get_closest_point_to_segment(at,path[i],path[i+1])
+            var distance := at.distance_to(nearest)
+            if distance < best:
+                best = distance
+                best_id = str(id)
+    if best_id.is_empty(): return {"status":"unknown"}
+    return {"id":best_id,"distance_m":best}

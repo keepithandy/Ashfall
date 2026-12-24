@@ -67,6 +67,9 @@ func _run() -> void:
     var samples := 0
     var approaches: Array = []
     var center_heights: Array = []
+    var max_grade := 0.0
+    var min_underdeck_clearance := INF
+    var previous_center: Variant = null
     for station in range(-ceili((span+APPROACH_WINDOW)*4.0),ceili((span+APPROACH_WINDOW)*4.0)+1):
         var dx := float(station)*0.25
         for offset in [-1.4,0.0,1.4]:
@@ -100,10 +103,16 @@ func _run() -> void:
                     flag = "approach_no_surface"
             if float(offset)==0.0:
                 center_heights.append(hit_y)
+                if mesh_y != null:
+                    if previous_center != null:
+                        max_grade = maxf(max_grade,absf(float(mesh_y)-float(previous_center))/0.25)
+                    if absf(dx)<=float(PROFILE.FARM_CROSSING_HALF_DECK):
+                        min_underdeck_clearance = minf(min_underdeck_clearance,float(mesh_y)-0.37-land.creek_water_y(z))
+                previous_center = mesh_y
             samples += 1
             csv.store_line("%s,%s,%s,%s,%s,%s,%s,%s" % [x+dx,z+float(offset),offset,mesh_y,hit_y,on_deck,delta,flag])
     csv.close()
-    report.store_string(JSON.stringify({"schema":"af04-farm-crossing-v1","samples":samples,"deck_triangles":world_faces.size()/3,"half_span_m":span,"half_deck_m":PROFILE.FARM_CROSSING_HALF_DECK,"half_width_m":PROFILE.FARM_CROSSING_HALF_WIDTH,"station_spacing_m":0.25,"offsets_m":[-1.4,0.0,1.4],"height_tolerance_m":HEIGHT_TOLERANCE,"missing_or_occluded_deck_hits":missing,"height_mismatches":mismatches,"maximum_height_difference_m":max_delta,"approach_center_samples":approaches,"center_collision_heights_m":center_heights,"status":"live ray survey; controller traversal and visual review remain separate"}, "\t"))
+    report.store_string(JSON.stringify({"schema":"af04-farm-crossing-v1","samples":samples,"deck_triangles":world_faces.size()/3,"half_span_m":span,"half_deck_m":PROFILE.FARM_CROSSING_HALF_DECK,"half_width_m":PROFILE.FARM_CROSSING_HALF_WIDTH,"station_spacing_m":0.25,"offsets_m":[-1.4,0.0,1.4],"height_tolerance_m":HEIGHT_TOLERANCE,"missing_or_occluded_deck_hits":missing,"height_mismatches":mismatches,"maximum_height_difference_m":max_delta,"maximum_center_grade_pct":max_grade*100.0,"minimum_slab_underdeck_clearance_m":min_underdeck_clearance if is_finite(min_underdeck_clearance) else null,"approach_center_samples":approaches,"center_collision_heights_m":center_heights,"status":"live ray survey; controller traversal and visual review remain separate"}, "\t"))
     report.close()
     print("AF04_FARM_CROSSING_SURVEY: samples=",samples," missing=",missing," mismatches=",mismatches," output=",ProjectSettings.globalize_path(OUT))
     quit(1 if missing>0 or mismatches>0 else 0)

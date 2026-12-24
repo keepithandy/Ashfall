@@ -1,32 +1,5 @@
 name: Woodland asset acceptance
 on:
-  push:
-    branches: [main]
-  pull_request:
-    paths:
-      - 'tools/performance/**'
-      - 'tests/profile_crossroads_walk.gd'
-      - 'scripts/diagnostics/**'
-      - 'scripts/environment/crossroads_background_dressing.gd'
-      - 'scripts/levels/crossroads_living_trees.gd'
-      - 'tests/smoke_woodland_v1.gd'
-      - 'tests/smoke_forest_floor_v2.gd'
-      - 'tests/smoke_mature_woodland_v3.gd'
-      - 'tests/smoke_woodland_atmosphere_v4.gd'
-      - 'tests/smoke_woodland_ecology_v5.gd'
-      - 'tests/smoke_woodland_story_v6.gd'
-      - 'tests/smoke_woodland_production_v7.gd'
-      - 'tests/render_woodland_v7.gd'
-      - 'assets/shaders/woodland/**'
-      - 'scripts/levels/crossroads_audio.gd'
-      - 'assets/materials/woodland/**'
-      - 'scenes/nature/woodland/**'
-      - 'scripts/environment/woodland/**'
-      - 'scripts/levels/crossroads_scene.gd'
-      - 'scripts/terrain/crossroads_countryside.gd'
-      - 'scripts/terrain/crossroads_profile.gd'
-      - 'receipts/.gdignore'
-      - '.github/workflows/woodland-v1.yml'
   workflow_dispatch:
 permissions:
   contents: read

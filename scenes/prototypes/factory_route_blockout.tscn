@@ -1,4 +1,4 @@
-[gd_scene load_steps=64 format=3]
+[gd_scene load_steps=88 format=3]
 
 [ext_resource type="Script" path="res://scripts/levels/exploration_player.gd" id="2"]
 
@@ -178,10 +178,6 @@ size = Vector3(1.5, 0.82, 1.18)
 [sub_resource type="BoxShape3D" id="S21"]
 size = Vector3(8.6, 2.84, 2.4)
 
-[sub_resource type="BoxMesh" id="M21"]
-material = SubResource("Machine")
-size = Vector3(8.6, 2.84, 2.4)
-
 [sub_resource type="BoxMesh" id="M22"]
 material = SubResource("Steel")
 size = Vector3(8.9, 0.35, 2.62)
@@ -229,6 +225,110 @@ size = Vector3(0.6, 1.88, 0.8)
 material = SubResource("Trim")
 size = Vector3(0.025, 2.2, 0.12)
 
+[sub_resource type="StandardMaterial3D" id="PressIron"]
+albedo_color = Color(0.12, 0.15, 0.14, 1)
+roughness = 0.85
+metallic = 0.25
+
+[sub_resource type="StandardMaterial3D" id="PressWorn"]
+albedo_color = Color(0.36, 0.38, 0.34, 1)
+roughness = 0.69
+metallic = 0.55
+
+[sub_resource type="StandardMaterial3D" id="PressRed"]
+albedo_color = Color(0.51, 0.12, 0.08, 1)
+roughness = 0.78
+metallic = 0.1
+
+[sub_resource type="StandardMaterial3D" id="PressEnamel"]
+albedo_color = Color(0.70, 0.64, 0.49, 1)
+roughness = 0.79
+metallic = 0.05
+
+[sub_resource type="BoxMesh" id="DetailCastBase"]
+material = SubResource("PressIron")
+size = Vector3(8.6, 0.72, 2.4)
+
+[sub_resource type="BoxMesh" id="DetailBedRail"]
+material = SubResource("PressWorn")
+size = Vector3(8.6, 0.16, 2.28)
+
+[sub_resource type="BoxMesh" id="DetailBackPlate"]
+material = SubResource("Machine")
+size = Vector3(8.6, 2.04, 0.4)
+
+[sub_resource type="BoxMesh" id="DetailLeftColumn"]
+material = SubResource("Machine")
+size = Vector3(0.5, 1.82, 2.28)
+
+[sub_resource type="BoxMesh" id="DetailCenterColumn"]
+material = SubResource("Machine")
+size = Vector3(0.5, 1.82, 2.28)
+
+[sub_resource type="BoxMesh" id="DetailRightColumn"]
+material = SubResource("Machine")
+size = Vector3(0.5, 1.82, 2.28)
+
+[sub_resource type="BoxMesh" id="DetailRamHousingA"]
+material = SubResource("PressIron")
+size = Vector3(1.45, 0.44, 1.46)
+
+[sub_resource type="BoxMesh" id="DetailRamA"]
+material = SubResource("PressWorn")
+size = Vector3(0.53, 0.38, 0.64)
+
+[sub_resource type="BoxMesh" id="DetailMovingPlatenA"]
+material = SubResource("PressWorn")
+size = Vector3(1.95, 0.13, 1.24)
+
+[sub_resource type="BoxMesh" id="DetailLowerDieA"]
+material = SubResource("PressIron")
+size = Vector3(2.28, 0.13, 1.26)
+
+[sub_resource type="BoxMesh" id="DetailFrontSkirtA"]
+material = SubResource("Machine")
+size = Vector3(2.24, 0.34, 0.04)
+
+[sub_resource type="BoxMesh" id="DetailRamHousingB"]
+material = SubResource("PressIron")
+size = Vector3(1.45, 0.44, 1.46)
+
+[sub_resource type="BoxMesh" id="DetailRamB"]
+material = SubResource("PressWorn")
+size = Vector3(0.53, 0.38, 0.64)
+
+[sub_resource type="BoxMesh" id="DetailMovingPlatenB"]
+material = SubResource("PressWorn")
+size = Vector3(1.95, 0.13, 1.24)
+
+[sub_resource type="BoxMesh" id="DetailLowerDieB"]
+material = SubResource("PressIron")
+size = Vector3(2.28, 0.13, 1.26)
+
+[sub_resource type="BoxMesh" id="DetailFrontSkirtB"]
+material = SubResource("Machine")
+size = Vector3(2.24, 0.34, 0.04)
+
+[sub_resource type="BoxMesh" id="DetailWestAccessPanel"]
+material = SubResource("PressIron")
+size = Vector3(0.035, 0.62, 0.89)
+
+[sub_resource type="BoxMesh" id="DetailWestPlate"]
+material = SubResource("PressEnamel")
+size = Vector3(0.018, 0.35, 0.42)
+
+[sub_resource type="BoxMesh" id="DetailWestStop"]
+material = SubResource("PressRed")
+size = Vector3(0.037, 0.12, 0.12)
+
+[sub_resource type="BoxMesh" id="DetailFrontControl"]
+material = SubResource("PressIron")
+size = Vector3(0.34, 0.49, 0.035)
+
+[sub_resource type="BoxMesh" id="DetailFrontStop"]
+material = SubResource("PressRed")
+size = Vector3(0.13, 0.13, 0.04)
+
 [node name="FactoryRouteBlockout" type="Node3D"]
 
 [node name="Atmosphere" type="WorldEnvironment" parent="."]
@@ -270,6 +370,7 @@ position = Vector3(0.16, -0.12, -0.12)
 visible = false
 light_energy = 3.4
 shadow_enabled = true
+shadow_reverse_cull_face = true
 spot_range = 15.0
 spot_angle = 33.0
 
@@ -530,8 +631,99 @@ collision_mask = 0
 [node name="Collision" type="CollisionShape3D" parent="MachineHall/PressBank"]
 shape = SubResource("S21")
 
-[node name="Mesh" type="MeshInstance3D" parent="MachineHall/PressBank"]
-mesh = SubResource("M21")
+[node name="CastBase" type="MeshInstance3D" parent="MachineHall/PressBank"]
+position = Vector3(0, -1.06, 0)
+mesh = SubResource("DetailCastBase")
+
+[node name="BedRail" type="MeshInstance3D" parent="MachineHall/PressBank"]
+position = Vector3(0, -0.62, 0.06)
+mesh = SubResource("DetailBedRail")
+
+[node name="BackPlate" type="MeshInstance3D" parent="MachineHall/PressBank"]
+position = Vector3(0, 0.2, -0.94)
+mesh = SubResource("DetailBackPlate")
+
+[node name="LeftColumn" type="MeshInstance3D" parent="MachineHall/PressBank"]
+position = Vector3(-4.05, 0.25, 0.06)
+mesh = SubResource("DetailLeftColumn")
+
+[node name="CenterColumn" type="MeshInstance3D" parent="MachineHall/PressBank"]
+position = Vector3(0, 0.25, 0.06)
+mesh = SubResource("DetailCenterColumn")
+
+[node name="RightColumn" type="MeshInstance3D" parent="MachineHall/PressBank"]
+position = Vector3(4.05, 0.25, 0.06)
+mesh = SubResource("DetailRightColumn")
+
+[node name="RamHousingA" type="MeshInstance3D" parent="MachineHall/PressBank"]
+position = Vector3(-2.05, 0.79, 0.24)
+mesh = SubResource("DetailRamHousingA")
+
+[node name="RamA" type="MeshInstance3D" parent="MachineHall/PressBank"]
+position = Vector3(-2.05, 0.43, 0.24)
+mesh = SubResource("DetailRamA")
+
+[node name="MovingPlatenA" type="MeshInstance3D" parent="MachineHall/PressBank"]
+position = Vector3(-2.05, 0.18, 0.26)
+mesh = SubResource("DetailMovingPlatenA")
+
+[node name="LowerDieA" type="MeshInstance3D" parent="MachineHall/PressBank"]
+position = Vector3(-2.05, -0.48, 0.22)
+mesh = SubResource("DetailLowerDieA")
+
+[node name="FrontSkirtA" type="MeshInstance3D" parent="MachineHall/PressBank"]
+position = Vector3(-2.05, -0.98, 1.19)
+mesh = SubResource("DetailFrontSkirtA")
+
+[node name="RamHousingB" type="MeshInstance3D" parent="MachineHall/PressBank"]
+position = Vector3(2.05, 0.79, 0.24)
+mesh = SubResource("DetailRamHousingB")
+
+[node name="RamB" type="MeshInstance3D" parent="MachineHall/PressBank"]
+position = Vector3(2.05, 0.43, 0.24)
+mesh = SubResource("DetailRamB")
+
+[node name="MovingPlatenB" type="MeshInstance3D" parent="MachineHall/PressBank"]
+position = Vector3(2.05, 0.18, 0.26)
+mesh = SubResource("DetailMovingPlatenB")
+
+[node name="LowerDieB" type="MeshInstance3D" parent="MachineHall/PressBank"]
+position = Vector3(2.05, -0.48, 0.22)
+mesh = SubResource("DetailLowerDieB")
+
+[node name="FrontSkirtB" type="MeshInstance3D" parent="MachineHall/PressBank"]
+position = Vector3(2.05, -0.98, 1.19)
+mesh = SubResource("DetailFrontSkirtB")
+
+[node name="WestAccessPanel" type="MeshInstance3D" parent="MachineHall/PressBank"]
+position = Vector3(-4.29, -0.06, 0.14)
+mesh = SubResource("DetailWestAccessPanel")
+
+[node name="WestPlate" type="MeshInstance3D" parent="MachineHall/PressBank"]
+position = Vector3(-4.312, 0.58, 0.2)
+mesh = SubResource("DetailWestPlate")
+
+[node name="WestStop" type="MeshInstance3D" parent="MachineHall/PressBank"]
+position = Vector3(-4.328, 0.51, 0.07)
+mesh = SubResource("DetailWestStop")
+
+[node name="FrontControl" type="MeshInstance3D" parent="MachineHall/PressBank"]
+position = Vector3(-4.05, 0.26, 1.197)
+mesh = SubResource("DetailFrontControl")
+
+[node name="FrontStop" type="MeshInstance3D" parent="MachineHall/PressBank"]
+position = Vector3(-4.05, 0.34, 1.22)
+mesh = SubResource("DetailFrontStop")
+
+[node name="PressId" type="Label3D" parent="MachineHall/PressBank"]
+position = Vector3(-4.324, 0.63, 0.21)
+rotation = Vector3(0, -1.5707963, 0)
+font_size = 24
+pixel_size = 0.0035
+outline_size = 0
+shaded = true
+modulate = Color(0.1, 0.12, 0.1, 1)
+text = "P-02"
 
 [node name="PressCrossbeam" type="MeshInstance3D" parent="MachineHall"]
 position = Vector3(1.4, 2.68, -4.4)

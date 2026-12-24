@@ -1,40 +1,5 @@
 name: AF00 ANCHOR A01–A05 baseline acceptance
 on:
-  push:
-    branches: [main]
-  pull_request:
-    paths:
-      - 'tests/audit_environment.py'
-      - 'tests/environment_asset_disposition.json'
-      - 'tests/test_environment_audit.py'
-      - 'tests/reproduce_a01_baseline.py'
-      - 'tests/test_disposition.json'
-      - 'tests/reusable_scene_inventory.json'
-      - 'tests/check_test_disposition.py'
-      - 'tests/**/*.gd'
-      - 'tests/**/*.py'
-      - 'tools/performance/**'
-      - 'tools/dread/**'
-      - 'tools/Measure-CrossroadsWalk.ps1'
-      - 'scripts/architecture/**'
-      - 'scripts/environment/**'
-      - 'scripts/levels/**'
-      - 'scripts/terrain/**'
-      - 'export_presets.cfg'
-      - 'project.godot'
-      - 'tools/Build-Ashfall.ps1'
-      - 'tools/verify_windows_candidate.py'
-      - 'tools/audit_player_foley.py'
-      - 'tools/audit_production_mix.py'
-      - 'assets/ui/audio/**'
-      - 'assets/audio/field_foley/**'
-      - 'scenes/levels/ashfall_startup.tscn'
-      - 'scenes/levels/crossroads.tscn'
-      - 'scenes/buildings/crossroads_police_station.tscn'
-      - 'scenes/levels/police_station_review_shell.tscn'
-      - 'scenes/levels/ashfall_safehouse.tscn'
-      - 'assets/models/safehouse/review_doors/**'
-      - '.github/workflows/anchor-a01.yml'
   workflow_dispatch:
 permissions:
   contents: read

@@ -1,0 +1,24 @@
+name: Main whitespace check
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  whitespace:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check changed lines for whitespace errors
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          if git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            git diff --check "$BEFORE" "$AFTER"
+          else
+            git show --format= --check "$AFTER"
+          fi

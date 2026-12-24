@@ -7,32 +7,41 @@
 ## Field card
 
 > [!IMPORTANT]
-> **CURRENT DRAFT KEYWORD: `AF04 ROUTES — Entry and Current-World Survey`**
+> **CURRENT DRAFT: `AF04 ROUTES — ROUTES-01 Current World Audit & Spatial Mapping`**
 >
-> Main remains in AF00–AF02 closeout. AF03 DREAD is staged through D16.3 in [PR #86](https://github.com/keepithandy/Ashfall/pull/86), not merged or accepted. The owner approved AF04 as the next keyword; this stacked draft begins with the [entry and current-world survey plan](docs/production/AF04_ROUTES_ENTRY.md). Earlier acceptance remains unclaimed.
+> [PR #110](https://github.com/keepithandy/Ashfall/pull/110) contains the survey implementation. Source work through `ROUTES-01.4.8` is authored. Runtime execution and acceptance remain open. Keep the PR unmerged until authorized.
 
-**Last reviewed:** December 17, 2026 · Historical baseline: [`8a7b101`](https://github.com/keepithandy/Ashfall/commit/8a7b1010802576b0e59ca81d4f7e4fe62b4f9f71).
+**Updated:** December 24, 2026.
 
-| Order | Keyword | Remaining work | Status |
-| :---: | :--- | :--- | :--- |
-| 1 | `PR CLOSEOUT` | Complete Windows acceptance and merge [#81](https://github.com/keepithandy/Ashfall/pull/81) and [#85](https://github.com/keepithandy/Ashfall/pull/85). #88 package verification is merged. | Active |
-| 2 | `AF00 ANCHOR` | Verify final integrated main, pin a clean Windows package and record strict CI results. | Verification |
-| 3 | `AF01 EXTRACT` | E04 unassisted extraction and listening; E05 fix and independent retest from observations. | Acceptance |
-| 4 | `AF02 RETURN` | R13 two expeditions, restart, survival preparation and intentional loss. | Acceptance |
-| 5 | `AF03 DREAD` | D16.3 verification in #86. Final acceptance and merge require upstream closeout. | Draft only / acceptance blocked |
+| Keyword | Work | Status |
+| --- | --- | --- |
+| `ROUTES-01.1` | Existing survey and repository reconciliation | Source reconciled |
+| `ROUTES-01.2` | Terrain and elevation inventory | Sampler authored; execution pending |
+| `ROUTES-01.3` | Road, sidewalk and pathway inventory | Sampler authored; execution pending |
+| `ROUTES-01.4` | Creek and crossing inventory | Tools authored through 01.4.8; verification pending |
+| `ROUTES-01.5` | Buildings, districts and landmarks inventory | Next implementation |
+| `ROUTES-01.6` | Wilderness spawn and extraction mapping | Pending |
+| `ROUTES-01.7` | Collision and traversal assessment | Pending current controller evidence |
+| `ROUTES-01.8–01.10` | Maps, defects and final reconciliation | Pending |
 
-### PR closeout
+### Creek inventory implementation
 
-- [x] PRs #80, #82, #83 and #84 merged.
-- [x] Remote branch inventory reviewed: 85 refs including main. 79 non-main branch heads match merged PR heads; four other non-main heads are already ancestors of main. That December 15 inventory is historical; #81, #85 and #86 remain open drafts as of this review.
-- [x] #81 reconciled against the reviewed baseline; source and A01/A02 inventory gates passed, A03 integrated systems passed.
-- [x] #88 Windows package verification and #94 PERF-03.0 merged.
-- [x] Earlier #81 and #85 ANCHOR runs passed ([movement](https://github.com/keepithandy/Ashfall/actions/runs/50102599453), [cooking](https://github.com/keepithandy/Ashfall/actions/runs/50102939810)); human acceptance remains open.
-- [ ] Review #85 kitchen presentation, physical cooking and independent listening on Windows.
-- [ ] Complete Windows movement feel, stairs/slopes and crouch transition review; resolve failures before merge.
-- [ ] Merge #81 and #85 after acceptance; reconcile #86 without merging its draft before upstream closeout and DREAD acceptance. Synchronize local checkout safely.
+- `01.4.1` — Creek geometry and water elevation sampler.
+- `01.4.2` — Northern and southern terminal sampling.
+- `01.4.3` — Bank gradient screening.
+- `01.4.4` — Pedestrian bridge geometry and collision survey.
+- `01.4.5` — Agricultural crossing, ramp grade and water clearance survey.
+- `01.4.6` — Bank-trail collision support, grades and junction proximity survey.
+- `01.4.7` — Water depth and clearance screening.
+- `01.4.8` — Authored creek network SVG and evidence-based defect register generator.
 
-Do not merge abandoned historical branches merely because they still exist. Do not delete branches or overwrite local work or saves to achieve a clean count. The remote audit does not establish local working-tree state.
+Run the tools on a pinned candidate before accepting results. Generated map geometry is authored source; missing survey outputs remain unknown. Controller traversal, visual continuity and Windows review remain open. Preserve existing geometry, missions and saves.
+
+### Next keyword
+
+`ROUTES-01.5 — Buildings, Districts & Landmarks Inventory`
+
+Earlier AF00–AF03 acceptance and performance gates remain independently open. See the phase sections below for their evidence requirements.
 
 ## Phase index
 

@@ -24,8 +24,6 @@ func _run() -> void:
         quit(1)
         return
     for i in range(5): await physics_frame
-    var land = PROFILE.new()
-    var space := level.get_world_3d().direct_space_state
     var candidates: Array = []
     var groups: Array = []
     for root_name in ["Houses","VillageDestinations"]:
@@ -37,6 +35,7 @@ func _run() -> void:
             var node := child as Node3D
             var pos := node.global_position
             candidates.append({"path":str(node.get_path()),"source_scene":node.scene_file_path,"group":root_name,"position":[pos.x,pos.y,pos.z],"yaw_rad":node.global_rotation.y,"district":_district(Vector2(pos.x,pos.z)),"bounds":_bounds(node),"classification":"instance candidate"})
+    var station_report := _station_assessment(field)
     if DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT)) != OK:
         quit(1)
         return
@@ -44,10 +43,10 @@ func _run() -> void:
     if f == null:
         quit(1)
         return
-    f.store_string(JSON.stringify({"schema":"af04-buildings-v1","profile_sha256":FileAccess.get_sha256("res://scripts/terrain/crossroads_profile.gd"),"groups":groups,"instance_candidates":candidates,"status":"Existing building candidates only; classification and visual verification remain pending"},"  "))
+    f.store_string(JSON.stringify({"schema":"af04-buildings-v1","profile_sha256":FileAccess.get_sha256("res://scripts/terrain/crossroads_profile.gd"),"groups":groups,"instance_candidates":candidates,"police_station":station_report,"status":"Building candidates and police station structural assessment; traversal and functional acceptance pending"},"  "))
     f.close()
     print("AF04_BUILDING_INVENTORY: candidates=",candidates.size())
-    quit(0)
+    quit(0 if station_report.get("present", false) and station_report.get("reception_present", false) else 1)
 
 func _district(at: Vector2) -> String:
     if at.x < -100.0: return "west / creek"
@@ -69,3 +68,26 @@ func _bounds(node: Node3D) -> Variant:
         found = true
     if not found: return null
     return {"min":[bounds.position.x,bounds.position.y,bounds.position.z],"size":[bounds.size.x,bounds.size.y,bounds.size.z]}
+
+func _station_assessment(field: Node) -> Dictionary:
+    var props = field.get("props")
+    if props == null or props.safehouse == null:
+        return {"present":false,"reason":"Safehouse provider missing"}
+    var station := props.safehouse.station as Node3D
+    var desk := props.safehouse.desk as Node3D
+    if not is_instance_valid(station):
+        return {"present":false,"reason":"Station missing"}
+    var doors: Array = []
+    var colliders: Array = []
+    for item in station.find_children("*","CollisionObject3D",true,false):
+        var body := item as CollisionObject3D
+        var record := {"path":str(body.get_path()),"layer":body.collision_layer,"mask":body.collision_mask,"position":[body.global_position.x,body.global_position.y,body.global_position.z]}
+        colliders.append(record)
+        if "door" in str(body.name).to_lower() or "door" in str(body.get_path()).to_lower():
+            doors.append(record)
+    var reception: Dictionary = {}
+    if is_instance_valid(desk):
+        reception = {"path":str(desk.get_path()),"position":[desk.global_position.x,desk.global_position.y,desk.global_position.z],"inside_station_tree":station.is_ancestor_of(desk)}
+    var expected := Vector2(PROFILE.POLICE_STATION_CENTER)
+    var actual := Vector2(station.global_position.x,station.global_position.z)
+    return {"present":true,"path":str(station.get_path()),"bounds":_bounds(station),"center_offset_m":actual.distance_to(expected),"reception_present":is_instance_valid(desk),"reception":reception,"facility_services_present":station.has_node("FacilityServices"),"infrastructure_present":station.has_node("Infrastructure"),"collision_objects":colliders,"door_candidates":doors,"limitations":"Structural evidence only; door operation, approach clearance, extraction, services and safehouse protection require runtime player tests."}

@@ -19,7 +19,7 @@
 | `ROUTES-01.2` | Terrain and elevation inventory | Sampler authored; execution pending |
 | `ROUTES-01.3` | Road, sidewalk and pathway inventory | Sampler authored; execution pending |
 | `ROUTES-01.4` | Creek and crossing inventory | Tools authored through 01.4.8; verification pending |
-| `ROUTES-01.5` | Buildings, districts and landmarks inventory | Tool authored; execution pending |
+| `ROUTES-01.5` | Buildings, districts and landmarks inventory | 01.5.1 only authored; execution pending |
 | `ROUTES-01.6` | Wilderness spawn and extraction mapping | Pending |
 | `ROUTES-01.7` | Collision and traversal assessment | Pending current controller evidence |
 | `ROUTES-01.8–01.10` | Maps, defects and final reconciliation | Pending |
@@ -39,11 +39,11 @@ Run the tools on a pinned candidate before accepting results. Generated map geom
 
 ### Building inventory
 
-`tools/survey_af04_building_inventory.gd` enumerates assembled destination and infrastructure candidates, police station bounds, landmark candidates and reserved plot access probes. Runtime, district boundary confirmation, entrance traversal and sightline review remain pending.
+`ROUTES-01.5.1` only is approved for current implementation. `tools/survey_af04_building_inventory.gd` enumerates existing house and destination candidates with transforms and mesh bounds. Runtime verification remains pending. `01.5.2–01.5.7` remain pending.
 
 ### Next keyword
 
-`ROUTES-01.6 — Wilderness Spawn & Extraction Mapping`
+`ROUTES-01.5.2 — Police Station & Safehouse Assessment`
 
 Earlier AF00–AF03 acceptance and performance gates remain independently open. See the phase sections below for their evidence requirements.
 

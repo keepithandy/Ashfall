@@ -1,0 +1,990 @@
+[gd_scene load_steps=78 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/materials/architecture/wood_table_001/albedo.jpg" id="WoodGrain"]
+
+[ext_resource type="Texture2D" path="res://assets/materials/architecture/factory_wall/albedo.jpg" id="MetalGrain"]
+
+[sub_resource type="StandardMaterial3D" id="Iron"]
+albedo_color = Color(0.13, 0.15, 0.15, 1)
+roughness = 0.9
+albedo_texture = ExtResource("MetalGrain")
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.45, 0.45, 0.45)
+
+[sub_resource type="StandardMaterial3D" id="Dark"]
+albedo_color = Color(0.075, 0.082, 0.075, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Oxide"]
+albedo_color = Color(0.26, 0.16, 0.105, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Wood"]
+albedo_color = Color(0.35, 0.25, 0.16, 1)
+roughness = 0.9
+albedo_texture = ExtResource("WoodGrain")
+uv1_triplanar = true
+uv1_world_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="Edge"]
+albedo_color = Color(0.24, 0.165, 0.103, 1)
+roughness = 0.9
+albedo_texture = ExtResource("WoodGrain")
+uv1_triplanar = true
+uv1_world_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="Steel"]
+albedo_color = Color(0.39, 0.41, 0.38, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Enamel"]
+albedo_color = Color(0.28, 0.34, 0.3, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Tag"]
+albedo_color = Color(0.62, 0.54, 0.39, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Ink"]
+albedo_color = Color(0.13, 0.125, 0.1, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Amber"]
+albedo_color = Color(0.44, 0.34, 0.145, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Paper"]
+albedo_color = Color(0.53, 0.49, 0.38, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Rubber"]
+albedo_color = Color(0.13, 0.125, 0.106, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Glass"]
+albedo_color = Color(0.4, 0.46, 0.44, 1)
+roughness = 0.66
+
+[sub_resource type="BoxMesh" id="M1"]
+material = SubResource("Edge")
+size = Vector3(2.4, 0.1, 0.16)
+
+[sub_resource type="BoxMesh" id="M2"]
+material = SubResource("Wood")
+size = Vector3(0.19, 0.08, 0.16)
+
+[sub_resource type="BoxMesh" id="M3"]
+material = SubResource("Edge")
+size = Vector3(0.202, 0.067, 1.35)
+
+[sub_resource type="BoxMesh" id="M4"]
+material = SubResource("Wood")
+size = Vector3(0.202, 0.067, 1.35)
+
+[sub_resource type="BoxMesh" id="M5"]
+material = SubResource("Wood")
+size = Vector3(0.89, 0.64, 0.99)
+
+[sub_resource type="BoxMesh" id="M6"]
+material = SubResource("Edge")
+size = Vector3(0.1, 0.64, 0.03)
+
+[sub_resource type="BoxMesh" id="M7"]
+material = SubResource("Edge")
+size = Vector3(0.89, 0.095, 0.036)
+
+[sub_resource type="BoxMesh" id="M8"]
+material = SubResource("Wood")
+size = Vector3(0.55, 0.48, 0.71)
+
+[sub_resource type="BoxMesh" id="M9"]
+material = SubResource("Edge")
+size = Vector3(0.1, 0.48, 0.03)
+
+[sub_resource type="BoxMesh" id="M10"]
+material = SubResource("Edge")
+size = Vector3(0.55, 0.095, 0.036)
+
+[sub_resource type="BoxMesh" id="M11"]
+material = SubResource("Tag")
+size = Vector3(0.26, 0.125, 0.006)
+
+[sub_resource type="BoxMesh" id="M12"]
+material = SubResource("Iron")
+size = Vector3(0.19, 2.5, 0.12)
+
+[sub_resource type="BoxMesh" id="M13"]
+material = SubResource("Iron")
+size = Vector3(2.78, 0.19, 0.12)
+
+[sub_resource type="BoxMesh" id="M14"]
+material = SubResource("Dark")
+size = Vector3(1.34, 0.23, 0.022)
+
+[sub_resource type="BoxMesh" id="M15"]
+material = SubResource("Oxide")
+size = Vector3(0.18, 0.82, 0.14)
+
+[sub_resource type="BoxMesh" id="M16"]
+material = SubResource("Steel")
+size = Vector3(2.12, 0.012, 0.12)
+
+[sub_resource type="BoxMesh" id="M17"]
+material = SubResource("Iron")
+size = Vector3(19.7, 0.4, 0.19)
+
+[sub_resource type="BoxMesh" id="M18"]
+material = SubResource("Iron")
+size = Vector3(19.7, 0.075, 0.36)
+
+[sub_resource type="CylinderMesh" id="M19"]
+material = SubResource("Enamel")
+top_radius = 0.105
+bottom_radius = 0.105
+height = 14.75
+radial_segments = 14
+rings = 0
+
+[sub_resource type="CylinderMesh" id="M20"]
+material = SubResource("Iron")
+top_radius = 0.135
+bottom_radius = 0.135
+height = 0.105
+radial_segments = 14
+rings = 0
+
+[sub_resource type="BoxMesh" id="M21"]
+material = SubResource("Iron")
+size = Vector3(0.65, 0.07, 0.07)
+
+[sub_resource type="BoxMesh" id="M22"]
+material = SubResource("Iron")
+size = Vector3(0.025, 0.52, 0.025)
+
+[sub_resource type="BoxMesh" id="M23"]
+material = SubResource("Dark")
+size = Vector3(1.33, 0.23, 0.022)
+
+[sub_resource type="BoxMesh" id="M24"]
+material = SubResource("Iron")
+size = Vector3(0.16, 2.4, 0.118)
+
+[sub_resource type="BoxMesh" id="M25"]
+material = SubResource("Iron")
+size = Vector3(2.31, 0.17, 0.118)
+
+[sub_resource type="BoxMesh" id="M26"]
+material = SubResource("Iron")
+size = Vector3(0.08, 0.61, 0.65)
+
+[sub_resource type="BoxMesh" id="M27"]
+material = SubResource("Tag")
+size = Vector3(0.012, 0.25, 0.35)
+
+[sub_resource type="BoxMesh" id="M28"]
+material = SubResource("Iron")
+size = Vector3(7.15, 0.11, 0.53)
+
+[sub_resource type="CylinderMesh" id="M29"]
+material = SubResource("Steel")
+top_radius = 0.072
+bottom_radius = 0.072
+height = 1.43
+radial_segments = 10
+rings = 0
+
+[sub_resource type="BoxMesh" id="M30"]
+material = SubResource("Wood")
+size = Vector3(2.7, 0.07, 0.72)
+
+[sub_resource type="BoxMesh" id="M31"]
+material = SubResource("Edge")
+size = Vector3(2.53, 0.17, 0.073)
+
+[sub_resource type="BoxMesh" id="M32"]
+material = SubResource("Iron")
+size = Vector3(0.095, 0.9, 0.095)
+
+[sub_resource type="BoxMesh" id="M33"]
+material = SubResource("Edge")
+size = Vector3(2.51, 0.06, 0.57)
+
+[sub_resource type="BoxMesh" id="M34"]
+material = SubResource("Iron")
+size = Vector3(0.32, 0.085, 0.23)
+
+[sub_resource type="BoxMesh" id="M35"]
+material = SubResource("Enamel")
+size = Vector3(0.25, 0.15, 0.1)
+
+[sub_resource type="BoxMesh" id="M36"]
+material = SubResource("Enamel")
+size = Vector3(0.25, 0.15, 0.095)
+
+[sub_resource type="CylinderMesh" id="M37"]
+material = SubResource("Steel")
+top_radius = 0.014
+bottom_radius = 0.014
+height = 0.36
+radial_segments = 10
+rings = 0
+
+[sub_resource type="BoxMesh" id="M38"]
+material = SubResource("Iron")
+size = Vector3(0.48, 0.042, 0.33)
+
+[sub_resource type="CylinderMesh" id="M39"]
+material = SubResource("Enamel")
+top_radius = 0.157
+bottom_radius = 0.157
+height = 0.44
+radial_segments = 18
+rings = 0
+
+[sub_resource type="CylinderMesh" id="M40"]
+material = SubResource("Enamel")
+top_radius = 0.181
+bottom_radius = 0.181
+height = 0.016
+radial_segments = 18
+rings = 0
+
+[sub_resource type="CylinderMesh" id="M41"]
+material = SubResource("Steel")
+top_radius = 0.161
+bottom_radius = 0.161
+height = 0.035
+radial_segments = 18
+rings = 0
+
+[sub_resource type="CylinderMesh" id="M42"]
+material = SubResource("Dark")
+top_radius = 0.129
+bottom_radius = 0.129
+height = 0.012
+radial_segments = 18
+rings = 0
+
+[sub_resource type="CylinderMesh" id="M43"]
+material = SubResource("Steel")
+top_radius = 0.031
+bottom_radius = 0.031
+height = 0.11
+radial_segments = 12
+rings = 0
+
+[sub_resource type="CylinderMesh" id="M44"]
+material = SubResource("Enamel")
+top_radius = 0.154
+bottom_radius = 0.154
+height = 0.043
+radial_segments = 18
+rings = 0
+
+[sub_resource type="BoxMesh" id="M45"]
+material = SubResource("Rubber")
+size = Vector3(0.42, 0.008, 0.19)
+
+[sub_resource type="CylinderMesh" id="M46"]
+material = SubResource("Steel")
+top_radius = 0.021
+bottom_radius = 0.021
+height = 0.025
+radial_segments = 6
+rings = 0
+
+[sub_resource type="BoxMesh" id="M47"]
+material = SubResource("Steel")
+size = Vector3(0.23, 0.023, 0.038)
+
+[sub_resource type="CylinderMesh" id="M48"]
+material = SubResource("Steel")
+top_radius = 0.041
+bottom_radius = 0.041
+height = 0.022
+radial_segments = 12
+rings = 0
+
+[sub_resource type="BoxMesh" id="M49"]
+material = SubResource("Edge")
+size = Vector3(1.2, 0.48, 0.045)
+
+[sub_resource type="BoxMesh" id="M50"]
+material = SubResource("Paper")
+size = Vector3(0.58, 0.31, 0.012)
+
+[sub_resource type="BoxMesh" id="M51"]
+material = SubResource("Iron")
+size = Vector3(0.125, 0.027, 0.026)
+
+[sub_resource type="BoxMesh" id="M52"]
+material = SubResource("Iron")
+size = Vector3(0.09, 0.08, 0.48)
+
+[sub_resource type="BoxMesh" id="M53"]
+material = SubResource("Enamel")
+size = Vector3(0.47, 0.11, 0.19)
+
+[sub_resource type="BoxMesh" id="M54"]
+material = SubResource("Glass")
+size = Vector3(0.35, 0.018, 0.13)
+
+[sub_resource type="BoxMesh" id="M55"]
+material = SubResource("Dark")
+size = Vector3(0.018, 0.255, 1.44)
+
+[sub_resource type="BoxMesh" id="M56"]
+material = SubResource("Iron")
+size = Vector3(0.15, 2.26, 0.105)
+
+[sub_resource type="BoxMesh" id="M57"]
+material = SubResource("Steel")
+size = Vector3(0.32, 0.014, 2.18)
+
+[sub_resource type="BoxMesh" id="M58"]
+material = SubResource("Iron")
+size = Vector3(0.17, 0.24, 0.32)
+
+[sub_resource type="BoxMesh" id="M59"]
+material = SubResource("Glass")
+size = Vector3(0.018, 0.18, 0.245)
+
+[sub_resource type="BoxMesh" id="M60"]
+material = SubResource("Iron")
+size = Vector3(0.022, 0.225, 0.025)
+
+[sub_resource type="BoxMesh" id="M61"]
+material = SubResource("Iron")
+size = Vector3(0.15, 0.105, 2.7)
+
+[sub_resource type="BoxMesh" id="M62"]
+material = SubResource("Oxide")
+size = Vector3(0.12, 0.88, 0.12)
+
+[node name="FactoryVisualDressing" type="Node3D"]
+
+[node name="LoadingBay" type="Node3D" parent="."]
+
+[node name="MachineHall" type="Node3D" parent="."]
+
+[node name="MaintenanceOffice" type="Node3D" parent="."]
+
+[node name="ServiceExit" type="Node3D" parent="."]
+
+[node name="Skid0" type="MeshInstance3D" parent="LoadingBay"]
+position = Vector3(-4.5, 0.05, 2.45)
+mesh = SubResource("M1")
+
+[node name="Spacer00" type="MeshInstance3D" parent="LoadingBay"]
+position = Vector3(-5.45, 0.13, 2.45)
+mesh = SubResource("M2")
+
+[node name="Spacer01" type="MeshInstance3D" parent="LoadingBay"]
+position = Vector3(-4.5, 0.13, 2.45)
+mesh = SubResource("M2")
+
+[node name="Spacer02" type="MeshInstance3D" parent="LoadingBay"]
+position = Vector3(-3.5500000000000003, 0.13, 2.45)
+mesh = SubResource("M2")
+
+[node name="Skid1" type="MeshInstance3D" parent="LoadingBay"]
+position = Vector3(-4.5, 0.05, 3)
+mesh = SubResource("M1")
+
+[node name="Spacer10" type="MeshInstance3D" parent="LoadingBay"]
+position = Vector3(-5.45, 0.13, 3)
+mesh = SubResource("M2")
+
+[node name="Spacer11" type="MeshInstance3D" parent="LoadingBay"]
+position = Vector3(-4.5, 0.13, 3)
+mesh = SubResource("M2")
+
+[node name="Spacer12" type="MeshInstance3D" parent="LoadingBay"]
+position = Vector3(-3.5500000000000003, 0.13, 3)
+mesh = SubResource("M2")
+
+[node name="Skid2" type="MeshInstance3D" parent="LoadingBay"]
+position = Vector3(-4.5, 0.05, 3.5500000000000003)
+mesh = SubResource("M1")
+
+[node name="Spacer20" type="MeshInstance3D" parent="LoadingBay"]
+position = Vector3(-5.45, 0.13, 3.5500000000000003)
+mesh = SubResource("M2")
+
+[node name="Spacer21" type="MeshInstance3D" parent="LoadingBay"]
+position = Vector3(-4.5, 0.13, 3.5500000000000003)
+mesh = SubResource("M2")
+
+[node name="Spacer22" type="MeshInstance3D" parent="LoadingBay"]
+position = Vector3(-3.5500000000000003, 0.13, 3.5500000000000003)
+mesh = SubResource("M2")
+
+[node name="Deck0" type="MeshInstance3D" parent="LoadingBay"]
+position = Vector3(-5.58, 0.207, 3)
+mesh = SubResource("M3")
+
+[node name="Deck1" type="MeshInstance3D" parent="LoadingBay"]
+position = Vector3(-5.34, 0.207, 3)
+mesh = SubResource("M4")
+
+[node name="Deck2" type="MeshInstance3D" parent="LoadingBay"]
+position = Vector3(-5.1, 0.207, 3)
+mesh = SubResource("M4")
+
+[node name="Deck3" type="MeshInstance3D" parent="LoadingBay"]
+position = Vector3(-4.86, 0.207, 3)
+mesh = SubResource("M4")
+
+[node name="Deck4" type="MeshInstance3D" parent="LoadingBay"]
+position = Vector3(-4.62, 0.207, 3)
+mesh = SubResource("M3")
+
+[node name="Deck5" type="MeshInstance3D" parent="LoadingBay"]
+position = Vector3(-4.38, 0.207, 3)
+mesh = SubResource("M4")
+
+[node name="Deck6" type="MeshInstance3D" parent="LoadingBay"]
+position = Vector3(-4.140000000000001, 0.207, 3)
+mesh = SubResource("M4")
+
+[node name="Deck7" type="MeshInstance3D" parent="LoadingBay"]
+position = Vector3(-3.9000000000000004, 0.207, 3)
+mesh = SubResource("M4")
+
+[node name="Deck8" type="MeshInstance3D" parent="LoadingBay"]
+position = Vector3(-3.66, 0.207, 3)
+mesh = SubResource("M3")
+
+[node name="Deck9" type="MeshInstance3D" parent="LoadingBay"]
+position = Vector3(-3.42, 0.207, 3)
+mesh = SubResource("M4")
+
+[node name="CrateCoreA" type="MeshInstance3D" parent="LoadingBay"]
+position = Vector3(-5.07, 0.5700000000000001, 2.97)
+mesh = SubResource("M5")
+
+[node name="CrateRailAL" type="MeshInstance3D" parent="LoadingBay"]
+position = Vector3(-5.4670000000000005, 0.5700000000000001, 3.4800000000000004)
+mesh = SubResource("M6")
+
+[node name="CrateEdgeAL" type="MeshInstance3D" parent="LoadingBay"]
+position = Vector3(-5.07, 0.30000000000000004, 3.483)
+mesh = SubResource("M7")
+
+[node name="CrateRailAR" type="MeshInstance3D" parent="LoadingBay"]
+position = Vector3(-4.673, 0.5700000000000001, 3.4800000000000004)
+mesh = SubResource("M6")
+
+[node name="CrateEdgeAR" type="MeshInstance3D" parent="LoadingBay"]
+position = Vector3(-5.07, 0.8400000000000001, 3.483)
+mesh = SubResource("M7")
+
+[node name="CrateCoreB" type="MeshInstance3D" parent="LoadingBay"]
+position = Vector3(-4.3, 0.49, 3.12)
+mesh = SubResource("M8")
+
+[node name="CrateRailBL" type="MeshInstance3D" parent="LoadingBay"]
+position = Vector3(-4.527, 0.49, 3.49)
+mesh = SubResource("M9")
+
+[node name="CrateEdgeBL" type="MeshInstance3D" parent="LoadingBay"]
+position = Vector3(-4.3, 0.3, 3.493)
+mesh = SubResource("M10")
+
+[node name="CrateRailBR" type="MeshInstance3D" parent="LoadingBay"]
+position = Vector3(-4.0729999999999995, 0.49, 3.49)
+mesh = SubResource("M9")
+
+[node name="CrateEdgeBR" type="MeshInstance3D" parent="LoadingBay"]
+position = Vector3(-4.3, 0.6799999999999999, 3.493)
+mesh = SubResource("M10")
+
+[node name="ShipmentTag" type="MeshInstance3D" parent="LoadingBay"]
+position = Vector3(-5.02, 0.66, 3.489)
+mesh = SubResource("M11")
+
+[node name="ShipmentText" type="Label3D" parent="LoadingBay"]
+position = Vector3(-5.02, 0.663, 3.494)
+rotation = Vector3(0, 0, 0)
+font_size = 24
+pixel_size = 0.002
+outline_size = 0
+shaded = true
+modulate = Color(0.12, 0.105, 0.078, 1)
+text = "LOT 14 / SEALS"
+
+[node name="BayDockFrameLeft" type="MeshInstance3D" parent="LoadingBay"]
+position = Vector3(-1.3, 1.25, 0.135)
+mesh = SubResource("M12")
+
+[node name="BayDockFrameRight" type="MeshInstance3D" parent="LoadingBay"]
+position = Vector3(1.3, 1.25, 0.135)
+mesh = SubResource("M12")
+
+[node name="BayDockHeader" type="MeshInstance3D" parent="LoadingBay"]
+position = Vector3(0, 2.55, 0.135)
+mesh = SubResource("M13")
+
+[node name="BaySignBacking" type="MeshInstance3D" parent="LoadingBay"]
+position = Vector3(2.3, 2.05, 0.13)
+mesh = SubResource("M14")
+
+[node name="BayBumperL" type="MeshInstance3D" parent="LoadingBay"]
+position = Vector3(-1.36, 0.41, 0.23)
+mesh = SubResource("M15")
+
+[node name="BayBumperR" type="MeshInstance3D" parent="LoadingBay"]
+position = Vector3(1.36, 0.41, 0.23)
+mesh = SubResource("M15")
+
+[node name="BayThreshold" type="MeshInstance3D" parent="LoadingBay"]
+position = Vector3(0, 0.006, 0.05)
+mesh = SubResource("M16")
+
+[node name="Rafter0" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(0, 4.66, -1.58)
+mesh = SubResource("M17")
+
+[node name="RafterFlange0" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(0, 4.44, -1.58)
+mesh = SubResource("M18")
+
+[node name="Rafter1" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(0, 4.66, -4.300000000000001)
+mesh = SubResource("M17")
+
+[node name="RafterFlange1" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(0, 4.44, -4.300000000000001)
+mesh = SubResource("M18")
+
+[node name="Rafter2" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(0, 4.66, -7.0200000000000005)
+mesh = SubResource("M17")
+
+[node name="RafterFlange2" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(0, 4.44, -7.0200000000000005)
+mesh = SubResource("M18")
+
+[node name="Rafter3" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(0, 4.66, -9.74)
+mesh = SubResource("M17")
+
+[node name="RafterFlange3" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(0, 4.44, -9.74)
+mesh = SubResource("M18")
+
+[node name="Rafter4" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(0, 4.66, -12.46)
+mesh = SubResource("M17")
+
+[node name="RafterFlange4" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(0, 4.44, -12.46)
+mesh = SubResource("M18")
+
+[node name="AirPipe0" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(-6.2, 4.13, -7.6)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("M19")
+
+[node name="PipeCoupler00" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(-6.2, 4.13, -2.6)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("M20")
+
+[node name="PipeCoupler01" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(-6.2, 4.13, -5.720000000000001)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("M20")
+
+[node name="PipeCoupler02" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(-6.2, 4.13, -8.84)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("M20")
+
+[node name="PipeCoupler03" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(-6.2, 4.13, -11.959999999999999)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("M20")
+
+[node name="AirPipe1" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(-5.84, 4.13, -7.6)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("M19")
+
+[node name="PipeCoupler10" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(-5.84, 4.13, -2.6)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("M20")
+
+[node name="PipeCoupler11" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(-5.84, 4.13, -5.720000000000001)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("M20")
+
+[node name="PipeCoupler12" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(-5.84, 4.13, -8.84)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("M20")
+
+[node name="PipeCoupler13" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(-5.84, 4.13, -11.959999999999999)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("M20")
+
+[node name="PipeHanger0" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(-6.02, 4.36, -2.6)
+mesh = SubResource("M21")
+
+[node name="Tie0L" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(-6.289999999999999, 4.35, -2.6)
+mesh = SubResource("M22")
+
+[node name="Tie0R" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(-5.75, 4.35, -2.6)
+mesh = SubResource("M22")
+
+[node name="PipeHanger1" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(-6.02, 4.36, -5.720000000000001)
+mesh = SubResource("M21")
+
+[node name="Tie1L" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(-6.289999999999999, 4.35, -5.720000000000001)
+mesh = SubResource("M22")
+
+[node name="Tie1R" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(-5.75, 4.35, -5.720000000000001)
+mesh = SubResource("M22")
+
+[node name="PipeHanger2" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(-6.02, 4.36, -8.84)
+mesh = SubResource("M21")
+
+[node name="Tie2L" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(-6.289999999999999, 4.35, -8.84)
+mesh = SubResource("M22")
+
+[node name="Tie2R" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(-5.75, 4.35, -8.84)
+mesh = SubResource("M22")
+
+[node name="PipeHanger3" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(-6.02, 4.36, -11.959999999999999)
+mesh = SubResource("M21")
+
+[node name="Tie3L" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(-6.289999999999999, 4.35, -11.959999999999999)
+mesh = SubResource("M22")
+
+[node name="Tie3R" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(-5.75, 4.35, -11.959999999999999)
+mesh = SubResource("M22")
+
+[node name="OfficeSignBacking" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(-5.15, 2.05, -14.876)
+mesh = SubResource("M23")
+
+[node name="OfficeJambL" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(-7.83, 1.2, -14.857)
+mesh = SubResource("M24")
+
+[node name="OfficeJambR" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(-5.67, 1.2, -14.857)
+mesh = SubResource("M24")
+
+[node name="OfficeHeader" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(-6.75, 2.44, -14.857)
+mesh = SubResource("M25")
+
+[node name="SidePressCabinet" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(-6.54, 1.02, -8.23)
+mesh = SubResource("M26")
+
+[node name="SidePressPlate" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(-6.492, 1.08, -8.29)
+mesh = SubResource("M27")
+
+[node name="SidePressID" type="Label3D" parent="MachineHall"]
+position = Vector3(-6.484, 1.1, -8.26)
+rotation = Vector3(0, 1.5707963267948966, 0)
+font_size = 25
+pixel_size = 0.003
+outline_size = 0
+shaded = true
+modulate = Color(0.12, 0.105, 0.078, 1)
+text = "P-03"
+
+[node name="ChainGuard" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(2.98, 1.37, -10.9)
+mesh = SubResource("M28")
+
+[node name="Roller0" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(-0.16, 1.4, -10.9)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("M29")
+
+[node name="Roller1" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(0.48, 1.4, -10.9)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("M29")
+
+[node name="Roller2" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(1.12, 1.4, -10.9)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("M29")
+
+[node name="Roller3" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(1.76, 1.4, -10.9)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("M29")
+
+[node name="Roller4" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(2.4, 1.4, -10.9)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("M29")
+
+[node name="Roller5" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(3.04, 1.4, -10.9)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("M29")
+
+[node name="Roller6" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(3.6799999999999997, 1.4, -10.9)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("M29")
+
+[node name="Roller7" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(4.32, 1.4, -10.9)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("M29")
+
+[node name="Roller8" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(4.96, 1.4, -10.9)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("M29")
+
+[node name="Roller9" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(5.6, 1.4, -10.9)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("M29")
+
+[node name="Roller10" type="MeshInstance3D" parent="MachineHall"]
+position = Vector3(6.24, 1.4, -10.9)
+rotation = Vector3(1.5707963267948966, 0, 0)
+mesh = SubResource("M29")
+
+[node name="BenchTop" type="MeshInstance3D" parent="MaintenanceOffice"]
+position = Vector3(-5.1, 0.945, -19)
+mesh = SubResource("M30")
+
+[node name="BenchApron" type="MeshInstance3D" parent="MaintenanceOffice"]
+position = Vector3(-5.1, 0.8, -18.68)
+mesh = SubResource("M31")
+
+[node name="BenchLegLB" type="MeshInstance3D" parent="MaintenanceOffice"]
+position = Vector3(-6.33, 0.45, -19.28)
+mesh = SubResource("M32")
+
+[node name="BenchLegLF" type="MeshInstance3D" parent="MaintenanceOffice"]
+position = Vector3(-6.33, 0.45, -18.72)
+mesh = SubResource("M32")
+
+[node name="BenchLegRB" type="MeshInstance3D" parent="MaintenanceOffice"]
+position = Vector3(-3.8699999999999997, 0.45, -19.28)
+mesh = SubResource("M32")
+
+[node name="BenchLegRF" type="MeshInstance3D" parent="MaintenanceOffice"]
+position = Vector3(-3.8699999999999997, 0.45, -18.72)
+mesh = SubResource("M32")
+
+[node name="LowShelf" type="MeshInstance3D" parent="MaintenanceOffice"]
+position = Vector3(-5.1, 0.24, -19.05)
+mesh = SubResource("M33")
+
+[node name="ViseBase" type="MeshInstance3D" parent="MaintenanceOffice"]
+position = Vector3(-5.97, 1.02, -18.79)
+mesh = SubResource("M34")
+
+[node name="ViseFixedJaw" type="MeshInstance3D" parent="MaintenanceOffice"]
+position = Vector3(-5.97, 1.12, -18.87)
+mesh = SubResource("M35")
+
+[node name="ViseMoveJaw" type="MeshInstance3D" parent="MaintenanceOffice"]
+position = Vector3(-5.97, 1.12, -18.72)
+mesh = SubResource("M36")
+
+[node name="ViseHandle" type="MeshInstance3D" parent="MaintenanceOffice"]
+position = Vector3(-5.98, 1.07, -18.65)
+rotation = Vector3(0, 0, 1.5707963267948966)
+mesh = SubResource("M37")
+
+[node name="MotorFoot" type="MeshInstance3D" parent="MaintenanceOffice"]
+position = Vector3(-5.04, 1.002, -19.03)
+mesh = SubResource("M38")
+
+[node name="MotorBody" type="MeshInstance3D" parent="MaintenanceOffice"]
+position = Vector3(-5.02, 1.176, -19.04)
+rotation = Vector3(0, 0, 1.5707963267948966)
+mesh = SubResource("M39")
+
+[node name="MotorFin0" type="MeshInstance3D" parent="MaintenanceOffice"]
+position = Vector3(-5.18, 1.176, -19.04)
+rotation = Vector3(0, 0, 1.5707963267948966)
+mesh = SubResource("M40")
+
+[node name="MotorFin1" type="MeshInstance3D" parent="MaintenanceOffice"]
+position = Vector3(-5.132, 1.176, -19.04)
+rotation = Vector3(0, 0, 1.5707963267948966)
+mesh = SubResource("M40")
+
+[node name="MotorFin2" type="MeshInstance3D" parent="MaintenanceOffice"]
+position = Vector3(-5.084, 1.176, -19.04)
+rotation = Vector3(0, 0, 1.5707963267948966)
+mesh = SubResource("M40")
+
+[node name="MotorFin3" type="MeshInstance3D" parent="MaintenanceOffice"]
+position = Vector3(-5.036, 1.176, -19.04)
+rotation = Vector3(0, 0, 1.5707963267948966)
+mesh = SubResource("M40")
+
+[node name="MotorFin4" type="MeshInstance3D" parent="MaintenanceOffice"]
+position = Vector3(-4.9879999999999995, 1.176, -19.04)
+rotation = Vector3(0, 0, 1.5707963267948966)
+mesh = SubResource("M40")
+
+[node name="MotorFin5" type="MeshInstance3D" parent="MaintenanceOffice"]
+position = Vector3(-4.9399999999999995, 1.176, -19.04)
+rotation = Vector3(0, 0, 1.5707963267948966)
+mesh = SubResource("M40")
+
+[node name="MotorFin6" type="MeshInstance3D" parent="MaintenanceOffice"]
+position = Vector3(-4.8919999999999995, 1.176, -19.04)
+rotation = Vector3(0, 0, 1.5707963267948966)
+mesh = SubResource("M40")
+
+[node name="OpenMotorRim" type="MeshInstance3D" parent="MaintenanceOffice"]
+position = Vector3(-4.78, 1.176, -19.04)
+rotation = Vector3(0, 0, 1.5707963267948966)
+mesh = SubResource("M41")
+
+[node name="MotorFace" type="MeshInstance3D" parent="MaintenanceOffice"]
+position = Vector3(-4.757, 1.176, -19.04)
+rotation = Vector3(0, 0, 1.5707963267948966)
+mesh = SubResource("M42")
+
+[node name="MotorShaft" type="MeshInstance3D" parent="MaintenanceOffice"]
+position = Vector3(-4.71, 1.176, -19.04)
+rotation = Vector3(0, 0, 1.5707963267948966)
+mesh = SubResource("M43")
+
+[node name="RemovedEndcap" type="MeshInstance3D" parent="MaintenanceOffice"]
+position = Vector3(-4.35, 1.003, -19.13)
+mesh = SubResource("M44")
+
+[node name="PartsCloth" type="MeshInstance3D" parent="MaintenanceOffice"]
+position = Vector3(-4.42, 0.984, -18.83)
+rotation = Vector3(0, -0.1, 0)
+mesh = SubResource("M45")
+
+[node name="LooseFastener0" type="MeshInstance3D" parent="MaintenanceOffice"]
+position = Vector3(-4.55, 1.003, -18.84)
+mesh = SubResource("M46")
+
+[node name="LooseFastener1" type="MeshInstance3D" parent="MaintenanceOffice"]
+position = Vector3(-4.46, 1.003, -18.822)
+mesh = SubResource("M46")
+
+[node name="LooseFastener2" type="MeshInstance3D" parent="MaintenanceOffice"]
+position = Vector3(-4.37, 1.003, -18.804)
+mesh = SubResource("M46")
+
+[node name="SpannerShank" type="MeshInstance3D" parent="MaintenanceOffice"]
+position = Vector3(-5.14, 0.993, -18.77)
+rotation = Vector3(0, 0.32, 0)
+mesh = SubResource("M47")
+
+[node name="SpannerRing" type="MeshInstance3D" parent="MaintenanceOffice"]
+position = Vector3(-5.25, 0.995, -18.735)
+mesh = SubResource("M48")
+
+[node name="WorkBoard" type="MeshInstance3D" parent="MaintenanceOffice"]
+position = Vector3(-5.14, 1.62, -19.81)
+mesh = SubResource("M49")
+
+[node name="WorkOrderPaper" type="MeshInstance3D" parent="MaintenanceOffice"]
+position = Vector3(-5.25, 1.65, -19.783)
+mesh = SubResource("M50")
+
+[node name="WorkOrder" type="Label3D" parent="MaintenanceOffice"]
+position = Vector3(-5.25, 1.658, -19.775)
+rotation = Vector3(0, 0, 0)
+font_size = 23
+pixel_size = 0.0032
+outline_size = 0
+shaded = true
+modulate = Color(0.12, 0.105, 0.078, 1)
+text = "P-02  /  SHIFT 3\nSEAL LEAKING\nHOLD RESTART"
+
+[node name="NoteClip" type="MeshInstance3D" parent="MaintenanceOffice"]
+position = Vector3(-5.25, 1.802, -19.777)
+mesh = SubResource("M51")
+
+[node name="LampBracket" type="MeshInstance3D" parent="MaintenanceOffice"]
+position = Vector3(-5.76, 2.12, -19.53)
+mesh = SubResource("M52")
+
+[node name="LampHood" type="MeshInstance3D" parent="MaintenanceOffice"]
+position = Vector3(-5.76, 2.08, -19.29)
+mesh = SubResource("M53")
+
+[node name="LampLens" type="MeshInstance3D" parent="MaintenanceOffice"]
+position = Vector3(-5.76, 2.028, -19.29)
+mesh = SubResource("M54")
+
+[node name="ExitBacking" type="MeshInstance3D" parent="ServiceExit"]
+position = Vector3(-9.862, 2.35, -17.7)
+mesh = SubResource("M55")
+
+[node name="RevealA" type="MeshInstance3D" parent="ServiceExit"]
+position = Vector3(-9.86, 1.13, -18.9)
+mesh = SubResource("M56")
+
+[node name="RevealB" type="MeshInstance3D" parent="ServiceExit"]
+position = Vector3(-9.86, 1.13, -16.51)
+mesh = SubResource("M56")
+
+[node name="Threshold" type="MeshInstance3D" parent="ServiceExit"]
+position = Vector3(-9.98, 0.007, -17.7)
+mesh = SubResource("M57")
+
+[node name="Bulkhead" type="MeshInstance3D" parent="ServiceExit"]
+position = Vector3(-10.08, 2.68, -17.69)
+mesh = SubResource("M58")
+
+[node name="BulkheadLens" type="MeshInstance3D" parent="ServiceExit"]
+position = Vector3(-10.172, 2.68, -17.69)
+mesh = SubResource("M59")
+
+[node name="LensGuard0" type="MeshInstance3D" parent="ServiceExit"]
+position = Vector3(-10.186, 2.68, -17.78)
+mesh = SubResource("M60")
+
+[node name="LensGuard1" type="MeshInstance3D" parent="ServiceExit"]
+position = Vector3(-10.186, 2.68, -17.69)
+mesh = SubResource("M60")
+
+[node name="LensGuard2" type="MeshInstance3D" parent="ServiceExit"]
+position = Vector3(-10.186, 2.68, -17.6)
+mesh = SubResource("M60")
+
+[node name="YardGuardRail" type="MeshInstance3D" parent="ServiceExit"]
+position = Vector3(-13.65, 0.77, -17.7)
+mesh = SubResource("M61")
+
+[node name="YardGuardPostA" type="MeshInstance3D" parent="ServiceExit"]
+position = Vector3(-13.65, 0.44, -18.78)
+mesh = SubResource("M62")
+
+[node name="YardGuardPostB" type="MeshInstance3D" parent="ServiceExit"]
+position = Vector3(-13.65, 0.44, -16.62)
+mesh = SubResource("M62")

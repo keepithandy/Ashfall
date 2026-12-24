@@ -89,6 +89,8 @@
   "scenes/props/county_transit_shelter.tscn",
   "scenes/props/retail_cash_register.tscn",
   "scenes/prototypes/batteries.tscn",
+  "scenes/prototypes/factory_route_blockout.tscn",
+  "scenes/prototypes/factory_visual_dressing.tscn",
   "scenes/terrain/briar_creek_terrain.tscn",
   "scenes/terrain/crossroads_countryside.tscn",
   "scenes/terrain/crossroads_terrain.tscn",

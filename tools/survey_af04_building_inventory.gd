@@ -28,7 +28,7 @@ func _run() -> void:
     var space := level.get_world_3d().direct_space_state
     var candidates: Array = []
     var groups: Array = []
-    for root_name in ["Houses","VillageDestinations","VillageInfrastructure"]:
+    for root_name in ["Houses","VillageDestinations"]:
         var group := level.get_node_or_null(root_name)
         groups.append({"root":root_name,"present":group != null})
         if group == null: continue
@@ -37,40 +37,6 @@ func _run() -> void:
             var node := child as Node3D
             var pos := node.global_position
             candidates.append({"path":str(node.get_path()),"source_scene":node.scene_file_path,"group":root_name,"position":[pos.x,pos.y,pos.z],"yaw_rad":node.global_rotation.y,"district":_district(Vector2(pos.x,pos.z)),"bounds":_bounds(node),"classification":"instance candidate"})
-    var police := level.find_child("*PoliceStation*",true,false) as Node3D
-    var police_info: Dictionary = {"status":"unverified"}
-    if police != null:
-        var pos := police.global_position
-        police_info = {"path":str(police.get_path()),"position":[pos.x,pos.y,pos.z],"bounds":_bounds(police)}
-    var sphere := SphereShape3D.new()
-    sphere.radius = 0.35
-    var query := PhysicsShapeQueryParameters3D.new()
-    query.shape = sphere
-    query.collision_mask = 1
-    var plots: Array = []
-    for plot in PROFILE.BUILD_PLOTS:
-        var access: Array[Vector2] = [plot.road]
-        access.append_array(land.plot_access_path(plot))
-        var blockers: Array = []
-        var samples := 0
-        for i in range(access.size()-1):
-            var steps := maxi(1,ceili(access[i].distance_to(access[i+1])))
-            for j in range(steps+1):
-                var at := access[i].lerp(access[i+1],float(j)/steps)
-                query.transform = Transform3D(Basis.IDENTITY,Vector3(at.x,land.surface_height_at(at.x,at.y)+0.9,at.y))
-                var hits := space.intersect_shape(query,16)
-                samples += 1
-                if not hits.is_empty():
-                    var paths: Array = []
-                    for hit in hits:
-                        if hit.collider is Node: paths.append(str(hit.collider.get_path()))
-                    blockers.append({"xz":[at.x,at.y],"colliders":paths})
-        plots.append({"id":plot.id,"district":_district(plot.at),"status":"reserved","center_xz":[plot.at.x,plot.at.y],"half_extent_xz":[plot.half.x,plot.half.y],"access_samples":samples,"access_blockers":blockers})
-    var landmarks: Array = []
-    for pattern in ["*Sign*","*Junction*","*Overlook*","*Bridge*","*Crossing*"]:
-        for node in level.find_children(pattern,"Node3D",true,false):
-            var pos := (node as Node3D).global_position
-            landmarks.append({"path":str(node.get_path()),"position":[pos.x,pos.y,pos.z]})
     if DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT)) != OK:
         quit(1)
         return
@@ -78,9 +44,9 @@ func _run() -> void:
     if f == null:
         quit(1)
         return
-    f.store_string(JSON.stringify({"schema":"af04-buildings-v1","profile_sha256":FileAccess.get_sha256("res://scripts/terrain/crossroads_profile.gd"),"groups":groups,"instance_candidates":candidates,"police":police_info,"plot_reservations":plots,"landmark_candidates":landmarks,"status":"Live candidate and sparse access screening; entrance traversal and visibility remain unverified"},"  "))
+    f.store_string(JSON.stringify({"schema":"af04-buildings-v1","profile_sha256":FileAccess.get_sha256("res://scripts/terrain/crossroads_profile.gd"),"groups":groups,"instance_candidates":candidates,"status":"Existing building candidates only; classification and visual verification remain pending"},"  "))
     f.close()
-    print("AF04_BUILDING_INVENTORY: candidates=",candidates.size()," plots=",plots.size())
+    print("AF04_BUILDING_INVENTORY: candidates=",candidates.size())
     quit(0)
 
 func _district(at: Vector2) -> String:

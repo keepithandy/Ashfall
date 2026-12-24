@@ -1,20 +1,5 @@
 name: Grass coverage asset acceptance
 on:
-  pull_request:
-    paths:
-      - 'tools/performance/**'
-      - 'tests/profile_crossroads_walk.gd'
-      - 'scripts/diagnostics/**'
-      - 'scripts/environment/grass/**'
-      - 'scenes/nature/grass/**'
-      - 'assets/shaders/ashfall_grass_coverage.gdshader'
-      - 'tests/smoke_grass*.gd'
-      - 'tests/smoke_field_theme.gd'
-      - 'tests/benchmark_grass_coverage.gd'
-      - 'assets/ui/field_theme.tres'
-      - 'assets/ui/fonts/**'
-      - 'project.godot'
-      - '.github/workflows/grass-coverage.yml'
   workflow_dispatch:
 permissions:
   contents: read

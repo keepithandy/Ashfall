@@ -36,6 +36,7 @@ func _run() -> void:
             var pos := node.global_position
             candidates.append({"path":str(node.get_path()),"source_scene":node.scene_file_path,"group":root_name,"position":[pos.x,pos.y,pos.z],"yaw_rad":node.global_rotation.y,"district":_district(Vector2(pos.x,pos.z)),"bounds":_bounds(node),"classification":"instance candidate"})
     var station_report := _station_assessment(field)
+    var plot_report := _reserved_plots()
     if DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT)) != OK:
         quit(1)
         return
@@ -43,10 +44,10 @@ func _run() -> void:
     if f == null:
         quit(1)
         return
-    f.store_string(JSON.stringify({"schema":"af04-buildings-v1","profile_sha256":FileAccess.get_sha256("res://scripts/terrain/crossroads_profile.gd"),"groups":groups,"instance_candidates":candidates,"police_station":station_report,"status":"Building candidates and police station structural assessment; traversal and functional acceptance pending"},"  "))
+    f.store_string(JSON.stringify({"schema":"af04-buildings-v1","profile_sha256":FileAccess.get_sha256("res://scripts/terrain/crossroads_profile.gd"),"groups":groups,"instance_candidates":candidates,"police_station":station_report,"reserved_plots":plot_report,"status":"Building candidates and police station structural assessment; traversal and functional acceptance pending"},"  "))
     f.close()
     print("AF04_BUILDING_INVENTORY: candidates=",candidates.size())
-    quit(0 if station_report.get("present", false) and station_report.get("reception_present", false) else 1)
+    quit(0 if station_report.get("present", false) and station_report.get("reception_present", false) and plot_report.get("valid", false) else 1)
 
 func _district(at: Vector2) -> String:
     if at.x < -100.0: return "west / creek"
@@ -91,3 +92,45 @@ func _station_assessment(field: Node) -> Dictionary:
     var expected := Vector2(PROFILE.POLICE_STATION_CENTER)
     var actual := Vector2(station.global_position.x,station.global_position.z)
     return {"present":true,"path":str(station.get_path()),"bounds":_bounds(station),"center_offset_m":actual.distance_to(expected),"reception_present":is_instance_valid(desk),"reception":reception,"facility_services_present":station.has_node("FacilityServices"),"infrastructure_present":station.has_node("Infrastructure"),"collision_objects":colliders,"door_candidates":doors,"limitations":"Structural evidence only; door operation, approach clearance, extraction, services and safehouse protection require runtime player tests."}
+
+# Reservation geometry is not proof of vacancy or buildability.
+func _reserved_plots() -> Dictionary:
+    var land = PROFILE.new()
+    var records: Array = []
+    var ids: Dictionary = {}
+    var counts: Dictionary = {}
+    var issues: Array = []
+    var district_names := {"N":"north","C":"centre","S":"south","W":"west","E":"east"}
+    for site in PROFILE.BUILD_PLOTS:
+        var id := str(site["id"])
+        var center: Vector2 = site["at"]
+        var road: Vector2 = site["road"]
+        var half: Vector2 = site["half"]
+        var district := str(district_names.get(id.left(1),"unknown"))
+        if ids.has(id): issues.append("Duplicate ID: "+id)
+        ids[id] = true
+        counts[district] = int(counts.get(district,0))+1
+        if district == "unknown" or half.x <= 0.0 or half.y <= 0.0 or center.distance_to(road) < 0.01:
+            issues.append("Invalid reservation: "+id)
+            continue
+        var forward := (road-center).normalized()
+        var across := Vector2(-forward.y,forward.x)
+        var corners: Array = []
+        var low := INF
+        var high := -INF
+        for x in [-1.0,1.0]:
+            for z in [-1.0,1.0]:
+                var point := center+across*half.x*x+forward*half.y*z
+                corners.append([point.x,point.y])
+        for x in range(5):
+            for z in range(5):
+                var point := center+across*half.x*(float(x)*0.5-1.0)+forward*half.y*(float(z)*0.5-1.0)
+                var elevation: float = land.surface_height_at(point.x,point.y)
+                low = minf(low,elevation)
+                high = maxf(high,elevation)
+        var front: Vector2 = land.plot_front(site)
+        var start: Vector2 = site["start"]
+        records.append({"id":id,"district":district,"status":"authored_reservation","center_xz":[center.x,center.y],"width_m":half.x*2.0,"depth_m":half.y*2.0,"area_m2":4.0*half.x*half.y,"forward_xz":[forward.x,forward.y],"corners_xz":corners,"road_xz":[road.x,road.y],"access_start_xz":[start.x,start.y],"front_xz":[front.x,front.y],"access_length_m":start.distance_to(front),"sampled_elevation_range_m":[low,high],"sampled_relief_m":high-low})
+    if counts != {"north":8,"centre":8,"south":5,"west":4,"east":5}:
+        issues.append("District counts differ from 30-plot baseline")
+    return {"valid":issues.is_empty(),"count":records.size(),"district_counts":counts,"issues":issues,"records":records,"limitations":"Authored oriented footprints and 25-point terrain sampling; occupancy, overlap, collision, access traversal and construction suitability not verified."}

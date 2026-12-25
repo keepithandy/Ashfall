@@ -130,6 +130,7 @@ func _roots(chunk: Node3D,visible_only: bool) -> Dictionary:
             if not (batch is MultiMeshInstance3D) or batch.multimesh==null or batch.name=="GroundLitter":
                 continue
             var mm: MultiMesh = batch.multimesh
+            _expect(mm.use_colors and mm.get_instance_color(0).is_equal_approx(Color.WHITE),"Grass batch must supply neutral instance color")
             var count := mm.instance_count
             if visible_only and mm.visible_instance_count>=0:
                 count = mm.visible_instance_count

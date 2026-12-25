@@ -529,9 +529,12 @@ static func contact_basis(yaw: float, sx: float, sy: float, normal: Vector3, str
     var tilt := Vector3.UP.lerp(normal,clampf(strength,0.0,1.0)).normalized()
     return Basis(Quaternion(Vector3.UP,tilt))*Basis(Vector3.UP,yaw).scaled(Vector3(sx,sy,sx))
 
-# RenderingServer stores a 3D transform as three rows followed by custom data.
+# Compatibility in Godot 4.7.2 leaves the color slot uninitialized on bulk
+# uploads with custom data but no instance colors. Supply neutral white so
+# the ashfall shader receives the authored mesh colors without a color cast.
+const GRASS_INSTANCE_FLOATS := 20
 static func _write_grass_instance(buffer: PackedFloat32Array,index: int,transform: Transform3D,tint: Color) -> void:
-    var start := index*16
+    var start := index*GRASS_INSTANCE_FLOATS
     buffer[start] = transform.basis.x.x
     buffer[start+1] = transform.basis.y.x
     buffer[start+2] = transform.basis.z.x
@@ -544,10 +547,14 @@ static func _write_grass_instance(buffer: PackedFloat32Array,index: int,transfor
     buffer[start+9] = transform.basis.y.z
     buffer[start+10] = transform.basis.z.z
     buffer[start+11] = transform.origin.z
-    buffer[start+12] = tint.r
-    buffer[start+13] = tint.g
-    buffer[start+14] = tint.b
-    buffer[start+15] = tint.a
+    buffer[start+12] = 1.0
+    buffer[start+13] = 1.0
+    buffer[start+14] = 1.0
+    buffer[start+15] = 1.0
+    buffer[start+16] = tint.r
+    buffer[start+17] = tint.g
+    buffer[start+18] = tint.b
+    buffer[start+19] = tint.a
 
 # Adapt only to repeated expensive CPU calls. Deferred GPU time is not
 # observable here. Hysteresis avoids changing the limit after one outlier.
@@ -1003,12 +1010,13 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
             mm.transform_format = MultiMesh.TRANSFORM_3D
             var mesh := _meshes[tier*GEOMETRY.MORPH_COUNT+morph] as ArrayMesh
             mm.mesh = mesh
+            mm.use_colors = true
             mm.use_custom_data = true
             var capacity := _stream_batch_capacity if streaming else points.size()
             var part_count := mini(capacity,points.size()-offset)
             mm.instance_count = part_count
             var packed := PackedFloat32Array()
-            packed.resize(part_count*16)
+            packed.resize(part_count*GRASS_INSTANCE_FLOATS)
             for i in range(part_count):
                 if streaming and i>0 and i%64==0 and float(Time.get_ticks_usec()-slice_started)>=build_budget_ms*1000.0:
                     var slice_usec := Time.get_ticks_usec()-slice_started

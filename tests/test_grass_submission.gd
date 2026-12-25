@@ -71,7 +71,7 @@ func _run() -> void:
             break
     ok = _expect(saw_submission and not grass._stream_busy,"Streamed build failed to finish") and ok
     ok = _expect(last_count-prior_submissions==int(grass._chunks[id]["batches"]),"Submission count differs from published batches") and ok
-    ok = _expect(int(grass.stats()["submission_max_bytes"])<=2048*16*4,"Streamed buffer exceeded the byte bound") and ok
+    ok = _expect(int(grass.stats()["submission_max_bytes"])<=2048*GRASS.GRASS_INSTANCE_FLOATS*4,"Streamed buffer exceeded the byte bound") and ok
 
     # Reset while a packed batch is waiting. The suspended build must
     # discard its staged node and leave the new generation idle.
@@ -119,7 +119,7 @@ func _run() -> void:
     if grass._chunks.has(id):
         ok = _expect(int(grass._chunks[id]["count"])==16*16*48,"Dense build lost roots") and ok
         ok = _expect(int(grass._chunks[id]["batches"])==6 and dense_previous==6,"Dense build produced an unexpected batch count") and ok
-    ok = _expect(int(grass.stats()["submission_max_bytes"])==2048*16*4,"Dense build did not exercise the maximum buffer size") and ok
+    ok = _expect(int(grass.stats()["submission_max_bytes"])==2048*GRASS.GRASS_INSTANCE_FLOATS*4,"Dense build did not exercise the maximum buffer size") and ok
 
     # Slow calls that already submit a small buffer cannot benefit from
     # splitting, and should not increase draw calls for later dense chunks.
@@ -179,7 +179,7 @@ func _run() -> void:
     if grass._chunks.has(id):
         ok = _expect(int(grass._chunks[id]["count"])==16*16*48,"Reduced batches lost roots") and ok
         ok = _expect(int(grass._chunks[id]["batches"])==12 and small_previous==12,"Reduced build produced an unexpected batch count") and ok
-    ok = _expect(int(grass.stats()["submission_max_bytes"])==1024*16*4,"Reduced build exceeded its buffer limit") and ok
+    ok = _expect(int(grass.stats()["submission_max_bytes"])==1024*GRASS.GRASS_INSTANCE_FLOATS*4,"Reduced build exceeded its buffer limit") and ok
     ok = _expect(small_frames<=32,"Reduced build inserted extra idle frames") and ok
 
     # A capacity change in the middle of a morph must neither skip nor

@@ -115,16 +115,16 @@ func _run() -> void:
         push_error("Production nighttime sky is not enabled")
         quit(1)
         return
-    if not is_equal_approx(float(visual_material.get_shader_parameter("night_moon_radius")),0.06) or float(visual_material.get_shader_parameter("star_strength"))<0.99:
+    if not is_equal_approx(float(visual_material.get_shader_parameter("night_moon_radius")),0.024) or float(visual_material.get_shader_parameter("star_strength"))<0.99:
         push_error("Production full moon or star map has reverted")
         quit(1)
         return
     var moonlight := current_scene.get_node_or_null("OvercastDaylight") as DirectionalLight3D
-    if moonlight==null or not is_equal_approx(moonlight.light_energy,0.16) or not moonlight.shadow_enabled or not is_equal_approx(atmosphere.environment.ambient_light_energy,0.030) or atmosphere.environment.ambient_light_sky_contribution>0.001 or atmosphere.environment.reflected_light_source!=Environment.REFLECTION_SOURCE_DISABLED:
+    if moonlight==null or not is_equal_approx(moonlight.light_energy,0.12) or not moonlight.shadow_enabled or not is_equal_approx(atmosphere.environment.ambient_light_energy,0.030) or atmosphere.environment.ambient_light_sky_contribution>0.001 or atmosphere.environment.reflected_light_source!=Environment.REFLECTION_SOURCE_DISABLED:
         push_error("Production restrained moonlight settings are not active")
         quit(1)
         return
-    if not is_equal_approx(float(lighting_material.get_shader_parameter("night_moon_radius")),0.06) or float(lighting_material.get_shader_parameter("star_strength"))<0.99:
+    if not is_equal_approx(float(lighting_material.get_shader_parameter("night_moon_radius")),0.024) or float(lighting_material.get_shader_parameter("star_strength"))<0.99:
         push_error("Native editor/fallback sky is missing the new preset")
         quit(1)
         return

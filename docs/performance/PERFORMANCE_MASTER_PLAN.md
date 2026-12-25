@@ -8,6 +8,26 @@
 
 The [Crossroads performance standard](../CROSSROADS_PERFORMANCE_STANDARD.md) contains technical findings and diagnostic settings. The [source audit](PERFORMANCE_AUDIT.md) and [asset standard](ASSET_PRODUCTION_STANDARD.md) record the supporting inventory and production rules. This page is the active order of work; the master [game roadmap](../../ROADMAP.md) remains authoritative for game-phase acceptance.
 
+### P01 checkpoint — 2026-12-25
+
+At `450bafd`, New Game opens on the southern countryside road at z=450. The previous "Police reception sweep" was a wilderness-arrival diagnostic, not interior evidence. The capture now records the actual starting coordinates and labels the sweep as reception only when the player is at that spawn point.
+
+An isolated Windows 1080p uncapped run used the normal controller from the real New Game spawn along South Road to z=141: 98.85 s, 13.34 ms p95, 13.97 ms p99, 35.04 ms worst, and zero frames over 50 ms. The attempted woodland approach stopped at approximately x=-60.6, z=141; that partial segment is not a woodland result. No gameplay or ground-cover behavior was changed.
+
+**Next:** verify and mark a walkable west approach, then repeat the continuous route in normal foreground play. Police interior, creek, inventory/cooking, threat, and extraction/return still need their own samples. Keep P01 open and do not assign a P02 cause from a single timing run.
+
+### P01 follow-up — pasture detour and first use
+
+The blocked direct route was hitting the working pasture's intentional fence, not a collision regression. The benchmark now has an opt-in scripted route around the southern boundary. The route starts from a placed South Road checkpoint (not New Game), records its endpoint, and is neither a guided run nor a comparable controlled sweep. Farm collision was unchanged.
+
+Use the existing Windows runner with `-WoodlandApproach -Runs 1 -Resolution 1920x1080 -NormalAudio`. Do not combine `-WoodlandApproach` with `-Guided`.
+
+The offscreen, uncapped South Road repeat at 1080p on `450bafd` was 13.33 ms p95 and 14.01 ms p99 with one >33.333 ms frame and zero >50 ms. The captured >33.333 ms frame was near z=245.5; the first run lacked coordinates for its two >33.333 ms frames. This does not establish a repeated location or a CPU/GPU cause.
+
+Same-view first-use probe at the end of the route (one pair each): inventory dispatch 7.02 ms first / 4.19 ms second, to next draw 29.76 / 13.16 ms; flashlight dispatch 0.009 / 0.008 ms, to next draw 13.82 / 3.46 ms. Next draw is wall-clock, not GPU-only time or an isolated shader measurement. Repeat in fresh processes before changing either path. No retail runtime tuning was made from these samples.
+
+The measured detour reached West woodland at approximately x=-101.0, z=131.1, with 5.24 ms p95 over 21131 frames; this is checkpoint-to-woodland benchmark evidence, not full foreground acceptance.
+
 ## Work in order
 
 | Order | Pass | Deliverable | Done when |

@@ -7,9 +7,11 @@ param(
     [ValidateSet('1280x720','1920x1080')][string]$Resolution = '1280x720',
     [ValidateRange(5,60)][int]$SweepSeconds = 5,
     [switch]$NormalAudio,
-    [switch]$Guided
+    [switch]$Guided,
+    [switch]$WoodlandApproach
 )
 $ErrorActionPreference = 'Stop'
+if ($Guided -and $WoodlandApproach) { throw 'Choose guided play or the scripted woodland approach, not both' }
 $project = Split-Path -Parent $PSScriptRoot
 $revision = git -C $project rev-parse HEAD
 if ($LASTEXITCODE -ne 0) { throw 'Cannot identify benchmark revision' }
@@ -20,7 +22,7 @@ $audio = if ($NormalAudio) { '' } else { ' --audio-driver Dummy' }
 $receipt = Join-Path $project "receipts\overhaul\$ReceiptName"
 New-Item -ItemType Directory -Force -Path $receipt | Out-Null
 $prior = @{}
-foreach ($key in @('ASHFALL_WALK_PROFILE','ASHFALL_PROFILE_GRASS','ASHFALL_PROFILE_MSAA','ASHFALL_PROFILE_WIDTH','ASHFALL_PROFILE_HEIGHT','ASHFALL_PROFILE_SWEEP_SECONDS','ASHFALL_PROFILE_GUIDED')) {
+foreach ($key in @('ASHFALL_WALK_PROFILE','ASHFALL_PROFILE_GRASS','ASHFALL_PROFILE_MSAA','ASHFALL_PROFILE_WIDTH','ASHFALL_PROFILE_HEIGHT','ASHFALL_PROFILE_SWEEP_SECONDS','ASHFALL_PROFILE_GUIDED','ASHFALL_PROFILE_WOODLAND_APPROACH')) {
     $prior[$key] = [Environment]::GetEnvironmentVariable($key,'Process')
 }
 try {
@@ -30,7 +32,8 @@ try {
     $env:ASHFALL_PROFILE_HEIGHT = $dimensions[1]
     $env:ASHFALL_PROFILE_SWEEP_SECONDS = [string]$SweepSeconds
     $env:ASHFALL_PROFILE_GUIDED = if ($Guided) { '1' } else { '0' }
-    @{revision=$revision; tracked_changes=$dirty; grass=$Grass; msaa_index=$Msaa; runs=$Runs; resolution=$Resolution; sweep_seconds=$SweepSeconds; normal_audio=[bool]$NormalAudio; guided=[bool]$Guided; recorded_at=(Get-Date -Format o)} |
+    $env:ASHFALL_PROFILE_WOODLAND_APPROACH = if ($WoodlandApproach) { '1' } else { '0' }
+    @{revision=$revision; tracked_changes=$dirty; grass=$Grass; msaa_index=$Msaa; runs=$Runs; resolution=$Resolution; sweep_seconds=$SweepSeconds; normal_audio=[bool]$NormalAudio; guided=[bool]$Guided; woodland_approach=[bool]$WoodlandApproach; recorded_at=(Get-Date -Format o)} |
         ConvertTo-Json -Depth 4 | Set-Content -Encoding UTF8 (Join-Path $receipt 'manifest.json')
     for ($run = 1; $run -le $Runs; $run++) {
         $env:ASHFALL_WALK_PROFILE = Join-Path $receipt "run-$run.json"

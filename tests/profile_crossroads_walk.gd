@@ -87,11 +87,17 @@ func _run() -> void:
     RenderingServer.frame_post_draw.connect(_record_frame)
     var results: Array[Dictionary] = []
     var guided := OS.get_environment("ASHFALL_PROFILE_GUIDED")=="1"
-    if guided:
+    var woodland_approach := OS.get_environment("ASHFALL_PROFILE_WOODLAND_APPROACH")=="1"
+    if woodland_approach:
+        results.append(await _sample_woodland_approach(player))
+    elif guided:
         results = await _guided_session(player,field)
     else:
         var sweep_seconds := clampi(int(OS.get_environment("ASHFALL_PROFILE_SWEEP_SECONDS")),5,60)
-        results.append(await _sample_reception(player,sweep_seconds))
+        var station := field.get("props").safehouse as Node3D
+        var at_reception := station != null and player.global_position.distance_to(station.call("arrival_position")) < 0.75
+        var sweep_label := "Police reception sweep" if at_reception else "New Game arrival sweep"
+        results.append(await _sample_arrival(player,sweep_seconds,sweep_label))
         for section in sections:
             results.append(await _sample(player,section))
     RenderingServer.frame_post_draw.disconnect(_record_frame)
@@ -116,7 +122,7 @@ func _run() -> void:
         "fov":options.fov,"display_driver":DisplayServer.get_name(),
         "video_driver":RenderingServer.get_video_adapter_api_version(),
         "audio_driver":AudioServer.get_driver_name(),
-        "benchmark_protocol":2,"mode":"guided" if guided else "controlled",
+        "benchmark_protocol":2,"mode":"woodland-approach" if woodland_approach else ("guided" if guided else "controlled"),
         "segments":results,
     },"  ")+"\n")
     file.close()
@@ -208,10 +214,42 @@ func _sample(player: CharacterBody3D, section: Dictionary) -> Dictionary:
     result["to"] = [target.x,target.y]
     return result
 
-func _sample_reception(player: CharacterBody3D,seconds: int) -> Dictionary:
-    # Normal entry places the player in the actual police reception. A
+func _sample_woodland_approach(player: CharacterBody3D) -> Dictionary:
+    # Go around the working pasture's southern fence instead of cutting across it.
+    var pasture := PROFILE.PASTURE
+    var start := Vector2(terrain.main_road_x(141.0),141.0)
+    var east := pasture.end.x+5.0
+    var west := pasture.position.x-5.0
+    var south := pasture.end.y+4.0
+    var points: Array[Vector2] = [Vector2(east,start.y),Vector2(east,south),Vector2(west,south),
+        Vector2(west,start.y),Vector2(-101.0,start.y),Vector2(-101.0,131.0)]
+    player.position = _surface(start)
+    player.velocity = Vector3.ZERO
+    (player.get_node("Head/Flashlight") as SpotLight3D).visible = false
+    await _settle(35)
+    require(player.is_on_floor(),"Player didn't settle at the woodland approach start")
+    _begin_sample()
+    for i in range(points.size()):
+        if not await _walk_to(player,points[i],"West woodland approach waypoint %s" % i,1800):
+            break
+        print("WOODLAND_APPROACH_POINT ",i," ",player.global_position)
+    recording = false
+    var result := _summary("South Road to West woodland via pasture boundary",false)
+    result["from"] = [start.x,start.y]
+    result["to"] = [player.global_position.x,player.global_position.z]
+    result["waypoints_xz"] = []
+    for point in points:
+        result["waypoints_xz"].append([point.x,point.y])
+    result["memory_after"] = SURVEY.memory_snapshot()
+    return result
+
+
+
+func _sample_arrival(player: CharacterBody3D,seconds: int,label: String) -> Dictionary:
+    # Record the real spawn rather than assuming the opening location. A
     # stationary camera sweep avoids obsolete building paths or teleporting
     # into furniture. This is a render test, not an interior walk.
+    var origin := player.global_position
     var yaw := player.rotation.y
     var light := player.get_node("Head/Flashlight") as SpotLight3D
     light.visible = true
@@ -225,8 +263,9 @@ func _sample_reception(player: CharacterBody3D,seconds: int) -> Dictionary:
     recording = false
     player.rotation.y = yaw
     light.visible = false
-    require(frame_ms.size()>=24,"Insufficient reception sweep frames")
-    var result := _summary("Police reception sweep",true)
+    require(frame_ms.size()>=24,"Insufficient arrival sweep frames")
+    var result := _summary(label,true)
+    result["from"] = [origin.x,origin.y,origin.z]
     result["duration_target_seconds"] = seconds
     result["memory_after"] = SURVEY.memory_snapshot()
     return result

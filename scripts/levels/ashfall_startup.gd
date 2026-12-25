@@ -7,6 +7,7 @@ var options := OPTIONS.new()
 var settings_overlay: SETTINGS_PANEL
 var prepared_level: PackedScene
 var current_profile := ""
+var transitioning := false
 @onready var enter_button: Button = $Layout/Actions/Enter
 @onready var load_button: Button = $Layout/Actions/Load
 
@@ -40,44 +41,76 @@ func _request_level() -> void:
 
 func _new_game() -> void:
     var prefix := "user://ashfall_game_%d_%d" % [int(Time.get_unix_time_from_system()), Time.get_ticks_usec()]
-    if OS.get_environment("ASHFALL_EPHEMERAL_PROFILE") != "1":
-        var pointer := FileAccess.open(PROFILE_POINTER,FileAccess.WRITE)
-        if pointer == null:
-            push_error("Unable to create game profile")
-            return
-        pointer.store_string(prefix)
-        pointer.close()
-    current_profile = prefix
-    _enter_level(prefix)
+    _enter_level(prefix,true)
 
 func _load_game() -> void:
     if not current_profile.is_empty():
-        _enter_level(current_profile)
+        _enter_level(current_profile,false)
 
-func _enter_level(prefix: String) -> void:
-    if is_instance_valid(settings_overlay) or prepared_level == null:
+func _enter_level(prefix: String, is_new: bool) -> void:
+    if transitioning or is_instance_valid(settings_overlay) or prepared_level == null:
         return
+    transitioning = true
     enter_button.disabled = true
     load_button.disabled = true
-    get_tree().set_meta("ashfall_profile_path",prefix)
-    await get_tree().process_frame
+    var tree := get_tree()
+    tree.set_meta("ashfall_profile_path",prefix)
+    await tree.process_frame
     if DisplayServer.get_name() != "headless":
         await RenderingServer.frame_post_draw
-    call_deferred("_change_level")
+    call_deferred("_change_level",prefix,is_new)
 
-func _change_level() -> void:
-    get_tree().set_meta("ashfall_start_at_police",true)
-    var error := get_tree().change_scene_to_packed(prepared_level)
+func _change_level(prefix: String, is_new: bool) -> void:
+    var tree := get_tree()
+    if prepared_level == null or not prepared_level.can_instantiate():
+        _reject_transition(tree,"Unable to instantiate game scene")
+        return
+    var selection_temp := ""
+    if is_new and OS.get_environment("ASHFALL_EPHEMERAL_PROFILE") != "1":
+        # Keep the existing Load Game selection until the scene accepts the handoff.
+        selection_temp = prefix+".selection.tmp"
+        var pointer := FileAccess.open(selection_temp,FileAccess.WRITE)
+        if pointer == null:
+            _reject_transition(tree,"Unable to prepare game profile selection")
+            return
+        pointer.store_string(prefix)
+        pointer.flush()
+        var write_error := pointer.get_error()
+        pointer.close()
+        if write_error != OK:
+            DirAccess.remove_absolute(ProjectSettings.globalize_path(selection_temp))
+            _reject_transition(tree,"Unable to write game profile selection")
+            return
+    tree.set_meta("ashfall_start_at_police",true)
+    var error := tree.change_scene_to_packed(prepared_level)
     if error != OK:
-        get_tree().remove_meta("ashfall_start_at_police")
-        get_tree().remove_meta("ashfall_profile_path")
-        push_error("Unable to enter game: "+str(error))
-        enter_button.disabled = false
-        load_button.disabled = current_profile.is_empty()
-    else:
-        prepared_level = null
+        if not selection_temp.is_empty():
+            DirAccess.remove_absolute(ProjectSettings.globalize_path(selection_temp))
+        _reject_transition(tree,"Unable to enter game: "+str(error))
+        return
+    if not selection_temp.is_empty():
+        var temp_abs := ProjectSettings.globalize_path(selection_temp)
+        var pointer_abs := ProjectSettings.globalize_path(PROFILE_POINTER)
+        if DirAccess.rename_absolute(temp_abs,pointer_abs)!=OK:
+            DirAccess.remove_absolute(temp_abs)
+            push_error("Unable to select the new game as the Load Game profile; previous selection preserved")
+    current_profile = prefix
+    prepared_level = null
+
+func _reject_transition(tree: SceneTree, message: String) -> void:
+    tree.remove_meta("ashfall_start_at_police")
+    tree.remove_meta("ashfall_profile_path")
+    transitioning = false
+    push_warning(message)
+    enter_button.disabled = false
+    load_button.disabled = current_profile.is_empty()
+    enter_button.grab_focus()
+
+
 
 func _show_settings() -> void:
+    if transitioning:
+        return
     if is_instance_valid(settings_overlay):
         return
     settings_overlay = SETTINGS_PANEL.new()

@@ -18,9 +18,6 @@ const WOOD_ROUGH = preload("res://assets/materials/wood_peeling_paint_weathered/
 const WOOD_AO = preload("res://assets/materials/wood_peeling_paint_weathered/ao.jpg")
 const PLASTER_ROUGH = preload("res://assets/materials/grey_plaster/roughness.jpg")
 const PLASTER_AO = preload("res://assets/materials/grey_plaster/ao.jpg")
-const BRICK_NORMAL = preload("res://assets/materials/rough_plaster_brick_02/normal.jpg")
-const BRICK_ROUGH = preload("res://assets/materials/rough_plaster_brick_02/roughness.jpg")
-const BRICK_AO = preload("res://assets/materials/rough_plaster_brick_02/ao.jpg")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const WOOD = preload("res://assets/materials/shared/wood.tres")
 const PLASTER = preload("res://assets/materials/grey_plaster/albedo.jpg")
@@ -29,7 +26,6 @@ const IRON = preload("res://assets/materials/shared/iron.tres")
 const CONCRETE = preload("res://assets/crossroads_kit/materials/concrete.tres")
 var land = PROFILE.new()
 var houses_finished := 0
-var residential_v2_active := false
 var ramps := 0
 var modular_ceilings := 0
 var furniture_count := 0
@@ -69,59 +65,7 @@ func _finish_all() -> void:
     for site in PROFILE.HOMES:
         var home := houses.get_node_or_null(str(site["name"])) as Node3D
         if home != null:
-            if str(site["name"])=="WornWhiteHouse" and not (OS.get_environment("ASHFALL_EPHEMERAL_PROFILE")=="1" and OS.get_environment("ASHFALL_LEGACY_RESIDENTIAL_TEST")=="1"):
-                if _install_v2(home):
-                    continue
-                push_warning("Worn White V2 installation rejected; keeping legacy residence.")
             _finish(home,site)
-
-# Runtime load avoids a cyclic preload: the candidate uses the legacy drawer
-# and threshold builders. The replacement is now the default live house.
-func _install_v2(original: Node3D) -> bool:
-    var packed := load("res://scenes/houses/worn_white_house_v2_candidate.tscn") as PackedScene
-    if packed==null:
-        return false
-    var candidate := packed.instantiate() as Node3D
-    if candidate==null:
-        return false
-    var parent := original.get_parent()
-    var original_index := original.get_index()
-    candidate.name = "WornWhiteHouseReplacement"
-    candidate.transform = original.transform
-    parent.add_child(candidate)
-    if not candidate.has_method("prepare_site_thresholds") or not bool(candidate.call("prepare_site_thresholds")):
-        parent.remove_child(candidate)
-        candidate.queue_free()
-        return false
-    var registry: Dictionary = candidate.call("interaction_registry")
-    var valid: bool = registry.get("doors",{}).size()==6 and registry.get("cabinets",{}).has("cabinet_WornWhiteHouse") and registry.get("compartments",{}).size()==2 and registry.get("switches",{}).has("switch_WornWhiteHouse") and registry.get("furniture_doors",{}).size()==2
-    var targets := {"doors":operable_entry_doors,"cabinets":operable_cabinets,"compartments":compartment_mechanisms,"switches":unpowered_switches,"furniture_doors":operable_furniture_doors}
-    for key in targets:
-        for id in registry.get(key,{}):
-            var node = registry[key][id]
-            if not is_instance_valid(node) or not candidate.is_ancestor_of(node) or targets[key].has(id):
-                valid = false
-    if not valid:
-        parent.remove_child(candidate)
-        candidate.queue_free()
-        return false
-    # Swap only after the new fit and interaction registry are present.
-    # Removed original cannot leave hidden colliders or duplicate ray targets.
-    parent.remove_child(original)
-    original.queue_free()
-    candidate.name = "WornWhiteHouse"
-    parent.move_child(candidate,original_index)
-    for key in targets:
-        targets[key].merge(registry[key])
-    candidate.set_meta("candidate_only",false)
-    candidate.set_meta("residential_v2_active",true)
-    residential_v2_active = true
-    houses_finished += 1
-    household_count += 1
-    ramps += 2
-    # Legacy finish counters describe only houses actually using that pass.
-    print("ASHFALL_RESIDENTIAL_V2: WornWhiteHouse installed; legacy house removed")
-    return true
 
 func _finish(home: Node3D,site: Dictionary) -> void:
     var kind := str(site["kind"])
@@ -572,7 +516,7 @@ func _soften_house_finish(home: Node3D) -> void:
             continue
         var texture := original.albedo_texture
         var path := texture.resource_path if texture!=null else ""
-        var plaster := "rough_plaster_brick_02/" in path or "grey_plaster/" in path
+        var plaster := "grey_plaster/" in path
         var glazing := original.transparency==BaseMaterial3D.TRANSPARENCY_ALPHA and original.albedo_color.a<0.5
         var wood_surface := "wood_peeling_paint_weathered/" in path or "reclaimed_wood.res" in path
         # Painted, flaking joinery is suitable for frames, not an entire
@@ -591,12 +535,11 @@ func _soften_house_finish(home: Node3D) -> void:
             if plaster:
                 var age := float(posmod(str(home.name).hash(),7))/6.0
                 material.albedo_color = original.albedo_color.lerp(Color(0.65,0.64,0.59),0.13+age*0.16)
-                var brick := "rough_plaster_brick_02/" in path
                 material.normal_enabled = true
-                material.normal_texture = BRICK_NORMAL if brick else PLASTER_NORMAL
-                material.roughness_texture = BRICK_ROUGH if brick else PLASTER_ROUGH
+                material.normal_texture = PLASTER_NORMAL
+                material.roughness_texture = PLASTER_ROUGH
                 material.ao_enabled = true
-                material.ao_texture = BRICK_AO if brick else PLASTER_AO
+                material.ao_texture = PLASTER_AO
                 material.normal_scale = minf(original.normal_scale,0.24)
                 material.ao_light_affect = 0.12
                 material.roughness = 0.94

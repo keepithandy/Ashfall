@@ -69,6 +69,12 @@ def jpeg_dimensions(data):
         p += n
     raise ValueError("JPEG dimensions not found")
 
+def required_maps(asset_id):
+    # The asphalt material uses a fixed roughness to avoid dry-road glare.
+    if asset_id == "clean_asphalt":
+        return {kind: name for kind, name in MAPS.items() if kind != "rough"}
+    return MAPS
+
 def verify(dest, asset_ids=ASSETS):
     receipt = json.loads((dest / "receipt.json").read_text(encoding="utf-8"))
     if receipt.get("schema") != 1 or receipt.get("status") != "candidate":
@@ -78,7 +84,7 @@ def verify(dest, asset_ids=ASSETS):
     for asset in receipt["assets"]:
         if asset["license"] != "CC0" or not asset["authors"]:
             raise ValueError("Missing provenance")
-        if set(asset["maps"]) != set(MAPS.values()):
+        if set(asset["maps"]) != set(required_maps(asset["id"]).values()):
             raise ValueError("Missing required PBR map")
         for filename, record in asset["maps"].items():
             data = (dest / asset["id"] / filename).read_bytes()
@@ -86,7 +92,8 @@ def verify(dest, asset_ids=ASSETS):
                     or hashlib.md5(data).hexdigest() != record["md5"]
                     or jpeg_dimensions(data) != record["pixels"]):
                 raise ValueError("Candidate bytes changed: " + filename)
-    print(f"MATERIAL_CANDIDATES_VERIFIED: assets={len(asset_ids)} maps={len(asset_ids)*len(MAPS)}")
+    count = sum(len(asset["maps"]) for asset in receipt["assets"])
+    print(f"MATERIAL_CANDIDATES_VERIFIED: assets={len(asset_ids)} maps={count}")
     return receipt
 
 def acquire(dest, asset_ids=ASSETS):
@@ -111,7 +118,7 @@ def acquire(dest, asset_ids=ASSETS):
                       "source": "https://polyhaven.com/a/" + asset_id,
                       "authors": meta["authors"], "dimensions_mm": dimensions,
                       "source_files_hash": meta.get("files_hash"), "maps": {}}
-            for kind, filename in MAPS.items():
+            for kind, filename in required_maps(asset_id).items():
                 # The public API uses display labels on older assets and
                 # short names on others. Resolve documented map aliases;
                 # never substitute a different surface or fabricate maps.

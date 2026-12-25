@@ -1,5 +1,7 @@
 # Police station reconstruction — isolated art track
 
+> **Archived art study.** The standalone shell and the light variants below have been retired. Open the [furnished Crossroads station](../dev/reviews/station/police_station_full_review.tscn) and press **F6** for the current review.
+
 Scope: `scenes/levels/ashfall_safehouse.tscn` (F6), using the review shell. The production Crossroads station and master roadmap are not changed by this track.
 
 | Pass | Status |

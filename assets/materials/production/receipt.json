@@ -93,16 +93,6 @@
             2048
           ]
         },
-        "roughness.jpg": {
-          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/clean_asphalt/clean_asphalt_rough_2k.jpg",
-          "size": 2898463,
-          "md5": "b2dfdcd35bd5462dd8b275c6adc68d74",
-          "sha256": "3b5afbcee7e27fa8908b0e191dd7eda5d4239bbfe68f9ce0b84e4f55f708d2e7",
-          "pixels": [
-            2048,
-            2048
-          ]
-        },
         "ao.jpg": {
           "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/clean_asphalt/clean_asphalt_ao_2k.jpg",
           "size": 3141137,

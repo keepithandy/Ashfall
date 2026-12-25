@@ -1,4 +1,6 @@
 # Residential V2 — controlled integration
+
+> **Archived proposal.** The candidate houses and their standalone tests have been retired. See the [residential reset](masterplan/MP04_RESIDENTIAL_RESET.md) for the Crossroads plot layout.
 Status: three standalone candidates; live replacement is not approved by evidence yet.
 
 | Model | Footprint | Bedrooms | Dedicated bathroom | Architectural doors |

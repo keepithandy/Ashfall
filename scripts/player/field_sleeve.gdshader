@@ -2,7 +2,6 @@ shader_type spatial;
 render_mode cull_disabled;
 
 uniform bool cuff = false;
-uniform float elbow_support : hint_range(0.0, 1.0) = 0.0;
 varying vec2 cloth;
 
 void vertex() {
@@ -13,10 +12,6 @@ void vertex() {
         float crease = sin(90.0 * UV.y + 2.7*sin(3.0*angle+UV.y*6.0));
         float fold = .0034*crease + .0019*sin(56.0*UV.y + 3.2*cos(2.0*angle));
         float elbow = smoothstep(.25,.45,UV.y)*(1.0-smoothstep(.56,.73,UV.y));
-        // The eating preview restores volume where linear skinning flattens the bent jacket.
-        float joint = smoothstep(.34,.49,UV.y)*(1.0-smoothstep(.51,.67,UV.y));
-        VERTEX += normalize(NORMAL) * (.012 * elbow_support * joint);
-        fold *= 1.0 - .55 * elbow_support * joint;
         VERTEX += NORMAL * fold * (.4+elbow+smoothstep(.74,.91,UV.y)) * (1.0-smoothstep(.85,.93,UV.y));
     }
 }

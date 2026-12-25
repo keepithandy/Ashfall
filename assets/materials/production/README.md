@@ -1,8 +1,8 @@
 # Production surfaces / pass 01
 
-Sixteen original 2K photographs from four Poly Haven CC0 sets. See [receipt.json](receipt.json) for authors, physical dimensions, exact download URLs, byte lengths, provider MD5 and SHA-256. Source pixels are unmodified. Shader color adjustments do not alter source files.
+Fifteen 2K maps from four Poly Haven CC0 sets. Asphalt uses fixed roughness. See [receipt.json](receipt.json) for authors, physical dimensions, exact download URLs, byte lengths, provider MD5 and SHA-256. Source pixels are unmodified. Shader color adjustments do not alter source files.
 
-From the project root, verify offline:
+Run the offline verification from the project root.
 
 ```powershell
 python tools/acquire_crossroads_materials.py --output assets/materials/production --verify

@@ -4,7 +4,6 @@ extends Node3D
 signal construction_ready
 const FOREST_FLOOR = preload("res://scripts/environment/woodland/forest_floor.gd")
 const WOODLAND_STORY = preload("res://scripts/environment/woodland/woodland_story.gd")
-const VEGETATION_STAMPS = preload("res://scripts/levels/crossroads_vegetation_stamps.gd")
 const GROUND_DRESSING = preload("res://scripts/levels/crossroads_ground_dressing.gd")
 const GRASS_LIBRARY = preload("res://scripts/environment/ashfall_grass_library.gd")
 const EVERYDAY = preload("res://scripts/levels/crossroads_everyday_world.gd")
@@ -68,7 +67,7 @@ func _ready() -> void:
         _begin_loading()
     # Capture the normal-launch handoff before the deferred expedition
     # installer consumes the tree metadata. The scene build yields below;
-    # without this snapshot it can overwrite the police-station arrival with
+    # without this snapshot it can overwrite the New Game arrival with
     # the legacy road start when it resumes later in the same frame.
     var start_at_police := get_tree().has_meta("ashfall_start_at_police")
     await _construction_frame("night sky")
@@ -89,7 +88,7 @@ func _ready() -> void:
     else:
         $Player.get_node("Head/Camera3D").make_current()
         _configure_positional_shadows()
-        print("ASHFALL_STARTUP: preserving police-station arrival")
+        print("ASHFALL_STARTUP: preserving New Game arrival")
     if not $Roads.has_node("VillageRoad"):
         _build_routes()
     await _construction_frame("routes")
@@ -149,8 +148,7 @@ func _ready() -> void:
     if not has_node("WoodlandStories"):
         _build_woodland_stories()
     await _construction_frame("woodland stories")
-    # Retain the standalone stamp library; the terrain-wide layer replaces
-    # the overlapping mixed grass stamp pilot in this level.
+    # The terrain-wide layer owns grass. Keep the legacy telemetry at zero.
     er01_vegetation_stamps = 0
     if not Engine.is_editor_hint():
         print("ASHFALL_ER01: vegetation stamps=",er01_vegetation_stamps)

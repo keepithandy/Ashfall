@@ -300,7 +300,7 @@ func _finish_surfaces(home: Node3D) -> int:
         if original==null or original.albedo_texture==null:
             continue
         var path := original.albedo_texture.resource_path
-        if "rough_plaster_brick_02/" in path or "grey_plaster/" in path:
+        if "grey_plaster/" in path:
             visual.material_override = plaster
             changed += 1
         elif "reclaimed_wood.res" in path:

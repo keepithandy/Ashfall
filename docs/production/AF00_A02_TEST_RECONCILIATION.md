@@ -16,6 +16,8 @@ The current profile declares zero HOMES and RESIDENTIAL_TERRACES, 30 BUILD_PLOTS
 
 ## Inventory
 
+This table records the original review. Links for retired tests point to their last pre-cleanup versions. See the [current test inventory](../../tests/test_disposition.json) for active checks.
+
 - live: 14
 - fixture: 25
 - replace: 11
@@ -30,7 +32,7 @@ Each executable test in the reviewed tree is named below, plus the new inventory
 | [capture_er02_ground_detail.gd](../../tests/capture_er02_ground_detail.gd) | fixture | Art/World | Keep as isolated evidence only; do not infer live placement. |
 | [capture_mp01_2_creek.gd](../../tests/capture_mp01_2_creek.gd) | live | World/Art | Keep; recheck actual current camera locations and inspect images; no traversal claim. |
 | [capture_production_assets.gd](../../tests/capture_production_assets.gd) | replace | Art/QA | A04: separate current public/vehicle/ER02 captures; replace residential shots with explicit asset fixture, remove live ER01 stamp expectation. |
-| [check_briar_creek_road_grades.gd](../../tests/check_briar_creek_road_grades.gd) | fixture | World | Keep parked under AX01; no live Crossroads claim. |
+| [check_briar_creek_road_grades.gd](https://github.com/keepithandy/Ashfall/blob/0546c308c7e85ab09aa3a102726a4a1657fad531/tests/check_briar_creek_road_grades.gd) | fixture | World | Keep parked under AX01; no live Crossroads claim. |
 | [check_test_disposition.py](../../tests/check_test_disposition.py) | live | QA | Keep inventory in sync when tests are added or edited. |
 | [probe_police_station_site.gd](../../tests/probe_police_station_site.gd) | fixture | Architecture | Keep as isolated evidence only; do not infer live placement. |
 | [profile_crossroads_walk.gd](../../tests/profile_crossroads_walk.gd) | live | Performance | Keep; report route, renderer and hardware, not a frame budget pass without measurements. |
@@ -64,15 +66,15 @@ Each executable test in the reviewed tree is named below, plus the new inventory
 | [smoke_player_movement.gd](../../tests/smoke_player_movement.gd) | fixture | Gameplay/Physics | Keep as isolated evidence only; do not infer live placement. |
 | [smoke_police_station_asset.gd](../../tests/smoke_police_station_asset.gd) | fixture | Architecture/Gameplay | Keep as isolated evidence only; do not infer live placement. |
 | [smoke_production_geometry.gd](../../tests/smoke_production_geometry.gd) | fixture | Architecture | Keep as isolated evidence only; do not infer live placement. |
-| [smoke_residential_large_v2.gd](../../tests/smoke_residential_large_v2.gd) | fixture | Architecture | Keep as isolated evidence only; do not infer live placement. |
-| [smoke_residential_v2_preview.gd](../../tests/smoke_residential_v2_preview.gd) | replace | Architecture/QA | AF05 move detailed V2 interior/door checks to independent asset fixture; A03 verifies no active legacy residences. Stop treating old full-world preview as live acceptance. |
+| [smoke_residential_large_v2.gd](https://github.com/keepithandy/Ashfall/blob/0546c308c7e85ab09aa3a102726a4a1657fad531/tests/smoke_residential_large_v2.gd) | fixture | Architecture | Keep as isolated evidence only; do not infer live placement. |
+| [smoke_residential_v2_preview.gd](https://github.com/keepithandy/Ashfall/blob/0546c308c7e85ab09aa3a102726a4a1657fad531/tests/smoke_residential_v2_preview.gd) | replace | Architecture/QA | AF05 move detailed V2 interior/door checks to independent asset fixture; A03 verifies no active legacy residences. Stop treating old full-world preview as live acceptance. |
 | [smoke_retail_cash_register.gd](../../tests/smoke_retail_cash_register.gd) | fixture | Art | Keep as isolated evidence only; do not infer live placement. |
-| [smoke_rural_cottage_v2.gd](../../tests/smoke_rural_cottage_v2.gd) | fixture | Architecture | Keep as isolated evidence only; do not infer live placement. |
+| [smoke_rural_cottage_v2.gd](https://github.com/keepithandy/Ashfall/blob/0546c308c7e85ab09aa3a102726a4a1657fad531/tests/smoke_rural_cottage_v2.gd) | fixture | Architecture | Keep as isolated evidence only; do not infer live placement. |
 | [smoke_safehouse_scene.gd](../../tests/smoke_safehouse_scene.gd) | fixture | Gameplay/Architecture | Keep independent legacy hub evidence; normal startup/reception handled in A04. |
 | [smoke_safehouse_storage.gd](../../tests/smoke_safehouse_storage.gd) | fixture | Gameplay/UI | Keep as isolated evidence only; do not infer live placement. |
 | [smoke_settings.gd](../../tests/smoke_settings.gd) | fixture | UI | Keep as isolated evidence only; do not infer live placement. |
 | [smoke_startup.gd](../../tests/smoke_startup.gd) | replace | Build/QA | A04 split current intro, police reception and rendered frame from legacy asset captures; A03 current registries and no phantom map markers. |
-| [smoke_worn_white_house_v2.gd](../../tests/smoke_worn_white_house_v2.gd) | replace | Architecture/QA | AF05 fix fixture site via explicit historical data, keep ray, clearance and registry assertions; not current live acceptance. |
+| [smoke_worn_white_house_v2.gd](https://github.com/keepithandy/Ashfall/blob/0546c308c7e85ab09aa3a102726a4a1657fad531/tests/smoke_worn_white_house_v2.gd) | replace | Architecture/QA | AF05 fix fixture site via explicit historical data, keep ray, clearance and registry assertions; not current live acceptance. |
 | [test_environment_audit.py](../../tests/test_environment_audit.py) | fixture | Build | Keep as isolated evidence only; do not infer live placement. |
 
 ## Priority repair ledger

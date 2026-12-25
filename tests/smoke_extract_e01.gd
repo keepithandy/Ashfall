@@ -257,14 +257,18 @@ func _start() -> bool:
         var boot := BOOT.instantiate()
         root.add_child(boot)
         current_scene = boot
-        var enter := boot.get_node("Center/Stack/Actions/Enter") as Button
+        var enter := boot.get_node_or_null("Layout/Actions/Enter") as Button
+        if not _check(enter!=null and enter.is_visible_in_tree() and enter.disabled,"Expected New Game to be visible and disabled during startup"):
+            return false
         while enter.disabled and Time.get_ticks_msec()<deadline:
             await process_frame
             if OS.get_environment("ASHFALL_E02_CAPTURE")!="":
                 RenderingServer.force_draw()
-        if not _check(not enter.disabled,"Startup preparation timed out"):
+        if not _check(current_scene==boot and not enter.disabled,"Startup did not wait for New Game or preparation timed out"):
             return false
         enter.pressed.emit()
+        if not _check(enter.disabled and has_meta("ashfall_profile_path"),"New Game did not initiate a profile handoff"):
+            return false
         while (current_scene==null or current_scene.scene_file_path!=LEVEL_PATH) and Time.get_ticks_msec()<deadline:
             await process_frame
             if OS.get_environment("ASHFALL_E02_CAPTURE")!="":
@@ -288,7 +292,10 @@ func _start() -> bool:
     player = current_scene.get_node("Player") as CharacterBody3D
     await _settle(20)
     if route=="desk":
-        return _check(player.global_position.distance_to(field.props.safehouse.arrival_position())<0.75,"Expected police reception arrival")
+        var x: float = terrain.main_road_x(450.0)
+        var arrival := Vector3(x,terrain.surface_height_at(x,450.0)+0.15,450.0)
+        var spawn: Vector3 = player.get("spawn_position")
+        return _check(spawn.distance_to(arrival)<0.01 and player.global_position.distance_to(arrival)<0.75,"Expected New Game on the southern road")
     return _check(absf(player.global_position.z-174.0)<0.75,"Expected South Road arrival")
 
 func _track() -> void:
@@ -377,6 +384,16 @@ func _expedition() -> void:
         # Cross the aisle, turn around the east door leaf, then exit on center.
         for point in [Vector3(1.65,0,4),Vector3(1.65,0,3.2),Vector3(0,0,3.2),Vector3(0,0,6.15),Vector3(0,0,8.6)]:
             path.append(hub.to_global(point))
+        # New Game begins south of the village. Follow the same doorway and
+        # aisle in reverse to reach the desk before accepting the assignment.
+        start = hub.arrival_position()
+        if not await _road_walk(player.global_position.z,path.back().z):
+            return
+        for i in range(path.size()-1,-1,-1):
+            if not await _walk_to(path[i],"Enter police station"):
+                return
+        if not await _walk_to(start,"Reception approach"):
+            return
     else:
         var board := field.props.board as StaticBody3D
         start = board.to_global(Vector3(0,0,1.65))

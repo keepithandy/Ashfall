@@ -4,40 +4,6 @@
     "maps": {
       "ao": {
         "file": "ao.jpg",
-        "md5": "551d5d76d24d14bbe1b9206c14246c50",
-        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_plaster_brick_02/rough_plaster_brick_02_ao_2k.jpg"
-      },
-      "roughness": {
-        "file": "roughness.jpg",
-        "md5": "d8c6d6ccf0e68a390f42089dfc1de65e",
-        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_plaster_brick_02/rough_plaster_brick_02_rough_2k.jpg"
-      },
-      "normal": {
-        "file": "normal.jpg",
-        "md5": "a9dabe432826ddb5631cc8dbdfe4b64f",
-        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_plaster_brick_02/rough_plaster_brick_02_nor_gl_2k.jpg"
-      },
-      "albedo": {
-        "file": "albedo.jpg",
-        "md5": "a3514bffee0fe71307c9344491d66c02",
-        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_plaster_brick_02/rough_plaster_brick_02_diff_2k.jpg"
-      }
-    },
-    "source": "https://polyhaven.com/a/rough_plaster_brick_02",
-    "authors": {
-      "Rob Tuytel": "All"
-    },
-    "id": "rough_plaster_brick_02",
-    "dimensions_mm": [
-      1500,
-      1500
-    ]
-  },
-  {
-    "license": "CC0",
-    "maps": {
-      "ao": {
-        "file": "ao.jpg",
         "md5": "2515023779ca2c7a1e55721001859ecf",
         "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor_worn_001/concrete_floor_worn_001_ao_2k.jpg"
       },

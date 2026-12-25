@@ -1,5 +1,7 @@
 # AF00 ANCHOR / A01 — source package audit reconciliation
 
+> **Historical audit.** The paths below refer to the original baseline. The [current asset policy](../../tests/environment_asset_disposition.json) records subsequent removals.
+
 **Passed on 12 December 2026 at `ae00c50`.** See the [verified ANCHOR baseline](AF00_A05_CLEAN_BUILD.md) for current results. Earlier checkpoints below retain their original status.
 
 Baseline: [be91f40](https://github.com/keepithandy/Ashfall/commit/be91f403af5842bac8b6cdb5e0a66e5ab470b629), the master roadmap commit. Staged only, independent from woodland PR #71.

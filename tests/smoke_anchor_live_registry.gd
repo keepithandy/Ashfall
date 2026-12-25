@@ -232,16 +232,22 @@ func _run() -> void:
     # AudioServer releases stopped playback on its update thread. Allow
     # real elapsed time with the tree and server still alive, not just
     # two potentially back-to-back headless frames.
-    await create_timer(0.5).timeout
+    await _drain_audio()
     current_scene = null
     level.queue_free()
     await process_frame
     await physics_frame
-    await create_timer(0.5).timeout
+    await _drain_audio()
     require(not is_instance_valid(level),"Live scene released during teardown")
     print("AF00_A03_TEARDOWN: orphan_nodes=",Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
     Node.print_orphan_nodes()
     call_deferred("_finish")
+
+func _drain_audio() -> void:
+    # A game timer runs faster than the audio thread under --fixed-fps.
+    var deadline := Time.get_ticks_msec() + 500
+    while Time.get_ticks_msec() < deadline:
+        await process_frame
 
 func _finish() -> void:
     print("AF00_A03_ACCEPTANCE: ","PASS" if failures.is_empty() else "FAIL")
@@ -386,8 +392,11 @@ func _check_live_cooking(field: Node,station: Node3D,services: Node) -> void:
     require(simmer.bus==MIX.INTERACTIONS and simmer.max_distance<=4.0,"Campaign cooking uses bounded production interaction mix")
     require(camera.global_transform.is_equal_approx(aimed),"No forced camera motion during cooking")
     camera.look_at(camera.global_position+Vector3.UP,Vector3.FORWARD)
-    field.call("_tick_cooking",6.0)
-    require(fixture.craft_job.is_empty() and fixture.data==opening and not presentation.visible and not simmer.playing,"Campaign ray loss cancels without settlement or sound")
+    require(str(field.call("_ray_target"))!="facility_cooking","Campaign camera leaves the hotplate")
+    field.call("_tick_cooking",1.0)
+    require(is_equal_approx(float(fixture.craft_job.get("remaining_ms",-1)),5000.0) and fixture.data==opening and presentation.visible,"Campaign cooking continues unattended without early settlement")
+    field.call("_cancel_cooking")
+    require(fixture.craft_job.is_empty() and fixture.data==opening and not presentation.visible and not simmer.playing,"Campaign explicit cancellation clears heat and sound without settlement")
     field.call("_start_cooking","cook_beans")
     require(fixture.craft_job.is_empty() and not presentation.visible,"Campaign rejects start without hotplate ray")
     camera.global_transform = aimed
@@ -398,6 +407,10 @@ func _check_live_cooking(field: Node,station: Node3D,services: Node) -> void:
     for visual in heat.get_children():
         if visual is MeshInstance3D:
             require(not visual.visible,"Reduced motion suppresses animated steam and bubbles")
+    # The hotplate requires local aim to start, but a powered job can finish
+    # without an open panel or a camera pointed at the station.
+    field.open_view = ""
+    camera.look_at(camera.global_position+Vector3.UP,Vector3.FORWARD)
     field.call("_tick_cooking",6.0)
     require(fixture.craft_job.is_empty() and int(fixture.data["stash"].get("prepared_beans",0))==1 and int(fixture.data["stash"].get("canned_beans",0))==1 and int(fixture.data["stash"].get("cookware",0))==1,"Campaign completion commits exactly one meal, retains cookware")
     require(int(fixture.data["revision"])==int(opening["revision"])+1 and int(fixture.data["credits"])==int(opening["credits"]),"Campaign preparation changes stock once, not credits")
@@ -415,7 +428,7 @@ func _check_live_cooking(field: Node,station: Node3D,services: Node) -> void:
     field.ledger.last_message = previous_message
     camera.global_transform = previous_camera
     field.call("_ray_target")
-    print("AF02_R072_LIVE_COOKING: campaign ray, cancellation, clock, reduced motion, mix and single settlement checked")
+    print("AF02_R072_LIVE_COOKING: campaign ray, cancellation, unattended cooking, clock, reduced motion, mix and single settlement checked")
 
 # Actual assembled clue bodies and campaign camera, with reversible fixture
 # transforms. Verify both successful read and out-of-range rejection.

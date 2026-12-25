@@ -1,5 +1,7 @@
 # ASSET-03.0 — Inventory Asset Audit & Reconstruction Priority
 
+> **Historical inventory.** Paths and counts refer to the audited revision. The grid prototype has been retired. See the [current scene inventory](../../tests/reusable_scene_inventory.json) for reusable scenes.
+
 Baseline: 958e733dd3ce24761d35a071722722d7d97b8a56 (main, after PR #116). Static audit only; no runtime or visual acceptance.
 
 ## Findings

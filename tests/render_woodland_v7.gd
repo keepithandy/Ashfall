@@ -1,5 +1,5 @@
 extends SceneTree
-const REVIEW = preload("res://scenes/nature/woodland/woodland_story_review.tscn")
+const REVIEW = preload("res://dev/reviews/vegetation/woodland_story_review.tscn")
 const ART = preload("res://scripts/environment/woodland/woodland_story_geometry.gd")
 func _initialize() -> void:
     call_deferred("_run")

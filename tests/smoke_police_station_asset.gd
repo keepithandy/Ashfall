@@ -2,7 +2,7 @@ extends SceneTree
 const BUILDING = preload("res://scenes/buildings/crossroads_police_station.tscn")
 const FACILITY = preload("res://scripts/architecture/police_station_facility.gd")
 const STATIC_BATCHES = preload("res://scripts/architecture/police_station_static_batches.gd")
-const PREVIEW = preload("res://scenes/levels/police_station_full_review.tscn")
+const PREVIEW = preload("res://dev/reviews/station/police_station_full_review.tscn")
 var failures := 0
 func _initialize() -> void:
     call_deferred("_run")
@@ -15,9 +15,6 @@ func _run() -> void:
     root.add_child(building)
     _check_roof_surface_separation(building)
     _check_exterior_bulkheads(building)
-    var shell := preload("res://scenes/levels/police_station_review_shell.tscn").instantiate()
-    _check_exterior_bulkheads(shell)
-    shell.free()
     check(building.get_node_or_null("Player")==null and building.get_node_or_null("WorldEnvironment")==null,"Placeable asset owns player or world")
     check(building.get_script()==null,"Building owns gameplay controller")
     check(building.get_node_or_null("Interiors/PublicLobby/ReceptionCounter") is StaticBody3D,"Reception missing")
@@ -159,18 +156,26 @@ func _run() -> void:
     for id in FACILITY.TARGETS:
         var target := building.get_node(FACILITY.TARGETS[id])
         check(target.get_meta("expedition_target","")==id and target.has_meta("police_service"),"Missing service target: "+id)
-    # Real physics rays from four candidate clear standing cells. Static
-    # box projection found these; engine validation still must run.
-    var service_approaches := {"facility_prepare":Vector3(5.2,1.62,-0.2),"facility_medical":Vector3(5.7,1.62,-3.4),"facility_rest":Vector3(-4.5,1.62,-3.2),"facility_maintenance":Vector3(-4.5,1.62,-3.5)}
+    # The staff table was removed for cooking. Each current service needs an
+    # unobstructed player-height ray, including both backroom interactions.
+    var service_approaches := {
+        "facility_prepare":Vector3(5.2,1.62,-0.2),
+        "facility_medical":Vector3(5.7,1.62,-3.4),
+        "facility_maintenance":Vector3(-4.5,1.62,-3.5),
+        "facility_cooking":Vector3(-4.5,1.62,-3.5)
+    }
+    check(not FACILITY.TARGETS.has("facility_rest"),"Removed staff table is still a service target")
+    check(service_approaches.size()==FACILITY.TARGETS.size(),"Update service ray coverage for changed station targets")
     await physics_frame
-    for id in service_approaches:
+    for id in FACILITY.TARGETS:
+        if not service_approaches.has(id):
+            check(false,"Missing service ray approach: "+id)
+            continue
         var target := building.get_node(FACILITY.TARGETS[id]) as Node3D
         var ray := PhysicsRayQueryParameters3D.create(service_approaches[id],target.global_position,1)
         var hit_result := target.get_world_3d().direct_space_state.intersect_ray(ray)
         check(hit_result.get("collider")==target,"Service ray blocked: "+id)
     var hotplate := building.get_node(FACILITY.TARGETS["facility_cooking"]) as StaticBody3D
-    var hotplate_ray := PhysicsRayQueryParameters3D.create(Vector3(-4.5,1.62,-3.5),hotplate.global_position,1)
-    check(hotplate.get_world_3d().direct_space_state.intersect_ray(hotplate_ray).get("collider")==hotplate,"Hotplate interaction ray blocked")
     check(hotplate.get_node_or_null("CastIronBurner") is MeshInstance3D,"Hotplate burner missing")
     check(bool(services.call("cooking_available")),"Powered hotplate unavailable")
     services.call("set_cooking_active",true)
@@ -233,6 +238,7 @@ func _run() -> void:
     root.add_child(preview)
     await physics_frame
     check(preview.get_node_or_null("PoliceStation/BuildingShell")!=null,"Review does not instance building")
+    _check_exterior_bulkheads(preview.get_node("PoliceStation"))
     check(preview.is_physics_processing(),"Review startup disabled physics due to failed dependencies")
     check(preview.get_node_or_null("Player/Head/Camera3D") is Camera3D,"Review camera missing")
     # Validate the actual scene instance, not an instance method on a class constant.

@@ -16,7 +16,7 @@ var spoon: Node3D
 var contents: MeshInstance3D
 var contents_material: StandardMaterial3D
 var meal_detail: Node3D
-const MEAL = preload("res://scripts/prototypes/prepared_meal_visual.gd")
+const MEAL = preload("res://scripts/items/prepared_meal_visual.gd")
 var duration_ms := 0.0
 var progress := 0.0
 var pose_phase := "idle"
@@ -67,7 +67,7 @@ func _box(parent: Node3D,node_name: String,at: Vector3,size: Vector3,mat: Materi
     return _mesh(parent,node_name,mesh,at,mat)
 
 func _build_pan() -> void:
-    var pan := preload("res://scenes/prototypes/saucepan.tscn").instantiate() as Node3D
+    var pan := preload("res://scenes/items/saucepan.tscn").instantiate() as Node3D
     pan.name = "Saucepan"
     # The existing burner top is y=.068 in hotplate space.
     pan.position = PAN_REST
@@ -122,7 +122,7 @@ func _build_ingredients() -> void:
             _cylinder(prop,"Tin",Vector3(0,0.048,0),0.038,0.038,0.096,steel)
             _cylinder(prop,"PlainSleeve",Vector3(0,0.048,0),0.039,0.039,0.072,_material(Color(0.57,0.29,0.17),0.0,0.86),false,false)
         elif id in ["water","potable_water","untreated_water"]:
-            var bottle := preload("res://scenes/prototypes/water_bottle.tscn").instantiate() as Node3D
+            var bottle := preload("res://scenes/items/water_bottle.tscn").instantiate() as Node3D
             bottle.position.y = 0.065
             prop.add_child(bottle)
             bottle.call("set_item_id", id)

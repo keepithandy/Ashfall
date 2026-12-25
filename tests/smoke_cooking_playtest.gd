@@ -1,5 +1,5 @@
 extends SceneTree
-const SCENE = preload("res://scenes/levels/cooking_playtest.tscn")
+const SCENE = preload("res://dev/reviews/cooking/cooking_playtest.tscn")
 const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
 const CRAFT = preload("res://scripts/levels/crossroads_crafting_registry.gd")
 var failures: Array[String] = []
@@ -179,18 +179,18 @@ func _run() -> void:
     lab.call("_close_menu")
     # Exercise the input handler while the lab still has a real viewport.
     var reset := InputEventKey.new()
-    reset.physical_keycode = KEY_F9
+    reset.physical_keycode = KEY_F4
     reset.pressed = true
     root.push_input(reset)
-    check(root.is_input_handled(),"F9 consumed before the old scene leaves the tree")
+    check(root.is_input_handled(),"F4 consumed before the old scene leaves the tree")
     for i in 5:
         await process_frame
         if is_instance_valid(current_scene) and not is_instance_valid(lab):
             break
-    check(not is_instance_valid(lab) and is_instance_valid(current_scene),"F9 replaced the lab")
+    check(not is_instance_valid(lab) and is_instance_valid(current_scene),"F4 replaced the lab")
     if is_instance_valid(current_scene):
         var fresh = current_scene.get("profile")
-        check(fresh!=profile and fresh.ephemeral and fresh.data["stash"].is_empty(),"F9 restored an empty isolated pantry")
+        check(fresh!=profile and fresh.ephemeral and fresh.data["stash"].is_empty(),"F4 restored an empty isolated pantry")
         current_scene.queue_free()
     await process_frame
     # Let the audio thread release the station loops even under --fixed-fps.

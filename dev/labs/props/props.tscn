@@ -1,0 +1,116 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://dev/labs/props/props.gd" id="1_props"]
+[ext_resource type="PackedScene" path="res://dev/shared/studio_stage.tscn" id="2_stage"]
+[ext_resource type="Script" path="res://dev/shared/orbit_camera.gd" id="3_camera"]
+
+[sub_resource type="StyleBoxFlat" id="Dock"]
+bg_color = Color(0.0667, 0.0863, 0.0902, 0.96)
+content_margin_left = 15.0
+content_margin_top = 13.0
+content_margin_right = 15.0
+content_margin_bottom = 15.0
+border_width_left = 2
+border_color = Color(0.90, 0.72, 0.46, 0.8)
+
+[sub_resource type="StyleBoxFlat" id="List"]
+bg_color = Color(0.033, 0.048, 0.050, 0.90)
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="Selection"]
+bg_color = Color(0.27, 0.225, 0.16, 1)
+
+[node name="PropStudio" type="Node3D"]
+script = ExtResource("1_props")
+
+[node name="StudioStage" parent="." instance=ExtResource("2_stage")]
+
+[node name="Turntable" type="Node3D" parent="."]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+current = true
+fov = 32.0
+near = 0.005
+script = ExtResource("3_camera")
+
+[node name="Browser" type="CanvasLayer" parent="."]
+
+[node name="Dock" type="PanelContainer" parent="Browser"]
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -300.0
+offset_top = 72.0
+offset_right = -16.0
+offset_bottom = -96.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_styles/panel = SubResource("Dock")
+
+[node name="Stack" type="VBoxContainer" parent="Browser/Dock"]
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="Count" type="Label" parent="Browser/Dock/Stack"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.90, 0.72, 0.46, 1)
+theme_override_font_sizes/font_size = 16
+text = "MODEL LIBRARY"
+
+[node name="Filter" type="LineEdit" parent="Browser/Dock/Stack"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 35)
+layout_mode = 2
+placeholder_text = "Filter by model name"
+clear_button_enabled = true
+
+[node name="Assets" type="ItemList" parent="Browser/Dock/Stack"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+focus_mode = 0
+theme_override_colors/font_color = Color(0.84, 0.86, 0.83, 1)
+theme_override_colors/font_selected_color = Color(1, 0.86, 0.63, 1)
+theme_override_constants/v_separation = 6
+theme_override_constants/outline_size = 0
+theme_override_styles/panel = SubResource("List")
+theme_override_styles/selected = SubResource("Selection")
+theme_override_styles/selected_focus = SubResource("Selection")
+allow_search = false
+
+[node name="Tools" type="HBoxContainer" parent="Browser/Dock/Stack"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Axes" type="HBoxContainer" parent="Browser/Dock/Stack"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Heading" type="Label" parent="Browser/Dock/Stack"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.90, 0.72, 0.46, 1)
+theme_override_font_sizes/font_size = 16
+text = "SURFACE INSPECTION"
+
+[node name="View" type="OptionButton" parent="Browser/Dock/Stack"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 35)
+layout_mode = 2
+focus_mode = 0
+clip_text = true
+fit_to_longest_item = false
+
+[node name="Details" type="Label" parent="Browser/Dock/Stack"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.80, 0.80, 1)
+theme_override_font_sizes/font_size = 16
+text = "Meshes and triangles\nSurfaces and materials"
+text_overrun_behavior = 3

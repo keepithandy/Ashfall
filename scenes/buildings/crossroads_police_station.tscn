@@ -2,20 +2,15 @@
 
 [ext_resource type="Material" path="res://assets/materials/shared/cardboard_box.tres" id="shared_cardboard"]
 
-[ext_resource type="Material" path="res://assets/materials/public/brick.tres" id="brick"]
 [ext_resource type="Material" path="res://assets/materials/safehouse/worn_concrete.tres" id="floor"]
-[ext_resource type="Material" path="res://assets/materials/crossroads/grey_plaster.tres" id="wall"]
 [ext_resource type="Material" path="res://assets/materials/safehouse/painted_industrial_steel.tres" id="metal"]
 [ext_resource type="Material" path="res://assets/materials/safehouse/worktop.tres" id="wood"]
 [ext_resource type="Material" path="res://assets/materials/public/roof_sheet.tres" id="roof"]
 [ext_resource type="Material" path="res://assets/materials/safehouse/field_fabric.tres" id="fabric"]
 [ext_resource type="Material" path="res://assets/materials/safehouse/washed_linen.tres" id="linen"]
 [ext_resource type="Material" path="res://assets/materials/safehouse/worn_ceramic.tres" id="ceramic"]
-[ext_resource type="Material" path="res://assets/materials/production/asphalt.tres" id="asphalt"]
 [ext_resource type="Material" path="res://assets/materials/shared/iron.tres" id="iron"]
-[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/canvas_kit_bag.obj" id="bag"]
 [ext_resource type="ArrayMesh" path="res://assets/models/safehouse/field_radio_shell.obj" id="radio"]
-[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/enamel_mug.obj" id="mug"]
 [ext_resource type="Script" path="res://scripts/architecture/police_station_door.gd" id="door_hinge"]
 [ext_resource type="Script" path="res://scripts/architecture/police_station_drawer.gd" id="PS4_drawer"]
 [ext_resource type="Script" path="res://scripts/architecture/police_station_switch.gd" id="PS4_switch"]
@@ -83,7 +78,6 @@
 [ext_resource type="ArrayMesh" path="res://assets/models/safehouse/police_station_archive_worktop.obj" id="PS11_archive_worktop"]
 [ext_resource type="ArrayMesh" path="res://assets/models/safehouse/police_station_dispatch_worktop.obj" id="PS11_dispatch_worktop"]
 [ext_resource type="ArrayMesh" path="res://assets/models/safehouse/police_station_staff_countertop.obj" id="PS11_staff_countertop"]
-[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/police_station_staff_tabletop.obj" id="PS11_staff_tabletop"]
 [ext_resource type="ArrayMesh" path="res://assets/models/safehouse/police_station_reception_fascia.obj" id="PS11_reception_fascia"]
 [ext_resource type="ArrayMesh" path="res://assets/models/safehouse/police_station_filing_drawer_face.obj" id="PS11_filing_drawer_face"]
 [ext_resource type="ArrayMesh" path="res://assets/models/safehouse/police_station_locker_door_face.obj" id="PS11_locker_door_face"]
@@ -273,18 +267,6 @@ shader = ExtResource("PS9_document")
 [sub_resource type="ShaderMaterial" id="PS9MineralBasin"]
 shader = ExtResource("PS9_basin")
 
-[sub_resource type="ShaderMaterial" id="PS9VinylLobby"]
-shader = ExtResource("PS9_vinyl")
-shader_parameter/vinyl_color = Color(0.2, 0.22, 0.16, 1)
-
-[sub_resource type="ShaderMaterial" id="PS9VinylDispatch"]
-shader = ExtResource("PS9_vinyl")
-shader_parameter/vinyl_color = Color(0.14, 0.18, 0.17, 1)
-
-[sub_resource type="ShaderMaterial" id="PS9VinylStaff"]
-shader = ExtResource("PS9_vinyl")
-shader_parameter/vinyl_color = Color(0.26, 0.2, 0.15, 1)
-
 [sub_resource type="ShaderMaterial" id="PS8Floor"]
 shader = ExtResource("PS8_surfaces")
 shader_parameter/albedo_map = ExtResource("PS8_concrete_albedo")
@@ -322,40 +304,6 @@ normal_texture = ExtResource("PS8_wood_normal")
 ao_enabled = true
 ao_light_affect = 0.22
 ao_texture = ExtResource("PS8_wood_ao")
-uv1_scale = Vector3(1.35, 1.35, 1.35)
-uv1_triplanar = true
-texture_filter = 5
-
-[sub_resource type="StandardMaterial3D" id="PS8StaffWood"]
-albedo_color = Color(0.54, 0.5, 0.41, 1)
-albedo_texture = ExtResource("PS8_wood_albedo")
-metallic = 0
-metallic_specular = 0.17
-roughness = 0.88
-roughness_texture = ExtResource("PS8_wood_roughness")
-normal_enabled = true
-normal_scale = 0.38
-normal_texture = ExtResource("PS8_wood_normal")
-ao_enabled = true
-ao_light_affect = 0.22
-ao_texture = ExtResource("PS8_wood_ao")
-uv1_scale = Vector3(1.4, 1.4, 1.4)
-uv1_triplanar = true
-texture_filter = 5
-
-[sub_resource type="StandardMaterial3D" id="PS8PaintedWood"]
-albedo_color = Color(0.59, 0.6, 0.52, 1)
-albedo_texture = ExtResource("PS8_timber_albedo")
-metallic = 0
-metallic_specular = 0.17
-roughness = 0.88
-roughness_texture = ExtResource("PS8_timber_roughness")
-normal_enabled = true
-normal_scale = 0.38
-normal_texture = ExtResource("PS8_timber_normal")
-ao_enabled = true
-ao_light_affect = 0.22
-ao_texture = ExtResource("PS8_timber_ao")
 uv1_scale = Vector3(1.35, 1.35, 1.35)
 uv1_triplanar = true
 texture_filter = 5
@@ -399,10 +347,6 @@ roughness = 1.0
 albedo_color = Color(0.18, 0.2, 0.17, 1)
 roughness = 0.96
 
-[sub_resource type="StandardMaterial3D" id="PS7Mud"]
-albedo_color = Color(0.2, 0.18, 0.13, 1)
-roughness = 0.99
-
 [sub_resource type="StandardMaterial3D" id="PS7Grey"]
 albedo_color = Color(0.38, 0.39, 0.36, 1)
 roughness = 0.94
@@ -440,24 +384,6 @@ size = Vector3(0.42, 0.56, 0.022)
 [sub_resource type="BoxMesh" id="PS7Detail3"]
 material = SubResource("PS7Paper")
 size = Vector3(0.36, 0.48, 0.007)
-
-[sub_resource type="CylinderMesh" id="PS7Detail4"]
-material = SubResource("PS7Zinc")
-top_radius = 0.038
-bottom_radius = 0.038
-height = 2.48
-radial_segments = 12
-
-[sub_resource type="CylinderMesh" id="PS7Detail5"]
-material = SubResource("PS7Zinc")
-top_radius = 0.042
-bottom_radius = 0.042
-height = 0.24
-radial_segments = 12
-
-[sub_resource type="BoxMesh" id="PS7Detail6"]
-material = SubResource("PS7Rust")
-size = Vector3(0.16, 0.033, 0.08)
 
 [sub_resource type="BoxMesh" id="PS7Detail7"]
 material = SubResource("PS7Rust")
@@ -532,13 +458,6 @@ size = Vector3(0.34, 0.24, 0.008)
 [sub_resource type="BoxMesh" id="PS7Detail23"]
 material = SubResource("PS7Paper")
 size = Vector3(0.35, 0.26, 0.007)
-
-[sub_resource type="CylinderMesh" id="PS7Detail24"]
-material = SubResource("PS7Mud")
-top_radius = 0.045
-bottom_radius = 0.045
-height = 0.003
-radial_segments = 12
 
 [sub_resource type="BoxMesh" id="PS7Detail25"]
 material = SubResource("PS7Grey")
@@ -844,10 +763,6 @@ roughness = 0.86
 albedo_color = Color(0.14, 0.22, 0.3, 1)
 roughness = 0.86
 
-[sub_resource type="StandardMaterial3D" id="Mat_vinyl"]
-albedo_color = Color(0.3, 0.33, 0.29, 1)
-roughness = 0.86
-
 [sub_resource type="StandardMaterial3D" id="Mat_glass"]
 albedo_color = Color(0.39, 0.43, 0.40, 0.29)
 metallic_specular = 0.50
@@ -868,10 +783,6 @@ roughness = 0.86
 
 [sub_resource type="StandardMaterial3D" id="Mat_red"]
 albedo_color = Color(0.44, 0.16, 0.12, 1)
-roughness = 0.86
-
-[sub_resource type="StandardMaterial3D" id="Mat_ceiling"]
-albedo_color = Color(0.66, 0.65, 0.58, 1)
 roughness = 0.86
 
 [sub_resource type="BoxMesh" id="Mesh1"]
@@ -1202,24 +1113,6 @@ size = Vector3(2.2, 0.18, 0.92)
 [sub_resource type="BoxShape3D" id="Shape92"]
 size = Vector3(2.2, 0.18, 0.92)
 
-[sub_resource type="BoxMesh" id="Mesh93"]
-material = ExtResource("metal")
-size = Vector3(1.03, 2.16, 0.08)
-
-[sub_resource type="BoxShape3D" id="Shape94"]
-size = Vector3(1.03, 2.16, 0.08)
-
-[sub_resource type="BoxMesh" id="Mesh95"]
-material = SubResource("Mat_glass")
-size = Vector3(0.02, 0.76, 0.6)
-
-[sub_resource type="BoxMesh" id="Mesh96"]
-material = ExtResource("metal")
-size = Vector3(0.91, 2.1, 0.08)
-
-[sub_resource type="BoxShape3D" id="Shape97"]
-size = Vector3(0.91, 2.1, 0.08)
-
 [sub_resource type="BoxMesh" id="Mesh98"]
 material = SubResource("PS7_wall_1_4")
 size = Vector3(5.45, 2.8, 0.12)
@@ -1273,28 +1166,8 @@ size = Vector3(5.62, 2.8, 0.12)
 [sub_resource type="BoxShape3D" id="Shape112"]
 size = Vector3(5.62, 2.8, 0.12)
 
-[sub_resource type="BoxMesh" id="Mesh113"]
-material = ExtResource("wood")
-size = Vector3(3.4, 0.9, 0.8)
-
 [sub_resource type="BoxShape3D" id="Shape114"]
 size = Vector3(3.4, 0.9, 0.8)
-
-[sub_resource type="BoxMesh" id="Mesh115"]
-material = SubResource("PS8Desk")
-size = Vector3(3.48, 0.075, 0.87)
-
-[sub_resource type="BoxMesh" id="Mesh116"]
-material = ExtResource("metal")
-size = Vector3(0.45, 0.2, 0.045)
-
-[sub_resource type="BoxMesh" id="Mesh117"]
-material = ExtResource("iron")
-size = Vector3(0.17, 0.04, 0.045)
-
-[sub_resource type="BoxMesh" id="Mesh118"]
-material = SubResource("PS8Steel")
-size = Vector3(3.35, 0.95, 0.09)
 
 [sub_resource type="BoxMesh" id="Mesh119"]
 material = ExtResource("wood")
@@ -1304,20 +1177,12 @@ size = Vector3(1.8, 0.74, 0.06)
 material = SubResource("Mat_paper")
 size = Vector3(0.35, 0.47, 0.008)
 
-[sub_resource type="BoxMesh" id="Mesh121"]
-material = SubResource("Mat_vinyl")
-size = Vector3(0.48, 0.085, 0.46)
-
 [sub_resource type="BoxShape3D" id="Shape122"]
 size = Vector3(0.48, 0.085, 0.46)
 
 [sub_resource type="BoxMesh" id="Mesh123"]
 material = ExtResource("metal")
 size = Vector3(0.045, 0.42, 0.045)
-
-[sub_resource type="BoxMesh" id="Mesh124"]
-material = SubResource("Mat_vinyl")
-size = Vector3(0.47, 0.45, 0.075)
 
 [sub_resource type="BoxShape3D" id="Shape125"]
 size = Vector3(0.47, 0.45, 0.075)
@@ -1358,46 +1223,11 @@ size = Vector3(1.75, 0.06, 0.5)
 [sub_resource type="BoxShape3D" id="Shape135"]
 size = Vector3(1.75, 0.06, 0.5)
 
-[sub_resource type="BoxMesh" id="Mesh136"]
-material = SubResource("Mat_paper")
-size = Vector3(0.44, 0.3, 0.39)
-
-[sub_resource type="BoxMesh" id="Mesh137"]
-material = ExtResource("wood")
-size = Vector3(1.8, 0.9, 0.65)
-
 [sub_resource type="BoxShape3D" id="Shape138"]
 size = Vector3(1.8, 0.9, 0.65)
 
-[sub_resource type="BoxMesh" id="Mesh139"]
-material = SubResource("PS8Desk")
-size = Vector3(1.88, 0.075, 0.72)
-
-[sub_resource type="BoxMesh" id="Mesh140"]
-material = ExtResource("metal")
-size = Vector3(0.56, 1.72, 0.64)
-
-[sub_resource type="BoxShape3D" id="Shape141"]
-size = Vector3(0.56, 1.72, 0.64)
-
-[sub_resource type="BoxMesh" id="Mesh142"]
-material = ExtResource("metal")
-size = Vector3(0.51, 0.35, 0.035)
-
-[sub_resource type="BoxMesh" id="Mesh143"]
-material = ExtResource("iron")
-size = Vector3(0.17, 0.035, 0.04)
-
-[sub_resource type="BoxMesh" id="Mesh144"]
-material = ExtResource("wood")
-size = Vector3(2.3, 0.9, 0.7)
-
 [sub_resource type="BoxShape3D" id="Shape145"]
 size = Vector3(2.3, 0.9, 0.7)
-
-[sub_resource type="BoxMesh" id="Mesh146"]
-material = SubResource("PS8Desk")
-size = Vector3(2.38, 0.075, 0.77)
 
 [sub_resource type="BoxMesh" id="Mesh147"]
 material = SubResource("Mat_dark")
@@ -1430,10 +1260,6 @@ size = Vector3(2, 0.88, 0.6)
 [sub_resource type="BoxShape3D" id="Shape154"]
 size = Vector3(2, 0.88, 0.6)
 
-[sub_resource type="BoxMesh" id="Mesh155"]
-material = SubResource("PS8Steel")
-size = Vector3(2.05, 0.075, 0.65)
-
 [sub_resource type="BoxMesh" id="Mesh156"]
 material = ExtResource("metal")
 size = Vector3(0.2, 0.27, 0.2)
@@ -1449,34 +1275,12 @@ size = Vector3(0.63, 1.6, 0.65)
 material = ExtResource("metal")
 size = Vector3(0.04, 0.24, 0.04)
 
-[sub_resource type="BoxMesh" id="Mesh160"]
-material = ExtResource("wood")
-size = Vector3(1.35, 0.9, 0.68)
-
-[sub_resource type="BoxShape3D" id="Shape161"]
-size = Vector3(1.35, 0.9, 0.68)
-
-[sub_resource type="BoxMesh" id="Mesh162"]
-material = SubResource("PS8StaffWood")
-size = Vector3(1.43, 0.075, 0.75)
-
-[sub_resource type="BoxMesh" id="Mesh163"]
-material = ExtResource("metal")
-size = Vector3(0.6, 1.86, 0.85)
-
-[sub_resource type="BoxShape3D" id="Shape164"]
-size = Vector3(0.6, 1.86, 0.85)
-
 [sub_resource type="BoxMesh" id="Mesh165"]
 material = ExtResource("wood")
 size = Vector3(1.15, 0.9, 0.64)
 
 [sub_resource type="BoxShape3D" id="Shape166"]
 size = Vector3(1.15, 0.9, 0.64)
-
-[sub_resource type="BoxMesh" id="Mesh167"]
-material = ExtResource("ceramic")
-size = Vector3(1.2, 0.07, 0.68)
 
 [sub_resource type="BoxMesh" id="Mesh168"]
 material = ExtResource("metal")
@@ -1490,23 +1294,11 @@ size = Vector3(0.06, 0.05, 0.3)
 material = SubResource("Mat_glass")
 size = Vector3(0.85, 0.63, 0.035)
 
-[sub_resource type="BoxMesh" id="Mesh171"]
-material = ExtResource("ceramic")
-size = Vector3(0.42, 0.52, 0.59)
-
 [sub_resource type="BoxShape3D" id="Shape172"]
 size = Vector3(0.42, 0.52, 0.59)
 
-[sub_resource type="BoxMesh" id="Mesh173"]
-material = ExtResource("ceramic")
-size = Vector3(0.45, 0.58, 0.23)
-
 [sub_resource type="BoxShape3D" id="Shape174"]
 size = Vector3(0.45, 0.58, 0.23)
-
-[sub_resource type="BoxMesh" id="Mesh175"]
-material = ExtResource("ceramic")
-size = Vector3(0.48, 0.075, 0.6)
 
 [sub_resource type="BoxMesh" id="Mesh176"]
 material = ExtResource("metal")
@@ -1514,13 +1306,6 @@ size = Vector3(0.1, 2.2, 1.2)
 
 [sub_resource type="BoxShape3D" id="Shape177"]
 size = Vector3(0.1, 2.2, 1.2)
-
-[sub_resource type="BoxMesh" id="Mesh178"]
-material = ExtResource("metal")
-size = Vector3(0.8, 1.66, 0.6)
-
-[sub_resource type="BoxShape3D" id="Shape179"]
-size = Vector3(0.8, 1.66, 0.6)
 
 [sub_resource type="BoxMesh" id="Mesh180"]
 material = ExtResource("metal")
@@ -1618,30 +1403,6 @@ size = Vector3(1.65, 2.85, 0.012)
 material = SubResource("PS7_wall_0_465")
 size = Vector3(1.45, 0.93, 0.012)
 
-[sub_resource type="BoxMesh" id="Finish23"]
-material = ExtResource("metal")
-size = Vector3(1.03, 0.84, 0.08)
-
-[sub_resource type="BoxMesh" id="Finish24"]
-material = ExtResource("metal")
-size = Vector3(0.09, 1.32, 0.08)
-
-[sub_resource type="BoxMesh" id="Finish25"]
-material = ExtResource("metal")
-size = Vector3(0.85, 0.11, 0.08)
-
-[sub_resource type="BoxMesh" id="Finish26"]
-material = ExtResource("metal")
-size = Vector3(0.85, 0.09, 0.08)
-
-[sub_resource type="BoxMesh" id="Finish27"]
-material = SubResource("Mat_glass")
-size = Vector3(0.85, 0.69, 0.026)
-
-[sub_resource type="BoxMesh" id="Finish28"]
-material = ExtResource("iron")
-size = Vector3(0.05, 0.21, 0.065)
-
 [sub_resource type="BoxShape3D" id="FrontWestShape"]
 size = Vector3(0.837, 2.16, 0.07)
 
@@ -1691,10 +1452,6 @@ size = Vector3(6.02, 0.32, 0.075)
 material = ExtResource("floor")
 size = Vector3(0.075, 0.32, 9.76)
 
-[sub_resource type="BoxMesh" id="StationDetail11"]
-material = ExtResource("metal")
-size = Vector3(0.14, 0.12, 10.48)
-
 [sub_resource type="BoxMesh" id="StationDetail12"]
 material = ExtResource("metal")
 size = Vector3(0.12, 0.21, 0.12)
@@ -1738,20 +1495,12 @@ roughness = 0.87
 albedo_color = Color(0.075, 0.09, 0.085, 1)
 roughness = 0.38
 
-[sub_resource type="StandardMaterial3D" id="PS2Mat_tile"]
-albedo_color = Color(0.48, 0.52, 0.48, 1)
-roughness = 0.87
-
 [sub_resource type="StandardMaterial3D" id="PS2Mat_seal"]
 albedo_color = Color(0.28, 0.3, 0.27, 1)
 roughness = 0.87
 
 [sub_resource type="StandardMaterial3D" id="PS2Mat_clock"]
 albedo_color = Color(0.76, 0.77, 0.68, 1)
-roughness = 0.87
-
-[sub_resource type="StandardMaterial3D" id="PS2Mat_brass"]
-albedo_color = Color(0.42, 0.35, 0.2, 1)
 roughness = 0.87
 
 [sub_resource type="BoxMesh" id="PS2Mesh1"]
@@ -1952,10 +1701,6 @@ size = Vector3(0.34, 0.06, 0.025)
 material = SubResource("PS2Mat_paperwhite")
 size = Vector3(0.17, 0.014, 0.24)
 
-[sub_resource type="BoxMesh" id="PS2Mesh51"]
-material = SubResource("Mat_dark")
-size = Vector3(0.19, 0.075, 0.012)
-
 [sub_resource type="BoxMesh" id="PS2Mesh52"]
 material = SubResource("PS2Mat_file")
 size = Vector3(0.1, 0.33, 0.28)
@@ -2011,18 +1756,6 @@ size = Vector3(0.6, 0.014, 0.012)
 material = ExtResource("metal")
 size = Vector3(0.045, 0.15, 0.045)
 
-[sub_resource type="BoxMesh" id="PS2Mesh65"]
-material = ExtResource("metal")
-size = Vector3(0.025, 1.76, 0.4)
-
-[sub_resource type="BoxMesh" id="PS2Mesh66"]
-material = SubResource("Mat_dark")
-size = Vector3(0.008, 0.018, 0.23)
-
-[sub_resource type="BoxMesh" id="PS2Mesh67"]
-material = ExtResource("iron")
-size = Vector3(0.055, 0.15, 0.045)
-
 [sub_resource type="BoxMesh" id="PS2Mesh68"]
 material = ExtResource("wood")
 size = Vector3(1.03, 0.53, 0.035)
@@ -2039,27 +1772,12 @@ size = Vector3(1.2, 0.08, 0.08)
 material = ExtResource("ceramic")
 size = Vector3(0.08, 0.08, 0.52)
 
-[sub_resource type="BoxMesh" id="PS2Mesh72"]
-material = ExtResource("ceramic")
-size = Vector3(1.04, 0.025, 0.52)
-
 [sub_resource type="CylinderMesh" id="PS2Mesh73"]
 material = ExtResource("iron")
 top_radius = 0.0375
 bottom_radius = 0.0375
 height = 0.012
 radial_segments = 20
-
-[sub_resource type="TorusMesh" id="PS2Mesh74"]
-material = ExtResource("ceramic")
-inner_radius = 0.16
-outer_radius = 0.24
-rings = 20
-ring_segments = 10
-
-[sub_resource type="BoxMesh" id="PS2Mesh75"]
-material = ExtResource("ceramic")
-size = Vector3(0.47, 0.045, 0.25)
 
 [sub_resource type="BoxMesh" id="PS2Mesh76"]
 material = ExtResource("iron")
@@ -2080,10 +1798,6 @@ size = Vector3(0.54, 0.035, 0.06)
 [sub_resource type="BoxMesh" id="PS2Mesh80"]
 material = ExtResource("linen")
 size = Vector3(0.34, 0.32, 0.035)
-
-[sub_resource type="BoxMesh" id="PS2Mesh81"]
-material = SubResource("Mat_dark")
-size = Vector3(0.38, 0.13, 0.015)
 
 [sub_resource type="BoxMesh" id="PS2Mesh82"]
 material = SubResource("PS2Mat_seal")
@@ -2113,10 +1827,6 @@ size = Vector3(0.43, 0.35, 0.51)
 material = ExtResource("metal")
 size = Vector3(0.44, 0.22, 0.04)
 
-[sub_resource type="BoxMesh" id="PS2Join5"]
-material = ExtResource("iron")
-size = Vector3(0.16, 0.035, 0.045)
-
 [sub_resource type="BoxMesh" id="PS2Join6"]
 material = ExtResource("metal")
 size = Vector3(2.1, 0.12, 0.045)
@@ -2124,10 +1834,6 @@ size = Vector3(2.1, 0.12, 0.045)
 [sub_resource type="BoxMesh" id="PS2Join7"]
 material = ExtResource("metal")
 size = Vector3(0.43, 0.35, 0.56)
-
-[sub_resource type="BoxMesh" id="PS2Join8"]
-material = ExtResource("metal")
-size = Vector3(1.15, 0.12, 0.045)
 
 [sub_resource type="BoxMesh" id="PS2Join9"]
 material = ExtResource("metal")
@@ -2183,14 +1889,6 @@ size = Vector3(0.56, 0.04, 0.64)
 [sub_resource type="BoxShape3D" id="PS4Shape10"]
 size = Vector3(0.51, 0.35, 0.50)
 
-[sub_resource type="BoxMesh" id="PS4Mesh11"]
-material = ExtResource("metal")
-size = Vector3(0.51, 0.35, 0.038)
-
-[sub_resource type="BoxMesh" id="PS4Mesh12"]
-material = ExtResource("iron")
-size = Vector3(0.17, 0.035, 0.045)
-
 [sub_resource type="BoxMesh" id="PS4Mesh13"]
 material = ExtResource("metal")
 size = Vector3(0.49, 0.03, 0.39)
@@ -2230,10 +1928,6 @@ size = Vector3(0.6, 1.8, 0.032)
 [sub_resource type="BoxShape3D" id="PS4Shape22"]
 size = Vector3(0.4, 1.74, 0.05)
 
-[sub_resource type="BoxMesh" id="PS4Mesh23"]
-material = ExtResource("metal")
-size = Vector3(0.4, 1.74, 0.05)
-
 [sub_resource type="BoxMesh" id="PS4Mesh24"]
 material = SubResource("Mat_dark")
 size = Vector3(0.23, 0.017, 0.012)
@@ -2267,10 +1961,6 @@ material = SubResource("Mat_blue")
 size = Vector3(0.38, 0.22, 0.35)
 
 [sub_resource type="BoxShape3D" id="PS4Shape32"]
-size = Vector3(0.76, 1.56, 0.05)
-
-[sub_resource type="BoxMesh" id="PS4Mesh33"]
-material = ExtResource("metal")
 size = Vector3(0.76, 1.56, 0.05)
 
 [sub_resource type="BoxShape3D" id="PS4Shape34"]
@@ -2497,25 +2187,6 @@ size = Vector3(0.005, 0.05, 0.003)
 material = SubResource("PS7Ink")
 size = Vector3(0.004, 0.078, 0.003)
 
-[sub_resource type="BoxMesh" id="PS8Detail21"]
-material = SubResource("PS7Blue")
-size = Vector3(0.16, 0.023, 0.2)
-
-[sub_resource type="BoxMesh" id="PS8Detail22"]
-material = SubResource("PS7Paper")
-size = Vector3(0.143, 0.008, 0.187)
-
-[sub_resource type="CylinderMesh" id="PS8Detail23"]
-material = SubResource("PS7Zinc")
-top_radius = 0.019
-bottom_radius = 0.019
-height = 0.006
-radial_segments = 12
-
-[sub_resource type="BoxMesh" id="PS8Detail24"]
-material = SubResource("PS7Zinc")
-size = Vector3(0.009, 0.004, 0.035)
-
 [sub_resource type="BoxMesh" id="PS8Detail25"]
 material = SubResource("PS7Paper")
 size = Vector3(0.22, 0.027, 0.29)
@@ -2618,30 +2289,6 @@ top_radius = 0.0045
 bottom_radius = 0.0045
 height = 0.031
 radial_segments = 12
-
-[sub_resource type="BoxMesh" id="PS9Detail9"]
-material = SubResource("PS7Paper")
-size = Vector3(0.035, 0.002, 0.012)
-
-[sub_resource type="BoxMesh" id="PS9Detail10"]
-material = SubResource("PS7Paper")
-size = Vector3(0.042, 0.002, 0.016)
-
-[sub_resource type="BoxMesh" id="PS9Detail11"]
-material = SubResource("PS7Paper")
-size = Vector3(0.035, 0.002, 0.02)
-
-[sub_resource type="BoxMesh" id="PS9Detail12"]
-material = SubResource("PS7Paper")
-size = Vector3(0.042, 0.002, 0.012)
-
-[sub_resource type="BoxMesh" id="PS9Detail13"]
-material = SubResource("PS7Paper")
-size = Vector3(0.035, 0.002, 0.016)
-
-[sub_resource type="BoxMesh" id="PS9Detail14"]
-material = SubResource("PS7Paper")
-size = Vector3(0.042, 0.002, 0.02)
 
 [sub_resource type="BoxMesh" id="PS9Detail15"]
 material = SubResource("PS8Steel")
@@ -2993,16 +2640,6 @@ shader_parameter/wear = 0.39
 shader = ExtResource("PS9_vinyl")
 shader_parameter/vinyl_color = Color(0.14, 0.18, 0.17, 1)
 shader_parameter/wear = 0.265
-
-[sub_resource type="ShaderMaterial" id="PS9WearVariant34"]
-shader = ExtResource("PS9_vinyl")
-shader_parameter/vinyl_color = Color(0.26, 0.2, 0.15, 1)
-shader_parameter/wear = 0.76
-
-[sub_resource type="ShaderMaterial" id="PS9WearVariant35"]
-shader = ExtResource("PS9_vinyl")
-shader_parameter/vinyl_color = Color(0.26, 0.2, 0.15, 1)
-shader_parameter/wear = 0.517
 
 [sub_resource type="ShaderMaterial" id="PS9WearVariant36"]
 shader = ExtResource("PS7_weather")

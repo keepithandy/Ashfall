@@ -15,24 +15,35 @@ func _run() -> void:
         view.add_child(boot)
         await process_frame
         await process_frame
-        var landscape := boot.get_node("CrossroadsLandscape") as TextureRect
-        if landscape.texture==null or landscape.texture.get_width()<650 or landscape.texture.get_height()<950:
-            push_error("Intro landscape missing or below approved source resolution")
+        var logo := boot.get_node_or_null("Layout/Logo") as TextureRect
+        if logo==null or logo.texture==null or logo.texture.get_width()<560 or logo.texture.get_height()<133:
+            push_error("Intro wordmark missing or below the source resolution")
             quit(1)
             return
-        if boot.has_node("Center/Stack/BriefingScroll/Content/Controls"):
+        if boot.find_child("Controls",true,false)!=null:
             push_error("Removed keyboard legend was restored")
             quit(1)
             return
         var bounds := Rect2(Vector2.ZERO,Vector2(dims))
-        for path in ["Center/Stack/Actions/Enter","Center/Stack/Actions/Quit","Center/Stack/Status","Center/Stack/Progress","Center/Stack/Version"]:
-            var control := boot.get_node(path) as Control
-            if not bounds.encloses(control.get_global_rect()):
-                push_error("Intro footer clipped at "+str(dims)+": "+path+" "+str(control.get_global_rect()))
+        if not logo.is_visible_in_tree() or not logo.get_global_rect().has_area() or not bounds.encloses(logo.get_global_rect()):
+            push_error("Intro wordmark hidden or clipped at "+str(dims))
+            quit(1)
+            return
+        var previous_bottom := logo.get_global_rect().end.y
+        for path in ["Layout/Actions/Enter","Layout/Actions/Load","Layout/Actions/Settings","Layout/Actions/Quit"]:
+            var control := boot.get_node_or_null(path) as Button
+            if control==null or not control.is_visible_in_tree() or control.text.is_empty():
+                push_error("Intro action missing or hidden at "+str(dims)+": "+path)
                 quit(1)
                 return
-        if not (boot.get_node("Center/Stack/Actions/Enter") as Button).disabled:
-            push_error("Entry should remain disabled before loading")
+            var rect := control.get_global_rect()
+            if not rect.has_area() or not bounds.encloses(rect) or rect.position.y<previous_bottom:
+                push_error("Intro action clipped or overlapping at "+str(dims)+": "+path+" "+str(rect))
+                quit(1)
+                return
+            previous_bottom = rect.end.y
+        if not (boot.get_node("Layout/Actions/Enter") as Button).disabled:
+            push_error("New Game should remain disabled before loading")
             quit(1)
             return
         view.queue_free()

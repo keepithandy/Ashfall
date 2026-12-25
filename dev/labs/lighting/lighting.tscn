@@ -1,0 +1,20 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://dev/labs/lighting/lighting.gd" id="1"]
+[ext_resource type="PackedScene" path="res://dev/shared/studio_stage.tscn" id="2"]
+[ext_resource type="Script" path="res://dev/shared/orbit_camera.gd" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/props/county_transit_shelter.tscn" id="4"]
+
+[node name="Lighting" type="Node3D"]
+script = ExtResource("1")
+
+[node name="StudioStage" parent="." instance=ExtResource("2")]
+
+[node name="Orbit" type="Camera3D" parent="."]
+position = Vector3(2.7, 2.6, 6.8)
+rotation_degrees = Vector3(-11, 22, 0)
+current = true
+fov = 34.0
+script = ExtResource("3")
+
+[node name="Subject" parent="." instance=ExtResource("4")]

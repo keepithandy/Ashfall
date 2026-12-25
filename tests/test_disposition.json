@@ -18,9 +18,9 @@
     "tests/audit_environment.py": {
       "status": "live",
       "owner": "Build",
-      "scope": "Required resource/source package boundary (A01).",
+      "scope": "Required resource paths, retained assets and isolation of development content from gameplay.",
       "followup": "Keep; execute on the named candidate with its required environment.",
-      "reviewed_blob": "8ade6f582b94601d42d0cbd1777493f75a590266",
+      "reviewed_blob": "a0746d887c1cdbc74c38906f8dd3851b4bf2f923",
       "findings": []
     },
     "tests/benchmark_grass_coverage.gd": {
@@ -36,7 +36,7 @@
       "owner": "Art/World",
       "scope": "Standalone ER01 grass patch library render; retired live stamp system.",
       "followup": "Retain as asset review; use smoke_grass_coverage.gd and benchmark_grass_coverage.gd for current world coverage.",
-      "reviewed_blob": "8f2e1a1d832f2394387e4f2950b269a06aaacfe5",
+      "reviewed_blob": "a0ccb7170562caf2fa08dcda84b4fe98e9fa8353",
       "findings": []
     },
     "tests/capture_er02_ground_detail.gd": {
@@ -45,6 +45,14 @@
       "scope": "Standalone ER02 detail asset review.",
       "followup": "Keep as isolated evidence only; do not infer live placement.",
       "reviewed_blob": "f8d7f49bd32befecaa36361296bbc32e5dcf5007",
+      "findings": []
+    },
+    "tests/capture_grass_mesh_handoff.gd": {
+      "status": "fixture",
+      "owner": "World/Performance",
+      "scope": "Capture grass mesh transitions in the isolated coverage scene.",
+      "followup": "Run the isolated fixture alongside the current grass coverage checks. Use a real renderer for visual comparisons.",
+      "reviewed_blob": "24d555fe46b442ecd1d4b0aff9e964cf24b30730",
       "findings": []
     },
     "tests/capture_mp01_2_creek.gd": {
@@ -84,20 +92,60 @@
         }
       ]
     },
-    "tests/check_briar_creek_road_grades.gd": {
-      "status": "fixture",
-      "owner": "World",
-      "scope": "Area 02 grade research; not Operation 01.",
-      "followup": "Keep parked under AX01; no live Crossroads claim.",
-      "reviewed_blob": "840b4fce2d3e4bb0fed4ec57b361b747e19c75fc",
-      "findings": []
-    },
     "tests/check_test_disposition.py": {
       "status": "live",
       "owner": "QA",
       "scope": "A02 test inventory coverage and source anchor integrity.",
       "followup": "Keep inventory in sync when tests are added or edited.",
       "reviewed_blob": null,
+      "findings": []
+    },
+    "tests/dev/check_character.gd": {
+      "status": "fixture",
+      "owner": "Tools/QA",
+      "scope": "Original rig poses, skeleton, joint focus, framing and inspection controls.",
+      "followup": "Run with tools/Check-Labs.ps1 after importing the project.",
+      "reviewed_blob": "e29602afceb3c60e22d61ea917861bc365422beb",
+      "findings": []
+    },
+    "tests/dev/check_foley.gd": {
+      "status": "fixture",
+      "owner": "Tools/QA",
+      "scope": "Footstep comparisons, original recordings, playback controls and private audio bus cleanup.",
+      "followup": "Run with tools/Check-Labs.ps1 after importing the project.",
+      "reviewed_blob": "da5799bd9b9d2392db466106c51bb3927196d057",
+      "findings": []
+    },
+    "tests/dev/check_labs.gd": {
+      "status": "fixture",
+      "owner": "Tools/QA",
+      "scope": "All 14 development scenes, launch and return, camera and input cleanup, player loads, threat playback and lighting controls.",
+      "followup": "Run with tools/Check-Labs.ps1 after importing the project.",
+      "reviewed_blob": "9507db02e5a3b52ae1d2fb65e7d328c1f647c45f",
+      "findings": []
+    },
+    "tests/dev/check_props.gd": {
+      "status": "fixture",
+      "owner": "Tools/QA",
+      "scope": "Prop discovery, supported material views, camera framing and model switching.",
+      "followup": "Run with tools/Check-Labs.ps1 after importing the project.",
+      "reviewed_blob": "45082a784b743c1934929e2f7c05de1377723c43",
+      "findings": []
+    },
+    "tests/measure_grass_batches.gd": {
+      "status": "fixture",
+      "owner": "World/Performance",
+      "scope": "Measure coverage batch counts and visibility.",
+      "followup": "Run the isolated fixture alongside the current grass coverage checks. Use a real renderer for visual comparisons.",
+      "reviewed_blob": "de421657b062b17ab8bdc057f0afc9ae684af6b4",
+      "findings": []
+    },
+    "tests/measure_grass_tier_reversal.gd": {
+      "status": "fixture",
+      "owner": "World/Performance",
+      "scope": "Compare tier reversal behavior in the isolated renderer.",
+      "followup": "Run the isolated fixture alongside the current grass coverage checks. Use a real renderer for visual comparisons.",
+      "reviewed_blob": "dca75f3a2bd202e19b6f503c133b069aee892ae3",
       "findings": []
     },
     "tests/performance/test_tools.py": {
@@ -119,9 +167,9 @@
     "tests/profile_crossroads_walk.gd": {
       "status": "live",
       "owner": "Performance",
-      "scope": "Startup-based timed walk profile. PERF reconciliation: Explicit options, police reception sweep and raw-frame statistics. Protocol 2 adds untimed scene survey, memory, startup and matched metadata. Wait for play_ready and capture memory at each checkpoint. Optional guided live gameplay markers and minimum 60-second segments; operator evidence, not automatic acceptance.",
+      "scope": "Startup-based timed walk profile. PERF reconciliation: Explicit options, arrival sweep and optional woodland approach and raw-frame statistics. Protocol 2 adds untimed scene survey, memory, startup and matched metadata. Wait for play_ready and capture memory at each checkpoint. Optional guided live gameplay markers and minimum 60-second segments; operator evidence, not automatic acceptance.",
       "followup": "Keep; report route, renderer and hardware, not a frame budget pass without measurements.",
-      "reviewed_blob": "3309fb85ff8df3d774c455d0443e23f28bf6ff75",
+      "reviewed_blob": "ae572b5e50c46ce4e5aed5afd5997fcf270fc801",
       "findings": []
     },
     "tests/render_field_sizes.gd": {
@@ -129,7 +177,7 @@
       "owner": "UI",
       "scope": "Field showcase capture across resolutions.",
       "followup": "Keep as isolated evidence only; do not infer live placement.",
-      "reviewed_blob": "4216a5c472f9900eb05c9c69522baab629d98253",
+      "reviewed_blob": "f2877e886084ac77a7d1b613b2d4eb5167e39ce8",
       "findings": []
     },
     "tests/render_woodland_v7.gd": {
@@ -137,23 +185,23 @@
       "owner": "World/Art",
       "scope": "Standalone woodland story render and visual review captures.",
       "followup": "Retain strict woodland acceptance; rerun on the integrated candidate. No Windows visual or performance acceptance implied.",
-      "reviewed_blob": "c512ff7159e44e8ce5eb7936f0b4d10a558ff657",
+      "reviewed_blob": "63f2d43717ef1249deded6c462fba8f7521c96d8",
       "findings": []
     },
     "tests/reproduce_a01_baseline.py": {
       "status": "fixture",
       "owner": "Build",
-      "scope": "Pinned historical A01 audit reproduction.",
+      "scope": "Reproduce the 37 original findings using the pinned historical A01 checkout.",
       "followup": "Keep as isolated evidence only; do not infer live placement.",
-      "reviewed_blob": "496b8fdd0f6a7bcc106dd64623cee866dd588f25",
+      "reviewed_blob": "e95a3b0124e91f16645b02cc1f2b56263cccc080",
       "findings": []
     },
     "tests/smoke_anchor_live_registry.gd": {
       "status": "live",
       "owner": "World/QA",
-      "scope": "A03 assembled plot meshes, ground collision, outdoor civic cache anchors, six unique case bindings and collision, absence of civic and hall architecture, negative case ID control. R07.2.4 actual campaign cooking ray/accepted job, isolated recovery, presentation cleanup, reduced motion, production mix and single settlement. D07 two unique mounted documents, actual campaign camera/read UI and range rejection; objective, stock and threat-noise isolation. D10 live read-only vulnerability adapter, equal-seed mass/hearing comparison, treatment/harness and non-active reset. D12 isolated durable restart/abandon and read-only optional document/required-case seed controls. D13 actual station/board boundary, read-only preparation feedback and active settlement isolation. D14 actual campaign UI, static mix/brightness, cue isolation and restored preferences.",
+      "scope": "A03 assembled plot meshes, ground collision, outdoor civic cache anchors, six unique case bindings and collision, absence of civic and hall architecture, negative case ID control. R07.2.4 actual cooking interaction, unattended completion and explicit cancellation, isolated recovery, presentation cleanup, reduced motion, production mix and single settlement. D07 two unique mounted documents, actual campaign camera/read UI and range rejection; objective, stock and threat-noise isolation. D10 live read-only vulnerability adapter, equal-seed mass/hearing comparison, treatment/harness and non-active reset. D12 isolated durable restart/abandon and read-only optional document/required-case seed controls. D13 actual station/board boundary, read-only preparation feedback and active settlement isolation. D14 actual campaign UI, static mix/brightness, cue isolation and restored preferences.",
       "followup": "Keep exact-head registry gate; verify residual footprint collision independently. A04 owns startup/render/route physics; E01 owns uninterrupted reception extraction. Windows visual/audio and human traversal still required.",
-      "reviewed_blob": "9fa2246cf66fa358074f5a50fb62ab995b3712b5",
+      "reviewed_blob": "512d0ce44eaf42e2ad1324a6b3889fcf0a6bdba9",
       "findings": []
     },
     "tests/smoke_anchor_physics.gd": {
@@ -167,9 +215,9 @@
     "tests/smoke_anchor_startup.gd": {
       "status": "live",
       "owner": "QA/World",
-      "scope": "Current F5-equivalent intro confirmation, police spawn, actual rendered frame and flashlight capture. D14 actual rendered brightness candidate capture with unchanged authored lighting. D16 matched-camera and matched-flashlight brightness comparison with sampled visible gain. D16 frozen actual scene comparison and failure image retention.",
+      "scope": "Current F5-equivalent intro confirmation, southern road spawn, actual rendered frame and flashlight capture. D14 actual rendered brightness candidate capture with unchanged authored lighting. D16 matched-camera and matched-flashlight brightness comparison with sampled visible gain. D16 frozen actual scene comparison and failure image retention.",
       "followup": "A04 exact-head graphical teardown; A05 repeats clean/warm runs; human Windows and continuous mission acceptance remain separate.",
-      "reviewed_blob": "6aa90fb255e5c948456490045fcabbb73ccf4b4d",
+      "reviewed_blob": "2cd6545bfb34cf4c6e6a8c61b8cd7ee9053927d1",
       "findings": []
     },
     "tests/smoke_anchor_surface_routing.gd": {
@@ -191,25 +239,25 @@
     "tests/smoke_cardboard_box.gd": {
       "status": "fixture",
       "owner": "Art",
-      "scope": "Reusable carton scene.",
+      "scope": "Production carton mesh and material behavior on an isolated mesh instance.",
       "followup": "Keep as isolated evidence only; do not infer live placement.",
-      "reviewed_blob": "624e900cf9ab230cf2c02e630b90fee9b8fe6bfe",
+      "reviewed_blob": "53858d8ff10586d9c2bb6f73a2a556bb897438dc",
       "findings": []
     },
     "tests/smoke_cooking_playtest.gd": {
       "status": "fixture",
       "owner": "Gameplay/QA",
-      "scope": "Standalone cooking lab, actual interaction rays, timed cooking, isolated profile, portions, timed refill/treatment, returned bottles, power interruption and F9 reset. FAP-01/FAP-02 art presence, distinct tin proportions, label resource, pickup rays and stock conservation. R07.2.1 visual-only cookware and recipe staging, cleanup and station isolation. R07.2.2 deterministic placement, stirring, settling, water-only heating, authoritative progress and restart cleanup. R07.2.3 bounded steam/bubbles, synthesized spatial heat and completion cues, power-loss cleanup. R07.2.5 optional real-renderer invocation captures active meal, water and interrupted-power frames with menu clearance checks.",
+      "scope": "Standalone cooking lab, actual interaction rays, timed cooking, isolated profile, portions, timed refill/treatment, returned bottles, power interruption and F4 reset. FAP-01/FAP-02 art presence, distinct tin proportions, label resource, pickup rays and stock conservation. R07.2.1 visual-only cookware and recipe staging, cleanup and station isolation. R07.2.2 deterministic placement, stirring, settling, water-only heating, authoritative progress and restart cleanup. R07.2.3 bounded steam/bubbles, synthesized spatial heat and completion cues, power-loss cleanup. R07.2.5 optional real-renderer invocation captures active meal, water and interrupted-power frames with menu clearance checks.",
       "followup": "Run headless smoke; walk the scene and verify physical approach, recipe UI and actual timed interactions on Windows. Review food art at close and walking distance; no runtime pass inferred from this source review. Review saucepan/ingredient placement and night rendering on Windows. Review active cooking panel and animation in rendered play. Independent listening and night/flashlight steam review required. Inspect A04 rendered evidence and complete actual Windows listening and playtest.",
-      "reviewed_blob": "6d0b8e86479798427ecd60a9c3bbb81b32aa3d43",
+      "reviewed_blob": "b912abb3e4bf8327f2840a4774ea1b66b781fd59",
       "findings": []
     },
     "tests/smoke_county_transit_shelter.gd": {
       "status": "fixture",
       "owner": "Art/World",
-      "scope": "Reusable transit shelter and hidden notice behavior.",
+      "scope": "Transit shelter geometry, sign, clue text and hidden notice with an inactive collision layer.",
       "followup": "Keep as isolated evidence only; do not infer live placement.",
-      "reviewed_blob": "425407c6491de99593e9bb8d76e4539b95896b98",
+      "reviewed_blob": "24b75938474a653edc89b772e93cf52e6e3fce90",
       "findings": []
     },
     "tests/smoke_crafting_registry.gd": {
@@ -219,133 +267,6 @@
       "followup": "A03 checks disposable profiles and stale writers; packaged player acceptance remains open.",
       "reviewed_blob": "ab141519c5c4baac9ff952397132a95a2254125a",
       "findings": []
-    },
-    "tests/smoke_crossroads_agriculture.gd": {
-      "status": "live",
-      "owner": "World",
-      "scope": "Agriculture reserve, route/surface and field checks. PERF-04 reconciliation: Orchard placement now requires zero trees.",
-      "followup": "Keep; execute on the named candidate with its required environment.",
-      "reviewed_blob": "8108cdd239e4b305c3bf7fe55161b6c1bf263eeb",
-      "findings": []
-    },
-    "tests/smoke_crossroads_background_relief.gd": {
-      "status": "live",
-      "owner": "World",
-      "scope": "Background terrain relief and seams. PERF-04 reconciliation: Tree generation disabled; retain relief and understory checks.",
-      "followup": "Keep; execute on the named candidate with its required environment.",
-      "reviewed_blob": "119ebd8f5b345b89b948ce1d94f1357139a1b09b",
-      "findings": []
-    },
-    "tests/smoke_crossroads_creek.gd": {
-      "status": "live",
-      "owner": "World",
-      "scope": "Creek source and physical crossings; rounded trail corner, exact endpoints, sampling spacing, UV2 edge data, trail material and non-collision checks. E03.2 recorded loop and spatial emitter checks; prior procedural and route gates retained. PERF-04 reconciliation: Open river endpoints and waterfall mesh bounds replace dry terminal grading.",
-      "followup": "Keep; execute on the named candidate with its required environment.",
-      "reviewed_blob": "0fc1ae556a7f8a1d2359f0fe183aefce62518597",
-      "findings": []
-    },
-    "tests/smoke_crossroads_masterplan.gd": {
-      "status": "replace",
-      "owner": "World/QA",
-      "scope": "Current terrain/seam checks and reset-aware terrace coverage; historical terrace fixtures remain open.",
-      "followup": "A04 split terrain and protected corridors into live suite; retire old live terrace assertion, retain explicit nonempty terrace fixture for AF05.",
-      "reviewed_blob": "7b1ae4893e68f9cadfb4bb5d579dc8f9c7bc2ad6",
-      "findings": [
-        {
-          "anchor": "for spec in PROFILE.RESIDENTIAL_TERRACES:",
-          "disposition": "fixture",
-          "replacement": "Require actual nonempty historical terrace fixture; no vacuous loop."
-        },
-        {
-          "anchor": "for site in PROFILE.HOMES:",
-          "disposition": "replace",
-          "replacement": "A03 plot reservation and civic anchors; preserve historical foundation assertions separately."
-        }
-      ]
-    },
-    "tests/smoke_crossroads_mp04_plots.gd": {
-      "status": "live",
-      "owner": "World/QA",
-      "scope": "Current source contract: 30 unique reserved plots, no active old homes/terraces, six cases.",
-      "followup": "A03 promote to actual live scene/registry and add broken ID negative control; source pass alone is insufficient.",
-      "reviewed_blob": "5b9fa867d545d36ebfc21479158472eac5073457",
-      "findings": []
-    },
-    "tests/smoke_crossroads_progress.gd": {
-      "status": "live",
-      "owner": "Gameplay/Save",
-      "scope": "Persistent recovery, v1/v2 migration, R01 balance receipts across catalog changes, R02 restart, and R03 corrupt-sibling recovery plus SV06/SV09/SV10 save protection.",
-      "followup": "Keep; run the current candidate's Windows recovery, legacy-snapshot and catalog-change regressions.",
-      "reviewed_blob": "68a80bb62e7b061c21a54cf5cc52178e8beecc8d",
-      "findings": []
-    },
-    "tests/smoke_crossroads_residential_terraces.gd": {
-      "status": "replace",
-      "owner": "Architecture/World",
-      "scope": "Old terrace collision, swales and treads; empty live terrace registry makes total zero.",
-      "followup": "AF05 explicit historical terrace fixture; A03/A04 current reserved-plot access and terrain checks.",
-      "reviewed_blob": "c6a40a0aa95cadd32b565b06f3369abb6e169342",
-      "findings": [
-        {
-          "anchor": "for spec in PROFILE.RESIDENTIAL_TERRACES:",
-          "disposition": "fixture",
-          "replacement": "Use explicit nonempty fixture before executing terrace wall, swale and stair tests."
-        },
-        {
-          "anchor": "ok = ok and total>0",
-          "disposition": "fixture",
-          "replacement": "Preserve nonvacuous physical assertion; not expected on reset map."
-        }
-      ]
-    },
-    "tests/smoke_crossroads_sky.gd": {
-      "status": "fixture",
-      "owner": "Art/Rendering",
-      "scope": "Sky motion and foreground occlusion renderer probe.",
-      "followup": "Retain graphical fixture, then validate actual production startup rendering in A04.",
-      "reviewed_blob": "2d7115d8eeebbbed8ee8a3b3c0f4472c8f990207",
-      "findings": []
-    },
-    "tests/smoke_crossroads_surface_routing.gd": {
-      "status": "replace",
-      "owner": "World/Audio",
-      "scope": "Current road/civic/district routing mixed with silently empty residential loops.",
-      "followup": "A04 retain current road, junction and district checks; replace house loops with actual reserved plot access tests in A03; preserve former frontage as fixture. A04 current subset has separate gates in smoke_anchor_startup.gd, smoke_anchor_physics.gd and smoke_anchor_surface_routing.gd; original mixed file retained for historical assertions and remaining fixture extraction.",
-      "reviewed_blob": "3bcca5bb5fb16d49a9494645ed0a3fb90f4aa73d",
-      "findings": [
-        {
-          "anchor": "for site in PROFILE.HOMES:",
-          "disposition": "replace",
-          "replacement": "Live plot protection and access; historical house drainage fixture."
-        },
-        {
-          "anchor": "for i in range(PROFILE.HOMES.size()):",
-          "disposition": "fixture",
-          "replacement": "Explicit nonempty frontage fixture; current civic and district routes stay live."
-        }
-      ]
-    },
-    "tests/smoke_crossroads_threat.gd": {
-      "status": "live",
-      "owner": "Gameplay",
-      "scope": "Threat perception, attacks and movement behaviors; not an uncoached live run. D01 preparatory deterministic quiet/distraction/retreat controls, existing modality observation and 85 physical fixture tick timing samples. D15.1 preparatory test-only serialized input replay, bounded records, negative controls and audio teardown drain. Draft D02 evidence separation/expiry, live typed-noise rejection and editor-only controller traces. D03 surface identity, step shape/query ceiling, bounded edge motion and directed stall/route exhaustion controls. D04 original procedural creature rig, contact phase, modeled-plane foot planting, windup/recovery and optional controlled player-height renders. D05 material contacts, bounded sparse voices, listener-room transition and audio shutdown controls. D08 paired night exposure, bounded flashlight cone/range, close sight and physical occlusion. D09 standalone representative interior, real Movement V2.1 doorway traversal, alternate rear retreat, door occlusion/contact loss and acoustic transition. D12 actual authored patrol starts and bounded 32-run cycle matrix. D13 protected southern sight/noise rejection. D15.2 actual controller fixed-step recorded condition replay, bounded serialized receipt and negative controls. D16 rejects malformed/nonfinite replay coordinates and cross-candidate comparisons.",
-      "followup": "Keep; execute on the named candidate with its required environment. A04 executes fixture; accepted-main actual terrain, query counts and human evidence still required. Live perception/route instrumentation, actual-terrain costs and Windows acceptance remain gated. Reconcile accepted upstream; current terrain and target hardware measurements, full Windows acceptance and live producer integration review still required. Full contrasting encounter, slope/woodland/bridge-approach and human acceptance matrix still required; no territory expansion. Actual terrain slope/turn clips, production art/rig and independent visual approval remain required. Actual no-pack Windows directional/masking listening, visual warning review and calibrated levels remain required.",
-      "reviewed_blob": "7cb7a8e8aaecd6ff139bfaed98dab238565de621",
-      "findings": []
-    },
-    "tests/smoke_crossroads_western_rise.gd": {
-      "status": "replace",
-      "owner": "World",
-      "scope": "Current rise grade/rays with an empty old-house pad protection loop.",
-      "followup": "A04 keep real terrain grade/rays; A03 replace old-home overlap with reserved plot/civic checks.",
-      "reviewed_blob": "81b949e403972c861b019c089348bc3d90ac5035",
-      "findings": [
-        {
-          "anchor": "for site in PROFILE.HOMES:",
-          "disposition": "replace",
-          "replacement": "Assert plot reservation and access protection rather than silently testing zero home pads."
-        }
-      ]
     },
     "tests/smoke_crossroads.gd": {
       "status": "replace",
@@ -401,12 +322,147 @@
         }
       ]
     },
+    "tests/smoke_crossroads_agriculture.gd": {
+      "status": "live",
+      "owner": "World",
+      "scope": "Agriculture reserve, route/surface and field checks. PERF-04 reconciliation: Orchard placement now requires zero trees.",
+      "followup": "Keep; execute on the named candidate with its required environment.",
+      "reviewed_blob": "8108cdd239e4b305c3bf7fe55161b6c1bf263eeb",
+      "findings": []
+    },
+    "tests/smoke_crossroads_background_relief.gd": {
+      "status": "live",
+      "owner": "World",
+      "scope": "Background terrain relief and seams. PERF-04 reconciliation: Tree generation disabled; retain relief and understory checks.",
+      "followup": "Keep; execute on the named candidate with its required environment.",
+      "reviewed_blob": "119ebd8f5b345b89b948ce1d94f1357139a1b09b",
+      "findings": []
+    },
+    "tests/smoke_crossroads_creek.gd": {
+      "status": "live",
+      "owner": "World",
+      "scope": "Creek source and physical crossings; rounded trail corner, exact endpoints, sampling spacing, UV2 edge data, trail material and non-collision checks. E03.2 recorded loop and spatial emitter checks; prior procedural and route gates retained. PERF-04 reconciliation: Open river endpoints and waterfall mesh bounds replace dry terminal grading.",
+      "followup": "Keep; execute on the named candidate with its required environment.",
+      "reviewed_blob": "0fc1ae556a7f8a1d2359f0fe183aefce62518597",
+      "findings": []
+    },
+    "tests/smoke_crossroads_masterplan.gd": {
+      "status": "replace",
+      "owner": "World/QA",
+      "scope": "Current terrain/seam checks and reset-aware terrace coverage; historical terrace fixtures remain open.",
+      "followup": "A04 split terrain and protected corridors into live suite; retire old live terrace assertion, retain explicit nonempty terrace fixture for AF05.",
+      "reviewed_blob": "7b1ae4893e68f9cadfb4bb5d579dc8f9c7bc2ad6",
+      "findings": [
+        {
+          "anchor": "for spec in PROFILE.RESIDENTIAL_TERRACES:",
+          "disposition": "fixture",
+          "replacement": "Require actual nonempty historical terrace fixture; no vacuous loop."
+        },
+        {
+          "anchor": "for site in PROFILE.HOMES:",
+          "disposition": "replace",
+          "replacement": "A03 plot reservation and civic anchors; preserve historical foundation assertions separately."
+        }
+      ]
+    },
+    "tests/smoke_crossroads_mp04_plots.gd": {
+      "status": "live",
+      "owner": "World/QA",
+      "scope": "Current source contract: 30 unique reserved plots, no active old homes/terraces, six cases.",
+      "followup": "A03 promote to actual live scene/registry and add broken ID negative control; source pass alone is insufficient.",
+      "reviewed_blob": "5b9fa867d545d36ebfc21479158472eac5073457",
+      "findings": []
+    },
+    "tests/smoke_crossroads_natural_terrain.gd": {
+      "status": "live",
+      "owner": "World/QA",
+      "scope": "Current terrain profile regression: central height parity, outer bank continuity, protected road and west slope.",
+      "followup": "Run against current terrain profile; does not establish rendered or collision acceptance.",
+      "reviewed_blob": "5554fa5e20e6ca07945da9305cd632607ec5c6e0",
+      "findings": []
+    },
+    "tests/smoke_crossroads_progress.gd": {
+      "status": "live",
+      "owner": "Gameplay/Save",
+      "scope": "Persistent recovery, v1/v2 migration, R01 balance receipts across catalog changes, R02 restart, and R03 corrupt-sibling recovery plus SV06/SV09/SV10 save protection.",
+      "followup": "Keep; run the current candidate's Windows recovery, legacy-snapshot and catalog-change regressions.",
+      "reviewed_blob": "68a80bb62e7b061c21a54cf5cc52178e8beecc8d",
+      "findings": []
+    },
+    "tests/smoke_crossroads_residential_terraces.gd": {
+      "status": "replace",
+      "owner": "Architecture/World",
+      "scope": "Old terrace collision, swales and treads; empty live terrace registry makes total zero.",
+      "followup": "AF05 explicit historical terrace fixture; A03/A04 current reserved-plot access and terrain checks.",
+      "reviewed_blob": "c6a40a0aa95cadd32b565b06f3369abb6e169342",
+      "findings": [
+        {
+          "anchor": "for spec in PROFILE.RESIDENTIAL_TERRACES:",
+          "disposition": "fixture",
+          "replacement": "Use explicit nonempty fixture before executing terrace wall, swale and stair tests."
+        },
+        {
+          "anchor": "ok = ok and total>0",
+          "disposition": "fixture",
+          "replacement": "Preserve nonvacuous physical assertion; not expected on reset map."
+        }
+      ]
+    },
+    "tests/smoke_crossroads_sky.gd": {
+      "status": "fixture",
+      "owner": "Art/Rendering",
+      "scope": "Sky motion and foreground occlusion renderer probe.",
+      "followup": "Retain graphical fixture, then validate actual production startup rendering in A04.",
+      "reviewed_blob": "64cb2d7e11ef993d11f2b1d8e06e40e27a31537d",
+      "findings": []
+    },
+    "tests/smoke_crossroads_surface_routing.gd": {
+      "status": "replace",
+      "owner": "World/Audio",
+      "scope": "Current road/civic/district routing mixed with silently empty residential loops.",
+      "followup": "A04 retain current road, junction and district checks; replace house loops with actual reserved plot access tests in A03; preserve former frontage as fixture. A04 current subset has separate gates in smoke_anchor_startup.gd, smoke_anchor_physics.gd and smoke_anchor_surface_routing.gd; original mixed file retained for historical assertions and remaining fixture extraction.",
+      "reviewed_blob": "3bcca5bb5fb16d49a9494645ed0a3fb90f4aa73d",
+      "findings": [
+        {
+          "anchor": "for site in PROFILE.HOMES:",
+          "disposition": "replace",
+          "replacement": "Live plot protection and access; historical house drainage fixture."
+        },
+        {
+          "anchor": "for i in range(PROFILE.HOMES.size()):",
+          "disposition": "fixture",
+          "replacement": "Explicit nonempty frontage fixture; current civic and district routes stay live."
+        }
+      ]
+    },
+    "tests/smoke_crossroads_threat.gd": {
+      "status": "live",
+      "owner": "Gameplay",
+      "scope": "Threat perception, attacks and movement behaviors; not an uncoached live run. D01 preparatory deterministic quiet/distraction/retreat controls, existing modality observation and 85 physical fixture tick timing samples. D15.1 preparatory test-only serialized input replay, bounded records, negative controls and audio teardown drain. Draft D02 evidence separation/expiry, live typed-noise rejection and editor-only controller traces. D03 surface identity, step shape/query ceiling, bounded edge motion and directed stall/route exhaustion controls. D04 original procedural creature rig, contact phase, modeled-plane foot planting, windup/recovery and optional controlled player-height renders. D05 material contacts, bounded sparse voices, listener-room transition and audio shutdown controls. D08 paired night exposure, bounded flashlight cone/range, close sight and physical occlusion. D09 standalone representative interior, real Movement V2.1 doorway traversal, alternate rear retreat, door occlusion/contact loss and acoustic transition. D12 actual authored patrol starts and bounded 32-run cycle matrix. D13 protected southern sight/noise rejection. D15.2 actual controller fixed-step recorded condition replay, bounded serialized receipt and negative controls. D16 rejects malformed/nonfinite replay coordinates and cross-candidate comparisons.",
+      "followup": "Keep; execute on the named candidate with its required environment. A04 executes fixture; accepted-main actual terrain, query counts and human evidence still required. Live perception/route instrumentation, actual-terrain costs and Windows acceptance remain gated. Reconcile accepted upstream; current terrain and target hardware measurements, full Windows acceptance and live producer integration review still required. Full contrasting encounter, slope/woodland/bridge-approach and human acceptance matrix still required; no territory expansion. Actual terrain slope/turn clips, production art/rig and independent visual approval remain required. Actual no-pack Windows directional/masking listening, visual warning review and calibrated levels remain required.",
+      "reviewed_blob": "4b224060150fb0551b651820b7cdc8811df204ba",
+      "findings": []
+    },
+    "tests/smoke_crossroads_western_rise.gd": {
+      "status": "replace",
+      "owner": "World",
+      "scope": "Current rise grade/rays with an empty old-house pad protection loop.",
+      "followup": "A04 keep real terrain grade/rays; A03 replace old-home overlap with reserved plot/civic checks.",
+      "reviewed_blob": "81b949e403972c861b019c089348bc3d90ac5035",
+      "findings": [
+        {
+          "anchor": "for site in PROFILE.HOMES:",
+          "disposition": "replace",
+          "replacement": "Assert plot reservation and access protection rather than silently testing zero home pads."
+        }
+      ]
+    },
     "tests/smoke_environment.gd": {
       "status": "fixture",
       "owner": "Art/QA",
-      "scope": "Reusable asset and authoring library; old grass patch terrain sampling remains asset-only. PERF: rendered census and ten synthetic fixture teardown cycles.",
-      "followup": "Retain exact inventory comparison, including both reviewed woodland previews and the two merged FAP food scenes (91 total). Current streamed grass uses dedicated coverage tests.",
-      "reviewed_blob": "71ab4339e0b4be2cf683c41ad49d5e53a16f7bf4",
+      "scope": "Instantiate all 29 reusable scenes and reviewed UI and vegetation fixtures. Check five grass presets, ground dressing and performance survey cleanup.",
+      "followup": "Compare the exact scene list to reusable_scene_inventory.json with a real renderer.",
+      "reviewed_blob": "202abad8da9802e134afdce949819c8c2dfb9c0d",
       "findings": []
     },
     "tests/smoke_exchange_ui.gd": {
@@ -445,9 +501,9 @@
     "tests/smoke_extract_e01.gd": {
       "status": "live",
       "owner": "Gameplay/QA",
-      "scope": "E01 continuous F5 reception and direct-scene field board runs with controller movement, outdoor utility cache guidance and approach, records transfer and single settlement. Includes no-pack material routing, waveform and threat contact checks. Checks shipped Ogg contact identity and duration plus PCM fallback checks. Includes E03.1 recorded interaction selection and real-time mixer drain. E03.2 recorded loop and spatial emitter checks; prior procedural and route gates retained. E03.2a player-only mix and volume acceptance. E03.2b physical foley bank, shared bus, movement policy and bounded breath recovery. E03.3 threat audio banks, spatial ownership, silence and sparse vocal policy. E03.4 runtime player reverb, threat and interaction bus routing. E03.5 category mix, limiter or idempotent setup and user volume preservation checks.",
+      "scope": "E01 continuous New Game walk from the southern road to police reception and direct-scene field board runs with controller movement, outdoor utility cache guidance and approach, records transfer and single settlement. Includes no-pack material routing, waveform and threat contact checks. Checks shipped Ogg contact identity and duration plus PCM fallback checks. Includes E03.1 recorded interaction selection and real-time mixer drain. E03.2 recorded loop and spatial emitter checks; prior procedural and route gates retained. E03.2a player-only mix and volume acceptance. E03.2b physical foley bank, shared bus, movement policy and bounded breath recovery. E03.3 threat audio banks, spatial ownership, silence and sparse vocal policy. E03.4 runtime player reverb, threat and interaction bus routing. E03.5 category mix, limiter or idempotent setup and user volume preservation checks.",
       "followup": "Keep the two routes independent. E02 covers interruptions and E04 needs an unassisted player with the threat enabled.",
-      "reviewed_blob": "55e631d8bdd3a0f1129efbb22dfa84cd5ed943b1",
+      "reviewed_blob": "8d463075b1f22b8fdb146fca79a22c3ce9d8973d",
       "findings": []
     },
     "tests/smoke_field_integration.gd": {
@@ -469,7 +525,7 @@
       "owner": "UI",
       "scope": "Standalone field UI showcase.",
       "followup": "Keep as isolated evidence only; do not infer live placement.",
-      "reviewed_blob": "88f22bd9834b5ddfc576e408b10f7e8274cc6513",
+      "reviewed_blob": "113e83e1b7f7043d22d33156d4d4f1b5358c3b82",
       "findings": []
     },
     "tests/smoke_field_theme.gd": {
@@ -493,7 +549,7 @@
       "owner": "World/Rendering",
       "scope": "Current streamed grass source config plus graphical MultiMesh placement/readback. PERF reconciliation: Cooperative build determinism and cancellation checks.",
       "followup": "Keep both --live-config and graphical modes; headless cannot prove graphical readback.",
-      "reviewed_blob": "1d0eb7cb48aff458f8991a1994f72e63ab9c69a5",
+      "reviewed_blob": "ed08126aa9bff371185d13202c21b8068f633ef0",
       "findings": []
     },
     "tests/smoke_grass_disturbance.gd": {
@@ -523,9 +579,17 @@
     "tests/smoke_intro_layout.gd": {
       "status": "live",
       "owner": "UI",
-      "scope": "Production intro layout.",
+      "scope": "Wordmark and all four current menu actions at four viewport sizes.",
       "followup": "Keep; execute on the named candidate with its required environment.",
-      "reviewed_blob": "5bbc84d19b7dc0532daa9d244814cfdf364bbbdd",
+      "reviewed_blob": "bd2037726360272061a5627264cb05ac3b8a2ec2",
+      "findings": []
+    },
+    "tests/smoke_intro_menu.gd": {
+      "status": "live",
+      "owner": "UI/Gameplay",
+      "scope": "New Game profile selection, settings, failure handling and Load Game handoff.",
+      "followup": "Run with ASHFALL_INTRO_TEST=1 and isolated user data.",
+      "reviewed_blob": "b017aa2c5effbf48902480dbf621db83cc4aa61f",
       "findings": []
     },
     "tests/smoke_mature_woodland_v3.gd": {
@@ -547,9 +611,9 @@
     "tests/smoke_police_station_asset.gd": {
       "status": "fixture",
       "owner": "Architecture/Gameplay",
-      "scope": "Police building and preserved furnished review, facility progression, utility controls, cabinets and overgrowth; station-specific fixture. Includes exterior bulkhead meshes, hardware, orientation and powered/unpowered diffuser checks in both station scenes. PERF reconciliation: Static batch accounting, collision and moving leaf invariants.",
-      "followup": "Keep isolated furnished regression evidence in police_station_full_review.tscn; do not infer live placement. Runtime acceptance remains required.",
-      "reviewed_blob": "712c757c30a0577dd9bacae1e1a4cf7add3f3443",
+      "scope": "Production police station and furnished walkthrough. Checks geometry, stock and facilities, lighting, doors, window collision, utility controls and static batches.",
+      "followup": "Run the station checks, then verify world placement in the live registry and extraction route.",
+      "reviewed_blob": "8b58fb3a88e58021dc0915bd5e152ac52f20dccb",
       "findings": []
     },
     "tests/smoke_production_geometry.gd": {
@@ -559,38 +623,6 @@
       "followup": "Keep as isolated evidence only; do not infer live placement.",
       "reviewed_blob": "603e88f40a65cb6561beb7d842384e71071c4ef7",
       "findings": []
-    },
-    "tests/smoke_residential_large_v2.gd": {
-      "status": "fixture",
-      "owner": "Architecture",
-      "scope": "Standalone family/farmhouse V2 prefabs; not active residences.",
-      "followup": "Keep as isolated evidence only; do not infer live placement.",
-      "reviewed_blob": "56d4fe485f6bc1f08a3fe6e283d77024cbfcbc09",
-      "findings": []
-    },
-    "tests/smoke_residential_v2_preview.gd": {
-      "status": "replace",
-      "owner": "Architecture/QA",
-      "scope": "Obsolete integrated 12-home preview despite legacy flag disabled.",
-      "followup": "AF05 move detailed V2 interior/door checks to independent asset fixture; A03 verifies no active legacy residences. Stop treating old full-world preview as live acceptance. Explicit door ID type fixes parser inference only; isolated fixture remains required.",
-      "reviewed_blob": "68e92e7dde270bcd4db7ca669883cdeab343853d",
-      "findings": [
-        {
-          "anchor": "require(houses.get_child_count()==12",
-          "disposition": "retire",
-          "replacement": "Old live residence count; current plot registry replaces it."
-        },
-        {
-          "anchor": "var house := houses.get_node_or_null(\"WornWhiteHouse\")",
-          "disposition": "fixture",
-          "replacement": "Instantiate candidate prefab in standalone fixture."
-        },
-        {
-          "anchor": "require(cabinets.size()==12",
-          "disposition": "fixture",
-          "replacement": "Validate candidate registry without assuming twelve live houses."
-        }
-      ]
     },
     "tests/smoke_retail_cash_register.gd": {
       "status": "fixture",
@@ -608,28 +640,20 @@
       "reviewed_blob": "3831ac6673ec04bf31e9b9644103f8e369da4c79",
       "findings": []
     },
-    "tests/smoke_rural_cottage_v2.gd": {
-      "status": "fixture",
-      "owner": "Architecture",
-      "scope": "Standalone rural cottage V2 prefab.",
-      "followup": "Keep as isolated evidence only; do not infer live placement.",
-      "reviewed_blob": "8ce8f8a5432a59411835f7e6d06e89ff8bf1401a",
-      "findings": []
-    },
     "tests/smoke_safehouse_scene.gd": {
-      "status": "live",
+      "status": "fixture",
       "owner": "Gameplay/Architecture",
-      "scope": "Standalone V4 architecture review: partitions, clear openings, modeled door assemblies, hinge travel, lock state, blocked sweeps, room-specific floor finishes, window recesses, trim and day/night controls. V4.1 single-sided plaster, finish shadow separation and review-specific light/depth settings. V4.2 non-overlapping coplanar entrance slabs, matching collision, flush seam and forecourt checks. V4.3 wallpaper/dado and room-specific institutional floor material checks. V4.4 original PS7/PS9 weathered plaster and PS8 concrete/tile/ceiling restored; material identity checks. V4.7 sloped modeled canopy, sign clearance, steel post collision and entrance clearance. Exterior-only standing seam roof, roof drainage details and softened masonry material coverage. Institutional door replacements: six role-specific steel leaves, vision panels, room signage and unchanged collision envelope. Restrained institutional enamel albedo, roughness and normal maps for all six interior leaves and five frames; local-space mapping. V5.1 reception counter: authored mesh components, fascia collision, hollow knee bay and both side approaches. V5.2 dispatch desk: authored laminate/steel/hardware meshes, worktop and pedestal collision, clear knee bay and side approaches. V5.2a: local-space weathered enamel, physical textured room plaques and frame fasteners. PERF reconciliation: Exact authored SVG plaque resources, not a partial resource prefix.",
-      "followup": "Keep isolated; furnished facility regression remains in smoke_police_station_asset. Visual material and finish acceptance requires Godot playtest.",
-      "reviewed_blob": "ecf6f84e46097a2fa8c587dfcb94e79ee412aad9",
+      "scope": "Walkthrough of the production station with the player capsule. Check nine markers, three desk rays, seven doors, locks and blocked sweeps.",
+      "followup": "Verify the continuous approach separately with the desk route in smoke_extract_e01.gd.",
+      "reviewed_blob": "66d01f88436f2549579ce6c78860e18ec36af352",
       "findings": []
     },
     "tests/smoke_safehouse_storage.gd": {
       "status": "fixture",
       "owner": "Gameplay/UI",
-      "scope": "Isolated storage and panel tests.",
+      "scope": "Storage and panel checks using temporary profile slots and the isolated dev/checks harness.",
       "followup": "Keep as isolated evidence only; do not infer live placement.",
-      "reviewed_blob": "4cd6a8a27781c11036a1f07fb4ca1486ecf051e0",
+      "reviewed_blob": "c5c574931c4f91fbb547a54159a0bfdb12f62c55",
       "findings": []
     },
     "tests/smoke_settings.gd": {
@@ -645,7 +669,7 @@
       "owner": "Build/QA",
       "scope": "Valid normal startup and light probe mixed with obsolete house/yard/grass counts and old screenshot paths. PERF-04 reconciliation: Zero orchard and crown counts; legacy renderer disposition retained.",
       "followup": "A04 split current intro, police reception and rendered frame from legacy asset captures; A03 current registries and no phantom map markers. A04 current subset has separate gates in smoke_anchor_startup.gd, smoke_anchor_physics.gd and smoke_anchor_surface_routing.gd; original mixed file retained unchanged for historical assertions and remaining fixture extraction.",
-      "reviewed_blob": "5c3bc2b8d343807197df42a4dd8ff5a607dfed75",
+      "reviewed_blob": "0264e3af6e43dbf1cc814d5fb92aecb83bee4a5c",
       "findings": [
         {
           "anchor": "int(everyday.get(\"sheds\"))!=3",
@@ -714,26 +738,76 @@
       "reviewed_blob": "79b92666ade673bf1c05b67af693b74f3fcbc510",
       "findings": []
     },
-    "tests/smoke_worn_white_house_v2.gd": {
-      "status": "replace",
-      "owner": "Architecture/QA",
-      "scope": "Standalone candidate asset test still looks up site in empty live home registry.",
-      "followup": "AF05 fix fixture site via explicit historical data, keep ray, clearance and registry assertions; not current live acceptance.",
-      "reviewed_blob": "ad6621c8470ced097a5b1426a7c04c3a66aaa442",
-      "findings": [
-        {
-          "anchor": "for item in PROFILE.HOMES:",
-          "disposition": "fixture",
-          "replacement": "Use explicit reviewed historical site or standalone terrain fixture; prevent empty dictionary indexing."
-        }
-      ]
-    },
     "tests/test_environment_audit.py": {
       "status": "fixture",
       "owner": "Build",
-      "scope": "Temporary positive and negative package fixtures.",
+      "scope": "Twelve positive and negative controls for required gameplay resources, retired assets and development paths.",
       "followup": "Keep as isolated evidence only; do not infer live placement.",
-      "reviewed_blob": "dfd44b1b39e855c0e4672f7223bfd25509ab2525",
+      "reviewed_blob": "ca3c07dffb27d8e95c3bda83f1b10e339b661319",
+      "findings": []
+    },
+    "tests/test_grass_buffer.gd": {
+      "status": "fixture",
+      "owner": "World/Performance",
+      "scope": "Verify packed MultiMesh instance data.",
+      "followup": "Run the isolated fixture alongside the current grass coverage checks. Use a real renderer for visual comparisons.",
+      "reviewed_blob": "bf4162654e0888c187d76628e515750444d96cf4",
+      "findings": []
+    },
+    "tests/test_grass_handoff_rendered.gd": {
+      "status": "fixture",
+      "owner": "World/Performance",
+      "scope": "Inspect rendered transitions between coverage tiers.",
+      "followup": "Run the isolated fixture alongside the current grass coverage checks. Use a real renderer for visual comparisons.",
+      "reviewed_blob": "d920ebe899428e9c33498d4e9880bf9ee6f7f4a1",
+      "findings": []
+    },
+    "tests/test_grass_morph_mesh.gd": {
+      "status": "fixture",
+      "owner": "World/Performance",
+      "scope": "Check deterministic mesh geometry during transitions.",
+      "followup": "Run the isolated fixture alongside the current grass coverage checks. Use a real renderer for visual comparisons.",
+      "reviewed_blob": "7b641f10dfa644fea25b33fb18e650940ef83c06",
+      "findings": []
+    },
+    "tests/test_grass_morph_rendered.gd": {
+      "status": "fixture",
+      "owner": "World/Performance",
+      "scope": "Compare rendered grass geometry during movement between tiers.",
+      "followup": "Run the isolated fixture alongside the current grass coverage checks. Use a real renderer for visual comparisons.",
+      "reviewed_blob": "687ef7ee52743e73a962e151ca5cc3746508eafa",
+      "findings": []
+    },
+    "tests/test_grass_retirement.gd": {
+      "status": "fixture",
+      "owner": "World/Performance",
+      "scope": "Exercise removal of inactive coverage sections.",
+      "followup": "Run the isolated fixture alongside the current grass coverage checks. Use a real renderer for visual comparisons.",
+      "reviewed_blob": "ff63cfb245b84c59168f21e2c8363347ff6696ba",
+      "findings": []
+    },
+    "tests/test_grass_sections.gd": {
+      "status": "fixture",
+      "owner": "World/Performance",
+      "scope": "Check section grouping and bounds in the grass streamer.",
+      "followup": "Run the isolated fixture alongside the current grass coverage checks. Use a real renderer for visual comparisons.",
+      "reviewed_blob": "9db7c552d4f9c164530570a007cb0197ba1eb645",
+      "findings": []
+    },
+    "tests/test_grass_submission.gd": {
+      "status": "fixture",
+      "owner": "World/Performance",
+      "scope": "Exercise streaming submission with synthetic input.",
+      "followup": "Run the isolated fixture alongside the current grass coverage checks. Use a real renderer for visual comparisons.",
+      "reviewed_blob": "18ba6ed7222be461c5b0678867f35daff21fe9dd",
+      "findings": []
+    },
+    "tests/test_grass_tier_cache.gd": {
+      "status": "fixture",
+      "owner": "World/Performance",
+      "scope": "Check cached tier reuse in the grass streamer.",
+      "followup": "Run the isolated fixture alongside the current grass coverage checks. Use a real renderer for visual comparisons.",
+      "reviewed_blob": "d310111f99d5489708eb9e883340442c57f1a80b",
       "findings": []
     },
     "tests/test_verify_windows_candidate.py": {
@@ -742,14 +816,6 @@
       "scope": "Synthetic Windows package integrity and rejection checks via the real verifier CLI. Includes wrong-engine and ZIP special-file rejection.",
       "followup": "Run in A01. A05 verifies the built package separately; neither proves Windows launch or player acceptance.",
       "reviewed_blob": "262dad39f8c39d522d6b6043e9d9c3b87b33d687",
-      "findings": []
-    },
-    "tests/smoke_crossroads_natural_terrain.gd": {
-      "status": "live",
-      "owner": "World/QA",
-      "scope": "Current terrain profile regression: central height parity, outer bank continuity, protected road and west slope.",
-      "followup": "Run against current terrain profile; does not establish rendered or collision acceptance.",
-      "reviewed_blob": "5554fa5e20e6ca07945da9305cd632607ec5c6e0",
       "findings": []
     }
   },

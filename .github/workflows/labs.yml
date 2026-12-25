@@ -1,0 +1,52 @@
+name: Development labs
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: &lab_paths
+      - 'dev/**'
+      - 'tests/dev/**'
+      - 'tools/Check-Labs.ps1'
+      - 'tools/check_lab_grips.gd'
+      - 'scripts/**'
+      - 'scenes/**'
+      - 'assets/**'
+      - 'project.godot'
+      - '.github/workflows/labs.yml'
+  pull_request:
+    branches: [main]
+    paths: *lab_paths
+permissions:
+  contents: read
+concurrency:
+  group: labs-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  labs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      GODOT_EXE: /tmp/Godot_v4.7.2-stable_linux.x86_64
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot 4.7.2
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 "https://github.com/godotengine/godot/releases/download/4.7.2-stable/${GODOT_EXE##*/}.zip" -o /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp
+          chmod +x "$GODOT_EXE"
+      - name: Import project and run headless lab checks
+        run: pwsh -NoProfile -File tools/Check-Labs.ps1 -Import -TimeoutSeconds 300
+      - name: Collect the ends of the engine logs
+        if: failure()
+        run: |
+          if [[ -d receipts/labs/checks ]]; then
+            find receipts/labs/checks -type f -size +0c -exec tail -v -c 32768 {} + > receipts/lab-failures.log
+          fi
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: lab-failures
+          path: receipts/lab-failures.log
+          if-no-files-found: ignore
+          retention-days: 7

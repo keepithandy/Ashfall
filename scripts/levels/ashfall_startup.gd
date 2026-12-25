@@ -30,7 +30,9 @@ func _ready() -> void:
     call_deferred("_request_level")
 
 func _request_level() -> void:
+    var started := Time.get_ticks_msec()
     prepared_level = ResourceLoader.load(LEVEL_PATH,"PackedScene") as PackedScene
+    print_verbose("ASHFALL_STARTUP_RESOURCE_LOAD: main_thread ms=", Time.get_ticks_msec() - started)
     if prepared_level == null:
         push_error("Unable to load the game scene")
         return
@@ -128,4 +130,3 @@ func _hide_settings() -> void:
     settings_overlay.queue_free()
     settings_overlay = null
     $Layout/Actions/Settings.grab_focus()
-

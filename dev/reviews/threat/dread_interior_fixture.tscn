@@ -1,0 +1,394 @@
+[gd_scene load_steps=44 format=3]
+
+[ext_resource type="Script" path="res://dev/reviews/threat/dread_interior_fixture.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/levels/exploration_player.gd" id="2"]
+[ext_resource type="Script" path="res://dev/shared/lab_return.gd" id="lab_return"]
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 1
+background_color = Color(0.025, 0.03, 0.045, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.65, 0.72, 0.84, 1)
+ambient_light_energy = 0.035
+ambient_light_sky_contribution = 0.0
+tonemap_mode = 2
+
+[sub_resource type="CapsuleShape3D" id="PlayerCapsule"]
+radius = 0.32
+height = 1.78
+
+[sub_resource type="StandardMaterial3D" id="MatFloor"]
+albedo_color = Color(0.27, 0.28, 0.25, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="MatRoof"]
+albedo_color = Color(0.19, 0.20, 0.21, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="MatWall"]
+albedo_color = Color(0.43, 0.41, 0.35, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="MatWood"]
+albedo_color = Color(0.25, 0.19, 0.14, 1)
+roughness = 0.92
+
+[sub_resource type="BoxShape3D" id="ShapeGround"]
+size = Vector3(18, 0.5, 18)
+
+[sub_resource type="BoxMesh" id="MeshGround"]
+material = SubResource("MatFloor")
+size = Vector3(18, 0.5, 18)
+
+[sub_resource type="BoxShape3D" id="ShapeRoof"]
+size = Vector3(6.2, 0.18, 6.2)
+
+[sub_resource type="BoxMesh" id="MeshRoof"]
+material = SubResource("MatRoof")
+size = Vector3(6.2, 0.18, 6.2)
+
+[sub_resource type="BoxShape3D" id="ShapeFrontLeft"]
+size = Vector3(2.2, 2.64, 0.16)
+
+[sub_resource type="BoxMesh" id="MeshFrontLeft"]
+material = SubResource("MatWall")
+size = Vector3(2.2, 2.64, 0.16)
+
+[sub_resource type="BoxShape3D" id="ShapeFrontRight"]
+size = Vector3(2.2, 2.64, 0.16)
+
+[sub_resource type="BoxMesh" id="MeshFrontRight"]
+material = SubResource("MatWall")
+size = Vector3(2.2, 2.64, 0.16)
+
+[sub_resource type="BoxShape3D" id="ShapeFrontHeader"]
+size = Vector3(1.6, 0.38, 0.16)
+
+[sub_resource type="BoxMesh" id="MeshFrontHeader"]
+material = SubResource("MatWall")
+size = Vector3(1.6, 0.38, 0.16)
+
+[sub_resource type="BoxShape3D" id="ShapeRearLeft"]
+size = Vector3(3.8, 2.64, 0.16)
+
+[sub_resource type="BoxMesh" id="MeshRearLeft"]
+material = SubResource("MatWall")
+size = Vector3(3.8, 2.64, 0.16)
+
+[sub_resource type="BoxShape3D" id="ShapeRearRight"]
+size = Vector3(0.6, 2.64, 0.16)
+
+[sub_resource type="BoxMesh" id="MeshRearRight"]
+material = SubResource("MatWall")
+size = Vector3(0.6, 2.64, 0.16)
+
+[sub_resource type="BoxShape3D" id="ShapeRearHeader"]
+size = Vector3(1.6, 0.38, 0.16)
+
+[sub_resource type="BoxMesh" id="MeshRearHeader"]
+material = SubResource("MatWall")
+size = Vector3(1.6, 0.38, 0.16)
+
+[sub_resource type="BoxShape3D" id="ShapeEastWall"]
+size = Vector3(0.16, 2.64, 6)
+
+[sub_resource type="BoxMesh" id="MeshEastWall"]
+material = SubResource("MatWall")
+size = Vector3(0.16, 2.64, 6)
+
+[sub_resource type="BoxShape3D" id="ShapeWestNorth"]
+size = Vector3(0.16, 2.64, 2.4)
+
+[sub_resource type="BoxMesh" id="MeshWestNorth"]
+material = SubResource("MatWall")
+size = Vector3(0.16, 2.64, 2.4)
+
+[sub_resource type="BoxShape3D" id="ShapeWestSouth"]
+size = Vector3(0.16, 2.64, 2.4)
+
+[sub_resource type="BoxMesh" id="MeshWestSouth"]
+material = SubResource("MatWall")
+size = Vector3(0.16, 2.64, 2.4)
+
+[sub_resource type="BoxShape3D" id="ShapeWindowSill"]
+size = Vector3(0.16, 0.96, 1.2)
+
+[sub_resource type="BoxMesh" id="MeshWindowSill"]
+material = SubResource("MatWall")
+size = Vector3(0.16, 0.96, 1.2)
+
+[sub_resource type="BoxShape3D" id="ShapeWindowHeader"]
+size = Vector3(0.16, 0.54, 1.2)
+
+[sub_resource type="BoxMesh" id="MeshWindowHeader"]
+material = SubResource("MatWall")
+size = Vector3(0.16, 0.54, 1.2)
+
+[sub_resource type="BoxShape3D" id="ShapeBoardedWindow"]
+size = Vector3(0.12, 1.14, 1.2)
+
+[sub_resource type="BoxMesh" id="MeshBoardedWindow"]
+material = SubResource("MatWood")
+size = Vector3(0.12, 1.14, 1.2)
+
+[sub_resource type="BoxShape3D" id="ShapeDoorLeaf"]
+size = Vector3(1.59, 2.2, 0.1)
+
+[sub_resource type="BoxMesh" id="MeshDoorLeaf"]
+material = SubResource("MatWood")
+size = Vector3(1.59, 2.2, 0.1)
+
+[sub_resource type="BoxShape3D" id="ShapeTable"]
+size = Vector3(0.85, 0.88, 1.15)
+
+[sub_resource type="BoxMesh" id="MeshTable"]
+material = SubResource("MatWood")
+size = Vector3(0.85, 0.88, 1.15)
+
+[sub_resource type="BoxShape3D" id="ShapePartition"]
+size = Vector3(0.13, 2.3, 1.55)
+
+[sub_resource type="BoxMesh" id="MeshPartition"]
+material = SubResource("MatWall")
+size = Vector3(0.13, 2.3, 1.55)
+
+[node name="DreadInteriorFixture" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Atmosphere" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")
+
+[node name="Moonlight" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.82, 0.45, 0)
+light_energy = 0.18
+light_color = Color(0.78, 0.84, 0.95, 1)
+shadow_enabled = true
+
+[node name="VillageDestinations" type="Node3D" parent="."]
+
+[node name="WatchRoom" type="Node3D" parent="VillageDestinations"]
+metadata/interior_size = Vector2(6, 6)
+metadata/entry_opening = 1.6
+
+[node name="FrontDoor" type="Node3D" parent="VillageDestinations/WatchRoom"]
+position = Vector3(-0.8, 0, 3)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="FieldExpedition" type="Node3D" parent="."]
+
+[node name="Player" type="CharacterBody3D" parent="."]
+position = Vector3(0, 0.04, 5)
+collision_layer = 2
+floor_max_angle = 0.9
+floor_snap_length = 0.4
+script = ExtResource("2")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
+position = Vector3(0, 0.89, 0)
+shape = SubResource("PlayerCapsule")
+
+[node name="Head" type="Node3D" parent="Player"]
+position = Vector3(0, 1.66, 0)
+
+[node name="Camera3D" type="Camera3D" parent="Player/Head"]
+current = true
+fov = 78.0
+near = 0.08
+
+[node name="Flashlight" type="SpotLight3D" parent="Player/Head"]
+position = Vector3(0.16, -0.12, -0.12)
+visible = false
+light_energy = 3.4
+shadow_enabled = true
+spot_range = 15.0
+spot_angle = 33.0
+
+[node name="Ground" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.25, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("ShapeGround")
+
+[node name="Mesh" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("MeshGround")
+
+[node name="Roof" type="StaticBody3D" parent="VillageDestinations/WatchRoom"]
+position = Vector3(0, 2.85, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="VillageDestinations/WatchRoom/Roof"]
+shape = SubResource("ShapeRoof")
+
+[node name="Mesh" type="MeshInstance3D" parent="VillageDestinations/WatchRoom/Roof"]
+mesh = SubResource("MeshRoof")
+
+[node name="FrontLeft" type="StaticBody3D" parent="VillageDestinations/WatchRoom"]
+position = Vector3(-1.9, 1.32, 3)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="VillageDestinations/WatchRoom/FrontLeft"]
+shape = SubResource("ShapeFrontLeft")
+
+[node name="Mesh" type="MeshInstance3D" parent="VillageDestinations/WatchRoom/FrontLeft"]
+mesh = SubResource("MeshFrontLeft")
+
+[node name="FrontRight" type="StaticBody3D" parent="VillageDestinations/WatchRoom"]
+position = Vector3(1.9, 1.32, 3)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="VillageDestinations/WatchRoom/FrontRight"]
+shape = SubResource("ShapeFrontRight")
+
+[node name="Mesh" type="MeshInstance3D" parent="VillageDestinations/WatchRoom/FrontRight"]
+mesh = SubResource("MeshFrontRight")
+
+[node name="FrontHeader" type="StaticBody3D" parent="VillageDestinations/WatchRoom"]
+position = Vector3(0, 2.45, 3)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="VillageDestinations/WatchRoom/FrontHeader"]
+shape = SubResource("ShapeFrontHeader")
+
+[node name="Mesh" type="MeshInstance3D" parent="VillageDestinations/WatchRoom/FrontHeader"]
+mesh = SubResource("MeshFrontHeader")
+
+[node name="RearLeft" type="StaticBody3D" parent="VillageDestinations/WatchRoom"]
+position = Vector3(-1.1, 1.32, -3)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="VillageDestinations/WatchRoom/RearLeft"]
+shape = SubResource("ShapeRearLeft")
+
+[node name="Mesh" type="MeshInstance3D" parent="VillageDestinations/WatchRoom/RearLeft"]
+mesh = SubResource("MeshRearLeft")
+
+[node name="RearRight" type="StaticBody3D" parent="VillageDestinations/WatchRoom"]
+position = Vector3(2.7, 1.32, -3)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="VillageDestinations/WatchRoom/RearRight"]
+shape = SubResource("ShapeRearRight")
+
+[node name="Mesh" type="MeshInstance3D" parent="VillageDestinations/WatchRoom/RearRight"]
+mesh = SubResource("MeshRearRight")
+
+[node name="RearHeader" type="StaticBody3D" parent="VillageDestinations/WatchRoom"]
+position = Vector3(1.6, 2.45, -3)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="VillageDestinations/WatchRoom/RearHeader"]
+shape = SubResource("ShapeRearHeader")
+
+[node name="Mesh" type="MeshInstance3D" parent="VillageDestinations/WatchRoom/RearHeader"]
+mesh = SubResource("MeshRearHeader")
+
+[node name="EastWall" type="StaticBody3D" parent="VillageDestinations/WatchRoom"]
+position = Vector3(3, 1.32, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="VillageDestinations/WatchRoom/EastWall"]
+shape = SubResource("ShapeEastWall")
+
+[node name="Mesh" type="MeshInstance3D" parent="VillageDestinations/WatchRoom/EastWall"]
+mesh = SubResource("MeshEastWall")
+
+[node name="WestNorth" type="StaticBody3D" parent="VillageDestinations/WatchRoom"]
+position = Vector3(-3, 1.32, -1.8)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="VillageDestinations/WatchRoom/WestNorth"]
+shape = SubResource("ShapeWestNorth")
+
+[node name="Mesh" type="MeshInstance3D" parent="VillageDestinations/WatchRoom/WestNorth"]
+mesh = SubResource("MeshWestNorth")
+
+[node name="WestSouth" type="StaticBody3D" parent="VillageDestinations/WatchRoom"]
+position = Vector3(-3, 1.32, 1.8)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="VillageDestinations/WatchRoom/WestSouth"]
+shape = SubResource("ShapeWestSouth")
+
+[node name="Mesh" type="MeshInstance3D" parent="VillageDestinations/WatchRoom/WestSouth"]
+mesh = SubResource("MeshWestSouth")
+
+[node name="WindowSill" type="StaticBody3D" parent="VillageDestinations/WatchRoom"]
+position = Vector3(-3, 0.48, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="VillageDestinations/WatchRoom/WindowSill"]
+shape = SubResource("ShapeWindowSill")
+
+[node name="Mesh" type="MeshInstance3D" parent="VillageDestinations/WatchRoom/WindowSill"]
+mesh = SubResource("MeshWindowSill")
+
+[node name="WindowHeader" type="StaticBody3D" parent="VillageDestinations/WatchRoom"]
+position = Vector3(-3, 2.37, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="VillageDestinations/WatchRoom/WindowHeader"]
+shape = SubResource("ShapeWindowHeader")
+
+[node name="Mesh" type="MeshInstance3D" parent="VillageDestinations/WatchRoom/WindowHeader"]
+mesh = SubResource("MeshWindowHeader")
+
+[node name="BoardedWindow" type="StaticBody3D" parent="VillageDestinations/WatchRoom"]
+position = Vector3(-3, 1.53, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="VillageDestinations/WatchRoom/BoardedWindow"]
+shape = SubResource("ShapeBoardedWindow")
+
+[node name="Mesh" type="MeshInstance3D" parent="VillageDestinations/WatchRoom/BoardedWindow"]
+mesh = SubResource("MeshBoardedWindow")
+
+[node name="DoorLeaf" type="StaticBody3D" parent="VillageDestinations/WatchRoom/FrontDoor"]
+position = Vector3(0.8, 1.1, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="VillageDestinations/WatchRoom/FrontDoor/DoorLeaf"]
+shape = SubResource("ShapeDoorLeaf")
+
+[node name="Mesh" type="MeshInstance3D" parent="VillageDestinations/WatchRoom/FrontDoor/DoorLeaf"]
+mesh = SubResource("MeshDoorLeaf")
+
+[node name="Table" type="StaticBody3D" parent="VillageDestinations/WatchRoom"]
+position = Vector3(-2.18, 0.44, -1.65)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="VillageDestinations/WatchRoom/Table"]
+shape = SubResource("ShapeTable")
+
+[node name="Mesh" type="MeshInstance3D" parent="VillageDestinations/WatchRoom/Table"]
+mesh = SubResource("MeshTable")
+
+[node name="Partition" type="StaticBody3D" parent="VillageDestinations/WatchRoom"]
+position = Vector3(-1.65, 1.15, -0.45)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="VillageDestinations/WatchRoom/Partition"]
+shape = SubResource("ShapePartition")
+
+[node name="Mesh" type="MeshInstance3D" parent="VillageDestinations/WatchRoom/Partition"]
+mesh = SubResource("MeshPartition")
+
+[node name="LabReturn" type="Node" parent="."]
+script = ExtResource("lab_return")

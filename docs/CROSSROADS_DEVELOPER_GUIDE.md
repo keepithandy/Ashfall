@@ -10,7 +10,7 @@ Northline's PC-first single-player extraction survival-horror project. Crossroad
 
 The feature branch associated with [PR #27](https://github.com/keepithandy/Ashfall/pull/27) includes a rural village, five commercial destinations, Operation 01, finite search stock, an 8 kg field pack, saved recovery stash, consumables and one hostile road patroller. The latest work adds four difficulty profiles, encumbrance, finite stone distractions, settings, operable residential drawers and a local packaging candidate. Implementation is not the same as verified release readiness. Main remains the prior playtest baseline.
 
-Read [Operation 01](docs/CROSSROADS_FIRST_EXPEDITION.md), [village destinations](docs/CROSSROADS_VILLAGE_DESTINATIONS.md) and the [production backlog and gates](docs/CROSSROADS_PRODUCTION_BACKLOG.md) for details.
+Read [Operation 01](CROSSROADS_FIRST_EXPEDITION.md), [village destinations](CROSSROADS_VILLAGE_DESTINATIONS.md) and the [production backlog and gates](CROSSROADS_PRODUCTION_BACKLOG.md) for details.
 
 ## Windows development playtest
 
@@ -40,10 +40,10 @@ After installing matching Godot export templates, a clean, versioned checkout ca
 
 ## Scene library and authoring
 
-The 38 retained reusable environment assets remain separate from Crossroads. Architecture, terrain, natural props and authoring scripts are grouped by purpose. Shared house materials live in assets/materials/shared/. Original imported model bundles remain at existing locations to preserve UIDs and authoring paths. Godot's extracted duplicate images were removed during cleanup. The natural authoring generator can regenerate previews under user://natural_authoring_preview; Blender source remains in assets/crossroads_kit/source/ and assets/crossroads_props/source/. Old excluded work remains recoverable from commit 3ce86e9128294303c7a7c2c468f3e4243e462deb.
+Open [the lab directory](../dev/labs.tscn) in Godot and press **F6**. Choose a lab or an existing review, then press **F9** to return. **F5** starts the game. The [scene inventory](../tests/reusable_scene_inventory.json) lists the reusable scenes covered by environment checks. The [Blender source](../assets/crossroads_props/source/build_nature.py) for roots and fungi remains available.
 
 ## Technical acceptance
 
 The workflow runs the static package audit, recorded audio verification, real compatibility import, matching headless import, GDScript checks, expedition invariants, persistence and condition, threat tests, a real visible startup frame, deterministic headless gameplay walkthrough and reusable scene library checks. Full art-review captures are opt-in with ASHFALL_FULL_ART_REVIEW=1. Passing a previous revision does not validate a new revision. An uninterrupted Windows mission, performance evidence, save/restart tests, visual and audio review and clean export are required before release. See the production backlog for current blockers.
 
-Original foundation documentation: [world/player polish](docs/CROSSROADS_WORLD_PLAYER_POLISH.md), [walkthrough and audio](docs/CROSSROADS_WALKTHROUGH.md).
+Original foundation documentation: [world/player polish](CROSSROADS_WORLD_PLAYER_POLISH.md), [walkthrough and audio](CROSSROADS_WALKTHROUGH.md).

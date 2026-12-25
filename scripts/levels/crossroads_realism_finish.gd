@@ -241,7 +241,7 @@ func _wall_age(home: Node3D,root: Node3D) -> int:
         if mat==null or mat.albedo_texture==null:
             continue
         var path := mat.albedo_texture.resource_path
-        if not ("grey_plaster/" in path or "rough_plaster_brick_02/" in path):
+        if "grey_plaster/" not in path:
             continue
         var size := (visual.mesh as BoxMesh).size
         if size.y<0.45 or minf(size.x,size.z)>0.55 or maxf(size.x,size.z)<0.55:

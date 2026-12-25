@@ -80,7 +80,7 @@ func _check_grip(label: String, left: bool) -> void:
         _check(root_prop.find_children("*","SpotLight3D",true,false).is_empty(),"Unexpected light on tin")
 
 func _run() -> void:
-    lab = load("res://scenes/levels/player_model_lab.tscn").instantiate()
+    lab = load("res://dev/labs/equipment/equipment.tscn").instantiate()
     root.add_child(lab)
     model = lab.presentation
     await _settle()
@@ -115,10 +115,11 @@ func _run() -> void:
     await _settle()
     _check(model.equipment.item()=="flashlight","Reattach failed")
     var spawn: Vector3 = lab.player.position
-    lab.player.position = Vector3(0,0,-10.02)
+    _press(KEY_2)
     await _settle(8)
     _check(model.left_clearance<0.95,"No wall retraction")
-    lab.player.position = spawn
+    _press(KEY_1)
+    _check(lab.player.position.distance_to(spawn)<0.1,"Bench reset missed start")
     await _settle(45)
     _check(model.left_clearance>0.99,"Clearance did not recover")
     print("Grip checks: ",checks,", failures: ",errors.size())

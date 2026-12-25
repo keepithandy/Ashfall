@@ -1,8 +1,0 @@
-[gd_scene load_steps=2 format=3]
-
-[ext_resource type="PackedScene" path="res://assets/models/household/refrigerator.glb" id="1_fridge"]
-
-[node name="Refrigerator" type="Node3D"]
-metadata/unpowered = true
-
-[node name="Body" parent="." instance=ExtResource("1_fridge")]

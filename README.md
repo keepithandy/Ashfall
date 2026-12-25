@@ -21,6 +21,10 @@
 
 </div>
 
+**Development scenes** · [Scene guide](dev/README.md) · [Open Ashfall Labs.cmd](Open%20Ashfall%20Labs.cmd)
+
+On Windows, double-click the launcher in your checkout. In Godot, open [dev/labs.tscn](dev/labs.tscn) and press **F6**. Choose a lab for a single subject or switch to **Existing reviews** for the station, kitchen, UI and environment. **F9** returns to the list.
+
 > [!TIP]
 > **[Open the master roadmap](ROADMAP.md)**
 >
@@ -29,7 +33,7 @@
 ---
 
 > [!IMPORTANT]
-> **Internal playtest · master roadmap recovery, December 15, 2026.** Operation 01 starts at [police reception](docs/ASHFALL_POLICE_MISSION_START.md). The [MP-04 reset](docs/masterplan/MP04_RESIDENTIAL_RESET.md) retired the twelve residential placements and reserved 30 plots. Six mission cases remain. The household counts, images and walkthrough targets below describe earlier builds. Current Windows mission and export acceptance remain open.
+> **Current playtest** · New Game starts on the southern road. Head north to [police reception](docs/ASHFALL_POLICE_MISSION_START.md) or the field board to start Operation 01. The [MP-04 reset](docs/masterplan/MP04_RESIDENTIAL_RESET.md) retired the twelve residential placements and reserved 30 plots. Six mission cases remain. The household counts, images and walkthrough targets below describe earlier builds.
 
 ## 01 · The Game
 
@@ -80,7 +84,7 @@ flowchart LR
 <tr><td>Godot 4.7.2<br>GDScript / Godot scenes<br>Compatibility (OpenGL)<br>1280 × 720 default viewport</td><td>Single-player extraction prototype<br>First-person movement<br>Police reception and field briefing<br>One hostile, unarmed player</td></tr>
 </table>
 
-Open [`project.godot`](project.godot) in Godot 4.7.2, press **F5**, and choose **ENTER SAFEHOUSE**. The intro displays the project version. For a separate persistent save profile, use `tools/Play-Ashfall.ps1 -PlaytestProfile`. See the [Operation 01 rules](ROADMAP.md#operation-01-contract) and [earlier playtest notes](docs/PRODUCTION_ASSET_PASS_03.md). This checkpoint is a Godot project without a bundled standalone executable.
+Open [`project.godot`](project.godot) in Godot 4.7.2, press **F5**, and choose **New Game** or **Load Game**. For a separate persistent save profile, use `tools/Play-Ashfall.ps1 -PlaytestProfile`. See the [Operation 01 rules](ROADMAP.md#operation-01-contract) and [earlier playtest notes](docs/PRODUCTION_ASSET_PASS_03.md).
 
 ### Windows — recommended
 
@@ -363,12 +367,12 @@ flowchart TD
 | Layer | Implementation direction |
 | :--- | :--- |
 | Terrain | Matching origins, common height profiles, shared 2 m central-border vertices and terrain-following routes |
-| Architecture | Reusable house scenes, modular building pieces, imported GLBs and canonical shared materials |
+| Architecture | Furnished police station, shared materials and reusable props |
 | Nature | Seeded placement, grouped geometry, individually shaped meadow blades and modeled orchard leaves |
 | Player | Collision-aware movement and stance, sprint stamina, flashlight and arrival reset |
 | Audio | Outdoor/woodland/interior crossfades and distance-driven recorded footsteps; optional install |
 | Rendering | Compatibility baseline; Forward+ and measured hardware budgets pending |
-| Loading | Visible startup feedback, threaded resource request, main-thread construction |
+| Loading | Intro menu, main-thread loading and staged world construction |
 
 ### Repository atlas
 
@@ -376,12 +380,17 @@ flowchart TD
 Ashfall/
 ├── .github/workflows/       Acceptance automation
 ├── assets/                 Materials, models, audio and authoring sources
+├── dev/                    Development labs, existing reviews and shared controls
 ├── docs/                   Production notes and acceptance criteria
 ├── scenes/
-│   ├── architecture/       Modular structures
-│   ├── houses/             House scene library
+│   ├── buildings/          Crossroads police station
+│   ├── equipment/          First-person equipment for rig checks
+│   ├── food/               Food items
+│   ├── items/              Kitchen items
 │   ├── levels/             Startup and Crossroads
 │   ├── nature/             Reusable natural props and generators
+│   ├── player/             Existing rig for player checks
+│   ├── props/              Transit shelter and register
 │   └── terrain/            Terrain and countryside resources
 ├── scripts/                Runtime and authoring logic
 ├── tests/                  Audits and smoke tests
@@ -392,12 +401,12 @@ Ashfall/
 
 ### Asset stewardship
 
-The cleaned environment foundation retains useful technology without restoring legacy gameplay. Shared house materials live under `assets/materials/shared/`. Imported model bundles retain source paths and UIDs; duplicate extracted image files were removed, and original embedded textures remain uncompressed in the architecture import settings. Visual quality and performance still need review. The terrain and nature generators can be instanced independently at compatible origins.
+Crossroads, startup and the shared theme determine which assets stay in the project. The existing player rig, gloves and their equipment remain available for [player checks](docs/player_labs.md). The development scenes reference the original resources. The Windows preset excludes the labs and the separate rig.
 
 <details>
 <summary><strong>Authoring notes / non-destructive generation</strong></summary>
 
-Run `godot --script res://scripts/authoring/bake_natural_props.gd` to generate previews in `user://natural_authoring_preview`, not over shipped assets (use the appropriate local Godot executable). Blender users may run `assets/crossroads_props/source/build_nature.py` with a fresh Blender process using `--background --factory-startup --python`; this reconstructs roots and fungi into ignored `authoring_output/nature/`. Never run it inside an unsaved working scene. Original kit sources remain in `assets/crossroads_kit/source/`. Removed legacy material is recoverable from commit `3ce86e9128294303c7a7c2c468f3e4243e462deb`.
+The [Blender source script](assets/crossroads_props/source/build_nature.py) reconstructs roots and fungi into the ignored `authoring_output/nature/` directory. Run it in a fresh Blender process with `--background --factory-startup --python`. Keep unsaved work in a separate session.
 
 </details>
 
@@ -415,9 +424,10 @@ python3 tests/audit_environment.py
 | :--- | :--- |
 | [Static audit](tests/audit_environment.py) | GLB headers, embedded texture dependencies and literal resource paths |
 | [Environment smoke](tests/smoke_environment.gd) | Reusable scene instantiation and resource validation |
-| [Crossroads smoke](tests/smoke_crossroads.gd) | Grounded houses, routes, terrain collisions and player traversal |
+| [Crossroads physics](tests/smoke_anchor_physics.gd) | Current plot access, terrain collisions and player traversal |
+| [Development labs](tools/Check-Labs.ps1) | Scene navigation, player and grip checks, props and footstep playback |
 | [Production geometry](tests/smoke_production_geometry.gd) | Outward faces, original bounds, retained merge topology, furniture visibility and moving parents |
-| [Startup smoke](tests/smoke_startup.gd) | Entry scene, non-uniform rendered frame, authored world details and captures |
+| [Startup smoke](tests/smoke_anchor_startup.gd) | New Game, countryside arrival, flashlight and brightness controls |
 | [CI workflow](.github/workflows/environment-foundation.yml) | Imports, explicit script checks, smoke tests and render artifacts |
 
 ### Historical walkthrough acceptance targets
@@ -476,7 +486,7 @@ flowchart LR
 
 **Phase 01 — Woodland Update:** Consolidate Crossroads landscape quality before the next residential integration pass. Mountain forests, irregular woodland edges, photographic ground transitions and village-edge vegetation are implemented as a candidate; visual, traversal and performance acceptance remain open. See [Woodland Update](docs/CROSSROADS_WOODLAND_UPDATE.md). The existing solo extraction remains playable scope; this historical woodland slice introduces no new neighborhoods.
 
-**Internal alpha policy (December 8):** Full CI is manual-only. Routine cohesive development may merge to main without a green full suite; preserve tests, report unverified runtime acceptance, and keep release gates intact. Residential architecture V2 starts with a standalone [rural cottage candidate](scenes/houses/rural_cottage_v2.tscn), not a replacement of existing live mission houses.
+**Internal alpha policy (December 8)** · Full acceptance runs manually. The development lab and whitespace checks run automatically on applicable changes to main.
 
 The active milestone is a complete, understandable, repeatable Operation 01. The South Road safehouse now hosts loadout preparation, trade and permanent equipment unlocks; return after a successful extraction for credits and recovered supplies. Prioritize mission onboarding, continuous physical route testing, threatening encounters, useful loot, extraction and recovery feedback. Maintain the existing environment and fix material, collision and renderer defects that affect play. Do not require every decorative asset to be final before developing gameplay. The December 10 masterplan authorizes staged Crossroads district development while protecting Operation 01; additional areas and co-op remain deferred until solo acceptance. Release readiness and dates are not established. See [production backlog](docs/CROSSROADS_PRODUCTION_BACKLOG.md) and [Operation 01](docs/CROSSROADS_FIRST_EXPEDITION.md).
 

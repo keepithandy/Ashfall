@@ -1,7 +1,14 @@
 {
-  "schema": 1,
-  "baseline_revision": "be91f403af5842bac8b6cdb5e0a66e5ab470b629",
+  "schema": 2,
   "retained": {
+    "reusable_props": [
+      "scenes/props/county_transit_shelter.tscn",
+      "scenes/props/retail_cash_register.tscn"
+    ],
+    "kit_material": "assets/crossroads_kit/materials/concrete.tres"
+  },
+  "baseline_revision": "be91f403af5842bac8b6cdb5e0a66e5ab470b629",
+  "baseline": {
     "household_draft_scenes": [
       "scenes/decorative_interiors/household_30/bar_stool.tscn",
       "scenes/decorative_interiors/household_30/bathroom_sink.tscn",
@@ -40,14 +47,12 @@
       "scenes/props/cardboard_box.tscn",
       "scenes/props/county_transit_shelter.tscn",
       "scenes/props/retail_cash_register.tscn"
+    ],
+    "missing_recordings": [
+      {
+        "source": "scripts/levels/safehouse_audio.gd",
+        "target": "assets/audio/recordings/indoor.ogg"
+      }
     ]
-  },
-  "optional_recordings": [
-    {
-      "source": "scripts/levels/safehouse_audio.gd",
-      "target": "assets/audio/recordings/indoor.ogg",
-      "guard": "resource_loader_exists",
-      "reason": "Optional local review recording; procedural safehouse cues remain available without it."
-    }
-  ]
+  }
 }

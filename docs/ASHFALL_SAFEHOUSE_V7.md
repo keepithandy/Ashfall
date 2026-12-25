@@ -1,5 +1,7 @@
 # Ashfall — Safehouse V7.x.x
 
+> **Historical build notes.** The six-room prototype and empty shell have been retired. Open the [furnished Crossroads station](../dev/reviews/station/police_station_full_review.tscn) and press **F6** to inspect the building and its services. Press **F9** to return to the [lab directory](../dev/labs.tscn).
+
 ## V7.0.0 — standalone architectural foundation
 
 The original 6 × 4.8 m shelter is embedded in Crossroads. This independent candidate is an 18 × 14 m enclosed facility with a central corridor, six accessible rooms, textured existing materials, collision, warm task lighting, furniture, labeled stations and the existing first-person controller. It is an editor-visible authored scene, not a change to the expedition map.

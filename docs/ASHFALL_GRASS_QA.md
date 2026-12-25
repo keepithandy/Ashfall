@@ -12,7 +12,7 @@ Godot --headless --path . --script res://tests/smoke_grass_coverage.gd -- --live
 Godot --rendering-method gl_compatibility --path . --script res://tests/smoke_grass_coverage.gd
 Godot --headless --path . --script res://tests/smoke_grass_disturbance.gd
 Godot --headless --path . --script res://tests/benchmark_grass_coverage.gd
-Godot --path . res://scenes/nature/grass/grass_coverage_review.tscn
+Godot --path . res://dev/reviews/vegetation/grass_coverage_review.tscn
 ```
 
 Require zero script/shader errors and PASS/exit 0 for all smoke scripts and CPU budget invariants. A headless import is not proof of graphical shader compilation. The project uses GL Compatibility; review under that renderer first. Forward+ is an optional separate check if available, not an assumed production target. Existing unrelated UI font-import failures must be recorded, not bypassed.

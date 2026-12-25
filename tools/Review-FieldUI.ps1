@@ -10,4 +10,4 @@ $console = Join-Path (Split-Path $GodotExe) ([IO.Path]::GetFileNameWithoutExtens
 if (!(Test-Path -LiteralPath $console)) { $console = $GodotExe }
 & $console --headless --path $project --import
 if ($LASTEXITCODE -ne 0) { throw 'Godot resource import failed.' }
-& $GodotExe --path $project res://scenes/ui/field_showcase.tscn
+& $GodotExe --path $project res://dev/reviews/ui/field_showcase.tscn

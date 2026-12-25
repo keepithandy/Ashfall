@@ -1,7 +1,7 @@
 extends SceneTree
 const PROGRESS = preload("res://scripts/levels/crossroads_progress.gd")
-const STORAGE = preload("res://scripts/levels/safehouse_storage.gd")
-const PANEL = preload("res://scripts/levels/safehouse_storage_panel.gd")
+const STORAGE = preload("res://dev/checks/safehouse_storage.gd")
+const PANEL = preload("res://dev/checks/safehouse_storage_panel.gd")
 const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
 var failures := 0
 func _initialize() -> void:

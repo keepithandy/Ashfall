@@ -88,17 +88,20 @@ func _run() -> void:
         push_error("Normal launch did not construct the live police safehouse and player")
         quit(1)
         return
-    var reception_arrival: Vector3 = hub.call("arrival_position")
+    # The current playtest starts New Game on the southern stretch of the
+    # road. The desk route separately walks from here to police reception.
+    var x_start: float = terrain.main_road_x(450.0)
+    var arrival := Vector3(x_start,terrain.surface_height_at(x_start,450.0)+0.15,450.0)
     var saved_arrival: Vector3 = startup_player.get("spawn_position")
-    if saved_arrival.distance_to(reception_arrival)>0.01 or startup_player.global_position.distance_to(reception_arrival)>0.75 or not is_equal_approx(float(startup_player.get("spawn_yaw")),float(hub.call("arrival_yaw"))):
-        push_error("Normal launch did not start at police reception")
+    if saved_arrival.distance_to(arrival)>0.01 or startup_player.global_position.distance_to(arrival)>0.75 or not is_equal_approx(float(startup_player.get("spawn_yaw")),0.0):
+        push_error("New Game missed the southern road")
         quit(1)
         return
     if hub.get_node_or_null("PoliceStation/Interiors/PublicLobby/ReceptionCounter")==null or field.get_node_or_null("FieldInterface/FieldScreen/SurvivalHUD")==null or str(field.get("installation_stage"))!="complete":
         push_error("Live police station or V7 HUD not installed on F5 launch")
         quit(1)
         return
-    print("ASHFALL_POLICE_ARRIVAL: PASS position=",startup_player.global_position)
+    print("ASHFALL_COUNTRYSIDE_ARRIVAL: PASS position=",startup_player.global_position)
     var sky_mesh := current_scene.get_node_or_null("VisibleSky") as MeshInstance3D
     var atmosphere := current_scene.get_node_or_null("Atmosphere") as WorldEnvironment
     if sky_mesh==null or atmosphere==null or atmosphere.environment.sky.process_mode!=Sky.PROCESS_MODE_QUALITY:
@@ -115,16 +118,16 @@ func _run() -> void:
         push_error("Production nighttime sky is not enabled")
         quit(1)
         return
-    if not is_equal_approx(float(visual_material.get_shader_parameter("night_moon_radius")),0.06) or float(visual_material.get_shader_parameter("star_strength"))<0.99:
+    if not is_equal_approx(float(visual_material.get_shader_parameter("night_moon_radius")),0.024) or float(visual_material.get_shader_parameter("star_strength"))<0.99:
         push_error("Production full moon or star map has reverted")
         quit(1)
         return
     var moonlight := current_scene.get_node_or_null("OvercastDaylight") as DirectionalLight3D
-    if moonlight==null or not is_equal_approx(moonlight.light_energy,0.16) or not moonlight.shadow_enabled or not is_equal_approx(atmosphere.environment.ambient_light_energy,0.030) or atmosphere.environment.ambient_light_sky_contribution>0.001 or atmosphere.environment.reflected_light_source!=Environment.REFLECTION_SOURCE_DISABLED:
+    if moonlight==null or not is_equal_approx(moonlight.light_energy,0.12) or not moonlight.shadow_enabled or not is_equal_approx(atmosphere.environment.ambient_light_energy,0.030) or atmosphere.environment.ambient_light_sky_contribution>0.001 or atmosphere.environment.reflected_light_source!=Environment.REFLECTION_SOURCE_DISABLED:
         push_error("Production restrained moonlight settings are not active")
         quit(1)
         return
-    if not is_equal_approx(float(lighting_material.get_shader_parameter("night_moon_radius")),0.06) or float(lighting_material.get_shader_parameter("star_strength"))<0.99:
+    if not is_equal_approx(float(lighting_material.get_shader_parameter("night_moon_radius")),0.024) or float(lighting_material.get_shader_parameter("star_strength"))<0.99:
         push_error("Native editor/fallback sky is missing the new preset")
         quit(1)
         return
@@ -166,7 +169,7 @@ func _run() -> void:
             quit(1)
             return
     print("ASHFALL_STARTUP_FRAME: lit_samples=",light,"/96 range=",high-low)
-    # Deep interior shadows are allowed with the flashlight off. Still
+    # Deep nighttime shadows are allowed with the flashlight off. Still
     # require a real, nonuniform illuminated view from the active player.
     if light<1 or high-low<0.045:
         var flashlight := current_scene.get_node("Player/Head/Flashlight") as SpotLight3D
@@ -199,21 +202,25 @@ func _run() -> void:
             return
         print("ASHFALL_FLASHLIGHT_PROBE: increased_samples=",increased)
         lit_frame = null
-    # Always capture the current reception with its actual flashlight.
+    # Keep the first world frame above. Aim the player's flashlight at the
+    # road instead of the night sky for both brightness comparisons.
     var torch := startup_player.get_node("Head/Flashlight") as SpotLight3D
+    var head := startup_player.get_node("Head") as Node3D
+    var original_angle := head.rotation.x
     var prior := torch.visible
     # Freeze the actual scene simulation for both frames. No player sway,
     # settling, input, or flashlight controller update between captures.
     var previous_process := current_scene.process_mode
     current_scene.process_mode = Node.PROCESS_MODE_DISABLED
+    head.rotation.x = deg_to_rad(-40.0)
     torch.visible = true
     await process_frame
     await RenderingServer.frame_post_draw
     var reference_camera := root.get_camera_3d().global_transform
     var torch_frame := root.get_texture().get_image()
     # Keep the same light state for the matched accessibility capture.
-    if torch_frame==null or torch_frame.is_empty() or (not output.is_empty() and torch_frame.save_png(output.path_join("01-reception-flashlight.png"))!=OK):
-        push_error("Reception flashlight capture failed")
+    if torch_frame==null or torch_frame.is_empty() or (not output.is_empty() and torch_frame.save_png(output.path_join("01-arrival-flashlight.png"))!=OK):
+        push_error("Arrival flashlight capture failed")
         quit(1)
         return
     if current_scene.get_node("Houses").get_child_count()!=0 or current_scene.get_node("ResidentialPlotStakes").get_child_count()!=30:
@@ -238,8 +245,7 @@ func _run() -> void:
     var same_basis := reference_camera.basis.is_equal_approx(root.get_camera_3d().global_basis)
     var matched := access_frame!=null and access_frame.get_size()==torch_frame.get_size() and torch.visible and camera_shift<0.05 and same_basis
     if access_ok and matched:
-        # Central reception wall and counter, above the interaction hint
-        # and outside the upper-left status and lower control strip.
+        # Road surface above the notification and below the status display.
         for row in range(3,6):
             for col in range(4,21):
                 var x := int(torch_frame.get_width()*float(col)/25.0)
@@ -262,6 +268,7 @@ func _run() -> void:
     field.options.assign_values(saved_access)
     field.call("_apply_options")
     torch.visible = prior
+    head.rotation.x = original_angle
     current_scene.process_mode = previous_process
     if not access_ok:
         push_error("D14 accessibility renderer probe failed")

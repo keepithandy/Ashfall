@@ -1,7 +1,0 @@
-[gd_scene load_steps=2 format=3]
-
-[ext_resource type="PackedScene" path="res://assets/models/pickups/batteries.glb" id="1_pack"]
-
-[node name="Batteries" type="Node3D"]
-
-[node name="Body" parent="." instance=ExtResource("1_pack")]

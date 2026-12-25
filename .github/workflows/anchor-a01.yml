@@ -200,21 +200,21 @@ jobs:
           grep -Fx 'AF03_D11_WORLD: PASS' receipts/a04/physics.log
           grep -Fx 'AF03_D16_WORLD: PASS' receipts/a04/physics.log
           if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' receipts/a04/{surface,physics}.log; then exit 1; fi
-      - name: Current intro, police arrival and actual rendered frame
+      - name: Current intro, countryside arrival and actual rendered frame
         run: |
           set -euo pipefail
           GODOT=/tmp/Godot_v4.7.2-stable_linux.x86_64
           ASHFALL_SCREENSHOT_DIR="$PWD/receipts/a04/screenshots" LIBGL_ALWAYS_SOFTWARE=1 timeout 420s xvfb-run -a "$GODOT" --verbose --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --resolution 480x270 --path . --script res://tests/smoke_anchor_startup.gd 2>&1 | tee receipts/a04/startup.log
           grep -F 'ASHFALL_STARTUP_RESOURCE_LOAD: main_thread ms=' receipts/a04/startup.log
           grep -F 'ASHFALL_INTRO: PASS' receipts/a04/startup.log
-          grep -F 'ASHFALL_POLICE_ARRIVAL: PASS' receipts/a04/startup.log
+          grep -F 'ASHFALL_COUNTRYSIDE_ARRIVAL: PASS' receipts/a04/startup.log
           grep -Fx 'ASHFALL_STARTUP_FRAME: PASS' receipts/a04/startup.log
           grep -Fx 'AF03_D14_RENDER: PASS' receipts/a04/startup.log
           grep -Fx 'AF00_A04_STARTUP: PASS' receipts/a04/startup.log
           grep -Fx 'AF00_A04_RENDER_DRAIN: PASS' receipts/a04/startup.log
           test -s receipts/a04/screenshots/00-intro.png
           test -s receipts/a04/screenshots/00-startup.png
-          test -s receipts/a04/screenshots/01-reception-flashlight.png
+          test -s receipts/a04/screenshots/01-arrival-flashlight.png
           test -s receipts/a04/screenshots/02-accessibility-brightness.png
           grep -F 'AF03_D14_MATCHED_RENDER:' receipts/a04/startup.log
           if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' receipts/a04/startup.log; then exit 1; fi
@@ -338,13 +338,13 @@ jobs:
             ASHFALL_SCREENSHOT_DIR="$PWD/receipts/a05/$run" timeout 420s xvfb-run -a "$GODOT" --verbose --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --resolution 480x270 --path . --script res://tests/smoke_anchor_startup.gd 2>&1 | tee "receipts/a05/$run/startup.log"
             grep -F 'ASHFALL_STARTUP_RESOURCE_LOAD: main_thread ms=' "receipts/a05/$run/startup.log"
             grep -F 'ASHFALL_INTRO: PASS' "receipts/a05/$run/startup.log"
-            grep -F 'ASHFALL_POLICE_ARRIVAL: PASS' "receipts/a05/$run/startup.log"
+            grep -F 'ASHFALL_COUNTRYSIDE_ARRIVAL: PASS' "receipts/a05/$run/startup.log"
             grep -Fx 'ASHFALL_STARTUP_FRAME: PASS' "receipts/a05/$run/startup.log"
             grep -Fx 'AF03_D14_RENDER: PASS' "receipts/a05/$run/startup.log"
             grep -Fx 'AF00_A04_RENDER_DRAIN: PASS' "receipts/a05/$run/startup.log"
             grep -Fx 'AF00_A04_STARTUP: PASS' "receipts/a05/$run/startup.log"
             grep -F 'AF03_D14_MATCHED_RENDER:' "receipts/a05/$run/startup.log"
-            for screenshot in 00-intro.png 00-startup.png 01-reception-flashlight.png 02-accessibility-brightness.png; do test -s "receipts/a05/$run/$screenshot"; done
+            for screenshot in 00-intro.png 00-startup.png 01-arrival-flashlight.png 02-accessibility-brightness.png; do test -s "receipts/a05/$run/$screenshot"; done
             if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' "receipts/a05/$run/startup.log"; then exit 1; fi
           done
           echo 'AF00_A05_TWO_LAUNCHES: PASS'
@@ -357,22 +357,10 @@ jobs:
           if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' receipts/a05/export.log; then exit 1; fi
           test -s "$RUNNER_TEMP/ashfall-debug/Ashfall.exe"
           test -s "$RUNNER_TEMP/ashfall-debug/Ashfall.pck"
-          # Mount the actual exported PCK in a separate temporary project.
-          # A successful resource probe proves we did not inspect source files.
-          mkdir -p "$RUNNER_TEMP/dread-export-probe"
-          printf 'config_version=5\n' > "$RUNNER_TEMP/dread-export-probe/project.godot"
-          cat > "$RUNNER_TEMP/dread-export-probe/probe.gd" <<'GDSCRIPT'
-          extends SceneTree
-          func _initialize() -> void:
-              var mounted := ProjectSettings.load_resource_pack(OS.get_environment("ASHFALL_PROBE_PCK"))
-              var production := ResourceLoader.exists("res://scripts/levels/crossroads_threat.gd")
-              var excluded := not ResourceLoader.exists("res://tools/dread/encounter_recorder.gd") and not FileAccess.file_exists("res://tools/dread/encounter_recorder.gd.remap") and not ResourceLoader.exists("res://tests/smoke_crossroads_threat.gd")
-              var ok := mounted and production and excluded
-              print("AF03_D152_EXPORT_EXCLUSION: ","PASS" if ok else "FAIL")
-              quit(0 if ok else 1)
-          GDSCRIPT
-          ASHFALL_PROBE_PCK="$RUNNER_TEMP/ashfall-debug/Ashfall.pck" timeout 60s "$GODOT" --headless --path "$RUNNER_TEMP/dread-export-probe" --script probe.gd 2>&1 | tee receipts/a05/dread-export-exclusion.log
+          # Resolve resources only inside the package, away from the checkout.
+          timeout 120s "$GODOT" --headless --path "$RUNNER_TEMP/ashfall-debug" --main-pack "$RUNNER_TEMP/ashfall-debug/Ashfall.pck" --script "$PWD/tools/check_release_pack.gd" 2>&1 | tee receipts/a05/dread-export-exclusion.log
           grep -Fx 'AF03_D152_EXPORT_EXCLUSION: PASS' receipts/a05/dread-export-exclusion.log
+          if grep -E 'SCRIPT ERROR:|ERROR:' receipts/a05/dread-export-exclusion.log; then exit 1; fi
           cp assets/audio/field_foley/CREDITS.txt "$RUNNER_TEMP/ashfall-debug/FIELD-FOLEY-CREDITS.txt"
           python3 - "$RUNNER_TEMP/ashfall-debug" <<'PY'
           import hashlib, json, pathlib, subprocess, sys

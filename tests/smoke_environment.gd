@@ -1,17 +1,25 @@
 extends SceneTree
 ## Load and instantiate every reusable scene, including environment generators.
+## Run with a renderer. The headless dummy driver returns identity transforms
+## for MultiMesh and cannot validate grass placement against the terrain.
 var failures: Array[String] = []
 var checked := 0
 var seen: Array[String] = []
 const SURVEY = preload("res://scripts/diagnostics/performance_survey.gd")
 const INVENTORY := "res://tests/reusable_scene_inventory.json"
+const GrassPatch = preload("res://dev/reviews/vegetation/ashfall_grass_patch.gd")
+const PRIMARY_BATCH := ["ShortVerge", "Meadow", "DryGrass", "FenceEdge", "Fern"]
 
 func _initialize() -> void:
     call_deferred("_run")
 
 func _run() -> void:
     await _scan("res://scenes")
+    # Include the isolated reviews that exercise the same assets as Crossroads.
+    for folder in ["res://dev/reviews/ui", "res://dev/reviews/vegetation"]:
+        await _scan(folder)
     _scan_resources("res://assets")
+    _check_patch_presets()
     _check_ground_dressing()
     await _check_performance_survey()
     var inventory = JSON.parse_string(FileAccess.get_file_as_string(INVENTORY))
@@ -78,7 +86,7 @@ func _scan(folder: String) -> void:
             var stats: Dictionary = instance.call("stats")
             if int(stats["resident"])!=1 or int(stats["instances"])<=0:
                 failures.append("Standalone streamed grass did not build a chunk")
-        elif path=="res://scenes/ui/field_showcase.tscn":
+        elif path=="res://dev/reviews/ui/field_showcase.tscn":
             # A UI scene is not expected to contain a 3D mesh.
             for index in range(5):
                 instance.call("_show_state",index)
@@ -87,21 +95,13 @@ func _scan(folder: String) -> void:
                     failures.append("Field showcase state missing: "+str(index))
         elif not (instance is MeshInstance3D or instance is MultiMeshInstance3D) and instance.find_children("*", "MeshInstance3D", true, false).is_empty() and instance.find_children("*", "MultiMeshInstance3D", true, false).is_empty():
             failures.append("No generated or authored meshes: " + path)
-        if path=="res://scenes/nature/grass/grass_coverage_review.tscn":
+        if path=="res://dev/reviews/vegetation/grass_coverage_review.tscn":
             var coverage := instance.get_node_or_null("AshfallGrassCoverage")
             if coverage==null or not instance.get_node_or_null("Camera3D") is Camera3D:
                 failures.append("Grass review dependencies missing")
             else:
                 coverage.set_process(false)
         await process_frame
-        if path=="res://scenes/nature/ashfall_grass_clump.tscn":
-            var grass := instance as MeshInstance3D
-            for variant in range(5):
-                grass.set("variant",variant)
-                if grass.mesh==null or grass.mesh.get_aabb().size.y<0.07:
-                    failures.append("Grass variant has no valid geometry: "+str(variant))
-        if path.get_file().begins_with("ashfall_grass_patch_"):
-            _check_patch(instance, path)
         if path.get_file() == "ashfall_ground_detail.tscn":
             _check_ground_detail(instance as Node3D)
         instance.process_mode = Node.PROCESS_MODE_DISABLED
@@ -135,6 +135,23 @@ func _scan_resources(folder: String) -> void:
         if ResourceLoader.load(path) == null:
             failures.append("Unable to load binary resource: " + path)
 
+func _check_patch_presets() -> void:
+    # Exercise the production grass meshes in a bounded review fixture.
+    var patch := GrassPatch.new()
+    root.add_child(patch)
+    for preset in range(PRIMARY_BATCH.size()):
+        patch.preset = preset
+        var label := "ER01 " + str(PRIMARY_BATCH[preset])
+        if not patch.has_node(NodePath("Grass_" + PRIMARY_BATCH[preset])):
+            failures.append("Missing primary grass batch: " + label)
+        if preset == 4 and not patch.has_node("Grass_Sedge"):
+            failures.append("Woodland is missing mixed understory: " + label)
+        _check_patch(patch, label)
+        patch.low_detail = false
+    patch.preset = 1
+    _check_terrain_patch(patch, "ER01 meadow")
+    patch.queue_free()
+
 func _check_patch(instance: Node, path: String) -> void:
     var before := _patch_transforms(instance, path)
     if before.is_empty() or before.size() > 500:
@@ -166,11 +183,6 @@ func _check_patch(instance: Node, path: String) -> void:
     instance.set("exclusion_rects", masks)
     if _patch_transforms(instance, path) != before:
         failures.append("Clearing mask did not restore patch: " + path)
-    if path.get_file() == "ashfall_grass_patch_woodland.tscn":
-        if not instance.has_node("Grass_Fern") or not instance.has_node("Grass_Sedge"):
-            failures.append("Woodland is missing mixed understory: " + path)
-    if path.get_file() == "ashfall_grass_patch_meadow.tscn":
-        _check_terrain_patch(instance as Node3D, path)
 
 func _patch_transforms(instance: Node, path: String) -> Array[Transform3D]:
     var result: Array[Transform3D] = []

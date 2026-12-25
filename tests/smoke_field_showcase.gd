@@ -4,7 +4,7 @@ func _initialize() -> void:
     call_deferred("_run")
 
 func _run() -> void:
-    var review := preload("res://scenes/ui/field_showcase.tscn").instantiate()
+    var review := preload("res://dev/reviews/ui/field_showcase.tscn").instantiate()
     root.add_child(review)
     await process_frame
     for index in 5:

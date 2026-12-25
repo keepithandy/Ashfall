@@ -1,6 +1,6 @@
 extends SceneTree
 ## Render actual framebuffers independently of desktop work-area limits.
-const REVIEW = preload("res://scenes/ui/field_showcase.tscn")
+const REVIEW = preload("res://dev/reviews/ui/field_showcase.tscn")
 func _initialize() -> void:
     call_deferred("_run")
 

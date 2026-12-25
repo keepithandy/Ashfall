@@ -62,6 +62,7 @@ var _litter_mesh: ArrayMesh
 var _build_samples: Array[float] = []
 var _build_peak_ms := 0.0
 var _build_total := 0
+var _stream_frame := StreamFrame.new()
 var _stream_generation := 0
 var _stream_busy := false
 var _stream_stage: Node3D
@@ -110,6 +111,21 @@ var _interaction_updates := 0
 var _interaction_peak_ms := 0.0
 var _interaction_live := false
 var _source_instance_id := 0
+
+# SceneTree outlives unloaded scenes. Only this grass node owns the relay,
+# so freeing it cancels any pending continuation. A separate signal emitter
+# also lets a caller free the node as soon as an awaited build completes.
+class StreamFrame:
+    signal tick
+
+    func forward() -> void:
+        tick.emit()
+
+func _next_stream_frame() -> Signal:
+    var frame := get_tree().process_frame
+    if not frame.is_connected(_stream_frame.forward):
+        frame.connect(_stream_frame.forward, CONNECT_ONE_SHOT)
+    return _stream_frame.tick
 
 func _ready() -> void:
     # Do not generate preview chunks during project import. The runtime
@@ -681,7 +697,7 @@ func _publish_streamed_tier(id: Vector2i,tier: int,node: Node3D,sections: Array[
             active_usec += slice_usec
             _slice_peak_ms = maxf(_slice_peak_ms,float(slice_usec)/1000.0)
             _slice_count += 1
-            await get_tree().process_frame
+            await _next_stream_frame()
             if generation!=_stream_generation or not is_inside_tree() or not _wanted.has(id) or int(_wanted[id])!=tier or not _chunks.has(id) or _chunks[id]["node"]!=previous:
                 _end_mesh_morph(rendered,morph_material)
                 if is_instance_valid(previous) and not previous.is_queued_for_deletion():
@@ -788,7 +804,7 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
                 active_usec += slice_usec
                 _slice_peak_ms = maxf(_slice_peak_ms,float(slice_usec)/1000.0)
                 _slice_count += 1
-                await get_tree().process_frame
+                await _next_stream_frame()
                 if generation!=_stream_generation or not is_inside_tree():
                     return
                 if not _wanted.has(id) or int(_wanted[id])!=tier:
@@ -948,7 +964,7 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
             active_usec += slice_usec
             _slice_peak_ms = maxf(_slice_peak_ms,float(slice_usec)/1000.0)
             _slice_count += 1
-            await get_tree().process_frame
+            await _next_stream_frame()
             if generation!=_stream_generation or not is_inside_tree():
                 if is_instance_valid(node):
                     _discard_stream_stage(node)
@@ -970,7 +986,7 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
                         active_usec += slice_usec
                         _slice_peak_ms = maxf(_slice_peak_ms,float(slice_usec)/1000.0)
                         _slice_count += 1
-                        await get_tree().process_frame
+                        await _next_stream_frame()
                         if generation!=_stream_generation or not is_inside_tree():
                             if is_instance_valid(node):
                                 _discard_stream_stage(node)
@@ -1023,7 +1039,7 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
                     active_usec += slice_usec
                     _slice_peak_ms = maxf(_slice_peak_ms,float(slice_usec)/1000.0)
                     _slice_count += 1
-                    await get_tree().process_frame
+                    await _next_stream_frame()
                     if generation!=_stream_generation or not is_inside_tree():
                         if is_instance_valid(node):
                             _discard_stream_stage(node)
@@ -1045,7 +1061,7 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
                 _slice_count += 1
                 _submission_deferred_count += 1
                 while Engine.get_process_frames()==submit_frame:
-                    await get_tree().process_frame
+                    await _next_stream_frame()
                     if generation!=_stream_generation or not is_inside_tree():
                         if is_instance_valid(node):
                             _discard_stream_stage(node)
@@ -1080,7 +1096,7 @@ func _build_chunk(id: Vector2i,tier: int,streaming: bool = false) -> void:
                 active_usec += slice_usec
                 _slice_peak_ms = maxf(_slice_peak_ms,float(slice_usec)/1000.0)
                 _slice_count += 1
-                await get_tree().process_frame
+                await _next_stream_frame()
                 if generation!=_stream_generation or not is_inside_tree():
                     if is_instance_valid(node):
                         _discard_stream_stage(node)

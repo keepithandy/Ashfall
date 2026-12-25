@@ -1,0 +1,65 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://dev/shared/studio_stage.gd" id="1_stage"]
+[ext_resource type="Shader" path="res://dev/shared/studio_floor.gdshader" id="2_floor"]
+
+[sub_resource type="ProceduralSkyMaterial" id="Softbox"]
+sky_top_color = Color(0.55, 0.61, 0.66, 1)
+sky_horizon_color = Color(0.88, 0.87, 0.83, 1)
+ground_bottom_color = Color(0.09, 0.11, 0.13, 1)
+ground_horizon_color = Color(0.34, 0.36, 0.37, 1)
+sun_angle_max = 0.0
+
+[sub_resource type="Sky" id="Reflections"]
+sky_material = SubResource("Softbox")
+
+[sub_resource type="Environment" id="Studio"]
+resource_local_to_scene = true
+background_mode = 1
+background_color = Color(0.0863, 0.1059, 0.1176, 1)
+sky = SubResource("Reflections")
+ambient_light_source = 2
+ambient_light_color = Color(0.85, 0.88, 0.91, 1)
+ambient_light_energy = 0.4
+reflected_light_source = 2
+
+[sub_resource type="ShaderMaterial" id="Calibration"]
+resource_local_to_scene = true
+shader = ExtResource("2_floor")
+
+[sub_resource type="PlaneMesh" id="Stage"]
+size = Vector2(10, 10)
+
+[node name="StudioStage" type="Node3D"]
+script = ExtResource("1_stage")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Studio")
+
+[node name="Key" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.820305, -0.628319, 0)
+light_energy = 0.9
+shadow_enabled = true
+shadow_bias = 0.045
+shadow_normal_bias = 0.8
+shadow_opacity = 0.85
+directional_shadow_mode = 0
+directional_shadow_max_distance = 12.0
+sky_mode = 1
+
+[node name="Fill" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.35, 0.95, 0)
+light_color = Color(0.80, 0.89, 1, 1)
+light_energy = 0.37
+sky_mode = 1
+
+[node name="Rim" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.62, 2.48, 0)
+light_color = Color(0.88, 0.94, 1, 1)
+light_energy = 0.56
+sky_mode = 1
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+material_override = SubResource("Calibration")
+mesh = SubResource("Stage")

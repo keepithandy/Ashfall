@@ -47,28 +47,40 @@ def callback_locations(source):
         result.append({"callback":found.group(1),"line":i+1,"direct_calls_to_review":leads})
     return result
 
+def source_counts(root, paths):
+    scenes, scripts = {}, {}
+    script_count = 0
+    for rel in paths:
+        path = root / rel
+        if path.suffix == ".tscn":
+            scenes[rel] = scene_counts(path.read_text(encoding="utf-8"))
+        elif rel.startswith(("scripts/", "dev/")) and path.suffix == ".gd":
+            script_count += 1
+            callbacks = callback_locations(path.read_text(encoding="utf-8"))
+            if callbacks:
+                scripts[rel] = callbacks
+    return {"scene_count":len(scenes),"script_count":script_count,
+            "scenes":scenes,"frame_callbacks":scripts}
+
 def inventory(root):
     paths = sorted(git(root,"ls-files","-z").decode().rstrip("\0").split("\0"))
-    scenes, scripts, assets = {}, {}, []
+    project, development, assets = [], [], []
     for rel in paths:
         path = root / rel
         if not path.is_file():
             raise ValueError("Tracked file missing: " + rel)
-        if path.suffix == ".tscn":
-            scenes[rel] = scene_counts(path.read_text(encoding="utf-8"))
-        if rel.startswith("scripts/") and path.suffix == ".gd":
-            callbacks = callback_locations(path.read_text(encoding="utf-8"))
-            if callbacks:
-                scripts[rel] = callbacks
+        if path.suffix in (".tscn", ".gd"):
+            group = development if rel.startswith("dev/") else project
+            group.append(rel)
         if rel.startswith("assets/"):
             assets.append({"path":rel,"bytes":path.stat().st_size})
     return {"schema":1,"revision":git(root,"rev-parse","HEAD").decode().strip(),
             "working_tree_changes":git(root,"status","--porcelain","--untracked-files=all").decode().splitlines(),
-            "scene_count":len(scenes),"script_count":sum(p.startswith("scripts/") and p.endswith(".gd") for p in paths),
-            "scenes":scenes,"frame_callbacks":scripts,
+            **source_counts(root, project),
+            "development":source_counts(root, development),
             "asset_source_bytes":sum(a["bytes"] for a in assets),
             "largest_assets":sorted(assets,key=lambda a:(-a["bytes"],a["path"]))[:40],
-            "limitations":"Authored nodes only; runtime instances, visibility, triangle counts, imported VRAM and CPU/GPU time require engine measurements."}
+            "limitations":"Project totals cover scenes outside dev/ and GDScript under scripts/. The development section covers dev/ separately. Runtime instances, visibility, triangle counts, imported VRAM and CPU/GPU time require engine measurements."}
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -78,6 +90,8 @@ def main():
     report = inventory(args.root.resolve())
     args.output.parent.mkdir(parents=True,exist_ok=True)
     args.output.write_text(json.dumps(report,indent=2,sort_keys=True)+"\n",encoding="utf-8")
-    print("PERF_SOURCE_INVENTORY:",report["scene_count"],"scenes;",report["script_count"],"scripts;",len(report["frame_callbacks"]),"scripts with frame callbacks")
+    for name, section in (("project", report), ("dev/", report["development"])):
+        print("PERF_SOURCE_INVENTORY:", name, section["scene_count"], "scenes,",
+              section["script_count"], "scripts,", len(section["frame_callbacks"]), "scripts with frame callbacks")
 if __name__ == "__main__":
     main()

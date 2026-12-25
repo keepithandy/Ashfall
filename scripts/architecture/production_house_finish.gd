@@ -99,7 +99,7 @@ func _walls() -> void:
         if material==null or material.albedo_texture==null:
             continue
         var path := material.albedo_texture.resource_path
-        if not ("grey_plaster/" in path or "rough_plaster_brick_02/" in path):
+        if "grey_plaster/" not in path:
             continue
         var in_built := built!=null and built.is_ancestor_of(visual)
         var transform := home.global_transform.affine_inverse()*visual.global_transform

@@ -1,14 +1,10 @@
 extends SceneTree
 ## Isolated asset review: controlled night and flashlight illumination, plus
 ## actual Crossroads terrain. Timings are renderer samples, not gameplay FPS.
-const PRESETS = [
-    preload("res://scenes/nature/ashfall_grass_patch_short_verge.tscn"),
-    preload("res://scenes/nature/ashfall_grass_patch_meadow.tscn"),
-    preload("res://scenes/nature/ashfall_grass_patch_dry.tscn"),
-    preload("res://scenes/nature/ashfall_grass_patch_overgrown.tscn"),
-    preload("res://scenes/nature/ashfall_grass_patch_woodland.tscn"),
-]
+const GrassPatch = preload("res://dev/reviews/vegetation/ashfall_grass_patch.gd")
 const LABELS := ["verge", "meadow", "dry", "overgrown", "woodland"]
+# Keep each reference view at its original footprint using one review fixture.
+const FOOTPRINTS := [Vector2(8, 3), Vector2(8, 6), Vector2(6, 4), Vector2(8, 3), Vector2(8, 6)]
 const TERRAIN = preload("res://scenes/terrain/crossroads_terrain.tscn")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 var output: String
@@ -20,6 +16,13 @@ var failed := false
 
 func _initialize() -> void:
     call_deferred("_run")
+
+func _new_patch(preset: int) -> GrassPatch:
+    var patch := GrassPatch.new()
+    patch.preset = preset
+    patch.width = FOOTPRINTS[preset].x
+    patch.depth = FOOTPRINTS[preset].y
+    return patch
 
 func _view(at: Vector3, target: Vector3) -> void:
     camera.global_position = at
@@ -107,8 +110,8 @@ func _run() -> void:
     soil.roughness = 1.0
     ground.material_override = soil
     stage.add_child(ground)
-    for i in range(PRESETS.size()):
-        var patch := PRESETS[i].instantiate() as Node3D
+    for i in range(LABELS.size()):
+        var patch := _new_patch(i)
         stage.add_child(patch)
         _view(Vector3(0.0, 1.65, 5.0), Vector3(0.0, 0.35, 0.0))
         await _capture(LABELS[i] + "-moon", patch, false)
@@ -126,7 +129,7 @@ func _run() -> void:
     var terrain := TERRAIN.instantiate() as Node3D
     stage.add_child(terrain)
     var profile = PROFILE.new()
-    var slope_patch := PRESETS[4].instantiate() as Node3D
+    var slope_patch := _new_patch(4)
     slope_patch.position = Vector3(75.0, 0.0, 120.0)
     slope_patch.set("terrain_mode", 1)
     stage.add_child(slope_patch)

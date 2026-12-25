@@ -38,7 +38,7 @@ function Invoke-StationGate([string]$name, [string[]]$extraArgs) {
     # GUI executables may return immediately when invoked with & on Windows.
     # Explicitly wait for the process, with a bounded timeout.
     $quotedArgs = ($argsForGodot | ForEach-Object { '"' + $_ + '"' }) -join ' '
-    $process = Start-Process -FilePath $GodotExe -ArgumentList $quotedArgs -PassThru
+    $process = Start-Process -FilePath $GodotExe -ArgumentList $quotedArgs -WindowStyle Hidden -PassThru
     try {
         if (-not $process.WaitForExit($TimeoutSeconds * 1000)) {
             $process.Kill()
@@ -52,12 +52,16 @@ function Invoke-StationGate([string]$name, [string[]]$extraArgs) {
     if (-not (Test-Path -LiteralPath $log -PathType Leaf)) {
         throw "Godot did not create the $name log: $log"
     }
-    $errors = Select-String -LiteralPath $log -Pattern 'SCRIPT ERROR:|ERROR:'
+    $errors = Select-String -LiteralPath $log -Pattern 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:'
     if ($exitCode -ne 0 -or $errors) {
         Get-Content -LiteralPath $log -Tail 35 | Write-Host
         throw "PS CHECK FAILED: $name (exit $exitCode). See $log"
     }
-    if ($name -eq 'station-smoke' -and -not (Select-String -LiteralPath $log -SimpleMatch 'POLICE_STATION_SMOKE_PASS' -Quiet)) {
+    $markers = @{
+        'station-smoke' = 'POLICE_STATION_SMOKE_PASS'
+        'station-access' = 'ASHFALL_SAFEHOUSE_V7: PASS'
+    }
+    if ($markers.ContainsKey($name) -and -not (Select-String -LiteralPath $log -SimpleMatch $markers[$name] -Quiet)) {
         throw "PS CHECK FAILED: smoke did not reach successful completion. See $log"
     }
     Write-Host "PS CHECK PASSED: $name" -ForegroundColor Green
@@ -65,9 +69,11 @@ function Invoke-StationGate([string]$name, [string[]]$extraArgs) {
 
 Invoke-StationGate 'import' @('--editor', '--import')
 Invoke-StationGate 'preview-parse' @('--check-only', '--script',
-    'res://scripts/levels/police_station_review.gd')
+    'res://dev/reviews/station/police_station_review.gd')
 Invoke-StationGate 'smoke-parse' @('--check-only', '--script',
     'res://tests/smoke_police_station_asset.gd')
 Invoke-StationGate 'station-smoke' @('--script',
     'res://tests/smoke_police_station_asset.gd')
+Invoke-StationGate 'station-access' @('--script',
+    'res://tests/smoke_safehouse_scene.gd')
 Write-Host 'POLICE STATION RELEASE GATES: PASS' -ForegroundColor Green

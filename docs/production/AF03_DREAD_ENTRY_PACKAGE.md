@@ -251,7 +251,7 @@ Retain the current restrained moonlight (0.18 directional, 0.035 ambient), exist
 
 ## D09 — Indoor horror (owner-approved draft, December 17)
 
-Prior D08 exact-head ANCHOR and woodland acceptance passed on `7d4ce41`. This increment creates `scenes/levels/dread_interior_fixture.tscn`, a deliberately isolated rural watch-room authoring fixture. It is not instantiated by Crossroads and does not restore any cleared building or expand threat territory.
+Prior D08 exact-head ANCHOR and woodland acceptance passed on `7d4ce41`. This increment creates `dev/reviews/threat/dread_interior_fixture.tscn`, a deliberately isolated rural watch-room authoring fixture. It is not instantiated by Crossroads and does not restore any cleared building or expand threat territory.
 
 - A 6 x 6 m enclosed room, 1.6 m hinged front opening, offset 1.6 m rear escape opening, boarded window, offset internal cover and restrained moonlight. Physical walls, roof, door and board share actual collision. Existing Movement V2.1 player and 15 m flashlight are reused. Run the scene independently with F6; E toggles the front door near it, F toggles the existing light. The manual scene is a geometry/lighting walkthrough; the automated fixture adds the actual threat.
 - Existing single-entry threat portal remains authoritative for the front approach; alternate rear exit is a player retreat, not a new AI routing promise. Closing the front cannot permanently trap the player. Do not infer multiple-door pursuit navigation or production architectural approval.

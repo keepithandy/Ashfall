@@ -2,6 +2,9 @@ extends Node3D
 ## Isolated test course and presentation adapter. Production movement is read-only.
 
 const MOVEMENT = preload("res://scripts/levels/exploration_player.gd")
+const HELD_FOOD = preload("res://scripts/prototypes/grid_inventory_food_hold.gd")
+const EAT_CLIP = preload("res://scripts/prototypes/grid_inventory_consume_preview.gd")
+const BEANS_SCENE := "res://scenes/food/canned_beans.tscn"
 
 @onready var player: MOVEMENT = $Player
 @onready var camera: Camera3D = $Player/Head/Camera3D
@@ -19,6 +22,8 @@ var inspection_viewport: SubViewport
 var diagnostics := false
 var diagnostic_elapsed := 0.0
 var lab_clock_seconds := 1427.0*60.0
+var eat_prop: HELD_FOOD
+var eat_clip: EAT_CLIP
 
 func _ready() -> void:
     _build_course()
@@ -26,11 +31,21 @@ func _ready() -> void:
     camera.cull_mask = camera.cull_mask & ~4
     presentation.equipment_changed.connect(_update_caption)
     player.arrival_reset.connect(presentation.reset_pose)
+    player.arrival_reset.connect(_stop_eat_preview)
     presentation.reset_pose()
     _update_caption()
 
 func _unhandled_key_input(event: InputEvent) -> void:
     if event is InputEventKey and event.pressed and not event.echo:
+        if event.physical_keycode == KEY_Y:
+            if _eating():
+                _stop_eat_preview()
+            else:
+                _start_eat_preview()
+            get_viewport().set_input_as_handled()
+            return
+        if _eating() and event.physical_keycode in [KEY_B,KEY_U,KEY_G,KEY_H,KEY_J,KEY_ESCAPE]:
+            _stop_eat_preview()
         match event.physical_keycode:
             KEY_G: presentation.cycle_equipment()
             KEY_H: presentation.swap_equipment_hand()
@@ -61,19 +76,74 @@ func _update_caption() -> void:
     caption.text += "\nL  %s light    B  Body %s    U  %s arms    M  Monitor    K  Diagnostics" % [
         ["Bright","Dim","Dark"][lighting_mode], "on" if presentation.body_visible else "off",
         "Rig" if presentation.unified_arms else "View"]
+    caption.text += "\nY  Stop eating preview" if _eating() else "\nY  Preview eating (body + rig on)"
 
 func _physics_process(delta: float) -> void:
     lab_clock_seconds = fmod(lab_clock_seconds+delta*60.0,86400.0)
     presentation.set_watch_minutes(floori(lab_clock_seconds/60.0))
     var inspecting := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_physical_key_pressed(KEY_T) and not player.sprinting
     presentation.inspect_item = Input.is_physical_key_pressed(KEY_V)
-    presentation.update_pose(delta, camera, beam, player.velocity, player.is_on_floor(), player.crouched, inspecting, player.sprinting)
+    var eating := _eating()
+    presentation.update_pose(delta, camera, beam, player.velocity, player.is_on_floor(), player.crouched, inspecting and not eating, player.sprinting)
+    if eating:
+        if player.sprinting or not player.is_on_floor():
+            _stop_eat_preview()
+        else:
+            _tick_eat_preview(delta)
     if diagnostics:
         diagnostic_elapsed += delta
         if diagnostic_elapsed >= 0.25:
             diagnostic_elapsed = 0.0
             _update_caption()
             caption.text += "\n"+presentation.diagnostic_summary()
+
+func _eating() -> bool:
+    return is_instance_valid(eat_clip) and eat_clip.active()
+
+func _start_eat_preview() -> void:
+    if not presentation.body_visible or not presentation.unified_arms:
+        caption.text += "\nTurn Body and Rig arms on before previewing."
+        return
+    if not player.is_on_floor() or player.sprinting:
+        return
+    if not is_instance_valid(eat_clip):
+        eat_prop = HELD_FOOD.new()
+        eat_prop.name = "EatingProp"
+        eat_prop.camera = camera
+        camera.add_child(eat_prop)
+        eat_clip = EAT_CLIP.new()
+        eat_clip.name = "EatingMotion"
+        eat_clip.held = eat_prop
+        eat_clip.arm_rig = presentation.rig
+        camera.add_child(eat_clip)
+    eat_prop.show_item("canned_beans",BEANS_SCENE)
+    eat_prop.cuff.get_child(0).hide()
+    if eat_clip.start():
+        _update_caption()
+
+func _tick_eat_preview(delta: float) -> void:
+    # Use the actual locomotion phase/stance already calculated by the lab player.
+    eat_prop.transform = eat_prop.equipment.target(Basis.IDENTITY,presentation.locomotion,0.0)
+    eat_clip.advance(delta)
+    if not eat_clip.active():
+        _stop_eat_preview()
+        return
+    presentation.equipment_prop.hide()
+    presentation.get_node("Viewmodel").hide()
+    for part in presentation.arm_parts:
+        # Retain the continuous skinned sleeves; hide the stock hand proxies.
+        part.visible = part is MeshInstance3D
+
+func _stop_eat_preview() -> void:
+    if not is_instance_valid(eat_clip) or eat_prop.item_id.is_empty():
+        return
+    eat_clip.cancel()
+    eat_prop.show_item("","")
+    presentation.get_node("Viewmodel").show()
+    presentation._apply_arm_visibility()
+    presentation._update_equipment_prop()
+    presentation._sync_flashlight(beam)
+    _update_caption()
 
 func _build_course() -> void:
     var concrete := Color("#4d5355")

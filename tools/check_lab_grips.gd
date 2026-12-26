@@ -41,7 +41,6 @@ func _check_grip(label: String, left: bool) -> void:
     var switch_hits := 0
     var body_mesh: CylinderMesh = prop.get_node("Geometry/Body" if torch else "PaperSleeve").mesh
     var radius := body_mesh.top_radius
-    var ring: MeshInstance3D = prop.get_node("Geometry/GripRing0") if torch else null
     for vertex in verts:
         var pt := into_prop*vertex
         var axis := pt.z if torch else pt.y
@@ -49,14 +48,11 @@ func _check_grip(label: String, left: bool) -> void:
             continue
         var radial := Vector2(pt.x,pt.y if torch else pt.z).length()
         var surface := radius
-        if torch:
-            if absf(wrapf(axis-ring.position.z,-0.007,0.007)) <= ring.mesh.height*0.5:
-                surface = ring.mesh.top_radius
-            if absf(pt.x)<0.0095 and absf(axis+0.035)<0.013 and pt.y>0.02:
-                surface = 0.0315
-                radial = pt.y
-                if absf(radial-surface)<0.001:
-                    switch_hits += 1
+        if torch and absf(pt.x)<0.0095 and absf(axis+0.035)<0.013 and pt.y>0.02:
+            surface = 0.0315
+            radial = pt.y
+            if absf(radial-surface)<0.001:
+                switch_hits += 1
         deepest = maxf(deepest,surface-radial)
         if absf(radial-surface)>0.0008:
             continue

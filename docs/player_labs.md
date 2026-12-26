@@ -26,7 +26,7 @@ The lab starts with the flashlight in the right hand. Hold **V** to inspect or p
 - **[Flashlight](../scenes/equipment/flashlight.tscn).** Press **F** and verify the beam follows the emitter, then switch to the tin and check for stray light. The standalone prop starts unlit and points along local −Z. The held copy disables world collision.
 - **[Watch](../scenes/equipment/wristwatch.tscn).** With the left hand free, hold **T** until the backlight comes on. Release or sprint to lower the wrist. An occupied left hand should block inspection. The clock starts at 23:47 and reaches midnight 13 seconds after reload. Edit `minutes_of_day` and `backlight` on the standalone asset.
 
-The 54 mm flashlight rings and 84 mm tin each use a fixed grip mesh. Only the glove mirrors when changing hands. The arm solver moves the prop with the wrist. To rebuild the grips, install the dependencies in [the grip builder](../tools/art/build_grip_gloves.py), run `python tools/art/build_grip_gloves.py` from the project root and reimport.
+The smooth 53 mm flashlight handle and 84 mm tin each use a fixed grip mesh. Only the glove mirrors when changing hands. The arm solver moves the prop with the wrist. To rebuild the grips, install the dependencies in [the grip builder](../tools/art/build_grip_gloves.py), run `python tools/art/build_grip_gloves.py` from the project root and reimport.
 
 ## Movement
 

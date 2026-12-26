@@ -17,8 +17,8 @@ static func install() -> void:
             AudioServer.add_bus()
             index = AudioServer.get_bus_count()-1
             AudioServer.set_bus_name(index,name)
+            AudioServer.set_bus_volume_db(index,float(TRIMS[key]))
         AudioServer.set_bus_send(index,&"Master")
-        AudioServer.set_bus_volume_db(index,float(TRIMS[key]))
     # Idempotent across scene loads; never change owner's Master volume or mute.
     for i in range(AudioServer.get_bus_effect_count(0)):
         if AudioServer.get_bus_effect(0,i) is AudioEffectHardLimiter:
@@ -34,10 +34,47 @@ static func route(name: StringName) -> StringName:
         install()
     return name
 
+static func set_level(bus: StringName,amount: float,offset_db:=0.0) -> void:
+    var index := AudioServer.get_bus_index(bus)
+    var base := float(TRIMS.get(bus,0.0))+offset_db
+    AudioServer.set_bus_volume_db(index,base+linear_to_db(maxf(0.001,amount)))
+    AudioServer.set_bus_mute(index,amount<=0.0)
+
+static func set_output_effects(mono: bool,night: bool) -> void:
+    # Only manage our own effects. Keep the master limiter last and avoid
+    # stacking duplicate effects when entering the field or applying twice.
+    for tag in ["Ashfall mono","Ashfall night"]:
+        var enabled := mono if tag=="Ashfall mono" else night
+        var index := -1
+        for i in AudioServer.get_bus_effect_count(0):
+            if AudioServer.get_bus_effect(0,i).resource_name==tag:
+                index = i
+                break
+        if index<0 and enabled:
+            var effect: AudioEffect
+            if tag=="Ashfall mono":
+                var fold := AudioEffectStereoEnhance.new()
+                fold.pan_pullout = 0.0
+                fold.time_pullout_ms = 0.0
+                fold.surround = 0.0
+                effect = fold
+            else:
+                var compressor := AudioEffectCompressor.new()
+                compressor.threshold = -24.0
+                compressor.ratio = 4.0
+                compressor.gain = 0.0
+                compressor.attack_us = 800.0
+                compressor.release_ms = 200.0
+                effect = compressor
+            effect.resource_name = tag
+            AudioServer.add_bus_effect(0,effect,0)
+            index = 0
+        if index>=0:
+            AudioServer.set_bus_effect_enabled(0,index,enabled)
 
 # Static player preference, not dynamic ducking. Preserve Master, threat,
 # interaction and interface buses and the existing safety limiter.
 static func apply_quiet_ambience(enabled: bool) -> void:
     if AudioServer.get_bus_index(WORLD)<0:
         install()
-    AudioServer.set_bus_volume_db(AudioServer.get_bus_index(WORLD),float(TRIMS[WORLD])-(6.0 if enabled else 0.0))
+    set_level(WORLD,1.0,-6.0 if enabled else 0.0)

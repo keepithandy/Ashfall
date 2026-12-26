@@ -19,6 +19,103 @@ func _commit(values: Dictionary) -> bool:
 func _dismiss() -> void:
     dismissed = true
 
+func _tap(key: Key,ctrl:=false) -> void:
+    var event := InputEventKey.new()
+    event.keycode = key
+    event.physical_keycode = key
+    event.ctrl_pressed = ctrl
+    event.pressed = true
+    root.push_input(event)
+    event.pressed = false
+    root.push_input(event)
+
+func _exercise_sections(menu: SETTINGS) -> void:
+    var covered := {}
+    for page in menu.sections.size():
+        menu.tabs.current_tab = page
+        for section in menu.sections[page]:
+            section.button.pressed.emit()
+            await process_frame
+            check(section.scroll.is_visible_in_tree(),"Unreachable section "+section.button.text)
+            for key in menu.fields:
+                if menu.fields[key].is_visible_in_tree():
+                    covered[key] = true
+    check(covered.size()==OPTIONS.DEFAULTS.size(),"Some preferences have no reachable field")
+    _tap(KEY_F,true)
+    check(menu.finder.query.has_focus(),"Ctrl+F did not open search")
+    menu.finder.query.text = "flashlight sway"
+    menu.finder.query.text_changed.emit(menu.finder.query.text)
+    _tap(KEY_ENTER)
+    await process_frame
+    check(menu.fields.light_sway.has_focus() and not menu.finder.visible,"Search did not focus the matching slider")
+    menu._set_motion(0.0)
+    check(menu.fields.light_sway.value==0.0 and menu.fields.sprint_fov.value==0.0,"Steady view preset missed motion")
+    menu._use_quality(0)
+    check(menu.fields.msaa.selected==0 and not menu.fields.torch_shadows.button_pressed,"Fast preset did not stage shadow and AA changes")
+    menu.cancel_or_back()
+    menu.cancel_or_back()
+    check(menu.discard_box.is_visible_in_tree() and not dismissed,"Discarded edits without warning")
+    menu.cancel_or_back()
+    menu.undo_button.pressed.emit()
+    check(menu.fields.light_sway.value==1.0 and not menu.dirty,"Undo did not restore applied values")
+    menu.tabs.current_tab = 3
+    for section in menu.sections[3]:
+        if section.scroll.is_ancestor_of(menu.editor):
+            section.button.pressed.emit()
+    await process_frame
+    var keys := menu.editor
+    keys.controls.forward.pressed.emit()
+    _tap(KEY_S)
+    check(keys.keys.forward==KEY_W and not keys.pending_swap.is_empty(),"Conflicting key silently replaced another action")
+    _tap(KEY_S)
+    check(keys.keys.forward==KEY_S and keys.keys.back==KEY_W,"Confirmed key swap failed")
+    keys.controls.pack.pressed.emit()
+    _tap(KEY_ESCAPE)
+    check(keys.capture.is_empty() and keys.keys.pack==KEY_TAB and keys.is_visible_in_tree(),"Escape failed to cancel only key capture")
+    keys.controls.interact.pressed.emit()
+    var mouse := InputEventMouseButton.new()
+    mouse.button_index = MOUSE_BUTTON_XBUTTON1
+    mouse.pressed = true
+    root.push_input(mouse)
+    check(keys.keys.interact==-MOUSE_BUTTON_XBUTTON1,"Mouse binding lost")
+    menu._read_controls()
+    check(menu.draft.bindings.interact==-MOUSE_BUTTON_XBUTTON1 and menu.current.bindings.interact==KEY_E,"Bindings escaped the draft")
+    menu._undo()
+    check(keys.keys==OPTIONS.BINDINGS.DEFAULTS,"Undo lost the original bindings")
+    for section in menu.sections[3]:
+        if section.scroll.is_ancestor_of(menu.pad_editor):
+            section.button.pressed.emit()
+    var pad := InputEventJoypadButton.new()
+    pad.button_index = JOY_BUTTON_DPAD_RIGHT
+    pad.pressed = true
+    menu.pad_editor.controls.interact.pressed.emit()
+    root.push_input(pad)
+    menu._read_controls()
+    check(menu.draft.pad_bindings.interact==JOY_BUTTON_DPAD_RIGHT and menu.current.pad_bindings.interact==JOY_BUTTON_X,"Gamepad remap did not stay in the draft")
+    menu._undo()
+
+func _exercise_mixer() -> void:
+    var mix := OPTIONS.new()
+    mix.assign_values({"quiet_ambience":true,"ambience_volume":0.5,"mono":true,"night_audio":true,
+        "threat_volume":0.0,"interaction_volume":0.3,"player_volume":0.4,"interface_volume":0.2,
+        "idle_fps":1,"mute_unfocused":true,"fps_limit":75})
+    mix.apply_global(root)
+    var count := AudioServer.get_bus_effect_count(0)
+    mix.apply_global(root)
+    var world := AudioServer.get_bus_index(OPTIONS.MIX.WORLD)
+    var db := float(OPTIONS.MIX.TRIMS[OPTIONS.MIX.WORLD])-6.0+linear_to_db(0.5)
+    check(is_equal_approx(AudioServer.get_bus_volume_db(world),db),"Ambience trim compounded")
+    check(AudioServer.is_bus_mute(AudioServer.get_bus_index(OPTIONS.MIX.THREAT)),"Threat channel mute failed")
+    check(is_equal_approx(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(OPTIONS.FOLEY.BUS)),linear_to_db(0.4)),"Foley volume lost")
+    check(count==AudioServer.get_bus_effect_count(0) and AudioServer.get_bus_effect(0,count-1) is AudioEffectHardLimiter,"Duplicate effects or missing final limiter")
+    mix.apply_focus(false)
+    check(AudioServer.is_bus_mute(0) and Engine.max_fps==15,"Background preferences lost")
+    mix.apply_focus(true)
+    check(not AudioServer.is_bus_mute(0) and Engine.max_fps==75,"Focus failed to restore sound or frame cap")
+    mix.assign_values({})
+    mix.apply_global(root)
+    check(not AudioServer.is_bus_mute(AudioServer.get_bus_index(OPTIONS.MIX.THREAT)),"Default mix did not unmute threat cues")
+
 func _run() -> void:
     var model := OPTIONS.new()
     model.load_options(true)
@@ -71,7 +168,16 @@ func _run() -> void:
     check(is_equal_approx(copy.field_brightness,1.30) and not copy.quiet_ambience and copy.extended_feedback,"D14 bounded typed preferences")
     copy.assign_values({"field_brightness":NAN})
     check(is_equal_approx(copy.field_brightness,1.0) and not copy.extended_feedback,"D14 old settings and invalid values use defaults")
+    copy.assign_values({"bindings":{"forward":KEY_S},"mono":1,"render_scale":NAN,"key_speed":999,"reticle":-1})
+    check(copy.bindings==OPTIONS.BINDINGS.DEFAULTS and not copy.mono and copy.render_scale==1.0 and copy.key_speed==240 and copy.reticle==0,"Malformed options accepted")
+    var isolated := copy.snapshot()
+    isolated.bindings.forward = KEY_B
+    check(copy.bindings.forward==KEY_W,"Binding snapshots share mutable input state")
+    await _exercise_sections(menu)
+    if DisplayServer.get_name()=="headless":
+        _exercise_mixer()
     menu.call("_reset")
+    menu._read_controls()
     check(model.snapshot()==values and committed.is_empty(),"Reset mutated committed settings")
     if DisplayServer.get_name()=="headless":
         check((menu.fields["width"] as SpinBox).get_line_edit().text=="1280" and (menu.fields["height"] as SpinBox).get_line_edit().text=="720","D16 Reset immediately synchronizes dimension text")
@@ -98,6 +204,8 @@ func _run() -> void:
         expected["width"] = 1600
         expected["height"] = 900
         check(committed==expected,"D16 typed dimensions remain authoritative")
+    if menu.dirty:
+        menu._undo()
     menu.cancel_or_back()
     menu.cancel_or_back()
     check(dismissed,"Back did not close settings")

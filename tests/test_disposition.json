@@ -523,9 +523,9 @@
     "tests/smoke_field_kit.gd": {
       "status": "live",
       "owner": "Gameplay/QA",
-      "scope": "Clear field view, pause menu and settings, flashlight and wristwatch, held food ownership, pack search, free dragging from containers, valid and blocked drops, rotation, stowing, consumption and abandonment. Optional rendered captures.",
+      "scope": "Clear field view, pause settings, independent HUD, display scale, rebound controls, gamepad disconnect, flashlight and wristwatch, held food ownership, pack search, free dragging from containers, valid and blocked drops, rotation, stowing, consumption and abandonment. Optional rendered captures.",
       "followup": "Run with fixed physics frames and the current Crossroads campaign scripts.",
-      "reviewed_blob": "85753c86a8c96342c193aec99d7078bc45a96bbe",
+      "reviewed_blob": "063ebcc5012095195b59f15c13e74cc76d2e9e10",
       "findings": []
     },
     "tests/smoke_field_kitchen.gd": {
@@ -627,9 +627,9 @@
     "tests/smoke_player_movement.gd": {
       "status": "fixture",
       "owner": "Gameplay/Physics",
-      "scope": "Player controller test harness; movement mechanics not full map traversal. D10 paired actual stamina recovery and depleted retreat controls.",
+      "scope": "Player controller test harness; movement mechanics not full map traversal. D10 paired actual stamina recovery and depleted retreat controls. Steady view, latched movement, keyboard look and simulated stick response. Steady view, latched movement, keyboard look and simulated stick response.",
       "followup": "Keep as isolated evidence only; V2.1 adds progressive starts, braking, reversal, load and sprint/crouch transitions. Runtime CI and Windows traversal remain separate gates.",
-      "reviewed_blob": "74d9247b6fa4e4b453b525f3e0bd90253a4b0d36",
+      "reviewed_blob": "80a4c09c09acda678b6cdd782c482faf7aa5b0c0",
       "findings": []
     },
     "tests/smoke_police_station_asset.gd": {
@@ -683,9 +683,9 @@
     "tests/smoke_settings.gd": {
       "status": "fixture",
       "owner": "UI",
-      "scope": "Five settings categories, tab navigation, focus return, isolated settings model and menu. D14 bounded settings controls, defaults and snapshot round trip. D16 exact settings key coverage and default/edited Apply round trips. D16 synchronous resolution reset/preset and typed dimension Apply controls.",
+      "scope": "Five settings categories, section coverage, search, focus, keyboard/mouse and gamepad binding edits, audio effects and background limits. D14 bounded settings controls, defaults and snapshot round trip. D16 exact settings key coverage and default/edited Apply round trips. D16 synchronous resolution reset/preset and typed dimension Apply controls.",
       "followup": "Keep as isolated evidence only; do not infer live placement.",
-      "reviewed_blob": "4bd0b0c50d323222c090c4c5162fc42cc8feca0f",
+      "reviewed_blob": "911894d06c09467ed72caa0404c866a6f04cd924",
       "findings": []
     },
     "tests/smoke_startup.gd": {

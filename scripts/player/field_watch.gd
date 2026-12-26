@@ -37,25 +37,25 @@ func _ready() -> void:
     _probe.shape = envelope
     _probe.collision_mask = 1
     _player.arrival_reset.connect(_rest)
+    _player.control_suspended.connect(_rest)
 
 func _available() -> bool:
     return _camera.current and not _player.controls_locked and not _player.sprinting \
         and _field.open_view.is_empty() and _world.get_meta("play_ready", false)
 
-func _unhandled_key_input(event: InputEvent) -> void:
-    if not event is InputEventKey or event.echo:
+func _unhandled_input(event: InputEvent) -> void:
+    if not (event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton) or event.is_echo():
         return
-    var key: Key = event.physical_keycode if event.physical_keycode else event.keycode
-    if key != KEY_T:
+    if not event.is_action("ashfall_watch"):
         return
     if event.pressed:
-        if event.ctrl_pressed or event.alt_pressed or event.meta_pressed:
+        if event is InputEventWithModifiers and (event.alt_pressed or event.meta_pressed):
             return
         if not _player.field_input_active() or not _available():
             return
-    elif not _held:
+    elif not _held or _field.options.toggle_watch:
         return
-    set_glancing(event.pressed)
+    set_glancing(not _held if _field.options.toggle_watch else event.pressed)
     get_viewport().set_input_as_handled()
 
 func set_glancing(enabled: bool) -> void:

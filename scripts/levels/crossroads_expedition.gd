@@ -13,6 +13,7 @@ const PACK_GRID_VIEW = preload("res://scripts/ui/crossroads_pack_grid_view.gd")
 const FIELD_ARMS = preload("res://scripts/player/crossroads_arms.gd")
 const RULES = preload("res://scripts/levels/crossroads_run_rules.gd")
 const OPTIONS = preload("res://scripts/levels/crossroads_options.gd")
+const RETICLE = preload("res://scripts/ui/ashfall_reticle.gd")
 const MENU = preload("res://scenes/levels/ashfall_menu.tscn")
 const SETTINGS_PANEL = preload("res://scripts/ui/ashfall_settings_panel.gd")
 const CUES = preload("res://scripts/levels/crossroads_field_cues.gd")
@@ -45,6 +46,8 @@ var pack_grid_view: PACK_GRID_VIEW
 var grid_toggle: Button
 var grid_preferred := true
 var inventory_sort := 0
+var applied_layout := -1
+var applied_order := -1
 var inventory_filter := "all"
 var inspected_item := ""
 var filter_control: OptionButton
@@ -141,7 +144,9 @@ var survival_alert: Label
 var field_overlay: CanvasLayer
 var legacy_stamina: ProgressBar
 var prompt: Label
-var dot: Label
+var dot: RETICLE
+var interact_hint := "[E]"
+var gamepad_hints := false
 var panel: PanelContainer
 var heading: Label
 var description: Label
@@ -171,6 +176,9 @@ var blocked_interactions := 0
 var source_names: Dictionary = {}
 
 func _ready() -> void:
+    get_window().focus_exited.connect(_window_focus.bind(false))
+    get_window().focus_entered.connect(_window_focus.bind(true))
+    Input.joy_connection_changed.connect(_pad_connection)
     player = get_node("../Player") as CharacterBody3D
     camera = player.get_node("Head/Camera3D") as Camera3D
     arms = player.get_node("Head/Arms") as FIELD_ARMS
@@ -187,6 +195,20 @@ func _ready() -> void:
     # Destination scripts enqueue their builds before this node is ready.
     call_deferred("_install")
     call_deferred("_verify_installation")
+
+func _pad_connection(_device: int,connected: bool) -> void:
+    if connected or not ready_for_play or not options.gamepad or not gamepad_hints:
+        return
+    _set_control_hints(false)
+    if open_view.is_empty() and not player.controls_locked:
+        _open("pause")
+
+func _window_focus(focused: bool) -> void:
+    if not ready_for_play:
+        return
+    options.apply_focus(focused)
+    if not focused and options.pause_unfocused and open_view.is_empty() and not player.controls_locked:
+        _open("pause")
 
 func _install() -> void:
     props = PROPS.new()
@@ -386,14 +408,13 @@ func _build_interface() -> void:
     status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     screen.add_child(status)
     _build_survival_hud(screen)
-    dot = _label("+",21,Color(0.87,0.89,0.81,0.8))
+    dot = RETICLE.new()
     screen.add_child(dot)
     dot.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-    dot.offset_left = -8
-    dot.offset_right = 8
-    dot.offset_top = -15
-    dot.offset_bottom = 15
-    dot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    dot.offset_left = -20
+    dot.offset_right = 20
+    dot.offset_top = -20
+    dot.offset_bottom = 20
     prompt = _label("",17)
     screen.add_child(prompt)
     prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -585,10 +606,9 @@ func _build_interface() -> void:
     panel.hide()
     _build_pause_menu()
     field_overlay = get_node_or_null("../Interface") as CanvasLayer
-    var legacy_controls := get_node_or_null("../Interface/Controls") as Label
     legacy_stamina = get_node_or_null("../Interface/Stamina") as ProgressBar
-    if legacy_controls!=null:
-        legacy_controls.text = "WASD  Move    F  Light    T  Watch    H  Inspect    J  Stow    Q  Swap    E  Interact    TAB  Pack    G  Distraction    ESC  Menu"
+    field_screen.resized.connect(_layout_field_text)
+    prompt.resized.connect(_align_progress)
 
 # Build once. Physics updates only live values and text; no new controls or
 # style resources are allocated each tick.
@@ -794,38 +814,52 @@ func _refresh_hud() -> void:
     if not ready_for_play or status==null:
         return
     _sync_held_item()
-    field_screen.visible = show_field_hud and open_view.is_empty()
+    var in_field := open_view.is_empty()
+    if not in_field:
+        diagnostic_label.hide()
+    field_screen.visible = in_field and (show_field_hud or options.hud_prompts or options.hud_objective
+        or options.hud_condition or options.hud_captions or options.hud_notices or options.reticle!=0)
     if field_overlay!=null:
-        field_overlay.visible = field_screen.visible
+        field_overlay.visible = in_field and (show_field_hud or options.hud_keys)
     if not field_screen.visible:
         return
+    dot.visible = show_field_hud or options.reticle!=0
+    status.visible = show_field_hud or options.hud_objective
+    damage_overlay.visible = show_field_hud or options.hud_condition
     var status_text := ""
-    _refresh_survival_hud()
+    if show_field_hud or options.hud_condition:
+        _refresh_survival_hud()
+    else:
+        survival_hud.hide()
     # Text alternative to the existing attack warning, never a detector of
     # distant threats. Injury takes precedence; no flash/motion required.
     var contact_warning := ledger.phase==STATE.Phase.ACTIVE and threat_enabled and is_instance_valid(threat) and threat.active and threat.brain.attack_pending
     var warning_text := _critical_feedback(contact_warning)
     if warning_label.text != warning_text:
         warning_label.text = warning_text
-    var warning_label_visible := not warning_label.text.is_empty()
+    var warning_label_visible := (show_field_hud or options.hud_captions) and not warning_label.text.is_empty()
     if warning_label.visible != warning_label_visible:
         warning_label.visible = warning_label_visible
     damage_overlay.color.a = 0.0 if options.reduced_flash or ledger.phase!=STATE.Phase.ACTIVE else minf(0.18,damage_flash*0.18)
-    if ledger.phase==STATE.Phase.ACTIVE:
-        status_text = ("EXTRACT" if ledger.objective_carried() else "PRIMARY OBJECTIVE")+"\n"+_objective_guidance()
-    else:
-        status_text = _phase_message()
-        if not profile.usable:
-            status_text += "\nRecovery save unavailable"
-    if is_instance_valid(player) and SAFETY.protected_south(player.global_position):
-        status_text += "\n"+_south_road_status()
-    if status.text != status_text:
-        status.text = status_text
-    var notice_label_visible := notice_seconds>0.0 and not warning_label_visible
+    if status.visible:
+        if ledger.phase==STATE.Phase.ACTIVE:
+            status_text = ("EXTRACT" if ledger.objective_carried() else "PRIMARY OBJECTIVE")+"\n"+_objective_guidance()
+        else:
+            status_text = _phase_message()
+            if not profile.usable:
+                status_text += "\nRecovery save unavailable"
+        if is_instance_valid(player) and SAFETY.protected_south(player.global_position):
+            status_text += "\n"+_south_road_status()
+        if status.text != status_text:
+            status.text = status_text
+    var notice_label_visible := (show_field_hud or options.hud_notices) and notice_seconds>0.0 and not warning_label_visible
     if notice_label.visible != notice_label_visible:
         notice_label.visible = notice_label_visible
-    if progress.visible != extracting:
-        progress.visible = extracting
+    if not (show_field_hud or options.hud_prompts):
+        prompt.hide()
+        progress.hide()
+        return
+    progress.visible = extracting
     if progress.value != extract_elapsed:
         progress.value = extract_elapsed
     var hint := ""
@@ -885,8 +919,11 @@ func _refresh_hud() -> void:
             hint = "[E]  "+("Inspect " if ledger.searched.has(focus) else "Search ")+str(source_names[focus])
         else:
             hint = "Accept a field assignment first"
+    hint = hint.replace("[E]",interact_hint)
+    prompt.visible = not hint.is_empty()
     if prompt.text != hint:
         prompt.text = hint
+        prompt.offset_bottom = prompt.offset_top+maxf(42.0,prompt.get_combined_minimum_size().y)
 
 func _ray_target() -> String:
     focus_body = null
@@ -956,9 +993,41 @@ func _toggle_stow() -> void:
     arms.set_stowed(not arms.stowed)
 
 func _input(event: InputEvent) -> void:
-    if not ready_for_play or not event is InputEventKey or not event.pressed or event.echo:
+    if not ready_for_play:
         return
-    var key: int = event.physical_keycode
+    if event is InputEventJoypadMotion and options.gamepad and open_view.is_empty() and not gamepad_hints:
+        if event.axis in [JOY_AXIS_LEFT_X,JOY_AXIS_LEFT_Y,JOY_AXIS_RIGHT_X,JOY_AXIS_RIGHT_Y] and absf(event.axis_value)>0.55:
+            _set_control_hints(true)
+    if not (event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton) or not event.is_pressed() or event.is_echo():
+        return
+    var key := OPTIONS.BINDINGS.code_for(event)
+    if event is InputEventJoypadButton:
+        if is_instance_valid(settings_overlay):
+            return
+        if not open_view.is_empty():
+            if key in [JOY_BUTTON_B,JOY_BUTTON_START]:
+                if pause_menu.visible:
+                    _pause_back()
+                elif not pack_grid_view.is_visible_in_tree() or not pack_grid_view.cancel_drag():
+                    _close()
+                get_viewport().set_input_as_handled()
+            elif key==JOY_BUTTON_Y and pack_grid_view.is_visible_in_tree():
+                pack_grid_view.rotate_selected()
+                get_viewport().set_input_as_handled()
+            return
+        if not options.gamepad:
+            return
+        if not gamepad_hints:
+            _set_control_hints(true)
+        if key==JOY_BUTTON_START:
+            key = KEY_ESCAPE
+        else:
+            var action: Variant = options.pad_bindings.find_key(key)
+            if action==null:
+                return
+            key = options.bindings[action]
+    elif gamepad_hints and open_view.is_empty():
+        _set_control_hints(false)
     if key==KEY_F9 and is_instance_valid(dread_review) and open_view.is_empty():
         _notify(str(dread_review.call("save_receipt",threat)))
         get_viewport().set_input_as_handled()
@@ -975,6 +1044,8 @@ func _input(event: InputEvent) -> void:
             _pause_back()
         return
     if not open_view.is_empty():
+        if event is InputEventMouseButton:
+            return
         # Text and quantity entry must receive ordinary typing; player
         # controls remain locked by the modal. Escape still exits it.
         if get_viewport().gui_get_focus_owner() is LineEdit and key!=KEY_ESCAPE:
@@ -992,36 +1063,37 @@ func _input(event: InputEvent) -> void:
             if key==KEY_ESCAPE and pack_grid_view.cancel_drag():
                 get_viewport().set_input_as_handled()
                 return
-        if key==KEY_ESCAPE or key==KEY_TAB or key==KEY_E:
+        if key==KEY_ESCAPE or key==options.bindings.pack or key==options.bindings.interact:
             _close()
-        # Suppress movement commands and arrival reset while a modal is open.
-        if key in [KEY_ESCAPE,KEY_TAB,KEY_E,KEY_R,KEY_G,KEY_F,KEY_C,KEY_W,KEY_A,KEY_S,KEY_D,KEY_SHIFT,KEY_SPACE]:
             get_viewport().set_input_as_handled()
+        return
+    if event is InputEventWithModifiers and (event.alt_pressed or event.meta_pressed or (event.ctrl_pressed and key!=KEY_CTRL and KEY_CTRL not in options.bindings.values())):
         return
     if key==KEY_ESCAPE:
         _open("pause")
         get_viewport().set_input_as_handled()
-    elif key==KEY_R:
+    elif key==options.bindings.arrival and (key>0 or player.call("field_input_active")):
         if ledger.phase==STATE.Phase.ACTIVE:
             _open("abandon_confirm")
         else:
             player.call("reset_arrival")
         get_viewport().set_input_as_handled()
-    elif key in [KEY_Q,KEY_H,KEY_J] and not (event.ctrl_pressed or event.alt_pressed or event.meta_pressed) and player.call("field_input_active"):
-        match key:
-            KEY_Q: _cycle_held_item()
-            KEY_H:
-                arms.set_stowed(false)
-                arms.toggle_inspect()
-            KEY_J: _toggle_stow()
+    elif key in [options.bindings.swap,options.bindings.inspect,options.bindings.stow] and player.call("field_input_active"):
+        if key==options.bindings.swap:
+            _cycle_held_item()
+        elif key==options.bindings.inspect:
+            arms.set_stowed(false)
+            arms.toggle_inspect()
+        else:
+            _toggle_stow()
         get_viewport().set_input_as_handled()
-    elif key==KEY_G and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
+    elif key==options.bindings.throw and player.call("field_input_active"):
         distraction_requested = true
         get_viewport().set_input_as_handled()
-    elif key==KEY_TAB and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
+    elif key==options.bindings.pack and player.call("field_input_active"):
         _open("pack")
         get_viewport().set_input_as_handled()
-    elif key==KEY_E and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
+    elif key==options.bindings.interact and player.call("field_input_active"):
         requested_police_fixture = is_instance_valid(focus_body) and (focus_body.has_meta(METADATA.POLICE_FIXTURE) or focus_body.has_meta(METADATA.POLICE_SERVICE) or focus_body.has_meta(METADATA.POLICE_UTILITY))
         requested_police_body = focus_body if requested_police_fixture else null
         requested = true
@@ -1148,7 +1220,7 @@ func _physics_process(delta: float) -> void:
             extract_elapsed = 0.0
             var place := "reception" if extraction_target=="safehouse_desk" else "the field board"
             var reason := "Lost focus" if focus!=extraction_target else "Extraction interrupted"
-            ledger.last_message = reason+". Face "+place+" and press [E] to retry."
+            ledger.last_message = reason+". Face "+place+" and press "+interact_hint+" to retry."
             _notify(ledger.last_message)
         else:
             extract_elapsed += delta
@@ -1187,7 +1259,7 @@ func _interact(id: String) -> void:
         if extracting:
             notice_seconds = 0.0
         else:
-            _notify("Extraction canceled. Press [E] to retry.")
+            _notify("Extraction canceled. Press "+interact_hint+" to retry.")
         extract_elapsed = 0.0
         return
     if id=="field_board":
@@ -2889,14 +2961,13 @@ func _cycle_option(key: String) -> void:
     _render_panel()
 
 func _apply_options() -> void:
-    player.set("look_scale",options.sensitivity)
-    player.set("invert_mouse_y",options.invert_y)
-    camera.fov = options.fov
+    player.call("apply_preferences",options)
     options.apply_global(get_tree().root)
+    options.apply_lights(get_node_or_null("../OvercastDaylight") as DirectionalLight3D,beam)
     var atmosphere := get_node_or_null("../Atmosphere") as WorldEnvironment
     if atmosphere!=null:
         options.apply_field_brightness(atmosphere.environment)
-    PRODUCTION_MIX.apply_quiet_ambience(options.quiet_ambience)
+    _apply_interface_preferences()
     var facility := _facility_component()
     if facility!=null:
         facility.call("set_cooking_reduced_motion",options.reduced_motion)
@@ -2926,6 +2997,72 @@ func _apply_options() -> void:
             batch.visibility_range_end = ranges.y*options.grass_range
     _refresh_diagnostics()
 
+func _binding_name(action: String) -> String:
+    if gamepad_hints:
+        return OPTIONS.BINDINGS.PAD_NAMES[options.pad_bindings[action]]
+    return OPTIONS.BINDINGS.label(options.bindings[action])
+
+func _set_control_hints(pad: bool) -> void:
+    gamepad_hints = pad
+    interact_hint = "["+_binding_name("interact")+"]"
+    if field_overlay!=null:
+        field_overlay.get_node("Location").visible = show_field_hud
+        field_overlay.get_node("Stance").visible = show_field_hud
+        legacy_stamina.modulate.a = 1.0 if show_field_hud else 0.0
+        var hints := field_overlay.get_node("Controls") as Label
+        var parts: PackedStringArray = []
+        for action in ["sprint","crouch","flashlight","watch","inspect","stow","swap","interact","pack","throw"]:
+            parts.append(_binding_name(action)+"  "+OPTIONS.BINDINGS.LABELS[action])
+        parts.append("Menu  Pause" if pad else "Esc  Menu")
+        hints.text = "    ".join(parts)
+        hints.anchor_right = 1.0
+        hints.offset_right = -24
+        hints.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+        hints.add_theme_color_override("font_outline_color",Color.BLACK)
+        hints.add_theme_constant_override("outline_size",3)
+        hints.add_theme_stylebox_override("normal",INVENTORY.surface(Color(0,0,0,0.8 if options.caption_backdrop else 0.0),6,2))
+
+func _layout_field_text() -> void:
+    # Work in logical canvas units. Large interface scales leave less room
+    # between the reticle and the expanded condition card in the lower left.
+    var half := field_screen.size.x*0.5
+    var reserve_card := (show_field_hud or options.hud_condition) and field_screen.size.y<750.0
+    prompt.offset_left = maxf(-350.0,390.0-half) if reserve_card else -350.0
+    prompt.offset_right = minf(half-24.0,prompt.offset_left+700.0)
+    prompt.offset_bottom = prompt.offset_top+maxf(42.0,prompt.get_combined_minimum_size().y)
+    var beside_objective := show_field_hud or options.hud_objective
+    notice_label.offset_left = maxf(-260.0,500.0-half) if beside_objective else -260.0
+    notice_label.offset_right = minf(half-24.0,notice_label.offset_left+520.0)
+    notice_label.offset_top = 108 if options.telemetry and beside_objective else 12
+    notice_label.offset_bottom = notice_label.offset_top+36.0
+    _align_progress()
+
+func _align_progress() -> void:
+    var middle := (prompt.offset_left+prompt.offset_right)*0.5
+    progress.offset_left = middle-115
+    progress.offset_right = middle+115
+    progress.offset_top = prompt.offset_bottom+4
+    progress.offset_bottom = prompt.offset_bottom+14
+
+func _apply_interface_preferences() -> void:
+    # Preserve temporary pack choices when applying unrelated preferences.
+    if applied_layout!=options.inventory_layout:
+        applied_layout = options.inventory_layout
+        grid_preferred = applied_layout==0
+    if applied_order!=options.inventory_order:
+        applied_order = options.inventory_order
+        inventory_sort = applied_order
+    _set_control_hints(options.gamepad and gamepad_hints)
+    dot.configure(options.reticle if options.reticle!=0 else 2,options.reticle_color,options.reticle_size,options.reticle_opacity)
+    var text_size := int([15,18,22,26][options.caption_size])
+    var card := INVENTORY.surface(Color(0,0,0,0.9 if options.caption_backdrop else 0.0),10,4)
+    for label: Label in [warning_label,prompt,notice_label]:
+        label.add_theme_font_size_override("font_size",text_size)
+        label.add_theme_stylebox_override("normal",card)
+        label.add_theme_color_override("font_outline_color",Color.BLACK)
+        label.add_theme_constant_override("outline_size",2)
+    _layout_field_text()
+
 func _refresh_diagnostics() -> void:
     if diagnostic_label==null:
         return
@@ -2935,9 +3072,11 @@ func _refresh_diagnostics() -> void:
         diagnostic_label.offset_bottom = 190
         diagnostic_label.text = str(dread_review.call("refresh",threat,open_view.is_empty()))
         return
-    diagnostic_label.visible = options.telemetry
-    if options.telemetry:
-        diagnostic_label.text = "FPS %d  /  %d draws\nStatic memory %.0f MiB" % [Engine.get_frames_per_second(),int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),Performance.get_monitor(Performance.MEMORY_STATIC)/1048576.0]
+    diagnostic_label.visible = options.telemetry and open_view.is_empty()
+    if diagnostic_label.visible:
+        diagnostic_label.text = "FPS %d" % Engine.get_frames_per_second()
+        if not options.fps_only:
+            diagnostic_label.text += "  /  %d draws\nStatic memory %.0f MiB" % [int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),Performance.get_monitor(Performance.MEMORY_STATIC)/1048576.0]
 
 func _throw_distraction() -> void:
     if ledger.phase!=STATE.Phase.ACTIVE or not open_view.is_empty() or distraction_wait>0.0:

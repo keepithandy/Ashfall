@@ -58,6 +58,13 @@ func _key(code: Key, pressed := true, ctrl := false) -> void:
     else:
         root.push_input(event, true)
 
+func _pad(code: JoyButton, pressed:=true) -> void:
+    var event := InputEventJoypadButton.new()
+    event.device = 0
+    event.button_index = code
+    event.pressed = pressed
+    root.push_input(event,true)
+
 func _run() -> void:
     OS.set_environment("ASHFALL_EPHEMERAL_PROFILE", "1")
     OS.set_environment("ASHFALL_DISABLE_THREAT", "1")
@@ -94,10 +101,91 @@ func _run() -> void:
         await _settle(18)
         if _check(field.ledger.phase == STATE.Phase.ACTIVE and field.player.field_input_active(), "Run did not start"):
             await _exercise_pause()
+            await _exercise_field_settings(level)
             await _equipment()
             if await _stock_pack():
                 await _exercise_pack()
     await _shutdown(level)
+
+func _exercise_field_settings(level: Node3D) -> void:
+    var old: Dictionary = field.options.snapshot()
+    var requested := old.duplicate(true)
+    var sun := level.get_node("OvercastDaylight") as DirectionalLight3D
+    var sky := (level.get_node("Atmosphere") as WorldEnvironment).environment
+    var original_sun := sun.light_energy
+    var original_binding: int = old.bindings.interact
+    requested.merge({"reticle":3,"reticle_size":1.5,"reticle_color":3,"field_contrast":1.15,"field_saturation":0.7,
+        "sun_shadows":1,"torch_shadows":false,"inventory_layout":1,"inventory_order":2,"toggle_watch":true,
+        "pause_unfocused":true,"telemetry":true,"fps_only":true},true)
+    requested.bindings.interact = KEY_K
+    requested.bindings.watch = KEY_V
+    requested.bindings.pack = KEY_I
+    _check(field._commit_settings(requested),"Could not apply field preferences")
+    _check(old.bindings.interact==original_binding and field.interact_hint=="[K]","Binding hints did not follow new controls")
+    _check(not field.grid_preferred and field.inventory_sort==2,"Default inventory view and sort not applied")
+    field.grid_preferred = true
+    field.inventory_sort = 1
+    field._apply_options()
+    _check(field.grid_preferred and field.inventory_sort==1,"Reapplying settings unexpectedly changed the active pack view")
+    _check(is_equal_approx(sun.light_energy,original_sun) and sun.directional_shadow_max_distance==45.0 and not beam.shadow_enabled,"Shadow options changed daylight or did not apply")
+    _check(sky.adjustment_enabled and is_equal_approx(sky.adjustment_saturation,0.7) and is_equal_approx(sky.adjustment_contrast,1.15),"Contrast or saturation not applied")
+    field._refresh_hud()
+    _check(field.dot.is_visible_in_tree() and field.dot.shape==3 and field.dot.radius==9.0 and not field.status.is_visible_in_tree()
+        and not field.survival_hud.is_visible_in_tree() and not field.warning_label.is_visible_in_tree(),"Reticle enabled unrelated HUD elements")
+    _check(field.diagnostic_label.visible and not field.diagnostic_label.text.contains("draws"),"Compact FPS overlay incorrect")
+    _key(KEY_V)
+    _key(KEY_V,false)
+    await _settle(8)
+    _check(wrist.glance>0.0,"Rebound watch toggle lost on key release")
+    _key(KEY_V)
+    _key(KEY_V,false)
+    await _settle(22)
+    _check(wrist.glance==0.0,"Rebound watch toggle did not lower")
+    _key(KEY_I)
+    _check(field.open_view=="pack" and not field.dot.is_visible_in_tree() and not field.diagnostic_label.visible,"Remapped inventory key or HUD suppression failed")
+    _key(KEY_ESCAPE)
+    field._window_focus(false)
+    _check(field.open_view=="pause" and field.player.controls_locked,"Focus loss failed to open the field menu")
+    field._window_focus(true)
+    _key(KEY_ESCAPE)
+    requested.merge({"hud_prompts":true,"hud_objective":true,"hud_condition":true,"hud_captions":true,
+        "hud_notices":true,"hud_keys":true,"caption_size":3,"reduced_flash":true,"ui_scale":1.30,"render_scale":0.75},true)
+    field._commit_settings(requested)
+    await _settle(3)
+    if DisplayServer.get_name()!="headless":
+        _check(is_equal_approx(root.content_scale_factor,1.30) and is_equal_approx(root.scaling_3d_scale,0.75),"UI and 3D scales not applied independently")
+    field.injury_text_seconds = 1.0
+    field.damage_flash = 1.0
+    field.focus = "field_board"
+    field._refresh_hud()
+    _check(field.prompt.text.begins_with("[K]") and field.status.visible and field.survival_hud.visible and field.field_overlay.visible,"Optional field information missing")
+    _check(field.warning_label.is_visible_in_tree() and field.warning_label.get_theme_font_size("font_size")==26 and field.damage_overlay.color.a==0.0,"Large injury caption or reduced flash failed")
+    await _capture("settings-large")
+    _check(not field.prompt.get_global_rect().intersects(field.survival_hud.get_global_rect()),"Interaction prompt overlaps the condition card")
+    requested.gamepad = true
+    requested.pad_bindings.pack = JOY_BUTTON_DPAD_RIGHT
+    field._commit_settings(requested)
+    _pad(JOY_BUTTON_DPAD_RIGHT)
+    _check(field.open_view=="pack" and field.interact_hint=="[X]","Gamepad inventory or prompts failed")
+    _pad(JOY_BUTTON_B)
+    _check(field.open_view.is_empty(),"B failed to close inventory")
+    _pad(JOY_BUTTON_LEFT_SHOULDER)
+    _pad(JOY_BUTTON_LEFT_SHOULDER,false)
+    await _settle(5)
+    _check(wrist.glance>0.0,"Gamepad watch binding failed")
+    _pad(JOY_BUTTON_START)
+    _check(field.open_view=="pause" and not wrist.visible and wrist.glance==0.0,"Gamepad Menu failed to suspend the watch")
+    _pad(JOY_BUTTON_B)
+    _check(field.open_view.is_empty(),"Gamepad did not resume")
+    field._pad_connection(0,false)
+    _check(field.open_view=="pause" and not field.gamepad_hints,"Disconnect did not pause and restore keyboard hints")
+    _key(KEY_ESCAPE)
+    field.injury_text_seconds = 0.0
+    field.damage_flash = 0.0
+    field._commit_settings(old)
+    await _settle(3)
+    _check(not sky.adjustment_enabled and beam.shadow_enabled and sun.directional_shadow_max_distance==100.0,"Original presentation not restored")
+    _check_clean_view()
 
 func _check_clean_view() -> void:
     field._refresh_hud()

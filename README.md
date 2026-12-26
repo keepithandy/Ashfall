@@ -111,6 +111,8 @@ The installer fetches eleven pinned recordings and verifies the downloaded bytes
 
 ### Field controls
 
+Open **Settings** from the intro or pause menu. Press **Ctrl+F** inside a category to find a setting or binding. The [player settings guide](docs/player_settings.md) covers graphics presets, motion comfort, gamepad controls, audio, field prompts and display recovery. The table below shows the default keyboard and mouse controls.
+
 | Input | Action | Input | Action |
 | :---: | :--- | :---: | :--- |
 | `W A S D` | Move | Mouse | Look |

@@ -16,6 +16,7 @@ extends CharacterBody3D
 ## set_arrival(), reset_arrival(), set_crouched(), toggle_flashlight(),
 ## field_input_active() and the arrival_reset signal.
 signal arrival_reset
+signal control_suspended
 ## Movement noise the threat should hear (jump landings). Footsteps are separate.
 signal noise_made(at: Vector3, radius: float)
 signal landed(impact: float)
@@ -87,15 +88,24 @@ const LIGHT_STIFFNESS := 70.0
 const LIGHT_DAMPING := 11.0
 const LIGHT_HAND_GAIN := 1.3
 
-const DEFAULT_KEYS := {
-    "ashfall_forward": KEY_W, "ashfall_back": KEY_S,
-    "ashfall_left": KEY_A, "ashfall_right": KEY_D,
-    "ashfall_sprint": KEY_SHIFT, "ashfall_crouch": KEY_C,
-    "ashfall_jump": KEY_SPACE,
-    "ashfall_flashlight": KEY_F, "ashfall_arrival": KEY_R
-}
+const OPTIONS = preload("res://scripts/levels/crossroads_options.gd")
+const BINDINGS = preload("res://scripts/levels/ashfall_bindings.gd")
 
-var controls_locked := false
+var preferences := OPTIONS.new()
+var _walk_latched := false
+var _sprint_latched := false
+var _was_advancing := false
+var _held_crouch := false
+var _wait_for_jump_release := false
+
+var controls_locked := false:
+    set(value):
+        controls_locked = value
+        if value:
+            _release_actions()
+            control_suspended.emit()
+        elif InputMap.has_action("ashfall_jump"):
+            _wait_for_jump_release = Input.is_action_pressed("ashfall_jump")
 var mobility_scale := 1.0
 var sprint_cost_scale := 1.0
 # Field condition affects recovery only, separate from the mass-derived gait.
@@ -151,12 +161,7 @@ var _look_lag_vel := Vector2.ZERO
 var _flash_base := Vector3.ZERO
 
 func _ready() -> void:
-    for action in DEFAULT_KEYS:
-        if not InputMap.has_action(action):
-            InputMap.add_action(action)
-            var key := InputEventKey.new()
-            key.physical_keycode = DEFAULT_KEYS[action]
-            InputMap.action_add_event(action,key)
+    BINDINGS.install(preferences.bindings)
     capsule = collider.shape.duplicate() as CapsuleShape3D
     collider.shape = capsule
     spawn_position = position
@@ -168,12 +173,33 @@ func _ready() -> void:
     if DisplayServer.get_name() != "headless":
         Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
+func apply_preferences(options: OPTIONS) -> void:
+    _release_actions()
+    preferences = options
+    look_scale = options.sensitivity
+    invert_mouse_y = options.invert_y
+    _base_fov = options.fov
+    _applied_fov = options.fov
+    camera.fov = options.fov
+
+func _release_actions() -> void:
+    _walk_latched = false
+    _sprint_latched = false
+    _was_advancing = false
+    _stance_requested = false
+    _jump_buffer = 0.0
+
+func _notification(what: int) -> void:
+    if what==NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+        _release_actions()
+
 func set_arrival(at: Vector3, yaw: float) -> void:
     spawn_position = at
     spawn_yaw = yaw
     reset_arrival()
 
 func reset_arrival() -> void:
+    _release_actions()
     position = spawn_position
     rotation.y = spawn_yaw
     pitch = 0.0
@@ -246,32 +272,45 @@ func _burden() -> float:
 func _unhandled_input(event: InputEvent) -> void:
     if controls_locked:
         return
-    if event is InputEventKey and event.pressed and not event.echo:
-        if event.physical_keycode == KEY_ESCAPE:
+    if (event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton) and event.is_pressed() and not event.is_echo():
+        if event is InputEventKey and event.physical_keycode==KEY_ESCAPE:
             Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
         elif event.is_action_pressed("ashfall_arrival"):
             reset_arrival()
-        elif Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-            if event.is_action_pressed("ashfall_crouch"):
-                # Physics queries run during the next physics tick, not inside input.
+        elif field_input_active():
+            if event.is_action_pressed("ashfall_crouch") and not preferences.hold_crouch:
                 _stance_requested = true
             elif event.is_action_pressed("ashfall_flashlight"):
                 toggle_flashlight()
-    if event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-        Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-    if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-        var turn: Vector2 = event.relative * MOUSE_SENSITIVITY * look_scale
-        if invert_mouse_y:
-            turn.y = -turn.y
-        rotation.y -= turn.x
-        pitch = clampf(pitch - turn.y,-1.42,1.42)
-        head.rotation.x = pitch
-        _look_lag = (_look_lag + turn * LIGHT_LAG_GAIN).limit_length(LIGHT_LAG_MAX)
+        elif event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
+            Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+    if event is InputEventMouseMotion and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
+        var delta_pixels: Vector2 = event.screen_relative if preferences.screen_mouse else event.relative * get_window().content_scale_factor
+        var turn := delta_pixels * MOUSE_SENSITIVITY * look_scale
+        turn.x *= -1.0 if preferences.invert_x else 1.0
+        turn.y *= preferences.vertical_scale * (-1.0 if invert_mouse_y else 1.0)
+        _turn_view(turn)
+
+func _turn_view(turn: Vector2) -> void:
+    rotation.y -= turn.x
+    pitch = clampf(pitch-turn.y,-1.42,1.42)
+    head.rotation.x = pitch
+    _look_lag = (_look_lag+turn*LIGHT_LAG_GAIN).limit_length(LIGHT_LAG_MAX)
 
 # Explicit headless acceptance input only; ordinary runtime still requires
 # captured mouse and respects modal movement locks.
 func field_input_active() -> bool:
     return not controls_locked and (Input.mouse_mode==Input.MOUSE_MODE_CAPTURED or (DisplayServer.get_name()=="headless" and OS.get_environment("ASHFALL_HEADLESS_ACCEPTANCE")=="1"))
+
+func _pad_look(delta: float) -> void:
+    var stick := Input.get_vector("ashfall_view_left","ashfall_view_right","ashfall_view_up","ashfall_view_down",preferences.look_deadzone)
+    if stick.is_zero_approx():
+        return
+    var exponent := float([1.0,1.5,2.0][preferences.pad_curve])
+    var turn := stick.normalized()*pow(stick.length(),exponent)*deg_to_rad(preferences.pad_speed)*delta
+    turn.x *= -1.0 if preferences.pad_invert_x else 1.0
+    turn.y *= preferences.pad_vertical*(-1.0 if preferences.pad_invert_y else 1.0)
+    _turn_view(turn)
 
 func _physics_process(delta: float) -> void:
     if _stance_requested:
@@ -281,9 +320,40 @@ func _physics_process(delta: float) -> void:
     var want_sprint := false
     if field_input_active():
         motion = Input.get_vector("ashfall_left","ashfall_right","ashfall_forward","ashfall_back")
-        want_sprint = Input.is_action_pressed("ashfall_sprint")
-        if Input.is_action_just_pressed("ashfall_jump"):
+        if preferences.gamepad:
+            var stick := Input.get_vector("ashfall_move_left","ashfall_move_right","ashfall_move_up","ashfall_move_down",preferences.move_deadzone)
+            motion = (motion+stick).limit_length(1.0)
+            _pad_look(delta)
+        if preferences.key_look:
+            var aim := Input.get_vector("ashfall_look_left","ashfall_look_right","ashfall_look_up","ashfall_look_down")
+            _turn_view(aim*deg_to_rad(preferences.key_speed)*delta)
+        if preferences.auto_walk and Input.is_action_just_pressed("ashfall_walk"):
+            _walk_latched = not _walk_latched
+        if not motion.is_zero_approx():
+            _walk_latched = false
+        if _walk_latched:
+            motion = Vector2.UP
+        if preferences.hold_crouch and Input.is_action_pressed("ashfall_crouch"):
+            set_crouched(true)
+            _held_crouch = true
+        elif _held_crouch:
+            # Retain the request under a low ceiling until the capsule fits.
+            _held_crouch = not set_crouched(false)
+        if preferences.toggle_sprint:
+            if Input.is_action_just_pressed("ashfall_sprint"):
+                _sprint_latched = not _sprint_latched
+            if (_was_advancing and motion.y>=-0.1) or crouched or exhausted:
+                _sprint_latched = false
+            _was_advancing = motion.y< -0.1
+            want_sprint = _sprint_latched
+        else:
+            want_sprint = Input.is_action_pressed("ashfall_sprint")
+        if _wait_for_jump_release:
+            _wait_for_jump_release = Input.is_action_pressed("ashfall_jump")
+        elif Input.is_action_just_pressed("ashfall_jump"):
             _jump_buffer = JUMP_BUFFER
+    else:
+        _release_actions()
     var on_floor := is_on_floor() and not _teleported
     _teleported = false
     var actual := get_real_velocity()
@@ -454,7 +524,7 @@ func _update_head_follow(delta: float) -> void:
     _apply_head_height()
 
 func _apply_head_height() -> void:
-    head.position.y = _eye + (_follow_y - global_position.y) - _dip
+    head.position.y = _eye + (_follow_y - global_position.y) - _dip * preferences.landing_dip
 
 func _process(delta: float) -> void:
     _update_view(delta)
@@ -483,16 +553,16 @@ func _update_view(delta: float) -> void:
     if exhausted:
         winded = maxf(winded,0.7)
     _breath_phase += TAU * lerpf(0.28,0.75,winded) * delta
-    var breath := sin(_breath_phase)
+    var breath := sin(_breath_phase) * preferences.breathing
     var local_vx := (global_basis.inverse() * real).x
     _roll = lerpf(_roll,-local_vx / SPRINT_SPEED * STRAFE_ROLL,1.0 - exp(-delta * 8.0))
-    camera.position = Vector3(bob_x,bob_y + breath * lerpf(0.0014,0.0065,winded),0.0)
-    camera.rotation = Vector3(breath * lerpf(0.0006,0.0035,winded) - _dip * 0.6,0.0,_roll + bob_roll)
+    camera.position = Vector3(bob_x * preferences.head_bob,bob_y * preferences.head_bob + breath * lerpf(0.0014,0.0065,winded),0.0)
+    camera.rotation = Vector3(breath * lerpf(0.0006,0.0035,winded) - _dip * 0.6 * preferences.landing_dip,0.0,(_roll + bob_roll) * preferences.camera_roll)
     # FOV rides on whatever the options menu set; an outside change re-bases it.
     if not is_equal_approx(camera.fov,_applied_fov):
         _base_fov = camera.fov
     _sprint_t = lerpf(_sprint_t,1.0 if sprinting else 0.0,1.0 - exp(-delta * 5.0))
-    _applied_fov = _base_fov + _sprint_t * FOV_SPRINT + winded * breath * 0.6
+    _applied_fov = _base_fov + _sprint_t * FOV_SPRINT * preferences.sprint_fov + winded * breath * 0.6
     camera.fov = _applied_fov
 
 func _update_light(delta: float) -> void:
@@ -502,8 +572,8 @@ func _update_light(delta: float) -> void:
     _look_lag_vel += (-LIGHT_STIFFNESS * _look_lag - LIGHT_DAMPING * _look_lag_vel) * dt
     _look_lag = (_look_lag + _look_lag_vel * dt).limit_length(LIGHT_LAG_MAX)
     var wobble := sin(_bob_phase * PI) * 0.012 * _bob_amp
-    flashlight.position = _flash_base + camera.position * LIGHT_HAND_GAIN
-    flashlight.rotation = Vector3(_look_lag.y - _sprint_t * 0.05 + absf(wobble) * 0.5,_look_lag.x + wobble,0.0)
+    flashlight.position = _flash_base + camera.position * LIGHT_HAND_GAIN * preferences.light_sway
+    flashlight.rotation = Vector3(_look_lag.y - _sprint_t * 0.05 + absf(wobble) * 0.5,_look_lag.x + wobble,0.0) * preferences.light_sway
 
 func _update_hud() -> void:
     if stamina_bar != null:

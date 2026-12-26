@@ -408,6 +408,63 @@ func _run() -> void:
     await _frames(3)
     check(player.position.distance_to(player.spawn_position) < 1.0,"Out-of-bounds did not reset to arrival")
     check(is_equal_approx(player.noise_radius(),BRAIN.WALK_HEARING) and is_equal_approx(player.stride_length(),0.91),"Noise/stride helpers wrong")
+    # Preferences must change input and presentation without bypassing movement rules.
+    await _place(Vector3(0,0.02,6))
+    var options := PLAYER_SCRIPT.OPTIONS.new()
+    options.assign_values({"key_look":true,"key_speed":90.0,"toggle_sprint":true,
+        "hold_crouch":true,"auto_walk":true,"sprint_fov":0.0,"fov":80.0,"head_bob":0.0,
+        "camera_roll":0.0,"landing_dip":0.0,"breathing":0.0,"light_sway":0.0})
+    player.apply_preferences(options)
+    Input.action_press("ashfall_walk")
+    await _frames(3)
+    Input.action_release("ashfall_walk")
+    Input.action_press("ashfall_sprint")
+    await _frames(3)
+    Input.action_release("ashfall_sprint")
+    await _frames(24)
+    check(player.position.z<5.0 and player.sprinting and player.stamina<100.0,"Toggle sprint or auto-walk lost physical movement costs")
+    player._update_view(0.016)
+    player._update_light(0.016)
+    check(player.camera.position.is_zero_approx() and player.camera.rotation.is_zero_approx() and player.flashlight.rotation.is_zero_approx()
+        and is_equal_approx(player.camera.fov,80.0),"Steady view left residual view or light motion")
+    player.controls_locked = true
+    await _frames(18)
+    player.controls_locked = false
+    await _frames(3)
+    check(not player.sprinting and _flat_speed()<0.05,"Latched motion resumed after a menu")
+    Input.action_press("ashfall_crouch")
+    await _frames(3)
+    check(player.crouched,"Hold-to-crouch did not lower the player")
+    Input.action_release("ashfall_crouch")
+    await _frames(3)
+    check(not player.crouched,"Releasing crouch did not stand the player")
+    var initial_yaw := player.rotation.y
+    Input.action_press("ashfall_look_left")
+    await _frames(20)
+    Input.action_release("ashfall_look_left")
+    check(player.rotation.y>initial_yaw+0.3,"Keyboard turning did not reach the player")
+    options.gamepad = true
+    options.swap_sticks = true
+    options.pad_invert_x = true
+    options.apply_global(root)
+    var axis := InputEventJoypadMotion.new()
+    axis.device = 0
+    axis.axis = JOY_AXIS_LEFT_X
+    axis.axis_value = 0.1
+    check(axis.is_action("ashfall_view_right"),"Swapped sticks did not update the input map")
+    initial_yaw = player.rotation.y
+    Input.parse_input_event(axis)
+    await _frames(5)
+    check(is_equal_approx(initial_yaw,player.rotation.y),"Dead zone allowed stick drift")
+    axis.axis_value = 0.9
+    Input.parse_input_event(axis)
+    await _frames(12)
+    check(player.rotation.y>initial_yaw+0.15,"Inverted gamepad look did not rotate the view")
+    axis.axis_value = 0.0
+    Input.parse_input_event(axis)
+    options.assign_values({})
+    options.apply_global(root)
+    check(not axis.is_action("ashfall_view_right"),"Gamepad input remained active after disabling")
     # Release test-owned nodes before engine shutdown.
     _release_all()
     world.queue_free()

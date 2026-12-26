@@ -1,34 +1,139 @@
 extends RefCounted
-## Presentation preferences only. Never modifies expedition save data.
+## Presentation and input preferences. Never modifies expedition save data.
 const SAVE_PATH := "user://crossroads_options_v1.cfg"
 const PLAYTEST_PATH := "user://crossroads_playtest_options_v1.cfg"
+const BINDINGS = preload("res://scripts/levels/ashfall_bindings.gd")
+const MIX = preload("res://scripts/levels/production_audio_mix.gd")
+const FOLEY = preload("res://scripts/levels/player_foley_mix.gd")
+const FPS_LIMITS := [0,30,40,45,50,60,72,75,90,100,120,144,165,180,200,240,360,480]
+const BACKGROUND_CAPS := [0,15,30,60]
 const DEFAULTS := {
-    "width":1280,"height":720,"window_mode":0,"vsync":true,"fps_limit":0,"msaa":2,
-    "sensitivity":1.0,"invert_y":false,"volume":0.8,"mute":false,"fov":78.0,
-    "grass_range":1.0,"reduced_motion":false,"reduced_flash":false,"telemetry":false,
-    "field_brightness":1.0,"quiet_ambience":false,"extended_feedback":false
+    # Display
+    "width":1280, "height":720, "window_mode":0, "monitor":0, "vsync":true, "fps_limit":0, "idle_fps":0,
+    "pause_unfocused":false, "ui_scale":1.0, "inventory_layout":0, "inventory_order":0,
+    # Graphics
+    "msaa":2, "render_scale":1.0, "mesh_detail":1, "sun_shadows":2, "torch_shadows":true,
+    "grass_range":1.0, "telemetry":false, "fps_only":false,
+    # Audio
+    "volume":0.8, "mute":false, "mute_unfocused":false, "output_device":"Default", "mono":false,
+    "night_audio":false, "quiet_ambience":false, "ambience_volume":1.0, "threat_volume":1.0,
+    "interaction_volume":1.0, "interface_volume":1.0, "player_volume":1.0,
+    # Controls
+    "sensitivity":1.0, "vertical_scale":1.0, "invert_x":false, "invert_y":false, "screen_mouse":false,
+    "fov":78.0, "toggle_sprint":false, "hold_crouch":false, "toggle_watch":false, "auto_walk":false,
+    "key_look":false, "key_speed":90.0, "bindings":BINDINGS.DEFAULTS,
+    "gamepad":false, "swap_sticks":false, "pad_invert_x":false, "pad_invert_y":false,
+    "pad_speed":135.0, "pad_vertical":0.8, "pad_curve":1, "move_deadzone":0.2,
+    "look_deadzone":0.15, "pad_bindings":BINDINGS.PAD_DEFAULTS,
+    # Accessibility
+    "reduced_motion":false, "reduced_flash":false, "field_brightness":1.0, "field_contrast":1.0,
+    "field_saturation":1.0, "extended_feedback":false, "head_bob":1.0, "camera_roll":1.0,
+    "breathing":1.0, "landing_dip":1.0, "sprint_fov":1.0, "light_sway":1.0, "hud_prompts":false,
+    "hud_objective":false, "hud_condition":false, "hud_captions":false, "hud_notices":false,
+    "hud_keys":false, "caption_backdrop":true, "caption_size":1, "reticle":0, "reticle_color":0,
+    "reticle_size":1.0, "reticle_opacity":1.0,
 }
-const FPS_LIMITS := [0,30,60,90,120,144,165,240]
-var width := 1280
-var height := 720
-var window_mode := 0
-var vsync := true
-var fps_limit := 0
-var msaa := 2
-var sensitivity := 1.0
-var invert_y := false
-var volume := 0.8
-var mute := false
-var fov := 78.0
-var grass_range := 1.0
-var reduced_motion := false
-var reduced_flash := false
-var field_brightness := 1.0
-var quiet_ambience := false
-var extended_feedback := false
-var telemetry := false
+const BOUNDS := {
+    "width":Vector2(960,7680), "height":Vector2(540,4320), "window_mode":Vector2(0,2),
+    "monitor":Vector2(0,32), "fps_limit":Vector2(0,480), "idle_fps":Vector2(0,3),
+    "ui_scale":Vector2(0.85,1.3), "inventory_layout":Vector2(0,1), "inventory_order":Vector2(0,3),
+    "msaa":Vector2(0,3), "render_scale":Vector2(0.5,1.25), "mesh_detail":Vector2(0,2),
+    "sun_shadows":Vector2(0,3), "grass_range":Vector2(0.5,1),
+    "volume":Vector2(0,1), "ambience_volume":Vector2(0,1), "threat_volume":Vector2(0,1),
+    "interaction_volume":Vector2(0,1), "interface_volume":Vector2(0,1), "player_volume":Vector2(0,1),
+    "sensitivity":Vector2(0.1,3), "vertical_scale":Vector2(0.1,2), "fov":Vector2(65,95),
+    "key_speed":Vector2(30,240),
+    "pad_speed":Vector2(30,300), "pad_vertical":Vector2(0.1,2), "pad_curve":Vector2(0,2),
+    "move_deadzone":Vector2(0,0.5), "look_deadzone":Vector2(0,0.5),
+    "field_brightness":Vector2(1,1.3), "field_contrast":Vector2(0.7,1.3),
+    "field_saturation":Vector2(0,1.5), "head_bob":Vector2(0,1), "camera_roll":Vector2(0,1),
+    "breathing":Vector2(0,1), "landing_dip":Vector2(0,1), "sprint_fov":Vector2(0,1),
+    "light_sway":Vector2(0,1), "caption_size":Vector2(0,3), "reticle":Vector2(0,3),
+    "reticle_color":Vector2(0,5), "reticle_size":Vector2(0.75,2), "reticle_opacity":Vector2(0.25,1),
+}
+var width: int
+var height: int
+var window_mode: int
+var monitor: int
+var vsync: bool
+var fps_limit: int
+var idle_fps: int
+var pause_unfocused: bool
+var ui_scale: float
+var inventory_layout: int
+var inventory_order: int
+var msaa: int
+var render_scale: float
+var mesh_detail: int
+var sun_shadows: int
+var torch_shadows: bool
+var grass_range: float
+var telemetry: bool
+var fps_only: bool
+var volume: float
+var mute: bool
+var mute_unfocused: bool
+var output_device: String
+var mono: bool
+var night_audio: bool
+var quiet_ambience: bool
+var ambience_volume: float
+var threat_volume: float
+var interaction_volume: float
+var interface_volume: float
+var player_volume: float
+var sensitivity: float
+var vertical_scale: float
+var invert_x: bool
+var invert_y: bool
+var screen_mouse: bool
+var fov: float
+var toggle_sprint: bool
+var hold_crouch: bool
+var toggle_watch: bool
+var auto_walk: bool
+var key_look: bool
+var key_speed: float
+var bindings: Dictionary
+var gamepad: bool
+var swap_sticks: bool
+var pad_invert_x: bool
+var pad_invert_y: bool
+var pad_speed: float
+var pad_vertical: float
+var pad_curve: int
+var move_deadzone: float
+var look_deadzone: float
+var pad_bindings: Dictionary
+var reduced_motion: bool
+var reduced_flash: bool
+var field_brightness: float
+var field_contrast: float
+var field_saturation: float
+var extended_feedback: bool
+var head_bob: float
+var camera_roll: float
+var breathing: float
+var landing_dip: float
+var sprint_fov: float
+var light_sway: float
+var hud_prompts: bool
+var hud_objective: bool
+var hud_condition: bool
+var hud_captions: bool
+var hud_notices: bool
+var hud_keys: bool
+var caption_backdrop: bool
+var caption_size: int
+var reticle: int
+var reticle_color: int
+var reticle_size: float
+var reticle_opacity: float
 var memory_only := false
 var settings_path := SAVE_PATH
+
+func _init() -> void:
+    assign_values(DEFAULTS)
 
 func load_options(isolated: bool) -> void:
     memory_only = isolated
@@ -49,35 +154,37 @@ func _bounded(value: Variant,low: float,high: float,fallback: float) -> float:
         return fallback
     return clampf(float(value),low,high)
 
-func _flag(value: Variant,fallback: bool) -> bool:
-    return value if value is bool else fallback
-
 func assign_values(values: Dictionary) -> void:
-    width = roundi(_bounded(values.get("width"),960,7680,1280))
-    height = roundi(_bounded(values.get("height"),540,4320,720))
-    window_mode = roundi(_bounded(values.get("window_mode"),0,2,0))
-    vsync = _flag(values.get("vsync"),true)
-    fps_limit = roundi(_bounded(values.get("fps_limit"),0,240,0))
+    # Old profiles are partial. Validate every supplied value before assigning
+    # typed fields, including profiles hand-edited outside the game.
+    for key in DEFAULTS:
+        var fallback: Variant = DEFAULTS[key]
+        var value: Variant = values.get(key,fallback)
+        if key=="bindings":
+            bindings = BINDINGS.validated(value)
+        elif key=="pad_bindings":
+            pad_bindings = BINDINGS.validated(value,true)
+        elif key=="output_device":
+            output_device = value if value is String and not value.is_empty() else "Default"
+        elif fallback is bool:
+            set(key,value if value is bool else fallback)
+        else:
+            var bounds: Vector2 = BOUNDS[key]
+            var number := _bounded(value,bounds.x,bounds.y,float(fallback))
+            if fallback is int:
+                set(key,roundi(number))
+            else:
+                set(key,number)
     if not fps_limit in FPS_LIMITS:
         fps_limit = 0
-    msaa = roundi(_bounded(values.get("msaa"),0,3,2))
-    sensitivity = _bounded(values.get("sensitivity"),0.5,2.0,1.0)
-    invert_y = _flag(values.get("invert_y"),false)
-    volume = _bounded(values.get("volume"),0.0,1.0,0.8)
-    mute = _flag(values.get("mute"),false)
-    fov = _bounded(values.get("fov"),65.0,95.0,78.0)
-    grass_range = _bounded(values.get("grass_range"),0.5,1.0,1.0)
-    reduced_motion = _flag(values.get("reduced_motion"),false)
-    reduced_flash = _flag(values.get("reduced_flash"),false)
-    field_brightness = _bounded(values.get("field_brightness"),1.0,1.30,1.0)
-    quiet_ambience = _flag(values.get("quiet_ambience"),false)
-    extended_feedback = _flag(values.get("extended_feedback"),false)
-    telemetry = _flag(values.get("telemetry"),false)
+    if monitor>DisplayServer.get_screen_count():
+        monitor = 0
 
 func snapshot() -> Dictionary:
     var values := {}
     for key in DEFAULTS:
-        values[key] = get(key)
+        var value: Variant = get(key)
+        values[key] = value.duplicate() if value is Dictionary else value
     return values
 
 func save_options() -> bool:
@@ -89,7 +196,7 @@ func save_options() -> bool:
     return config.save(settings_path)==OK
 
 func display_differs(other: Dictionary) -> bool:
-    return width!=int(other.get("width",1280)) or height!=int(other.get("height",720)) or window_mode!=int(other.get("window_mode",0))
+    return monitor!=int(other.get("monitor",0)) or width!=int(other.get("width",1280)) or height!=int(other.get("height",720)) or window_mode!=int(other.get("window_mode",0))
 
 func fit_window(requested: Vector2i,usable: Vector2i) -> Vector2i:
     return Vector2i(mini(requested.x,maxi(1,usable.x)),mini(requested.y,maxi(1,usable.y)))
@@ -97,6 +204,9 @@ func fit_window(requested: Vector2i,usable: Vector2i) -> Vector2i:
 func apply_display() -> void:
     if DisplayServer.get_name()=="headless":
         return
+    if monitor>0 and monitor<=DisplayServer.get_screen_count() and monitor-1!=DisplayServer.window_get_current_screen():
+        DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+        DisplayServer.window_set_current_screen(monitor-1)
     # Fullscreen is the desktop mode; do not pretend to change monitor timings.
     if window_mode==1:
         DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
@@ -111,24 +221,50 @@ func apply_display() -> void:
         DisplayServer.window_set_size(fitted)
         DisplayServer.window_set_position(area.position+(area.size-fitted)/2)
 
+func apply_focus(focused: bool) -> void:
+    AudioServer.set_bus_mute(0,mute or volume<=0.0 or (mute_unfocused and not focused))
+    var cap := int(BACKGROUND_CAPS[idle_fps])
+    Engine.max_fps = fps_limit if focused or cap==0 else (mini(fps_limit,cap) if fps_limit>0 else cap)
+
 func apply_global(window: Window,include_display: bool=false) -> void:
-    AudioServer.set_bus_mute(0,mute or volume<=0.0)
+    BINDINGS.install(bindings,pad_bindings if gamepad else {},swap_sticks)
+    var headless := DisplayServer.get_name()=="headless"
+    if not headless:
+        var output := output_device if output_device in AudioServer.get_output_device_list() else "Default"
+        if AudioServer.output_device!=output:
+            AudioServer.output_device = output
+    apply_focus(headless or window.has_focus())
     AudioServer.set_bus_volume_db(0,linear_to_db(maxf(0.001,volume)))
-    Engine.max_fps = fps_limit
-    if DisplayServer.get_name()=="headless":
+    var player_bus := FOLEY.install_bus()
+    MIX.set_level(player_bus,player_volume)
+    MIX.set_level(MIX.WORLD,ambience_volume,-6.0 if quiet_ambience else 0.0)
+    MIX.set_level(MIX.THREAT,threat_volume)
+    MIX.set_level(MIX.INTERACTIONS,interaction_volume)
+    MIX.set_level(MIX.UI,interface_volume)
+    MIX.set_output_effects(mono,night_audio)
+    if headless:
         return
     if include_display:
         apply_display()
     DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
-    match msaa:
-        0: window.msaa_3d = Viewport.MSAA_DISABLED
-        1: window.msaa_3d = Viewport.MSAA_2X
-        2: window.msaa_3d = Viewport.MSAA_4X
-        3: window.msaa_3d = Viewport.MSAA_8X
+    window.content_scale_factor = ui_scale
+    window.scaling_3d_scale = render_scale
+    window.mesh_lod_threshold = [2.0,1.0,0.5][mesh_detail]
+    window.msaa_3d = msaa as Viewport.MSAA
 
-# Display adjustment only. No light energy, gameplay exposure or geometry changes.
+func apply_lights(sun: DirectionalLight3D,torch: SpotLight3D) -> void:
+    if sun!=null:
+        sun.shadow_enabled = sun_shadows!=0
+        sun.directional_shadow_max_distance = [100.0,45.0,100.0,180.0][sun_shadows]
+    if torch!=null:
+        torch.shadow_enabled = torch_shadows
+
+# Postprocessing only. No light energy, gameplay exposure or geometry changes.
 func apply_field_brightness(environment: Environment) -> void:
     if environment==null:
         return
     environment.adjustment_brightness = clampf(field_brightness,1.0,1.30)
-    environment.adjustment_enabled = not is_equal_approx(field_brightness,1.0)
+    environment.adjustment_contrast = field_contrast
+    environment.adjustment_saturation = field_saturation
+    environment.adjustment_enabled = not (is_equal_approx(field_brightness,1.0) and
+        is_equal_approx(field_contrast,1.0) and is_equal_approx(field_saturation,1.0))

@@ -14,6 +14,8 @@ var transitioning := false
 func _ready() -> void:
     options.load_options(OS.get_environment("ASHFALL_EPHEMERAL_PROFILE")=="1" or DisplayServer.get_name()=="headless")
     options.apply_global(get_tree().root,true)
+    get_window().focus_exited.connect(_window_focus.bind(false))
+    get_window().focus_entered.connect(_window_focus.bind(true))
     DisplayServer.window_set_title("Ashfall")
     if FileAccess.file_exists(PROFILE_POINTER):
         current_profile = FileAccess.get_file_as_string(PROFILE_POINTER).strip_edges()
@@ -28,6 +30,9 @@ func _ready() -> void:
     if DisplayServer.get_name() != "headless":
         await RenderingServer.frame_post_draw
     call_deferred("_request_level")
+
+func _window_focus(focused: bool) -> void:
+    options.apply_focus(focused)
 
 func _request_level() -> void:
     var started := Time.get_ticks_msec()

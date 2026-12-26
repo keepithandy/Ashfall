@@ -20,7 +20,7 @@ def main():
     except (OSError, subprocess.CalledProcessError):
         revision, dirty = None, None
     matches = [dict(line=i, text=line.strip()) for i, line in enumerate(lines, 1)
-               if PATTERN.search(line) and (line.lstrip().startswith(('@export', 'const ', 'var ')))]
+               if PATTERN.search(line) and line.startswith(('@export', 'const ', 'var '))]
     print(json.dumps({'revision': revision, 'working_tree_dirty': dirty,
                       'player_sha256': hashlib.sha256(source).hexdigest(),
                       'source': str(PLAYER.relative_to(ROOT)),

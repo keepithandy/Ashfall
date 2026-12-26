@@ -39,7 +39,8 @@ func _ready() -> void:
     _trail_junction(Vector2(land.creek_x(PROFILE.FARM_CROSSING_Z)+15.5,PROFILE.FARM_CROSSING_Z),1.45,"FarmTrailJunction")
     _bridge()
     _farm_bridge()
-    _banks()
+    if PROFILE.LOW_VEGETATION:
+        _banks()
     _stone_bars()
     _bank_finishing()
     print("CROSSROADS_CREEK: segments=",water_segments," bank_clumps=",bank_clumps," stones=",creek_stones," rejected_shore_rows=",shoreline_rejected_rows," core_missing_rows=",core_water_missing_rows," extended_missing_rows=",extended_water_missing_rows," stabilization_stones=",stabilization_stones," rooted_sedges=",rooted_sedges)
@@ -565,6 +566,9 @@ func _bank_finishing() -> void:
         var stabilizer_basis := Basis(Vector3.UP,random.randf_range(0.0,TAU)).scaled(Vector3(scale_factor,scale_factor*0.60,scale_factor*1.15))
         _finish_batch_add(stones,at,Transform3D(stabilizer_basis,Vector3(at.x,h-0.06,at.y)))
         stabilization_stones += 1
+    _finish_batches(stones,stone_mesh,stone_material,"BankProtectionStone")
+    if not PROFILE.LOW_VEGETATION:
+        return
     for i in range(620):
         var z := random.randf_range(-340.0,340.0)
         var side := -1.0 if i%2==0 else 1.0
@@ -579,7 +583,6 @@ func _bank_finishing() -> void:
         var sedge_basis := Basis(Vector3.UP,random.randf_range(0.0,TAU)).scaled(Vector3(scale_factor,scale_factor,scale_factor))
         _finish_batch_add(sedges,at,Transform3D(sedge_basis,Vector3(at.x,h-0.015,z)))
         rooted_sedges += 1
-    _finish_batches(stones,stone_mesh,stone_material,"BankProtectionStone")
     _finish_batches(sedges,UNDERSTORY.sedge(1),null,"RootedBankSedge")
 
 func _finish_batch_add(cells: Dictionary,at: Vector2,pose: Transform3D) -> void:

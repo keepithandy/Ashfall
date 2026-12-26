@@ -3,6 +3,10 @@ extends RefCounted
 ## North=-Z, east=+X. All coordinates are metres.
 ## Hand-set occupancy and road points, not random city generation.
 
+# Temporary Crossroads playtest switches. Keep the authored placements for later.
+const PARKED_VEHICLES := false
+const LOW_VEGETATION := false
+
 const WIDTH := 360.0
 const DEPTH := 420.0
 const SPACING := 2.0

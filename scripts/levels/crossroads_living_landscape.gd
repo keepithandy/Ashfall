@@ -62,7 +62,7 @@ func _build() -> void:
     garden_soil.cull_mode = BaseMaterial3D.CULL_DISABLED
     # Terrain-wide coverage replaces the old fixed meadow/grass layers.
     # Preserve stone aggregate, herbs, ferns, sedges and other understory.
-    if not get_parent().has_node("AshfallGrassCoverage"):
+    if PROFILE.LOW_VEGETATION and not get_parent().has_node("AshfallGrassCoverage"):
         _meadow()
         _permanent_grass()
     _verge()
@@ -584,6 +584,8 @@ func _understory() -> void:
             # Keep the lane and drainage lines readable; no tall foliage
             # near the field board, shop entrances or door approaches.
             if kind=="Reed" and absf(p.x-land.main_road_x(p.y))<6.7:
+                continue
+            if not PROFILE.LOW_VEGETATION and not props.has(kind):
                 continue
             var key := "%s|%d|%d" % [kind,floori(p.x/42.0),floori(p.y/42.0)]
             if not cell_placements.has(key):

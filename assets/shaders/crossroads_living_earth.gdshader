@@ -24,6 +24,7 @@ uniform vec4 crop_parcel = vec4(-82.0,-164.0,20.0,46.0);
 uniform vec4 pasture_parcel = vec4(-82.0,118.0,21.0,49.0);
 
 uniform vec2 crop_row_axis = vec2(1.0,0.0);
+uniform bool grass_enabled = true;
 uniform float grass_ground_integration : hint_range(0.0,1.0) = 0.0;
 
 varying vec2 ground_position;
@@ -72,7 +73,7 @@ void fragment() {
     // Continuous grass with restrained soil pigmentation; stronger exposed materials follow authored creek and crop areas.
     float rock = 0.0;
     float soil = smoothstep(0.35,0.78,small_patch)*smoothstep(0.25,0.72,large_patch)*0.24;
-    float forest_mix = max(litter,soil);
+    float forest_mix = grass_enabled ? max(litter,soil) : 1.0;
     vec2 forest_uv = ground_position*0.72;
     vec2 rock_uv = ground_position*0.86;
     vec3 grass = palette * mix(0.72,1.18,smoothstep(0.035,0.56,detail));
@@ -115,7 +116,9 @@ void fragment() {
     vec2 pasture_local = ground_position-(pasture_parcel.xy+pasture_parcel.zw*0.5);
     vec2 pasture_edge = pasture_parcel.zw*0.5-abs(pasture_local);
     float pasture_mask = smoothstep(0.0,2.5,min(pasture_edge.x,pasture_edge.y));
-    ALBEDO = mix(ALBEDO,grass*vec3(1.13,1.02,0.83),pasture_mask*0.65);
+    if (grass_enabled) {
+        ALBEDO = mix(ALBEDO,grass*vec3(1.13,1.02,0.83),pasture_mask*0.65);
+    }
     vec3 grass_n = mix(texture(grass_normal,uv).rgb,texture(grass_normal,offset_uv).rgb,blend);
     vec3 ground_normal = mix(mix(grass_n,texture(forest_normal,forest_uv).rgb,forest_mix),texture(stone_normal,rock_uv).rgb,rock);
     NORMAL_MAP = mix(ground_normal,texture(forest_normal,ground_position*0.91).rgb,crop_mask);

@@ -71,6 +71,9 @@ var loading_prior_disable_3d := false
 
 func _ready() -> void:
     set_process(false)
+    # Keep the coverage node for settings and to suppress the legacy meadow.
+    if not PROFILE.LOW_VEGETATION:
+        $AshfallGrassCoverage.set_process(false)
     construction_stage = "grounding houses"
     _ground_houses()
     if Engine.is_editor_hint() and DisplayServer.get_name() == "headless":
@@ -120,6 +123,7 @@ func _ready() -> void:
         var ground := $Terrain/WalkableTerrainVisual as MeshInstance3D
         var earth := ground.get_active_material(0) as ShaderMaterial
         if earth!=null:
+            earth.set_shader_parameter("grass_enabled",PROFILE.LOW_VEGETATION)
             earth.set_shader_parameter("grass_ground_integration",float(grass.get("ground_integration")))
     if not has_node("ForestFloor"):
         var floor_layer := FOREST_FLOOR.new()
@@ -663,7 +667,7 @@ func _build_nature() -> void:
         elif i % 3 == 0:
             kind = "Shrub"
         # Preserve the random stream so non-grass dressing stays in place.
-        if kind=="Grass":
+        if kind=="Grass" or (not PROFILE.LOW_VEGETATION and kind!="Stones"):
             rng.randf_range(-PI,PI)
             rng.randf_range(0.7,1.3)
             continue

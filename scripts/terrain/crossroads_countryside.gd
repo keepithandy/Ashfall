@@ -348,6 +348,8 @@ func _woodland_patches(parent: Node3D) -> void:
                         _broadleaf_audio_anchors.append(pose.origin)
             # Understory groups stay at the lower forest margins, with
             # ferns and young shrubs at irregular spacing.
+            if not PROFILE.LOW_VEGETATION:
+                continue
             for j in range(15):
                 var turn := rng.randf_range(0.0,TAU)
                 var at := center+Vector2(cos(turn),sin(turn))*rng.randf_range(8.0,30.0)

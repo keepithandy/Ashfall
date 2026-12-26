@@ -50,6 +50,8 @@ static func blocks_planting(profile,at: Vector2,margin: float=0.0) -> bool:
     return false
 
 func _ready() -> void:
+    if not PROFILE.PARKED_VEHICLES:
+        return
     if Engine.is_editor_hint() and DisplayServer.get_name()=="headless":
         return
     call_deferred("_build")

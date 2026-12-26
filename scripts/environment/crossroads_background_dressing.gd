@@ -192,7 +192,7 @@ func _plant(kind: String, pos: Vector2, size: float = 1.0, ignore_road: bool = f
         retired_grass += 1
         return
     var tree := kind=="Pine" or kind=="Broadleaf"
-    if tree and not trees_enabled:
+    if (tree and not trees_enabled) or (not tree and not PROFILE.LOW_VEGETATION):
         return
     var radius := tree_radius(maxf(scale_vec.x,scale_vec.z)) if tree else clampf(size*0.45,0.25,0.9)
     # Shared parcel, creek, farm, facility and route exclusions from the

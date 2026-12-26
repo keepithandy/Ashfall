@@ -525,7 +525,7 @@
       "owner": "Gameplay/QA",
       "scope": "Campaign flashlight and wristwatch, held food ownership, pack search, drag, rotation, stowing, consumption and abandonment. Optional rendered captures.",
       "followup": "Run with fixed physics frames and the current Crossroads campaign scripts.",
-      "reviewed_blob": "45a319068c237af3c240844a97282ad379c56e42",
+      "reviewed_blob": "a685d4891a512dc1e689b008761010ca05b88c90",
       "findings": []
     },
     "tests/smoke_field_kitchen.gd": {

@@ -4,7 +4,6 @@ const Arms = preload("res://scripts/player/crossroads_arms.gd")
 const Player = preload("res://scripts/levels/exploration_player.gd")
 const Watch = preload("res://scripts/equipment/wristwatch.gd")
 const WATCH_SCENE = preload("res://scenes/equipment/wristwatch.tscn")
-const WRIST := Vector3(0.025, 0.0, 0.0)
 
 @onready var watch := WATCH_SCENE.instantiate() as Watch
 @onready var _camera: Camera3D = $"../Camera3D"
@@ -26,20 +25,13 @@ func _ready() -> void:
     digits.layers = Arms.ARM_LAYER
     digits.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
-    # The strap encircles local X. Mirror the fitted glove with its knuckles
-    # facing the dial, then seat its original wrist exactly in the rolled cuff.
-    var glove := Arms.make_glove()
-    var palm := Basis(Vector3.BACK, Vector3.DOWN, Vector3.LEFT)
-    glove.basis = Basis(Vector3.UP, -0.35) * Basis(Vector3.BACK, 0.82) * palm
-    glove.position = WRIST - glove.basis * Arms.WRIST
-    add_child(glove)
-    var cuff := Arms.SkinBuilder.build_cuff()
-    cuff.position = WRIST
-    cuff.quaternion = Quaternion(Vector3.UP, Vector3.LEFT)
-    add_child(cuff)
-    Arms.build_sleeve(cuff, true)
+    # The strap encircles local X, with the wrist extending past the dial.
+    var arm := Arms.make_arm()
+    arm.rotation.z = PI * 0.5
+    arm.position.x = 0.10 - Arms.ARM_LENGTH * 0.5
+    add_child(arm)
 
-    # Cover the visible forearm, case and closed fist. Layer 2 is the player.
+    # Cover the visible forearm and watch. Layer 2 is the player.
     var envelope := BoxShape3D.new()
     envelope.size = Vector3(0.54, 0.18, 0.18)
     _probe.shape = envelope

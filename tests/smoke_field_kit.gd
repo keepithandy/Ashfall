@@ -67,7 +67,6 @@ func _run() -> void:
     var level := LEVEL.instantiate() as Node3D
     root.add_child(level)
     current_scene = level
-    level.get_node("AshfallGrassCoverage").set_process(false)
     field = level.get_node("FieldExpedition")
     var deadline := Time.get_ticks_msec() + 120000
     while not level.get_meta("play_ready", false) and not field.installation_failed and Time.get_ticks_msec() < deadline:
@@ -78,6 +77,12 @@ func _run() -> void:
     if _check(level.get_meta("play_ready", false) and field.ready_for_play and field.profile.ephemeral,
             "Isolated Crossroads did not start") and _check(arms != null and wrist != null and beam != null,
             "Missing first-person kit on the live player"):
+        var coverage := level.get_node("AshfallGrassCoverage")
+        _check(not coverage.is_processing() and coverage.get_child_count() == 0, "Grass streamed during playtest")
+        _check(level.get_node("CivilianVehicles").get_child_count() == 0, "Vehicles or colliders spawned")
+        _check(level.get_node("DistantLandscape").get("planted_scrub") == 0 and
+            level.get_node("Countryside").get("mountain_scrub") == 0 and
+            level.get_node("WesternCreek").get("bank_clumps") == 0, "Low vegetation spawned")
         level.set("sky_cycle_minutes", 0.0)
         level.set("sky_hour", 9.25)
         field._open("briefing")
@@ -90,9 +95,13 @@ func _run() -> void:
     await _shutdown(level)
 
 func _rig(hand: Node3D, side: String) -> void:
-    var sleeve := hand.find_child("Sleeve", true, false) as Skeleton3D
-    _check(hand.has_node("Glove") and sleeve != null and sleeve.find_bone("hand_" + side) >= 0,
-        "Missing fitted glove or sleeve on " + side)
+    var arm := hand.get_node_or_null("WhiteArm") as MeshInstance3D
+    _check(not hand.has_node("Glove") and hand.find_children("*", "Skeleton3D", true, false).is_empty(),
+        "Arm model present on " + side)
+    if _check(arm != null and arm.mesh is CapsuleMesh, "Missing arm placeholder on " + side):
+        var paint := arm.material_override as StandardMaterial3D
+        _check(paint != null and paint.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED
+            and paint.albedo_color == Color.WHITE and paint.albedo_texture == null, "Arm is not solid white on " + side)
     _check(hand.find_children("*", "Light3D", true, false).is_empty() and
         hand.find_children("*", "CollisionObject3D", true, false).is_empty(), "World components on " + side)
     for mesh: MeshInstance3D in hand.find_children("*", "MeshInstance3D", true, false):

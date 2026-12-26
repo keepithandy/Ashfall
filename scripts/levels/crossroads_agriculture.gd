@@ -84,7 +84,7 @@ func _build_field_access() -> void:
             _fence_run(field,wood,c,d)
             _fence_run(field,wood,d,gate+Vector2(0,2.38))
             _fence_run(field,wood,gate-Vector2(0,2.38),a)
-        else:
+        elif PROFILE.LOW_VEGETATION:
             # Broken hedges on the outer edges; keep both turning headlands
             # and the entrance clear. These soft plants add no collision.
             var x := parcel.position.x+0.15 if i==0 else parcel.end.x-0.15
@@ -243,7 +243,7 @@ func _build_farm_details() -> void:
     var margin_poses: Array[Transform3D] = []
     # Small discontinuous sedge clumps along the infiltration margin. Keep
     # the worked ground, turning headlands and existing gate open.
-    for i in range(32):
+    for i in range(32 if PROFILE.LOW_VEGETATION else 0):
         var at := Vector2(-64.0+rng.randf_range(-0.85,0.85),-150.0+float(i)*0.52+rng.randf_range(-0.15,0.15))
         if i%7==0 or land.crop_drain_weight(at)<0.35 or not detail_clear(at,0.45):
             continue

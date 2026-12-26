@@ -9,15 +9,13 @@ const EXCLUDED := [
     "dev", "tests", "docs", "tools", "receipts", "concept-art",
     "authoring_output", "tmp_export", "scripts/authoring", "scripts/diagnostics",
     "scenes/prototypes", "scripts/prototypes", "assets/audio/recordings",
-    "scenes/player",
+    "scenes/player", "assets/models/player",
 ]
-# The field arms, their fitted grips and wristwatch ship without the full rig.
+# First-person placeholders have no imported hand meshes, skins or arm rig.
 const ARM_ASSETS := {
     "scripts/player": [
         "crossroads_arms.gd", "field_food_grip.gd", "field_watch.gd",
-        "player_skin_builder.gd", "field_sleeve.gdshader", "grip_leather.gdshader",
     ],
-    "assets/models/player": ["glove_flashlight.glb", "glove_beans.glb"],
     "scenes/equipment": ["flashlight.tscn", "wristwatch.tscn"],
     "scripts/equipment": ["wristwatch.gd"],
 }
@@ -86,15 +84,12 @@ func _check_arm_assets(failures: PackedStringArray) -> void:
 
     # An orphaned compiled glove can survive without its source path.
     for filename in DirAccess.get_files_at("res://.godot/imported/"):
-        if not filename.begins_with("glove_"):
-            continue
-        if not filename.ends_with(".scn") or filename.get_slice("-", 0) not in ARM_ASSETS["assets/models/player"]:
+        if filename.begins_with("glove_"):
             failures.append("Unexpected glove import " + filename)
 
 func _loadable_arm_asset(path: String) -> bool:
     var asset := ResourceLoader.load(path)
     match path.get_extension():
-        "tscn", "glb": return asset is PackedScene and (asset as PackedScene).can_instantiate()
+        "tscn": return asset is PackedScene and (asset as PackedScene).can_instantiate()
         "gd": return asset is GDScript and (asset as GDScript).can_instantiate()
-        "gdshader": return asset is Shader
     return false

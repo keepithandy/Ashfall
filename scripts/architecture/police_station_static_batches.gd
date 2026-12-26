@@ -6,7 +6,6 @@ const GROUPS := [
     "Interiors/PublicLobby/PS2Furnishings",
     "Interiors/RecordsEvidence/PS2Furnishings",
     "Interiors/DispatchOffice/PS2Furnishings",
-    "Interiors/StaffBreakRoom/PS2Furnishings",
     "Interiors/WashroomUtility/PS2Furnishings",
     "PS7Abandonment", "PS8EnvironmentalRealism", "PS9QuietHorror", "PS10Architecture"
 ]

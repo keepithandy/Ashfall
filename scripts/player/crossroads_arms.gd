@@ -185,6 +185,8 @@ func _process(delta: float) -> void:
     if not held_id.is_empty() or not _beam.visible:
         pose.origin += Vector3(0, -0.35, 0.12) * _tuck
         pose.basis *= Basis(Vector3.RIGHT, -0.55 * _tuck)
+    # Lower the prop out of the narrower view without moving the beam.
+    pose.origin -= _camera.basis.y * (0.35 * float(_player.get("zoom_amount")))
     transform = pose
     # Keep the forearm pointing out of frame while the held item rotates.
     var view := basis.inverse() * _camera.basis

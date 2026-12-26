@@ -31,7 +31,7 @@ func _ready() -> void:
     chip_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
     chips.set_material(chip_mat)
     # Below plaster and sill edges, with no large rubble or blocked routes.
-    for patch in [Vector4(-6.50,4.45,0.16,0.24),Vector4(6.52,-3.90,0.10,0.24),Vector4(-6.55,-4.31,0.10,0.25)]:
+    for patch in [Vector4(-6.50,4.45,0.16,0.24),Vector4(6.52,-3.90,0.10,0.24)]:
         for i in range(10):
             var p := Vector3(patch.x+rng.randf_range(-patch.z,patch.z),0.006,patch.y+rng.randf_range(-patch.w,patch.w))
             var a := rng.randf_range(0,TAU)

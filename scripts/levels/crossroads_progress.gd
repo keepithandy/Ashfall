@@ -675,7 +675,7 @@ func harness_multiplier() -> float:
 # Debit before use. A crash cannot refill a battery; at most ten seconds of
 # prepaid lighting are lost when the run ends. No per-frame disk writes.
 func reserve_flashlight_charge() -> int:
-    if not usable or read_only or not bool(data.get("active",false)):
+    if not usable or read_only:
         return 0
     var equipment := equipment_state()
     var amount := mini(10000,int(equipment["flashlight_ms"]))
@@ -686,7 +686,14 @@ func reserve_flashlight_charge() -> int:
     next["equipment"] = equipment
     next["balance"]["equipment_transactions"] = int(next["balance"].get("equipment_transactions",0))+1
     next["market_transactions"] = int(next["market_transactions"])+1
-    return amount if _commit(next) else 0
+    # A battery debit changes no ingredients. Carry only a current job
+    # across this write, never a stale job or a failed transaction.
+    var current_job: bool = not craft_job.is_empty() and craft_job["revision"]==data["revision"]
+    if not _commit(next):
+        return 0
+    if current_job:
+        craft_job["revision"] = data["revision"]
+    return amount
 
 func equipment_service_error(id: String,selected: Dictionary={},protected: Dictionary={}) -> String:
     if not usable or read_only or bool(data.get("active",true)) or not EQUIPMENT_SERVICE.has(id):

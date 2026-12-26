@@ -57,7 +57,6 @@
 
 [ext_resource type="Shader" path="res://assets/shaders/police_station_vinyl.gdshader" id="PS9_vinyl"]
 
-[ext_resource type="ArrayMesh" path="res://assets/models/safehouse/police_station_draped_coat.obj" id="PS9_coat"]
 [ext_resource type="ArrayMesh" path="res://assets/models/safehouse/police_station_folded_scarf.obj" id="PS9_scarf"]
 [ext_resource type="ArrayMesh" path="res://assets/models/safehouse/police_station_curled_paper.obj" id="PS9_paper"]
 [ext_resource type="Script" path="res://scripts/architecture/police_station_litter.gd" id="PS9_litter"]
@@ -454,10 +453,6 @@ radial_segments = 12
 [sub_resource type="BoxMesh" id="PS7Detail22"]
 material = SubResource("PS7Paper")
 size = Vector3(0.34, 0.24, 0.008)
-
-[sub_resource type="BoxMesh" id="PS7Detail23"]
-material = SubResource("PS7Paper")
-size = Vector3(0.35, 0.26, 0.007)
 
 [sub_resource type="BoxMesh" id="PS7Detail25"]
 material = SubResource("PS7Grey")
@@ -1115,45 +1110,45 @@ size = Vector3(2.2, 0.18, 0.92)
 
 [sub_resource type="BoxMesh" id="Mesh98"]
 material = SubResource("PS7_wall_1_4")
-size = Vector3(5.72, 2.8, 0.12)
+size = Vector3(5.72, 2.825, 0.12)
 
 [sub_resource type="BoxShape3D" id="Shape99"]
-size = Vector3(5.72, 2.8, 0.12)
+size = Vector3(5.72, 2.825, 0.12)
 
 [sub_resource type="BoxMesh" id="Mesh100"]
 material = SubResource("PS7_wall_2_57")
-size = Vector3(2.31, 0.56, 0.12)
+size = Vector3(2.31, 0.585, 0.12)
 
 [sub_resource type="BoxShape3D" id="Shape101"]
-size = Vector3(2.31, 0.56, 0.12)
+size = Vector3(2.31, 0.585, 0.12)
 
 [sub_resource type="BoxMesh" id="Mesh102"]
 material = SubResource("PS7_wall_1_4")
-size = Vector3(0.13, 2.8, 0.89)
+size = Vector3(0.13, 2.825, 0.89)
 
 [sub_resource type="BoxShape3D" id="Shape103"]
-size = Vector3(0.13, 2.8, 0.89)
+size = Vector3(0.13, 2.825, 0.89)
 
 [sub_resource type="BoxMesh" id="Mesh104"]
 material = SubResource("PS7_wall_1_4")
-size = Vector3(0.13, 2.8, 1.76)
+size = Vector3(0.13, 2.825, 1.76)
 
 [sub_resource type="BoxShape3D" id="Shape105"]
-size = Vector3(0.13, 2.8, 1.76)
+size = Vector3(0.13, 2.825, 1.76)
 
 [sub_resource type="BoxMesh" id="Mesh106"]
 material = SubResource("PS7_wall_1_4")
-size = Vector3(0.13, 2.8, 0.82)
+size = Vector3(0.13, 2.825, 0.82)
 
 [sub_resource type="BoxShape3D" id="Shape107"]
-size = Vector3(0.13, 2.8, 0.82)
+size = Vector3(0.13, 2.825, 0.82)
 
 [sub_resource type="BoxMesh" id="Mesh108"]
 material = SubResource("PS7_wall_2_57")
-size = Vector3(0.13, 0.56, 1.44)
+size = Vector3(0.13, 0.585, 1.44)
 
 [sub_resource type="BoxShape3D" id="Shape109"]
-size = Vector3(0.13, 0.56, 1.44)
+size = Vector3(0.13, 0.585, 1.44)
 
 [sub_resource type="BoxMesh" id="Mesh110"]
 material = SubResource("Mat_trim")
@@ -1161,10 +1156,10 @@ size = Vector3(0.18, 2.24, 0.055)
 
 [sub_resource type="BoxMesh" id="Mesh111"]
 material = SubResource("PS7_wall_1_4")
-size = Vector3(5.62, 2.8, 0.12)
+size = Vector3(5.62, 2.825, 0.12)
 
 [sub_resource type="BoxShape3D" id="Shape112"]
-size = Vector3(5.62, 2.8, 0.12)
+size = Vector3(5.62, 2.825, 0.12)
 
 [sub_resource type="BoxShape3D" id="Shape114"]
 size = Vector3(3.4, 0.9, 0.8)
@@ -1259,21 +1254,6 @@ size = Vector3(2, 0.88, 0.6)
 
 [sub_resource type="BoxShape3D" id="Shape154"]
 size = Vector3(2, 0.88, 0.6)
-
-[sub_resource type="BoxMesh" id="Mesh156"]
-material = ExtResource("metal")
-size = Vector3(0.2, 0.27, 0.2)
-
-[sub_resource type="BoxMesh" id="Mesh157"]
-material = ExtResource("ceramic")
-size = Vector3(0.63, 1.6, 0.65)
-
-[sub_resource type="BoxShape3D" id="Shape158"]
-size = Vector3(0.63, 1.6, 0.65)
-
-[sub_resource type="BoxMesh" id="Mesh159"]
-material = ExtResource("metal")
-size = Vector3(0.04, 0.24, 0.04)
 
 [sub_resource type="BoxMesh" id="Mesh165"]
 material = ExtResource("wood")
@@ -1732,38 +1712,6 @@ size = Vector3(0.015, 0.46, 0.003)
 material = SubResource("PS2Mat_seal")
 size = Vector3(1.05, 0.012, 0.003)
 
-[sub_resource type="BoxMesh" id="PS2Mesh59"]
-material = ExtResource("metal")
-size = Vector3(0.51, 0.29, 0.36)
-
-[sub_resource type="BoxMesh" id="PS2Mesh60"]
-material = SubResource("PS2Mat_screen")
-size = Vector3(0.31, 0.225, 0.016)
-
-[sub_resource type="BoxMesh" id="PS2Mesh61"]
-material = SubResource("Mat_dark")
-size = Vector3(0.09, 0.225, 0.018)
-
-[sub_resource type="BoxMesh" id="PS2Mesh62"]
-material = SubResource("Mat_trim")
-size = Vector3(0.04, 0.025, 0.007)
-
-[sub_resource type="BoxMesh" id="PS2Mesh63"]
-material = SubResource("Mat_dark")
-size = Vector3(0.6, 0.014, 0.012)
-
-[sub_resource type="BoxMesh" id="PS2Mesh64"]
-material = ExtResource("metal")
-size = Vector3(0.045, 0.15, 0.045)
-
-[sub_resource type="BoxMesh" id="PS2Mesh68"]
-material = ExtResource("wood")
-size = Vector3(1.03, 0.53, 0.035)
-
-[sub_resource type="BoxMesh" id="PS2Mesh69"]
-material = SubResource("Mat_paper")
-size = Vector3(0.33, 0.4, 0.009)
-
 [sub_resource type="BoxMesh" id="PS2Mesh70"]
 material = ExtResource("ceramic")
 size = Vector3(1.2, 0.08, 0.08)
@@ -1909,37 +1857,6 @@ size = Vector3(0.095, 0.19, 0.27)
 material = SubResource("Mat_dark")
 size = Vector3(0.16, 0.065, 0.009)
 
-[sub_resource type="BoxMesh" id="PS4Mesh18"]
-material = ExtResource("metal")
-size = Vector3(0.044, 1.86, 0.85)
-
-[sub_resource type="BoxMesh" id="PS4Mesh19"]
-material = ExtResource("metal")
-size = Vector3(0.6, 1.86, 0.036)
-
-[sub_resource type="BoxMesh" id="PS4Mesh20"]
-material = ExtResource("metal")
-size = Vector3(0.6, 0.04, 0.85)
-
-[sub_resource type="BoxMesh" id="PS4Mesh21"]
-material = ExtResource("metal")
-size = Vector3(0.6, 1.8, 0.032)
-
-[sub_resource type="BoxShape3D" id="PS4Shape22"]
-size = Vector3(0.4, 1.74, 0.05)
-
-[sub_resource type="BoxMesh" id="PS4Mesh24"]
-material = SubResource("Mat_dark")
-size = Vector3(0.23, 0.017, 0.012)
-
-[sub_resource type="BoxMesh" id="PS4Mesh25"]
-material = ExtResource("metal")
-size = Vector3(0.54, 0.035, 0.36)
-
-[sub_resource type="BoxMesh" id="PS4Mesh26"]
-material = ExtResource("fabric")
-size = Vector3(0.32, 0.1, 0.28)
-
 [sub_resource type="BoxMesh" id="PS4Mesh27"]
 material = ExtResource("metal")
 size = Vector3(0.8, 1.66, 0.04)
@@ -2061,21 +1978,6 @@ size = Vector3(0.52, 1.72, 0.04)
 
 [sub_resource type="BoxShape3D" id="PS4Shell3"]
 size = Vector3(0.56, 0.04, 0.64)
-
-[sub_resource type="BoxShape3D" id="PS4Shell4"]
-size = Vector3(0.044, 1.86, 0.85)
-
-[sub_resource type="BoxShape3D" id="PS4Shell5"]
-size = Vector3(0.6, 1.86, 0.036)
-
-[sub_resource type="BoxShape3D" id="PS4Shell6"]
-size = Vector3(0.6, 0.04, 0.85)
-
-[sub_resource type="BoxShape3D" id="PS4Shell7"]
-size = Vector3(0.6, 1.8, 0.032)
-
-[sub_resource type="BoxShape3D" id="PS4Shell8"]
-size = Vector3(0.54, 0.035, 0.36)
 
 [sub_resource type="BoxShape3D" id="PS4Shell9"]
 size = Vector3(0.8, 1.66, 0.04)
@@ -2222,15 +2124,6 @@ size = Vector3(0.015, 0.44, 0.29)
 [sub_resource type="BoxMesh" id="PS8Detail33"]
 material = SubResource("PS7Rust")
 size = Vector3(0.04, 0.022, 0.09)
-
-[sub_resource type="StandardMaterial3D" id="PS9Coat"]
-albedo_color = Color(0.22, 0.25, 0.2, 1)
-roughness = 0.96
-cull_mode = 2
-normal_enabled = true
-normal_texture = SubResource("PS7ClothNormal")
-normal_scale = 0.19
-uv1_scale = Vector3(4, 4, 4)
 
 [sub_resource type="StandardMaterial3D" id="PS9Scarf"]
 albedo_color = Color(0.32, 0.27, 0.23, 1)
@@ -2925,6 +2818,35 @@ roughness = 0.93
 albedo_color = Color(0.34, 0.33, 0.29, 1)
 metallic = 0.73
 roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="ChimeMetal"]
+albedo_color = Color(0.71, 0.56, 0.32, 1)
+metallic = 0.55
+roughness = 0.42
+
+[sub_resource type="CylinderMesh" id="ChimeTube"]
+material = SubResource("ChimeMetal")
+top_radius = 0.016
+bottom_radius = 0.016
+height = 0.3
+radial_segments = 12
+
+[sub_resource type="BoxMesh" id="ChimeBracket"]
+material = ExtResource("iron")
+size = Vector3(0.035, 0.04, 0.42)
+
+[sub_resource type="CylinderMesh" id="ChimeCap"]
+material = ExtResource("wood")
+top_radius = 0.14
+bottom_radius = 0.14
+height = 0.035
+
+[sub_resource type="CylinderMesh" id="ChimeCord"]
+material = ExtResource("iron")
+top_radius = 0.004
+bottom_radius = 0.004
+height = 0.12
+radial_segments = 6
 
 [node name="CrossroadsPoliceStation" type="Node3D"]
 metadata/interior_size = Vector2(14, 10)
@@ -4155,7 +4077,7 @@ modulate = Color(0.83, 0.83, 0.74, 1)
 
 
 [node name="LobbyWest" type="StaticBody3D" parent="Interiors/Partitions"]
-position = Vector3(-4.015, 1.4, 1.65)
+position = Vector3(-4.015, 1.4125, 1.65)
 rotation = Vector3(0, 0, 0)
 collision_layer = 1
 collision_mask = 0
@@ -4168,7 +4090,7 @@ material_override = SubResource("PS9WearVariant16")
 shape = SubResource("Shape99")
 
 [node name="LobbyEast" type="StaticBody3D" parent="Interiors/Partitions"]
-position = Vector3(4.015, 1.4, 1.65)
+position = Vector3(4.015, 1.4125, 1.65)
 rotation = Vector3(0, 0, 0)
 collision_layer = 1
 collision_mask = 0
@@ -4181,7 +4103,7 @@ material_override = SubResource("PS9WearVariant16")
 shape = SubResource("Shape99")
 
 [node name="StaffDoorLintel" type="StaticBody3D" parent="Interiors/Partitions"]
-position = Vector3(0, 2.52, 1.65)
+position = Vector3(0, 2.5325, 1.65)
 rotation = Vector3(0, 0, 0)
 collision_layer = 1
 collision_mask = 0
@@ -4194,7 +4116,7 @@ material_override = SubResource("PS9WearVariant17")
 shape = SubResource("Shape101")
 
 [node name="WestCorridorPart0" type="StaticBody3D" parent="Interiors/Partitions"]
-position = Vector3(-1.22, 1.4, -4.315)
+position = Vector3(-1.22, 1.4125, -4.315)
 rotation = Vector3(0, 0, 0)
 collision_layer = 1
 collision_mask = 0
@@ -4207,7 +4129,7 @@ material_override = SubResource("PS9WearVariant18")
 shape = SubResource("Shape103")
 
 [node name="WestCorridorPart1" type="StaticBody3D" parent="Interiors/Partitions"]
-position = Vector3(-1.22, 1.4, -1.55)
+position = Vector3(-1.22, 1.4125, -1.55)
 rotation = Vector3(0, 0, 0)
 collision_layer = 1
 collision_mask = 0
@@ -4220,7 +4142,7 @@ material_override = SubResource("PS9WearVariant19")
 shape = SubResource("Shape105")
 
 [node name="WestCorridorPart2" type="StaticBody3D" parent="Interiors/Partitions"]
-position = Vector3(-1.22, 1.4, 1.18)
+position = Vector3(-1.22, 1.4125, 1.18)
 rotation = Vector3(0, 0, 0)
 collision_layer = 1
 collision_mask = 0
@@ -4233,7 +4155,7 @@ material_override = SubResource("PS9WearVariant19")
 shape = SubResource("Shape107")
 
 [node name="WestCorridorHeader0" type="StaticBody3D" parent="Interiors/Partitions"]
-position = Vector3(-1.22, 2.52, -3.15)
+position = Vector3(-1.22, 2.5325, -3.15)
 rotation = Vector3(0, 0, 0)
 collision_layer = 1
 collision_mask = 0
@@ -4256,7 +4178,7 @@ rotation = Vector3(0, 0, 0)
 mesh = SubResource("Mesh110")
 
 [node name="WestCorridorHeader1" type="StaticBody3D" parent="Interiors/Partitions"]
-position = Vector3(-1.22, 2.52, 0.05)
+position = Vector3(-1.22, 2.5325, 0.05)
 rotation = Vector3(0, 0, 0)
 collision_layer = 1
 collision_mask = 0
@@ -4279,7 +4201,7 @@ rotation = Vector3(0, 0, 0)
 mesh = SubResource("Mesh110")
 
 [node name="EastCorridorPart0" type="StaticBody3D" parent="Interiors/Partitions"]
-position = Vector3(1.22, 1.4, -4.315)
+position = Vector3(1.22, 1.4125, -4.315)
 rotation = Vector3(0, 0, 0)
 collision_layer = 1
 collision_mask = 0
@@ -4292,7 +4214,7 @@ material_override = SubResource("PS9WearVariant22")
 shape = SubResource("Shape103")
 
 [node name="EastCorridorPart1" type="StaticBody3D" parent="Interiors/Partitions"]
-position = Vector3(1.22, 1.4, -1.55)
+position = Vector3(1.22, 1.4125, -1.55)
 rotation = Vector3(0, 0, 0)
 collision_layer = 1
 collision_mask = 0
@@ -4305,7 +4227,7 @@ material_override = SubResource("PS9WearVariant23")
 shape = SubResource("Shape105")
 
 [node name="EastCorridorPart2" type="StaticBody3D" parent="Interiors/Partitions"]
-position = Vector3(1.22, 1.4, 1.18)
+position = Vector3(1.22, 1.4125, 1.18)
 rotation = Vector3(0, 0, 0)
 collision_layer = 1
 collision_mask = 0
@@ -4318,7 +4240,7 @@ material_override = SubResource("PS9WearVariant23")
 shape = SubResource("Shape107")
 
 [node name="EastCorridorHeader0" type="StaticBody3D" parent="Interiors/Partitions"]
-position = Vector3(1.22, 2.52, -3.15)
+position = Vector3(1.22, 2.5325, -3.15)
 rotation = Vector3(0, 0, 0)
 collision_layer = 1
 collision_mask = 0
@@ -4341,7 +4263,7 @@ rotation = Vector3(0, 0, 0)
 mesh = SubResource("Mesh110")
 
 [node name="EastCorridorHeader1" type="StaticBody3D" parent="Interiors/Partitions"]
-position = Vector3(1.22, 2.52, 0.05)
+position = Vector3(1.22, 2.5325, 0.05)
 rotation = Vector3(0, 0, 0)
 collision_layer = 1
 collision_mask = 0
@@ -4364,7 +4286,7 @@ rotation = Vector3(0, 0, 0)
 mesh = SubResource("Mesh110")
 
 [node name="WestRoomDivider" type="StaticBody3D" parent="Interiors/Partitions"]
-position = Vector3(-4.07, 1.4, -1.55)
+position = Vector3(-4.07, 1.4125, -1.55)
 rotation = Vector3(0, 0, 0)
 collision_layer = 1
 collision_mask = 0
@@ -4377,7 +4299,7 @@ material_override = SubResource("PS9WearVariant19")
 shape = SubResource("Shape112")
 
 [node name="EastRoomDivider" type="StaticBody3D" parent="Interiors/Partitions"]
-position = Vector3(4.07, 1.4, -1.55)
+position = Vector3(4.07, 1.4125, -1.55)
 rotation = Vector3(0, 0, 0)
 collision_layer = 1
 collision_mask = 0
@@ -5040,34 +4962,6 @@ position = Vector3(-5.6, 0.92, -4.18)
 rotation = Vector3(0, 0, 0)
 mesh = ExtResource("PS11_staff_countertop")
 material_override = SubResource("PS8Steel")
-
-[node name="Kettle" type="MeshInstance3D" parent="Interiors/StaffBreakRoom"]
-position = Vector3(-6.08, 1.08, -4.18)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Mesh156")
-
-[node name="Fridge" type="StaticBody3D" parent="Interiors/StaffBreakRoom"]
-position = Vector3(-3.9, 0.8, -4.29)
-rotation = Vector3(0, 0, 0)
-collision_layer = 1
-collision_mask = 0
-
-[node name="Mesh" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Fridge"]
-mesh = SubResource("Mesh157")
-
-[node name="Collision" type="CollisionShape3D" parent="Interiors/StaffBreakRoom/Fridge"]
-shape = SubResource("Shape158")
-
-[node name="FridgeHandle" type="MeshInstance3D" parent="Interiors/StaffBreakRoom"]
-position = Vector3(-3.65, 0.99, -3.95)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("Mesh159")
-
-[node name="Locker" type="StaticBody3D" parent="Interiors/StaffBreakRoom"]
-position = Vector3(-6.35, 0.93, -2.32)
-rotation = Vector3(0, 0, 0)
-collision_layer = 1
-collision_mask = 0
 
 [node name="SinkCabinet" type="StaticBody3D" parent="Interiors/WashroomUtility"]
 position = Vector3(5.73, 0.45, -4.15)
@@ -6294,9 +6188,6 @@ mesh = SubResource("PS2Mesh25")
 [node name="PS2Furnishings" type="Node3D" parent="Interiors/DispatchOffice"]
 
 
-[node name="PS2Furnishings" type="Node3D" parent="Interiors/StaffBreakRoom"]
-
-
 [node name="PS2Furnishings" type="Node3D" parent="Interiors/WashroomUtility"]
 
 
@@ -6983,74 +6874,6 @@ mesh = SubResource("PS2Mesh44")
 position = Vector3(6.019, 2.285, -1.414)
 rotation = Vector3(0, 0, -1)
 mesh = SubResource("PS2Mesh45")
-
-[node name="Microwave" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/PS2Furnishings"]
-position = Vector3(-5.05, 1.1, -4.18)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("PS2Mesh59")
-
-[node name="MicrowaveDoor" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/PS2Furnishings"]
-position = Vector3(-5.12, 1.1, -3.992)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("PS2Mesh60")
-
-[node name="MicrowaveControl" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/PS2Furnishings"]
-position = Vector3(-4.85, 1.1, -3.991)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("PS2Mesh61")
-
-[node name="MicrowaveKey0" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/PS2Furnishings"]
-position = Vector3(-4.85, 1.05, -3.978)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("PS2Mesh62")
-
-[node name="MicrowaveKey1" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/PS2Furnishings"]
-position = Vector3(-4.85, 1.1, -3.978)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("PS2Mesh62")
-
-[node name="MicrowaveKey2" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/PS2Furnishings"]
-position = Vector3(-4.85, 1.15, -3.978)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("PS2Mesh62")
-
-[node name="FridgeSeam" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/PS2Furnishings"]
-position = Vector3(-3.9, 1.23, -3.96)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("PS2Mesh63")
-
-[node name="FreezerPull" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/PS2Furnishings"]
-position = Vector3(-3.65, 1.38, -3.936)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("PS2Mesh64")
-
-[node name="StaffNotice" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/PS2Furnishings"]
-visible = false
-position = Vector3(-4.4, 1.88, -1.622)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("PS2Mesh68")
-
-[node name="ShiftPaper0" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/PS2Furnishings"]
-visible = false
-position = Vector3(-4.65, 1.88, -1.646)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("PS2Mesh69")
-
-[node name="ShiftPaper1" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/PS2Furnishings"]
-visible = false
-position = Vector3(-4.18, 1.88, -1.646)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("PS2Mesh69")
-
-[node name="ShiftTitle" type="Label3D" parent="Interiors/StaffBreakRoom/PS2Furnishings"]
-visible = false
-position = Vector3(-4.4, 2.12, -1.65)
-rotation = Vector3(0, 3.14159, 0)
-text = "ГРАФІК ЧЕРГУВАНЬ"
-font_size = 36
-pixel_size = 0.0012
-outline_size = 0
-modulate = Color(0.83, 0.83, 0.75, 1)
 
 [node name="SinkFront" type="MeshInstance3D" parent="Interiors/WashroomUtility/PS2Furnishings"]
 position = Vector3(5.73, 0.93, -3.85)
@@ -7847,210 +7670,6 @@ pixel_size = 0.00085
 outline_size = 2
 modulate = Color(0.81, 0.81, 0.72, 1)
 
-[node name="Back" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker"]
-position = Vector3(-0.278, 0, 0)
-mesh = SubResource("PS4Mesh18")
-material_override = SubResource("PS8Steel")
-
-[node name="Side0" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker"]
-position = Vector3(0, 0, -0.407)
-mesh = SubResource("PS4Mesh19")
-material_override = SubResource("PS8Steel")
-
-[node name="End0" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker"]
-position = Vector3(0, -0.91, 0)
-mesh = SubResource("PS4Mesh20")
-material_override = SubResource("PS8Steel")
-
-[node name="Side2" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker"]
-position = Vector3(0, 0, 0.407)
-mesh = SubResource("PS4Mesh19")
-material_override = SubResource("PS8Steel")
-
-[node name="End2" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker"]
-position = Vector3(0, 0.91, 0)
-mesh = SubResource("PS4Mesh20")
-material_override = SubResource("PS8Steel")
-
-[node name="Divider" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker"]
-position = Vector3(0, 0, 0)
-mesh = SubResource("PS4Mesh21")
-material_override = SubResource("PS8Steel")
-
-[node name="Locker0" type="Node3D" parent="Interiors/StaffBreakRoom/Locker"]
-position = Vector3(0.323, -0.87, -0.405)
-rotation = Vector3(0, -1.5708, 0)
-script = ExtResource("door_hinge")
-door_id = "police_cabinet_locker0"
-initial_open_yaw = 0
-shut_yaw = -1.5707963267948966
-starts_open = false
-fixture_kind = "cabinet"
-
-[node name="Leaf" type="AnimatableBody3D" parent="Interiors/StaffBreakRoom/Locker/Locker0"]
-position = Vector3(0.2, 0.87, 0)
-collision_layer = 1
-collision_mask = 0
-sync_to_physics = false
-
-[node name="Collision" type="CollisionShape3D" parent="Interiors/StaffBreakRoom/Locker/Locker0/Leaf"]
-position = Vector3(0, 0, 0)
-shape = SubResource("PS4Shape22")
-
-[node name="Panel" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker/Locker0/Leaf"]
-position = Vector3(0, 0, 0)
-mesh = ExtResource("PS11_locker_door_face")
-material_override = ExtResource("metal")
-
-[node name="HandleBack0" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker/Locker0/Leaf"]
-position = Vector3(0.08, 0, -0.032)
-mesh = SubResource("PS4Mesh3")
-cast_shadow = 0
-
-[node name="Handle0" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker/Locker0/Leaf"]
-position = Vector3(0.04, 0, -0.066)
-mesh = SubResource("PS4Mesh4")
-
-[node name="HandleBack2" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker/Locker0/Leaf"]
-position = Vector3(0.08, 0, 0.032)
-mesh = SubResource("PS4Mesh3")
-cast_shadow = 0
-
-[node name="Handle2" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker/Locker0/Leaf"]
-position = Vector3(0.04, 0, 0.066)
-mesh = SubResource("PS4Mesh4")
-
-[node name="Hinge0" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker/Locker0/Leaf"]
-position = Vector3(-0.18, -0.5568, 0)
-mesh = SubResource("PS4Mesh5")
-cast_shadow = 0
-
-[node name="Hinge1" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker/Locker0/Leaf"]
-position = Vector3(-0.18, 0, 0)
-mesh = SubResource("PS4Mesh5")
-cast_shadow = 0
-
-[node name="Hinge2" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker/Locker0/Leaf"]
-position = Vector3(-0.18, 0.5568, 0)
-mesh = SubResource("PS4Mesh5")
-cast_shadow = 0
-
-[node name="Vent0" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker/Locker0/Leaf"]
-position = Vector3(0, 0.53, 0.031)
-mesh = SubResource("PS4Mesh24")
-cast_shadow = 0
-
-[node name="Vent1" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker/Locker0/Leaf"]
-position = Vector3(0, 0.585, 0.031)
-mesh = SubResource("PS4Mesh24")
-cast_shadow = 0
-
-[node name="Vent2" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker/Locker0/Leaf"]
-position = Vector3(0, 0.64, 0.031)
-mesh = SubResource("PS4Mesh24")
-cast_shadow = 0
-
-[node name="Vent3" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker/Locker0/Leaf"]
-position = Vector3(0, 0.695, 0.031)
-mesh = SubResource("PS4Mesh24")
-cast_shadow = 0
-
-[node name="Shelf0" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker"]
-position = Vector3(0, -0.46, -0.205)
-mesh = SubResource("PS4Mesh25")
-material_override = SubResource("PS8Steel")
-
-[node name="FoldedUniform0" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker"]
-position = Vector3(0, -0.39, -0.205)
-mesh = SubResource("PS4Mesh26")
-
-[node name="Locker1" type="Node3D" parent="Interiors/StaffBreakRoom/Locker"]
-position = Vector3(0.323, -0.87, 0.005)
-rotation = Vector3(0, -1.5708, 0)
-script = ExtResource("door_hinge")
-door_id = "police_cabinet_locker1"
-initial_open_yaw = 0
-shut_yaw = -1.5707963267948966
-starts_open = false
-fixture_kind = "cabinet"
-
-[node name="Leaf" type="AnimatableBody3D" parent="Interiors/StaffBreakRoom/Locker/Locker1"]
-position = Vector3(0.2, 0.87, 0)
-collision_layer = 1
-collision_mask = 0
-sync_to_physics = false
-
-[node name="Collision" type="CollisionShape3D" parent="Interiors/StaffBreakRoom/Locker/Locker1/Leaf"]
-position = Vector3(0, 0, 0)
-shape = SubResource("PS4Shape22")
-
-[node name="Panel" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker/Locker1/Leaf"]
-position = Vector3(0, 0, 0)
-mesh = ExtResource("PS11_locker_door_face")
-material_override = ExtResource("metal")
-
-[node name="HandleBack0" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker/Locker1/Leaf"]
-position = Vector3(0.08, 0, -0.032)
-mesh = SubResource("PS4Mesh3")
-cast_shadow = 0
-
-[node name="Handle0" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker/Locker1/Leaf"]
-position = Vector3(0.04, 0, -0.066)
-mesh = SubResource("PS4Mesh4")
-
-[node name="HandleBack2" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker/Locker1/Leaf"]
-position = Vector3(0.08, 0, 0.032)
-mesh = SubResource("PS4Mesh3")
-cast_shadow = 0
-
-[node name="Handle2" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker/Locker1/Leaf"]
-position = Vector3(0.04, 0, 0.066)
-mesh = SubResource("PS4Mesh4")
-
-[node name="Hinge0" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker/Locker1/Leaf"]
-position = Vector3(-0.18, -0.5568, 0)
-mesh = SubResource("PS4Mesh5")
-cast_shadow = 0
-
-[node name="Hinge1" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker/Locker1/Leaf"]
-position = Vector3(-0.18, 0, 0)
-mesh = SubResource("PS4Mesh5")
-cast_shadow = 0
-
-[node name="Hinge2" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker/Locker1/Leaf"]
-position = Vector3(-0.18, 0.5568, 0)
-mesh = SubResource("PS4Mesh5")
-cast_shadow = 0
-
-[node name="Vent0" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker/Locker1/Leaf"]
-position = Vector3(0, 0.53, 0.031)
-mesh = SubResource("PS4Mesh24")
-cast_shadow = 0
-
-[node name="Vent1" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker/Locker1/Leaf"]
-position = Vector3(0, 0.585, 0.031)
-mesh = SubResource("PS4Mesh24")
-cast_shadow = 0
-
-[node name="Vent2" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker/Locker1/Leaf"]
-position = Vector3(0, 0.64, 0.031)
-mesh = SubResource("PS4Mesh24")
-cast_shadow = 0
-
-[node name="Vent3" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker/Locker1/Leaf"]
-position = Vector3(0, 0.695, 0.031)
-mesh = SubResource("PS4Mesh24")
-cast_shadow = 0
-
-[node name="Shelf1" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker"]
-position = Vector3(0, -0.46, 0.205)
-mesh = SubResource("PS4Mesh25")
-material_override = SubResource("PS8Steel")
-
-[node name="FoldedUniform1" type="MeshInstance3D" parent="Interiors/StaffBreakRoom/Locker"]
-position = Vector3(0, -0.39, 0.205)
-mesh = SubResource("PS4Mesh26")
-
 [node name="Back" type="MeshInstance3D" parent="Interiors/WashroomUtility/UtilityCabinet"]
 position = Vector3(0, 0, -0.28)
 mesh = SubResource("PS4Mesh27")
@@ -8681,38 +8300,6 @@ shape = SubResource("PS4Shell3")
 position = Vector3(0, 0.84, 0)
 shape = SubResource("PS4Shell3")
 
-[node name="BackCollision" type="CollisionShape3D" parent="Interiors/StaffBreakRoom/Locker"]
-position = Vector3(-0.278, 0, 0)
-shape = SubResource("PS4Shell4")
-
-[node name="Side0Collision" type="CollisionShape3D" parent="Interiors/StaffBreakRoom/Locker"]
-position = Vector3(0, 0, -0.407)
-shape = SubResource("PS4Shell5")
-
-[node name="End0Collision" type="CollisionShape3D" parent="Interiors/StaffBreakRoom/Locker"]
-position = Vector3(0, -0.91, 0)
-shape = SubResource("PS4Shell6")
-
-[node name="Side2Collision" type="CollisionShape3D" parent="Interiors/StaffBreakRoom/Locker"]
-position = Vector3(0, 0, 0.407)
-shape = SubResource("PS4Shell5")
-
-[node name="End2Collision" type="CollisionShape3D" parent="Interiors/StaffBreakRoom/Locker"]
-position = Vector3(0, 0.91, 0)
-shape = SubResource("PS4Shell6")
-
-[node name="DividerCollision" type="CollisionShape3D" parent="Interiors/StaffBreakRoom/Locker"]
-position = Vector3(0, 0, 0)
-shape = SubResource("PS4Shell7")
-
-[node name="Shelf0Collision" type="CollisionShape3D" parent="Interiors/StaffBreakRoom/Locker"]
-position = Vector3(0, -0.46, -0.205)
-shape = SubResource("PS4Shell8")
-
-[node name="Shelf1Collision" type="CollisionShape3D" parent="Interiors/StaffBreakRoom/Locker"]
-position = Vector3(0, -0.46, 0.205)
-shape = SubResource("PS4Shell8")
-
 [node name="BackCollision" type="CollisionShape3D" parent="Interiors/WashroomUtility/UtilityCabinet"]
 position = Vector3(0, 0, -0.28)
 shape = SubResource("PS4Shell9")
@@ -8756,8 +8343,6 @@ script = ExtResource("PS6_infrastructure")
 [node name="Records" type="Node3D" parent="PS7Abandonment"]
 
 [node name="Dispatch" type="Node3D" parent="PS7Abandonment"]
-
-[node name="Staff" type="Node3D" parent="PS7Abandonment"]
 
 [node name="Washroom" type="Node3D" parent="PS7Abandonment"]
 
@@ -9096,23 +8681,6 @@ pixel_size = 0.00055
 outline_size = 1
 modulate = Color(0.17, 0.19, 0.16, 1)
 
-[node name="DutyLedgerCard" type="MeshInstance3D" parent="PS7Abandonment/Staff"]
-visible = false
-position = Vector3(-4.4, 1.92, -1.655)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("PS7Detail23")
-cast_shadow = 0
-
-[node name="DutyLedgerNote" type="Label3D" parent="PS7Abandonment/Staff"]
-visible = false
-position = Vector3(-4.4, 1.92, -1.666)
-rotation = Vector3(0, 3.141593, 0)
-text = "ЗМІНА НЕ ПРИБУЛА"
-font_size = 36
-pixel_size = 0.00058
-outline_size = 1
-modulate = Color(0.25, 0.17, 0.13, 1)
-
 [node name="SoapDish" type="MeshInstance3D" parent="PS7Abandonment/Washroom"]
 position = Vector3(6.01, 1.017, -4.17)
 rotation = Vector3(0, 0, 0)
@@ -9194,19 +8762,6 @@ cast_shadow = 2
 
 [node name="Rod1" type="MeshInstance3D" parent="PS7Abandonment/Windows"]
 position = Vector3(3.66, 2.14, 4.68)
-rotation = Vector3(0, 0, 0)
-mesh = SubResource("PS7Detail29")
-cast_shadow = 0
-
-[node name="Curtain2" type="MeshInstance3D" parent="PS7Abandonment/Windows"]
-position = Vector3(-4.91, 1.62, -4.68)
-rotation = Vector3(0, 0, 0)
-mesh = ExtResource("PS7_curtain")
-material_override = SubResource("PS7Cloth")
-cast_shadow = 2
-
-[node name="Rod2" type="MeshInstance3D" parent="PS7Abandonment/Windows"]
-position = Vector3(-4.91, 2.21, -4.68)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS7Detail29")
 cast_shadow = 0
@@ -9972,8 +9527,6 @@ cast_shadow = 0
 
 [node name="WaitingRoom" type="Node3D" parent="PS9QuietHorror"]
 
-[node name="StaffRoom" type="Node3D" parent="PS9QuietHorror"]
-
 [node name="Dispatch" type="Node3D" parent="PS9QuietHorror"]
 
 [node name="Records" type="Node3D" parent="PS9QuietHorror"]
@@ -9984,14 +9537,6 @@ cast_shadow = 0
 
 [node name="GroundLitter" type="Node3D" parent="PS9QuietHorror"]
 script = ExtResource("PS9_litter")
-
-[node name="AbandonedCoat" type="MeshInstance3D" parent="PS9QuietHorror/StaffRoom"]
-position = Vector3(-5.1, 0, -3.39)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1, 1, 1)
-mesh = ExtResource("PS9_coat")
-material_override = SubResource("PS9Coat")
-cast_shadow = 1
 
 [node name="ForgottenScarf" type="MeshInstance3D" parent="PS9QuietHorror/WaitingRoom"]
 position = Vector3(-4.99, 0.496, 3.9)
@@ -11773,3 +11318,71 @@ position = Vector3(0.552, 2.755, -1.6)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS10Detail27")
 cast_shadow = 0
+
+[node name="RearWindChimes" type="Node3D" parent="Lighting/StationAmbience"]
+position = Vector3(1.85, 2.65, -5.3)
+
+[node name="Bracket" type="MeshInstance3D" parent="Lighting/StationAmbience/RearWindChimes"]
+position = Vector3(0, 0.12, 0.14)
+mesh = SubResource("ChimeBracket")
+
+[node name="Hook" type="MeshInstance3D" parent="Lighting/StationAmbience/RearWindChimes"]
+position = Vector3(0, 0.06, 0)
+mesh = SubResource("ChimeCord")
+
+[node name="Crown" type="MeshInstance3D" parent="Lighting/StationAmbience/RearWindChimes"]
+mesh = SubResource("ChimeCap")
+
+[node name="String0" type="MeshInstance3D" parent="Lighting/StationAmbience/RearWindChimes"]
+position = Vector3(-0.105, -0.06, 0)
+mesh = SubResource("ChimeCord")
+
+[node name="Tube0" type="MeshInstance3D" parent="Lighting/StationAmbience/RearWindChimes"]
+position = Vector3(-0.105, -0.260, 0)
+scale = Vector3(1, 0.9333, 1)
+mesh = SubResource("ChimeTube")
+
+[node name="String1" type="MeshInstance3D" parent="Lighting/StationAmbience/RearWindChimes"]
+position = Vector3(-0.052, -0.06, -0.091)
+mesh = SubResource("ChimeCord")
+
+[node name="Tube1" type="MeshInstance3D" parent="Lighting/StationAmbience/RearWindChimes"]
+position = Vector3(-0.052, -0.305, -0.091)
+scale = Vector3(1, 1.2333, 1)
+mesh = SubResource("ChimeTube")
+
+[node name="String2" type="MeshInstance3D" parent="Lighting/StationAmbience/RearWindChimes"]
+position = Vector3(0.052, -0.06, -0.091)
+mesh = SubResource("ChimeCord")
+
+[node name="Tube2" type="MeshInstance3D" parent="Lighting/StationAmbience/RearWindChimes"]
+position = Vector3(0.052, -0.335, -0.091)
+scale = Vector3(1, 1.4333, 1)
+mesh = SubResource("ChimeTube")
+
+[node name="String3" type="MeshInstance3D" parent="Lighting/StationAmbience/RearWindChimes"]
+position = Vector3(0.105, -0.06, 0)
+mesh = SubResource("ChimeCord")
+
+[node name="Tube3" type="MeshInstance3D" parent="Lighting/StationAmbience/RearWindChimes"]
+position = Vector3(0.105, -0.280, 0)
+scale = Vector3(1, 1.0667, 1)
+mesh = SubResource("ChimeTube")
+
+[node name="String4" type="MeshInstance3D" parent="Lighting/StationAmbience/RearWindChimes"]
+position = Vector3(0.052, -0.06, 0.091)
+mesh = SubResource("ChimeCord")
+
+[node name="Tube4" type="MeshInstance3D" parent="Lighting/StationAmbience/RearWindChimes"]
+position = Vector3(0.052, -0.250, 0.091)
+scale = Vector3(1, 0.8667, 1)
+mesh = SubResource("ChimeTube")
+
+[node name="String5" type="MeshInstance3D" parent="Lighting/StationAmbience/RearWindChimes"]
+position = Vector3(-0.052, -0.06, 0.091)
+mesh = SubResource("ChimeCord")
+
+[node name="Tube5" type="MeshInstance3D" parent="Lighting/StationAmbience/RearWindChimes"]
+position = Vector3(-0.052, -0.290, 0.091)
+scale = Vector3(1, 1.1333, 1)
+mesh = SubResource("ChimeTube")

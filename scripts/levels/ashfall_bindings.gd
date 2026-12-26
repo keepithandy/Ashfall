@@ -7,7 +7,7 @@ const DEFAULTS := {
     "interact":KEY_E, "pack":KEY_TAB, "flashlight":KEY_F, "watch":KEY_T,
     "inspect":KEY_H, "stow":KEY_J, "swap":KEY_Q, "throw":KEY_G,
     "look_left":KEY_LEFT, "look_right":KEY_RIGHT, "look_up":KEY_UP, "look_down":KEY_DOWN,
-    "arrival":KEY_R,
+    "arrival":KEY_R, "zoom":-MOUSE_BUTTON_MIDDLE,
 }
 const LABELS := {
     "forward":"Forward", "back":"Backward", "left":"Strafe left", "right":"Strafe right",
@@ -15,7 +15,7 @@ const LABELS := {
     "interact":"Interact", "pack":"Inventory", "flashlight":"Flashlight", "watch":"Watch",
     "inspect":"Inspect", "stow":"Stow", "swap":"Swap item", "throw":"Distraction",
     "look_left":"Look left", "look_right":"Look right", "look_up":"Look up", "look_down":"Look down",
-    "arrival":"Return / abandon",
+    "arrival":"Return / abandon", "zoom":"Zoom (hold)",
 }
 const MOUSE := {-MOUSE_BUTTON_RIGHT:"Mouse 2", -MOUSE_BUTTON_MIDDLE:"Mouse 3",
     -MOUSE_BUTTON_XBUTTON1:"Mouse 4", -MOUSE_BUTTON_XBUTTON2:"Mouse 5"}
@@ -64,6 +64,12 @@ static func validated(value: Variant,pad:=false) -> Dictionary:
             var code: Variant = value.get(action,defaults[action])
             if code is int and (code in PAD_NAMES if pad else allowed(code)):
                 result[action] = code
+    # Keep pre-zoom custom bindings if Mouse 3 was already taken.
+    if not pad and value is Dictionary and not value.has("zoom") and result.values().count(-MOUSE_BUTTON_MIDDLE)>1:
+        for fallback in [-MOUSE_BUTTON_RIGHT,KEY_V,KEY_B,KEY_N,KEY_M,KEY_X,KEY_Y,KEY_L]:
+            if fallback not in result.values():
+                result.zoom = fallback
+                break
     # A partial or damaged profile must never leave two actions on the same key.
     var used := {}
     for code in result.values():

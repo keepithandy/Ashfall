@@ -12,7 +12,7 @@ const THREAT_BRAIN = preload("res://scripts/levels/crossroads_threat_brain.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const PREFIX := "res://assets/audio/recordings/"
 const SHIPPED_BEDS := {
-    "forest.ogg": preload("res://assets/audio/field_foley/forest_bed.ogg"),
+    "forest.ogg": preload("res://assets/audio/station/forest_air.ogg"),
     "wind.ogg": preload("res://assets/audio/field_foley/wind_bed.ogg"),
     "indoor.ogg": preload("res://assets/audio/field_foley/room_bed.ogg")
 }
@@ -134,7 +134,10 @@ func _bed(file: String) -> AudioStreamPlayer:
     var bed := AudioStreamPlayer.new()
     bed.bus = PRODUCTION_MIX.route(PRODUCTION_MIX.WORLD)
     bed.name = file.get_basename()
-    bed.stream = _clip(file,true)
+    # The optional forest recording also contains the bells. Use the split
+    # ambience for both installs and play the ringing only at the station.
+    if file!="forest.ogg":
+        bed.stream = _clip(file,true)
     if bed.stream==null:
         var shipped := SHIPPED_BEDS.get(file) as AudioStreamOggVorbis
         if shipped!=null:

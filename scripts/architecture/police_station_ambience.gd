@@ -2,6 +2,9 @@ extends Node3D
 ## Original quiet procedural sound, spatialized at the building. No AI
 ## hearing events or dependency on downloaded recordings.
 const RATE := 22050
+const MIX = preload("res://scripts/levels/production_audio_mix.gd")
+const CHIMES = preload("res://assets/audio/station/rear_chimes.ogg")
+var chimes: AudioStreamPlayer3D
 var hum: AudioStreamPlayer3D
 var creak: AudioStreamPlayer3D
 var elapsed := 0.0
@@ -15,6 +18,16 @@ func _ready() -> void:
     hum = _voice("ElectricalHum",Vector3(4.1,2.62,-3.15),-37.0,7.0,_clip(true))
     creak = _voice("BuildingCreak",Vector3(-4.0,2.72,-2.0),-32.0,9.0,_clip(false))
     hum.play()
+    chimes = AudioStreamPlayer3D.new()
+    chimes.name = "Ringing"
+    chimes.bus = MIX.route(MIX.WORLD)
+    chimes.stream = CHIMES.duplicate()
+    chimes.stream.loop = true
+    chimes.unit_size = 2.0
+    chimes.max_distance = 10.0
+    chimes.volume_db = -13.0
+    $RearWindChimes.add_child(chimes)
+    chimes.play()
 
 func _voice(node_name: String,at: Vector3,volume: float,distance: float,clip: AudioStreamWAV) -> AudioStreamPlayer3D:
     var voice := AudioStreamPlayer3D.new()
@@ -71,6 +84,8 @@ func _process(delta: float) -> void:
         creak.play()
 
 func _exit_tree() -> void:
+    if is_instance_valid(chimes):
+        chimes.stop()
     if is_instance_valid(hum):
         hum.stop()
     if is_instance_valid(creak):

@@ -391,6 +391,7 @@ func _build_access() -> void:
     var hud := _section(page,"Field HUD")
     _toggle(hud,"hud_prompts","Interaction prompts","Show the available action and extraction progress.")
     _toggle(hud,"hud_objective","Objective and directions","Show the current task, bearing and distance.")
+    _toggle(hud,"hud_indicators","Survival icons","Show health, food, water, stamina, pack load and battery in the lower right.")
     _toggle(hud,"hud_condition","Field condition","Show health, pack weight, supplies and injury flash.")
     _toggle(hud,"hud_notices","Action messages","Show feedback after local actions.")
     _toggle(hud,"hud_keys","Control reminders","Show your assigned keys along the bottom of the screen.")

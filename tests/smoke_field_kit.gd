@@ -50,13 +50,7 @@ func _key(code: Key, pressed := true, ctrl := false) -> void:
     event.keycode = code
     event.pressed = pressed
     event.ctrl_pressed = ctrl
-    # The headless display has no captured mouse. Check the binding, then use
-    # the player's own toggle. All other keys pass through the real viewport.
-    if code == KEY_F and pressed and DisplayServer.get_name() == "headless" and field.open_view.is_empty():
-        _check(event.is_action_pressed("ashfall_flashlight"), "F lost its flashlight binding")
-        field.player.toggle_flashlight()
-    else:
-        root.push_input(event, true)
+    root.push_input(event, true)
 
 func _pad(code: JoyButton, pressed:=true) -> void:
     var event := InputEventJoypadButton.new()
@@ -96,9 +90,35 @@ func _run() -> void:
         _key(KEY_ESCAPE)
         _check(field.abandon_button.disabled, "An idle player can abandon a trip")
         _key(KEY_ESCAPE)
+        _key(KEY_F)
+        await _settle(12)
+        var charge: float = field.flashlight_budget_ms
+        var food: float = field.condition.energy
+        _check(beam.visible and charge>0 and food<100 and field.condition.hydration<100,"Free roam survival inactive")
+        _check(field.indicators.lit and field.indicators.readings[5]==100 and "600 s" in field._preparation_summary(),
+            "Battery display lost unused charge from the first reservation")
         field._open("briefing")
+        await _settle(6)
+        _check(field.condition.energy==food and field.flashlight_budget_ms==charge and not field.indicators.is_visible_in_tree(),
+            "Briefing kept draining supplies or left field indicators visible")
         field._accept()
         await _settle(18)
+        _check(beam.visible and field.flashlight_budget_ms<charge and field.condition.energy<food,"Assignment reset light or food")
+        _key(KEY_F)
+        await _settle(15)
+        var normal: float = field.camera.fov
+        var zoom := InputEventMouseButton.new()
+        zoom.button_index = MOUSE_BUTTON_MIDDLE
+        zoom.pressed = true
+        root.push_input(zoom,true)
+        await _settle(18)
+        var magnification := tan(deg_to_rad(normal*0.5))/tan(deg_to_rad(field.camera.fov*0.5))
+        _check(absf(magnification-4.0)<0.1,"Middle mouse zoom failed")
+        await _capture("zoom")
+        zoom.pressed = false
+        root.push_input(zoom,true)
+        await _settle(18)
+        _check(absf(field.camera.fov-normal)<0.1,"Zoom did not release")
         if _check(field.ledger.phase == STATE.Phase.ACTIVE and field.player.field_input_active(), "Run did not start"):
             await _exercise_pause()
             await _exercise_field_settings(level)
@@ -116,7 +136,7 @@ func _exercise_field_settings(level: Node3D) -> void:
     var original_binding: int = old.bindings.interact
     requested.merge({"reticle":3,"reticle_size":1.5,"reticle_color":3,"field_contrast":1.15,"field_saturation":0.7,
         "sun_shadows":1,"torch_shadows":false,"inventory_layout":1,"inventory_order":2,"toggle_watch":true,
-        "pause_unfocused":true,"telemetry":true,"fps_only":true},true)
+        "pause_unfocused":true,"telemetry":true,"fps_only":true,"hud_indicators":false},true)
     requested.bindings.interact = KEY_K
     requested.bindings.watch = KEY_V
     requested.bindings.pack = KEY_I
@@ -131,7 +151,8 @@ func _exercise_field_settings(level: Node3D) -> void:
     _check(sky.adjustment_enabled and is_equal_approx(sky.adjustment_saturation,0.7) and is_equal_approx(sky.adjustment_contrast,1.15),"Contrast or saturation not applied")
     field._refresh_hud()
     _check(field.dot.is_visible_in_tree() and field.dot.shape==3 and field.dot.radius==9.0 and not field.status.is_visible_in_tree()
-        and not field.survival_hud.is_visible_in_tree() and not field.warning_label.is_visible_in_tree(),"Reticle enabled unrelated HUD elements")
+        and not field.indicators.is_visible_in_tree() and not field.survival_hud.is_visible_in_tree()
+        and not field.warning_label.is_visible_in_tree(),"Reticle enabled unrelated HUD elements")
     _check(field.diagnostic_label.visible and not field.diagnostic_label.text.contains("draws"),"Compact FPS overlay incorrect")
     _key(KEY_V)
     _key(KEY_V,false)
@@ -191,6 +212,7 @@ func _check_clean_view() -> void:
     field._refresh_hud()
     _check(not field.field_overlay.visible and not field.panel.is_visible_in_tree()
         and not field.pause_menu.is_visible_in_tree(), "An interface covered the field")
+    _check(field.indicators.is_visible_in_tree() and field.indicators.readings.size()==6,"Missing field indicators")
     for control in [field.status, field.survival_hud, field.dot, field.prompt, field.progress,
             field.warning_label, field.damage_overlay, field.notice_label]:
         _check(not control.is_visible_in_tree(), "Visible HUD element " + str(control.get_path()))

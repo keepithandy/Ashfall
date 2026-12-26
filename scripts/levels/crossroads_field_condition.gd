@@ -1,6 +1,5 @@
 extends RefCounted
-## Lightweight field condition. Values are deterministic and advance only
-## during an accepted run. No offline drain, combat or random injury.
+## Field condition advances during exploration, including before assignment.
 const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
 var energy := 100.0
 var hydration := 100.0

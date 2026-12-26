@@ -9,7 +9,7 @@ Changes stay together when you switch pages. **Apply settings** saves across all
 | If you want to… | Try this |
 | --- | --- |
 | Keep the view still | Choose **Accessibility → Camera motion → Steady view**. Adjust head bob, sideways tilt, breathing, landing dip, sprint field of view and flashlight sway individually. **Visuals → Reduce interface motion** also shortens hand movements. |
-| Keep a clear view, with a little guidance | The field HUD starts hidden. Enable **Accessibility → Field HUD → Interaction prompts** or choose a dot, cross or ring under **Center marker**. Change its size, opacity and color in the preview. |
+| Keep a clear view, with a little guidance | **Accessibility → Field HUD → Survival icons** shows six small indicators at the lower right by default. Turn them off for an empty view, or add **Interaction prompts**, **Objective and directions** or a **Center marker** independently. |
 | Read messages more easily | Use **Display → Interface → Interface size** for overall scale. **Accessibility → Captions** adjusts field text size, its dark background and how long action messages stay up. Enable the messages themselves under **Field HUD**. |
 | Play with reduced sound | Enable **Contact and injury captions** for immediate attacks and injuries. These captions do not locate hidden threats. In **Audio → Listening**, choose mono for single-ear listening or night mode to soften loud peaks. |
 | Make individual sounds easier to hear | In **Audio → Sound levels**, adjust world ambience, your own footsteps and gear, threat sounds, interactions and menus. Quiet ambience takes another 6 dB off the world mix. Headphone or speaker output and a sample of the applied mix are in **Output**. |
@@ -20,6 +20,8 @@ Changes stay together when you switch pages. **Apply settings** saves across all
 | Limit background activity | Set a frame rate cap or pause on focus loss under **Display → Frame rate**. **Audio → Output** can mute the game in the background. Returning to the game leaves a paused expedition paused. |
 
 ## Controls
+
+Hold the **middle mouse button** for 4× zoom. Turning slows as the view narrows. Release to return to your selected field of view. To choose another button or key, search for **Zoom (hold)** in **Controls → Key bindings**.
 
 Select an action, then press a physical key or mouse button 2–5. If another action already uses that input, press it a second time to swap. **Esc** cancels capture. Left-click remains available to operate menus. Rebinding a field action updates its on-screen prompt. Menu navigation, grid rotation with **R** and text editing shortcuts remain separate.
 

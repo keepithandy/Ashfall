@@ -13,6 +13,8 @@ func check(ok: bool,message: String) -> void:
 func _run() -> void:
     var building := BUILDING.instantiate()
     root.add_child(building)
+    var bells := building.get_node("Lighting/StationAmbience/RearWindChimes/Ringing") as AudioStreamPlayer3D
+    check(bells.playing and bells.max_distance==10.0 and bells.global_position.z < -5.0,"Rear chimes missing or not localized")
     _check_roof_surface_separation(building)
     _check_exterior_bulkheads(building)
     check(building.get_node_or_null("Player")==null and building.get_node_or_null("WorldEnvironment")==null,"Placeable asset owns player or world")
@@ -20,7 +22,7 @@ func _run() -> void:
     check(building.get_node_or_null("Interiors/PublicLobby/ReceptionCounter") is StaticBody3D,"Reception missing")
     for name in ["FrontApproach","Lobby","Reception","ReceptionStaff","Records","Dispatch","Staff","Washroom","RearExit"]:
         check(building.get_node_or_null("PlacementMarkers/"+name) is Marker3D,"Missing approach "+name)
-    for path in ["EntranceDetails/PS2Exterior","Interiors/PS2Finishes","Interiors/PublicLobby/PS2Furnishings","Interiors/RecordsEvidence/PS2Furnishings","Interiors/DispatchOffice/PS2Furnishings","Interiors/StaffBreakRoom/PS2Furnishings","Interiors/WashroomUtility/PS2Furnishings"]:
+    for path in ["EntranceDetails/PS2Exterior","Interiors/PS2Finishes","Interiors/PublicLobby/PS2Furnishings","Interiors/RecordsEvidence/PS2Furnishings","Interiors/DispatchOffice/PS2Furnishings","Interiors/WashroomUtility/PS2Furnishings"]:
         var details := building.get_node_or_null(path)
         check(details!=null and details.get_child_count()>=5,"PS V2 detailing missing: "+path)
     var polish := building.get_node_or_null("PS7Abandonment")
@@ -42,12 +44,12 @@ func _run() -> void:
     var horror := building.get_node_or_null("PS9QuietHorror")
     check(horror!=null and horror.find_children("*","CollisionObject3D",true,false).is_empty(),"PS V9 introduced collision or missing visual group")
     if horror!=null:
-        check(horror.get_node_or_null("StaffRoom/AbandonedCoat") is MeshInstance3D,"Draped garment missing")
+        check(not horror.has_node("StaffRoom/AbandonedCoat"),"Coat left in kitchen")
         check(horror.get_node_or_null("WaitingRoom/ForgottenScarf") is MeshInstance3D,"Waiting room scarf missing")
         var litter := horror.get_node_or_null("GroundLitter")
         check(litter!=null and litter.get_child_count()==2,"Litter did not batch into two meshes")
         if litter!=null:
-            check(int(litter.get("leaf_triangles"))==456 and int(litter.get("chip_triangles"))==30,"Litter triangle budget changed")
+            check(int(litter.get("leaf_triangles"))==456 and int(litter.get("chip_triangles"))==20,"Litter triangle budget changed")
     var seat := building.get_node("Interiors/PublicLobby/WaitingSeat0/Seat/Mesh") as MeshInstance3D
     check(seat.material_override is ShaderMaterial,"Aged vinyl material missing")
     var authenticity := building.get_node_or_null("PS10Architecture")
@@ -57,9 +59,16 @@ func _run() -> void:
     check(building.get_node_or_null("EntranceDetails/FrontWest/Leaf/PS10EscutcheonFront") is MeshInstance3D,"Door hardware does not follow leaf")
     check((building.get_node("EntranceDetails/RoofGutter0") as MeshInstance3D).mesh is ArrayMesh,"Open gutter mesh missing")
     check((building.get_node("Interiors/PublicLobby/WaitingSeat0/Seat/Mesh") as MeshInstance3D).mesh is ArrayMesh,"Rounded seat model missing")
-    check(not building.has_node("Interiors/StaffBreakRoom/BreakChair"),"Backroom chair must remain removed")
-    check(not building.has_node("Interiors/StaffBreakRoom/BreakTable"),"Backroom table must remain removed")
-    check(not building.has_node("Interiors/StaffBreakRoom/RecoveryBag"),"Backroom bag must remain removed")
+    var kitchen := building.get_node("Interiors/StaffBreakRoom")
+    check(kitchen.get_child_count()==2 and kitchen.has_node("BreakCounter") and kitchen.has_node("BreakCounterTop"),"Keep only the cooking counter in the staff room")
+    var ceiling := building.get_node("BuildingShell/Ceiling/Mesh") as MeshInstance3D
+    var underside := (ceiling.global_transform * ceiling.get_aabb()).position.y
+    for wall in building.get_node("Interiors/Partitions").find_children("*","StaticBody3D",false,false):
+        var visual := wall.get_node("Mesh") as MeshInstance3D
+        var collision := wall.get_node("Collision") as CollisionShape3D
+        var bounds := visual.global_transform * visual.get_aabb()
+        check(is_equal_approx(bounds.end.y,underside),"Ceiling gap above "+str(wall.name))
+        check(bounds.size.is_equal_approx(collision.shape.size),"Wall collision mismatch on "+str(wall.name))
     for path in ["Interiors/PublicLobby/ReceptionCounterTop","Interiors/RecordsEvidence/EvidenceDeskTop","Interiors/DispatchOffice/DispatchDeskTop","Interiors/RecordsEvidence/FileCabinet/Drawer0/Leaf/Face","Interiors/WashroomUtility/PS2Furnishings/SinkBowlFloor","Interiors/WashroomUtility/ToiletBase/Mesh"]:
         check((building.get_node(path) as MeshInstance3D).mesh is ArrayMesh,"PS V11 reconstructed mesh missing: "+path)
     check(not (building.get_node("Interiors/WashroomUtility/PS2Furnishings/SinkFront") as MeshInstance3D).visible,"Obsolete sink rim visible")
@@ -129,15 +138,14 @@ func _run() -> void:
         check(str(drawer.call("request_toggle"))=="Closing drawer.","Drawer close rejected")
         drawer.call("_physics_process",1.0)
         check(leaf.position.is_equal_approx(start),"Drawer did not return")
-    for path in ["StaffBreakRoom/Locker/Locker0","StaffBreakRoom/Locker/Locker1","WashroomUtility/UtilityCabinet/Service"]:
-        var cabinet := building.get_node("Interiors/"+path)
-        check(not bool(cabinet.get("opened")),"Cabinet not initially closed")
-        check(str(cabinet.call("request_toggle"))=="Opening door.","Cabinet open rejected")
-        cabinet.call("_physics_process",1.0)
-        check(bool(cabinet.get("opened")),"Cabinet did not open")
-        cabinet.call("request_toggle")
-        cabinet.call("_physics_process",1.0)
-        check(not bool(cabinet.get("opened")),"Cabinet did not close")
+    var cabinet := building.get_node("Interiors/WashroomUtility/UtilityCabinet/Service")
+    check(not bool(cabinet.get("opened")),"Cabinet not initially closed")
+    check(str(cabinet.call("request_toggle"))=="Opening door.","Cabinet open rejected")
+    cabinet.call("_physics_process",1.0)
+    check(bool(cabinet.get("opened")),"Cabinet did not open")
+    cabinet.call("request_toggle")
+    cabinet.call("_physics_process",1.0)
+    check(not bool(cabinet.get("opened")),"Cabinet did not close")
     for name in ["Lobby","Corridor","Records","Dispatch","Staff","Wash"]:
         var control := building.get_node("Interiors/PS4Operations/Switches/"+name)
         var lamp := building.get_node("Lighting/"+name+"TaskLight") as OmniLight3D

@@ -104,6 +104,10 @@ func _durable() -> void:
         return
     var before := store.data.duplicate(true)
     check(store.open_profile(path) and store.data==before and not store.data["balance"].has("craft_count"),"Pre-craft snapshot compatibility")
+    var lit := PROFILE.new()
+    lit.open_profile(path+"_light",true)
+    lit.data = before.duplicate(true)
+    check(lit.start_craft("cook_noodles","kitchen",true) and lit.reserve_flashlight_charge()>0 and lit.advance_craft(21.0,"kitchen",true),"Battery use canceled cooking")
     check(store.start_craft("cook_noodles","kitchen",true),"Start cooking")
     check(not store.start_craft("cook_beans","kitchen",true),"Concurrent craft accepted")
     check(not store.advance_craft(19.0,"kitchen",true) and store.data==before,"Early completion")
@@ -556,7 +560,8 @@ func _equipment_maintenance() -> void:
     var path := "user://r10_equipment_%d_%d" % [OS.get_process_id(),Time.get_ticks_usec()]
     check(store.open_profile(path),"R10 fresh profile")
     check(store.equipment_state()==PROFILE.EQUIPMENT_DEFAULT,"R10 serviceable defaults")
-    check(store.reserve_flashlight_charge()==0,"R10 charged outside expedition")
+    var free_roam := PROFILE.new()
+    check(free_roam.open_profile(path+"_walk",true) and free_roam.reserve_flashlight_charge()==10000,"R10 free roam lighting")
     # Write a pre-R10 fixture, then load it without rewriting the old slot.
     var legacy := store.data.duplicate(true)
     legacy.erase("equipment")

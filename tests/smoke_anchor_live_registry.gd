@@ -553,7 +553,9 @@ func _check_vulnerability(field: Node) -> void:
     require(is_equal_approx(repaired_cost,float(player.get("sprint_cost_scale"))*0.85),"D10 functioning harness reduces existing stamina cost; broken harness does not")
     heavy.phase = STATE.Phase.EXTRACTED
     field.call("_apply_encumbrance")
-    require(is_equal_approx(float(player.get("mobility_scale")),1.0) and is_equal_approx(float(player.get("sprint_cost_scale")),1.0) and is_equal_approx(float(player.get("stamina_recovery_scale")),1.0),"D10 recovery phase clears field penalties")
+    require(is_equal_approx(float(player.get("mobility_scale")),1.0) and is_equal_approx(float(player.get("sprint_cost_scale")),1.0),"D10 extraction clears pack penalties")
+    var recovery := RULES.stamina_recovery(condition.energy,condition.hydration,condition.health)
+    require(is_equal_approx(float(player.get("stamina_recovery_scale")),recovery),"D10 condition still affects recovery between runs")
     require(float(field.call("_dread_noise_radius",14.0,"footstep"))==14.0,"D10 non-active noise unchanged")
     field.profile = saved_profile
     field.ledger = saved_ledger

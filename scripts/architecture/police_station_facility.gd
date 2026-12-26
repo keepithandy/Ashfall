@@ -20,7 +20,6 @@ const TARGETS := {
 const TITLES := {
     "facility_prepare":"Equipment preparation",
     "facility_medical":"Medical recovery",
-    "facility_rest":"Staff rest",
     "facility_maintenance":"Facility maintenance",
     "facility_cooking":"Staff kitchen / Hotplate"
 }
@@ -33,8 +32,6 @@ var signs: Dictionary = {}
 var installations: Array[Node3D] = []
 var stock_sign: Label3D
 var task_lamp: OmniLight3D
-var maintenance_sign: Label3D
-var maintenance_log: Label3D
 var lamp_lens: MeshInstance3D
 var lens_dark: StandardMaterial3D
 var lens_on: StandardMaterial3D
@@ -79,9 +76,7 @@ func _ready() -> void:
         targets[id] = body
     signs["facility_prepare"] = _sign("PreparationSign","EQUIPMENT / PREPARATION",Vector3(4.6,1.34,-0.70))
     signs["facility_medical"] = _sign("MedicalSign","FIRST AID / RECOVERY",Vector3(5.73,1.53,-4.03))
-    signs["facility_maintenance"] = _sign("MaintenanceSign","MAINTENANCE / SERVICE",Vector3(-5.60,1.38,-4.05))
     stock_sign = _sign("RecoveryInventory","",Vector3(-4.55,2.35,-1.16),PI)
-    maintenance_sign = _sign("ServiceStatus","",Vector3(-5.6,1.18,-4.02))
     # Small authored equipment assemblies on existing furniture. All are
     # noncolliding and share materials; the original service bodies take rays.
     var basic := Node3D.new()
@@ -106,9 +101,6 @@ func _ready() -> void:
     for i in range(3):
         var model := _box(equipped,"Dressing"+str(i),Vector3(5.40+i*0.09,1.035,-4.12),Vector3(0.075,0.065,0.16),LINEN)
         supply_models.append(model)
-    _box(equipped,"RepairPartsTray",Vector3(-5.88,0.96,-4.18),Vector3(0.32,0.04,0.24),STEEL)
-    for i in range(4):
-        _box(equipped,"SparePart"+str(i),Vector3(-5.98+i*0.067,1.01,-4.18),Vector3(0.042,0.06,0.12),WOOD)
     installations.append(equipped)
     _box(self,"TaskLampHousing",Vector3(-5.6,1.85,-4.28),Vector3(0.44,0.09,0.16),STEEL)
     _box(self,"TaskLampBracket",Vector3(-5.6,1.78,-4.35),Vector3(0.10,0.14,0.08),STEEL)
@@ -120,8 +112,6 @@ func _ready() -> void:
     lens_on.emission = Color(0.92,0.78,0.52)
     lens_on.emission_energy_multiplier = 0.45
     lamp_lens = _box(self,"TaskLampLens",Vector3(-5.6,1.795,-4.26),Vector3(0.35,0.018,0.12),lens_dark)
-    maintenance_log = _sign("MaintenanceLog","SERVICE LOG\nLAMP FAILED — CHECK AFTER RETURN",Vector3(-5.25,1.57,-4.05))
-    maintenance_log.font_size = 32
     task_lamp = OmniLight3D.new()
     task_lamp.name = "ServiceTaskLamp"
     task_lamp.position = Vector3(-5.6,1.82,-4.06)
@@ -216,10 +206,6 @@ func finish_cooking(completed: bool) -> void:
         cooking_props.call("play_completion_cue")
 
 func _sync_cooking() -> void:
-    # These three floating labels share the line of sight to the saucepan.
-    for sign in [signs.get("facility_maintenance"),maintenance_sign,maintenance_log]:
-        if is_instance_valid(sign):
-            sign.visible = not (cooking_active and supplied)
     if is_instance_valid(hotplate_indicator):
         hotplate_indicator.material_override = hotplate_hot if cooking_active and supplied else (hotplate_idle if supplied else hotplate_off)
     if is_instance_valid(cooking_props) and not (cooking_active and supplied) and (not supplied or cooking_props.visible):
@@ -268,7 +254,6 @@ func refresh(data: Dictionary) -> void:
 func _sync_maintenance() -> void:
     task_lamp.visible = supplied and (repaired or permanently_repaired)
     lamp_lens.material_override = lens_on if task_lamp.visible else lens_dark
-    maintenance_sign.text = "TASK LAMP: RESTORED" if permanently_repaired else ("TASK LAMP: SERVICED" if repaired else "TASK LAMP: INSPECTION DUE")
 
 func set_supply(value: bool) -> void:
     supplied = value

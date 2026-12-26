@@ -91,8 +91,15 @@ func _exercise(field: Node) -> bool:
     var opening: Dictionary = profile.data.duplicate(true)
     var station := field.props.safehouse.station as Node3D
     var plate := station.get_node_or_null("FacilityServices/CookingHotplate") as StaticBody3D
+    field.condition.energy = 65.0
+    field.condition.hydration = 70.0
     if not _check(plate!=null,"Missing station hotplate") or not _open_kitchen(field,station,plate):
         return false
+    var rest := _action(field.rows,"Rest and restore","Rest")
+    if not _check(rest!=null and not rest.disabled,"Rest unavailable at the hotplate"):
+        return false
+    rest.pressed.emit()
+    _check(field.condition.energy==100.0 and field.condition.hydration==100.0 and profile.data==opening,"Rest failed or altered storage")
     var props := plate.get_node_or_null("CookingPresentation") as Node3D
     if not _check(props!=null and not props.visible,"Cooking props must start hidden"):
         return false

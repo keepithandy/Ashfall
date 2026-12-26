@@ -154,6 +154,8 @@ var _bob_amp := 0.0
 var _roll := 0.0
 var _sprint_t := 0.0
 var _breath_phase := 0.0
+var _zoom_held := false
+var zoom_amount := 0.0
 var _base_fov := 78.0
 var _applied_fov := 78.0
 var _look_lag := Vector2.ZERO    # x: yaw, y: pitch, radians, light behind the look
@@ -183,6 +185,8 @@ func apply_preferences(options: OPTIONS) -> void:
     camera.fov = options.fov
 
 func _release_actions() -> void:
+    _zoom_held = false
+    zoom_amount = 0.0
     _walk_latched = false
     _sprint_latched = false
     _was_advancing = false
@@ -270,6 +274,10 @@ func _burden() -> float:
     return clampf((1.0 - mobility_scale) / maxf(0.01,1.0 - _full_load_mobility),0.0,1.0)
 
 func _unhandled_input(event: InputEvent) -> void:
+    if event.is_action_released("ashfall_zoom"):
+        _zoom_held = false
+    elif event.is_action_pressed("ashfall_zoom") and field_input_active():
+        _zoom_held = true
     if controls_locked:
         return
     if (event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton) and event.is_pressed() and not event.is_echo():
@@ -292,6 +300,7 @@ func _unhandled_input(event: InputEvent) -> void:
         _turn_view(turn)
 
 func _turn_view(turn: Vector2) -> void:
+    turn /= 1.0 + 3.0 * zoom_amount
     rotation.y -= turn.x
     pitch = clampf(pitch-turn.y,-1.42,1.42)
     head.rotation.x = pitch
@@ -563,6 +572,12 @@ func _update_view(delta: float) -> void:
         _base_fov = camera.fov
     _sprint_t = lerpf(_sprint_t,1.0 if sprinting else 0.0,1.0 - exp(-delta * 5.0))
     _applied_fov = _base_fov + _sprint_t * FOV_SPRINT * preferences.sprint_fov + winded * breath * 0.6
+    if not field_input_active():
+        _zoom_held = false
+    zoom_amount = move_toward(zoom_amount,1.0 if _zoom_held else 0.0,dt*5.5)
+    if zoom_amount>0.0:
+        var half_angle := deg_to_rad(_applied_fov*0.5)
+        _applied_fov = rad_to_deg(2.0*atan(tan(half_angle)/(1.0+3.0*zoom_amount)))
     camera.fov = _applied_fov
 
 func _update_light(delta: float) -> void:

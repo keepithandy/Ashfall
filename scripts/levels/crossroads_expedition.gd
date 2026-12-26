@@ -14,6 +14,7 @@ const FIELD_ARMS = preload("res://scripts/player/crossroads_arms.gd")
 const RULES = preload("res://scripts/levels/crossroads_run_rules.gd")
 const OPTIONS = preload("res://scripts/levels/crossroads_options.gd")
 const RETICLE = preload("res://scripts/ui/ashfall_reticle.gd")
+const INDICATORS = preload("res://scripts/ui/field_indicators.gd")
 const MENU = preload("res://scenes/levels/ashfall_menu.tscn")
 const SETTINGS_PANEL = preload("res://scripts/ui/ashfall_settings_panel.gd")
 const CUES = preload("res://scripts/levels/crossroads_field_cues.gd")
@@ -115,6 +116,7 @@ var player: CharacterBody3D
 var camera: Camera3D
 var ui: CanvasLayer
 var field_screen: Control
+var indicators: INDICATORS
 var pause_menu: Control
 var resume_button: Button
 var settings_button: Button
@@ -408,6 +410,8 @@ func _build_interface() -> void:
     status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     screen.add_child(status)
     _build_survival_hud(screen)
+    indicators = INDICATORS.new()
+    screen.add_child(indicators)
     dot = RETICLE.new()
     screen.add_child(dot)
     dot.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -708,12 +712,9 @@ func _ready_supply(index: int) -> String:
     return available
 
 func _refresh_survival_hud() -> void:
-    var active := ledger.phase==STATE.Phase.ACTIVE
-    survival_hud.visible = active
+    survival_hud.show()
     if legacy_stamina!=null:
-        legacy_stamina.self_modulate.a = 0.0 if active else 1.0
-    if not active:
-        return
+        legacy_stamina.self_modulate.a = 0.0
     var torch := player.get("flashlight") as SpotLight3D
     var header_text := "FIELD CONDITION    /    LIGHT "+("ON" if torch.visible else "OFF")
     var stamina := float(player.get("stamina"))
@@ -794,9 +795,18 @@ func _south_road_status() -> String:
         return "SOUTH ROAD / Recovery unavailable; resolve outstanding save."
     return "SOUTH ROAD / Recovery and preparation available."
 
+# The profile prepays ten seconds at a time. Unused time still belongs to
+# the current battery and must count in both the pack and the field display.
+func _flashlight_remaining_ms() -> float:
+    var equipment: Dictionary = profile.data.get("equipment",PROFILE_STORE.EQUIPMENT_DEFAULT)
+    return float(equipment["flashlight_ms"]) + flashlight_budget_ms
+
+func _flashlight_percent() -> int:
+    return ceili(100.0*_flashlight_remaining_ms()/PROFILE_STORE.FLASHLIGHT_MS)
+
 func _preparation_summary() -> String:
     var equipment: Dictionary = profile.equipment_state()
-    var light_seconds := ceili(float(equipment.get("flashlight_ms",0))/1000.0)
+    var light_seconds := ceili(_flashlight_remaining_ms()/1000.0)
     var harness_owned := bool(profile.data.get("upgrades",{}).get("field_harness",false))
     var harness_status := "%d%%" % int(equipment.get("harness_condition",0)) if harness_owned else "Not installed"
     return "Flashlight: %d s stored charge  /  Harness: %s" % [light_seconds,harness_status]
@@ -817,12 +827,20 @@ func _refresh_hud() -> void:
     var in_field := open_view.is_empty()
     if not in_field:
         diagnostic_label.hide()
-    field_screen.visible = in_field and (show_field_hud or options.hud_prompts or options.hud_objective
+    field_screen.visible = in_field and (options.hud_indicators or show_field_hud or options.hud_prompts or options.hud_objective
         or options.hud_condition or options.hud_captions or options.hud_notices or options.reticle!=0)
     if field_overlay!=null:
         field_overlay.visible = in_field and (show_field_hud or options.hud_keys)
     if not field_screen.visible:
         return
+    indicators.visible = options.hud_indicators
+    if indicators.visible:
+        var load_g: int = ledger.weight_g() if ledger.phase==STATE.Phase.ACTIVE else 0
+        indicators.update_values(PackedInt32Array([
+            ceili(condition.health), ceili(condition.energy), ceili(condition.hydration),
+            ceili(player.stamina), roundi(100.0*load_g/STATE.CAPACITY_G),
+            _flashlight_percent()
+        ]),beam.visible)
     dot.visible = show_field_hud or options.reticle!=0
     status.visible = show_field_hud or options.hud_objective
     damage_overlay.visible = show_field_hud or options.hud_condition
@@ -1087,6 +1105,9 @@ func _input(event: InputEvent) -> void:
         else:
             _toggle_stow()
         get_viewport().set_input_as_handled()
+    elif key==options.bindings.flashlight and player.call("field_input_active"):
+        player.toggle_flashlight()
+        get_viewport().set_input_as_handled()
     elif key==options.bindings.throw and player.call("field_input_active"):
         distraction_requested = true
         get_viewport().set_input_as_handled()
@@ -1193,8 +1214,12 @@ func _physics_process(delta: float) -> void:
     if diagnostic_elapsed>=0.5:
         diagnostic_elapsed = 0.0
         _refresh_diagnostics()
-    if ledger.phase==STATE.Phase.ACTIVE and open_view.is_empty():
+    if open_view.is_empty():
         _advance_field_condition(delta)
+        if condition.health<=0.0 and ledger.phase!=STATE.Phase.ACTIVE:
+            player.call("reset_arrival")
+            condition.reset()
+    if ledger.phase==STATE.Phase.ACTIVE and open_view.is_empty():
         if threat_enabled and threat.active:
             var harm := threat.tick(delta,player)
             if threat.brain.attack_pending and not previously_winding:
@@ -1213,6 +1238,7 @@ func _physics_process(delta: float) -> void:
             failure_reason = "Fatal hostile contact." if condition.elapsed-last_damage_time<2.0 else "Field condition collapsed."
             player.call("reset_arrival")
             ledger.last_message = (failure_reason+" Carried supplies lost.") if not bool(profile.data["active"]) else profile.message
+            condition.reset()
             _open("failure")
     if extracting:
         if focus!=extraction_target or not open_view.is_empty() or not bool(player.call("field_input_active")) or not ledger.objective_carried():
@@ -1756,7 +1782,7 @@ func _equipment_slot(parent: VBoxContainer,title_text: String,detail_text: Strin
     line.add_child(label)
     var state := _label("Fitted" if installed else "Locked",15,INVENTORY.MUTED)
     if installed and title_text=="Flashlight":
-        state.text = "%d%% charge" % ceili(float(profile.equipment_state()["flashlight_ms"])*100.0/PROFILE_STORE.FLASHLIGHT_MS)
+        state.text = "%d%% charge" % _flashlight_percent()
     line.add_child(state)
     line.tooltip_text = detail_text
     line.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -1766,7 +1792,7 @@ func _render_equipment(parent: VBoxContainer,preparing: bool) -> void:
     _pack_section_header(parent,"Equipment")
     var upgrades: Dictionary = profile.data.get("upgrades",{})
     _equipment_slot(parent,"Standard backpack","8.00 kg total; mission reserve shares this capacity.",true)
-    _equipment_slot(parent,"Flashlight","F / %d%% charge; replace batteries at maintenance." % ceili(float(profile.equipment_state()["flashlight_ms"])*100.0/PROFILE_STORE.FLASHLIGHT_MS),true)
+    _equipment_slot(parent,"Flashlight","%s / %d%% charge. Replace batteries at the kitchen counter." % [_binding_name("flashlight"),_flashlight_percent()],true)
     _equipment_slot(parent,"Wristwatch","Hold T to read the time.",true)
     _equipment_slot(parent,"Field harness","%d%% condition; 15%% lower sprint cost while serviceable." % int(profile.equipment_state()["harness_condition"]),bool(upgrades.get("field_harness",false)))
     _equipment_slot(parent,"Ration kit","10% slower energy and hydration drain when unlocked.",bool(upgrades.get("ration_kit",false)))
@@ -2557,10 +2583,8 @@ func _accept() -> void:
         held_food = ""
         ledger.accounting_staged = selected_loadout.duplicate(true)
         selected_loadout.clear()
-        condition.reset()
         dread_director.begin(VARIATION.director_seed(run_number))
         get_node("../EnvironmentalAudio").call("begin_dread_run",VARIATION.ambient_seed(run_number))
-        flashlight_budget_ms = 0.0
         run_tier = selected_tier
         distractions = 3
         distraction_requested = false
@@ -2786,16 +2810,17 @@ func _apply_encumbrance() -> void:
     var sprint_cost: float = RULES.stamina_cost(grams)*equipment_scale
     if player.get("sprint_cost_scale") != sprint_cost:
         player.set("sprint_cost_scale",sprint_cost)
-    var recovery: float = RULES.stamina_recovery(condition.energy,condition.hydration,condition.health) if active_run else 1.0
+    var recovery: float = RULES.stamina_recovery(condition.energy,condition.hydration,condition.health)
     if player.get("stamina_recovery_scale") != recovery:
         player.set("stamina_recovery_scale",recovery)
 
 func _advance_field_condition(delta: float) -> void:
-    var drain := RULES.drain_scale(run_tier)*ECONOMY.drain_multiplier(profile.data["upgrades"])
+    var tier := run_tier if ledger.phase==STATE.Phase.ACTIVE else 1
+    var drain := RULES.drain_scale(tier)*ECONOMY.drain_multiplier(profile.data["upgrades"])
     condition.advance(delta,bool(player.get("sprinting")),drain)
 
 func _tick_equipment(delta: float) -> void:
-    if ledger.phase!=STATE.Phase.ACTIVE or not open_view.is_empty():
+    if not open_view.is_empty():
         return
     var torch := player.get("flashlight") as SpotLight3D
     if not is_instance_valid(torch) or not torch.visible:
@@ -2817,6 +2842,8 @@ func _service_equipment(id: String) -> void:
     if not _equipment_service_available():
         return
     if profile.service_equipment(id,selected_loadout,protected_items):
+        if id=="flashlight":
+            flashlight_budget_ms = 0.0
         ledger.last_message = "Battery replaced." if id=="flashlight" else "Field harness repaired; sewing kit retained."
     else:
         ledger.last_message = profile.message
@@ -2824,7 +2851,7 @@ func _service_equipment(id: String) -> void:
 
 func _render_equipment_service() -> void:
     var equipment := profile.equipment_state()
-    _row("Flashlight charge: %d%% / Harness condition: %d%%" % [ceili(float(equipment["flashlight_ms"])*100.0/PROFILE_STORE.FLASHLIGHT_MS),int(equipment["harness_condition"])])
+    _row("Flashlight charge: %d%% / Harness condition: %d%%" % [_flashlight_percent(),int(equipment["harness_condition"])])
     _row("Battery: one recovered battery. Harness: two fabric and one duct tape; sewing kit retained. Selected or protected stock stays reserved.")
     for id in ["flashlight","harness"]:
         var reason := profile.equipment_service_error(id,selected_loadout,protected_items)
@@ -3188,10 +3215,6 @@ func _render_facility() -> void:
             _row("Stage owned dressings","Stage",_facility_top_up.bind(medical),available and FACILITY.top_up(stash,selected_loadout,medical)!=selected_loadout)
             _render_medical_preparation()
             _render_water_collection()
-        "facility_rest":
-            _row("Energy %d / Hydration %d" % [ceili(condition.energy),ceili(condition.hydration)])
-            _row("Rest between expeditions. Rest is not available in the field and never grants supplies.","Rest",_facility_recover.bind("rest"),available and (condition.energy<100.0 or condition.hydration<100.0))
-            _row("The next deployment already starts with full field condition.")
         "facility_maintenance":
             _render_equipment_service()
             var facility := _facility_component()
@@ -3316,6 +3339,7 @@ func _render_pantry(stash: Dictionary) -> void:
 func _render_cooking() -> void:
     var station_ready := _cooking_available()
     heading.text = "Staff kitchen   /   Hotplate"
+    _row("Rest and restore energy and hydration","Rest",_facility_recover.bind("rest"),_facility_available() and (condition.energy<100.0 or condition.hydration<100.0))
     description.text = "Cook from recovery storage. Staged and protected supplies stay reserved." if station_ready else "The hotplate needs power and access to recovery storage between expeditions."
     if not profile.craft_job.is_empty():
         _row("Preparing "+str(CRAFT.recipe(str(profile.craft_job["id"]))["name"]),"Cancel",_cancel_cooking)
@@ -3510,7 +3534,7 @@ func _facility_recover(kind: String) -> void:
         return
     if open_view=="facility_medical" and kind=="health":
         condition.health = 100.0
-    elif open_view=="facility_rest" and kind=="rest":
+    elif open_view=="facility_cooking" and kind=="rest":
         condition.energy = 100.0
         condition.hydration = 100.0
     else:

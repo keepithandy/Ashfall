@@ -143,7 +143,8 @@ func _run() -> void:
         require(false,"Missing south residence cabinet")
     var sound := level.get_node("EnvironmentalAudio")
     if OS.get_environment("ASHFALL_REQUIRE_AUDIO")=="1":
-        require(int(sound.get("loaded_clips"))>=11,"Audio review pack failed to load")
+        # Two optional outdoor/room beds and eight steps. Forest audio is split locally.
+        require(int(sound.get("loaded_clips"))>=10 and sound.forest.stream!=null,"Audio review pack failed to load")
     _check_seams(level)
     _check_house_joins_and_road(level)
     require(int(plots.get("gates"))==12,"Expected twelve front gates")
@@ -1940,7 +1941,7 @@ func _inspect_safehouse(level: Node3D,player: CharacterBody3D) -> void:
     controller.call("_facility_top_up",{"bandage":99})
     require(controller.get("selected_loadout")==old_selection,"Invalid facility kit mutated selected loadout")
     controller.call("_close")
-    controller.call("_open","facility_rest")
+    controller.call("_open","facility_cooking")
     controller.call("_facility_recover","rest")
     require(field.energy==100.0 and field.hydration==100.0,"Rest did not restore inactive condition")
     controller.call("_close")

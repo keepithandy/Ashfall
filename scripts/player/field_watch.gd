@@ -40,7 +40,7 @@ func _ready() -> void:
     _player.control_suspended.connect(_rest)
 
 func _available() -> bool:
-    return _camera.current and not _player.controls_locked and not _player.sprinting \
+    return _camera.current and _player.zoom_amount==0.0 and not _player.controls_locked and not _player.sprinting \
         and _field.open_view.is_empty() and _world.get_meta("play_ready", false)
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -125,9 +125,11 @@ The installer fetches eleven pinned recordings and verifies the downloaded bytes
 
 1. Start **New Game** and follow the distance and direction to police reception. The flashlight is already in your right hand. **F** uses the existing beam and battery. Hold **T** to read the current sky time.
 2. Take the assignment at reception or the field board. **Tab** shows a bearing to the former store while the pack is empty. Search the counter supply case with **E** and take canned beans and the small saucepan. Leave 0.90 kg for the records.
-3. In **Tab**, drag a stack to move it. Press **R** to rotate and **Esc** to cancel a drag. Select **Hold** on beans, sprats, buckwheat, juice, pickles or noodles. Switching the light off brings back the selected provision. **List view** keeps the original inventory controls available.
+3. Drag a container item into the pack to take one, or choose **More** to select a quantity. In **Tab**, drag a stack freely and release over an available spot. **R** rotates it. **Esc**, right-click or releasing outside the grid cancels the move. Select **Hold** on beans, sprats, buckwheat, juice, pickles or noodles. Switching the light off brings back the selected provision. **List view** is also available.
 4. Recover the records and extract. Aim at the hotplate in the police staff kitchen, press **E** and choose **Warm canned beans**. You can leave the counter for the 12 seconds it takes. **Cancel** preserves ingredients. The pan stays in storage.
 5. Use **Stage** on the finished meal to reserve it for the next expedition. Once deployed and hungry, select **Eat half** or **Eat all** in the pack. A remaining half stays in the pack. Fill empty bottles at the working washroom tap and treat the water at the hotplate.
+
+The gameplay HUD is hidden for this playtest. Press **Tab** for supplies and condition or **Esc** for the pause menu. For HUD review in Godot, enable **Show Field Hud** on Crossroads’ **FieldExpedition** node.
 
 The 8 × 6 grid follows pack and storage quantities. Cell positions last for the current session. Recovery saves keep item quantities and credits. Only the arms are visible in the field. Full-body motion remains in the character lab.
 

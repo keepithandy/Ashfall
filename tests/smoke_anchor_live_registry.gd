@@ -650,6 +650,8 @@ func _check_safehouse_contrast(field: Node) -> void:
 
 func _check_accessibility(level: Node3D,field: Node) -> void:
     var initial := failures.size()
+    var old_hud: bool = field.show_field_hud
+    field.show_field_hud = true
     var options = field.options
     var saved: Dictionary = options.snapshot()
     var old_phase: int = field.ledger.phase
@@ -687,10 +689,10 @@ func _check_accessibility(level: Node3D,field: Node) -> void:
     field.damage_flash = 1.0
     field.injury_text_seconds = 2.5
     field.call("_refresh_hud")
-    require(field.warning_label.visible and field.warning_label.text.contains("INJURED") and is_zero_approx(field.damage_overlay.color.a),"D14 essential injury caption survives mute and reduced flash")
+    require(field.warning_label.is_visible_in_tree() and field.warning_label.text.contains("INJURED") and is_zero_approx(field.damage_overlay.color.a),"D14 essential injury caption survives mute and reduced flash")
     field.damage_flash = 0.0
     field.call("_refresh_hud")
-    require(field.warning_label.visible,"D14 caption lifetime independent of visual flash")
+    require(field.warning_label.is_visible_in_tree(),"D14 caption lifetime independent of visual flash")
     field.injury_text_seconds = 0.0
     require(str(field.call("_critical_feedback",true)).contains("EVADE") and str(field.call("_critical_feedback",false)).is_empty(),"D14 warning only describes actual contact, no hidden target indicator")
     field.call("_notify","D14 local action fixture")
@@ -703,6 +705,7 @@ func _check_accessibility(level: Node3D,field: Node) -> void:
     field.injury_text_seconds = old_injury
     field.notice_seconds = old_notice
     field.notice_label.text = old_notice_text
+    field.show_field_hud = old_hud
     options.assign_values(saved)
     field.call("_apply_options")
     field.call("_refresh_hud")

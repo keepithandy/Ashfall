@@ -23,6 +23,7 @@ func _run() -> void:
     root.add_child(level)
     current_scene = level
     var field = level.get_node("FieldExpedition")
+    field.show_field_hud = true
     var deadline := Time.get_ticks_msec()+120000
     while not level.get_meta("play_ready",false) and not field.installation_failed and Time.get_ticks_msec()<deadline:
         await process_frame
@@ -38,7 +39,7 @@ func _run() -> void:
     field.condition.health = 18.0
     field.condition.hydration = 20.0
     field._refresh_hud()
-    check(field.survival_alert.visible and field.survival_meters.water.get_parent().visible,"Critical readings hidden")
+    check(field.survival_alert.is_visible_in_tree() and field.survival_meters.water.get_parent().is_visible_in_tree(),"Critical readings hidden")
     await capture("critical-hud")
     field.profile.abandon_active()
     field.ledger.abandon()

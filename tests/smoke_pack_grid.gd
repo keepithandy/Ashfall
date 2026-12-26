@@ -151,8 +151,26 @@ func _sort_catalog() -> void:
         grid.repack(mode)
         check(grid.entries == packed and items.hash() == original_hash, label + " unstable packing or input mutation")
 
+func _incoming() -> void:
+    var grid := GRID.new()
+    var edge := Vector2i(GRID.COLS - 2, GRID.ROWS - 1)
+    check(grid.can_receive("canned_beans", edge, 0, true), "Cannot take a rotated tin into an empty pack")
+    check(not grid.can_receive("canned_beans", edge, 0, false), "Upright pickup crosses the bottom of the grid")
+    check(not grid.can_receive("canned_beans", edge, 1, true), "Pickup accepted a missing page")
+    grid.sync({"canned_beans":1,"bandage":1})
+    var before := grid.entries.duplicate(true)
+    check(grid.incoming_stack("canned_beans") == 0 and grid.can_receive("canned_beans", Vector2i.ZERO, 0, false),
+        "Pickup cannot join a partial stack")
+    check(not grid.can_receive("canned_beans", Vector2i.ZERO, 0, true), "Rotation covered another item")
+    check(not grid.can_receive("water", Vector2i.ZERO, 0, false), "Pickup covered the tin")
+    check(grid.entries == before, "Preview changed a stack")
+    grid.sync({"canned_beans":int(STATE.ITEMS.canned_beans.stack_limit)})
+    check(grid.incoming_stack("canned_beans") == 1 and not grid.can_receive("canned_beans", Vector2i.ZERO, 0, false),
+        "Pickup overwrote a full stack")
+
 func _run() -> void:
     _ledger()
+    _incoming()
     _placement()
     _overflow()
     _sort_catalog()

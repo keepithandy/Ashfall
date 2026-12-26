@@ -201,7 +201,7 @@
       "owner": "World/QA",
       "scope": "A03 assembled plot meshes, ground collision, outdoor civic cache anchors, six unique case bindings and collision, absence of civic and hall architecture, negative case ID control. R07.2.4 actual cooking interaction, unattended completion and explicit cancellation, isolated recovery, presentation cleanup, reduced motion, production mix and single settlement. D07 two unique mounted documents, actual campaign camera/read UI and range rejection; objective, stock and threat-noise isolation. D10 live read-only vulnerability adapter, equal-seed mass/hearing comparison, treatment/harness and non-active reset. D12 isolated durable restart/abandon and read-only optional document/required-case seed controls. D13 actual station/board boundary, read-only preparation feedback and active settlement isolation. D14 actual campaign UI, static mix/brightness, cue isolation and restored preferences.",
       "followup": "Keep exact-head registry gate; verify residual footprint collision independently. A04 owns startup/render/route physics; E01 owns uninterrupted reception extraction. Windows visual/audio and human traversal still required.",
-      "reviewed_blob": "512d0ce44eaf42e2ad1324a6b3889fcf0a6bdba9",
+      "reviewed_blob": "aed68bebbf084d72d030d55aecdb4f7fde00e761",
       "findings": []
     },
     "tests/smoke_anchor_physics.gd": {
@@ -470,7 +470,7 @@
       "owner": "UI/Gameplay",
       "scope": "Buy, reserve, protect and sell supplies with recovery credits. Check stage drag, cancellation and keyboard interaction in the campaign UI.",
       "followup": "Keep; execute on the named candidate with its required environment.",
-      "reviewed_blob": "69518d250c37aecf207d63e663fb1b74ab4b07b0",
+      "reviewed_blob": "cc508286a19678c50cd87f9926841bcf7d4ab26e",
       "findings": []
     },
     "tests/smoke_expedition_state.gd": {
@@ -503,7 +503,7 @@
       "owner": "Gameplay/QA",
       "scope": "E01 continuous New Game walk from the southern road to police reception and direct-scene field board runs with controller movement, outdoor utility cache guidance and approach, records transfer and single settlement. Includes no-pack material routing, waveform and threat contact checks. Checks shipped Ogg contact identity and duration plus PCM fallback checks. Includes E03.1 recorded interaction selection and real-time mixer drain. E03.2 recorded loop and spatial emitter checks; prior procedural and route gates retained. E03.2a player-only mix and volume acceptance. E03.2b physical foley bank, shared bus, movement policy and bounded breath recovery. E03.3 threat audio banks, spatial ownership, silence and sparse vocal policy. E03.4 runtime player reverb, threat and interaction bus routing. E03.5 category mix, limiter or idempotent setup and user volume preservation checks.",
       "followup": "Keep the two routes independent. E02 covers interruptions and E04 needs an unassisted player with the threat enabled.",
-      "reviewed_blob": "8d463075b1f22b8fdb146fca79a22c3ce9d8973d",
+      "reviewed_blob": "e2cbac60055ffb81f769f9cca3f9cf067341e480",
       "findings": []
     },
     "tests/smoke_field_integration.gd": {
@@ -523,9 +523,9 @@
     "tests/smoke_field_kit.gd": {
       "status": "live",
       "owner": "Gameplay/QA",
-      "scope": "Campaign flashlight and wristwatch, held food ownership, pack search, drag, rotation, stowing, consumption and abandonment. Optional rendered captures.",
+      "scope": "Clear field view, pause menu and settings, flashlight and wristwatch, held food ownership, pack search, free dragging from containers, valid and blocked drops, rotation, stowing, consumption and abandonment. Optional rendered captures.",
       "followup": "Run with fixed physics frames and the current Crossroads campaign scripts.",
-      "reviewed_blob": "a685d4891a512dc1e689b008761010ca05b88c90",
+      "reviewed_blob": "0c41dd8a2325f6d20b51d54cd166210e98803826",
       "findings": []
     },
     "tests/smoke_field_kitchen.gd": {
@@ -621,7 +621,7 @@
       "owner": "Gameplay/QA",
       "scope": "Pack footprints, stacking, rotation, occupancy, overflow pages and ledger preservation across all catalog items.",
       "followup": "Run with fixed physics frames and the current Crossroads campaign scripts.",
-      "reviewed_blob": "9f03ac9616a7268f1141adbc610d026b28ec1ab3",
+      "reviewed_blob": "2af03ed5599782293c5afc24a8b65d2867706b85",
       "findings": []
     },
     "tests/smoke_player_movement.gd": {
@@ -661,7 +661,7 @@
       "owner": "Gameplay/Save",
       "scope": "R01â€“R05 extraction/history balances, protected stock, recovery, equipment effects and optional cargo comparisons.",
       "followup": "A03 renders both panels and compares deterministic cargo scenarios against disposable profiles; human route observation remains open.",
-      "reviewed_blob": "3831ac6673ec04bf31e9b9644103f8e369da4c79",
+      "reviewed_blob": "0617de5c393506b8dfe3de9354c86248cb33b648",
       "findings": []
     },
     "tests/smoke_safehouse_scene.gd": {

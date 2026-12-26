@@ -195,6 +195,7 @@ script = ExtResource("21")
 script = ExtResource("14")
 
 [node name="Interface" type="CanvasLayer" parent="." unique_id=544110166]
+visible = false
 
 [node name="Location" type="Label" parent="Interface" unique_id=456352916]
 offset_left = 24.0

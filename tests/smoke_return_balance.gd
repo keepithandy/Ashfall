@@ -101,10 +101,9 @@ func _verify(panel: ReportView,path: String) -> String:
     run.pack = loadout.duplicate()
     var active := store.data.duplicate(true)
     panel._show_abandon()
-    for button in panel.rows.find_children("*","Button",true,false):
-        if button.text=="Back":
-            button.pressed.emit()
-            break
+    if not panel.resume_button.is_visible_in_tree() or panel.resume_button.text!="[ Back ]":
+        return "SV03 missing abandonment cancellation"
+    panel.resume_button.pressed.emit()
     if panel.open_view!="pause" or run.phase!=run.Phase.ACTIVE or run.pack!=loadout or store.data!=active:
         return "SV03 cancellation changed the active trip"
     if not run.abandon() or not store.abandon_active() or store.abandon_active():

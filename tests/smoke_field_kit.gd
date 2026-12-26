@@ -85,14 +85,55 @@ func _run() -> void:
             level.get_node("WesternCreek").get("bank_clumps") == 0, "Low vegetation spawned")
         level.set("sky_cycle_minutes", 0.0)
         level.set("sky_hour", 9.25)
+        _check_clean_view()
+        _key(KEY_ESCAPE)
+        _check(field.abandon_button.disabled, "An idle player can abandon a trip")
+        _key(KEY_ESCAPE)
         field._open("briefing")
         field._accept()
         await _settle(18)
         if _check(field.ledger.phase == STATE.Phase.ACTIVE and field.player.field_input_active(), "Run did not start"):
+            await _exercise_pause()
             await _equipment()
-            if _stock_pack():
+            if await _stock_pack():
                 await _exercise_pack()
     await _shutdown(level)
+
+func _check_clean_view() -> void:
+    field._refresh_hud()
+    _check(not field.field_overlay.visible and not field.panel.is_visible_in_tree()
+        and not field.pause_menu.is_visible_in_tree(), "An interface covered the field")
+    for control in [field.status, field.survival_hud, field.dot, field.prompt, field.progress,
+            field.warning_label, field.damage_overlay, field.notice_label]:
+        _check(not control.is_visible_in_tree(), "Visible HUD element " + str(control.get_path()))
+
+func _exercise_pause() -> void:
+    _check_clean_view()
+    _key(KEY_ESCAPE)
+    await _settle(3)
+    _check(field.open_view == "pause" and field.player.controls_locked and field.resume_button.has_focus()
+        and field.pause_menu.is_visible_in_tree() and not field.panel.visible, "Escape did not open the pause menu")
+    var menu: Control = field.pause_menu
+    _check(menu.get_node("Backdrop").get_global_rect() == root.get_visible_rect()
+        and menu.get_node("Layout/Logo").is_visible_in_tree(), "Pause is missing the full intro layout")
+    await _capture("00-pause")
+    field.settings_button.pressed.emit()
+    _check(field.open_view == "options" and not menu.visible and field.settings_overlay.visible, "Settings did not open")
+    _key(KEY_ESCAPE)
+    _check(field.open_view == "pause" and field.settings_button.has_focus(), "Settings did not restore menu focus")
+    field.abandon_button.pressed.emit()
+    _check(field.open_view == "abandon_confirm" and field.resume_button.has_focus(), "No safe abandon confirmation")
+    await _settle(2)
+    await _capture("00-abandon")
+    _key(KEY_ESCAPE)
+    field.quit_button.pressed.emit()
+    _check(field.open_view == "quit_confirm" and field.resume_button.has_focus(), "No safe quit confirmation")
+    field.resume_button.pressed.emit()
+    _check(field.open_view == "pause" and field.ledger.phase == STATE.Phase.ACTIVE, "Cancel ended the trip")
+    field.resume_button.pressed.emit()
+    _check(field.open_view.is_empty() and field.player.field_input_active(), "Resume left controls locked")
+    await _settle(3)
+    _check_clean_view()
 
 func _rig(hand: Node3D, side: String) -> void:
     var arm := hand.get_node_or_null("WhiteArm") as MeshInstance3D
@@ -171,13 +212,46 @@ func _stock_pack() -> bool:
     field._interact(SOURCE)
     if not _check(field.open_view == "source" and field.opened_source == SOURCE, "Store counter did not open"):
         return false
+    await _settle(4)
+    await _capture("03a-container")
+    var view: VIEW = field.pack_grid_view
+    var card: Control
+    for child in field.rows.get_children():
+        if child.get_meta("item_id", "") == BEANS:
+            card = child
+            break
+    if not _check(card != null and view.visible, "Missing draggable source item"):
+        return false
+    field.inventory_scroll.ensure_control_visible(card)
+    await _settle(2)
+    var grab := card.get_global_rect().position + Vector2(28, 25)
+    var outside := view.global_position - Vector2(36, -112)
+    var stock: int = field.ledger.remaining.hash()
+    _pointer_at(grab, true)
+    _move_to(outside)
+    await _settle(2)
+    _check(view._lifted and view._preview.is_visible_in_tree() and not view._over_board(),
+        "Source item didn't follow the pointer outside the board")
+    await _capture("03b-pickup")
+    _pointer_at(outside, false)
+    _check(not view._lifted and field.ledger.remaining.hash() == stock and field.ledger.pack.is_empty(),
+        "Releasing outside the grid changed the container")
+    _pointer_at(grab, true)
+    _pointer(view, Vector2i(3, 2), false)
+    await _settle(4)
+    var index := view.grid.index_of(BEANS)
+    if not _check(index >= 0 and view.grid.at_cell(Vector2i(3, 2)) == index and
+            field.ledger.pack.get(BEANS, 0) == 1 and field.ledger.remaining[SOURCE].get(BEANS, 0) == 0,
+            "Dragging from the container did not place exactly one tin in the chosen slot"):
+        return false
+    await _capture("03c-transfer")
     field._inspect_inventory_item("cookware")
     var reusable := false
     for label: Label in field.rows.find_children("*", "Label", true, false):
         if label.text.begins_with("Reusable at the staff hotplate"):
             reusable = true
     _check(reusable, "The saucepan inspector does not explain its kitchen use")
-    for id in [BEANS, "smoked_sprats", "pickled_cucumbers", "cookware"]:
+    for id in ["smoked_sprats", "pickled_cucumbers", "cookware"]:
         var before := int(field.ledger.remaining[SOURCE].get(id, 0))
         field._take(id)
         if not _check(before > 0 and int(field.ledger.remaining[SOURCE].get(id, 0)) == before - 1
@@ -190,10 +264,20 @@ func _pointer(view: VIEW, cell: Vector2i, pressed: bool, button := MOUSE_BUTTON_
     # Exercise routing, including overlays and grid focus, in viewport coordinates.
     var local := view._origin() + (Vector2(cell) + Vector2.ONE * 0.5) * view._cell_size()
     var at := view.get_global_transform_with_canvas() * local
+    _pointer_at(at, pressed, button)
+
+func _move_to(at: Vector2) -> void:
     var motion := InputEventMouseMotion.new()
+    if field.pack_grid_view._lifted:
+        motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+        motion.relative = at - (field.pack_grid_view.global_position + field.pack_grid_view._pointer)
+        motion.screen_relative = motion.relative
     motion.position = at
     motion.global_position = at
     root.push_input(motion, true)
+
+func _pointer_at(at: Vector2, pressed: bool, button := MOUSE_BUTTON_LEFT) -> void:
+    _move_to(at)
     var event := InputEventMouseButton.new()
     event.button_index = button
     event.pressed = pressed
@@ -208,9 +292,12 @@ func _exercise_pack() -> void:
     var stock := ledger.remaining.hash()
     field._hold_item("cookware")
     _check(arms.held_id.is_empty(), "Unsupported cookware equipped")
+    field.show_field_hud = true
     field._refresh_hud()
     _check(field.survival_supplies.text.begins_with("Food 3 ") and field._ready_supply(0) == BEANS,
         "Real food is missing from the HUD or ready-use slot")
+    field.show_field_hud = false
+    _check_clean_view()
     for id in [BEANS, "smoked_sprats", "pickled_cucumbers", ""]:
         _key(KEY_Q)
         var expected := VISUALS.scene_path("flashlight" if id == "" else id)
@@ -237,12 +324,27 @@ func _exercise_pack() -> void:
     # Lift the bottom cell of the upright tin. It becomes the left cell after R.
     var origin: Vector2i = grid.entries[index].pos
     _pointer(view, origin + Vector2i.DOWN, true)
+    var from := view._preview.global_position
+    var shift := Vector2(5, 7)
+    _move_to(view.global_position + view._pointer + shift)
+    _check((view._preview.global_position - from).is_equal_approx(shift), "Preview snapped to a cell during a small motion")
+    await _settle(1)
+    var off_grid := view.get_global_rect().end + Vector2(26, -120)
+    _move_to(off_grid)
+    _check(view._preview.is_visible_in_tree() and not view._over_board() and
+        grid.entries[index].pos == origin, "Item clipped or committed while outside the grid")
+    await _capture("04a-floating")
     _key(KEY_R)
+    _move_to(view.global_position + view._origin() + Vector2(5.63, 4.27) * view._cell_size())
+    await _capture("04b-rotate")
     _pointer(view, DEST, false)
     var moved: Dictionary = grid.entries[index].duplicate()
     _check(moved.pos == DEST and moved.rotated and moved["size"] == Vector2i(2, 1)
         and grid.at_cell(origin) == -1 and grid.at_cell(DEST + Vector2i.RIGHT) == index,
         "Dragging and rotating the tin did not move both occupied cells")
+    _pointer(view, DEST, true)
+    _pointer(view, grid.entries[grid.index_of("cookware")].pos, false)
+    _check(not view._lifted and grid.entries[index] == moved, "Occupied drop displaced a stack")
     _pointer(view, DEST, true)
     _check(view._lifted, "Window pointer could not pick up the moved tin")
     _pointer(view, origin, true, MOUSE_BUTTON_RIGHT)
@@ -280,7 +382,7 @@ func _exercise_pack() -> void:
     field._open("pack")
     var hold: Button
     for button: Button in field.rows.find_children("*", "Button", true, false):
-        if button.text == "Hold" and button.is_visible_in_tree() and not button.disabled:
+        if button.text == "[ Hold ]" and button.is_visible_in_tree() and not button.disabled:
             hold = button
             break
     if not _check(hold != null and view.selected_id == BEANS, "Selected food has no Hold action"):

@@ -281,6 +281,8 @@ func _start() -> bool:
         current_scene = direct
     current_scene.get_node("AshfallGrassCoverage").set_process(false)
     field = current_scene.get_node("FieldExpedition")
+    # This route explicitly exercises the optional prompts and extraction meter.
+    field.show_field_hud = true
     while not field.ready_for_play and not field.installation_failed and Time.get_ticks_msec()<deadline:
         await process_frame
     if not _check(field.ready_for_play and field.profile.ephemeral,"Isolated field startup failed"):
@@ -365,7 +367,7 @@ func _press(action: String, item: String="") -> bool:
             return false
         scope = card
     for button in scope.find_children("*","Button",true,false):
-        if button.text!=action or not button.is_visible_in_tree() or button.disabled:
+        if button.text not in [action,"[ "+action+" ]"] or not button.is_visible_in_tree() or button.disabled:
             continue
         print("E01_BUTTON ",field.open_view," / ",action," ",item)
         button.pressed.emit()
@@ -506,7 +508,7 @@ func _recover(utility: Node3D) -> bool:
     for card in field.rows.get_children():
         if card.get_meta("item_id","")==STATE.OBJECTIVE:
             for button in card.find_children("*","Button",true,false):
-                if button.text=="Take 1" and button.is_visible_in_tree():
+                if button.text=="[ Take 1 ]" and button.is_visible_in_tree():
                     blocked = button.disabled
     for label in field.rows.find_children("*","Label",true,false):
         if "free" in label.text and "0.90 kg" in label.text:

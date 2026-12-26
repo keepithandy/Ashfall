@@ -81,6 +81,23 @@ func can_move(index: int, pos: Vector2i, page: int = -1, turn: bool = false) -> 
         dims = Vector2i(dims.y, dims.x)
     return _fits(pos, dims, entry.page if page == -1 else page, index)
 
+# A single pickup will join the last partial stack or create the next one.
+# Preview the resulting footprint without reserving cells or changing stock.
+func incoming_stack(id: String) -> int:
+    var stack := 0
+    for entry in entries:
+        if entry.id == id and entry.count >= _limit(id):
+            stack += 1
+    return stack
+
+func can_receive(id: String, pos: Vector2i, page: int, turned: bool) -> bool:
+    if not STATE.ITEMS.has(id) or page < 0 or page >= page_count():
+        return false
+    var dims := footprint(id)
+    if turned:
+        dims = Vector2i(dims.y, dims.x)
+    return _fits(pos, dims, page, index_of(id, incoming_stack(id)))
+
 func move(index: int, pos: Vector2i, page: int = -1, turn: bool = false) -> bool:
     if not can_move(index, pos, page, turn):
         return false

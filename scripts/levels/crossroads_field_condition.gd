@@ -29,8 +29,8 @@ func advance(seconds: float,sprinting: bool,drain_multiplier: float=1.0) -> void
 func can_use(id: String) -> bool:
     var parent_id := str(STATE.ITEMS.get(id,{}).get("meal_parent",id))
     match parent_id:
-        "prepared_beans","prepared_soup","prepared_noodles","prepared_stew","prepared_meat_noodles","prepared_milk_cereal","juice","canned_beans","canned_soup","soda": return energy<99.0 or hydration<99.0
-        "food_tin","crackers","dried_fruit","protein_bar","canned_meat","cereal","emergency_rations": return energy<99.0
+        "prepared_beans","prepared_soup","prepared_noodles","prepared_stew","prepared_meat_noodles","prepared_milk_cereal","juice","canned_beans","canned_soup","soda","pickled_cucumbers": return energy<99.0 or hydration<99.0
+        "food_tin","crackers","dried_fruit","protein_bar","canned_meat","cereal","emergency_rations","smoked_sprats","buckwheat": return energy<99.0
         "water","potable_water": return hydration<99.0
         "bandage","sterile_dressing": return health>0.0 and health<99.0
     return false
@@ -61,7 +61,11 @@ func use(ledger: STATE,id: String,half: bool=false) -> bool:
             hydration = minf(100.0,hydration+5.0*fraction)
         "crackers": energy = minf(100.0,energy+15.0)
         "dried_fruit": energy = minf(100.0,energy+20.0)
-        "protein_bar": energy = minf(100.0,energy+25.0)
+        "protein_bar","smoked_sprats": energy = minf(100.0,energy+25.0)
+        "buckwheat": energy = minf(100.0,energy+30.0)
+        "pickled_cucumbers":
+            energy = minf(100.0,energy+10.0)
+            hydration = minf(100.0,hydration+10.0)
         "juice":
             energy = minf(100.0,energy+10.0)
             hydration = minf(100.0,hydration+25.0)

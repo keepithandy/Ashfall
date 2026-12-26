@@ -3,6 +3,7 @@ extends SceneTree
 ## geometry is hidden in the independent production-scene startup test.
 const VISUAL = preload("res://assets/shaders/crossroads_visible_sky.gdshader")
 const STATIC = preload("res://assets/shaders/crossroads_static_sky.gdshader")
+const CROSSROADS = preload("res://scripts/levels/crossroads_scene.gd")
 var failures: Array[String] = []
 
 func _initialize() -> void:
@@ -19,6 +20,46 @@ func _frame() -> Image:
 
 func _luminance(c: Color) -> float:
     return c.r*0.2126+c.g*0.7152+c.b*0.0722
+
+func _check_cycle(camera: Camera3D, material: ShaderMaterial, light: DirectionalLight3D, env: Environment) -> void:
+    # Keep cloud positions fixed and compare the same sky pixels all day.
+    camera.look_at(Vector3(0.0,0.3,-1.0),Vector3.UP)
+    var viewport_size := root.get_visible_rect().size
+    var east := camera.unproject_position(Vector3(0.9,0.15,-1.0))/viewport_size
+    var west := camera.unproject_position(Vector3(-0.9,0.15,-1.0))/viewport_size
+    var output := OS.get_environment("ASHFALL_SCREENSHOT_DIR")
+    var brightness: Array[float] = []
+    for hour in [0,6,12,18,24]:
+        CROSSROADS.apply_daylight(hour,material,light,env)
+        if hour == 6 or hour == 18:
+            check(light.light_energy < 0.001 and env.ambient_light_energy > 0.03,"Horizon handoff must use sky fill")
+        var frame := await _frame()
+        if frame == null or frame.is_empty():
+            check(false,"Missing sky frame at hour %s" % hour)
+            return
+        var center := frame.get_size()/2
+        brightness.append(_luminance(frame.get_pixelv(center)))
+        if hour == 6 or hour == 18:
+            var rising := frame.get_pixelv(Vector2i(east*Vector2(frame.get_size())))
+            var setting := frame.get_pixelv(Vector2i(west*Vector2(frame.get_size())))
+            var warm_side := rising if hour == 6 else setting
+            var cool_side := setting if hour == 6 else rising
+            check(warm_side.r > warm_side.b + 0.12 and warm_side.r > cool_side.r + 0.1,
+                "Sunrise or sunset glow missing at hour %s" % hour)
+        if not output.is_empty() and hour < 24:
+            check(frame.save_png(output.path_join("sky-%02d.png" % hour))==OK,"Could not save sky cycle frame")
+    print("ASHFALL_SKY_CYCLE: midnight, dawn, noon, dusk, midnight=",brightness)
+    check(brightness[0] < 0.15 and brightness[2] > 0.4,"Day and night lack contrast")
+    for i in [1,3]:
+        check(brightness[i] > brightness[0]+0.06 and brightness[i] < brightness[2]-0.06,"Twilight blend missing")
+    check(absf(brightness[0]-brightness[4]) < 0.01,"Sky does not loop at midnight")
+    for hour in [5,7,12,17,19]:
+        CROSSROADS.apply_daylight(hour,material,light,env)
+        var is_day: bool = hour > 6 and hour < 18
+        var disc: Vector3 = material.get_shader_parameter("sun_direction" if is_day else "moon_direction")
+        check(light.global_basis.z.dot(disc)>0.9999 and disc.y>0.0,"Shadows do not follow the sky at hour %s" % hour)
+        if hour == 7 or hour == 17:
+            check(light.light_color.r > light.light_color.b+0.25 and light.light_energy > 0.1,"Missing warm low sun")
 
 func _run() -> void:
     if DisplayServer.get_name()=="headless":
@@ -84,8 +125,7 @@ func _run() -> void:
             if absf(_luminance(first.get_pixelv(point))-_luminance(shifted.get_pixelv(point)))>0.012:
                 changes += 1
     check(changes>=5,"Visible cloud phase did not change the rendered sky")
-    # Production uses the night palette. Verify it darkens the surrounding sky
-    # without erasing the directional moon; keep all original day checks.
+    # Check the fixed night palette independently of the animated orbit.
     material.set_shader_parameter("lunar_albedo",preload("res://assets/textures/sky/moon_lroc_512.jpg"))
     material.set_shader_parameter("night_mode",true)
     static_material.set_shader_parameter("night_mode",true)
@@ -173,6 +213,10 @@ func _run() -> void:
     check(native_star_pixels>=10,"Native preview star field absent")
     static_material.set_shader_parameter("star_strength",1.0)
     visible.show()
+    var light := DirectionalLight3D.new()
+    fixture.add_child(light)
+    await _check_cycle(camera,material,light,environment)
+    CROSSROADS.apply_daylight(12.0,material,light,environment)
     camera.look_at(sun,Vector3.UP)
     var foreground := MeshInstance3D.new()
     var box := BoxMesh.new()

@@ -18,7 +18,10 @@ void fragment() {
     float c = sin(p.x*9.1+p.y*2.3+TIME*0.8);
     float amplitude = mix(0.42,1.0,riffle)*(1.0-shore*0.55);
     NORMAL_MAP = vec3(0.5+0.065*(a+c)*amplitude,0.5+0.045*(b-a)*amplitude,1.0);
-    NORMAL_MAP_DEPTH = 0.62;
+    // Distant ripples fall below a pixel. Broaden their highlights so direct
+    // sunlight does not turn the creek into a strip of white flicker.
+    float distance_fade = smoothstep(24.0,125.0,length(VERTEX));
+    NORMAL_MAP_DEPTH = mix(0.62,0.12,distance_fade);
     vec3 shallow = vec3(0.14,0.155,0.116);
     vec3 deep = vec3(0.035,0.064,0.061);
     vec3 water = mix(shallow,deep,smoothstep(0.04,0.76,depth));
@@ -28,7 +31,8 @@ void fragment() {
     float broken = smoothstep(0.55,0.96,a*0.62+b*0.38);
     float foam = broken*riffle*(1.0-smoothstep(0.22,0.78,depth))*(1.0-shore)*0.38;
     ALBEDO = mix(water,vec3(0.46,0.49,0.43),foam);
-    ROUGHNESS = mix(0.19,0.39,clamp(riffle*0.65+shore*0.22,0.0,1.0));
-    SPECULAR = 0.68;
+    float roughness = mix(0.32,0.50,clamp(riffle*0.65+shore*0.22,0.0,1.0));
+    ROUGHNESS = mix(roughness,0.82,distance_fade);
+    SPECULAR = 0.38;
     METALLIC = 0.0;
 }

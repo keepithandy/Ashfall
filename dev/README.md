@@ -20,6 +20,6 @@ The [existing reviews](reviews/README.md) cover the station, kitchen, field inte
 
 Open any linked scene directly and run it with **F6**. The shared camera, controls and measurement floor live in [shared](shared/). Keep gameplay content in `scenes/`, `scripts/` and `assets/`. Reuse those resources from `dev/` so changes appear here and in Crossroads. The small [checks](checks/) folder supports the storage test. The Windows export excludes this directory.
 
-The player rig, gloves and held equipment stay available to the editor and labs. Crossroads uses the exploration controller directly. If you connect the rig to gameplay, update the player and equipment exclusions in [the Windows preset](../export_presets.cfg) and [package check](../tools/check_release_pack.gd).
+Crossroads uses the exploration controller with first-person gloves, sleeves, flashlight, wristwatch and six fitted food grips. Follow the [field walkthrough](../README.md#try-the-field-kit) to test the live inventory and cooking loop. The separate full-body rig stays in the lab. [The Windows preset](../export_presets.cfg) and [package check](../tools/check_release_pack.gd) enforce that boundary.
 
 [The directory](catalog.gd) lists each entry and its controls. After changing a scene, run `./tools/Check-Labs.ps1` from the repository root with `GODOT_EXE` set. Add `-Import` on a fresh checkout. The checks open every scene, exercise controls and verify return, reset and cleanup.

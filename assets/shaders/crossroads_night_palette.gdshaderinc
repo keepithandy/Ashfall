@@ -49,55 +49,72 @@ vec3 night_stars(vec3 d, float clouds, float moon_alignment, float pixel) {
     vec3 tint = mix(vec3(0.83,0.91,1.0),vec3(1.0,0.90,0.79),hash2(id+vec2(19.0,61.0)));
     return tint*core*brightness*step(0.84,seed)*cloud_visibility*moon_visibility*horizon_visibility*star_strength;
 }
-vec3 crossroads_sky_color(vec3 d, float cloud_time, float pixel) {
+vec3 paint_sky(vec3 d, float cloud_time, float pixel, vec3 sun, vec3 moon, float day, float dusk) {
     float h = max(d.y,0.0);
-    vec3 horizon = night_mode ? vec3(0.00015,0.00020,0.00030) : vec3(0.68,0.74,0.77);
-    vec3 top = night_mode ? vec3(0.0) : vec3(0.39,0.53,0.65);
-    vec3 base = mix(horizon,top,pow(h,0.45));
+    // Both palettes use the same cloud field through the entire transition.
     vec2 uv = d.xz / max(d.y+0.18,0.18);
     vec2 drift = vec2(0.92,0.39)*cloud_time+cloud_phase;
     float broad = cloud_noise((uv-drift)*2.8+vec2(7.1,19.3));
     float fine = cloud_noise((uv-drift*1.18)*5.4+vec2(14.0,3.0));
     float clouds = smoothstep(0.25,0.70,broad*0.82+fine*0.18);
-    vec3 cloud_color = mix(night_mode ? vec3(0.00005,0.00007,0.00010) : vec3(0.49,0.54,0.57),night_mode ? vec3(0.00035,0.00045,0.00065) : vec3(0.82,0.84,0.83),smoothstep(0.34,0.76,broad));
-    vec3 above = mix(base,cloud_color,clouds*0.72*smoothstep(0.02,0.23,h));
-    // A restrained cool-gray cloud layer is visible against a black sky.
-    if (night_mode) {
-        // More visible moving cloud banks; clear gaps remain exactly black.
+
+    float horizon = smoothstep(-0.14,0.04,d.y);
+    vec3 night_color = vec3(0.0);
+    if (day < 1.0 && d.y > 0.0) {
         float cloud_mask = smoothstep(0.30,0.72,broad*0.78+fine*0.22);
         float cloud_detail = mix(0.35,1.0,smoothstep(0.30,0.75,fine));
-        vec3 night_cloud = vec3(0.075,0.080,0.092)*cloud_mask*cloud_detail*smoothstep(0.02,0.18,h);
-        above = night_cloud+night_stars(d,clouds,dot(d,normalize(sun_direction)),pixel);
-    }
-    // Direction is copied from the existing scene light, not an independent sun.
-    {
-        vec3 moon_axis = normalize(sun_direction);
-        float alignment = dot(d,moon_axis);
-        // Enlarged stylized moon; retain the original daylight sun diameter.
-        float radius = night_mode ? night_moon_radius : 0.009;
-        float inner_radius = night_mode ? night_moon_radius*0.982 : 0.0065;
-        float disc = smoothstep(cos(radius),cos(inner_radius),alignment);
-        float halo = pow(max(alignment,0.0),160.0);
-        float transmission = 1.0-clouds*(night_mode ? 0.10 : 0.48);
-        vec3 sun_color = night_mode ? vec3(0.90,0.92,0.96) : vec3(1.0,0.93,0.76);
-        above += sun_color * halo * (night_mode ? 0.0 : 0.10) * transmission;
+        night_color = vec3(0.075,0.080,0.092)*cloud_mask*cloud_detail*smoothstep(0.02,0.18,h);
+        float alignment = dot(d,moon);
+        if (day < 0.24) {
+            night_color += night_stars(d,clouds,alignment,pixel)*(1.0-smoothstep(0.0,0.24,day));
+        }
+        float radius = night_moon_radius;
+        float disc = smoothstep(cos(radius),cos(radius*0.982),alignment);
         float lunar_detail = 1.0;
-        if (night_mode && disc > 0.0) {
+        if (disc > 0.0) {
             // Project the near-side hemisphere onto the apparent lunar disk.
-            vec3 reference_up = abs(moon_axis.y) > 0.99 ? vec3(0.0,0.0,1.0) : vec3(0.0,1.0,0.0);
-            vec3 right = normalize(cross(moon_axis,reference_up));
-            vec3 up = normalize(cross(right,moon_axis));
+            vec3 reference_up = abs(moon.y) > 0.99 ? vec3(0.0,0.0,1.0) : vec3(0.0,1.0,0.0);
+            vec3 right = normalize(cross(moon,reference_up));
+            vec3 up = normalize(cross(right,moon));
             vec2 disk = vec2(dot(d,right),dot(d,up))/sin(radius);
             float front = sqrt(max(0.0,1.0-dot(disk,disk)));
-            vec2 lunar_uv = vec2(0.5+atan(disk.x,front)/6.2831853,0.5-asin(clamp(disk.y,-1.0,1.0))/3.14159265);
+            vec2 lunar_uv = vec2(0.5+atan(disk.x,max(front,0.00001))/6.2831853,0.5-asin(clamp(disk.y,-1.0,1.0))/3.14159265);
             vec3 albedo = texture(lunar_albedo,lunar_uv).rgb;
             float gray = dot(albedo,vec3(0.2126,0.7152,0.0722));
             lunar_detail = mix(0.20,1.0,pow(clamp(gray,0.0,1.0),0.65));
         }
-        above = mix(above,sun_color*(night_mode ? 0.58 : 1.65)*lunar_detail,disc*transmission);
+        float visibility = disc*(1.0-clouds*0.10)*smoothstep(0.0,0.05,moon.y);
+        night_color = mix(night_color,vec3(0.90,0.92,0.96)*0.58*lunar_detail,visibility);
     }
-    vec3 sky_color = mix(night_mode ? vec3(0.0) : vec3(0.37,0.44,0.35),above,smoothstep(-0.14,0.04,d.y));
-    // Match the previous environment sky-fog blend without fogging a quad
-    // as though it were a piece of distant terrain.
-    return night_mode ? sky_color : mix(sky_color,vec3(0.66,0.71,0.70),0.16);
+    night_color *= horizon;
+    if (day <= 0.0) {
+        return night_color;
+    }
+
+    vec3 base = mix(vec3(0.68,0.74,0.77),vec3(0.39,0.53,0.65),pow(h,0.45));
+    vec3 cloud_color = mix(vec3(0.49,0.54,0.57),vec3(0.82,0.84,0.83),smoothstep(0.34,0.76,broad));
+    vec3 above = mix(base,cloud_color,clouds*0.72*smoothstep(0.02,0.23,h));
+    float alignment = max(dot(d,sun),0.0);
+    float disc = smoothstep(cos(0.009),cos(0.0065),alignment);
+    float transmission = 1.0-clouds*0.48;
+    vec3 sunlight = mix(vec3(1.0,0.93,0.76),vec3(1.0,0.63,0.29),dusk);
+    above += sunlight * pow(alignment,160.0) * 0.10 * transmission;
+    vec3 day_color = mix(vec3(0.37,0.44,0.35),above,horizon);
+    // Preserve the original daylight haze without fogging the fullscreen quad.
+    day_color = mix(day_color,vec3(0.66,0.71,0.70),0.16);
+    vec3 sky = mix(night_color,day_color,day);
+
+    // Cool upper sky, amber horizon and a warmer glow toward the rising
+    // or setting sun. Thicker clouds soften the glow and the solar disc.
+    float low_sky = 1.0-smoothstep(0.0,0.55,h);
+    float glow = pow(alignment,6.0)*mix(0.85,transmission,smoothstep(0.0,0.10,h));
+    sky += dusk*horizon*(vec3(0.025,0.045,0.13)
+        +low_sky*(vec3(0.31,0.12,0.025)+vec3(0.48,0.22,0.045)*glow));
+    return mix(sky,sunlight*1.65,disc*transmission*smoothstep(-0.01,0.015,sun.y));
+}
+
+// Static native preview and lighting fallback never read the scene clock.
+vec3 crossroads_sky_color(vec3 d, float cloud_time, float pixel) {
+    vec3 axis = normalize(sun_direction);
+    return paint_sky(d,cloud_time,pixel,axis,axis,night_mode ? 0.0 : 1.0,0.0);
 }

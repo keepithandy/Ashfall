@@ -118,6 +118,20 @@ The installer fetches eleven pinned recordings and verifies the downloaded bytes
 | `F` | Flashlight | `R` | Confirm abandonment / reset |
 | `E` | Interact / search / extract | `Tab` | Field pack |
 | `G` | Limited stone distraction | `Esc` | Field menu |
+| Hold `T` | Read the wristwatch | `H` | Raise or lower the held item for inspection |
+| `Q` | Cycle carried provisions and flashlight | `J` | Stow or draw the item |
+
+### Try the field kit
+
+1. Start **New Game** and follow the distance and direction to police reception. The flashlight is already in your right hand. **F** uses the existing beam and battery. Hold **T** to read the current sky time.
+2. Take the assignment at reception or the field board. **Tab** shows a bearing to the former store while the pack is empty. Search the counter supply case with **E** and take canned beans and the small saucepan. Leave 0.90 kg for the records.
+3. In **Tab**, drag a stack to move it. Press **R** to rotate and **Esc** to cancel a drag. Select **Hold** on beans, sprats, buckwheat, juice, pickles or noodles. Switching the light off brings back the selected provision. **List view** keeps the original inventory controls available.
+4. Recover the records and extract. Aim at the hotplate in the police staff kitchen, press **E** and choose **Warm canned beans**. You can leave the counter for the 12 seconds it takes. **Cancel** preserves ingredients. The pan stays in storage.
+5. Use **Stage** on the finished meal to reserve it for the next expedition. Once deployed and hungry, select **Eat half** or **Eat all** in the pack. A remaining half stays in the pack. Fill empty bottles at the working washroom tap and treat the water at the hotplate.
+
+The 8 × 6 grid follows pack and storage quantities. Cell positions last for the current session. Recovery saves keep item quantities and credits. Only the arms are visible in the field. Full-body motion remains in the character lab.
+
+[Crossroads playtest route and 1980 research](docs/research/1980/README.md) · [Movement, hand alignment and rendering measurements](docs/research/1980/measurements.md)
 
 ### Startup and troubleshooting
 
@@ -149,7 +163,9 @@ See the [current village plan](ROADMAP.md#village-plan) for the post-reset distr
 | Vegetation targets | At least 1,800 grass clumps and 15 orchard crowns in startup acceptance |
 | Gardens and wood stores | 4 each |
 
-Crossroads now uses a fixed moonlit night, restrained fog, localized practical lights and a player flashlight. The night is not a simulated day/night cycle. Twelve household stories, three public abandonment scenes and three barricaded residences establish the horror direction. Visual realism passes refine roof drainage, window assemblies, plaster aging, textile shapes, grass, woodland, roads and vehicle wear. Subtle draft movement is authored for curtains in three selected houses. A Windows render review and bounded art-frame sample are recorded below; full art acceptance and gameplay performance remain open.
+Crossroads starts at 05:00. The [day and night cycle](docs/CROSSROADS_LIVING_COUNTRYSIDE.md#animated-sky-follow-up) takes 24 minutes of play and pauses while field menus are open. Sunlight, moonlight, shadows and distant haze follow the sky across the map.
+
+Twelve household stories, three public abandonment scenes and three barricaded residences establish the horror direction. Visual realism passes refine roof drainage, window assemblies, plaster aging, textile shapes, grass, woodland, roads and vehicle wear. Subtle draft movement is authored for curtains in three selected houses. A Windows render review and bounded art-frame sample are recorded below; full art acceptance and gameplay performance remain open.
 
 ### Conceptual navigation — not a surveyed map
 
@@ -186,27 +202,18 @@ The scene counts and readiness matrix below are historical. Use the [dated repos
 
 ### Reusable scene inventory
 
-The following counts are a repository snapshot of `.tscn` files under the four reusable scene categories, excluding the startup and playable level scenes.
+The [scene inventory](tests/reusable_scene_inventory.json) lists 43 scenes exercised by the environment check.
 
-```text
-                     SCENE INVENTORY / 39 TOTAL
+| Category | Scenes |
+| --- | ---: |
+| Nature | 13 |
+| Items | 11 |
+| Food | 7 |
+| Development reviews | 4 |
+| Equipment, props and terrain | 2 each |
+| Buildings and player | 1 each |
 
-Nature          18  ██████████████████  46.2%
-Houses           8  ████████            20.5%
-Architecture     8  ████████            20.5%
-Terrain          5  █████               12.8%
-
-Scale: one block = one scene. Percentages are rounded.
-```
-
-```mermaid
-pie showData
-    title Reusable environment scenes (39)
-    "Nature" : 18
-    "Houses" : 8
-    "Architecture" : 8
-    "Terrain" : 5
-```
+The inventory includes review fixtures. The Windows game excludes those fixtures and the full-body player scene.
 
 ### Crossroads household identity
 
@@ -384,7 +391,7 @@ Ashfall/
 ├── docs/                   Production notes and acceptance criteria
 ├── scenes/
 │   ├── buildings/          Crossroads police station
-│   ├── equipment/          First-person equipment for rig checks
+│   ├── equipment/          Flashlight and watch for Crossroads and lab checks
 │   ├── food/               Food items
 │   ├── items/              Kitchen items
 │   ├── levels/             Startup and Crossroads
@@ -401,7 +408,7 @@ Ashfall/
 
 ### Asset stewardship
 
-Crossroads, startup and the shared theme determine which assets stay in the project. The existing player rig, gloves and their equipment remain available for [player checks](docs/player_labs.md). The development scenes reference the original resources. The Windows preset excludes the labs and the separate rig.
+Crossroads uses first-person sleeves, gloves, held equipment and item models. The Windows preset excludes development scenes and the separate full-body [player rig](docs/player_labs.md).
 
 <details>
 <summary><strong>Authoring notes / non-destructive generation</strong></summary>
@@ -427,7 +434,9 @@ python3 tests/audit_environment.py
 | [Crossroads physics](tests/smoke_anchor_physics.gd) | Current plot access, terrain collisions and player traversal |
 | [Development labs](tools/Check-Labs.ps1) | Scene navigation, player and grip checks, props and footstep playback |
 | [Production geometry](tests/smoke_production_geometry.gd) | Outward faces, original bounds, retained merge topology, furniture visibility and moving parents |
-| [Startup smoke](tests/smoke_anchor_startup.gd) | New Game, countryside arrival, flashlight and brightness controls |
+| [Startup smoke](tests/smoke_anchor_startup.gd) | New Game, countryside arrival, ground lighting at noon, midnight, flashlight and brightness controls |
+| [Pack layout](tests/smoke_pack_grid.gd) and [field kit](tests/smoke_field_kit.gd) | Stack placement, input, owned grips, flashlight, watch, transfers and accounting |
+| [Staff kitchen](tests/smoke_field_kitchen.gd) | Hotplate interaction, unattended cooking, meal staging, deployment and half portions |
 | [CI workflow](.github/workflows/environment-foundation.yml) | Imports, explicit script checks, smoke tests and render artifacts |
 
 ### Historical walkthrough acceptance targets
@@ -439,7 +448,7 @@ The documented target includes 20 entrance round trips, 12 residences, 16 origin
 ### Human playtest checklist
 
 - [ ] Clean Windows startup; no persistent black screen or script errors.
-- [ ] Confirm grounded grass, muted color, cloud movement, moon visibility and flashlight readability.
+- [ ] Watch the shadows move at the station. Check the road at sunrise and noon, the hills at sunset and the flashlight after dark.
 - [ ] Walk front and rear entrances, side rooms and terrain seams; inspect clearance and collision.
 - [ ] Test crouch, stamina, flashlight and reset in actual play.
 - [ ] Inspect village landmarks, vegetation placement, interiors and asset scale.

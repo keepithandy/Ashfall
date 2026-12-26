@@ -7,6 +7,9 @@ const FACILITY = preload("res://scripts/architecture/police_station_facility.gd"
 const DRAWER_TARGET = preload("res://scripts/levels/crossroads_drawer_motion.gd")
 const ECONOMY = preload("res://scripts/levels/crossroads_economy.gd")
 const INVENTORY_ICONS = preload("res://scripts/levels/crossroads_inventory_icons.gd")
+const PACK_GRID = preload("res://scripts/levels/crossroads_pack_grid.gd")
+const PACK_GRID_VIEW = preload("res://scripts/ui/crossroads_pack_grid_view.gd")
+const FIELD_ARMS = preload("res://scripts/player/crossroads_arms.gd")
 const RULES = preload("res://scripts/levels/crossroads_run_rules.gd")
 const OPTIONS = preload("res://scripts/levels/crossroads_options.gd")
 const SETTINGS_PANEL = preload("res://scripts/ui/ashfall_settings_panel.gd")
@@ -29,6 +32,14 @@ var condition := CONDITION.new()
 var dread_director := DIRECTOR.new()
 var flashlight_budget_ms := 0.0
 var selected_loadout: Dictionary = {}
+var arms: FIELD_ARMS
+var beam: SpotLight3D
+var held_food := ""
+var pack_grid := PACK_GRID.new()
+var stash_grid := PACK_GRID.new()
+var pack_grid_view: PACK_GRID_VIEW
+var grid_toggle: Button
+var grid_preferred := true
 var inventory_sort := 0
 var inventory_filter := "all"
 var inspected_item := ""
@@ -140,6 +151,9 @@ var source_names: Dictionary = {}
 func _ready() -> void:
     player = get_node("../Player") as CharacterBody3D
     camera = player.get_node("Head/Camera3D") as Camera3D
+    arms = player.get_node("Head/Arms") as FIELD_ARMS
+    beam = player.get_node("Head/Flashlight") as SpotLight3D
+    beam.visibility_changed.connect(_beam_changed)
     player.connect("arrival_reset",_on_arrival_reset)
     player.connect("noise_made",_on_field_noise.bind("landing"))
     for spec in SITES.SOURCES:
@@ -325,11 +339,11 @@ func _build_interface() -> void:
     diagnostic_label.hide()
     notice_label = _label("",15,Color(0.93,0.88,0.72))
     screen.add_child(notice_label)
-    notice_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-    notice_label.offset_left = -340
-    notice_label.offset_right = 340
-    notice_label.offset_top = 110
-    notice_label.offset_bottom = 155
+    notice_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+    notice_label.offset_left = -260
+    notice_label.offset_right = 260
+    notice_label.offset_top = 18
+    notice_label.offset_bottom = 52
     notice_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     notice_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     notice_label.hide()
@@ -446,6 +460,10 @@ func _build_interface() -> void:
     inventory_reset.text = "Reset filters"
     inventory_reset.pressed.connect(_reset_inventory_filters)
     inventory_toolbar.add_child(inventory_reset)
+    grid_toggle = Button.new()
+    grid_toggle.name = "InventoryLayout"
+    grid_toggle.pressed.connect(_toggle_grid)
+    inventory_toolbar.add_child(grid_toggle)
     inventory_toolbar.hide()
     inventory_results = _label("",13,Color(0.76,0.83,0.72))
     inventory_results.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -464,6 +482,12 @@ func _build_interface() -> void:
     inventory_columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
     inventory_columns.add_theme_constant_override("separation",12)
     column.add_child(inventory_columns)
+    pack_grid_view = PACK_GRID_VIEW.new()
+    pack_grid_view.size_flags_stretch_ratio = 1.12
+    pack_grid_view.item_selected.connect(_grid_selected)
+    pack_grid_view.feedback.connect(_grid_feedback)
+    inventory_columns.add_child(pack_grid_view)
+    pack_grid_view.hide()
     inventory_scroll = ScrollContainer.new()
     inventory_scroll.name = "InventoryContents"
     inventory_scroll.custom_minimum_size.y = 120
@@ -507,6 +531,10 @@ func _build_interface() -> void:
     clear.text = "Clear selection"
     clear.pressed.connect(_clear_source_selection)
     transfer_actions.add_child(clear)
+    var manage_pack := Button.new()
+    manage_pack.text = "Open pack"
+    manage_pack.pressed.connect(_show_pack)
+    transfer_actions.add_child(manage_pack)
     transfer_strip.hide()
     get_viewport().size_changed.connect(_layout_inventory)
     footer = _label("",14,Color(0.75,0.82,0.70))
@@ -523,7 +551,7 @@ func _build_interface() -> void:
     legacy_controls = get_node_or_null("../Interface/Controls") as Label
     legacy_stamina = get_node_or_null("../Interface/Stamina") as ProgressBar
     if legacy_controls!=null:
-        legacy_controls.text = "WASD  Move    F  Light    E  Interact    TAB  Pack    G  Distraction    ESC  Menu"
+        legacy_controls.text = "WASD  Move    F  Light    T  Watch    H  Inspect    J  Stow    Q  Swap    E  Interact    TAB  Pack    G  Distraction    ESC  Menu"
 
 # Build once. Physics updates only live values and text; no new controls or
 # style resources are allocated each tick.
@@ -599,6 +627,29 @@ func _set_survival_meter(id: String,value: float,display: String,warning: bool=f
     if readout.modulate != tint:
         readout.modulate = tint
 
+func _supply_slot(id: String) -> int:
+    if id in ["water","potable_water"]:
+        return 1
+    if id in ["bandage","sterile_dressing"]:
+        return 2
+    var item: Dictionary = STATE.ITEMS[id]
+    return 0 if item["category"]=="food" and item["behavior"]=="consumable" else -1
+
+# Prefer the basic supply. When it runs out the button and its keyboard
+# shortcut both switch to the same usable alternative shown in the pack.
+func _ready_supply(index: int) -> String:
+    var standard := str(STATE.READY_USE_IDS[index])
+    if int(ledger.pack.get(standard,0))>0 and condition.can_use(standard):
+        return standard
+    var available := standard
+    for id in ledger.pack:
+        if int(ledger.pack[id])>0 and _supply_slot(id)==index:
+            if condition.can_use(id):
+                return id
+            if not ledger.pack.has(available):
+                available = id
+    return available
+
 func _refresh_survival_hud() -> void:
     var active := ledger.phase==STATE.Phase.ACTIVE
     var field_visible := open_view.is_empty()
@@ -634,7 +685,12 @@ func _refresh_survival_hud() -> void:
     var top := survival_hud.offset_bottom-survival_hud.get_combined_minimum_size().y
     if survival_hud.offset_top != top:
         survival_hud.offset_top = top
-    var supplies_text := "Food %d  /  Water %d  /  Dressings %d  /  Stones %d" % [int(ledger.pack.get("food_tin",0)),int(ledger.pack.get("water",0)),int(ledger.pack.get("bandage",0)),distractions]
+    var supplies := Vector3i.ZERO
+    for id in ledger.pack:
+        var slot := _supply_slot(id)
+        if slot>=0:
+            supplies[slot] += int(ledger.pack[id])
+    var supplies_text := "Food %d  /  Water %d  /  Dressings %d  /  Stones %d" % [supplies.x,supplies.y,supplies.z,distractions]
     if survival_supplies.text != supplies_text:
         survival_supplies.text = supplies_text
     var alerts: Array[String] = []
@@ -666,7 +722,10 @@ func _optional_target_text(items: Dictionary) -> String:
 
 func _phase_message() -> String:
     match ledger.phase:
-        STATE.Phase.READY: return "SOUTH ROAD SAFEHOUSE\nVisit police reception or the field board to prepare an expedition."
+        STATE.Phase.READY:
+            var desk: Node3D = props.safehouse.desk
+            var arrival := "Police reception   /   "+_bearing_to(desk)
+            return "SOUTH ROAD SAFEHOUSE\n"+arrival+"\nUse reception or the field board to prepare an expedition."
         STATE.Phase.ACTIVE:
             if ledger.objective_carried():
                 return "RETURN TO SOUTH ROAD\nService records secured   /   Pack "+_kg(ledger.weight_g())+" of 8.00 kg"
@@ -702,6 +761,7 @@ func _critical_feedback(contact_warning: bool) -> String:
 func _refresh_hud() -> void:
     if not ready_for_play or status==null:
         return
+    _sync_held_item()
     var status_text := ""
     var field_visible := open_view.is_empty()
     if status.visible != field_visible:
@@ -727,7 +787,7 @@ func _refresh_hud() -> void:
         status_text += "\n"+_south_road_status()
     if status.text != status_text:
         status.text = status_text
-    var notice_label_visible := notice_seconds>0.0 and field_visible
+    var notice_label_visible := notice_seconds>0.0 and field_visible and not warning_label_visible
     if notice_label.visible != notice_label_visible:
         notice_label.visible = notice_label_visible
     var dot_visible := field_visible
@@ -820,6 +880,54 @@ func _ray_target() -> String:
         return DRAWER_TARGET.target_at(id,focus_body.to_local(hit["position"]))
     return id
 
+# The ledger owns all quantities. The hand only remembers which owned
+# provision to return to when the player switches the flashlight off.
+func _can_hold(id: String) -> bool:
+    return ledger.phase==STATE.Phase.ACTIVE and id in FIELD_ARMS.FOOD_IDS and int(ledger.pack.get(id,0))>0
+
+func _beam_changed() -> void:
+    if not ready_for_play:
+        return
+    if beam.visible:
+        arms.set_stowed(false)
+    _sync_held_item()
+
+func _sync_held_item() -> void:
+    if not is_instance_valid(arms):
+        return
+    if not held_food.is_empty() and not _can_hold(held_food):
+        held_food = ""
+    var target := "" if beam.visible else held_food
+    if arms.held_id!=target:
+        arms.set_held_item(target)
+
+func _hold_item(id: String) -> void:
+    if not open_view in ["","pack"] or (not id.is_empty() and not _can_hold(id)):
+        return
+    held_food = id
+    if not id.is_empty():
+        beam.visible = false
+    _sync_held_item()
+    arms.set_stowed(false)
+    if open_view=="pack":
+        _close()
+    _notify(("Flashlight" if id.is_empty() else str(STATE.ITEMS[id]["name"]))+"   /   H  Inspect    J  Stow")
+
+func _cycle_held_item() -> void:
+    if not open_view.is_empty():
+        return
+    var choices: Array[String] = [""]
+    for id in FIELD_ARMS.FOOD_IDS:
+        if _can_hold(id):
+            choices.append(id)
+    _hold_item(choices[(choices.find(arms.held_id)+1)%choices.size()])
+
+func _toggle_stow() -> void:
+    if beam.visible:
+        held_food = ""
+        beam.visible = false
+    arms.set_stowed(not arms.stowed)
+
 func _input(event: InputEvent) -> void:
     if not ready_for_play or not event is InputEventKey or not event.pressed or event.echo:
         return
@@ -843,6 +951,14 @@ func _input(event: InputEvent) -> void:
             return
         if event.ctrl_pressed or event.alt_pressed or event.meta_pressed:
             return
+        if pack_grid_view.is_visible_in_tree():
+            if key==KEY_R:
+                pack_grid_view.rotate_selected()
+                get_viewport().set_input_as_handled()
+                return
+            if key==KEY_ESCAPE and pack_grid_view.cancel_drag():
+                get_viewport().set_input_as_handled()
+                return
         if key==KEY_ESCAPE or key==KEY_TAB or key==KEY_E:
             _close()
         # Suppress movement commands and arrival reset while a modal is open.
@@ -857,6 +973,14 @@ func _input(event: InputEvent) -> void:
             _open("abandon_confirm")
         else:
             player.call("reset_arrival")
+        get_viewport().set_input_as_handled()
+    elif key in [KEY_Q,KEY_H,KEY_J] and not (event.ctrl_pressed or event.alt_pressed or event.meta_pressed) and player.call("field_input_active"):
+        match key:
+            KEY_Q: _cycle_held_item()
+            KEY_H:
+                arms.set_stowed(false)
+                arms.toggle_inspect()
+            KEY_J: _toggle_stow()
         get_viewport().set_input_as_handled()
     elif key==KEY_G and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
         distraction_requested = true
@@ -901,7 +1025,7 @@ func _inventory_shortcut(event: InputEventKey) -> bool:
                 return true
         KEY_1, KEY_2, KEY_3:
             if open_view=="pack" and ledger.phase==STATE.Phase.ACTIVE:
-                var id: String = STATE.READY_USE_IDS[key-KEY_1]
+                var id := _ready_supply(key-KEY_1)
                 if int(ledger.pack.get(id,0))>0 and condition.can_use(id):
                     _use(id)
                 else:
@@ -1373,6 +1497,10 @@ func _set_inventory_sort(index: int) -> void:
     if not open_view in ["source","pack","stash","market","history"] or index<0 or index>=STATE.INVENTORY_SORTS.size():
         return
     inventory_sort = index
+    if open_view=="stash":
+        stash_grid.repack(index)
+    elif open_view=="pack" and ledger.phase!=STATE.Phase.EXTRACTED:
+        pack_grid.repack(index)
     _render_panel()
 
 func _reset_inventory_filters() -> void:
@@ -1516,6 +1644,7 @@ func _render_equipment(parent: VBoxContainer,preparing: bool) -> void:
     var upgrades: Dictionary = profile.data.get("upgrades",{})
     _equipment_slot(parent,"Standard backpack","8.00 kg total; mission reserve shares this capacity.",true)
     _equipment_slot(parent,"Flashlight","F / %d%% charge; replace batteries at maintenance." % ceili(float(profile.equipment_state()["flashlight_ms"])*100.0/PROFILE_STORE.FLASHLIGHT_MS),true)
+    _equipment_slot(parent,"Wristwatch","Hold T to read the time.",true)
     _equipment_slot(parent,"Field harness","%d%% condition; 15%% lower sprint cost while serviceable." % int(profile.equipment_state()["harness_condition"]),bool(upgrades.get("field_harness",false)))
     _equipment_slot(parent,"Ration kit","10% slower energy and hydration drain when unlocked.",bool(upgrades.get("ration_kit",false)))
     var notice := _label("Permanent equipment is automatically fitted. Recovered clothing and spare packs remain salvage.",12)
@@ -1524,7 +1653,8 @@ func _render_equipment(parent: VBoxContainer,preparing: bool) -> void:
     if preparing:
         return
     parent.add_child(_label("READY-USE SLOTS",17,Color(0.75,0.83,0.68)))
-    for id in STATE.READY_USE_IDS:
+    for index in STATE.READY_USE_IDS.size():
+        var id := _ready_supply(index)
         var item: Dictionary = STATE.ITEMS[id]
         var count := int(ledger.pack.get(id,0))
         var card := PanelContainer.new()
@@ -1534,7 +1664,7 @@ func _render_equipment(parent: VBoxContainer,preparing: bool) -> void:
         var row := HBoxContainer.new()
         card.add_child(row)
         row.add_child(_inventory_icon(id))
-        var label := _label("%s ×%d" % [item["name"],count],13)
+        var label := _label("Ctrl+%d   /   %s ×%d" % [index+1,item["name"],count],13)
         label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
         row.add_child(label)
@@ -1629,31 +1759,31 @@ func _stage_drop(_position: Vector2,data: Variant) -> void:
     if _stage_drop_allowed(_position,data):
         _set_exact_loadout(data.item,data.quantity)
 
-func _render_staged_loadout() -> void:
+func _render_staged_loadout(parent: VBoxContainer) -> void:
     var title := _label("NEXT EXPEDITION / STAGED",17,Color(0.75,0.83,0.68))
-    companion_rows.add_child(title)
+    parent.add_child(title)
     var tray := PanelContainer.new()
     tray.set_drag_forwarding(Callable(),_stage_drop_allowed,_stage_drop)
     tray.add_child(_label("Drop staged quantity here",14))
-    companion_rows.add_child(tray)
+    parent.add_child(tray)
     var limit := STATE.CAPACITY_G-int(STATE.ITEMS[STATE.OBJECTIVE]["grams"])
     var used := profile.mass(selected_loadout)
     var capacity := _label("%s / %s  |  %s free" % [_kg(used),_kg(limit),_kg(maxi(0,limit-used))],14)
     capacity.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    companion_rows.add_child(capacity)
+    parent.add_child(capacity)
     var note := _label("Reserved from sale and facility repairs. Not withdrawn until mission acceptance.",13)
     note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    companion_rows.add_child(note)
+    parent.add_child(note)
     if selected_loadout.is_empty():
-        companion_rows.add_child(_label("No supplies staged.",14))
+        parent.add_child(_label("No supplies staged.",14))
     var last_section := ""
     for id in STATE.organized_pack(selected_loadout,inventory_sort):
         var section := STATE.pack_section(id)
         if section!=last_section:
-            _pack_section_header(companion_rows,section)
+            _pack_section_header(parent,section)
             last_section = section
         var item: Dictionary = STATE.ITEMS[id]
-        var card := _item_card(companion_rows,id)
+        var card := _item_card(parent,id)
         var count := int(selected_loadout[id])
         var label := _label("%s ×%d / %s" % [item["name"],count,_kg(int(item["grams"])*count)],14,_rarity_tint(id))
         label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1668,12 +1798,12 @@ func _render_staged_loadout() -> void:
     clear.text = "Clear staged loadout"
     clear.disabled = selected_loadout.is_empty() or not _can_stage_loadout()
     clear.pressed.connect(_clear_loadout)
-    companion_rows.add_child(clear)
+    parent.add_child(clear)
     var back := Button.new()
     back.text = "Safehouse"
     back.pressed.connect(_show_safehouse)
-    companion_rows.add_child(back)
-    _render_equipment(companion_rows,true)
+    parent.add_child(back)
+    _render_equipment(parent,true)
 
 func _inspect_inventory_item(id: String) -> void:
     if open_view=="source" and (not ledger.searched.has(opened_source) or ledger.phase!=STATE.Phase.ACTIVE):
@@ -1722,7 +1852,7 @@ func _item_details(id: String,count: int) -> void:
         "Quantity: %d   |   Unit weight: %s   |   Stack weight: %s" % [count,_kg(int(item["grams"])),_kg(count*int(item["grams"]))],
         str(item["description"])
     ]
-    var behavior := "Trade salvage only"
+    var behavior := "Recover for storage or trade."
     if str(item["behavior"])=="mission":
         behavior = "Required for extraction; cannot sell or discard."
     elif str(item["behavior"])=="consumable":
@@ -1748,6 +1878,9 @@ func _item_details(id: String,count: int) -> void:
             "dried_fruit": behavior = "Use: restores up to 20 energy."
             "protein_bar": behavior = "Use: restores up to 25 energy."
             "juice": behavior = "Use: restores up to 10 energy and 25 hydration."
+            "smoked_sprats": behavior = "Use to restore up to 25 energy."
+            "buckwheat": behavior = "Use to restore up to 30 energy."
+            "pickled_cucumbers": behavior = "Use to restore up to 10 energy and 10 hydration."
             "canned_beans": behavior = "Use: restores up to 35 energy and 5 hydration. Can also be cooked."
             "canned_soup": behavior = "Use: restores up to 20 energy and 15 hydration. Can also be cooked."
             "canned_meat": behavior = "Use: restores up to 35 energy. Can also be cooked."
@@ -1756,6 +1889,14 @@ func _item_details(id: String,count: int) -> void:
             "emergency_rations": behavior = "Use: restores up to 55 energy."
     if id in ["gauze","medical_tape","medical_scissors"]:
         behavior = "Medical preparation material" if id!="medical_scissors" else "Reusable medical preparation tool"
+    elif id=="cookware":
+        behavior = "Reusable at the staff hotplate after extraction. Leave it in storage between runs."
+    elif id=="empty_bottle":
+        behavior = "Fill at the restored washroom tap. Treat the water before drinking."
+    elif id=="untreated_water":
+        behavior = "Boil at the staff hotplate with a saucepan."
+    elif id in ["instant_noodles","powdered_milk"]:
+        behavior = "Kitchen ingredient. Recover it for the staff hotplate."
     facts.append(behavior)
     if ECONOMY.SELL.has(id):
         facts.append("Sale estimate: %d CR each / %d CR for stack" % [int(ECONOMY.SELL[id]),int(ECONOMY.SELL[id])*count])
@@ -1833,14 +1974,62 @@ func _summary_rows(items: Dictionary) -> void:
     for category in keys:
         _row(str(category).capitalize()+": "+str(categories[category])+" units")
 
+func _toggle_grid() -> void:
+    grid_preferred = not grid_preferred
+    inventory_scroll.scroll_vertical = 0
+    inspected_item = ""
+    _render_panel()
+
+func _grid_feedback(message: String) -> void:
+    footer.text = message
+
+func _grid_selected(id: String) -> void:
+    if open_view=="source":
+        if not id.is_empty():
+            footer.text = "Carrying %d × %s. Open pack to manage." % [int(ledger.pack.get(id,0)),STATE.ITEMS[id]["name"]]
+        return
+    if open_view in ["pack","stash"]:
+        inspected_item = ""
+        inventory_scroll.scroll_vertical = 0
+        _render_panel()
+
+# Placements are local to each physical container. Filters only change
+# visibility, so a hidden item never gives up its cells or its weight.
+func _bind_inventory_grid() -> void:
+    var stored := open_view=="stash"
+    var model := stash_grid if stored else pack_grid
+    var items: Dictionary = profile.data["stash"] if stored else ledger.pack
+    model.sync(items)
+    if not pack_grid_view.visible:
+        return
+    var selection := pack_grid_view.selected_id if pack_grid_view.grid==model else ""
+    var stack := pack_grid_view.selected_stack if not selection.is_empty() else 0
+    var matches := STATE.ordered_items(items) if open_view=="source" else _visible_inventory(items)
+    if not inspected_item.is_empty() and open_view!="source":
+        selection = inspected_item
+    if not selection in matches and not matches.is_empty():
+        stack = 0
+        selection = matches.front()
+        for entry in model.entries:
+            if entry.page==pack_grid_view.page and entry.id in matches:
+                selection = entry.id
+                stack = entry.stack
+                break
+    pack_grid_view.bind_grid(model,selection,matches,stack)
+
 func _layout_inventory() -> void:
     if not is_instance_valid(panel):
         return
     var viewport_size := get_viewport().get_visible_rect().size
     var source_open := open_view=="source"
+    var kitchen_ready := open_view=="facility_cooking" and profile.craft_job.is_empty()
     var split_open := source_open or open_view=="stash" or (open_view=="pack" and ledger.phase!=STATE.Phase.EXTRACTED)
-    var wide := split_open and viewport_size.x>=1000.0
-    var half_width := minf(480.0 if wide else 350.0,maxf(220.0,(viewport_size.x-32.0)*0.5))
+    var wide := (split_open or kitchen_ready) and viewport_size.x>=1000.0
+    grid_toggle.visible = split_open
+    grid_toggle.text = "List view" if grid_preferred else "Grid view"
+    pack_grid_view.visible = split_open and grid_preferred
+    inventory_columns.move_child(pack_grid_view,1 if source_open else 0)
+    var half_width := minf(530.0 if wide else 350.0,maxf(220.0,(viewport_size.x-32.0)*0.5))
     var half_height := minf(365.0,maxf(245.0,(viewport_size.y-24.0)*0.5))
     # A running kitchen job keeps its cancel controls, but exposes the actual
     # hotplate in the centre of the existing camera view. Restore normal layout
@@ -1855,7 +2044,12 @@ func _layout_inventory() -> void:
     inventory_columns.vertical = not wide
     inventory_scroll.custom_minimum_size.y = 48 if kitchen_active else (100 if split_open and not wide else 120)
     companion_scroll.custom_minimum_size = Vector2(300 if wide else 0,100 if split_open and not wide else 0)
-    companion_scroll.visible = split_open
+    companion_scroll.visible = split_open and not pack_grid_view.visible
+    if kitchen_ready and wide:
+        companion_scroll.show()
+        inventory_scroll.size_flags_stretch_ratio = 1.55
+    else:
+        inventory_scroll.size_flags_stretch_ratio = 1.0
     transfer_strip.visible = source_open
 
 func _render_panel() -> void:
@@ -1870,6 +2064,8 @@ func _render_panel() -> void:
         inventory_scroll.scroll_vertical = 0
         companion_scroll.scroll_vertical = 0
     _layout_inventory()
+    if grid_toggle.visible:
+        _bind_inventory_grid()
     for child in companion_rows.get_children():
         companion_rows.remove_child(child)
         child.queue_free()
@@ -1893,6 +2089,10 @@ func _render_panel() -> void:
         if not inspected_item.is_empty() and not inspected_item in _visible_inventory(view_items):
             inspected_item = ""
         inventory_results.text = "%d of %d item types  |  %s" % [_visible_inventory(view_items).size(),STATE.ordered_items(view_items).size(),("Requisitions" if exchange_side=="buy" else "Saleable stock") if open_view=="market" else "Required records remain visible when present"]
+        if pack_grid_view.visible and open_view=="source":
+            inventory_results.text = "Container   /   %d of %d types shown     ·     Field pack on right   /   %d types carried" % [_visible_inventory(view_items).size(),view_items.size(),ledger.pack.size()]
+        elif pack_grid_view.visible:
+            inventory_results.text = "%d of %d types   /   %d CR salvage   /   Select an item for actions" % [_visible_inventory(view_items).size(),view_items.size(),ECONOMY.salvage_value(view_items)]
     for child in rows.get_children():
         rows.remove_child(child)
         child.queue_free()
@@ -1950,7 +2150,7 @@ func _render_panel() -> void:
         _row("Return to safehouse","Back",_show_safehouse)
     elif open_view=="briefing":
         heading.text = "Operation 01  /  Service records"
-        description.text = "Recover the sealed service records from the outdoor utility cache north of the former repair site. Return to police reception or the South Road field board to extract. Search other supply cases if desired; your pack holds 8 kg."
+        description.text = "Recover the sealed service records from the outdoor utility cache north of the former repair site. Extract at police reception or the South Road field board. Try the former store counter for beans and a cooking pan."
         _row("Primary objective: sealed service records")
         _row("Optional objective: return with at least 3 kg of non-mission cargo, including carried-in supplies. No extra credits.")
         _row("Follow the village road north to the former utility site and look for the outdoor records case.")
@@ -2014,15 +2214,11 @@ func _render_panel() -> void:
             _row("Preparation unavailable until the recovery profile is usable and the previous run is settled.")
         if stash.is_empty():
             _row("No recovered supplies stored yet.")
-        for preset in ["light","extended"]:
-            var kit: Dictionary = STATE.preset_loadout(stash,preset)
-            var label := "Light kit" if preset=="light" else "Extended kit"
-            var kit_text := "%s: %d food / %d water / %d dressings" % [label,int(kit.get("food_tin",0)),int(kit.get("water",0)),int(kit.get("bandage",0))]
-            _row(kit_text+" / "+_kg(profile.mass(kit)),"Select kit",_select_preset.bind(str(preset)),_can_stage_loadout() and not kit.is_empty())
-        _row("Selecting a kit replaces your next loadout; only owned supplies are selected.")
         if not stash.is_empty() and _visible_inventory(stash).is_empty():
             _row("No stored items match this category.")
         for id in _visible_inventory(stash):
+            if pack_grid_view.visible and id!=pack_grid_view.selected_id:
+                continue
             var item: Dictionary = STATE.ITEMS[id]
             var selected := int(selected_loadout.get(id,0))
             var maximum := STATE.max_loadout_quantity(stash,selected_loadout,id)
@@ -2030,7 +2226,13 @@ func _render_panel() -> void:
             _exact_loadout_row(id,maximum)
             _item_details(id,int(stash[id]))
             _protection_row(id)
-        _render_staged_loadout()
+        _pack_section_header(rows,"Loadout presets")
+        for preset in ["light","extended"]:
+            var kit: Dictionary = STATE.preset_loadout(stash,preset)
+            var label := "Light kit" if preset=="light" else "Extended kit"
+            _row(label+" / "+_kg(profile.mass(kit)),"Select kit",_select_preset.bind(str(preset)),_can_stage_loadout() and not kit.is_empty())
+        _row("A preset replaces the staged loadout using owned supplies.")
+        _render_staged_loadout(rows if pack_grid_view.visible else companion_rows)
     elif open_view=="history":
         heading.text = "Last saved extraction"
         var report: Dictionary = profile.data["last_report"]
@@ -2057,7 +2259,7 @@ func _render_panel() -> void:
         _row("Return to field briefing","Back",_show_briefing)
     elif open_view=="source":
         heading.text = "Workshop reserve compartment" if opened_source==STATE.WORKSHOP_RESERVE else str(source_names.get(opened_source,"Supply case"))
-        description.text = "Search result   /   "+_kg(ledger.weight_g())+" of 8.00 kg carried. Items remain until taken. Bulk pickup reserves room for required records."
+        description.text = "Take supplies on the left. Bulk pickup leaves room for the service records."
         var stock: Dictionary = ledger.remaining.get(opened_source,{})
         var plan: Dictionary = ledger.fitting_plan(opened_source)
         var fitting_units := 0
@@ -2076,7 +2278,6 @@ func _render_panel() -> void:
             _row("Records require "+_kg(needed)+" free; currently "+_kg(free)+" available.")
         if stock.is_empty():
             _row("Container empty.")
-        _row("%d of %d item types shown" % [_visible_inventory(stock).size(),stock.size()])
         if not stock.is_empty() and _visible_inventory(stock).is_empty():
             _row("No items match your search or category.")
         for id in _visible_inventory(stock):
@@ -2094,13 +2295,15 @@ func _render_panel() -> void:
             _row("Reserve compartment authorized" if ledger.remaining.has(STATE.WORKSHOP_RESERVE) else "Reserve locked: complete a recovery first","Inspect",_show_workshop_reserve,ledger.remaining.has(STATE.WORKSHOP_RESERVE))
         elif opened_source==STATE.WORKSHOP_RESERVE:
             _row("Mechanic’s tool case","Back",_show_workshop_tools)
-        _row("Manage carried supplies","Open pack",_show_pack)
-        _render_companion()
+        if pack_grid_view.visible:
+            _refresh_transfer_preview()
+        else:
+            _render_companion()
     else:
         heading.text = "Field pack" if ledger.phase!=STATE.Phase.EXTRACTED else "Extraction report"
         var recovered: bool = ledger.phase==STATE.Phase.EXTRACTED
         var contents: Dictionary = ledger.recovered if recovered else ledger.pack
-        description.text = ("Saved recovery: "+_kg(ledger.recovered_grams)) if recovered else ("Carried weight: "+_kg(ledger.weight_g())+" / 8.00 kg. Health %d / Water %d / Energy %d. Discarded items are lost." % [ceili(condition.health),ceili(condition.hydration),ceili(condition.energy)])
+        description.text = ("Saved recovery: "+_kg(ledger.recovered_grams)) if recovered else ("Health %d   /   Water %d   /   Energy %d" % [ceili(condition.health),ceili(condition.hydration),ceili(condition.energy)])
         if recovered:
             _pack_section_header(rows,"Recovery settlement")
             _row("Service records delivered   /   +%d CR paid" % int(profile.data["last_reward"]))
@@ -2110,15 +2313,23 @@ func _render_panel() -> void:
             _accounting_rows(profile.data.get("last_accounting",{}))
             _balance_rows(profile.balance_report(),"THROUGH THIS EXTRACTION",false)
             _pack_section_header(rows,"Returned manifest")
+        if not recovered and not opened_source.is_empty():
+            _row("Return to container","Back",_show_source)
         if contents.is_empty():
-            _row("No items carried.")
-        elif not recovered:
+            _pack_section_header(rows,"No supplies carried")
+            if ledger.phase!=STATE.Phase.ACTIVE:
+                _row("Start an expedition at police reception or the field board. Follow the road north from the southern approach.")
+            _row("Former store counter   /   "+_bearing_to(props.caches.get("store_counter")))
+            _row("Extract with beans and cookware to cook at the police staff kitchen.")
+        elif not recovered and not pack_grid_view.visible:
             _row("Potential sale value: %d credits (excluding mission payment)" % ECONOMY.salvage_value(contents))
         if not contents.is_empty() and _visible_inventory(contents).is_empty():
             _row("No carried items match this category.")
         var pack_ids := _visible_inventory(contents) if recovered else STATE.organized_pack(contents,inventory_sort,inventory_filter,inventory_query)
         var last_section := ""
         for id in pack_ids:
+            if pack_grid_view.visible and id!=pack_grid_view.selected_id:
+                continue
             if not recovered:
                 var section := STATE.pack_section(id)
                 if section!=last_section:
@@ -2129,22 +2340,23 @@ func _render_panel() -> void:
             if recovered or id==STATE.OBJECTIVE:
                 _row(label+("   [REQUIRED]" if id==STATE.OBJECTIVE else ""),"",Callable(),true,_rarity_tint(id),id)
             else:
-                _row(label,"Discard",_discard.bind(str(id)),not protected_items.has(id),_rarity_tint(id),id)
-                _protection_row(id)
+                _row(label,"Hold" if _can_hold(id) else "",_hold_item.bind(str(id)),true,_rarity_tint(id),id)
                 if str(item["behavior"])=="consumable":
                     _row("Consume "+str(item["name"]),"Eat all" if STATE.MEAL_HALVES.has(id) else "Use",_use.bind(str(id)),condition.can_use(str(id)))
                     if STATE.MEAL_HALVES.has(id):
                         _row("Keep the remaining half","Eat half",_use.bind(str(id),true),condition.can_use(str(id)))
             _item_details(id,int(contents[id]))
+            if not recovered and id!=STATE.OBJECTIVE:
+                _protection_row(id)
+                _row("Permanently discard one","Discard",_discard.bind(str(id)),not protected_items.has(id))
         if not recovered:
-            _render_equipment(companion_rows,false)
+            _render_equipment(rows if pack_grid_view.visible else companion_rows,false)
         if recovered:
             _summary_rows(contents)
-            _row("Visit the police station reception or field board to trade and upgrade.")
+            _row("Visit the police staff kitchen to cook with recovered supplies. Stage meals there for your next run.")
+            _row("Visit police reception or the field board to trade and upgrade.")
             _row("Workshop reserve access is now permanent. Search the mechanic’s tool case on a later run.")
             _row("Return to police reception or the field board to begin another run.")
-        elif ledger.phase==STATE.Phase.ACTIVE and not opened_source.is_empty():
-            _row("Return to container","Back",_show_source)
 
 func _accept() -> void:
     if open_view!="briefing" or ledger.phase==STATE.Phase.ACTIVE:
@@ -2159,6 +2371,8 @@ func _accept() -> void:
     var run_number: int = int(profile.data["started"])
     if ledger.begin_live(run_number*73939,run_number==1,int(profile.data["completed"])>0):
         ledger.pack = selected_loadout.duplicate(true)
+        pack_grid.sync({})
+        held_food = ""
         ledger.accounting_staged = selected_loadout.duplicate(true)
         selected_loadout.clear()
         condition.reset()
@@ -2317,6 +2531,7 @@ func _discard(id: String) -> void:
         ledger.last_message = "Unlock this item before discarding."
     else:
         ledger.discard(id)
+        _sync_held_item()
     _render_panel()
 
 func _on_arrival_reset() -> void:
@@ -2574,20 +2789,21 @@ func _notify(words: String) -> void:
     notice_label.text = words
     notice_seconds = 4.5 if options.extended_feedback else 2.5
 
+func _bearing_to(target: Node3D) -> String:
+    if not is_instance_valid(target):
+        return ""
+    var delta := target.global_position-player.global_position
+    var flat := Vector2(delta.x,delta.z)
+    var compass := ["N","NE","E","SE","S","SW","W","NW"]
+    var sector := posmod(roundi(atan2(flat.x,-flat.y)/(PI*0.25)),8)
+    return "%d m %s (direct)" % [roundi(flat.length()),compass[sector]] if flat.length()>=3.0 else "Objective nearby"
+
 func _objective_guidance() -> String:
     if ledger.phase!=STATE.Phase.ACTIVE:
         return ""
     var carrying: bool = ledger.objective_carried()
     var target: Node3D = props.safehouse.desk if carrying else props.caches.get("utility_records") as Node3D
-    var guidance := ""
-    if target!=null:
-        var delta := target.global_position-player.global_position
-        var flat := Vector2(delta.x,delta.z)
-        var compass := ["N","NE","E","SE","S","SW","W","NW"]
-        var sector := posmod(roundi(atan2(flat.x,-flat.y)/(PI*0.25)),8)
-        guidance = "%d m %s (direct)" % [roundi(flat.length()),compass[sector]]
-        if flat.length()<3.0:
-            guidance = "Objective nearby"
+    var guidance := _bearing_to(target)
     var destination := "Return to police reception (or field board)" if carrying else "Recover records at the utility cache"
     guidance = destination+" — "+guidance if not guidance.is_empty() else destination
     guidance += "   |   "+_optional_target_text(ledger.pack)
@@ -2627,8 +2843,11 @@ func _render_facility() -> void:
     description.text = "%s | %d completed recoveries" % [FACILITY.tier_name(tier),int(profile.data.get("completed",0))]
     var available := _facility_available()
     if open_view=="facility_cooking" and not profile.craft_job.is_empty() and profile.craft_job.get("station","")=="kitchen":
-        description.text = "Preparing at the hotplate. Close or cancel to stop without using supplies." if options.reduced_motion else "Watch the hotplate. Close or cancel to stop without using supplies."
+        description.text = "Leave to keep cooking. Cancel to keep your ingredients."
         _row("Preparing "+str(CRAFT.recipe(str(profile.craft_job["id"]))["name"]),"Cancel",_cancel_cooking)
+        return
+    if open_view=="facility_cooking":
+        _render_cooking()
         return
     _row("Next installation: "+("After 1 successful recovery" if tier==0 else ("After 3 successful recoveries" if tier==1 else "All current facility installations complete")))
     match open_view:
@@ -2656,8 +2875,6 @@ func _render_facility() -> void:
             _row("Energy %d / Hydration %d" % [ceili(condition.energy),ceili(condition.hydration)])
             _row("Rest between expeditions. Rest is not available in the field and never grants supplies.","Rest",_facility_recover.bind("rest"),available and (condition.energy<100.0 or condition.hydration<100.0))
             _row("The next deployment already starts with full field condition.")
-        "facility_cooking":
-            _render_cooking()
         "facility_maintenance":
             _render_equipment_service()
             var facility := _facility_component()
@@ -2726,19 +2943,63 @@ func _recipe_requirements(id: String,stash: Dictionary) -> void:
 func _render_kitchen_recipe(id: String,stash: Dictionary,preview: Dictionary) -> void:
     var spec := CRAFT.recipe(id)
     var ready := bool(preview["ok"])
-    _row("%s / %d s" % [spec["name"],ceili(float(spec["duration_ms"])/1000.0)],"Treat" if id=="boil_water_bottle" else "Cook",_start_cooking.bind(id),ready)
-    _recipe_requirements(id,stash)
-    var outputs := PackedStringArray()
-    for item_id in spec["outputs"]:
-        outputs.append("%s x%d" % [STATE.ITEMS[item_id]["name"],spec["outputs"][item_id]])
-    _row("Produces: "+"; ".join(outputs))
-    if not ready:
-        _row(_recipe_block_reason(str(preview["reason"])))
+    var output := str(spec["outputs"].keys()[0])
+    var title := "%s   /   %d s" % [spec["name"],ceili(float(spec["duration_ms"])/1000.0)]
+    _row(title,"Treat" if id=="boil_water_bottle" else "Cook",_start_cooking.bind(id),ready,_rarity_tint(output),output)
+    var parts := PackedStringArray()
+    for requirement in CRAFT.requirements(id,STATE.ITEMS,stash,selected_loadout,protected_items):
+        var name_text := str(STATE.ITEMS[requirement["id"]]["name"])
+        if requirement["protected"]:
+            name_text += " (protected)"
+        elif int(requirement["reserved"])>0:
+            name_text += " (%d staged)" % int(requirement["reserved"])
+        if requirement["retained"] and int(requirement["missing"])==0:
+            continue
+        parts.append("%s %d/%d" % [name_text,requirement["available"],requirement["needed"]])
+    var detail := "   ·   ".join(parts)
+    if spec["outputs"].has("empty_bottle"):
+        detail += "   ·   Returns bottle"
+    if not ready and not str(preview["reason"]) in ["missing_tool","missing_ingredient"]:
+        detail += "   ·   "+_recipe_block_reason(str(preview["reason"]))
+    _row(detail,"",Callable(),true,Color(0.76,0.83,0.72) if ready else Color(0.89,0.78,0.53))
+
+func _stage_serving(id: String) -> void:
+    if not _cooking_available() or _ray_target()!="facility_cooking" or not profile.craft_job.is_empty():
+        return
+    if id!="potable_water" and not STATE.MEAL_HALVES.has(id) and not id in STATE.MEAL_HALVES.values():
+        return
+    var candidate: Variant = STATE.edit_loadout(profile.data["stash"],selected_loadout,id,1)
+    if candidate is Dictionary:
+        selected_loadout = candidate
+        ledger.last_message = str(STATE.ITEMS[id]["name"])+" staged for the next expedition."
+    _render_panel()
+
+func _render_pantry(stash: Dictionary) -> void:
+    var parent := companion_rows if companion_scroll.visible else rows
+    _pack_section_header(parent,"Kitchen stock")
+    var stock_ids := {"cookware":true,"empty_bottle":true,"untreated_water":true}
+    for id in CRAFT.recipe_ids():
+        var spec := CRAFT.recipe(id)
+        if spec["station"]=="kitchen":
+            for key in spec["ingredients"]:
+                stock_ids[key] = true
+    for item_id in stock_ids:
+        var owned := int(stash.get(item_id,0))
+        if owned==0 and item_id!="cookware":
+            continue
+        var card := _item_card(parent,item_id)
+        var label := _label("%s   ×%d" % [STATE.ITEMS[item_id]["name"],owned],15,_rarity_tint(item_id))
+        label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+        card.add_child(label)
+    var help := _label("Bring back the pan and ingredients from the former store. Cooking keeps the pan. Fill empty bottles at the restored washroom tap and boil the water here.",14)
+    help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    parent.add_child(help)
 
 func _render_cooking() -> void:
-    _row("Staff kitchen / Cooking","",Callable(),true,Color(0.75,0.83,0.68))
     var station_ready := _cooking_available()
-    _row("Hotplate: "+("available" if station_ready else "unavailable — access or power required"))
+    heading.text = "Staff kitchen   /   Hotplate"
+    description.text = "Cook from recovery storage. Staged and protected supplies stay reserved." if station_ready else "The hotplate needs power and access to recovery storage between expeditions."
     if not profile.craft_job.is_empty():
         _row("Preparing "+str(CRAFT.recipe(str(profile.craft_job["id"]))["name"]),"Cancel",_cancel_cooking)
         return
@@ -2756,24 +3017,28 @@ func _render_cooking() -> void:
             ready_ids.append(id)
         else:
             blocked_ids.append(id)
-    _row("Ready to prepare (%d)" % ready_ids.size(),"",Callable(),true,Color(0.75,0.83,0.68))
+    _render_pantry(stash)
+    var servings: Array = ["potable_water"] + STATE.MEAL_HALVES.keys() + STATE.MEAL_HALVES.values()
+    var has_servings := false
+    for id in servings:
+        var count := int(stash.get(id,0))
+        if count==0:
+            continue
+        if not has_servings:
+            _pack_section_header(rows,"Ready to pack")
+            has_servings = true
+        var staged := int(selected_loadout.get(id,0))
+        var space := STATE.max_loadout_quantity(stash,selected_loadout,id)>staged
+        _row("%s   ×%d   /   %d staged" % [STATE.ITEMS[id]["name"],count,staged],"Stage",_stage_serving.bind(id),station_ready and space,_rarity_tint(id),id)
+    _pack_section_header(rows,"Ready to prepare (%d)" % ready_ids.size())
     if ready_ids.is_empty():
-        _row("No recipe currently ready. Review required stock below.")
+        _row("No recipes ready. Each recipe shows available and required quantities.")
     for id in ready_ids:
         _render_kitchen_recipe(id,stash,previews[id])
     if not blocked_ids.is_empty():
         _row("Unavailable (%d)" % blocked_ids.size(),"",Callable(),true,Color(0.91,0.80,0.52))
         for id in blocked_ids:
             _render_kitchen_recipe(id,stash,previews[id])
-    _row("Supplies: recover basic provisions and cookware from the former store supply cases. Other food stock varies between expeditions. Use the restored washroom tap to collect water for treatment.")
-    _row("Stored meals and water","",Callable(),true,Color(0.75,0.83,0.68))
-    var stored_ids: Array[String] = ["untreated_water","potable_water","empty_bottle"]
-    for full_id in STATE.MEAL_HALVES:
-        stored_ids.append(str(full_id))
-        stored_ids.append(str(STATE.MEAL_HALVES[full_id]))
-    for id in stored_ids:
-        if int(stash.get(id,0))>0:
-            _row("%s stored: %d" % [STATE.ITEMS[id]["name"],stash[id]])
 
 func _water_collection_available() -> bool:
     if open_view!="facility_medical" or not _facility_available() or not is_instance_valid(camera):
@@ -2841,7 +3106,7 @@ func _start_cooking(id: String) -> void:
         _set_cooking_indicator(station=="kitchen",id)
         ledger.last_message = "Cooking started. You may walk away." if station=="kitchen" else "Preparation started. Close or cancel to stop without using supplies."
     else:
-        ledger.last_message = profile.message
+        ledger.last_message = _recipe_block_reason(profile.message) if profile.message.is_valid_identifier() else profile.message
     _render_panel()
 
 func _cancel_cooking() -> void:
@@ -2878,8 +3143,17 @@ func _tick_cooking(delta: float) -> void:
                 facility.call("finish_cooking",completed)
         else:
             _set_cooking_indicator(false)
-        ledger.last_message = "Preparation complete: "+str(CRAFT.recipe(id)["name"])+". Output stored." if completed else profile.message
-        if open_view in ["facility_cooking","facility_medical"]:
+        ledger.last_message = profile.message
+        if completed:
+            var outputs: Dictionary = CRAFT.recipe(id)["outputs"]
+            var names := PackedStringArray()
+            for item in outputs:
+                names.append(str(STATE.ITEMS[item]["name"]))
+            ledger.last_message = "Stored   /   "+", ".join(names)
+            props.safehouse.refresh(profile.data)
+        if open_view.is_empty():
+            _notify(ledger.last_message)
+        elif open_view in ["facility_cooking","facility_medical","facility_maintenance","safehouse","stash","briefing","market","pack"]:
             _render_panel()
     else:
         if station=="kitchen":

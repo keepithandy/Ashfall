@@ -34,6 +34,7 @@ var installations: Array[Node3D] = []
 var stock_sign: Label3D
 var task_lamp: OmniLight3D
 var maintenance_sign: Label3D
+var maintenance_log: Label3D
 var lamp_lens: MeshInstance3D
 var lens_dark: StandardMaterial3D
 var lens_on: StandardMaterial3D
@@ -119,8 +120,8 @@ func _ready() -> void:
     lens_on.emission = Color(0.92,0.78,0.52)
     lens_on.emission_energy_multiplier = 0.45
     lamp_lens = _box(self,"TaskLampLens",Vector3(-5.6,1.795,-4.26),Vector3(0.35,0.018,0.12),lens_dark)
-    var note := _sign("MaintenanceLog","SERVICE LOG\nLAMP FAILED — CHECK AFTER RETURN",Vector3(-5.25,1.57,-4.05))
-    note.font_size = 32
+    maintenance_log = _sign("MaintenanceLog","SERVICE LOG\nLAMP FAILED — CHECK AFTER RETURN",Vector3(-5.25,1.57,-4.05))
+    maintenance_log.font_size = 32
     task_lamp = OmniLight3D.new()
     task_lamp.name = "ServiceTaskLamp"
     task_lamp.position = Vector3(-5.6,1.82,-4.06)
@@ -215,6 +216,10 @@ func finish_cooking(completed: bool) -> void:
         cooking_props.call("play_completion_cue")
 
 func _sync_cooking() -> void:
+    # These three floating labels share the line of sight to the saucepan.
+    for sign in [signs.get("facility_maintenance"),maintenance_sign,maintenance_log]:
+        if is_instance_valid(sign):
+            sign.visible = not (cooking_active and supplied)
     if is_instance_valid(hotplate_indicator):
         hotplate_indicator.material_override = hotplate_hot if cooking_active and supplied else (hotplate_idle if supplied else hotplate_off)
     if is_instance_valid(cooking_props) and not (cooking_active and supplied) and (not supplied or cooking_props.visible):

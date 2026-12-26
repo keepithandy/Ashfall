@@ -53,6 +53,9 @@ func _run() -> void:
         quit(1)
         return
     print("ASHFALL_INTRO: PASS version=",version," waits_for_enter=true")
+    # Ignore desktop mouse motion during scripted captures so every comparison
+    # faces the spawn road, including when another window gains focus.
+    root.gui_disable_input = true
     enter_button.pressed.emit()
     while current_scene == null or current_scene.name != "Crossroads":
         if Time.get_ticks_msec()>deadline:
@@ -115,7 +118,7 @@ func _run() -> void:
         return
     var lighting_material := atmosphere.environment.sky.sky_material as ShaderMaterial
     if not bool(visual_material.get_shader_parameter("night_mode")) or not bool(lighting_material.get_shader_parameter("night_mode")):
-        push_error("Production nighttime sky is not enabled")
+        push_error("Visible sky cycle or native night preset is disabled")
         quit(1)
         return
     if not is_equal_approx(float(visual_material.get_shader_parameter("night_moon_radius")),0.024) or float(visual_material.get_shader_parameter("star_strength"))<0.99:
@@ -123,8 +126,10 @@ func _run() -> void:
         quit(1)
         return
     var moonlight := current_scene.get_node_or_null("OvercastDaylight") as DirectionalLight3D
-    if moonlight==null or not is_equal_approx(moonlight.light_energy,0.12) or not moonlight.shadow_enabled or not is_equal_approx(atmosphere.environment.ambient_light_energy,0.030) or atmosphere.environment.ambient_light_sky_contribution>0.001 or atmosphere.environment.reflected_light_source!=Environment.REFLECTION_SOURCE_DISABLED:
-        push_error("Production restrained moonlight settings are not active")
+    if (moonlight==null or not is_equal_approx(moonlight.light_energy,0.12) or not moonlight.shadow_enabled
+        or not (atmosphere.environment.ambient_light_energy >= 0.029 and atmosphere.environment.ambient_light_energy < 0.10)
+        or atmosphere.environment.ambient_light_sky_contribution>0.001 or atmosphere.environment.reflected_light_source!=Environment.REFLECTION_SOURCE_DISABLED):
+        push_error("Production predawn lighting settings are not active")
         quit(1)
         return
     if not is_equal_approx(float(lighting_material.get_shader_parameter("night_moon_radius")),0.024) or float(lighting_material.get_shader_parameter("star_strength"))<0.99:
@@ -230,12 +235,13 @@ func _run() -> void:
     # Render the actual Crossroads presentation adjustment and restore the
     # prior preference before the existing teardown / startup receipt.
     var saved_access: Dictionary = field.options.snapshot()
+    var original_fill := atmosphere.environment.ambient_light_energy
     field.options.field_brightness = 1.30
     field.call("_apply_options")
     await process_frame
     await RenderingServer.frame_post_draw
     var access_frame := root.get_texture().get_image()
-    var access_ok := atmosphere.environment.adjustment_enabled and is_equal_approx(atmosphere.environment.adjustment_brightness,1.30) and is_equal_approx(atmosphere.environment.ambient_light_energy,0.030) and access_frame!=null and not access_frame.is_empty()
+    var access_ok := atmosphere.environment.adjustment_enabled and is_equal_approx(atmosphere.environment.adjustment_brightness,1.30) and is_equal_approx(atmosphere.environment.ambient_light_energy,original_fill) and access_frame!=null and not access_frame.is_empty()
     # Sample the same world pixels, excluding the HUD, with identical torch
     # state. A property assignment alone does not establish visible benefit.
     var compared := 0
@@ -281,6 +287,48 @@ func _run() -> void:
         quit(1)
         return
     print("ASHFALL_LOADING_HANDOFF: PASS renderer_and_controls_restored=true")
+    # Advance only the sky clock. Use the same road and camera as the first world frame.
+    current_scene.process_mode = Node.PROCESS_MODE_DISABLED
+    var half_day := float(current_scene.get("sky_cycle_minutes"))*30.0
+    var native_axis: Vector3 = lighting_material.get_shader_parameter("sun_direction")
+    current_scene.set("sky_hour",0.0)
+    current_scene.call("_process",half_day)
+    var noon_axis: Vector3 = visual_material.get_shader_parameter("sun_direction")
+    var sunlit: bool = (moonlight.global_basis.z.dot(noon_axis)>0.9999 and moonlight.shadow_enabled
+        and moonlight.light_energy>0.8 and atmosphere.environment.ambient_light_energy>0.25
+        and atmosphere.environment.fog_light_color.get_luminance()>0.25
+        and lighting_material.get_shader_parameter("sun_direction")==native_axis
+        and bool(lighting_material.get_shader_parameter("night_mode")))
+    if not current_scene.is_processing() or not is_equal_approx(current_scene.get("sky_hour"),12.0) or not sunlit:
+        push_error("Noon light, fog or sun alignment failed")
+        quit(1)
+        return
+    await process_frame
+    await RenderingServer.frame_post_draw
+    var noon_frame := root.get_texture().get_image()
+    if noon_frame==null or noon_frame.get_size()!=image.get_size() or (not output.is_empty() and noon_frame.save_png(output.path_join("03-noon.png"))!=OK):
+        push_error("Noon frame capture failed")
+        quit(1)
+        return
+    var lit_ground := 0
+    for row in range(6,9):
+        for col in range(2,11):
+            var point := Vector2i(image.get_width()*col/12,image.get_height()*row/10)
+            if noon_frame.get_pixelv(point).get_luminance()>image.get_pixelv(point).get_luminance()+0.08:
+                lit_ground += 1
+    if lit_ground < 18:
+        push_error("Daylight did not reach the road and surrounding ground")
+        quit(1)
+        return
+    current_scene.call("_process",half_day)
+    var midnight_axis: Vector3 = visual_material.get_shader_parameter("moon_direction")
+    if (not is_zero_approx(current_scene.get("sky_hour")) or moonlight.global_basis.z.dot(midnight_axis)<0.9999
+        or not is_equal_approx(moonlight.light_energy,0.12) or not is_equal_approx(atmosphere.environment.ambient_light_energy,0.030)
+        or atmosphere.environment.fog_light_color!=Color.BLACK):
+        push_error("Midnight did not restore the moonlit world")
+        quit(1)
+        return
+    print("ASHFALL_SKY_CLOCK: PASS ground_samples=",lit_ground,"/27")
     var level := current_scene as Node3D
     image = null
     torch_frame = null

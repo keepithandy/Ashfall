@@ -1,6 +1,8 @@
 extends SceneTree
 const INVENTORY_ICONS = preload("res://scripts/levels/crossroads_inventory_icons.gd")
 const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
+const CONDITION = preload("res://scripts/levels/crossroads_field_condition.gd")
+const PROFILE = preload("res://scripts/levels/crossroads_progress.gd")
 const LOOT = preload("res://scripts/levels/crossroads_loot.gd")
 const ECONOMY = preload("res://scripts/levels/crossroads_economy.gd")
 const SITES = preload("res://scripts/levels/crossroads_expedition_sites.gd")
@@ -47,8 +49,42 @@ func _test_return_accounting() -> void:
     check(bool(report["balanced"]) and report["staged"].is_empty() and report["found"]=={"food_tin":2} and report["lost"]=={"food_tin":2} and report["held"].is_empty(),"Accounting loss/reset wrong")
     print("AF02_R01_ACCOUNTING: checked transfer, use, discard, return and loss")
 
+func _test_pantry_provisions() -> void:
+    var cases := {"smoked_sprats":"store_counter","pickled_cucumbers":"store_counter","buckwheat":"store_stock"}
+    var units := {"smoked_sprats":1,"pickled_cucumbers":1,"buckwheat":1}
+    var run := STATE.new()
+    var profile := PROFILE.new()
+    check(profile.open_profile("user://pantry_smoke",true),"In-memory pantry profile failed")
+    for first_run in [true,false]:
+        check(profile.begin_run({}) and run.begin_live(73939 if first_run else 147878,first_run),"Pantry run failed")
+        for id in cases:
+            check(run.inspect(cases[id]) and run.take(cases[id],id),"Missing store provision: "+id)
+            check(STATE.pack_section(id)==STATE.pack_section("food_tin"),"Provision is not ready to use: "+id)
+        check(run.weight_g()==1365,"Pantry mass changed")
+        if first_run:
+            var condition := CONDITION.new()
+            for id in cases:
+                check(not condition.use(run,id),"Full reserves wasted "+id)
+            check(run.pack==units,"Full reserves changed pantry stock")
+            condition.hydration = 96.0
+            check(not condition.can_use("buckwheat") and not condition.can_use("smoked_sprats"),"Dry food can be used when only thirsty")
+            check(condition.can_use("pickled_cucumbers"),"Pickles should restore hydration")
+            condition.energy = 10.0
+            check(condition.use(run,"pickled_cucumbers") and condition.energy==20.0 and condition.hydration==100.0,"Pickle effects or cap incorrect")
+            check(condition.use(run,"smoked_sprats") and condition.energy==45.0,"Sprat energy incorrect")
+            check(condition.use(run,"buckwheat") and condition.energy==75.0,"Buckwheat energy incorrect")
+            check(run.pack.is_empty() and run.accounting_used==units,"Pantry consumption mismatch")
+        check(run.inspect("utility_records") and run.take("utility_records",STATE.OBJECTIVE) and run.extract(),"Pantry recovery failed")
+        check(profile.settle(run.recovered,run.accounting_snapshot()),"Pantry accounting rejected")
+        check(profile.data["stash"]==({} if first_run else units),"Consumed goods returned or recovered stock lost")
+    var credits := int(profile.data["credits"])
+    for id in cases:
+        check(profile.market("sell",id) and not profile.market("sell",id),"Invalid sale quantity for "+id)
+    check(profile.data["stash"].is_empty() and int(profile.data["credits"])==credits+27,"Pantry sale value incorrect")
+
 func _run() -> void:
     _test_return_accounting()
+    _test_pantry_provisions()
     var ledger := STATE.new()
     var units := 0
     var grams := 0
@@ -124,7 +160,7 @@ func _run() -> void:
     check(int(variant_a.remaining["utility_records"][STATE.OBJECTIVE])==1,"Variant removed required records")
     # Candidate catalog and weighted generator tests. No existing ledger
     # assertions are removed, and the mission remains in its dedicated case.
-    check(STATE.ITEMS.size()==115,"Expanded catalog count changed")
+    check(STATE.ITEMS.size()==118,"Expanded catalog count changed")
     check(LOOT.TABLES.size()==12,"Container type count changed")
     for id in STATE.ITEMS:
         var item: Dictionary = STATE.ITEMS[id]

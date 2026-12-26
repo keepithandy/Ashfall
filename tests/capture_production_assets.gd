@@ -110,6 +110,10 @@ func _run() -> void:
     OS.set_environment("ASHFALL_EPHEMERAL_PROFILE","1")
     OS.set_environment("ASHFALL_DISABLE_THREAT","1")
     level = LEVEL.instantiate()
+    # Hold the inspection lighting across every shot, including manual overrides below.
+    level.set("sky_cycle_minutes",0.0)
+    if OS.get_environment("ASHFALL_REVIEW_DAY")=="1":
+        level.set("sky_hour",14.0)
     root.add_child(level)
     current_scene = level
     for i in range(12):

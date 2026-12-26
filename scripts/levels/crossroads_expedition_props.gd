@@ -5,12 +5,54 @@ const LID_DURATION := 0.38
 const LID_ANGLE := -1.70
 const SAFEHOUSE = preload("res://scripts/levels/crossroads_safehouse.gd")
 const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
+const ITEM_VISUALS = preload("res://scripts/items/field_item_visuals.gd")
 const SITES = preload("res://scripts/levels/crossroads_expedition_sites.gd")
 const METADATA = preload("res://scripts/levels/crossroads_metadata.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const WOOD = preload("res://assets/materials/shared/wood.tres")
 const IRON = preload("res://assets/materials/shared/iron.tres")
 const CONCRETE = preload("res://assets/materials/shared/concrete.tres")
+# Model origins in metres above the lining. Slots only limit what's on display.
+# All quantities and pickup actions come from the existing expedition ledger.
+const LINING_TOP := 0.038
+const CASE_SLOTS := {
+    "store_counter": {
+        "food_tin": [Vector3(0.050,0,-0.070), Vector3(0.145,0,-0.070), Vector3(0.050,0.095,-0.070)],
+        "cookware": [Vector3(-0.108,0,0)],
+        "water": [Vector3(-0.137,0.065,0.040), Vector3(-0.079,0.065,0.040)],
+        "canned_beans": [Vector3(-0.108,0.056,-0.033)],
+        "smoked_sprats": [Vector3(0.050,0,0.071)],
+        "pickled_cucumbers": [Vector3(0.156,0,0.071)],
+    },
+    "store_stock": {
+        "food_tin": [Vector3(-0.062,0,-0.105), Vector3(0.036,0,-0.105)],
+        "bandage": [Vector3(0.208,0.0175,-0.100), Vector3(0.208,0.0175,0), Vector3(0.208,0.0175,0.100)],
+        "buckwheat": [Vector3(-0.198,0.0016,0)],
+        "canned_meat": [Vector3(-0.060,0.035,0.007)],
+        "instant_noodles": [Vector3(0.064,0.0488,0.007)],
+        "empty_bottle": [Vector3(0.107,0.065,-0.105)],
+        "gauze": [Vector3(-0.083,0.0275,0.112), Vector3(-0.008,0.0275,0.112)],
+        "medical_tape": [Vector3(0.073,0.010,0.112)],
+        "juice": [Vector3(-0.200,0.047,-0.143)],
+        "matches": [Vector3(-0.200,0.009,0.140)],
+    },
+    "depot_stock": {
+        "rope": [Vector3(-0.210,0.015,0.104)],
+        "matches": [Vector3(0,0.009,0.104)],
+        "spare_flashlight": [Vector3(0.210,0.017,0.104)],
+    },
+    "workshop_tools": {
+        "duct_tape": [Vector3(-0.142,0.024,0.081)],
+        "matches": [Vector3(0,0.009,0.081)],
+        "spare_flashlight": [Vector3(0.125,0.017,0.081)],
+    },
+    "equipment_stock": {
+        "bandage": [Vector3(0.201,0.0175,-0.097)],
+        "batteries": [Vector3(0.186,0.0085,0.086)],
+        "rope": [Vector3(-0.180,0.015,0.086)],
+        "duct_tape": [Vector3(0,0.024,0.086)],
+    },
+}
 var land = PROFILE.new()
 var caches: Dictionary = {}
 var lids: Dictionary = {}
@@ -18,6 +60,7 @@ var lid_progress: Dictionary = {}
 var lid_targets: Dictionary = {}
 var labels: Dictionary = {}
 var stock_visuals: Dictionary = {}
+# Number of baseline units built from STATE.SOURCES at installation.
 var item_visual_count := 0
 var board: StaticBody3D
 var safehouse: SAFEHOUSE
@@ -190,6 +233,8 @@ func refresh_from_ledger(ledger: STATE) -> void:
             moving = true
         var items: Dictionary = stock_visuals[id]
         var remaining: Dictionary = ledger.remaining.get(id,{})
+        if opened:
+            _place_stock(id,items,remaining)
         for item_id in items:
             var units: Array = items[item_id]
             for i in range(units.size()):
@@ -236,6 +281,40 @@ func _cylinder(root: Node3D,label: String,at: Vector3,rad: float,height: float,m
     root.add_child(visual)
     return visual
 
+func _item_model(id: String) -> Node3D:
+    var scene := load(ITEM_VISUALS.scene_path(id)) as PackedScene
+    var model := scene.instantiate() as Node3D
+    if model.has_method("set_item_id"):
+        model.call("set_item_id",id)
+    match id:
+        "cookware": model.rotation.y = PI*0.5
+        "spare_flashlight": model.rotation.z = PI*0.5
+        "batteries": model.rotation.x = -PI*0.5
+    return model
+
+func _place_stock(source: String,items: Dictionary,remaining: Dictionary) -> void:
+    var slots: Dictionary = CASE_SLOTS.get(source,{})
+    for id in slots:
+        var count := mini(int(remaining.get(id,0)),slots[id].size())
+        if count == 0:
+            continue
+        var units: Array = items.get(id,[])
+        for i in count:
+            # Load contextual stock only on search, then reuse across runs.
+            if i >= units.size():
+                var model := _item_model(id)
+                model.name = str(id)+"_"+str(i+1)
+                caches[source].add_child(model)
+                units.append(model)
+            var at: Vector3 = slots[id][i]
+            at.y += LINING_TOP
+            # The bottles and beans rest inside the saucepan. Once the pan
+            # is taken, the same units rest directly on the lining.
+            if source == "store_counter" and id in ["water","canned_beans"] and int(remaining.get("cookware",0)) > 0:
+                at.y += 0.009
+            units[i].position = at
+        items[id] = units
+
 func _stock_visuals(body: StaticBody3D,source: String,size: Vector3) -> void:
     var items: Dictionary = {}
     var index := 0
@@ -243,9 +322,9 @@ func _stock_visuals(body: StaticBody3D,source: String,size: Vector3) -> void:
     for item_id in stock:
         var units: Array[Node3D] = []
         for i in range(int(stock[item_id])):
-            var unit := Node3D.new()
+            var unit := _item_model(item_id) if item_id in ["water","bandage"] else Node3D.new()
             unit.name = str(item_id)+"_"+str(i+1)
-            unit.position = Vector3(-size.x*0.30+float(index%3)*size.x*0.30,0.036,-size.z*0.22+float(floori(float(index)/3.0))*size.z*0.44)
+            unit.position = Vector3(-size.x*0.30+float(index%3)*size.x*0.30,LINING_TOP,-size.z*0.22+float(floori(float(index)/3.0))*size.z*0.44)
             body.add_child(unit)
             var hue := _mat(Color(0.46,0.48,0.31),0.75)
             match str(item_id):
@@ -254,14 +333,6 @@ func _stock_visuals(body: StaticBody3D,source: String,size: Vector3) -> void:
                     _cylinder(unit,"TopSeam",Vector3(0,0.090,0),0.040,0.009,edge)
                     _cylinder(unit,"BottomSeam",Vector3(0,0.005,0),0.040,0.009,edge)
                     _box(unit,"Label",Vector3(0,0.045,0.038),Vector3(0.045,0.04,0.003),paper)
-                "water":
-                    var water_glass := _mat(Color(0.25,0.37,0.32),0.38)
-                    _cylinder(unit,"Bottle",Vector3(0,0.062,0),0.031,0.124,water_glass)
-                    _cylinder(unit,"Neck",Vector3(0,0.142,0),0.015,0.037,water_glass)
-                    _cylinder(unit,"Cap",Vector3(0,0.165,0),0.019,0.012,edge)
-                "bandage":
-                    _box(unit,"FoldedDressing",Vector3(0,0.026,0),Vector3(0.090,0.052,0.066),paper)
-                    _box(unit,"WrapBand",Vector3(0,0.026,0),Vector3(0.032,0.055,0.069),hue)
                 "service_records":
                     unit.position.x = 0.0
                     unit.position.z = 0.0

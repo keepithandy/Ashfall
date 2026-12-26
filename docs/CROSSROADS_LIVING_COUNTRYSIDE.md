@@ -38,4 +38,8 @@ The startup test requires the expected service counts, at least ninety runoff se
 
 ## Animated sky follow-up
 
-At the owner's request Crossroads now has slowly drifting cloud layers and a visible warm sun disc and halo aligned to the existing directional light. The sun stays at a fixed daytime elevation (30 degrees); the light is rotated toward the northwestern sky so it is easy to find near arrival. Cloud density and the existing muted ground palette are retained. Only the visible sky evaluates moving cloud noise; the radiance cubemap uses a simplified sky gradient with real-time filtering. Actual rendering and frame-time impact need a playtest. No other maps changed.
+Crossroads starts at 05:00. A full cycle takes 24 minutes of play. The clock starts when the player takes control, pauses during field menus and resets when the scene reloads.
+
+The sky and directional light share the same sun and moon positions. At sunrise and sunset the direct light fades out as the shadows change direction. Ambient light and fog keep the landscape visible through twilight. The editor preview and native sky cubemap stay fixed at night. The flashlight, station power, room switches, brightness controls and threat detection still work independently of the clock.
+
+To preview a day in 30 seconds, run [Crossroads](../scenes/levels/crossroads.tscn) with **F6**. Select **Remote → Crossroads** in the Scene dock. Under **Visible Sky** in the Inspector, set **Sky Cycle Minutes** to `0.5`. To hold a specific time, set the duration to `0` and adjust **Sky Hour**. Clouds continue drifting. Stop with **F8** to discard the temporary settings.

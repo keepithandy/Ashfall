@@ -9,6 +9,10 @@ REVISIONS = ("a01/candidate-revision.txt", "a03/candidate-revision.txt",
              "e01/revision.txt", "a04/revision.txt", "a05/revision.txt")
 MARKERS = {
     "a01/a02-inventory.log": ["AF00_A02_INVENTORY: PASS"],
+    "a03/field_kit.log": ["ASHFALL_FIELD_KIT: PASS"],
+    "a03/field_kitchen.log": ["ASHFALL_FIELD_KITCHEN: PASS"],
+    "a03/exchange_ui.log": ["ASHFALL_EXCHANGE_UI: PASS"],
+    "a03/pack_grid.log": [],
     "a03/live-registry.log": ["AF00_A03_ACCEPTANCE: PASS", *[
         "AF03_" + s + ": PASS" for s in
         ("D07_STORY", "D10_VULNERABILITY", "D12_PERSISTENCE",
@@ -58,6 +62,11 @@ def check(root, revision):
         require(read(name).strip()==revision, "Revision mismatch: " + name)
     for name, markers in MARKERS.items():
         lines = read(name).splitlines()
+        if name == "a03/pack_grid.log":
+            results = [line for line in lines if line.startswith("ASHFALL_PACK_GRID:")]
+            require(len(results) == 1 and
+                    re.fullmatch(r"ASHFALL_PACK_GRID: PASS items=[1-9][0-9]* failures=0", results[0]),
+                    "Missing, duplicate or invalid grid result: " + name)
         for marker in markers:
             require(lines.count(marker)==1, "Missing or duplicate receipt: " + name + " / " + marker)
         require(not any(re.search(r"SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:", line)

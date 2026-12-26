@@ -21,7 +21,7 @@ const NIGHT_NATIVE = preload("res://assets/shaders/crossroads_static_sky.gdshade
 const NIGHT_LUNAR = preload("res://assets/textures/sky/moon_lroc_512.jpg")
 const NIGHT_MOON_RADIUS := 0.024
 const DREAD_BRAIN = preload("res://scripts/levels/crossroads_threat_brain.gd")
-const NIGHT_SKY_REVISION := "vis-02-moon-024"
+const SKY_REVISION := "vis-04-world-lighting"
 const GRAVEL = preload("res://scripts/terrain/crossroads_gravel.gd")
 const ROAD_ALBEDO = preload("res://assets/materials/concrete_floor_worn_001/albedo.jpg")
 const ROAD_NORMAL = preload("res://assets/materials/concrete_floor_worn_001/normal.jpg")
@@ -34,6 +34,17 @@ const BATCH_SOURCES := {
     "Bramble": preload("res://scenes/nature/dry_bramble.tscn"),
     "Stones": preload("res://scenes/nature/extra/stone_scatter.tscn")
 }
+@export_group("Visible Sky")
+## Starting hour on the local scene. Scrub the current hour in the Remote Inspector.
+@export_range(0.0,24.0,0.01) var sky_hour := 5.0:
+    set(value):
+        sky_hour = fposmod(value,24.0)
+        if _visible_sky != null and not Engine.is_editor_hint():
+            apply_daylight(sky_hour,_visible_sky,$OvercastDaylight,$Atmosphere.environment)
+## Real minutes per full day. Zero holds the selected hour.
+@export_range(0.0,120.0,0.1,"or_greater") var sky_cycle_minutes := 24.0
+var _visible_sky: ShaderMaterial
+
 var land = PROFILE.new()
 var rng := RandomNumberGenerator.new()
 var er01_vegetation_stamps := 0
@@ -59,6 +70,7 @@ var loading_viewport: Viewport
 var loading_prior_disable_3d := false
 
 func _ready() -> void:
+    set_process(false)
     construction_stage = "grounding houses"
     _ground_houses()
     if Engine.is_editor_hint() and DisplayServer.get_name() == "headless":
@@ -70,10 +82,8 @@ func _ready() -> void:
     # without this snapshot it can overwrite the New Game arrival with
     # the legacy road start when it resumes later in the same frame.
     var start_at_police := get_tree().has_meta("ashfall_start_at_police")
-    await _construction_frame("night sky")
-    # Match editor and runtime. The native sky also renders a complete night
-    # view if the animated fullscreen overlay is culled or hidden.
-    _apply_night_sky()
+    await _construction_frame("sky")
+    _apply_sky()
     var start_ms := Time.get_ticks_msec()
     var z := 174.0
     var x: float = land.main_road_x(z)
@@ -207,7 +217,12 @@ func _finish_loading() -> void:
     loading_layer.hide()
     loading_layer.queue_free()
     set_meta("play_ready",true)
+    set_process(true)
     print("ASHFALL_PLAY_READY: station handoff and construction complete")
+
+func _process(delta: float) -> void:
+    if sky_cycle_minutes > 0.0 and $FieldExpedition.open_view.is_empty():
+        sky_hour += delta * 24.0 / (sky_cycle_minutes * 60.0)
 
 func _restore_loading_renderer() -> void:
     if is_instance_valid(loading_viewport):
@@ -241,15 +256,45 @@ func _configure_positional_shadows() -> void:
 func dread_exposure_at(at: Vector3) -> float:
     return DREAD_BRAIN.night_exposure(at.x-land.main_road_x(at.z))
 
-func _apply_night_sky() -> void:
+# Evaluate one orbit for the visible discs and the shadow-casting light.
+static func apply_daylight(hour: float, sky: ShaderMaterial, light: DirectionalLight3D, env: Environment) -> void:
+    var angle := TAU * (hour - 6.0) / 24.0
+    var elevation := sin(angle)
+    var sun := Vector3(0.84*cos(angle),0.58*elevation,-1.0).normalized()
+    var moon := Vector3(-sun.x,-sun.y,sun.z)
+    var day := smoothstep(-0.25,0.52,elevation)
+    var twilight := smoothstep(-0.23,0.03,elevation) * (1.0-smoothstep(0.06,0.52,elevation))
+    sky.set_shader_parameter("sun_direction",sun)
+    sky.set_shader_parameter("moon_direction",moon)
+    sky.set_shader_parameter("daylight",day)
+    sky.set_shader_parameter("twilight",twilight)
+
+    # Fade direct light to zero before switching between opposite horizons.
+    # Only the sky fill and haze carry the light through that handoff.
+    if elevation > 0.0:
+        light.global_basis = Basis.looking_at(-sun,Vector3.UP)
+        light.light_color = Color(1.0,0.59,0.32).lerp(Color(1.0,0.95,0.86),smoothstep(0.0,0.64,elevation))
+        light.light_energy = smoothstep(0.0,0.24,elevation) * lerpf(0.85,1.15,elevation)
+    else:
+        light.global_basis = Basis.looking_at(-moon,Vector3.UP)
+        light.light_color = Color(0.78,0.84,0.95)
+        light.light_energy = 0.12 * smoothstep(0.0,0.22,-elevation)
+    light.light_specular = lerpf(0.5,0.28,day)
+    # Replace some of the lost moonlight on horizontal surfaces as the moon sets.
+    var night_fill := lerpf(0.085,0.030,smoothstep(0.0,1.0,-elevation))
+    var sky_fill := Color(0.65,0.72,0.84).lerp(Color(0.73,0.81,0.92),day)
+    env.ambient_light_color = sky_fill.lerp(Color(0.81,0.73,0.76),twilight)
+    env.ambient_light_energy = lerpf(night_fill,0.40,day)
+    env.fog_light_color = Color.BLACK.lerp(Color(0.47,0.55,0.64),day) + Color(0.28,0.15,0.11,0.0)*twilight
+
+func _apply_sky() -> void:
     var sky_mesh := $VisibleSky as MeshInstance3D
-    var moonlight := $OvercastDaylight as DirectionalLight3D
+    var light := $OvercastDaylight as DirectionalLight3D
     var atmosphere := $Atmosphere as WorldEnvironment
-    var direction := moonlight.transform.basis.z.normalized()
-    var sky_material := _night_material(NIGHT_VISUAL,direction)
-    sky_mesh.material_override = sky_material
-    # The editor uses the native sky, avoiding fullscreen quad preview
-    # differences. The animated overlay stays enabled during gameplay.
+    var direction := light.transform.basis.z.normalized()
+    # The editor preview and radiance cubemap keep the authored moonlit sky.
+    _visible_sky = _night_material(NIGHT_VISUAL,direction)
+    sky_mesh.material_override = _visible_sky
     sky_mesh.visible = not Engine.is_editor_hint()
     var env := atmosphere.environment.duplicate() as Environment
     var native := env.sky.duplicate() as Sky
@@ -257,21 +302,16 @@ func _apply_night_sky() -> void:
     env.sky = native
     atmosphere.environment = env
     env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-    # Very weak sky fill keeps deep shade readable without flattening the night.
-    env.ambient_light_color = Color(0.65, 0.72, 0.84)
-    env.ambient_light_energy = 0.030
     env.ambient_light_sky_contribution = 0.0
     env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
-    env.fog_light_color = Color.BLACK
     env.fog_sky_affect = 0.0
-    # Cool directional moonlight, with shadows and minimal sky fill.
-    moonlight.light_color = Color(0.78, 0.84, 0.95)
-    moonlight.light_energy = 0.12
-    moonlight.light_indirect_energy = 0.0
-    moonlight.light_volumetric_fog_energy = 0.0
+    light.light_indirect_energy = 0.0
+    light.light_volumetric_fog_energy = 0.0
+    if not Engine.is_editor_hint():
+        apply_daylight(sky_hour,_visible_sky,light,env)
     if not Engine.is_editor_hint() and DisplayServer.get_name()!="headless":
         DisplayServer.window_set_title("Ashfall")
-    print("ASHFALL_SKY_REVISION: ",NIGHT_SKY_REVISION," mode=","editor" if Engine.is_editor_hint() else "game"," moon_radius=",sky_material.get_shader_parameter("night_moon_radius")," stars=",sky_material.get_shader_parameter("star_strength")," project=",ProjectSettings.globalize_path("res://")," scene=",scene_file_path)
+    print("ASHFALL_SKY_REVISION: ",SKY_REVISION," mode=","editor" if Engine.is_editor_hint() else "game"," moon_radius=",_visible_sky.get_shader_parameter("night_moon_radius")," stars=",_visible_sky.get_shader_parameter("star_strength")," project=",ProjectSettings.globalize_path("res://")," scene=",scene_file_path)
 
 func _night_material(shader: Shader,direction: Vector3) -> ShaderMaterial:
     var material := ShaderMaterial.new()

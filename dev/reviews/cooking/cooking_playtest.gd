@@ -105,6 +105,7 @@ func _build_supplies() -> void:
     display.name = "CookingSupplies"
     add_child(display)
     var ids := supply_ids()
+    var slots := maxi(5,ceili(ids.size()/4.0))
     for table_index in range(4):
         # Two tables on either side of the central approach.
         var center := Vector3(-3.6 if table_index%2==0 else 3.6,0.0,9.6+float(floori(float(table_index)/2.0))*2.5)
@@ -112,11 +113,11 @@ func _build_supplies() -> void:
         for x in [-1.8,1.8]:
             for z in [-0.33,0.33]:
                 _box(display,center+Vector3(x,0.42,z),Vector3(0.12,0.84,0.12),Color(0.22,0.23,0.21))
-        for index in range(5):
-            var offset := table_index*5+index
+        for index in range(slots):
+            var offset := table_index*slots+index
             if offset>=ids.size():
                 break
-            _build_pickup(display,ids[offset],center+Vector3(-1.6+float(index)*0.8,1.08,0))
+            _build_pickup(display,ids[offset],center+Vector3(lerpf(-1.6,1.6,float(index)/(slots-1)),1.08,0))
     _sign(display,Vector3(0,2.2,8.2),"COOKING PLAYTEST / STATION ENTRANCE",0.005)
     _sign(display,Vector3(0,1.65,8.2),"Hotplate: staff room   |   Sink: washroom",0.003)
 

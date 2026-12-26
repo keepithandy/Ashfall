@@ -20,6 +20,8 @@
 [ext_resource type="PackedScene" path="res://scenes/nature/imported/mushroom_cluster.tscn" id="24_7fwa1"]
 [ext_resource type="PackedScene" path="res://scenes/nature/imported/exposed_roots.tscn" id="25_5klly"]
 [ext_resource type="Texture2D" path="res://assets/textures/sky/moon_lroc_512.jpg" id="26_moon"]
+[ext_resource type="Script" path="res://scripts/player/crossroads_arms.gd" id="27_arms"]
+[ext_resource type="Script" path="res://scripts/player/field_watch.gd" id="28_watch"]
 
 [sub_resource type="ShaderMaterial" id="SkyMaterial"]
 shader = ExtResource("12")
@@ -164,6 +166,12 @@ spot_range = 15.0
 spot_attenuation = 2.0
 spot_angle = 33.0
 spot_angle_attenuation = 1.7
+
+[node name="Arms" type="Node3D" parent="Player/Head"]
+script = ExtResource("27_arms")
+
+[node name="FieldWatch" type="Node3D" parent="Player/Head"]
+script = ExtResource("28_watch")
 
 [node name="InteriorFinishing" type="Node3D" parent="." unique_id=818633135]
 script = ExtResource("13")

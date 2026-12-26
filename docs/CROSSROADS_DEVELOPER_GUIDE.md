@@ -4,7 +4,15 @@ Northline's PC-first single-player extraction survival-horror project. Crossroad
 
 ## Development candidate
 
-[ROADMAP.md](../ROADMAP.md#field-card) is authoritative. The active phase is AF01 EXTRACT: current candidate verification, one consolidated E04 observation/listening packet, then E05 from actual findings. R01–R08 already merged. R09–R12 integration is tracked in the [recovery ledger](production/MASTER_RECOVERY_2026-12-15.md), with R13 human proof still open. [DREAD preparation](production/AF03_DREAD_ENTRY_PACKAGE.md) does not close upstream gates. Cooking animation and FAP-03 stay deferred.
+[ROADMAP.md](../ROADMAP.md#field-card) is authoritative. The active phase is AF01 EXTRACT: current candidate verification, one consolidated E04 observation/listening packet, then E05 from actual findings. R01–R08 already merged. R09–R12 integration is tracked in the [recovery ledger](production/MASTER_RECOVERY_2026-12-15.md), with R13 human proof still open. [DREAD preparation](production/AF03_DREAD_ENTRY_PACKAGE.md) does not close upstream gates. Crossroads now presents first-person hands under the existing camera head. The full-body rig remains in the player lab.
+
+## Field equipment and cooking
+
+Follow the [playable field walkthrough](../README.md#try-the-field-kit). The exploration controller owns movement and the single gameplay light. The hands display that light or an owned food item, and the wristwatch follows the sky clock. The equipment lab has its own controls. Consumption changes the expedition ledger directly without an eating animation.
+
+The pack and stash each have a session layout. A filter hides nonmatching cells from interaction while preserving their footprints. Transfers, trade, cooking and serving sizes use the campaign ledger and profile. Kitchen preparation continues when you close the panel. Water collection and medical preparation require you to stay at their stations.
+
+Run each of `smoke_pack_grid`, `smoke_field_kit`, `smoke_field_kitchen` and `smoke_exchange_ui` with `godot --headless --fixed-fps 60 --path . --script res://tests/<name>.gd`. For field equipment captures, use a graphical run of `smoke_field_kit` with `ASHFALL_SCREENSHOT_DIR` set to a local folder.
 
 ### Historical candidate
 

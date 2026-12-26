@@ -8,7 +8,12 @@ const CAPACITY_G := 8000
 const WORKSHOP_RESERVE := "workshop_reserve"
 const RESERVE_STOCK := {"radio_components":1,"circuit_board":1,"bearing":1}
 const OBJECTIVE := "service_records"
-const CRAFT_SUPPLIES := {"store_counter":{"canned_beans":1,"cookware":1},"store_stock":{"canned_soup":1,"instant_noodles":1,"canned_meat":1,"cereal":1,"powdered_milk":1,"empty_bottle":1,"gauze":2,"medical_tape":1,"medical_scissors":1},"workshop_tools":{"duct_tape":1,"fabric":2,"sewing_kit":1},"equipment_stock":{"batteries":1,"fuse":1,"spare_bulb":1,"electrical_wire":1}}
+const CRAFT_SUPPLIES := {
+    "store_counter":{"canned_beans":1,"cookware":1,"smoked_sprats":1,"pickled_cucumbers":1},
+    "store_stock":{"canned_soup":1,"instant_noodles":1,"canned_meat":1,"cereal":1,"buckwheat":1,"powdered_milk":1,"empty_bottle":1,"gauze":2,"medical_tape":1,"medical_scissors":1},
+    "workshop_tools":{"duct_tape":1,"fabric":2,"sewing_kit":1},
+    "equipment_stock":{"batteries":1,"fuse":1,"spare_bulb":1,"electrical_wire":1}
+}
 # A leftover is an ordinary counted item, never a new full meal or a random drop.
 const MEAL_HALVES := {"prepared_beans":"half_beans","prepared_soup":"half_soup","prepared_noodles":"half_noodles","prepared_stew":"half_stew","prepared_meat_noodles":"half_meat_noodles","prepared_milk_cereal":"half_milk_cereal"}
 const ITEMS := {
@@ -38,6 +43,9 @@ const ITEMS := {
     "canned_beans":{"id":"canned_beans","name":"Canned beans","rarity":"Common","grams":430,"description":"Can be eaten cold or used in cooking. Restores 35 energy and 5 hydration.","category":"food","trade_value":8,"stack_limit":6,"behavior":"consumable"},
     "canned_soup":{"id":"canned_soup","name":"Canned soup","rarity":"Common","grams":420,"description":"Can be eaten cold or used in cooking. Restores 20 energy and 15 hydration.","category":"food","trade_value":8,"stack_limit":6,"behavior":"consumable"},
     "canned_meat":{"id":"canned_meat","name":"Canned meat","rarity":"Uncommon","grams":340,"description":"Can be eaten cold or used in cooking. Restores 35 energy.","category":"food","trade_value":14,"stack_limit":5,"behavior":"consumable"},
+    "smoked_sprats":{"id":"smoked_sprats","name":"Smoked sprats","rarity":"Common","grams":185,"description":"A shallow tin of smoked fish. Restores 25 energy.","category":"food","trade_value":10,"stack_limit":6,"behavior":"consumable"},
+    "buckwheat":{"id":"buckwheat","name":"Roasted buckwheat","rarity":"Common","grams":515,"description":"A pouch of toasted buckwheat ready to eat. Restores 30 energy.","category":"food","trade_value":9,"stack_limit":4,"behavior":"consumable"},
+    "pickled_cucumbers":{"id":"pickled_cucumbers","name":"Dill pickles","rarity":"Common","grams":665,"description":"A glass jar of cucumbers in dill brine. Restores 10 energy and 10 hydration.","category":"food","trade_value":8,"stack_limit":3,"behavior":"consumable"},
     "crackers":{"id":"crackers","name":"Crackers","rarity":"Common","grams":180,"description":"Ready to eat or drink. Restores 15 energy.","category":"food","trade_value":6,"stack_limit":6,"behavior":"consumable"},
     "cereal":{"id":"cereal","name":"Box of cereal","rarity":"Common","grams":320,"description":"Ready to eat or drink. Restores 25 energy.","category":"food","trade_value":9,"stack_limit":4,"behavior":"consumable"},
     "dried_fruit":{"id":"dried_fruit","name":"Dried fruit","rarity":"Uncommon","grams":150,"description":"Ready to eat or drink. Restores 20 energy.","category":"food","trade_value":12,"stack_limit":6,"behavior":"consumable"},
@@ -224,7 +232,7 @@ func begin_live(expedition_seed: int, first_run: bool = false, reserve_authorize
         var stock: Dictionary = remaining[source]
         for id in extra:
             stock[id] = int(extra[id])
-    # Authored cooking minimums, not extra rolls. Legacy begin() stays unchanged.
+    # Case minimums cover pantry goods and craft supplies without doubling a random drop.
     for source in CRAFT_SUPPLIES:
         var supplies: Dictionary = remaining[source]
         for id in CRAFT_SUPPLIES[source]:

@@ -3,6 +3,11 @@ render_mode unshaded, fog_disabled, cull_disabled, depth_draw_opaque;
 // Far-depth fullscreen surface. Opaque scene geometry wins the depth test;
 // no screen-color copy, no cubemap regeneration and no shadow casting.
 varying vec3 world_ray;
+// Crossroads sends the same directions used for world lighting. Standalone
+// material previews keep the fixed palette until the clock supplies a blend.
+uniform vec3 moon_direction;
+uniform float daylight = -1.0;
+uniform float twilight = 0.0;
 #include "res://assets/shaders/crossroads_night_palette.gdshaderinc"
 void vertex() {
     POSITION = vec4(VERTEX.xy,CLIP_SPACE_FAR+0.000001,1.0);
@@ -12,5 +17,9 @@ void vertex() {
 void fragment() {
     vec3 d = normalize(world_ray);
     float pixel = clamp(length(fwidth(d))*0.55,0.00035,0.003);
-    ALBEDO = crossroads_sky_color(d,TIME*cloud_speed,pixel);
+    if (night_mode && daylight >= 0.0) {
+        ALBEDO = paint_sky(d,TIME*cloud_speed,pixel,sun_direction,moon_direction,daylight,twilight);
+    } else {
+        ALBEDO = crossroads_sky_color(d,TIME*cloud_speed,pixel);
+    }
 }

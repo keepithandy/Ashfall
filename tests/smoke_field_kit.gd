@@ -1,0 +1,341 @@
+extends SceneTree
+## Run with --fixed-fps 60 --script res://tests/smoke_field_kit.gd.
+## A graphical run also writes PNGs when ASHFALL_SCREENSHOT_DIR is set.
+const LEVEL = preload("res://scenes/levels/crossroads.tscn")
+const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
+const GRID = preload("res://scripts/levels/crossroads_pack_grid.gd")
+const VIEW = preload("res://scripts/ui/crossroads_pack_grid_view.gd")
+const ARMS = preload("res://scripts/player/crossroads_arms.gd")
+const WATCH = preload("res://scripts/player/field_watch.gd")
+const VISUALS = preload("res://scripts/items/field_item_visuals.gd")
+const SOURCE := "store_counter"
+const BEANS := "canned_beans"
+const DEST := Vector2i(GRID.COLS - 2, GRID.ROWS - 1)
+
+var failures: Array[String] = []
+var field
+var arms: ARMS
+var wrist: WATCH
+var beam: SpotLight3D
+
+func _initialize() -> void:
+    _run.call_deferred()
+
+func _check(ok: bool, detail: String) -> bool:
+    if not ok:
+        failures.append(detail)
+        push_error(detail)
+    return ok
+
+func _settle(ticks: int) -> void:
+    for i in ticks:
+        await physics_frame
+    await process_frame
+    await process_frame
+
+func _capture(label: String) -> void:
+    var path := OS.get_environment("ASHFALL_SCREENSHOT_DIR")
+    if path.is_empty() or DisplayServer.get_name() == "headless":
+        return
+    if not _check(DirAccess.make_dir_recursive_absolute(path) == OK, "Cannot create capture directory " + path):
+        return
+    await RenderingServer.frame_post_draw
+    var image := root.get_texture().get_image()
+    _check(image != null and not image.is_empty() and image.save_png(
+        path.path_join("field-kit-" + label + ".png")) == OK, "Capture failed for " + label)
+
+func _key(code: Key, pressed := true, ctrl := false) -> void:
+    var event := InputEventKey.new()
+    event.physical_keycode = code
+    event.keycode = code
+    event.pressed = pressed
+    event.ctrl_pressed = ctrl
+    # The headless display has no captured mouse. Check the binding, then use
+    # the player's own toggle. All other keys pass through the real viewport.
+    if code == KEY_F and pressed and DisplayServer.get_name() == "headless" and field.open_view.is_empty():
+        _check(event.is_action_pressed("ashfall_flashlight"), "F lost its flashlight binding")
+        field.player.toggle_flashlight()
+    else:
+        root.push_input(event, true)
+
+func _run() -> void:
+    OS.set_environment("ASHFALL_EPHEMERAL_PROFILE", "1")
+    OS.set_environment("ASHFALL_DISABLE_THREAT", "1")
+    OS.set_environment("ASHFALL_HEADLESS_ACCEPTANCE", "1")
+    OS.set_environment("ASHFALL_AUDIO_NO_PACK", "1")
+    OS.set_environment("ASHFALL_LEGACY_RESIDENTIAL_TEST", "0")
+    var level := LEVEL.instantiate() as Node3D
+    root.add_child(level)
+    current_scene = level
+    level.get_node("AshfallGrassCoverage").set_process(false)
+    field = level.get_node("FieldExpedition")
+    var deadline := Time.get_ticks_msec() + 120000
+    while not level.get_meta("play_ready", false) and not field.installation_failed and Time.get_ticks_msec() < deadline:
+        await process_frame
+    arms = level.get_node_or_null("Player/Head/Arms") as ARMS
+    wrist = level.get_node_or_null("Player/Head/FieldWatch") as WATCH
+    beam = level.get_node_or_null("Player/Head/Flashlight") as SpotLight3D
+    if _check(level.get_meta("play_ready", false) and field.ready_for_play and field.profile.ephemeral,
+            "Isolated Crossroads did not start") and _check(arms != null and wrist != null and beam != null,
+            "Missing first-person kit on the live player"):
+        level.set("sky_cycle_minutes", 0.0)
+        level.set("sky_hour", 9.25)
+        field._open("briefing")
+        field._accept()
+        await _settle(18)
+        if _check(field.ledger.phase == STATE.Phase.ACTIVE and field.player.field_input_active(), "Run did not start"):
+            await _equipment()
+            if _stock_pack():
+                await _exercise_pack()
+    await _shutdown(level)
+
+func _rig(hand: Node3D, side: String) -> void:
+    var sleeve := hand.find_child("Sleeve", true, false) as Skeleton3D
+    _check(hand.has_node("Glove") and sleeve != null and sleeve.find_bone("hand_" + side) >= 0,
+        "Missing fitted glove or sleeve on " + side)
+    _check(hand.find_children("*", "Light3D", true, false).is_empty() and
+        hand.find_children("*", "CollisionObject3D", true, false).is_empty(), "World components on " + side)
+    for mesh: MeshInstance3D in hand.find_children("*", "MeshInstance3D", true, false):
+        if not _check(mesh.layers == ARMS.ARM_LAYER and mesh.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+                "Unexpected field mesh layer or shadow on " + str(mesh.get_path())):
+            break
+
+func _equipment() -> void:
+    _rig(arms, "r")
+    _rig(wrist, "l")
+    _check(arms.visible and arms.held_id.is_empty() and not beam.visible and not wrist.visible, "Incorrect resting kit")
+    _check(field.player.flashlight == beam and (beam.light_cull_mask & ARMS.ARM_LAYER) == 0,
+        "Player beam illuminates its own housing")
+    var bulb := arms._model.get_node_or_null("Geometry/Diode") as MeshInstance3D
+    if not _check(bulb != null and bulb.material_override is StandardMaterial3D, "Missing flashlight diode"):
+        return
+    var diode := bulb.material_override as StandardMaterial3D
+    await _capture("01-carry")
+    _key(KEY_F)
+    await _settle(18)
+    _check(beam.visible and diode.emission_enabled and field.flashlight_budget_ms > 0, "F failed to light or draw charge")
+    await _capture("02-light")
+    await _check_lamp_axis(bulb)
+    _key(KEY_F)
+    _check(not beam.visible and not diode.emission_enabled, "F left beam or diode on")
+    _key(KEY_T)
+    await _settle(22)
+    var digits := wrist.watch.get_node("Digits") as Label3D
+    _check(wrist.visible and wrist.watch.backlight and digits.text == "09:15", "T did not show the field clock")
+    await _capture("03-watch")
+    current_scene.set("sky_hour", 12.5)
+    await _settle(2)
+    _check(digits.text == "12:30", "Watch did not follow the live sky")
+    _key(KEY_T, false)
+    await _settle(16)
+    _check(not wrist.visible and not wrist.watch.backlight, "Watch remained raised after releasing T")
+    field._hold_item(BEANS)
+    _key(KEY_Q)
+    _check(arms.held_id.is_empty(), "Unowned food appeared in hand")
+
+func _check_lamp_axis(bulb: MeshInstance3D) -> void:
+    var lens: Camera3D = field.camera
+    var regular := lens.fov
+    for angle in [65, 78, 95]:
+        lens.fov = angle
+        for inspect in [false, true]:
+            if arms.inspecting != inspect:
+                _key(KEY_H)
+            await _settle(18)
+            _check(beam.visible and arms.visible and arms.inspecting == inspect, "Flashlight pose lost at FOV %s" % angle)
+            var forward := -beam.global_basis.z
+            var axis := -arms._model.global_basis.z
+            # The mesh cylinder is rotated. The torch root defines its axis.
+            if _check(axis.dot(forward) > 0.999, "Flashlight turned away from the live beam"):
+                for distance: float in [1.0, 3.0]:
+                    var target := beam.global_position + forward * distance
+                    var along := (target - bulb.global_position).dot(forward) / axis.dot(forward)
+                    var hit := bulb.global_position + axis * along
+                    _check(hit.distance_to(target) < 0.005, "Torch missed the beam centre at %s m, FOV %s" % [distance, angle])
+            if inspect:
+                await _capture("02-inspect-%s" % angle)
+    _key(KEY_H)
+    lens.fov = regular
+    await _settle(18)
+
+func _stock_pack() -> bool:
+    field._interact(SOURCE)
+    if not _check(field.open_view == "source" and field.opened_source == SOURCE, "Store counter did not open"):
+        return false
+    field._inspect_inventory_item("cookware")
+    var reusable := false
+    for label: Label in field.rows.find_children("*", "Label", true, false):
+        if label.text.begins_with("Reusable at the staff hotplate"):
+            reusable = true
+    _check(reusable, "The saucepan inspector does not explain its kitchen use")
+    for id in [BEANS, "smoked_sprats", "pickled_cucumbers", "cookware"]:
+        var before := int(field.ledger.remaining[SOURCE].get(id, 0))
+        field._take(id)
+        if not _check(before > 0 and int(field.ledger.remaining[SOURCE].get(id, 0)) == before - 1
+                and field.ledger.pack.get(id, 0) == 1, "Could not transfer one " + id):
+            return false
+    field._close()
+    return true
+
+func _pointer(view: VIEW, cell: Vector2i, pressed: bool, button := MOUSE_BUTTON_LEFT) -> void:
+    # Exercise routing, including overlays and grid focus, in viewport coordinates.
+    var local := view._origin() + (Vector2(cell) + Vector2.ONE * 0.5) * view._cell_size()
+    var at := view.get_global_transform_with_canvas() * local
+    var motion := InputEventMouseMotion.new()
+    motion.position = at
+    motion.global_position = at
+    root.push_input(motion, true)
+    var event := InputEventMouseButton.new()
+    event.button_index = button
+    event.pressed = pressed
+    event.position = at
+    event.global_position = at
+    root.push_input(event, true)
+
+func _exercise_pack() -> void:
+    var ledger: STATE = field.ledger
+    var initial := ledger.accounting_snapshot()
+    var weight := ledger.weight_g()
+    var stock := ledger.remaining.hash()
+    field._hold_item("cookware")
+    _check(arms.held_id.is_empty(), "Unsupported cookware equipped")
+    field._refresh_hud()
+    _check(field.survival_supplies.text.begins_with("Food 3 ") and field._ready_supply(0) == BEANS,
+        "Real food is missing from the HUD or ready-use slot")
+    for id in [BEANS, "smoked_sprats", "pickled_cucumbers", ""]:
+        _key(KEY_Q)
+        var expected := VISUALS.scene_path("flashlight" if id == "" else id)
+        _check(arms.held_id == id and arms._model.scene_file_path == expected, "Q selected the wrong model for " + expected)
+
+    field._open("pack")
+    await _settle(8)
+    var view: VIEW = field.pack_grid_view
+    var grid: GRID = field.pack_grid
+    var index := grid.index_of(BEANS)
+    if not _check(view != null and view.is_visible_in_tree() and view.grid == grid and index >= 0,
+            "Live pack did not bind its carried items"):
+        return
+    if DisplayServer.get_name() != "headless":
+        _check(view._views.get(BEANS) is SubViewport, "Missing 3D beans preview")
+    for key in [KEY_Q, KEY_H, KEY_J, KEY_T, KEY_F]:
+        _key(key)
+    await _settle(3)
+    _check(not arms.visible and not arms.stowed and not arms.inspecting and arms.held_id.is_empty()
+        and not wrist.visible and not beam.visible, "Pack let field controls through")
+    _key(KEY_T, false)
+    await _capture("04-pack")
+
+    # Lift the bottom cell of the upright tin. It becomes the left cell after R.
+    var origin: Vector2i = grid.entries[index].pos
+    _pointer(view, origin + Vector2i.DOWN, true)
+    _key(KEY_R)
+    _pointer(view, DEST, false)
+    var moved: Dictionary = grid.entries[index].duplicate()
+    _check(moved.pos == DEST and moved.rotated and moved["size"] == Vector2i(2, 1)
+        and grid.at_cell(origin) == -1 and grid.at_cell(DEST + Vector2i.RIGHT) == index,
+        "Dragging and rotating the tin did not move both occupied cells")
+    _pointer(view, DEST, true)
+    _check(view._lifted, "Window pointer could not pick up the moved tin")
+    _pointer(view, origin, true, MOUSE_BUTTON_RIGHT)
+    _pointer(view, origin, false, MOUSE_BUTTON_RIGHT)
+    _pointer(view, origin, false)
+    _check(not view._lifted and grid.entries[index] == moved, "Cancel did not restore both cells")
+    field.filter_control.item_selected.emit(STATE.INVENTORY_FILTERS.find("household"))
+    await _settle(3)
+    _check(view.selected_id == "cookware" and not view._matches(moved), "Category filter did not isolate cookware")
+    _pointer(view, DEST, true)
+    _pointer(view, origin, false)
+    _check(grid.entries[index] == moved, "Hidden tin could be dragged")
+    await _capture("05-filter")
+    field.inventory_reset.pressed.emit()
+    field.inventory_search.text = "beans"
+    field.inventory_search.text_changed.emit("beans")
+    _check(view.selected_id == BEANS and view._matches(moved), "Name search failed to restore the tin")
+    field.grid_toggle.pressed.emit()
+    _check(not view.visible, "List toggle did not hide the grid")
+    field.grid_toggle.pressed.emit()
+    field._close()
+    field._open("pack")
+    await _settle(8)
+    _check(view.is_visible_in_tree() and field.inventory_query.is_empty() and field.inventory_filter == "all"
+        and grid.index_of(BEANS) == index and grid.entries[index] == moved, "Reopening lost layout or kept a filter")
+    _pointer(view, DEST, true)
+    _pointer(view, DEST, false)
+    await _capture("06-reopened")
+    _pointer(view, DEST, true)
+    _key(KEY_ESCAPE)
+    _check(not view._lifted and field.open_view == "pack" and grid.entries[index] == moved, "Escape failed to cancel the drag")
+    _pointer(view, DEST, true)
+    field._close()
+    _check(not view._lifted and grid.entries[index] == moved, "Closing the inventory left a pending drag")
+    field._open("pack")
+    var hold: Button
+    for button: Button in field.rows.find_children("*", "Button", true, false):
+        if button.text == "Hold" and button.is_visible_in_tree() and not button.disabled:
+            hold = button
+            break
+    if not _check(hold != null and view.selected_id == BEANS, "Selected food has no Hold action"):
+        return
+    hold.pressed.emit()
+    await _settle(16)
+    _check(field.open_view.is_empty() and arms.visible and arms.held_id == BEANS, "Hold did not equip the selected food")
+    _rig(arms, "r")
+    await _capture("07-beans")
+    var carry := arms.position
+    _key(KEY_H)
+    await _settle(16)
+    _check(arms.inspecting and arms.position.y > carry.y, "H did not raise the held food")
+    await _capture("08-inspect")
+    _key(KEY_J)
+    _check(arms.stowed and not arms.visible and not arms.inspecting, "J failed to stow or end inspection")
+    _key(KEY_J)
+    _check(arms.visible and arms.held_id == BEANS, "J did not restore the held food")
+    _key(KEY_F)
+    _check(beam.visible and arms.held_id.is_empty(), "F did not switch to the flashlight")
+    _key(KEY_F)
+    _check(not beam.visible and arms.held_id == BEANS, "F did not restore the provision")
+    _check(ledger.accounting_snapshot() == initial and ledger.weight_g() == weight and ledger.remaining.hash() == stock,
+        "Holding or rearranging stock changed the ledger")
+    field._open("pack")
+    field._discard(BEANS)
+    field._close()
+    _check(not ledger.pack.has(BEANS) and grid.index_of(BEANS) < 0 and grid.at_cell(DEST) == -1
+        and ledger.accounting_snapshot().balanced, "Discard left stale inventory")
+    _check(arms.held_id.is_empty() and field.held_food.is_empty() and arms._model.scene_file_path == VISUALS.scene_path("flashlight"),
+        "Discarding the last held tin left an invalid hand model")
+
+    field._hold_item("smoked_sprats")
+    field.condition.energy = 35
+    field._open("pack")
+    _key(KEY_1, true, true)
+    _check(not ledger.pack.has("smoked_sprats") and field.condition.energy == 60 and arms.held_id.is_empty(),
+        "Ready-use did not consume the displayed provision or clear the grip")
+    field._close()
+    field._hold_item("pickled_cucumbers")
+    field._on_arrival_reset()
+    _check(ledger.phase == STATE.Phase.ABANDONED and arms.held_id.is_empty() and field.held_food.is_empty(),
+        "Abandonment left carried food in hand")
+
+func _shutdown(level: Node3D) -> void:
+    level.process_mode = Node.PROCESS_MODE_DISABLED
+    level.get_node("EnvironmentalAudio").call("shutdown_audio")
+    if field.cues != null:
+        field.cues.shutdown()
+    if is_instance_valid(field.interface_player):
+        field.interface_player.stop()
+        field.interface_player.stream = null
+    # The mixer runs in real time even during fixed-FPS headless tests.
+    await _drain_audio()
+    current_scene = null
+    level.queue_free()
+    await process_frame
+    await physics_frame
+    await _drain_audio()
+    _check(not is_instance_valid(level), "Field scene did not release")
+    print("ASHFALL_FIELD_KIT: ", "PASS" if failures.is_empty() else "FAIL")
+    quit(0 if failures.is_empty() else 1)
+
+func _drain_audio() -> void:
+    var deadline := Time.get_ticks_msec() + 500
+    while Time.get_ticks_msec() < deadline:
+        await process_frame

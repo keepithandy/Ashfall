@@ -5,6 +5,7 @@ extends Node3D
 const CRAFT = preload("res://scripts/levels/crossroads_crafting_registry.gd")
 const BEANS = preload("res://scenes/food/canned_beans.tscn")
 const MEAT = preload("res://scenes/food/canned_meat.tscn")
+const NOODLES = preload("res://scenes/food/instant_noodles.tscn")
 const HEAT = preload("res://scripts/architecture/police_station_cooking_heat.gd")
 
 var ingredients: Dictionary = {}
@@ -115,8 +116,13 @@ func _build_ingredients() -> void:
         ingredients[id] = prop
         if id=="canned_beans" or id=="canned_meat":
             var model := (BEANS if id=="canned_beans" else MEAT).instantiate() as Node3D
-            model.position.y = 0.057 if id=="canned_beans" else 0.036
+            # Each can's lower rolled rim extends 2 mm below its lid center.
+            model.position.y = 0.056 if id=="canned_beans" else 0.035
             prop.add_child(model)
+        elif id=="instant_noodles":
+            var cup := NOODLES.instantiate() as Node3D
+            cup.position.y = 0.0488
+            prop.add_child(cup)
         elif id=="canned_soup":
             # Unbranded tin until the separate soup art pass.
             _cylinder(prop,"Tin",Vector3(0,0.048,0),0.038,0.038,0.096,steel)
@@ -127,8 +133,8 @@ func _build_ingredients() -> void:
             prop.add_child(bottle)
             bottle.call("set_item_id", id)
         else:
-            var color := Color(0.63,0.48,0.27) if id=="instant_noodles" else (Color(0.53,0.40,0.26) if id=="cereal" else Color(0.64,0.64,0.52))
-            var size := Vector3(0.088,0.034,0.105) if id=="instant_noodles" else Vector3(0.088,0.13,0.057)
+            var color := Color(0.53,0.40,0.26) if id=="cereal" else Color(0.64,0.64,0.52)
+            var size := Vector3(0.088,0.13,0.057)
             _box(prop,"Package",Vector3(0,size.y*0.5,0),size,_material(color,0.0,0.88))
             _box(prop,"Fold",Vector3(0,size.y+0.001,0),Vector3(size.x*0.91,0.002,size.z*0.85),_material(color.darkened(0.12),0.0,0.9))
         prop.hide()
@@ -157,9 +163,9 @@ func set_recipe(id: String) -> void:
         var prop := ingredients.get(ids[i]) as Node3D
         if prop==null:
             continue
-        # Back edge of the existing counter, clear of the burner and microwave.
-        # Countertop nominal surface y=.92, hotplate origin y=.99.
-        prop.position = Vector3(-0.135+float(i)*0.135,-0.07,-0.26)
+        # Front left of the burner. The counter top is at .92 + .0375 m
+        # in station space and the hotplate origin is at .99 m.
+        prop.position = Vector3(-0.245-float(i)*0.135,-0.0325,0.16)
         prop.rotation.y = -0.22+float(i)*0.18
         prop.show()
     meal_detail.call("set_recipe", recipe_id)

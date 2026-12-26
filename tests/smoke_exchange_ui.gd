@@ -22,10 +22,11 @@ func _run() -> void:
     var level := LEVEL.instantiate()
     root.add_child(level)
     current_scene = level
-    for i in 10:
-        await physics_frame
     var field = level.get_node("FieldExpedition")
-    if not field.ready_for_play or not field.profile.ephemeral:
+    var deadline := Time.get_ticks_msec()+120000
+    while not level.get_meta("play_ready",false) and not field.installation_failed and Time.get_ticks_msec()<deadline:
+        await process_frame
+    if not level.get_meta("play_ready",false) or not field.ready_for_play or not field.profile.ephemeral:
         push_error("Isolated expedition unavailable")
         quit(1)
         return
@@ -41,7 +42,9 @@ func _run() -> void:
     await capture("critical-hud")
     field.profile.abandon_active()
     field.ledger.abandon()
-    field.profile.data.credits = 100
+    # Fund the order with a recovery and sale so the credit journal reconciles.
+    check(field.profile.begin_run({}) and field.profile.settle({"service_records":1,"water":4}),"Recovery fixture failed")
+    check(field.profile.market("sell","water",4) and field.profile.data.credits==100,"Recovery sale failed")
     field._open("safehouse")
     field._show_market()
     field._inspect_inventory_item("water")
@@ -94,7 +97,27 @@ func _run() -> void:
     field._cycle_option("motion")
     check(field.options.reduced_motion,"Reduced motion toggle failed")
     field._close()
+    level.process_mode = Node.PROCESS_MODE_DISABLED
+    level.get_node("EnvironmentalAudio").shutdown_audio()
+    if field.cues!=null:
+        field.cues.shutdown()
+    if is_instance_valid(field.interface_player):
+        field.interface_player.stop()
+        field.interface_player.stream = null
+    # Drain mixer voices in real time, including fixed-FPS headless runs.
+    await _drain_audio()
+    current_scene = null
+    level.queue_free()
+    await process_frame
+    await physics_frame
+    await _drain_audio()
+    check(not is_instance_valid(level),"Exchange scene did not release")
     for failure in failures:
         push_error(failure)
     print("ASHFALL_EXCHANGE_UI: ", "PASS" if failures.is_empty() else "FAIL")
     quit(0 if failures.is_empty() else 1)
+
+func _drain_audio() -> void:
+    var drain_until := Time.get_ticks_msec()+500
+    while Time.get_ticks_msec()<drain_until:
+        await process_frame

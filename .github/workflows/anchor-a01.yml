@@ -99,6 +99,12 @@ jobs:
           timeout 90s "$GODOT" --headless --rendering-method gl_compatibility --path . --script res://tests/smoke_expedition_state.gd 2>&1 | tee receipts/a03/ledger.log
           grep -F 'ASHFALL_EXPEDITION_LEDGER:' receipts/a03/ledger.log
           if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked' receipts/a03/ledger.log; then exit 1; fi
+          for check in pack_grid field_kit field_kitchen exchange_ui; do
+            log="receipts/a03/$check.log"
+            timeout 240s "$GODOT" --headless --fixed-fps 60 --rendering-method gl_compatibility --path . --script "res://tests/smoke_$check.gd" 2>&1 | tee "$log"
+            grep -F "ASHFALL_${check^^}: PASS" "$log"
+            if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' "$log"; then exit 1; fi
+          done
           timeout 90s "$GODOT" --headless --rendering-method gl_compatibility --path . --script res://tests/smoke_crafting_registry.gd 2>&1 | tee receipts/a03/crafting-registry.log
           grep -F 'AF02_R06_REGISTRY: PASS' receipts/a03/crafting-registry.log
           if grep -E 'SCRIPT ERROR:|ERROR:|ObjectDB instances were leaked|Leaked instance:' receipts/a03/crafting-registry.log; then exit 1; fi

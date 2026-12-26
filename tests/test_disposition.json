@@ -66,9 +66,9 @@
     "tests/capture_production_assets.gd": {
       "status": "replace",
       "owner": "Art/QA",
-      "scope": "Mixed current public/vehicle captures and historical residential/stamp captures.",
+      "scope": "Mixed current public/vehicle captures and historical residential/stamp captures. The sky clock stays frozen during inspection.",
       "followup": "A04: separate current public/vehicle/ER02 captures; replace residential shots with explicit asset fixture, remove live ER01 stamp expectation.",
-      "reviewed_blob": "bada88533e806ea2a60068d61c391f5300927734",
+      "reviewed_blob": "5496075c0d5733eaae69169f78bd5240a3f13ce9",
       "findings": [
         {
           "anchor": "for site in PROFILE.HOMES:",
@@ -215,9 +215,9 @@
     "tests/smoke_anchor_startup.gd": {
       "status": "live",
       "owner": "QA/World",
-      "scope": "Current F5-equivalent intro confirmation, southern road spawn, actual rendered frame and flashlight capture. D14 actual rendered brightness candidate capture with unchanged authored lighting. D16 matched-camera and matched-flashlight brightness comparison with sampled visible gain. D16 frozen actual scene comparison and failure image retention.",
+      "scope": "Current F5-equivalent intro confirmation, southern road spawn, actual rendered frame and flashlight capture. Rendered noon ground lighting and midnight restoration. D14 brightness adjustment with unchanged light energy. D16 frozen camera and flashlight comparison with sampled visible gain and failure image retention.",
       "followup": "A04 exact-head graphical teardown; A05 repeats clean/warm runs; human Windows and continuous mission acceptance remain separate.",
-      "reviewed_blob": "2cd6545bfb34cf4c6e6a8c61b8cd7ee9053927d1",
+      "reviewed_blob": "fbf6567d31a299e67521eb618a3df38b23e1f19d",
       "findings": []
     },
     "tests/smoke_anchor_surface_routing.gd": {
@@ -411,9 +411,9 @@
     "tests/smoke_crossroads_sky.gd": {
       "status": "fixture",
       "owner": "Art/Rendering",
-      "scope": "Sky motion and foreground occlusion renderer probe.",
+      "scope": "Rendered day and night cycle, sun and moon alignment with the directional light, twilight transitions, cloud motion, stars and foreground occlusion.",
       "followup": "Retain graphical fixture, then validate actual production startup rendering in A04.",
-      "reviewed_blob": "64cb2d7e11ef993d11f2b1d8e06e40e27a31537d",
+      "reviewed_blob": "64b17c9904b9dcd8bfc11e4e9d1f225a7343277b",
       "findings": []
     },
     "tests/smoke_crossroads_surface_routing.gd": {
@@ -460,7 +460,7 @@
     "tests/smoke_environment.gd": {
       "status": "fixture",
       "owner": "Art/QA",
-      "scope": "Instantiate all 29 reusable scenes and reviewed UI and vegetation fixtures. Check five grass presets, ground dressing and performance survey cleanup.",
+      "scope": "Instantiate all 43 reusable scenes and reviewed UI and vegetation fixtures. Check five grass presets, ground dressing and performance survey cleanup.",
       "followup": "Compare the exact scene list to reusable_scene_inventory.json with a real renderer.",
       "reviewed_blob": "202abad8da9802e134afdce949819c8c2dfb9c0d",
       "findings": []
@@ -468,9 +468,9 @@
     "tests/smoke_exchange_ui.gd": {
       "status": "live",
       "owner": "UI/Gameplay",
-      "scope": "Current Crossroads exchange and safehouse UI interactions.",
+      "scope": "Buy, reserve, protect and sell supplies with recovery credits. Check stage drag, cancellation and keyboard interaction in the campaign UI.",
       "followup": "Keep; execute on the named candidate with its required environment.",
-      "reviewed_blob": "ae617ea9ba9860f28c5b47bd831ec0f2dd518cfa",
+      "reviewed_blob": "69518d250c37aecf207d63e663fb1b74ab4b07b0",
       "findings": []
     },
     "tests/smoke_expedition_state.gd": {
@@ -478,7 +478,7 @@
       "owner": "Gameplay/QA",
       "scope": "Current civic ledger, catalog, reserve, deterministic stock and explicit retired stock generator fixtures. R01 session accounting conservation, rejected transfers, bulk pickup, consumption, discard and failure/reset.",
       "followup": "A03 verifies six current cases, rejects all retired source IDs, preserves no-refill, transfer and repeat-run checks; historical generators run independently. Execute focused workflow.",
-      "reviewed_blob": "3472bbfacc40f1a8bf864b8358cd065fd8ff479e",
+      "reviewed_blob": "b8521df5ab6893e1bd48c66017b5ad7100b68f32",
       "findings": [],
       "resolved_a03": [
         {
@@ -519,6 +519,22 @@
           "replacement": "Inherited helper references removed cabinet; use current six-case route."
         }
       ]
+    },
+    "tests/smoke_field_kit.gd": {
+      "status": "live",
+      "owner": "Gameplay/QA",
+      "scope": "Campaign flashlight and wristwatch, held food ownership, pack search, drag, rotation, stowing, consumption and abandonment. Optional rendered captures.",
+      "followup": "Run with fixed physics frames and the current Crossroads campaign scripts.",
+      "reviewed_blob": "45a319068c237af3c240844a97282ad379c56e42",
+      "findings": []
+    },
+    "tests/smoke_field_kitchen.gd": {
+      "status": "live",
+      "owner": "Gameplay/QA",
+      "scope": "Campaign hotplate ray, unattended preparation, serving conservation, staging, deployment and meal portions.",
+      "followup": "Run with fixed physics frames and the current Crossroads campaign scripts.",
+      "reviewed_blob": "86ef697e2cdf4bf64152199f51a4b7ccbef47379",
+      "findings": []
     },
     "tests/smoke_field_showcase.gd": {
       "status": "fixture",
@@ -598,6 +614,14 @@
       "scope": "Isolated mature tree geometry and tree resource fixture.",
       "followup": "Retain strict woodland acceptance; rerun on the integrated candidate. No Windows visual or performance acceptance implied.",
       "reviewed_blob": "b9c52aa7c13f019409ea3a5a97329c42dfa01959",
+      "findings": []
+    },
+    "tests/smoke_pack_grid.gd": {
+      "status": "live",
+      "owner": "Gameplay/QA",
+      "scope": "Pack footprints, stacking, rotation, occupancy, overflow pages and ledger preservation across all catalog items.",
+      "followup": "Run with fixed physics frames and the current Crossroads campaign scripts.",
+      "reviewed_blob": "9f03ac9616a7268f1141adbc610d026b28ec1ab3",
       "findings": []
     },
     "tests/smoke_player_movement.gd": {

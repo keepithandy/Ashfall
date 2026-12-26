@@ -1115,17 +1115,17 @@ size = Vector3(2.2, 0.18, 0.92)
 
 [sub_resource type="BoxMesh" id="Mesh98"]
 material = SubResource("PS7_wall_1_4")
-size = Vector3(5.45, 2.8, 0.12)
+size = Vector3(5.72, 2.8, 0.12)
 
 [sub_resource type="BoxShape3D" id="Shape99"]
-size = Vector3(5.45, 2.8, 0.12)
+size = Vector3(5.72, 2.8, 0.12)
 
 [sub_resource type="BoxMesh" id="Mesh100"]
 material = SubResource("PS7_wall_2_57")
-size = Vector3(2.85, 0.56, 0.12)
+size = Vector3(2.31, 0.56, 0.12)
 
 [sub_resource type="BoxShape3D" id="Shape101"]
-size = Vector3(2.85, 0.56, 0.12)
+size = Vector3(2.31, 0.56, 0.12)
 
 [sub_resource type="BoxMesh" id="Mesh102"]
 material = SubResource("PS7_wall_1_4")
@@ -1585,11 +1585,11 @@ size = Vector3(0.025, 0.13, 1.76)
 
 [sub_resource type="BoxMesh" id="PS2Mesh23"]
 material = ExtResource("wood")
-size = Vector3(0.025, 0.13, 0.82)
+size = Vector3(0.025, 0.13, 0.94)
 
 [sub_resource type="BoxMesh" id="PS2Mesh24"]
 material = ExtResource("wood")
-size = Vector3(5.4, 0.13, 0.035)
+size = Vector3(5.67, 0.13, 0.035)
 
 [sub_resource type="BoxMesh" id="PS2Mesh25"]
 material = ExtResource("wood")
@@ -4155,7 +4155,7 @@ modulate = Color(0.83, 0.83, 0.74, 1)
 
 
 [node name="LobbyWest" type="StaticBody3D" parent="Interiors/Partitions"]
-position = Vector3(-4.15, 1.4, 1.65)
+position = Vector3(-4.015, 1.4, 1.65)
 rotation = Vector3(0, 0, 0)
 collision_layer = 1
 collision_mask = 0
@@ -4168,7 +4168,7 @@ material_override = SubResource("PS9WearVariant16")
 shape = SubResource("Shape99")
 
 [node name="LobbyEast" type="StaticBody3D" parent="Interiors/Partitions"]
-position = Vector3(4.15, 1.4, 1.65)
+position = Vector3(4.015, 1.4, 1.65)
 rotation = Vector3(0, 0, 0)
 collision_layer = 1
 collision_mask = 0
@@ -6246,7 +6246,7 @@ rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh22")
 
 [node name="CorridorSkirt0_2" type="MeshInstance3D" parent="Interiors/PS2Finishes"]
-position = Vector3(-1.136, 0.065, 1.18)
+position = Vector3(-1.1425, 0.065, 1.24)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh23")
 
@@ -6261,17 +6261,17 @@ rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh22")
 
 [node name="CorridorSkirt2_2" type="MeshInstance3D" parent="Interiors/PS2Finishes"]
-position = Vector3(1.136, 0.065, 1.18)
+position = Vector3(1.1425, 0.065, 1.24)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh23")
 
 [node name="WestLobbySkirt" type="MeshInstance3D" parent="Interiors/PS2Finishes"]
-position = Vector3(-4.1, 0.065, 1.729)
+position = Vector3(-3.965, 0.065, 1.7275)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh24")
 
 [node name="EastLobbySkirt" type="MeshInstance3D" parent="Interiors/PS2Finishes"]
-position = Vector3(4.1, 0.065, 1.729)
+position = Vector3(3.965, 0.065, 1.7275)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("PS2Mesh24")
 

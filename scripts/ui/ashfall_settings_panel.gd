@@ -1,6 +1,7 @@
 extends Control
 ## Shared settings screen. Draft values are not saved until Apply/Keep.
 const OPTIONS = preload("res://scripts/levels/crossroads_options.gd")
+const UI = preload("res://scripts/ui/ashfall_inventory.gd")
 const PRESETS := [Vector2i(960,540),Vector2i(1280,720),Vector2i(1366,768),Vector2i(1600,900),Vector2i(1920,1080),Vector2i(1920,1200),Vector2i(2560,1080),Vector2i(2560,1440),Vector2i(3440,1440),Vector2i(3840,2160),Vector2i(5120,1440),Vector2i(5120,2880),Vector2i(7680,4320)]
 const CONFIRM_MS := 15000
 var current: OPTIONS
@@ -10,7 +11,10 @@ var close_callback: Callable
 var tabs: TabContainer
 var settings_index: CenterContainer
 var settings_detail: PanelContainer
-var detail_title: Label
+var logo: TextureRect
+var option_rows: Array[HBoxContainer] = []
+var guide: GridContainer
+var actions: HBoxContainer
 var category_buttons: Array[Button] = []
 var selected_category := 0
 var message: Label
@@ -45,117 +49,139 @@ func _label(parent: Control,value: String,point_size: int=16,muted: bool=false) 
     parent.add_child(label)
     return label
 
-func _button(parent: Control,value: String,callback: Callable) -> Button:
-    var button := Button.new()
-    button.text = value
-    button.custom_minimum_size = Vector2(112,42)
-    button.pressed.connect(callback)
-    parent.add_child(button)
-    return button
-
-func _style(color: Color,border: Color) -> StyleBoxFlat:
-    var style := StyleBoxFlat.new()
-    style.bg_color = color
-    style.border_color = border
-    style.set_border_width_all(1)
-    style.set_corner_radius_all(0)
-    return style
-
 func _build() -> void:
     var shade := ColorRect.new()
     shade.color = Color.BLACK
     add_child(shade)
     shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     _build_settings_index()
-    var shell := PanelContainer.new()
-    settings_detail = shell
-    add_child(shell)
-    shell.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    shell.offset_left = 24
-    shell.offset_top = 18
-    shell.offset_right = -24
-    shell.offset_bottom = -18
-    shell.add_theme_stylebox_override("panel",_style(Color(0.052,0.049,0.045),Color(0.32,0.28,0.22)))
-    var margin := MarginContainer.new()
-    for side in ["left","right","top","bottom"]:
-        margin.add_theme_constant_override("margin_"+side,18)
-    shell.add_child(margin)
+
+    settings_detail = PanelContainer.new()
+    settings_detail.name = "SettingsDetail"
+    settings_detail.theme = UI.theme()
+    settings_detail.add_theme_stylebox_override("panel",StyleBoxEmpty.new())
+    add_child(settings_detail)
+    settings_detail.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
     var stack := VBoxContainer.new()
-    stack.add_theme_constant_override("separation",9)
-    margin.add_child(stack)
-    detail_title = _label(stack,"Settings",30)
+    stack.add_theme_constant_override("separation",0)
+    settings_detail.add_child(stack)
+    logo = UI.wordmark()
+    logo.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+    stack.add_child(logo)
+    var gap := Control.new()
+    gap.custom_minimum_size.y = 16
+    stack.add_child(gap)
+
     tabs = TabContainer.new()
-    tabs.tabs_visible = false
+    tabs.tab_alignment = TabBar.ALIGNMENT_CENTER
+    tabs.tab_focus_mode = Control.FOCUS_ALL
     tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    tabs.add_theme_stylebox_override("panel",StyleBoxEmpty.new())
+    tabs.add_theme_stylebox_override("tabbar_background",StyleBoxEmpty.new())
+    tabs.add_theme_stylebox_override("tab_focus",settings_detail.theme.get_stylebox("focus","Button"))
+    tabs.add_theme_color_override("font_selected_color",UI.PAPER)
+    tabs.add_theme_color_override("font_hovered_color",Color("#fff2d4"))
+    tabs.add_theme_color_override("font_unselected_color",UI.MUTED)
     stack.add_child(tabs)
+
     var display := _page("Display")
-    _label(display,"Window and resolution",21)
-    _choice(display,"window_mode","Window mode",["Windowed","Borderless fullscreen (desktop)","Maximized"])
-    var row := _row(display,"Resolution preset")
-    preset = OptionButton.new()
+    _choice(display,"window_mode","Window mode",["Windowed","Borderless fullscreen","Maximized"])
+    var resolution := _row(display,"Resolution","Windowed sizes fit your desktop.")
+    preset = _dropdown(resolution)
+    preset.accessibility_name = "Resolution preset"
     preset.add_item("Custom")
     for size in PRESETS:
         preset.add_item("%d × %d" % [size.x,size.y])
-    row.add_child(preset)
-    preset.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     preset.item_selected.connect(_preset_selected)
-    _spin(display,"width","Custom width (pixels)",960,7680)
-    _spin(display,"height","Custom height (pixels)",540,4320)
-    _label(display,"Windowed: custom dimensions are fitted to your monitor's usable desktop. Fullscreen and maximized use the desktop resolution. Your requested windowed size is remembered.",15,true)
+    var dimensions := _row(display,"Custom size","Width and height in pixels")
+    _spin(dimensions,"width",960,7680)
+    _label(dimensions,"×",18,true).autowrap_mode = TextServer.AUTOWRAP_OFF
+    _spin(dimensions,"height",540,4320)
     _toggle(display,"vsync","Vertical sync")
-    _choice(display,"fps_limit","Frame-rate cap",["Unlimited","30 FPS","60 FPS","90 FPS","120 FPS","144 FPS","165 FPS","240 FPS"])
-    _label(display,"VSync and the frame cap can both limit frame rate. Display changes require confirmation.",15,true)
+    _choice(display,"fps_limit","Frame rate limit",["Unlimited","30 FPS","60 FPS","90 FPS","120 FPS","144 FPS","165 FPS","240 FPS"])
+
     var graphics := _page("Graphics")
-    _label(graphics,"Performance and image quality",21)
-    _choice(graphics,"msaa","Multisample anti-aliasing",["Off","2×","4×","8×"])
-    _slider(graphics,"grass_range","Meadow render distance",0.5,1.0,0.05,true)
-    _toggle(graphics,"telemetry","Performance overlay (in field)")
-    _label(graphics,"Higher anti-aliasing and grass distances increase GPU cost. Ashfall uses the Compatibility renderer.",15,true)
+    _choice(graphics,"msaa","Anti-aliasing (MSAA)",["Off","2×","4×","8×"],"Smooths edges at a higher GPU cost.")
+    _slider(graphics,"grass_range","Grass draw distance",0.5,1.0,0.05,true,"Grass is off for this playtest.")
+    _toggle(graphics,"telemetry","Performance overlay","Show frame rate, draw calls and memory use.")
+
     var audio := _page("Audio")
-    _label(audio,"Sound output",21)
     _slider(audio,"volume","Master volume",0.0,1.0,0.01,true)
     _toggle(audio,"mute","Mute all sound")
-    _toggle(audio,"quiet_ambience","Quiet background ambience")
-    _label(audio,"Reduces the world ambience bus by 6 dB in the world. Threat and interaction cue levels are preserved; Master volume and mute still apply.",15,true)
-    _label(audio,"Master volume controls all game sound, including environmental audio. Threat hearing and simulation are not changed.",15,true)
+    _toggle(audio,"quiet_ambience","Quiet ambience","Lower ambience by 6 dB. Threat and interaction cues stay the same.")
+
     var controls := _page("Controls")
-    _label(controls,"Mouse and camera",21)
     _slider(controls,"sensitivity","Mouse sensitivity",0.5,2.0,0.05,false)
-    _toggle(controls,"invert_y","Invert vertical mouse look")
-    _slider(controls,"fov","Field of view (degrees)",65,95,1,false)
-    _label(controls,"Field controls",21)
-    _label(controls,"W A S D  Move    Shift  Sprint    Space  Jump    C  Crouch\nE  Interact    F  Flashlight    Tab  Inventory    G  Distraction\nEsc  Field menu",16,true)
+    _toggle(controls,"invert_y","Invert vertical look")
+    _slider(controls,"fov","Field of view",65,95,1,false)
+    _key_guide(controls)
+
     var access := _page("Accessibility")
-    _label(access,"Visual comfort",21)
-    _toggle(access,"reduced_motion","Reduce interface motion")
-    _toggle(access,"reduced_flash","Reduce injury screen flash")
-    _slider(access,"field_brightness","Display brightness",1.0,1.30,0.05,true)
-    _toggle(access,"extended_feedback","Longer interaction messages")
-    _label(access,"Brightness adjusts the rendered image only, not enemy sight. Longer messages keep confirmed local actions readable. Essential contact and injury text remains on even with sound muted; there are no distant enemy indicators.",15,true)
-    _label(access,"Suppresses the injury damage overlay. The game may still contain dark environments and other light changes.",15,true)
+    _toggle(access,"reduced_motion","Reduce interface motion","Skip panel transitions.")
+    _toggle(access,"reduced_flash","Reduce injury flash","Hide the damage flash on the HUD.")
+    _slider(access,"field_brightness","Field brightness",1.0,1.30,0.05,true,"Brighten your view without affecting enemy detection.")
+    _toggle(access,"extended_feedback","Longer interaction messages","Keep messages on the HUD for 4.5 seconds.")
+
+    tabs.tab_changed.connect(_category_changed)
+    _build_confirmation(stack)
+    message = _label(stack,"",16,true)
+    message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    message.custom_minimum_size.y = 26
+    actions = HBoxContainer.new()
+    stack.add_child(actions)
+    back_button = UI.action(actions,"Back",cancel_or_back)
+    reset_button = UI.action(actions,"Reset defaults",_reset,true,"Reset all five categories. Apply to save.")
+    apply_button = UI.action(actions,"Apply settings",_apply,true,"Apply changes across all five categories")
+    for button in [back_button,reset_button,apply_button]:
+        button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        button.custom_minimum_size.y = 40
+    resized.connect(_layout_detail)
+    _layout_detail()
+    _show_settings_index()
+
+func _build_confirmation(stack: VBoxContainer) -> void:
     confirm_box = VBoxContainer.new()
     confirm_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
     confirm_box.alignment = BoxContainer.ALIGNMENT_CENTER
+    confirm_box.add_theme_constant_override("separation",14)
     stack.add_child(confirm_box)
-    _label(confirm_box,"Keep the new display settings?",27)
-    confirm_text = _label(confirm_box,"",18)
-    var confirm_actions := HBoxContainer.new()
-    confirm_box.add_child(confirm_actions)
-    _button(confirm_actions,"Keep changes",_keep)
-    var revert := _button(confirm_actions,"Revert",_revert)
-    confirm_actions.name = "ConfirmActions"
-    revert.name = "Revert"
+    var question := _label(confirm_box,"Keep these display settings?",28)
+    question.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    confirm_text = _label(confirm_box,"",18,true)
+    confirm_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    var buttons := HBoxContainer.new()
+    buttons.name = "ConfirmActions"
+    buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+    buttons.add_theme_constant_override("separation",28)
+    confirm_box.add_child(buttons)
+    _index_button(buttons,"Keep changes",_keep)
+    _index_button(buttons,"Revert",_revert).name = "Revert"
     confirm_box.hide()
-    message = _label(stack,"",15,true)
-    var actions := HBoxContainer.new()
-    stack.add_child(actions)
-    back_button = _button(actions,"[ Back ]",cancel_or_back)
-    reset_button = _button(actions,"[ Reset defaults ]",_reset)
-    var spacer := Control.new()
-    spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    actions.add_child(spacer)
-    apply_button = _button(actions,"[ Apply settings ]",_apply)
-    _show_settings_index()
+
+func _underline(color: Color,thickness: int,padding: int) -> StyleBoxFlat:
+    var style := UI.surface(Color.TRANSPARENT,padding,10)
+    style.border_color = color
+    style.border_width_bottom = thickness
+    return style
+
+func _layout_detail() -> void:
+    var compact := size.y<620 or size.x<830
+    var half := (size*0.5-Vector2(18,12)).min(Vector2(420,288)).floor()
+    settings_detail.offset_left = -half.x
+    settings_detail.offset_right = half.x
+    settings_detail.offset_top = -half.y
+    settings_detail.offset_bottom = half.y
+    logo.custom_minimum_size = Vector2(166,40) if compact else Vector2(250,60)
+    var pad := 11 if compact else 24
+    tabs.add_theme_font_size_override("font_size",17 if compact else 21)
+    tabs.add_theme_stylebox_override("tab_selected",_underline(UI.ACCENT,2,pad))
+    tabs.add_theme_stylebox_override("tab_unselected",_underline(UI.LINE,1,pad))
+    tabs.add_theme_stylebox_override("tab_hovered",_underline(UI.MUTED,1,pad))
+    for row in option_rows:
+        row.custom_minimum_size.y = 56 if compact else 70
+    for button in [back_button,reset_button,apply_button]:
+        button.add_theme_font_size_override("font_size",18 if compact else 21)
+    guide.columns = 3 if compact else 4
 
 func _build_settings_index() -> void:
     settings_index = CenterContainer.new()
@@ -176,7 +202,7 @@ func _build_settings_index() -> void:
     _index_button(column,"Back",dismiss)
 
 func _index_button(parent: Control,label: String,callback: Callable) -> Button:
-    var button := _button(parent,"[ "+label+" ]",callback)
+    var button := UI.action(parent,label,callback)
     button.custom_minimum_size = Vector2(250,38)
     button.add_theme_font_size_override("font_size",22)
     button.add_theme_color_override("font_color",Color(0.67,0.67,0.65))
@@ -194,12 +220,14 @@ func _index_button(parent: Control,label: String,callback: Callable) -> Button:
     return button
 
 func _open_category(index: int) -> void:
-    selected_category = index
     tabs.current_tab = index
-    detail_title.text = tabs.get_tab_title(index)
     settings_index.hide()
     settings_detail.show()
-    back_button.grab_focus()
+    tabs.get_tab_bar().grab_focus()
+
+func _category_changed(index: int) -> void:
+    selected_category = index
+    (tabs.get_tab_control(index) as ScrollContainer).scroll_vertical = 0
 
 func _show_settings_index() -> void:
     settings_detail.hide()
@@ -209,61 +237,140 @@ func _show_settings_index() -> void:
 func _page(title: String) -> VBoxContainer:
     var scroll := ScrollContainer.new()
     scroll.name = title
+    scroll.follow_focus = true
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     tabs.add_child(scroll)
+    tabs.set_tab_title(scroll.get_index(),"[ "+title+" ]")
     var content := VBoxContainer.new()
     content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    content.add_theme_constant_override("separation",14)
+    content.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    content.alignment = BoxContainer.ALIGNMENT_CENTER
+    content.add_theme_constant_override("separation",0)
     scroll.add_child(content)
     return content
 
-func _row(parent: VBoxContainer,title: String) -> HBoxContainer:
-    var row := HBoxContainer.new()
-    row.add_theme_constant_override("separation",16)
-    parent.add_child(row)
-    var label := _label(row,title,17)
-    label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    return row
+func _rule(parent: Control) -> void:
+    var rule := ColorRect.new()
+    rule.custom_minimum_size.y = 1
+    rule.color = Color("#25241f")
+    rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    parent.add_child(rule)
 
-func _choice(parent: VBoxContainer,key: String,title: String,items: Array) -> void:
-    var row := _row(parent,title)
+func _row(parent: VBoxContainer,title: String,hint: String="") -> HBoxContainer:
+    if parent.get_child_count()>0:
+        _rule(parent)
+    var row := HBoxContainer.new()
+    row.add_theme_constant_override("separation",20)
+    parent.add_child(row)
+    option_rows.append(row)
+    var caption := VBoxContainer.new()
+    caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    caption.size_flags_stretch_ratio = 1.25
+    caption.alignment = BoxContainer.ALIGNMENT_CENTER
+    caption.add_theme_constant_override("separation",2)
+    row.add_child(caption)
+    _label(caption,title,20)
+    if not hint.is_empty():
+        _label(caption,hint,15,true)
+    var values := HBoxContainer.new()
+    values.alignment = BoxContainer.ALIGNMENT_END
+    values.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    values.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+    values.add_theme_constant_override("separation",12)
+    row.add_child(values)
+    return values
+
+func _dropdown(parent: Control) -> OptionButton:
     var field := OptionButton.new()
+    field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    field.custom_minimum_size.y = 36
+    field.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+    parent.add_child(field)
+    return field
+
+func _choice(parent: VBoxContainer,key: String,title: String,items: Array,hint: String="") -> void:
+    var field := _dropdown(_row(parent,title,hint))
+    field.accessibility_name = title
     for item in items:
         field.add_item(str(item))
-    field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    row.add_child(field)
     fields[key] = field
 
-func _toggle(parent: VBoxContainer,key: String,title: String) -> void:
-    var row := _row(parent,title)
+func _toggle(parent: VBoxContainer,key: String,title: String,hint: String="") -> void:
+    var row := _row(parent,title,hint)
     var field := CheckButton.new()
+    field.custom_minimum_size = Vector2(108,36)
+    field.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+    field.accessibility_name = title
+    field.text = "Off"
+    field.toggled.connect(func(enabled: bool): field.text = "On" if enabled else "Off")
+    field.add_theme_color_override("button_checked_color",UI.ACCENT)
+    field.add_theme_color_override("button_unchecked_color",UI.MUTED)
+    field.add_theme_color_override("font_pressed_color",UI.PAPER)
+    field.add_theme_color_override("font_color",UI.MUTED)
+    field.add_theme_constant_override("h_separation",14)
+    for state in ["normal","pressed","hover","hover_pressed"]:
+        field.add_theme_stylebox_override(state,UI.surface(Color.TRANSPARENT,8,4))
+    field.add_theme_stylebox_override("focus",settings_detail.theme.get_stylebox("focus","Button"))
     row.add_child(field)
     fields[key] = field
 
-func _spin(parent: VBoxContainer,key: String,title: String,low: int,high: int) -> void:
-    var row := _row(parent,title)
+func _spin(parent: Control,key: String,low: int,high: int) -> void:
     var field := SpinBox.new()
     field.min_value = low
     field.max_value = high
     field.step = 1
-    field.custom_minimum_size.x = 155
-    row.add_child(field)
+    field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    field.custom_minimum_size.y = 36
+    field.get_line_edit().accessibility_name = "Window "+key
+    parent.add_child(field)
     fields[key] = field
     field.value_changed.connect(_custom_changed)
 
-func _slider(parent: VBoxContainer,key: String,title: String,low: float,high: float,step: float,percent: bool) -> void:
-    var row := _row(parent,title)
+func _slider(parent: VBoxContainer,key: String,title: String,low: float,high: float,step: float,percent: bool,hint: String="") -> void:
+    var row := _row(parent,title,hint)
     var field := HSlider.new()
     field.min_value = low
     field.max_value = high
     field.step = step
-    field.custom_minimum_size = Vector2(160,32)
+    field.accessibility_name = title
+    field.custom_minimum_size = Vector2(120,36)
     field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    field.add_theme_stylebox_override("slider",UI.surface(UI.LINE,0,2))
+    field.add_theme_stylebox_override("grabber_area",UI.surface(UI.ACCENT,0,2))
+    field.add_theme_stylebox_override("grabber_area_highlight",UI.surface(UI.PAPER,0,2))
+    field.add_theme_stylebox_override("focus",settings_detail.theme.get_stylebox("focus","Button"))
     row.add_child(field)
-    var readout := _label(row,"%d%%" % roundi(low*100.0) if percent else ("%.0f°" % low if key=="fov" else "%.2fx" % low),16,true)
-    readout.custom_minimum_size.x = 76
-    field.value_changed.connect(func(value: float): readout.text = "%d%%" % roundi(value*100.0) if percent else ("%.0f°" % value if key=="fov" else "%.2fx" % value))
+    var format := "%d%%" if percent else ("%.0f°" if key=="fov" else "%.2f×")
+    var readout := _label(row,"",18)
+    readout.custom_minimum_size.x = 58
+    readout.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+    var update_value := func(value: float): readout.text = format % (roundi(value*100.0) if percent else value)
+    field.value_changed.connect(update_value)
+    update_value.call(field.value)
     fields[key] = field
+
+func _key_guide(parent: VBoxContainer) -> void:
+    _rule(parent)
+    var header := HBoxContainer.new()
+    header.custom_minimum_size.y = 32
+    parent.add_child(header)
+    _label(header,"FIELD CONTROLS",14,true).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    _label(header,"Esc",16).autowrap_mode = TextServer.AUTOWRAP_OFF
+    _label(header,"Field menu",16,true).autowrap_mode = TextServer.AUTOWRAP_OFF
+    guide = GridContainer.new()
+    guide.add_theme_constant_override("h_separation",16)
+    guide.add_theme_constant_override("v_separation",5)
+    parent.add_child(guide)
+    var keys := {"WASD":"Move","Shift":"Sprint","Space":"Jump","C":"Crouch",
+        "E":"Interact","Tab":"Inventory","F":"Flashlight","T":"Watch",
+        "H":"Inspect","J":"Stow","Q":"Swap","G":"Distraction"}
+    for key in keys:
+        var pair := HBoxContainer.new()
+        pair.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        guide.add_child(pair)
+        var input := _label(pair,key,16)
+        input.custom_minimum_size.x = 46
+        _label(pair,keys[key],16,true).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 func _preset_selected(index: int) -> void:
     if index==0:
@@ -332,6 +439,8 @@ func _apply() -> void:
         draft.apply_display()
         deadline = Time.get_ticks_msec()+CONFIRM_MS
         tabs.hide()
+        actions.hide()
+        message.hide()
         confirm_box.show()
         apply_button.disabled = true
         reset_button.disabled = true
@@ -345,7 +454,8 @@ func _process(_delta: float) -> void:
     if deadline==0:
         return
     var remaining_ms := deadline-Time.get_ticks_msec()
-    confirm_text.text = "Actual window: %s. Reverting in %d seconds unless confirmed." % [str(DisplayServer.window_get_size()),maxi(0,ceili(remaining_ms/1000.0))]
+    var actual := DisplayServer.window_get_size()
+    confirm_text.text = "%d × %d    ·    Reverting in %d s" % [actual.x,actual.y,maxi(0,ceili(remaining_ms/1000.0))]
     if remaining_ms<=0:
         _revert()
 
@@ -354,8 +464,11 @@ func _end_preview() -> void:
     set_process(false)
     confirm_box.hide()
     tabs.show()
+    actions.show()
+    message.show()
     apply_button.disabled = false
     reset_button.disabled = false
+    apply_button.grab_focus()
 
 func _keep() -> void:
     if deadline==0:
@@ -379,7 +492,7 @@ func discard_preview() -> void:
 
 func _commit() -> void:
     var saved: bool = bool(apply_callback.call(draft.snapshot()))
-    message.text = "Settings applied and saved." if saved else "Settings applied; the file could not be saved."
+    message.text = "Settings applied and saved." if saved else "Settings applied for this session only. Saving failed."
     if current.memory_only and saved:
         message.text = "Settings applied for this isolated session."
 

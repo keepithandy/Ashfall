@@ -525,7 +525,7 @@
       "owner": "Gameplay/QA",
       "scope": "Clear field view, pause menu and settings, flashlight and wristwatch, held food ownership, pack search, free dragging from containers, valid and blocked drops, rotation, stowing, consumption and abandonment. Optional rendered captures.",
       "followup": "Run with fixed physics frames and the current Crossroads campaign scripts.",
-      "reviewed_blob": "0c41dd8a2325f6d20b51d54cd166210e98803826",
+      "reviewed_blob": "85753c86a8c96342c193aec99d7078bc45a96bbe",
       "findings": []
     },
     "tests/smoke_field_kitchen.gd": {
@@ -605,7 +605,7 @@
       "owner": "UI/Gameplay",
       "scope": "New Game profile selection, settings, failure handling and Load Game handoff.",
       "followup": "Run with ASHFALL_INTRO_TEST=1 and isolated user data.",
-      "reviewed_blob": "b017aa2c5effbf48902480dbf621db83cc4aa61f",
+      "reviewed_blob": "1848f7233595031c0792d690b0c2000d9b506725",
       "findings": []
     },
     "tests/smoke_mature_woodland_v3.gd": {
@@ -683,9 +683,9 @@
     "tests/smoke_settings.gd": {
       "status": "fixture",
       "owner": "UI",
-      "scope": "Isolated settings model and menu. D14 bounded settings controls, defaults and snapshot round trip. D16 exact settings key coverage and default/edited Apply round trips. D16 synchronous resolution reset/preset and typed dimension Apply controls.",
+      "scope": "Five settings categories, tab navigation, focus return, isolated settings model and menu. D14 bounded settings controls, defaults and snapshot round trip. D16 exact settings key coverage and default/edited Apply round trips. D16 synchronous resolution reset/preset and typed dimension Apply controls.",
       "followup": "Keep as isolated evidence only; do not infer live placement.",
-      "reviewed_blob": "8aaa08b92627ee5e6830db1dcd20e291658bd981",
+      "reviewed_blob": "4bd0b0c50d323222c090c4c5162fc42cc8feca0f",
       "findings": []
     },
     "tests/smoke_startup.gd": {

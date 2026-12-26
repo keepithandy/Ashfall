@@ -27,6 +27,14 @@ func _run() -> void:
         quit(1)
         return
     _check(load_button.disabled,"Load must be disabled before the first game")
+    var settings := first.get_node("Layout/Actions/Settings") as Button
+    settings.pressed.emit()
+    var overlay = first.settings_overlay
+    overlay.category_buttons[0].pressed.emit()
+    _check(overlay.tabs.get_current_tab_control().name=="Display" and overlay.logo.is_visible_in_tree(),"Intro settings did not open Display")
+    overlay.cancel_or_back()
+    overlay.cancel_or_back()
+    _check(first.settings_overlay==null and settings.has_focus(),"Leaving settings did not restore intro focus")
     var dummy := PackedScene.new()
     var dummy_root := Node.new()
     dummy_root.name = "TestWorld"

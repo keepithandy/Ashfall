@@ -119,6 +119,11 @@ func _exercise_pause() -> void:
     await _capture("00-pause")
     field.settings_button.pressed.emit()
     _check(field.open_view == "options" and not menu.visible and field.settings_overlay.visible, "Settings did not open")
+    var overlay = field.settings_overlay
+    overlay.category_buttons[1].pressed.emit()
+    _check(overlay.tabs.get_current_tab_control().name == "Graphics" and overlay.logo.is_visible_in_tree(), "Pause settings did not open Graphics")
+    _key(KEY_ESCAPE)
+    _check(field.open_view == "options" and overlay.category_buttons[1].has_focus(), "Escape lost the selected category")
     _key(KEY_ESCAPE)
     _check(field.open_view == "pause" and field.settings_button.has_focus(), "Settings did not restore menu focus")
     field.abandon_button.pressed.emit()

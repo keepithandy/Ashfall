@@ -42,6 +42,30 @@ func _run() -> void:
     expected_keys.sort()
     actual_keys.sort()
     check(menu.tabs.get_tab_count()==5 and actual_keys==expected_keys,"Settings categories or controls missing")
+    var categories := ["Display","Graphics","Audio","Controls","Accessibility"]
+    for index in categories.size():
+        menu.category_buttons[index].pressed.emit()
+        await process_frame
+        var page := menu.tabs.get_current_tab_control()
+        check(page.name==categories[index] and page.is_visible_in_tree() and menu.logo.is_visible_in_tree(),"Wrong settings page for "+categories[index])
+        check(menu.tabs.get_tab_bar().has_focus(),"No keyboard focus on "+categories[index])
+        menu.back_button.pressed.emit()
+        check(menu.category_buttons[index].has_focus() and not dismissed,"Back lost the active category")
+    menu.category_buttons[1].pressed.emit()
+    (menu.fields["msaa"] as OptionButton).select(1)
+    var right := InputEventKey.new()
+    right.keycode = KEY_RIGHT
+    right.pressed = true
+    root.push_input(right)
+    right.pressed = false
+    root.push_input(right)
+    check(menu.tabs.current_tab==2,"Right arrow did not open Audio from Graphics")
+    (menu.fields["mute"] as CheckButton).button_pressed = false
+    menu.cancel_or_back()
+    check(menu.category_buttons[2].has_focus(),"Back did not remember the last tab")
+    menu.category_buttons[1].pressed.emit()
+    check(menu.fields["msaa"].selected==1 and menu.fields["mute"].text=="Off","Switching categories lost edits")
+    check(model.snapshot()==values and committed.is_empty(),"Navigation applied draft settings")
     check(is_equal_approx(float((menu.fields["field_brightness"] as HSlider).value),1.25) and (menu.fields["quiet_ambience"] as CheckButton).button_pressed and (menu.fields["extended_feedback"] as CheckButton).button_pressed,"D14 controls display committed preferences")
     copy.assign_values({"field_brightness":9.0,"quiet_ambience":"invalid","extended_feedback":true})
     check(is_equal_approx(copy.field_brightness,1.30) and not copy.quiet_ambience and copy.extended_feedback,"D14 bounded typed preferences")
@@ -74,7 +98,8 @@ func _run() -> void:
         expected["width"] = 1600
         expected["height"] = 900
         check(committed==expected,"D16 typed dimensions remain authoritative")
-    menu.dismiss()
+    menu.cancel_or_back()
+    menu.cancel_or_back()
     check(dismissed,"Back did not close settings")
     check(model.save_options(),"Isolated save should succeed without disk writes")
     menu.queue_free()

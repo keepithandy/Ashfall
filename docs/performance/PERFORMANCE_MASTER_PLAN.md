@@ -2,25 +2,37 @@
 
 **Purpose:** eliminate the reported Crossroads stutter, establish a repeatable performance baseline, and keep new game content within measured limits.
 
-**Status:** PERF-03.0's instrumentation and production standards were merged in [PR #94](https://github.com/keepithandy/Ashfall/pull/94). AF03 and the current AF04 draft work have since been merged to main for play review. A rendered hardware baseline, root cause, measured improvement and performance acceptance are still open. The merged work is a diagnostic foundation, not an accepted performance result.
+**Status:** PERF-03.0's instrumentation and production standards were merged in [PR #94](https://github.com/keepithandy/Ashfall/pull/94). AF03 has been merged to main; AF04 route-audit work is tracked separately. A rendered hardware baseline, root cause, measured improvement and performance acceptance are still open. The merged work is a diagnostic foundation, not an accepted performance result.
 
 **Current pass: P01 — establish the baseline.** Select and record the exact main revision and build; capture the same representative routes on the owner's Windows machine. Use the evidence to choose the first fix. Do not infer a performance gain or minimum specification from source counts or headless checks.
 
 The [Crossroads performance standard](../CROSSROADS_PERFORMANCE_STANDARD.md) contains technical findings and diagnostic settings. The [source audit](PERFORMANCE_AUDIT.md) and [asset standard](ASSET_PRODUCTION_STANDARD.md) record the supporting inventory and production rules. This page is the active order of work; the master [game roadmap](../../ROADMAP.md) remains authoritative for game-phase acceptance.
 
-### P01 checkpoint — 2026-12-25
+## Current Crossroads reconciliation — 2026-12-26
+
+Source baseline: [`fade63d`](https://github.com/keepithandy/Ashfall/commit/fade63d16517058c583e8a59ad5d911db6671219). This is a source audit, not a runtime capture or performance acceptance.
+
+- The [development cleanup](https://github.com/keepithandy/Ashfall/commit/8bde1b33ac9767cba3ce7eb1db1a3ec811d429a1) separates labs and removes unused assets. The Windows export excludes `dev/*`, tests, docs and tools; file removal alone is not an FPS measurement.
+- [Profile switches](../../scripts/terrain/crossroads_profile.gd) set `PARKED_VEHICLES` and `LOW_VEGETATION` false. [Crossroads](../../scripts/levels/crossroads_scene.gd) retains the grass coverage node but disables its processing when low vegetation is off; [the scene](../../scenes/levels/crossroads.tscn) disables countryside and distant-landscape trees. This does not establish zero vegetation, no residual startup or memory cost, or runtime behavior.
+- The station, terrain, lighting, nature/forest-floor setup, player, UI, inventory, cooking, audio and threat remain relevant candidates. Profile actual activity before choosing a fix.
+- Grass-streaming, dense woodland and vehicle-specific optimization and visual checks are deferred while their applicable content is disabled. If restored, capture a new baseline and rerun relevant visual, interaction and performance checks. Review current settings and telemetry: a grass node or reported grass range does not prove streamed grass is active.
+- The older `450bafd` South Road sample below predates cleanup and subsequent gameplay changes. It is historical context, not a current baseline or a before/after result. The movement work in [PR #120](https://github.com/keepithandy/Ashfall/pull/120) is separate; reassess the candidate and baseline after integration.
+
+**Immediate work:** pin the candidate, verify the actual active configuration and benchmark protocol, then capture South Road, station, flashlight, inventory/cooking and representative gameplay. Profile only observed spikes. Record unresolved findings; do not assign a percentage complete or presume a speedup from removed content.
+
+### Historical P01 checkpoint — 2026-12-25
 
 At `450bafd`, New Game opens on the southern countryside road at z=450. The previous "Police reception sweep" was a wilderness-arrival diagnostic, not interior evidence. The capture now records the actual starting coordinates and labels the sweep as reception only when the player is at that spawn point.
 
 An isolated Windows 1080p uncapped run used the normal controller from the real New Game spawn along South Road to z=141: 98.85 s, 13.34 ms p95, 13.97 ms p99, 35.04 ms worst, and zero frames over 50 ms. The attempted woodland approach stopped at approximately x=-60.6, z=141; that partial segment is not a woodland result. No gameplay or ground-cover behavior was changed.
 
-**Next:** verify and mark a walkable west approach, then repeat the continuous route in normal foreground play. Police interior, creek, inventory/cooking, threat, and extraction/return still need their own samples. Keep P01 open and do not assign a P02 cause from a single timing run.
+**Historical next step:** verify a walkable west approach and repeat the continuous route in normal foreground play; confirm applicability to the current candidate first. Police interior, creek, inventory/cooking, threat, and extraction/return still need their own samples. Keep P01 open and do not assign a P02 cause from a single timing run.
 
 ### P01 follow-up — pasture detour and first use
 
 The blocked direct route was hitting the working pasture's intentional fence, not a collision regression. The benchmark now has an opt-in scripted route around the southern boundary. The route starts from a placed South Road checkpoint (not New Game), records its endpoint, and is neither a guided run nor a comparable controlled sweep. Farm collision was unchanged.
 
-Use the existing Windows runner with `-WoodlandApproach -Runs 1 -Resolution 1920x1080 -NormalAudio`. Do not combine `-WoodlandApproach` with `-Guided`.
+For the historical checkpoint diagnostic, use the existing Windows runner with `-WoodlandApproach -Runs 1 -Resolution 1920x1080 -NormalAudio` only after validating it against the selected revision. Do not combine `-WoodlandApproach` with `-Guided`.
 
 The offscreen, uncapped South Road repeat at 1080p on `450bafd` was 13.33 ms p95 and 14.01 ms p99 with one >33.333 ms frame and zero >50 ms. The captured >33.333 ms frame was near z=245.5; the first run lacked coordinates for its two >33.333 ms frames. This does not establish a repeated location or a CPU/GPU cause.
 
@@ -51,14 +63,14 @@ Capture at least 60 seconds per representative site or segment:
 - Southern road, western woodland walking and sprinting, creek crossing and rapid camera rotations.
 - Active expedition with threat and flashlight off/on, inventory and cooking, extraction and return.
 
-Report median, p95, p99 and maximum frame time; counts over 33.3 ms and 50 ms; and 1% low FPS as 1000 divided by the mean of the slowest 1% of frame intervals. Record CPU process/physics time, draw calls, submitted primitives, grass planning/build times and chunk activity. Measure GPU time with appropriate GPU tooling rather than treating rendering counters as GPU timings. Capture OS working set and available GPU memory/high-water data separately from Godot's resource counters.
+Report median, p95, p99 and maximum frame time; counts over 33.3 ms and 50 ms; and 1% low FPS as 1000 divided by the mean of the slowest 1% of frame intervals. Record CPU process/physics time, draw calls and submitted primitives; capture grass planning/build times and chunk activity if that system is active. Measure GPU time with appropriate GPU tooling rather than treating rendering counters as GPU timings. Capture OS working set and available GPU memory/high-water data separately from Godot's resource counters.
 
 The existing guided gameplay recorder collects operator-labelled segments; those labels do not prove that the actions occurred, and its output is not accepted by the controlled-run comparator. A stationary reception sweep and the synthetic ten-cycle teardown fixture are diagnostics, not substitutes for a real expedition or ten real returns.
 
 ## Choose fixes from measured bottlenecks
 
-1. **Streaming and first use:** investigate chunk sampling, packing and upload, main-thread work, cache behavior and cold material or shader use. Keep scene-tree and rendering mutations on the main thread; bound queues and uploads.
-2. **Vegetation and rendering:** measure spatial batching, culling, distant geometry, interaction shader cost, shadows and material changes. Preserve near-field vegetation, deterministic placement and player interaction.
+1. **Startup and first use:** investigate observed main-thread work, cache behavior and cold material or shader use; investigate chunk sampling and uploads when active. Keep scene-tree and rendering mutations on the main thread; bound queues and uploads.
+2. **Rendering and restored vegetation:** measure observed rendering costs; investigate spatial batching, culling, distant geometry, interaction shader cost, shadows and material changes when applicable. Preserve near-field vegetation, deterministic placement and player interaction.
 3. **Buildings and lighting:** compare shared resources, room/cell-sized batches, visibility and occlusion, collision and shadow casters. Preserve interactive objects, darkness, silhouettes and flashlight readability.
 4. **Scripts and physics:** profile actual callbacks, allocations, UI and collision work before changing cadence or behavior. Preserve movement, threat, hearing, footsteps, extraction, inventory and saves.
 
@@ -81,19 +93,21 @@ python tools/performance/inventory.py --output receipts/performance/source.json
 python tools/performance/compare.py receipts/overhaul/baseline receipts/overhaul/candidate
 ```
 
-Use distinct receipt names and clean revisions. Protocol 2 adds a one-shot scene census outside the sampled frames and separates intro from Enter-to-ready timing; it is not directly comparable with protocol 1. The census can warm caches, so keep the protocol identical in both runs. In guided mode, navigate to each segment's start, press F9 to begin and again after at least 60 seconds; F10 aborts. Record the actual actions, route and interruptions. Use controlled runs, rather than guided labels, for comparator statistics.
+The runner defaults to 720p, a five-second sweep and dummy audio. Controlled mode records a stationary sweep at the actual spawn and two short teleported road/woodland segments; these are diagnostics, not the historical continuous South Road walk or real gameplay. The comparator requires three to five compatible controlled runs and rejects guided and woodland-approach captures. Guided labels are qualitative records, not proof of actions. Grass telemetry does not establish active grass streaming.
+
+Runner defaults include 720p and dummy audio; pass explicit settings for the chosen reference. Before using these commands on a new revision, verify their scene, spawn, route, input and receipt assumptions against that revision. Reject incomplete or incompatible receipts. Use distinct receipt names and clean revisions. Protocol 2 adds a one-shot scene census outside the sampled frames and separates intro from Enter-to-ready timing; it is not directly comparable with protocol 1. The census can warm caches, so keep the protocol identical in both runs. In guided mode, navigate to each segment's start, press F9 to begin and again after at least 60 seconds; F10 aborts. Record the actual actions, route and interruptions. Use controlled runs, rather than guided labels, for comparator statistics.
 
 ## PERF-03.0 evidence still to close
 
 | Package | Remaining evidence |
 |---|---|
-| 03.0.1 — source review | Matched rendered before/after runs for grass, woodland and station, including visual and interaction review. |
+| 03.0.1 — source review | Matched rendered before/after runs for changed active content, including station visual and interaction review; grass and woodland review when restored. |
 | 03.0.2 — rendering risks | CPU/GPU captures at worst views, with flashlight, atlas and visibility isolation. |
 | 03.0.3 — scene inventory | Tracked source inventory, loaded-world census and per-view submitted draws/primitives. |
 | 03.0.4 — frame callbacks | Profiler-reviewed hot paths and regression tests for any changed timing. |
 | 03.0.5 — collision | Runtime shapes, broadphase/contact cost and physical fixture checks. |
 | 03.0.6 — memory | Runtime resources, OS working set and available GPU high-water marks across ten genuine returns. |
-| 03.0.7 — streaming | Cold/warm startup, planning and upload spikes, and first-use isolation. |
+| 03.0.7 — streaming | Cold/warm startup and first-use isolation; planning and upload spikes for any active streaming. |
 | 03.0.8 — asset standard | Adopt review rules and set numerical site limits from the actual baseline. |
 | 03.0.9 — comparison tools | Tool controls, benchmark parsing, rendered census and controlled and guided receipts. |
 | 03.0.10 — integration | Exact-revision A01–A05 and relevant grass/woodland gates, clean Windows package and owner acceptance. |

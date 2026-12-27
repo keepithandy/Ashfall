@@ -1,5 +1,7 @@
 # Initial source audit and risk register
 
+**Historical audit:** The findings below describe the pinned source, not current main. As of `fade63d`, low vegetation and parked vehicles are disabled, grass processing is stopped by the parent, and the countryside and distant-landscape instances disable trees. The retained node, other nature setup, and any residual cost require runtime verification. Prioritize the [current performance roadmap](PERFORMANCE_MASTER_PLAN.md); reassess vegetation findings when restored.
+
 Pinned source: 4b829df156a9d4e07d51ac1024928a79047433c3. Source inspection only; no runtime attribution.
 
 | Finding | Evidence | Priority / next measurement |

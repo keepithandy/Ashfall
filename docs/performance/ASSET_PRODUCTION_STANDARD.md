@@ -1,5 +1,7 @@
 # Performance review for new assets
 
+> Current Crossroads note (source `fade63d`): low vegetation and parked vehicles are disabled, and countryside/distant trees are disabled. Apply grass, woodland and vehicle performance/visual reviews when those systems are restored. Establish numerical budgets from current measured reference runs; the cleanup alone does not establish FPS or acceptance. See the [performance roadmap](PERFORMANCE_MASTER_PLAN.md).
+
 All new assets and scene passes must record target scene, reuse strategy, mesh/surface/triangle counts at each LOD, material and texture sizes/formats, transparency, shadow policy, collider shape count/type, script activity and streaming cell. Imported textures and meshes need an estimated and measured memory footprint where feasible. Do not use source file size as VRAM.
 
 | Category | Required design review |

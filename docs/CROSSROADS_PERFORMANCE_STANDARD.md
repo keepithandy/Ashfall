@@ -2,7 +2,9 @@
 
 Date: 2026-12-16. Historical technical standard for performance recovery. For the current work order and status, use the [performance roadmap](performance/PERFORMANCE_MASTER_PLAN.md). Severe stutter and FPS drops were reported in Windows playtest; root cause and improvement remain unmeasured.
 
-## Confirmed source findings
+**Current-build reconciliation (source revision `fade63d`):** Low vegetation and parked vehicles are disabled; the parent stops the retained grass node's process, and countryside/distant-landscape tree instances are disabled. Other nature setup remains. The findings, counts, settings, and grass/woodland procedures below are historical and must be checked against the candidate before use. Reassess disabled-content tests when restored. No current FPS or acceptance is inferred; see the [active plan](performance/PERFORMANCE_MASTER_PLAN.md).
+
+## Historical source findings
 
 - `project.godot` uses Godot 4.7.2 Compatibility (OpenGL); the options model defaults to 4x MSAA, VSync on and no explicit FPS cap. Saved settings may differ. Keep renderer and player preferences intact until an A/B test.
 - `scenes/levels/crossroads.tscn` uses a 1400 x 1500 m coverage rectangle, 32 clumps/m², 16 m chunks (script default), 25/60/120 m LOD distances and grass interaction. The older fixed meadow is retired by `crossroads_living_landscape.gd`; its graphics control had only adjusted the retired nodes.

@@ -632,6 +632,14 @@
       "reviewed_blob": "80a4c09c09acda678b6cdd782c482faf7aa5b0c0",
       "findings": []
     },
+    "tests/smoke_police_reception.gd": {
+      "status": "live",
+      "owner": "Movement/World",
+      "scope": "Current police sidewalk, open entrance and reception route using the live controller; captures moving and settled contacts and verifies an injected obstruction.",
+      "followup": "Run after import on the target Godot version; retain Windows visual and player acceptance separately.",
+      "reviewed_blob": "ad195d3b0c3988af1de7c61cb142cf87cd603a3d",
+      "findings": []
+    },
     "tests/smoke_police_station_asset.gd": {
       "status": "fixture",
       "owner": "Architecture/Gameplay",

@@ -9,7 +9,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURES = ("smoke_player_movement", "smoke_interaction_motion", "smoke_settings",
-            "smoke_anchor_physics", "smoke_anchor_surface_routing")
+            "smoke_anchor_physics", "smoke_anchor_surface_routing", "smoke_police_reception")
 
 
 def main():

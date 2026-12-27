@@ -28,6 +28,10 @@ const MASTERPLAN_SPURS := [
 # metre-scale preferred rear bench offsets relative to original pad,
 # east/west garden pitch and longitudinal pitch. No new building sites.
 const RESIDENTIAL_TERRACES: Array = []
+# S05 is a reserved future plot on the former Blue Sill hillside, not a house.
+# A level-ish bench and softly feathered shoulders share the physical terrain.
+const S05_BENCH_CENTER := Vector2(32.0,122.0)
+const S05_BENCH_HEIGHT := 6.95
 const LEGACY_RESIDENTIAL_TERRACES := [
     [0,-0.26,0.035,-0.015],
     [2,-0.12,0.018,0.009], # firewood: modest working shelf
@@ -1013,10 +1017,21 @@ func _height_before_agriculture(x: float, z: float, include_residential_terraces
             base = lerpf(base, site_floor_height(site), influence)
     if include_residential_terraces:
         base = residential_terrace_grade(x,z,base)
+    base = s05_bench_grade(x,z,base)
     var station_weight := police_station_grade_weight(x,z)
     if station_weight>0.0:
         base = lerpf(base,police_station_pad_height(),station_weight)
     return base+junction_grade_delta(Vector2(x,z),base,road_grade)+district_lane_grade_delta(Vector2(x,z))
+
+func s05_bench_grade(x: float,z: float,ground: float) -> float:
+    var dx := x-S05_BENCH_CENTER.x
+    var dz := z-S05_BENCH_CENTER.y
+    if absf(dx)>=13.5 or absf(dz)>=13.5:
+        return ground
+    var weight := (1.0-_smooth(5.5,13.5,absf(dx)))*(1.0-_smooth(4.5,13.5,absf(dz)))
+    # Subtle fall toward the low side; no house, wall, or new collision mesh.
+    var target := S05_BENCH_HEIGHT+0.025*dx-0.01*dz
+    return ground+clampf(target-ground,-0.25,0.25)*weight
 
 func background_relief(x: float,z: float) -> float:
     # Only the outer countryside receives additional relief. Smooth

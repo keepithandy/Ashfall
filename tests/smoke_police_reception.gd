@@ -20,6 +20,25 @@ func frames(count: int) -> void:
     for i in range(count):
         await physics_frame
 
+# The route needs the intended floor, not merely any collider below the player.
+# The terrain under the station is close enough to mask a missing foundation.
+func supported_by(player: CharacterBody3D, body: CollisionObject3D) -> bool:
+    if body == null or not player.is_on_floor():
+        return false
+    for i in range(player.get_slide_collision_count()):
+        var hit := player.get_slide_collision(i)
+        if hit.get_collider() == body and hit.get_normal().y >= cos(player.floor_max_angle):
+            return true
+    return false
+
+func report_support(player: CharacterBody3D, label: String) -> void:
+    var surfaces := []
+    for i in range(player.get_slide_collision_count()):
+        var hit := player.get_slide_collision(i)
+        var collider := hit.get_collider() as Node
+        surfaces.append({"collider": str(collider.get_path()) if is_instance_valid(collider) else "unknown", "normal": str(hit.get_normal())})
+    print("POLICE_SUPPORT: ", JSON.stringify({"label": label, "position": str(player.global_position), "grounded": player.is_on_floor(), "contacts": surfaces}))
+
 func place(player, hub: Node3D) -> void:
     Input.action_release("ashfall_forward")
     player.spawn_position = hub.to_global(Vector3(0,2.5,9.7))
@@ -92,9 +111,13 @@ func _run() -> void:
         if hub != null and station != null:
             var hinge := station.get_node_or_null("EntranceDetails/FrontWest")
             var east := station.get_node_or_null("EntranceDetails/FrontEast")
+            var foundation := station.get_node_or_null("BuildingShell/Foundation") as CollisionObject3D
+            var landing := station.get_node_or_null("EntranceDetails/FrontLanding") as CollisionObject3D
+            var terrain := level.get_node_or_null("Terrain") as CollisionObject3D
+            check(foundation != null and landing != null and terrain != null, "Station foundation, front landing and terrain exist")
             check(hinge != null and bool(hinge.get("opened")) and not bool(hinge.get("moving")), "Front-west entrance starts open and still")
             check(east != null and bool(east.get("opened")) and not bool(east.get("moving")), "Front-east entrance starts open and still")
-            if hinge != null and east != null and bool(hinge.get("opened")) and bool(east.get("opened")) and not bool(hinge.get("moving")) and not bool(east.get("moving")):
+            if foundation != null and landing != null and terrain != null and hinge != null and east != null and bool(hinge.get("opened")) and bool(east.get("opened")) and not bool(hinge.get("moving")) and not bool(east.get("moving")):
                 # A deliberate obstruction validates that the route test fails
                 # and its live collision capture identifies a blocking body.
                 var barrier := StaticBody3D.new()
@@ -137,23 +160,41 @@ func _run() -> void:
                 await place(player,hub)
                 check(player.is_on_floor(), "Route start at sidewalk is grounded")
                 var legs := [
-                    ["inbound entrance",Vector3(0,0,6.15)],
-                    ["inbound lobby",Vector3(0,0,3.2)],
-                    ["inbound door clearance",Vector3(1.65,0,3.2)],
-                    ["inbound desk approach",Vector3(1.65,0,4.0)],
-                    ["reception",Vector3(3.75,0,4.0)],
-                    ["outbound desk approach",Vector3(1.65,0,4.0)],
-                    ["outbound door clearance",Vector3(1.65,0,3.2)],
-                    ["outbound lobby",Vector3(0,0,3.2)],
-                    ["outbound entrance",Vector3(0,0,6.15)],
-                    ["outbound sidewalk",Vector3(0,0,9.7)],
+                    ["inbound entrance",Vector3(0,0,6.15),landing],
+                    ["inbound lobby",Vector3(0,0,3.2),foundation],
+                    ["inbound door clearance",Vector3(1.65,0,3.2),foundation],
+                    ["inbound desk approach",Vector3(1.65,0,4.0),foundation],
+                    ["reception",Vector3(3.75,0,4.0),foundation],
+                    ["outbound desk approach",Vector3(1.65,0,4.0),foundation],
+                    ["outbound door clearance",Vector3(1.65,0,3.2),foundation],
+                    ["outbound lobby",Vector3(0,0,3.2),foundation],
+                    ["outbound entrance",Vector3(0,0,6.15),landing],
+                    ["outbound sidewalk",Vector3(0,0,9.7),null],
                 ]
                 for leg in legs:
                     var point: Vector3 = hub.to_global(leg[1])
                     var result := await walk_to(player,Vector2(point.x,point.z),str(leg[0]))
                     check(result.reached and result.final_distance < 0.6 and result.grounded, "Grounded route reaches and stops near " + str(leg[0]))
+                    if leg[2] != null:
+                        check(supported_by(player,leg[2]), "Expected floor supports the player at " + str(leg[0]))
                     if not result.reached:
                         break
+                # Negative control: terrain lies beneath the station and can
+                # keep the player grounded when the foundation is missing.
+                var original_layer := foundation.collision_layer
+                foundation.collision_layer = 0
+                await physics_frame
+                player.spawn_position = hub.to_global(Vector3(1.65,0.25,3.2))
+                player.reset_arrival()
+                await frames(80)
+                report_support(player,"foundation disabled")
+                check(supported_by(player,terrain) and not supported_by(player,foundation), "Missing foundation is rejected even when terrain supports the player")
+                foundation.collision_layer = original_layer
+                await physics_frame
+                player.reset_arrival()
+                await frames(80)
+                report_support(player,"foundation restored")
+                check(supported_by(player,foundation) and absf(hub.to_local(player.global_position).y) < 0.03, "Foundation support is restored at the interior floor height")
     level.process_mode = Node.PROCESS_MODE_DISABLED
     level.get_node("EnvironmentalAudio").call("shutdown_audio")
     if field.cues != null:

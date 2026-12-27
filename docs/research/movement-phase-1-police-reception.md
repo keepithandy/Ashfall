@@ -21,3 +21,7 @@ ASHFALL_HEADLESS_ACCEPTANCE=1 ASHFALL_EPHEMERAL_PROFILE=1 godot --headless --ren
 ```
 
 Use Godot 4.7.2 to rerun the target-version gate and `python3 scripts/movement_phase1_smoke.py --godot /path/to/godot-4.7.2` for the full subset. No map or controller correction is justified by this reproduction; the correction is to the route and contact sampling in the current-map regression fixture. The old mixed fixture remains classified for replacement. Automated headless input does not validate visual clearance, door interaction in every state, human feel, Windows behavior, or actual playtest performance. No manual playtest was performed.
+
+## Support-control follow-up
+
+A later 4.8 probe disabled only the foundation collision and the original 19-check fixture still passed: terrain about 4 cm below the floor supported the player. The strengthened fixture checks that the intended landing or foundation supports the player at each station waypoint. It also disables the foundation in an isolated control, verifies Terrain support, restores the foundation and verifies floor-height Foundation support. On Godot 4.8 headless the revised fixture exited 0 with 31/31 checks. The disabled and restored support positions were y=1.000183 and y=1.039577 respectively. The target 4.7.2 rerun remains outstanding.

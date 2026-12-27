@@ -7,18 +7,20 @@
 ## Field card
 
 > [!IMPORTANT]
-> **CURRENT WORK: `AF04 ROUTES — ROUTES-01 Current World Audit & Spatial Mapping`**
+> **CURRENT FOCUS: current Crossroads verification, movement, performance and village terrain planning**
 >
-> AF03 DREAD and the initial AF04 entry are merged to main for play review. Their acceptance and the AF00–AF02 gates remain open. The owner approved ROUTES-01.1–01.7; the current audit is [draft PR #110](https://github.com/keepithandy/Ashfall/pull/110), with runtime evidence pending. Approval to work is not acceptance.
+> AF01 and AF02 contain substantial merged systems, but both remain open for current-build verification and player acceptance. The [AF01/AF02 completion audit](docs/production/AF01_AF02_CURRENT_COMPLETION_AUDIT.md) separates implemented work from missing evidence. AF04 route inventory continues in [draft PR #110](https://github.com/keepithandy/Ashfall/pull/110); movement [#120](https://github.com/keepithandy/Ashfall/pull/120) and performance-plan reconciliation [#121](https://github.com/keepithandy/Ashfall/pull/121) are separate open work.
 
-**Last reviewed:** December 21, 2026 · Main reviewed: [`4098458`](https://github.com/keepithandy/Ashfall/commit/409845818962178f51a68de78d6b187efea54864) · Historical baseline: [`8a7b101`](https://github.com/keepithandy/Ashfall/commit/8a7b1010802576b0e59ca81d4f7e4fe62b4f9f71).
+**AF01/AF02 and field card reviewed:** December 26, 2026 · Main source baseline: [`fade63d`](https://github.com/keepithandy/Ashfall/commit/fade63d16517058c583e8a59ad5d911db6671219) · Other historical phase details retain their original review dates.
 
 | Work | Remaining outcome | Status |
 | :--- | :--- | :--- |
-| `AF04 ROUTES-01` | Complete the authorized current-world inventory, maps, defect ledger and controller evidence in #110. | Active draft; not accepted |
+| `AF04 ROUTES-01` | Reconcile the current-world inventory and collect maps, defects and controller evidence in #110. | Active draft; not accepted |
+| Village terrain | Plan incremental natural slopes and plot transitions informed by the earlier Blue Sill hillside pass; survey the current map first. | Planning; no terrain changes yet |
+| Movement / performance | Continue movement Phase 1 in #120 and establish a matched current-build Windows baseline; performance-plan update is in #121. | Open; acceptance pending |
 | `AF00 ANCHOR / PERF` | Verify the integrated candidate, pin a clean Windows package, establish rendered performance baseline and investigate stutter. | Verification |
-| `AF01 EXTRACT` | E04 unassisted extraction and listening; E05 evidence-led correction and independent retest. | Acceptance |
-| `AF02 RETURN` | R13 two expeditions, restart, survival preparation and intentional loss; review cooking presentation. | Acceptance |
+| `AF01 EXTRACT` | Verify current South Road route, then E04 unassisted play and listening; E05 evidence-led correction and independent retest. | Implemented in part; acceptance open |
+| `AF02 RETURN` | Verify live sources and station services, then R13 two expeditions, restart, preparation and intentional loss. | Implemented in part; acceptance open |
 | `AF03 DREAD` | Repeat applicable checks on the selected integrated revision and complete G01–G16 Windows, hardware and human evidence. | Merged; acceptance pending |
 
 ### Integration and review
@@ -63,15 +65,15 @@ The December 15 remote branch inventory is historical. Preserve existing branche
 
 Windows playtest reported severe stutter and FPS drops on December 16. Before expanding Crossroads scenery, follow the active [P01–P06 performance roadmap](docs/performance/PERFORMANCE_MASTER_PLAN.md) and its [technical standard](docs/CROSSROADS_PERFORMANCE_STANDARD.md). The live meadow distance option is repaired; current rendered baseline, root-cause isolation and same-route retest remain outstanding. Do not mark this accepted from headless checks alone.
 
-`PERF-03.0` — [production performance foundation](docs/performance/PERFORMANCE_MASTER_PLAN.md), [source audit](docs/performance/PERFORMANCE_AUDIT.md) and [asset standard](docs/performance/ASSET_PRODUCTION_STANDARD.md). Merged via #94 with its automated gates green. P01 baseline remains open: [an initial attempt](docs/performance/P01_INITIAL_ATTEMPT.md) did not produce an accepted timing receipt. [#97](https://github.com/keepithandy/Ashfall/pull/97) merged grass/startup changes with isolated fixture results, not an integrated performance pass; [#98](https://github.com/keepithandy/Ashfall/pull/98) records the proposed PERF-04 hot-path work. Root-cause isolation, matched-route comparisons, ten genuine memory cycles and Windows hardware acceptance remain open.
+`PERF-03.0` — [production performance foundation](docs/performance/PERFORMANCE_MASTER_PLAN.md), [source audit](docs/performance/PERFORMANCE_AUDIT.md) and [asset standard](docs/performance/ASSET_PRODUCTION_STANDARD.md). Merged via #94 with its automated gates green. P01 baseline remains open: the [performance roadmap](docs/performance/PERFORMANCE_MASTER_PLAN.md) records a December 25 South Road sample on an older revision; the trimmed current build still needs matched representative runs. [#97](https://github.com/keepithandy/Ashfall/pull/97) merged grass/startup changes with isolated fixture results, not an integrated performance pass; [#98](https://github.com/keepithandy/Ashfall/pull/98) records the proposed PERF-04 hot-path work. Root-cause isolation, matched-route comparisons, ten genuine memory cycles and Windows hardware acceptance remain open.
 
 ## AF01 EXTRACT
 
-**Current place: E04 — Unassisted extraction playtest.** E01–E03.5 are implemented on main. E04 was owner-approved and has an observer packet; no independent player acceptance is recorded. E05 follows the actual observations, not speculative changes.
+**Current place: verify the current build, then E04 — unassisted extraction playtest.** The mission, two exits and associated systems are present, but historical E01–E03.5 receipts do not establish full functionality on the current candidate. The [December 26 survival notes](docs/ASHFALL_SURVIVAL_UPDATE.md) report automated routes through both exits with threat disabled, interruption/retry and one payout. No independent first-time player acceptance was found in the reviewed records. E05 follows actual observations. See the [current completion audit](docs/production/AF01_AF02_CURRENT_COMPLETION_AUDIT.md).
 
 | Package | Current place | Remaining evidence / work |
 | :--- | :--- | :--- |
-| E01 — Extraction routes and mission completion | Merged; automated route controls | First-time navigation from reception to outdoor records case and both exits on the packaged build |
+| E01 — Extraction routes and mission completion | Merged; automated route controls | First-time navigation from South Road through assignment, outdoor records case and both exits on the packaged build |
 | E02 — Cancellation, interruption and recovery | Merged; automated retry/settlement controls | Break focus near 2.9 s, cancel, retry, test missing records/full pack and failed write; no duplicate reward |
 | E03 — Environmental audio foundation | Merged; no-pack stream and fallback checks | Independent pack/no-pack listening, audible direction and masking |
 | E03.1 — Physical interaction audio | Merged | Door, drawer, case, pickup and switch clarity; preserve hearing and transactions |
@@ -90,7 +92,7 @@ Windows playtest reported severe stutter and FPS drops on December 16. Before ex
 
 ## AF02 RETURN
 
-**Current place: R13 — Integrated survival and recovery playtest (after AF01 acceptance).** Core R01–R08 merged through #80; R09–R12 merged through #83. R07.2 presentation merged in #85; Windows visual, physical-station and listening review remains outstanding. No new production system is required to run the planned acceptance.
+**Current place: reconcile the current source and station, then R13 — integrated survival and recovery playtest.** Core R01–R08 merged through #80; R09–R12 through #83; R07.2 presentation through #85. The current build starts survival before assignment and uses the refitted station. Earlier source ledgers and tests must be checked against the selected candidate; live access, Windows review and R13 remain open. See the [current completion audit](docs/production/AF01_AF02_CURRENT_COMPLETION_AUDIT.md).
 
 | Package | Current place | Remaining evidence / work |
 | :--- | :--- | :--- |
@@ -101,7 +103,7 @@ Windows playtest reported severe stutter and FPS drops on December 16. Before ex
 | R05 — Optional cargo balance | Merged #80 | Validate 3 kg non-mission cargo rule and exact-threshold, consumed/discarded and loadout-only cases |
 | R06 / CR01 — Crafting registry and transactions | Merged #80 | Tool/stock/capacity controls, canceled/failed writes and committed craft reload |
 | R07 / CR02 — Cooking and prepared meals | Merged #80 | Collect cookware/ingredients, cook and consume on live route; retained cookware and bounded effects |
-| R07.1 — Physical cooking and interruption | Merged #80 | Hotplate ray, heat/power cancellation and no stock loss or duplicate output |
+| R07.1 — Physical cooking and interruption | Merged #80 | Hotplate ray, explicit cancellation and power behavior, unattended cooking after start, and no stock loss or duplicate output |
 | R07.2 — Cooking presentation and animation | Merged #85; prior CI passed | Windows visual/listening and physical station review on the chosen build |
 | R07.3 — Simple food expansion | Merged #80 | Ready-to-use provisions and meat/bean stew; exact inputs/effects |
 | R07.3.1 — Food catalog activation | Merged #80 | Direct consumption, cooking compatibility and effect caps |
@@ -160,6 +162,18 @@ The [entry survey](docs/production/AF04_ROUTES_ENTRY.md) and initial route recon
 **Current audit: [ROUTES-01 / #110](https://github.com/keepithandy/Ashfall/pull/110).** The owner approved 01.1–01.7 on December 21. Source reconciliation is recorded; terrain, road and creek samplers are committed in the draft but parser/runtime execution and results are pending. Creek bank-gradient screening is also authored. Building/landmark, spawn/extraction and collision/traversal inventories remain to be completed; 01.8–01.10 mapping, defects and reconciliation are pending. Current evidence must be revision-pinned. Historical routes and source coordinates are not current runtime passes.
 
 Complete a scaled map and route, plot and defect ledgers. Assess actual buildings and 30 reserved plots, both crossings and police access; test route families in both directions with the real controller, including survival load, darkness and threat, and record collision, visibility and performance. Finish four useful route families and resolve or explicitly retain identified issues. Full phase acceptance remains open. [Masterplan V3](docs/CROSSROADS_VILLAGE_MASTERPLAN_V3.md) · [Survey reconciliation](docs/production/AF04_ROUTE_RECONCILIATION.md)
+
+### Village terrain improvement — planning workstream
+
+**Goal:** Give the village believable elevation and drainage, taking the earlier [Blue Sill hillside pass](docs/CROSSROADS_HILLSIDE_PLAYTEST.md) as a design reference: a road that follows the land, a level house bench, a sloped working yard and a low drainage swale. That report documents an earlier build; the current profile has no active residential homes or terraces. Do not assume that house or its measured slopes still exist.
+
+1. **Survey the current village.** Pin the revision and map actual terrain, station approach, roads, creek, crossings and reserved plots. Review the Blue Sill landform and identify what remains before selecting a small pilot area.
+2. **Design one representative slope.** Shape a natural shoulder and gradual road/footpath transition; reserve a plausible level foundation bench and drainage route for a future house. Keep the station, mission cases, spawn and extraction access usable. Do not restore archived houses or treat plot reservations as built homes.
+3. **Build and inspect the pilot.** Use the shared visible and collision terrain, blend edges into existing land, and avoid abrupt shelves or repetitive mounds. Check day/night sightlines and grounded textures, and capture matched before/after views.
+4. **Walk and measure.** Traverse uphill and downhill with the actual controller, including crouch and normal survival load. Measure road, path, yard and foundation grades; verify collision, water flow direction, thresholds, sightlines and mission routes. Compare performance on a pinned build.
+5. **Expand deliberately.** After reviewing the pilot, select other village areas one at a time. Vary slopes and yard treatments by location; coordinate with ROUTES-01 and the future homes plan.
+
+**Exit evidence:** revision-pinned survey and captures, actual controller traversal, collision/route checks, daylight and flashlight review, and a matched performance comparison. Existing historical grade figures are references, not current acceptance or a universal slope target. This is a roadmap addition; no terrain has been changed by this audit.
 
 ## AF05 HOMES
 

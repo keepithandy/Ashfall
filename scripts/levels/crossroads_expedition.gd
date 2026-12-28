@@ -132,8 +132,21 @@ const INTERFACE_SOUNDS := {
     "open": preload("res://assets/ui/audio/open.wav"),
     "settled": preload("res://assets/ui/audio/settled.wav"),
     "denied": preload("res://assets/ui/audio/denied.wav"),
-    "transfer": preload("res://assets/ui/audio/transfer.wav"),
 }
+# One close, dry handling sound per pickup. Gains match the different
+# recording peaks before the user's interface volume is applied.
+const SOFT_PICKUPS := [
+    [preload("res://assets/audio/field_foley/cloth_2.ogg"),-19.0],
+    [preload("res://assets/audio/field_foley/cloth_3.ogg"),-17.0],
+    [preload("res://assets/audio/field_foley/cloth_1.ogg"),-23.0],
+]
+const FIRM_PICKUPS := [
+    [preload("res://assets/audio/field_foley/gear_1.ogg"),-24.0],
+    [preload("res://assets/audio/field_foley/gear_2.ogg"),-23.0],
+]
+var _pickup_indices := [0,0]
+var _handling := false
+
 # Allocate only when the interface is installed, then immediately parent it.
 # Off-tree scene inspection and failed installation must not orphan a Node.
 var interface_player: AudioStreamPlayer
@@ -1492,9 +1505,32 @@ func _interact(id: String) -> void:
 func _pilot_target(id: String) -> bool:
     return is_instance_valid(pilot) and open_view.is_empty() and _ray_target()==id and is_instance_valid(focus_body) and pilot.is_ancestor_of(focus_body)
 
+func _pickup_feedback(id: String="") -> void:
+    source_selection.clear()
+    _notify(ledger.last_message)
+    # Fast transfers share the current sound. Never stack a second 3D cue,
+    # interrupt the recording mid-click, or suppress an inventory change.
+    if not is_instance_valid(interface_player) or (_handling and interface_player.playing):
+        return
+    var item: Dictionary = STATE.ITEMS.get(id,{})
+    var firm := str(item.get("category","")) in ["mechanical","utility","household","valuable"] or id.begins_with("canned_")
+    var bank := FIRM_PICKUPS if firm else SOFT_PICKUPS
+    var slot := int(firm)
+    var index: int = _pickup_indices[slot]
+    var variant: Array = bank[index]
+    _pickup_indices[slot] = (index+1)%bank.size()
+    _handling = true
+    interface_player.volume_db = float(variant[1])
+    interface_player.pitch_scale = 0.96 if index==0 else 1.02
+    interface_player.stream = variant[0]
+    interface_player.play()
+
 func _interface_sound(cue: String) -> void:
     if not is_instance_valid(interface_player):
         return
+    _handling = false
+    interface_player.volume_db = -8.0 if cue=="select" else (-4.0 if cue=="open" else 0.0)
+    interface_player.pitch_scale = 0.90 if cue=="select" else 1.0
     interface_player.stream = INTERFACE_SOUNDS[cue]
     interface_player.play()
 
@@ -1799,10 +1835,7 @@ func _transfer_selected() -> void:
     if open_view!="source":
         return
     if ledger.take_selected(opened_source,source_selection)>0:
-        source_selection.clear()
-        _interface_sound("transfer")
-        _notify(ledger.last_message)
-        cues.play_at("pickup",player.global_position+Vector3.UP*1.2,-20.0)
+        _pickup_feedback()
         props.refresh_from_ledger(ledger)
     _render_panel()
 
@@ -2768,10 +2801,7 @@ func _take(id: String,cell:=Vector2i.ZERO,sheet:=-1,turned:=false) -> void:
             pack_grid.move(index,cell,sheet,turn)
             pack_grid_view.selected_id = id
             pack_grid_view.selected_stack = stack
-        source_selection.clear()
-        _interface_sound("transfer")
-        _notify(ledger.last_message)
-        cues.play_at("pickup",player.global_position+Vector3.UP*1.2,-20.0)
+        _pickup_feedback(id)
     props.refresh_from_ledger(ledger)
     _render_panel()
 
@@ -2779,10 +2809,7 @@ func _take_quantity(id: String,quantity: int) -> void:
     if open_view!="source" or quantity<=0 or quantity>ledger.fitting_quantity(opened_source,id):
         return
     if ledger.take_many(opened_source,id,quantity):
-        source_selection.clear()
-        _interface_sound("transfer")
-        _notify(ledger.last_message)
-        cues.play_at("pickup",player.global_position+Vector3.UP*1.2,-20.0)
+        _pickup_feedback(id)
     props.refresh_from_ledger(ledger)
     _render_panel()
 
@@ -2790,10 +2817,7 @@ func _take_fitting() -> void:
     if open_view!="source":
         return
     if ledger.take_fitting(opened_source)>0:
-        source_selection.clear()
-        _interface_sound("transfer")
-        _notify(ledger.last_message)
-        cues.play_at("pickup",player.global_position+Vector3.UP*1.2,-20.0)
+        _pickup_feedback()
     props.refresh_from_ledger(ledger)
     _render_panel()
 
@@ -2801,10 +2825,7 @@ func _take_valuable() -> void:
     if open_view!="source":
         return
     if ledger.take_valuable(opened_source)>0:
-        source_selection.clear()
-        _interface_sound("transfer")
-        _notify(ledger.last_message)
-        cues.play_at("pickup",player.global_position+Vector3.UP*1.2,-20.0)
+        _pickup_feedback()
     props.refresh_from_ledger(ledger)
     _render_panel()
 

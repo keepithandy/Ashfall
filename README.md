@@ -32,7 +32,9 @@ Hold **middle mouse** for [a 4× look down the same road](docs/screenshots/survi
 
 Open [project.godot](project.godot) with **Godot 4.7.2 stable** using the Compatibility renderer. Let the first import finish, press **F5** and choose **New Game** or **Load Game**.
 
-On Windows, you can also start from PowerShell with Git and Godot installed.
+On Windows, double-click [Play Ashfall.cmd](Play%20Ashfall.cmd) to open the main menu with your regular saves. The launcher uses Godot 4.7.2 from `GODOT_EXE` or the default install folder.
+
+You can also start from PowerShell with Git and Godot installed.
 
 ```powershell
 git clone https://github.com/keepithandy/Ashfall.git

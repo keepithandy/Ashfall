@@ -17,9 +17,12 @@ func _check() -> void:
     var original: Dictionary = background.placements.duplicate(true)
     var stats: Dictionary = background.placement_stats()
     var accepted := int(stats["trees"])+int(stats["scrub"])
-    var rejected := int(stats["rejected_bounds"])+int(stats["rejected_route"])+int(stats["rejected_reserved"])+int(stats["rejected_spacing"])+int(stats["retired_grass"])
-    var ok := _expect(accepted>0 and int(stats["trees"])>0 and int(stats["scrub"])>0,"woodland contains both trees and scrub")
-    ok = _expect(accepted+rejected==int(stats["attempts"]),"placement accounting") and ok
+    var ok := _expect(int(stats["trees"])>0,"woodland survey contains trees")
+    if BACKGROUND.PROFILE.LOW_VEGETATION:
+        ok = _expect(int(stats["scrub"])>0 and int(stats["skipped_disabled"])==0,"scrub enabled in survey") and ok
+    else:
+        ok = _expect(int(stats["scrub"])==0 and int(stats["skipped_disabled"])>0,"scrub disabled in survey") and ok
+    ok = _expect(_balanced(stats),"placement accounting") and ok
     ok = _expect(int(stats["retired_grass"])>0 and int(stats["rejected_reserved"])>0,"grass replacement and shared masks") and ok
     var survey = SURFACE.new()
     var counted := 0
@@ -30,6 +33,7 @@ func _check() -> void:
         var kind := parts[0]
         ok = _expect(kind!="Grass","no overlapping background grass") and ok
         var is_tree := kind=="Pine" or kind=="Broadleaf"
+        ok = _expect(is_tree or BACKGROUND.PROFILE.LOW_VEGETATION,"disabled scrub in placement batches") and ok
         if is_tree:
             seen_variants[BACKGROUND.crown_variant(int(parts[1]),int(parts[2]),kind)] = true
         for pose in original[key]:
@@ -69,6 +73,16 @@ func _check() -> void:
     ok = _expect(partitioned_count==accepted,"render partition total") and ok
     background.collect_placements()
     ok = _expect(original==background.placements and stats==background.placement_stats(),"repeatable placement survey") and ok
+    # Match the live scene as well as the standalone tree survey above.
+    if not BACKGROUND.PROFILE.LOW_VEGETATION:
+        background.trees_enabled = false
+        background.collect_placements()
+        var disabled: Dictionary = background.placement_stats()
+        ok = _expect(background.placements.is_empty() and disabled["trees"]==0 and disabled["scrub"]==0,
+            "disabled vegetation placed") and ok
+        ok = _expect(disabled["attempts"]==stats["attempts"] and disabled["skipped_disabled"]>stats["skipped_disabled"],
+            "disabled tree candidates missing from survey") and ok
+        ok = _expect(_balanced(disabled),"disabled placement accounting") and ok
     owner.free()
     for species in ["pine","broadleaf","shrub"]:
         for variant in range(BACKGROUND.CROWN_VARIANTS):
@@ -81,6 +95,12 @@ func _check() -> void:
     print("ASHFALL_WOODLAND_SURVEY: ",JSON.stringify(stats))
     print("ASHFALL_WOODLAND_V1: ","PASS" if ok else "FAIL")
     quit(0 if ok else 1)
+
+func _balanced(stats: Dictionary) -> bool:
+    var total := int(stats["trees"])+int(stats["scrub"])+int(stats["retired_grass"])+int(stats["skipped_disabled"])
+    for reason in ["rejected_bounds","rejected_route","rejected_reserved","rejected_spacing"]:
+        total += int(stats[reason])
+    return total==int(stats["attempts"])
 
 func _expect(condition: bool,label: String) -> bool:
     if not condition:

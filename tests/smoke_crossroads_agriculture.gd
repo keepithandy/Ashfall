@@ -81,7 +81,13 @@ func _run() -> void:
     for v in link_vertices:
         ok = ok and absf(v.y-land.surface_height_at(v.x,v.z)-0.035)<0.006
     var details := agriculture.get_node("WorkingLandscapeDetails")
-    ok = ok and int(details.get_meta("sedge_count"))>0
+    var sedges := int(details.get_meta("sedge_count",-1))
+    if PROFILE.LOW_VEGETATION:
+        var margin := details.get_node_or_null("DrainMarginSedges") as MultiMeshInstance3D
+        ok = ok and sedges>0 and margin!=null and margin.multimesh!=null and margin.multimesh.instance_count==sedges
+    else:
+        ok = ok and sedges==0 and not details.has_node("DrainMarginSedges")
+        ok = ok and access.find_child("BoundaryHedge",true,false)==null
     var turnout := details.get_node("LoadingTurnout") as MeshInstance3D
     var turnout_vertices: PackedVector3Array = turnout.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
     for v in turnout_vertices:

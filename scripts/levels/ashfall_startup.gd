@@ -2,7 +2,7 @@ extends Control
 const LEVEL_PATH := "res://scenes/levels/crossroads.tscn"
 const OPTIONS = preload("res://scripts/levels/crossroads_options.gd")
 const SETTINGS_PANEL = preload("res://scripts/ui/ashfall_settings_panel.gd")
-const PROFILE_POINTER := "user://ashfall_current_profile.txt"
+const PROFILE_STORE = preload("res://scripts/levels/crossroads_progress.gd")
 var options := OPTIONS.new()
 var settings_overlay: SETTINGS_PANEL
 var prepared_level: PackedScene
@@ -17,10 +17,14 @@ func _ready() -> void:
     get_window().focus_exited.connect(_window_focus.bind(false))
     get_window().focus_entered.connect(_window_focus.bind(true))
     DisplayServer.window_set_title("Ashfall")
-    if FileAccess.file_exists(PROFILE_POINTER):
-        current_profile = FileAccess.get_file_as_string(PROFILE_POINTER).strip_edges()
-    elif FileAccess.file_exists("user://crossroads_progress_v1.0.json") or FileAccess.file_exists("user://crossroads_progress_v1.1.json"):
-        current_profile = "user://crossroads_progress_v1"
+    var selection := PROFILE_STORE.selection_path()
+    var legacy := PROFILE_STORE.default_profile()
+    if FileAccess.file_exists(selection):
+        var path := FileAccess.get_file_as_string(selection).strip_edges()
+        if PROFILE_STORE.valid_session_profile(path):
+            current_profile = path
+    elif FileAccess.file_exists(legacy+".0.json") or FileAccess.file_exists(legacy+".1.json"):
+        current_profile = legacy
     load_button.disabled = true
     enter_button.pressed.connect(_new_game)
     load_button.pressed.connect(_load_game)
@@ -47,7 +51,7 @@ func _request_level() -> void:
         enter_button.grab_focus()
 
 func _new_game() -> void:
-    var prefix := "user://ashfall_game_%d_%d" % [int(Time.get_unix_time_from_system()), Time.get_ticks_usec()]
+    var prefix := PROFILE_STORE.game_prefix()+"%d_%d" % [int(Time.get_unix_time_from_system()), Time.get_ticks_usec()]
     _enter_level(prefix,true)
 
 func _load_game() -> void:
@@ -97,7 +101,7 @@ func _change_level(prefix: String, is_new: bool) -> void:
         return
     if not selection_temp.is_empty():
         var temp_abs := ProjectSettings.globalize_path(selection_temp)
-        var pointer_abs := ProjectSettings.globalize_path(PROFILE_POINTER)
+        var pointer_abs := ProjectSettings.globalize_path(PROFILE_STORE.selection_path())
         if DirAccess.rename_absolute(temp_abs,pointer_abs)!=OK:
             DirAccess.remove_absolute(temp_abs)
             push_error("Unable to select the new game as the Load Game profile; previous selection preserved")

@@ -3,6 +3,8 @@ extends SceneTree
 const BOOT = preload("res://scenes/levels/ashfall_startup.tscn")
 const PROGRESS = preload("res://scripts/levels/crossroads_progress.gd")
 const POINTER := "user://ashfall_current_profile.txt"
+const PLAYTEST_POINTER := "user://ashfall_playtest_current_profile.txt"
+const PLAYTEST_LEGACY := "user://crossroads_playtest_progress_v1"
 var failures := 0
 
 func _initialize() -> void:
@@ -14,10 +16,12 @@ func _check(condition: bool, message: String) -> void:
         failures += 1
 
 func _run() -> void:
-    if OS.get_environment("ASHFALL_INTRO_TEST") != "1" or FileAccess.file_exists(POINTER):
+    if OS.get_environment("ASHFALL_INTRO_TEST") != "1" or FileAccess.file_exists(POINTER) or FileAccess.file_exists(PLAYTEST_POINTER) or \
+            FileAccess.file_exists(PLAYTEST_LEGACY+".0.json") or FileAccess.file_exists(PLAYTEST_LEGACY+".1.json"):
         push_error("Intro test requires ASHFALL_INTRO_TEST=1 and a fresh isolated user directory")
         quit(1)
         return
+    OS.set_environment("ASHFALL_PLAYTEST_PROFILE","0")
     var first := BOOT.instantiate()
     root.add_child(first)
     current_scene = first
@@ -103,9 +107,49 @@ func _run() -> void:
         return
     _check(FileAccess.get_file_as_string(POINTER)==replacement,"Second successful New Game did not replace the old selection")
     _check(FileAccess.file_exists(prefix+".0.json") or FileAccess.file_exists(prefix+".1.json"),"Replacing the selection deleted the previous snapshots")
+    await _check_playtest_profiles(dummy,replacement)
     if failures==0:
         print("INTRO_MENU_PROFILE: PASS")
     quit(0 if failures==0 else 1)
+
+func _reopen_menu(playtest: bool,dummy: PackedScene) -> Node:
+    current_scene.queue_free()
+    OS.set_environment("ASHFALL_PLAYTEST_PROFILE","1" if playtest else "0")
+    var menu := BOOT.instantiate()
+    root.add_child(menu)
+    current_scene = menu
+    await _wait_until_ready(menu)
+    menu.prepared_level = dummy
+    return menu
+
+func _check_playtest_profiles(dummy: PackedScene,regular: String) -> void:
+    var menu := await _reopen_menu(true,dummy)
+    _check(menu.load_button.disabled and menu.current_profile.is_empty(),"Playtest exposed the regular save")
+    var legacy = PROGRESS.new()
+    _check(legacy.open_profile() and legacy.prefix==PLAYTEST_LEGACY and legacy.reserve_flashlight_charge()==10000,"Playtest fixture failed")
+    _check(not PROGRESS.valid_session_profile(regular) and not PROGRESS.valid_session_profile(PROGRESS.REGULAR_PROFILE),
+        "Playtest accepted a regular handoff")
+    menu = await _reopen_menu(true,dummy)
+    _check(not menu.load_button.disabled and menu.current_profile==PLAYTEST_LEGACY,"Legacy playtest was not available")
+    menu.enter_button.pressed.emit()
+    var prefix := str(get_meta("ashfall_profile_path",""))
+    _check(prefix.begins_with("user://ashfall_playtest_game_"),"New playtest used a regular save prefix")
+    if not await _wait_for_world(menu):
+        return
+    _check(FileAccess.get_file_as_string(POINTER)==regular,"Playtest replaced the regular selection")
+    _check(FileAccess.file_exists(PLAYTEST_POINTER) and FileAccess.get_file_as_string(PLAYTEST_POINTER)==prefix,"Playtest selection did not persist")
+    var progress = PROGRESS.new()
+    _check(progress.open_profile(prefix) and progress.reserve_flashlight_charge()==10000,"Could not save playtest progress")
+    for playtest in [false,true]:
+        menu = await _reopen_menu(playtest,dummy)
+        var expected := prefix if playtest else regular
+        _check(not menu.load_button.disabled and menu.current_profile==expected,"Menu crossed save modes")
+        _check(not PROGRESS.valid_session_profile(regular if playtest else prefix),"Accepted a cross-mode game prefix")
+        menu.load_button.pressed.emit()
+        _check(get_meta("ashfall_profile_path","")==expected,"Load handed off the other mode's save")
+        if not await _wait_for_world(menu):
+            return
+        _check(progress.open_profile(expected) and progress.data.equipment.flashlight_ms==(590000 if playtest else 600000),"Progress leaked across modes")
 
 func _wait_until_ready(menu: Node) -> bool:
     var button := menu.get_node("Layout/Actions/Enter") as Button

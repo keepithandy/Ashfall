@@ -106,6 +106,8 @@ func _grass_clear(at: Vector2) -> bool:
         return false
     if land.distance_to_line(at,PROFILE.WEST_CART_TRACK)<2.25 or land.distance_to_line(at,PROFILE.EAST_FARM_LANE)<2.25 or land.on_blue_sill_walk(at):
         return false
+    if land.residential_approach_reserved(at,0.725):
+        return false
     for site in PROFILE.HOMES:
         var center := Vector2(float(site["x"]),float(site["z"]))
         if at.distance_to(center)>24.0:
@@ -119,8 +121,8 @@ func _grass_clear(at: Vector2) -> bool:
             return false
         if str(site["kind"])=="lane_brick" and local.x>0.0 and local.x<9.0 and local.y<0.0 and local.y>-7.0:
             return false
-        if land.distance_to_line(at,[land.approach_start(site),land.door_approach(site)])<1.35:
-            return false
+        if site.has("plot_id"):
+            continue
         if _garden_site(site):
             var garden_delta := at-_garden_center(site)
             if absf(garden_delta.x)<2.2 and absf(garden_delta.y)<2.6:
@@ -472,6 +474,8 @@ func _yards() -> void:
     add_child(root)
     var plant := _cabbage_mesh()
     for site in PROFILE.HOMES:
+        if site.has("plot_id"):
+            continue
         if _garden_site(site):
             _garden(root,site,plant)
         elif _wood_site(site):
@@ -502,12 +506,7 @@ func _verge() -> void:
         var at := Vector2(x,z)
         if PROFILE.police_station_excludes_planting(at,0.15) or DESTINATIONS.blocks_planting(at) or SERVICES.blocks_planting(land,at):
             continue
-        var on_approach := false
-        for site in PROFILE.HOMES:
-            if land.distance_to_line(at,[land.approach_start(site),land.door_approach(site)])<0.85:
-                on_approach = true
-                break
-        if on_approach:
+        if land.residential_approach_reserved(at,0.225):
             continue
         var cell := floori(z/28.0)
         if not cells.has(cell):

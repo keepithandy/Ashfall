@@ -111,6 +111,34 @@ func _apex_after_jump(frames: int) -> float:
         apex = maxf(apex,player.position.y)
     return apex
 
+func _check_world_edges(world: Node3D) -> void:
+    for side in [-1.0,1.0]:
+        var corner := Vector3(690.0,0,735.0)*float(side)
+        _box(world,corner-Vector3.UP*0.5,Vector3(12,1,12))
+        await _place(corner-Vector3(0.5,0,0.5)*float(side)+Vector3.UP*0.02)
+        var before := resets
+        var outward_x := "ashfall_right" if side>0 else "ashfall_left"
+        var outward_z := "ashfall_back" if side>0 else "ashfall_forward"
+        Input.action_press(outward_x)
+        await _frames(32)
+        check(absf(player.position.x-corner.x)<0.01 and absf(player.velocity.x)<0.01,"Player crossed the east/west limit")
+        Input.action_press(outward_z)
+        await _frames(38)
+        check(player.position.distance_to(corner)<0.03,"Could not slide along the edge into the corner")
+        _release_all()
+        Input.action_press("ashfall_left" if side>0 else "ashfall_right")
+        Input.action_press("ashfall_forward" if side>0 else "ashfall_back")
+        await _frames(30)
+        _release_all()
+        await _frames(15)
+        var safe := player.position
+        check(absf(safe.x)<689.5 and absf(safe.z)<734.5,"Could not leave the corner")
+        player.stamina = 20.0
+        player.position.y = -25.0
+        await _frames(4)
+        check(player.position.distance_to(safe)<0.05 and player.is_on_floor(),"Fall recovery lost the last grounded position")
+        check(resets==before and player.stamina<25.0,"World safety triggered an arrival reset or stamina refill")
+
 func _run() -> void:
     OS.set_environment("ASHFALL_HEADLESS_ACCEPTANCE","1")
     var world := _build_world()
@@ -406,7 +434,8 @@ func _run() -> void:
     await _frames(20)
     player.position = Vector3(800,0,0)
     await _frames(3)
-    check(player.position.distance_to(player.spawn_position) < 1.0,"Out-of-bounds did not reset to arrival")
+    check(player.position.distance_to(player.spawn_position)<1.0 and resets==resets_before+1,"Invalid displacement abandoned the trip")
+    await _check_world_edges(world)
     check(is_equal_approx(player.noise_radius(),BRAIN.WALK_HEARING) and is_equal_approx(player.stride_length(),0.91),"Noise/stride helpers wrong")
     # Preferences must change input and presentation without bypassing movement rules.
     await _place(Vector3(0,0.02,6))

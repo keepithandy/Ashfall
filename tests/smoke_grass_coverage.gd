@@ -325,7 +325,7 @@ func _check_live_config() -> void:
         return
     var live := live_scene.instantiate()
     var layer := live.get_node_or_null("AshfallGrassCoverage")
-    var live_ok := layer!=null and live.get_node("Houses").get_child_count()==0
+    var live_ok := layer!=null and SURFACE.PROFILE.houses_match(live.get_node_or_null("Houses"))
     if layer!=null:
         live_ok = live_ok and float(layer.get("width"))==1400.0 and float(layer.get("depth"))==1500.0
         live_ok = live_ok and float(layer.get("render_distance"))==120.0 and int(layer.get("terrain_mode"))==1

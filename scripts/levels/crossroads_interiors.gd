@@ -1,5 +1,6 @@
 extends Node3D
 ## Architectural interior finishing and threshold collision, placed at runtime on the existing houses.
+const ENTRY_HALF_WIDTH := 0.67
 const DOOR_MOTION = preload("res://scripts/levels/crossroads_benchmark_door.gd")
 const DRAWER_MOTION = preload("res://scripts/levels/crossroads_drawer_motion.gd")
 const BENCHMARK = preload("res://scripts/levels/crossroads_benchmark_homestead.gd")
@@ -64,7 +65,7 @@ func _finish_all() -> void:
     var houses := get_node("../Houses")
     for site in PROFILE.HOMES:
         var home := houses.get_node_or_null(str(site["name"])) as Node3D
-        if home != null:
+        if home != null and not home.is_in_group(&"af05_c07"):
             _finish(home,site)
 
 func _finish(home: Node3D,site: Dictionary) -> void:
@@ -109,6 +110,10 @@ func _finish(home: Node3D,site: Dictionary) -> void:
     _ramp(root,home,entry_x,depth*0.5,floor_y,1.0)
     if not modular:
         _ramp(root,home,0.0,depth*0.5,floor_y,-1.0)
+    if not home.has_meta("interior_size"):
+        home.set_meta("interior_size",dimensions)
+    if not home.has_meta("entry_opening"):
+        home.set_meta("entry_opening",ENTRY_HALF_WIDTH*2.0)
     home.set_meta("interior_floor_y",floor_y)
     home.set_meta("entry_local",Vector3(entry_x,floor_y,depth*0.5))
     _furnish(root,kind,dimensions,floor_y,str(site["name"]))
@@ -167,10 +172,10 @@ func _ramp(root: Node3D,home: Node3D,x: float,edge: float,y: float,side: float) 
     st.set_material(CONCRETE)
     # A short collision-matched sill transition, with the far edge sampled from
     # the same world-space triangles that carry the player.
-    var inner_left := Vector3(x-0.67,y+0.008,side*(edge-0.18))
-    var inner_right := Vector3(x+0.67,y+0.008,side*(edge-0.18))
-    var outer_left := Vector3(x-0.67,0,side*(edge+1.05))
-    var outer_right := Vector3(x+0.67,0,side*(edge+1.05))
+    var inner_left := Vector3(x-ENTRY_HALF_WIDTH,y+0.008,side*(edge-0.18))
+    var inner_right := Vector3(x+ENTRY_HALF_WIDTH,y+0.008,side*(edge-0.18))
+    var outer_left := Vector3(x-ENTRY_HALF_WIDTH,0,side*(edge+1.05))
+    var outer_right := Vector3(x+ENTRY_HALF_WIDTH,0,side*(edge+1.05))
     for point in [0,1]:
         var local: Vector3 = outer_left if point==0 else outer_right
         var world: Vector3 = home.to_global(local)

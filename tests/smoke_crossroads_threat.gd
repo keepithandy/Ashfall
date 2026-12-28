@@ -483,11 +483,36 @@ func _navigation_controls(enemy: CharacterBody3D) -> void:
     var north := Vector3(0,0,THREAT.NORTH_LIMIT+THREAT.BODY_RADIUS+0.02)
     limited = enemy.call("_bounded_horizontal_velocity",north,Vector3(0,0,-4.2),0.1)
     check(limited.z<=0.0 and north.z+limited.z*0.1>=THREAT.NORTH_LIMIT+THREAT.BODY_RADIUS-0.0001,"D03 north edge stops intended capsule motion")
-    var outside := Vector3(THREAT.HOME_LIMIT_X+1,0,0)
+    var outside := Vector3(THREAT.EAST_LIMIT+1,0,0)
     limited = enemy.call("_bounded_horizontal_velocity",outside,Vector3(1,0,0),0.1)
     check(limited.is_zero_approx(),"D03 outside edge never synthesizes outward or inward speed")
     limited = enemy.call("_bounded_horizontal_velocity",outside,Vector3(-1,0,0),0.1)
     check(limited.is_equal_approx(Vector3(-1,0,0)),"D03 inward recovery remains available")
+    limited = enemy.call("_bounded_horizontal_velocity",Vector3(THREAT.WEST_LIMIT+THREAT.BODY_RADIUS,0,0),Vector3.LEFT,0.1)
+    check(limited.is_zero_approx(),"D03 west edge retains capsule")
+    var original := enemy.global_position
+    for side in [-1.0,1.0]:
+        var edge_x: float = THREAT.SAFETY.WEST_EDGE-THREAT.BODY_RADIUS if side<0 else THREAT.SAFETY.EAST_EDGE+THREAT.BODY_RADIUS
+        var lane := Vector3(edge_x,0,150)
+        var inward := Vector3(-side,0,0)
+        limited = enemy.call("_bounded_horizontal_velocity",lane,inward,0.1)
+        check(limited.is_zero_approx(),"D03 side lane cannot enter South Road")
+        var corner := Vector3(edge_x+float(side)*0.01,0,THREAT.SOUTH_LIMIT-THREAT.BODY_RADIUS-0.01)
+        limited = enemy.call("_bounded_horizontal_velocity",corner,inward+Vector3.BACK,0.1)
+        check(corner.z+limited.z*0.1<=THREAT.SOUTH_LIMIT-THREAT.BODY_RADIUS+0.0001,"D03 no diagonal corner cut")
+        var end := Vector3(edge_x,0,THREAT.SAFETY.VILLAGE_END-THREAT.BODY_RADIUS)
+        limited = enemy.call("_bounded_horizontal_velocity",end,Vector3.BACK,0.1)
+        check(limited.is_zero_approx(),"D03 side lane ends before the southern countryside")
+        enemy.global_position = lane
+        var opposite := Vector3(-side*42.0,0,150)
+        var detour: Vector3 = enemy.call("_around_south",opposite)
+        check(detour.z<THREAT.SOUTH_LIMIT and (detour.x-edge_x)*side>0,"D03 round the near corner first")
+        enemy.global_position = detour
+        detour = enemy.call("_around_south",opposite)
+        check(detour.z<THREAT.SOUTH_LIMIT and detour.x*side<0,"D03 cross north of the protected road")
+        enemy.global_position = detour
+        check(enemy.call("_around_south",opposite)==opposite,"D03 far side lane reachable")
+    enemy.global_position = original
     enemy.brain.reset(enemy.global_position)
     var unreachable := enemy.global_position+Vector3(0,0,5)
     enemy.brain.hear(unreachable)
@@ -695,6 +720,7 @@ func _indoor_controls() -> void:
     await _step(3)
     enemy.threat_audio.update_obstruction(1.0,player,bool(stage.call("listener_inside",player.global_position)))
     check(is_zero_approx(enemy.threat_audio.listener_room),"D09 outdoor listener room returns dry")
+    _check_offset_portal(stage,enemy,entry)
     enemy.stop_patrol()
     enemy.silence_audio()
     enemy.step_clips.clear()
@@ -708,24 +734,63 @@ func _indoor_controls() -> void:
     if failures.size()==initial:
         print("AF03_D09_INTERIOR: PASS")
 
-func _patrol_variation_controls(enemy: CharacterBody3D) -> void:
+# A metadata-only fixture exercises the residential branch without
+# registering or instantiating a home in the game.
+func _check_offset_portal(stage: Node3D,enemy: THREAT,civic_target: Vector3) -> void:
+    var original := enemy.global_position
+    var group := Node3D.new()
+    group.name = "Houses"
+    stage.add_child(group)
+    var room := Node3D.new()
+    room.position = Vector3(-50,0,12)
+    room.rotation.y = 1.12
+    group.add_child(room)
+    var target := room.to_global(Vector3.ZERO)
+    enemy.global_position = room.to_global(Vector3(0,0,7))
+    check(enemy._route_destination(target)==target,"D09 markers do not invent portals")
+    room.set_meta("interior_size",Vector2(8,6))
+    room.set_meta("entry_local",Vector3(-2,0,3))
+    room.set_meta("entry_opening",1.34)
+    var next := room.to_local(enemy._route_destination(target))
+    check(next.distance_to(Vector3(-2,0,4.5))<0.001,"D09 align with rotated offset entrance")
+    enemy.global_position = room.to_global(Vector3(-2,0,5))
+    next = room.to_local(enemy._route_destination(target))
+    check(next.distance_to(Vector3(-2,0,2.05))<0.001,"D09 pass through offset entrance")
+    enemy.global_position = room.to_global(Vector3(1,0,0))
+    next = room.to_local(enemy._route_destination(civic_target))
+    check(next.distance_to(Vector3(-2,0,2.05))<0.001,"D09 leave current room before routing to a public building")
+    enemy.global_position = original
+    group.free()
+
+func _patrol_variation_controls(enemy: THREAT) -> void:
     var initial := failures.size()
     var signatures := {}
     for run_number in range(1,33):
         enemy.start_patrol(run_number)
         var start := VARIATION.patrol_start(run_number)
         var direction := VARIATION.patrol_direction(run_number)
-        var next := posmod(start+direction,THREAT.PATROL_Z.size())
+        var route := enemy.patrol_route
+        var next := posmod(start+direction,route.size())
         check(enemy.patrol_index==next and enemy.patrol_direction==direction and is_equal_approx(enemy.global_position.z,THREAT.PATROL_Z[start]),"D12 actual start follows authored patrol variant")
         check(enemy.brain.mode==BRAIN.Mode.PATROL and not enemy.brain.seen_valid and not enemy.brain.heard_valid,"D12 new run starts without fabricated evidence")
         signatures[str([start,next])] = true
         var visited := {}
         var index := start
-        for step in range(THREAT.PATROL_Z.size()):
+        var bounded := true
+        for step in range(route.size()):
             visited[index] = true
-            check(THREAT.PATROL_Z[index]>=THREAT.NORTH_LIMIT and THREAT.PATROL_Z[index]<=THREAT.SOUTH_LIMIT,"D12 authored patrol stays within bounds")
-            index = posmod(index+direction,THREAT.PATROL_Z.size())
-        check(visited.size()==THREAT.PATROL_Z.size() and index==start,"D12 patrol cycle retains all waypoints")
+            var point := route[index]
+            bounded = bounded and enemy._in_bounds(Vector3(point.x,0,point.y))
+            index = posmod(index+direction,route.size())
+        check(bounded,"D12 authored patrol stays within bounds")
+        check(visited.size()==route.size() and index==start,"D12 patrol cycle retains all waypoints")
+        var junction := route.find(route[0],THREAT.PATROL_Z.size())
+        check(junction>0,"D12 return to the main road between districts")
+        if junction>0:
+            enemy.patrol_index = junction
+            enemy.global_position = enemy._patrol_point(junction)
+            enemy._nearest_patrol()
+            check(enemy.patrol_index==junction,"D12 resume the same leg at repeated road junctions")
         enemy.stop_patrol()
     check(signatures.size()==6,"D12 six deterministic start/direction combinations")
     if failures.size()==initial:

@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://co33uyxjdbem2"]
 
-[ext_resource type="Script" path="res://scripts/terrain/crossroads_countryside.gd" id="1"]
+[ext_resource type="Script" uid="uid://5kcsmpowpd4i" path="res://scripts/terrain/crossroads_countryside.gd" id="1"]
 
-[node name="CrossroadsCountryside" type="Node3D"]
+[node name="CrossroadsCountryside" type="Node3D" unique_id=1814564194]
 script = ExtResource("1")

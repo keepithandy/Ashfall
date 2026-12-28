@@ -1,21 +1,59 @@
 extends CharacterBody3D
-## Physical enemy for Operation 01. Navigation is bounded local steering,
-## not a full navmesh: the road patrol is authored, obstacles are queried.
+## One physical enemy follows the village routes and steers around obstacles.
 const BRAIN = preload("res://scripts/levels/crossroads_threat_brain.gd")
 const VARIATION = preload("res://scripts/levels/crossroads_run_variation.gd")
 const THREAT_AUDIO = preload("res://scripts/levels/crossroads_threat_audio.gd")
 var threat_audio: THREAT_AUDIO
 const PORTAL = preload("res://scripts/levels/crossroads_threat_portal.gd")
+const C07_WINDOWS = preload("res://scripts/levels/c07/windows.gd")
+const C07_PURSUIT = preload("res://scripts/levels/c07/pursuit.gd")
 const MODEL = preload("res://scripts/levels/crossroads_threat_model.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const PATROL_Z: Array[float] = [-104.0,-78.0,-43.0,-18.0,-43.0,-78.0]
+# The single patrol returns along the original spine between district
+# visits. These are outdoor waypoints, clear of the reserved footprints.
+# A run changes the order of visits, never the senses or number of enemies.
+const DISTRICT_ROUTES := [
+    # North hamlet, back street and east end of the utility approach.
+    [Vector2(-1,-104),Vector2(18,-105),Vector2(20,-132),Vector2(33,-133),
+        Vector2(33,-148),Vector2(53,-146),Vector2(60,-151),Vector2(60,-173),
+        Vector2(52,-184),Vector2(52,-134),Vector2(-2,-132)],
+    # West district and the two western entrances above South Road.
+    [Vector2(2,-50),Vector2(-61,-51),Vector2(-87,-52),Vector2(-87,-16),
+        Vector2(-86,15),Vector2(-94,59),Vector2(-98,99),Vector2(-96,128),
+        Vector2(-87,192),Vector2(-66,190),Vector2(-49,185),Vector2(-38,185),
+        Vector2(-38,171),Vector2(-22,154),
+        Vector2(-22,141),Vector2(-21,92),Vector2(-19,40),Vector2(-17,-16),
+        Vector2(-16,-50),Vector2(1,-73)],
+    # North-west cottages and the cart track outside the crop field.
+    [Vector2(-2,-132),Vector2(-21,-131),Vector2(-25,-180),Vector2(-49,-180),
+        Vector2(-65,-189),Vector2(-88,-184),Vector2(-91,-157),Vector2(-87,-128),
+        Vector2(-86,-106),Vector2(-87,-80),Vector2(-91,-55),Vector2(-61,-51),
+        Vector2(-43,-50),Vector2(-20,-57),Vector2(-20,-72),Vector2(1,-73)],
+    # Centre-east lane, hillside spur and orchard lane.
+    [Vector2(2,-46),Vector2(19,-46),Vector2(10,-20),Vector2(12,8),Vector2(32,19),
+        Vector2(32,27.5),Vector2(78,30),Vector2(98,31),Vector2(118,31),
+        Vector2(137,45),Vector2(136,50),Vector2(125,50),Vector2(102,67),Vector2(76,92),
+        Vector2(97,97),Vector2(117,109),Vector2(122,118),Vector2(137,129),
+        Vector2(136,134),Vector2(117,109),Vector2(97,97),Vector2(76,92),
+        Vector2(56,29),Vector2(32,27.5),Vector2(3,27),Vector2(4,9),Vector2(2,-55)],
+    # South-east branch and the upper hillside, clear of the station.
+    [Vector2(4,9),Vector2(3,42),Vector2(18,66),Vector2(30,88),Vector2(30,108),
+        Vector2(42,111),Vector2(42,123),Vector2(56,130),Vector2(50,147),Vector2(42,158),
+        Vector2(57,160),Vector2(71,169),Vector2(70,180),Vector2(54,164),
+        Vector2(42,158),Vector2(45,136),Vector2(43,113),Vector2(7,110),
+        Vector2(2,67),Vector2(4,9),Vector2(2,-55)]
+]
+var patrol_route: Array[Vector2] = []
+var _c07 := C07_PURSUIT.new()
 const WALK_SPEED := 2.1
 const INVESTIGATE_SPEED := 2.9
 const CHASE_SPEED := 4.2
-const HOME_LIMIT_X := 55.0
+const WEST_LIMIT := -110.0
+const EAST_LIMIT := 152.0
 const SAFETY = preload("res://scripts/levels/crossroads_safehouse_contrast.gd")
 const SOUTH_LIMIT := SAFETY.SOUTH_LIMIT
-const NORTH_LIMIT := -146.0
+const NORTH_LIMIT := -214.0
 const BODY_RADIUS := 0.29
 const STALL_WINDOW := 1.25
 const STALL_PROGRESS := 0.15
@@ -98,19 +136,29 @@ func _ready() -> void:
         step_clips = [baseline.make_threat_step(0),baseline.make_threat_step(1)]
     hide()
 
-func _road_point(z: float) -> Vector3:
-    var x: float = land.main_road_x(z)
-    return Vector3(x,land.surface_height_at(x,z)+0.07,z)
+func _build_patrol(run_number: int) -> void:
+    patrol_route.clear()
+    for i in range(DISTRICT_ROUTES.size()):
+        for z in PATROL_Z:
+            patrol_route.append(Vector2(land.main_road_x(z),z))
+        var district := posmod(run_number-1+i,DISTRICT_ROUTES.size())
+        patrol_route.append_array(DISTRICT_ROUTES[district])
+
+func _patrol_point(index: int) -> Vector3:
+    var point := patrol_route[index]
+    return Vector3(point.x,land.surface_height_at(point.x,point.y)+0.07,point.y)
 
 func start_patrol(run_number: int=1) -> void:
     # Repeatable per-run variation, while the first expedition preserves the
     # onboarding patrol used by the existing acceptance fixture.
     diagnostic_run = run_number
+    _build_patrol(run_number)
     var start_index := VARIATION.patrol_start(run_number)
     patrol_direction = VARIATION.patrol_direction(run_number)
-    patrol_index = posmod(start_index+patrol_direction,PATROL_Z.size())
-    global_position = _road_point(PATROL_Z[start_index])
-    rotation.y = PI if PATROL_Z[patrol_index]>PATROL_Z[start_index] else 0.0
+    patrol_index = posmod(start_index+patrol_direction,patrol_route.size())
+    global_position = _patrol_point(start_index)
+    var heading := patrol_route[patrol_index]-patrol_route[start_index]
+    rotation.y = atan2(-heading.x,-heading.y)
     brain.reset(global_position)
     last_noise_event = 0
     diagnostic_tick = 0
@@ -162,22 +210,44 @@ func silence_audio() -> void:
         threat_audio.silence()
 
 func _in_bounds(at: Vector3) -> bool:
-    return at.is_finite() and absf(at.x)<=HOME_LIMIT_X and at.z>=NORTH_LIMIT and at.z<=SOUTH_LIMIT
+    return at.is_finite() and at.x>=WEST_LIMIT and at.x<=EAST_LIMIT and at.z>=NORTH_LIMIT and not SAFETY.protected_south(at)
 
 func _clamped(at: Vector3) -> Vector3:
-    var x := clampf(at.x,-HOME_LIMIT_X,HOME_LIMIT_X)
-    var z := clampf(at.z,NORTH_LIMIT,SOUTH_LIMIT)
+    var x := clampf(at.x,WEST_LIMIT+BODY_RADIUS,EAST_LIMIT-BODY_RADIUS)
+    var z := clampf(at.z,NORTH_LIMIT+BODY_RADIUS,SAFETY.VILLAGE_END-BODY_RADIUS)
+    var top := SOUTH_LIMIT-BODY_RADIUS
+    var left := SAFETY.WEST_EDGE-BODY_RADIUS
+    var right := SAFETY.EAST_EDGE+BODY_RADIUS
+    # A search offset can land inside the protected corridor. Guide to
+    # the nearest face that the entire capsule can actually reach.
+    if z>top and x>left and x<right:
+        if z-top<=minf(x-left,right-x):
+            z = top
+        else:
+            x = left if x-left<right-x else right
     return Vector3(x,land.surface_height_at(x,z),z)
 
 func _flat(at: Vector3) -> Vector3:
     return Vector3(at.x,0,at.z)
 
-func _clear_ray(a: Vector3,b: Vector3,player: CharacterBody3D) -> bool:
-    if diagnostics_enabled:
-        diagnostic_rays += 1
+func _clear_ray(a: Vector3,b: Vector3,player: CharacterBody3D,through_glass := false) -> bool:
     var exclude: Array[RID] = [get_rid(),player.get_rid()]
     var query := PhysicsRayQueryParameters3D.create(a,b,1,exclude)
-    return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+    var space := get_world_3d().direct_space_state
+    # At most two panes (one house). Only the visual sensor opts in.
+    for i in 3:
+        if diagnostics_enabled:
+            diagnostic_rays += 1
+        var hit := space.intersect_ray(query)
+        if hit.is_empty():
+            return true
+        if not through_glass or i == 2:
+            return false
+        var beyond := C07_WINDOWS.sight_exit(hit,b)
+        if not beyond.is_finite():
+            return false
+        query.from = beyond
+    return false
 
 func begin_diagnostics() -> bool:
     if not OS.is_debug_build() or not OS.has_feature("editor"):
@@ -262,7 +332,7 @@ func _visibility_exposure(player: CharacterBody3D,eye: Vector3) -> float:
             exposure = 1.0
     return exposure
 
-func can_see(player: CharacterBody3D,crouched: bool) -> bool:
+func can_see(player: CharacterBody3D,crouched: bool,through_glass := true) -> bool:
     last_visibility_exposure = 1.0
     if not active or not is_instance_valid(player) or not _in_bounds(player.global_position):
         return false
@@ -274,20 +344,24 @@ func can_see(player: CharacterBody3D,crouched: bool) -> bool:
     if not BRAIN.sight_candidate(distance,forward.dot(offset.normalized()),crouched,last_visibility_exposure):
         return false
     var target := player.global_position+Vector3.UP*(0.80 if crouched else 1.38)
-    return _clear_ray(eye,target,player)
+    return _clear_ray(eye,target,player,through_glass)
 
 func _nearest_patrol() -> Vector3:
+    var at := Vector2(global_position.x,global_position.z)
     var best := INF
     var selected := 0
-    for i in range(PATROL_Z.size()):
-        var distance := absf(PATROL_Z[i]-global_position.z)
+    # The same road waypoint occurs on several legs. Rejoin the current
+    # leg on ties so a distraction cannot restart the whole patrol cycle.
+    for step in patrol_route.size():
+        var i := posmod(patrol_index+step*patrol_direction,patrol_route.size())
+        var distance := patrol_route[i].distance_squared_to(at)
         if distance<best:
             best = distance
             selected = i
     patrol_index = selected
-    return _road_point(PATROL_Z[selected])
+    return _patrol_point(selected)
 
-func _steer(direction: Vector3,player: CharacterBody3D) -> Vector3:
+func _steer(direction: Vector3,player: CharacterBody3D,reach: float=1.45) -> Vector3:
     if direction.length_squared()<0.001:
         return Vector3.ZERO
     var origin := global_position+Vector3.UP*0.8
@@ -296,7 +370,7 @@ func _steer(direction: Vector3,player: CharacterBody3D) -> Vector3:
     for angle in [0.0,0.55*steer_side,-0.55*steer_side,1.10*steer_side,-1.10*steer_side,1.57*steer_side,-1.57*steer_side]:
         var candidate := direction.rotated(Vector3.UP,float(angle))
         var sideways := candidate.cross(Vector3.UP).normalized()*0.30
-        var end := origin+candidate*1.45
+        var end := origin+candidate*reach
         if not _in_bounds(end):
             continue
         if _clear_ray(origin,end,player) and _clear_ray(origin+sideways,end+sideways,player) and _clear_ray(origin-sideways,end-sideways,player):
@@ -322,10 +396,10 @@ func tick(delta: float,player: CharacterBody3D) -> float:
     var speed := WALK_SPEED
     match brain.mode:
         BRAIN.Mode.PATROL:
-            destination = _road_point(PATROL_Z[patrol_index])
+            destination = _patrol_point(patrol_index)
             if _flat(destination-global_position).length()<1.1:
-                patrol_index = posmod(patrol_index+patrol_direction,PATROL_Z.size())
-                destination = _road_point(PATROL_Z[patrol_index])
+                patrol_index = posmod(patrol_index+patrol_direction,patrol_route.size())
+                destination = _patrol_point(patrol_index)
         BRAIN.Mode.INVESTIGATE:
             speed = INVESTIGATE_SPEED
         BRAIN.Mode.PURSUE:
@@ -342,17 +416,25 @@ func tick(delta: float,player: CharacterBody3D) -> float:
             destination = _nearest_patrol()
             if _flat(destination-global_position).length()<1.1:
                 brain.arrived_at_patrol()
-                patrol_index = posmod(patrol_index+patrol_direction,PATROL_Z.size())
+                patrol_index = posmod(patrol_index+patrol_direction,patrol_route.size())
     var direct_destination := destination
-    destination = _route_destination(destination)
-    var using_portal := destination.distance_to(direct_destination)>0.05
-    destination = _clamped(destination)
+    destination = _around_south(_clamped(_route_destination(destination)))
+    var using_portal := _flat(destination-direct_destination).length()>0.05
     var offset := _flat(destination-global_position)
     var distance := _flat(player.global_position-global_position).length()
-    var moving := offset.length()>(0.16 if using_portal else 0.55)
+    var reach := 1.45
+    var stop := 0.16 if using_portal else 0.55
+    if _c07.active:
+        # Don't look through the far wall after a short turn. Slow down for
+        # the landing or jamb so momentum cannot carry us past the next leg.
+        reach = minf(reach,offset.length())
+        if using_portal:
+            stop = 0.075
+            speed = minf(speed,sqrt(16.0*maxf(0.0,offset.length()-0.05)))
+    var moving := offset.length()>stop
     if brain.attack_pending or (brain.mode==BRAIN.Mode.PURSUE and distance<1.25 and has_visibility):
         moving = false
-    var desired := _steer(offset.normalized(),player) if moving else Vector3.ZERO
+    var desired := _steer(offset.normalized(),player,reach) if moving else Vector3.ZERO
     var yaw_before := rotation.y
     if desired.length_squared()>0.01:
         var yaw := atan2(-desired.x,-desired.z)
@@ -382,7 +464,10 @@ func tick(delta: float,player: CharacterBody3D) -> float:
         footsteps += 1
         var surface := "unspecified"
         if is_instance_valid(environment_audio):
-            surface = str(environment_audio.call("outdoor_surface",Vector2(global_position.x,global_position.z)))
+            if environment_audio.has_method("surface_at"):
+                surface = str(environment_audio.call("surface_at",global_position))
+            else:
+                surface = str(environment_audio.call("outdoor_surface",Vector2(global_position.x,global_position.z)))
         var bank: Array = THREAT_AUDIO.surface_bank(surface)
         if bank.is_empty():
             bank = step_clips
@@ -398,7 +483,7 @@ func tick(delta: float,player: CharacterBody3D) -> float:
     var vertical_gap := absf(player.global_position.y-global_position.y)
     var attack_distance := _flat(player.global_position-global_position).length()
     var was_winding: bool = brain.attack_pending
-    last_damage = brain.advance_attack(delta,attack_distance,can_see(player,crouched) and vertical_gap<1.25)
+    last_damage = brain.advance_attack(delta,attack_distance,can_see(player,crouched,false) and vertical_gap<1.25)
     if last_damage>0.0:
         attack_pose = 0.38
     elif was_winding and not brain.attack_pending:
@@ -413,44 +498,92 @@ func tick(delta: float,player: CharacterBody3D) -> float:
     return last_damage
 
 func _route_destination(destination: Vector3) -> Vector3:
+    _c07.active = false
     var level := get_parent().get_parent()
     if level==null:
         return destination
-    var buildings := level.get_node_or_null("VillageDestinations")
-    if buildings==null:
-        return destination
-    var ordered: Array[Node3D] = []
-    for child in buildings.get_children():
-        var building := child as Node3D
-        if building==null or not building.has_meta("interior_size"):
-            continue
-        var size: Vector2 = building.get_meta("interior_size")
-        if PORTAL.inside(building.to_local(global_position),size*0.5):
-            ordered.push_front(building)
-        else:
-            ordered.append(building)
-    for building in ordered:
-        if building==null or not building.has_meta("interior_size"):
-            continue
-        var size: Vector2 = building.get_meta("interior_size")
-        var opening: float = building.get_meta("entry_opening")
-        var local_from := building.to_local(global_position)
-        var local_to := building.to_local(destination)
-        # Prioritize the occupied building's exit, then the target's entrance.
-        if PORTAL.inside(local_from,size*0.5) or PORTAL.inside(local_to,size*0.5):
-            var next := PORTAL.next_point(local_from,local_to,size*0.5,opening)
-            if next.distance_to(local_to)>0.02:
+    # C07 uses the rear-left floor datum and has a fenced, turning approach.
+    # All other entries still use the centred single-room policy below.
+    var pilot := level.get_node_or_null(^"Houses/C07") as Node3D
+    if pilot!=null and not pilot.is_in_group(&"af05_c07"):
+        pilot = null
+    if pilot!=null:
+        var guided := _c07.next_point(pilot,global_position,destination)
+        if _c07.active:
+            if _flat(guided-destination).length()>0.05:
                 portal_guidance_ticks += 1
-                return building.to_global(next)
+            return guided
+    # Leave the current room before approaching another one. Empty outdoor
+    # cache markers and unstaged plots are not portals.
+    var target_room: Node3D
+    for group in ["VillageDestinations","Houses"]:
+        var buildings := level.get_node_or_null(group)
+        if buildings==null:
+            continue
+        for child in buildings.get_children():
+            var building := child as Node3D
+            if building==null or building==pilot or not building.has_meta("interior_size") or not building.has_meta("entry_opening"):
+                continue
+            var size: Vector2 = building.get_meta("interior_size")
+            if PORTAL.inside(building.to_local(global_position),size*0.5):
+                return _portal_point(building,destination)
+            if PORTAL.inside(building.to_local(destination),size*0.5):
+                target_room = building
+    if target_room!=null:
+        return _portal_point(target_room,destination)
     return destination
 
-# Stop at the existing territory edge rather than correcting position after
-# collision. Keep the full capsule inside the authored footprint.
+func _portal_point(building: Node3D,destination: Vector3) -> Vector3:
+    var size: Vector2 = building.get_meta("interior_size")
+    var opening := float(building.get_meta("entry_opening"))
+    var entry: Vector3 = building.get_meta("entry_local",Vector3.ZERO)
+    var local_from := building.to_local(global_position)
+    var local_to := building.to_local(destination)
+    var next := PORTAL.next_point(local_from,local_to,size*0.5,opening,entry.x)
+    if next.distance_to(local_to)<=0.02:
+        return destination
+    portal_guidance_ticks += 1
+    return building.to_global(next)
+
+# If a straight line cuts the protected road, round its north corner.
+# A path between the two side lanes visits both corners in turn.
+func _around_south(destination: Vector3) -> Vector3:
+    var origin := global_position
+    var top := SOUTH_LIMIT-BODY_RADIUS
+    var left := SAFETY.WEST_EDGE-BODY_RADIUS
+    var right := SAFETY.EAST_EDGE+BODY_RADIUS
+    if maxf(origin.z,destination.z)<=top or maxf(origin.x,destination.x)<=left or minf(origin.x,destination.x)>=right:
+        return destination
+    var south := origin if origin.z>top else destination
+    if minf(origin.z,destination.z)<=top:
+        var crossing := lerpf(origin.x,destination.x,(top-origin.z)/(destination.z-origin.z))
+        if (south.x<=left and crossing<=left) or (south.x>=right and crossing>=right):
+            return destination
+    var x := left-1.8 if south.x<=left else right+1.8
+    return Vector3(x,origin.y,top-1.8)
+
+# Clip the intended motion before collision. The safe South Road corridor
+# cuts into the village from the south, between two traversable lanes.
 func _bounded_horizontal_velocity(at: Vector3,requested: Vector3,delta: float) -> Vector3:
     if delta<=0.0:
         return Vector3.ZERO
-    var x := clampf(requested.x,(-HOME_LIMIT_X+BODY_RADIUS-at.x)/delta,(HOME_LIMIT_X-BODY_RADIUS-at.x)/delta)
-    var z := clampf(requested.z,(NORTH_LIMIT+BODY_RADIUS-at.z)/delta,(SOUTH_LIMIT-BODY_RADIUS-at.z)/delta)
+    var west := WEST_LIMIT+BODY_RADIUS
+    var east := EAST_LIMIT-BODY_RADIUS
+    var south := SAFETY.VILLAGE_END-BODY_RADIUS
+    var left := SAFETY.WEST_EDGE-BODY_RADIUS
+    var right := SAFETY.EAST_EDGE+BODY_RADIUS
+    var top := SOUTH_LIMIT-BODY_RADIUS
+    if at.z>top:
+        if at.x<=left:
+            east = left
+        elif at.x>=right:
+            west = right
+        else:
+            south = top
+    elif maxf(at.x,at.x+requested.x*delta)>left and minf(at.x,at.x+requested.x*delta)<right:
+        south = top
+    var x := clampf(requested.x,(west-at.x)/delta,(east-at.x)/delta)
+    var z := clampf(requested.z,(NORTH_LIMIT+BODY_RADIUS-at.z)/delta,(south-at.z)/delta)
     # Outside due to external displacement? Permit inward motion but never
     # synthesize speed or teleport back into bounds.
     x = clampf(x,minf(0.0,requested.x),maxf(0.0,requested.x))

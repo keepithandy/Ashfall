@@ -1,4 +1,5 @@
 extends Node3D
+const C07 = preload("res://scripts/levels/c07/pilot.gd")
 const PRODUCTION_MIX = preload("res://scripts/levels/production_audio_mix.gd")
 ## First-person interaction and expedition controller. The ledger is the only
 ## authority for stock, weight, objective possession, and successful extraction.
@@ -10,6 +11,7 @@ const INVENTORY = preload("res://scripts/ui/ashfall_inventory.gd")
 const INVENTORY_ICONS = preload("res://scripts/levels/crossroads_inventory_icons.gd")
 const PACK_GRID = preload("res://scripts/levels/crossroads_pack_grid.gd")
 const PACK_GRID_VIEW = preload("res://scripts/ui/crossroads_pack_grid_view.gd")
+const STONE = preload("res://scripts/levels/crossroads_stone.gd")
 const FIELD_ARMS = preload("res://scripts/player/crossroads_arms.gd")
 const RULES = preload("res://scripts/levels/crossroads_run_rules.gd")
 const OPTIONS = preload("res://scripts/levels/crossroads_options.gd")
@@ -88,6 +90,7 @@ var cues: CUES
 var selected_tier := 1
 var run_tier := 1
 var distractions := 3
+var stones: Array[STONE] = []
 var distraction_requested := false
 var distraction_wait := 0.0
 var distraction_count := 0
@@ -176,6 +179,7 @@ var successful_extractions := 0
 var interaction_checks := 0
 var blocked_interactions := 0
 var source_names: Dictionary = {}
+@onready var pilot := get_node_or_null("../Houses/C07") as C07
 
 func _ready() -> void:
     get_window().focus_exited.connect(_window_focus.bind(false))
@@ -187,6 +191,7 @@ func _ready() -> void:
     beam = player.get_node("Head/Flashlight") as SpotLight3D
     beam.visibility_changed.connect(_beam_changed)
     player.connect("arrival_reset",_on_arrival_reset)
+    player.connect("world_edge_reached",_notify.bind("Edge of Crossroads. Turn back."))
     player.connect("noise_made",_on_field_noise.bind("landing"))
     for spec in SITES.SOURCES:
         source_names[str(spec["id"])] = str(spec["name"])
@@ -237,10 +242,13 @@ func _install() -> void:
             _installation_error("Missing shed storage: "+str(id))
             return
     installation_stage = "profile, audio and settings"
-    var profile_path := "user://crossroads_playtest_progress_v1" if OS.get_environment("ASHFALL_PLAYTEST_PROFILE")=="1" else "user://crossroads_progress_v1"
+    var profile_path := PROFILE_STORE.default_profile()
     if get_tree().has_meta("ashfall_profile_path"):
         profile_path = str(get_tree().get_meta("ashfall_profile_path"))
         get_tree().remove_meta("ashfall_profile_path")
+        if not PROFILE_STORE.valid_session_profile(profile_path):
+            _installation_error("Selected save does not belong to this session.")
+            return
     profile.open_profile(profile_path,OS.get_environment("ASHFALL_EPHEMERAL_PROFILE")=="1")
     ledger.last_message = profile.message
     props.safehouse.refresh(profile.data)
@@ -397,7 +405,7 @@ func _build_interface() -> void:
     notice_label.hide()
     status = _label("",16)
     var objective_surface := StyleBoxFlat.new()
-    objective_surface.bg_color = Color(0.044,0.041,0.037,0.90)
+    objective_surface.bg_color = Color(0.044,0.041,0.037,0.74)
     objective_surface.border_color = Color("#bdae8c")
     objective_surface.border_width_left = 2
     objective_surface.content_margin_left = 9
@@ -735,6 +743,11 @@ func _refresh_survival_hud() -> void:
     header_text += "   /   STABLE" if quiet else ""
     if survival_header.text != header_text:
         survival_header.text = header_text
+    if field_overlay!=null and (show_field_hud or options.hud_keys):
+        var hints := field_overlay.get_node("Controls") as Label
+        survival_hud.offset_bottom = minf(-56.0,hints.offset_top-8.0)
+    else:
+        survival_hud.offset_bottom = -56.0
     var top := survival_hud.offset_bottom-survival_hud.get_combined_minimum_size().y
     if survival_hud.offset_top != top:
         survival_hud.offset_top = top
@@ -906,6 +919,8 @@ func _refresh_hud() -> void:
         var fixture := focus_body.get_parent()
         if fixture!=null and fixture.has_method("fixture_prompt"):
             hint = str(fixture.call("fixture_prompt"))
+    elif focus.begins_with("door_c07_"):
+        hint = C07.DOORS.prompt(pilot,focus)
     elif focus.begins_with("door_south_") or focus.begins_with("door_entry_") or focus.begins_with("police_door_"):
         var hinge := focus_body.get_parent() if is_instance_valid(focus_body) else null
         if hinge!=null and bool(hinge.get("moving")):
@@ -920,6 +935,8 @@ func _refresh_hud() -> void:
         hint = "[E]  Read transit notice"
     elif focus.begins_with("clue_dread_"):
         hint = "[E]  Examine document"
+    elif focus==C07.NOTE:
+        hint = "[E]  Read breakfast note"
     elif focus.begins_with("clue_home_"):
         hint = "[E]  Read household letter"
     elif focus.begins_with("drawer_cabinet_"):
@@ -932,6 +949,11 @@ func _refresh_hud() -> void:
             hint = "[E]  Inspect storage drawer" if drawer_open else "[E]  Search storage drawer"
         else:
             hint = "[E]  Close storage drawer" if drawer_open else "[E]  Open storage drawer"
+    elif C07.SEARCHES.has(focus):
+        if ledger.phase==STATE.Phase.ACTIVE and ledger.remaining.has(focus):
+            hint = "[E]  "+("Inspect " if ledger.searched.has(focus) else "Search ")+str(C07.SEARCHES[focus])
+        else:
+            hint = "Accept a field assignment first"
     elif source_names.has(focus):
         if ledger.phase==STATE.Phase.ACTIVE:
             hint = "[E]  "+("Inspect " if ledger.searched.has(focus) else "Search ")+str(source_names[focus])
@@ -1207,6 +1229,14 @@ func _physics_process(delta: float) -> void:
     if notice_seconds>0.0 and open_view.is_empty():
         notice_seconds = maxf(0.0,notice_seconds-delta)
     _apply_encumbrance()
+    for i in range(stones.size()-1,-1,-1):
+        var stone := stones[i]
+        if ledger.phase!=STATE.Phase.ACTIVE:
+            stone.queue_free()
+        elif open_view.is_empty():
+            stone.advance(delta)
+        if stone.is_queued_for_deletion():
+            stones.remove_at(i)
     if distraction_requested:
         distraction_requested = false
         _throw_distraction()
@@ -1336,9 +1366,14 @@ func _interact(id: String) -> void:
             cues.play_at("switch" if kind=="switch" else "drawer",focus_body.global_position,-22.0)
             if threat_enabled and ledger.phase==STATE.Phase.ACTIVE and kind!="switch":
                 _emit_threat_noise(player.global_position,4.0,"fixture",id)
-    elif id.begins_with("door_south_") or id.begins_with("door_entry_") or id.begins_with("police_door_"):
+    elif id.begins_with("door_c07_") or id.begins_with("door_south_") or id.begins_with("door_entry_") or id.begins_with("police_door_"):
         var message := ""
-        if id.begins_with("police_door_"):
+        if id.begins_with("door_c07_"):
+            if not _pilot_target(id):
+                blocked_interactions += 1
+                return
+            message = C07.DOORS.toggle(pilot,id)
+        elif id.begins_with("police_door_"):
             if not is_instance_valid(focus_body) or not bool(focus_body.get_meta(METADATA.POLICE_STATION_DOOR,false)) or METADATA.target(focus_body)!=id:
                 blocked_interactions += 1
                 return
@@ -1374,6 +1409,11 @@ func _interact(id: String) -> void:
         notice_title = str(focus_body.get_meta(METADATA.CLUE_TITLE,""))
         notice_text = _dread_document_text(id,str(focus_body.get_meta(METADATA.CLUE_TEXT,"")))
         if not notice_title.is_empty() and not notice_text.is_empty():
+            _open("lore_notice")
+    elif id==C07.NOTE:
+        if _pilot_target(id):
+            notice_title = str(focus_body.get_meta(METADATA.CLUE_TITLE))
+            notice_text = str(focus_body.get_meta(METADATA.CLUE_TEXT))
             _open("lore_notice")
     elif id.begins_with("clue_home_"):
         if is_instance_valid(focus_body) and METADATA.target(focus_body)==id:
@@ -1419,6 +1459,17 @@ func _interact(id: String) -> void:
             # drawer cue after the transition so the physical action is heard.
             if not was_open:
                 cues.play_at("drawer",body.global_position+Vector3.UP,-17.0)
+    elif C07.SEARCHES.has(id):
+        if not _pilot_target(id) or not ledger.inspect(id):
+            blocked_interactions += 1
+            return
+        var at := focus_body.global_position
+        pilot.slide(id,true)
+        if threat_enabled:
+            _emit_threat_noise(at,6.0,"drawer",id)
+        opened_source = id
+        _open("source")
+        cues.play_at("drawer",at,-17.0)
     elif source_names.has(id) and ledger.phase==STATE.Phase.ACTIVE and ledger.remaining.has(id):
         var first_inspection: bool = not ledger.searched.has(id)
         if not ledger.inspect(id):
@@ -1437,6 +1488,9 @@ func _interact(id: String) -> void:
             cues.play_at("case",body.global_position,-14.0)
     else:
         blocked_interactions += 1
+
+func _pilot_target(id: String) -> bool:
+    return is_instance_valid(pilot) and open_view.is_empty() and _ray_target()==id and is_instance_valid(focus_body) and pilot.is_ancestor_of(focus_body)
 
 func _interface_sound(cue: String) -> void:
     if not is_instance_valid(interface_player):
@@ -1492,6 +1546,8 @@ func _close() -> void:
         settings_overlay.hide()
         settings_overlay.queue_free()
         settings_overlay = null
+    if C07.SEARCHES.has(opened_source) and is_instance_valid(pilot):
+        pilot.slide(opened_source,false)
     if opened_source.begins_with("cabinet_"):
         var interiors := get_node("../InteriorFinishing")
         var drawers: Dictionary = interiors.get("operable_cabinets")
@@ -2224,6 +2280,8 @@ func _inventory_headings(items: Dictionary) -> void:
         footer.text += "    ·    "+_kg(reserve)+" reserved for records"
 
 func _source_title() -> String:
+    if C07.SEARCHES.has(opened_source):
+        return str(C07.SEARCHES[opened_source])
     return "Workshop reserve compartment" if opened_source==STATE.WORKSHOP_RESERVE else str(source_names.get(opened_source,"Supply case"))
 
 func _switch_pack() -> void:
@@ -2441,7 +2499,7 @@ func _render_panel() -> void:
         _row("Crouch to reduce footstep noise; break sight using cover.")
         _row("Extraction: interact with police reception or the field board and remain in sight for 3 seconds")
         _row("R opens abandonment confirmation; closing the game forfeits the run.")
-        _row("G throws a limited stone distraction toward nearby terrain.")
+        _row(_binding_name("throw")+" throws a stone. Its first impact draws attention.")
         if ledger.phase!=STATE.Phase.ACTIVE:
             _row("Successful return pays 60 credits.")
             _row("Safehouse: %d credits" % int(profile.data["credits"]),"Prepare",_show_safehouse,profile.usable)
@@ -2578,6 +2636,8 @@ func _accept() -> void:
     # onboarding supplies on the first expedition; never reroll on opening.
     var run_number: int = int(profile.data["started"])
     if ledger.begin_live(run_number*73939,run_number==1,int(profile.data["completed"])>0):
+        if is_instance_valid(pilot):
+            pilot.begin_run(ledger,run_number)
         ledger.pack = selected_loadout.duplicate(true)
         pack_grid.sync({})
         held_food = ""
@@ -2586,6 +2646,9 @@ func _accept() -> void:
         dread_director.begin(VARIATION.director_seed(run_number))
         get_node("../EnvironmentalAudio").call("begin_dread_run",VARIATION.ambient_seed(run_number))
         run_tier = selected_tier
+        for stone in stones:
+            stone.queue_free()
+        stones.clear()
         distractions = 3
         distraction_requested = false
         distraction_wait = 0.0
@@ -3043,11 +3106,12 @@ func _set_control_hints(pad: bool) -> void:
         parts.append("Menu  Pause" if pad else "Esc  Menu")
         hints.text = "    ".join(parts)
         hints.anchor_right = 1.0
-        hints.offset_right = -24
+        hints.offset_right = -268 if options.hud_indicators else -24
+        hints.grow_vertical = Control.GROW_DIRECTION_BEGIN
         hints.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
         hints.add_theme_color_override("font_outline_color",Color.BLACK)
         hints.add_theme_constant_override("outline_size",3)
-        hints.add_theme_stylebox_override("normal",INVENTORY.surface(Color(0,0,0,0.8 if options.caption_backdrop else 0.0),6,2))
+        hints.add_theme_stylebox_override("normal",StyleBoxEmpty.new())
 
 func _layout_field_text() -> void:
     # Work in logical canvas units. Large interface scales leave less room
@@ -3083,11 +3147,13 @@ func _apply_interface_preferences() -> void:
     dot.configure(options.reticle if options.reticle!=0 else 2,options.reticle_color,options.reticle_size,options.reticle_opacity)
     var text_size := int([15,18,22,26][options.caption_size])
     var card := INVENTORY.surface(Color(0,0,0,0.9 if options.caption_backdrop else 0.0),10,4)
+    # An outline keeps the interaction readable over both sky and dark rooms.
+    # Reserve the configurable caption backdrop for critical alerts.
     for label: Label in [warning_label,prompt,notice_label]:
         label.add_theme_font_size_override("font_size",text_size)
-        label.add_theme_stylebox_override("normal",card)
+        label.add_theme_stylebox_override("normal",card if label==warning_label else StyleBoxEmpty.new())
         label.add_theme_color_override("font_outline_color",Color.BLACK)
-        label.add_theme_constant_override("outline_size",2)
+        label.add_theme_constant_override("outline_size",2 if label==warning_label else 4)
     _layout_field_text()
 
 func _refresh_diagnostics() -> void:
@@ -3115,6 +3181,12 @@ func _throw_distraction() -> void:
     var end := origin-camera.global_basis.z*12.0
     var query := PhysicsRayQueryParameters3D.create(origin,end,1,[player.get_rid(),threat.get_rid()])
     var hit := get_world_3d().direct_space_state.intersect_ray(query)
+    # A level throw reaches the ground ahead, even if the reticle is on the horizon.
+    if hit.is_empty() and absf(camera.global_basis.z.y)<0.18:
+        var ahead := origin-Vector3(camera.global_basis.z.x,0,camera.global_basis.z.z).normalized()*10.0
+        query.from = ahead
+        query.to = ahead-Vector3.UP*4.0
+        hit = get_world_3d().direct_space_state.intersect_ray(query)
     if hit.is_empty():
         _notify("Aim at nearby ground or a surface before throwing.")
         return
@@ -3125,6 +3197,13 @@ func _throw_distraction() -> void:
     distraction_count += 1
     distraction_wait = 1.0
     _notify("Stone thrown. "+str(distractions)+" remaining.")
+    var stone := STONE.new()
+    add_child(stone)
+    stone.setup(camera,impact,player,threat,options.reduced_motion)
+    stone.landed.connect(_stone_landed,CONNECT_ONE_SHOT)
+    stones.append(stone)
+
+func _stone_landed(impact: Vector3) -> void:
     cues.play_at("stone",impact,-9.0)
     if threat_enabled:
         _emit_threat_noise(impact,20.0,"distraction","stone_impact")
@@ -3150,7 +3229,7 @@ func _objective_guidance() -> String:
     var guidance := _bearing_to(target)
     var destination := "Return to police reception (or field board)" if carrying else "Recover records at the utility cache"
     guidance = destination+" — "+guidance if not guidance.is_empty() else destination
-    guidance += "   |   "+_optional_target_text(ledger.pack)
+    guidance += "\n"+_optional_target_text(ledger.pack)
     if not carrying and STATE.CAPACITY_G-ledger.weight_g()<int(STATE.ITEMS[STATE.OBJECTIVE]["grams"]):
         guidance += "\nPACK SPACE: leave 0.90 kg for records"
     return guidance

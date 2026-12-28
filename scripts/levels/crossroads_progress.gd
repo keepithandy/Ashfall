@@ -15,8 +15,33 @@ const EQUIPMENT_SERVICE := {
     "harness":{"parts":{"fabric":2,"duct_tape":1},"tools":{"sewing_kit":1}}
 }
 const MAX_BALANCE_VALUE := 9000000000000000
+const REGULAR_PROFILE := "user://crossroads_progress_v1"
+const PLAYTEST_PROFILE := "user://crossroads_playtest_progress_v1"
+
+# F5 selects individual games. F6 and pre-menu saves use a fixed prefix.
+# Both entry points must agree on which profiles belong to this session.
+static func is_playtest() -> bool:
+    return OS.get_environment("ASHFALL_PLAYTEST_PROFILE")=="1"
+
+static func default_profile() -> String:
+    return PLAYTEST_PROFILE if is_playtest() else REGULAR_PROFILE
+
+static func selection_path() -> String:
+    return "user://ashfall_playtest_current_profile.txt" if is_playtest() else "user://ashfall_current_profile.txt"
+
+static func game_prefix() -> String:
+    return "user://ashfall_playtest_game_" if is_playtest() else "user://ashfall_game_"
+
+static func valid_session_profile(path: String) -> bool:
+    if path==default_profile():
+        return true
+    if not path.begins_with(game_prefix()):
+        return false
+    var parts := path.trim_prefix(game_prefix()).split("_")
+    return parts.size()==2 and parts[0].is_valid_int() and parts[1].is_valid_int()
+
 var data: Dictionary = {}
-var prefix := "user://crossroads_progress_v1"
+var prefix := default_profile()
 var ephemeral := false
 var read_only := false
 var active_slot := -1
@@ -516,7 +541,7 @@ func _read(path: String) -> Dictionary:
                 period[field] = int(period[field])
     return normalized
 
-func open_profile(path: String="user://crossroads_progress_v1",memory_only: bool=false,inspect_only: bool=false) -> bool:
+func open_profile(path: String=default_profile(),memory_only: bool=false,inspect_only: bool=false) -> bool:
     craft_job.clear()
     read_only = inspect_only
     prefix = path

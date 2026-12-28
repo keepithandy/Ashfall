@@ -329,6 +329,9 @@ func _yards() -> void:
     random.seed = 48291
     for i in range(PROFILE.HOMES.size()):
         var site: Dictionary = PROFILE.HOMES[i]
+        # These prop offsets were authored against the retired spine yards.
+        if site.has("plot_id"):
+            continue
         var root := Node3D.new()
         root.name = str(site["name"])+"EverydayYard"
         add_child(root)
@@ -406,7 +409,7 @@ func _gap_clear(at: Vector2,margin: float) -> bool:
             return false
     for i in range(PROFILE.HOMES.size()):
         var site: Dictionary = PROFILE.HOMES[i]
-        if at.x*float(site["side"])<=0.0:
+        if site.has("plot_id") or at.x*float(site["side"])<=0.0:
             continue
         if absf(at.y-float(site["z"]))<_gap_half(site,i)+margin+0.45:
             return false
@@ -433,7 +436,7 @@ func _between_houses() -> void:
     for i in range(PROFILE.HOMES.size()-2):
         var a: Dictionary = PROFILE.HOMES[i]
         var b: Dictionary = PROFILE.HOMES[i+2]
-        if a["side"]!=b["side"]:
+        if a.has("plot_id") or b.has("plot_id") or a["side"]!=b["side"]:
             continue
         var side := float(a["side"])
         var low := float(b["z"])+_gap_half(b,i+2)

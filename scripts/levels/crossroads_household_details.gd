@@ -398,13 +398,52 @@ func _packed_case(bag: Node3D,site_name: String) -> void:
     GEOMETRY.merge_direct(lid,"LidSurfaces")
     GEOMETRY.merge_direct(bag,"LuggageSurfaces")
 
+func _household_letter(details: Node3D,bed: Node3D,table_top: Vector3,site_name: String) -> void:
+    var text: String = HOUSE_NOTES.get(site_name,"")
+    if text.is_empty():
+        return
+    # The benchmark keeps its existing bedside letter. Other homes put the
+    # letter on the clear front-left tabletop, above the table collision.
+    var note_at := bed.position+Vector3(0.12,0.58,-0.04)
+    if site_name!="SouthWhiteYard":
+        note_at = table_top+Vector3(-0.28,0.010,0.21)
+    var note := _box(details,"AbandonedFoldedLetter",note_at,Vector3(0.16,0.009,0.12),paper,Vector3(0,-0.38,0))
+    _box(note,"FoldSeam",Vector3(0,0.005,0),Vector3(0.15,0.001,0.002),dark)
+    var writing := Label3D.new()
+    writing.name = "HouseholdNote"
+    writing.text = text
+    writing.font_size = 48
+    writing.pixel_size = 0.00022
+    writing.modulate = Color(0.16,0.13,0.10)
+    writing.outline_size = 0
+    writing.rotation.x = -PI*0.5
+    writing.position.y = 0.0065
+    writing.shaded = true
+    note.add_child(writing)
+    # Retain lore text and the original prop for later restoration.
+    note.hide()
+    details.set_meta("story_note",writing.text)
+    if site_name!="SouthWhiteYard":
+        var clue := StaticBody3D.new()
+        clue.name = "LetterTarget"
+        clue.position.y = 0.006
+        clue.collision_layer = 0
+        clue.collision_mask = 0
+        METADATA.set_target(clue,"clue_home_"+site_name)
+        clue.set_meta(METADATA.CLUE_TEXT,writing.text)
+        note.add_child(clue)
+        var hit := CollisionShape3D.new()
+        var shape := BoxShape3D.new()
+        shape.size = Vector3(0.16,0.014,0.12)
+        hit.shape = shape
+        clue.add_child(hit)
+
 # Grounded signs of a hurried departure, attached to existing furniture.
 # No new lights, collision, loot, or threat stimuli.
-func _evacuation_trace(details: Node3D,bed: Node3D,table_top: Vector3,cabinet: Node3D,site_name: String) -> void:
+func _evacuation_trace(details: Node3D,bed: Node3D,table_top: Vector3,cabinet: Node3D,site_name: String,scene: String) -> void:
     var trace := Node3D.new()
     trace.name = "EvacuationTrace"
     details.add_child(trace)
-    var scene: String = EVACUATION_SCENES[site_name]
     trace.set_meta("scene",scene)
     var soot := _mat(Color(0.19,0.17,0.13),0.98)
     var faded := _mat(Color(0.48,0.43,0.34),0.94)
@@ -481,7 +520,8 @@ func dress(root: Node3D,room: Node3D,kind: String,dimensions: Vector2,y: float,s
     var table := room.get_node("WorkTable") as Node3D
     var cabinet := room.get_node("StorageCabinet") as Node3D
     var half := dimensions*0.5
-    var identity := str(site["garden"])
+    var site_name := str(site["name"])
+    var identity := str(site.get("garden",""))
     var mode := "kitchen" if identity in KITCHENS else ("workshop" if identity in WORKSHOPS else "quiet_home")
     details.set_meta("identity",mode)
     var ceiling := 2.99 if kind in ["blue_sill","lane_brick"] else 3.07
@@ -510,9 +550,9 @@ func dress(root: Node3D,room: Node3D,kind: String,dimensions: Vector2,y: float,s
         _book(details,table_top+Vector3(0.16,0,0.10),-0.28,rim)
         _book(details,cabinet.position+Vector3(0.10,1.52,0),0.20,leather)
         _jar(details,cabinet.position+Vector3(-0.20,1.52,0.04))
-    _domestic_trace(details,table_top,mode,str(site["name"]))
+    _domestic_trace(details,table_top,mode,site_name)
     _chair(details,Vector3(table.position.x,y,table.position.z+0.73))
-    if str(site["name"])!="SouthWhiteYard":
+    if site_name!="SouthWhiteYard":
         var keys := table_top+Vector3(-0.51,0.012,0.18)
         _ring(details,"ForgottenKeyring",keys,0.014,0.020,metal)
         for i in range(2):
@@ -522,49 +562,16 @@ func dress(root: Node3D,room: Node3D,kind: String,dimensions: Vector2,y: float,s
     # Abandonment is expressed through belongings already present in the
     # rooms. Keep all new small articles on furniture, outside walking lanes.
     var bed := room.get_node("TimberBed") as Node3D
-    var scene_variant := posmod(str(site["name"]).hash(),3)
+    var scene_variant := posmod(site_name.hash(),3)
     var cover := leather if scene_variant==0 else (rim if scene_variant==1 else dark)
     _book(details,bed.position+Vector3(-0.22,0.59,0.29),0.42,cover)
-    # The benchmark keeps its existing bedside letter. Other homes put the
-    # letter on the clear front-left tabletop, above the table collision.
-    var note_at := bed.position+Vector3(0.12,0.58,-0.04)
-    if str(site["name"])!="SouthWhiteYard":
-        note_at = table_top+Vector3(-0.28,0.010,0.21)
-    var note := _box(details,"AbandonedFoldedLetter",note_at,Vector3(0.16,0.009,0.12),paper,Vector3(0,-0.38,0))
-    _box(note,"FoldSeam",Vector3(0,0.005,0),Vector3(0.15,0.001,0.002),dark)
-    var writing := Label3D.new()
-    writing.name = "HouseholdNote"
-    writing.text = HOUSE_NOTES[str(site["name"])]
-    writing.font_size = 48
-    writing.pixel_size = 0.00022
-    writing.modulate = Color(0.16,0.13,0.10)
-    writing.outline_size = 0
-    writing.rotation.x = -PI*0.5
-    writing.position.y = 0.0065
-    writing.shaded = true
-    note.add_child(writing)
-    # Retain lore text and the original prop for later restoration.
-    note.hide()
-    details.set_meta("story_note",writing.text)
-    if str(site["name"])!="SouthWhiteYard":
-        var clue := StaticBody3D.new()
-        clue.name = "LetterTarget"
-        clue.position.y = 0.006
-        clue.collision_layer = 0
-        clue.collision_mask = 0
-        METADATA.set_target(clue,"clue_home_"+str(site["name"]))
-        clue.set_meta(METADATA.CLUE_TEXT,writing.text)
-        note.add_child(clue)
-        var hit := CollisionShape3D.new()
-        var shape := BoxShape3D.new()
-        shape.size = Vector3(0.16,0.014,0.12)
-        hit.shape = shape
-        clue.add_child(hit)
-    if scene_variant==0 and EVACUATION_SCENES[str(site["name"])]!="packed_luggage":
+    _household_letter(details,bed,table_top,site_name)
+    var evacuation: String = EVACUATION_SCENES.get(site_name,"")
+    if scene_variant==0 and evacuation!="packed_luggage":
         # A half-packed cloth bundle at the foot of the bed.
         _box(details,"UnfinishedPacking",bed.position+Vector3(-0.22,0.62,0.69),Vector3(0.30,0.13,0.25),leather,Vector3(0,0.12,0))
         _box(details,"BundleFold",bed.position+Vector3(-0.22,0.69,0.69),Vector3(0.27,0.025,0.10),timber)
-    elif scene_variant==1 and EVACUATION_SCENES[str(site["name"])]!="broken_frame":
+    elif scene_variant==1 and evacuation!="broken_frame":
         # A fallen photograph frame, placed flat on the table at its back edge.
         var frame := table_top+Vector3(0.05,0.018,-0.29)
         _box(details,"DiscardedPhotoFrame",frame,Vector3(0.13,0.025,0.18),dark,Vector3(0,0.25,0))
@@ -576,7 +583,8 @@ func dress(root: Node3D,room: Node3D,kind: String,dimensions: Vector2,y: float,s
         _box(details,"AbandonedToyCab",toy+Vector3(0.025,0.045,0),Vector3(0.055,0.045,0.065),dark)
         for x in [-0.04,0.04]:
             _tube(details,"ToyAxle",toy+Vector3(x,-0.018,-0.052),toy+Vector3(x,-0.018,0.052),0.025,0.025,metal)
-    _evacuation_trace(details,bed,table_top,cabinet,str(site["name"]))
+    if not evacuation.is_empty():
+        _evacuation_trace(details,bed,table_top,cabinet,site_name,evacuation)
     var window_positions: Array[float] = [-2.3,2.3]
     var width := 1.45
     var top := 2.56
@@ -590,15 +598,15 @@ func dress(root: Node3D,room: Node3D,kind: String,dimensions: Vector2,y: float,s
         top = 2.25
     var fabric := cloth.duplicate() as ShaderMaterial
     var colors := [Color(0.73,0.72,0.57),Color(0.59,0.66,0.63),Color(0.68,0.55,0.43),Color(0.70,0.66,0.60)]
-    fabric.set_shader_parameter("tint",colors[posmod(str(site["name"]).hash(),colors.size())])
-    var draft := str(site["name"]) in ["WornWhiteHouse","OchreOrchard","LonghouseNorthGarden"]
+    fabric.set_shader_parameter("tint",colors[posmod(site_name.hash(),colors.size())])
+    var draft := site_name in ["WornWhiteHouse","OchreOrchard","LonghouseNorthGarden"]
     fabric.set_shader_parameter("draft_strength",0.022 if draft else 0.0)
     details.set_meta("draft_curtains",draft)
     for x in window_positions:
         _curtain(details,x,half.y-0.25,top,width,fabric)
     # Interior barricades on existing glazed sections only, not the entrance.
     # Leave wall/door collision intact and keep boards out of room traversal.
-    if str(site["name"]) in ["OchreCollapsedFence","TheOldBrick","NorthernWhiteResidence"]:
+    if site_name in ["OchreCollapsedFence","TheOldBrick","NorthernWhiteResidence"]:
         var barricade := Node3D.new()
         barricade.name = "ImprovisedWindowBarricade"
         barricade.position = Vector3(window_positions[0],top-0.55,half.y-0.34)

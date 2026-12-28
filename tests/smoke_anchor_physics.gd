@@ -236,7 +236,39 @@ func _check_threat_patrol(field: Node,player: CharacterBody3D) -> void:
     print("AF03_D16_WORLD_MATRIX: ",JSON.stringify(matrix))
     if failures.size()==matrix_initial:
         print("AF03_D16_WORLD: PASS")
+    _check_plot_coverage(enemy as THREAT,player)
     enemy.step_clips.clear()
+
+# Probe actual sight and hearing at the closest point on the patrol path.
+# No scene tick elapses while the test temporarily places the two bodies.
+func _check_plot_coverage(enemy: THREAT,player: CharacterBody3D) -> void:
+    var original := player.global_position
+    enemy.start_patrol(1)
+    var route := enemy.patrol_route
+    var event := 0
+    for plot in PROFILE.BUILD_PLOTS:
+        var center: Vector2 = plot.at
+        var axis: Vector2 = (plot.road-center).normalized()
+        for side in [-1.0,1.0]:
+            for end in [-1.0,1.0]:
+                var corner: Vector2 = center+axis*plot.half.y*end+axis.orthogonal()*plot.half.x*side
+                require(enemy._in_bounds(Vector3(corner.x,0,corner.y)),"Plot corner in territory "+plot.id)
+        var nearest := Vector2.INF
+        for i in route.size():
+            var point := Geometry2D.get_closest_point_to_segment(center,route[i-1],route[i])
+            if point.distance_squared_to(center)<nearest.distance_squared_to(center):
+                nearest = point
+        require(nearest.distance_to(center)<=BRAIN.WALK_HEARING,"Patrol reaches walking range "+plot.id)
+        if PROFILE.plot_occupied(plot.id):
+            continue # Walls must still be able to block perception.
+        player.global_position = Vector3(center.x,terrain.surface_height_at(center.x,center.y),center.y)
+        enemy.global_position = Vector3(nearest.x,terrain.surface_height_at(nearest.x,nearest.y),nearest.y)
+        enemy.rotation.y = atan2(nearest.x-center.x,nearest.y-center.y)
+        require(enemy.can_see(player,false),"Line of sight to exposed plot "+plot.id)
+        event += 1
+        require(enemy.hear(player.global_position,BRAIN.WALK_HEARING,player,"footstep",event,"plot_check"),"Audible walk on plot "+plot.id)
+    player.global_position = original
+    enemy.stop_patrol()
 
 func _drain_audio_wall_clock() -> void:
     var until := Time.get_ticks_msec()+500

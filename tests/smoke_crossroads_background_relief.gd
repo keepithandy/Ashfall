@@ -40,9 +40,13 @@ func _check() -> void:
     var forest := country.get_node("Farmland/FarTreeLine")
     ok = ok and int(forest.get_meta("ridge_trees",0))==0 and forest.get_child_count()==0
     var woodland := country.get_node("Farmland/MountainWoodland")
-    var trees := int(woodland.get_meta("trees",0))
-    var understory := int(woodland.get_meta("understory",0))
-    ok = ok and trees==0 and understory>0 and woodland.find_children("*","CollisionObject3D",true,false).is_empty()
+    var trees := int(woodland.get_meta("trees",-1))
+    var understory := int(woodland.get_meta("understory",-1))
+    ok = ok and trees==0 and woodland.find_children("*","CollisionObject3D",true,false).is_empty()
+    if PROFILE.LOW_VEGETATION:
+        ok = ok and understory>0
+    else:
+        ok = ok and understory==0 and woodland.find_children("*","MultiMeshInstance3D",true,false).is_empty()
     var actual := 0
     for group in woodland.get_children():
         for child in group.get_children():

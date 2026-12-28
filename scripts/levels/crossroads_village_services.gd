@@ -265,7 +265,9 @@ func _drainage(parent: Node3D) -> void:
             var z := -190.0+float(i)*5.0
             var clear := true
             for site in PROFILE.HOMES:
-                if float(site["side"])==float(side) and absf(land.door_approach(site).y-(z+2.5))<5.8:
+                var mouth: Vector2 = land.approach_start(site)
+                var offset: float = (mouth.x-land.main_road_x(mouth.y))*float(side)
+                if offset>0.0 and offset<5.0 and absf(mouth.y-(z+2.5))<5.8:
                     clear = false
                     break
             if clear and float(side)>0.0:
@@ -510,6 +512,9 @@ func _properties(parent: Node3D) -> void:
     var properties := _node(parent,"PropertyDetails",Vector3.ZERO)
     for i in range(PROFILE.HOMES.size()):
         var site: Dictionary = PROFILE.HOMES[i]
+        # The old mailboxes and service props have spine-specific offsets.
+        if site.has("plot_id"):
+            continue
         var root := _node(properties,str(site["name"]),Vector3.ZERO)
         _mailbox(root,site,i)
         var purpose := str(site["garden"])
@@ -544,6 +549,8 @@ static func blocks_planting(profile,at: Vector2) -> bool:
         return true
     for i in range(PROFILE.HOMES.size()):
         var site: Dictionary = PROFILE.HOMES[i]
+        if site.has("plot_id"):
+            continue
         var center := Vector2(float(site["x"]),float(site["z"]))
         if at.distance_to(center)>25.0:
             continue

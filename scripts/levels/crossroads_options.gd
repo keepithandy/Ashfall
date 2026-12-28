@@ -28,7 +28,7 @@ const DEFAULTS := {
     # Accessibility
     "reduced_motion":false, "reduced_flash":false, "field_brightness":1.0, "field_contrast":1.0,
     "field_saturation":1.0, "extended_feedback":false, "head_bob":1.0, "camera_roll":1.0,
-    "breathing":1.0, "landing_dip":1.0, "sprint_fov":1.0, "light_sway":1.0, "hud_prompts":false,
+    "breathing":1.0, "landing_dip":1.0, "sprint_fov":1.0, "light_sway":1.0, "hud_prompts":true,
     "hud_objective":false, "hud_indicators":true, "hud_condition":false, "hud_captions":false, "hud_notices":false,
     "hud_keys":false, "caption_backdrop":true, "caption_size":1, "reticle":0, "reticle_color":0,
     "reticle_size":1.0, "reticle_opacity":1.0,

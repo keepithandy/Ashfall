@@ -73,7 +73,13 @@ func _run() -> void:
     root.add_child(creek)
     await physics_frame
     await physics_frame
-    ok = (creek.water_segments>600 and creek.bank_clumps>200) and ok
+    ok = (creek.water_segments>600) and ok
+    if PROFILE.LOW_VEGETATION:
+        ok = (creek.bank_clumps>200 and creek.rooted_sedges>0) and ok
+    else:
+        ok = (creek.bank_clumps==0 and creek.rooted_sedges==0) and ok
+        ok = (creek.find_child("BankGrowth_*",true,false)==null) and ok
+        ok = (creek.find_child("RootedBankSedge_*",true,false)==null) and ok
     ok = (creek.creek_stones>40 and creek.core_water_missing_rows==0) and ok
     ok = (creek.extended_water_missing_rows==0) and ok
     ok = (creek.has_node("ContinuousEastBankTrail")) and ok
@@ -117,10 +123,16 @@ func _run() -> void:
         ok = false
     else:
         var bounds := water_mesh.mesh.get_aabb()
-        ok = (bounds.position.z < -PROFILE.CREEK_REACH_END and bounds.end.z >= PROFILE.CREEK_REACH_END) and ok
+        ok = (bounds.position.z < -PROFILE.CREEK_REACH_END) and ok
         ok = (bounds.position.y < land.creek_water_y(-PROFILE.CREEK_REACH_END)-20.0) and ok
         var arrays := water_mesh.mesh.surface_get_arrays(0)
         var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+        # The AABB adds its origin and size in single precision, rounding
+        # the 750 m south edge down. Check the actual shoreline vertices.
+        var south_z := -INF
+        for vertex in vertices:
+            south_z = maxf(south_z,vertex.z)
+        ok = (south_z>=PROFILE.CREEK_REACH_END) and ok
         var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
         ok = (vertices.size()==creek.water_segments*CREEK.WATER_COLUMNS*6) and ok
         ok = (colors.size()==vertices.size()) and ok
@@ -176,7 +188,7 @@ func _run() -> void:
         var at := Vector2(land.creek_x(spec.x)+spec.y,spec.x)
         ok = (land.creek_clearing_weight(at)>0.99) and ok
         ok = (land.creek_clearing_weight(at+Vector2(0.0,spec.w+2.0))==0.0) and ok
-    ok = (creek.rooted_sedges>0 and creek.stabilization_stones>0) and ok
+    ok = (creek.stabilization_stones>0) and ok
     var ambient := CREEK_AUDIO.new()
     root.add_child(ambient)
     ambient.install()

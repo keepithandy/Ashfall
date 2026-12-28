@@ -67,6 +67,8 @@ static func build(parent: Node3D, land: RefCounted, clear: Callable) -> int:
         if home_index<0 or home_index>=PROFILE.HOMES.size():
             continue
         var site: Dictionary = PROFILE.HOMES[home_index]
+        if site.has("plot_id"):
+            continue
         var at := Vector2(float(site["x"])+float(site["side"])*float(spec[1]),float(site["z"])+float(spec[2]))
         if _place(layer,"Yard_"+str(site["name"]),at,int(spec[3]),float(spec[4]),float(spec[5]),81200+i,clear):
             count += 1

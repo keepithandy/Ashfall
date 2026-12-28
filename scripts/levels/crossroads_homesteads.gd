@@ -23,7 +23,8 @@ func _ready() -> void:
     if has_node("Homesteads"):
         return
     rng.seed = 601211
-    boundary_crown = LIVING_TREES.crown("shrub")
+    if PROFILE.LOW_VEGETATION:
+        boundary_crown = LIVING_TREES.crown("shrub")
     var root := Node3D.new()
     root.name = "Homesteads"
     add_child(root)
@@ -31,20 +32,20 @@ func _ready() -> void:
         _plot(root, PROFILE.HOMES[i], i)
 
 func _plot(root: Node3D, site: Dictionary, i: int) -> void:
+    var yard: Dictionary = land.yard_layout(site,i)
+    if yard.is_empty():
+        push_error("Unknown reservation for "+str(site["name"]))
+        return
     var plot := Node3D.new()
     plot.name = str(site["name"])
     root.add_child(plot)
-    var side := float(site["side"])
-    var x := float(site["x"])
-    var z := float(site["z"])
-    var door: Vector2 = land.door_approach(site)
-    var front: float = land.plot_front_x(site,i)
-    var rear_gate: Vector2 = site.get("rear_gate",Vector2(x+side*(18.0+float(i%4)*0.8),z+2.8))
-    var rear := rear_gate.x
-    var half := float(site.get("yard_half",12.5+float(i%4)*0.55))
+    var front: Vector2 = yard.front
+    var gate: Vector2 = yard.gate
+    var rear: Vector2 = yard.rear
+    var rear_gate: Vector2 = yard.rear_gate
+    var across: Vector2 = yard.across
+    var half: float = yard.half
     var gate_half := 2.15
-    var gate := door.y
-    var rear_center := rear_gate.y
     var planks: Array[Transform3D] = []
     var rails: Array[Transform3D] = []
     var body := StaticBody3D.new()
@@ -52,17 +53,16 @@ func _plot(root: Node3D, site: Dictionary, i: int) -> void:
     body.collision_layer = 1
     body.collision_mask = 0
     plot.add_child(body)
-    _fence(Vector2(front,z-half), Vector2(front,gate-gate_half), body, planks, rails, i)
-    _fence(Vector2(front,gate+gate_half), Vector2(front,z+half), body, planks, rails, i)
-    _fence(Vector2(rear,z-half), Vector2(rear,rear_center-2.5), body, planks, rails, i)
-    _fence(Vector2(rear,rear_center+2.5), Vector2(rear,z+half), body, planks, rails, i)
-    _fence(Vector2(front,z-half), Vector2(rear,z-half), body, planks, rails, i)
-    _fence(Vector2(front,z+half), Vector2(rear,z+half), body, planks, rails, i)
-    for g in [-1.0, 1.0]:
-        var at := Vector2(front, gate + float(g) * (gate_half + 0.10))
-        _post(at, Vector2(0,1), 1.46, rails)
-    plot.set_meta("front_gate", Vector3(front, land.surface_height_at(front,gate), gate))
-    plot.set_meta("rear_opening", Vector3(rear, land.surface_height_at(rear,rear_center), rear_center))
+    for sign_value in [-1.0,1.0]:
+        var span := across*float(sign_value)
+        var front_corner := front+span*half
+        var rear_corner := rear+span*half
+        _fence(front_corner,gate+span*gate_half,body,planks,rails,i)
+        _fence(rear_corner,rear_gate+span*2.5,body,planks,rails,i)
+        _fence(front_corner,rear_corner,body,planks,rails,i)
+        _post(gate+span*(gate_half+0.10),across,1.46,rails)
+    plot.set_meta("front_gate",_ground(gate))
+    plot.set_meta("rear_opening",_ground(rear_gate))
     gates += 1
     rear_openings += 1
     var wood := TIMBER.duplicate() as StandardMaterial3D
@@ -77,7 +77,12 @@ func _plot(root: Node3D, site: Dictionary, i: int) -> void:
         if int(spec[0])==i:
             TERRACE.build(plot,land,i)
             break
-    # Keep front yards and thresholds clear; tree silhouettes sit behind the homes.
+    if not PROFILE.LOW_VEGETATION or site.has("plot_id"):
+        return
+    # Archived shrub offsets belong only to the original spine sites.
+    var side := float(site["side"])
+    var x := float(site["x"])
+    var z := float(site["z"])
     for j in range(2 if i % 3 != 0 else 1):
         var at := Vector2(x + side * (11.0 + float(j) * 2.0), z + (-1.0 if j == 0 else 1.0) * (6.6 + float(i % 2)))
         # Preserve the old random stream and shrub positions without a tree.

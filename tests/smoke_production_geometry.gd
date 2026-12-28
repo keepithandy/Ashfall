@@ -40,7 +40,24 @@ func _winding(mesh: Mesh,surface: int,label: String) -> void:
         triangles += 1
     require(bad==0,"Inward or invalid front faces in "+label+": "+str(bad))
 
+func _check_scene_offsets() -> void:
+    var country := preload("res://scenes/terrain/crossroads_countryside.tscn").instantiate()
+    require(not country.has_node("Flashlight") and not country.has_node("BareTree"),
+        "Unexpected loose props in the northern countryside")
+    country.free()
+    var item := preload("res://scenes/food/buckwheat_pouch.tscn").instantiate() as Node3D
+    var mesh := item.get_node("Pouch") as MeshInstance3D
+    var slots: Array = preload("res://scripts/levels/crossroads_expedition_props.gd").CASE_SLOTS.store_stock.buckwheat
+    var clearance: float = mesh.get_aabb().position.y+slots[0].y
+    require(mesh.transform.is_equal_approx(Transform3D.IDENTITY) and clearance>=0 and clearance<0.001,
+        "Buckwheat pouch must rest on the case lining")
+    preload("res://scripts/player/field_food_grip.gd").fit("buckwheat",item)
+    require((item.transform*mesh.transform).origin.is_equal_approx(Vector3(0.016,0,0)),
+        "Buckwheat pouch must follow the food grip")
+    item.free()
+
 func _run() -> void:
+    _check_scene_offsets()
     for wheel in [[0.35,0.20,false],[0.74,0.43,true],[0.39,0.25,true]]:
         var tyre := VEHICLES.tyre(wheel[0],wheel[1],wheel[2])
         _winding(tyre,0,"production tyre "+str(wheel))
@@ -68,6 +85,7 @@ func _run() -> void:
     _winding(pull,0,"drawer pull")
     _winding(GEOMETRY.rainwater_channel(3.4),0,"open rainwater channel")
     _check_wash_fixtures()
+    _check_optional_household_details()
     require(pull.get_aabb().end.z<=0.275,"Drawer pull exceeds the original grip envelope")
     for kind in ["pine","broadleaf","shrub"]:
         for far in [false,true]:
@@ -142,6 +160,30 @@ func _check_road_bodies() -> void:
                 has_cross_cabin_cap = true
                 break
         require(not has_cross_cabin_cap,body.kind+" has an opaque deck spanning the cabin")
+
+# Exercise the dresser with furniture anchors only, outside the live map.
+func _check_optional_household_details() -> void:
+    var dresser = preload("res://scripts/levels/crossroads_household_details.gd").new()
+    for id in ["UnknownFixture", "BlueSillSouth"]:
+        var room := Node3D.new()
+        root.add_child(room)
+        for label in ["WorkTable", "StorageCabinet", "TimberBed"]:
+            var anchor := Node3D.new()
+            anchor.name = label
+            room.add_child(anchor)
+        var result: Dictionary = dresser.dress(room,room,"white",Vector2(9,10),0.0,{"name":id,"garden":"vegetable"})
+        var details := room.get_node("HouseholdDetails")
+        require(result.get("curtains")==2 and details.has_node("DomesticTrace"),"Incomplete household dressing: "+id)
+        var letter := details.get_node_or_null("AbandonedFoldedLetter")
+        var trace := details.get_node_or_null("EvacuationTrace")
+        if id=="UnknownFixture":
+            require(letter==null and trace==null and not details.has_meta("story_note"),"Unauthored household inherited a story")
+        else:
+            require(letter!=null and not letter.visible and letter.has_node("LetterTarget") and
+                details.get_meta("story_note","")==dresser.HOUSE_NOTES[id],"Lost authored household note")
+            require(trace!=null and trace.get_meta("scene","")=="packed_luggage" and
+                trace.get_meta("source_story","")==id,"Lost authored evacuation scene")
+        room.free()
 
 func _check_wash_fixtures() -> void:
     var fixtures = FIXTURES.new()

@@ -335,6 +335,9 @@ func _ground_houses() -> void:
         if house == null:
             push_error("Crossroads residence missing: " + str(site["name"]))
             continue
+        if site.has("floor_y"):
+            house.position.y = float(site.floor_y)
+            continue
         house.position.y = land.site_floor_height(site) + 0.04
         # Finish only actual existing foundation meshes; the modular
         # houses have no such node and keep their original architecture.
@@ -389,7 +392,12 @@ func _build_routes() -> void:
         var spec: Dictionary = PROFILE.DISTRICT_WALKS[i]
         _route(str(spec["id"]),land.district_walk_path(i),float(spec["width"]),yard_grit,0.0,0.056)
     for i in range(PROFILE.HOMES.size()):
-        _route("HouseApproach%02d" % i, land.residential_approach_path(i), 1.25, yard_grit)
+        var path := land.residential_approach_path(i)
+        if path.is_empty():
+            push_error("Missing access for "+str(PROFILE.HOMES[i].name))
+            continue
+        var width := float(PROFILE.HOMES[i].get("access_width",1.25))
+        _route("HouseApproach%02d" % i,path,width,yard_grit,0.0,0.055,false)
     # Legacy private yard walks are no longer placed.
 
 func _build_plots() -> void:
@@ -403,13 +411,15 @@ func _build_plots() -> void:
     var grit := GRAVEL.material_for(GRAVEL.Surface.YARD_WALK)
     for site in PROFILE.BUILD_PLOTS:
         var id := str(site["id"])
+        if PROFILE.plot_occupied(id):
+            continue
         var at: Vector2 = site["at"]
         var road: Vector2 = site["road"]
         var half: Vector2 = site["half"]
         var forward := (road-at).normalized()
         var across := Vector2(-forward.y,forward.x)
         var front: Vector2 = land.plot_front(site)
-        # Follow the physical terrain. No unverified cut/fill or collision slab.
+        # Both strips follow the physical terrain, including the graded entrances.
         _route("PlotAccess_"+id,land.plot_access_path(site),2.3,grit,0.0,0.055,false)
         var pad: Array[Vector2] = [at-forward*half.y,front]
         _route("PlotPad_"+id,pad,half.x*2.0,grit,0.0,0.037,false)
@@ -610,10 +620,7 @@ func _clear(x: float, z: float, margin: float) -> bool:
         var hz := float(site["z"])
         if Vector2(x - hx, z - hz).length() < 10.0 + margin:
             return false
-        # Keep the full front approach open, not just the front door.
-        if absf(z - hz) < 3.3 + margin and x * float(site["side"]) > 0.0 and absf(x) < absf(hx):
-            return false
-    return true
+    return not land.residential_approach_reserved(Vector2(x,z),margin+2.675)
 
 func initial_woodland_poses() -> Array[Dictionary]:
     rng.seed = 120519

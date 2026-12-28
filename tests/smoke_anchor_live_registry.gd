@@ -139,7 +139,8 @@ func _check_plots(level: Node3D) -> Dictionary:
     var vertices := 0
     var probes := 0
     var accesses: Array[Dictionary] = []
-    require(stakes.get_child_count()==30 and PROFILE.BUILD_PLOTS.size()==30,"Thirty actual plot stakes")
+    require(PROFILE.BUILD_PLOTS.size()==30 and PROFILE.plot_layout_matches(level.get_node("Houses"),stakes),
+        "Each of the thirty reservations has exactly one stake or registered occupant")
     for site in PROFILE.BUILD_PLOTS:
         var id := str(site["id"])
         var at: Vector2 = site["at"]
@@ -151,6 +152,9 @@ func _check_plots(level: Node3D) -> Dictionary:
         ids[id] = true
         if counts.has(id.left(1)):
             counts[id.left(1)] += 1
+        if PROFILE.plot_occupied(id):
+            require(plot==null and not roads.has_node("PlotPad_"+id) and not roads.has_node("PlotAccess_"+id),"Retired stake and strips: "+id)
+            continue
         require(plot!=null and plot.get_meta("reserved_footprint_m",Vector2.ZERO)==half*2.0,"Actual plot footprint: "+id)
         if plot!=null:
             var labels := plot.find_children("*","Label3D",true,false)
@@ -187,7 +191,12 @@ func _check_plots(level: Node3D) -> Dictionary:
     for child in roads.get_children():
         pads += int(str(child.name).begins_with("PlotPad_"))
         strips += int(str(child.name).begins_with("PlotAccess_"))
-    require(pads==30 and strips==30,"Exactly thirty access and pad strips")
+    require(pads==stakes.get_child_count() and strips==pads,"One pad and one access strip per unoccupied plot")
+    for i in PROFILE.HOMES.size():
+        var path := land.residential_approach_path(i)
+        var plot := PROFILE.plot_by_id(PROFILE.HOMES[i].plot_id)
+        require(not plot.is_empty() and path.size()>=2 and path[0]==plot.start and roads.has_node("HouseApproach%02d" % i),
+            "Occupied reservation connects to the surveyed lane")
     return {"districts":counts,"accesses":accesses,"mesh_vertices":vertices,"terrain_probes":probes}
 
 func _run() -> void:
@@ -259,7 +268,7 @@ func _inspect_registry(level: Node3D,field: Node) -> void:
         if not bool(level.get_meta("construction_ready",false)):
             require(false,"Registry inspected before Crossroads construction completed")
             return
-        require(PROFILE.HOMES.is_empty() and PROFILE.RESIDENTIAL_TERRACES.is_empty() and level.get_node("Houses").get_child_count()==0,"No retired houses")
+        require(PROFILE.RESIDENTIAL_TERRACES.is_empty(),"Retired terrace schedule remains disabled")
         require(SITES.RESIDENTIAL_KINDS.is_empty() and SITES.SHED_KINDS.is_empty(),"No retired source definitions")
         require((level.get_node("InteriorFinishing").get("operable_cabinets") as Dictionary).is_empty(),"No phantom cabinets")
         require((level.get_node("EverydayWorld").get("shed_searchables") as Dictionary).is_empty(),"No phantom sheds")

@@ -10,6 +10,12 @@ signal field_noise(at: Vector3, radius: float)
 const BASELINE = preload("res://scripts/levels/crossroads_baseline_audio.gd")
 const THREAT_BRAIN = preload("res://scripts/levels/crossroads_threat_brain.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
+const C07_FOUNDATION = preload("res://scripts/levels/c07/foundation.gd")
+const C07_INTERIOR := Rect2(0.0,0.0,7.0,8.15)
+const C07_KITCHEN := Rect2(4.12,0.0,2.88,3.01)
+const C07_WASH := Rect2(5.49,3.13,1.51,2.65)
+const C07_FRONT_SILL := Rect2(5.03,8.15,1.76,0.25)
+const C07_REAR_SILL := Rect2(4.28,-0.25,1.76,0.25)
 const PREFIX := "res://assets/audio/recordings/"
 const SHIPPED_BEDS := {
     "forest.ogg": preload("res://assets/audio/station/forest_air.ogg"),
@@ -158,15 +164,63 @@ func _steps(files: Array) -> Array:
             result.append(stream)
     return result
 
+# C07's origin is the rear-left inside corner at finished floor height.
+# Keep material changes separate from crossing the room boundary.
+static func _c07_floor(at: Vector3) -> String:
+    var point := Vector2(at.x,at.z)
+    if at.y < -0.20 or at.y >= 2.60 or not C07_INTERIOR.has_point(point):
+        return ""
+    # The hard contact bank covers linoleum and ceramic tile.
+    return "concrete" if C07_KITCHEN.has_point(point) or C07_WASH.has_point(point) else "wood"
+
+static func _c07_exterior(at: Vector3) -> String:
+    # Both timber sills, the two landings and all four risers are outdoors.
+    if at.y < -0.55 or at.y > 0.60 or at.z < -4.32 or at.z > 13.40:
+        return ""
+    var point := Vector2(at.x,at.z)
+    if C07_FRONT_SILL.has_point(point) or C07_REAR_SILL.has_point(point):
+        return "wood"
+    for pad: Rect2 in C07_FOUNDATION.PAVING:
+        if pad.has_point(point):
+            return "concrete"
+    # The two gravel joins narrow to the 1.32 m walk at the terrain end.
+    if at.z>=12.50 and absf(at.x-3.50)<=0.66+0.49*(13.40-at.z)/0.90:
+        return "gravel"
+    if at.z<=-3.66 and absf(at.x-2.87)<=0.66+0.09*(at.z+4.32)/0.66:
+        return "gravel"
+    return ""
+
+# Actor contacts must not change the player's indoor state, reverb or counters.
+func surface_at(p: Vector3) -> String:
+    if is_instance_valid(houses):
+        var pilot := houses.get_node_or_null("C07") as Node3D
+        if pilot != null:
+            var local := pilot.to_local(p)
+            var surface := _c07_floor(local)
+            if surface.is_empty():
+                surface = _c07_exterior(local)
+            if not surface.is_empty():
+                return surface
+    return outdoor_surface(Vector2(p.x,p.z))
+
 func _location(p: Vector3) -> void:
     var was_inside := inside
     inside = false
     var interior_surface := "wood"
+    var exterior_surface := ""
     for site in PROFILE.HOMES:
         var home := houses.get_node_or_null(str(site["name"])) as Node3D
         if home == null:
             continue
         var local := home.to_local(p)
+        if site.get("plot_id","")=="C07":
+            var pilot_floor := _c07_floor(local)
+            if not pilot_floor.is_empty():
+                inside = true
+                interior_surface = pilot_floor
+                break
+            exterior_surface = _c07_exterior(local)
+            continue
         # Metadata is authoritative; evaluate profile fallbacks only when absent.
         var size: Vector2
         if home.has_meta("interior_size"):
@@ -224,7 +278,9 @@ func _location(p: Vector3) -> void:
                 interior_surface = "concrete"
     if inside != was_inside:
         indoor_transitions += 1
-    current_surface = interior_surface if inside else outdoor_surface(Vector2(p.x,p.z))
+    current_surface = interior_surface if inside else exterior_surface
+    if current_surface.is_empty():
+        current_surface = outdoor_surface(Vector2(p.x,p.z))
 
 # Logical route classification. Road shoulders, property paths and ground
 # are estimates until physical material tags are authored across the map.

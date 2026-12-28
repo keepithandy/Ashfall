@@ -16,6 +16,7 @@ extends CharacterBody3D
 ## set_arrival(), reset_arrival(), set_crouched(), toggle_flashlight(),
 ## field_input_active() and the arrival_reset signal.
 signal arrival_reset
+signal world_edge_reached
 signal control_suspended
 ## Movement noise the threat should hear (jump landings). Footsteps are separate.
 signal noise_made(at: Vector3, radius: float)
@@ -38,6 +39,8 @@ const STEP_HEIGHT := 0.29
 const MOUSE_SENSITIVITY := 0.0022
 const GRAVITY := 18.0
 const TERMINAL_SPEED := 40.0
+const WORLD_LIMIT := Vector2(690.0,735.0)
+const FALL_LIMIT := -20.0
 
 # --- Ground and air handling -------------------------------------------------
 const START_ACCEL := 18.0        # unloaded ground acceleration (m/s²)
@@ -141,6 +144,8 @@ var _jump_buffer := 0.0
 var _was_on_floor := false
 var _grounded_once := false      # the spawn drop and teleports land silently
 var _teleported := false         # is_on_floor() is stale for one tick after a teleport
+var _last_grounded_position := Vector3.ZERO
+var _at_world_edge := false
 var _takeoff_speed := 0.0
 var _pre_move_vy := 0.0
 # View state
@@ -167,6 +172,7 @@ func _ready() -> void:
     capsule = collider.shape.duplicate() as CapsuleShape3D
     collider.shape = capsule
     spawn_position = position
+    _last_grounded_position = position
     spawn_yaw = rotation.y
     _base_fov = camera.fov
     _applied_fov = camera.fov
@@ -205,6 +211,8 @@ func set_arrival(at: Vector3, yaw: float) -> void:
 func reset_arrival() -> void:
     _release_actions()
     position = spawn_position
+    _last_grounded_position = spawn_position
+    _at_world_edge = false
     rotation.y = spawn_yaw
     pitch = 0.0
     head.rotation.x = 0.0
@@ -321,7 +329,23 @@ func _pad_look(delta: float) -> void:
     turn.y *= preferences.pad_vertical*(-1.0 if preferences.pad_invert_y else 1.0)
     _turn_view(turn)
 
+# Safety recovery must never emit arrival_reset, which forfeits an active run.
+func _recover_position() -> void:
+    _release_actions()
+    position = _last_grounded_position
+    velocity = Vector3.ZERO
+    _teleported = true
+    _was_on_floor = false
+    _grounded_once = false
+    _takeoff_speed = 0.0
+    _coyote = 0.0
+    _step_follow_left = 0.0
+    _follow_y = global_position.y
+
 func _physics_process(delta: float) -> void:
+    # Recover external displacement or a fall through the terrain.
+    if position.y < FALL_LIMIT or absf(position.x)>WORLD_LIMIT.x or absf(position.z)>WORLD_LIMIT.y:
+        _recover_position()
     if _stance_requested:
         set_crouched(not crouched)
         _stance_requested = false
@@ -387,8 +411,9 @@ func _physics_process(delta: float) -> void:
     else:
         var rate := AIR_ACCEL if motion != Vector2.ZERO else AIR_DRAG
         flat = flat.move_toward(wish,rate * delta)
-    velocity.x = flat.x
-    velocity.z = flat.z
+    # Stop only the outward component so the player can slide along the edge.
+    velocity.x = clampf(flat.x,(-WORLD_LIMIT.x-position.x)/delta,(WORLD_LIMIT.x-position.x)/delta)
+    velocity.z = clampf(flat.z,(-WORLD_LIMIT.y-position.z)/delta,(WORLD_LIMIT.y-position.z)/delta)
     # Vertical. The grounded reset must come before the jump or it would erase it.
     if on_floor:
         velocity.y = -0.1
@@ -405,10 +430,21 @@ func _physics_process(delta: float) -> void:
     move_and_slide()
     if is_on_floor() and not on_floor and _grounded_once:
         _land(maxf(0.0,-_pre_move_vy))
-    if position.y < -20.0 or absf(position.x) > 690.0 or absf(position.z) > 735.0:
-        reset_arrival()
-    else:
-        _update_head_follow(delta)
+    # Sliding on a slope can redirect the requested motion across a limit.
+    var at := Vector2(position.x,position.z)
+    var bounded := at.clamp(-WORLD_LIMIT,WORLD_LIMIT)
+    if bounded!=at:
+        position = Vector3(bounded.x,position.y,bounded.y)
+    if is_on_floor() and position.y>=FALL_LIMIT:
+        _last_grounded_position = position
+    var margin := WORLD_LIMIT-bounded.abs()
+    var distance_to_edge := minf(margin.x,margin.y)
+    if not _at_world_edge and distance_to_edge<=0.001:
+        _at_world_edge = true
+        world_edge_reached.emit()
+    elif distance_to_edge>1.0:
+        _at_world_edge = false
+    _update_head_follow(delta)
     _update_hud()
 
 # Ground momentum uses separate braking and acceleration phases on reversal.

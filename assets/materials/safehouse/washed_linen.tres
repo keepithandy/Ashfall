@@ -1,4 +1,4 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://cbb5kjwts4xv5"]
 
 [sub_resource type="FastNoiseLite" id="grain"]
 noise_type = 0
@@ -8,10 +8,10 @@ fractal_octaves = 2
 [sub_resource type="NoiseTexture2D" id="surface"]
 width = 128
 height = 128
+noise = SubResource("grain")
 seamless = true
 as_normal_map = true
 bump_strength = 1.8
-noise = SubResource("grain")
 
 [resource]
 albedo_color = Color(0.68, 0.66, 0.58, 1)

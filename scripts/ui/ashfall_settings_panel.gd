@@ -399,7 +399,7 @@ func _build_access() -> void:
     var captions := _section(page,"Captions")
     _toggle(captions,"hud_captions","Contact and injury captions","Warn of immediate attacks and injuries, even when muted.")
     _choice(captions,"caption_size","Field text size",["Small","Standard","Large","Extra large"],"For captions, action messages and interaction prompts.")
-    _toggle(captions,"caption_backdrop","Dark text background","Add a dark panel behind field text.")
+    _toggle(captions,"caption_backdrop","Dark text background","Add a dark panel behind warning captions.")
     _toggle(captions,"extended_feedback","Longer action messages","Keep messages visible for 4.5 seconds instead of 2.5.")
     var sample_row := _row(captions,"Preview")
     var backdrop := PanelContainer.new()

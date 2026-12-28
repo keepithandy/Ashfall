@@ -1,5 +1,6 @@
 [gd_scene format=4 uid="uid://cfbe5vh2fy1n4"]
 
+[ext_resource type="PackedScene" path="res://scenes/levels/c07_dawn_kitchen.scn" id="29_c07"]
 [ext_resource type="Script" uid="uid://desnj31mrsxrf" path="res://scripts/levels/crossroads_scene.gd" id="1"]
 [ext_resource type="Script" uid="uid://dmryaamj8785x" path="res://scripts/levels/exploration_player.gd" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/terrain/crossroads_terrain.tscn" id="3"]
@@ -126,6 +127,10 @@ interaction_strength = 0.85
 preview_distance = 20.0
 
 [node name="Houses" type="Node3D" parent="." unique_id=2073205653]
+
+[node name="C07" parent="Houses" instance=ExtResource("29_c07")]
+position = Vector3(33.38849984, -0.22, -50.63882800)
+rotation = Vector3(0, -1.5395612004, 0)
 
 [node name="Roads" type="Node3D" parent="." unique_id=527732837]
 

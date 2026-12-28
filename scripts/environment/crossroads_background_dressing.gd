@@ -77,6 +77,7 @@ var rejected_route := 0
 var rejected_reserved := 0
 var rejected_spacing := 0
 var retired_grass := 0
+var skipped_disabled := 0
 var _clearance = CLEARANCE.new()
 var _occupied: Dictionary = {}
 @export var trees_enabled := true
@@ -111,6 +112,7 @@ func collect_placements() -> void:
     rejected_reserved = 0
     rejected_spacing = 0
     retired_grass = 0
+    skipped_disabled = 0
     planted_trees = 0
     planted_scrub = 0
     belts_authored = 0
@@ -128,7 +130,8 @@ func placement_stats() -> Dictionary:
     return {"attempts":placement_attempts,"trees":planted_trees,"scrub":planted_scrub,
         "rejected_bounds":rejected_bounds,"rejected_route":rejected_route,
         "rejected_reserved":rejected_reserved,"rejected_spacing":rejected_spacing,
-        "retired_grass":retired_grass,"batches":draw_batches,"prototypes":prototypes_used}
+        "retired_grass":retired_grass,"skipped_disabled":skipped_disabled,
+        "batches":draw_batches,"prototypes":prototypes_used}
 
 static func crown_variant(cx: int, cz: int, kind: String) -> int:
     var salt := 0 if kind=="Pine" else (1 if kind=="Broadleaf" else 2)
@@ -193,6 +196,7 @@ func _plant(kind: String, pos: Vector2, size: float = 1.0, ignore_road: bool = f
         return
     var tree := kind=="Pine" or kind=="Broadleaf"
     if (tree and not trees_enabled) or (not tree and not PROFILE.LOW_VEGETATION):
+        skipped_disabled += 1
         return
     var radius := tree_radius(maxf(scale_vec.x,scale_vec.z)) if tree else clampf(size*0.45,0.25,0.9)
     # Shared parcel, creek, farm, facility and route exclusions from the

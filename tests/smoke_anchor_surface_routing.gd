@@ -60,10 +60,17 @@ func _check() -> void:
     # Current plot reservations, not vacuous retired house loops.
     ok = ok and PROFILE.BUILD_PLOTS.size()==30
     for site in PROFILE.BUILD_PLOTS:
+        if PROFILE.plot_occupied(site.id):
+            continue
         var path: Array[Vector2] = land.plot_access_path(site)
         for j in range(1,5):
             var p := path[0].lerp(path[1],float(j)/4.0)
             ok = ok and land.plot_access_reserved(p) and router.outdoor_surface(p)=="gravel"
+    for i in PROFILE.HOMES.size():
+        var path := land.residential_approach_path(i)
+        for j in range(1,path.size()):
+            var p := path[j-1].lerp(path[j],0.5)
+            ok = ok and land.residential_approach_reserved(p) and router.outdoor_surface(p)=="gravel"
     for spec in PROFILE.CIVIC_GRAVEL_FRONTAGES:
         var road_x: float = land.main_road_x(spec.x)
         var at := Vector2(road_x+spec.y*4.65,spec.x)

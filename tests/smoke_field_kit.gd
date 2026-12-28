@@ -538,9 +538,33 @@ func _exercise_pack() -> void:
         "Ready-use did not consume the displayed provision or clear the grip")
     field._close()
     field._hold_item("pickled_cucumbers")
-    field._on_arrival_reset()
-    _check(ledger.phase == STATE.Phase.ABANDONED and arms.held_id.is_empty() and field.held_food.is_empty(),
-        "Abandonment left carried food in hand")
+    await _exercise_boundary()
+    _key(KEY_R)
+    _check(field.open_view=="abandon_confirm" and ledger.phase==STATE.Phase.ACTIVE,"Return bypassed abandonment confirmation")
+    field.quit_button.pressed.emit()
+    _check(ledger.phase==STATE.Phase.ABANDONED and ledger.pack.is_empty() and not field.profile.data.active
+        and arms.held_id.is_empty() and field.held_food.is_empty(),"Confirmed abandonment did not clear carried supplies")
+
+func _exercise_boundary() -> void:
+    var player: CharacterBody3D = field.player
+    var land = current_scene.land
+    var z := -734.5
+    var x: float = land.main_road_x(z)
+    var cargo: Dictionary = field.ledger.pack.duplicate()
+    var abandoned: int = field.profile.data.abandoned
+    player.position = Vector3(x,land.surface_height_at(x,z)+0.05,z)
+    player.rotation.y = 0.0
+    player.velocity = Vector3.ZERO
+    Input.action_press("ashfall_forward")
+    await _settle(42)
+    Input.action_release("ashfall_forward")
+    _check(absf(player.position.z+735)<0.01 and player.is_on_floor(),"North road did not stop at the world edge")
+    player.position.y = -25.0
+    await _settle(6)
+    _check(player.is_on_floor() and absf(player.position.z+735)<0.1,"Fall recovery moved the player away from the road")
+    _check(not cargo.is_empty() and field.ledger.phase==STATE.Phase.ACTIVE and field.ledger.pack==cargo
+        and field.profile.data.active and field.profile.data.abandoned==abandoned and arms.held_id=="pickled_cucumbers",
+        "World safety ended the expedition or changed carried items")
 
 func _shutdown(level: Node3D) -> void:
     level.process_mode = Node.PROCESS_MODE_DISABLED

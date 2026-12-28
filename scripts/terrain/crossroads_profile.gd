@@ -221,7 +221,13 @@ const BACKGROUND_HILLS := [
     [Vector4(391,524,116,163),40.0,-0.55]
 ]
 
-const HOMES: Array[Dictionary] = []
+# AF05.2. The registry describes the wall centre. C07's modelling origin is
+# the inner rear-left corner. The plot's street and both gate axes stay fixed.
+const HOMES: Array[Dictionary] = [
+    {"name":"C07", "plot_id":"C07", "kind":"dawn_kitchen", "x":29.42479269, "z":-47.01327277,
+        "yaw":-1.5395612004, "floor_y":-0.22, "side":1, "garden":"washstand",
+        "entry_offset":2.41, "access_width":2.30}
+]
 # Archived placement metadata; house assets remain available for isolated reviews.
 const LEGACY_HOMES := [
     {"name": "SouthWhiteYard", "x": -31.0, "z": 143.0, "kind": "white", "side": -1, "yaw": 1.57, "garden": "chicken-yard", "front_x": -16.80},
@@ -272,6 +278,88 @@ const BUILD_PLOTS := [
     {"id":"E05","at":Vector2(112.0,73.0),"road":Vector2(94.5,66.0),"start":Vector2(95.87,66.548),"half":Vector2(4.5,5.5)}
 ]
 
+# AF04 road-to-front grades. The longitudinal section is (starting
+# elevation, slope). The cross-section blends the measured lane slope
+# into the plot's hillside, with a quadratic correction for its curvature.
+# S04 starts three metres from the spine to retain the main road shoulder.
+const ACCESS_GRADES := {
+    "S03": {"start":0.0,"line":Vector2(3.125,-0.098),"cross":Vector3(0.188,0.075,0.004)},
+    "S04": {"start":3.0,"line":Vector2(2.305,-0.104),"cross":Vector3(0.060,-0.010,-0.001)},
+    "E02": {"start":0.0,"line":Vector2(5.015,0.105),"cross":Vector3(-0.254,-0.230,-0.005)},
+    "E03": {"start":0.0,"line":Vector2(12.070,0.105),"cross":Vector3(0.160,0.112,-0.002)}
+}
+var _graded_plots: Array[Dictionary] = []
+
+func _access_height(at: Vector2, ground: float) -> float:
+    for plot in _graded_plots:
+        var offset: Vector2 = at-plot.road
+        if offset.length_squared()>28.0*28.0:
+            continue
+        var grade: Dictionary = ACCESS_GRADES[plot.id]
+        var axis: Vector2 = plot_front(plot)-plot.road
+        var length := axis.length()
+        var along := axis.dot(offset)/length
+        var across := axis.cross(offset)/length
+        var start: float = grade.start
+        if start>0.0 and along<=start:
+            continue
+        var nearest := clampf(along,start,length)
+        var distance := Vector2(along-nearest,across).length()
+        if distance>=7.5:
+            continue
+        # Include the triangles under both edges of the 2.3 m strip, then
+        # feather back to the unaltered terrain within the same grid.
+        var blend := 1.0-_smooth(3.25,7.5,distance)
+        # Stop short of the far bank of the lane and the centre of the lot.
+        blend *= _smooth(-4.0,-2.0,along)*(1.0-_smooth(length+2.5,length+5.0,along))
+        var line: Vector2 = grade.line
+        var crossfall: Vector3 = grade.cross
+        var slope := lerpf(crossfall.x,crossfall.y,(nearest-start)/(length-start))
+        var target := line.x+line.y*(clampf(along,-2.5,length+2.5)-start)
+        target += across*(slope+across*crossfall.z)
+        return ground+clampf(target-ground,-0.78,0.78)*blend
+    return ground
+
+# Each occupied reservation is identified by plot_id. Names identify the
+# corresponding scene nodes. Neither ordering nor the side of the spine
+# determines which stake is replaced.
+static func plot_by_id(id: String) -> Dictionary:
+    for plot in BUILD_PLOTS:
+        if plot.id==id:
+            return plot
+    return {}
+
+static func plot_occupied(id: String,sites: Array=HOMES) -> bool:
+    for site in sites:
+        if site.get("plot_id","")==id:
+            return true
+    return false
+
+static func houses_match(houses: Node,sites: Array=HOMES) -> bool:
+    if houses==null or houses.get_child_count()!=sites.size():
+        return false
+    var ids := {}
+    var names := {}
+    for site in sites:
+        var id := str(site.get("plot_id",""))
+        var label := str(site.get("name",""))
+        if ids.has(id) or plot_by_id(id).is_empty() or names.has(label) or label.is_empty():
+            return false
+        ids[id] = true
+        names[label] = true
+    for child in houses.get_children():
+        if not child is Node3D or not names.has(str(child.name)):
+            return false
+    return true
+
+static func plot_layout_matches(houses: Node,stakes: Node,sites: Array=HOMES) -> bool:
+    if not houses_match(houses,sites) or stakes==null or stakes.get_child_count()+sites.size()!=BUILD_PLOTS.size():
+        return false
+    for plot in BUILD_PLOTS:
+        if stakes.has_node(plot.id)==plot_occupied(plot.id,sites):
+            return false
+    return true
+
 func plot_front(site: Dictionary) -> Vector2:
     var at: Vector2 = site["at"]
     var road: Vector2 = site["road"]
@@ -286,7 +374,7 @@ func plot_access_reserved(at: Vector2,margin: float=0.0) -> bool:
         var center: Vector2 = site["at"]
         if absf(at.x-center.x)>36.0+margin or absf(at.y-center.y)>36.0+margin:
             continue
-        if distance_to_line(at,plot_access_path(site))<1.15+margin:
+        if not plot_occupied(site.id) and distance_to_line(at,plot_access_path(site))<1.15+margin:
             return true
     return false
 
@@ -302,7 +390,7 @@ func plot_reserved(at: Vector2,margin: float=0.0) -> bool:
         var delta := at-center
         if absf(delta.dot(forward))<=half.y+margin and absf(delta.dot(across))<=half.x+margin:
             return true
-    return plot_access_reserved(at,margin)
+    return plot_access_reserved(at,margin) or residential_approach_reserved(at,margin)
 
 func village_sidewalk_path() -> Array[Vector2]:
     var path: Array[Vector2] = [Vector2(main_road_x(-185.0),-185.0)]
@@ -363,6 +451,9 @@ func _init() -> void:
     noise.fractal_type = FastNoiseLite.FRACTAL_FBM
     noise.fractal_octaves = 3
     noise.fractal_gain = 0.45
+    for plot in BUILD_PLOTS:
+        if ACCESS_GRADES.has(plot.id):
+            _graded_plots.append(plot)
 
 
 func _smooth(a: float, b: float, value: float) -> float:
@@ -473,6 +564,8 @@ func _site_footprint(site: Dictionary) -> Vector2:
     # Half extents of the actual existing house foundations (or the two
     # Crossroads modular floor plans), including a small earth apron.
     match str(site["kind"]):
+        "dawn_kitchen":
+            return Vector2(3.75, 4.325)
         "white":
             return Vector2(4.65, 5.15)
         "green":
@@ -487,6 +580,8 @@ func _site_footprint(site: Dictionary) -> Vector2:
 
 
 func site_floor_height(site: Dictionary) -> float:
+    if site.has("floor_y"):
+        return float(site.floor_y)
     # Terrain sits slightly below the prefab's floor/foundation datum.
     # The house itself is placed 4 cm above this pad in crossroads_village.
     if site.has("pad_y"):
@@ -495,6 +590,8 @@ func site_floor_height(site: Dictionary) -> float:
 
 
 func house_pad_weight(site: Dictionary, x: float, z: float) -> float:
+    if site.has("floor_y"):
+        return 0.0 # A surveyed plinth fits the ground without modifying the height map.
     var dx := x - float(site["x"])
     var dz := z - float(site["z"])
     var yaw := float(site["yaw"])
@@ -1016,7 +1113,8 @@ func _height_before_agriculture(x: float, z: float, include_residential_terraces
     var station_weight := police_station_grade_weight(x,z)
     if station_weight>0.0:
         base = lerpf(base,police_station_pad_height(),station_weight)
-    return base+junction_grade_delta(Vector2(x,z),base,road_grade)+district_lane_grade_delta(Vector2(x,z))
+    base = base+junction_grade_delta(Vector2(x,z),base,road_grade)+district_lane_grade_delta(Vector2(x,z))
+    return _access_height(Vector2(x,z),base) if z>30.0 else base
 
 func background_relief(x: float,z: float) -> float:
     # Only the outer countryside receives additional relief. Smooth
@@ -1273,6 +1371,8 @@ func district_lane_grade_delta(at: Vector2) -> float:
     if distance_to_line(at,MAIN_ROAD)<12.0 or distance_to_line(at,WEST_CART_TRACK)<5.0 or distance_to_line(at,EAST_FARM_LANE)<5.0:
         return 0.0
     for site in HOMES:
+        if site.has("floor_y"):
+            continue
         if absf(at.x-float(site["x"]))<24.0 and absf(at.y-float(site["z"]))<15.0:
             return 0.0
     var best := INF
@@ -1335,7 +1435,11 @@ func road_civil_drain_weight(at: Vector2,road_x: float) -> float:
         return 0.0
     # Feather around all existing private approaches, on the affected side.
     for site in HOMES:
-        if float(site["side"])*offset>0.0:
+        if site.has("floor_y"):
+            continue
+        if site.has("plot_id"):
+            reach *= _smooth(1.5,4.0,at.distance_to(approach_start(site)))
+        elif float(site["side"])*offset>0.0:
             reach *= _smooth(5.0,10.0,absf(at.y-door_approach(site).y))
     return reach*_smooth(5.7,7.5,d)*(1.0-_smooth(8.4,11.0,d))*road_civil_weight(at.y)*(1.0-maxf(frontage_crossing_weight(at),district_lane_mouth_weight(at)))
 
@@ -1366,22 +1470,53 @@ func road_civil_delta(at: Vector2,road_x: float) -> float:
 const CIVIC_GRAVEL_FRONTAGES := [Vector3(-83.0,1.0,0.915),Vector3(-20.0,1.0,1.94),Vector3(95.0,1.0,1.04)]
 const PUBLIC_PAVED_FRONTAGES := [Vector3(42.0,1.0,0.825),Vector3(-163.0,-1.0,0.725)]
 
-func residential_approach_path(index: int) -> Array[Vector2]:
-    var site: Dictionary = HOMES[index]
+# A plot gate lies on the surveyed access, with space to turn toward
+# an offset entrance. The span axis is perpendicular to the actual lane
+# approach, which may face any direction in the village.
+func yard_layout(site: Dictionary,index: int) -> Dictionary:
+    var center := Vector2(site.x,site.z)
+    if site.has("plot_id"):
+        var plot := plot_by_id(site.plot_id)
+        if plot.is_empty():
+            return {}
+        var forward: Vector2 = (plot.road-plot.at).normalized()
+        var across := Vector2(-forward.y,forward.x)
+        var street: Vector2 = plot.start
+        var front := plot_front(plot)
+        var gate := front.lerp(street,minf(0.55,3.0/front.distance_to(street)))
+        var rear: Vector2 = plot.at-forward*(plot.half.y+2.5)
+        return {"front":gate,"gate":gate,"rear":rear,"rear_gate":rear,
+            "across":across,"half":float(site.get("yard_half",plot.half.x+1.5))}
+    # Historical fixtures have independently measured gates and yard spans.
+    var side := float(site.side)
+    var front := Vector2(plot_front_x(site,index),center.y)
+    var rear_gate: Vector2 = site.get("rear_gate",center+Vector2(side*(18.0+float(index%4)*0.8),2.8))
+    return {"front":front,"gate":Vector2(front.x,door_approach(site).y),
+        "rear":Vector2(rear_gate.x,center.y),"rear_gate":rear_gate,"across":Vector2.DOWN,
+        "half":float(site.get("yard_half",12.5+float(index%4)*0.55))}
+
+func site_approach_path(site: Dictionary,index: int) -> Array[Vector2]:
     var start := approach_start(site)
     var door := door_approach(site)
+    if site.has("plot_id"):
+        var yard := yard_layout(site,index)
+        if yard.is_empty():
+            return []
+        if site.has("floor_y"):
+            # Private stairs and level turns take over from the grit at the gate.
+            return [start,yard.gate]
+        return [start,yard.gate,door]
     if index==BLUE_SILL:
         return [start,door]
     return [start,start.lerp(door,0.55)+Vector2(0.0,0.35*sin(float(index))),door]
 
+func residential_approach_path(index: int) -> Array[Vector2]:
+    return site_approach_path(HOMES[index],index)
+
 func residential_approach_reserved(at: Vector2,margin: float=0.0) -> bool:
-    if absf(at.x)>33.0+margin or absf(at.y)>170.0+margin:
-        return false
     for i in range(HOMES.size()):
-        var site: Dictionary = HOMES[i]
-        if absf(at.y-float(site["z"]))>5.0+margin:
-            continue
-        if distance_to_line(at,residential_approach_path(i))<0.625+margin:
+        var half_width := 0.5*float(HOMES[i].get("access_width",1.25))
+        if distance_to_line(at,residential_approach_path(i))<half_width+margin:
             return true
     return false
 
@@ -1401,11 +1536,13 @@ func frontage_crossing_weight(at: Vector2) -> float:
         return 0.0
     var result := 1.0 if plot_access_reserved(at) else 0.0
     for i in range(HOMES.size()):
-        var site: Dictionary = HOMES[i]
-        if offset*float(site["side"])<=0.0 or absf(at.y-float(site["z"]))>5.0:
-            continue
         var distance := distance_to_line(at,residential_approach_path(i))
-        result = maxf(result,1.0-_smooth(0.625,2.075,distance))
+        if HOMES[i].has("floor_y"):
+            # Keep the surveyed frontage and drainage cross-section at the road.
+            if distance<0.5*float(HOMES[i].access_width):
+                result = 1.0
+        else:
+            result = maxf(result,1.0-_smooth(0.625,2.075,distance))
     for spec in CIVIC_GRAVEL_FRONTAGES:
         result = maxf(result,_frontage_strip_weight(at,spec,offset))
     for spec in PUBLIC_PAVED_FRONTAGES:
@@ -1474,11 +1611,14 @@ func door_approach(site: Dictionary) -> Vector2:
     var z := float(site["z"])
     var yaw := float(site["yaw"])
     var depth: float = house_dimensions(str(site["kind"])).y
-    var entry := -2.0 if site["kind"] == "lane_brick" else 0.0
+    var entry := float(site.get("entry_offset",-2.0 if site["kind"] == "lane_brick" else 0.0))
     return Vector2(x + sin(yaw) * (depth * 0.5 + 1.2) + cos(yaw) * entry,
         z + cos(yaw) * (depth * 0.5 + 1.2) - sin(yaw) * entry)
 
 func approach_start(site: Dictionary) -> Vector2:
+    if site.has("plot_id"):
+        var plot := plot_by_id(site.plot_id)
+        return plot.get("start",Vector2.INF)
     var door := door_approach(site)
     return Vector2(main_road_x(door.y) + float(site["side"]) * MAIN_WIDTH * 0.49, door.y)
 
@@ -1491,6 +1631,7 @@ func plot_front_x(site: Dictionary,index: int) -> float:
 # Measured from the existing scene floors, not inferred from the old approach.
 func house_dimensions(kind: String) -> Vector2:
     match kind:
+        "dawn_kitchen": return Vector2(7.5,8.65)
         "white": return Vector2(9.0,10.0)
         "green": return Vector2(12.0,7.0)
         "ochre": return Vector2(8.0,8.0)

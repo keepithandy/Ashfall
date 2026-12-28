@@ -228,7 +228,7 @@ func _run() -> void:
         push_error("Arrival flashlight capture failed")
         quit(1)
         return
-    if current_scene.get_node("Houses").get_child_count()!=0 or current_scene.get_node("ResidentialPlotStakes").get_child_count()!=30:
+    if not PROFILE.plot_layout_matches(current_scene.get_node_or_null("Houses"),current_scene.get_node_or_null("ResidentialPlotStakes")):
         push_error("Startup did not load current plot-reservation layout")
         quit(1)
         return

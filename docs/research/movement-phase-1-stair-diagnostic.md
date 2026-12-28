@@ -16,4 +16,6 @@ After project import, repeat with a Godot executable of the desired version:
 ASHFALL_HEADLESS_ACCEPTANCE=1 godot --headless --rendering-method gl_compatibility --fixed-fps 60 --path . --script res://scripts/movement_phase1_stairs.gd > stair-results.log 2>&1
 ```
 
+The [December 28 rerun on 4.7.2](movement-phase-1-godot-472-results.md#december-28-rerun--complete-six-fixture-subset) repeated the three reference climbs and the six narrow-tread stalls.
+
 Retain the full log, engine build, revision, and command. The fixed 60 FPS option is part of the protocol and is not enforced by the script. A new engine or a different physics tick rate can produce different results. Windows visual observation, comfort and target-hardware performance remain separate.

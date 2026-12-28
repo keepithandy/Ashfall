@@ -1,5 +1,5 @@
 extends SceneTree
-## Run headlessly with --script res://tests/smoke_pack_grid.gd.
+## Run headlessly with --script "res://tests/smoke_pack_grid.gd".
 ## The grid is a transient view. Only expedition actions may change the ledger.
 const GRID = preload("res://scripts/levels/crossroads_pack_grid.gd")
 const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")

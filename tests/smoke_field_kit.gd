@@ -259,7 +259,15 @@ func _exercise_pause() -> void:
     _check(music.playing and not music.is_processing(), "Pause music did not start at the deadline")
     field.resume_button.pressed.emit()
     _check(field.open_view.is_empty() and field.player.field_input_active(), "Resume left controls locked")
-    _check(not music.playing and not music.is_processing(), "Menu music continued after Resume")
+    _check(music.playing and not music.is_processing(), "Resume cut the music off")
+    await create_timer(0.35).timeout
+    _check(music.playing and music.volume_linear > 0.0 and music.volume_linear < 1.0, "Resume did not fade music")
+    _key(KEY_ESCAPE)
+    _check(music.is_processing(), "Reopening during the fade lost the new countdown")
+    await create_timer(0.75).timeout
+    _check(not music.playing and music.is_processing(), "Old fade interrupted the next visit")
+    _key(KEY_ESCAPE)
+    _check(not music.is_processing(), "Resume left the next countdown active")
     await _settle(3)
     _check_clean_view()
 

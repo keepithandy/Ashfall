@@ -4,7 +4,8 @@ const WORLD := &"WorldAmbience"
 const THREAT := &"ThreatMix"
 const INTERACTIONS := &"InteractionMix"
 const UI := &"InterfaceMix"
-const TRIMS := {WORLD:-3.0,THREAT:0.0,INTERACTIONS:-2.0,UI:-10.0}
+const MUSIC := &"MusicMix"
+const TRIMS := {WORLD:-3.0,THREAT:0.0,INTERACTIONS:-2.0,UI:-10.0,MUSIC:-10.0}
 const LIMIT_DB := -1.0
 const LIMIT_RELEASE := 0.15
 

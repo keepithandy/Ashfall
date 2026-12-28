@@ -28,7 +28,7 @@ func _run() -> void:
     current_scene = first
     var music = first.get_node("MenuMusic")
     _check(music.stream is AudioStreamOggVorbis and music.stream.resource_path=="res://assets/audio/music/dead_air.ogg"
-        and not music.stream.loop and music.bus==&"InterfaceMix","Missing menu track, unexpected loop or wrong audio bus")
+        and not music.stream.loop and music.bus==&"MusicMix","Missing menu track, unexpected loop or wrong audio bus")
     _check(music.is_processing() and not music.playing and music.starts_at_ms >= opened_at+10000
         and music.starts_at_ms <= Time.get_ticks_msec()+10000,
         "Intro did not start silent with a ten-second countdown")
@@ -61,14 +61,18 @@ func _run() -> void:
     dummy_root.free()
     first.prepared_level = dummy
     enter.pressed.emit()
-    _check(not music.playing and not music.is_processing(),"New Game left the intro track running")
+    _check(music.playing and not music.is_processing(),"New Game cut off the track instead of fading")
     var prefix := str(get_meta("ashfall_profile_path",""))
     _check(not prefix.is_empty(),"New Game did not select a profile")
     enter.pressed.emit()
     _check(str(get_meta("ashfall_profile_path",""))==prefix,"Repeated activation replaced the in-flight profile")
+    await create_timer(0.35).timeout
+    _check(is_instance_valid(music) and music.playing and music.volume_linear>0.0 and music.volume_linear<1.0,
+        "New Game removed the player before the music could fade")
     if not await _wait_for_world(first):
         quit(1)
         return
+    _check(not is_instance_valid(music),"Intro music player survived the handoff")
     _check(FileAccess.get_file_as_string(POINTER)==prefix,"New Game did not publish the selected profile")
     var progress = PROGRESS.new()
     _check(progress.open_profile(prefix),"New profile could not be opened")

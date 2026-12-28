@@ -2998,7 +2998,7 @@ func _show_pause_page(view: String) -> void:
     pause_menu.show()
     var music = pause_menu.get_node("MenuMusic")
     if confirming:
-        music.cancel()
+        music.fade_out()
     else:
         music.arm(PAUSE_MUSIC_DELAY)
     resume_button.grab_focus()
@@ -3051,6 +3051,9 @@ func _confirm_abandon() -> void:
 func _confirm_quit() -> void:
     if open_view!="quit_confirm":
         return
+    await pause_menu.get_node("MenuMusic").finish_for_quit()
+    if open_view!="quit_confirm":
+        return
     if ledger.phase==STATE.Phase.ACTIVE:
         player.call("reset_arrival")
     var environment_audio := get_node_or_null("../EnvironmentalAudio")
@@ -3058,8 +3061,11 @@ func _confirm_quit() -> void:
         environment_audio.call("shutdown_audio")
     if cues!=null:
         cues.silence()
-    await get_tree().process_frame
-    get_tree().quit()
+    # Scene-owned sounds such as the station chimes stop on tree exit.
+    # Keep the mixer alive briefly after those players release their streams.
+    var tree := get_tree()
+    get_parent().queue_free()
+    tree.create_timer(0.12,true,false,true).timeout.connect(tree.quit)
 
 func _cycle_option(key: String) -> void:
     if open_view!="options":

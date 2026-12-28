@@ -30,7 +30,7 @@ func _ready() -> void:
     enter_button.pressed.connect(_new_game)
     load_button.pressed.connect(_load_game)
     $Layout/Actions/Settings.pressed.connect(_show_settings)
-    $Layout/Actions/Quit.pressed.connect(get_tree().quit)
+    $Layout/Actions/Quit.pressed.connect(_quit_game)
     $MenuMusic.arm(INTRO_MUSIC_DELAY)
     await get_tree().process_frame
     if DisplayServer.get_name() != "headless":
@@ -52,6 +52,13 @@ func _request_level() -> void:
     if not is_instance_valid(settings_overlay):
         enter_button.grab_focus()
 
+func _quit_game() -> void:
+    if transitioning or is_instance_valid(settings_overlay):
+        return
+    transitioning = true
+    await $MenuMusic.finish_for_quit()
+    get_tree().quit()
+
 func _new_game() -> void:
     var prefix := PROFILE_STORE.game_prefix()+"%d_%d" % [int(Time.get_unix_time_from_system()), Time.get_ticks_usec()]
     _enter_level(prefix,true)
@@ -64,11 +71,12 @@ func _enter_level(prefix: String, is_new: bool) -> void:
     if transitioning or is_instance_valid(settings_overlay) or prepared_level == null:
         return
     transitioning = true
-    $MenuMusic.cancel()
     enter_button.disabled = true
     load_button.disabled = true
     var tree := get_tree()
     tree.set_meta("ashfall_profile_path",prefix)
+    # Changing scenes removes the intro player, so finish any audible tail first.
+    await $MenuMusic.fade_out()
     await tree.process_frame
     if DisplayServer.get_name() != "headless":
         await RenderingServer.frame_post_draw
@@ -128,7 +136,7 @@ func _show_settings() -> void:
         return
     if is_instance_valid(settings_overlay):
         return
-    $MenuMusic.cancel()
+    $MenuMusic.fade_out()
     settings_overlay = SETTINGS_PANEL.new()
     add_child(settings_overlay)
     settings_overlay.configure(options,_commit_settings,_hide_settings)

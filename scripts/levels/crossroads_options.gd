@@ -17,7 +17,7 @@ const DEFAULTS := {
     # Audio
     "volume":0.8, "mute":false, "mute_unfocused":false, "output_device":"Default", "mono":false,
     "night_audio":false, "quiet_ambience":false, "ambience_volume":1.0, "threat_volume":1.0,
-    "interaction_volume":1.0, "interface_volume":1.0, "player_volume":1.0,
+    "interaction_volume":1.0, "interface_volume":1.0, "player_volume":1.0, "music_volume":1.0,
     # Controls
     "sensitivity":1.0, "vertical_scale":1.0, "invert_x":false, "invert_y":false, "screen_mouse":false,
     "fov":78.0, "toggle_sprint":false, "hold_crouch":false, "toggle_watch":false, "auto_walk":false,
@@ -39,7 +39,7 @@ const BOUNDS := {
     "ui_scale":Vector2(0.85,1.3), "inventory_layout":Vector2(0,1), "inventory_order":Vector2(0,3),
     "msaa":Vector2(0,3), "render_scale":Vector2(0.5,1.25), "mesh_detail":Vector2(0,2),
     "sun_shadows":Vector2(0,3), "grass_range":Vector2(0.5,1),
-    "volume":Vector2(0,1), "ambience_volume":Vector2(0,1), "threat_volume":Vector2(0,1),
+    "volume":Vector2(0,1), "music_volume":Vector2(0,1), "ambience_volume":Vector2(0,1), "threat_volume":Vector2(0,1),
     "interaction_volume":Vector2(0,1), "interface_volume":Vector2(0,1), "player_volume":Vector2(0,1),
     "sensitivity":Vector2(0.1,3), "vertical_scale":Vector2(0.1,2), "fov":Vector2(65,95),
     "key_speed":Vector2(30,240),
@@ -81,6 +81,7 @@ var ambience_volume: float
 var threat_volume: float
 var interaction_volume: float
 var interface_volume: float
+var music_volume: float
 var player_volume: float
 var sensitivity: float
 var vertical_scale: float
@@ -148,6 +149,9 @@ func load_options(isolated: bool) -> void:
     var values := {}
     for key in DEFAULTS:
         values[key] = config.get_value("options",key,DEFAULTS[key])
+    # Older saves used Menu sounds for both. Preserve that level, including mute.
+    if not config.has_section_key("options","music_volume"):
+        values.music_volume = values.interface_volume
     assign_values(values)
 
 func _bounded(value: Variant,low: float,high: float,fallback: float) -> float:
@@ -242,6 +246,7 @@ func apply_global(window: Window,include_display: bool=false) -> void:
     MIX.set_level(MIX.THREAT,threat_volume)
     MIX.set_level(MIX.INTERACTIONS,interaction_volume)
     MIX.set_level(MIX.UI,interface_volume)
+    MIX.set_level(MIX.MUSIC,music_volume)
     MIX.set_output_effects(mono,night_audio)
     if headless:
         return

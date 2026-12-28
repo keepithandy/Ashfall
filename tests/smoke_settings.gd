@@ -97,7 +97,7 @@ func _exercise_sections(menu: SETTINGS) -> void:
 func _exercise_mixer() -> void:
     var mix := OPTIONS.new()
     mix.assign_values({"quiet_ambience":true,"ambience_volume":0.5,"mono":true,"night_audio":true,
-        "threat_volume":0.0,"interaction_volume":0.3,"player_volume":0.4,"interface_volume":0.2,
+        "threat_volume":0.0,"interaction_volume":0.3,"player_volume":0.4,"interface_volume":0.2,"music_volume":0.7,
         "idle_fps":1,"mute_unfocused":true,"fps_limit":75})
     mix.apply_global(root)
     var count := AudioServer.get_bus_effect_count(0)
@@ -105,6 +105,18 @@ func _exercise_mixer() -> void:
     var world := AudioServer.get_bus_index(OPTIONS.MIX.WORLD)
     var db := float(OPTIONS.MIX.TRIMS[OPTIONS.MIX.WORLD])-6.0+linear_to_db(0.5)
     check(is_equal_approx(AudioServer.get_bus_volume_db(world),db),"Ambience trim compounded")
+    var music := AudioServer.get_bus_index(OPTIONS.MIX.MUSIC)
+    var ui := AudioServer.get_bus_index(OPTIONS.MIX.UI)
+    check(music>0 and music!=ui and AudioServer.get_bus_send(music)==&"Master","Music needs a separate channel")
+    check(is_equal_approx(AudioServer.get_bus_volume_db(music),OPTIONS.MIX.TRIMS[OPTIONS.MIX.MUSIC]+linear_to_db(0.7)),
+        "Music level did not match the slider")
+    mix.music_volume = 0.0
+    mix.apply_global(root)
+    check(AudioServer.is_bus_mute(music) and not AudioServer.is_bus_mute(ui),"Music mute changed menu sounds")
+    mix.music_volume = 0.7
+    mix.interface_volume = 0.0
+    mix.apply_global(root)
+    check(not AudioServer.is_bus_mute(music) and AudioServer.is_bus_mute(ui),"Menu mute changed music")
     check(AudioServer.is_bus_mute(AudioServer.get_bus_index(OPTIONS.MIX.THREAT)),"Threat channel mute failed")
     check(is_equal_approx(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(OPTIONS.FOLEY.BUS)),linear_to_db(0.4)),"Foley volume lost")
     check(count==AudioServer.get_bus_effect_count(0) and AudioServer.get_bus_effect(0,count-1) is AudioEffectHardLimiter,"Duplicate effects or missing final limiter")
@@ -157,6 +169,10 @@ func _run() -> void:
     right.pressed = false
     root.push_input(right)
     check(menu.tabs.current_tab==2,"Right arrow did not open Audio from Graphics")
+    menu.sections[2][1].button.pressed.emit()
+    var music := menu.fields.music_volume as HSlider
+    check(music.is_visible_in_tree() and music.accessibility_name=="Music" and music.min_value==0.0
+        and music.max_value==1.0 and is_equal_approx(music.step,0.01),"Missing 0–100% Music slider under Sound levels")
     (menu.fields["mute"] as CheckButton).button_pressed = false
     menu.cancel_or_back()
     check(menu.category_buttons[2].has_focus(),"Back did not remember the last tab")
@@ -184,11 +200,13 @@ func _run() -> void:
         menu.call("_apply")
         check(committed==OPTIONS.DEFAULTS,"Apply did not submit defaults: "+str(committed))
         # Apply edited values through the same controls, including discrete slider steps.
+        music.value = 0.37
         (menu.fields["field_brightness"] as HSlider).value = 1.25
         (menu.fields["quiet_ambience"] as CheckButton).button_pressed = true
         (menu.fields["extended_feedback"] as CheckButton).button_pressed = true
         menu.call("_apply")
         var expected := OPTIONS.DEFAULTS.duplicate(true)
+        expected["music_volume"] = 0.37
         expected["field_brightness"] = 1.25
         expected["quiet_ambience"] = true
         expected["extended_feedback"] = true

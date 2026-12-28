@@ -23,8 +23,15 @@ func _run() -> void:
         return
     OS.set_environment("ASHFALL_PLAYTEST_PROFILE","0")
     var first := BOOT.instantiate()
+    var opened_at := Time.get_ticks_msec()
     root.add_child(first)
     current_scene = first
+    var music = first.get_node("MenuMusic")
+    _check(music.stream is AudioStreamOggVorbis and music.stream.resource_path=="res://assets/audio/music/dead_air.ogg"
+        and not music.stream.loop and music.bus==&"InterfaceMix","Missing menu track, unexpected loop or wrong audio bus")
+    _check(music.is_processing() and not music.playing and music.starts_at_ms >= opened_at+10000
+        and music.starts_at_ms <= Time.get_ticks_msec()+10000,
+        "Intro did not start silent with a ten-second countdown")
     var enter := first.get_node("Layout/Actions/Enter") as Button
     var load_button := first.get_node("Layout/Actions/Load") as Button
     if not await _wait_until_ready(first):
@@ -33,12 +40,20 @@ func _run() -> void:
     _check(load_button.disabled,"Load must be disabled before the first game")
     var settings := first.get_node("Layout/Actions/Settings") as Button
     settings.pressed.emit()
+    _check(not music.is_processing() and not music.playing,"Intro settings left music armed")
     var overlay = first.settings_overlay
     overlay.category_buttons[0].pressed.emit()
     _check(overlay.tabs.get_current_tab_control().name=="Display" and overlay.logo.is_visible_in_tree(),"Intro settings did not open Display")
     overlay.cancel_or_back()
+    opened_at = Time.get_ticks_msec()
     overlay.cancel_or_back()
     _check(first.settings_overlay==null and settings.has_focus(),"Leaving settings did not restore intro focus")
+    _check(music.is_processing() and music.starts_at_ms >= opened_at+10000,"Settings did not reset the intro delay")
+    # Advance the deadline instead of sleeping for the entire intro.
+    music.starts_at_ms = Time.get_ticks_msec()
+    await process_frame
+    await process_frame
+    _check(music.playing and not music.is_processing(),"Intro music did not start exactly once")
     var dummy := PackedScene.new()
     var dummy_root := Node.new()
     dummy_root.name = "TestWorld"
@@ -46,6 +61,7 @@ func _run() -> void:
     dummy_root.free()
     first.prepared_level = dummy
     enter.pressed.emit()
+    _check(not music.playing and not music.is_processing(),"New Game left the intro track running")
     var prefix := str(get_meta("ashfall_profile_path",""))
     _check(not prefix.is_empty(),"New Game did not select a profile")
     enter.pressed.emit()
@@ -77,12 +93,15 @@ func _run() -> void:
     for frame in range(6):
         await process_frame
     _check(current_scene==second,"Rejected scene displaced the menu")
+    music = second.get_node("MenuMusic")
+    _check(music.is_processing() and not music.playing,"Failed transition did not restore the music countdown")
     _check(not second_enter.disabled and not second_load.disabled,"Rejected transition left the menu locked")
     _check(not has_meta("ashfall_profile_path") and not has_meta("ashfall_start_at_police"),"Rejected transition left stale handoff metadata")
     _check(FileAccess.get_file_as_string(POINTER)==prefix,"Rejected New Game overwrote the working profile pointer")
     _check(second.current_profile==prefix,"Rejected New Game changed the current selection")
     second.prepared_level = dummy
     second_load.pressed.emit()
+    _check(not music.is_processing() and not music.playing,"Load Game kept the music countdown")
     var loaded_prefix := str(get_meta("ashfall_profile_path",""))
     _check(loaded_prefix==prefix,"Load Game selected the wrong profile")
     if not await _wait_for_world(second):

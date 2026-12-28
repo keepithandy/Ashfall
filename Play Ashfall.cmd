@@ -13,8 +13,11 @@ set "ASHFALL_PLAYTEST_PROFILE="
 set "ASHFALL_DISABLE_THREAT="
 set "ASHFALL_LEGACY_RESIDENTIAL_TEST="
 set "ASHFALL_HEADLESS_ACCEPTANCE="
-if not exist ".godot\imported\c07_contact.png-*.ctex" (
-    echo Importing Ashfall assets for first launch...
+set "NEEDS_IMPORT="
+if not exist ".godot\imported\c07_contact.png-*.ctex" set "NEEDS_IMPORT=1"
+if not exist ".godot\imported\dead_air.ogg-*.oggvorbisstr" set "NEEDS_IMPORT=1"
+if defined NEEDS_IMPORT (
+    echo Importing Ashfall assets...
     start "" /wait "%GODOT_EXE%" --headless --editor --import --path .
     if errorlevel 1 (
         echo Could not import the project. Open project.godot to review the import log.

@@ -18,6 +18,7 @@ const OPTIONS = preload("res://scripts/levels/crossroads_options.gd")
 const RETICLE = preload("res://scripts/ui/ashfall_reticle.gd")
 const INDICATORS = preload("res://scripts/ui/field_indicators.gd")
 const MENU = preload("res://scenes/levels/ashfall_menu.tscn")
+const PAUSE_MUSIC_DELAY := 90
 const SETTINGS_PANEL = preload("res://scripts/ui/ashfall_settings_panel.gd")
 const CUES = preload("res://scripts/levels/crossroads_field_cues.gd")
 const THREAT = preload("res://scripts/levels/crossroads_threat.gd")
@@ -2995,6 +2996,11 @@ func _show_pause_page(view: String) -> void:
     resume_button.text = "[ Back ]" if confirming else "[ Resume ]"
     quit_button.text = "[ Abandon ]" if view=="abandon_confirm" else "[ Quit Game ]"
     pause_menu.show()
+    var music = pause_menu.get_node("MenuMusic")
+    if confirming:
+        music.cancel()
+    else:
+        music.arm(PAUSE_MUSIC_DELAY)
     resume_button.grab_focus()
 
 func _pause_back() -> void:

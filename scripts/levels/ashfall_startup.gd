@@ -1,4 +1,5 @@
 extends Control
+const INTRO_MUSIC_DELAY := 10
 const LEVEL_PATH := "res://scenes/levels/crossroads.tscn"
 const OPTIONS = preload("res://scripts/levels/crossroads_options.gd")
 const SETTINGS_PANEL = preload("res://scripts/ui/ashfall_settings_panel.gd")
@@ -30,6 +31,7 @@ func _ready() -> void:
     load_button.pressed.connect(_load_game)
     $Layout/Actions/Settings.pressed.connect(_show_settings)
     $Layout/Actions/Quit.pressed.connect(get_tree().quit)
+    $MenuMusic.arm(INTRO_MUSIC_DELAY)
     await get_tree().process_frame
     if DisplayServer.get_name() != "headless":
         await RenderingServer.frame_post_draw
@@ -62,6 +64,7 @@ func _enter_level(prefix: String, is_new: bool) -> void:
     if transitioning or is_instance_valid(settings_overlay) or prepared_level == null:
         return
     transitioning = true
+    $MenuMusic.cancel()
     enter_button.disabled = true
     load_button.disabled = true
     var tree := get_tree()
@@ -112,6 +115,7 @@ func _reject_transition(tree: SceneTree, message: String) -> void:
     tree.remove_meta("ashfall_start_at_police")
     tree.remove_meta("ashfall_profile_path")
     transitioning = false
+    $MenuMusic.arm(INTRO_MUSIC_DELAY)
     push_warning(message)
     enter_button.disabled = false
     load_button.disabled = current_profile.is_empty()
@@ -124,6 +128,7 @@ func _show_settings() -> void:
         return
     if is_instance_valid(settings_overlay):
         return
+    $MenuMusic.cancel()
     settings_overlay = SETTINGS_PANEL.new()
     add_child(settings_overlay)
     settings_overlay.configure(options,_commit_settings,_hide_settings)
@@ -138,4 +143,5 @@ func _hide_settings() -> void:
     settings_overlay.hide()
     settings_overlay.queue_free()
     settings_overlay = null
+    $MenuMusic.arm(INTRO_MUSIC_DELAY)
     $Layout/Actions/Settings.grab_focus()

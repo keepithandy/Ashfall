@@ -1,6 +1,7 @@
 extends SceneTree
-## Diagnostic, not a pass gate: build five-step flights and record the real
-## controller's uphill travel. Run with --headless --fixed-fps 60 after import.
+## Build five-step flights and record the real controller's uphill travel.
+## Run with --headless --fixed-fps 60 after import. Pass -- --require-climb to
+## fail on a stalled climb or a hard landing during a flight.
 const PLAYER_SCRIPT = preload("res://scripts/levels/exploration_player.gd")
 const TICKS := 240
 var player: CharacterBody3D
@@ -132,6 +133,7 @@ func _run() -> void:
     await process_frame
     print("STAIR_CONTROLS: ", JSON.stringify({"flat":flat,"wall":blocked,"errors":invalid}))
     var outcomes: Array = []
+    var climb_failures: Array[String] = []
     for spec in [[0.14,0.60],[0.20,0.32],[0.28,0.32]]:
         var rise := float(spec[0])
         var tread := float(spec[1])
@@ -151,12 +153,15 @@ func _run() -> void:
             result["tread_m"] = tread
             result["mobility_scale"] = mobility
             result["reached_top"] = result.crossed_target_while_input and player.position.z <= target and absf(player.position.y - 5.0*rise) < 0.05 and player.is_on_floor()
+            if not result.reached_top or result.landing_signals > 0 or result.noise_signals > 0:
+                climb_failures.append("rise %.2f m / tread %.2f m, mobility %.2f" % [rise,tread,mobility])
             outcomes.append(result)
             print("STAIR_TRIAL: ", JSON.stringify(result))
         steps.queue_free()
         await process_frame
         await physics_frame
-    print("STAIR_SUMMARY: ", JSON.stringify({"godot":Engine.get_version_info(),"physics_ticks_per_second":Engine.physics_ticks_per_second,"protocol_requires_fixed_fps":60,"outcomes":outcomes.size(),"invalid":invalid}))
+    var require_climb := OS.get_cmdline_user_args().has("--require-climb")
+    print("STAIR_SUMMARY: ", JSON.stringify({"godot":Engine.get_version_info(),"physics_ticks_per_second":Engine.physics_ticks_per_second,"protocol_requires_fixed_fps":60,"outcomes":outcomes.size(),"invalid":invalid,"require_climb":require_climb,"climb_failures":climb_failures}))
     world.queue_free()
     await process_frame
-    quit(0 if invalid.is_empty() else 1)
+    quit(0 if invalid.is_empty() and (not require_climb or climb_failures.is_empty()) else 1)

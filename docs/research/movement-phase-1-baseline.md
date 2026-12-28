@@ -1,6 +1,6 @@
 # Movement Phase 1 — baseline capture
 
-Status: baseline tooling started. Runtime measurements, video, and Windows playtest remain outstanding. Preserve current movement and equipment behavior during this phase.
+Status — Headless movement and reception results are recorded in the [Godot 4.7.2 receipt](movement-phase-1-godot-472-results.md). The narrow-stair correction and its regression are in the [stair diagnostic](movement-phase-1-stair-diagnostic.md#december-28-stair-correction). The live Windows movement capture, video, comfort review and hardware baseline remain open.
 
 ## Static inventory
 

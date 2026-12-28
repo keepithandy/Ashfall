@@ -382,7 +382,9 @@ func _physics_process(delta: float) -> void:
         speed = maxf(speed,_takeoff_speed)  # airborne momentum carries
     var flat := Vector3(velocity.x,0.0,velocity.z)
     var wish := direction * speed
-    if on_floor:
+    # The capsule can briefly lose floor contact as it moves onto a raised tread.
+    var stepping := _step_follow_left > 0.0 and velocity.y <= 0.0
+    if on_floor or stepping:
         flat = _ground_velocity(flat,wish,delta)
     else:
         var rate := AIR_ACCEL if motion != Vector2.ZERO else AIR_DRAG
@@ -503,22 +505,33 @@ func _try_step(motion: Vector3) -> void:
         return
     if test_move(global_transform,Vector3.UP*STEP_HEIGHT):
         return
-    # Probe past the lip, not one frame ahead: the capsule's rounded bottom must
-    # end up over the tread or the contact reads as a wall and the lift is wrong.
-    var reach := motion.normalized() * maxf(motion.length(),capsule.radius + 0.04)
+    var direction := motion.normalized()
+    var reach := maxf(motion.length(),capsule.radius + 0.04)
     var raised := global_transform
     raised.origin.y += STEP_HEIGHT
-    if test_move(raised,reach):
-        return
-    raised.origin += reach
+    # Check the first lip before sweeping a capsule radius ahead. That longer
+    # sweep can reach the next riser before the player steps onto the first tread.
+    var near_lip := (wall.get_position() - raised.origin).dot(direction) - 2.0 * safe_margin
+    var rise := 0.0
+    if near_lip >= motion.length() and near_lip < reach:
+        rise = _probe_step_landing(raised,direction * near_lip)
+    if rise == 0.0:
+        rise = _probe_step_landing(raised,direction * reach)
+    if rise > 0.0:
+        global_position.y += rise + 0.015
+        _step_follow_left = (STEP_HEIGHT + 0.05) / EYE_FOLLOW_SPEED
+
+func _probe_step_landing(raised: Transform3D,motion: Vector3) -> float:
+    if test_move(raised,motion):
+        return 0.0
+    raised.origin += motion
     var landing := KinematicCollision3D.new()
     if not test_move(raised,Vector3.DOWN*(STEP_HEIGHT+0.05),landing):
-        return
-    var rise := STEP_HEIGHT + landing.get_travel().y   # the tread's real height
-    if landing.get_normal().y >= cos(floor_max_angle) and rise > 0.02 and rise <= STEP_HEIGHT:
-        var lift := rise + 0.015
-        global_position.y += lift
-        _step_follow_left = (STEP_HEIGHT + 0.05) / EYE_FOLLOW_SPEED
+        return 0.0
+    var rise := STEP_HEIGHT + landing.get_travel().y
+    if landing.get_normal().y < cos(floor_max_angle) or rise <= 0.02 or rise > STEP_HEIGHT:
+        return 0.0
+    return rise
 
 # Resolve the local head offset in the same physics tick as the body moves.
 # Updating only in _process leaves a full step-height pop between physics ticks

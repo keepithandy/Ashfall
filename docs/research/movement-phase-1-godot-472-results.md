@@ -49,3 +49,5 @@ The manifest records `windowsLaunchVerified: false`. Windows launch and full A05
 ### Remaining evidence
 
 The graphical startup fixture requires a display. The local dummy X server could not open its listening sockets and the GitHub workflow requires an authenticated dispatch. Rendered startup, hands-on movement and equipment presentation, reduced-motion comfort and target-hardware Windows frame times are still open.
+
+The [stair correction receipt](movement-phase-1-stair-diagnostic.md#december-28-stair-correction) records the follow-up controller change and the rerun of these six fixtures. The Windows export above belongs to the earlier package revision.

@@ -525,7 +525,7 @@
       "owner": "Gameplay/QA",
       "scope": "Clear field view, pause settings, independent HUD, display scale, rebound controls, gamepad disconnect, flashlight and wristwatch, held food ownership, pack search, free dragging from containers, valid and blocked drops, rotation, stowing, consumption and abandonment. Optional rendered captures.",
       "followup": "Run with fixed physics frames and the current Crossroads campaign scripts.",
-      "reviewed_blob": "3855d6d1989df819fb8d74652c9e94fcab0ff5e5",
+      "reviewed_blob": "493dafddfb6b2c74dc5ccfd095a9442443541587",
       "findings": []
     },
     "tests/smoke_field_kitchen.gd": {
@@ -621,7 +621,7 @@
       "owner": "Gameplay/QA",
       "scope": "Pack footprints, stacking, rotation, occupancy, overflow pages and ledger preservation across all catalog items.",
       "followup": "Run with fixed physics frames and the current Crossroads campaign scripts.",
-      "reviewed_blob": "2af03ed5599782293c5afc24a8b65d2867706b85",
+      "reviewed_blob": "0b46e24b1d306b3172d7fdd12e89637e4fd62a82",
       "findings": []
     },
     "tests/smoke_player_movement.gd": {
@@ -630,6 +630,14 @@
       "scope": "Player controller test harness; movement mechanics not full map traversal. D10 paired actual stamina recovery and depleted retreat controls. Steady view, latched movement, keyboard look and simulated stick response. Steady view, latched movement, keyboard look and simulated stick response.",
       "followup": "Keep as isolated evidence only; V2.1 adds progressive starts, braking, reversal, load and sprint/crouch transitions. Runtime CI and Windows traversal remain separate gates.",
       "reviewed_blob": "80a4c09c09acda678b6cdd782c482faf7aa5b0c0",
+      "findings": []
+    },
+    "tests/smoke_police_reception.gd": {
+      "status": "live",
+      "owner": "Movement/World",
+      "scope": "Current police sidewalk, open entrance and reception route using the live controller; verifies floor support, captures moving and settled contacts, and tests injected obstruction and missing foundation.",
+      "followup": "Run after import on the target Godot version; retain Windows visual and player acceptance separately.",
+      "reviewed_blob": "2567e255a65219994bc96f9a8613ac4a0e5e4afd",
       "findings": []
     },
     "tests/smoke_police_station_asset.gd": {

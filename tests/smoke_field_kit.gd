@@ -1,5 +1,5 @@
 extends SceneTree
-## Run with --fixed-fps 60 --script res://tests/smoke_field_kit.gd.
+## Run with --fixed-fps 60 --script "res://tests/smoke_field_kit.gd".
 ## A graphical run also writes PNGs when ASHFALL_SCREENSHOT_DIR is set.
 const LEVEL = preload("res://scenes/levels/crossroads.tscn")
 const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")

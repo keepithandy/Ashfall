@@ -1,77 +1,127 @@
 <div align="center">
+  <img src="assets/ui/intro_ashfall_wordmark.png" alt="ASHFALL" width="520">
 
-# A S H F A L L
+  <h3>N O R T H L I N E &nbsp; / &nbsp; G A M E &nbsp; D E V E L O P M E N T</h3>
 
-### N O R T H L I N E &nbsp; / &nbsp; G A M E &nbsp; D E V E L O P M E N T
+  <p><strong>ENTER THE QUIET. FIND WHAT REMAINS. MAKE IT HOME.</strong></p>
 
-**ENTER THE QUIET. FIND WHAT REMAINS. MAKE IT HOME.**
+  ![Windows PC](https://img.shields.io/badge/PLATFORM-WINDOWS%20PC-343b39?style=flat-square)
+  ![Single-player](https://img.shields.io/badge/MODE-SINGLE%20PLAYER-343b39?style=flat-square)
+  ![Playable alpha](https://img.shields.io/badge/STAGE-PLAYABLE%20ALPHA-8f7954?style=flat-square)
+  ![Godot 4.7.2](https://img.shields.io/badge/ENGINE-GODOT%204.7.2-478cbf?style=flat-square&logo=godotengine&logoColor=white)
 
-![Godot 4.7.2](https://img.shields.io/badge/GODOT-4.7.2-478cbf?style=for-the-badge&logo=godotengine&logoColor=white)
-![Single-player PC](https://img.shields.io/badge/PC-SINGLE%20PLAYER-344238?style=for-the-badge)
-![Playable alpha](https://img.shields.io/badge/STAGE-PLAYABLE%20ALPHA-b79a61?style=for-the-badge)
-
-[**Survival update**](docs/ASHFALL_SURVIVAL_UPDATE.md) · [Play Verbove](#play-verbove) · [Crossroads lab](#play-crossroads) · [Controls](#controls) · [Station walkthrough](#station-walkthrough) · [Roadmap](ROADMAP.md)
-
+  [The world](#the-world) · [Survival](#how-ashfall-plays) · [Playtest](#playtest) · [Controls](#controls) · [Development](#development)
 </div>
 
-Ashfall is a first-person extraction survival horror game. Search the houses of Verbove or Crossroads for sealed service records, carry what you can and get back to the police station on foot. Each expedition moves the records to a different house and changes which cupboards and drawers contain supplies.
+---
 
-![Looking down South Road with the flashlight on and six survival indicators at lower right](docs/screenshots/survival/road.png)
+Ashfall is a first-person, single-player survival-horror extraction game by **Northline**, set in a fictional Ukrainian settlement inspired by the rural landscapes, architecture and everyday life of the 1980s.
 
-## Survival starts on the road
+The roads are quiet. The houses have been left behind. Familiar objects remain where people once used them, and the safest route home is rarely the one you intended to take.
 
-Food and water start dropping as soon as you enter the village. Sprinting doubles both costs. The flashlight runs on the same battery before and after you accept a job. A fresh battery gives you ten minutes of light.
+Explore on foot, search abandoned buildings, manage dwindling supplies and return to the police station with what you recover. Ashfall is designed around grounded environments, physical interaction, limited information and the tension of deciding whether to press farther into the unknown.
 
-At reception, look between the 1911 and the paperwork and press **E** on the batteries. A new save starts with three sealed packs. The first one fits automatically if your light is dead. With any charge left, pickups go into your inventory as spares. Before a job, **Tab** shows them staged for the next trip. **F** toggles the beam. When the light runs out, it uses one unprotected spare automatically. The desk never restocks. Once the packs are gone, look for batteries in the houses.
+> **In active development.** This is a playable alpha, not a finished campaign. Features described as development or test-range work are not promises of release content.
 
-Read the six icons in the lower right from left to right — **health, food, water, stamina, pack load and battery**. A full pack bar means you’re out of space. If you want a clear view, turn off **Survival icons** under **Settings → Accessibility → Field HUD**. You can enable directions and interaction prompts separately.
+## The world
 
-Hold **middle mouse** for [a 4× look down the same road](docs/screenshots/survival/zoom.png). Your hands lower and turning slows. Release to return to your usual field of view.
+### Verbove · Вербове
 
-[Read the update with screenshots of the lobby, kitchen and rear wind chimes →](docs/ASHFALL_SURVIVAL_UPDATE.md)
+**The main playable village.** Verbove is the default location from the main menu following the December 29 integration. It begins at the market green, with roads branching into residential streets, working farmland and wooded outskirts.
 
-## Play Verbove
+| World detail | Current Verbove layout |
+| --- | --- |
+| Survey footprint | 1,400 × 1,500 m (2.1 km²) |
+| Residential survey | 60 home locations |
+| Agricultural access | 40 farm gates |
+| Walk-in field buildings | 12 |
+| Searchable locations | 419 |
 
-Open [Play Verbove.cmd](Play%20Verbove.cmd), [Play Ashfall.cmd](Play%20Ashfall.cmd) or press **F5** in Godot. Choose **New Game** to start at the market. Click the location above New Game or press **F2** to switch between Verbove and the Crossroads test range. Each keeps its own save selection.
+The village includes the market and grocery, church and overgrown cemetery, police station, mill shop, water tower, creek crossings, orchards, barns and field lanes. The interactive paper map follows the actual terrain survey and parcel boundaries, with field names, building entrances, gates and custom bearings.
 
-Use **M** to open the village map, select **D** for the station, then close the map and follow the bearing. Zoom in to see farm numbers and entrances. **F4** opens the developer Post Lab in the editor and the playtest. The [field guide](docs/VERBOVE.md) covers the map, controls, survey and rebuild steps.
+Built around a coherent rural settlement rather than a collection of disconnected arenas, the environment is intended to feel like a real place abandoned over time.
 
-## Play Crossroads
+[Explore the Verbove field guide →](docs/VERBOVE.md) · [Environment direction and references →](docs/VERBOVE_REFERENCES.md)
 
-For the **Ashfall Windows playtest**, double-click [Play Crossroads Playtest.cmd](Play%20Crossroads%20Playtest.cmd) in this checkout or open **Ashfall.exe** in the Crossroads Playtest export. Choose **New Game** to start at police reception at 08:30. This build has a separate save slot. You can also pass `-- --desk-playtest` after the Godot project arguments.
+### Crossroads
 
-1. Look down to the left of the paperwork. Press **E** on the 1911 to take it. Aim at its spot on the desk and use **E** again to return it. Pick up the double barrel and hunting rifle on the rear dispatch table if you want to try all three.
-2. Aim at the paperwork and press **E**. Choose **Briefing → Accept** to activate the patrol and searchable field supplies. Gunfire draws the patrol. Hits interrupt attacks. A downed patrol stays down until that expedition ends.
-3. Return to **Records & Evidence** through the staff hall. Press **E** at the storage desk to unload supplies or **File & store** to finish the job.
+**A separate playable test range and earlier campaign.** Crossroads remains available for evaluating housing, movement, equipment, station interaction and the extraction loop. Its progress is kept separate from Verbove.
 
-The shooting kit lasts for this session, has unlimited spare ammunition and uses timed reloads. Returning from a trip leaves the guns where you put them. Restarting the game puts the loan weapons back on their tables.
+The integrated housing layout contains 30 homes and 186 searchable locations according to the current playtest documentation. The reception loadout is available in the desk playtest; the original South Road campaign remains separately accessible.
 
-For the original **Crossroads campaign**, run `Play Ashfall.cmd --campaign` or add `-- --campaign` to the Godot command line to start on South Road with your campaign saves. The same movement and station weapons are available there.
+<sub>Both locations are work in progress. The surveyed dimensions and content counts describe this development snapshot, not the eventual scope of Ashfall.</sub>
 
-Open [project.godot](project.godot) with **Godot 4.7.2 stable** using the Compatibility renderer. Let the first import finish, press **F5** and choose **New Game** or **Load Game**.
+## How Ashfall plays
 
-On Windows, double-click [Play Ashfall.cmd](Play%20Ashfall.cmd) to open the main menu with Verbove selected. The launcher uses Godot 4.7.2 from `GODOT_EXE` or the default install folder.
+- **Explore:** Follow roads, farm tracks and footpaths, or use the paper map to find another route.
+- **Search:** Open cupboards, wardrobes, chests and drawers. New expeditions redistribute supplies and service records without moving the village itself.
+- **Survive:** Food, hydration, stamina, health, pack capacity and flashlight charge matter before as well as during an assignment.
+- **Prepare:** Recover provisions, manage the pack and station storage, use the kitchen and prepare for the next trip.
+- **Return:** Recover the mission records and file them at the station. Stored goods and expedition progress feed into later runs.
+- **Stay alert:** A patrol is active during assignments. Sound, visibility, equipment and the choice of route matter. The horror and encounter systems remain under development.
 
-You can also start from PowerShell with Git and Godot installed.
+<details>
+<summary><strong>Field equipment and systems</strong></summary>
 
-```powershell
-git clone https://github.com/keepithandy/Ashfall.git
-Set-Location Ashfall
-.\tools\Play-Ashfall.ps1
-```
+- First-person movement, sprinting, crouching, adjustable camera motion and hold-to-zoom.
+- A battery-powered flashlight, wristwatch synchronized to the sky clock, gloved held-item presentation and inventory inspection.
+- Drag-and-drop pack and stash grids, alternate list view, sorting and capacity limits.
+- Field provision consumption, the station kitchen, medical preparation and equipment maintenance foundations.
+- Dynamic day/night lighting, environmental ambience, and adjustable field HUD.
+- Station weapon test loadouts in the Crossroads desk playtest. This is not a statement of the final combat or progression design.
 
-The [launcher](tools/Play-Ashfall.ps1) accepts a full path via `-GodotExe` or the `GODOT_EXE` environment variable. Use `-PlaytestProfile` for a separate persistent save. Use `-Update` to fast-forward a clean `main` checkout before playing. Launch logs go to `%LOCALAPPDATA%\Ashfall\Logs`.
+The broader survival, horror and persistence systems still require integrated human and Windows hardware acceptance.
 
-### Operation 01 · Service records
+</details>
 
-1. **Take the job.** At reception, press **E** and choose **Briefing**. The South Road field board also opens the briefing. Select a loadout and choose **Accept**.
-2. **Search the houses.** Leave **0.90 kg** free in the **8 kg** pack for the records. Press **E** on cupboards, wardrobes, chests or drawers. Reopening one during a trip shows only what you left behind.
-3. **Store supplies.** Walk through the police lobby to the staff hall and turn left into **Records & Evidence**. Press **E** at the desk. **Store 1** and **Store all** let you unload and keep searching. Goods already stored are safe if you abandon the job or quit.
-4. **File the records.** At that same desk, choose **File & store** and keep looking at the desk for **three seconds**. This stores the rest of your pack, archives one file and pays **60 credits**. Turning away stops filing so you can try again.
+## Latest integration
 
-All 30 [residential plots](docs/masterplan/MP04_RESIDENTIAL_RESET.md) in Crossroads now have homes. Crossroads has 186 searchable locations and [Verbove](docs/VERBOVE.md) has 419. New trips change the contents while leaving the map, reception stock and secured supplies in place.
+The [December 29, 2026 integration](https://github.com/keepithandy/Ashfall/commit/11fb9956a2ae6625560bd2f124a460bc54a52e82) substantially expands the playable world:
 
-For treatment or dressings, open **First aid** at the equipment preparation desk. Between trips, **Rest** at the hotplate restores food energy and water. Aim at the counter below it to replace the flashlight battery with a spare from storage. Walk behind the station to find the wind chimes beside the rear door. Their sound fades out within ten metres.
+- Verbove becomes the default destination, with separate village saves and menu-based location switching.
+- Furnished homes, public buildings, agricultural structures, terrain, roads and scenery expand the rural environment.
+- Paper-map travel includes named fields, entrances and navigational bearings.
+- Field equipment, Crossroads playtest tooling and Windows launchers are integrated.
+- The Post Lab gains village inspection views and environmental grading controls.
+- Asset and test inventories are reconciled; the integration commit reports map-switching, recovery, export and attribution checks.
+
+Recent work also includes independent menu-music volume, configurable accessibility and HUD settings, survival drain continuity, first-person equipment, the station refit and physical stone distractions.
+
+## Playtest
+
+**Target platform:** Windows PC · **Engine:** Godot 4.7.2 stable · **Renderer:** GL Compatibility
+
+### From a prepared Windows playtest
+
+Keep `Ashfall.exe` and its matching `Ashfall.pck` together. Start the executable and choose **New Game** or **Load Game** for the selected location. Use the location selector above New Game (or **F2** from the menu) to switch villages.
+
+### From a development checkout
+
+Open [project.godot](project.godot) with Godot 4.7.2, allow the initial asset import to finish, then press **F5**. Alternatively, use the Windows launchers below with `GODOT_EXE` pointing to your Godot executable if it is not installed at the expected path.
+
+| Launcher | Purpose |
+| --- | --- |
+| [Play Ashfall.cmd](Play%20Ashfall.cmd) | Main game menu; Verbove by default |
+| [Play Verbove.cmd](Play%20Verbove.cmd) | Verbove |
+| [Play Crossroads Lab.cmd](Play%20Crossroads%20Lab.cmd) | Crossroads desk playtest |
+| [Open Verbove Post Lab.cmd](Open%20Verbove%20Post%20Lab.cmd) | Temporary Verbove grading and survey session |
+| [Play Crossroads Playtest.cmd](Play%20Crossroads%20Playtest.cmd) | Dedicated Crossroads playtest launcher |
+
+For the original Crossroads campaign and its saves, run `Play Ashfall.cmd --campaign` or pass `-- --campaign` to Godot.
+
+The [PowerShell launcher](tools/Play-Ashfall.ps1) also supports an explicit Godot executable and a clean-checkout fast-forward update. Build presets are defined in [export_presets.cfg](export_presets.cfg); the designated playtests expose development tools that ordinary releases exclude.
+
+### Play Verbove
+
+Start at the market shelter. Press **M** to unfold the village map. Select **D** for the police station, then close the map and follow your bearing. **E** interacts with the reception paperwork and other usable objects. The [Verbove field guide](docs/VERBOVE.md) describes landmarks, map controls and navigation without requiring the editor.
+
+### Play Crossroads
+
+Use the desk playtest for the reception equipment and shooting test, or the original campaign for the South Road approach. The [survival update](docs/ASHFALL_SURVIVAL_UPDATE.md) explains condition indicators, flashlight continuity and station changes. The [station mission guide](docs/ASHFALL_POLICE_MISSION_START.md) covers the existing extraction workflow.
+
+### Try the field kit
+
+Open the pack with **Tab**. Use **F** to operate the flashlight, hold **T** to read the watch, and hold middle mouse to zoom when the firearm is stowed. Search a building, bring supplies to **Records & Evidence**, and try storing them before filing the mission records. Use the station hotplate between trips and check the available preparation options.
 
 ## Controls
 
@@ -79,44 +129,52 @@ For treatment or dressings, open **First aid** at the equipment preparation desk
 | --- | --- | --- | --- |
 | **W A S D** | Move | **Mouse** | Look |
 | **Shift** | Sprint | **C** | Crouch |
-| **J** | Toggle jog | **X** | Stow or draw |
-| **Space** | Jump | **Hold middle mouse** | Zoom 4× with firearm stowed |
-| **F** | Toggle flashlight | **Hold T** | Read the watch |
-| **E** | Interact, search or store supplies | **Tab** | Open the pack |
-| **Q** | Cycle held items | **1 / 2 / 3** | Draw collected 1911 / shotgun / rifle |
-| **Left mouse** | Fire | **Hold right mouse** | Aim down sights |
-| **R** | Reload | **B** | Cycle the rifle bolt |
-| **F2** | Show shot group | **F3** | Clear shot marks and group |
-| **H** | Inspect the held item | **G** | Throw a stone |
-| **Backspace** | Return or request abandonment | **Esc** | Pause or close a menu |
+| **J** | Toggle jog | **Space** | Jump |
+| **E** | Interact / search | **Tab** | Pack |
+| **F** | Flashlight | **Hold T** | Watch |
+| **Q** | Cycle held items | **H** | Inspect |
+| **Hold middle mouse** | 4× zoom | **M** | Verbove map |
+| **G** | Throw stone | **X** | Stow / draw |
+| **Esc** | Pause / close menu | **F4** | Post Lab, where available |
 
-With a gun drawn, **F** swaps to the flashlight and back. Use **H** to toggle inspection or hold **V** for a quick look. Amber crosshairs mean the weapon is still settling. When moving a stack in the inventory grid, **R** rotates it. Right-click or press **Esc** to cancel the move. **Settings → Controls** lets you rebind field actions, including **Zoom (hold)**. See the [settings guide](docs/player_settings.md) for gamepad controls, motion options, audio and display recovery.
-
-## Station walkthrough
-
-![The staff kitchen with a single cooking counter](docs/screenshots/survival/kitchen.png)
-
-Double-click [Open Ashfall Station.cmd](Open%20Ashfall%20Station.cmd) on Windows with Godot on your PATH or `GODOT_EXE` set. In the editor, open the [standalone station](dev/reviews/station/police_station_full_review.tscn) and press **F6**. This loads only the building and its immediate surroundings.
-
-Use **E** for fixtures, **N** for night and **P** to cycle repairs. For live cooking, saved supplies and expedition progress, press **F5** and select Crossroads with **F2**. To explore the other [development scenes](dev/README.md), open [Ashfall Labs](Open%20Ashfall%20Labs.cmd) or run [labs.tscn](dev/labs.tscn) with **F6**.
+Keyboard and mouse bindings are configurable. Controller input, independent sound levels, reduced motion, optional HUD guidance and inventory list view are available in Settings. Weapon-specific inputs and older-profile bindings are covered in the [player settings guide](docs/player_settings.md).
 
 ## Development
 
-Press **F4** in either village or choose **Post Lab** from the pause menu in the editor, debug builds and the Windows playtest. Compare the daylight grades, inspect depth and lighting, and save looks or paired screenshots and settings. See the [Post Lab guide](docs/POST_LAB.md) for camera controls, shortcuts and the temporary preview session.
+Ashfall is being developed in Godot with dedicated review scenes and revision-pinned testing. The full-body player rig remains a lab asset; live gameplay uses first-person equipment presentation.
+
+| Area | Resources |
+| --- | --- |
+| Village world | [Verbove field guide](docs/VERBOVE.md) · [Crossroads developer guide](docs/CROSSROADS_DEVELOPER_GUIDE.md) |
+| Visual direction | [Post Lab](docs/POST_LAB.md) · [Environment references](docs/VERBOVE_REFERENCES.md) |
+| Equipment and movement | [Development labs](dev/README.md) · [Player checks](docs/player_labs.md) |
+| Production | [Master roadmap](ROADMAP.md) · [Performance plan](docs/performance/PERFORMANCE_MASTER_PLAN.md) |
+| Attribution | [Verbove model credits](assets/models/verbove/CREDITS.md) · [Audio credits](assets/audio/CREDITS.md) |
+
+### Station walkthrough
+
+For a standalone building review, use [Open Ashfall Station.cmd](Open%20Ashfall%20Station.cmd) or open the [station review scene](dev/reviews/station/police_station_full_review.tscn) in the editor with **F6**. For broader development previews, open [Ashfall Labs](Open%20Ashfall%20Labs.cmd). Use **F5** for the live game.
+
+### In-game captures
+
+The following existing captures document the earlier Crossroads survival pass, rather than the new Verbove environment.
+
+| Crossroads road | Station kitchen |
+| :---: | :---: |
+| ![Crossroads road and field HUD](docs/screenshots/survival/road.png) | ![Police station kitchen](docs/screenshots/survival/kitchen.png) |
+
+[More Crossroads survival screenshots and notes](docs/ASHFALL_SURVIVAL_UPDATE.md)
+
+### Verification
 
 [![Development labs](https://github.com/keepithandy/Ashfall/actions/workflows/labs.yml/badge.svg?branch=main)](https://github.com/keepithandy/Ashfall/actions/workflows/labs.yml)
 [![Main whitespace check](https://github.com/keepithandy/Ashfall/actions/workflows/main-whitespace.yml/badge.svg?branch=main)](https://github.com/keepithandy/Ashfall/actions/workflows/main-whitespace.yml)
 
-From the repository root with `GODOT_EXE` set, run the resource audit and import the project for headless checks.
+The December 29 integration passed both of the push workflows above. Those receipts do **not** establish final visual quality, hardware performance or independent player acceptance. See the guides for the available village, ladder, field-kit, lab and Post Lab checks. The [master roadmap](ROADMAP.md) is an engineering ledger; its December 21 field card is historical and should not be treated as the current live-world inventory.
 
-```powershell
-python tests/audit_environment.py
-.\tools\Check-Labs.ps1 -Import
-& $env:GODOT_EXE --headless --path . --fixed-fps 60 --script res://tests/smoke_field_kit.gd
-```
+---
 
-| Area | Reference |
-| --- | --- |
-| Station and field | [Mission walkthrough](docs/ASHFALL_POLICE_MISSION_START.md) · [Station tests](tests/smoke_police_station_asset.gd) · [Kitchen tests](tests/smoke_field_kitchen.gd) |
-| Audio | [Shipped recordings and optional pack](assets/audio/CREDITS.md) · [Source manifest](assets/audio/sources.json) |
-| Project | [Developer guide](docs/CROSSROADS_DEVELOPER_GUIDE.md) · [Roadmap](ROADMAP.md) · [Environment checks](.github/workflows/environment-foundation.yml) |
+<div align="center">
+  <strong>ASHFALL</strong> &nbsp; / &nbsp; NORTHLINE<br>
+  <sub>Playable alpha · Built in Godot · Under active development</sub>
+</div>

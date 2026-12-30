@@ -1,24 +1,10 @@
 <div align="center">
-<<<<<<< HEAD
-
-# A S H F A L L
-
-### N O R T H L I N E &nbsp; / &nbsp; G A M E &nbsp; D E V E L O P M E N T
-
-**ENTER THE QUIET. FIND WHAT REMAINS. MAKE IT HOME.**
-
-![Godot 4.7.2](https://img.shields.io/badge/GODOT-4.7.2-478cbf?style=for-the-badge&logo=godotengine&logoColor=white)
-![Single-player PC](https://img.shields.io/badge/PC-SINGLE%20PLAYER-344238?style=for-the-badge)
-![Playable alpha](https://img.shields.io/badge/STAGE-PLAYABLE%20ALPHA-b79a61?style=for-the-badge)
-
-[**Survival update**](docs/ASHFALL_SURVIVAL_UPDATE.md) · [Play Verbove](#play-verbove) · [Crossroads lab](#play-crossroads) · [Controls](#controls) · [Station walkthrough](#station-walkthrough) · [Roadmap](ROADMAP.md) · [Crossroads archive](docs/archive/crossroads/README.md)
-
-=======
   <img src="docs/roadmap-assets/readme-wordmark.png" alt="ASHFALL" width="520">
   <h2>Northline — Developer Handbook</h2>
   <p>Internal production reference · Windows PC · Godot 4.7.2 stable · GL Compatibility</p>
->>>>>>> 9bf5815729200ca8bb7074d67843233f0ea8400b
 </div>
+
+[Master roadmap](ROADMAP.md) · [Crossroads archive](docs/archive/crossroads/README.md)
 
 > [!IMPORTANT]
 > **Review date: December 30, 2026.** Live gameplay baseline: [`11fb9956` — Integrate Verbove and the expanded Crossroads playtest](https://github.com/keepithandy/Ashfall/commit/11fb9956a2ae6625560bd2f124a460bc54a52e82). Subsequent README/branding changes do not establish a new gameplay baseline. This handbook is the daily navigation and operational reference; code, current branch heads, and revision-pinned test receipts are the authority for individual implementation claims.

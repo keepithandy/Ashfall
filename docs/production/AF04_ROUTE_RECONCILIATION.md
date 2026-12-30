@@ -1,3 +1,5 @@
+> [Crossroads archive](../archive/crossroads/README.md) · Development closed. Earlier priorities and pending checks are historical.
+
 # AF04 route reconciliation — source survey
 
 Survey base: `6c038f7be7b1d4aafea27359000e00d4aaa7df70`; profile blob `3c8640028b2e8a206606d0324adb2cd0a35d27da`, candidate plot blob `b9ea29b6f72a21f1077cfc4750c0d9e93f818d1b`.

@@ -1,3 +1,5 @@
+> [Crossroads archive](archive/crossroads/README.md) · Development closed. Earlier priorities and pending checks are historical.
+
 # Ashfall
 
 Northline's PC-first single-player extraction survival-horror project. Crossroads is the first production candidate; cooperative multiplayer and additional regions are deferred.

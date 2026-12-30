@@ -1,3 +1,5 @@
+> [Crossroads archive](archive/crossroads/README.md) · Development closed. Earlier priorities and pending checks are historical.
+
 # Crossroads — County Transit shelter V2
 
 Replaces the live SouthboundBusShelter, preserving its original terrain anchor, yaw, 3.16 × 1.65 m slab, post/rear wall/bench collisions and infrastructure counters. Standalone scene: scenes/props/county_transit_shelter.tscn. Uses existing repository photographic PBR timber, worn concrete, painted sheet and rusty corrugated iron materials; no new external binary models or texture licenses. Geometry adds fastened base plates, rust collars, rafters, lined roof, varied rear boards, worn bench and detailed suitcase. The weathered vector sign art is original authored SVG with path lettering, not a generated screenshot or photographic source. Reusable municipal_sign.gd mounts any appropriately proportioned texture on a physical enamel panel with fasteners. The southern Crossroads village nameplate uses the same visual language.

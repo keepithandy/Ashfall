@@ -1,3 +1,5 @@
+> [Crossroads archive](archive/crossroads/README.md) · Development closed. Earlier priorities and pending checks are historical.
+
 # Police station reconstruction — isolated art track
 
 > **Archived art study.** The standalone shell and the light variants below have been retired. Open the [furnished Crossroads station](../dev/reviews/station/police_station_full_review.tscn) and press **F6** for the current review.

@@ -1,3 +1,5 @@
+> [Crossroads archive](archive/crossroads/README.md) · Development closed. Earlier priorities and pending checks are historical.
+
 # Ashfall — The Woodland Update
 
 Phase 01 landscape production candidate. Original 18-hill mountain layout, ground mesh, roads, mission layout, weather, flashlight, loot, threat and saves remain unchanged.

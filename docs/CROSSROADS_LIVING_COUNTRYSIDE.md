@@ -1,3 +1,5 @@
+> [Crossroads archive](archive/crossroads/README.md) · Development closed. Earlier priorities and pending checks are historical.
+
 # Crossroads — Living Countryside
 
 ## Production intent

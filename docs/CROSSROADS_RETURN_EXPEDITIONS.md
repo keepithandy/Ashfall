@@ -1,3 +1,5 @@
+> [Crossroads archive](archive/crossroads/README.md) · Development closed. Earlier priorities and pending checks are historical.
+
 # Crossroads return expeditions
 
 Design proposal for the [South Road safehouse](CROSSROADS_SAFEHOUSE.md). Prototype the workshop key first. The question for a two-run playtest is whether a player who reaches extraction can already name somewhere they want to go next.

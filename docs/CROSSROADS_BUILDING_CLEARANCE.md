@@ -1,3 +1,5 @@
+> [Crossroads archive](archive/crossroads/README.md) · Development closed. Earlier priorities and pending checks are historical.
+
 # Crossroads building clearance
 
 Crossroads now reserves its five former civic destinations as outdoor cache anchors; it no longer generates the store, agricultural depot, repair workshop, utility station, equipment shed or community hall (including its ramp and building collision). Residential plots and the retired shed schedule remain empty. The police station is deliberately retained as the existing recovery/start facility. Bus shelters and roadside infrastructure remain props, not occupiable buildings. Roads, terrain, woodland and plot markers are retained.

@@ -1,3 +1,5 @@
+> [Crossroads archive](archive/crossroads/README.md) · Development closed. Earlier priorities and pending checks are historical.
+
 # Crossroads — Scene 01
 
 **Production intent:** First PC-first, realistic exploration environment after the environment reset. This is a scene, not yet an extraction mission.

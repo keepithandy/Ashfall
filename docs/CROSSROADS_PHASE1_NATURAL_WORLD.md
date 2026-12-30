@@ -1,3 +1,5 @@
+> [Crossroads archive](archive/crossroads/README.md) · Development closed. Earlier priorities and pending checks are historical.
+
 # Crossroads — Phase 1 natural world pass
 
 Owner playtest feedback (December 5, 2026): Crossroads still resembles a burned-out wasteland. Direction: a recently abandoned rural settlement with living vegetation, healthy woodland silhouettes and believable everyday natural detail. Keep restrained color, intact buildings, navigation and the extraction loop. Do not solve the atmosphere with neon green grass or a global light change.

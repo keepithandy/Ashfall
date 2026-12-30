@@ -1,3 +1,5 @@
+> **Shared performance reference.** The Crossroads investigation below is archived. Reuse the methods with fresh measurements for each location. [Current priorities](../../ROADMAP.md)
+
 # Ashfall performance roadmap
 
 **Purpose:** eliminate the reported Crossroads stutter, establish a repeatable performance baseline, and keep new game content within measured limits.
@@ -6,7 +8,7 @@
 
 **Current pass: P01 — establish the baseline.** Select and record the exact main revision and build; capture the same representative routes on the owner's Windows machine. Use the evidence to choose the first fix. Do not infer a performance gain or minimum specification from source counts or headless checks.
 
-The [Crossroads performance standard](../CROSSROADS_PERFORMANCE_STANDARD.md) contains technical findings and diagnostic settings. The [source audit](PERFORMANCE_AUDIT.md) and [asset standard](ASSET_PRODUCTION_STANDARD.md) record the supporting inventory and production rules. This page is the active order of work; the master [game roadmap](../../ROADMAP.md) remains authoritative for game-phase acceptance.
+The [Crossroads performance standard](../CROSSROADS_PERFORMANCE_STANDARD.md) contains technical findings and diagnostic settings. The [source audit](PERFORMANCE_AUDIT.md) and [asset standard](ASSET_PRODUCTION_STANDARD.md) record the supporting inventory and production rules. This page records the original investigation order; the master [game roadmap](../../ROADMAP.md) remains authoritative for game-phase acceptance.
 
 ### P01 checkpoint — 2026-12-25
 

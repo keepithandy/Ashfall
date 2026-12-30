@@ -1,3 +1,5 @@
+> [Crossroads archive](archive/crossroads/README.md) · Development closed. Earlier priorities and pending checks are historical.
+
 # Crossroads — Village destinations
 
 This pass adds five nonresidential, walkable locations without modifying the existing homes, sky, grass palette, road geometry or other maps.

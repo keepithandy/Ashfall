@@ -1,3 +1,5 @@
+> [Crossroads archive](../archive/crossroads/README.md) · Development closed. Earlier priorities and pending checks are historical.
+
 # AF04 source survey — initial inventory
 
 Surveyed against AF03 base `c3e81a4db8e62b5291c6dc9762582054625234f3`. This is an initial source inventory, not a current-world map or traversal result.

@@ -1,3 +1,5 @@
+> [Crossroads archive](archive/crossroads/README.md) · Development closed. Earlier priorities and pending checks are historical.
+
 # Ashfall / Crossroads — Village Masterplan V3
 
 **Owner-approved visual direction:** December 10, 2026. **Status:** production planning and initial creek candidate; no claim of completed expansion. **Scope:** Crossroads / Area 01, single-player, Godot 4.7.2 Compatibility, PC first. The approved illustrated masterplan is a visual target, not surveyed terrain, a measured map or an in-engine render.

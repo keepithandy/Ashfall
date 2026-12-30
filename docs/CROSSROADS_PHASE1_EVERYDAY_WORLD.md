@@ -1,3 +1,5 @@
+> [Crossroads archive](archive/crossroads/README.md) · Development closed. Earlier priorities and pending checks are historical.
+
 # Crossroads — Phase 1 everyday rural environment
 
 Owner requested continuation of the recovered natural-world, abandoned vehicle, roadside, residential, commercial, material and atmosphere plans. These additions are a world-building pass, not a complete production-art sign-off. The current playable extraction, survival and enemy logic is preserved.

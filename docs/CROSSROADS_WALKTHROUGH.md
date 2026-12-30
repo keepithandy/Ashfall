@@ -1,3 +1,5 @@
+> [Crossroads archive](archive/crossroads/README.md) · Development closed. Earlier priorities and pending checks are historical.
+
 # Crossroads: Interior, Terrain, Audio and Walkthrough Acceptance
 
 ## Interior

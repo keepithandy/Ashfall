@@ -1,3 +1,5 @@
+> [Crossroads archive](archive/crossroads/README.md) · Development closed. Earlier priorities and pending checks are historical.
+
 # Crossroads — frame pacing recovery and scene production standard
 
 Date: 2026-12-16. Historical technical standard for performance recovery. For the current work order and status, use the [performance roadmap](performance/PERFORMANCE_MASTER_PLAN.md). Severe stutter and FPS drops were reported in Windows playtest; root cause and improvement remain unmeasured.

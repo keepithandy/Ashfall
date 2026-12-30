@@ -1,3 +1,5 @@
+> [Crossroads archive](archive/crossroads/README.md) · Development closed. Earlier priorities and pending checks are historical.
+
 # Crossroads — house flashlight artifact correction
 
 Owner screenshot: sharply bounded black diagonal bands at the far end of a lit corridor. Exact house and root cause are not verified by a renderer. Source audit identified a shared duplicate-shadow risk: production plaster face overlays are offset 14 mm from the original boxes, but both previously cast shadows. The same pass runs for all 12 homes across five house kinds.

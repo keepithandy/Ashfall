@@ -1,3 +1,5 @@
+> [Crossroads archive](archive/crossroads/README.md) · Development closed. Earlier priorities and pending checks are historical.
+
 # Crossroads hillside playtest
 
 The loop starts at South Road arrival, passes the village stop, climbs around the shoulder to Blue Sill, and goes through its working yard to East Back Track. Follow the lane downhill to the existing southern junction to return. South White’s pale roof is the landmark across the slope. The twelve houses keep their original positions on the map. Blue Sill alone has a new foundation elevation.

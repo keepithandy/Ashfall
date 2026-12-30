@@ -1,3 +1,5 @@
+> [Crossroads archive](archive/crossroads/README.md) · Development closed. Earlier priorities and pending checks are historical.
+
 # SouthWhiteYard — isolated Phase 1 benchmark
 
 Owner selected a single property plus a reusable grass prop and less cartoon-like foliage. This is an internal playtest candidate, not final art approval.

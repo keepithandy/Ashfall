@@ -1,3 +1,5 @@
+> [Crossroads archive](archive/crossroads/README.md) · Development closed. Earlier priorities and pending checks are historical.
+
 # Crossroads production backlog — approved scope
 
 Owner approved work on all eleven areas. This is a production tracker, not a claim that all 114 tasks have been completed. Crossroads is the only level under active modification. Final art, audio, UX and balance decisions are reserved for Windows playtesting. Main is the owner-authorized internal playtest branch. It is not a release-approved build; the December 10 owner-approved [Village Masterplan V3](CROSSROADS_VILLAGE_MASTERPLAN_V3.md) authorizes staged Crossroads environment planning and development alongside solo mission stabilization; preserve playable main and existing release gates. Area 02 remains deferred until the first solo mission has passed acceptance. Gameplay implementation and environment stabilization proceed in parallel.

@@ -1,5 +1,7 @@
 # Ashfall · Ground clutter
 
+Edit [nature and ground clutter in Blender](../../../dev/blender/ground_clutter/) with the packed Blender library, individual GLBs and a labeled preview.
+
 ## Place a group
 
 In Godot, drag a `.scn` from `res://scenes/props/ground_clutter/` into a level. Every asset works outside Verbove. The separate placement layer in `res://scenes/levels/verbove_clutter.scn` belongs to that map.

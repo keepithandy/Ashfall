@@ -91,6 +91,7 @@ func run() -> void:
             instance_total+=batch[0].size()/12
             valid=valid and batch[0].size()%12==0 and batch[1].is_finite()
     check(valid and instance_total>=int(detail.get_meta("instances")),"All decorative instance buffers are finite and complete")
+    await _debug_dashboard()
     await _maps()
     await _routes()
     await _travel()
@@ -103,6 +104,72 @@ func run() -> void:
     await process_frame
     await process_frame
     quit(1 if failures else 0)
+
+func _debug_dashboard() -> void:
+    var lab=world.get_node("PostLab")
+    var regular=field.threat
+    var live:float=world.sky_hour
+    var cycle:float=world.sky_cycle_minutes
+    await key(KEY_QUOTELEFT)
+    if not lab.opened:
+        check(false,"Backtick opens dashboard console")
+        return
+    var con=lab.console
+    var game=lab.game
+    check(paused and con.visible and con.prompt.has_focus() and not lab.panel.visible,"Backtick focuses the console and pauses play")
+    check("spawn patrol" in con.run("help") and "Clock" in con.run("help timescale"),"Command help and filtering")
+    con.prompt.text="spa"
+    await key(KEY_TAB)
+    check(con.prompt.text=="spawn patrol ","Tab completes the patrol command")
+    con.prompt.text="time 18:30"
+    await key(KEY_ENTER)
+    await key(KEY_UP)
+    check(con.prompt.text=="time 18:30" and world.sky_hour==18.5 and lab.preview_time<0.,"Console entry, history and game time")
+    await key(KEY_DOWN)
+    con.submit("timescale 0")
+    con.submit("time 24:70")
+    con.submit("spawn patrol -2")
+    check(world.sky_cycle_minutes==0. and world.sky_hour==18.5 and game.patrols.is_empty(),"Malformed commands leave the clock and world alone")
+    con.submit("spawn patrol 5")
+    con.submit("spawn patrol")
+    check(game.patrols.size()==6 and field.threat==regular and not regular.active,"Repeated spawns leave the assignment patrol alone")
+    if game.patrols.size()>=2:
+        var first=game.patrols.front()
+        var start:Vector3=first.global_position
+        var spaced:=true
+        for unit in game.patrols:
+            for other in game.patrols:
+                if unit!=other and unit.global_position.distance_to(other.global_position)<1.1: spaced=false
+        check(spaced and -field.camera.global_basis.z.dot((start-actor.global_position).normalized())>.95,"Practice group stands ahead without overlap")
+        var target:Vector2=lab.preview.camera.unproject_position(start+Vector3.UP*1.35)
+        await click(target)
+        check(game.selected==first,"Pick a paused patrol before physics resumes")
+        con.submit("tai")
+        con.submit("hud")
+        await key(KEY_QUOTELEFT)
+        await frames(10)
+        check(not paused and actor.field_input_active() and game.hud.visible and world.sky_hour==18.5 and first.global_position==start,"Live readout, clock and frozen test group persist after console closes")
+        await key(KEY_F4)
+        check(lab.panel.play.visible and lab.panel.hold_ai.button_pressed,"Game page reflects console changes")
+        lab.set_hour(12.)
+        check(world.sky_hour==18.5,"Clock preview stays separate")
+        await click(lab.panel.apply_time.get_global_rect().get_center())
+        check(world.sky_hour==12. and lab.preview_time<0.,"Apply the preview to the live clock")
+        await key(KEY_QUOTELEFT)
+        con.submit("tai")
+        await key(KEY_ESCAPE)
+        check(lab.opened and lab.panel.visible and paused and not con.visible,"Console returns to the dashboard when opened from F4")
+        await key(KEY_F4)
+        await frames(62)
+        check(first.global_position.distance_to(start)>.5 and first.simulation_seconds>.8,"Practice patrol uses the real controller")
+        await key(KEY_QUOTELEFT)
+        con.submit("disable")
+        check(game.patrols.size()==5 and game.selected==null,"Remove only the selected practice actor")
+    con.submit("reset")
+    check(game.patrols.is_empty() and not game.is_processing() and not game.is_physics_processing() and world.sky_cycle_minutes==cycle and absf(world.sky_hour-live)<.01,"Reset clears practice and restores the clock")
+    await key(KEY_ESCAPE)
+    await frames(2)
+    check(not lab.opened and not paused and field.threat==regular and not regular.active and get_nodes_in_group("debug_patrol").is_empty(),"No practice actors remain after reset")
 
 func _maps() -> void:
     var start:Vector3=actor.global_position
@@ -160,6 +227,45 @@ func _maps() -> void:
         check(wet_shells,"Wet surfaces control reaches shared farm timber and roofing")
         lab.edit("vb_rain",old)
         var density:float=lab.rig.env.fog_density
+        check(lab.look.vb_local_fog==0.,"Local fog starts off")
+        lab.panel._place_fog()
+        var anchor:Vector3=lab.rig.fog_center
+        var offset:Vector3=anchor-lab.preview.original.global_position
+        offset.y=0.
+        check(absf(offset.length()-12.)<.01 and absf(anchor.y-world.land.surface_height_at(anchor.x,anchor.z))<.001,"Fog placed on the ground 12 m ahead")
+        lab.edit("vb_local_fog",.72)
+        check(is_equal_approx(lab.rig.depth.get_shader_parameter("bank_density"),.72) and lab.rig.env.fog_density==density,"Local fog has independent density")
+        lab.set_hour(9.)
+        lab.edit("shafts",.8)
+        var sun_color:Vector3=lab.rig.depth.get_shader_parameter("bank_sun")
+        check(sun_color.x>0. and lab.rig.depth.get_shader_parameter("shafts")==.8,"Light shafts use the daytime key light in local fog")
+        check(lab.look.vb_cloud_shadow==0.,"Cloud shadows start off")
+        lab.edit("vb_cloud_shadow",.85)
+        var cloud_time:float=lab.rig.depth.get_shader_parameter("cloud_seconds")
+        lab.rig.tick(1.)
+        check(lab.rig.depth.get_shader_parameter("cloud_strength")>0. and lab.rig.depth.get_shader_parameter("cloud_seconds")>cloud_time,"Cloud shadows drift in daylight")
+        lab.rig.frozen=true
+        cloud_time=lab.rig.depth.get_shader_parameter("cloud_seconds")
+        lab.rig.tick(1.)
+        check(lab.rig.depth.get_shader_parameter("cloud_seconds")==cloud_time,"Freeze FX holds cloud shadows")
+        lab.rig.frozen=false
+        var cover:float=lab.look.overcast
+        lab.edit("overcast",-.55)
+        check(lab.rig.depth.get_shader_parameter("cloud_strength")==0.,"Clear skies remove cloud shadows")
+        lab.edit("overcast",cover)
+        lab.set_hour(0.)
+        check(lab.rig.depth.get_shader_parameter("bank_sun")==Vector3.ZERO,"Moonlight does not trigger sunlight in local fog")
+        check(lab.rig.depth.get_shader_parameter("cloud_strength")==0.,"Moonlight casts no cloud shadows")
+        lab.edit("vb_cloud_shadow",0.)
+        lab.edit("shafts",0.)
+        lab.set_hour(-1.)
+        var charge:float=field._flashlight_remaining_ms()
+        var lamp:SpotLight3D=lab.preview.lamp
+        lamp.hide()
+        await key(KEY_L)
+        check(lab.rig.depth.get_shader_parameter("lamp_range")==lamp.spot_range and lab.rig.depth.get_shader_parameter("lamp_origin")==lamp.global_position,"Local fog follows the preview lamp")
+        await key(KEY_L)
+        check(lab.rig.depth.get_shader_parameter("lamp_range")==0. and field._flashlight_remaining_ms()==charge,"Switching off clears scattering without spending charge")
         lab.shot(12)
         await frames(3)
         check(lab.preview.camera.has_meta("verbove_survey") and lab.rig.env.fog_density<density*.17,"Aerial farm survey camera")
@@ -175,6 +281,9 @@ func _maps() -> void:
         check(not lab.preview.camera.has_meta("verbove_survey") and absf(lab.rig.env.fog_density-density)<.00001 and lab.preview.camera.far==lab.preview.original.far,"Low-level preview restores haze and range")
         await key(KEY_F4)
         check(not paused and actor.field_input_active(),"Post Lab gives back motion")
+        check(lab.rig.depth.get_shader_parameter("bank_center")==anchor and lab.rig.state.vb_local_fog==.72,"Fog stays anchored across cameras and F4")
+        lab.edit("vb_local_fog",0.)
+        check(lab.rig.depth.get_shader_parameter("bank_density")==0. and lab.rig.env.fog_density==density,"Clear only removes local fog")
     book.mark(Vector2.INF)
     book.visible=false
     if paused:

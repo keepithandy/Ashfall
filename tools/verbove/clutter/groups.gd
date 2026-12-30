@@ -287,19 +287,128 @@ func bottle_cache() -> void:
     for i in 12:
         shard(Vector3(f(-.085,.281),.004,f(.323,.389)),f(.016,.037),f(0,TAU),"olive","bottle")
 
+# Match the original chip's random draws so the embers and dressing stay fixed.
+func _fire_stone(center: Vector3, size: float, tone: String) -> void:
+    var frame := Basis(Vector3.UP, f(0., PI))
+    var foot := PackedVector3Array()
+    var waist := PackedVector3Array()
+    var crown := PackedVector3Array()
+    var peak := center + frame * Vector3(.09, .87, -.06) * size
+    for j in 6:
+        var angle := j * PI / 3.
+        var x := cos(angle) * f(.79, 1.04)
+        var rise := f(.33, .55)
+        var z := sin(angle) * f(.62, .91)
+        var edge := frame * Vector3(x, 0, z) * size
+        foot.append(center + edge * .84)
+        waist.append(center + edge + Vector3.UP * size * rise)
+        crown.append(center + edge * (.42 + rise * .48) + Vector3.UP * size * (.49 + rise * .59))
+    for j in 6:
+        var k := (j + 1) % 6
+        var out := ((foot[j] + foot[k]) * .5 - center).normalized()
+        var side := "coal" if out.dot(center.normalized()) < -.55 else tone
+        quad(side, foot[j], waist[j], waist[k], foot[k], out - Vector3.UP * .31)
+        quad(tone, waist[j], crown[j], crown[k], waist[k], out + Vector3.UP * .88)
+        tri(tone, crown[j], peak, crown[k], Vector3.UP + out * .24)
+
+# Bake wear in object space so it follows the lip and handle joints across UV seams.
+func _pot_wear(mesh: Mesh, enamel: Image, arm: Image) -> void:
+    var arrays := mesh.surface_get_arrays(0)
+    var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+    var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+    var ids: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+    var noise := FastNoiseLite.new()
+    noise.frequency = 145.
+    var size := enamel.get_width()
+    for i in range(0, ids.size(), 3):
+        var a := ids[i]
+        var b := ids[i+1]
+        var c := ids[i+2]
+        var start := uv[a] * size
+        var u := uv[b] * size - start
+        var v := uv[c] * size - start
+        var det := u.cross(v)
+        if absf(det) < .00001:
+            continue
+        var lo := start.min(start + u).min(start + v).floor().max(Vector2.ZERO)
+        var hi := start.max(start + u).max(start + v).ceil().min(Vector2.ONE * size)
+        for y in range(int(lo.y), int(hi.y)):
+            for x in range(int(lo.x), int(hi.x)):
+                var d := Vector2(x + .5, y + .5) - start
+                var s := d.cross(v) / det
+                var t := u.cross(d) / det
+                if s < 0. or t < 0. or s + t > 1.:
+                    continue
+                var p := points[a] * (1. - s - t) + points[b] * s + points[c] * t
+                var r := Vector2(p.x, p.z).length()
+                var n := noise.get_noise_3dv(p) + .38 * noise.get_noise_3dv(p * 3.8)
+                var lip := 1. - smoothstep(.001, .006, absf(p.y - .131))
+                var joint := 1. - smoothstep(.004, .014, absf(r - .092))
+                joint *= 1. - smoothstep(.008, .019, absf(p.y - .083))
+                joint *= smoothstep(.066, .084, absf(p.x))
+                var edge := maxf(lip, smoothstep(.097, .126, r))
+                var chip := smoothstep(.16, .48, n) * edge
+                var rust := smoothstep(-.13, .32, n) * joint
+                rust = maxf(rust, chip * smoothstep(.34, .58, n))
+                var soot := 1. - smoothstep(.006, .055, p.y + .012 * n)
+                var paint := enamel.get_pixel(x, y).lerp(Color("262322"), .63 * soot)
+                paint = paint.lerp(Color("94928a"), chip)
+                enamel.set_pixel(x, y, paint.lerp(Color("87472a"), rust))
+                var finish := arm.get_pixel(x, y)
+                finish.g += .18 * soot + .24 * rust
+                arm.set_pixel(x, y, finish)
+
 func cold_fire() -> void:
     mark(-.062,.046,.836,.791,0.,"151312",.924)
     for i in 13:
         var t := TAU*i/13.
-        chip(cos(t)*.361,sin(t)*.336,-.007,f(.082,.126),pick(["coal","stone","ash","earth"]),.926)
+        _fire_stone(Vector3(cos(t)*.361, -.007, sin(t)*.336), f(.082,.126), pick(["slate","stone","ash","earth"]))
     for i in 26:
         chip(f(-.167,.167),f(-.17,.17),.002,f(.023,.087),pick(["coal","char","ash","coal"]))
-    for j in 5:
+    # Saved Cold Fire log positions, in metres relative to the group pivot.
+    var log_bases := [
+        Vector3(0, .046, 0), Vector3(0, .074, 0),
+        Vector3(0, .05528222, 0), Vector3(.01286404, .05398779, .01073669),
+        Vector3(0, .05793293, 0),
+    ]
+    for j in log_bases.size():
         var t := j*.853
         var a := Vector3(cos(t),0,sin(t))*.253
-        var b := Vector3.UP*(.046+j*.028)
+        var b: Vector3 = log_bases[j]
         rod("char",a+b,-a+b+Vector3.UP*.021,f(.032,.059),7)
     article("pot",-.559,-.205,.327,.979)
+    # Build plain speckled enamel independently of every decorated scan map.
+    var pot := root.get_node("Pot") as MeshInstance3D
+    pot.mesh = pot.mesh.duplicate()
+    var coat := pot.mesh.surface_get_material(0).duplicate() as ShaderMaterial
+    var enamel := Image.create(512, 512, false, Image.FORMAT_RGB8)
+    var arm := Image.create(512, 512, false, Image.FORMAT_RGB8)
+    var normal := Image.create(8, 8, false, Image.FORMAT_RGB8)
+    normal.fill(Color(.5, .5, 1.))
+    var grain := RandomNumberGenerator.new()
+    grain.seed = 8716
+    var mottling := FastNoiseLite.new()
+    mottling.frequency = .045
+    for y in 512:
+        for x in 512:
+            var wear := mottling.get_noise_2d(x, y)
+            var fleck := grain.randf()
+            var shade := .96 + .16 * wear + .11 * fleck
+            if fleck > .994:
+                shade *= 1.65
+            elif fleck < .009:
+                shade *= .55
+            enamel.set_pixel(x, y, Color("354e53") * shade)
+            arm.set_pixel(x, y, Color(1., .43 + .13 * wear + .08 * fleck, .18))
+    _pot_wear(pot.mesh, enamel, arm)
+    enamel.generate_mipmaps()
+    arm.generate_mipmaps()
+    coat.set_shader_parameter("base_map", ImageTexture.create_from_image(enamel))
+    coat.set_shader_parameter("arm_map", ImageTexture.create_from_image(arm))
+    coat.set_shader_parameter("bump_map", ImageTexture.create_from_image(normal))
+    coat.set_shader_parameter("tint", Color.WHITE)
+    coat.set_shader_parameter("oxide", 0.)
+    pot.mesh.surface_set_material(0, coat)
     article("tin",.53,.054,.481,.852,HALF)
     glass(.53,-.236,-.362,"olive")
     article("twig",-.364,.398,-1.27,.737)

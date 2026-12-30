@@ -358,7 +358,7 @@ func _install() -> void:
     elif verbove:
         get_parent().verbove_arrival(player)
         arms.set_stowed(true)
-        var lab_tip:="     •     F4   Post Lab" if OS.is_debug_build() or OS.has_feature("crossroads_playtest") else ""
+        var lab_tip:="     •     F4   Debug Dashboard" if OS.is_debug_build() or OS.has_feature("crossroads_playtest") else ""
         _notify("Verbove    /    M   Village map"+lab_tip)
     elif from_menu:
         # Regular campaigns still start on South Road.

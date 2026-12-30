@@ -1,15 +1,19 @@
 extends CanvasLayer
-## Created only for editor/debug and designated playtest builds. Passive until F4.
+## Editor/debug and designated playtest builds only. F4 or backtick.
 const LOOKS = preload("res://scripts/post_lab/looks.gd")
 const RIG = preload("res://scripts/post_lab/render_rig.gd")
 const PREVIEW = preload("res://scripts/post_lab/preview.gd")
 const PANEL = preload("res://scripts/post_lab/dashboard.gd")
+const GAME = preload("res://scripts/post_lab/field_debug.gd")
+const CONSOLE = preload("res://scripts/post_lab/command_console.gd")
 
 @onready var world = get_parent()
 @onready var field = world.get_node("FieldExpedition")
 var rig: RIG
 var preview: PREVIEW
 var panel
+var game: GAME
+var console: CONSOLE
 var opened := false
 var bypass := false
 var busy := false
@@ -49,7 +53,7 @@ func _ready() -> void:
     var settings: Button = field.settings_button
     var link := settings.duplicate(0) as Button
     link.name = "PostLab"
-    link.text = "[ Post Lab    F4 ]"
+    link.text = "[ Debug Dashboard    F4 ]"
     settings.get_parent().add_child(link)
     settings.get_parent().move_child(link,settings.get_index()+1)
     settings.visibility_changed.connect(func(): link.visible = settings.visible)
@@ -61,7 +65,7 @@ func _launch_preview() -> void:
     open_lab()
     if not opened: return
     if DisplayServer.get_name()!="headless":
-        DisplayServer.window_set_title("Ashfall  |  Post Lab  |  Temporary session")
+        DisplayServer.window_set_title("Ashfall  |  Debug Dashboard  |  Temporary session")
     if world.has_method("verbove_shot"):
         shot(13)
         set_hour(15.65)
@@ -105,9 +109,15 @@ func open_lab() -> void:
     preview_time = -1.
     debug_view = 0
     if panel==null:
+        game = GAME.new()
+        add_child(game)
+        game.setup(self)
         panel = PANEL.new()
         add_child(panel)
         panel.build(self)
+        console = CONSOLE.new()
+        add_child(console)
+        console.setup(self)
     panel.show()
     panel.set_wipe(false)
     last_tick = Time.get_ticks_usec()
@@ -116,8 +126,19 @@ func open_lab() -> void:
     refresh()
     show()
 
+func toggle_console() -> void:
+    if busy: return
+    if opened and console.visible:
+        if console.from_play: close_lab()
+        else: console.leave()
+        return
+    var direct := not opened
+    if direct: open_lab()
+    if opened: console.enter(direct)
+
 func close_lab() -> void:
     if not opened or busy: return
+    if console.visible: console.leave()
     var editor := get_viewport().gui_get_focus_owner()
     if editor is LineEdit: editor.release_focus()
     end_edit()
@@ -150,6 +171,11 @@ func _process(delta: float) -> void:
     if opened or rig.active: rig.tick(delta)
 
 func _input(event: InputEvent) -> void:
+    if event is InputEventKey and event.pressed and (event.keycode in [KEY_QUOTELEFT,KEY_ASCIITILDE] or event.physical_keycode==KEY_QUOTELEFT):
+        if opened or _can_open():
+            get_viewport().set_input_as_handled()
+            if not event.echo: toggle_console()
+            return
     if event is InputEventKey and event.pressed and not event.echo:
         if event.keycode==KEY_F4 and (opened or _can_open()):
             get_viewport().set_input_as_handled()
@@ -160,6 +186,9 @@ func _input(event: InputEvent) -> void:
             else: open_lab()
             return
     if not opened: return
+    if console.visible:
+        if console.handle(event): get_viewport().set_input_as_handled()
+        return
     if busy:
         if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:
             cancel_benchmark = true
@@ -284,6 +313,7 @@ func replace(values: Dictionary, name_text: String) -> void:
     refresh()
 
 func reset() -> void:
+    if game!=null: game.reset()
     if opened:
         panel.set_wipe(false)
         preview_time = -1.

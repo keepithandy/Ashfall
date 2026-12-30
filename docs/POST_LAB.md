@@ -1,12 +1,56 @@
-# Ashfall Post Lab
+# Ashfall Debug Dashboard
 
-Open **Post Lab** from either village’s pause menu or press **F4** in the field. The game pauses. Press **F4** again to walk with the look applied. Use **Shift+F4** to clear all overrides during play.
+Press **F4** in the field or choose **Debug Dashboard** in either village’s pause menu. The **Game** tab opens first. The other tabs retain the Post Lab visual tools. Press **F4** again to play. The dashboard is available in the editor, debug builds and designated playtests.
 
-Verbove starts with **Cold Hearth**. The editor and playtest have 17 camera positions including the player view. Use **Mill fields / Aerial** and **Barley rise / Aerial** for the boundaries. Switch to **Pear orchard**, **Rye bank** or **West hay** to see them at walking height. The three aerial views extend the tree range and lighten the fog while active. Choose Player camera or close the lab to restore the normal sight distance.
+## Set up a test
 
-Search the Lab for wet ground, road wear, track grass, grass height, grass wind, dry foliage, river ripples, river sheen, street lamps and window bounce. These affect the village surfaces and respect the motion options. Run `-- --verbove --post-lab` for a temporary session over Barley Rise, or open **Open Verbove Post Lab.cmd** in the checkout.
+- **Game clock** shows the live time. Preview a time on the upper left, then click **Set to** to apply it to the world and wristwatch. **Clock speed** changes the day cycle independently of player and AI movement. **Restore** returns to the time before your first change and the original rate.
+- **Practice patrols** appear ahead of the player, even when visiting an aerial camera. Choose a distance and press **Spawn 1**, **+5** or **+10** repeatedly. The view returns to the player. If there is too little clear ground, turn or move into the open. Protected areas stay clear.
+- **Freeze AI** holds the practice group for inspection. These patrols use normal perception, pursuit and hit detection. Their attacks count as hits without injuring the player. The assignment patrol remains independent and dangerous. **Remove last** and **Clear all** affect practice actors only.
+- **Player** can refill vitals, copy coordinates and toggle a live readout with FPS, time, location, and patrol feedback.
+
+Test settings stay active when you close the dashboard. **Reset tests** restores the clock, removes practice patrols and hides the readout. **Shift+F4** also clears visual overrides. Returning to your arrival point clears practice patrols. Look slots and JSON contain no gameplay commands.
+
+## Command console
+
+Press **backtick** (the key below Escape on a US keyboard) in play or on the dashboard. The game pauses. Press **Enter** to run a command. **↑ / ↓** recall commands, **Tab** completes a command, and **Page Up / Page Down** or the wheel scrolls. Press backtick or **Escape** again to return to where you started.
+
+| Command | Result |
+|---|---|
+| `help` or `help patrol` | List commands or filter by a word. |
+| `time 18:30` or `set gamehour to 18.5` | Set the live clock. `time dawn`, `time noon`, `time dusk` and `time night` also work. |
+| `timescale 0` or `timescale 1` | Freeze the clock or resume at normal speed. Accepts 0 to 60. |
+| `spawn patrol 5 8` | Add five patrols about eight metres ahead. Defaults to one at 12 m. Use 4 to 35 m. |
+| `player.placeatme patrol 5` | Add five at the default distance. |
+| `patrols`, `tai`, `clear patrols` | Show the group, toggle practice AI, or remove the group. |
+| `kill` or `disable` | Click a practice patrol above the prompt first. Drop it or remove it. |
+| `heal`, `hud`, `getpos`, `status` | Refill vitals, toggle live stats, show coordinates, or print a full reading. |
+| `fx vb_cloud_shadow 0.85` | Set a slider by its look key. Omit the value to inspect it. |
+| `reset`, `clear`, `exit` | Reset tests, clear the text log, or return to play. |
+
+## Visual review
+
+Verbove starts with **Cold Hearth**. The camera list includes the player view, landmarks and farm buildings. Use **Mill fields / Aerial** and **Barley rise / Aerial** for the boundaries. Switch to **Pear orchard**, **Rye bank** or **West hay** to see them at walking height. The three aerial views extend the tree range and lighten the fog while active. Choose Player camera or close the lab to restore the normal sight distance.
+
+Use **Ctrl+F** to search for wet ground, road wear, track grass, grass height, grass wind, dry foliage, river ripples, river sheen, street lamps and window bounce. These affect the village surfaces and respect the motion options. Run `-- --verbove --post-lab` for a temporary session over Barley Rise, or open **Open Verbove Post Lab.cmd** in the checkout.
 
 **Open Post Lab.cmd** in the Crossroads Windows playtest starts a temporary game and opens the W03 courtyard with **Dead Air** beside the original. Look slots and images can be saved. Expedition progress in this session is temporary. Use **Ashfall.exe** for a normal game. In the editor, the direct launch arguments are `-- --desk-playtest --post-lab`.
+
+## Watch cloud shadows in Verbove
+
+Choose **F4 → Light → Cloud shadows**, set it to **0.85** and try **Barley rise / Aerial** at **12:00**. Watch the field edges for 15 seconds or raise **Drift speed** for a faster preview. **Cloud cover** changes the amount of shade. **Freeze FX** holds the shadows in place.
+
+This outdoor playtest starts off. It projects the sky’s broad cloud pattern onto visible opaque surfaces. Shade fades with the sunlight and clears at minimum cloud cover. It can reach indoor surfaces because the effect does not test for roofs.
+
+## Walk through local fog in Verbove
+
+Face down an open road and choose **F4 → Light → Place fog 12 m ahead**. Press **F4** again and walk forward. After about 21 m, turn around to see the bank behind you. The button returns to the player camera and moves the single bank each time you use it.
+
+For sunlight, face the trees beside the market shelter, place fog, set the preview clock to **08:30** and raise **Light shafts** to **0.85**. Look toward the sun through the branches. The effect uses visible sky gaps, so it fades when the sun leaves the frame. Reduced flash disables shafts. Closing the dashboard ends the preview. Time applied on **Game** stays active.
+
+At dusk or night, press **L** in Post Lab to see the preview beam scatter through the bank without using a battery. The existing flashlight controls adjust the beam. Close the lab and use **F** for the real flashlight, which uses your normal battery.
+
+**Fog density** controls this bank independently of distance fog and low mist. **Clear** removes it. Drift speed and Freeze FX also affect it. The bank starts off. Looks save density, while the position stays in the current session. This first outdoor test follows the slope near the center and stops at opaque surfaces. It can extend into rooms if placed next to a building.
 
 ## First comparison
 
@@ -24,7 +68,7 @@ Search the Lab for wet ground, road wear, track grass, grass height, grass wind,
 | Ctrl+F | Find a control across all pages. |
 | Right-click a label or slider | Reset one value. Click a number to type it. |
 | Ctrl+Z / Ctrl+Y | Undo / redo, with one undo step per drag. |
-| F4 / Escape | Return to the player's position, HUD, light and clock. Escape also cancels picking and timing. |
+| F4 / Escape | Return to play with the live clock and player camera. Escape also cancels picking and timing. |
 
 The preview light does not draw battery power. Camera presets never move the player. The normal game starts with player settings. Looks remain local to this run until saved and recalled. **Save** replaces the selected slot. The star beside a factory preset indicates edits.
 
@@ -32,8 +76,9 @@ The preview light does not draw battery power. Camera presets never move the pla
 
 | Page | Controls |
 |---|---|
+| Game | Live time, clock speed, practice patrols, vitals, coordinates and debug readout. |
 | Grade | Exposure, contrast, saturation, temperature, tint, vibrance, tone mapper, white point, 3D LUTs, lift, gamma, gain, shadow detail, highlight roll-off, split toning, local and metered exposure, selective color, bleach bypass and night protection. |
-| Light | Sun and moon intensity, sky fill, specular, cloud cover, fog color and density, low mist, light shafts, airborne ash, stars, moon radius and flashlight optics. |
+| Light | Sun and moon intensity, sky fill, specular, cloud cover and shadows, fog color and density, low mist, light shafts, airborne ash, stars, moon radius and flashlight optics. |
 | Depth | Native or custom SSAO, short contact shadows, diffuse color bleed, experimental wet reflections and near/far depth of field. Try **Tools → Pick focus**, then click a solid surface. Center AF samples rendered depth. |
 | Lens | MSAA, resolution scaling including supersampling, FXAA-style smoothing, sharpening, clarity, chromatic aberration, distortion, radial and camera motion blur, vignette, bloom, halation, streaks, lens ghosts and dirt. |
 | Film | Grain, dithering, fade, sepia, gate weave, aspect masks, scanlines, chroma bleed, tape drift and print dust. |

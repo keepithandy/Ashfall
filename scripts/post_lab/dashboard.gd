@@ -51,10 +51,27 @@ var groups: Array = []
 var rows := {}
 var defaults := LOOKS.defaults()
 var on_left := false
-var selected := 0
+const GAME_TAB := 6
+const RATES := [0.,1.,4.,12.,30.]
+var selected := GAME_TAB
+var play: VBoxContainer
+var look_row: HBoxContainer
+var look_actions: PanelContainer
+var play_actions: PanelContainer
+var game_time: Label
+var apply_time: Button
+var clock_rate: OptionButton
+var patrol_status: Label
+var spawn_range: OptionButton
+var hold_ai: Button
+var remove_last: Button
+var clear_units: Button
+var player_stats: Label
+var player_pos: Label
+var readout: Button
 var syncing := false
 var full_size := Vector2.ZERO
-var saved_scroll := [0,0,0,0,0,0]
+var saved_scroll := [0,0,0,0,0,0,0]
 var g_normal: Texture2D
 var g_hover: Texture2D
 var badge: Label
@@ -202,6 +219,8 @@ func build(owner_lab: CanvasLayer) -> void:
     no_results = _text(entries,"No matching controls. Try fog, grain or focus.",16,MUTED)
     tools = _box(entries,true,6)
     _tools()
+    play = _box(entries,true,6)
+    _game_tools()
     _actions()
     _outside()
     resized.connect(_arrange)
@@ -217,7 +236,7 @@ func _header() -> void:
     _add(line,logo)
     var title := _box(line,true,-3,true)
     _text(title,"A S H F A L L     /     D E V",11,GOLD)
-    _text(title,"POST LAB",23,TEXT)
+    _text(title,"Debug Dashboard",17,TEXT)
     badge = _text(line,"PAUSED",13,TEAL)
     _btn(line,"Flip",_flip,"Dock the inspector on the other side.")
     _btn(line," F4   Play ",lab.close_lab,"Resume play. Keep the selected look. Escape also closes.",false,true)
@@ -229,6 +248,7 @@ func _header() -> void:
     metrics_text.clip_text = true
     metrics_text.tooltip_text = "Frame times over the last 150 frames. The reference line is 16.7 ms. Includes VSync and the paused dashboard."
     var row := _box(column,false,6)
+    look_row = row
     presets = _select(row,LOOKS.PRESETS.keys(),_preset)
     presets.name = "Looks"
     presets.add_theme_font_size_override("font_size",17)
@@ -241,17 +261,24 @@ func _header() -> void:
 
 func _navigation() -> void:
     var strip := _box(_pad(panel_row,10,4,PANEL),false,3)
-    for i in LOOKS.TABS.size():
-        var b := _btn(strip,LOOKS.TABS[i],_tab.bind(i),"",true)
+    var pages := LOOKS.TABS+["Game"]
+    for i in pages.size():
+        var b := _btn(strip,pages[i],_tab.bind(i),"",true)
         b.add_theme_stylebox_override("normal",_panel_style(Color.TRANSPARENT,Color.TRANSPARENT,1))
         b.add_theme_stylebox_override("pressed",_panel_style(Color("3e3930"),Color.TRANSPARENT,1))
-        b.add_theme_font_size_override("font_size",16)
+        b.add_theme_font_size_override("font_size",15)
         b.add_theme_color_override("font_color",MUTED)
         b.toggle_mode=true
         tabs.append(b)
+    strip.move_child(tabs[GAME_TAB],0)
 
 func _actions() -> void:
-    var column := _box(_pad(panel_row,12,10,PANEL),true,7)
+    play_actions = _pad(panel_row,12,10,PANEL)
+    var commands := _box(play_actions,false,6)
+    _btn(commands,"Console    `",lab.toggle_console,"Open the command line. Type help to see available commands.",true,true)
+    _btn(commands,"Reset tests",func(): note(lab.game.reset()),"Restore the clock, clear practice patrols and hide the live HUD.",true)
+    look_actions = _pad(panel_row,12,10,PANEL)
+    var column := _box(look_actions,true,7)
     var row := _box(column,false,5)
     search = LineEdit.new()
     search.placeholder_text = "Find effect    Ctrl+F"
@@ -264,7 +291,7 @@ func _actions() -> void:
     _add(row,search,true)
     undo_button = _btn(row,"Undo",lab.travel.bind(false),"Ctrl+Z   Undo last edit.")
     redo_button = _btn(row,"Redo",lab.travel.bind(true),"Ctrl+Y   Redo.")
-    _btn(row,"Reset",lab.reset,"Shift+F4   Restore all player settings and lighting.")
+    _btn(row,"Reset",lab.reset,"Shift+F4   Reset all visual and gameplay overrides.")
     var files := _box(column,false,6)
     pin_button = _btn(files,"Pin A",_pin,"Freeze this image and its settings for a split comparison.",true)
     _btn(files,"Slots",_tab.bind(5),"Save or load looks and use the clipboard.",true)
@@ -290,7 +317,7 @@ func _outside() -> void:
     time_value.custom_minimum_size.x = 41
     timebar = _slider(clock_controls,["hour","Clock",8.5,0.,23.983333,.0166666667],_hour)
     timebar.custom_minimum_size.x = 134
-    timebar.tooltip_text = "Preview a time without changing the expedition clock."
+    timebar.tooltip_text = "Preview only. Use Game → Set to apply this time during play."
     _btn(clock_controls,"Dawn",lab.set_hour.bind(6.1))
     _btn(clock_controls,"Noon",lab.set_hour.bind(12.))
     _btn(clock_controls,"Dusk",lab.set_hour.bind(17.85))
@@ -364,6 +391,7 @@ func _tab(index: int) -> void:
 
 func find_effect() -> void:
     if lab.clean: lab.toggle_clean()
+    if selected==GAME_TAB: _tab(0)
     search.grab_focus()
     search.select_all()
 
@@ -388,7 +416,11 @@ func _filter() -> void:
         group.box.visible = show_group
         any = any or show_group
     tools.visible = term.is_empty() and selected==5
-    no_results.visible = not any and not tools.visible
+    play.visible = term.is_empty() and selected==GAME_TAB
+    play_actions.visible = play.visible
+    look_actions.visible = not play.visible
+    look_row.visible = not play.visible
+    no_results.visible = not any and not tools.visible and not play.visible
 
 func _make_group(group: Array) -> void:
     var box := _box(entries,true,2)
@@ -433,12 +465,25 @@ func _make_group(group: Array) -> void:
             _add(row,value)
             item.number=value
         rows[key]=item
+    if "vb_local_fog" in keys and lab.world.has_method("apply_verbove_style"):
+        var buttons := _box(box,false,6)
+        _btn(buttons,"Place fog 12 m ahead",_place_fog,"Return to the player view and place one bank on the ground ahead.",true,true)
+        _btn(buttons,"Clear",lab.edit.bind("vb_local_fog",0.),"Remove the local fog bank.")
     if "lut" in keys:
         var lut_row := _box(box,false,6)
         _btn(lut_row,"Export LUT",_save_cube,"Write the selected stock or an identity cube. Excludes the other grade controls.",true)
         _btn(lut_row,"Reload custom",_reload_cube,"Read custom.cube again and select it.",true)
         _btn(lut_row,"Folder",lab.open_folder,"Open the custom LUT directory.",true)
     groups.append({"page":group[0],"keys_in_group":keys,"box":box})
+
+func _place_fog() -> void:
+    lab.rig.place_fog()
+    if lab.look.vb_local_fog == 0.:
+        lab.edit("vb_local_fog",.65)
+    lab.bypass = false
+    lab.debug_view = 0
+    lab.shot(0)
+    note("Fog placed 12 m ahead. Press F4 to walk through it.")
 
 func _save_cube() -> void:
     note(lab.rig.tables.export_stock(lab.look.lut))
@@ -472,6 +517,72 @@ func _commit(key: String) -> void:
     if value.is_valid_float() and is_finite(float(value)):
         item.slider.value = float(value)
     sync()
+
+func _game_tools() -> void:
+    var game = lab.game
+    _section(play,"Game clock")
+    var clock := _box(play,false,6)
+    game_time = _text(clock,"",15,TEAL,true)
+    apply_time = _btn(clock,"Set time",func(): note(game.set_clock(lab.rig.effective_hour())),
+        "Choose a time on the preview bar, then apply it to the game and wristwatch.",true,true)
+    _btn(clock,"Restore",func(): note(game.restore_clock()),"Return to the original game time and speed.")
+    var rate := _box(play,false,6)
+    _text(rate,"Clock speed",15,MUTED,true)
+    clock_rate = _select(rate,["Frozen","Normal","4×","12×","30×"],func(i): note(game.set_speed(RATES[i])))
+    clock_rate.custom_minimum_size.x = 153
+    _section(play,"Practice patrols")
+    patrol_status = _text(play,"",14,TEAL)
+    var spawn := _box(play,false,6)
+    spawn_range = _select(spawn,["8 m","12 m","20 m"],func(_i): pass)
+    spawn_range.custom_minimum_size.x = 78.
+    spawn_range.select(1)
+    for count in [1,5,10]:
+        _btn(spawn,"Spawn 1" if count==1 else "+%d"%count,_spawn.bind(count),
+            "Add patrols ahead of the player on clear ground. Repeat to add more.",true,count==1)
+    var manage := _box(play,false,6)
+    hold_ai = _btn(manage,"Freeze AI",func(): note(game.freeze_patrols()),"Hold the test actors while you walk around.",true)
+    hold_ai.toggle_mode = true
+    remove_last = _btn(manage,"Remove last",_remove_last,"Remove the most recently spawned patrol.",true)
+    clear_units = _btn(manage,"Clear all",_clear_units,"Clear test actors only. The assignment patrol stays.",true)
+    _text(play,"Hits count for practice. You keep your health.",14,MUTED)
+    _section(play,"Player")
+    player_stats = _text(play,"",14,TEAL)
+    player_pos = _text(play,"",14,MUTED)
+    var actions := _box(play,false,6)
+    _btn(actions,"Refill vitals",func(): note(game.heal()),"Restore health, food, water and stamina.",true)
+    readout = _btn(actions,"Live HUD",func(): note(game.toggle_hud()); sync(),"Show clock, FPS, coordinates and patrols during play.",true)
+    readout.toggle_mode = true
+    _btn(actions,"Copy XYZ",_copy_position,"Copy the player's position and heading.",true)
+
+func _spawn(count: int) -> void:
+    note(lab.game.spawn(count,[8.,12.,20.][spawn_range.selected]))
+
+func _remove_last() -> void:
+    if not lab.game.patrols.is_empty(): lab.game.remove(lab.game.patrols.back())
+    sync()
+
+func _clear_units() -> void:
+    note(lab.game.clear_patrols())
+    sync()
+
+func _copy_position() -> void:
+    DisplayServer.clipboard_set(lab.game.position_text())
+    note("Player coordinates and heading copied")
+
+func _sync_game() -> void:
+    var game = lab.game
+    game_time.text = "Live   "+game.clock_text(lab.world.sky_hour)
+    apply_time.text = "Set to "+time_value.text
+    clock_rate.select(RATES.find(game.speed))
+    if clock_rate.selected<0: clock_rate.text = str(game.speed)+"×"
+    hold_ai.set_pressed_no_signal(game.frozen)
+    remove_last.disabled = game.patrols.is_empty()
+    clear_units.disabled = game.patrols.is_empty()
+    patrol_status.text = game.patrol_text()
+    var c = lab.field.condition
+    player_stats.text = "HP %d     Food %d     Water %d     Stamina %d"%[c.health,c.energy,c.hydration,lab.field.player.stamina]
+    player_pos.text = game.position_text()
+    readout.set_pressed_no_signal(game.is_processing())
 
 func _tools() -> void:
     _section(tools,"Look library")
@@ -511,7 +622,7 @@ func _tools() -> void:
     _section(tools,"Shortcuts")
     _paragraph("Hold right mouse to look. Move with W A S D, use Q and E for height and hold Shift for speed. Scroll over the world to zoom.")
     _paragraph("B   Bypass      H   Hide UI      L   Preview lamp      P   Capture\nCtrl+Z   Undo      Ctrl+Y   Redo      Shift+F4   Reset\nRight-click a slider or label to reset one control.")
-    _paragraph("The camera, clock and test light return to the player on exit. The look stays on until bypassed or reset. Save a slot to recall it after a restart.")
+    _paragraph("The preview camera, time and test light return on exit. Use Game to apply a clock change. The look stays on until bypassed or reset. Save a slot to recall it after a restart.")
     _paragraph("Depth and SSAO diagnostics use opaque geometry. Focus shows sharp areas in green, near in orange, far in blue. Clipping marks crushed blacks in blue and clipped channels in red. The green false-color band marks 18% display luminance.")
     _paragraph("SSAO only previews the custom depth shader at a minimum strength of 1. Wet reflections and indirect light use visible surfaces only. Motion blur follows the camera.")
     _paragraph("Auto exposure uses the current frame. Grain and drift respect reduced motion. Reduced flash limits bright lens effects. The inspector never saves over player preferences.")
@@ -564,6 +675,7 @@ func _hint() -> void:
     if lab.bypass: message = "BYPASS    /    Showing original settings. Press B to restore edits."
     elif lab.picking: message = "Click a solid surface to set focus     /     Esc cancels"
     elif wipe.visible: message = "Drag the divider     /     A   "+lab.pin_label+"      B   "+lab.describe()
+    elif play.visible: message = "Set time above, then apply it here.     `   Console     F4   Play"
     elif lab.debug_view==3: message = "SSAO    /    Custom depth pass. Dark areas indicate occlusion."
     elif lab.debug_view==4: message = "FOCUS    /    Orange   Near       Green   Sharp       Blue   Far"
     elif lab.debug_view==9: message = "CLIPPING    /    Blue   Near black       Red   Blown channel"
@@ -596,6 +708,7 @@ func sync() -> void:
     var hour: float = lab.rig.effective_hour()
     timebar.set_value_no_signal(hour)
     time_value.text = "%02d:%02d"%[floori(hour),floori(hour*60.+.0001)%60]
+    if play.visible: _sync_game()
     badge.text = "BYPASS" if lab.bypass else ("PREVIEW" if "--post-lab" in OS.get_cmdline_user_args() else "PAUSED")
     badge.add_theme_color_override("font_color",GOLD if lab.bypass else TEAL)
     for key in rows:

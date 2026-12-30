@@ -26,11 +26,27 @@ uniform vec3 key_dir;
 uniform float key_energy;
 uniform float mist;
 uniform float mist_height;
+uniform float bank_density;
+uniform vec3 bank_center;
+uniform vec2 bank_slope;
+uniform float lamp_range;
+uniform vec3 lamp_light;
+uniform vec3 lamp_origin;
+uniform vec3 lamp_axis;
+uniform float lamp_cos;
+uniform float lamp_edge;
+uniform float lamp_falloff;
 uniform float drift;
 uniform float seconds;
 uniform vec3 mist_color;
 uniform float shafts;
 uniform float sun_up;
+uniform vec3 bank_sun;
+#include "res://assets/shaders/cloud_field.gdshaderinc"
+uniform float cloud_strength;
+uniform float cloud_cover;
+uniform float cloud_fog_density;
+uniform float cloud_seconds;
 uniform float scene_exposure = 1.;
 
 float rand(vec2 p) {
@@ -148,6 +164,57 @@ float fog_noise(vec2 p) {
     return mix(mix(rand(cell),rand(cell+vec2(1.,0.)),f.x),
                mix(rand(cell+vec2(0.,1.)),rand(cell+vec2(1.)),f.x),f.y);
 }
+// Clip the view ray to a soft, terrain-aligned ellipsoid and the first
+// opaque surface. Distances stay in metres, including when the eye is inside.
+float local_fog(vec3 eye, vec3 ray, float far_t, out float scatter) {
+    scatter = 0.;
+    vec3 world_ray = ray;
+    vec3 origin = eye - bank_center;
+    origin.y -= dot(origin.xz,bank_slope) + .65;
+    ray.y -= dot(ray.xz,bank_slope);
+    vec3 radii = vec3(8.5,3.2,8.5);
+    vec3 o = origin / radii;
+    vec3 d = ray / radii;
+    float a = dot(d,d);
+    float b = dot(o,d);
+    float disc = b*b - a*(dot(o,o)-1.);
+    if (disc <= 0.) return 0.;
+    float half_chord = sqrt(disc);
+    float start = max(0.,(-b-half_chord)/a);
+    float end = min(far_t,(-b+half_chord)/a);
+    if (end <= start) return 0.;
+
+    vec2 wind = vec2(.22,.073) * seconds * drift;
+    float step_m = (end-start)/16.;
+    float sum = 0.;
+    for (int i=0; i<16; i++) {
+        float t = start + (float(i)+.5)*step_m;
+        vec3 q = origin + ray*t;
+        vec3 unit = q / radii;
+        vec2 flow = q.xz - wind;
+        float cloud = fog_noise(flow*.31 + q.y*vec2(.17,-.33));
+        float wisp = fog_noise(flow*.74 + vec2(q.y*1.2,q.y*.57) - wind*.23);
+        float billow = .70*cloud + .30*wisp;
+        float edge = 1.-smoothstep(.20,.99,dot(unit,unit));
+        float height = 1.-smoothstep(.1,2.65,q.y + (.5-billow)*2.4);
+        float tau = bank_density*.48*step_m*edge*height*(.19 + 1.42*smoothstep(.18,.83,billow));
+        if (lamp_range > 0.) {
+            // Use the true world ray for lighting, not the slope-adjusted bank ray.
+            vec3 from_lamp = (eye-lamp_origin) + world_ray*t;
+            float r = max(.001,length(from_lamp));
+            float cone = dot(from_lamp,lamp_axis)/r;
+            if (r < lamp_range && cone > lamp_cos) {
+                float profile = pow(clamp((cone-lamp_cos)/(1.-lamp_cos),0.,1.),lamp_edge);
+                float radial = pow(1.-r/lamp_range,lamp_falloff)*smoothstep(.12,.65,r);
+                // Both the incident light and the return pass through the mist.
+                scatter += profile * radial * tau * exp(-2.*sum-tau);
+            }
+        }
+        sum += tau;
+    }
+    return 1.-exp(-sum);
+}
+
 void vertex() {
     POSITION = vec4(VERTEX.xy, 1., 1.);
 }
@@ -202,6 +269,19 @@ void fragment() {
             }
         }
     }
+    if (cloud_strength > 0. && debug_view == 0 && z < 600.) {
+        // Project the sky's broad layer along the sun onto opaque world surfaces.
+        vec3 world = (INV_VIEW_MATRIX*vec4(p,1.)).xyz;
+        vec2 ground = world.xz - world.y*key_dir.xz/max(key_dir.y,.18);
+        vec2 cloud_uv = ground/105. + key_dir.xz/(key_dir.y+.18);
+        float broad = broad_clouds(cloud_uv,cloud_wind(cloud_seconds*cloud_speed));
+        float shade = smoothstep(.38,.69,broad+.26*cloud_cover);
+        float fade = smoothstep(.7,2.,z)*(1.-smoothstep(340.,600.,z));
+        // Keep already dark areas and distant haze from taking the full shadow.
+        float lit = smoothstep(.045,.34,dot(col,vec3(.2126,.7152,.0722)));
+        fade *= lit*exp(-cloud_fog_density*length(p));
+        col *= 1. - vec3(.38,.35,.30)*(shade*cloud_strength*fade);
+    }
     if (mist > .0) {
         vec3 world = (INV_VIEW_MATRIX*vec4(p,1.)).xyz;
         vec3 from_cam = world - CAMERA_POSITION_WORLD;
@@ -211,6 +291,14 @@ void fragment() {
         vec2 v = sample_p.xz*.09 + vec2(seconds*.032*drift,0.);
         float bank = .4+.45*fog_noise(v)+.15*fog_noise(v*3.37);
         col = mix(col,mist_color,mist*density*bank*(1.-exp(-dist*.046)));
+    }
+    float opacity = 0.;
+    if (bank_density > 0. && debug_view == 0) {
+        vec3 ray = mat3(INV_VIEW_MATRIX)*normalize(p);
+        float scatter;
+        opacity = local_fog(CAMERA_POSITION_WORLD,ray,length(p),scatter);
+        vec3 fog_light = mist_color*.82 + mix(vec3(.048,.058,.076),vec3(.23,.22,.20),sun_up);
+        col = mix(col,fog_light,opacity) + lamp_light*scatter;
     }
     if (shafts>0. && light.z<-.1 && sun_up>.01) {
         vec2 sun = project_uv(light,PROJECTION_MATRIX);
@@ -222,7 +310,16 @@ void fragment() {
             float sky = smoothstep(400.,600.,-position_at(q,INV_PROJECTION_MATRIX).z);
             glow += sky*rim(q)*(1.-t*.6);
         }
-        col += vec3(1.,.89,.68)*glow*(.028*shafts*sun_up)*exp(-length(diff)*3.)*rim(sun);
+        float strength = shafts*rim(sun);
+        col += vec3(1.,.89,.68)*glow*(.028*strength*sun_up)*exp(-length(diff)*3.)*(1.-opacity);
+        if (opacity > 0.) {
+            // Reuse the sky gaps between silhouettes along the ray to the sun.
+            // Let shadowed mist stay cool and light up the sun-facing wisps.
+            float gaps = smoothstep(1.,12.,glow);
+            float facing = max(dot(normalize(p),light),0.);
+            float lit = strength*opacity*(.25+.75*pow(facing,4.));
+            col += bank_sun*lit*(gaps*.52-.14);
+        }
     }
     if (debug_view==1) col = vec3(log2(z+1.)/log2(1.+reach));
     if (debug_view==2) col = n*.5+.5;

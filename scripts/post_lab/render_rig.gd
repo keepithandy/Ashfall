@@ -8,7 +8,7 @@ const FINISH = preload("res://assets/shaders/post_finish.gdshader")
 const ASH = preload("res://assets/shaders/post_ash.gdshader")
 const SCALES := [1.,.67,.85,1.,1.25,1.5,2.]
 const ASPECTS := [0.,1.85,2.,2.39,4./3.]
-const DEPTH_KEYS := ["ao","bounce","contact","dof","motion","mist","ssr","shafts"]
+const DEPTH_KEYS := ["ao","bounce","contact","dof","motion","mist","ssr","shafts","vb_cloud_shadow"]
 const FINISH_KEYS := ["temperature","tint","vibrance","lift","gamma","gain","shadows","highlights","shadow_tint","highlight_tint","local","meter","wood","greens","cyan","bleach","fxaa","sharp","clarity","fringe","distortion","zoom_blur","vignette","bloom","halation","streak","flare","dirt","grain","dither","fade","sepia","gate","bars","scan","chroma_bleed","tracking","dust"]
 const SCENE = preload("res://scripts/levels/crossroads_scene.gd")
 
@@ -34,9 +34,12 @@ var hour := -1.
 var view := 0
 var active := false
 var seconds := .0
+var _cloud_seconds := .0
 var frozen := false
 var _last_hour := -1.
 var _survey := false
+var fog_center := Vector3.INF
+var fog_slope := Vector2.ZERO
 var _depth_settings := []
 var _finish_settings := []
 
@@ -114,6 +117,23 @@ func _changed(keys: Array) -> bool:
         if not is_equal_approx(float(state[key]),float(base[key])): return true
     return false
 
+# The anchor belongs to this session. Changing views or bypassing a look
+# must not drag the bank along with the camera.
+func place_fog() -> void:
+    var camera: Camera3D = field.camera
+    var forward := -camera.global_basis.z
+    forward.y = 0.
+    var point := camera.global_position + forward.normalized() * 12.
+    var land = world.land
+    var x := point.x
+    var z := point.z
+    fog_center = Vector3(x,land.surface_height_at(x,z),z)
+    # Approximate the local grade over the footprint, sampled only at placement.
+    fog_slope = Vector2(
+        land.surface_height_at(x+5.,z) - land.surface_height_at(x-5.,z),
+        land.surface_height_at(x,z+5.) - land.surface_height_at(x,z-5.)
+    ) / 10.
+
 func apply(values: Dictionary, debug_view: int, preview_time: float) -> void:
     state = values.duplicate()
     view = debug_view
@@ -128,6 +148,8 @@ func apply(values: Dictionary, debug_view: int, preview_time: float) -> void:
         state.grain_rate = 0.
     if world.has_method("apply_verbove_style"):
         world.apply_verbove_style(state,opts.reduced_motion)
+    else:
+        state.vb_cloud_shadow = 0.
     active = view!=0 or hour>=0. or values!=base
     var depth_debug := view in [1,2,3,4,5,6,7,13]
     var native_ao: bool = view in [0,8,9,10,11,12] and state.ao_mode==1 and state.ao>0.
@@ -136,7 +158,10 @@ func apply(values: Dictionary, debug_view: int, preview_time: float) -> void:
     env.ssao_intensity = state.ao if native_ao else original.strength
     if native_ao:
         state.ao = 0.
-    var needs_depth := depth_debug or _changed(DEPTH_KEYS)
+    var fog_density: float = state.vb_local_fog if world.has_method("apply_verbove_style") else 0.
+    if fog_density > 0. and not fog_center.is_finite():
+        place_fog()
+    var needs_depth := depth_debug or _changed(DEPTH_KEYS) or fog_density > 0.
     var needs_finish: bool = view in [8,9,10,11,12] or (view==0 and (state.lut>0 or _changed(FINISH_KEYS)))
     if depth==null and (needs_depth or needs_finish or state.ash>0.):
         _create_passes()
@@ -150,6 +175,13 @@ func apply(values: Dictionary, debug_view: int, preview_time: float) -> void:
             for key in _depth_settings: depth.set_shader_parameter(key,state[key])
             depth.set_shader_parameter("debug_view",view if depth_debug else 0)
             depth.set_shader_parameter("taps",8*(state.quality+1))
+            if state.vb_cloud_shadow > 0.:
+                depth.set_shader_parameter("cloud_speed",sky.get_shader_parameter("cloud_speed"))
+                depth.set_shader_parameter("cloud_phase",sky.get_shader_parameter("cloud_phase"))
+            depth.set_shader_parameter("bank_density",fog_density)
+            if fog_density > 0.:
+                depth.set_shader_parameter("bank_center",fog_center)
+                depth.set_shader_parameter("bank_slope",fog_slope)
         if needs_finish:
             for key in _finish_settings: finish.set_shader_parameter(key,state[key])
             var table: Texture2D = tables.load_table(state.lut) if state.lut>0 else null
@@ -197,7 +229,8 @@ func _daylight() -> void:
     env.fog_light_color *= _heat(-state.fog_tint*weight)
     env.tonemap_exposure = original.exposure*lerpf(1.,state.exposure,weight)
     sky.set_shader_parameter("sky_gain",lerpf(1.,state.sky,weight))
-    sky.set_shader_parameter("cover_offset",state.overcast*weight)
+    var cover: float = state.overcast*weight
+    sky.set_shader_parameter("cover_offset",cover)
     field.options.apply_field_brightness(env)
     if view in [0,8,9,10,11,12] and (state.contrast!=1. or state.saturation!=1.):
         env.adjustment_enabled = true
@@ -212,6 +245,15 @@ func _daylight() -> void:
         depth.set_shader_parameter("key_dir",sun.global_basis.z)
         depth.set_shader_parameter("key_energy",sun.light_energy)
         depth.set_shader_parameter("sun_up",day)
+        # The key light becomes the moon after sunset.
+        var direction: Vector3 = sky.get_shader_parameter("sun_direction")
+        var tint := sun.light_color
+        var direct := sun.light_energy if direction.y > 0. else 0.
+        depth.set_shader_parameter("bank_sun",Vector3(tint.r,tint.g,tint.b)*direct)
+        var shade: float = state.vb_cloud_shadow*smoothstep(0.,.7,direct)*smoothstep(-.55,-.15,cover)
+        depth.set_shader_parameter("cloud_strength",shade)
+        depth.set_shader_parameter("cloud_cover",cover)
+        depth.set_shader_parameter("cloud_fog_density",env.fog_density if env.fog_enabled else 0.)
         depth.set_shader_parameter("mist_color",Vector3(env.fog_light_color.r,env.fog_light_color.g,env.fog_light_color.b))
         depth.set_shader_parameter("mist",state.mist*weight*(.05 if _survey else 1.))
     if plane.visible: finish.set_shader_parameter("grade_weight",weight)
@@ -219,8 +261,26 @@ func _daylight() -> void:
         motes.set_shader_parameter("intensity",sqrt(state.ash))
         motes.set_shader_parameter("daylight",day)
 
+# Preview swaps in its own SpotLight3D. Follow whichever light is active,
+# including the hand sway and aim lag applied after the camera moves.
+func _fog_beam() -> void:
+    var lit := beam.is_visible_in_tree() and beam.light_energy > 0. and beam.light_cull_mask != 0
+    depth.set_shader_parameter("lamp_range",beam.spot_range if lit else 0.)
+    if not lit: return
+    var tint := beam.light_color
+    var strength := beam.light_energy * (.033 if field.options.reduced_flash else .052)
+    depth.set_shader_parameter("lamp_light",Vector3(tint.r,tint.g,tint.b)*strength)
+    depth.set_shader_parameter("lamp_origin",beam.global_position)
+    depth.set_shader_parameter("lamp_axis",-beam.global_basis.z.normalized())
+    depth.set_shader_parameter("lamp_cos",cos(deg_to_rad(beam.spot_angle)))
+    depth.set_shader_parameter("lamp_edge",beam.spot_angle_attenuation)
+    depth.set_shader_parameter("lamp_falloff",beam.spot_attenuation)
+
 func tick(delta: float) -> void:
-    if not frozen: seconds += delta
+    if not frozen:
+        seconds += delta
+        # Changing Drift speed should never move a shadow to a different field.
+        _cloud_seconds += delta*state.drift
     var camera := viewport.get_camera_3d()
     if camera==null: return
     # The high survey cameras need a longer view through valley mist.
@@ -236,6 +296,10 @@ func tick(delta: float) -> void:
             if delta<=0. or pose.origin.distance_to(previous.origin)>2.: previous = pose
             depth.set_shader_parameter("last_from_view",Projection(previous.affine_inverse()*pose))
             depth.set_shader_parameter("seconds",seconds)
+            if state.vb_cloud_shadow > 0.:
+                depth.set_shader_parameter("cloud_seconds",_cloud_seconds)
+            if state.vb_local_fog > 0.:
+                _fog_beam()
         if plane.visible: finish.set_shader_parameter("fixed_time",seconds)
         if flakes.visible: motes.set_shader_parameter("seconds",seconds*state.drift)
     previous = pose

@@ -4,26 +4,10 @@ uniform bool night_mode = true;
 uniform float night_moon_radius : hint_range(0.024,0.16) = 0.024;
 uniform float star_strength : hint_range(0.0,1.0) = 1.0;
 uniform vec3 sun_direction = vec3(-0.366,0.5,-0.785);
-uniform float cloud_speed : hint_range(0.0,0.04) = 0.0096;
-// Authored weather phase; default preserves the original cloud pattern.
-uniform vec2 cloud_phase = vec2(0.0);
+#include "res://assets/shaders/cloud_field.gdshaderinc"
 uniform float cover_offset = 0.0;
 // NASA LROC equirectangular lunar albedo (near side centered at longitude zero).
 uniform sampler2D lunar_albedo : source_color, filter_linear_mipmap, repeat_disable;
-float hash2(vec2 p) {
-    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-}
-float noise2(vec2 p) {
-    vec2 i = floor(p);
-    vec2 f = fract(p);
-    vec2 u = f*f*(3.0-2.0*f);
-    return mix(mix(hash2(i),hash2(i+vec2(1.0,0.0)),u.x),
-        mix(hash2(i+vec2(0.0,1.0)),hash2(i+vec2(1.0,1.0)),u.x),u.y);
-}
-float cloud_noise(vec2 p) {
-    return 0.55*noise2(p)+0.25*noise2(p*2.03+vec2(9.0,3.0))
-        +0.13*noise2(p*4.1)+0.07*noise2(p*8.2);
-}
 // A deterministic spherical star map. Equal-area latitude bands and wrapped
 // longitude keep positions fixed in world space, not attached to the camera.
 // Jittered cells vary brightness, apparent size and restrained star color.
@@ -54,8 +38,8 @@ vec3 paint_sky(vec3 d, float cloud_time, float pixel, vec3 sun, vec3 moon, float
     float h = max(d.y,0.0);
     // Both palettes use the same cloud field through the entire transition.
     vec2 uv = d.xz / max(d.y+0.18,0.18);
-    vec2 drift = vec2(0.92,0.39)*cloud_time+cloud_phase;
-    float broad = cloud_noise((uv-drift)*2.8+vec2(7.1,19.3));
+    vec2 drift = cloud_wind(cloud_time);
+    float broad = broad_clouds(uv,drift);
     float fine = cloud_noise((uv-drift*1.18)*5.4+vec2(14.0,3.0));
     float clouds = smoothstep(0.25,0.70,broad*0.82+fine*0.18+cover_offset);
 

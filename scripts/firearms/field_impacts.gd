@@ -1,6 +1,7 @@
 extends Node3D
 ## Trace from the same eye used for world interactions. Physics resolves the
 ## first surface for each ray. Only the first contact plays a surface sound.
+signal practice_hit(target: CharacterBody3D, slot: int, impacts: int)
 const Specs = preload("res://scripts/firearms/specs.gd")
 const MAX_MARKS := 72
 const MAX_POINTS := 32
@@ -59,6 +60,7 @@ func trace(slot: int, camera: Camera3D, player: CharacterBody3D, enemy: Characte
     distance = 0.0
     pellets = Specs.LOADOUT[slot].pellets
     var first := {}
+    var practice := {}
     for i in pellets:
         var offset := Vector2.from_angle(_rng.randf() * TAU) * sqrt(_rng.randf()) * tan(spread)
         var direction := camera.global_basis * Vector3(offset.x, offset.y, -1).normalized()
@@ -82,10 +84,14 @@ func trace(slot: int, camera: Camera3D, player: CharacterBody3D, enemy: Characte
         contacts += 1
         if body == enemy:
             struck += 1
+        elif body.is_in_group(&"debug_patrol"):
+            practice[body] = practice.get(body,0)+1
         elif not normal.is_zero_approx():
             _mark(body, at, normal)
         if first.collider == body and not normal.is_zero_approx():
             _record(body, at, normal, camera.global_basis.x)
+    # Resolve each practice target once, including a spread across several bodies.
+    for body in practice: practice_hit.emit(body,slot,practice[body])
     return first
 
 func _mark(body: Node3D, at: Vector3, normal: Vector3) -> void:

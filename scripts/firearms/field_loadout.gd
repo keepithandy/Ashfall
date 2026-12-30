@@ -353,7 +353,7 @@ func _fire() -> void:
     hands.reduced_flash = player.preferences.reduced_flash
     hands.fire(ammo[slot])
     var hit := results.trace(slot, player.camera, player, _enemy, spread())
-    if not hit.is_empty() and hit.collider != _enemy:
+    if not hit.is_empty() and hit.collider != _enemy and not hit.collider.is_in_group(&"debug_patrol"):
         sound.impact(hit, results.distance)
     discharged.emit(slot,results.struck)
     _kick = minf(2.0,_kick + lerpf(0.72,0.38,aim))

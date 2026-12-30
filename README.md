@@ -316,7 +316,7 @@ Actual input depends on saved bindings. Consult **Settings → Controls → Key 
 | Hold middle mouse | 4× zoom when stowed | M | Verbove map |
 | G | Throw stone | X | Stow/draw (check saved binding) |
 | R | Reload in weapon context / rotate grid stack | Esc | Pause, close, cancel |
-| F4 / Shift+F4 | Post Lab / clear overrides where available | F2 (menu) | Switch map |
+| F4 / Shift+F4 | Debug Dashboard / reset tests and visuals | F2 (menu) | Switch map |
 | Right mouse / left mouse | Aim / fire in supported weapon context | Backspace (legacy) | Return/abandon context; check binding |
 
 Settings include field-HUD customization, remapping, field of view, camera-motion comfort, gamepad, display recovery, alternate list inventory, independent audio channels and accessibility. Auto-walk can be enabled; default Z when enabled. Read [player settings](docs/player_settings.md) for full defaults, controller mapping and recovery behavior.
@@ -393,14 +393,15 @@ Open the [catalog](dev/labs.tscn) with F6 or use Open Ashfall Labs.cmd. **F9** r
 
 Lab work is component evidence. A live gameplay change requires testing the intended village, including shared-system regressions in the other village when relevant.
 
-### Post Lab (field visual review)
+### Debug Dashboard and Post Lab
 
 Verbove defaults to **Cold Hearth**. Ordinary release builds keep the village look without the editing dashboard; debug/editor and designated playtest builds expose the tool.
 
 | Control | Behavior |
 | --- | --- |
-| F4 | Pause and open; return to the exact player position with F4/Esc |
-| Shift+F4 | Clear overrides during walk |
+| F4 | Open Game for live time, practice patrols and player tools. The other tabs retain Post Lab. |
+| Backtick | Open the [command console](docs/POST_LAB.md). Try `help`, `time dusk` or `spawn patrol 5`. |
+| Shift+F4 | Reset gameplay tests and visual overrides |
 | H | Hide controls for a clean frame |
 | P | Save PNG plus matching JSON of look/camera/clock |
 | B / L | Bypass look / isolated preview flashlight |

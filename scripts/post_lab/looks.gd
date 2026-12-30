@@ -39,6 +39,9 @@ const GROUPS := [
         ["bleach","Bleach bypass",0.,0.,1.,.01,"High-contrast silver retention simulation."],
         ["night_blend","Night protection",1.,0.,1.,.01,"Ease the grade and atmospheric overrides back toward the scene after dusk. At 1, midnight retains its original lighting and palette."]
     ]],
+    [1, "Local fog  /  Playtest", [
+        ["vb_local_fog","Fog density",0.,0.,1.,.01,"One walkable bank 12 m ahead of the player. Zero clears it. Use Drift speed for motion."],
+    ]],
     [1, "Daylight & weather", [
         ["sun","Key light",1.,0.,2.,.01,"Multiplier for the moving sun or moon."],
         ["fill","Ambient fill",1.,0.,2.,.01,"Sky fill for shadowed surfaces."],
@@ -46,13 +49,14 @@ const GROUPS := [
         ["specular","Specular",1.,0.,2.,.01,"Control the response of glossy materials."],
         ["sky","Sky luminance",1.,.3,1.5,.01,"Visible sky brightness, independent of the world fill."],
         ["overcast","Cloud cover",0.,-.55,.65,.01,"Shift the density of the existing procedural cloud field."],
+        ["vb_cloud_shadow","Cloud shadows",0.,0.,1.,.01,"Soft moving shade on Verbove’s fields and rooftops. Try Barley rise at noon. Cloud cover and Drift speed control the pattern."],
         ["fog","Distance fog",1.,0.,9.,.05,"Scales the scene's existing distance fog."],
         ["fog_tint","Fog coolness",0.,-1.,1.,.01,"Blend the haze toward storm blue or dry ochre."],
         ["mist","Low mist",0.,0.,1.,.01,"Depth-based drifting fog hugging the lower streets."],
         ["mist_height","Mist ceiling",2.,-2.,10.,.1,"World height in meters for ground haze."],
-        ["shafts","Light shafts",0.,0.,1.,.01,"Screen-space rays through silhouettes toward the sun."],
+        ["shafts","Light shafts",0.,0.,1.,.01,"Face the sun to see rays through gaps in trees and across local fog."],
         ["ash","Airborne ash",0.,0.,1.,.01,"World-space motes near the camera, occluded by geometry."],
-        ["drift","Drift speed",1.,0.,3.,.05,"Motion of haze and falling ash."],
+        ["drift","Drift speed",1.,0.,3.,.05,"Motion of haze, cloud shadows and falling ash."],
     ]],
     [1, "Verbove  /  Streets & growth", [
         ["vb_rain","Wet surfaces",.30,0.,1.,.01,"Darken earth and wheel ruts, dampen barn boards and wet exposed roof sheets."],

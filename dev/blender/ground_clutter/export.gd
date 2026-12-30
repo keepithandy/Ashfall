@@ -81,5 +81,7 @@ func _initialize() -> void:
 
 func original(source: ShaderMaterial, param: String) -> ImageTexture:
     var tex: Texture2D = source.get_shader_parameter(param)
+    if tex is ImageTexture:
+        return tex
     var image := Image.load_from_file(ProjectSettings.globalize_path(tex.resource_path))
     return ImageTexture.create_from_image(image)

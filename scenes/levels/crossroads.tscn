@@ -1,10 +1,9 @@
-[gd_scene format=4 uid="uid://cfbe5vh2fy1n4"]
+[gd_scene format=3 uid="uid://cfbe5vh2fy1n4"]
 
-[ext_resource type="PackedScene" path="res://scenes/levels/c07_dawn_kitchen.scn" id="29_c07"]
 [ext_resource type="Script" uid="uid://desnj31mrsxrf" path="res://scripts/levels/crossroads_scene.gd" id="1"]
-[ext_resource type="Script" uid="uid://dmryaamj8785x" path="res://scripts/levels/exploration_player.gd" id="2"]
+[ext_resource type="Script" uid="uid://ddktbi1qy4aph" path="res://scripts/levels/natural_player.gd" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/terrain/crossroads_terrain.tscn" id="3"]
-[ext_resource type="PackedScene" path="res://scenes/terrain/crossroads_countryside.tscn" id="4"]
+[ext_resource type="PackedScene" uid="uid://co33uyxjdbem2" path="res://scenes/terrain/crossroads_countryside.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/nature/generators/crossroads_background_dressing.tscn" id="5"]
 [ext_resource type="Script" uid="uid://dli0clwxjurub" path="res://scripts/levels/crossroads_homesteads.gd" id="11"]
 [ext_resource type="Shader" uid="uid://bnduxcvkjmksu" path="res://assets/shaders/crossroads_static_sky.gdshader" id="12"]
@@ -20,26 +19,60 @@
 [ext_resource type="PackedScene" path="res://scenes/nature/grass/ashfall_grass_coverage.tscn" id="22_grass_coverage"]
 [ext_resource type="PackedScene" path="res://scenes/nature/imported/mushroom_cluster.tscn" id="24_7fwa1"]
 [ext_resource type="PackedScene" path="res://scenes/nature/imported/exposed_roots.tscn" id="25_5klly"]
-[ext_resource type="Texture2D" path="res://assets/textures/sky/moon_lroc_512.jpg" id="26_moon"]
-[ext_resource type="Script" path="res://scripts/player/crossroads_arms.gd" id="27_arms"]
-[ext_resource type="Script" path="res://scripts/player/field_watch.gd" id="28_watch"]
+[ext_resource type="Texture2D" uid="uid://cwnb3mpxhbq4b" path="res://assets/textures/sky/moon_lroc_512.jpg" id="26_moon"]
+[ext_resource type="Script" uid="uid://deqj3iu4vy0mk" path="res://scripts/player/crossroads_arms.gd" id="27_arms"]
+[ext_resource type="Script" uid="uid://btkndkivweahe" path="res://scripts/player/field_watch.gd" id="28_watch"]
+[ext_resource type="PackedScene" path="res://scenes/levels/c07_dawn_kitchen.scn" id="29_c07"]
+[ext_resource type="PackedScene" path="res://scenes/levels/s04_sunday_bowls.scn" id="30_s04"]
+[ext_resource type="PackedScene" path="res://scenes/levels/c05_clamped_chair.scn" id="31_c05"]
+[ext_resource type="PackedScene" path="res://scenes/levels/n04_brick_dust.scn" id="32_n04"]
+[ext_resource type="PackedScene" path="res://scenes/levels/crossroads_groves.scn" id="33_groves"]
+[ext_resource type="PackedScene" path="res://scenes/levels/village/c01.scn" id="village_c01"]
+[ext_resource type="PackedScene" path="res://scenes/levels/village/c02.scn" id="village_c02"]
+[ext_resource type="PackedScene" path="res://scenes/levels/village/c03.scn" id="village_c03"]
+[ext_resource type="PackedScene" path="res://scenes/levels/village/c04.scn" id="village_c04"]
+[ext_resource type="PackedScene" path="res://scenes/levels/village/c06.scn" id="village_c06"]
+[ext_resource type="PackedScene" path="res://scenes/levels/village/c08.scn" id="village_c08"]
+[ext_resource type="PackedScene" path="res://scenes/levels/village/e01.scn" id="village_e01"]
+[ext_resource type="PackedScene" path="res://scenes/levels/village/e02.scn" id="village_e02"]
+[ext_resource type="PackedScene" path="res://scenes/levels/village/e03.scn" id="village_e03"]
+[ext_resource type="PackedScene" path="res://scenes/levels/village/e04.scn" id="village_e04"]
+[ext_resource type="PackedScene" path="res://scenes/levels/village/e05.scn" id="village_e05"]
+[ext_resource type="PackedScene" path="res://scenes/levels/village/n01.scn" id="village_n01"]
+[ext_resource type="PackedScene" path="res://scenes/levels/village/n02.scn" id="village_n02"]
+[ext_resource type="PackedScene" path="res://scenes/levels/village/n03.scn" id="village_n03"]
+[ext_resource type="PackedScene" path="res://scenes/levels/village/n05.scn" id="village_n05"]
+[ext_resource type="PackedScene" path="res://scenes/levels/village/n06.scn" id="village_n06"]
+[ext_resource type="PackedScene" path="res://scenes/levels/village/n07.scn" id="village_n07"]
+[ext_resource type="PackedScene" path="res://scenes/levels/village/n08.scn" id="village_n08"]
+[ext_resource type="PackedScene" path="res://scenes/levels/village/s01.scn" id="village_s01"]
+[ext_resource type="PackedScene" path="res://scenes/levels/village/s02.scn" id="village_s02"]
+[ext_resource type="PackedScene" path="res://scenes/levels/village/s03.scn" id="village_s03"]
+[ext_resource type="PackedScene" path="res://scenes/levels/village/s05.scn" id="village_s05"]
+[ext_resource type="PackedScene" path="res://scenes/levels/village/w01.scn" id="village_w01"]
+[ext_resource type="PackedScene" path="res://scenes/levels/village/w02.scn" id="village_w02"]
+[ext_resource type="PackedScene" path="res://scenes/levels/village/w03.scn" id="village_w03"]
+[ext_resource type="PackedScene" path="res://scenes/levels/village/w04.scn" id="village_w04"]
 
-[sub_resource type="ShaderMaterial" id="SkyMaterial"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ujdpl"]
 shader = ExtResource("12")
 shader_parameter/night_mode = true
 shader_parameter/night_moon_radius = 0.024
 shader_parameter/star_strength = 1.0
 shader_parameter/sun_direction = Vector3(-0.3659982, 0.5, -0.7848855)
+shader_parameter/cloud_speed = 0.0096
+shader_parameter/cloud_phase = Vector2(0, 0)
+shader_parameter/cover_offset = 0.0
 shader_parameter/lunar_albedo = ExtResource("26_moon")
 
-[sub_resource type="Sky" id="Sky"]
-sky_material = SubResource("SkyMaterial")
+[sub_resource type="Sky" id="Sky_1uvtp"]
+sky_material = SubResource("ShaderMaterial_ujdpl")
 process_mode = 1
 radiance_size = 1
 
-[sub_resource type="Environment" id="Environment"]
+[sub_resource type="Environment" id="Environment_b6jjr"]
 background_mode = 2
-sky = SubResource("Sky")
+sky = SubResource("Sky_1uvtp")
 ambient_light_source = 2
 ambient_light_color = Color(0.65, 0.72, 0.84, 1)
 ambient_light_sky_contribution = 0.0
@@ -51,16 +84,37 @@ fog_light_color = Color(0, 0, 0, 1)
 fog_density = 0.0021
 fog_sky_affect = 0.0
 
-[sub_resource type="ShaderMaterial" id="VisibleSkyMaterial"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_a63lr"]
 render_priority = 0
 shader = ExtResource("19")
+shader_parameter/moon_direction = Vector3(0, 0, 0)
+shader_parameter/daylight = -1.0
+shader_parameter/twilight = 0.0
+shader_parameter/sky_gain = 1.0
 shader_parameter/night_mode = true
 shader_parameter/night_moon_radius = 0.024
 shader_parameter/star_strength = 1.0
 shader_parameter/sun_direction = Vector3(-0.3659982, 0.5, -0.7848855)
 shader_parameter/cloud_speed = 0.0096
-shader_parameter/lunar_albedo = ExtResource("26_moon")
 shader_parameter/cloud_phase = Vector2(0, 0)
+shader_parameter/cover_offset = 0.0
+shader_parameter/lunar_albedo = ExtResource("26_moon")
+
+[sub_resource type="ShaderMaterial" id="VisibleSkyMaterial"]
+render_priority = 0
+shader = ExtResource("19")
+shader_parameter/moon_direction = Vector3(0, 0, 0)
+shader_parameter/daylight = -1.0
+shader_parameter/twilight = 0.0
+shader_parameter/sky_gain = 1.0
+shader_parameter/night_mode = true
+shader_parameter/night_moon_radius = 0.024
+shader_parameter/star_strength = 1.0
+shader_parameter/sun_direction = Vector3(-0.3659982, 0.5, -0.7848855)
+shader_parameter/cloud_speed = 0.0096
+shader_parameter/cloud_phase = Vector2(0, 0)
+shader_parameter/cover_offset = 0.0
+shader_parameter/lunar_albedo = ExtResource("26_moon")
 
 [sub_resource type="QuadMesh" id="VisibleSkyQuad"]
 material = SubResource("VisibleSkyMaterial")
@@ -78,14 +132,15 @@ bg_color = Color(0.71, 0.75, 0.66, 0.88)
 
 [node name="Crossroads" type="Node3D" unique_id=1170480018]
 script = ExtResource("1")
+metadata/construction_ready = true
 
 [node name="Atmosphere" type="WorldEnvironment" parent="." unique_id=774365461]
-environment = SubResource("Environment")
+environment = SubResource("Environment_b6jjr")
 
 [node name="OvercastDaylight" type="DirectionalLight3D" parent="." unique_id=1926716559]
 transform = Transform3D(-0.90630776, 0.21130916, -0.3659982, 0, 0.8660254, 0.5, 0.42261833, 0.45315388, -0.7848855, 0, 0, 0)
 light_color = Color(0.78, 0.84, 0.95, 1)
-light_energy = 0.12
+light_energy = 10.627
 light_indirect_energy = 0.0
 light_volumetric_fog_energy = 0.0
 shadow_enabled = true
@@ -94,6 +149,8 @@ directional_shadow_split_2 = 0.22
 directional_shadow_fade_start = 0.76
 
 [node name="VisibleSky" type="MeshInstance3D" parent="." unique_id=1061996469]
+visible = false
+material_override = SubResource("ShaderMaterial_a63lr")
 cast_shadow = 0
 extra_cull_margin = 2000.0
 gi_mode = 0
@@ -108,33 +165,115 @@ trees_enabled = false
 [node name="DistantLandscape" parent="." unique_id=1839546933 instance=ExtResource("5")]
 trees_enabled = false
 
-[node name="AshfallGrassCoverage" parent="." instance=ExtResource("22_grass_coverage")]
+[node name="AshfallGrassCoverage" parent="." unique_id=1196080726 instance=ExtResource("22_grass_coverage")]
 width = 1400.0
 depth = 1500.0
-density = 32
+max_slope_degrees = 48.0
 habitat_strength = 0.85
 botanical_strength = 0.8
 ground_integration = 0.7
-seasonal_dryness = 0.25
-near_distance = 25.0
-mid_distance = 60.0
-render_distance = 120.0
-max_slope_degrees = 48.0
+exclusion_rects = Array[Rect2]([Rect2(-103.476204, -130.12415, 0.48, 0.48), Rect2(-102.874985, -130.01039, 0.48, 0.48), Rect2(-102.27385, -129.90494, 0.48, 0.48), Rect2(-101.67288, -129.81555, 0.48, 0.48), Rect2(-100.47171, -129.70988, 0.48, 0.48), Rect2(-99.87159, -129.70181, 0.48, 0.48), Rect2(-99.271805, -129.7256, 0.48, 0.48), Rect2(-98.67234, -129.78003, 0.48, 0.48), Rect2(-97.47422, -129.96565, 0.48, 0.48), Rect2(-96.875435, -130.08481, 0.48, 0.48), Rect2(111.55859, -87.78354, 0.48, 0.48), Rect2(111.0834, -88.16901, 0.48, 0.48), Rect2(110.604324, -88.54713, 0.48, 0.48), Rect2(110.11778, -88.91103, 0.48, 0.48), Rect2(109.110664, -89.57411, 0.48, 0.48), Rect2(108.58627, -89.86605, 0.48, 0.48), Rect2(108.04706, -90.12978, 0.48, 0.48), Rect2(107.493576, -90.36637, 0.48, 0.48), Rect2(106.3509, -90.77164, 0.48, 0.48), Rect2(105.76728, -90.950935, 0.48, 0.48), Rect2(133.3802, 115.05177, 0.48, 0.48), Rect2(132.95152, 114.615166, 0.48, 0.48), Rect2(132.51814, 114.18544, 0.48, 0.48), Rect2(132.07574, 113.76898, 0.48, 0.48), Rect2(131.14981, 112.99655, 0.48, 0.48), Rect2(130.66171, 112.64734, 0.48, 0.48), Rect2(130.15567, 112.32449, 0.48, 0.48), Rect2(129.6324, 112.026985, 0.48, 0.48), Rect2(128.54272, 111.49544, 0.48, 0.48), Rect2(127.98304, 111.25147, 0.48, 0.48), Rect2(-143.70396, 53.318836, 0.48, 0.48), Rect2(-143.231, 53.707066, 0.48, 0.48), Rect2(-142.75415, 54.08796, 0.48, 0.48), Rect2(-142.26973, 54.45468, 0.48, 0.48), Rect2(-141.26648, 55.123608, 0.48, 0.48), Rect2(-140.74379, 55.418587, 0.48, 0.48), Rect2(-140.20612, 55.68544, 0.48, 0.48), Rect2(-139.65402, 55.925243, 0.48, 0.48), Rect2(-138.51372, 56.337143, 0.48, 0.48), Rect2(-137.93117, 56.51983, 0.48, 0.48)])
 viewer_path = NodePath("../Player")
 interaction_enabled = true
 interaction_source_path = NodePath("../Player")
-interaction_strength = 0.85
-preview_distance = 20.0
 
 [node name="Houses" type="Node3D" parent="." unique_id=2073205653]
 
-[node name="C07" parent="Houses" instance=ExtResource("29_c07")]
-position = Vector3(33.38849984, -0.22, -50.63882800)
-rotation = Vector3(0, -1.5395612004, 0)
+[node name="C07" parent="Houses" unique_id=1951469145 instance=ExtResource("29_c07")]
+transform = Transform3D(0.031230096, 0, -0.9995122, 0, 1, 0, 0.9995122, 0, 0.031230096, 33.3885, -0.22, -50.63883)
+
+[node name="S04" parent="Houses" unique_id=1910892268 instance=ExtResource("30_s04")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -35.895, 0.94, 144.91)
+
+[node name="C05" parent="Houses" unique_id=750972405 instance=ExtResource("31_c05")]
+transform = Transform3D(0.9996532, 0, -0.026333699, 0, 1, 0, 0.026333699, 0, 0.9996532, 28.619715, 0.03, 4.409393)
+
+[node name="N04" parent="Houses" unique_id=717082865 instance=ExtResource("32_n04")]
+transform = Transform3D(0.9945081, 0, -0.1046596, 0, 1, 0, 0.1046596, 0, 0.9945081, -68.176, -1.06, -205.03003)
+
+[node name="N01" parent="Houses" unique_id=657343041 instance=ExtResource("village_n01")]
+transform = Transform3D(-0.04346841, 0, -0.9990548, 0, 1, 0, 0.9990548, 0, -0.04346841, 75.95869, -0.44, -154.42769)
+
+[node name="N02" parent="Houses" unique_id=1788561581 instance=ExtResource("village_n02")]
+transform = Transform3D(-0.043405764, 0, -0.99905753, 0, 1, 0, 0.99905753, 0, -0.043405764, 77.05967, -0.42, -176.68385)
+
+[node name="N03" parent="Houses" unique_id=224403456 instance=ExtResource("village_n03")]
+transform = Transform3D(-0.384626, 0, 0.9230725, 0, 1, 0, -0.9230725, 0, -0.384626, 38.969677, -0.45, -173.50688)
+
+[node name="N05" parent="Houses" unique_id=398433575 instance=ExtResource("village_n05")]
+transform = Transform3D(-0.857487, 0, -0.51450557, 0, 1, 0, 0.51450557, 0, -0.857487, -39.383396, -0.45, -166.83061)
+
+[node name="N06" parent="Houses" unique_id=67982539 instance=ExtResource("village_n06")]
+transform = Transform3D(0.05652437, 0, -0.9984012, 0, 1, 0, 0.9984012, 0, 0.05652437, 32.682835, -0.68, -109.15133)
+
+[node name="N07" parent="Houses" unique_id=1636936261 instance=ExtResource("village_n07")]
+transform = Transform3D(-0.057595592, 0, 0.99834, 0, 1, 0, -0.99834, 0, -0.057595592, -35.699883, -0.36, -125.7823)
+
+[node name="N08" parent="Houses" unique_id=2017386056 instance=ExtResource("village_n08")]
+transform = Transform3D(0.9974589, 0, 0.071244195, 0, 1, 0, -0.071244195, 0, 0.9974589, 27.842392, -0.47, -162.59045)
+
+[node name="C01" parent="Houses" unique_id=1717410807 instance=ExtResource("village_c01")]
+transform = Transform3D(-0.9929906, 0, 0.11819317, 0, 1, 0, -0.11819317, 0, -0.9929906, -58.056404, 1.4, -35.117867)
+
+[node name="C02" parent="Houses" unique_id=1619245678 instance=ExtResource("village_c02")]
+transform = Transform3D(0.08295144, 0, 0.9965536, 0, 1, 0, -0.9965536, 0, 0.08295144, -35.774822, 0.76, 95.114655)
+
+[node name="C03" parent="Houses" unique_id=802789297 instance=ExtResource("village_c03")]
+transform = Transform3D(-0.034472473, 0, -0.9994056, 0, 1, 0, 0.9994056, 0, -0.034472473, 33.612984, 1.04, 62.657036)
+
+[node name="C04" parent="Houses" unique_id=732752385 instance=ExtResource("village_c04")]
+transform = Transform3D(0.034452252, 0, 0.99940634, 0, 1, 0, -0.99940634, 0, 0.034452252, -32.617912, 0.36, 43.342888)
+
+[node name="C06" parent="Houses" unique_id=358805728 instance=ExtResource("village_c06")]
+transform = Transform3D(-0.031228395, 0, 0.99951226, 0, 1, 0, -0.99951226, 0, -0.031228395, -30.383509, 0.45, -12.361336)
+
+[node name="C08" parent="Houses" unique_id=726745724 instance=ExtResource("village_c08")]
+transform = Transform3D(-0.05651208, 0, 0.99840194, 0, 1, 0, -0.99840194, 0, -0.05651208, -34.295017, -0.06, -69.25129)
+
+[node name="S01" parent="Houses" unique_id=444056296 instance=ExtResource("village_s01")]
+transform = Transform3D(0.998711, 0, -0.0507573, 0, 1, 0, 0.0507573, 0, 0.998711, -51.509235, 0.87, 168.9704)
+
+[node name="S02" parent="Houses" unique_id=25196499 instance=ExtResource("village_s02")]
+transform = Transform3D(0.9987088, 0, -0.050801497, 0, 1, 0, 0.050801497, 0, 0.9987088, -69.64349, 0.64, 174.85826)
+
+[node name="S03" parent="Houses" unique_id=1236653049 instance=ExtResource("village_s03")]
+transform = Transform3D(-0.6401956, 0, 0.76821196, 0, 1, 0, -0.76821196, 0, -0.6401956, 61.701794, 2.35, 192.0024)
+
+[node name="S05" parent="Houses" unique_id=359161113 instance=ExtResource("village_s05")]
+transform = Transform3D(0.09948585, 0, 0.995039, 0, 1, 0, -0.995039, 0, 0.09948585, 26.685568, 7.8, 125.39815)
+
+[node name="W01" parent="Houses" unique_id=209330441 instance=ExtResource("village_w01")]
+transform = Transform3D(-0.0995188, 0, -0.9950357, 0, 1, 0, 0.9950357, 0, -0.0995188, -70.26853, 0.11, -108.69797)
+
+[node name="W02" parent="Houses" unique_id=194736160 instance=ExtResource("village_w02")]
+transform = Transform3D(0.0370235, 0, -0.99931437, 0, 1, 0, 0.99931437, 0, 0.0370235, -71.09174, 0.31, 10.945499)
+
+[node name="W03" parent="Houses" unique_id=866122336 instance=ExtResource("village_w03")]
+transform = Transform3D(0.07389594, 0, -0.99726593, 0, 1, 0, 0.99726593, 0, 0.07389594, -72.341385, 0.58, -20.115505)
+
+[node name="W04" parent="Houses" unique_id=814986934 instance=ExtResource("village_w04")]
+transform = Transform3D(-0.18209952, 0, -0.9832801, 0, 1, 0, 0.9832801, 0, -0.18209952, -69.94787, 0.22, -81.27263)
+
+[node name="E01" parent="Houses" unique_id=473857005 instance=ExtResource("village_e01")]
+transform = Transform3D(0.9662338, 0, -0.25766692, 0, 1, 0, 0.25766692, 0, 0.9662338, 116.663345, 0.81, 14.383266)
+
+[node name="E02" parent="Houses" unique_id=1022526075 instance=ExtResource("village_e02")]
+transform = Transform3D(-0.99778515, 0, 0.066518895, 0, 1, 0, -0.066518895, 0, -0.99778515, 139.06087, 6.34, 65.04979)
+
+[node name="E03" parent="Houses" unique_id=2076671020 instance=ExtResource("village_e03")]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, 113.299965, 14.31, 132.22961)
+
+[node name="E04" parent="Houses" unique_id=814183000 instance=ExtResource("village_e04")]
+transform = Transform3D(-0.9980526, 0, 0.062378325, 0, 1, 0, -0.062378325, 0, -0.9980526, 139.12453, 8.65, 149.91447)
+
+[node name="E05" parent="Houses" unique_id=2026911005 instance=ExtResource("village_e05")]
+transform = Transform3D(-0.37139073, 0, -0.9284767, 0, 1, 0, 0.9284767, 0, -0.37139073, 118.01467, 1.19, 71.21082)
 
 [node name="Roads" type="Node3D" parent="." unique_id=527732837]
 
 [node name="LocalNature" type="Node3D" parent="." unique_id=54959332]
+
+[node name="FieldGroves" parent="LocalNature" unique_id=1421009933 instance=ExtResource("33_groves")]
 
 [node name="HomesteadBoundaries" type="Node3D" parent="." unique_id=38421418]
 script = ExtResource("11")
@@ -142,7 +281,6 @@ script = ExtResource("11")
 [node name="Player" type="CharacterBody3D" parent="." unique_id=887702192]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4050632, 1.079506, 174)
 collision_layer = 2
-floor_max_angle = 0.9
 floor_snap_length = 0.4
 script = ExtResource("2")
 
@@ -165,17 +303,17 @@ visible = false
 light_color = Color(0.96, 0.93, 0.84, 1)
 light_energy = 9.0
 shadow_enabled = true
-shadow_bias = 0.40
+shadow_bias = 0.4
 shadow_normal_bias = 3.0
 spot_range = 15.0
 spot_attenuation = 0.85
 spot_angle = 33.0
 spot_angle_attenuation = 1.7
 
-[node name="Arms" type="Node3D" parent="Player/Head"]
+[node name="Arms" type="Node3D" parent="Player/Head" unique_id=181548511]
 script = ExtResource("27_arms")
 
-[node name="FieldWatch" type="Node3D" parent="Player/Head"]
+[node name="FieldWatch" type="Node3D" parent="Player/Head" unique_id=1837073979]
 script = ExtResource("28_watch")
 
 [node name="InteriorFinishing" type="Node3D" parent="." unique_id=818633135]
@@ -224,7 +362,7 @@ theme_override_colors/font_color = Color(0.82, 0.84, 0.8, 0.9)
 theme_override_colors/font_shadow_color = Color(0.03, 0.04, 0.04, 0.9)
 theme_override_constants/shadow_offset_y = 2
 theme_override_font_sizes/font_size = 14
-text = "WASD  Move    SHIFT  Sprint    SPACE  Jump    C  Crouch    F  Flashlight    ESC  Mouse    R  Arrival"
+text = "WASD  Move    J  Jog    Shift  Sprint    Space  Jump    C  Crouch    F  Flashlight    Esc  Menu"
 
 [node name="Stamina" type="ProgressBar" parent="Interface" unique_id=1068286951]
 anchors_preset = 2

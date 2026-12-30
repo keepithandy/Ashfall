@@ -2,8 +2,71 @@ extends SceneTree
 const AUDIO = preload("res://scripts/levels/crossroads_audio.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 
+# The recorded road anchors are rounded to millimetres. Keep the expected
+# connection independent of the approach being tested, including side tracks.
+const MAIN := ["C07","S04","N06","N07","C02","C03","C04","C06","C08"]
+const WEST := ["S01","S02","W01","W02","W03","W04"]
+const EAST := ["S05","E05"]
+const DISTRICT := {
+    "C05":"CentreEastLane","N04":"NorthWestCottageLane","N05":"NorthWestCottageLane",
+    "N01":"HamletBackStreet","N02":"HamletBackStreet","N03":"HamletBackStreet",
+    "N08":"NorthHamletLane","C01":"WestResidentialLane","S03":"SouthEntranceBranch",
+    "E01":"EastHillsideSpur","E02":"EastHillsideSpur",
+    "E03":"SoutheastOrchardLane","E04":"SoutheastOrchardLane"
+}
+
 func _initialize() -> void:
     call_deferred("_check")
+
+func _road_matches(land: PROFILE,plot: Dictionary) -> bool:
+    if plot.id in MAIN:
+        return land.distance_to_line(plot.road,PROFILE.MAIN_ROAD)<0.001
+    if plot.id in WEST:
+        return land.distance_to_line(plot.road,PROFILE.WEST_CART_TRACK)<0.001
+    if plot.id in EAST:
+        return land.distance_to_line(plot.road,PROFILE.EAST_FARM_LANE)<0.001
+    if not DISTRICT.has(plot.id) or not land.district_lane_reserved(plot.road,1.5):
+        return false
+    for i in PROFILE.DISTRICT_LANES.size():
+        if PROFILE.DISTRICT_LANES[i].id==DISTRICT[plot.id]:
+            return land.distance_to_line(plot.road,land.district_lane_path(i))<0.001
+    return false
+
+func _approach(land: PROFILE,router: AUDIO,i: int) -> bool:
+    var site := PROFILE.HOMES[i]
+    if not site.has("floor_y") or not site.has("plot_id"):
+        return false
+    var plot := PROFILE.plot_by_id(site.plot_id)
+    if plot.is_empty() or not _road_matches(land,plot):
+        return false
+    var path := land.residential_approach_path(i)
+    var yard := land.yard_layout(site,i)
+    if path.size()!=2 or not path[0].is_equal_approx(land.approach_start(site)) or not path[-1].is_equal_approx(yard.gate):
+        return false
+    if land.distance_to_line(yard.gate,land.plot_access_path(plot))>=.002 or land.door_approach(site).distance_to(yard.gate)>=5.5:
+        return false
+    for fraction in [.11,.5,.9]:
+        var point := path[0].lerp(path[1],fraction)
+        if not land.residential_approach_reserved(point) or router.outdoor_surface(point)!="gravel":
+            return false
+    # A distant door can share a Z station with a valid main-road drain.
+    # Sample the actual public approach at intervals of at most 25 cm.
+    var steps := maxi(1,ceili(path[0].distance_to(path[1])/0.25))
+    for j in range(steps+1):
+        var at := path[0].lerp(path[1],float(j)/steps)
+        if land.road_civil_drain_weight(at,land.main_road_x(at.y))!=0.0:
+            return false
+    if plot.id not in MAIN:
+        return router.outdoor_surface(plot.road)=="gravel"
+    var door_z := land.door_approach(site).y
+    var drain_x := land.main_road_x(door_z)
+    var side := float(site.side)
+    if land.road_civil_drain_weight(Vector2(drain_x+side*8.0,door_z),drain_x)!=0.0:
+        return false
+    var road_x := land.main_road_x(path[0].y)
+    var crossing := Vector2(road_x+side*4.65,path[0].y)
+    return router.outdoor_surface(plot.road)=="asphalt" and land.frontage_crossing_weight(crossing)>0.90 \
+        and router.outdoor_surface(crossing)=="gravel" and absf(land.frontage_grade_delta(crossing,100.0,0.0,road_x))<=0.1201
 
 func _check() -> void:
     var router := AUDIO.new()
@@ -57,22 +120,15 @@ func _check() -> void:
         ok = ok and is_finite(east) and east>=0.0 and east<=1.0
         var physical: float = land.surface_height_at(x-8.0,float(station))
         ok = ok and is_finite(physical)
-    for site in PROFILE.HOMES:
-        var z: float = land.door_approach(site).y
-        var road_x: float = land.main_road_x(z)
-        ok = ok and land.road_civil_drain_weight(Vector2(road_x+float(site["side"])*8.0,z),road_x)==0.0
     # MP-01.5.3: approach geometry, surface classification and grading masks.
+    var checked := {}
     for i in range(PROFILE.HOMES.size()):
-        var site: Dictionary = PROFILE.HOMES[i]
-        var path: Array[Vector2] = land.residential_approach_path(i)
-        ok = ok and path[0].is_equal_approx(land.approach_start(site))
-        ok = ok and path[-1].is_equal_approx(land.door_approach(site))
-        var z: float = path[0].y
-        var road_x: float = land.main_road_x(z)
-        var crossing := Vector2(road_x+float(site["side"])*4.65,z)
-        ok = ok and land.frontage_crossing_weight(crossing)>0.90
-        ok = ok and router.outdoor_surface(crossing)=="gravel"
-        ok = ok and absf(land.frontage_grade_delta(crossing,100.0,0.0,road_x))<=0.1201
+        var id := str(PROFILE.HOMES[i].get("plot_id",""))
+        if not _approach(land,router,i) or checked.has(id):
+            push_error("Invalid or duplicate approach: "+id)
+            ok = false
+        checked[id] = true
+    ok = ok and checked.size()==30 and checked.size()==PROFILE.BUILD_PLOTS.size()
     for spec in PROFILE.CIVIC_GRAVEL_FRONTAGES:
         var road_x: float = land.main_road_x(spec.x)
         var at := Vector2(road_x+spec.y*4.65,spec.x)

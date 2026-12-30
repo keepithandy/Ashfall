@@ -7,8 +7,7 @@ const ItemVisuals = preload("res://scripts/items/field_item_visuals.gd")
 const FoodGrip = preload("res://scripts/player/field_food_grip.gd")
 const FOOD_IDS := FoodGrip.FOOD_IDS
 const ARM_LAYER := 1 << 19
-const ARM_LENGTH := 0.50
-const ARM_AXIS := Vector3(0.38, -0.50, 0.78)
+const GRIP = preload("res://scripts/player/field_grip.gd")
 
 @onready var _camera: Camera3D = $"../Camera3D"
 @onready var _beam: SpotLight3D = $"../Flashlight"
@@ -18,7 +17,9 @@ var held_id: String = ""
 var inspecting := false
 var stowed := false
 var _model: Node3D
-var _arm: MeshInstance3D
+var _cuff: MeshInstance3D
+var _glove: Node3D
+var _size := -1
 var _clearance := PhysicsShapeQueryParameters3D.new()
 var _diode: StandardMaterial3D
 var _restore_layer := false
@@ -27,8 +28,9 @@ var _raised := 0.0
 var _tuck := 0.0
 
 func _ready() -> void:
-    _arm = make_arm()
-    add_child(_arm)
+    _cuff = GRIP.sleeve()
+    add_child(_cuff)
+    prepare_visual(_cuff)
     # The field light originates behind the model. Keep it from illuminating
     # its own housing while retaining daylight and light from the environment.
     _restore_layer = (_beam.light_cull_mask & ARM_LAYER) != 0
@@ -50,14 +52,22 @@ func set_held_item(id: String) -> bool:
         return false
     if id == held_id and _model != null:
         return true
-    if _arm == null:
+    if _cuff == null:
         held_id = id
         return true
     var torch := id.is_empty()
     var scene: PackedScene = Torch if torch else load(ItemVisuals.scene_path(id)) as PackedScene
     if not scene:
         return false
-    # Keep the same white arm through equipment swaps.
+    var fit := GRIP.grip_index(id)
+    if fit != _size:
+        if _glove:
+            _glove.free()
+        _size = fit
+        _glove = GRIP.hand(fit)
+        add_child(_glove)
+        prepare_visual(_glove)
+    GRIP.fit(id,_glove,_cuff)
     var prop := scene.instantiate() as Node3D
     if torch:
         _fit_torch(prop)
@@ -114,22 +124,6 @@ static func prepare_visual(node: Node3D) -> void:
     for child in node.get_children():
         if child is Node3D:
             prepare_visual(child)
-
-# Both first-person arms use the same plain primitive. No hand rig or skin.
-static func make_arm() -> MeshInstance3D:
-    var arm := MeshInstance3D.new()
-    arm.name = "WhiteArm"
-    var shape := CapsuleMesh.new()
-    shape.radius = 0.034
-    shape.height = ARM_LENGTH
-    var white := StandardMaterial3D.new()
-    white.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-    white.disable_fog = true
-    white.albedo_color = Color.WHITE
-    arm.mesh = shape
-    arm.material_override = white
-    prepare_visual(arm)
-    return arm
 
 func _active() -> bool:
     return not stowed and _camera.current and not _player.get("controls_locked")
@@ -188,11 +182,7 @@ func _process(delta: float) -> void:
     # Lower the prop out of the narrower view without moving the beam.
     pose.origin -= _camera.basis.y * (0.35 * float(_player.get("zoom_amount")))
     transform = pose
-    # Keep the forearm pointing out of frame while the held item rotates.
-    var view := basis.inverse() * _camera.basis
-    var axis := ARM_AXIS.normalized()
-    _arm.basis = view * Basis(Quaternion(Vector3.UP, axis))
-    _arm.position = view * (Vector3(0.02, -0.015, -0.01) + axis * (ARM_LENGTH * 0.5))
+    GRIP.follow(_cuff,pose)
 
 func _torch_pose(framing: float, review: float) -> Transform3D:
     var low := smoothstep(0.0, 1.0, _carry)

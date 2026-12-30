@@ -30,7 +30,7 @@ const DEFAULTS := {
     "field_saturation":1.0, "extended_feedback":false, "head_bob":1.0, "camera_roll":1.0,
     "breathing":1.0, "landing_dip":1.0, "sprint_fov":1.0, "light_sway":1.0, "hud_prompts":true,
     "hud_objective":false, "hud_indicators":true, "hud_condition":false, "hud_captions":false, "hud_notices":false,
-    "hud_keys":false, "caption_backdrop":true, "caption_size":1, "reticle":0, "reticle_color":0,
+    "hud_keys":false, "caption_backdrop":true, "caption_size":1, "weapon_spread":true, "reticle":0, "reticle_color":0,
     "reticle_size":1.0, "reticle_opacity":1.0,
 }
 const BOUNDS := {
@@ -127,6 +127,7 @@ var hud_notices: bool
 var hud_keys: bool
 var caption_backdrop: bool
 var caption_size: int
+var weapon_spread: bool
 var reticle: int
 var reticle_color: int
 var reticle_size: float
@@ -139,7 +140,7 @@ func _init() -> void:
 
 func load_options(isolated: bool) -> void:
     memory_only = isolated
-    settings_path = PLAYTEST_PATH if OS.get_environment("ASHFALL_PLAYTEST_PROFILE")=="1" else SAVE_PATH
+    settings_path = PLAYTEST_PATH if preload("res://scripts/levels/crossroads_progress.gd").is_playtest() else SAVE_PATH
     assign_values(DEFAULTS)
     if isolated:
         return

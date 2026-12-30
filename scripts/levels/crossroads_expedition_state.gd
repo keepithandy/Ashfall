@@ -69,7 +69,7 @@ const ITEMS := {
     "hammer":{"id":"hammer","name":"Claw hammer","rarity":"Uncommon","grams":620,"description":"Practical equipment for recovery and trade; no use action yet.","category":"utility","trade_value":18,"stack_limit":2,"behavior":"trade_only"},
     "duct_tape":{"id":"duct_tape","name":"Duct tape","rarity":"Common","grams":190,"description":"Practical equipment for recovery and trade; no use action yet.","category":"utility","trade_value":12,"stack_limit":4,"behavior":"trade_only"},
     "rope":{"id":"rope","name":"Coiled rope","rarity":"Uncommon","grams":580,"description":"Practical equipment for recovery and trade; no use action yet.","category":"utility","trade_value":17,"stack_limit":2,"behavior":"trade_only"},
-    "batteries":{"id":"batteries","name":"Sealed batteries","rarity":"Uncommon","grams":120,"description":"A sealed four-pack of AA batteries. Use one pack at the station maintenance counter to restore flashlight charge.","category":"utility","trade_value":18,"stack_limit":5,"behavior":"trade_only"},
+    "batteries":{"id":"batteries","name":"Sealed batteries","rarity":"Uncommon","grams":120,"description":"Four AA batteries. One pack fits automatically when the flashlight is empty. Protect a spare to keep it sealed.","category":"utility","trade_value":18,"stack_limit":5,"behavior":"trade_only"},
     "spare_flashlight":{"id":"spare_flashlight","name":"Spare flashlight","rarity":"Rare","grams":270,"description":"Practical equipment for recovery and trade; no use action yet.","category":"utility","trade_value":28,"stack_limit":2,"behavior":"trade_only"},
     "lighter":{"id":"lighter","name":"Lighter","rarity":"Common","grams":25,"description":"Practical equipment for recovery and trade; no use action yet.","category":"utility","trade_value":9,"stack_limit":5,"behavior":"trade_only"},
     "matches":{"id":"matches","name":"Box of matches","rarity":"Common","grams":20,"description":"Practical equipment for recovery and trade; no use action yet.","category":"utility","trade_value":5,"stack_limit":8,"behavior":"trade_only"},
@@ -144,8 +144,7 @@ const SOURCES := {
     "equipment_stock":{"wire_coil":2,"bandage":1},
     "utility_records":{"service_records":1}
 }
-# Physical legacy stock retains its existing visual models and onboarding supply.
-# Additional contextual stock is shown in the searchable inventory panel.
+# Contextual drops supplement the food, tools and medicine budgets.
 const SOURCE_KINDS := {
     "store_counter":"general_supply",
     "store_stock":"general_supply",
@@ -174,6 +173,7 @@ var accounting_drink_returns: Dictionary = {}
 var accounting_meal_halves: Dictionary = {}
 var accounting_discarded: Dictionary = {}
 var accounting_lost: Dictionary = {}
+var accounting_stored: Dictionary = {}
 
 func _count_units(target: Dictionary,id: String,quantity: int) -> void:
     target[id] = int(target.get(id,0))+quantity
@@ -187,7 +187,7 @@ func accounting_snapshot() -> Dictionary:
         _count_units(expected,str(id),int(accounting_drink_returns[id]))
     for id in accounting_meal_halves:
         _count_units(expected,str(MEAL_HALVES[id]),int(accounting_meal_halves[id]))
-    for removed in [accounting_used,accounting_discarded,accounting_lost,held]:
+    for removed in [accounting_used,accounting_discarded,accounting_lost,accounting_stored,held]:
         for id in removed:
             _count_units(expected,str(id),-int(removed[id]))
     var balanced := true
@@ -195,6 +195,8 @@ func accounting_snapshot() -> Dictionary:
         if int(expected[id])!=0:
             balanced = false
     var snapshot := {"staged":accounting_staged.duplicate(true),"found":accounting_found.duplicate(true),"used":accounting_used.duplicate(true),"discarded":accounting_discarded.duplicate(true),"lost":accounting_lost.duplicate(true),"held":held.duplicate(true),"balanced":balanced}
+    if not accounting_stored.is_empty():
+        snapshot["stored"] = accounting_stored.duplicate()
     if not accounting_drink_returns.is_empty():
         snapshot["drink_returns"] = accounting_drink_returns.duplicate(true)
     if not accounting_meal_halves.is_empty():
@@ -212,6 +214,7 @@ func begin(stock_seed: int=0) -> bool:
     accounting_meal_halves.clear()
     accounting_discarded.clear()
     accounting_lost.clear()
+    accounting_stored.clear()
     remaining = SOURCES.duplicate(true)
     if stock_seed!=0:
         _vary_stock(stock_seed)
@@ -223,7 +226,9 @@ func begin(stock_seed: int=0) -> bool:
     last_message = "Expedition started. Recover the sealed service records."
     return true
 
-func begin_live(expedition_seed: int, first_run: bool = false, reserve_authorized: bool = false) -> bool:
+# These source IDs are supply budgets only. The game starts through
+# begin_live, which distributes the complete pool before interaction opens.
+func begin_supply_pool(expedition_seed: int, first_run: bool = false, reserve_authorized: bool = false) -> bool:
     # begin rejects an active run before either the stock or pack is changed.
     if not begin(0 if first_run else expedition_seed):
         return false
@@ -232,18 +237,22 @@ func begin_live(expedition_seed: int, first_run: bool = false, reserve_authorize
         var stock: Dictionary = remaining[source]
         for id in extra:
             stock[id] = int(extra[id])
-    # Case minimums cover pantry goods and craft supplies without doubling a random drop.
+    # Cover pantry goods and craft supplies without doubling a random drop.
     for source in CRAFT_SUPPLIES:
         var supplies: Dictionary = remaining[source]
         for id in CRAFT_SUPPLIES[source]:
             supplies[id] = maxi(int(supplies.get(id,0)),int(CRAFT_SUPPLIES[source][id]))
-    for source in SITES.RESIDENTIAL_KINDS:
-        remaining[source] = LOOT.generate(expedition_seed,str(source),str(SITES.RESIDENTIAL_KINDS[source]),ITEMS)
-    for source in SITES.SHED_KINDS:
-        remaining[source] = LOOT.generate(expedition_seed,str(source),str(SITES.SHED_KINDS[source]),ITEMS)
     # Access follows a previously durably completed extraction, never a run number.
     if reserve_authorized:
         remaining[WORKSHOP_RESERVE] = RESERVE_STOCK.duplicate(true)
+    return true
+
+func begin_live(seed_value: int, furniture: Dictionary, plan: Dictionary, reserve_authorized: bool) -> bool:
+    if phase==Phase.ACTIVE or not furniture.has(plan.get("records","")) or plan.records in plan.empty:
+        return false
+    if not begin_supply_pool(seed_value,false,reserve_authorized):
+        return false
+    remaining = LOOT.distribute(seed_value,furniture,plan,remaining,ITEMS,OBJECTIVE)
     return true
 
 # Presentation-only ordering. Required records stay first; ties use IDs.
@@ -627,6 +636,17 @@ func consume(id: String,half: bool=false) -> bool:
     last_message = ("Ate half: " if half else "Used: ")+str(ITEMS[id]["name"])
     return true
 
+# The last pack still obeys the 8 kg limit. Earlier physical deliveries
+# count toward the cargo total, never toward the weight on the player.
+static func delivery_manifest(carried: Dictionary,stored: Dictionary) -> Dictionary:
+    var all := carried.duplicate()
+    for id in stored:
+        all[id] = int(all.get(id,0))+int(stored[id])
+    return all
+
+func returned_items() -> Dictionary:
+    return delivery_manifest(recovered if phase==Phase.EXTRACTED else pack,accounting_stored)
+
 func extract() -> bool:
     if phase!=Phase.ACTIVE or not objective_carried():
         last_message = "Recover the sealed service records before extracting."
@@ -635,7 +655,7 @@ func extract() -> bool:
     recovered_grams = weight_g()
     pack.clear()
     phase = Phase.EXTRACTED
-    last_message = "Extraction successful. Recovery report available."
+    last_message = "Service records filed. Recovery report available."
     return true
 
 func abandon() -> bool:

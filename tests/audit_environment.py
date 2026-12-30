@@ -4,6 +4,7 @@ A retained library is not evidence of a live placement or export approval.
 The explicit manifest is intentionally not a directory-wide exemption.
 """
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -38,8 +39,10 @@ def load_policy(root):
     # The historical findings are for baseline reproduction only.
     retained = policy["retained"]
     props = set(retained["reusable_props"])
-    if props != {"scenes/props/county_transit_shelter.tscn",
-                 "scenes/props/retail_cash_register.tscn"}:
+    # Pin the reviewed names independently of the manifest. No wildcard grants
+    # for the former draft folder. Hash the sorted UTF-8 paths joined by LF.
+    names = "\n".join(sorted(props)).encode("utf-8")
+    if hashlib.sha256(names).hexdigest() != "f43c1455919a218383e5e6f897cef26ae2571d7aaf883d2ebb8b1f6e71c85787":
         raise ValueError("unreviewed prop disposition")
     if retained["kit_material"] != "assets/crossroads_kit/materials/concrete.tres":
         raise ValueError("unreviewed kit material")

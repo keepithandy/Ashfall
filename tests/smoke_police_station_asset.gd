@@ -22,7 +22,7 @@ func _run() -> void:
     check(building.get_node_or_null("Interiors/PublicLobby/ReceptionCounter") is StaticBody3D,"Reception missing")
     for name in ["FrontApproach","Lobby","Reception","ReceptionStaff","Records","Dispatch","Staff","Washroom","RearExit"]:
         check(building.get_node_or_null("PlacementMarkers/"+name) is Marker3D,"Missing approach "+name)
-    for path in ["EntranceDetails/PS2Exterior","Interiors/PS2Finishes","Interiors/PublicLobby/PS2Furnishings","Interiors/RecordsEvidence/PS2Furnishings","Interiors/DispatchOffice/PS2Furnishings","Interiors/WashroomUtility/PS2Furnishings"]:
+    for path in ["EntranceDetails/PS2Exterior","Interiors/PS2Finishes","Interiors/PublicLobby/PS2Furnishings","Interiors/DispatchOffice/PS2Furnishings","Interiors/WashroomUtility/PS2Furnishings"]:
         var details := building.get_node_or_null(path)
         check(details!=null and details.get_child_count()>=5,"PS V2 detailing missing: "+path)
     var polish := building.get_node_or_null("PS7Abandonment")
@@ -38,27 +38,52 @@ func _run() -> void:
         check(vegetation!=null and vegetation.get_child_count()==2,"Station overgrowth did not batch into two meshes")
         if vegetation!=null:
             check(int(vegetation.get("grass_triangles"))>0 and int(vegetation.get("dry_triangles"))>0,"Station overgrowth is empty")
-        check(realism.get_node_or_null("OldHeating/RadiatorFin0_0") is MeshInstance3D,"Station old heating detail missing")
+        check(not realism.has_node("OldHeating"),"Obsolete heating geometry")
     check((building.get_node("BuildingShell/Foundation/Mesh") as MeshInstance3D).mesh.surface_get_material(0) is ShaderMaterial,"Worn foundation material missing")
     check((building.get_node("BuildingShell/Ceiling/Mesh") as MeshInstance3D).mesh.surface_get_material(0) is ShaderMaterial,"Damp ceiling material missing")
     var horror := building.get_node_or_null("PS9QuietHorror")
     check(horror!=null and horror.find_children("*","CollisionObject3D",true,false).is_empty(),"PS V9 introduced collision or missing visual group")
     if horror!=null:
         check(not horror.has_node("StaffRoom/AbandonedCoat"),"Coat left in kitchen")
-        check(horror.get_node_or_null("WaitingRoom/ForgottenScarf") is MeshInstance3D,"Waiting room scarf missing")
+        check(not horror.has_node("WaitingRoom"),"Orphaned waiting area props")
         var litter := horror.get_node_or_null("GroundLitter")
         check(litter!=null and litter.get_child_count()==2,"Litter did not batch into two meshes")
         if litter!=null:
             check(int(litter.get("leaf_triangles"))==456 and int(litter.get("chip_triangles"))==20,"Litter triangle budget changed")
-    var seat := building.get_node("Interiors/PublicLobby/WaitingSeat0/Seat/Mesh") as MeshInstance3D
-    check(seat.material_override is ShaderMaterial,"Aged vinyl material missing")
+    var lobby := building.get_node("Interiors/PublicLobby")
+    var records := building.get_node("Interiors/RecordsEvidence")
+    var office := building.get_node("Interiors/DispatchOffice")
+    var bath := building.get_node("Interiors/WashroomUtility")
+    for pattern in ["WaitingSeat*", "WaitingSideTable", "*Monitor*", "*Phone*", "*Keyboard*", "Radio*", "EvidenceFolder*", "ArchiveBinder*", "ArchiveSpine*", "FileCabinet", "UtilityCabinet", "SinkCabinet"]:
+        check(building.find_children(pattern,"",true,false).is_empty(),"Stale furniture or collision: "+pattern)
+    var west := lobby.get_node("WestRadiator") as StaticBody3D
+    var east := lobby.get_node("EastRadiator") as StaticBody3D
+    check(west.scene_file_path=="res://scenes/props/cast_iron_radiator.tscn" and west.scene_file_path==east.scene_file_path,"Radiator instances must share a scene")
+    check(west.get_node("CastSections").mesh==east.get_node("CastSections").mesh and west.has_node("Collision"),"Radiator asset or collision missing")
+    var notes := office.get_node("NotesAndPen") as Node3D
+    check(notes.has_node("Pen") and notes.has_node("CurledForm") and notes.scene_file_path==lobby.get_node("NotesAndPen").scene_file_path,"Reception must use the preparation notes and pen")
+    check(not records.has_node("NotesAndPen") and not records.has_node("PS2Furnishings"),"Records table clutter")
+    for unit in ["RecordsShelfA","RecordsShelfB"]:
+        var rack := records.get_node(unit)
+        check(rack.get_node("Rack").material_override is ShaderMaterial,"Unfinished archive rack")
+        for i in 4:
+            var carton := rack.get_node("ArchiveBox"+str(i)) as MeshInstance3D
+            var base := (carton.transform*carton.get_aabb()).position.y
+            check(absf(base-(0.778 if i<2 else 1.308))<0.001,"Floating or buried carton")
+    var sink := bath.get_node("PedestalSink") as StaticBody3D
+    check(not sink.has_meta("expedition_target") and not sink.has_meta("police_service") and not sink.has_meta("police_utility"),"Washbasin should be passive")
+    for path in ["EntranceDetails/FrontWest","EntranceDetails/FrontEast","EntranceDetails/Rear","Interiors/PS4Operations/InteriorDoors/Records","Interiors/PS4Operations/InteriorDoors/Dispatch","Interiors/PS4Operations/InteriorDoors/Staff","Interiors/PS4Operations/InteriorDoors/Wash"]:
+        var leaf := building.get_node(path+"/Leaf") as AnimatableBody3D
+        var joinery := leaf.get_node("Joinery") as MeshInstance3D
+        var size := (leaf.get_node("Collision").shape as BoxShape3D).size
+        check(joinery.mesh is ArrayMesh and absf(joinery.get_aabb().size.y-size.y)<0.001 and absf(joinery.get_aabb().size.x-size.x)<0.02,"Joinery does not fit "+path)
+        check(leaf.has_node("Glazing")==(not path.ends_with("Wash") and not path.ends_with("Rear")),"Incorrect window on "+path)
     var authenticity := building.get_node_or_null("PS10Architecture")
     check(authenticity!=null and authenticity.find_children("*","CollisionObject3D",true,false).is_empty(),"PS V10 architecture missing or adds collision")
     if authenticity!=null:
         check(authenticity.get_node_or_null("WindowJoinery/FrontGlass0InBeadV1") is MeshInstance3D,"Window joinery missing")
-    check(building.get_node_or_null("EntranceDetails/FrontWest/Leaf/PS10EscutcheonFront") is MeshInstance3D,"Door hardware does not follow leaf")
+    check(building.get_node_or_null("EntranceDetails/FrontWest/Leaf/Joinery") is MeshInstance3D,"Door hardware does not follow leaf")
     check((building.get_node("EntranceDetails/RoofGutter0") as MeshInstance3D).mesh is ArrayMesh,"Open gutter mesh missing")
-    check((building.get_node("Interiors/PublicLobby/WaitingSeat0/Seat/Mesh") as MeshInstance3D).mesh is ArrayMesh,"Rounded seat model missing")
     var kitchen := building.get_node("Interiors/StaffBreakRoom")
     check(kitchen.get_child_count()==2 and kitchen.has_node("BreakCounter") and kitchen.has_node("BreakCounterTop"),"Keep only the cooking counter in the staff room")
     var ceiling := building.get_node("BuildingShell/Ceiling/Mesh") as MeshInstance3D
@@ -69,9 +94,8 @@ func _run() -> void:
         var bounds := visual.global_transform * visual.get_aabb()
         check(is_equal_approx(bounds.end.y,underside),"Ceiling gap above "+str(wall.name))
         check(bounds.size.is_equal_approx(collision.shape.size),"Wall collision mismatch on "+str(wall.name))
-    for path in ["Interiors/PublicLobby/ReceptionCounterTop","Interiors/RecordsEvidence/EvidenceDeskTop","Interiors/DispatchOffice/DispatchDeskTop","Interiors/RecordsEvidence/FileCabinet/Drawer0/Leaf/Face","Interiors/WashroomUtility/PS2Furnishings/SinkBowlFloor","Interiors/WashroomUtility/ToiletBase/Mesh"]:
+    for path in ["Interiors/PublicLobby/ReceptionCounterTop","Interiors/RecordsEvidence/EvidenceDeskTop","Interiors/DispatchOffice/DispatchDeskTop","Interiors/RecordsEvidence/EvidenceDeskFrame","Interiors/DispatchOffice/DispatchDeskFrame","Interiors/WashroomUtility/PedestalSink/Basin","Interiors/WashroomUtility/ToiletBase/Mesh"]:
         check((building.get_node(path) as MeshInstance3D).mesh is ArrayMesh,"PS V11 reconstructed mesh missing: "+path)
-    check(not (building.get_node("Interiors/WashroomUtility/PS2Furnishings/SinkFront") as MeshInstance3D).visible,"Obsolete sink rim visible")
     _check_static_batches(building)
     var blocker := CharacterBody3D.new()
     blocker.collision_layer = 2
@@ -110,42 +134,12 @@ func _run() -> void:
         check(str(hinge.call("request_toggle"))=="Opening door.","Interior open rejected")
         hinge.call("_physics_process",1.0)
         check(bool(hinge.get("opened")),"Interior failed to reopen")
-    var drawer_blocker := CharacterBody3D.new()
-    drawer_blocker.collision_layer = 2
-    drawer_blocker.collision_mask = 1
-    drawer_blocker.position = Vector3(-6.33,0.05,1.18)
-    var drawer_hit := CollisionShape3D.new()
-    drawer_hit.shape = capsule
-    drawer_hit.position.y = 0.89
-    drawer_blocker.add_child(drawer_hit)
-    root.add_child(drawer_blocker)
-    await physics_frame
-    var blocked_drawer := building.get_node("Interiors/RecordsEvidence/FileCabinet/Drawer1")
-    check(str(blocked_drawer.call("request_toggle"))=="Drawer blocked.","Drawer accepted occupied sweep")
-    drawer_blocker.queue_free()
-    await process_frame
-    for i in range(4):
-        var drawer := building.get_node("Interiors/RecordsEvidence/FileCabinet/Drawer"+str(i))
-        var leaf := drawer.get_node("Leaf") as AnimatableBody3D
-        var face := leaf.to_global(Vector3(0,0,0.095))
-        var query := PhysicsRayQueryParameters3D.create(Vector3(-6.33,1.65,1.20),face,1)
-        var ray := leaf.get_world_3d().direct_space_state.intersect_ray(query)
-        check(ray.get("collider")==leaf,"Drawer front is not ray accessible: "+str(i))
-        var start := leaf.position
-        check(str(drawer.call("request_toggle"))=="Opening drawer.","Drawer open rejected")
-        drawer.call("_physics_process",1.0)
-        check(bool(drawer.get("opened")) and is_equal_approx(leaf.position.z-start.z,0.44),"Drawer travel wrong")
-        check(str(drawer.call("request_toggle"))=="Closing drawer.","Drawer close rejected")
-        drawer.call("_physics_process",1.0)
-        check(leaf.position.is_equal_approx(start),"Drawer did not return")
-    var cabinet := building.get_node("Interiors/WashroomUtility/UtilityCabinet/Service")
-    check(not bool(cabinet.get("opened")),"Cabinet not initially closed")
-    check(str(cabinet.call("request_toggle"))=="Opening door.","Cabinet open rejected")
-    cabinet.call("_physics_process",1.0)
-    check(bool(cabinet.get("opened")),"Cabinet did not open")
-    cabinet.call("request_toggle")
-    cabinet.call("_physics_process",1.0)
-    check(not bool(cabinet.get("opened")),"Cabinet did not close")
+    var space: PhysicsDirectSpaceState3D = building.get_world_3d().direct_space_state
+    var passive_ray := PhysicsRayQueryParameters3D.create(Vector3(5.7,1.62,-3.47),Vector3(5.73,0.78,-4.45),1)
+    check(space.intersect_ray(passive_ray).get("collider")==sink,"Basin must still catch physical rays")
+    for spot in [Vector3(-6.33,0.85,0.4),Vector3(3.45,0.83,-4.3),Vector3(-3.25,0.31,3.95)]:
+        var ray := PhysicsRayQueryParameters3D.create(spot+Vector3.UP,spot,1)
+        check(space.intersect_ray(ray).is_empty(),"Removed furniture blocks the room at "+str(spot))
     for name in ["Lobby","Corridor","Records","Dispatch","Staff","Wash"]:
         var control := building.get_node("Interiors/PS4Operations/Switches/"+name)
         var lamp := building.get_node("Lighting/"+name+"TaskLight") as OmniLight3D
@@ -164,11 +158,9 @@ func _run() -> void:
     for id in FACILITY.TARGETS:
         var target := building.get_node(FACILITY.TARGETS[id])
         check(target.get_meta("expedition_target","")==id and target.has_meta("police_service"),"Missing service target: "+id)
-    # The staff table was removed for cooking. Each current service needs an
-    # unobstructed player-height ray, including both backroom interactions.
+    # Every remaining service must have an unobstructed standing-height approach.
     var service_approaches := {
-        "facility_prepare":Vector3(5.2,1.62,-0.2),
-        "facility_medical":Vector3(5.7,1.62,-3.4),
+        "facility_prepare":Vector3(3.9,1.62,0.06),
         "facility_maintenance":Vector3(-4.5,1.62,-3.5),
         "facility_cooking":Vector3(-4.5,1.62,-3.5)
     }
@@ -195,10 +187,10 @@ func _run() -> void:
     check(FACILITY.recovery_tier({"completed":0})==0 and FACILITY.recovery_tier({"completed":1})==1 and FACILITY.recovery_tier({"completed":2})==1 and FACILITY.recovery_tier({"completed":3})==2,"Facility milestone boundaries wrong")
     check(not bool(services.call("service_lamp")),"Unqualified maintenance accepted")
     services.call("refresh",{"completed":1,"stash":{"bandage":2}})
-    check((services.get_node("RecoveryInstallation") as Node3D).visible and not (services.get_node("EquipmentInstallation") as Node3D).visible,"First recovery installation wrong")
+    check(services.get("tier")==1 and not services.get("targets").has("facility_medical"),"First recovery restored the sink interaction")
     check(bool(services.call("service_lamp")) and not bool(services.call("service_lamp")) and (services.get_node("ServiceTaskLamp") as OmniLight3D).visible,"Maintenance not idempotent")
     services.call("refresh",{"completed":3,"stash":{"bandage":2}})
-    check((services.get_node("EquipmentInstallation") as Node3D).visible and (services.get_node("EquipmentInstallation/Dressing1") as Node3D).visible and not (services.get_node("EquipmentInstallation/Dressing2") as Node3D).visible,"Equipment/medical display wrong")
+    check(services.get("tier")==2 and not services.has_node("EquipmentInstallation") and not services.has_node("RecoveryInstallation"),"Equipment upgrade added clutter")
     var owned := {"food_tin":2,"water":1,"bandage":3,"tool_kit":1}
     var prior := {"tool_kit":1,"food_tin":1}
     var result := FACILITY.top_up(owned,prior,{"food_tin":2,"water":2,"bandage":3})
@@ -207,8 +199,6 @@ func _run() -> void:
     var utility := building.get_node("Infrastructure")
     var utility_cells := {
         "police_utility_breaker":Vector3(-4.5,1.62,-3.5),
-        "police_utility_pump":Vector3(3.4,1.62,-3.6),
-        "police_utility_tap":Vector3(5.7,1.62,-3.4),
         "police_utility_flush":Vector3(5.9,1.62,-2.9)
     }
     await physics_frame
@@ -220,7 +210,7 @@ func _run() -> void:
     var staff_lamp := building.get_node("Lighting/StaffTaskLight") as OmniLight3D
     staff_switch.call("request_toggle")
     check(not staff_lamp.visible,"Staff preference not disabled")
-    check(str(utility.call("request","police_utility_pump")).contains("unavailable"),"Faulted pump started")
+    check(utility.get("controls").size()==2 and not utility.call("water_available"),"Utility controls or initial supply wrong")
     utility.call("request","police_utility_breaker")
     check(not (building.get_node("Lighting/LobbyTaskLight") as OmniLight3D).visible and (utility.get_node("EmergencyCorridorLamp") as OmniLight3D).visible,"Breaker did not isolate lights")
     utility.call("request","police_utility_breaker")
@@ -230,17 +220,17 @@ func _run() -> void:
     services.call("refresh",repair_data)
     utility.call("refresh",repair_data)
     check(bool(services.get("permanently_repaired")) and (services.get_node("ServiceTaskLamp") as OmniLight3D).visible,"Permanent lamp not restored")
-    utility.call("request","police_utility_pump")
-    utility.call("request","police_utility_tap")
+    check(bool(utility.call("water_available")) and not sink.has_meta("expedition_target"),"Kitchen water repair registered the bathroom sink")
+    for path in ["PumpCase","RestoredPump","TapFlow","PumpMotor","SupplyPipe","police_utility_tap","police_utility_pump"]:
+        check(not utility.has_node(path),"Water equipment returned after upgrades: "+path)
     utility.call("request","police_utility_flush")
-    check(bool(utility.call("water_available")) and (utility.get_node("TapFlow") as Node3D).visible and (utility.get_node("FlushFlow") as Node3D).visible,"Water controls did not start")
     check(str(utility.call("request","police_utility_flush")).contains("already"),"Repeated flush extended operation")
     utility.call("_process",3.0)
-    check(not (utility.get_node("FlushFlow") as Node3D).visible and (utility.get_node("TapFlow") as Node3D).visible,"Timed flush affected tap")
+    check(not (utility.get_node("FlushFlow") as Node3D).visible,"Timed flush stayed on")
     utility.call("request","police_utility_breaker")
-    check(not bool(utility.get("pump_on")) and not bool(utility.get("tap_on")) and not (services.get_node("ServiceTaskLamp") as OmniLight3D).visible,"Power loss failed to stop equipment")
+    check(not bool(utility.call("water_available")) and not (services.get_node("ServiceTaskLamp") as OmniLight3D).visible,"Power loss failed to stop equipment")
     utility.call("request","police_utility_breaker")
-    check(not bool(utility.call("water_available")) and not (utility.get_node("TapFlow") as Node3D).visible,"Power restart reopened tap")
+    check(bool(utility.call("water_available")),"Kitchen water unavailable on power restore")
     await _release_fixture(building)
     var preview := PREVIEW.instantiate()
     root.add_child(preview)
@@ -261,7 +251,7 @@ func _run() -> void:
     preview.call("set_preview_tier",2)
     check(int(preview.get_node("PoliceStation/FacilityServices").get("tier"))==2,"Preview progression not applied")
     preview.call("set_preview_tier",0)
-    check(not (preview.get_node("PoliceStation/FacilityServices/EquipmentInstallation") as Node3D).visible,"Preview progression not reversible")
+    check(preview_services.get("tier")==0,"Preview progression not reversible")
     preview.call("set_night_review",true)
     check(is_equal_approx((preview.get_node("Daylight") as DirectionalLight3D).light_energy,0.12),"Night review failed")
     preview.call("set_night_review",false)
@@ -271,7 +261,7 @@ func _run() -> void:
 
 func _release_fixture(scene: Node) -> void:
     # The isolated building starts real electrical ambience; the utility
-    # exercise starts and stops pump/water playback. Stop producers while
+    # exercise starts and stops cistern playback. Stop producers while
     # the audio server and nodes still exist, then release their streams.
     scene.process_mode = Node.PROCESS_MODE_DISABLED
     for kind in ["AudioStreamPlayer3D","AudioStreamPlayer2D","AudioStreamPlayer"]:
@@ -356,7 +346,7 @@ func _check_static_batches(building: Node3D) -> void:
     var collision_count := building.find_children("*","CollisionShape3D",true,false).size()
     var body_count := building.find_children("*","CollisionObject3D",true,false).size()
     var door := building.get_node("EntranceDetails/FrontWest/Leaf")
-    var door_visual := door.get_node("PS10EscutcheonFront") as MeshInstance3D
+    var door_visual := door.get_node("Joinery") as MeshInstance3D
     var visible_before := door_visual.visible
     var stats := STATIC_BATCHES.apply(building)
     check(int(stats["source_meshes"])>0 and int(stats["estimated_draws_saved"])>0,"Station batching found no reusable details")

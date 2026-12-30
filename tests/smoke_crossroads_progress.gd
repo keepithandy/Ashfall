@@ -97,6 +97,8 @@ func _run() -> void:
     check(memory.begin_run({}) and memory.settle({STATE.OBJECTIVE:1,"bandage":1}),"Memory transactions failed")
     check(not FileAccess.file_exists(path+".0.json") and not FileAccess.file_exists(path+".1.json"),"Memory profile wrote to disk")
 
+    _test_reception_batteries()
+    _test_storage_room()
     _test_safehouse_economy()
     _test_batch_market()
     _test_facility_repairs()
@@ -151,6 +153,72 @@ func _run() -> void:
     for failure in failures:
         push_error(failure)
     quit(0 if failures.is_empty() else 1)
+
+func _test_reception_batteries() -> void:
+    _clean()
+    var store := STORE.new()
+    var run := STATE.new()
+    var staged := {}
+    check(store.open_profile(path) and store.reception_packs_left()==3,"New desk stock")
+    check(store.take_reception_battery(run,staged,false),"First spare failed")
+    check(staged=={"batteries":1} and store.data.stash==staged and store.data.credits==0,"Pack not staged for free")
+    var again := STORE.new()
+    check(again.open_profile(path) and again.data==store.data and again.reception_packs_left()==2 and again.ready_reception_packs()==1 and again.data.stash==staged,
+        "Reload duplicated stock or lost pre-run spare")
+    check(not store.take_reception_battery(run,staged,true) and store.reception_packs_left()==2,"Spent a pack while charged")
+    check(store.begin_run(staged) and run.begin(),"Battery loadout handoff")
+    run.pack = staged.duplicate()
+    run.accounting_staged = staged.duplicate()
+    staged.clear()
+    check(store.take_reception_battery(run,staged,false) and run.weight_g()==240,"Active spare mass")
+    check(run.inspect("utility_records") and run.take("utility_records",STATE.OBJECTIVE),"No objective")
+    check(store.settle(run.pack,run.accounting_snapshot()) and run.extract(),"Spare extraction failed")
+    check(store.reception_packs_left()==1 and store.data.stash=={"batteries":2} and store.data.credits==60,"Extraction changed desk stock or reward")
+    check(again.open_profile(path) and again.data==store.data and again.balance_report().get("reception")=={"batteries":1},
+        "Saved reception receipt did not reconcile")
+    var invalid := store.data.duplicate(true)
+    invalid.last_balance.reception.stored = 2
+    check(not store._valid(invalid),"Unbacked desk receipt was accepted")
+    check(again.reception_packs_left()==1,"Loading after extraction refilled reception")
+    # Read a pre-counter snapshot and rotate both receipt periods away.
+    var old := store.data.duplicate(true)
+    old.erase("reception_taken")
+    var raw := JSON.stringify(old)
+    _write(path+"."+str(store.active_slot)+".json",JSON.stringify({"payload":raw,"sha256":raw.sha256_text()}))
+    check(again.open_profile(path) and again.reception_packs_left()==1,"Existing desk receipts ignored")
+    for i in 3:
+        check(again.begin_run({}) and again.settle({STATE.OBJECTIVE:1}) and again.reception_packs_left()==1,"A later return refilled the desk")
+    check(again.take_reception_battery(run,staged,false) and again.reception_packs_left()==0,"Could not collect last original pack")
+    check(again.begin_run({}) and again.settle({STATE.OBJECTIVE:1}) and again.reception_packs_left()==0,"Empty desk refilled")
+    check(store.open_profile(path) and store.reception_packs_left()==0 and not store.take_reception_battery(run,staged,false),"Reload duplicated final pack")
+    _clean()
+    staged.clear()
+    # Test automatic replacement before and during the job without disk churn.
+    store.open_profile(path,true)
+    run = STATE.new()
+    store.data.equipment.flashlight_ms = 0
+    check(store.take_reception_battery(run,staged,true) and store.equipment_state().flashlight_ms==STORE.FLASHLIGHT_MS
+        and store.data.stash.is_empty() and staged.is_empty(),"Dead battery did not fit directly")
+    check(store.take_reception_battery(run,staged,false),"Missing pre-run auto-fit spare")
+    store.data.equipment.flashlight_ms = 0
+    check(not store.fit_carried_battery(run,staged,{"batteries":true}) and staged.size()==1,"Protected pack was consumed")
+    check(store.fit_carried_battery(run,staged,{}) and staged.is_empty() and store.data.stash.is_empty()
+        and store.ready_reception_packs()==0 and store.balance_report(true).repairs=={"batteries":1},"Staged pack did not auto-fit once")
+    check(store.begin_run({}) and run.begin(),"Start field battery test")
+    run.pack = {"batteries":66}
+    check(not store.take_reception_battery(run,staged,false) and store.reception_packs_left()==1 and run.pack.batteries==66,
+        "Full pack lost desk stock")
+    run.pack.clear()
+    store.read_only = true
+    check(not store.take_reception_battery(run,staged,false) and store.reception_packs_left()==1 and run.pack.is_empty(),
+        "Failed save granted a pack")
+    store.read_only = false
+    check(store.take_reception_battery(run,staged,false) and not store.take_reception_battery(run,staged,false),"Duplicated last pack")
+    store.data.equipment.flashlight_ms = 0
+    check(store.fit_carried_battery(run,staged,{}) and run.pack.is_empty() and run.accounting_snapshot().balanced
+        and run.accounting_used=={"batteries":1},"Active pack did not reconcile after automatic replacement")
+    check(store.abandon_active() and run.abandon() and store.reception_packs_left()==0,"Abandonment restocked batteries")
+    _clean()
 
 func _test_safehouse_economy() -> void:
     const ECONOMY = preload("res://scripts/levels/crossroads_economy.gd")
@@ -235,7 +303,7 @@ func _test_facility_repairs() -> void:
     var haul := {STATE.OBJECTIVE:1,"wire_coil":1,"fuse":1,"spare_parts":1,"duct_tape":1,"spare_bulb":1,"electrical_wire":1}
     check(store.begin_run({}) and store.settle(haul),"Facility salvage recovery failed")
     var original := store.data.duplicate(true)
-    check(not store.repair_facility("station_water"),"Pump before distribution accepted")
+    check(not store.repair_facility("station_water"),"Kitchen water before distribution accepted")
     check(not store.repair_facility("station_distribution",{"wire_coil":1}),"Staged cable consumed")
     check(not store.repair_facility("station_distribution",{},{"fuse":true}),"Locked fuse consumed")
     check(not store.repair_facility("unknown"),"Unknown repair accepted")
@@ -385,7 +453,7 @@ func _test_second_trip() -> void:
     check(int(restarted.data["completed"])==1 and int(restarted.data["credits"])==60,"R02 reserve authorization or reward lost")
     check(restarted.begin_run({"food_tin":1}),"R02 loaded second trip failed")
     var reserve := STATE.new()
-    check(reserve.begin_live(200,false,int(restarted.data["completed"])>0),"R02 reserve was not authorized")
+    check(reserve.begin_supply_pool(200,false,int(restarted.data["completed"])>0),"R02 reserve was not authorized")
     check(reserve.inspect(STATE.WORKSHOP_RESERVE),"R02 workshop reserve not searchable")
     check(reserve.take(STATE.WORKSHOP_RESERVE,"radio_components"),"R02 workshop pickup failed")
     check(reserve.inspect(STATE.WORKSHOP_RESERVE) and not reserve.remaining[STATE.WORKSHOP_RESERVE].has("radio_components"),"R02 reserve refilled when reopened")
@@ -397,7 +465,7 @@ func _test_second_trip() -> void:
     check(interrupted.data["last_report"]==returned["last_report"] and not interrupted.data.has("active_staged"),"R02 failure changed last saved recovery")
     check(interrupted.begin_run({}),"R02 third trip could not start")
     var third := STATE.new()
-    check(third.begin_live(201,false,int(interrupted.data["completed"])>0) and third.inspect(STATE.WORKSHOP_RESERVE),"R02 reserve authorization did not survive failure")
+    check(third.begin_supply_pool(201,false,int(interrupted.data["completed"])>0) and third.inspect(STATE.WORKSHOP_RESERVE),"R02 reserve authorization did not survive failure")
     check(interrupted.abandon_active(),"R02 cleanup failure could not settle")
     _clean()
     print("AF02_R02_SECOND_TRIP: checked restart, reserve, reopen and failed pack")
@@ -574,3 +642,52 @@ func _test_balance_catalog_changes() -> void:
 
     _clean()
     print("AF02_R01_CATALOG_STABILITY: saved prices, reward and repair parts survive later catalog changes")
+
+func _test_storage_room() -> void:
+    _clean()
+    var store := STORE.new()
+    var run := STATE.new()
+    var furniture := preload("res://tests/smoke_expedition_state.gd").installed_sites()
+    var plan := STATE.LOOT.layout(774,furniture,{})
+    check(store.open_profile(path) and store.begin_run({},"crossroads",plan) and run.begin_live(774,furniture,plan,false),"Storage departure")
+    var records: String = plan.records
+    check(run.inspect(records) and run.take(records,STATE.OBJECTIVE),"Storage records")
+    for key in run.remaining:
+        if run.remaining[key].has("water"):
+            check(run.inspect(key) and run.take(key,"water"),"Storage supplies")
+            break
+    var snapshot := store.data.duplicate(true)
+    var pack := run.pack.duplicate()
+    check(not store.deposit(run,{STATE.OBJECTIVE:1}) and not store.deposit(run,{"water":2}) and not store.deposit(run,{}),"Invalid storage accepted")
+    store.prefix = path+"/missing_directory"
+    check(not store.deposit(run,{"water":1}) and store.data==snapshot and run.pack==pack and run.accounting_stored.is_empty(),"Failed storage write lost goods")
+    store.prefix = path
+    check(store.deposit(run,{"water":1}) and run.pack=={STATE.OBJECTIVE:1} and run.accounting_snapshot().balanced,"Deposit split")
+    check(not store.deposit(run,{"water":1}) and store.data.stash=={"water":1} and store.data.credits==0 and store.data.active,"Duplicate storage or early reward")
+    check(store.balance_report(true).delivered=={"water":1},"Missing delivery receipt")
+    for key in run.remaining:
+        if run.remaining[key].has("cookware"):
+            check(run.inspect(key) and run.take(key,"cookware"),"Storage cookware")
+            break
+    check(store.settle(run.pack,run.accounting_snapshot()) and run.extract(),"Filing after a delivery")
+    check(store.data.stash=={"water":1,"cookware":1} and store.data.credits==ECONOMY.REWARD and store.data.completed==1,"Wrong filing value")
+    check(store.data.last_accounting.stored=={"water":1} and run.returned_items()=={"water":1,"cookware":1,STATE.OBJECTIVE:1},"Combined report")
+    check(not store.deposit(run,{"cookware":1}) and not store.settle(run.recovered),"Repeated settlement")
+    var second := STORE.new()
+    check(second.open_profile(path) and second.data==store.data and second.data.field_history.crossroads==plan,"Filed save round trip")
+    var next := STATE.LOOT.layout(774,furniture,second.data.field_history.crossroads)
+    check(next.home!=plan.home and next.empty!=plan.empty,"Same random seed repeated the previous house")
+    check(second.begin_run({"water":1},"crossroads",next) and run.begin_live(774,furniture,next,true),"Repeated trip")
+    run.accounting_staged = {"water":1}
+    run.pack = run.accounting_staged.duplicate()
+    check(second.deposit(run,run.pack) and run.pack.is_empty() and run.accounting_snapshot().balanced,"Return staged goods")
+    check(not second.settle(run.pack,run.accounting_snapshot()),"Reward without records")
+    var interrupted := STORE.new()
+    check(interrupted.open_profile(path) and interrupted.data.abandoned==1 and interrupted.data.completed==1,"Interrupted return")
+    check(interrupted.data.stash==store.data.stash and interrupted.data.credits==store.data.credits and interrupted.data.field_history.crossroads==next,"Interrupted save lost storage or history")
+    check(interrupted.begin_run({},"second_map",plan) and interrupted.abandon_active(),"Map transition")
+    var final := STORE.new()
+    check(final.open_profile(path) and final.data.field_history=={"crossroads":next,"second_map":plan},"Map history collision")
+    check(final.begin_run({}) and final.settle({STATE.OBJECTIVE:1}) and final.data.stash==store.data.stash,"Delivery lost at later filing")
+    _clean()
+    print("EVIDENCE_DESK saved deliveries, failed writes, filing, interruption, map history")

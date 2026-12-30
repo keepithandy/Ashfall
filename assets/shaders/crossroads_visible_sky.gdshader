@@ -8,6 +8,7 @@ varying vec3 world_ray;
 uniform vec3 moon_direction;
 uniform float daylight = -1.0;
 uniform float twilight = 0.0;
+uniform float sky_gain = 1.0;
 #include "res://assets/shaders/crossroads_night_palette.gdshaderinc"
 void vertex() {
     POSITION = vec4(VERTEX.xy,CLIP_SPACE_FAR+0.000001,1.0);
@@ -18,7 +19,7 @@ void fragment() {
     vec3 d = normalize(world_ray);
     float pixel = clamp(length(fwidth(d))*0.55,0.00035,0.003);
     if (night_mode && daylight >= 0.0) {
-        ALBEDO = paint_sky(d,TIME*cloud_speed,pixel,sun_direction,moon_direction,daylight,twilight);
+        ALBEDO = sky_gain * paint_sky(d,TIME*cloud_speed,pixel,sun_direction,moon_direction,daylight,twilight);
     } else {
         ALBEDO = crossroads_sky_color(d,TIME*cloud_speed,pixel);
     }

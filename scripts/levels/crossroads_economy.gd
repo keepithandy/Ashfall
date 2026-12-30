@@ -18,7 +18,7 @@ const UPGRADES := {
 # They share the existing durable upgrades dictionary but never field tuning.
 const FACILITY_UPGRADES := {
     "station_distribution":{"name":"Restore distribution","returns":1,"requires":"","parts":{"wire_coil":1,"fuse":1}},
-    "station_water":{"name":"Restore water pump","returns":1,"requires":"station_distribution","parts":{"spare_parts":1,"duct_tape":1}},
+    "station_water":{"name":"Restore kitchen water supply","returns":1,"requires":"station_distribution","parts":{"spare_parts":1,"duct_tape":1}},
     "station_task_lamp":{"name":"Permanent task lamp repair","returns":1,"requires":"station_distribution","parts":{"spare_bulb":1,"electrical_wire":1}}
 }
 

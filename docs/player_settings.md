@@ -26,6 +26,10 @@ Hold the **middle mouse button** for 4× zoom. Turning slows as the view narrows
 
 Select an action, then press a physical key or mouse button 2–5. If another action already uses that input, press it a second time to swap. **Esc** cancels capture. Left-click remains available to operate menus. Rebinding a field action updates its on-screen prompt. Menu navigation, grid rotation with **R** and text editing shortcuts remain separate.
 
+In Crossroads, **J** toggles jogging and **R** reloads. Older keyboard profiles move the standard stow and return actions to **X** and **Backspace**. Custom bindings take priority. Check the bindings list if a preferred key was already occupied.
+
+Aim with **right mouse** and fire with **left mouse**. **Weapon crosshair** controls the hip-fire spread indicator and hit feedback. Amber means the gun is still settling. Holster it for 4× zoom. The station guns use keyboard and mouse.
+
 Enable **Controls → Gamepad** for controller input in the field. Movement uses the left stick and look uses the right. You can swap them, invert either look axis, set both dead zones, and adjust speed and response under **Look speed**. Use **Pad buttons** to remap the field actions below. Button names follow the Xbox layout.
 
 | Default gamepad input | Action | Default gamepad input | Action |

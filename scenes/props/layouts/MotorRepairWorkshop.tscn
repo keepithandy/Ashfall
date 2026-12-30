@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/props/civic/staff_counter.scn" id="1_88i87"]
+[ext_resource type="PackedScene" path="res://scenes/props/searchable/work.tscn" id="2_n37ft"]
+[ext_resource type="PackedScene" path="res://scenes/props/searchable/bench.tscn" id="3_oql25"]
+
+[node name="MotorRepairWorkshop" type="Node3D" unique_id=538850474]
+
+[node name="Furniture" type="Node3D" parent="." unique_id=1916715456]
+
+[node name="StaffCounter_1" parent="Furniture" unique_id=1107543865 instance=ExtResource("1_88i87")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0, 0)
+
+[node name="Storage" type="Node3D" parent="." unique_id=935439587]
+
+[node name="Work" parent="Storage" unique_id=2052413185 instance=ExtResource("2_n37ft")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.59, 0, 0)
+
+[node name="Bench" parent="Storage" unique_id=756605018 instance=ExtResource("3_oql25")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.73, 0, 0)

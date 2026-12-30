@@ -26,6 +26,7 @@ func _run() -> void:
     DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
     var launch_started := Time.get_ticks_msec()
     var boot := BOOT.instantiate()
+    boot.start_in_verbove=false
     root.add_child(boot)
     current_scene = boot
     var deadline := Time.get_ticks_msec()+45000

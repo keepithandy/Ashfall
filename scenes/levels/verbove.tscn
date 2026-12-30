@@ -1,0 +1,250 @@
+[gd_scene format=3 uid="uid://4ha2kpi053nj"]
+
+[ext_resource type="Script" uid="uid://ccp1nrtmswq3x" path="res://scripts/verbove/verbove.gd" id="1"]
+[ext_resource type="Script" uid="uid://qbodvgmxqcjr" path="res://scripts/verbove/climber.gd" id="2"]
+[ext_resource type="Shader" uid="uid://bnduxcvkjmksu" path="res://assets/shaders/crossroads_static_sky.gdshader" id="12"]
+[ext_resource type="Script" uid="uid://0by3sjp717dw" path="res://scripts/levels/crossroads_audio.gd" id="14"]
+[ext_resource type="Script" uid="uid://bmj7b55jtg6w3" path="res://scripts/levels/crossroads_expedition.gd" id="18"]
+[ext_resource type="Shader" uid="uid://c78hedd352kfg" path="res://assets/shaders/crossroads_visible_sky.gdshader" id="19"]
+[ext_resource type="Texture2D" uid="uid://cwnb3mpxhbq4b" path="res://assets/textures/sky/moon_lroc_512.jpg" id="26_moon"]
+[ext_resource type="Script" uid="uid://deqj3iu4vy0mk" path="res://scripts/player/crossroads_arms.gd" id="27_arms"]
+[ext_resource type="Script" uid="uid://btkndkivweahe" path="res://scripts/player/field_watch.gd" id="28_watch"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove_details.scn" id="details"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove_clutter.scn" id="groups"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove_farmsteads.scn" id="farmsteads"]
+[ext_resource type="PackedScene" path="res://scenes/terrain/verbove_ground.scn" id="ground"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove_houses.tscn" id="homes"]
+[ext_resource type="Script" uid="uid://cwk7anhll2bxn" path="res://scripts/verbove/field_map.gd" id="map"]
+[ext_resource type="Script" uid="uid://ba57ga0p7w5ds" path="res://scripts/verbove/meadow.gd" id="meadow"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove_public.scn" id="public"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove_water.scn" id="river"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove_streets.scn" id="street"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove_woods.scn" id="woods"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_u5loo"]
+shader = ExtResource("12")
+shader_parameter/night_mode = true
+shader_parameter/night_moon_radius = 0.024
+shader_parameter/star_strength = 1.0
+shader_parameter/sun_direction = Vector3(-0.3659982, 0.5, -0.7848855)
+shader_parameter/cloud_speed = 0.0096
+shader_parameter/cloud_phase = Vector2(0, 0)
+shader_parameter/cover_offset = 0.0
+shader_parameter/lunar_albedo = ExtResource("26_moon")
+
+[sub_resource type="Sky" id="Sky_y8rhy"]
+sky_material = SubResource("ShaderMaterial_u5loo")
+process_mode = 1
+radiance_size = 1
+
+[sub_resource type="Environment" id="Environment_b36pw"]
+background_mode = 2
+sky = SubResource("Sky_y8rhy")
+ambient_light_source = 2
+ambient_light_color = Color(0.65, 0.72, 0.84, 1)
+ambient_light_sky_contribution = 0.0
+ambient_light_energy = 0.03
+reflected_light_source = 1
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0, 0, 0, 1)
+fog_density = 0.00315
+fog_sky_affect = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_axt0y"]
+render_priority = 0
+shader = ExtResource("19")
+shader_parameter/moon_direction = Vector3(0, 0, 0)
+shader_parameter/daylight = -1.0
+shader_parameter/twilight = 0.0
+shader_parameter/sky_gain = 1.0
+shader_parameter/night_mode = true
+shader_parameter/night_moon_radius = 0.024
+shader_parameter/star_strength = 1.0
+shader_parameter/sun_direction = Vector3(-0.3659982, 0.5, -0.7848855)
+shader_parameter/cloud_speed = 0.0096
+shader_parameter/cloud_phase = Vector2(0, 0)
+shader_parameter/cover_offset = 0.0
+shader_parameter/lunar_albedo = ExtResource("26_moon")
+
+[sub_resource type="ShaderMaterial" id="VisibleSkyMaterial"]
+render_priority = 0
+shader = ExtResource("19")
+shader_parameter/moon_direction = Vector3(0, 0, 0)
+shader_parameter/daylight = -1.0
+shader_parameter/twilight = 0.0
+shader_parameter/sky_gain = 1.0
+shader_parameter/night_mode = true
+shader_parameter/night_moon_radius = 0.024
+shader_parameter/star_strength = 1.0
+shader_parameter/sun_direction = Vector3(-0.3659982, 0.5, -0.7848855)
+shader_parameter/cloud_speed = 0.0096
+shader_parameter/cloud_phase = Vector2(0, 0)
+shader_parameter/cover_offset = 0.0
+shader_parameter/lunar_albedo = ExtResource("26_moon")
+
+[sub_resource type="QuadMesh" id="VisibleSkyQuad"]
+material = SubResource("VisibleSkyMaterial")
+size = Vector2(2, 2)
+
+[sub_resource type="CapsuleShape3D" id="PlayerCapsule"]
+radius = 0.32
+height = 1.78
+
+[sub_resource type="StyleBoxFlat" id="StaminaBackground"]
+bg_color = Color(0.06, 0.07, 0.07, 0.75)
+
+[sub_resource type="StyleBoxFlat" id="StaminaFill"]
+bg_color = Color(0.71, 0.75, 0.66, 0.88)
+
+[node name="Verbove" type="Node3D" unique_id=1121743000]
+script = ExtResource("1")
+sky_hour = 15.65
+metadata/construction_ready = true
+
+[node name="Atmosphere" type="WorldEnvironment" parent="." unique_id=461184992]
+environment = SubResource("Environment_b36pw")
+
+[node name="OvercastDaylight" type="DirectionalLight3D" parent="." unique_id=700168962]
+transform = Transform3D(-0.90630776, 0.21130916, -0.3659982, 0, 0.8660254, 0.5, 0.42261833, 0.45315388, -0.7848855, 0, 0, 0)
+light_color = Color(0.78, 0.84, 0.95, 1)
+light_energy = 0.26
+light_indirect_energy = 0.0
+light_volumetric_fog_energy = 0.0
+shadow_enabled = true
+directional_shadow_split_1 = 0.075
+directional_shadow_split_2 = 0.22
+directional_shadow_fade_start = 0.76
+
+[node name="VisibleSky" type="MeshInstance3D" parent="." unique_id=808629162]
+visible = false
+material_override = SubResource("ShaderMaterial_axt0y")
+cast_shadow = 0
+extra_cull_margin = 2000.0
+gi_mode = 0
+mesh = SubResource("VisibleSkyQuad")
+
+[node name="Terrain" parent="." unique_id=186014523 instance=ExtResource("ground")]
+
+[node name="River" parent="." unique_id=868040466 instance=ExtResource("river")]
+
+[node name="Roads" type="Node3D" parent="." unique_id=1228827819]
+
+[node name="Houses" parent="." unique_id=504402535 instance=ExtResource("homes")]
+
+[node name="FieldBuildings" parent="." unique_id=1054824576 instance=ExtResource("farmsteads")]
+
+[node name="VillageDestinations" parent="." unique_id=115679113 instance=ExtResource("public")]
+
+[node name="LocalNature" parent="." unique_id=610699926 instance=ExtResource("woods")]
+
+[node name="AshfallGrassCoverage" type="Node3D" parent="." unique_id=1616153046]
+process_mode = 3
+script = ExtResource("meadow")
+
+[node name="EverydayWorld" parent="." unique_id=1921126785 instance=ExtResource("street")]
+
+[node name="Aftermath" parent="." unique_id=400198652 instance=ExtResource("details")]
+process_mode = 3
+
+[node name="GroundClutter" parent="." instance=ExtResource("groups")]
+
+[node name="Player" type="CharacterBody3D" parent="." unique_id=898572070]
+transform = Transform3D(0.61374575, 0, -0.78950375, 0, 1, 0, 0.78950375, 0, 0.61374575, 63, 9.6, 16)
+collision_layer = 2
+floor_snap_length = 0.4
+script = ExtResource("2")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player" unique_id=716302151]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.89, 0)
+shape = SubResource("PlayerCapsule")
+
+[node name="Head" type="Node3D" parent="Player" unique_id=607057184]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.66, 0)
+
+[node name="Camera3D" type="Camera3D" parent="Player/Head" unique_id=1775216105]
+current = true
+fov = 78.0
+near = 0.08
+far = 690.0
+
+[node name="Flashlight" type="SpotLight3D" parent="Player/Head" unique_id=84486488]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16, -0.12, -0.12)
+visible = false
+light_color = Color(0.96, 0.93, 0.84, 1)
+light_energy = 9.0
+shadow_enabled = true
+shadow_bias = 0.4
+shadow_normal_bias = 3.0
+spot_range = 15.0
+spot_attenuation = 0.85
+spot_angle = 33.0
+spot_angle_attenuation = 1.7
+
+[node name="Arms" type="Node3D" parent="Player/Head" unique_id=1183898267]
+script = ExtResource("27_arms")
+
+[node name="FieldWatch" type="Node3D" parent="Player/Head" unique_id=2016906411]
+script = ExtResource("28_watch")
+
+[node name="EnvironmentalAudio" type="Node3D" parent="." unique_id=1105909527]
+script = ExtResource("14")
+
+[node name="Interface" type="CanvasLayer" parent="." unique_id=1061418441]
+visible = false
+
+[node name="Location" type="Label" parent="Interface" unique_id=1788687593]
+offset_left = 24.0
+offset_top = 22.0
+theme_override_colors/font_color = Color(0.87, 0.88, 0.84, 0.94)
+theme_override_colors/font_shadow_color = Color(0.03, 0.04, 0.04, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 21
+text = "ASHFALL   /   VERBOVE"
+
+[node name="Controls" type="Label" parent="Interface" unique_id=990428386]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -45.0
+offset_right = 800.0
+offset_bottom = -18.0
+theme_override_colors/font_color = Color(0.82, 0.84, 0.8, 0.9)
+theme_override_colors/font_shadow_color = Color(0.03, 0.04, 0.04, 0.9)
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 14
+text = "WASD  Move    J  Jog    Shift  Sprint    Space  Jump    C  Crouch    F  Flashlight    M  Map    Esc  Menu"
+
+[node name="Stamina" type="ProgressBar" parent="Interface" unique_id=2076318037]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -60.0
+offset_right = 184.0
+offset_bottom = -54.0
+mouse_filter = 2
+theme_override_styles/background = SubResource("StaminaBackground")
+theme_override_styles/fill = SubResource("StaminaFill")
+value = 100.0
+show_percentage = false
+
+[node name="Stance" type="Label" parent="Interface" unique_id=2104212142]
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = -210.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = 48.0
+theme_override_colors/font_color = Color(0.86, 0.87, 0.83, 0.9)
+theme_override_font_sizes/font_size = 14
+text = "WALK"
+horizontal_alignment = 2
+
+[node name="FieldExpedition" type="Node3D" parent="." unique_id=483938393]
+script = ExtResource("18")
+
+[node name="FieldMap" type="CanvasLayer" parent="." unique_id=498165603]
+script = ExtResource("map")

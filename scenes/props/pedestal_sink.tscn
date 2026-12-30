@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/fixtures/porcelain_basin.res" id="1"]
+[ext_resource type="Material" path="res://assets/materials/fixtures/enamel.tres" id="2"]
+
+[sub_resource type="BoxShape3D" id="Rim"]
+size = Vector3(0.77, 0.195, 0.55)
+
+[sub_resource type="CylinderShape3D" id="Column"]
+radius = 0.132
+height = 0.68
+
+[node name="PedestalSink" type="StaticBody3D"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Basin" type="MeshInstance3D" parent="."]
+mesh = ExtResource("1")
+material_override = ExtResource("2")
+
+[node name="BowlCollision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.77, 0)
+shape = SubResource("Rim")
+
+[node name="PedestalCollision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.34, 0)
+shape = SubResource("Column")

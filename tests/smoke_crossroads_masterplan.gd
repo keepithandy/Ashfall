@@ -64,22 +64,33 @@ func _run() -> void:
             var a := land.valley_formation(x,z)
             var b := land.valley_formation(x+5.0,z)
             _require(absf(b-a)<2.0,"New valley grade too abrupt")
+    # Three of the newly built east lots are on the existing valley
+    # flank. Pin the surveyed relief as well as the flat valley anchors.
+    var hillside := {"E01":.07680292,"E02":.89762852,"E04":.67290010}
     for site in PROFILE.HOMES:
-        _require(is_zero_approx(land.valley_formation(float(site["x"]),float(site["z"]))),"Home anchor altered")
+        var relief := land.valley_formation(float(site["x"]),float(site["z"]))
+        _require(absf(relief-float(hillside.get(site.name,0.0)))<.00001,"Home anchor altered "+site.name)
     _require(is_zero_approx(land.valley_formation(PROFILE.POLICE_STATION_CENTER.x,PROFILE.POLICE_STATION_CENTER.y)),"Police anchor altered")
     for spur in PROFILE.MASTERPLAN_SPURS:
         var shape: Vector4 = spur[0]
         _require(land.masterplan_relief(shape.x,shape.y)>2.0,"New spur not expressed")
     # Compare the same physical height formula with only MP-01.3 disabled.
-    # All eleven ordinary lots; Blue Sill retains its bespoke grade.
+    # Only the old graded terraces need coverage. Surveyed plot homes
+    # carry their own landings in the scene and preserve the public terrain.
     var covered: Dictionary = {}
     for spec in PROFILE.RESIDENTIAL_TERRACES:
         _require(not covered.has(spec[0]),"Duplicate terrace index")
         covered[spec[0]] = true
-    if PROFILE.HOMES.is_empty():
-        _require(covered.is_empty(),"Retired homes must not retain residential terraces")
-    else:
-        _require(covered.size()==PROFILE.HOMES.size()-1 and not covered.has(PROFILE.BLUE_SILL),"Residential coverage mismatch")
+    var expected := 0
+    for index in PROFILE.HOMES.size():
+        var site: Dictionary = PROFILE.HOMES[index]
+        if site.has("plot_id"):
+            _require(not covered.has(index) and site.has("floor_y") and PROFILE.plot_occupied(site.plot_id),
+                "Surveyed home must own its foundation: "+site.name)
+        elif index!=PROFILE.BLUE_SILL:
+            expected += 1
+            _require(covered.has(index),"Missing terrace: "+site.name)
+    _require(covered.size()==expected and not covered.has(PROFILE.BLUE_SILL),"Residential coverage mismatch")
     var modified_samples := 0
     for spec in PROFILE.RESIDENTIAL_TERRACES:
         var index: int = spec[0]

@@ -9,6 +9,7 @@ const VERSION := 2
 const MAX_COUNT := 100000
 const MAX_RUNS := 1000000
 const FLASHLIGHT_MS := 600000
+const RECEPTION_PACKS := 3
 const EQUIPMENT_DEFAULT := {"flashlight_ms":FLASHLIGHT_MS,"harness_condition":100}
 const EQUIPMENT_SERVICE := {
     "flashlight":{"parts":{"batteries":1},"tools":{}},
@@ -18,18 +19,51 @@ const MAX_BALANCE_VALUE := 9000000000000000
 const REGULAR_PROFILE := "user://crossroads_progress_v1"
 const PLAYTEST_PROFILE := "user://crossroads_playtest_progress_v1"
 
+# The active map owns the ledger namespace. Existing profiles keep their
+# paths, including the older Crossroads campaign and desk playtest.
+static var verbove := false
+static var lab_selected := false
+
+static func launch_verbove() -> bool:
+    var args:=OS.get_cmdline_user_args()
+    if args.has("--crossroads") or args.has("--campaign"):
+        return false
+    if args.has("--verbove"):return true
+    if args.has("--desk-playtest") or OS.get_environment("ASHFALL_PLAYTEST_PROFILE")=="1":return false
+    return OS.has_feature("verbove") or not OS.has_feature("crossroads_playtest")
+
 # F5 selects individual games. F6 and pre-menu saves use a fixed prefix.
 # Both entry points must agree on which profiles belong to this session.
 static func is_playtest() -> bool:
-    return OS.get_environment("ASHFALL_PLAYTEST_PROFILE")=="1"
+    return desk_playtest() or (not verbove and OS.get_environment("ASHFALL_PLAYTEST_PROFILE")=="1")
+
+static func desk_playtest() -> bool:
+    # The dedicated Windows build and the project launcher opt in. Standard
+    # launches retain their campaign paths and the South Road handoff.
+    if verbove:
+        var args:=OS.get_cmdline_user_args()
+        return args.has("--desk-playtest") and args.has("--verbove")
+    if "--campaign" in OS.get_cmdline_user_args(): return false
+    return lab_selected or OS.has_feature("crossroads_playtest") or "--desk-playtest" in OS.get_cmdline_user_args() or "--crossroads" in OS.get_cmdline_user_args()
+
+static func window_title() -> String:
+    if verbove:
+        return "Ashfall  |  Verbove"
+    return "Ashfall  |  Crossroads Playtest" if desk_playtest() else "Ashfall"
 
 static func default_profile() -> String:
+    if verbove:
+        return "user://verbove_desk_progress_v1" if is_playtest() else "user://verbove_progress_v1"
     return PLAYTEST_PROFILE if is_playtest() else REGULAR_PROFILE
 
 static func selection_path() -> String:
+    if verbove:
+        return "user://verbove_desk_selection.txt" if is_playtest() else "user://verbove_selection.txt"
     return "user://ashfall_playtest_current_profile.txt" if is_playtest() else "user://ashfall_current_profile.txt"
 
 static func game_prefix() -> String:
+    if verbove:
+        return "user://verbove_desk_game_" if is_playtest() else "user://verbove_game_"
     return "user://ashfall_playtest_game_" if is_playtest() else "user://ashfall_game_"
 
 static func valid_session_profile(path: String) -> bool:
@@ -85,7 +119,9 @@ func _valid_accounting(detail: Variant,items: Dictionary) -> bool:
         return false
     var has_returns: bool = detail.has("drink_returns")
     var has_halves: bool = detail.has("meal_halves")
-    if detail.size()!=ACCOUNT_FIELDS.size()+1+(1 if has_returns else 0)+(1 if has_halves else 0):
+    if not _valid_items(detail.get("stored",{}),false):
+        return false
+    if detail.size()!=ACCOUNT_FIELDS.size()+1+int(has_returns)+int(has_halves)+int(detail.has("stored")):
         return false
     for field in ACCOUNT_FIELDS:
         if not detail.has(field) or not _valid_items(detail[field],field in ["found","held"]):
@@ -117,6 +153,8 @@ func _valid_accounting(detail: Variant,items: Dictionary) -> bool:
         var sign := 1 if field in ["staged","found"] else -1
         for id in detail[field]:
             balance[id] = int(balance.get(id,0))+sign*int(detail[field][id])
+    for id in detail.get("stored",{}):
+        _add_count(balance,id,-int(detail.stored[id]))
     for id in balance:
         if int(balance[id])!=0:
             return false
@@ -211,6 +249,26 @@ func _valid_period(period: Variant,completed: int,closed: bool) -> bool:
         if not period.has("purchase_cost") or not _integer(period["equipment_transactions"],1,ECONOMY.MAX_TRANSACTIONS):
             return false
         recorded_size += 1
+    # One sealed pack per pickup. Stored spares enter the stash immediately.
+    # A pack fitted on the spot or taken during a run never enters it here.
+    if period.has("reception"):
+        var receipt: Variant = period["reception"]
+        if not receipt is Dictionary or receipt.size()!=2 or not _integer(receipt.get("taken"),1,RECEPTION_PACKS):
+            return false
+        if not _integer(receipt.get("stored"),0,int(receipt.taken)) or int(receipt.taken)>int(period.get("equipment_transactions",0)):
+            return false
+        recorded_size += 1
+    if period.has("delivered") or period.has("delivery_count"):
+        if not period.has("purchase_cost") or not _integer(period.get("delivery_count"),1,ECONOMY.MAX_TRANSACTIONS):
+            return false
+        if not _valid_items(period.get("delivered"),false,MAX_COUNT*ECONOMY.MAX_TRANSACTIONS):
+            return false
+        var delivered_units := 0
+        for count in period.delivered.values():
+            delivered_units += int(count)
+        if delivered_units<int(period.delivery_count):
+            return false
+        recorded_size += 2
     var craft_fields := ["craft_count","craft_consumed","craft_produced"]
     var has_crafts: bool = period.has("craft_count")
     for field in craft_fields:
@@ -261,6 +319,14 @@ func _valid_period(period: Variant,completed: int,closed: bool) -> bool:
 func _reconcile(period: Dictionary,closing: Dictionary,staged: Dictionary,manifest: Dictionary,reward: int) -> Dictionary:
     var opening: Dictionary = period["opening"]
     var expected: Dictionary = opening["stash"].duplicate()
+    var reception := {}
+    var stored := int(period.get("reception",{}).get("stored",0))
+    if stored>0:
+        reception["batteries"] = stored
+        _add_count(expected,"batteries",stored)
+    var deliveries: Dictionary = period.get("delivered",{})
+    for id in deliveries:
+        _add_count(expected,id,int(deliveries[id]))
     var deposits := manifest.duplicate()
     deposits.erase(STATE.OBJECTIVE)
     var sale_income := 0
@@ -291,7 +357,7 @@ func _reconcile(period: Dictionary,closing: Dictionary,staged: Dictionary,manife
     if trades<minimum_trades or trades>maximum_trades or not closing["upgrades"].has_all(opening["upgrades"].keys()):
         return {}
     # Legacy counter tracks all durable safehouse transactions.
-    var transactions := int(opening["market_transactions"])+trades+int(period.get("craft_count",0))+int(period.get("equipment_transactions",0))
+    var transactions := int(opening["market_transactions"])+trades+int(period.get("craft_count",0))+int(period.get("equipment_transactions",0))+int(period.get("delivery_count",0))
     for id in closing["upgrades"]:
         if opening["upgrades"].has(id):
             continue
@@ -385,7 +451,7 @@ func _reconcile(period: Dictionary,closing: Dictionary,staged: Dictionary,manife
     if not has_receipts and not catalog_credits_match:
         catalog_available = false
     return {"has_activity":transactions!=int(opening["market_transactions"]) or not staged.is_empty() or not period["forfeited"].is_empty() or not manifest.is_empty(),
-        "opening":opening["stash"],"closing":expected,"staged":staged,"deposited":deposits,
+        "opening":opening["stash"],"closing":expected,"staged":staged,"deposited":deposits,"delivered":deliveries,"reception":reception,
         "bought":period["bought"],"sold":period["sold"],"repairs":repairs,"forfeited":period["forfeited"],"details_available":catalog_available,
         "craft_count":int(period.get("craft_count",0)),"craft_consumed":craft_consumed,"craft_produced":craft_produced,
         "opening_credits":int(opening["credits"]),"closing_credits":int(closing["credits"]),
@@ -423,6 +489,20 @@ func _valid(value: Variant) -> bool:
     if not value is Dictionary:
         return false
     var d: Dictionary = value
+    if d.has("field_history"):
+        if not d.field_history is Dictionary:
+            return false
+        for map_id in d.field_history:
+            var plan: Variant = d.field_history[map_id]
+            if not map_id is String or map_id.is_empty() or not plan is Dictionary:
+                return false
+            if not plan.get("home") is String or not plan.get("records") is String or not plan.get("empty") is Array:
+                return false
+            if plan.home.is_empty() or plan.records.is_empty() or plan.records in plan.empty:
+                return false
+            for key in plan.empty:
+                if not key is String:
+                    return false
     if d.has("equipment"):
         var equipment: Variant = d["equipment"]
         if not equipment is Dictionary or equipment.size()!=2 or not _integer(equipment.get("flashlight_ms"),0,FLASHLIGHT_MS) or not _integer(equipment.get("harness_condition"),0,100):
@@ -467,6 +547,8 @@ func _valid(value: Variant) -> bool:
             return false
     if not _valid_balances(d):
         return false
+    if d.has("reception_taken") and not _integer(d.reception_taken,_known_desk_pickups(d),RECEPTION_PACKS):
+        return false
     if int(d["completed"])==0:
         return report.is_empty() and int(d["last_run"])==0
     return int(report.get(STATE.OBJECTIVE,0))==1 and mass(report)<=STATE.CAPACITY_G and int(d["last_run"])>=1 and int(d["last_run"])<=int(d["started"])
@@ -500,6 +582,10 @@ func _read(path: String) -> Dictionary:
     # JSON numbers may deserialize as floats. Canonicalize validated counters
     # so equality and stale-writer detection use exactly one representation.
     var normalized: Dictionary = candidate
+    # Old versions kept only two periods of receipts. Preserve every known
+    # pickup before a later return rotates either period out of the save.
+    if normalized.has("reception_taken") or _known_desk_pickups(normalized)>0:
+        normalized.reception_taken = int(normalized.get("reception_taken",_known_desk_pickups(normalized)))
     if not normalized.has("equipment"):
         normalized["equipment"] = EQUIPMENT_DEFAULT.duplicate()
     for key in EQUIPMENT_DEFAULT:
@@ -521,6 +607,8 @@ func _read(path: String) -> Dictionary:
     if normalized.has("last_accounting"):
         for field in ACCOUNT_FIELDS:
             _normalize_counts(normalized["last_accounting"][field])
+        if normalized["last_accounting"].has("stored"):
+            _normalize_counts(normalized["last_accounting"]["stored"])
         if normalized["last_accounting"].has("drink_returns"):
             _normalize_counts(normalized["last_accounting"]["drink_returns"])
         if normalized["last_accounting"].has("meal_halves"):
@@ -530,13 +618,15 @@ func _read(path: String) -> Dictionary:
             continue
         var period: Dictionary = normalized[key]
         period["trades"] = int(period["trades"])
+        if period.has("reception"):
+            _normalize_counts(period["reception"])
         for counter in ["credits","market_transactions"]:
             period["opening"][counter] = int(period["opening"][counter])
         _normalize_counts(period["opening"]["stash"])
-        for field in ["bought","sold","forfeited","staged","repairs","craft_consumed","craft_produced"]:
+        for field in ["bought","sold","forfeited","staged","repairs","craft_consumed","craft_produced","delivered"]:
             if period.has(field):
                 _normalize_counts(period[field])
-        for field in ["purchase_cost","sale_income","upgrade_cost","reward","craft_count","equipment_transactions"]:
+        for field in ["purchase_cost","sale_income","upgrade_cost","reward","craft_count","equipment_transactions","delivery_count"]:
             if period.has(field):
                 period[field] = int(period[field])
     return normalized
@@ -667,7 +757,7 @@ func _unused_quarantine_path(destination: String) -> String:
         suffix += 1
     return candidate
 
-func begin_run(loadout: Dictionary) -> bool:
+func begin_run(loadout: Dictionary,map_id: String="",plan: Dictionary={}) -> bool:
     if not usable or bool(data["active"]) or not _valid_items(loadout,false) or mass(loadout)>STATE.CAPACITY_G-int(STATE.ITEMS[STATE.OBJECTIVE]["grams"]):
         message = "Cannot begin expedition with this loadout."
         return false
@@ -683,6 +773,12 @@ func begin_run(loadout: Dictionary) -> bool:
     next["started"] = int(next["started"])+1
     next["active"] = true
     next["active_staged"] = loadout.duplicate(true)
+    # Record placement with the departure itself, even if the trip is later
+    # interrupted. Avoid repeating that map's last house and empty set.
+    if not map_id.is_empty():
+        if not next.has("field_history"):
+            next["field_history"] = {}
+        next.field_history[map_id] = plan.duplicate(true)
     if not next.has("equipment"):
         next["equipment"] = EQUIPMENT_DEFAULT.duplicate()
     if bool(next["upgrades"].get("field_harness",false)):
@@ -709,16 +805,102 @@ func reserve_flashlight_charge() -> int:
     var next := _transaction()
     equipment["flashlight_ms"] = int(equipment["flashlight_ms"])-amount
     next["equipment"] = equipment
+    return amount if _commit_flashlight(next) else 0
+
+# A charge change must not invalidate an ongoing meal. No kitchen recipe
+# uses batteries. Only carry a current job across a successful save.
+func _commit_flashlight(next: Dictionary) -> bool:
     next["balance"]["equipment_transactions"] = int(next["balance"].get("equipment_transactions",0))+1
     next["market_transactions"] = int(next["market_transactions"])+1
-    # A battery debit changes no ingredients. Carry only a current job
-    # across this write, never a stale job or a failed transaction.
     var current_job: bool = not craft_job.is_empty() and craft_job["revision"]==data["revision"]
     if not _commit(next):
-        return 0
+        return false
     if current_job:
         craft_job["revision"] = data["revision"]
-    return amount
+    return true
+
+# The starter packs belong to a save, independent of expedition receipts.
+static func _known_desk_pickups(snapshot: Dictionary) -> int:
+    var taken := 0
+    for key in ["last_balance","balance"]:
+        taken += int(snapshot.get(key,{}).get("reception",{}).get("taken",0))
+    return mini(RECEPTION_PACKS,taken)
+
+func reception_packs_left() -> int:
+    return RECEPTION_PACKS-int(data.get("reception_taken",_known_desk_pickups(data)))
+
+# Restore only the desk spares still accounted for in this recovery period.
+# Never convert pre-existing storage into free-roam flashlight power.
+func ready_reception_packs() -> int:
+    if not usable or bool(data.active):
+        return 0
+    var period: Dictionary = data.get("balance",{})
+    var count := int(period.get("reception",{}).get("stored",0))
+    for spent in ["forfeited","sold","repairs","craft_consumed"]:
+        count -= int(period.get(spent,{}).get("batteries",0))
+    return clampi(count,0,int(data.stash.get("batteries",0)))
+
+func take_reception_battery(run: STATE, staged: Dictionary, fit_now: bool) -> bool:
+    var active := run.phase==STATE.Phase.ACTIVE
+    if not usable or read_only or active!=bool(data.active) or reception_packs_left()<=0:
+        message = "Reception batteries unavailable."
+        return false
+    if fit_now and int(equipment_state().flashlight_ms)>0:
+        message = "A battery is already fitted."
+        return false
+    var next := _transaction()
+    next.reception_taken = RECEPTION_PACKS-reception_packs_left()+1
+    var receipt: Dictionary = next.balance.get("reception",{"taken":0,"stored":0})
+    receipt.taken += 1
+    next.balance["reception"] = receipt
+    if fit_now:
+        next.equipment = equipment_state()
+        next.equipment.flashlight_ms = FLASHLIGHT_MS
+    elif active:
+        if run.weight_g()+int(STATE.ITEMS.batteries.grams)>STATE.CAPACITY_G:
+            message = "Pack full. Make room for a spare battery."
+            return false
+    else:
+        if int(next.stash.get("batteries",0))>=MAX_COUNT:
+            message = "Battery storage full."
+            return false
+        _add_count(next.stash,"batteries",1)
+        if STATE.edit_loadout(next.stash,staged,"batteries",1)==null:
+            message = "Loadout full. Make room for a spare battery."
+            return false
+        receipt.stored += 1
+    # The scene and carried goods change only after the durable write.
+    if not _commit_flashlight(next):
+        return false
+    if active:
+        _add_count(run.accounting_found,"batteries",1)
+        _add_count(run.accounting_used if fit_now else run.pack,"batteries",1)
+    elif not fit_now:
+        _add_count(staged,"batteries",1)
+    return true
+
+# Never draw remotely from unselected storage or consume a protected stack.
+func fit_carried_battery(run: STATE, staged: Dictionary, protected: Dictionary) -> bool:
+    var active := run.phase==STATE.Phase.ACTIVE
+    var stock := run.pack if active else staged
+    if not usable or read_only or active!=bool(data.active) or protected.has("batteries"):
+        return false
+    if int(stock.get("batteries",0))<1 or int(equipment_state().flashlight_ms)>0:
+        return false
+    var next := _transaction()
+    if not active:
+        if int(next.stash.get("batteries",0))<int(stock.batteries):
+            return false
+        _add_count(next.stash,"batteries",-1)
+        _add_count(next.balance.repairs,"batteries",1)
+    next.equipment = equipment_state()
+    next.equipment.flashlight_ms = FLASHLIGHT_MS
+    if not _commit_flashlight(next):
+        return false
+    _add_count(stock,"batteries",-1)
+    if active:
+        _add_count(run.accounting_used,"batteries",1)
+    return true
 
 func equipment_service_error(id: String,selected: Dictionary={},protected: Dictionary={}) -> String:
     if not usable or read_only or bool(data.get("active",true)) or not EQUIPMENT_SERVICE.has(id):
@@ -753,6 +935,36 @@ func service_equipment(id: String,selected: Dictionary={},protected: Dictionary=
             _add_count(next["balance"]["repairs"],str(item),amount)
     next["market_transactions"] = int(next["market_transactions"])+1
     return _commit(next)
+
+# A delivery at the evidence desk can precede the records. Commit the
+# stash and its receipt together before touching the player's carried items.
+func deposit(run: STATE,items: Dictionary) -> bool:
+    if not usable or read_only or not bool(data.active) or run.phase!=STATE.Phase.ACTIVE:
+        return false
+    if items.is_empty() or not _valid_items(items,false) or not run.accounting_snapshot().balanced or run.accounting_staged!=data.active_staged:
+        message = "Choose supplies from your field pack. Service records must be filed."
+        return false
+    for id in items:
+        if int(items[id])>int(run.pack.get(id,0)) or int(items[id])+int(data.stash.get(id,0))>MAX_COUNT:
+            message = "Cannot store this quantity."
+            return false
+    var next := _transaction()
+    var period: Dictionary = next.balance
+    if not period.has("delivered"):
+        period["delivered"] = {}
+        period["delivery_count"] = 0
+    var transfer := items.duplicate()
+    for id in transfer:
+        _add_count(next.stash,id,int(transfer[id]))
+        _add_count(period.delivered,id,int(transfer[id]))
+    period.delivery_count += 1
+    next.market_transactions += 1
+    if not _commit(next):
+        return false
+    for id in transfer:
+        _add_count(run.pack,id,-int(transfer[id]))
+        _add_count(run.accounting_stored,id,int(transfer[id]))
+    return true
 
 func settle(items: Dictionary,accounting: Dictionary={}) -> bool:
     if not usable or not bool(data["active"]) or not _valid_items(items,true) or int(items.get(STATE.OBJECTIVE,0))!=1 or mass(items)>STATE.CAPACITY_G:

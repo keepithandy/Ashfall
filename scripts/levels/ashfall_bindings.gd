@@ -5,9 +5,11 @@ const DEFAULTS := {
     "forward":KEY_W, "back":KEY_S, "left":KEY_A, "right":KEY_D,
     "sprint":KEY_SHIFT, "crouch":KEY_C, "jump":KEY_SPACE, "walk":KEY_Z,
     "interact":KEY_E, "pack":KEY_TAB, "flashlight":KEY_F, "watch":KEY_T,
-    "inspect":KEY_H, "stow":KEY_J, "swap":KEY_Q, "throw":KEY_G,
+    "inspect":KEY_H, "stow":KEY_X, "swap":KEY_Q, "throw":KEY_G,
     "look_left":KEY_LEFT, "look_right":KEY_RIGHT, "look_up":KEY_UP, "look_down":KEY_DOWN,
-    "arrival":KEY_R, "zoom":-MOUSE_BUTTON_MIDDLE,
+    "arrival":KEY_BACKSPACE, "zoom":-MOUSE_BUTTON_MIDDLE, "jog":KEY_J,
+    "sidearm":KEY_1, "shotgun":KEY_2, "rifle":KEY_3, "reload":KEY_R,
+    "aim":-MOUSE_BUTTON_RIGHT, "bolt":KEY_B,
 }
 const LABELS := {
     "forward":"Forward", "back":"Backward", "left":"Strafe left", "right":"Strafe right",
@@ -15,7 +17,9 @@ const LABELS := {
     "interact":"Interact", "pack":"Inventory", "flashlight":"Flashlight", "watch":"Watch",
     "inspect":"Inspect", "stow":"Stow", "swap":"Swap item", "throw":"Distraction",
     "look_left":"Look left", "look_right":"Look right", "look_up":"Look up", "look_down":"Look down",
-    "arrival":"Return / abandon", "zoom":"Zoom (hold)",
+    "arrival":"Return / abandon", "zoom":"Zoom (hold)", "jog":"Toggle jog",
+    "sidearm":"1911", "shotgun":"Double barrel", "rifle":"Hunting rifle",
+    "reload":"Reload", "aim":"Aim (hold)", "bolt":"Cycle bolt",
 }
 const MOUSE := {-MOUSE_BUTTON_RIGHT:"Mouse 2", -MOUSE_BUTTON_MIDDLE:"Mouse 3",
     -MOUSE_BUTTON_XBUTTON1:"Mouse 4", -MOUSE_BUTTON_XBUTTON2:"Mouse 5"}
@@ -64,12 +68,25 @@ static func validated(value: Variant,pad:=false) -> Dictionary:
             var code: Variant = value.get(action,defaults[action])
             if code is int and (code in PAD_NAMES if pad else allowed(code)):
                 result[action] = code
-    # Keep pre-zoom custom bindings if Mouse 3 was already taken.
-    if not pad and value is Dictionary and not value.has("zoom") and result.values().count(-MOUSE_BUTTON_MIDDLE)>1:
-        for fallback in [-MOUSE_BUTTON_RIGHT,KEY_V,KEY_B,KEY_N,KEY_M,KEY_X,KEY_Y,KEY_L]:
-            if fallback not in result.values():
-                result.zoom = fallback
-                break
+    # Upgrade pre-firearm profiles. Preserve explicit remaps. Only relocate
+    # old stock J / R actions, then fill any occupied new keys with free slots.
+    if not pad and value is Dictionary:
+        var added := ["zoom","jog","sidearm","shotgun","rifle","reload","aim","bolt"]
+        if not value.has("jog") and result.stow==KEY_J:
+            result.stow = DEFAULTS.stow
+            added.push_front("stow")
+        if not value.has("reload") and result.arrival==KEY_R:
+            result.arrival = DEFAULTS.arrival
+            added.push_front("arrival")
+        for action in added:
+            if value.has(action) and action not in ["stow","arrival"]:
+                continue
+            if result.values().count(result[action])<2:
+                continue
+            for fallback in [KEY_N,KEY_M,KEY_Y,KEY_L,KEY_K,KEY_U,KEY_P,KEY_0,KEY_4,KEY_5,KEY_6,KEY_7,KEY_8,KEY_9,KEY_I,KEY_O,KEY_MINUS,KEY_EQUAL,KEY_COMMA,KEY_PERIOD,KEY_SLASH,KEY_SEMICOLON]:
+                if fallback not in result.values():
+                    result[action] = fallback
+                    break
     # A partial or damaged profile must never leave two actions on the same key.
     var used := {}
     for code in result.values():

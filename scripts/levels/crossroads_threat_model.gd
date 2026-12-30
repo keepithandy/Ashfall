@@ -178,6 +178,10 @@ func build() -> void:
     reset_pose()
 
 func reset_pose() -> void:
+    basis = Basis.IDENTITY
+    _fall_start.clear()
+    for i in 2:
+        arms[i].rotation.z = -0.14 if i==0 else 0.14
     locomotion_weight = 0.0
     pose_clock = 0.0
     animate(0.0,0.0,false,false,0,0.0,false,-1.0,0.0,0.0)
@@ -243,3 +247,46 @@ func animate(delta: float,speed: float,pursuing: bool,attacking: bool,contacts: 
             elbow = lerpf(elbow,0.45,recovering)
         arms[i].rotation.x = shoulder
         forearms[i].rotation.x = elbow
+
+func stagger(delta: float, progress: float, contacts: int, distance: float) -> void:
+    animate(delta,0.0,false,false,contacts,distance)
+    var kick := smoothstep(0.0,0.18,progress)*(1.0-smoothstep(0.18,1.0,progress))
+    torso.rotation.x += kick*0.32
+    torso.rotation.z -= kick*0.15
+    head.rotation.x -= kick*0.29
+    arms[0].rotation.x += kick*0.54
+    arms[1].rotation.x += kick*0.19
+    forearms[1].rotation.x += kick*0.66
+    pose_state = "stagger"
+
+var _fall_start: Array[Transform3D] = []
+
+func begin_fall() -> void:
+    _fall_start.clear()
+    for joint: Node3D in [torso,head,arms[0],arms[1],forearms[0],forearms[1],legs[0],legs[1],shins[0],shins[1],ankles[0],ankles[1]]:
+        _fall_start.append(joint.transform)
+
+func collapse(t: float, rest: Basis) -> void:
+    var drop := smoothstep(0.04,0.69,t)
+    var tip := smoothstep(0.18,0.81,t)
+    var settle := smoothstep(0.68,1.0,t)
+    var recoil := smoothstep(0.0,0.15,t)*(1.0-smoothstep(0.16,0.55,t))
+    var hip_y := lerpf(0.92,0.152,drop)
+    basis = Basis.IDENTITY.slerp(rest,smoothstep(0.0,0.60,t))
+    pose_state = "down" if t>=1.0 else "falling"
+    torso.position.y = hip_y+0.014
+    torso.rotation = Vector3(0.31*recoil+1.675*tip-0.049*settle,0.0,-0.09*recoil)
+    head.rotation = Vector3(-0.16*recoil,-0.63*tip,0.0)
+    for i in 2:
+        var side := -1.0 if i==0 else 1.0
+        # Knees fold first. Leave one knee bent and let the other heel slide.
+        var reach := lerpf(0.08,0.66+0.13*side,smoothstep(0.06,0.83,t))
+        _pose_leg(i,hip_y,-reach,0.047*tip)
+        ankles[i].rotation.x += 1.37*tip
+        arms[i].rotation = Vector3(0.23*recoil-0.17*tip,0.0,side*(0.14+0.42*tip-0.19*settle)+0.12*tip)
+        forearms[i].rotation.x = 0.18+0.55*recoil+0.15*side*tip
+    # Blend out of the actual stride, attack or flinch that was interrupted.
+    if t<0.21:
+        var joints := [torso,head,arms[0],arms[1],forearms[0],forearms[1],legs[0],legs[1],shins[0],shins[1],ankles[0],ankles[1]]
+        for i in joints.size():
+            joints[i].transform = _fall_start[i].interpolate_with(joints[i].transform,smoothstep(0.0,0.21,t))

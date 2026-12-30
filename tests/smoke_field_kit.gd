@@ -8,7 +8,7 @@ const VIEW = preload("res://scripts/ui/crossroads_pack_grid_view.gd")
 const ARMS = preload("res://scripts/player/crossroads_arms.gd")
 const WATCH = preload("res://scripts/player/field_watch.gd")
 const VISUALS = preload("res://scripts/items/field_item_visuals.gd")
-const SOURCE := "store_counter"
+const SOURCE := "store_ruin_s04_pantry"
 const BEANS := "canned_beans"
 const DEST := Vector2i(GRID.COLS - 2, GRID.ROWS - 1)
 
@@ -272,13 +272,15 @@ func _exercise_pause() -> void:
     _check_clean_view()
 
 func _rig(hand: Node3D, side: String) -> void:
-    var arm := hand.get_node_or_null("WhiteArm") as MeshInstance3D
-    _check(not hand.has_node("Glove") and hand.find_children("*", "Skeleton3D", true, false).is_empty(),
-        "Arm model present on " + side)
-    if _check(arm != null and arm.mesh is CapsuleMesh, "Missing arm placeholder on " + side):
-        var paint := arm.material_override as StandardMaterial3D
-        _check(paint != null and paint.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED
-            and paint.albedo_color == Color.WHITE and paint.albedo_texture == null, "Arm is not solid white on " + side)
+    var glove := hand.get_node_or_null("Glove") as Node3D
+    var sleeve := hand.get_node_or_null("GloveCuff/FieldSleeve") as MeshInstance3D
+    _check(not hand.has_node("WhiteArm") and hand.find_children("*","Skeleton3D",true,false).is_empty(),
+        "Duplicate arm or character body on "+side)
+    if _check(glove!=null and sleeve!=null and sleeve.mesh is CylinderMesh,"Missing fitted grip or cuff on "+side):
+        var parts := glove.find_children("*","MeshInstance3D",true,false)
+        _check(not parts.is_empty() and parts.all(func(mesh): return mesh.material_override is ShaderMaterial and mesh.material_override.shader==ARMS.GRIP.Leather),
+            "Glove finish missing on "+side)
+        _check(sleeve.mesh.material is ShaderMaterial and sleeve.mesh.material.shader==ARMS.GRIP.SkinBuilder.SLEEVE,"Jacket finish missing on "+side)
     _check(hand.find_children("*", "Light3D", true, false).is_empty() and
         hand.find_children("*", "CollisionObject3D", true, false).is_empty(), "World components on " + side)
     for mesh: MeshInstance3D in hand.find_children("*", "MeshInstance3D", true, false):
@@ -345,10 +347,36 @@ func _check_lamp_axis(bulb: MeshInstance3D) -> void:
     await _settle(18)
 
 func _stock_pack() -> bool:
-    field._interact(SOURCE)
-    if not _check(field.open_view == "source" and field.opened_source == SOURCE, "Store counter did not open"):
+    # Gather the four recipe supplies from the live household roll in one
+    # cupboard to exercise the same drag, cancel and exact-slot operations.
+    var unit := field.household_stores[SOURCE] as StaticBody3D
+    var home := unit.get_node("../..") as Node3D
+    var test_items := {}
+    for id in [BEANS,"smoked_sprats","pickled_cucumbers","cookware"]:
+        for shelf: Dictionary in field.ledger.remaining.values():
+            if int(shelf.get(id,0))>0:
+                shelf[id] -= 1
+                if shelf[id]==0:
+                    shelf.erase(id)
+                test_items[id] = 1
+                break
+    var spare: Dictionary = field.ledger.remaining["store_ruin_s04_entry"]
+    for id in field.ledger.remaining[SOURCE]:
+        spare[id] = int(spare.get(id,0))+int(field.ledger.remaining[SOURCE][id])
+    field.ledger.remaining[SOURCE] = test_items
+    field.player.global_position = home.to_global(Vector3(1.017,.06,1.092))
+    field.player.velocity = Vector3.ZERO
+    field.player.reset_physics_interpolation()
+    await _settle(22)
+    var dir: Vector3 = field.camera.global_position.direction_to(unit.global_position)
+    field.player.rotation.y = atan2(-dir.x,-dir.z)
+    field.player.pitch = asin(dir.y)
+    field.player.head.rotation.x = field.player.pitch
+    await _settle(5)
+    field._interact(field._ray_target())
+    if not _check(field.open_view == "source" and field.opened_source == SOURCE, "Pantry did not open"):
         return false
-    await _settle(4)
+    await _settle(36)
     await _capture("03a-container")
     var view: VIEW = field.pack_grid_view
     var card: Control
@@ -437,6 +465,7 @@ func _exercise_pack() -> void:
     for id in [BEANS, "smoked_sprats", "pickled_cucumbers", ""]:
         _key(KEY_Q)
         var expected := VISUALS.scene_path("flashlight" if id == "" else id)
+        _check(arms._glove.scene_file_path==ARMS.GRIP.Equipment.GLOVES[ARMS.GRIP.grip_index(id)].resource_path,"Grip did not follow "+id)
         _check(arms.held_id == id and arms._model.scene_file_path == expected, "Q selected the wrong model for " + expected)
 
     field._open("pack")
@@ -449,7 +478,7 @@ func _exercise_pack() -> void:
         return
     if DisplayServer.get_name() != "headless":
         _check(view._views.get(BEANS) is SubViewport, "Missing 3D beans preview")
-    for key in [KEY_Q, KEY_H, KEY_J, KEY_T, KEY_F]:
+    for key in [KEY_Q, KEY_H, field.options.bindings.stow, KEY_T, KEY_F]:
         _key(key)
     await _settle(3)
     _check(not arms.visible and not arms.stowed and not arms.inspecting and arms.held_id.is_empty()
@@ -470,7 +499,7 @@ func _exercise_pack() -> void:
     _check(view._preview.is_visible_in_tree() and not view._over_board() and
         grid.entries[index].pos == origin, "Item clipped or committed while outside the grid")
     await _capture("04a-floating")
-    _key(KEY_R)
+    _key(KEY_R) # Rotation is local to the open pack.
     _move_to(view.global_position + view._origin() + Vector2(5.63, 4.27) * view._cell_size())
     await _capture("04b-rotate")
     _pointer(view, DEST, false)
@@ -533,10 +562,10 @@ func _exercise_pack() -> void:
     await _settle(16)
     _check(arms.inspecting and arms.position.y > carry.y, "H did not raise the held food")
     await _capture("08-inspect")
-    _key(KEY_J)
-    _check(arms.stowed and not arms.visible and not arms.inspecting, "J failed to stow or end inspection")
-    _key(KEY_J)
-    _check(arms.visible and arms.held_id == BEANS, "J did not restore the held food")
+    _key(field.options.bindings.stow)
+    _check(arms.stowed and not arms.visible and not arms.inspecting, "Stow failed to hide or end inspection")
+    _key(field.options.bindings.stow)
+    _check(arms.visible and arms.held_id == BEANS, "Stow did not restore the held food")
     _key(KEY_F)
     _check(beam.visible and arms.held_id.is_empty(), "F did not switch to the flashlight")
     _key(KEY_F)
@@ -560,7 +589,7 @@ func _exercise_pack() -> void:
     field._close()
     field._hold_item("pickled_cucumbers")
     await _exercise_boundary()
-    _key(KEY_R)
+    _key(field.options.bindings.arrival)
     _check(field.open_view=="abandon_confirm" and ledger.phase==STATE.Phase.ACTIVE,"Return bypassed abandonment confirmation")
     field.quit_button.pressed.emit()
     _check(ledger.phase==STATE.Phase.ABANDONED and ledger.pack.is_empty() and not field.profile.data.active

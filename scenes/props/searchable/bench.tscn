@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/reclamation/searchable.gd" id="script"]
+[ext_resource type="PackedScene" path="res://scenes/props/household/boot_bench.scn" id="model"]
+
+[node name="Bench" type="Node3D"]
+script = ExtResource("script")
+role = "bench"
+
+[node name="Piece" parent="." instance=ExtResource("model")]

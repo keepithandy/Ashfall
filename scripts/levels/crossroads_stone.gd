@@ -4,11 +4,14 @@ extends CharacterBody3D
 const ARMS = preload("res://scripts/player/crossroads_arms.gd")
 const RADIUS := 0.038
 const RELEASE := 0.19
+const FOLLOW_THROUGH := 0.18
+const HAND_TIME := RELEASE + FOLLOW_THROUGH
 const GRAVITY := Vector3.DOWN * 9.8
 const SPEED := 12.0
 
 signal landed(at: Vector3)
-var _arm: MeshInstance3D
+var _arm: Node3D
+var _cuff: MeshInstance3D
 var _rock: MeshInstance3D
 var _target: Vector3
 var _camera: Camera3D
@@ -39,8 +42,18 @@ func setup(view: Camera3D, target: Vector3, actor: CharacterBody3D, enemy: Chara
     _rock.name = "Pebble"
     _rock.mesh = _pebble()
     add_child(_rock)
-    _arm = ARMS.make_arm()
+    # The hand follows the eye through the release, independently of the
+    # projectile. The reusable food grip fits the 76 mm field stone.
+    _arm = Node3D.new()
+    _arm.top_level = true
     add_child(_arm)
+    var glove := ARMS.GRIP.hand(1)
+    glove.basis = Basis.FLIP_X
+    _arm.add_child(glove)
+    _cuff = ARMS.GRIP.sleeve()
+    _cuff.position = glove.transform * ARMS.GRIP.Equipment.WRISTS[1]
+    _arm.add_child(_cuff)
+    ARMS.prepare_visual(_arm)
     _follow = not reduced
     _elapsed = RELEASE if reduced else 0.0
     _pose(0.0)
@@ -76,7 +89,7 @@ func _pose(t: float) -> void:
     var lens := tan(deg_to_rad(_camera.fov*0.5))/tan(deg_to_rad(39.0))
     var grip := Vector3(-0.30,-0.31,-0.28).bezier_interpolate(
         Vector3(-0.31,-0.012,-0.31), Vector3(-0.19,0.045,-0.33), Vector3(-0.12,-0.04,-0.47),t)
-    var after := clampf((_elapsed-RELEASE)/0.18,0.0,1.0)
+    var after := clampf((_elapsed-RELEASE)/FOLLOW_THROUGH,0.0,1.0)
     grip += Vector3(0.045,-0.41,0.12)*after*after
     var hand := _camera.to_global(grip*Vector3(lens,lens,1.0))
     # Retract the release point beside a jamb instead of throwing through it.
@@ -85,9 +98,10 @@ func _pose(t: float) -> void:
     var sweep := get_world_3d().direct_space_state.cast_motion(_probe)
     var room := sweep[0] if not sweep.is_empty() else 1.0
     hand = _camera.global_position + _probe.motion*room
-    var axis := (_camera.to_global(Vector3(-0.38*lens,-0.42*lens,-0.08))-hand).normalized()
+    _arm.global_transform = Transform3D(_camera.global_basis*Basis(Vector3.RIGHT,0.24-0.46*t),hand)
+    var axis := (_camera.to_global(Vector3(-0.38*lens,-0.42*lens,-0.08))-_cuff.global_position).normalized()
     _arm.visible = _follow and room>0.65 and after<1.0
-    _arm.global_transform = Transform3D(Basis(Quaternion(Vector3.UP,axis)), hand + axis*(ARMS.ARM_LENGTH*0.5+0.015))
+    _cuff.global_basis = Basis(Quaternion(Vector3.UP,axis))
     if not _released:
         global_position = hand
         _rock.visible = room>0.65

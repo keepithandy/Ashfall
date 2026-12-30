@@ -27,6 +27,8 @@ The camera figure comes from the live bob phase. The lab figure comes from feedi
 
 ## What blocks a climb
 
+These results describe the original controller. See the [stair and slope checks](player.md#stair-and-slope-checks) for the current controller.
+
 The same capsule approached isolated boxes, ceiling slabs, slope colliders and five-step flights straight on. The 55 first checks covered headroom, curbs, descent and lintels. The next 99 covered nine slopes and twelve stair profiles at three weights. A further 72 substituted one planar collider for each five-step flight.
 
 - **Clearance.** From crouched, standing failed at 1.82 m and passed at 1.83 m. The standing body is 1.78 m. A 20 cm step blocked movement under a 2.05 m lintel and passed under 2.08 m measured from the lower floor.

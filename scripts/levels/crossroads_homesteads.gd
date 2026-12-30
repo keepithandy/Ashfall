@@ -29,7 +29,8 @@ func _ready() -> void:
     root.name = "Homesteads"
     add_child(root)
     for i in range(PROFILE.HOMES.size()):
-        _plot(root, PROFILE.HOMES[i], i)
+        if not PROFILE.HOMES[i].get("private_fence",false):
+            _plot(root, PROFILE.HOMES[i], i)
 
 func _plot(root: Node3D, site: Dictionary, i: int) -> void:
     var yard: Dictionary = land.yard_layout(site,i)

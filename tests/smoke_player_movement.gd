@@ -27,7 +27,7 @@ func _frames(count: int) -> void:
     for i in range(count):
         await physics_frame
 
-func _box(parent: Node3D,at: Vector3,size: Vector3) -> void:
+func _box(parent: Node3D,at: Vector3,size: Vector3) -> StaticBody3D:
     var body := StaticBody3D.new()
     var hit := CollisionShape3D.new()
     var shape := BoxShape3D.new()
@@ -36,6 +36,7 @@ func _box(parent: Node3D,at: Vector3,size: Vector3) -> void:
     body.add_child(hit)
     body.position = at
     parent.add_child(body)
+    return body
 
 func _build_world() -> Node3D:
     var world := Node3D.new()
@@ -54,7 +55,6 @@ func _build_player(world: Node3D) -> CharacterBody3D:
     body.collision_layer = 2
     body.collision_mask = 1
     body.floor_snap_length = 0.4
-    body.floor_max_angle = 0.9
     var hit := CollisionShape3D.new()
     hit.name = "CollisionShape3D"
     var capsule := CapsuleShape3D.new()
@@ -110,6 +110,94 @@ func _apex_after_jump(frames: int) -> float:
         await physics_frame
         apex = maxf(apex,player.position.y)
     return apex
+
+# Pairs on either side of each limit catch fixes that simply raise the
+# step height, force the body through ceilings or treat every wall as floor.
+func _check_traversal_limits(world: Node3D) -> void:
+    for degrees in [52,53,54]:
+        var tilt := Basis(Vector3.RIGHT,deg_to_rad(degrees))
+        var centre := Vector3(6,0,16) + tilt * Vector3(0,-0.1,-3)
+        var slope := _box(world,centre,Vector3(4,0.2,6))
+        slope.basis = tilt
+        await _place(Vector3(6,0.02,17.5))
+        Input.action_press("ashfall_forward")
+        await _frames(85)
+        _release_all()
+        if degrees == 52:
+            check(player.position.z < 15.0 and player.position.y > 1.0 and player.is_on_floor(),"Stalled on the 52° slope")
+        else:
+            check(player.position.z > 16.0 and player.position.y < 0.05,"Walked up the %d° slope" % degrees)
+        slope.queue_free()
+
+    # Lintels allow or deny the standing capsule by one centimetre.
+    for spec in [[0.29,0.0,true],[0.30,0.0,false],[0.20,1.99,true],[0.20,1.97,false]]:
+        var height := float(spec[0])
+        var lintel := float(spec[1])
+        var step := _box(world,Vector3(6,height*0.5,13),Vector3(4,height,6))
+        if lintel > 0.0:
+            _box(step,Vector3(0,lintel+0.1-height*0.5,3),Vector3(4,0.2,6))
+        await _place(Vector3(6,0.02,17.5))
+        Input.action_press("ashfall_forward")
+        var peak := 0.0
+        for tick in 65:
+            var eye: float = player.head.global_position.y
+            await physics_frame
+            peak = maxf(peak,absf(player.head.global_position.y-eye))
+        _release_all()
+        var detail := "%.2f m curb with %.2f m lintel" % [height,lintel]
+        if spec[2]:
+            check(player.position.z < 15.0 and absf(player.position.y-height) < 0.03,"Blocked at "+detail)
+        else:
+            check(player.position.z > 16.0 and player.position.y < 0.05,"Forced past "+detail)
+        check(peak < 0.08,"Camera popped at "+detail)
+        step.queue_free()
+
+    for height in [0.28,0.35]:
+        var drop := _box(world,Vector3(6,height*0.5,13),Vector3(4,height,6))
+        await _place(Vector3(6,height+0.02,14.5),PI)
+        Input.action_press("ashfall_forward")
+        var airborne := false
+        for tick in 65:
+            await physics_frame
+            airborne = airborne or not player.is_on_floor()
+        _release_all()
+        check(player.position.z > 17.0 and player.position.y < 0.03,"Stuck descending %.2f m" % height)
+        check(airborne == (height > 0.29),"Incorrect ground contact descending %.2f m" % height)
+        drop.queue_free()
+
+    # Unlike the lab's compound collision body, these risers are independent.
+    for i in 5:
+        var rise := (i+1)*0.28
+        var depth := 4.0 if i == 4 else 0.32
+        _box(world,Vector3(6,rise*0.5,16-i*0.32-depth*0.5),Vector3(12,rise,depth))
+    await _place(Vector3(6,0.02,17.5))
+    Input.action_press("ashfall_forward")
+    await _frames(100)
+    _release_all()
+    check(player.position.z < 14.5 and absf(player.position.y-1.40) < 0.03,"Stalled on separate 28 × 32 cm treads")
+
+    # Approach at an angle, let go partway up and resume with a 4 kg pack.
+    # The first wall contact can cancel forward speed while leaving strafe intact.
+    player.mobility_scale = RULES.mobility(4000)
+    await _place(Vector3(6,0.02,17.5),0.66)
+    Input.action_press("ashfall_forward")
+    for tick in 90:
+        await physics_frame
+        if player.position.z < 15.98:
+            break
+    _release_all()
+    await _frames(25)
+    var resting := player.position
+    await _frames(20)
+    check(resting.y > 0.25 and player.position.distance_to(resting) < 0.02,"Slid while stopped on a stair lip")
+    Input.action_press("ashfall_forward")
+    for tick in 115:
+        await physics_frame
+        if player.position.z < 14.25:
+            break
+    _release_all()
+    check(player.position.z < 14.25 and absf(player.position.y-1.40) < 0.03,"Could not restart diagonal stair climb")
+    player.mobility_scale = 1.0
 
 func _check_world_edges(world: Node3D) -> void:
     for side in [-1.0,1.0]:
@@ -270,6 +358,7 @@ func _run() -> void:
             check(absf(player.position.y - float(spec[1])) < 0.03 and player.position.z < -7.0,"Did not climb a %.2f m step (y=%.3f z=%.2f)" % [spec[1],player.position.y,player.position.z])
         else:
             check(player.position.y < 0.05 and player.position.z > -6.9,"Climbed a %.2f m step, over STEP_HEIGHT" % spec[1])
+    await _check_traversal_limits(world)
     # --- Jump -------------------------------------------------------------
     await _place(Vector3(0,0.02,2))
     var before: float = player.stamina

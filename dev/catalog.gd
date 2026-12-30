@@ -28,6 +28,18 @@ const ENTRIES := [
             ],
         },
         {
+            "title": "Testing our guns",
+            "path": "res://dev/labs/guns/guns.tscn",
+            "description": "Compare the 1911, side-by-side shotgun and bolt-action hunting rifle. Group shots on paper or listen for hits on swinging steel.",
+            "controls": [
+                ["1 / 2 / 3", "Select pistol, double barrel or hunting rifle"],
+                ["Left / Right mouse", "Fire or hold to aim down the sights"],
+                ["R / B", "Reload or cycle the rifle bolt after each shot"],
+                ["V / G", "Hold to inspect or toggle the shot plot"],
+                ["T / Esc", "Clear the group or release the cursor"],
+            ],
+        },
+        {
             "title": "Prop studio",
             "path": "res://dev/labs/props/props.tscn",
             "description": "Inspect one existing item at a time. Check its scale, materials and triangle count without loading the map.",
@@ -42,13 +54,14 @@ const ENTRIES := [
         {
             "title": "Movement",
             "path": "res://dev/labs/movement/movement.tscn",
-            "description": "Try the Crossroads controller on a flat surface. The Obstacles node is ready for geometry when you need it.",
+            "description": "Compare Natural and Classic movement on slopes, stairs, curbs and low ceilings. Measure stopping distance on the marked flat lane.",
             "controls": [
+                ["J / V", "Toggle jog or compare movement"],
+                ["1–5", "Select a station"],
+                ["Tab / X", "Next test or reverse direction"],
                 ["WASD / Mouse", "Move and look around"],
-                ["Shift / C", "Sprint or toggle crouch"],
-                ["Space", "Jump"],
-                ["P", "Compare pack weights"],
-                ["R", "Return to the start"],
+                ["Shift / C / Space", "Sprint, crouch or jump"],
+                ["P / R", "Change pack weight or retry"],
             ],
         },
         {

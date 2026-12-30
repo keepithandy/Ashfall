@@ -56,7 +56,7 @@ func _test_pantry_provisions() -> void:
     var profile := PROFILE.new()
     check(profile.open_profile("user://pantry_smoke",true),"In-memory pantry profile failed")
     for first_run in [true,false]:
-        check(profile.begin_run({}) and run.begin_live(73939 if first_run else 147878,first_run),"Pantry run failed")
+        check(profile.begin_run({}) and run.begin_supply_pool(73939 if first_run else 147878,first_run),"Pantry run failed")
         for id in cases:
             check(run.inspect(cases[id]) and run.take(cases[id],id),"Missing store provision: "+id)
             check(STATE.pack_section(id)==STATE.pack_section("food_tin"),"Provision is not ready to use: "+id)
@@ -88,14 +88,9 @@ func _run() -> void:
     var ledger := STATE.new()
     var units := 0
     var grams := 0
-    var site_ids: Dictionary = {}
-    for site in SITES.SOURCES:
-        var source := str(site["id"])
-        check(not site_ids.has(source),"Duplicate physical source ID")
-        site_ids[source] = true
-        check(STATE.SOURCES.has(source),"Physical source has no ledger stock")
+    _test_household_placement()
+    check(SITES.SOURCES.is_empty(),"Vacant plots registered as search sites")
     for source in STATE.SOURCES:
-        check(site_ids.has(source),"Ledger stock has no physical source")
         for item in STATE.SOURCES[source]:
             check(STATE.ITEMS.has(item),"Unknown stock item")
             var count := int(STATE.SOURCES[source][item])
@@ -182,9 +177,9 @@ func _run() -> void:
         check(varied,"Different seeds did not vary "+str(kind))
     var live_a := STATE.new()
     var live_b := STATE.new()
-    check(live_a.begin_live(73939,true) and live_b.begin_live(73939,true),"Live seeded ledger failed")
+    check(live_a.begin_supply_pool(73939,true) and live_b.begin_supply_pool(73939,true),"Live seeded ledger failed")
     check(live_a.remaining==live_b.remaining,"Live stock not deterministic")
-    check(live_a.remaining["utility_records"]=={STATE.OBJECTIVE:1},"Mission case was randomized")
+    check(live_a.remaining["utility_records"]=={STATE.OBJECTIVE:1},"Supply pool lost the records")
     var found := false
     for source in STATE.SOURCE_KINDS:
         for id in live_a.remaining[source].keys():
@@ -195,34 +190,33 @@ func _run() -> void:
             check(live_a.inspect(source) and live_a.take(source,str(id)),"Generated item cannot be collected")
             check(live_a.inspect(source) and int(live_a.remaining[source].get(id,0))==count-1,"Reopening regenerated stock")
             var after := live_a.remaining.duplicate(true)
-            check(not live_a.begin_live(98765) and live_a.remaining==after,"Active run regenerated stock")
+            check(not live_a.begin_supply_pool(98765) and live_a.remaining==after,"Active run regenerated stock")
             check(live_a.discard(str(id)),"Generated item cannot be discarded")
     check(found,"No contextual loot in live seed fixture")
-    # AF00 A03: live case IDs match the post-reset map. Historical drawer
-    # and shed definitions remain explicit generator fixtures, not live loot.
+    # These test supply budgets in isolation. Furniture distribution is checked separately.
     check(SITES.RESIDENTIAL_KINDS.is_empty() and SITES.SHED_KINDS.is_empty(),"Retired source definitions became live")
-    _check_live_stock(live_b,73939,true)
+    _check_supply_pool(live_b,73939,true)
     for source in STATE.SOURCE_KINDS:
         if not live_b.remaining.has(source):
             continue
         var stock: Dictionary = live_b.remaining[source]
-        check(live_b.inspect(source),"Cannot search civic case "+str(source))
+        check(live_b.inspect(source),"Cannot search supply pool "+str(source))
         for id in stock.keys():
             var count := int(stock[id])
-            check(live_b.take(source,str(id)),"Civic case transfer failed")
-            check(live_b.inspect(source) and int(stock.get(id,0))==count-1,"Civic case refilled on inspect")
-            check(live_b.discard(str(id)),"Civic case discard failed")
-    check(live_b.abandon() and live_b.begin_live(147878),"Civic repeat run failed")
-    _check_live_stock(live_b,147878,false)
+            check(live_b.take(source,str(id)),"Supply pool transfer failed")
+            check(live_b.inspect(source) and int(stock.get(id,0))==count-1,"Supply pool refilled on inspect")
+            check(live_b.discard(str(id)),"Supply pool discard failed")
+    check(live_b.abandon() and live_b.begin_supply_pool(147878),"Civic repeat run failed")
+    _check_supply_pool(live_b,147878,false)
     _check_retired_stock_fixtures()
     var reserve := STATE.new()
-    check(reserve.begin_live(100,false,false) and not reserve.remaining.has(STATE.WORKSHOP_RESERVE),"Reserve accessible without recovery authorization")
+    check(reserve.begin_supply_pool(100,false,false) and not reserve.remaining.has(STATE.WORKSHOP_RESERVE),"Reserve accessible without recovery authorization")
     check(not reserve.inspect(STATE.WORKSHOP_RESERVE),"Locked reserve inspected")
-    check(reserve.abandon() and reserve.begin_live(200,false,true),"Authorized return did not start")
+    check(reserve.abandon() and reserve.begin_supply_pool(200,false,true),"Authorized return did not start")
     check(reserve.remaining[STATE.WORKSHOP_RESERVE]==STATE.RESERVE_STOCK,"Authorized reserve stock mismatch")
     check(reserve.inspect(STATE.WORKSHOP_RESERVE) and reserve.take(STATE.WORKSHOP_RESERVE,"radio_components"),"Reserve pickup failed")
     check(reserve.inspect(STATE.WORKSHOP_RESERVE) and not reserve.remaining[STATE.WORKSHOP_RESERVE].has("radio_components"),"Reserve rerolled on inspection")
-    check(not reserve.begin_live(201,false,true),"Active reserve regenerated")
+    check(not reserve.begin_supply_pool(201,false,true),"Active reserve regenerated")
     _test_bulk_scavenging()
     _test_valuable_scavenging()
     _test_inventory_organization()
@@ -397,12 +391,11 @@ func _test_inventory_icons() -> void:
         check(bitmap.load_svg_from_string(INVENTORY_ICONS.svg_for(str(key)))==OK and bitmap.get_size()==Vector2i(48,48),"Icon SVG invalid: "+str(key))
     check(INVENTORY_ICONS.icon_key("unknown","unknown")=="household","Icon fallback missing")
 
-func _check_live_stock(run: STATE,seed_value: int,first_run: bool) -> void:
+func _check_supply_pool(run: STATE,seed_value: int,first_run: bool) -> void:
     var authored := STATE.new()
     check(authored.begin(0 if first_run else seed_value),"Authored stock reference start failed")
-    check(run.remaining.size()==SITES.SOURCES.size(),"Unexpected live stock source count")
-    for spec in SITES.SOURCES:
-        var id := str(spec["id"])
+    check(run.remaining.size()==STATE.SOURCES.size(),"Unexpected supply pool count")
+    for id: String in STATE.SOURCES:
         var expected: Dictionary = authored.remaining[id].duplicate(true)
         if STATE.SOURCE_KINDS.has(id):
             var extra := LOOT.generate(seed_value,id,str(STATE.SOURCE_KINDS[id]),STATE.ITEMS,STATE.LEGACY_IDS)
@@ -411,7 +404,7 @@ func _check_live_stock(run: STATE,seed_value: int,first_run: bool) -> void:
         if STATE.CRAFT_SUPPLIES.has(id):
             for item in STATE.CRAFT_SUPPLIES[id]:
                 expected[item] = maxi(int(expected.get(item,0)),int(STATE.CRAFT_SUPPLIES[id][item]))
-        check(run.remaining.get(id,{})==expected,"Live stock generation mismatch: "+id)
+        check(run.remaining.get(id,{})==expected,"Supply generation mismatch: "+id)
     for group in [SITES.LEGACY_RESIDENTIAL_KINDS,SITES.LEGACY_SHED_KINDS]:
         for id in group:
             check(not run.remaining.has(id) and not run.inspect(id),"Phantom retired stock: "+str(id))
@@ -436,3 +429,103 @@ func _check_retired_stock_fixtures() -> void:
                 for item in stock:
                     check(item!=STATE.OBJECTIVE and STATE.ITEMS[item]["category"] in LOOT.TABLES[kind][0],"Historical fixture ineligible stock")
             check(populated and varied,"Historical generator fixture did not exercise stock: "+str(id))
+
+const HOME = preload("res://scripts/levels/reclamation/container.gd")
+const PILOT = preload("res://scripts/levels/c07/pilot.gd")
+
+static func installed_sites() -> Dictionary:
+    # This is a catalog fixture. The map registers many more instances at runtime.
+    var furniture := {}
+    for plot: String in HOME.SUPPLIES:
+        for slot: String in HOME.SUPPLIES[plot]:
+            furniture["store_ruin_"+plot+"_"+slot] = {"home":plot,"slot":slot,"choices":HOME.SUPPLIES[plot][slot][1]}
+    for key: String in PILOT.SEARCHES:
+        furniture[key] = {"home":"c07","slot":key.get_slice("_",1),"choices":PILOT.FINDS[key]}
+    return furniture
+
+func _totals(pools: Dictionary) -> Dictionary:
+    var totals := {}
+    for stock: Dictionary in pools.values():
+        for id in stock:
+            totals[id] = int(totals.get(id,0))+int(stock[id])
+    return totals
+
+func _test_household_placement() -> void:
+    var catalog := installed_sites()
+    var original := {}
+    for key: String in catalog:
+        if catalog[key].home in ["s04","c05","n04","c07"]:
+            original[key] = catalog[key]
+    check(original.size()==17,"Original four-home fixture changed")
+    _check_household_layout(original,"original")
+    _check_household_layout(catalog,"catalog")
+    var small := {"one":{"home":"test","slot":"entry","choices":["matches"]},"two":{"home":"test","slot":"work","choices":["duct_tape"]}}
+    var first := LOOT.layout(4,small,{})
+    check(LOOT.layout(4,small,first).records!=first.records and LOOT.layout(4,{},{}).is_empty(),"Single home / missing map")
+
+func _check_household_layout(furniture: Dictionary, label: String) -> void:
+    var expected_homes := {}
+    var dry := {}
+    for key: String in furniture:
+        expected_homes[furniture[key].home] = true
+        if furniture[key].slot!="wash":
+            dry[key] = true
+    if label=="original":
+        check(expected_homes.size()==4 and dry.size()==14,"Original record candidates changed")
+    var minimum := floori(furniture.size()*.24)
+    var maximum := floori(furniture.size()*.43)
+    var previous := {}
+    var homes := {}
+    var empties := {}
+    var locations := {}
+    var seeds := range(512)
+    seeds.append_array([1077,1623,5127])
+    for i: int in seeds:
+        var plan := LOOT.layout(i,furniture,previous)
+        check(plan==LOOT.layout(i,furniture,previous),"Unstable placement for fixed input")
+        check(plan.home!=previous.get("home","") and plan.empty!=previous.get("empty",[]),"Repeated house or empty pattern")
+        check(plan.empty.size()>=minimum and plan.empty.size()<=maximum and plan.records not in plan.empty,"Empty pattern "+label)
+        check(dry.has(plan.records) and furniture[plan.records].home==plan.home,"Record location "+label)
+        var ledger := STATE.new()
+        var pool := STATE.new()
+        var unlocked := i%2==0
+        check(ledger.begin_live(i,furniture,plan,unlocked) and pool.begin_supply_pool(i,false,unlocked),"Residential start")
+        var snapshot := ledger.remaining.duplicate(true)
+        check(ledger.remaining.size()==furniture.size() and ledger.remaining.has_all(furniture.keys()),"Stock outside houses")
+        check(not ledger.begin_live(123,furniture,plan,false) and ledger.remaining==snapshot,"Active run rerolled")
+        var totals := _totals(snapshot)
+        check(totals.get(STATE.OBJECTIVE,0)==1 and snapshot[plan.records].has(STATE.OBJECTIVE),"Objective count")
+        var baseline := _totals(pool.remaining)
+        for id in baseline:
+            check(int(totals.get(id,0))>=int(baseline[id]),"Lost supply "+id)
+        for id in totals:
+            check(not bool(STATE.ITEMS[id].get("craft_only",false)),"Craft item generated "+id)
+        # Only the vestry explicitly offers a dressing as a local find outside
+        # a medical slot. Re-roll without supply pools to distinguish that
+        # one local item from any wrongly routed pool stock.
+        var vestry := "store_ruin_stmichael_sideboard"
+        var local := {}
+        if furniture.has(vestry):
+            local = LOOT.distribute(i,furniture,plan,{},STATE.ITEMS,STATE.OBJECTIVE)[vestry]
+        for key in furniture:
+            check(snapshot[key].is_empty()==(key in plan.empty),"Wrong occupancy")
+            for id: String in snapshot[key]:
+                if STATE.ITEMS[id].category=="food" or id in LOOT.KITCHEN:
+                    check(furniture[key].slot in ["pantry","sideboard"],"Rations outside kitchen furniture")
+                if STATE.ITEMS[id].category=="medical":
+                    var authored: bool = key==vestry and id in ["bandage","gauze"] and id in furniture[key].choices \
+                        and local.get(id,0)==1 and snapshot[key][id]==1
+                    check(furniture[key].slot in ["bedside","wash"] or authored,"Medicine in the wrong room "+str(key))
+                check(snapshot[key][id]<=STATE.ITEMS[id].stack_limit,"Overfilled stack")
+            check(ledger.inspect(key) and ledger.inspect(key) and ledger.remaining[key]==snapshot[key],"Open rerolled")
+            if snapshot[key].is_empty():
+                empties[key] = true
+        for id in STATE.SOURCES:
+            check(not ledger.inspect(id),"Retired search site "+id)
+        check(not ledger.inspect(STATE.WORKSHOP_RESERVE),"Offsite workshop reserve")
+        check(ledger.take(plan.records,STATE.OBJECTIVE) and not ledger.take(plan.records,STATE.OBJECTIVE),"Record pickup")
+        homes[plan.home] = int(homes.get(plan.home,0))+1
+        locations[plan.records] = true
+        previous = plan
+    check(empties.has_all(furniture.keys()) and homes.has_all(expected_homes.keys()) and locations==dry,"Placement coverage "+label)
+    print("HOUSEHOLD_DISTRIBUTION runs=",seeds.size()," homes=",homes," locations=",locations.size()," can_be_empty=",empties.size()," fixture=",label)

@@ -679,7 +679,9 @@ func _inspect_expedition(level: Node3D,player: CharacterBody3D) -> void:
     var progress_store = controller.get("profile")
     var field_condition = controller.get("condition")
     require(progress_store.usable and progress_store.ephemeral,"Smoke test must use isolated recovery state")
-    require(int(props.get("spawned"))==6 and int(props.get("item_visual_count"))==20,"Expedition props missing")
+    require(controller.furniture.size()==186 and EXPEDITION_SITES.SOURCES.is_empty(),"Household sites missing")
+    controller.show_field_hud = true
+    controller.grid_preferred = false
     var board := props.get("board") as StaticBody3D
     if board==null:
         require(false,"Field station board missing")
@@ -721,7 +723,7 @@ func _inspect_expedition(level: Node3D,player: CharacterBody3D) -> void:
     await _check_distractions(player,controller)
     var elapsed_before: float = field_condition.elapsed
     controller.call("_open","pause")
-    require(not survival.visible,"Survival HUD overlapped pause menu")
+    require(not survival.is_visible_in_tree(),"Survival HUD overlapped pause menu")
     await _settle(12)
     require(is_equal_approx(float(field_condition.elapsed),elapsed_before),"Field condition advanced in pause menu")
     controller.call("_close")
@@ -731,172 +733,136 @@ func _inspect_expedition(level: Node3D,player: CharacterBody3D) -> void:
     if await _request_expedition(controller,"field_board"):
         require(not bool(controller.get("extracting")),"Extraction without records began")
         controller.call("_close")
-    var cache_nodes: Dictionary = props.get("caches")
-    for spec in EXPEDITION_SITES.SOURCES:
-        var id := str(spec["id"])
-        var body := cache_nodes.get(id) as StaticBody3D
-        require(body!=null,"Missing physical expedition case: "+id)
-        if body==null:
-            continue
-        var building := body.get_parent() as Node3D
-        var local: Vector3 = spec["position"]
-        var size: Vector3 = spec["size"]
-        var toward_center := -1.0 if local.x>0.0 else 1.0
-        var stand := building.to_global(Vector3(local.x+toward_center*1.30,0.045,local.z))
-        var target := body.to_global(Vector3(0,size.y*0.5,0))
-        await _aim_expedition(player,stand,target)
-        if not await _request_expedition(controller,id):
-            continue
-        require(str(controller.get("open_view"))=="source","Source modal missing: "+id)
-        require(ledger.searched.has(id),"Search ledger missing: "+id)
-        var lid := body.get_node("HingedLid") as Node3D
-        await _settle(3)
-        require(lid.rotation.x<0.0 and lid.rotation.x>-1.70,"Case lid did not animate: "+id)
-        await _settle(26)
-        require(is_equal_approx(lid.rotation.x,-1.70),"Case lid did not reach open endpoint: "+id)
-        if id=="store_counter":
-            var before_filter: Dictionary = ledger.remaining.duplicate(true)
-            controller.call("_set_inventory_filter",2)
-            require(str(controller.get("inventory_filter"))=="medical","Category filter selection failed")
-            controller.call("_inspect_inventory_item","food_tin")
-            require(str(controller.get("inspected_item")).is_empty(),"Filtered item inspection allowed")
-            controller.call("_set_inventory_filter",0)
-            controller.call("_inspect_inventory_item","food_tin")
-            require(str(controller.get("inspected_item"))=="food_tin" and ledger.remaining==before_filter,"Item inspection mutated source or failed")
-            var opened_inspection := 0
-            for child in (controller.get("rows") as VBoxContainer).get_children():
-                if child.get_meta("inspection_open",false):
-                    opened_inspection += 1
-                    require(child.get_meta("inspection_id","")=="food_tin","Wrong item inspector opened")
-            require(opened_inspection==1,"Item inspection panel missing or duplicated")
-            controller.call("_inspect_inventory_item","food_tin")
-            require(str(controller.get("inspected_item")).is_empty(),"Inspection did not close")
-            controller.call("_inspect_inventory_item","food_tin")
-            controller.call("_take","food_tin")
-            require(int(ledger.pack.get("food_tin",0))==1 and int(ledger.remaining[id]["food_tin"])==2,"Counter transfer failed")
-            require(is_equal_approx(lid.rotation.x,-1.70),"Pickup reset case lid")
-            var stock_visuals: Dictionary = props.get("stock_visuals")
-            var cans: Array = stock_visuals[id]["food_tin"]
-            require((cans[0] as Node3D).visible and not (cans[2] as Node3D).visible,"Case contents did not reflect stock transfer")
-            var item_cards := 0
-            var source_rows := controller.get("rows") as VBoxContainer
-            for child in source_rows.get_children():
-                if child.has_meta("item_id"):
-                    item_cards += 1
-            require(item_cards>=2,"Source item cards missing")
-            await _capture("expedition-container")
-            controller.call("_set_inventory_query","food")
-            require(str(controller.get("inventory_query"))=="food","Inventory search did not update")
-            controller.call("_selection_quantity",2.0,"food_tin")
-            require((controller.get("source_selection") as Dictionary)=={"food_tin":2},"Exact source selection failed")
-            var transfer_strip := controller.get("transfer_strip") as VBoxContainer
-            var transfer_button := controller.get("transfer_button") as Button
-            require(transfer_strip.visible and not transfer_button.disabled,"Valid selection not available in pinned transfer strip")
-            controller.call("_layout_inventory")
-            require((controller.get("source_selection") as Dictionary)=={"food_tin":2},"Layout refresh discarded selection")
-            controller.call("_set_inventory_query","no_matching_item_987")
-            require((controller.get("source_selection") as Dictionary)=={"food_tin":2},"Search discarded pending transfer")
-            require((controller.get("transfer_preview") as Label).text.contains("hidden by filters"),"Hidden transfer selection not disclosed")
-            controller.call("_reset_inventory_filters")
-            require(str(controller.get("inventory_query")).is_empty() and (controller.get("source_selection") as Dictionary)=={"food_tin":2},"Filter reset changed pending transfer")
-            controller.call("_set_inventory_sort",2)
-            require((controller.get("inventory_sort_control") as OptionButton).selected==2,"Sort selector not synchronized")
-            var transfer_key := InputEventKey.new()
-            transfer_key.physical_keycode = KEY_ENTER
-            transfer_key.pressed = true
-            transfer_key.ctrl_pressed = true
-            (controller.get("inventory_search") as LineEdit).release_focus()
-            require(bool(controller.call("_inventory_shortcut",transfer_key)),"Transfer shortcut not handled")
-            require((controller.get("source_selection") as Dictionary).is_empty(),"Successful transfer retained stale selection")
-            var after_transfer: Dictionary = ledger.pack.duplicate(true)
-            transfer_key.echo = true
-            require(not bool(controller.call("_inventory_shortcut",transfer_key)) and ledger.pack==after_transfer,"Repeated shortcut transferred stock")
-            transfer_key.echo = false
-            require(bool(controller.call("_inventory_shortcut",transfer_key)) and ledger.pack==after_transfer,"Empty transfer shortcut mutated pack")
-            require(int(ledger.pack.get("food_tin",0))==3 and not ledger.remaining[id].has("food_tin"),"Selected counter transfer failed")
-            require(not (cans[0] as Node3D).visible and not (cans[1] as Node3D).visible,"Bulk pickup left modeled stock visible")
-            controller.call("_show_pack")
-            require(not transfer_strip.visible,"Transfer strip leaked into pack")
-            require((controller.get("companion_scroll") as ScrollContainer).visible,"Equipment pane not visible")
-            var ready_slots := 0
-            var fitted_slots := 0
-            for child in (controller.get("companion_rows") as VBoxContainer).get_children():
-                if child.has_meta("ready_use_id"):
-                    ready_slots += 1
-                if child.has_meta("equipment_slot"):
-                    fitted_slots += 1
-            require(ready_slots==3 and fitted_slots==4,"Equipment or ready-use slot layout incorrect")
-            require(ledger.pack.get("food_tin",0)==3,"Equipment presentation changed carried stock")
-            require(str(controller.get("inspected_item")).is_empty() and str(controller.get("inventory_filter"))=="all","Source presentation state leaked into pack")
-            var before_bulk: Dictionary = ledger.pack.duplicate(true)
-            controller.call("_take_fitting")
-            controller.call("_take_valuable")
-            require(ledger.pack==before_bulk,"Bulk pickup escaped source modal")
-            controller.call("_toggle_item_protection","food_tin")
-            controller.call("_discard","food_tin")
-            require(ledger.pack==before_bulk,"Protected item discarded")
-            controller.call("_toggle_item_protection","food_tin")
-            controller.call("_discard","food_tin")
-            controller.call("_discard","food_tin")
-            controller.call("_show_source")
-            require(int(ledger.pack.get("food_tin",0))==1 and not ledger.remaining[id].has("food_tin"),"Bulk discard restored source stock")
-        if id=="utility_records":
-            controller.call("_take_valuable")
-            require(ledger.objective_carried(),"Records case value transfer failed")
-        if not str(controller.get("open_view")).is_empty():
-            controller.call("_close")
-    require(ledger.searched.size()==6,"Not all six cases are reachable")
-    # Exercise one actual drawer interaction with the same ray and modal path.
-    var drawers: Dictionary = level.get_node("InteriorFinishing").get("operable_cabinets")
-    var residential := drawers.get("cabinet_SouthWhiteYard") as StaticBody3D
-    if residential!=null:
-        var stand := residential.to_global(Vector3(0,0.03,1.10))
-        var target := residential.to_global(Vector3(0,1.16,0.26))
-        await _aim_expedition(player,stand,target)
-        if await _request_expedition(controller,"cabinet_SouthWhiteYard"):
-            require(str(controller.get("open_view"))=="source" and ledger.searched.has("cabinet_SouthWhiteYard"),"Residential search did not open")
-            var before: Dictionary = ledger.remaining["cabinet_SouthWhiteYard"].duplicate(true)
-            controller.call("_close")
-            await _settle(24)
-            if await _request_expedition(controller,"cabinet_SouthWhiteYard"):
-                require(ledger.remaining["cabinet_SouthWhiteYard"]==before,"Physical drawer reopened with different stock")
-                controller.call("_close")
-    if residential!=null:
-        await _settle(24)
-        var target := residential.to_global(Vector3(0,0.74,0.26))
-        var stand := residential.to_global(Vector3(0,0.03,1.10))
-        await _aim_expedition(player,stand,target)
-        var stock_before: Dictionary = ledger.remaining.duplicate(true)
-        var pack_before: Dictionary = ledger.pack.duplicate(true)
-        if await _request_expedition(controller,"drawer_cabinet_SouthWhiteYard_1"):
-            await _settle(24)
-            require(is_equal_approx((residential.get_node("Drawer1") as Node3D).position.z,0.23),"Middle drawer did not open from ray")
-            require(str(controller.get("open_view")).is_empty(),"Non-stock drawer opened a loot modal")
-            require(ledger.remaining==stock_before and ledger.pack==pack_before,"Non-stock drawer changed ledger")
-            level.get_node("InteriorFinishing").call("toggle_compartment","drawer_cabinet_SouthWhiteYard_1")
-            await _settle(24)
-    require(ledger.weight_g()==1350 and ledger.objective_carried(),"Expected 1.35 kg with records and one food tin")
-    await _settle(2)
-    require(is_equal_approx(float(player.get("mobility_scale")),1.0-0.18*1350.0/8000.0),"Carried weight did not change actual player mobility")
-    if ledger.objective_carried():
-        await _aim_expedition(player,eye_at,board_center)
-        if await _request_expedition(controller,"field_board"):
-            require(bool(controller.get("extracting")),"Return did not start extraction")
-            _aim_player(player,board_center+Vector3(0,5,0))
-            await _settle(3)
-            require(not bool(controller.get("extracting")) and ledger.phase==EXPEDITION_STATE.Phase.ACTIVE,"Look-away did not cancel extraction")
-        await _aim_expedition(player,eye_at,board_center)
-        if await _request_expedition(controller,"field_board"):
-            await _settle(ceili(EXPEDITION_SITES.EXTRACT_SECONDS*60.0)+10)
-            require(ledger.phase==EXPEDITION_STATE.Phase.EXTRACTED,"Valid timed extraction did not complete")
-            require(ledger.recovered_grams==1350 and int(controller.get("successful_extractions"))==1,"Extraction report mismatch")
-            require(int(progress_store.data["completed"])==1 and int(progress_store.data["stash"].get("food_tin",0))==1,"Recovery was not settled into stash")
-            require(not progress_store.data["stash"].has(EXPEDITION_STATE.OBJECTIVE),"Objective entered reusable stash")
-            require(int(controller.get("recovery_commits"))==1,"Expected exactly one recovery commit")
-            await _capture("expedition-extracted")
-            if not str(controller.get("open_view")).is_empty():
-                controller.call("_close")
-    # A new run begins only at the field board. R abandons it and clears stock.
+    # Pin a counted stack in one real drawer for the exact-quantity tests.
+    # smoke_household_storage walks all 17 sites with normal randomized stock.
+    require(ledger.remaining.size()==186 and ledger.remaining.has_all(controller.furniture.keys()),"Non-house stock")
+    var id := "store_ruin_s04_pantry"
+    var unit = controller.household_stores[id]
+    var home := level.get_node("Houses/S04") as Node3D
+    for contents in ledger.remaining.values():
+        contents.erase(EXPEDITION_STATE.OBJECTIVE)
+    ledger.remaining[id] = {"food_tin":3,"water":2}
+    var records_id := "store_ruin_s04_entry"
+    ledger.remaining[records_id] = {EXPEDITION_STATE.OBJECTIVE:1}
+    await _aim_expedition(player,home.to_global(Vector3(1.017,.06,1.092)),unit.global_position)
+    if await _request_expedition(controller,id):
+        await _settle(34)
+        var before_filter: Dictionary = ledger.remaining.duplicate(true)
+        controller.call("_set_inventory_filter",2)
+        require(str(controller.get("inventory_filter"))=="medical","Category filter selection failed")
+        controller.call("_inspect_inventory_item","food_tin")
+        require(str(controller.get("inspected_item")).is_empty(),"Filtered item inspection allowed")
+        controller.call("_set_inventory_filter",0)
+        controller.call("_inspect_inventory_item","food_tin")
+        require(str(controller.get("inspected_item"))=="food_tin" and ledger.remaining==before_filter,"Item inspection mutated source or failed")
+        var opened_inspection := 0
+        for child in (controller.get("rows") as VBoxContainer).get_children():
+            if child.has_meta("inspection_id"):
+                opened_inspection += 1
+                require(child.get_meta("inspection_id","")=="food_tin","Wrong item inspector opened")
+        require(opened_inspection==1,"Item inspection panel missing or duplicated")
+        controller.call("_inspect_inventory_item","food_tin")
+        require(str(controller.get("inspected_item")).is_empty(),"Inspection did not close")
+        controller.call("_inspect_inventory_item","food_tin")
+        controller.call("_take","food_tin")
+        require(int(ledger.pack.get("food_tin",0))==1 and int(ledger.remaining[id]["food_tin"])==2,"Counter transfer failed")
+        require(unit.opened and unit.get_node("Slide").position.is_equal_approx(unit.travel),"Pickup reset drawer")
+        require(unit.sample!=null and unit.sample.get_meta("item_id","")=="food_tin","Drawer sample missing")
+        var item_cards := 0
+        var source_rows := controller.get("rows") as VBoxContainer
+        for child in source_rows.get_children():
+            if child.has_meta("item_id"):
+                item_cards += 1
+        require(item_cards>=2,"Source item cards missing")
+        await _capture("expedition-container")
+        controller.call("_set_inventory_query","food")
+        require(str(controller.get("inventory_query"))=="food","Inventory search did not update")
+        controller.call("_selection_quantity",2.0,"food_tin")
+        require((controller.get("source_selection") as Dictionary)=={"food_tin":2},"Exact source selection failed")
+        var transfer_strip := controller.get("transfer_strip") as VBoxContainer
+        var transfer_button := controller.get("transfer_button") as Button
+        require(transfer_strip.visible and not transfer_button.disabled,"Valid selection not available in pinned transfer strip")
+        controller.call("_layout_inventory")
+        require((controller.get("source_selection") as Dictionary)=={"food_tin":2},"Layout refresh discarded selection")
+        controller.call("_set_inventory_query","no_matching_item_987")
+        require((controller.get("source_selection") as Dictionary)=={"food_tin":2},"Search discarded pending transfer")
+        require((controller.get("transfer_preview") as Label).text.contains("hidden by filters"),"Hidden transfer selection not disclosed")
+        controller.call("_reset_inventory_filters")
+        require(str(controller.get("inventory_query")).is_empty() and (controller.get("source_selection") as Dictionary)=={"food_tin":2},"Filter reset changed pending transfer")
+        controller.call("_set_inventory_sort",2)
+        require((controller.get("inventory_sort_control") as OptionButton).selected==2,"Sort selector not synchronized")
+        var transfer_key := InputEventKey.new()
+        transfer_key.physical_keycode = KEY_ENTER
+        transfer_key.pressed = true
+        transfer_key.ctrl_pressed = true
+        (controller.get("inventory_search") as LineEdit).release_focus()
+        require(bool(controller.call("_inventory_shortcut",transfer_key)),"Transfer shortcut not handled")
+        require((controller.get("source_selection") as Dictionary).is_empty(),"Successful transfer retained stale selection")
+        var after_transfer: Dictionary = ledger.pack.duplicate(true)
+        transfer_key.echo = true
+        require(not bool(controller.call("_inventory_shortcut",transfer_key)) and ledger.pack==after_transfer,"Repeated shortcut transferred stock")
+        transfer_key.echo = false
+        require(bool(controller.call("_inventory_shortcut",transfer_key)) and ledger.pack==after_transfer,"Empty transfer shortcut mutated pack")
+        require(int(ledger.pack.get("food_tin",0))==3 and not ledger.remaining[id].has("food_tin"),"Selected counter transfer failed")
+        require(unit.sample!=null and unit.sample.get_meta("item_id","")=="water","Stale model after transfer")
+        controller.call("_show_pack")
+        require(not transfer_strip.visible,"Transfer strip leaked into pack")
+        require((controller.get("companion_scroll") as ScrollContainer).visible,"Equipment pane not visible")
+        var ready_slots := 0
+        var fitted_slots := 0
+        for child in (controller.get("companion_rows") as VBoxContainer).get_children():
+            if child.has_meta("ready_use_id"):
+                ready_slots += 1
+            if child.has_meta("equipment_slot"):
+                fitted_slots += 1
+        require(ready_slots==3 and fitted_slots==5,"Equipment or ready-use slot layout incorrect")
+        require(ledger.pack.get("food_tin",0)==3,"Equipment presentation changed carried stock")
+        require(str(controller.get("inspected_item")).is_empty() and str(controller.get("inventory_filter"))=="all","Source presentation state leaked into pack")
+        var before_bulk: Dictionary = ledger.pack.duplicate(true)
+        controller.call("_take_fitting")
+        controller.call("_take_valuable")
+        require(ledger.pack==before_bulk,"Bulk pickup escaped source modal")
+        controller.call("_toggle_item_protection","food_tin")
+        controller.call("_discard","food_tin")
+        require(ledger.pack==before_bulk,"Protected item discarded")
+        controller.call("_toggle_item_protection","food_tin")
+        controller.call("_discard","food_tin")
+        controller.call("_discard","food_tin")
+        controller.call("_show_source")
+        require(int(ledger.pack.get("food_tin",0))==1 and not ledger.remaining[id].has("food_tin"),"Bulk discard restored source stock")
+        controller.call("_close")
+    await _aim_expedition(player,home.to_global(Vector3(1.596,.06,7.74)),controller.household_stores[records_id].global_position)
+    if await _request_expedition(controller,records_id):
+        await _settle(34)
+        controller.call("_take_valuable")
+        require(ledger.objective_carried(),"Records value transfer failed")
+        controller.call("_close")
+    await _aim_expedition(player,eye_at,board_center)
+    if await _request_expedition(controller,"field_board"):
+        require(not controller.extracting and controller.open_view=="briefing","Board filed records")
+        controller.call("_close")
+    var hub = props.safehouse
+    var point: Vector3 = hub.station.to_global(Vector3(-3,.06,.05))
+    var worktop: Vector3 = hub.storage_desk.to_global(Vector3(0,.45,-.24))
+    await _aim_expedition(player,point,worktop)
+    if await _request_expedition(controller,"safehouse_storage"):
+        controller.call("_file_records")
+        await _settle(40)
+        player.rotation.y += PI
+        await _settle(4)
+        require(not controller.extracting and ledger.objective_carried() and progress_store.data.active,"Interrupted filing lost records")
+    await _aim_expedition(player,point,worktop)
+    if await _request_expedition(controller,"safehouse_storage"):
+        controller.call("_file_records")
+        await _settle(ceili(EXPEDITION_SITES.EXTRACT_SECONDS*60.0)+10)
+        require(ledger.phase==EXPEDITION_STATE.Phase.EXTRACTED,"Valid timed filing did not complete")
+        require(ledger.recovered_grams==1350 and int(controller.get("successful_extractions"))==1,"Filing report mismatch")
+        require(int(progress_store.data.completed)==1 and int(progress_store.data.stash.get("food_tin",0))==1,"Missing stash item")
+        require(not progress_store.data.stash.has(EXPEDITION_STATE.OBJECTIVE),"Objective entered reusable stash")
+        require(int(controller.get("recovery_commits"))==1,"Expected exactly one recovery commit")
+        await _capture("expedition-extracted")
+        controller.call("_close")
+    # Start the second trip from the briefing board and abandon it.
     await _aim_expedition(player,eye_at,board_center)
     if await _request_expedition(controller,"field_board"):
         if str(controller.get("open_view"))=="briefing":
@@ -1769,10 +1735,8 @@ func _inspect_continuous_extraction(level: Node3D,player: CharacterBody3D) -> vo
     var store = controller.get("profile")
     var props = controller.get("props")
     var board := props.get("board") as StaticBody3D
-    var utility := level.get_node("VillageDestinations/VillageUtilityStation") as Node3D
-    var caches: Dictionary = props.get("caches")
-    var records := caches.get("utility_records") as StaticBody3D
-    if board==null or utility==null or records==null or ledger.phase==EXPEDITION_STATE.Phase.ACTIVE:
+    const ROUTE = preload("res://tests/smoke_household_storage.gd")
+    if board==null or controller.furniture.size()!=186 or ledger.phase==EXPEDITION_STATE.Phase.ACTIVE:
         require(false,"Continuous expedition prerequisites missing")
         return
     controller.set("threat_enabled",false)
@@ -1792,51 +1756,56 @@ func _inspect_continuous_extraction(level: Node3D,player: CharacterBody3D) -> vo
     await _settle(2)
     if not await _request_expedition(controller,"field_board"):
         return
+    # Only the four original routes have continuous road waypoints here.
+    var all_sites: Dictionary = controller.furniture
+    controller.furniture = ROUTE.original_sites(all_sites)
     controller.call("_accept")
+    controller.furniture = all_sites
     require(ledger.phase==EXPEDITION_STATE.Phase.ACTIVE,"Continuous mission did not start")
     if ledger.phase!=EXPEDITION_STATE.Phase.ACTIVE:
         return
     require(str(controller.call("_objective_guidance")).contains("3.00 kg"),"Active supply target missing")
-    var utility_z := utility.global_position.z
-    var edge: float = utility.get_meta("entry_edge")
-    var entrance := utility.to_global(Vector3(0,0,edge+4.25))
-    var inside := utility.to_global(Vector3(0,0,edge-1.9))
-    var target_stand := utility.to_global(Vector3(0.68,0,0.55))
-    var route_ok := await _road_walk(player,EXPEDITION_SITES.BOARD_Z,utility_z)
+    var plan: Dictionary = store.data.field_history[level.scene_file_path]
+    var plot: String = plan.home.to_upper()
+    var home_node := level.get_node("Houses/"+plot) as Node3D
+    var street := ROUTE.street_path(terrain,plot)
+    var room := ROUTE.room_path(plot,controller.furniture[plan.records].slot)
+    var route_ok := await _road_walk(player,EXPEDITION_SITES.BOARD_Z,street.front().y)
     if route_ok:
-        route_ok = await _walk_to(player,Vector2(entrance.x,entrance.z),"Continuous utility approach",550)
+        route_ok = await ROUTE.walk_path(self,player,null,street)
     if route_ok:
-        route_ok = await _walk_to(player,Vector2(inside.x,inside.z),"Continuous utility entry",550)
+        route_ok = await ROUTE.walk_path(self,player,home_node,room)
     if route_ok:
-        route_ok = await _walk_to(player,Vector2(target_stand.x,target_stand.z),"Continuous records case",400)
+        _aim_player(player,ROUTE.records_body(controller,plan.records).global_position)
+        await _settle(4)
+        route_ok = await _request_expedition(controller,plan.records)
     if route_ok:
-        _aim_player(player,records.to_global(Vector3(0,0.17,0)))
-        await _settle(2)
-        route_ok = await _request_expedition(controller,"utility_records")
-    if route_ok:
+        await _settle(35)
         controller.call("_take",EXPEDITION_STATE.OBJECTIVE)
-        require(ledger.objective_carried(),"Continuous route did not recover records")
         controller.call("_close")
         route_ok = ledger.objective_carried()
     if route_ok:
-        route_ok = await _walk_to(player,Vector2(inside.x,inside.z),"Continuous utility interior return",400)
+        route_ok = await ROUTE.walk_path(self,player,home_node,room,true)
     if route_ok:
-        route_ok = await _walk_to(player,Vector2(entrance.x,entrance.z),"Continuous utility exit",550)
+        route_ok = await ROUTE.walk_path(self,player,null,street,true)
+    var hub = props.safehouse
+    var entrance: Vector3 = hub.to_global(Vector3(0,0,8.6))
     if route_ok:
-        route_ok = await _road_walk(player,utility_z,EXPEDITION_SITES.BOARD_Z)
+        route_ok = await _road_walk(player,street.front().y,entrance.z)
     if route_ok:
-        route_ok = await _walk_to(player,Vector2(board_stand.x,board_stand.z),"Continuous return to field board",450)
+        route_ok = await ROUTE.walk_path(self,player,hub,[Vector2(0,8.6),Vector2(0,6.15),Vector2(0,3.2),Vector2(0,.05),Vector2(-3,.05)])
     if route_ok:
-        _aim_player(player,board_center)
-        await _settle(2)
-        route_ok = await _request_expedition(controller,"field_board")
+        _aim_player(player,hub.storage_desk.to_global(Vector3(0,.45,-.24)))
+        await _settle(3)
+        route_ok = await _request_expedition(controller,"safehouse_storage")
     if route_ok:
+        controller.call("_file_records")
         await _settle(ceili(EXPEDITION_SITES.EXTRACT_SECONDS*60.0)+10)
     require(route_ok and ledger.phase==EXPEDITION_STATE.Phase.EXTRACTED,"Continuous expedition not completed")
     require(int(store.data["completed"])==before+1,"Continuous expedition recovery not committed once")
     require(int(store.data["abandoned"])==arrival_resets_before,"Arrival reset interrupted continuous expedition")
     if route_ok and ledger.phase==EXPEDITION_STATE.Phase.EXTRACTED:
-        print("CROSSROADS_CONTINUOUS_EXPEDITION: PASS direct_road_round_trip_m=",absf(EXPEDITION_SITES.BOARD_Z-utility_z)*2.0)
+        print("CROSSROADS_CONTINUOUS_EXPEDITION: PASS via ",plot," to Records & Evidence")
     if not str(controller.get("open_view")).is_empty():
         controller.call("_close")
     if ledger.phase==EXPEDITION_STATE.Phase.ACTIVE:

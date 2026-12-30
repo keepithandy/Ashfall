@@ -12,7 +12,7 @@ const RECIPES := {
     "cook_milk_cereal_potable":{"name":"Milk cereal (treated water)","station":"kitchen","duration_ms":15000,"ingredients":{"cereal":1,"powdered_milk":1,"potable_water":1},"tools":{"cookware":1},"outputs":{"prepared_milk_cereal":1,"empty_bottle":1}},
     "cook_soup":{"name":"Warm canned soup","station":"kitchen","duration_ms":12000,"ingredients":{"canned_soup":1},"tools":{"cookware":1},"outputs":{"prepared_soup":1}},
     "cook_noodles":{"name":"Prepare instant noodles","station":"kitchen","duration_ms":20000,"ingredients":{"instant_noodles":1,"water":1},"tools":{"cookware":1},"outputs":{"prepared_noodles":1}},
-    "fill_water_bottle":{"name":"Collect untreated water","station":"washroom_tap","duration_ms":4000,"ingredients":{"empty_bottle":1},"tools":{},"outputs":{"untreated_water":1}},
+    "fill_water_bottle":{"name":"Collect untreated water","station":"kitchen_counter","duration_ms":4000,"ingredients":{"empty_bottle":1},"tools":{},"outputs":{"untreated_water":1}},
     "boil_water_bottle":{"name":"Boil and cool water","station":"kitchen","duration_ms":25000,"ingredients":{"untreated_water":1},"tools":{"cookware":1},"outputs":{"potable_water":1}},
     "cook_noodles_potable":{"name":"Prepare noodles with treated water","station":"kitchen","duration_ms":20000,"ingredients":{"instant_noodles":1,"potable_water":1},"tools":{"cookware":1},"outputs":{"prepared_noodles":1,"empty_bottle":1}}
 }

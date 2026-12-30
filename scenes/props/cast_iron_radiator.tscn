@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/fixtures/cast_iron_radiator.res" id="1"]
+[ext_resource type="Material" path="res://assets/materials/fixtures/enamel.tres" id="2"]
+
+[sub_resource type="BoxShape3D" id="RadiatorBody"]
+size = Vector3(1.8, 0.73, 0.217)
+
+[node name="CastIronRadiator" type="StaticBody3D"]
+collision_layer = 1
+collision_mask = 0
+editor_description = "Place at floor level on the wall face. Local +Z points into the room. Allow 1.84 m width and 0.74 m below the sill."
+
+[node name="CastSections" type="MeshInstance3D" parent="."]
+mesh = ExtResource("1")
+material_override = ExtResource("2")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.365, 0.1085)
+shape = SubResource("RadiatorBody")

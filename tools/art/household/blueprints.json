@@ -1,0 +1,893 @@
+{
+  "N01":{"title":"The shelling bench","condition":"Vacant","yard":["pear_1","burdock"],"pages":[90,91,92,93,94],
+    "floors":[
+    {"id":"N01","level":"Ground","floor_cm":0,"size_cm":[728,868],
+      "rooms":[["entry",403,609,325,259,"Entry"],["hall",403,337,140,272,"Passage"],["day",0,0,391,546,"Sitting room"],["kitchen",403,0,325,325,"Kitchen"],["bed1",0,558,391,310,"Bedroom"],["wash",555,337,173,260,"Washroom"]],
+      "fixtures":[
+        ["single","bed1","E",5,767,200,96,"one person"],
+        ["wardrobe","bed1","S",6,561,132,62,"clothes"],
+        ["night","bed1","E",6,725,38,38,""],
+        ["chest","bed1","W",343,752,46,108,""],
+        ["shower","wash","W",648,337,80,80,""],
+        ["basin","wash","W",684,506,43,55,""],
+        ["wc","wash","W",660,441,67,40,""],
+        ["cooker","kitchen","W",665,12,62,60,""],
+        ["worktop","kitchen","W",665,72,62,120,""],
+        ["sink","kitchen","W",665,192,62,60,""],
+        ["cold","kitchen","W",665,252,62,60,""],
+        ["pantry","kitchen","E",404,99,39,78,"pantry"],
+        ["coat","entry","N",404,833,80,34,"outerwear"],
+        ["dining","day","S",74,369,112,76,"family meals"],
+        ["chair","day","N",108,451,44,44,"meal"],
+        ["chair","day","S",108,319,44,44,"meal"],
+        ["sofa","day","E",5,10,84,200,"sitting"],
+        ["seat","day","W",296,6,82,134,"shelling seat"],
+        ["low","day","E",158,132,52,97,""],
+        ["sideboard","day","S",103,3,123,47,""]
+      ]
+    }
+    ]
+  },
+  "N02":{"title":"The second shift","condition":"Partial collapse","yard":["fireweed","leaves"],"pages":[95,96,97,98,99],
+    "floors":[
+    {"id":"N02","level":"Ground","floor_cm":0,"size_cm":[780,892],
+      "rooms":[["entry",362,731,214,161,"Entry"],["day",362,298,418,421,"Living room"],["bay",588,719,192,173,"Window bay"],["kitchen",362,0,418,286,"Kitchen"],["bed1",0,543,350,349,"Parents"],["bed2",0,0,350,289,"Nursery"],["wash",0,301,185,230,"Washroom"],["lobby",197,301,153,230,"Inner hall"]],
+      "fixtures":[
+        ["double","bed1","E",4,642,200,150,"two adults"],
+        ["wardrobe","bed1","W",287,748,62,140,""],
+        ["night","bed1","E",6,548,34,35,""],
+        ["night","bed1","E",6,851,34,35,""],
+        ["cot","bed2","E",12,5,137,78,"infant"],
+        ["wardrobe","bed2","N",9,224,124,62,""],
+        ["change","bed2","W",287,3,59,105,"changing chest"],
+        ["shower","wash","S",1,302,86,84,""],
+        ["basin","wash","N",123,487,55,43,""],
+        ["wc","wash","N",19,463,40,67,""],
+        ["cold","kitchen","E",363,5,62,60,""],
+        ["sink","kitchen","E",363,65,62,60,""],
+        ["worktop","kitchen","E",363,125,62,95,""],
+        ["cooker","kitchen","E",363,220,62,60,""],
+        ["pantry","kitchen","N",669,231,109,54,"food cupboard"],
+        ["dining","day","N",603,454,125,76,"family meals"],
+        ["chair","day","S",612,404,44,44,"meal"],
+        ["chair","day","S",675,404,44,44,"meal"],
+        ["highchair","day","N",643,536,44,44,"meal"],
+        ["sofa","day","W",690,629,84,197,"sitting"],
+        ["cupboard","bay","N",590,850,98,40,"low living shelves"],
+        ["coat","day","E",364,595,45,120,"coats and shoes"]
+      ]
+    }
+    ]
+  },
+  "N03":{"title":"Books at supper","condition":"Breached","yard":["ivy","wild_carrot"],"pages":[102,103,104,105,106],
+    "floors":[
+    {"id":"N03","level":"Ground","floor_cm":0,"size_cm":[781,891],
+      "rooms":[["entry",222,696,202,195,"Entry"],["day",0,292,424,392,"Living room"],["bay",0,696,210,195,"Study bay"],["kitchen",0,0,424,280,"Kitchen"],["bed1",436,0,345,330,"Rear bed"],["bed2",436,574,345,317,"Front bed"],["wash",596,342,185,220,"Washroom"],["lobby",436,342,148,220,"Inner hall"]],
+      "fixtures":[
+        ["single","bed1","W",576,5,200,96,"one person"],
+        ["wardrobe","bed1","N",643,265,132,62,"clothes"],
+        ["night","bed1","W",737,105,38,38,""],
+        ["single","bed2","W",576,790,200,96,"one person"],
+        ["wardrobe","bed2","S",643,577,132,62,"clothes"],
+        ["night","bed2","W",737,748,38,38,""],
+        ["shower","wash","S",694,343,86,84,""],
+        ["basin","wash","S",614,343,55,43,""],
+        ["wc","wash","W",713,498,67,40,""],
+        ["cooker","kitchen","W",361,2,62,60,""],
+        ["worktop","kitchen","W",361,62,62,95,""],
+        ["sink","kitchen","W",361,157,62,60,""],
+        ["cold","kitchen","W",361,217,62,60,""],
+        ["pantry","kitchen","N",2,225,109,54,"food cupboard"],
+        ["dining","day","E",100,455,76,112,"family meals"],
+        ["chair","day","E",50,489,44,44,"meal"],
+        ["chair","day","W",182,489,44,44,"meal"],
+        ["sofa","day","S",8,296,188,84,"sitting"],
+        ["coat","day","W",377,551,45,120,"coats and shoes"],
+        ["desk","bay","N",60,825,140,62,"marking desk"],
+        ["chair","bay","S",108,775,44,44,"desk"],
+        ["bookcase","bay","E",2,703,23,88,"school books"]
+      ]
+    }
+    ]
+  },
+  "N04":{"title":"The brick dust","condition":"Open shell","yard":["aspen_1","fern"],"pages":[107,108,109,110,111],
+    "floors":[
+    {"id":"N04","level":"Ground","floor_cm":0,"size_cm":[737,834],"plan":"N04",
+      "rooms":[["entry",0,614,333,220,"Entry"],["hall",193,342,140,272,"Passage"],["day",345,331,392,503,"Living room"],["kitchen",0,0,333,330,"Kitchen"],["bed1",345,0,392,319,"Bedroom"],["wash",0,342,181,260,"Washroom"]]
+    }
+    ]
+  },
+  "N05":{"title":"A hem in progress","condition":"Vacant","yard":["ivy","clover"],"pages":[112,113,114,115,116],
+    "floors":[
+    {"id":"N05","level":"Ground","floor_cm":0,"size_cm":[740,855],
+      "rooms":[["entry",0,612,278,243,"Entry"],["day",0,319,740,281,"Living room"],["bay",476,600,264,255,"Fitting alcove"],["kitchen",0,0,378,307,"Kitchen"],["bed1",390,0,350,307,"Bedroom"],["wash",290,612,174,243,"Washroom"]],
+      "fixtures":[
+        ["coat","entry","N",207,817,68,36,"coat rail and boots"],
+        ["shower","wash","W",384,612,80,80,""],
+        ["wc","wash","W",396,718,67,40,""],
+        ["basin","wash","W",420,794,43,55,""],
+        ["single","bed1","W",535,8,200,96,"one person"],
+        ["night","bed1","W",696,108,38,38,""],
+        ["wardrobe","bed1","N",602,242,132,62,"clothes"],
+        ["cooker","kitchen","E",1,3,62,60,""],
+        ["worktop","kitchen","E",1,63,62,120,""],
+        ["sink","kitchen","E",1,183,62,60,""],
+        ["cold","kitchen","E",1,243,62,60,""],
+        ["pantry","kitchen","W",334,78,42,128,"food cupboard"],
+        ["dining","day","W",284,392,76,112,"family meals"],
+        ["chair","day","E",234,426,44,44,"meal"],
+        ["chair","day","W",366,426,44,44,"meal"],
+        ["sofa","day","W",651,331,84,200,"sitting"],
+        ["low","day","W",525,380,52,97,""],
+        ["seat","bay","N",481,797,100,55,"blue window seat with cloth storage"],
+        ["desk","bay","N",591,793,138,58,"treadle"],
+        ["chair","bay","S",638,743,44,44,"desk"]
+      ]
+    }
+    ]
+  },
+  "N06":{"title":"The early bus","condition":"Partial collapse","yard":["rye","aspen_2"],"pages":[117,118,119,120,121],
+    "floors":[
+    {"id":"N06","level":"Ground","floor_cm":0,"size_cm":[776,892],
+      "rooms":[["entry",210,731,206,161,"Entry"],["day",0,422,416,297,"Living room"],["bay",0,719,198,173,"Window bay"],["kitchen",0,0,248,410,"Galley"],["bed1",428,422,348,470,"Front bed"],["bed2",260,0,516,220,"Rear bed"],["wash",548,232,228,178,"Washroom"],["lobby",260,232,276,178,"Cross hall"]],
+      "fixtures":[
+        ["single","bed1","W",571,791,200,96,"one person"],
+        ["wardrobe","bed1","S",638,425,132,62,"uniform press"],
+        ["night","bed1","W",732,749,38,38,""],
+        ["desk","bed1","W",715,547,58,120,"route desk"],
+        ["chair","bed1","E",665,584,44,44,"desk"],
+        ["single","bed2","N",673,10,96,200,"one person"],
+        ["wardrobe","bed2","E",264,8,62,132,"clothes"],
+        ["night","bed2","W",631,172,38,38,""],
+        ["chest","bed2","S",400,6,94,46,"folded clothes"],
+        ["shower","wash","W",689,233,86,84,""],
+        ["basin","wash","S",576,233,55,43,""],
+        ["wc","wash","W",707,350,67,40,""],
+        ["cold","kitchen","E",1,68,62,60,""],
+        ["sink","kitchen","E",1,128,62,60,""],
+        ["worktop","kitchen","E",1,188,62,120,""],
+        ["cooker","kitchen","E",1,308,62,60,""],
+        ["pantry","kitchen","W",193,104,54,109,"food cupboard"],
+        ["dining","day","N",16,520,112,76,"family meals"],
+        ["chair","day","S",50,470,44,44,"meal"],
+        ["chair","day","N",50,602,44,44,"meal"],
+        ["sofa","bay","N",4,803,190,84,"sitting"],
+        ["cupboard","bay","E",4,720,40,76,"low drawers"],
+        ["coat","day","W",369,570,45,120,"coats and shoes"]
+      ]
+    }
+    ]
+  },
+  "N07":{"title":"The pail shelf","condition":"Breached","yard":["burdock","bent_grass"],"pages":[122,123,124,125,126],
+    "floors":[
+    {"id":"N07","level":"Ground","floor_cm":0,"size_cm":[788,900],
+      "rooms":[["entry",228,734,190,166,"Entry"],["lobby",228,528,190,194,"Inner hall"],["bed1",430,528,358,372,"Parents"],["bed2",0,528,216,372,"Child"],["day",225,190,563,326,"Living room"],["bay",0,362,225,154,"Sofa bay"],["kitchen",225,0,563,178,"Kitchen"],["work",0,0,213,150,"Boot room"],["wash",0,162,213,188,"Washroom"]],
+      "fixtures":[
+        ["shelf","work","E",2,65,38,80,"pail shelf"],
+        ["hooks","work","E",2,6,11,52,"wet coat hooks"],
+        ["shower","wash","N",2,268,80,80,""],
+        ["basin","wash","N",95,306,55,43,""],
+        ["wc","wash","W",145,199,67,40,""],
+        ["cooker","kitchen","S",425,2,60,62,""],
+        ["worktop","kitchen","S",485,2,120,62,""],
+        ["sink","kitchen","S",605,2,60,62,""],
+        ["cold","kitchen","S",665,2,60,62,""],
+        ["pantry","kitchen","W",739,37,46,132,"food cupboard"],
+        ["dining","day","W",595,288,76,125,"family meals"],
+        ["chair","day","E",545,297,44,44,"meal"],
+        ["chair","day","E",545,360,44,44,"meal"],
+        ["chair","day","W",677,329,44,44,"meal"],
+        ["sofa","bay","N",12,430,197,84,"sitting"],
+        ["coat","day","N",433,468,118,40,"coats and shoes"],
+        ["double","bed1","S",536,532,150,200,"two adults"],
+        ["wardrobe","bed1","N",434,836,140,62,"clothes"],
+        ["night","bed1","S",496,537,35,34,""],
+        ["night","bed1","S",691,537,35,34,""],
+        ["single","bed2","S",4,691,96,200,"one person"],
+        ["wardrobe","bed2","S",4,530,132,62,"clothes"],
+        ["night","bed2","E",4,648,38,38,""],
+        ["desk","bed2","N",106,842,105,55,"school desk"],
+        ["chair","bed2","S",137,792,44,44,"desk"]
+      ]
+    }
+    ]
+  },
+  "N08":{"title":"A chair for two","condition":"Partial collapse","yard":["pear_2","nettles"],"pages":[127,128,129,130,131],
+    "floors":[
+    {"id":"N08","level":"Ground","floor_cm":0,"size_cm":[764,875],
+      "rooms":[["entry",0,638,349,237,"Entry"],["hall",209,352,140,286,"Passage"],["day",361,0,403,547,"Living room"],["kitchen",0,0,349,340,"Kitchen"],["bed1",361,559,403,316,"Bedroom"],["wash",0,352,197,274,"Washroom"]],
+      "fixtures":[
+        ["double","bed1","W",560,642,200,150,"two adults"],
+        ["wardrobe","bed1","E",362,731,62,140,""],
+        ["night","bed1","W",724,602,34,35,""],
+        ["night","bed1","W",724,797,34,35,""],
+        ["shower","wash","E",0,352,80,80,""],
+        ["basin","wash","E",1,521,43,55,""],
+        ["wc","wash","E",1,456,67,40,""],
+        ["cold","kitchen","E",1,20,62,60,""],
+        ["sink","kitchen","E",1,80,62,60,""],
+        ["worktop","kitchen","E",1,140,62,120,""],
+        ["cooker","kitchen","E",1,260,62,60,""],
+        ["pantry","kitchen","W",309,75,39,78,"pantry"],
+        ["coat","entry","N",268,840,80,34,"work coat rail"],
+        ["dining","day","S",578,370,112,76,"family meals"],
+        ["chair","day","N",612,452,44,44,"meal"],
+        ["chair","day","S",612,320,44,44,"meal"],
+        ["sofa","day","W",675,10,84,200,"sitting"],
+        ["desk","day","S",380,3,118,58,"repair table"],
+        ["chair","day","N",426,67,44,44,"desk"],
+        ["low","day","W",554,67,52,97,""]
+      ]
+    }
+    ]
+  },
+  "C01":{"title":"Spare firebrick","condition":"Breached","yard":["clover","nettles"],"pages":[132,133,38,39,40],
+    "floors":[
+    {"id":"C01","level":"Ground","floor_cm":0,"size_cm":[700,810],
+      "rooms":[["entry",0,586,286,224,"Entry"],["hall",163,309,123,277,"Passage"],["day",298,0,402,508,"Living room"],["kitchen",0,0,286,297,"Kitchen"],["bed1",298,520,402,290,"Bedroom"],["wash",0,309,151,265,"Washroom"]],
+      "fixtures":[
+        ["single","bed1","W",495,709,200,96,"one person"],
+        ["wardrobe","bed1","S",562,523,132,62,"clothes"],
+        ["night","bed1","W",656,667,38,38,""],
+        ["chest","bed1","E",300,694,46,108,""],
+        ["shower","wash","E",0,309,80,80,""],
+        ["basin","wash","E",1,478,43,55,""],
+        ["wc","wash","E",1,413,67,40,""],
+        ["cooker","kitchen","E",1,11,62,60,""],
+        ["worktop","kitchen","E",1,71,62,95,""],
+        ["sink","kitchen","E",1,166,62,60,""],
+        ["cold","kitchen","E",1,226,62,60,""],
+        ["pantry","kitchen","W",246,99,39,78,"pantry"],
+        ["coat","entry","N",205,775,80,34,"outerwear"],
+        ["dining","day","S",514,331,112,76,"family meals"],
+        ["chair","day","N",548,413,44,44,"meal"],
+        ["chair","day","S",548,281,44,44,"meal"],
+        ["sofa","day","W",611,10,84,200,"sitting"],
+        ["cupboard","day","E",302,8,25,146,"brick sample shelf"],
+        ["low","day","W",490,67,52,97,""]
+      ]
+    }
+    ]
+  },
+  "C02":{"title":"The slow clock","condition":"Breached","yard":["ivy","nettles"],"pages":[134,135,136,137,138],
+    "floors":[
+    {"id":"C02","level":"Ground","floor_cm":0,"size_cm":[700,815],
+      "rooms":[["entry",488,565,212,250,"Entry"],["day",0,323,700,230,"Living room"],["bay",0,553,301,262,"Clock bay"],["kitchen",412,0,288,311,"Kitchen"],["bed1",0,0,400,311,"Bedroom"],["wash",313,565,163,250,"Washroom"]],
+      "fixtures":[
+        ["double","bed1","E",4,81,200,150,"two adults"],
+        ["wardrobe","bed1","W",337,4,62,140,""],
+        ["night","bed1","E",6,271,34,35,""],
+        ["night","bed1","E",6,6,34,35,""],
+        ["cold","kitchen","W",637,7,62,60,""],
+        ["sink","kitchen","W",637,67,62,60,""],
+        ["worktop","kitchen","W",637,127,62,95,""],
+        ["cooker","kitchen","W",637,222,62,60,""],
+        ["pantry","kitchen","E",413,99,39,78,"pantry"],
+        ["coat","entry","E",489,566,24,58,"coat hooks"],
+        ["shower","wash","E",314,734,80,80,""],
+        ["wc","wash","E",314,663,67,40,""],
+        ["basin","wash","E",314,580,43,55,""],
+        ["sofa","day","E",5,344,84,200,"sitting"],
+        ["low","day","E",158,450,52,97,""],
+        ["dining","day","W",302,410,76,112,"family meals"],
+        ["chair","day","E",252,444,44,44,"meal"],
+        ["chair","day","W",384,444,44,44,"meal"],
+        ["desk","bay","N",87,754,118,58,"clock desk"],
+        ["chair","bay","S",124,704,44,44,"desk"],
+        ["cupboard","bay","W",257,654,40,111,"clock parts and cases"]
+      ]
+    }
+    ]
+  },
+  "C03":{"title":"The green window","condition":"Vacant","yard":["hop","ivy"],"pages":[139,140,141,142,143],
+    "floors":[
+    {"id":"C03","level":"Ground","floor_cm":0,"size_cm":[700,812],
+      "rooms":[["entry",420,600,280,212,"Entry"],["hall",420,317,120,283,"Passage"],["day",0,284,408,311,"Living room"],["bay",0,607,408,205,"Sewing bay"],["kitchen",420,0,280,305,"Kitchen"],["bed1",0,0,408,272,"Bedroom"],["wash",552,317,148,271,"Washroom"]],
+      "fixtures":[
+        ["single","bed1","E",6,5,200,96,"one person"],
+        ["wardrobe","bed1","N",6,207,132,62,"clothes"],
+        ["night","bed1","E",6,106,38,38,""],
+        ["shower","wash","W",620,317,80,80,""],
+        ["basin","wash","W",656,486,43,55,""],
+        ["wc","wash","W",632,421,67,40,""],
+        ["coat","entry","N",421,777,74,34,"coat rail over boot bench"],
+        ["cooker","kitchen","W",637,15,62,60,""],
+        ["worktop","kitchen","W",637,75,62,95,""],
+        ["sink","kitchen","W",637,170,62,60,""],
+        ["cold","kitchen","W",637,230,62,60,""],
+        ["pantry","kitchen","E",421,99,39,78,"pantry"],
+        ["sofa","day","S",6,289,200,84,"sitting"],
+        ["low","day","N",52,444,97,52,""],
+        ["dining","day","S",224,403,112,76,"family meals"],
+        ["chair","day","S",258,353,44,44,"meal"],
+        ["chair","day","N",258,485,44,44,"meal"],
+        ["desk","bay","N",40,751,132,58,"treadle"],
+        ["chair","bay","S",84,701,44,44,"desk"],
+        ["chest","bay","S",231,609,122,42,"folded cloth and patterns"]
+      ]
+    }
+    ]
+  },
+  "C04":{"title":"The homework table","condition":"Breached","yard":["hop","clover"],"pages":[61,62,58,59,60],
+    "floors":[
+    {"id":"C04M","level":"Main","floor_cm":0,"size_cm":[700,815],
+      "rooms":[["entry",506,482,194,333,"Entry"],["day",0,482,494,333,"Sitting + study"],["kitchen",0,0,476,309,"Kitchen + meals"],["wash",0,321,269,149,"WC + linen"],["landing",281,321,419,149,"Hall"],["stair",488,0,212,309,"Stair"]],
+      "fixtures":[
+        ["cupboard","wash","S",1,322,85,62,"household linen"],
+        ["coat","entry","W",651,516,47,98,"coats and school bags"],
+        ["boots","entry","W",663,619,35,91,"shoe bench"],
+        ["cold","kitchen","E",1,5,62,60,""],
+        ["sink","kitchen","E",1,65,62,60,""],
+        ["worktop","kitchen","E",1,125,62,120,""],
+        ["cooker","kitchen","E",1,245,62,60,""],
+        ["pantry","kitchen","W",421,132,54,128,"food cupboard"],
+        ["dining","kitchen","N",158,81,120,76,"family meals"],
+        ["chair","kitchen","S",196,34,44,44,"meal"],
+        ["chair","kitchen","N",166,160,44,44,"meal"],
+        ["chair","kitchen","N",226,160,44,44,"meal"],
+        ["sofa","day","E",4,552,84,200,"sitting"],
+        ["low","day","E",182,630,52,97,""],
+        ["bookcase","day","S",100,483,115,32,"school books"],
+        ["desk","day","N",255,750,164,61,"homework table"],
+        ["chair","day","S",274,700,44,44,"desk"],
+        ["chair","day","S",356,700,44,44,"desk"],
+        ["basin","wash","S",202,322,53,43,""],
+        ["wc","wash","S",132,322,40,72,""]
+      ]
+    },
+    {"id":"C04U","level":"Upper","floor_cm":280,"size_cm":[700,815],
+      "rooms":[["bed1",0,0,476,309,"Teacher"],["bed2",0,482,384,333,"Child 1"],["bed3",396,482,304,333,"Child 2"],["wash",0,321,269,149,"Shower + WC"],["landing",281,321,419,149,"Landing"],["stair",488,0,212,309,"Stair"]],
+      "fixtures":[
+        ["shower","wash","E",1,385,84,84,""],
+        ["double","bed1","E",4,84,200,140,"teacher"],
+        ["night","bed1","E",6,35,36,36,""],
+        ["night","bed1","E",6,237,36,36,""],
+        ["wardrobe","bed1","W",413,12,62,163,""],
+        ["desk","bed1","S",278,4,120,58,"marking desk"],
+        ["chair","bed1","N",302,68,44,44,"desk"],
+        ["wardrobe","bed2","S",109,483,106,62,""],
+        ["wardrobe","bed3","E",397,591,62,106,""],
+        ["single","bed2","S",4,483,96,200,"one child"],
+        ["desk","bed2","N",187,753,124,58,"school desk"],
+        ["chair","bed2","S",227,703,44,44,"desk"],
+        ["bookcase","bed2","N",5,791,110,23,"school books"],
+        ["single","bed3","S",600,483,96,200,"one child"],
+        ["desk","bed3","N",424,753,124,58,"school desk"],
+        ["chair","bed3","S",464,703,44,44,"desk"],
+        ["bookcase","bed3","N",585,791,110,23,"school books"],
+        ["basin","wash","S",202,322,53,43,""],
+        ["wc","wash","S",132,322,40,72,""]
+      ]
+    }
+    ]
+  },
+  "C05":{"title":"The clamped chair","condition":"Open shell","yard":["birch_1","fireweed"],"pages":[146,147,148,149,150],
+    "floors":[
+    {"id":"C05","level":"Ground","floor_cm":0,"size_cm":[700,810],"plan":"C05",
+      "rooms":[["entry",0,550,213,260,"Entry"],["day",465,0,235,292,"Dining nook"],["bay",0,292,700,246,"Sitting room"],["kitchen",0,0,286,280,"Kitchen"],["work",298,0,155,280,"Joinery room"],["bed1",391,550,309,260,"Bedroom"],["wash",225,550,154,260,"Washroom"]]
+    }
+    ]
+  },
+  "C06":{"title":"Before the ovens","condition":"Partial collapse","yard":["hop","wild_carrot"],"pages":[151,152,153,154,155],
+    "floors":[
+    {"id":"C06","level":"Ground","floor_cm":0,"size_cm":[700,814],
+      "rooms":[["entry",0,608,282,206,"Entry"],["hall",154,510,128,98,"Passage"],["day",376,0,324,296,"Dining room"],["bay",154,296,546,202,"Sitting bay"],["kitchen",0,0,364,284,"Kitchen"],["bed1",294,510,406,304,"Bedroom"],["wash",0,296,142,300,"Washroom"]],
+      "fixtures":[
+        ["double","bed1","W",496,582,200,150,"two adults"],
+        ["wardrobe","bed1","E",301,670,62,140,""],
+        ["night","bed1","W",660,515,34,35,""],
+        ["night","bed1","W",660,773,34,35,""],
+        ["shower","wash","S",0,296,80,80,""],
+        ["basin","wash","E",1,514,43,55,""],
+        ["wc","wash","E",1,450,67,40,""],
+        ["coat","entry","N",201,779,80,34,"work coat rail"],
+        ["cold","kitchen","E",1,4,62,60,""],
+        ["sink","kitchen","E",1,64,62,60,""],
+        ["worktop","kitchen","E",1,124,62,95,""],
+        ["cooker","kitchen","E",1,219,62,60,""],
+        ["pantry","kitchen","W",323,6,39,78,"flour press"],
+        ["bench","kitchen","W",304,88,58,139,"dough bench"],
+        ["dining","day","N",482,109,112,76,"family meals"],
+        ["chair","day","S",516,59,44,44,"meal"],
+        ["chair","day","N",516,191,44,44,"meal"],
+        ["sofa","bay","W",611,297,84,200,"sitting"],
+        ["cupboard","bay","N",315,450,146,44,"clean linen"],
+        ["low","bay","E",484,359,52,97,""]
+      ]
+    }
+    ]
+  },
+  "C07":{"title":"The dawn kitchen","condition":"Unchanged","yard":[],"pages":[78,79,80,81,82],
+    "floors":[
+    {"id":"C07","level":"Ground","floor_cm":0,"size_cm":[700,815],
+      "rooms":[["entry",412,590,288,225,"Entry"],["hall",412,313,125,277,"Passage"],["day",0,332,400,483,"Living room"],["kitchen",412,0,288,301,"Kitchen"],["bed1",0,0,400,320,"Twin room"],["wash",549,313,151,265,"Washroom"]],
+      "fixtures":[
+        ["single","bed1","E",3,220,200,96,"one person"],
+        ["single","bed1","E",3,4,200,96,"one person"],
+        ["wardrobe","bed1","W",337,7,62,140,""],
+        ["shower","wash","W",620,313,80,80,""],
+        ["basin","wash","W",656,482,43,55,""],
+        ["wc","wash","W",632,417,67,40,""],
+        ["cold","kitchen","W",637,13,62,60,""],
+        ["sink","kitchen","W",637,73,62,60,""],
+        ["worktop","kitchen","W",637,133,62,95,""],
+        ["cooker","kitchen","W",637,228,62,60,""],
+        ["pantry","kitchen","E",413,99,39,78,"pantry"],
+        ["coat","entry","N",413,780,80,34,"coat rail over boot bench"],
+        ["dining","day","N",74,444,112,76,"family meals"],
+        ["chair","day","S",108,394,44,44,"meal"],
+        ["chair","day","N",108,526,44,44,"meal"],
+        ["sofa","day","E",5,605,84,200,"sitting"],
+        ["desk","day","N",263,754,118,58,"school desk"],
+        ["chair","day","S",291,704,44,44,"desk"],
+        ["low","day","E",158,671,52,77,""]
+      ]
+    }
+    ]
+  },
+  "C08":{"title":"Letters by the door","condition":"Breached","yard":["ivy","nettles"],"pages":[156,157,158,159,160],
+    "floors":[
+    {"id":"C08","level":"Ground","floor_cm":0,"size_cm":[700,815],
+      "rooms":[["entry",412,598,288,217,"Entry"],["hall",412,312,125,286,"Passage"],["day",0,0,400,491,"Living room"],["kitchen",412,0,288,300,"Kitchen"],["bed1",0,503,400,312,"Bedroom"],["wash",549,312,151,274,"Washroom"]],
+      "fixtures":[
+        ["double","bed1","E",4,584,200,150,"two adults"],
+        ["wardrobe","bed1","W",337,671,62,140,""],
+        ["night","bed1","E",6,508,34,35,""],
+        ["night","bed1","E",6,774,34,35,""],
+        ["shower","wash","W",620,312,80,80,""],
+        ["basin","wash","W",656,481,43,55,""],
+        ["wc","wash","W",632,416,67,40,""],
+        ["cold","kitchen","W",637,12,62,60,""],
+        ["sink","kitchen","W",637,72,62,60,""],
+        ["worktop","kitchen","W",637,132,62,95,""],
+        ["cooker","kitchen","W",637,227,62,60,""],
+        ["pantry","kitchen","E",413,75,39,78,"pantry"],
+        ["coat","entry","N",413,780,80,34,"mail bag and boots"],
+        ["dining","day","S",74,314,112,76,"family meals"],
+        ["chair","day","N",108,396,44,44,"meal"],
+        ["chair","day","S",108,264,44,44,"meal"],
+        ["sofa","day","E",5,10,84,200,"sitting"],
+        ["cupboard","day","W",352,8,44,146,"linen"],
+        ["low","day","E",158,67,52,97,""]
+      ]
+    }
+    ]
+  },
+  "S01":{"title":"Airing day","condition":"Breached","yard":["ivy","bent_grass"],"pages":[161,162,163,164,165],
+    "floors":[
+    {"id":"S01","level":"Ground","floor_cm":0,"size_cm":[752,874],
+      "rooms":[["entry",538,562,214,312,"Entry"],["day",0,502,526,372,"Living room"],["bay",0,340,211,162,"Sewing bay"],["kitchen",380,0,372,328,"Kitchen"],["bed1",0,0,368,328,"Bedroom"],["wash",538,340,214,210,"Washroom"],["lobby",223,340,303,150,"Cross hall"]],
+      "fixtures":[
+        ["cooker","kitchen","W",689,15,62,60,""],
+        ["worktop","kitchen","W",689,75,62,120,""],
+        ["sink","kitchen","W",689,195,62,60,""],
+        ["cold","kitchen","W",689,255,62,60,""],
+        ["pantry","kitchen","E",382,99,39,78,"pantry"],
+        ["double","bed1","E",4,92,200,150,"two adults"],
+        ["wardrobe","bed1","W",305,6,62,140,"shared work clothes"],
+        ["night","bed1","E",6,51,34,35,""],
+        ["night","bed1","E",6,248,34,35,""],
+        ["shower","wash","W",670,341,80,80,""],
+        ["wc","wash","S",561,341,40,67,""],
+        ["basin","wash","W",708,460,43,54,""],
+        ["coat","entry","W",711,568,39,128,"coats and work shirts"],
+        ["desk","bay","E",5,365,58,118,"treadle"],
+        ["chair","bay","W",69,403,44,44,"desk"],
+        ["sofa","day","E",5,559,84,200,"sitting"],
+        ["low","day","E",164,617,52,97,""],
+        ["dining","day","S",266,636,112,76,"family meals"],
+        ["chair","day","S",300,586,44,44,"meal"],
+        ["chair","day","N",300,718,44,44,"meal"],
+        ["cupboard","day","N",110,823,124,47,"folded cloth, 75 cm high"]
+      ]
+    }
+    ]
+  },
+  "S02":{"title":"The returned chair","condition":"Partial collapse","yard":["nettles","rye"],"pages":[166,167,168,169,170],
+    "floors":[
+    {"id":"S02","level":"Ground","floor_cm":0,"size_cm":[780,890],
+      "rooms":[["entry",352,685,206,205,"Entry"],["day",352,0,428,398,"Yard room"],["bay",352,398,206,275,"Sitting bay"],["kitchen",570,410,210,480,"Kitchen"],["bed1",0,0,340,268,"Rear bed"],["bed2",0,512,340,378,"Front bed"],["wash",0,280,185,220,"Washroom"],["lobby",197,280,143,220,"Rear hall"]],
+      "fixtures":[
+        ["single","bed1","E",5,5,200,96,"one person"],
+        ["wardrobe","bed1","N",6,203,132,62,"clothes"],
+        ["night","bed1","E",6,105,38,38,""],
+        ["single","bed2","E",5,789,200,96,"one person"],
+        ["wardrobe","bed2","E",5,518,62,134,"clothes"],
+        ["chest","bed2","S",235,518,100,43,"folded linen"],
+        ["night","bed2","E",6,747,38,38,""],
+        ["shower","wash","S",1,281,86,84,""],
+        ["basin","wash","S",111,281,55,43,""],
+        ["wc","wash","E",1,444,67,40,""],
+        ["cold","kitchen","W",717,481,62,60,""],
+        ["sink","kitchen","W",717,541,62,60,""],
+        ["worktop","kitchen","W",717,601,62,120,""],
+        ["cooker","kitchen","W",717,721,62,60,""],
+        ["pantry","kitchen","E",572,696,48,123,"food cupboard"],
+        ["coat","entry","W",519,695,36,96,"coats and shoes"],
+        ["desk","day","S",368,5,186,63,"repair table"],
+        ["chair","day","N",439,74,44,44,"desk"],
+        ["bookcase","day","E",355,197,32,74,"repair supplies"],
+        ["dining","day","N",628,230,112,76,"family meals"],
+        ["chair","day","S",662,180,44,44,"meal"],
+        ["chair","day","N",662,312,44,44,"meal"],
+        ["sofa","bay","E",356,410,84,192,"sitting"],
+        ["cupboard","bay","E",356,618,35,48,"reading shelf"]
+      ]
+    }
+    ]
+  },
+  "S03":{"title":"Sorted by size","condition":"Breached","yard":["wild_carrot","clover"],"pages":[171,172,173,174,175],
+    "floors":[
+    {"id":"S03","level":"Ground","floor_cm":0,"size_cm":[756,868],
+      "rooms":[["entry",0,640,326,228,"Entry"],["hall",188,322,138,306,"Passage"],["day",338,485,418,383,"Living room"],["bay",338,330,418,155,"Work bay"],["kitchen",0,0,326,310,"Kitchen"],["bed1",338,0,418,318,"Bedroom"],["wash",0,322,176,306,"Washroom"]],
+      "fixtures":[
+        ["double","bed1","W",552,84,200,150,"two adults"],
+        ["wardrobe","bed1","E",340,5,62,140,"clothes"],
+        ["night","bed1","W",716,6,34,35,""],
+        ["night","bed1","W",716,278,34,35,""],
+        ["desk","bay","W",693,342,58,118,"parts desk"],
+        ["chair","bay","E",643,379,44,44,"desk"],
+        ["bookcase","bay","S",499,332,90,36,"parts catalogues"],
+        ["shower","wash","E",1,323,80,80,""],
+        ["wc","wash","E",1,419,67,40,""],
+        ["basin","wash","E",1,490,43,55,""],
+        ["cold","kitchen","E",1,5,62,60,""],
+        ["sink","kitchen","E",1,65,62,60,""],
+        ["worktop","kitchen","E",1,125,62,120,""],
+        ["cooker","kitchen","E",1,245,62,60,""],
+        ["pantry","kitchen","W",286,88,39,78,"pantry"],
+        ["dining","day","N",450,776,112,76,"family meals"],
+        ["chair","day","E",400,792,44,44,"meal"],
+        ["chair","day","W",568,792,44,44,"meal"],
+        ["sofa","day","S",547,500,200,84,"sitting"],
+        ["low","day","N",598,656,97,52,""],
+        ["coat","entry","N",230,833,80,34,"work coat rail"],
+        ["boots","entry","S",3,643,102,43,"work boots"]
+      ]
+    }
+    ]
+  },
+  "S04":{"title":"Sunday bowls","condition":"Partial collapse","yard":["hop","fern"],"pages":[83,84,85,86,87],
+    "floors":[
+    {"id":"S04","level":"Ground","floor_cm":0,"size_cm":[782,892],"plan":"S04",
+      "rooms":[["entry",0,737,420,155,"Entry"],["day",0,252,420,473,"Living room"],["kitchen",0,0,420,240,"Kitchen"],["bed1",432,0,350,358,"Twin room"],["bed2",432,587,350,305,"Grandmother"],["wash",586,370,196,205,"Washroom"],["lobby",432,370,142,205,"Inner hall"]]
+    }
+    ]
+  },
+  "S05":{"title":"The linen press","condition":"Partial collapse","yard":["rye","fern"],"pages":[176,177,41,42,43],
+    "floors":[
+    {"id":"S05","level":"Ground","floor_cm":0,"size_cm":[782,893],
+      "rooms":[["entry",217,732,214,161,"Entry"],["day",0,294,431,426,"Living room"],["bay",0,720,205,173,"Window bay"],["kitchen",0,0,431,282,"Kitchen"],["bed1",443,569,339,324,"Front bed"],["bed2",443,0,339,315,"Rear bed"],["wash",595,327,187,230,"Washroom"],["lobby",443,327,140,230,"Inner hall"]],
+      "fixtures":[
+        ["single","bed1","W",577,792,200,96,"one person"],
+        ["wardrobe","bed1","S",644,572,132,62,"clothes"],
+        ["night","bed1","W",738,750,38,38,""],
+        ["single","bed2","W",577,5,200,96,"one person"],
+        ["wardrobe","bed2","N",644,250,132,62,"clothes"],
+        ["night","bed2","W",738,105,38,38,""],
+        ["shower","wash","S",695,328,86,84,""],
+        ["basin","wash","N",602,513,55,43,""],
+        ["wc","wash","N",723,489,40,67,""],
+        ["cold","kitchen","W",368,3,62,60,""],
+        ["sink","kitchen","W",368,63,62,60,""],
+        ["worktop","kitchen","W",368,123,62,95,""],
+        ["cooker","kitchen","W",368,218,62,60,""],
+        ["pantry","kitchen","N",2,227,109,54,"food cupboard"],
+        ["dining","day","N",52,415,112,76,"family meals"],
+        ["chair","day","S",86,365,44,44,"meal"],
+        ["chair","day","N",86,497,44,44,"meal"],
+        ["sofa","day","E",6,630,84,197,"sitting"],
+        ["cupboard","bay","N",104,851,99,40,"low linen cupboard"],
+        ["coat","day","W",384,596,45,120,"coats and shoes"]
+      ]
+    }
+    ]
+  },
+  "W01":{"title":"The churn rack","condition":"Partial collapse","yard":["burdock","nettles"],"pages":[178,179,180,181,182],
+    "floors":[
+    {"id":"W01","level":"Ground","floor_cm":0,"size_cm":[850,962],
+      "rooms":[["entry",372,770,210,192,"Entry"],["hall",372,352,138,418,"Passage"],["day",522,352,328,406,"Dining room"],["bay",594,758,256,204,"Sitting bay"],["kitchen",372,0,236,340,"Kitchen"],["work",620,0,230,340,"Milk room"],["bed1",0,0,360,376,"Parents"],["bed2",0,656,360,306,"Children"],["wash",0,388,201,256,"Washroom"],["lobby",213,388,147,256,"Inner hall"]],
+      "fixtures":[
+        ["double","bed1","E",4,113,200,150,"two adults"],
+        ["wardrobe","bed1","W",297,4,62,140,""],
+        ["night","bed1","E",6,271,34,35,""],
+        ["night","bed1","E",6,70,34,35,""],
+        ["single","bed2","E",3,660,200,96,"one person"],
+        ["single","bed2","E",3,862,200,96,"one person"],
+        ["wardrobe","bed2","W",297,815,62,140,""],
+        ["shower","wash","S",1,389,86,84,""],
+        ["basin","wash","N",139,600,55,43,""],
+        ["wc","wash","N",19,576,40,67,""],
+        ["worktop","kitchen","S",373,2,138,62,"88 cm high"],
+        ["sink","kitchen","S",511,2,60,62,"88 cm high"],
+        ["cooker","kitchen","E",373,64,62,60,""],
+        ["worktop","kitchen","E",373,124,62,44,""],
+        ["cold","kitchen","E",373,168,62,60,""],
+        ["pantry","kitchen","W",572,70,34,85,"food cupboard"],
+        ["shelf","work","W",810,13,38,87,"drying rack, 86 cm high"],
+        ["bench","work","W",790,111,58,129,"churn bench"],
+        ["basin","work","W",792,246,56,70,"churn wash"],
+        ["coat","entry","W",534,772,46,94,"coats and shoes"],
+        ["cupboard","day","S",613,356,148,39,"serving cupboard"],
+        ["dining","day","N",620,544,125,76,"family meals"],
+        ["chair","day","S",629,494,44,44,"meal"],
+        ["chair","day","N",629,626,44,44,"meal"],
+        ["chair","day","S",692,494,44,44,"meal"],
+        ["chair","day","N",692,626,44,44,"meal"],
+        ["sofa","bay","N",623,874,197,84,"82 cm back below the window"]
+      ]
+    }
+    ]
+  },
+  "W02":{"title":"Lengths of cloth","condition":"Breached","yard":["ivy","wild_carrot"],"pages":[183,184,185,186,187],
+    "floors":[
+    {"id":"W02","level":"Ground","floor_cm":0,"size_cm":[774,901],
+      "rooms":[["entry",567,527,207,374,"Entry"],["den",0,692,555,209,"Sewing study"],["day",0,320,555,360,"Living room"],["kitchen",407,0,367,308,"Kitchen"],["bed1",0,0,395,308,"Bedroom"],["wash",567,320,207,195,"Washroom"]],
+      "fixtures":[
+        ["double","bed1","E",4,79,200,150,"two adults"],
+        ["wardrobe","bed1","W",331,4,62,140,"clothes"],
+        ["night","bed1","E",6,40,34,35,""],
+        ["night","bed1","E",6,233,34,35,""],
+        ["shower","wash","W",690,322,82,82,""],
+        ["basin","wash","E",570,322,43,55,""],
+        ["wc","wash","W",705,447,67,40,""],
+        ["coat","entry","W",733,651,39,120,"street coats and shoes"],
+        ["cold","kitchen","W",711,4,62,60,""],
+        ["sink","kitchen","W",711,64,62,60,""],
+        ["worktop","kitchen","W",711,124,62,120,""],
+        ["cooker","kitchen","W",711,244,62,60,""],
+        ["pantry","kitchen","E",408,68,39,112,"food cupboard"],
+        ["sofa","day","E",5,400,84,200,"sitting"],
+        ["low","day","W",155,450,52,97,""],
+        ["dining","day","N",261,495,112,76,"family meals"],
+        ["chair","day","S",295,445,44,44,"meal"],
+        ["chair","day","N",295,577,44,44,"meal"],
+        ["desk","den","N",192,811,208,86,"cutting desk"],
+        ["bench","den","N",16,842,160,56,"treadle and writing space"],
+        ["chair","den","S",114,792,44,44,"desk"],
+        ["chest","den","E",3,699,40,96,"thread and patterns"]
+      ]
+    }
+    ]
+  },
+  "W03":{"title":"The loose hoop","condition":"Open shell","yard":["aspen_2","burdock"],"pages":[188,189,190,191,192],
+    "floors":[
+    {"id":"W03","level":"Ground","floor_cm":0,"size_cm":[752,880],
+      "rooms":[["entry",0,614,348,266,"Entry"],["hall",208,342,140,272,"Passage"],["day",360,0,392,564,"Living room"],["kitchen",0,0,348,330,"Kitchen"],["bed1",360,576,392,304,"Bedroom"],["wash",0,342,196,260,"Washroom"]],
+      "fixtures":[
+        ["single","bed1","W",547,779,200,96,"one person"],
+        ["wardrobe","bed1","S",614,579,132,62,"clothes"],
+        ["night","bed1","W",708,737,38,38,""],
+        ["chest","bed1","E",362,764,46,108,""],
+        ["shower","wash","E",0,342,80,80,""],
+        ["basin","wash","E",1,511,43,55,""],
+        ["wc","wash","E",1,446,67,40,""],
+        ["cooker","kitchen","E",1,15,62,60,""],
+        ["worktop","kitchen","E",1,75,62,120,""],
+        ["sink","kitchen","E",1,195,62,60,""],
+        ["cold","kitchen","E",1,255,62,60,""],
+        ["pantry","kitchen","W",308,99,39,78,"pantry"],
+        ["coat","entry","N",267,845,80,34,"outerwear"],
+        ["dining","day","W",530,352,76,112,"family meals"],
+        ["chair","day","E",480,386,44,44,"meal"],
+        ["chair","day","W",612,386,44,44,"meal"],
+        ["sofa","day","W",663,10,84,200,"sitting"],
+        ["cupboard","day","E",364,8,44,146,"tool chest"],
+        ["low","day","W",542,132,52,97,""],
+        ["sideboard","day","S",526,3,123,47,""]
+      ]
+    }
+    ]
+  },
+  "W04":{"title":"The unfinished axle","condition":"Partial collapse","yard":["hop","leaves"],"pages":[70,71,67,68,69],
+    "floors":[
+    {"id":"W04M","level":"Main","floor_cm":0,"size_cm":[864,964],
+      "rooms":[["entry",326,562,212,402,"Entry"],["day",0,542,314,422,"Sitting room"],["kitchen",0,0,314,530,"Eat-in kitchen"],["bed1",550,562,314,402,"Parents"],["wash",678,321,186,229,"Shower + WC"],["work",550,0,314,309,"Workroom"],["landing",326,321,340,229,"Hall"],["stair",326,0,212,309,"Stair"]],
+      "fixtures":[
+        ["cooker","kitchen","E",2,8,62,60,""],
+        ["worktop","kitchen","E",2,68,62,120,""],
+        ["sink","kitchen","E",2,188,62,60,""],
+        ["cold","kitchen","E",2,248,62,60,""],
+        ["pantry","kitchen","W",258,27,54,145,"food cupboard"],
+        ["dining","kitchen","N",118,371,112,76,"family meals"],
+        ["chair","kitchen","S",127,321,44,44,"meal"],
+        ["chair","kitchen","N",127,453,44,44,"meal"],
+        ["chair","kitchen","S",177,321,44,44,"meal"],
+        ["chair","kitchen","N",177,453,44,44,"meal"],
+        ["bench","work","W",800,110,61,182,"wheelbarrow axle"],
+        ["chest","work","E",553,18,53,138,"hand tools"],
+        ["shower","wash","W",782,325,80,80,""],
+        ["basin","wash","W",819,420,43,50,""],
+        ["wc","wash","W",795,490,67,40,""],
+        ["coat","entry","W",489,574,47,146,"outerwear"],
+        ["boots","entry","W",502,754,34,104,"boot seat"],
+        ["sofa","day","E",5,639,84,198,"sitting"],
+        ["low","day","W",157,662,50,102,""],
+        ["seat","day","N",87,876,136,82,"sitting"],
+        ["bookcase","day","W",279,814,32,143,"family books"],
+        ["double","bed1","W",658,707,200,150,"two adults"],
+        ["wardrobe","bed1","S",703,565,154,62,""],
+        ["night","bed1","W",820,632,37,36,""],
+        ["night","bed1","W",820,884,37,36,""]
+      ]
+    },
+    {"id":"W04U","level":"Attic","floor_cm":280,"size_cm":[864,964],
+      "rooms":[["bed2",90,542,381,422,"Children"],["den",483,542,291,422,"Den / study"],["landing",300,321,315,209,"Landing"],["stair",326,0,212,309,"Stair"]],
+      "fixtures":[
+        ["cupboard","landing","W",562,331,49,105,"clean linen"],
+        ["single","bed2","N",96,710,96,200,"one person"],
+        ["single","bed2","N",369,710,96,200,"one person"],
+        ["wardrobe","bed2","S",95,546,188,62,"shared clothes"],
+        ["desk","bed2","N",206,901,148,59,"homework table"],
+        ["chair","bed2","S",221,850,44,44,"desk"],
+        ["chair","bed2","S",295,850,44,44,"desk"],
+        ["bookcase","den","W",739,548,32,171,"repair manuals"],
+        ["seat","den","E",489,723,73,86,"reading chair"],
+        ["desk","den","N",546,900,160,61,"parts desk"],
+        ["chair","den","S",604,849,44,44,"desk"]
+      ]
+    },
+    {"id":"W04B","level":"Cellar","floor_cm":-280,"size_cm":[864,964],
+      "rooms":[["landing",326,321,212,144,"Landing"],["roots",84,0,230,465,"Root cellar"],["preserves",550,0,230,229,"Preserves"],["dry",550,241,230,224,"Dry store"],["stair",326,0,212,309,"Stair"]],
+      "fixtures":[
+        ["bin","roots","S",88,5,222,62,"ventilated root bins"],
+        ["bin","roots","E",88,86,62,179,"potato bins"],
+        ["shelf","roots","W",273,94,38,189,"slatted trays for roots"],
+        ["shelf","roots","E",88,291,42,156,"empty crates"],
+        ["shelf","preserves","S",554,4,220,39,"preserve jars"],
+        ["shelf","preserves","W",737,54,39,170,"bottled produce"],
+        ["pantry","dry","W",730,245,46,211,"grain tins and flour, two modules"]
+      ]
+    }
+    ]
+  },
+  "E01":{"title":"The bicycle stand","condition":"Open shell","yard":["ivy","fireweed"],"pages":[193,194,195,196,197],
+    "floors":[
+    {"id":"E01","level":"Ground","floor_cm":0,"size_cm":[741,866],
+      "rooms":[["entry",534,482,207,384,"Entry"],["day",0,482,522,384,"Sitting + meals"],["lobby",256,306,153,164,"Inner hall"],["bed1",0,0,409,294,"Bedroom"],["wash",0,306,244,164,"Washroom"],["kitchen",421,157,320,313,"Kitchen"],["work",421,0,320,145,"Parts room"]],
+      "fixtures":[
+        ["coat","entry","W",698,525,42,110,"outerwear"],
+        ["boots","entry","W",704,661,36,98,"yard boots"],
+        ["sideboard","day","S",5,483,145,42,"table linen"],
+        ["sofa","day","E",5,598,84,200,"sitting"],
+        ["low","day","E",145,648,52,97,""],
+        ["dining","day","S",339,686,112,76,"family meals"],
+        ["chair","day","S",373,636,44,44,"meal"],
+        ["chair","day","N",373,768,44,44,"meal"],
+        ["double","bed1","E",4,72,200,150,"two adults"],
+        ["wardrobe","bed1","W",346,2,62,140,"clothes"],
+        ["night","bed1","E",6,15,34,35,""],
+        ["night","bed1","E",6,248,34,35,""],
+        ["shower","wash","S",1,308,80,80,""],
+        ["basin","wash","S",160,308,55,43,""],
+        ["wc","wash","S",103,308,40,67,""],
+        ["cooker","kitchen","W",678,165,62,60,""],
+        ["worktop","kitchen","W",678,225,62,120,""],
+        ["sink","kitchen","W",678,345,62,60,""],
+        ["cold","kitchen","W",678,405,62,60,""],
+        ["pantry","kitchen","E",422,194,39,78,"pantry"],
+        ["desk","work","S",614,2,118,58,"parts desk"],
+        ["chair","work","N",651,64,44,44,"desk"]
+      ]
+    }
+    ]
+  },
+  "E02":{"title":"Chalk on the sill","condition":"Partial collapse","yard":["birch_2","fireweed"],"pages":[100,101,44,45,46],
+    "floors":[
+    {"id":"E02","level":"Ground","floor_cm":0,"size_cm":[678,872],
+      "rooms":[["entry",386,607,292,265,"Entry"],["hall",386,321,129,286,"Passage"],["day",0,0,374,529,"Living room"],["kitchen",386,0,292,309,"Kitchen"],["bed1",0,541,374,331,"Bedroom"],["wash",527,321,151,274,"Washroom"]],
+      "fixtures":[
+        ["double","bed1","E",4,631,200,150,"two adults"],
+        ["wardrobe","bed1","W",311,728,62,140,""],
+        ["night","bed1","E",6,546,34,35,""],
+        ["night","bed1","E",6,831,34,35,""],
+        ["shower","wash","W",598,321,80,80,""],
+        ["basin","wash","W",634,490,43,55,""],
+        ["wc","wash","W",610,425,67,40,""],
+        ["cold","kitchen","W",615,17,62,60,""],
+        ["sink","kitchen","W",615,77,62,60,""],
+        ["worktop","kitchen","W",615,137,62,95,""],
+        ["cooker","kitchen","W",615,232,62,60,""],
+        ["pantry","kitchen","E",387,75,39,78,"pantry"],
+        ["coat","entry","N",387,837,80,34,"work coat rail"],
+        ["dining","day","S",74,352,112,76,"family meals"],
+        ["chair","day","N",108,434,44,44,"meal"],
+        ["chair","day","S",108,302,44,44,"meal"],
+        ["sofa","day","E",5,10,84,200,"sitting"],
+        ["cupboard","day","W",345,8,25,146,"brick sample shelf"],
+        ["low","day","E",158,67,52,97,""]
+      ]
+    }
+    ]
+  },
+  "E03":{"title":"The sorting trays","condition":"Breached","yard":["pear_2","leaves"],"pages":[198,199,47,48,49],
+    "floors":[
+    {"id":"E03","level":"Ground","floor_cm":0,"size_cm":[782,889],
+      "rooms":[["entry",220,728,202,161,"Entry"],["day",0,297,422,419,"Living room"],["bay",0,716,208,173,"Window bay"],["kitchen",0,0,422,285,"Kitchen"],["bed1",434,0,348,347,"Parents"],["bed2",434,601,348,288,"Child"],["wash",597,359,185,230,"Washroom"],["lobby",434,359,151,230,"Inner hall"]],
+      "fixtures":[
+        ["double","bed1","W",578,99,200,150,"two adults"],
+        ["wardrobe","bed1","E",435,4,62,140,""],
+        ["night","bed1","W",742,307,34,35,""],
+        ["night","bed1","W",742,6,34,35,""],
+        ["single","bed2","W",577,788,200,96,"one person"],
+        ["wardrobe","bed2","S",644,604,132,62,"clothes"],
+        ["night","bed2","W",738,746,38,38,""],
+        ["shower","wash","S",695,360,86,84,""],
+        ["basin","wash","N",604,545,55,43,""],
+        ["wc","wash","N",723,521,40,67,""],
+        ["cooker","kitchen","W",359,5,62,60,""],
+        ["worktop","kitchen","W",359,65,62,95,""],
+        ["sink","kitchen","W",359,160,62,60,""],
+        ["cold","kitchen","W",359,220,62,60,""],
+        ["pantry","kitchen","N",2,230,109,54,"sorting shelf"],
+        ["dining","day","N",52,453,125,76,"family meals"],
+        ["chair","day","S",124,403,44,44,"meal"],
+        ["chair","day","S",61,403,44,44,"meal"],
+        ["chair","day","N",93,535,44,44,"meal"],
+        ["sofa","day","E",6,626,84,197,"sitting"],
+        ["cupboard","bay","N",107,847,99,40,"low living shelves"],
+        ["coat","day","W",375,592,45,120,"coats and shoes"]
+      ]
+    }
+    ]
+  },
+  "E04":{"title":"The drying rail","condition":"Open shell","yard":["ivy","fern"],"pages":[200,201,50,51,52],
+    "floors":[
+    {"id":"E04","level":"Ground","floor_cm":0,"size_cm":[685,857],
+      "rooms":[["entry",0,591,293,266,"Entry"],["hall",163,314,130,277,"Passage"],["day",305,314,380,543,"Living room"],["kitchen",0,0,293,302,"Kitchen"],["bed1",305,0,380,302,"Bedroom"],["wash",0,314,151,265,"Washroom"]],
+      "fixtures":[
+        ["single","bed1","W",480,5,200,96,"one person"],
+        ["wardrobe","bed1","N",547,237,132,62,"clothes"],
+        ["night","bed1","W",641,105,38,38,""],
+        ["chest","bed1","E",307,8,46,108,""],
+        ["shower","wash","E",0,314,80,80,""],
+        ["basin","wash","E",1,483,43,55,""],
+        ["wc","wash","E",1,418,67,40,""],
+        ["cold","kitchen","E",1,13,62,60,""],
+        ["sink","kitchen","E",1,73,62,60,""],
+        ["worktop","kitchen","E",1,133,62,95,""],
+        ["cooker","kitchen","E",1,228,62,60,""],
+        ["pantry","kitchen","W",253,99,39,78,"bottle rack"],
+        ["coat","entry","N",212,822,80,34,"coat rail over boot bench"],
+        ["dining","day","N",499,426,112,76,"family meals"],
+        ["chair","day","S",533,376,44,44,"meal"],
+        ["chair","day","N",533,508,44,44,"meal"],
+        ["sofa","day","W",596,647,84,200,"sitting"],
+        ["cupboard","day","E",309,703,44,146,"linen"],
+        ["low","day","W",475,693,52,97,""]
+      ]
+    }
+    ]
+  },
+  "E05":{"title":"The last bus","condition":"Breached","yard":["rye","leaves"],"pages":[202,203,204,205,206],
+    "floors":[
+    {"id":"E05","level":"Ground","floor_cm":0,"size_cm":[779,888],
+      "rooms":[["entry",322,714,238,174,"Entry"],["hall",322,380,112,334,"Passage"],["day",446,313,333,401,"Living room"],["bay",572,714,207,174,"Window bay"],["kitchen",446,0,333,301,"Kitchen"],["bed1",0,558,310,330,"Front bed"],["bed2",0,0,434,368,"Rear bed"],["wash",0,380,310,166,"Washroom"]],
+      "fixtures":[
+        ["coat","entry","W",514,715,45,75,"bag shelf and coats"],
+        ["single","bed1","N",5,683,96,200,"conductor"],
+        ["night","bed1","N",105,845,38,38,""],
+        ["wardrobe","bed1","S",154,562,132,62,"clothes"],
+        ["single","bed2","S",5,5,96,200,"older parent"],
+        ["night","bed2","S",105,5,38,38,""],
+        ["wardrobe","bed2","N",6,303,132,62,"clothes"],
+        ["seat","bed2","S",242,24,82,82,"chair by the yard window"],
+        ["bookcase","bed2","W",405,110,28,122,"books"],
+        ["shower","wash","S",1,381,86,84,""],
+        ["wc","wash","S",106,381,40,67,""],
+        ["basin","wash","S",157,381,55,43,""],
+        ["cold","kitchen","E",447,13,62,60,""],
+        ["sink","kitchen","E",447,73,62,60,""],
+        ["worktop","kitchen","E",447,133,62,95,""],
+        ["cooker","kitchen","E",447,228,62,60,""],
+        ["pantry","kitchen","W",724,190,54,109,"food cupboard"],
+        ["dining","day","N",625,435,112,76,"family meals"],
+        ["chair","day","S",659,385,44,44,"meal"],
+        ["chair","day","N",659,517,44,44,"meal"],
+        ["sofa","day","W",689,649,84,197,"sitting"],
+        ["cupboard","bay","N",580,846,99,40,"low shelves"]
+      ]
+    }
+    ]
+  }
+}

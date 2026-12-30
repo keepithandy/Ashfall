@@ -1,5 +1,6 @@
 extends Node3D
 const C07 = preload("res://scripts/levels/c07/pilot.gd")
+const HOME_STORE = preload("res://scripts/levels/reclamation/container.gd")
 const PRODUCTION_MIX = preload("res://scripts/levels/production_audio_mix.gd")
 ## First-person interaction and expedition controller. The ledger is the only
 ## authority for stock, weight, objective possession, and successful extraction.
@@ -12,6 +13,10 @@ const INVENTORY_ICONS = preload("res://scripts/levels/crossroads_inventory_icons
 const PACK_GRID = preload("res://scripts/levels/crossroads_pack_grid.gd")
 const PACK_GRID_VIEW = preload("res://scripts/ui/crossroads_pack_grid_view.gd")
 const STONE = preload("res://scripts/levels/crossroads_stone.gd")
+const FIELD_WEAPONS = preload("res://scripts/firearms/field_loadout.gd")
+const WEAPON_STAND = preload("res://scripts/firearms/station_weapons.gd")
+const WEAPON_SPECS = preload("res://scripts/firearms/specs.gd")
+var weapons: FIELD_WEAPONS
 const FIELD_ARMS = preload("res://scripts/player/crossroads_arms.gd")
 const RULES = preload("res://scripts/levels/crossroads_run_rules.gd")
 const OPTIONS = preload("res://scripts/levels/crossroads_options.gd")
@@ -85,6 +90,7 @@ var transfer_strip: VBoxContainer
 var transfer_preview: Label
 var transfer_button: Button
 var recovery_commits := 0
+signal presentation_changed
 var options := OPTIONS.new()
 var settings_overlay: SETTINGS_PANEL
 var cues: CUES
@@ -188,11 +194,14 @@ var requested_police_fixture := false
 var requested_police_body: Node3D
 var extract_elapsed := 0.0
 var extracting := false
-var extraction_target := "field_board"
+const EXTRACTION_TARGET := "safehouse_storage"
 var successful_extractions := 0
 var interaction_checks := 0
 var blocked_interactions := 0
-var source_names: Dictionary = {}
+var furniture: Dictionary = {}
+var household_stores: Dictionary = {}
+var furnished_buildings: Dictionary = {}
+@onready var verbove: bool = get_parent().has_method("verbove_arrival")
 @onready var pilot := get_node_or_null("../Houses/C07") as C07
 
 func _ready() -> void:
@@ -204,15 +213,10 @@ func _ready() -> void:
     arms = player.get_node("Head/Arms") as FIELD_ARMS
     beam = player.get_node("Head/Flashlight") as SpotLight3D
     beam.visibility_changed.connect(_beam_changed)
+    player.flashlight_supply = _reserve_light_power
     player.connect("arrival_reset",_on_arrival_reset)
-    player.connect("world_edge_reached",_notify.bind("Edge of Crossroads. Turn back."))
+    player.connect("world_edge_reached",_notify.bind("Edge of Verbove. Turn back." if verbove else "Edge of Crossroads. Turn back."))
     player.connect("noise_made",_on_field_noise.bind("landing"))
-    for spec in SITES.SOURCES:
-        source_names[str(spec["id"])] = str(spec["name"])
-    for id in SITES.RESIDENTIAL_KINDS:
-        source_names[id] = "Residential storage drawer"
-    for id in SITES.SHED_KINDS:
-        source_names[id] = "Shed storage box"
     # Destination scripts enqueue their builds before this node is ready.
     call_deferred("_install")
     call_deferred("_verify_installation")
@@ -231,30 +235,66 @@ func _window_focus(focused: bool) -> void:
     if not focused and options.pause_unfocused and open_view.is_empty() and not player.controls_locked:
         _open("pause")
 
+# A building opts in with a Storage branch under Houses or the
+# field_loot_building group. Station services never join the field pool.
+func _register_storage(building: Node3D) -> bool:
+    var plot := str(building.name).to_lower()
+    var bank := building.get_node_or_null("Storage")
+    if bank==null:
+        return not building.is_in_group(&"af06_ruin") and not building.is_in_group(&"field_loot_building")
+    if furnished_buildings.has(plot):
+        return false
+    var units := {}
+    for node in bank.get_children():
+        var unit := node as HOME_STORE
+        if unit==null:
+            unit = node.get_node_or_null("Search") as HOME_STORE
+        if unit==null or not unit.valid_for(plot) or furniture.has(unit.key) or units.has(unit.key):
+            return false
+        units[unit.key] = unit
+    if units.is_empty():
+        return false
+    furnished_buildings[plot] = building
+    for unit: HOME_STORE in units.values():
+        household_stores[unit.key] = unit
+        props.shelf_models.merge(unit.models)
+        unit.stock_model = props.stock_model
+        furniture[unit.key] = unit.loot_site()
+    return true
+
 func _install() -> void:
     props = PROPS.new()
+    if verbove: props.land=get_parent().land
     props.name = "ExpeditionProps"
     add_child(props)
-    installation_stage = "police station and mission cases"
-    if not props.build(get_parent() as Node3D):
-        _installation_error("Police station or mission cases could not be constructed; see preceding errors.")
+    installation_stage = "police station and field board"
+    if not props.build():
+        _installation_error("Police station or field board could not be constructed.")
         return
-    installation_stage = "residential and shed registries"
-    var interior := get_node_or_null("../InteriorFinishing")
-    var drawer_registry: Variant = interior.get("operable_cabinets") if interior!=null else null
-    if not drawer_registry is Dictionary:
-        _installation_error("Residential interior registry unavailable")
+    installation_stage = "household furniture"
+    if is_instance_valid(pilot):
+        furnished_buildings["c07"] = pilot
+        for id: String in C07.SEARCHES:
+            var slot := id.get_slice("_",1)
+            var fixture := pilot.get_node_or_null("Fixtures/"+slot.capitalize()) as StaticBody3D
+            if not is_instance_valid(fixture) or METADATA.target(fixture)!=id:
+                _installation_error("Missing search target "+id)
+                return
+            furniture[id] = {"home":"c07","slot":slot,"choices":C07.FINDS[id]}
+    var homes := get_node_or_null("../Houses")
+    var buildings: Array[Node] = []
+    if homes!=null:
+        buildings = homes.get_children()
+    for candidate in get_tree().get_nodes_in_group(&"field_loot_building"):
+        if get_parent().is_ancestor_of(candidate) and candidate not in buildings and not props.is_ancestor_of(candidate):
+            buildings.append(candidate)
+    for building in buildings:
+        if building is Node3D and not _register_storage(building):
+            _installation_error("Missing or duplicate search furniture in "+str(building.name))
+            return
+    if furniture.is_empty():
+        _installation_error("No searchable homes found.")
         return
-    var drawers: Dictionary = drawer_registry
-    for id in SITES.RESIDENTIAL_KINDS:
-        if not drawers.has(id):
-            _installation_error("Missing residential loot furniture: "+str(id))
-            return
-    var shed_boxes: Dictionary = get_node("../EverydayWorld").get("shed_searchables")
-    for id in SITES.SHED_KINDS:
-        if not shed_boxes.has(id):
-            _installation_error("Missing shed storage: "+str(id))
-            return
     installation_stage = "profile, audio and settings"
     var profile_path := PROFILE_STORE.default_profile()
     if get_tree().has_meta("ashfall_profile_path"):
@@ -264,10 +304,17 @@ func _install() -> void:
             _installation_error("Selected save does not belong to this session.")
             return
     profile.open_profile(profile_path,OS.get_environment("ASHFALL_EPHEMERAL_PROFILE")=="1")
+    var desk_spares := profile.ready_reception_packs()
+    if desk_spares>0:
+        selected_loadout["batteries"] = desk_spares
     ledger.last_message = profile.message
     props.safehouse.refresh(profile.data)
     threat_enabled = OS.get_environment("ASHFALL_DISABLE_THREAT")!="1"
-    threat = THREAT.new()
+    if verbove:
+        threat=load("res://scripts/verbove/patrol.gd").new()
+        threat.land=props.land
+    else:
+        threat = THREAT.new()
     threat.name = "RoadPatroller"
     add_child(threat)
     # Never statically preload editor tooling into the shipping package.
@@ -292,10 +339,29 @@ func _install() -> void:
         _installation_error("V7 field interface incomplete")
         return
     _apply_options()
+    installation_stage = "station equipment"
+    weapons = FIELD_WEAPONS.new()
+    add_child(weapons)
+    weapons.setup(player,props.safehouse.station,ui,threat)
+    weapons.station.show_batteries(profile.reception_packs_left())
+    weapons.discharged.connect(_on_weapon_fired)
     installation_stage = "player arrival"
-    if get_tree().has_meta("ashfall_start_at_police"):
+    var from_menu := get_tree().has_meta("ashfall_start_at_police")
+    if from_menu:
         get_tree().remove_meta("ashfall_start_at_police")
-        # Temporary countryside playtest arrival; keep the normal-launch handoff.
+    if PROFILE_STORE.desk_playtest():
+        var counter := props.safehouse.station
+        var start := counter.to_global(WEAPON_STAND.APPROACH)
+        player.set_arrival(start,props.safehouse.arrival_yaw())
+        arms.set_stowed(true)
+        _face_loan_desk()
+    elif verbove:
+        get_parent().verbove_arrival(player)
+        arms.set_stowed(true)
+        var lab_tip:="     •     F4   Post Lab" if OS.is_debug_build() or OS.has_feature("crossroads_playtest") else ""
+        _notify("Verbove    /    M   Village map"+lab_tip)
+    elif from_menu:
+        # Regular campaigns still start on South Road.
         var terrain = preload("res://scripts/terrain/crossroads_profile.gd").new()
         var arrival_z := 450.0
         var arrival_x: float = terrain.main_road_x(arrival_z)
@@ -304,8 +370,15 @@ func _install() -> void:
     ready_for_play = true
     _refresh_hud()
     installation_stage = "complete"
-    print("CROSSROADS_EXPEDITION_READY: sources=",props.spawned," capacity_g=",STATE.CAPACITY_G)
+    print("CROSSROADS_EXPEDITION_READY: sources=",furniture.size()," capacity_g=",STATE.CAPACITY_G)
     print("ASHFALL_LIVE_BUILD: version=",ProjectSettings.get_setting("application/config/version")," project=",ProjectSettings.globalize_path("res://")," station=",props.safehouse.station.get_path()," interface=",ui.get_path()," arrival=",player.global_position)
+
+func _face_loan_desk() -> void:
+    var eye := props.safehouse.station.to_global(Vector3(WEAPON_STAND.APPROACH.x,player.STAND_EYE,WEAPON_STAND.APPROACH.z))
+    var to_gun := weapons.station.focus_point(WEAPON_SPECS.PISTOL) - eye
+    player.rotation.y = atan2(-to_gun.x,-to_gun.z)
+    player.pitch = atan2(to_gun.y,Vector2(to_gun.x,to_gun.z).length())
+    player.head.rotation.x = player.pitch
 
 func _verify_installation() -> void:
     if installation_stage!="complete" and not installation_failed:
@@ -335,7 +408,7 @@ func _installation_error(message: String) -> void:
     var column := VBoxContainer.new()
     column.custom_minimum_size.x = 420
     center.add_child(column)
-    var title := _label("CROSSROADS COULD NOT INITIALIZE",24,Color(1.0,0.68,0.50))
+    var title := _label("VERBOVE COULD NOT INITIALIZE" if verbove else "CROSSROADS COULD NOT INITIALIZE",24,Color(1.0,0.68,0.50))
     column.add_child(title)
     var detail := _label(message+"\n\nSee Godot Output for ASHFALL_INSTALL_FAILED.\nProject: "+ProjectSettings.globalize_path("res://"),16)
     detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -805,17 +878,23 @@ func _phase_message() -> String:
         STATE.Phase.READY:
             var desk: Node3D = props.safehouse.desk
             var arrival := "Police reception   /   "+_bearing_to(desk)
+            if verbove:
+                return "VERBOVE    /    M   VILLAGE MAP\n"+arrival+"\nPrepare at the station on Dairy Road."
             return "SOUTH ROAD SAFEHOUSE\n"+arrival+"\nUse reception or the field board to prepare an expedition."
         STATE.Phase.ACTIVE:
             if ledger.objective_carried():
-                return "RETURN TO SOUTH ROAD\nService records secured   /   Pack "+_kg(ledger.weight_g())+" of 8.00 kg"
-            return "RECOVER SEALED SERVICE RECORDS\nUtility records cache   /   Pack "+_kg(ledger.weight_g())+" of 8.00 kg"
-        STATE.Phase.EXTRACTED: return "EXTRACTION COMPLETE\n"+_kg(ledger.recovered_grams)+" recovered   /   TAB for report"
+                return "RECORDS & EVIDENCE\nFile the records at the storage desk   /   Pack "+_kg(ledger.weight_g())+" of 8.00 kg"
+            return "RECOVER SEALED SERVICE RECORDS\nSearch the houses   /   Pack "+_kg(ledger.weight_g())+" of 8.00 kg"
+        STATE.Phase.EXTRACTED: return "EXTRACTION COMPLETE\n"+_kg(profile.mass(ledger.returned_items()))+" recovered   /   "+("TAB for staged pack" if _staged_pack() else "TAB for report")
         STATE.Phase.ABANDONED: return "EXPEDITION ABANDONED\nReturn to the safehouse or field board to prepare again."
     return ""
 
 # Reaching the protected south is not settlement and grants no resources.
 func _south_road_status() -> String:
+    if verbove:
+        if ledger.phase==STATE.Phase.ACTIVE:
+            return "DAIRY ROAD  /  Safe at the station. Expedition still active."
+        return "DAIRY ROAD  /  Recovery and preparation available." if _facility_available() else "DAIRY ROAD  /  Resolve the outstanding save."
     if ledger.phase==STATE.Phase.ACTIVE:
         return "SOUTH ROAD / No hostile contact here; expedition still active."
     if not _facility_available():
@@ -868,7 +947,7 @@ func _refresh_hud() -> void:
             ceili(player.stamina), roundi(100.0*load_g/STATE.CAPACITY_G),
             _flashlight_percent()
         ]),beam.visible)
-    dot.visible = show_field_hud or options.reticle!=0
+    dot.visible = (show_field_hud or options.reticle!=0) and (weapons==null or weapons.slot==FIELD_WEAPONS.NONE or not options.weapon_spread)
     status.visible = show_field_hud or options.hud_objective
     damage_overlay.visible = show_field_hud or options.hud_condition
     var status_text := ""
@@ -888,12 +967,12 @@ func _refresh_hud() -> void:
     damage_overlay.color.a = 0.0 if options.reduced_flash or ledger.phase!=STATE.Phase.ACTIVE else minf(0.18,damage_flash*0.18)
     if status.visible:
         if ledger.phase==STATE.Phase.ACTIVE:
-            status_text = ("EXTRACT" if ledger.objective_carried() else "PRIMARY OBJECTIVE")+"\n"+_objective_guidance()
+            status_text = ("FILE RECORDS" if ledger.objective_carried() else "PRIMARY OBJECTIVE")+"\n"+_objective_guidance()
         else:
             status_text = _phase_message()
             if not profile.usable:
                 status_text += "\nRecovery save unavailable"
-        if is_instance_valid(player) and SAFETY.protected_south(player.global_position):
+        if is_instance_valid(player) and (props.land.refuge(player.global_position) if verbove else SAFETY.protected_south(player.global_position)):
             status_text += "\n"+_south_road_status()
         if status.text != status_text:
             status.text = status_text
@@ -909,20 +988,22 @@ func _refresh_hud() -> void:
         progress.value = extract_elapsed
     var hint := ""
     if extracting:
-        var location := "reception" if extraction_target=="safehouse_desk" else "the field board"
-        hint = "Extracting: %.1f s remaining / face %s" % [maxf(0.0,SITES.EXTRACT_SECONDS-extract_elapsed),location]
+        hint = "Filing records   ·   Keep facing the storage desk   ·   %.1f s" % maxf(0.0,SITES.EXTRACT_SECONDS-extract_elapsed)
+    elif focus==WEAPON_STAND.BATTERY_ID:
+        var count := profile.reception_packs_left()
+        var action := "Fit flashlight batteries" if _flashlight_remaining_ms()<=0.0 else "Take spare batteries"
+        hint = "[E]  %s   ·   %d left" % [action,count]
+    elif focus in WEAPON_STAND.IDS:
+        hint = weapons.station.prompt(WEAPON_STAND.IDS.find(focus))
     elif focus=="field_board":
-        match ledger.phase:
-            STATE.Phase.READY, STATE.Phase.ABANDONED, STATE.Phase.EXTRACTED: hint = "[E]  Field briefing"
-            STATE.Phase.ACTIVE:
-                hint = "[E]  Extract with recovered records" if ledger.objective_carried() else "[E]  Review current assignment"
+        hint = "[E]  Review assignment" if ledger.phase==STATE.Phase.ACTIVE else "[E]  Field briefing"
     elif focus=="safehouse_desk":
-        if ledger.phase==STATE.Phase.ACTIVE:
-            hint = "[E]  Extract with recovered records" if ledger.objective_carried() else "Recover the service records before trading"
-        else:
-            hint = "[E]  Safehouse / trade / prepare"
+        hint = "[E]  Review assignment   ·   Unload in Records & Evidence" if ledger.phase==STATE.Phase.ACTIVE else "[E]  Safehouse / trade / prepare"
     elif focus=="safehouse_storage":
-        hint = "[E]  Recovery storage" if ledger.phase!=STATE.Phase.ACTIVE else "Extract at reception or the field board before accessing storage"
+        if ledger.phase==STATE.Phase.ACTIVE:
+            hint = "[E]  File records or store supplies" if ledger.objective_carried() else "[E]  Store supplies"
+        else:
+            hint = "[E]  Recovery storage"
     elif focus in INFRASTRUCTURE.IDS:
         var infrastructure := _infrastructure_component()
         if infrastructure!=null:
@@ -935,7 +1016,9 @@ func _refresh_hud() -> void:
             hint = str(fixture.call("fixture_prompt"))
     elif focus.begins_with("door_c07_"):
         hint = C07.DOORS.prompt(pilot,focus)
-    elif focus.begins_with("door_south_") or focus.begins_with("door_entry_") or focus.begins_with("police_door_"):
+    elif focus.begins_with("clue_ruin_") and is_instance_valid(focus_body):
+        hint = "[E]  Examine " + str(focus_body.get_meta("trace_label","object"))
+    elif focus.begins_with("door_ruin_") or focus.begins_with("door_south_") or focus.begins_with("door_entry_") or focus.begins_with("police_door_"):
         var hinge := focus_body.get_parent() if is_instance_valid(focus_body) else null
         if hinge!=null and bool(hinge.get("moving")):
             hint = "Door moving"
@@ -963,17 +1046,27 @@ func _refresh_hud() -> void:
             hint = "[E]  Inspect storage drawer" if drawer_open else "[E]  Search storage drawer"
         else:
             hint = "[E]  Close storage drawer" if drawer_open else "[E]  Open storage drawer"
+    elif household_stores.has(focus):
+        if ledger.phase==STATE.Phase.ACTIVE and ledger.remaining.has(focus):
+            var unit := household_stores[focus] as HOME_STORE
+            var searched: bool = ledger.searched.has(focus)
+            hint = "[E]  "+("Inspect " if searched else "Search ")+unit.label
+            if searched and ledger.remaining[focus].is_empty():
+                hint += "  ·  Empty"
+        else:
+            hint = "Accept a field assignment first"
     elif C07.SEARCHES.has(focus):
         if ledger.phase==STATE.Phase.ACTIVE and ledger.remaining.has(focus):
             hint = "[E]  "+("Inspect " if ledger.searched.has(focus) else "Search ")+str(C07.SEARCHES[focus])
+            if ledger.searched.has(focus) and ledger.remaining[focus].is_empty():
+                hint += "  ·  Empty"
         else:
             hint = "Accept a field assignment first"
-    elif source_names.has(focus):
-        if ledger.phase==STATE.Phase.ACTIVE:
-            hint = "[E]  "+("Inspect " if ledger.searched.has(focus) else "Search ")+str(source_names[focus])
-        else:
-            hint = "Accept a field assignment first"
+    # Ladder labels are already bound. A player may use E for climbing.
     hint = hint.replace("[E]",interact_hint)
+    if verbove and open_view.is_empty():
+        var ladder_hint: String = player.ladder_prompt()
+        if not ladder_hint.is_empty(): hint = ladder_hint
     prompt.visible = not hint.is_empty()
     if prompt.text != hint:
         prompt.text = hint
@@ -985,7 +1078,7 @@ func _ray_target() -> String:
         return ""
     var origin := camera.global_position
     var end := origin-camera.global_basis.z*SITES.INTERACT_DISTANCE
-    var query := PhysicsRayQueryParameters3D.create(origin,end,1,[player.get_rid()])
+    var query := PhysicsRayQueryParameters3D.create(origin,end,1 | WEAPON_STAND.MASK,[player.get_rid()])
     var hit := get_world_3d().direct_space_state.intersect_ray(query)
     if hit.is_empty():
         return ""
@@ -1022,6 +1115,7 @@ func _sync_held_item() -> void:
 func _hold_item(id: String) -> void:
     if not open_view in ["","pack"] or (not id.is_empty() and not _can_hold(id)):
         return
+    weapons.put_away()
     held_food = id
     if not id.is_empty():
         beam.visible = false
@@ -1029,7 +1123,7 @@ func _hold_item(id: String) -> void:
     arms.set_stowed(false)
     if open_view=="pack":
         _close()
-    _notify(("Flashlight" if id.is_empty() else str(STATE.ITEMS[id]["name"]))+"   /   H  Inspect    J  Stow")
+    _notify(("Flashlight" if id.is_empty() else str(STATE.ITEMS[id]["name"]))+"   /   "+_binding_name("inspect")+"  Inspect    "+_binding_name("stow")+"  Stow")
 
 func _cycle_held_item() -> void:
     if not open_view.is_empty():
@@ -1049,12 +1143,21 @@ func _toggle_stow() -> void:
 func _input(event: InputEvent) -> void:
     if not ready_for_play:
         return
+    weapons.observe(event)
     if event is InputEventJoypadMotion and options.gamepad and open_view.is_empty() and not gamepad_hints:
         if event.axis in [JOY_AXIS_LEFT_X,JOY_AXIS_LEFT_Y,JOY_AXIS_RIGHT_X,JOY_AXIS_RIGHT_Y] and absf(event.axis_value)>0.55:
             _set_control_hints(true)
     if not (event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton) or not event.is_pressed() or event.is_echo():
         return
     var key := OPTIONS.BINDINGS.code_for(event)
+    if open_view=="source" and household_stores.has(opened_source) and panel.modulate.a<.8:
+        # A click or confirm may skip the reveal, never take an unseen item.
+        if event is InputEventMouseButton or key in [KEY_ENTER,KEY_SPACE,JOY_BUTTON_A]:
+            panel_transition.kill()
+            panel.modulate.a = 1.0
+            inventory_background.modulate.a = 1.0
+            get_viewport().set_input_as_handled()
+            return
     if event is InputEventJoypadButton:
         if is_instance_valid(settings_overlay):
             return
@@ -1126,6 +1229,12 @@ func _input(event: InputEvent) -> void:
     if key==KEY_ESCAPE:
         _open("pause")
         get_viewport().set_input_as_handled()
+    elif verbove and key==options.bindings.interact and player.call("field_input_active") and player.use_ladder():
+        get_viewport().set_input_as_handled()
+    elif verbove and player.climbing and key!=options.bindings.arrival and player.call("field_input_active"):
+        get_viewport().set_input_as_handled()
+    elif weapons.handle_press(key,event):
+        get_viewport().set_input_as_handled()
     elif key==options.bindings.arrival and (key>0 or player.call("field_input_active")):
         if ledger.phase==STATE.Phase.ACTIVE:
             _open("abandon_confirm")
@@ -1142,6 +1251,7 @@ func _input(event: InputEvent) -> void:
             _toggle_stow()
         get_viewport().set_input_as_handled()
     elif key==options.bindings.flashlight and player.call("field_input_active"):
+        if verbove and not beam.visible: arms.set_stowed(false)
         player.toggle_flashlight()
         get_viewport().set_input_as_handled()
     elif key==options.bindings.throw and player.call("field_input_active"):
@@ -1151,7 +1261,7 @@ func _input(event: InputEvent) -> void:
         _open("pack")
         get_viewport().set_input_as_handled()
     elif key==options.bindings.interact and player.call("field_input_active"):
-        requested_police_fixture = is_instance_valid(focus_body) and (focus_body.has_meta(METADATA.POLICE_FIXTURE) or focus_body.has_meta(METADATA.POLICE_SERVICE) or focus_body.has_meta(METADATA.POLICE_UTILITY))
+        requested_police_fixture = is_instance_valid(focus_body) and (focus==WEAPON_STAND.BATTERY_ID or focus in WEAPON_STAND.IDS or focus_body.has_meta(METADATA.POLICE_FIXTURE) or focus_body.has_meta(METADATA.POLICE_SERVICE) or focus_body.has_meta(METADATA.POLICE_UTILITY))
         requested_police_body = focus_body if requested_police_fixture else null
         requested = true
         get_viewport().set_input_as_handled()
@@ -1234,6 +1344,7 @@ func _physics_process(delta: float) -> void:
             blocked_interactions += 1
         requested_police_fixture = false
         requested_police_body = null
+    weapons.tick(delta)
     if damage_flash>0.0:
         damage_flash = maxf(0.0,damage_flash-delta*1.8)
     if injury_text_seconds>0.0 and open_view.is_empty():
@@ -1264,6 +1375,8 @@ func _physics_process(delta: float) -> void:
             player.call("reset_arrival")
             condition.reset()
     if ledger.phase==STATE.Phase.ACTIVE and open_view.is_empty():
+        if threat_enabled and threat.downed:
+            threat.advance_fall(delta)
         if threat_enabled and threat.active:
             var harm := threat.tick(delta,player)
             if threat.brain.attack_pending and not previously_winding:
@@ -1285,12 +1398,10 @@ func _physics_process(delta: float) -> void:
             condition.reset()
             _open("failure")
     if extracting:
-        if focus!=extraction_target or not open_view.is_empty() or not bool(player.call("field_input_active")) or not ledger.objective_carried():
+        if focus!=EXTRACTION_TARGET or focus_body!=props.safehouse.storage_desk or not open_view.is_empty() or not bool(player.call("field_input_active")) or not ledger.objective_carried():
             extracting = false
             extract_elapsed = 0.0
-            var place := "reception" if extraction_target=="safehouse_desk" else "the field board"
-            var reason := "Lost focus" if focus!=extraction_target else "Extraction interrupted"
-            ledger.last_message = reason+". Face "+place+" and press "+interact_hint+" to retry."
+            ledger.last_message = "Filing stopped. Face the storage desk and press "+interact_hint+" to retry."
             _notify(ledger.last_message)
         else:
             extract_elapsed += delta
@@ -1303,8 +1414,7 @@ func _physics_process(delta: float) -> void:
                         props.safehouse.refresh(profile.data)
                         recovery_commits += 1
                         successful_extractions += 1
-                        ledger.last_message = "Recovery saved. +%d credits; supplies deposited." % int(profile.data["last_reward"])
-                        props.refresh_from_ledger(ledger)
+                        ledger.last_message = "Records filed. Supplies stored. +%d credits." % int(profile.data["last_reward"])
                         _open("pack")
                 else:
                     ledger.last_message = profile.message
@@ -1323,27 +1433,33 @@ func _interact(id: String) -> void:
     if id.is_empty():
         blocked_interactions += 1
         return
-    if id in ["field_board","safehouse_desk"] and ledger.phase==STATE.Phase.ACTIVE and ledger.objective_carried():
-        extracting = not extracting or extraction_target!=id
-        extraction_target = id
-        if extracting:
-            notice_seconds = 0.0
+    if id==WEAPON_STAND.BATTERY_ID:
+        _take_reception_battery()
+        return
+    if id in WEAPON_STAND.IDS:
+        if not weapons.interact(WEAPON_STAND.IDS.find(id),focus_body):
+            blocked_interactions += 1
         else:
-            _notify("Extraction canceled. Press "+interact_hint+" to retry.")
-        extract_elapsed = 0.0
+            held_food = ""
+            _refresh_hud()
         return
     if id=="field_board":
         _open("briefing")
     elif id=="safehouse_desk":
-        if ledger.phase==STATE.Phase.ACTIVE:
-            _notify("Recover the service records before using the safehouse.")
-        else:
-            _open("safehouse")
-    elif id=="safehouse_storage":
-        if ledger.phase==STATE.Phase.ACTIVE:
-            _notify("Extract at reception or the field board before accessing storage.")
-        else:
+        _open("briefing" if ledger.phase==STATE.Phase.ACTIVE else "safehouse")
+    elif id==EXTRACTION_TARGET:
+        if not _at_storage():
+            blocked_interactions += 1
+            return
+        if ledger.phase!=STATE.Phase.ACTIVE:
             _open("stash")
+        elif extracting:
+            extracting = false
+            extract_elapsed = 0.0
+            _notify("Filing canceled. Your pack is unchanged.")
+        else:
+            ledger.last_message = "Stored items are safe even if you abandon the trip."
+            _open("delivery")
     elif id in INFRASTRUCTURE.IDS:
         var infrastructure := _infrastructure_component()
         if infrastructure==null or not is_instance_valid(focus_body) or infrastructure.get("controls").get(id)!=focus_body:
@@ -1380,13 +1496,23 @@ func _interact(id: String) -> void:
             cues.play_at("switch" if kind=="switch" else "drawer",focus_body.global_position,-22.0)
             if threat_enabled and ledger.phase==STATE.Phase.ACTIVE and kind!="switch":
                 _emit_threat_noise(player.global_position,4.0,"fixture",id)
-    elif id.begins_with("door_c07_") or id.begins_with("door_south_") or id.begins_with("door_entry_") or id.begins_with("police_door_"):
+    elif id.begins_with("clue_ruin_"):
+        if _ruin_target(id):
+            notice_title = str(focus_body.get_meta(METADATA.CLUE_TITLE))
+            notice_text = str(focus_body.get_meta(METADATA.CLUE_TEXT))
+            _open("lore_notice")
+    elif id.begins_with("door_ruin_") or id.begins_with("door_c07_") or id.begins_with("door_south_") or id.begins_with("door_entry_") or id.begins_with("police_door_"):
         var message := ""
         if id.begins_with("door_c07_"):
             if not _pilot_target(id):
                 blocked_interactions += 1
                 return
             message = C07.DOORS.toggle(pilot,id)
+        elif id.begins_with("door_ruin_"):
+            if not _ruin_target(id) or not focus_body.get_parent().has_method("request_toggle"):
+                blocked_interactions += 1
+                return
+            message = str(focus_body.get_parent().call("request_toggle"))
         elif id.begins_with("police_door_"):
             if not is_instance_valid(focus_body) or not bool(focus_body.get_meta(METADATA.POLICE_STATION_DOOR,false)) or METADATA.target(focus_body)!=id:
                 blocked_interactions += 1
@@ -1473,6 +1599,19 @@ func _interact(id: String) -> void:
             # drawer cue after the transition so the physical action is heard.
             if not was_open:
                 cues.play_at("drawer",body.global_position+Vector3.UP,-17.0)
+    elif household_stores.has(id):
+        var unit := household_stores[id] as HOME_STORE
+        if not open_view.is_empty() or _ray_target()!=id or unit!=focus_body \
+                or not furnished_buildings[unit.home].is_ancestor_of(unit) or not ledger.inspect(id):
+            blocked_interactions += 1
+            return
+        unit.unseal(ledger.remaining[id],options.reduced_motion)
+        var at := unit.global_position
+        if threat_enabled:
+            _emit_threat_noise(at,6.0,"drawer",id)
+        opened_source = id
+        _open("source")
+        cues.play_at("drawer",at,-17.0)
     elif C07.SEARCHES.has(id):
         if not _pilot_target(id) or not ledger.inspect(id):
             blocked_interactions += 1
@@ -1484,31 +1623,108 @@ func _interact(id: String) -> void:
         opened_source = id
         _open("source")
         cues.play_at("drawer",at,-17.0)
-    elif source_names.has(id) and ledger.phase==STATE.Phase.ACTIVE and ledger.remaining.has(id):
-        var first_inspection: bool = not ledger.searched.has(id)
-        if not ledger.inspect(id):
-            return
-        var body := props.caches.get(id) as Node3D
-        if body==null and SITES.SHED_KINDS.has(id):
-            var boxes: Dictionary = get_node("../EverydayWorld").get("shed_searchables")
-            body = boxes.get(id) as Node3D
-        if body!=null:
-            if threat_enabled and first_inspection:
-                _emit_threat_noise(body.global_position,THREAT_BRAIN.CASE_HEARING,"case",id)
-        props.refresh_from_ledger(ledger)
-        opened_source = id
-        _open("source")
-        if body!=null:
-            cues.play_at("case",body.global_position,-14.0)
     else:
         blocked_interactions += 1
+
+func _at_storage() -> bool:
+    return _ray_target()==EXTRACTION_TARGET and focus_body==props.safehouse.storage_desk
+
+func _can_deliver() -> bool:
+    return open_view=="delivery" and ledger.phase==STATE.Phase.ACTIVE and _at_storage()
+
+func _deposit(id: String="") -> void:
+    if not _can_deliver():
+        return
+    var items := ledger.pack.duplicate() if id.is_empty() else {id:1}
+    items.erase(STATE.OBJECTIVE)
+    if profile.deposit(ledger,items):
+        props.safehouse.refresh(profile.data)
+        pack_grid.sync(ledger.pack)
+        _sync_held_item()
+        _apply_encumbrance()
+        ledger.last_message = "Stored %s. The current search remains open." % _kg(profile.mass(items))
+        _interface_sound("open")
+    else:
+        ledger.last_message = profile.message
+    _render_panel()
+
+func _file_records() -> void:
+    if not _can_deliver() or not ledger.objective_carried():
+        return
+    _close()
+    notice_seconds = 0.0
+    extract_elapsed = 0.0
+    extracting = true
+    _refresh_hud()
+
+func _file_count() -> String:
+    var count := int(profile.data.completed)
+    return "1 file archived" if count==1 else "%d files archived" % count
+
+func _render_delivery() -> void:
+    heading.text = "Records & Evidence"
+    description.text = "%s carried   /   %s stored   /   %s" % [_kg(ledger.weight_g()),_kg(profile.mass(profile.data.stash)),_file_count()]
+    if ledger.objective_carried():
+        _row("File the sealed records and store the rest of your pack. Keep facing the desk for 3 seconds to finish the trip.","File & store",_file_records,profile.usable,Color(0.94,0.86,0.65),STATE.OBJECTIVE)
+    else:
+        _row("The assignment stays open until you bring back and file the sealed service records.")
+    var supplies := ledger.pack.duplicate()
+    supplies.erase(STATE.OBJECTIVE)
+    if not supplies.is_empty():
+        var unload := "Store supplies and keep searching."
+        if ledger.objective_carried():
+            unload += " The records stay with you."
+        _row(unload,"Store all",_deposit,profile.usable)
+        _pack_section_header(rows,"Field pack")
+        for id: String in STATE.ordered_items(supplies):
+            var label := "%s   ×%d   /   %d stored" % [STATE.ITEMS[id].name,supplies[id],profile.data.stash.get(id,0)]
+            _row(label,"Store 1",_deposit.bind(id),profile.usable,_rarity_tint(id),id)
+    else:
+        _row("No other supplies in your pack.")
+    if not ledger.accounting_stored.is_empty():
+        _pack_section_header(rows,"Stored this trip")
+        for id: String in STATE.ordered_items(ledger.accounting_stored):
+            _row("%s   ×%d" % [STATE.ITEMS[id].name,ledger.accounting_stored[id]])
+
+func _ruin_target(id: String) -> bool:
+    if not open_view.is_empty() or _ray_target()!=id or not is_instance_valid(focus_body):
+        return false
+    var home := get_node_or_null("../Houses/"+id.get_slice("_",2).to_upper())
+    return home!=null and home.is_in_group(&"af06_ruin") and home.is_ancestor_of(focus_body)
 
 func _pilot_target(id: String) -> bool:
     return is_instance_valid(pilot) and open_view.is_empty() and _ray_target()==id and is_instance_valid(focus_body) and pilot.is_ancestor_of(focus_body)
 
+func _take_reception_battery() -> void:
+    if not open_view.is_empty() or not weapons.station.matches_batteries(focus_body) or _ray_target()!=WEAPON_STAND.BATTERY_ID:
+        blocked_interactions += 1
+        return
+    var install := _flashlight_remaining_ms()<=0.0
+    if not profile.take_reception_battery(ledger,selected_loadout,install):
+        _light_feedback(profile.message)
+        return
+    var left := profile.reception_packs_left()
+    weapons.station.show_batteries(left)
+    if left==0:
+        focus = ""
+        focus_body = null
+    var spares := int(_carried_supplies().get("batteries",0))
+    var words := "Flashlight charged   ·   "+_binding_name("flashlight")+"  Toggle light" if install else "Spare batteries in pack   ×%d" % spares
+    ledger.last_message = words
+    _pickup_feedback("batteries")
+    _refresh_hud()
+
 func _pickup_feedback(id: String="") -> void:
+    # Single pickups, drag/drop and all multi-item transfers converge here.
+    if open_view=="source" and (id=="batteries" or id.is_empty()):
+        _fit_empty_flashlight()
     source_selection.clear()
-    _notify(ledger.last_message)
+    if household_stores.has(opened_source):
+        household_stores[opened_source].display_stock(ledger.remaining.get(opened_source,{}))
+    if id=="batteries" and open_view.is_empty():
+        _light_feedback(ledger.last_message)
+    else:
+        _notify(ledger.last_message)
     # Fast transfers share the current sound. Never stack a second 3D cue,
     # interrupt the recording mid-click, or suppress an inventory change.
     if not is_instance_valid(interface_player) or (_handling and interface_player.playing):
@@ -1555,7 +1771,7 @@ func _open(view: String) -> void:
     player.velocity.z = 0.0
     player.set("controls_locked",true)
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-    _interface_sound("settled" if ledger.phase==STATE.Phase.EXTRACTED and view=="pack" else "open")
+    _interface_sound("settled" if _pack_report() and view=="pack" else "open")
     if view in ["pause","abandon_confirm","quit_confirm"]:
         _show_pause_page(view)
         _refresh_hud()
@@ -1565,10 +1781,20 @@ func _open(view: String) -> void:
     if panel_transition:
         panel_transition.kill()
     panel.modulate.a = 1.0
+    inventory_background.modulate.a = 1.0
     if not options.reduced_motion and not options.reduced_flash:
-        panel.modulate.a = 0.78
         panel_transition = create_tween()
-        panel_transition.tween_property(panel,"modulate:a",1.0,0.10)
+        if view=="source" and household_stores.has(opened_source):
+            # Lock movement immediately, but let the player see the find
+            # before the ordinary full-screen inventory covers the drawer.
+            panel.modulate.a = 0.0
+            inventory_background.modulate.a = 0.0
+            panel_transition.tween_interval(HOME_STORE.OPEN_TIME+.10)
+            panel_transition.tween_property(panel,"modulate:a",1.0,.12)
+            panel_transition.parallel().tween_property(inventory_background,"modulate:a",1.0,.12)
+        else:
+            panel.modulate.a = 0.78
+            panel_transition.tween_property(panel,"modulate:a",1.0,0.10)
     _render_panel()
     return_to_field.grab_focus()
     _refresh_hud()
@@ -1583,6 +1809,12 @@ func _close() -> void:
         settings_overlay.hide()
         settings_overlay.queue_free()
         settings_overlay = null
+    if household_stores.has(opened_source):
+        household_stores[opened_source].shut(options.reduced_motion)
+        if panel_transition:
+            panel_transition.kill()
+        panel.modulate.a = 1.0
+        inventory_background.modulate.a = 1.0
     if C07.SEARCHES.has(opened_source) and is_instance_valid(pilot):
         pilot.slide(opened_source,false)
     if opened_source.begins_with("cabinet_"):
@@ -1676,6 +1908,8 @@ func _row(label: String,action: String="",callback: Callable=Callable(),enabled:
         title.mouse_filter = Control.MOUSE_FILTER_STOP
         var item: Dictionary = STATE.ITEMS[item_id]
         var badges := _label("%s  /  %s  /  %s each" % [str(item["rarity"]).to_upper(),str(item["category"]).capitalize(),_kg(int(item["grams"]))],12,Color(0.72,0.79,0.70))
+        if item_id==STATE.OBJECTIVE:
+            badges.text = "SEALED SERVICE RECORDS   /   "+_kg(int(item.grams))
         badges.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
         content.add_child(badges)
         var flags: Array[String] = []
@@ -1735,7 +1969,7 @@ func _set_inventory_sort(index: int) -> void:
     inventory_sort = index
     if open_view=="stash":
         stash_grid.repack(index)
-    elif open_view=="pack" and ledger.phase!=STATE.Phase.EXTRACTED:
+    elif open_view=="pack" and not _pack_report():
         pack_grid.repack(index)
     _render_panel()
 
@@ -1748,12 +1982,23 @@ func _reset_inventory_filters() -> void:
     inventory_search.text = ""
     _render_panel()
 
+# Before acceptance, staged supplies are a selection within saved storage.
+# Preview that selection in Tab without creating a second copy in the ledger.
+func _carried_supplies() -> Dictionary:
+    return ledger.pack if ledger.phase==STATE.Phase.ACTIVE else selected_loadout
+
+func _staged_pack() -> bool:
+    return ledger.phase!=STATE.Phase.ACTIVE and not selected_loadout.is_empty()
+
+func _pack_report() -> bool:
+    return ledger.phase==STATE.Phase.EXTRACTED and not _staged_pack()
+
 func _inventory_view_items() -> Dictionary:
     match open_view:
         "source": return ledger.remaining.get(opened_source,{})
-        "pack": return ledger.recovered if ledger.phase==STATE.Phase.EXTRACTED else ledger.pack
+        "pack": return ledger.returned_items() if _pack_report() else _carried_supplies()
         "stash": return profile.data["stash"]
-        "history": return profile.data["last_report"]
+        "history": return STATE.delivery_manifest(profile.data.last_report,profile.data.get("last_accounting",{}).get("stored",{}))
         "market":
             if exchange_side=="buy":
                 return ECONOMY.BUY
@@ -1837,7 +2082,6 @@ func _transfer_selected() -> void:
         return
     if ledger.take_selected(opened_source,source_selection)>0:
         _pickup_feedback()
-        props.refresh_from_ledger(ledger)
     _render_panel()
 
 func _clear_source_selection() -> void:
@@ -1882,7 +2126,8 @@ func _render_equipment(parent: VBoxContainer,preparing: bool) -> void:
     _pack_section_header(parent,"Equipment")
     var upgrades: Dictionary = profile.data.get("upgrades",{})
     _equipment_slot(parent,"Standard backpack","8.00 kg total; mission reserve shares this capacity.",true)
-    _equipment_slot(parent,"Flashlight","%s / %d%% charge. Replace batteries at the kitchen counter." % [_binding_name("flashlight"),_flashlight_percent()],true)
+    var packs := "Spare packs can be found in the houses." if profile.reception_packs_left()==0 else "Find packs at reception or in the houses."
+    _equipment_slot(parent,"Flashlight","%s / %d%% charge. Carried batteries fit automatically at zero. %s" % [_binding_name("flashlight"),_flashlight_percent(),packs],true)
     _equipment_slot(parent,"Wristwatch","Hold T to read the time.",true)
     _equipment_slot(parent,"Field harness","%d%% condition; 15%% lower sprint cost while serviceable." % int(profile.equipment_state()["harness_condition"]),bool(upgrades.get("field_harness",false)))
     _equipment_slot(parent,"Ration kit","10% slower energy and hydration drain when unlocked.",bool(upgrades.get("ration_kit",false)))
@@ -2055,7 +2300,7 @@ func _item_details(id: String,count: int,inline_details:=false) -> void:
     ]
     var behavior := "Recover for storage or trade."
     if str(item["behavior"])=="mission":
-        behavior = "Required for extraction; cannot sell or discard."
+        behavior = "File at the Records & Evidence desk in the police station."
     elif str(item["behavior"])=="consumable":
         match id:
             "food_tin": behavior = "Use: restores up to 35 energy."
@@ -2093,7 +2338,7 @@ func _item_details(id: String,count: int,inline_details:=false) -> void:
     elif id=="cookware":
         behavior = "Reusable at the staff hotplate after extraction. Leave it in storage between runs."
     elif id=="empty_bottle":
-        behavior = "Fill at the restored washroom tap. Treat the water before drinking."
+        behavior = "Fill at the staff kitchen counter. Treat the water before drinking."
     elif id=="untreated_water":
         behavior = "Boil at the staff hotplate with a saucepan."
     elif id in ["instant_noodles","powdered_milk"]:
@@ -2116,18 +2361,23 @@ func _item_details(id: String,count: int,inline_details:=false) -> void:
         detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
         content.add_child(detail)
 
+func _unit_count(items: Dictionary) -> String:
+    var units := int(STATE.recovery_summary(items).units)
+    return "1 item" if units==1 else "%d items" % units
+
 func _accounting_rows(detail: Dictionary) -> void:
     if detail.is_empty() or not bool(detail.get("balanced",false)):
         _row("Detailed accounting unavailable; saved recovery remains authoritative.")
         return
-    _row("Carried in: %d units" % int(STATE.recovery_summary(detail["staged"])["units"]))
-    _row("Picked up in field: %d units (gross, includes records)" % int(STATE.recovery_summary(detail["found"])["units"]))
-    _row("Used: %d units / discarded: %d units" % [int(STATE.recovery_summary(detail["used"])["units"]),int(STATE.recovery_summary(detail["discarded"])["units"])])
+    _row("Brought along   /   %s      Picked up   /   %s" % [_unit_count(detail.staged),_unit_count(detail.found)])
+    if not detail.used.is_empty() or not detail.discarded.is_empty():
+        _row("Used   /   %s      Discarded   /   %s" % [_unit_count(detail.used),_unit_count(detail.discarded)])
     if not detail.get("drink_returns",{}).is_empty():
         _row("Empty bottles retained after drinking: %d" % int(detail["drink_returns"].get("empty_bottle",0)))
     if not detail.get("meal_halves",{}).is_empty():
         _row("Meals split: %d" % int(STATE.recovery_summary(detail["meal_halves"])["units"]))
-    _row("Returned: %d units / reward: %d CR" % [int(STATE.recovery_summary(detail["held"])["units"]),int(profile.data["last_reward"])])
+    if not detail.get("stored",{}).is_empty():
+        _row("Stored earlier   /   %s      Final pack   /   %s" % [_unit_count(detail.stored),_unit_count(detail.held)])
 
 func _balance_rows(balance: Dictionary,title: String,show_items: bool) -> void:
     if balance.is_empty():
@@ -2138,6 +2388,10 @@ func _balance_rows(balance: Dictionary,title: String,show_items: bool) -> void:
     _row(title,"",Callable(),true,Color(0.75,0.83,0.68))
     _row("Stash   /   %d opening   /   %d closing   /   %+d net" % [units["opening"],units["closing"],int(units["closing"])-int(units["opening"])])
     _row("Staged %d   /   deposited %d   /   bought %d   /   sold %d" % [units["staged"],units["deposited"],units["bought"],units["sold"]])
+    if not balance.get("delivered",{}).is_empty():
+        _row("Storage desk deliveries   /   "+_unit_count(balance.delivered))
+    if not balance.get("reception",{}).is_empty():
+        _row("Battery packs collected at reception   /   %d stored" % int(balance.reception.batteries))
     if int(units["repairs"])+int(units["forfeited"])>0:
         _row("Repair parts used %d   /   lost on failed trips %d" % [units["repairs"],units["forfeited"]])
     if int(balance.get("craft_count",0))>0:
@@ -2152,6 +2406,8 @@ func _balance_rows(balance: Dictionary,title: String,show_items: bool) -> void:
     # Include items that were spent or sold down to zero, even if they
     # never appeared on the return manifest.
     var changes := {"staged":"staged","deposited":"deposited","bought":"bought","sold":"sold","repairs":"used in repairs","forfeited":"lost"}
+    changes["reception"] = "from reception"
+    changes["delivered"] = "stored at the desk"
     changes["craft_consumed"] = "used in preparation"
     changes["craft_produced"] = "prepared"
     var changed := {}
@@ -2167,7 +2423,7 @@ func _balance_rows(balance: Dictionary,title: String,show_items: bool) -> void:
 func _summary_rows(items: Dictionary) -> void:
     var summary := STATE.recovery_summary(items)
     _row("Records: "+("Delivered" if bool(summary["records"]) else "Not recorded"))
-    _row("%d optional units / %s returned (including carried loadout)" % [int(summary["optional_units"]),_kg(int(summary["optional_grams"]))])
+    _row("Optional cargo   /   %s   /   %d total (including carried loadout)" % [_kg(int(summary["optional_grams"])),int(summary["optional_units"])])
     _row("Potential sale value: %d credits (not automatically paid)" % int(summary["sale_value"]))
     var categories: Dictionary = summary["categories"]
     var keys: Array = categories.keys()
@@ -2199,7 +2455,7 @@ func _grid_selected(id: String) -> void:
 func _bind_inventory_grid() -> void:
     var stored := open_view=="stash"
     var model := stash_grid if stored else pack_grid
-    var items: Dictionary = profile.data["stash"] if stored else ledger.pack
+    var items: Dictionary = _inventory_view_items() if stored or open_view=="pack" else ledger.pack
     model.sync(items)
     if not pack_grid_view.visible:
         return
@@ -2224,7 +2480,7 @@ func _layout_inventory() -> void:
         return
     var viewport_size := get_viewport().get_visible_rect().size
     var source_open := open_view=="source"
-    var split := source_open or open_view=="stash" or (open_view=="pack" and ledger.phase!=STATE.Phase.EXTRACTED)
+    var split := source_open or open_view=="stash" or (open_view=="pack" and not _pack_report())
     var compact := viewport_size.x<980 or viewport_size.y<620
     var kitchen_ready := open_view=="facility_cooking" and profile.craft_job.is_empty() and viewport_size.x>=1000.0
     inventory_background.visible = split and panel.visible
@@ -2285,8 +2541,9 @@ func _inventory_headings(items: Dictionary) -> void:
     var total := items.size()
     var shown := _visible_inventory(items).size()
     var count := "%d of %d" % [shown,total] if shown!=total else ("1 item type" if total==1 else "%d item types" % total)
-    var used := profile.mass(selected_loadout) if stored else ledger.weight_g()
-    var reserve := int(STATE.ITEMS[STATE.OBJECTIVE].grams) if stored or (ledger.phase==STATE.Phase.ACTIVE and not ledger.objective_carried()) else 0
+    var preview := open_view=="pack" and _staged_pack()
+    var used := profile.mass(selected_loadout) if stored or preview else ledger.weight_g()
+    var reserve := int(STATE.ITEMS[STATE.OBJECTIVE].grams) if stored or preview or (ledger.phase==STATE.Phase.ACTIVE and not ledger.objective_carried()) else 0
     var limit := STATE.CAPACITY_G-reserve
     var capacity := limit if stored else STATE.CAPACITY_G
     var mass := "%.2f / %.2f kg" % [used/1000.0,capacity/1000.0]
@@ -2299,13 +2556,15 @@ func _inventory_headings(items: Dictionary) -> void:
         primary.caption("Storage",count)
         secondary.caption("Loadout",mass,float(used)/capacity,used>limit)
     else:
-        primary.caption("Field pack",mass,float(used)/capacity,used>limit)
+        primary.caption("Staged pack" if preview else "Field pack",mass,float(used)/capacity,used>limit)
         var condition_text := "Health %d   Water %d   Energy %d" % [ceili(condition.health),ceili(condition.hydration),ceili(condition.energy)]
         secondary.caption("Details",condition_text)
     if used>limit:
         footer.text = "Make room for the service records. You need "+_kg(reserve)+" free."
+    elif preview:
+        footer.text = "Ready for the next trip. Change the loadout at reception."
     elif stored:
-        footer.text = "Staged supplies stay in storage until you leave."
+        footer.text = _file_count()+"   ·   Staged supplies stay in storage until you leave."
     elif open_view=="source" and not items.is_empty():
         footer.text = "Drag an item into the pack to take one." if grid_preferred else "Select items to take from this container."
     else:
@@ -2314,9 +2573,11 @@ func _inventory_headings(items: Dictionary) -> void:
         footer.text += "    ·    "+_kg(reserve)+" reserved for records"
 
 func _source_title() -> String:
+    if household_stores.has(opened_source):
+        return household_stores[opened_source].label
     if C07.SEARCHES.has(opened_source):
         return str(C07.SEARCHES[opened_source])
-    return "Workshop reserve compartment" if opened_source==STATE.WORKSHOP_RESERVE else str(source_names.get(opened_source,"Supply case"))
+    return "Household storage"
 
 func _switch_pack() -> void:
     if open_view=="source":
@@ -2408,10 +2669,6 @@ func _render_source() -> void:
         INVENTORY.action(bulk,"Take fitting",_take_fitting,not plan.is_empty(),hint)
         if valuable!=plan and not valuable.is_empty():
             INVENTORY.action(bulk,"Take valuable",_take_valuable,true,"Best sale value across all categories   ·   %d CR" % ECONOMY.salvage_value(valuable))
-    if opened_source=="workshop_tools":
-        INVENTORY.action(rows,"Inspect reserve",_show_workshop_reserve,ledger.remaining.has(STATE.WORKSHOP_RESERVE),"Unlocks after your first recovery")
-    elif opened_source==STATE.WORKSHOP_RESERVE:
-        INVENTORY.action(rows,"Back to tool case",_show_workshop_tools)
     if not pack_grid_view.visible:
         _render_companion()
     _refresh_transfer_preview()
@@ -2421,7 +2678,9 @@ func _render_carried_item(id: String,count: int) -> void:
     var row := _inventory_item(id,count)
     var expanded := inspected_item==id
     INVENTORY.action(row,"Less" if expanded else "Inspect",_inspect_inventory_item.bind(id))
-    if id!=STATE.OBJECTIVE:
+    if _staged_pack():
+        _row("Staged for the next expedition")
+    elif id!=STATE.OBJECTIVE:
         var actions := HFlowContainer.new()
         rows.add_child(actions)
         if _can_hold(id):
@@ -2481,34 +2740,36 @@ func _render_panel() -> void:
     footer.text = ledger.last_message
     if grid_toggle.visible:
         _inventory_headings(_inventory_view_items())
-    var show_weight := open_view=="pack" and ledger.phase==STATE.Phase.EXTRACTED
+    var show_weight := open_view=="pack" and _pack_report()
     pack_meter.visible = show_weight
     pack_meter_label.visible = show_weight
     if show_weight:
         pack_meter.value = ledger.recovered_grams
-        pack_meter_label.text = "%s / %s" % [_kg(ledger.recovered_grams),_kg(STATE.CAPACITY_G)]
+        pack_meter_label.text = "Final pack   %s / %s" % [_kg(ledger.recovered_grams),_kg(STATE.CAPACITY_G)]
     if not profile.usable:
         footer.text = profile.message
-    if open_view=="lore_notice":
+    if open_view=="delivery":
+        _render_delivery()
+    elif open_view=="lore_notice":
         heading.text = notice_title
         description.text = notice_text
-        footer.text = "Posted notice / Crossroads"
+        footer.text = "Posted notice / Verbove" if verbove else "Posted notice / Crossroads"
         _row("Return to the roadside","Close",_close)
-    elif FACILITY.TARGETS.has(open_view):
+    elif FACILITY.TITLES.has(open_view):
         _render_facility()
     elif open_view=="safehouse":
-        heading.text = "South Road / Police safehouse"
-        description.text = "Recovery credits: %d. Prepare gear, trade recovered supplies and unlock permanent field equipment. Only extracted supplies are stored." % int(profile.data["credits"])
+        heading.text = "Dairy Road / Police safehouse" if verbove else "South Road / Police safehouse"
+        description.text = "Recovery credits: %d. Prepare gear, trade recovered supplies and unlock permanent field equipment. Unload supplies in Records & Evidence." % int(profile.data["credits"])
         _row("Operation 01: Service records","Briefing",_show_briefing,profile.usable)
-        _row("Workshop reserve: "+("Access authorized — return to the outdoor mechanic's cache" if int(profile.data["completed"])>0 else "Locked until first successful recovery"))
+        _row(_file_count()+" in Records & Evidence")
         _row("Persistent stash and selected loadout","Loadout",_show_stash,profile.usable)
         _row("Buy provisions or sell recovered salvage","Trade",_show_market,profile.usable)
         _row("Permanent field equipment","Upgrades",_show_upgrades,profile.usable)
         _row("Last extraction: +%d credits" % int(profile.data["last_reward"]))
         _row("Facility: "+FACILITY.tier_name(FACILITY.recovery_tier(profile.data)))
         _row(_preparation_summary())
-        _row("Southern recovery area is outside hostile contact range. Supplies are secured only after extraction saves successfully.")
-        _row("Visit dispatch for preparation, washroom for first aid and bottle filling, and the staff-room hotplate for cooking and water treatment.")
+        _row("Inside the station, take the staff hall to Records & Evidence. Use the storage desk to secure supplies and file records.")
+        _row("Prepare gear and get first aid at dispatch. Fill bottles at the kitchen counter and cook or boil water at the hotplate.")
     elif open_view=="market":
         _render_exchange()
     elif open_view=="upgrades":
@@ -2522,17 +2783,18 @@ func _render_panel() -> void:
         _row("Return to safehouse","Back",_show_safehouse)
     elif open_view=="briefing":
         heading.text = "Operation 01  /  Service records"
-        description.text = "Recover the sealed service records from the outdoor utility cache north of the former repair site. Extract at police reception or the South Road field board. Try the former store counter for beans and a cooking pan."
-        _row("Primary objective: sealed service records")
-        _row("Optional objective: return with at least 3 kg of non-mission cargo, including carried-in supplies. No extra credits.")
-        _row("Follow the village road north to the former utility site and look for the outdoor records case.")
-        _row("Leave 0.90 kg free for the required records.")
-        _row("Hostile activity reported along the northern road. The southern recovery area is outside hostile contact range; returning alone does not settle the expedition.")
+        description.text = "Search the village homes for a sealed folder. Bring it back to the police station and file it in Records & Evidence."
+        if ledger.phase==STATE.Phase.ACTIVE:
+            _row(_objective_guidance())
+        _row("Check cupboards, wardrobes and drawers. Some will be empty. Leave 0.90 kg free for the records.")
+        _row("Optional goal   /   Bring back 3 kg of supplies, including your loadout and earlier deliveries. No extra credits.")
+        _row("Return through the lobby. Take the staff hall to Records & Evidence. Use the desk to unload whenever you need space.")
+        _row("Choose File & store and keep facing the desk for 3 seconds to finish the job.")
         if int(profile.data["completed"])>0:
-            _row("Recovered records authorize the workshop reserve compartment. Search the mechanic’s tool case on this run.")
-        _row("Crouch to reduce footstep noise; break sight using cover.")
-        _row("Extraction: interact with police reception or the field board and remain in sight for 3 seconds")
-        _row("R opens abandonment confirmation; closing the game forfeits the run.")
+            _row("Watch for extra repair parts among the household supplies.")
+        var patrol_warning := "Watch for a patrol in the village." if verbove else "Hostile activity on the northern road."
+        _row(patrol_warning+" Crouch to reduce noise and use cover to break sight.")
+        _row("Abandoning or quitting costs you anything still in your pack.")
         _row(_binding_name("throw")+" throws a stone. Its first impact draws attention.")
         if ledger.phase!=STATE.Phase.ACTIVE:
             _row("Successful return pays 60 credits.")
@@ -2588,7 +2850,7 @@ func _render_panel() -> void:
         _render_staged_loadout(rows if pack_grid_view.visible else companion_rows)
     elif open_view=="history":
         heading.text = "Last saved extraction"
-        var report: Dictionary = profile.data["last_report"]
+        var report := _inventory_view_items()
         description.text = "Expedition %d   /   %s recovered. Required records delivered; optional items deposited in recovery stash." % [int(profile.data["last_run"]),_kg(profile.mass(report))]
         _summary_rows(report)
         if not report.is_empty():
@@ -2613,24 +2875,27 @@ func _render_panel() -> void:
     elif open_view=="source":
         _render_source()
     else:
-        heading.text = "Field pack" if ledger.phase!=STATE.Phase.EXTRACTED else "Extraction report"
-        var recovered: bool = ledger.phase==STATE.Phase.EXTRACTED
-        var contents: Dictionary = ledger.recovered if recovered else ledger.pack
-        description.text = ("Saved recovery: "+_kg(ledger.recovered_grams)) if recovered else ("Health %d   /   Water %d   /   Energy %d" % [ceili(condition.health),ceili(condition.hydration),ceili(condition.energy)])
+        var recovered := _pack_report()
+        heading.text = "Extraction report" if recovered else ("Staged pack" if _staged_pack() else "Field pack")
+        var contents: Dictionary = _inventory_view_items()
+        description.text = ("Saved recovery   /   "+_kg(profile.mass(contents))) if recovered else ("Health %d   /   Water %d   /   Energy %d" % [ceili(condition.health),ceili(condition.hydration),ceili(condition.energy)])
         if recovered:
             _pack_section_header(rows,"Recovery settlement")
             _row("Service records delivered   /   +%d CR paid" % int(profile.data["last_reward"]))
             _row(_optional_target_text(contents))
-            _row("Recovered cargo   /   %s   /   %d CR estimated resale" % [_kg(ledger.recovered_grams),ECONOMY.salvage_value(contents)])
-            _row("Career   /   %d returns   /   %d abandoned   /   %d CR balance" % [int(profile.data["completed"]),int(profile.data["abandoned"]),int(profile.data["credits"])])
+            _row("Recovered cargo   /   %s   /   %d CR estimated resale" % [_kg(profile.mass(contents)),ECONOMY.salvage_value(contents)])
+            _row("%s   /   %d abandoned   /   %d CR balance" % [_file_count(),int(profile.data["abandoned"]),int(profile.data["credits"])])
             _accounting_rows(profile.data.get("last_accounting",{}))
-            _balance_rows(profile.balance_report(),"THROUGH THIS EXTRACTION",false)
             _pack_section_header(rows,"Returned manifest")
+        if not recovered and ledger.phase==STATE.Phase.ACTIVE and opened_source.is_empty():
+            if ledger.objective_carried():
+                _row("File the records at the storage desk. From the police lobby, go through to the staff hall and turn left.")
+            else:
+                _row("Search the homes   /   %d of %d storage spots checked" % [ledger.searched.size(),furniture.size()])
         if contents.is_empty():
             _row("Your pack is empty.")
             if ledger.phase!=STATE.Phase.ACTIVE:
-                _row("Head north to police reception or the field board to start an expedition.")
-            _row("Former store counter   /   "+_bearing_to(props.caches.get("store_counter")))
+                _row("Visit reception or the field board to start an expedition.")
         elif not recovered and not pack_grid_view.visible:
             _row("Potential sale value: %d credits (excluding mission payment)" % ECONOMY.salvage_value(contents))
         if not contents.is_empty() and _visible_inventory(contents).is_empty():
@@ -2650,33 +2915,43 @@ func _render_panel() -> void:
                 _pack_section_header(rows,last_section)
             _render_carried_item(id,int(contents[id]))
         if not recovered:
-            _render_equipment(rows if pack_grid_view.visible else companion_rows,false)
+            _render_equipment(rows if pack_grid_view.visible else companion_rows,_staged_pack())
         if recovered:
             _summary_rows(contents)
+            _balance_rows(profile.balance_report(),"THROUGH THIS EXTRACTION",false)
             _row("Visit the police staff kitchen to cook with recovered supplies. Stage meals there for your next run.")
             _row("Visit police reception or the field board to trade and upgrade.")
-            _row("Workshop reserve access is now permanent. Search the mechanic’s tool case on a later run.")
+            _row("Additional repair parts can now turn up in the houses.")
             _row("Return to police reception or the field board to begin another run.")
 
 func _accept() -> void:
     if open_view!="briefing" or ledger.phase==STATE.Phase.ACTIVE:
         return
-    if not profile.begin_run(selected_loadout):
+    var map_id := get_parent().scene_file_path
+    var rng := RandomNumberGenerator.new()
+    rng.randomize()
+    var seed_value := hash([map_id,rng.randi(),int(profile.data.started)+1])
+    var prior: Dictionary = profile.data.get("field_history",{}).get(map_id,{})
+    var plan := STATE.LOOT.layout(seed_value,furniture,prior)
+    if plan.is_empty():
+        ledger.last_message = "No searchable homes available."
+        _render_panel()
+        return
+    if not profile.begin_run(selected_loadout,map_id,plan):
         ledger.last_message = profile.message
         _render_panel()
         return
     props.safehouse.refresh(profile.data)
-    # Durable run number seeds contextual loot once. Preserve modeled
-    # onboarding supplies on the first expedition; never reroll on opening.
     var run_number: int = int(profile.data["started"])
-    if ledger.begin_live(run_number*73939,run_number==1,int(profile.data["completed"])>0):
-        if is_instance_valid(pilot):
-            pilot.begin_run(ledger,run_number)
+    if ledger.begin_live(seed_value,furniture,plan,int(profile.data["completed"])>0):
+        # Furniture is closed when its menu closes. Leave the homes, doors
+        # and station exactly as they were on the previous trip.
         ledger.pack = selected_loadout.duplicate(true)
         pack_grid.sync({})
         held_food = ""
         ledger.accounting_staged = selected_loadout.duplicate(true)
         selected_loadout.clear()
+        _fit_empty_flashlight()
         dread_director.begin(VARIATION.director_seed(run_number))
         get_node("../EnvironmentalAudio").call("begin_dread_run",VARIATION.ambient_seed(run_number))
         run_tier = selected_tier
@@ -2696,7 +2971,6 @@ func _accept() -> void:
         threat_hits = 0
         if threat_enabled:
             threat.start_patrol(run_number)
-        props.refresh_from_ledger(ledger)
         _notify("Assignment accepted   /   Recover the service records")
         _close()
 
@@ -2764,20 +3038,6 @@ func _show_pack() -> void:
     open_view = "pack"
     _render_panel()
 
-# The reserve is a separate stock ledger reached only from the physical
-# mechanic's case modal. It cannot be searched from a remote menu.
-func _show_workshop_reserve() -> void:
-    if open_view!="source" or opened_source!="workshop_tools" or not ledger.searched.has("workshop_tools"):
-        return
-    if ledger.inspect(STATE.WORKSHOP_RESERVE):
-        opened_source = STATE.WORKSHOP_RESERVE
-        _render_panel()
-
-func _show_workshop_tools() -> void:
-    if open_view=="source" and opened_source==STATE.WORKSHOP_RESERVE and ledger.searched.has("workshop_tools"):
-        opened_source = "workshop_tools"
-        _render_panel()
-
 func _show_source() -> void:
     if not opened_source.is_empty():
         open_view = "source"
@@ -2803,7 +3063,6 @@ func _take(id: String,cell:=Vector2i.ZERO,sheet:=-1,turned:=false) -> void:
             pack_grid_view.selected_id = id
             pack_grid_view.selected_stack = stack
         _pickup_feedback(id)
-    props.refresh_from_ledger(ledger)
     _render_panel()
 
 func _take_quantity(id: String,quantity: int) -> void:
@@ -2811,7 +3070,6 @@ func _take_quantity(id: String,quantity: int) -> void:
         return
     if ledger.take_many(opened_source,id,quantity):
         _pickup_feedback(id)
-    props.refresh_from_ledger(ledger)
     _render_panel()
 
 func _take_fitting() -> void:
@@ -2819,7 +3077,6 @@ func _take_fitting() -> void:
         return
     if ledger.take_fitting(opened_source)>0:
         _pickup_feedback()
-    props.refresh_from_ledger(ledger)
     _render_panel()
 
 func _take_valuable() -> void:
@@ -2827,7 +3084,6 @@ func _take_valuable() -> void:
         return
     if ledger.take_valuable(opened_source)>0:
         _pickup_feedback()
-    props.refresh_from_ledger(ledger)
     _render_panel()
 
 func _discard(id: String) -> void:
@@ -2843,6 +3099,8 @@ func _discard(id: String) -> void:
 func _on_arrival_reset() -> void:
     if not ready_for_play:
         return
+    if PROFILE_STORE.desk_playtest():
+        _face_loan_desk()
     if not profile.craft_job.is_empty():
         profile.cancel_craft()
         _set_cooking_indicator(false)
@@ -2856,10 +3114,18 @@ func _on_arrival_reset() -> void:
         extracting = false
         extract_elapsed = 0.0
         requested = false
-        props.refresh_from_ledger(ledger)
         if not open_view.is_empty():
             _close()
         _refresh_hud()
+
+func _on_weapon_fired(slot: int, impacts: int) -> void:
+    extracting = false
+    extract_elapsed = 0.0
+    _emit_threat_noise(player.global_position,WEAPON_SPECS.REPORT_RADII[slot],"gunshot",WEAPON_STAND.IDS[slot])
+    if impacts>0 and threat_enabled and threat.active and ledger.phase==STATE.Phase.ACTIVE:
+        threat.receive_hit(impacts*WEAPON_SPECS.HIT_POINTS[slot])
+        weapons.hud.hit(threat.downed)
+        previously_winding = false
 
 func _on_field_noise(at: Vector3,radius: float,kind: String="footstep") -> void:
     if ready_for_play and open_view.is_empty():
@@ -2904,29 +3170,68 @@ func _advance_field_condition(delta: float) -> void:
     var drain := RULES.drain_scale(tier)*ECONOMY.drain_multiplier(profile.data["upgrades"])
     condition.advance(delta,bool(player.get("sprinting")),drain)
 
-func _tick_equipment(delta: float) -> void:
-    if not open_view.is_empty():
-        return
-    var torch := player.get("flashlight") as SpotLight3D
-    if not is_instance_valid(torch) or not torch.visible:
-        return
+func _light_feedback(words: String) -> void:
+    ledger.last_message = words
+    _notify(words)
+    # The compact HUD defaults to interaction prompts with notices hidden.
+    if not show_field_hud and not options.hud_notices and is_instance_valid(weapons):
+        weapons.hud.message(words,3.0)
+
+func _fit_empty_flashlight() -> bool:
+    if _flashlight_remaining_ms()>0.0 or protected_items.has("batteries"):
+        return false
+    if not profile.fit_carried_battery(ledger,selected_loadout,protected_items):
+        return false
+    _light_feedback("Spare batteries fitted   ·   Flashlight charged")
+    return true
+
+# Pay before making the beam visible, including a swap from a drawn weapon.
+# Never consume another pack while the last prepaid seconds are in use.
+func _reserve_light_power() -> bool:
+    if flashlight_budget_ms>0.0:
+        return true
+    if _flashlight_remaining_ms()<=0.0:
+        if int(_carried_supplies().get("batteries",0))<=0:
+            _light_feedback("Battery empty   ·   Find batteries at reception or in supplies" if profile.reception_packs_left()>0 else "Battery empty   ·   Find batteries in field supplies")
+            return false
+        if protected_items.has("batteries"):
+            _light_feedback("Battery empty   ·   Unlock your spare batteries to use them")
+            return false
+        if not _fit_empty_flashlight():
+            _light_feedback(profile.message if not profile.message.is_empty() else "Could not fit spare batteries")
+            return false
+    flashlight_budget_ms = float(profile.reserve_flashlight_charge())
     if flashlight_budget_ms<=0.0:
-        flashlight_budget_ms = float(profile.reserve_flashlight_charge())
-        if flashlight_budget_ms<=0.0:
-            torch.visible = false
-            ledger.last_message = "Flashlight unavailable. Replace its battery at the station maintenance counter."
-            if not profile.message.is_empty():
-                ledger.last_message = profile.message
-            return
+        _light_feedback(profile.message if not profile.message.is_empty() else "Flashlight charge unavailable")
+        return false
+    return true
+
+func _tick_equipment(delta: float) -> void:
+    if not open_view.is_empty() or not is_instance_valid(beam) or not beam.visible:
+        return
+    if flashlight_budget_ms<=0.0 and not _reserve_light_power():
+        beam.hide()
+        return
     flashlight_budget_ms = maxf(0.0,flashlight_budget_ms-delta*1000.0)
 
 func _equipment_service_available() -> bool:
     return open_view=="facility_maintenance" and _facility_available() and _ray_target()=="facility_maintenance"
 
+func _equipment_service_error(id: String) -> String:
+    # The profile has already debited the current block of light. Include
+    # the unused part and use the same rounding as the charge shown here.
+    var reason := profile.equipment_service_error(id,selected_loadout,protected_items)
+    if reason.is_empty() and id=="flashlight" and _flashlight_percent()>=100:
+        return "Charge still reads 100%. Keep your spare."
+    return reason
+
 func _service_equipment(id: String) -> void:
     if not _equipment_service_available():
         return
-    if profile.service_equipment(id,selected_loadout,protected_items):
+    var reason := _equipment_service_error(id)
+    if not reason.is_empty():
+        ledger.last_message = reason
+    elif profile.service_equipment(id,selected_loadout,protected_items):
         if id=="flashlight":
             flashlight_budget_ms = 0.0
         ledger.last_message = "Battery replaced." if id=="flashlight" else "Field harness repaired; sewing kit retained."
@@ -2939,7 +3244,7 @@ func _render_equipment_service() -> void:
     _row("Flashlight charge: %d%% / Harness condition: %d%%" % [_flashlight_percent(),int(equipment["harness_condition"])])
     _row("Battery: one recovered battery. Harness: two fabric and one duct tape; sewing kit retained. Selected or protected stock stays reserved.")
     for id in ["flashlight","harness"]:
-        var reason := profile.equipment_service_error(id,selected_loadout,protected_items)
+        var reason := _equipment_service_error(id)
         _row("Replace flashlight battery" if id=="flashlight" else "Repair field harness","Service",_service_equipment.bind(id),_equipment_service_available() and reason.is_empty())
         if not reason.is_empty():
             _row(reason)
@@ -3090,6 +3395,7 @@ func _apply_options() -> void:
     var atmosphere := get_node_or_null("../Atmosphere") as WorldEnvironment
     if atmosphere!=null:
         options.apply_field_brightness(atmosphere.environment)
+    presentation_changed.emit()
     _apply_interface_preferences()
     var facility := _facility_component()
     if facility!=null:
@@ -3134,6 +3440,8 @@ func _set_control_hints(pad: bool) -> void:
         legacy_stamina.modulate.a = 1.0 if show_field_hud else 0.0
         var hints := field_overlay.get_node("Controls") as Label
         var parts: PackedStringArray = []
+        if not pad:
+            parts.append(_binding_name("jog")+"  Jog")
         for action in ["sprint","crouch","flashlight","watch","inspect","stow","swap","interact","pack","throw"]:
             parts.append(_binding_name(action)+"  "+OPTIONS.BINDINGS.LABELS[action])
         parts.append("Menu  Pause" if pad else "Esc  Menu")
@@ -3226,6 +3534,7 @@ func _throw_distraction() -> void:
     var impact: Vector3 = hit["position"]
     if origin.distance_to(impact)<1.2:
         return
+    weapons.holster_for_throw()
     distractions -= 1
     distraction_count += 1
     distraction_wait = 1.0
@@ -3258,11 +3567,31 @@ func _objective_guidance() -> String:
     if ledger.phase!=STATE.Phase.ACTIVE:
         return ""
     var carrying: bool = ledger.objective_carried()
-    var target: Node3D = props.safehouse.desk if carrying else props.caches.get("utility_records") as Node3D
-    var guidance := _bearing_to(target)
-    var destination := "Return to police reception (or field board)" if carrying else "Recover records at the utility cache"
-    guidance = destination+" — "+guidance if not guidance.is_empty() else destination
-    guidance += "\n"+_optional_target_text(ledger.pack)
+    var guidance := ""
+    if carrying:
+        guidance = "Police station   /   Records & Evidence desk   ·   "+_bearing_to(props.safehouse.storage_desk)
+    else:
+        # Directions use search history only. Never reveal the contents of
+        # an unopened cabinet, even if the nearest house is empty.
+        var nearest: Node3D
+        var shortest := INF
+        var known := ""
+        for key in furniture:
+            if ledger.searched.has(key):
+                if ledger.remaining.get(key,{}).has(STATE.OBJECTIVE):
+                    known = key
+                continue
+            var home := furnished_buildings.get(furniture[key].home) as Node3D
+            if home!=null and home.global_position.distance_squared_to(player.global_position)<shortest:
+                nearest = home
+                shortest = home.global_position.distance_squared_to(player.global_position)
+        if not known.is_empty():
+            var place: String = C07.SEARCHES[known] if C07.SEARCHES.has(known) else household_stores[known].label
+            var house := furnished_buildings.get(furniture[known].home) as Node3D
+            guidance = "Records located   /   "+place+"   ·   "+_bearing_to(house)
+        else:
+            guidance = "Search homes   /   %d of %d checked   ·   Nearest home   %s" % [ledger.searched.size(),furniture.size(),_bearing_to(nearest)]
+    guidance += "\n"+_optional_target_text(ledger.returned_items())
     if not carrying and STATE.CAPACITY_G-ledger.weight_g()<int(STATE.ITEMS[STATE.OBJECTIVE]["grams"]):
         guidance += "\nPACK SPACE: leave 0.90 kg for records"
     return guidance
@@ -3309,6 +3638,7 @@ func _render_facility() -> void:
     match open_view:
         "facility_prepare":
             _row("Operation 01: Service records","Briefing",_show_briefing,available)
+            _row("Treatment and field dressings","First aid",_open.bind("facility_medical"),available)
             _row("Selected loadout: "+_kg(profile.mass(selected_loadout))+" / 7.10 kg")
             _row("Top up owned provisions without removing other selected items. Stock stays in the stash until deployment.")
             var desired := {"food_tin":1,"water":1,"bandage":1}
@@ -3326,9 +3656,10 @@ func _render_facility() -> void:
             var medical := {"bandage":1 if tier<1 else 3}
             _row("Stage owned dressings","Stage",_facility_top_up.bind(medical),available and FACILITY.top_up(stash,selected_loadout,medical)!=selected_loadout)
             _render_medical_preparation()
-            _render_water_collection()
+            _row("Equipment preparation","Back",_open.bind("facility_prepare"))
         "facility_maintenance":
             _render_equipment_service()
+            _render_water_collection()
             var facility := _facility_component()
             var repaired := facility!=null and (bool(facility.get("repaired")) or bool(facility.get("permanently_repaired")))
             _row("Inspect service task lamp / "+("Serviced" if repaired else "Inspection due"))
@@ -3444,7 +3775,7 @@ func _render_pantry(stash: Dictionary) -> void:
         label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
         card.add_child(label)
-    var help := _label("Bring back the pan and ingredients from the former store. Cooking keeps the pan. Fill empty bottles at the restored washroom tap and boil the water here.",14)
+    var help := _label("Search the houses for a pan and ingredients. Cooking keeps the pan. Fill bottles at the kitchen counter below the hotplate and boil the water here.",14)
     help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     parent.add_child(help)
 
@@ -3493,24 +3824,21 @@ func _render_cooking() -> void:
         for id in blocked_ids:
             _render_kitchen_recipe(id,stash,previews[id])
 
-func _water_collection_available() -> bool:
-    if open_view!="facility_medical" or not _facility_available() or not is_instance_valid(camera):
-        return false
-    var infrastructure := _infrastructure_component()
-    var facility := _facility_component()
-    if infrastructure==null or facility==null or not bool(infrastructure.call("water_available")) or not bool(infrastructure.get("tap_on")):
-        return false
-    var sink := facility.get("targets").get("facility_medical") as Node3D
-    return is_instance_valid(sink) and camera.global_position.distance_to(sink.global_position)<=SITES.INTERACT_DISTANCE+0.5
-
-func _medical_preparation_available() -> bool:
-    if open_view!="facility_medical" or not _facility_available() or not is_instance_valid(camera):
+func _at_service(view: String, target_id: String) -> bool:
+    if open_view!=view or not _facility_available() or not is_instance_valid(camera):
         return false
     var facility := _facility_component()
     if facility==null:
         return false
-    var target := facility.get("targets").get("facility_medical") as Node3D
+    var target := facility.get("targets").get(target_id) as Node3D
     return is_instance_valid(target) and camera.global_position.distance_to(target.global_position)<=SITES.INTERACT_DISTANCE+0.5
+
+func _water_collection_available() -> bool:
+    var infrastructure := _infrastructure_component()
+    return infrastructure!=null and bool(infrastructure.call("water_available")) and _at_service("facility_maintenance","facility_maintenance")
+
+func _medical_preparation_available() -> bool:
+    return _at_service("facility_medical","facility_prepare")
 
 func _render_medical_preparation() -> void:
     _row("Medical preparation","",Callable(),true,Color(0.75,0.83,0.68))
@@ -3527,14 +3855,14 @@ func _render_medical_preparation() -> void:
         _row(_recipe_block_reason(str(preview["reason"])))
 
 func _render_water_collection() -> void:
-    _row("Washroom / Collect water","",Callable(),true,Color(0.75,0.83,0.68))
-    _row("Restore distribution and the pump, start the pump, then open the tap. Face the sink cabinet to fill an owned empty bottle. Collected water must be treated at the hotplate.")
+    _row("Kitchen counter / Collect water","",Callable(),true,Color(0.75,0.83,0.68))
+    _row("Restore kitchen water and switch on the power to fill an empty bottle. Boil the water at the hotplate before drinking.")
     if not profile.craft_job.is_empty():
-        if profile.craft_job["station"]=="washroom_tap":
+        if profile.craft_job["station"]=="kitchen_counter":
             _row("Filling bottle","Cancel",_cancel_cooking)
         return
     var station_ready := _water_collection_available()
-    var preview := profile.craft_preview("fill_water_bottle","washroom_tap",station_ready,selected_loadout,protected_items)
+    var preview := profile.craft_preview("fill_water_bottle","kitchen_counter",station_ready,selected_loadout,protected_items)
     _row("Collect one bottle / 4 s","Fill",_start_cooking.bind("fill_water_bottle"),bool(preview["ok"]))
     var stash: Dictionary = profile.data.get("stash",{})
     _recipe_requirements("fill_water_bottle",stash)
@@ -3549,10 +3877,10 @@ func _start_cooking(id: String) -> void:
     match station:
         "kitchen":
             station_ready = _cooking_available() and _ray_target()=="facility_cooking"
-        "washroom_tap":
-            station_ready = _water_collection_available()
+        "kitchen_counter":
+            station_ready = _water_collection_available() and _ray_target()=="facility_maintenance"
         "medical":
-            station_ready = _medical_preparation_available()
+            station_ready = _medical_preparation_available() and _ray_target()=="facility_prepare"
         _:
             return
     if profile.start_craft(id,station,station_ready,selected_loadout,protected_items):
@@ -3584,10 +3912,10 @@ func _tick_cooking(delta: float) -> void:
     match station:
         "kitchen":
             available = _cooking_supply_available()
-        "washroom_tap":
-            available = _water_collection_available() and _ray_target()=="facility_medical"
+        "kitchen_counter":
+            available = _water_collection_available() and _ray_target()=="facility_maintenance"
         "medical":
-            available = _medical_preparation_available() and _ray_target()=="facility_medical"
+            available = _medical_preparation_available() and _ray_target()=="facility_prepare"
     var completed := profile.advance_craft(delta,station,available,selected_loadout,protected_items)
     if profile.craft_job.is_empty():
         if station=="kitchen":
@@ -3613,7 +3941,7 @@ func _tick_cooking(delta: float) -> void:
             var facility := _facility_component()
             if facility!=null:
                 facility.call("update_cooking_progress",id,float(profile.craft_job["remaining_ms"]))
-        if open_view in ["facility_cooking","facility_medical"]:
+        if open_view in ["facility_cooking","facility_medical","facility_maintenance"]:
             footer.text = ("Cooking / %d seconds remaining — you may walk away." if station=="kitchen" else "Preparation / %d seconds remaining — close or cancel to stop.") % ceili(float(profile.craft_job["remaining_ms"])/1000.0)
 
 func _facility_top_up(desired: Dictionary) -> void:

@@ -31,6 +31,7 @@ func _run() -> void:
     OS.set_environment("ASHFALL_DISABLE_THREAT","1")
     var start_ms := Time.get_ticks_msec()
     var boot := BOOT.instantiate()
+    boot.start_in_verbove=false
     root.add_child(boot)
     current_scene = boot
     var deadline := Time.get_ticks_msec()+180000

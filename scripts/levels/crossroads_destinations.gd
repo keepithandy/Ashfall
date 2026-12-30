@@ -2,7 +2,7 @@
 extends Node3D
 const CARDBOARD = preload("res://scripts/architecture/cardboard_box.gd")
 const CASH_REGISTER = preload("res://scenes/props/retail_cash_register.tscn")
-## Reserved civic sites. Crossroads temporarily uses outdoor mission caches instead of buildings.
+## Keep the five civic site transforms reserved for future buildings.
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const GRAVEL = preload("res://scripts/terrain/crossroads_gravel.gd")
 const WOOD = preload("res://assets/materials/shared/wood.tres")
@@ -79,9 +79,9 @@ func _build() -> void:
         root.name = str(site["name"])
         root.position = Vector3(center.x,_ground(center),center.y)
         root.rotation.y = float(site["yaw"])
-        root.set_meta("outdoor_cache_site",true)
+        root.set_meta("reserved_civic_site",true)
         add_child(root)
-    print("CROSSROADS_DESTINATIONS: outdoor_sites=",get_child_count()," buildings=",buildings)
+    print("CROSSROADS_DESTINATIONS: reserved_sites=",get_child_count()," buildings=",buildings)
 
 func _box(parent: Node3D,label: String,at: Vector3,size: Vector3,material: Material,solid: bool=false,turn: Vector3=Vector3.ZERO) -> Node3D:
     # Allocate exactly one parent; unattached nodes are not RefCounted.

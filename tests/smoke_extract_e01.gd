@@ -1,5 +1,7 @@
 extends SceneTree
 ## E01 uses independent fresh profiles. Only the desk run enters through F5.
+## Controlled walk through one of four homes with authored room paths.
+## The other registry entries are checked for exclusion, not traversed here.
 const BOOT = preload("res://scenes/levels/ashfall_startup.tscn")
 const LEVEL_PATH := "res://scenes/levels/crossroads.tscn"
 const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
@@ -7,6 +9,7 @@ const SITES = preload("res://scripts/levels/crossroads_expedition_sites.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const ECONOMY = preload("res://scripts/levels/crossroads_economy.gd")
 
+const HOUSES = preload("res://tests/smoke_household_storage.gd")
 var terrain = PROFILE.new()
 var route := "desk"
 var failures: Array[String] = []
@@ -18,6 +21,7 @@ var max_step := 0.0
 var resets := 0
 var checkpoints := 0
 var settlement := {}
+var route_scope := {}
 
 func _initialize() -> void:
     call_deferred("_run")
@@ -34,8 +38,8 @@ func _settle(frames: int) -> void:
 
 func _run() -> void:
     var args := OS.get_cmdline_user_args()
-    if not args.is_empty():
-        route = args[0]
+    if "board" in args:
+        route = "board"
     if not _check(route in ["desk","board"],"Expected desk or board"):
         quit(1)
         return
@@ -255,6 +259,7 @@ func _start() -> bool:
         if not _check(ProjectSettings.get_setting("application/run/main_scene")==BOOT.resource_path,"Unexpected F5 scene"):
             return false
         var boot := BOOT.instantiate()
+        boot.start_in_verbove=false
         root.add_child(boot)
         current_scene = boot
         var enter := boot.get_node_or_null("Layout/Actions/Enter") as Button
@@ -293,12 +298,9 @@ func _start() -> bool:
         return false
     player = current_scene.get_node("Player") as CharacterBody3D
     await _settle(20)
-    if route=="desk":
-        var x: float = terrain.main_road_x(450.0)
-        var arrival := Vector3(x,terrain.surface_height_at(x,450.0)+0.15,450.0)
-        var spawn: Vector3 = player.get("spawn_position")
-        return _check(spawn.distance_to(arrival)<0.01 and player.global_position.distance_to(arrival)<0.75,"Expected New Game on the southern road")
-    return _check(absf(player.global_position.z-174.0)<0.75,"Expected South Road arrival")
+    if field.profile.desk_playtest():
+        return _check(field.focus=="loan_1911","Unexpected playtest arrival")
+    return _check(absf(player.global_position.z-(450.0 if route=="desk" else 174.0))<.75,"Unexpected regular arrival")
 
 func _track() -> void:
     var step := previous.distance_to(player.global_position)
@@ -374,6 +376,46 @@ func _press(action: String, item: String="") -> bool:
         return true
     return _check(false,"Missing enabled action: "+action+" "+item)
 
+func _can_walk_to(sites: Dictionary, plan: Dictionary) -> bool:
+    var key: String = plan.get("records","")
+    if not sites.has(key) or sites[key].home!=plan.get("home",""):
+        return false
+    var plot: String = sites[key].home.to_upper()
+    var slot: String = sites[key].slot
+    if plot=="C07":
+        return slot in ["pantry","wardrobe"]
+    return HOUSES.ROUTES.has(plot) and slot in HOUSES.ROUTES[plot]
+
+func _accept_walkable_assignment() -> bool:
+    var all_sites: Dictionary = field.furniture
+    var sites := HOUSES.original_sites(all_sites)
+    if not _check(sites.size()==17 and all_sites.size()==186,"Expected 17 mapped sites in 186 registered sites"):
+        return false
+    # Reject unknown homes before calling room_path(), which indexes plans by plot.
+    for key: String in all_sites:
+        var candidate := {"home":all_sites[key].home,"records":key}
+        if not _check(_can_walk_to(all_sites,candidate)==sites.has(key),"Wrong walk coverage for "+key):
+            return false
+    if not _check(not _can_walk_to(sites,{"home":"s04","records":"missing"}) and
+            not _can_walk_to(sites,{"home":"c05","records":"store_ruin_s04_entry"}),"Unmapped or mismatched target accepted"):
+        return false
+    route_scope = {"homes":["S04","C05","N04","C07"],"eligible_sites":sites.size(),
+        "registered":all_sites.size(),"excluded":all_sites.size()-sites.size()}
+    print("E01_ROUTE_SCOPE ",JSON.stringify(route_scope))
+    # Accept synchronously in the same four-home fixture as smoke_household_storage.
+    # Restore the full registry even when the UI action fails.
+    field.furniture = sites
+    var accepted := _press("Accept")
+    field.furniture = all_sites
+    if not accepted or not _check(field.ledger.phase==STATE.Phase.ACTIVE and field.profile.data["active"],"Briefing did not start an expedition"):
+        return false
+    var plan: Dictionary = field.profile.data.get("field_history",{}).get(LEVEL_PATH,{})
+    if not _check(_can_walk_to(sites,plan) and field.ledger.remaining.size()==sites.size() and
+            field.ledger.remaining.has_all(sites.keys()),"Assignment escaped the walk fixture"):
+        return false
+    route_scope["target"] = plan.records
+    return true
+
 func _expedition() -> void:
     var hub = field.props.safehouse
     var target := "safehouse_desk" if route=="desk" else "field_board"
@@ -386,14 +428,21 @@ func _expedition() -> void:
         # Cross the aisle, turn around the east door leaf, then exit on center.
         for point in [Vector3(1.65,0,4),Vector3(1.65,0,3.2),Vector3(0,0,3.2),Vector3(0,0,6.15),Vector3(0,0,8.6)]:
             path.append(hub.to_global(point))
-        # New Game begins south of the village. Follow the same doorway and
-        # aisle in reverse to reach the desk before accepting the assignment.
-        start = hub.arrival_position()
-        if not await _road_walk(player.global_position.z,path.back().z):
-            return
-        for i in range(path.size()-1,-1,-1):
-            if not await _walk_to(path[i],"Enter police station"):
+        if field.profile.desk_playtest():
+            if not await _interact(field.weapons.station.focus_point(0),"loan_1911","1911"):
                 return
+            await _settle(48)
+            _check(field.weapons.slot==0 and field.weapons.ammo[0]==7,"No 1911")
+            if not await _interact(field.weapons.station.batteries.global_position,"reception_batteries","Take spare batteries"):
+                return
+            _check(field.selected_loadout=={"batteries":1} and field.profile.reception_packs_left()==2,"No sealed pack before departure")
+        else:
+            if not await _road_walk(player.global_position.z,path.back().z):
+                return
+            for i in range(path.size()-1,-1,-1):
+                if not await _walk_to(path[i],"Enter police station"):
+                    return
+        start = hub.arrival_position()
         if not await _walk_to(start,"Reception approach"):
             return
     else:
@@ -406,49 +455,71 @@ func _expedition() -> void:
         return
     if route=="desk" and not _press("Briefing"):
         return
-    if not _press("Accept"):
-        return
-    if not _check(field.ledger.phase==STATE.Phase.ACTIVE and field.profile.data["active"],"Briefing did not start an expedition"):
+    if not _accept_walkable_assignment():
         return
     await _settle(8)
     print("E01_GUIDANCE ",field.status.text)
-    _check("utility cache" in field.status.text.to_lower() and "3.00 kg" in field.status.text,"Missing destination or supply target")
-    var missing := "Recover" if route=="desk" else "Review current assignment"
-    if not await _interact(aim,target,missing):
+    _check("Search homes" in field.status.text and "3.00 kg" in field.status.text,"Missing destination or supply target")
+    if not await _interact(aim,target,"Review assignment"):
         return
     await _settle(8)
-    _check(not field.extracting and field.recovery_commits==0,"Missing records allowed extraction")
-    if route=="board":
-        _check(field.open_view=="briefing","Board should reopen the assignment")
-        field.return_to_field.pressed.emit()
-    else:
-        _check("Recover" in field.notice_label.text,"Missing desk guidance")
+    _check(not field.extracting and field.recovery_commits==0 and field.open_view=="briefing","Missing records allowed filing")
+    field.return_to_field.pressed.emit()
     var road_z: float = path.back().z if route=="desk" else SITES.BOARD_Z
     for point in path:
         if not await _walk_to(point,"Exit police station"):
             return
-    var utility := current_scene.get_node("VillageDestinations/VillageUtilityStation") as Node3D
-    if not await _road_walk(road_z,utility.global_position.z):
+    var plan: Dictionary = field.profile.data.field_history[LEVEL_PATH]
+    var plot: String = plan.home.to_upper()
+    var street := HOUSES.street_path(terrain,plot)
+    var room := HOUSES.room_path(plot,field.furniture[plan.records].slot)
+    var home_node := current_scene.get_node("Houses/"+plot) as Node3D
+    print("E01_DESTINATION ",plot," ",plan.records)
+    if not await _road_walk(road_z,street.front().y):
         return
-    if not await _recover(utility):
+    if not await HOUSES.walk_path(self,player,null,street) or not await HOUSES.walk_path(self,player,home_node,room):
         return
-    if not await _road_walk(utility.global_position.z,road_z):
+    if not await _recover(plan.records):
+        return
+    if not await HOUSES.walk_path(self,player,home_node,room,true) or not await HOUSES.walk_path(self,player,null,street,true):
+        return
+    if not await _road_walk(street.front().y,road_z):
         return
     path.reverse()
     path.append(start)
     for point in path:
         if not await _walk_to(point,"Return to "+target):
             return
-    if not await _interact(aim,target,"Extract with recovered records"):
+    if not await _interact(aim,target,"Review assignment"):
         return
-    if not _check(field.extracting and field.extraction_target==target,"Extraction did not start at "+target):
+    _check(not field.extracting and field.open_view=="briefing","Remote filing from "+target)
+    field.return_to_field.pressed.emit()
+    if route=="board":
+        var entrance: Vector3 = hub.to_global(Vector3(0,0,8.6))
+        if not await _road_walk(SITES.BOARD_Z,entrance.z):
+            return
+        for point in [entrance,hub.to_global(Vector3(0,0,6.15))]:
+            if not await _walk_to(point,"Station entrance"):
+                return
+    else:
+        for spot in [Vector3(1.65,0,4),Vector3(1.65,0,3.2)]:
+            if not await _walk_to(hub.to_global(spot),"From reception"):
+                return
+    for spot in [Vector3(0,0,3.2),Vector3(0,0,.05),Vector3(-3,0,.05)]:
+        if not await _walk_to(hub.to_global(spot),"Evidence room"):
+            return
+    target = "safehouse_storage"
+    aim = hub.storage_desk.to_global(Vector3(0,.45,-.24))
+    if not await _interact(aim,target,"File records") or not _press("File & store"):
         return
-    if not await _interact(aim,target,"Extracting"):
+    if not _check(field.extracting,"Filing did not start"):
+        return
+    if not await _interact(aim,target,"Filing records"):
         return
     await _settle(8)
     _check(not field.extracting and field.extract_elapsed==0 and field.recovery_commits==0,"Manual cancellation failed")
     _check(field.notice_label.is_visible_in_tree() and "canceled" in field.notice_label.text,"Missing manual cancellation notice")
-    if not await _interact(aim,target,"Extract with recovered records"):
+    if not await _interact(aim,target,"File records") or not _press("File & store"):
         return
     if OS.get_environment("ASHFALL_E02_CAPTURE")!="":
         physics_frame.connect(_capture)
@@ -462,14 +533,15 @@ func _expedition() -> void:
     print("E02_AFTER ",target," elapsed=",field.extract_elapsed," profile=",JSON.stringify(field.profile.data)," pack=",field.ledger.pack," notice=",field.notice_label.text," visible=",field.notice_label.visible)
     _check(not field.extracting and field.extract_elapsed==0 and field.recovery_commits==0,"Lost focus did not cancel extraction")
     _check(field.profile.data==before and field.ledger.pack==cargo,"Cancellation changed profile or pack")
-    _check(field.notice_label.is_visible_in_tree() and "focus" in field.notice_label.text and "retry" in field.notice_label.text,"Missing focus loss guidance")
-    if not await _interact(aim,target,"Extract with recovered records"):
+    _check(field.notice_label.is_visible_in_tree() and "storage desk" in field.notice_label.text and "retry" in field.notice_label.text,"Missing focus loss guidance")
+    if not await _interact(aim,target,"File records") or not _press("File & store"):
         return
     if not _check(field.extracting and field.extract_elapsed<0.1,"Retry did not start fresh"):
         return
     _check(not field.notice_label.visible,"Stale interruption notice during retry")
     print("E01_HOLD ",field.prompt.text)
-    var location := "reception" if route=="desk" else "field board"
+    await _settle(3)
+    var location := "storage desk"
     _check(location in field.prompt.text and field.progress.is_visible_in_tree(),"Missing extraction guidance")
     await _settle(ceili(SITES.EXTRACT_SECONDS*Engine.physics_ticks_per_second)-6)
     _check(field.extracting and field.recovery_commits==0 and field.profile.data.credits==0,"Premature settlement")
@@ -486,17 +558,18 @@ func _expedition() -> void:
     _check(data.last_reward==ECONOMY.REWARD and data.credits==ECONOMY.REWARD,"Incorrect payout")
     _check(data.last_report.get(STATE.OBJECTIVE,0)==1 and not data.stash.has(STATE.OBJECTIVE),"Incorrect records delivery")
 
-func _recover(utility: Node3D) -> bool:
-    # Former building footprint is now open terrain; approach the actual case.
-    var entrance := utility.to_global(Vector3(0,0,7.25))
-    var interior := utility.to_global(Vector3(0,0,1.1))
-    var stand := utility.to_global(Vector3(0.68,0,0.55))
-    for point in [entrance,interior,stand]:
-        if not await _walk_to(point,"Utility case approach"):
-            return false
-    var records := field.props.caches.get("utility_records") as StaticBody3D
-    if not await _interact(records.to_global(Vector3(0,0.17,0)),"utility_records","Search"):
+    var expected := cargo.duplicate()
+    expected.erase(STATE.OBJECTIVE)
+    _check(data.stash==expected and hub.archived_files[0].visible,"Delivered supplies or file missing")
+    if route=="desk" and field.profile.desk_playtest():
+        _check(field.profile.reception_packs_left()==2 and not field.weapons.station.packs[2].visible,"Desk refilled")
+        _check(field.weapons.ammo[0]==7,"Pistol changed at filing")
+
+func _recover(key: String) -> bool:
+    var body := HOUSES.records_body(field,key)
+    if not await _interact(body.global_position,key,"Search"):
         return false
+    await _settle(34)
     # Isolate an overweight pickup without creating persistent inventory.
     var original: Dictionary = field.ledger.pack
     field.ledger.pack = {"tool_kit":2,"spare_parts":2,"wire_coil":1,"food_tin":3}
@@ -520,17 +593,16 @@ func _recover(utility: Node3D) -> bool:
     await _settle(2)
     if not _press("Take 1",STATE.OBJECTIVE):
         return false
-    if not _check(field.ledger.objective_carried() and field.ledger.remaining["utility_records"].get(STATE.OBJECTIVE,0)==0,"Records were not transferred"):
+    if not _check(field.ledger.objective_carried() and field.ledger.remaining[key].get(STATE.OBJECTIVE,0)==0,"Records were not transferred"):
         return false
-    if not _check(field.return_to_field.is_visible_in_tree() and not field.return_to_field.disabled,"Cannot close the case"):
+    if not _press("Take fitting"):
+        return false
+    if not _check(field.return_to_field.is_visible_in_tree() and not field.return_to_field.disabled,"Cannot close the drawer"):
         return false
     field.return_to_field.pressed.emit()
     await _settle(8)
     print("E01_GUIDANCE ",field.status.text)
-    _check("police reception" in field.status.text and "field board" in field.status.text,"Missing return destinations")
-    for point in [interior,entrance]:
-        if not await _walk_to(point,"Leave utility"):
-            return false
+    _check("Records & Evidence" in field.status.text,"Missing return destination")
     return true
 
 func _shutdown() -> void:
@@ -563,7 +635,7 @@ func _shutdown() -> void:
 
 func _finish() -> void:
     _check(int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))==0,"Orphan nodes at teardown")
-    print("E01_RESULT ",JSON.stringify({"route":route,"passed":failures.is_empty(),"failures":failures,
+    print("E01_RESULT ",JSON.stringify({"route":route,"scope":route_scope,"passed":failures.is_empty(),"failures":failures,
         "checkpoints":checkpoints,"meters":distance,"max_step":max_step,"resets":resets,"settlement":settlement}))
     print("AF01_E01_",route.to_upper(),": ","PASS" if failures.is_empty() else "FAIL")
     quit(0 if failures.is_empty() else 1)

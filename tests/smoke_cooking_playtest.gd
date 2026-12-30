@@ -65,7 +65,7 @@ func _run() -> void:
     var infrastructure := lab.get_node("PoliceStation/Infrastructure")
     var camera := lab.get_node("Player/Head/Camera3D") as Camera3D
     var hotplate := facility.get("targets")["facility_cooking"] as Node3D
-    var sink := facility.get("targets")["facility_medical"] as Node3D
+    var counter := facility.get("targets")["facility_maintenance"] as Node3D
     var presentation := hotplate.get_node_or_null("CookingPresentation") as Node3D
     var heat := hotplate.get_node_or_null("CookingPresentation/Saucepan/CookingHeat") as Node3D
     check(heat!=null and is_zero_approx(float(heat.get("heat_level"))),"No heat before accepted job")
@@ -124,14 +124,14 @@ func _run() -> void:
     check(bool(lab.call("_return_pack")) and int(profile.data["stash"].get("half_beans",0))==1,"Return half meal")
     lab.call("_close_menu")
     await physics_frame
-    camera.global_position = Vector3(5.7,1.62,-3.4)
-    camera.look_at(sink.global_position)
+    camera.global_position = Vector3(-4.5,1.62,-3.5)
+    camera.look_at(counter.global_position)
     focused = lab.call("_ray_body") as Node3D
-    check(focused==sink,"Live sink ray")
+    check(focused==counter,"Live kitchen counter ray")
     lab.set("focus",focused)
     if is_instance_valid(focused):
         lab.call("_interact",focused)
-    check(str(lab.get("menu"))=="washroom_tap","Sink opened water menu")
+    check(str(lab.get("menu"))=="kitchen_counter","Counter opened water menu")
     check(bool(lab.call("_start_recipe","fill_water_bottle")),"Start water collection")
     check(presentation!=null and not presentation.visible,"Water collection does not stage kitchen props")
     lab.call("_physics_process",4.0)

@@ -10,7 +10,7 @@ var feedback_time := 0.0
 var prompt: Label
 var night_review := false
 var preview_tier := 0
-const REVIEW_VERSION := "PS V11.3 — Preview Compile Hotfix"
+const REVIEW_VERSION := "Police station · Interior refit"
 const INFRASTRUCTURE = preload("res://scripts/architecture/police_station_infrastructure.gd")
 const FACILITY = preload("res://scripts/architecture/police_station_facility.gd")
 const SITES = preload("res://scripts/levels/crossroads_expedition_sites.gd")

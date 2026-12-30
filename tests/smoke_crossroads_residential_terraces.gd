@@ -11,6 +11,12 @@ func _run() -> void:
     var land := PROFILE.new()
     var terrain := TERRAIN.new()
     root.add_child(terrain)
+    # MP04 retired the generic terraces. The current houses carry their own
+    # supports. Check the real scene against terrain at each broad tread,
+    # landing and ramp without starting a field expedition.
+    if PROFILE.RESIDENTIAL_TERRACES.is_empty() and not PROFILE.HOMES.is_empty():
+        await _private_access(terrain)
+        return
     var gardens: Array[Node3D] = []
     var ok := true
     for spec in PROFILE.RESIDENTIAL_TERRACES:
@@ -105,3 +111,113 @@ func _run() -> void:
     ok = ok and total>0
     print("MP01_3_WALLS: ","PASS" if ok else "FAIL"," sections=",total," retaining=",retaining)
     quit(0 if ok else 1)
+
+func _private_access(terrain: Node3D) -> void:
+    var level := preload("res://scenes/levels/crossroads.tscn").instantiate()
+    var houses := level.get_node("Houses")
+    level.remove_child(houses)
+    level.free()
+    root.add_child(houses)
+    await physics_frame
+    await physics_frame
+    var ok := PROFILE.houses_match(houses)
+    var checks := 0
+    var joins := 0
+    var sites := preload("res://tools/art/reclamation/village/plans.gd").load_sites()
+    var world := terrain.get_world_3d().direct_space_state
+    for site in PROFILE.HOMES:
+        var home := houses.get_node(site.name) as Node3D
+        ok = ok and site.has("plot_id") and is_equal_approx(home.position.y,site.floor_y)
+        var structure := home.get_node("Structure") as StaticBody3D
+        var count := 0
+        # The surveyed sites include low cellar walls and raised returns
+        # outside the four pilots' shared bounding box. Check the named
+        # paving schedule directly, including short links and lower flights.
+        var parts := []
+        var surveyed := sites.has(site.name)
+        if surveyed:
+            for pad: Array in sites[site.name].paving:
+                var label: String = pad[0].to_pascal_case()
+                var part := structure.get_node_or_null(label) as CollisionShape3D
+                if not part and _on_flight(world,structure,pad):
+                    count += 1
+                    continue
+                if not part:
+                    push_error("Missing paving %s %s"%[site.name,label])
+                    ok = false
+                    continue
+                parts.append(part)
+            for key in ["Apron","Apron2"]:
+                var slope := structure.get_node_or_null(key) as CollisionShape3D
+                if not slope or not _soil_join(world,terrain,structure,slope):
+                    push_error("Bad soil transition %s %s"%[site.name,key])
+                    ok = false
+                else:
+                    joins += 1
+        else:
+            parts = structure.get_children()
+        for part: CollisionShape3D in parts:
+            var size := (part.shape as BoxShape3D).size
+            var top := part.to_global(Vector3.UP*size.y*.5)
+            var local := home.to_local(top)
+            if not surveyed:
+                if size.x<.36 or size.z<.36 or absf(part.position.z-4.0)<4.03:
+                    continue
+                if local.y>.006 or local.y<-.66 or local.x<.7 or local.x>6.33:
+                    continue
+                if part.name.contains("Rail") or part.name.contains("Stake") or part.name.contains("Fallen"):
+                    continue
+            var hit := world.intersect_ray(PhysicsRayQueryParameters3D.create(top+Vector3.UP*.128,top-Vector3.UP*.128,1))
+            if hit.is_empty() or hit.collider!=structure or top.distance_to(hit.position)>.022:
+                push_error("Unseated private paving %s %s at %s"%[site.name,part.name,local])
+                ok = false
+            count += 1
+        ok = ok and count>=4
+        checks += count
+        print("PRIVATE_ACCESS ",site.name," samples=",count)
+    ok = ok and sites.size()==26 and joins==2*sites.size()
+    print("CROSSROADS_PRIVATE_SUPPORT: ","PASS" if ok else "FAIL"," checks=",checks," soil transitions=",joins)
+    quit(0 if ok else 1)
+
+# The soil apron starts flush with the stone and finishes 4 cm below the
+# terrain at its centre. Check the upper surface of the two across three
+# lines and require a clear transition at both ends of the middle line.
+func _soil_join(world: PhysicsDirectSpaceState3D,terrain: Node3D,body: StaticBody3D,part: CollisionShape3D) -> bool:
+    var size := (part.shape as BoxShape3D).size
+    var outward := signf(part.position.z)
+    for x: float in [-.47,0.,.47]:
+        for step in 11:
+            var z := outward*size.z*(step*.0998-.499)
+            var p := part.to_global(Vector3(x,.5*size.y,z))
+            var query := PhysicsRayQueryParameters3D.create(p+Vector3.UP*.6,p-Vector3.UP*.6,1)
+            var hit := world.intersect_ray(query)
+            query.exclude = [body.get_rid()]
+            var soil := world.intersect_ray(query)
+            if hit.is_empty() or soil.is_empty() or soil.collider!=terrain:
+                return false
+            if hit.collider!=body and hit.collider!=terrain:
+                return false
+            if absf(hit.position.y-maxf(p.y,soil.position.y))>.003:
+                return false
+            if step==0 and hit.collider!=body:
+                return false
+            if x==0 and step==10 and (hit.collider!=terrain or absf(soil.position.y-p.y-.04)>.003):
+                return false
+    return true
+
+# The sloped collision extends into its landings. A stone strip shorter
+# than the overlap can be carried entirely by the neighbouring flight.
+func _on_flight(world: PhysicsDirectSpaceState3D,body: StaticBody3D,pad: Array) -> bool:
+    const Access = preload("res://tools/art/reclamation/village/access.gd")
+    var r: Rect2 = pad[1]
+    if pad.size()!=3 or minf(r.size.x,r.size.y)>Access.FOOT:
+        return false
+    for x: float in [.1,.5,.9]:
+        for z: float in [.1,.5,.9]:
+            var p := r.position+r.size*Vector2(x,z)
+            var at := body.to_global(Vector3(p.x,pad[2],p.y))
+            var ray := PhysicsRayQueryParameters3D.create(at+Vector3.UP*.1,at-Vector3.UP*.1,1)
+            var hit := world.intersect_ray(ray)
+            if hit.is_empty() or hit.collider!=body or hit.normal.y<.707 or hit.normal.y>=1.:
+                return false
+    return true

@@ -1,0 +1,283 @@
+[
+  {
+    "name": "Wicker Basket 01",
+    "id": "wicker_basket_01",
+    "url": "https://polyhaven.com/a/wicker_basket_01",
+    "license": "CC0",
+    "authors": {
+      "Kuutti Siitonen": "All"
+    },
+    "files": [
+      {
+        "file": "assets/models/verbove/wicker_basket_01/wicker_basket_01.gltf",
+        "bytes": 2792,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wicker_basket_01/wicker_basket_01_1k.gltf",
+        "sha256": "9ad86c33f00f46a18c9bc8bfc28c0036090ee819f7270d0028ec408512c04094"
+      },
+      {
+        "file": "assets/models/verbove/wicker_basket_01/textures/wicker_basket_01_arm_1k.jpg",
+        "bytes": 874111,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wicker_basket_01/wicker_basket_01_arm_1k.jpg",
+        "sha256": "5150638cbcd8f1bc07b76af3b60b31a4c5e7d38ce66ac8906b9c3192f3283b9a"
+      },
+      {
+        "file": "assets/models/verbove/wicker_basket_01/textures/wicker_basket_01_nor_gl_1k.jpg",
+        "bytes": 549218,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wicker_basket_01/wicker_basket_01_nor_gl_1k.jpg",
+        "sha256": "d06024a37ef330d05bf128b8488f72769af05e72d266ffbc810d7f09ea2b32f9"
+      },
+      {
+        "file": "assets/models/verbove/wicker_basket_01/textures/wicker_basket_01_diff_1k.jpg",
+        "bytes": 679110,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wicker_basket_01/wicker_basket_01_diff_1k.jpg",
+        "sha256": "15156c7855d5642f6bb594edfad5bcdcfe11f87f3e109956cb9e8fdb15fef921"
+      },
+      {
+        "file": "assets/models/verbove/wicker_basket_01/wicker_basket_01.bin",
+        "bytes": 624920,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/wicker_basket_01/wicker_basket_01.bin",
+        "sha256": "8e96025ffcdc64a7e75d1aa980f2491b1219912a4554272cd1e192a966c399f8"
+      }
+    ]
+  },
+  {
+    "name": "Metal Jerrycan Green",
+    "id": "metal_jerrycan_green",
+    "url": "https://polyhaven.com/a/metal_jerrycan_green",
+    "license": "CC0",
+    "authors": {
+      "Ulan Cabanilla": "All"
+    },
+    "files": [
+      {
+        "file": "assets/models/verbove/metal_jerrycan_green/metal_jerrycan_green.gltf",
+        "bytes": 9539,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_jerrycan_green/metal_jerrycan_green_1k.gltf",
+        "sha256": "7c63c43f9042a08fff0cec69d1d954d029cc10d2546ba63072fcf719d5db49c5"
+      },
+      {
+        "file": "assets/models/verbove/metal_jerrycan_green/textures/metal_jerrycan_green_nor_gl_1k.jpg",
+        "bytes": 744758,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_jerrycan_green/metal_jerrycan_green_nor_gl_1k.jpg",
+        "sha256": "7af3a6bb717b13cfafaad5b933b40484983a57b3806992b1b349d2fa77eadb6c"
+      },
+      {
+        "file": "assets/models/verbove/metal_jerrycan_green/textures/metal_jerrycan_green_diff_1k.jpg",
+        "bytes": 577269,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_jerrycan_green/metal_jerrycan_green_diff_1k.jpg",
+        "sha256": "422b63d79fd360a5d016b75ae110917da64ce682c9e1e97c73ac441a000652e9"
+      },
+      {
+        "file": "assets/models/verbove/metal_jerrycan_green/textures/metal_jerrycan_green_arm_1k.jpg",
+        "bytes": 1050155,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_jerrycan_green/metal_jerrycan_green_arm_1k.jpg",
+        "sha256": "5012d95478dc0818e9ad883eee6f4ce5d99523cc190d3c6543c0b5750d954239"
+      },
+      {
+        "file": "assets/models/verbove/metal_jerrycan_green/metal_jerrycan_green.bin",
+        "bytes": 273368,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/metal_jerrycan_green/metal_jerrycan_green.bin",
+        "sha256": "386534027d20514402c05d68115f4bff7b466db0b02022f9ab51ac6a576bb3fa"
+      }
+    ]
+  },
+  {
+    "name": "Cross Pein Hammer",
+    "id": "cross_pein_hammer",
+    "url": "https://polyhaven.com/a/cross_pein_hammer",
+    "license": "CC0",
+    "authors": {
+      "Tics": "All"
+    },
+    "files": [
+      {
+        "file": "assets/models/verbove/cross_pein_hammer/cross_pein_hammer.gltf",
+        "bytes": 2819,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/cross_pein_hammer/cross_pein_hammer_1k.gltf",
+        "sha256": "c198c0d9213a7ee9d6872f8c1edd7e2c0cad3814d173d31127ff2812c8895a6c"
+      },
+      {
+        "file": "assets/models/verbove/cross_pein_hammer/textures/cross_pein_hammer_nor_gl_1k.jpg",
+        "bytes": 467255,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/cross_pein_hammer/cross_pein_hammer_nor_gl_1k.jpg",
+        "sha256": "cab11318330482b997c51be786b7ca9f627634478408aaa08ac745bed704b2cc"
+      },
+      {
+        "file": "assets/models/verbove/cross_pein_hammer/textures/cross_pein_hammer_diff_1k.jpg",
+        "bytes": 444806,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/cross_pein_hammer/cross_pein_hammer_diff_1k.jpg",
+        "sha256": "911025292459eacbcaa0a0b07265e96c6562152339fc0c727369dfe9ef45d9b1"
+      },
+      {
+        "file": "assets/models/verbove/cross_pein_hammer/textures/cross_pein_hammer_arm_1k.jpg",
+        "bytes": 535251,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/cross_pein_hammer/cross_pein_hammer_arm_1k.jpg",
+        "sha256": "0c99266770bc95bb7df76db7fd65dde581ffcb3ad6434869dde4954f152257a7"
+      },
+      {
+        "file": "assets/models/verbove/cross_pein_hammer/cross_pein_hammer.bin",
+        "bytes": 58568,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/cross_pein_hammer/cross_pein_hammer.bin",
+        "sha256": "dbf5c3691425c75ae60cbba13455125daddc51b05ebe7dad93e4a05875394c9c"
+      }
+    ]
+  },
+  {
+    "name": "Jug 01",
+    "id": "jug_01",
+    "url": "https://polyhaven.com/a/jug_01",
+    "license": "CC0",
+    "authors": {
+      "Kuutti Siitonen": "All"
+    },
+    "files": [
+      {
+        "file": "assets/models/verbove/jug_01/jug_01.gltf",
+        "bytes": 2612,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/jug_01/jug_01_1k.gltf",
+        "sha256": "87dc40eb3e45b0185699f18cf5988b81fe5b1a01f0cf76c1daa93774878d7e44"
+      },
+      {
+        "file": "assets/models/verbove/jug_01/jug_01.bin",
+        "bytes": 137084,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/jug_01/jug_01.bin",
+        "sha256": "2dd3772547ae41cc7beeaa5f002e741cfe2c014ed4717731c5076810154bedb9"
+      },
+      {
+        "file": "assets/models/verbove/jug_01/textures/jug_01_diff_1k.jpg",
+        "bytes": 423757,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/jug_01/jug_01_diff_1k.jpg",
+        "sha256": "c716b455f46c1fa06745383f4237bb587a196c919e0af8b19fe207db192b74e4"
+      },
+      {
+        "file": "assets/models/verbove/jug_01/textures/jug_01_nor_gl_1k.jpg",
+        "bytes": 86094,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/jug_01/jug_01_nor_gl_1k.jpg",
+        "sha256": "f06aef6c2cbb434beee5323ce28b30c9f03bbc72bc1bfe291f6a2db926e027d7"
+      },
+      {
+        "file": "assets/models/verbove/jug_01/textures/jug_01_arm_1k.jpg",
+        "bytes": 578188,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/jug_01/jug_01_arm_1k.jpg",
+        "sha256": "ca3559de912341bf0661ea89d2b33c8b804344124e1f0ba65f1d34cd2859f947"
+      }
+    ]
+  },
+  {
+    "name": "Metal Trash Can",
+    "id": "metal_trash_can",
+    "url": "https://polyhaven.com/a/metal_trash_can",
+    "license": "CC0",
+    "authors": {
+      "GurJas Studios": "All"
+    },
+    "files": [
+      {
+        "file": "assets/models/verbove/metal_trash_can/metal_trash_can.gltf",
+        "bytes": 15481,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_trash_can/metal_trash_can_1k.gltf",
+        "sha256": "ccdc55ecfe43db2174c9257891e92551882a874564bb9a7908cafc5268b46c0c"
+      },
+      {
+        "file": "assets/models/verbove/metal_trash_can/textures/metal_trash_can_diff_1k.jpg",
+        "bytes": 551939,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_trash_can/metal_trash_can_diff_1k.jpg",
+        "sha256": "920c895a31b1cd2c000123c0592c70c33d46562752987da98070e7e0eebb662f"
+      },
+      {
+        "file": "assets/models/verbove/metal_trash_can/textures/metal_trash_can_rust_diff_1k.jpg",
+        "bytes": 768161,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_trash_can/metal_trash_can_rust_diff_1k.jpg",
+        "sha256": "51c44248305b111d978f7e0cbfe4a71ab7f49549968ce37c54b635d74c2cfba1"
+      },
+      {
+        "file": "assets/models/verbove/metal_trash_can/textures/metal_trash_can_arm_1k.jpg",
+        "bytes": 731776,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_trash_can/metal_trash_can_arm_1k.jpg",
+        "sha256": "b23dcdb2ed40c1c6cfbd2d2779c6f075025b7269bfbbed2a70c6bdb7167e47fb"
+      },
+      {
+        "file": "assets/models/verbove/metal_trash_can/textures/metal_trash_can_rust_nor_gl_1k.jpg",
+        "bytes": 1085844,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_trash_can/metal_trash_can_rust_nor_gl_1k.jpg",
+        "sha256": "a5497588e00e5e56db72e701457fc8a46d3a1fa7d9dd7bf9d79e02cada09e84b"
+      },
+      {
+        "file": "assets/models/verbove/metal_trash_can/textures/metal_trash_can_nor_gl_1k.jpg",
+        "bytes": 842945,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_trash_can/metal_trash_can_nor_gl_1k.jpg",
+        "sha256": "b977f17aa9d4718ffc91a62868b7171b4479578b8cffd1d32001d92552af81a4"
+      },
+      {
+        "file": "assets/models/verbove/metal_trash_can/metal_trash_can.bin",
+        "bytes": 378288,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/metal_trash_can/metal_trash_can.bin",
+        "sha256": "a9b9f526b655bef865933335f2cfc8c8f0bd1a35fda05b290a93e3061f2b6c8a"
+      },
+      {
+        "file": "assets/models/verbove/metal_trash_can/textures/metal_trash_can_rust_arm_1k.jpg",
+        "bytes": 620549,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_trash_can/metal_trash_can_rust_arm_1k.jpg",
+        "sha256": "31a6269e98a3a8b2a2d6db8f58724e0151d5312b5137e6d59b5a2ba873989159"
+      }
+    ]
+  },
+  {
+    "name": "Metal Toolbox",
+    "id": "metal_toolbox",
+    "url": "https://polyhaven.com/a/metal_toolbox",
+    "license": "CC0",
+    "authors": {
+      "Mateusz Sadek": "All"
+    },
+    "files": [
+      {
+        "file": "assets/models/verbove/metal_toolbox/metal_toolbox.gltf",
+        "bytes": 10717,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_toolbox/metal_toolbox_1k.gltf",
+        "sha256": "9b8d240f1e41e83119771a063e4f4b4bb9ddfefd47f9f5baeda998107aa135c5"
+      },
+      {
+        "file": "assets/models/verbove/metal_toolbox/textures/metal_toolbox_nor_gl_1k.jpg",
+        "bytes": 572273,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_toolbox/metal_toolbox_nor_gl_1k.jpg",
+        "sha256": "7ba19a233bcfff9c3d95b62c3a992c8e19cb2d6355c98d6e12bdc756a8af44cf"
+      },
+      {
+        "file": "assets/models/verbove/metal_toolbox/textures/metal_toolbox_diff_1k.jpg",
+        "bytes": 661804,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_toolbox/metal_toolbox_diff_1k.jpg",
+        "sha256": "21e1d21880e49db3fde0457d53b78a70db61234a201da9f0181dd0880b110473"
+      },
+      {
+        "file": "assets/models/verbove/metal_toolbox/textures/metal_toolbox_arm_1k.jpg",
+        "bytes": 1033149,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_toolbox/metal_toolbox_arm_1k.jpg",
+        "sha256": "97676b2324b105b710904b20bfdeb32bfce3c6b4ccaaf215827b37961fc22763"
+      },
+      {
+        "file": "assets/models/verbove/metal_toolbox/metal_toolbox.bin",
+        "bytes": 468892,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/metal_toolbox/metal_toolbox.bin",
+        "sha256": "fe5551028e5b398c78c86911abf549010f83831c30b01593ca3eb3d8ba7ceae7"
+      }
+    ]
+  },
+  {
+    "name": "Brown Mud Leaves 01",
+    "id": "brown_mud_leaves_01",
+    "url": "https://polyhaven.com/a/brown_mud_leaves_01",
+    "license": "CC0",
+    "authors": {
+      "Rob Tuytel": "All"
+    },
+    "files": [
+      {
+        "file": "assets/materials/verbove/brown_mud_leaves_01/Diffuse.jpg",
+        "bytes": 1206953,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_mud_leaves_01/brown_mud_leaves_01_diff_1k.jpg",
+        "sha256": "c598c555f13cd5328409fd5e2a45496a26e319e52299e3959042f1449c2f1b06"
+      }
+    ]
+  }
+]

@@ -4,7 +4,7 @@ Open `res://dev/reviews/cooking/cooking_playtest.tscn` in Godot and press **F6**
 
 1. Collect the physical provisions and equipment on the four outdoor tables (three units per displayed item). E transfers one unit into the test pantry using the actual pickup and recovery ledger. The collection fixture uses a synthetic records return; no campaign economy or saves are involved.
 2. Walk into the existing police station, staff room (left), face the hotplate and press E. Cook any available recipe, observe actual countdown, cancel or toggle the breaker. The existing registry and profile transactions decide success. No ingredients are created by opening the panel.
-3. Visit the washroom (right), face the sink cabinet and press E. The lab starts with restored utilities, pump and tap on. Collect water with an empty bottle; close the tap or stop the pump to interrupt. Treat water at the hotplate. Actual breaker and utility scripts are used.
+3. Aim at the counter under the hotplate and press E. The lab starts with restored kitchen water. Fill an empty bottle or close the panel to cancel. Use the hotplate to treat the water.
 4. Tab opens the pantry. Taste an edible item to stage it using the real progression ledger. Eat all or half where supported, inspect weight and vitals, and return the remaining pack. Lower test vitals with the provided button. Refill a returned empty bottle or taste a stored half again.
 5. F4 resets the entire test session. No persistence across lab reloads by design; the existing production save regression tests cover disk persistence.
 

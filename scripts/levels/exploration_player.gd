@@ -27,7 +27,7 @@ const BRAIN := preload("res://scripts/levels/crossroads_threat_brain.gd")
 
 enum Stance { STAND, CROUCH, SPRINT }
 
-# --- Body (unchanged from the previous controller) ---------------------------
+# --- Body -------------------------------------------------------------------
 const WALK_SPEED := 3.4
 const SPRINT_SPEED := 5.6
 const CROUCH_SPEED := 1.65
@@ -36,6 +36,7 @@ const CROUCH_HEIGHT := 1.14
 const STAND_EYE := 1.66
 const CROUCH_EYE := 1.03
 const STEP_HEIGHT := 0.29
+const MAX_SLOPE := 0.9  # Original floor angle in radians. 52° passes with Godot's contact tolerance.
 const MOUSE_SENSITIVITY := 0.0022
 const GRAVITY := 18.0
 const TERMINAL_SPEED := 40.0
@@ -109,6 +110,9 @@ var controls_locked := false:
             control_suspended.emit()
         elif InputMap.has_action("ashfall_jump"):
             _wait_for_jump_release = Input.is_action_pressed("ashfall_jump")
+var walk_speed := WALK_SPEED
+# Upward clearance is independent of the lower capsule and edge snap limit.
+var step_up_height := STEP_HEIGHT
 var mobility_scale := 1.0
 var sprint_cost_scale := 1.0
 # Field condition affects recovery only, separate from the mass-derived gait.
@@ -123,6 +127,9 @@ var invert_mouse_y := false
 @onready var stamina_bar: ProgressBar = get_node_or_null("../Interface/Stamina")
 @onready var stance_label: Label = get_node_or_null("../Interface/Stance")
 
+# The field controller owns the charge. Standalone movement scenes supply
+# no callback and keep their unmetered preview light.
+var flashlight_supply: Callable
 var capsule: CapsuleShape3D
 var spawn_position := Vector3.ZERO
 var spawn_yaw := 0.0
@@ -168,6 +175,8 @@ var _look_lag_vel := Vector2.ZERO
 var _flash_base := Vector3.ZERO
 
 func _ready() -> void:
+    floor_max_angle = MAX_SLOPE
+    floor_constant_speed = true # Preserve gait speed along the surface, including descents.
     BINDINGS.install(preferences.bindings)
     capsule = collider.shape.duplicate() as CapsuleShape3D
     collider.shape = capsule
@@ -243,8 +252,12 @@ func reset_arrival() -> void:
     _update_hud()
     arrival_reset.emit()
 
+func reserve_light() -> bool:
+    return not flashlight_supply.is_valid() or bool(flashlight_supply.call())
+
 func toggle_flashlight() -> void:
-    flashlight.visible = not flashlight.visible
+    if flashlight.visible or reserve_light():
+        flashlight.visible = not flashlight.visible
 
 func set_crouched(value: bool) -> bool:
     if value == crouched:
@@ -396,7 +409,7 @@ func _physics_process(delta: float) -> void:
     # Horizontal: accelerate toward the wish velocity. A loaded pack weakens
     # both starting and stopping; in the air only steering and drag apply.
     var direction := transform.basis * Vector3(motion.x,0,motion.y)
-    var base_speed := CROUCH_SPEED if crouched else (SPRINT_SPEED if sprinting else WALK_SPEED)
+    var base_speed := CROUCH_SPEED if crouched else (SPRINT_SPEED if sprinting else walk_speed)
     var speed := base_speed * mobility_scale
     if exhausted:
         speed *= WINDED_SPEED
@@ -425,9 +438,18 @@ func _physics_process(delta: float) -> void:
         _step_follow_left = 0.0 # real jump: follow the body immediately
     _jump_buffer = maxf(0.0,_jump_buffer - delta)
     if on_floor and velocity.y <= 0.0:
-        _try_step(Vector3(velocity.x,0,velocity.z) * delta)
+        _try_step(Vector3(velocity.x,0,velocity.z) * delta,wish)
     _pre_move_vy = velocity.y
+    # Let floor_stop_on_slope hold a stationary body on the edge confirmed
+    # by _snap_tread. Keep the standard slope limit whenever moving.
+    var limit := floor_max_angle
+    if on_floor and flat.is_zero_approx() and _pre_move_vy <= 0.0 and get_floor_angle() > limit:
+        floor_max_angle = _lip_angle()
+        velocity.y = 0.0
     move_and_slide()
+    floor_max_angle = limit
+    if on_floor and _pre_move_vy <= 0.0 and not is_on_floor():
+        _snap_tread()
     if is_on_floor() and not on_floor and _grounded_once:
         _land(maxf(0.0,-_pre_move_vy))
     # Sliding on a slope can redirect the requested motion across a limit.
@@ -529,32 +551,100 @@ func _land(impact: float) -> void:
     landed.emit(impact)
     noise_made.emit(global_position,radius)
 
-func _try_step(motion: Vector3) -> void:
-    if motion.length_squared() < 0.00001:
+func _try_step(motion: Vector3,wish: Vector3) -> void:
+    if wish.is_zero_approx() or motion.length_squared() < 0.000001:
         return
     var wall := KinematicCollision3D.new()
-    if not test_move(global_transform,motion,wall):
+    if not test_move(global_transform,motion,wall,safe_margin,false,4):
         return
-    if wall.get_normal().y > cos(floor_max_angle):
-        return
-    if test_move(global_transform,Vector3.UP*STEP_HEIGHT):
-        return
-    # Probe past the lip, not one frame ahead: the capsule's rounded bottom must
-    # end up over the tread or the contact reads as a wall and the lift is wrong.
-    var reach := motion.normalized() * maxf(motion.length(),capsule.radius + 0.04)
-    var raised := global_transform
-    raised.origin.y += STEP_HEIGHT
-    if test_move(raised,reach):
-        return
-    raised.origin += reach
-    var landing := KinematicCollision3D.new()
-    if not test_move(raised,Vector3.DOWN*(STEP_HEIGHT+0.05),landing):
-        return
-    var rise := STEP_HEIGHT + landing.get_travel().y   # the tread's real height
-    if landing.get_normal().y >= cos(floor_max_angle) and rise > 0.02 and rise <= STEP_HEIGHT:
-        var lift := rise + 0.015
-        global_position.y += lift
+    for i in wall.get_collision_count():
+        var normal := wall.get_normal(i)
+        if normal.y >= cos(floor_max_angle) or normal.y < -0.01:
+            continue
+        var obstacle := wall.get_collider(i)
+        if not obstacle is StaticBody3D or obstacle is AnimatableBody3D:
+            continue
+        var inward := Vector3(-normal.x,0,-normal.z).normalized()
+        # A slide removes forward velocity even when input still points up the stairs.
+        if inward.dot(motion) <= 0.0 or inward.dot(wish.normalized()) < 0.2:
+            continue
+        # A full capsule-radius sweep can catch the *next* riser. Sample the
+        # actual lip and require tread depth on that same collision shape.
+        var rise := _tread_rise(wall,i,inward)
+        if rise <= 0.02 or rise > step_up_height + safe_margin:
+            continue
+        var up := Vector3.UP * minf(rise + safe_margin,step_up_height)
+        var raised := global_transform.translated(up)
+        if test_move(global_transform,up) or test_move(raised,motion):
+            continue
+        # A taller curb needs clearance all the way onto its top. Keep the
+        # short sweep on ordinary stairs so the next riser can't block them.
+        if rise > STEP_HEIGHT + safe_margin and test_move(raised,inward * capsule.radius):
+            continue
+        # Only lift. move_and_slide still owns this tick's horizontal travel.
+        global_transform = raised
         _step_follow_left = (STEP_HEIGHT + 0.05) / EYE_FOLLOW_SPEED
+        return
+
+func _tread_rise(wall: KinematicCollision3D,index: int,inward: Vector3) -> float:
+    var lip := wall.get_position(index)
+    var query := PhysicsRayQueryParameters3D.new()
+    # Reject a probe starting inside a cap above the allowed step height.
+    query.hit_from_inside = true
+    query.collision_mask = collision_mask
+    query.exclude = [get_rid()]
+    var height := 0.0
+    for depth in [0.03,0.13]:
+        var point := lip + inward * float(depth)
+        point.y = global_position.y
+        query.from = point + Vector3.UP * (step_up_height + 2.0 * safe_margin)
+        query.to = point
+        var hit := get_world_3d().direct_space_state.intersect_ray(query)
+        if hit.is_empty() or hit.rid != wall.get_collider_rid(index) or hit.shape != wall.get_collider_shape_index(index):
+            return 0.0
+        if hit.normal.y < cos(floor_max_angle):
+            return 0.0
+        height = maxf(height,hit.position.y - point.y)
+    return height
+
+# At maximum step height the bottom sphere's centre is radius - STEP_HEIGHT
+# above the lip. Divide by the radius to get the contact normal's Y component.
+func _lip_angle() -> float:
+    return acos(clampf(1.0 - STEP_HEIGHT / capsule.radius,0.0,1.0))
+
+# At a tread edge the round foot can meet the corner at a steeper angle
+# than the floor limit. Only bridge that contact when a walkable surface
+# under the capsule is within one step of the lip. Never attach to a cliff.
+func _snap_tread() -> void:
+    var edge := KinematicCollision3D.new()
+    if not test_move(global_transform,Vector3.DOWN * floor_snap_length,edge,safe_margin,true):
+        return
+    var obstacle := edge.get_collider()
+    if not obstacle is StaticBody3D or obstacle is AnimatableBody3D or edge.get_normal().y <= 0.0:
+        return
+    var from := global_position + Vector3.UP * safe_margin
+    # During a verified lift the lower support can still be under the
+    # capsule centre. Keep the normal drop limit when walking off a ledge.
+    var support_depth := step_up_height if _step_follow_left > 0.0 else STEP_HEIGHT
+    var to := Vector3(from.x,edge.get_position().y - support_depth - 2.0 * safe_margin,from.z)
+    var query := PhysicsRayQueryParameters3D.create(from,to,collision_mask,[get_rid()])
+    var floor_hit := get_world_3d().direct_space_state.intersect_ray(query)
+    if floor_hit.is_empty() or floor_hit.normal.y < cos(floor_max_angle):
+        return
+    if not floor_hit.collider is StaticBody3D or floor_hit.collider is AnimatableBody3D:
+        return
+    if absf(edge.get_position().y - floor_hit.position.y) > support_depth + safe_margin:
+        return
+    var limit := floor_max_angle
+    # Only the downward snap can follow a rounded contact. A verified
+    # lift above the foot radius may barely touch the top corner at first.
+    floor_max_angle = _lip_angle()
+    if support_depth > STEP_HEIGHT:
+        floor_max_angle = maxf(floor_max_angle,acos(clampf(edge.get_normal().y,0.01,1.0)))
+    apply_floor_snap()
+    floor_max_angle = limit
+    if is_on_floor():
+        velocity.y = 0.0
 
 # Resolve the local head offset in the same physics tick as the body moves.
 # Updating only in _process leaves a full step-height pop between physics ticks
@@ -562,8 +652,11 @@ func _try_step(motion: Vector3) -> void:
 func _update_head_follow(delta: float) -> void:
     var body_y := global_position.y
     var step_contact := _step_follow_left > 0.0 and _pre_move_vy <= 0.0 and _pre_move_vy > -SOFT_LANDING
-    if (is_on_floor() or step_contact) and absf(body_y - _follow_y) < STEP_HEIGHT * 2.0:
-        _follow_y = move_toward(_follow_y,body_y,EYE_FOLLOW_SPEED * delta)
+    if is_on_floor() or step_contact:
+        # Steps ease in at walking speed. On long grades keep up with the
+        # slope instead of snapping to the body when the accumulated lag grows.
+        var rate := clampf(absf(body_y - _follow_y) * 14.0,EYE_FOLLOW_SPEED,4.7)
+        _follow_y = move_toward(_follow_y,body_y,rate * delta)
     else:
         _follow_y = body_y
     _apply_head_height()
@@ -577,15 +670,28 @@ func _process(delta: float) -> void:
 
 func _update_view(delta: float) -> void:
     var dt := minf(delta,0.05)
-    var real := get_real_velocity()
-    var flat := Vector2(real.x,real.z)
-    var speed := flat.length()
-    var grounded := is_on_floor()
     # Render-rate stance and landing effects; body-height follow is physics-rate.
     _eye = lerpf(_eye,CROUCH_EYE if crouched else STAND_EYE,1.0 - exp(-delta * 12.0))
     _dip_vel += (-DIP_STIFFNESS * _dip - DIP_DAMPING * _dip_vel) * dt
     _dip += _dip_vel * dt
     _apply_head_height()
+    # Keep stance, impacts and zoom common to every camera style.
+    if not is_equal_approx(camera.fov,_applied_fov):
+        _base_fov = camera.fov
+    _update_camera_motion(delta)
+    if not field_input_active():
+        _zoom_held = false
+    zoom_amount = move_toward(zoom_amount,1.0 if _zoom_held else 0.0,dt*5.5)
+    if zoom_amount>0.0:
+        var half_angle := deg_to_rad(_applied_fov*0.5)
+        _applied_fov = rad_to_deg(2.0*atan(tan(half_angle)/(1.0+3.0*zoom_amount)))
+    camera.fov = _applied_fov
+
+func _update_camera_motion(delta: float) -> void:
+    var real := get_real_velocity()
+    var flat := Vector2(real.x,real.z)
+    var speed := flat.length()
+    var grounded := is_on_floor()
     # Camera: stride-locked bob, strafe roll, breathing and sprint FOV.
     var moving := grounded and speed > 0.15
     if moving:
@@ -603,18 +709,8 @@ func _update_view(delta: float) -> void:
     _roll = lerpf(_roll,-local_vx / SPRINT_SPEED * STRAFE_ROLL,1.0 - exp(-delta * 8.0))
     camera.position = Vector3(bob_x * preferences.head_bob,bob_y * preferences.head_bob + breath * lerpf(0.0014,0.0065,winded),0.0)
     camera.rotation = Vector3(breath * lerpf(0.0006,0.0035,winded) - _dip * 0.6 * preferences.landing_dip,0.0,(_roll + bob_roll) * preferences.camera_roll)
-    # FOV rides on whatever the options menu set; an outside change re-bases it.
-    if not is_equal_approx(camera.fov,_applied_fov):
-        _base_fov = camera.fov
     _sprint_t = lerpf(_sprint_t,1.0 if sprinting else 0.0,1.0 - exp(-delta * 5.0))
     _applied_fov = _base_fov + _sprint_t * FOV_SPRINT * preferences.sprint_fov + winded * breath * 0.6
-    if not field_input_active():
-        _zoom_held = false
-    zoom_amount = move_toward(zoom_amount,1.0 if _zoom_held else 0.0,dt*5.5)
-    if zoom_amount>0.0:
-        var half_angle := deg_to_rad(_applied_fov*0.5)
-        _applied_fov = rad_to_deg(2.0*atan(tan(half_angle)/(1.0+3.0*zoom_amount)))
-    camera.fov = _applied_fov
 
 func _update_light(delta: float) -> void:
     # The light is held, not bolted on: it trails the look on a spring and

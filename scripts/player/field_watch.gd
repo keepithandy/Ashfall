@@ -2,6 +2,7 @@ extends Node3D
 ## A left wrist in camera space. The level's sky is the only clock.
 const Arms = preload("res://scripts/player/crossroads_arms.gd")
 const Player = preload("res://scripts/levels/exploration_player.gd")
+const ARMS_THROW = preload("res://scripts/levels/crossroads_stone.gd")
 const Watch = preload("res://scripts/equipment/wristwatch.gd")
 const WATCH_SCENE = preload("res://scenes/equipment/wristwatch.tscn")
 
@@ -20,16 +21,13 @@ var _probe := PhysicsShapeQueryParameters3D.new()
 func _ready() -> void:
     _rest()
     add_child(watch)
-    Arms.prepare_visual(watch)
     var digits := watch.get_node("Digits") as Label3D
     digits.layers = Arms.ARM_LAYER
     digits.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
     # The strap encircles local X, with the wrist extending past the dial.
-    var arm := Arms.make_arm()
-    arm.rotation.z = PI * 0.5
-    arm.position.x = 0.10 - Arms.ARM_LENGTH * 0.5
-    add_child(arm)
+    Arms.GRIP.watch_arm(self)
+    Arms.prepare_visual(self)
 
     # Cover the visible forearm and watch. Layer 2 is the player.
     var envelope := BoxShape3D.new()
@@ -40,7 +38,7 @@ func _ready() -> void:
     _player.control_suspended.connect(_rest)
 
 func _available() -> bool:
-    return _camera.current and _player.zoom_amount==0.0 and not _player.controls_locked and not _player.sprinting \
+    return _field.distraction_wait <= 1.0-ARMS_THROW.HAND_TIME and _camera.current and _player.zoom_amount==0.0 and not _player.controls_locked and not _player.sprinting \
         and _field.open_view.is_empty() and _world.get_meta("play_ready", false)
 
 func _unhandled_input(event: InputEvent) -> void:

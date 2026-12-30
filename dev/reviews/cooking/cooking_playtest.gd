@@ -53,8 +53,6 @@ func _ready() -> void:
     profile.open_profile("user://unused_cooking_lab",true)
     # Restore utilities in this test fixture only, without fake live upgrades.
     infrastructure.call("refresh",{"upgrades":{"station_distribution":true,"station_water":true}})
-    infrastructure.call("request","police_utility_pump")
-    infrastructure.call("request","police_utility_tap")
     _build_supplies()
     _build_ui()
     ready_for_play = true
@@ -119,7 +117,7 @@ func _build_supplies() -> void:
                 break
             _build_pickup(display,ids[offset],center+Vector3(lerpf(-1.6,1.6,float(index)/(slots-1)),1.08,0))
     _sign(display,Vector3(0,2.2,8.2),"COOKING PLAYTEST / STATION ENTRANCE",0.005)
-    _sign(display,Vector3(0,1.65,8.2),"Hotplate: staff room   |   Sink: washroom",0.003)
+    _sign(display,Vector3(0,1.65,8.2),"Staff kitchen  /  Hotplate and water counter",0.003)
 
 func _build_pickup(parent: Node3D,id: String,at: Vector3) -> void:
     var body := StaticBody3D.new()
@@ -326,8 +324,8 @@ func _focus_prompt() -> String:
     var id := META.target(focus)
     if id=="facility_cooking":
         return "[E] Use hotplate"
-    if id=="facility_medical":
-        return "[E] Collect water at sink"
+    if id=="facility_maintenance":
+        return "[E] Fill bottle at kitchen counter"
     if focus.has_meta(META.POLICE_UTILITY):
         return str(infrastructure.call("prompt_for",id))
     if focus.has_meta(META.POLICE_FIXTURE) and focus.get_parent().has_method("fixture_prompt"):
@@ -341,8 +339,8 @@ func _interact(body: Node3D) -> void:
     var id := META.target(body)
     if body==facility.get("targets").get("facility_cooking"):
         _open_menu("kitchen")
-    elif body==facility.get("targets").get("facility_medical"):
-        _open_menu("washroom_tap")
+    elif body==facility.get("targets").get("facility_maintenance"):
+        _open_menu("kitchen_counter")
     elif body.has_meta(META.POLICE_UTILITY) and body==infrastructure.get("controls").get(id):
         _say(str(infrastructure.call("request",id)))
     elif body.has_meta(META.POLICE_FIXTURE) and body.get_parent().has_method("request_toggle"):
@@ -386,8 +384,8 @@ func _station_ready(station: String) -> bool:
         return false
     if station=="kitchen":
         return menu=="kitchen" and focus==facility.get("targets").get("facility_cooking") and bool(facility.call("cooking_available")) and bool(infrastructure.get("breaker_on"))
-    if station=="washroom_tap":
-        return menu=="washroom_tap" and focus==facility.get("targets").get("facility_medical") and bool(infrastructure.call("water_available")) and bool(infrastructure.get("tap_on"))
+    if station=="kitchen_counter":
+        return menu=="kitchen_counter" and focus==facility.get("targets").get("facility_maintenance") and bool(infrastructure.call("water_available"))
     return false
 
 func _open_menu(view: String) -> void:
@@ -448,14 +446,11 @@ func _render_menu() -> void:
         _render_pantry()
         return
     var station := menu
-    _row("Hotplate / cooking and water treatment" if station=="kitchen" else "Washroom / collect untreated water")
+    _row("Hotplate / cooking and water treatment" if station=="kitchen" else "Kitchen counter / collect untreated water")
     if bool(profile.data["active"]):
         _row("Return your tasting pack first (Tab).")
     if station=="kitchen":
         _row("Power: "+("ON" if bool(infrastructure.get("breaker_on")) else "OFF"),"Toggle breaker",_toggle_utility.bind("police_utility_breaker"))
-    else:
-        _row("Pump: "+("ON" if bool(infrastructure.get("pump_on")) else "OFF"),"Toggle pump",_toggle_utility.bind("police_utility_pump"))
-        _row("Tap: "+("OPEN" if bool(infrastructure.get("tap_on")) else "CLOSED"),"Toggle tap",_toggle_utility.bind("police_utility_tap"))
     if not profile.craft_job.is_empty():
         _row("Preparing "+str(CRAFT.recipe(str(profile.craft_job["id"]))["name"]),"Cancel",_cancel_job)
         return

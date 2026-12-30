@@ -46,6 +46,8 @@ const DISTRICT_ROUTES := [
 ]
 var patrol_route: Array[Vector2] = []
 var _c07 := C07_PURSUIT.new()
+const RUIN_PURSUIT = preload("res://scripts/levels/reclamation/guide.gd")
+var _ruin := RUIN_PURSUIT.new()
 const WALK_SPEED := 2.1
 const INVESTIGATE_SPEED := 2.9
 const CHASE_SPEED := 4.2
@@ -59,10 +61,18 @@ const STALL_WINDOW := 1.25
 const STALL_PROGRESS := 0.15
 const MAX_EVIDENCE_ROUTE_RETRIES := 2
 var brain := BRAIN.new()
-var land := PROFILE.new()
+var land = PROFILE.new()
 var model: MODEL
 var foot: AudioStreamPlayer3D
 var step_clips: Array[AudioStream] = []
+const MAX_HEALTH := 100
+const STAGGER_SECONDS := 0.42
+const FALL_SECONDS := 0.88
+var health := MAX_HEALTH
+var downed := false
+var stagger_remaining := 0.0
+var fall_elapsed := 0.0
+var _fall_basis := Basis.IDENTITY
 var active := false
 var patrol_index := 0
 var patrol_direction := 1
@@ -84,7 +94,7 @@ var route_retry_count := 0
 var exhausted_routes := 0
 var route_watch_target := Vector3.INF
 var route_best_distance := INF
-const GAMEPLAY_NOISE_KINDS := ["footstep","landing","door","fixture","drawer","case","distraction"]
+const GAMEPLAY_NOISE_KINDS := ["footstep","landing","door","fixture","drawer","case","distraction","gunshot"]
 var last_noise_event := 0
 # Explicit opt-in from editor/test harness only; no normal export diagnostics.
 const TRACE_CAP := 4096
@@ -151,6 +161,7 @@ func _patrol_point(index: int) -> Vector3:
 func start_patrol(run_number: int=1) -> void:
     # Repeatable per-run variation, while the first expedition preserves the
     # onboarding patrol used by the existing acceptance fixture.
+    _ruin = RUIN_PURSUIT.new()
     diagnostic_run = run_number
     _build_patrol(run_number)
     var start_index := VARIATION.patrol_start(run_number)
@@ -185,6 +196,11 @@ func start_patrol(run_number: int=1) -> void:
     stalled_recoveries = 0
     slow_progress_seconds = 0.0
     step_ups = 0
+    health = MAX_HEALTH
+    downed = false
+    stagger_remaining = 0.0
+    fall_elapsed = 0.0
+    collision_mask = 3
     model.reset_pose()
     route_retry_count = 0
     exhausted_routes = 0
@@ -196,11 +212,66 @@ func start_patrol(run_number: int=1) -> void:
 
 func stop_patrol() -> void:
     active = false
+    downed = false
+    stagger_remaining = 0.0
     collision_layer = 0
     velocity = Vector3.ZERO
     last_damage = 0.0
     silence_audio()
     hide()
+
+# Receive the combined impacts of one discharge, even for buckshot.
+# The player can interrupt a telegraphed hit up to the tick it would land.
+func receive_hit(damage: int) -> void:
+    if damage<=0 or not active:
+        return
+    health = maxi(0,health-damage)
+    velocity.x = 0.0
+    velocity.z = 0.0
+    attack_pose = 0.0
+    last_damage = 0.0
+    brain.attack_pending = false
+    brain.windup_remaining = 0.0
+    brain.attack_wait = maxf(brain.attack_wait,BRAIN.MISSED_ATTACK_COOLDOWN)
+    if health>0:
+        stagger_remaining = STAGGER_SECONDS
+        return
+    active = false
+    downed = true
+    collision_layer = 0
+    collision_mask = 0
+    stagger_remaining = 0.0
+    velocity = Vector3.ZERO
+    silence_audio()
+    _fall_basis = _clear_fall()
+    model.begin_fall()
+
+func _clear_fall() -> Basis:
+    # Pick the first clear axis for the shoulders and boots. Sample the
+    # floor on both ends once, so a body on a grade follows the ground.
+    var space := get_world_3d().direct_space_state
+    var center := global_position + Vector3.UP * 0.34
+    for angle in [0.0, PI*0.25, -PI*0.25, PI*0.5, -PI*0.5, PI]:
+        var turn := Basis(Vector3.UP,float(angle))
+        var back := global_basis * turn.z
+        var samples: Array[float] = []
+        for reach in [1.06,-0.90]:
+            var end := center + back*float(reach)
+            if not space.intersect_ray(PhysicsRayQueryParameters3D.create(center,end,1,[get_rid()])).is_empty():
+                break
+            var ground := space.intersect_ray(PhysicsRayQueryParameters3D.create(end,end-Vector3.UP*0.72,1,[get_rid()]))
+            if ground.is_empty() or ground.normal.y<0.70:
+                break
+            samples.append(ground.position.y)
+        if samples.size()==2:
+            return turn * Basis(Vector3.RIGHT,atan2(samples[1]-samples[0],1.96))
+    return Basis.IDENTITY
+
+func advance_fall(delta: float) -> void:
+    if not downed or fall_elapsed>=FALL_SECONDS:
+        return
+    fall_elapsed = minf(FALL_SECONDS,fall_elapsed+delta)
+    model.collapse(fall_elapsed/FALL_SECONDS,_fall_basis)
 
 func silence_audio() -> void:
     if is_instance_valid(foot):
@@ -380,6 +451,12 @@ func _steer(direction: Vector3,player: CharacterBody3D,reach: float=1.45) -> Vec
 func tick(delta: float,player: CharacterBody3D) -> float:
     if not active or not is_finite(delta) or delta<=0.0 or not is_instance_valid(player):
         return 0.0
+    if stagger_remaining>0.0:
+        stagger_remaining = maxf(0.0,stagger_remaining-delta)
+        velocity.y = -0.1 if is_on_floor() else velocity.y-18.0*delta
+        move_and_slide()
+        model.stagger(delta,1.0-stagger_remaining/STAGGER_SECONDS,footsteps,step_distance)
+        return 0.0
     var trace_before := int(brain.mode)
     var trace_rays_before := diagnostic_rays
     var trace_shapes_before := diagnostic_shapes
@@ -424,7 +501,7 @@ func tick(delta: float,player: CharacterBody3D) -> float:
     var distance := _flat(player.global_position-global_position).length()
     var reach := 1.45
     var stop := 0.16 if using_portal else 0.55
-    if _c07.active:
+    if _c07.active or _ruin.active:
         # Don't look through the far wall after a short turn. Slow down for
         # the landing or jamb so momentum cannot carry us past the next leg.
         reach = minf(reach,offset.length())
@@ -499,11 +576,12 @@ func tick(delta: float,player: CharacterBody3D) -> float:
 
 func _route_destination(destination: Vector3) -> Vector3:
     _c07.active = false
+    _ruin.active = false
     var level := get_parent().get_parent()
     if level==null:
         return destination
     # C07 uses the rear-left floor datum and has a fenced, turning approach.
-    # All other entries still use the centred single-room policy below.
+    # AF06 houses have their own local clearance maps.
     var pilot := level.get_node_or_null(^"Houses/C07") as Node3D
     if pilot!=null and not pilot.is_in_group(&"af05_c07"):
         pilot = null
@@ -513,10 +591,20 @@ func _route_destination(destination: Vector3) -> Vector3:
             if _flat(guided-destination).length()>0.05:
                 portal_guidance_ticks += 1
             return guided
+    var homes := level.get_node_or_null(^"Houses")
+    if homes!=null:
+        for home in homes.get_children():
+            if not home.is_in_group(&"af06_ruin"):
+                continue
+            var guided := _ruin.next_point(home,global_position,destination)
+            if _ruin.active:
+                if _flat(guided-destination).length()>0.05:
+                    portal_guidance_ticks += 1
+                return guided
     # Leave the current room before approaching another one. Empty outdoor
     # cache markers and unstaged plots are not portals.
     var target_room: Node3D
-    for group in ["VillageDestinations","Houses"]:
+    for group in ["VillageDestinations","FieldBuildings","Houses"]:
         var buildings := level.get_node_or_null(group)
         if buildings==null:
             continue

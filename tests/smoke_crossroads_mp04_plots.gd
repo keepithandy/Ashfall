@@ -9,7 +9,7 @@ func _check() -> void:
     var land := PROFILE.new()
     var audio := AUDIO.new()
     var ok := _check_layout() and PROFILE.RESIDENTIAL_TERRACES.is_empty() and PROFILE.BUILD_PLOTS.size()==30
-    ok = ok and SITES.RESIDENTIAL_KINDS.is_empty() and SITES.SHED_KINDS.is_empty() and SITES.SOURCES.size()==6
+    ok = ok and SITES.RESIDENTIAL_KINDS.is_empty() and SITES.SHED_KINDS.is_empty() and SITES.SOURCES.is_empty()
     ok = _check_junctions(land) and ok
     var counts := {"N":0,"C":0,"S":0,"W":0,"E":0}
     var ids := {}

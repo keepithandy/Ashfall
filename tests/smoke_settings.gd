@@ -186,6 +186,28 @@ func _run() -> void:
     check(is_equal_approx(copy.field_brightness,1.0) and not copy.extended_feedback,"D14 old settings and invalid values use defaults")
     copy.assign_values({"bindings":{"forward":KEY_S},"mono":1,"render_scale":NAN,"key_speed":999,"reticle":-1})
     check(copy.bindings==OPTIONS.BINDINGS.DEFAULTS and not copy.mono and copy.render_scale==1.0 and copy.key_speed==240 and copy.reticle==0,"Malformed options accepted")
+    # Original field keys must upgrade without taking controls away from
+    # existing players who remapped their flashlight, watch or interaction.
+    var legacy: Dictionary = OPTIONS.BINDINGS.DEFAULTS.duplicate()
+    for action in ["jog","sidearm","shotgun","rifle","reload","aim","bolt"]:
+        legacy.erase(action)
+    legacy.stow = KEY_J
+    legacy.arrival = KEY_R
+    copy.assign_values({"bindings":legacy})
+    check(copy.bindings==OPTIONS.BINDINGS.DEFAULTS,"Stock pre-weapon controls did not upgrade")
+    legacy.interact = KEY_X
+    legacy.watch = KEY_B
+    legacy.flashlight = -MOUSE_BUTTON_RIGHT
+    legacy.swap = KEY_2
+    legacy.arrival = KEY_N
+    copy.assign_values({"bindings":legacy})
+    var upgraded: Dictionary = copy.bindings
+    check(upgraded.interact==KEY_X and upgraded.watch==KEY_B and upgraded.flashlight==-MOUSE_BUTTON_RIGHT
+        and upgraded.swap==KEY_2 and upgraded.arrival==KEY_N and upgraded.reload==KEY_R and upgraded.jog==KEY_J,
+        "Migration overwrote existing custom controls")
+    for code in upgraded.values():
+        check(upgraded.values().count(code)==1,"Duplicate after key migration")
+    check(OPTIONS.BINDINGS.validated(upgraded)==upgraded,"Reopening settings changed upgraded controls")
     var isolated := copy.snapshot()
     isolated.bindings.forward = KEY_B
     check(copy.bindings.forward==KEY_W,"Binding snapshots share mutable input state")

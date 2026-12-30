@@ -65,7 +65,7 @@ func _finish_all() -> void:
     var houses := get_node("../Houses")
     for site in PROFILE.HOMES:
         var home := houses.get_node_or_null(str(site["name"])) as Node3D
-        if home != null and not home.is_in_group(&"af05_c07"):
+        if home != null and not home.is_in_group(&"af05_c07") and not home.is_in_group(&"af06_ruin"):
             _finish(home,site)
 
 func _finish(home: Node3D,site: Dictionary) -> void:

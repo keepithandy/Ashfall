@@ -20,7 +20,7 @@
       "owner": "Build",
       "scope": "Required resource paths, retained assets and isolation of development content from gameplay.",
       "followup": "Keep; execute on the named candidate with its required environment.",
-      "reviewed_blob": "a0746d887c1cdbc74c38906f8dd3851b4bf2f923",
+      "reviewed_blob": "ace729a0603ed938efe5832d2a2889d8e458db10",
       "findings": []
     },
     "tests/benchmark_grass_coverage.gd": {
@@ -116,12 +116,36 @@
       "reviewed_blob": "da5799bd9b9d2392db466106c51bb3927196d057",
       "findings": []
     },
+    "tests/dev/check_guns.gd": {
+      "status": "fixture",
+      "owner": "Tools/QA",
+      "scope": "Firing range input, fitted grips, sight alignment, recoil, magazine and bolt timing, reload cancellation, paper and steel impacts, shot groups and audio playback cleanup.",
+      "followup": "Run tools/Check-Labs.ps1 -Only guns after import. Use the field weapons suite for Crossroads integration and a separate listening pass for the mix.",
+      "reviewed_blob": "972e7d2a3777cd3d510184d88522699bfa7e4832",
+      "findings": []
+    },
     "tests/dev/check_labs.gd": {
       "status": "fixture",
       "owner": "Tools/QA",
       "scope": "All 14 development scenes, launch and return, camera and input cleanup, player loads, threat playback and lighting controls.",
       "followup": "Run with tools/Check-Labs.ps1 after importing the project.",
       "reviewed_blob": "9507db02e5a3b52ae1d2fb65e7d328c1f647c45f",
+      "findings": []
+    },
+    "tests/dev/check_movement.gd": {
+      "status": "fixture",
+      "owner": "Tools/QA",
+      "scope": "Natural and Classic lab traversal, loaded braking, camera continuity, torch swing, two-way stairs and ramps, curb height and overhead clearance.",
+      "followup": "Run the full 60 Hz course with tools/Check-Labs.ps1 -Only movement. The higher frame rate --feel-only subset skips the obstacles and braking matrix. Verify actual Crossroads paths separately.",
+      "reviewed_blob": "1f67bc7f89876582a83765e77cbf862c5f21cbba",
+      "findings": []
+    },
+    "tests/dev/check_movement_pistol.gd": {
+      "status": "fixture",
+      "owner": "Tools/QA",
+      "scope": "Movement Lab sidearm pickup and return, reticle projection, wrist motion, trigger locks across gait and landing, sight alignment, reload interruption and flashlight handoff.",
+      "followup": "Run tools/Check-Labs.ps1 -Only movement_pistol after import. Check the visible handoff and running pose on Windows as a separate review.",
+      "reviewed_blob": "fc3f2c233bfb456b14b80992ac5a3d71f0ba626c",
       "findings": []
     },
     "tests/dev/check_props.gd": {
@@ -167,10 +191,16 @@
     "tests/profile_crossroads_walk.gd": {
       "status": "live",
       "owner": "Performance",
-      "scope": "Startup-based timed walk profile. PERF reconciliation: Explicit options, arrival sweep and optional woodland approach and raw-frame statistics. Protocol 2 adds untimed scene survey, memory, startup and matched metadata. Wait for play_ready and capture memory at each checkpoint. Optional guided live gameplay markers and minimum 60-second segments; operator evidence, not automatic acceptance.",
-      "followup": "Keep; report route, renderer and hardware, not a frame budget pass without measurements.",
-      "reviewed_blob": "ae572b5e50c46ce4e5aed5afd5997fcf270fc801",
-      "findings": []
+      "scope": "Protocol 2 rendered Crossroads startup and scene census, arrival sweep, timed South Road and west woodland walks, optional pasture approach or guided gameplay segments, raw frame times and memory snapshots.",
+      "followup": "Record ASHFALL_WALK_PROFILE with matched hardware, renderer and options. Check actual spawn coordinates before comparing arrival segments. Guided labels are operator annotations. Frame budgets require measured receipts.",
+      "reviewed_blob": "7c4a32d751fa8c412640475cf8bad81366186e4f",
+      "findings": [
+        {
+          "anchor": "player.global_position.distance_to(station.call(\"arrival_position\")) < 0.75",
+          "disposition": "replace",
+          "replacement": "Identify the desk playtest using the actual station approach and retain the campaign spawn check. The desk start is 1.19 m from the safehouse arrival reference, outside the 0.75 m label threshold."
+        }
+      ]
     },
     "tests/render_field_sizes.gd": {
       "status": "fixture",
@@ -196,12 +226,20 @@
       "reviewed_blob": "e95a3b0124e91f16645b02cc1f2b56263cccc080",
       "findings": []
     },
+    "tests/run_map_save_isolation.py": {
+      "status": "fixture",
+      "owner": "QA/Save",
+      "scope": "Create a disposable Godot project, enforce isolated save paths and compare fixture files across four bounded launches.",
+      "followup": "Run python tests/run_map_save_isolation.py --godot PATH from an imported project. R13 still needs live Windows expeditions and human review.",
+      "reviewed_blob": "f924d2afc3c3d439b87cb073eaa5c88fd144b93f",
+      "findings": []
+    },
     "tests/smoke_anchor_live_registry.gd": {
       "status": "live",
       "owner": "World/QA",
-      "scope": "A03 assembled plot meshes, ground collision, outdoor civic cache anchors, six unique case bindings and collision, absence of civic and hall architecture, negative case ID control. R07.2.4 actual cooking interaction, unattended completion and explicit cancellation, isolated recovery, presentation cleanup, reduced motion, production mix and single settlement. D07 two unique mounted documents, actual campaign camera/read UI and range rejection; objective, stock and threat-noise isolation. D10 live read-only vulnerability adapter, equal-seed mass/hearing comparison, treatment/harness and non-active reset. D12 isolated durable restart/abandon and read-only optional document/required-case seed controls. D13 actual station/board boundary, read-only preparation feedback and active settlement isolation. D14 actual campaign UI, static mix/brightness, cue isolation and restored preferences. Check each plot for either an occupied reservation with its lane approach or a stake with both ground strips.",
-      "followup": "Keep exact-head registry gate; verify residual footprint collision independently. A04 owns startup/render/route physics; E01 owns uninterrupted reception extraction. Windows visual/audio and human traversal still required.",
-      "reviewed_blob": "f67d3f6147cc8f1f979b8a61b8d1824bd6e961f6",
+      "scope": "A03 assembles Crossroads, checks 30 plot reservations and occupied approaches, five vacant civic anchors and 186 collision-backed furniture IDs, then breaks and restores one ID. Covers reception service rays, cooking, D07 clues, D10 mass and hearing, D12 recovery and stock seeds, D13 safehouse limits and D14 accessibility.",
+      "followup": "Run with isolated user data for the D12 disk fixture. Occupied plots skip bare-plot terrain rays. Verify walks separately. The utility_records seed check covers the supply pool before live furniture distribution.",
+      "reviewed_blob": "66bbcbb9f87b9725381a549c1e72953f1548e512",
       "findings": []
     },
     "tests/smoke_anchor_physics.gd": {
@@ -215,9 +253,9 @@
     "tests/smoke_anchor_startup.gd": {
       "status": "live",
       "owner": "QA/World",
-      "scope": "Current F5-equivalent intro confirmation, southern road spawn, actual rendered frame and flashlight capture. Rendered noon ground lighting and midnight restoration. D14 brightness adjustment with unchanged light energy. D16 frozen camera and flashlight comparison with sampled visible gain and failure image retention. Validate stakes against registered plot occupants at startup.",
-      "followup": "A04 exact-head graphical teardown; A05 repeats clean/warm runs; human Windows and continuous mission acceptance remain separate.",
-      "reviewed_blob": "790537adb0645114b8f0f96487d82621500e4acc",
+      "scope": "A04 forces Crossroads in the intro. Checks South Road spawn at Z 450, the first play-ready rendered frame, registered plots, frozen flashlight and brightness comparisons, restored controls, noon and midnight lighting, and teardown after rendering.",
+      "followup": "Use a real renderer and campaign launch settings. Record clean and warm runs. Test desk-playtest reception and default Verbove startup separately.",
+      "reviewed_blob": "d94e7504a3cad268bb39cc6634bb695bcfa545f9",
       "findings": []
     },
     "tests/smoke_anchor_surface_routing.gd": {
@@ -236,12 +274,28 @@
       "reviewed_blob": "1fe18083bd1a43beaf6acbe306361b47aa6cc802",
       "findings": []
     },
+    "tests/smoke_barns.gd": {
+      "status": "fixture",
+      "owner": "Architecture/World",
+      "scope": "Four placeable barn scenes, each instantiated twice on a blank map. Shared meshes and collision, local finish overrides, repacking, floor and roof rays and 48 doorway capsule sweeps.",
+      "followup": "Use the default barn library or a supplied --library path. Repeat with rendering for the GPU variation checks. Verify placement and player movement separately on any destination map.",
+      "reviewed_blob": "00e2b5b797c8b47235127af278e892d665847648",
+      "findings": []
+    },
+    "tests/smoke_building_kit.gd": {
+      "status": "fixture",
+      "owner": "Architecture/Gameplay",
+      "scope": "Standalone furniture layouts for 30 houses, 33 floors and five civic sets. Checks 678 fixture placements, search rays, drawer identities and motion, baked storage parity, yard assets and twelve stock layouts.",
+      "followup": "Keep the source blueprints and authoring tools available. Verify reach through the installed rooms separately. The civic sets do not establish furnished public sites in the campaign.",
+      "reviewed_blob": "e3556bfacdde228eabbd664e0c08b638beff2a01",
+      "findings": []
+    },
     "tests/smoke_c07_pilot.gd": {
       "status": "live",
       "owner": "World/QA",
-      "scope": "AF05.2. One C07 pilot and 29 stakes. Walk both directions through both gates, stairs and double doors with empty, 4 kg and 8 kg packs, including a midnight torch pass. Check controller contact, window sight, door prompts, disabled vegetation and the stone flight, impact and cooldown.",
-      "followup": "Use --headless --fixed-fps 60. Repeat after any change to the pilot, gates, road contact, door motors or controller.",
-      "reviewed_blob": "9fdb1f9096237827251e5c8ab3d9afb42b25fd37",
+      "scope": "Crossroads with 30 occupied plots and no stakes. Exercise C07 in both directions with 0, 4 and 8 kg loads, including midnight torch use, door reversals, pane sight lines and stone impact and cooldown.",
+      "followup": "Run --headless --fixed-fps 60 with the C05 work drawer available for controlled loading. Recheck gate positions, stair contact and door interaction after layout or controller changes.",
+      "reviewed_blob": "efea6c9b6c233e93e59277d86833f7ae3067f0a6",
       "findings": []
     },
     "tests/smoke_cardboard_box.gd": {
@@ -252,12 +306,20 @@
       "reviewed_blob": "53858d8ff10586d9c2bb6f73a2a556bb897438dc",
       "findings": []
     },
+    "tests/smoke_clutter.gd": {
+      "status": "live",
+      "owner": "World/QA",
+      "scope": "Load all 32 reusable clutter groups and check placement, mesh sharing, collision isolation and batching in Verbove.",
+      "followup": "Run without a library override to include the village. Check appearance separately in the renderer.",
+      "reviewed_blob": "f3a1c8ff3cb4599daff2b7f0ab69d623dd5f352d",
+      "findings": []
+    },
     "tests/smoke_cooking_playtest.gd": {
       "status": "fixture",
       "owner": "Gameplay/QA",
-      "scope": "Standalone cooking lab, actual interaction rays, timed cooking, isolated profile, portions, timed refill/treatment, returned bottles, power interruption and F4 reset. FAP-01/FAP-02 art presence, distinct tin proportions, label resource, pickup rays and stock conservation. R07.2.1 visual-only cookware and recipe staging, cleanup and station isolation. R07.2.2 deterministic placement, stirring, settling, water-only heating, authoritative progress and restart cleanup. R07.2.3 bounded steam/bubbles, synthesized spatial heat and completion cues, power-loss cleanup. R07.2.5 optional real-renderer invocation captures active meal, water and interrupted-power frames with menu clearance checks.",
-      "followup": "Run headless smoke; walk the scene and verify physical approach, recipe UI and actual timed interactions on Windows. Review food art at close and walking distance; no runtime pass inferred from this source review. Review saucepan/ingredient placement and night rendering on Windows. Review active cooking panel and animation in rendered play. Independent listening and night/flashlight steam review required. Inspect A04 rendered evidence and complete actual Windows listening and playtest.",
-      "reviewed_blob": "b912abb3e4bf8327f2840a4774ea1b66b781fd59",
+      "scope": "Standalone cooking lab with pickup rays, tin art, timed meals, portions, refill and treatment. Checks cookware motion, steam, cue state, power loss and F4 isolation.",
+      "followup": "Run the lab headless. Use a separate rendered run for the three captures, then assess panel clearance, physical reach and sound on Windows.",
+      "reviewed_blob": "5962cbf8b291c5cfbfb4c6d00f6a48b5872a86cc",
       "findings": []
     },
     "tests/smoke_county_transit_shelter.gd": {
@@ -271,62 +333,83 @@
     "tests/smoke_crafting_registry.gd": {
       "status": "fixture",
       "owner": "Gameplay/Save",
-      "scope": "R06â€“R12 recipes, recovery, portions, water, medical preparation, equipment charge/repair and deterministic source reconciliation.",
-      "followup": "A03 checks disposable profiles and stale writers; packaged player acceptance remains open.",
-      "reviewed_blob": "0fa1d91a97a257ab96c321d48f7f70d067de4a84",
-      "findings": []
+      "scope": "Twelve recipes, meal portions, water and medical supplies, equipment service, save failures, reloads, stale writes and 16 seeded supply distributions.",
+      "followup": "Use disposable disk profiles for write faults. Pair with field kitchen and maintenance checks for interaction coverage.",
+      "reviewed_blob": "9efa03c7ea3e947ac85f00521a18282333f12f50",
+      "findings": [
+        {
+          "anchor": "var sites := preload(\"res://tests/smoke_expedition_state.gd\").installed_sites()",
+          "disposition": "fixture",
+          "replacement": "The helper builds 26 catalog overrides and two pilot sites. Check recipe reachability against the assembled furniture registry separately."
+        },
+        {
+          "anchor": "print(\"AF02_R12_SOURCE_CONTRACT: PASS recipes=\"",
+          "disposition": "fixture",
+          "replacement": "Read the final exit code and registry result. This intermediate print runs before the accumulated failures are checked."
+        }
+      ]
     },
     "tests/smoke_crossroads.gd": {
       "status": "replace",
       "owner": "World/QA",
-      "scope": "Large mixed old-world physics/gameplay suite; explicit legacy flag does not restore empty profile constants. PERF reconciliation: Live grass settings regression; legacy disposition remains unchanged. PERF-04 reconciliation: Treeless world assertions replace former canopy counts; historical residential disposition retained.",
-      "followup": "A03 current map registry and A04 live physics split; preserve legacy geometry and mechanical assertions as separate fixtures; E01 owns uninterrupted extraction. A04 current subset has separate gates in smoke_anchor_startup.gd, smoke_anchor_physics.gd and smoke_anchor_surface_routing.gd; original mixed file retained unchanged for historical assertions and remaining fixture extraction. Parser-only reconciliation uses archived site descriptors; legacy runtime still requires isolated fixtures.",
-      "reviewed_blob": "3be95cca297a578d1706dc1f0d245c1663d0a2f3",
+      "scope": "Mixed Crossroads suite combining the former 12-house layout, fixed vegetation counts and named benchmark interiors with current household inventory and filing checks.",
+      "followup": "Keep legacy geometry in a separate fixture. Run the current registry, physics, surface routing, household storage and E01 checks independently.",
+      "reviewed_blob": "a03644cd205fce527bb3c647773d0710da4088e1",
       "findings": [
         {
           "anchor": "OS.set_environment(\"ASHFALL_LEGACY_RESIDENTIAL_TEST\",\"1\")",
           "disposition": "fixture",
-          "replacement": "Historical intent only; must supply explicit nonempty fixture before running."
+          "replacement": "An environment flag alone cannot restore archived prefabs. Supply the original scene and profile for a historical run."
         },
         {
           "anchor": "require(houses.get_child_count()==12",
           "disposition": "replace",
-          "replacement": "Current baseline zero live residences and 30 unique plot reservations (A03)."
+          "replacement": "Compare the assembled houses to the 30 current profile entries and plot IDs in smoke_anchor_live_registry.gd."
         },
         {
           "anchor": "require(cabinets.size()==12",
           "disposition": "fixture",
-          "replacement": "Keep drawer mechanics in smoke_interaction_motion.gd; future residence registry in AF05."
+          "replacement": "Keep the legacy drawer count with its prefab set. Use smoke_household_storage.gd and smoke_village.gd for current furniture."
         },
         {
           "anchor": "var shed_boxes: Dictionary = everyday.get(\"shed_searchables\")",
           "disposition": "replace",
-          "replacement": "A03 verifies six live cases and no phantom shed/home loot."
+          "replacement": "The current registry uses 186 furniture sites and no freestanding case or shed targets. Verify registration and rejected phantom IDs."
         },
         {
           "anchor": "var stamp_layer := level.get_node_or_null(\"LocalNature/ER01VegetationStamps\")",
           "disposition": "replace",
-          "replacement": "Use streamed coverage live-config and graphical checks."
+          "replacement": "The scene now leaves ER01 telemetry at zero. Use the terrain-wide grass coverage and clearance checks."
         },
         {
-          "anchor": "var residential := drawers.get(\"cabinet_SouthWhiteYard\")",
+          "anchor": "var cabinet := cabinets.get(\"cabinet_SouthWhiteYard\")",
           "disposition": "fixture",
-          "replacement": "Separate old residential interaction path from civic expedition (A03/E01)."
+          "replacement": "Keep original cabinet animation with its old prefab. Test installed S04 storage through actual ray interactions separately."
         },
         {
           "anchor": "require(int(living.get(\"grass_placements\"))>3500",
           "disposition": "replace",
-          "replacement": "Current streaming/clearance budgets, not retired placement totals."
+          "replacement": "Use streamed coverage budgets and rendered grass checks. The old fixed meadow layer is bypassed."
         },
         {
-          "anchor": "\"Roads/WestBackTrack\":1,\"Roads/EastBackTrack\":1",
+          "anchor": "\"Roads/BlueSillYardWalk\":2,\"Roads/BlueSillTrackWalk\":2",
           "disposition": "replace",
-          "replacement": "Check current named district lanes and walks; A04 live route physics."
+          "replacement": "The back tracks remain, but private yard walks are no longer placed. Derive checks from the district paths and all occupied plot approaches."
         },
         {
           "anchor": "var home := level.get_node(\"Houses/SouthWhiteYard\")",
           "disposition": "fixture",
-          "replacement": "Old house traversal, collisions and audio as standalone historical fixtures."
+          "replacement": "Isolate benchmark doors, bathroom collisions and surface audio from current plot traversal."
+        },
+        {
+          "anchor": "ledger.remaining[records_id] = {EXPEDITION_STATE.OBJECTIVE:1}",
+          "disposition": "fixture",
+          "replacement": "The inventory test deliberately relocates the records. Verify randomized placement independently."
+        },
+        {
+          "anchor": "controller.furniture = ROUTE.original_sites(all_sites)",
+          "disposition": "fixture",
+          "replacement": "The continuous path samples only four original homes. Verify the wider registry and controller routes separately."
         }
       ]
     },
@@ -354,32 +437,51 @@
       "reviewed_blob": "a0ab989740dc9258915e6825b80f6723a3604c6a",
       "findings": []
     },
-    "tests/smoke_crossroads_masterplan.gd": {
-      "status": "replace",
+    "tests/smoke_crossroads_groves.gd": {
+      "status": "live",
       "owner": "World/QA",
-      "scope": "Current terrain/seam checks and reset-aware terrace coverage; historical terrace fixtures remain open.",
-      "followup": "A04 split terrain and protected corridors into live suite; retire old live terrace assertion, retain explicit nonempty terrace fixture for AF05.",
-      "reviewed_blob": "7b1ae4893e68f9cadfb4bb5d579dc8f9c7bc2ad6",
+      "scope": "Assembled Crossroads groves, terrain and trunk contacts, story and plot clearances, C07 exclusion, species coverage, shared tree meshes and visibility parents.",
+      "followup": "Run against the assembled map and current planting rules. Inspect the actual detail transitions and shadows with rendering.",
+      "reviewed_blob": "359b2419442da35c61759d05038d25d42d0b1b31",
+      "findings": []
+    },
+    "tests/smoke_crossroads_masterplan.gd": {
+      "status": "live",
+      "owner": "World/QA",
+      "scope": "Core and outer terrain seams, road sections, ridge continuity, surveyed home and police anchors, plot ownership and terrain-only ray heights.",
+      "followup": "Pair with the assembled registry and private approach checks. Standalone terrain rays exclude entrances and sidewalks.",
+      "reviewed_blob": "b72ba900500bda0865ab484bbaeaa7327d953aa7",
       "findings": [
         {
           "anchor": "for spec in PROFILE.RESIDENTIAL_TERRACES:",
           "disposition": "fixture",
-          "replacement": "Require actual nonempty historical terrace fixture; no vacuous loop."
+          "replacement": "Keep the empty-terrace ownership guard live. Exercise historic wall, cut and fill samples only with paired legacy homes and nonempty terrace data."
         },
         {
           "anchor": "for site in PROFILE.HOMES:",
-          "disposition": "replace",
-          "replacement": "A03 plot reservation and civic anchors; preserve historical foundation assertions separately."
+          "disposition": "live",
+          "replacement": "Use the current occupied plots, including E01, E02 and E04 relief. Pair with smoke_anchor_live_registry.gd for independent occupancy coverage."
         }
       ]
     },
     "tests/smoke_crossroads_mp04_plots.gd": {
       "status": "live",
       "owner": "World/QA",
-      "scope": "Check 30 unique plot reservations, six cases, inactive terraces, occupancy errors, surveyed access and junction grades, rotated gates and fence clearance.",
-      "followup": "A03 promote to actual live scene/registry and add broken ID negative control; source pass alone is insufficient.",
-      "reviewed_blob": "06ca34f83853b724714d8992cab3e7f2bc67114b",
-      "findings": []
+      "scope": "Thirty plot IDs and district counts, retired static sites, sampled access and junction grades, synthetic stake conflicts and offset gate clearances.",
+      "followup": "Use smoke_anchor_live_registry.gd for actual houses and furniture. Audit each occupied gate and private route in the assembled scene.",
+      "reviewed_blob": "83ea5c866778c9252ee71af5c557334f8a4c9cc5",
+      "findings": [
+        {
+          "anchor": "if not PROFILE.plot_occupied(id):",
+          "disposition": "fixture",
+          "replacement": "All 30 lots are occupied. Test vacant reservation audio with an explicit vacancy fixture and use current residential paths for the occupied set."
+        },
+        {
+          "anchor": "var path := land.site_approach_path(fixture,0)",
+          "disposition": "fixture",
+          "replacement": "Keep the rotated three-point fence fixture separate from the two-point approach to each surveyed private gate."
+        }
+      ]
     },
     "tests/smoke_crossroads_natural_terrain.gd": {
       "status": "live",
@@ -392,27 +494,33 @@
     "tests/smoke_crossroads_progress.gd": {
       "status": "live",
       "owner": "Gameplay/Save",
-      "scope": "Persistent recovery, v1/v2 migration, R01 balance receipts across catalog changes, R02 restart, and R03 corrupt-sibling recovery plus SV06/SV09/SV10 save protection.",
-      "followup": "Keep; run the current candidate's Windows recovery, legacy-snapshot and catalog-change regressions.",
-      "reviewed_blob": "68a80bb62e7b061c21a54cf5cc52178e8beecc8d",
-      "findings": []
+      "scope": "Current save contract for reception batteries, deposits, field history, interrupted recovery, duplicate settlement, catalog changes, conflict protection and failed-write retries.",
+      "followup": "Use unique disposable disk profiles. Verify actual cross-map selection in the menu regression and Windows restart behavior in R13.",
+      "reviewed_blob": "89ec254f2f3a836fc1ab62c7e7a7d2063a480b4f",
+      "findings": [
+        {
+          "anchor": "var furniture := preload(\"res://tests/smoke_expedition_state.gd\").installed_sites()",
+          "disposition": "fixture",
+          "replacement": "The storage ledger uses catalog overrides and two pilot sites. Its synthetic map IDs do not exercise the menu or the complete scene registry."
+        }
+      ]
     },
     "tests/smoke_crossroads_residential_terraces.gd": {
-      "status": "replace",
+      "status": "live",
       "owner": "Architecture/World",
-      "scope": "Old terrace collision, swales and treads; empty live terrace registry makes total zero.",
-      "followup": "AF05 explicit historical terrace fixture; A03/A04 current reserved-plot access and terrain checks.",
-      "reviewed_blob": "c6a40a0aa95cadd32b565b06f3369abb6e169342",
+      "scope": "Packed Crossroads houses against terrain. Samples private paving and flights, checks 26 surveyed schedules with 52 soil joins and applies filtered support rays to the four pilots.",
+      "followup": "Run with authoring schedules present. Confirm traversability separately with the controller, including door and gate collisions.",
+      "reviewed_blob": "e40e9c863a8a5f699215d2d2c62d8aca780871ff",
       "findings": [
         {
           "anchor": "for spec in PROFILE.RESIDENTIAL_TERRACES:",
           "disposition": "fixture",
-          "replacement": "Use explicit nonempty fixture before executing terrace wall, swale and stair tests."
+          "replacement": "Current houses use _private_access. Supply explicit matching historical plots before probing generic garden walls, swales and treads."
         },
         {
           "anchor": "ok = ok and total>0",
           "disposition": "fixture",
-          "replacement": "Preserve nonvacuous physical assertion; not expected on reset map."
+          "replacement": "Keep this nonzero wall count for the historical branch. Current support checks require at least four samples per home and two soil joins per scheduled site."
         }
       ]
     },
@@ -425,21 +533,21 @@
       "findings": []
     },
     "tests/smoke_crossroads_surface_routing.gd": {
-      "status": "replace",
+      "status": "live",
       "owner": "World/Audio",
-      "scope": "Current road/civic/district routing mixed with silently empty residential loops.",
-      "followup": "A04 retain current road, junction and district checks; replace house loops with actual reserved plot access tests in A03; preserve former frontage as fixture. A04 current subset has separate gates in smoke_anchor_startup.gd, smoke_anchor_physics.gd and smoke_anchor_surface_routing.gd; original mixed file retained for historical assertions and remaining fixture extraction.",
-      "reviewed_blob": "3bcca5bb5fb16d49a9494645ed0a3fb90f4aa73d",
+      "scope": "Thirty distinct occupied routes, main and side road anchors, gate clearance, access drainage, gravel and paved surface routing, civic frontages, district links and fallback recording groups.",
+      "followup": "Run alongside smoke_anchor_surface_routing.gd. Verify actual footfalls, physics and listening separately on the assembled map.",
+      "reviewed_blob": "c3897dac195ad6407aed2c071e31e5e951649ed5",
       "findings": [
         {
           "anchor": "for site in PROFILE.HOMES:",
-          "disposition": "replace",
-          "replacement": "Live plot protection and access; historical house drainage fixture."
+          "disposition": "live",
+          "replacement": "Keep the populated home clearance check. Sample drain influence along each actual approach and retain the main-road door station check for main-road lots."
         },
         {
           "anchor": "for i in range(PROFILE.HOMES.size()):",
-          "disposition": "fixture",
-          "replacement": "Explicit nonempty frontage fixture; current civic and district routes stay live."
+          "disposition": "live",
+          "replacement": "Check nine main road, six west cart track, two east farm lane and thirteen named district lane connections against their respective centerlines."
         }
       ]
     },
@@ -449,6 +557,14 @@
       "scope": "Threat perception, attacks and movement behaviors; not an uncoached live run. D01 preparatory deterministic quiet/distraction/retreat controls, existing modality observation and 85 physical fixture tick timing samples. D15.1 preparatory test-only serialized input replay, bounded records, negative controls and audio teardown drain. Draft D02 evidence separation/expiry, live typed-noise rejection and editor-only controller traces. D03 surface identity, step shape/query ceiling, bounded edge motion and directed stall/route exhaustion controls. D04 original procedural creature rig, contact phase, modeled-plane foot planting, windup/recovery and optional controlled player-height renders. D05 material contacts, bounded sparse voices, listener-room transition and audio shutdown controls. D08 paired night exposure, bounded flashlight cone/range, close sight and physical occlusion. D09 standalone representative interior, real Movement V2.1 doorway traversal, alternate rear retreat, door occlusion/contact loss and acoustic transition. D12 actual authored patrol starts and bounded 32-run cycle matrix. D13 protected southern sight/noise rejection. D15.2 actual controller fixed-step recorded condition replay, bounded serialized receipt and negative controls. D16 rejects malformed/nonfinite replay coordinates and cross-candidate comparisons. Check full route cycles, repeated junction recovery, protected road corners and a rotated residential doorway fixture.",
       "followup": "Keep; execute on the named candidate with its required environment. A04 executes fixture; accepted-main actual terrain, query counts and human evidence still required. Live perception/route instrumentation, actual-terrain costs and Windows acceptance remain gated. Reconcile accepted upstream; current terrain and target hardware measurements, full Windows acceptance and live producer integration review still required. Full contrasting encounter, slope/woodland/bridge-approach and human acceptance matrix still required; no territory expansion. Actual terrain slope/turn clips, production art/rig and independent visual approval remain required. Actual no-pack Windows directional/masking listening, visual warning review and calibrated levels remain required.",
       "reviewed_blob": "a6c2482417f5cd2f9f0b6eefd7b15a97398140f2",
+      "findings": []
+    },
+    "tests/smoke_crossroads_weapons.gd": {
+      "status": "live",
+      "owner": "Gameplay/QA",
+      "scope": "Current Crossroads expedition with ephemeral progress. Checks reception and dispatch equipment, remapped controls, firing and carry states, N04 door cover, patrol hearing and recovery, and prepaid charge with finite reception packs.",
+      "followup": "Run at fixed 60 Hz with --desk-playtest and campaign settings separately. The script places actors directly for several interactions. Verify uninterrupted approach and rendered hand transitions independently.",
+      "reviewed_blob": "390285a38beb1d05bf3c7bf257b2b00d804b3828",
       "findings": []
     },
     "tests/smoke_crossroads_western_rise.gd": {
@@ -484,35 +600,55 @@
     "tests/smoke_expedition_state.gd": {
       "status": "live",
       "owner": "Gameplay/QA",
-      "scope": "Current civic ledger, catalog, reserve, deterministic stock and explicit retired stock generator fixtures. R01 session accounting conservation, rejected transfers, bulk pickup, consumption, discard and failure/reset.",
-      "followup": "A03 verifies six current cases, rejects all retired source IDs, preserves no-refill, transfer and repeat-run checks; historical generators run independently. Execute focused workflow.",
-      "reviewed_blob": "b8521df5ab6893e1bd48c66017b5ad7100b68f32",
-      "findings": [],
-      "resolved_a03": [
+      "scope": "Inventory and accounting contracts, deterministic supply and reserve stock, loss, transfer, icon coverage and household slot distribution across 515 seeds per fixture.",
+      "followup": "Run both original and expanded catalog cases. Check the full set of assembled furniture and controller interactions separately.",
+      "reviewed_blob": "b24a38a207c112f9cf8c8c09cd8432acec670f3b",
+      "findings": [
         {
-          "anchor": "check(SITES.RESIDENTIAL_KINDS.size()==12",
-          "disposition": "replace",
-          "replacement": "Current empty residential registry; test six actual case IDs."
+          "anchor": "for id: String in STATE.SOURCES:",
+          "disposition": "fixture",
+          "replacement": "The old civic IDs are supply budgets. The field ledger must reject those IDs as search locations."
         },
         {
-          "anchor": "for source in SITES.RESIDENTIAL_KINDS:",
+          "anchor": "func _check_retired_stock_fixtures() -> void:",
           "disposition": "fixture",
-          "replacement": "Nonempty synthetic source for old drawer seed/reopen/transfer guarantees."
+          "replacement": "Exercise retired drawer and shed generators directly without registering those targets on the map."
         },
         {
-          "anchor": "for source in SITES.SHED_KINDS:",
+          "anchor": "var catalog := installed_sites()",
           "disposition": "fixture",
-          "replacement": "Nonempty synthetic shed stock fixture or equivalent current case tests."
+          "replacement": "Compare the original 17 slots with all 28 catalog and pilot entries. Neither fixture enumerates the full game world."
+        },
+        {
+          "anchor": "var vestry := \"store_ruin_stmichael_sideboard\"",
+          "disposition": "fixture",
+          "replacement": "Allow a single explicitly authored vestry dressing only when its local roll matches. Continue rejecting misplaced medical supplies."
         }
       ]
     },
     "tests/smoke_extract_e01.gd": {
       "status": "live",
       "owner": "Gameplay/QA",
-      "scope": "E01 continuous New Game walk from the southern road to police reception and direct-scene field board runs with controller movement, outdoor utility cache guidance and approach, records transfer and single settlement. Includes no-pack material routing, waveform and threat contact checks. Checks shipped Ogg contact identity and duration plus PCM fallback checks. Includes E03.1 recorded interaction selection and real-time mixer drain. E03.2 recorded loop and spatial emitter checks; prior procedural and route gates retained. E03.2a player-only mix and volume acceptance. E03.2b physical foley bank, shared bus, movement policy and bounded breath recovery. E03.3 threat audio banks, spatial ownership, silence and sparse vocal policy. E03.4 runtime player reverb, threat and interaction bus routing. E03.5 category mix, limiter or idempotent setup and user volume preservation checks.",
-      "followup": "Keep the two routes independent. E02 covers interruptions and E04 needs an unassisted player with the threat enabled.",
-      "reviewed_blob": "e2cbac60055ffb81f769f9cca3f9cf067341e480",
-      "findings": []
+      "scope": "Controlled Crossroads walks from campaign New Game and the direct field board to a household, then to Records & Evidence. Covers pack space, canceled filing, one settlement and audio routing.",
+      "followup": "Run desk and board separately on a clean profile. Test unmapped homes separately. E04 still needs unassisted play with the threat enabled and independent listening.",
+      "reviewed_blob": "b53e3a74443a8ee55417c409e95b0a9aba36b7cb",
+      "findings": [
+        {
+          "anchor": "var sites := HOUSES.original_sites(all_sites)",
+          "disposition": "fixture",
+          "replacement": "Only S04, C05, N04 and C07 have interior paths here. Check 17 eligible sites and explicitly reject the other 169 before selecting the walk."
+        },
+        {
+          "anchor": "OS.set_environment(\"ASHFALL_DISABLE_THREAT\",\"1\")",
+          "disposition": "fixture",
+          "replacement": "No threat pressure or player comprehension is measured. Audio routing does not establish perceived levels or direction."
+        },
+        {
+          "anchor": "field.ledger.pack = {\"tool_kit\":2",
+          "disposition": "fixture",
+          "replacement": "The full-pack feedback check substitutes a temporary load and restores it before pickup."
+        }
+      ]
     },
     "tests/smoke_field_integration.gd": {
       "status": "replace",
@@ -531,17 +667,23 @@
     "tests/smoke_field_kit.gd": {
       "status": "live",
       "owner": "Gameplay/QA",
-      "scope": "Clear field view, pause settings, independent HUD, display scale, rebound controls, gamepad disconnect, flashlight and wristwatch, held food ownership, pack search, free dragging from containers, valid and blocked drops, rotation, stowing, consumption, edge and fall recovery with a loaded pack, and confirmed abandonment. Optional rendered captures.",
-      "followup": "Run with fixed physics frames and the current Crossroads campaign scripts.",
-      "reviewed_blob": "98bd0498d42c53fc7a505b1788b703f8b6b70ab2",
-      "findings": []
+      "scope": "Current Crossroads controller, menu pause, HUD, remapping, simulated gamepad disconnect, zoom, flashlight, watch, inventory drag and rotation, food use, boundary recovery and abandonment.",
+      "followup": "Use fixed 60 Hz physics with the current parked vehicle and vegetation switches off. Check layout and previews with a renderer and test physical controller input separately.",
+      "reviewed_blob": "2ac7f95f9808ded249a01fa10d78e71d1ea3496f",
+      "findings": [
+        {
+          "anchor": "field.ledger.remaining[SOURCE] = test_items",
+          "disposition": "fixture",
+          "replacement": "The test moves four rolled items into the S04 pantry for grid interaction. Use the unmodified village registry to validate loot placement."
+        }
+      ]
     },
     "tests/smoke_field_kitchen.gd": {
       "status": "live",
       "owner": "Gameplay/QA",
-      "scope": "Campaign hotplate ray, unattended preparation, serving conservation, staging, deployment and meal portions.",
-      "followup": "Run with fixed physics frames and the current Crossroads campaign scripts.",
-      "reviewed_blob": "b7eadf27d6a9e4080c46d6668f723093b6ced692",
+      "scope": "Crossroads station rays and menu actions, dressing preparation, water repairs and refill cancellation, unattended hotplate cooking, a single committed serving, staging and eating both halves.",
+      "followup": "Use fixed frames and an isolated profile. Verify the approach, timing and presentation during real play because the test places the camera and advances the field clock directly.",
+      "reviewed_blob": "f53002971c30084ab8dcadf26195fa82113b359b",
       "findings": []
     },
     "tests/smoke_field_showcase.gd": {
@@ -558,6 +700,14 @@
       "scope": "Field theme component contract.",
       "followup": "Keep as isolated evidence only; do not infer live placement.",
       "reviewed_blob": "f141db6540f78bb7f939c61c811d7f029cfb7a7b",
+      "findings": []
+    },
+    "tests/smoke_flashlight_maintenance.gd": {
+      "status": "fixture",
+      "owner": "Gameplay/QA",
+      "scope": "Exercise station repair controls and the in-memory ledger at the rounded 100% boundary, including prepaid light, stale activation, protected stock and independent harness repair.",
+      "followup": "Run headless and compare with the physical maintenance counter during AF02 R13 on a named Windows candidate.",
+      "reviewed_blob": "8ed8e9ee909f77c4c544b7dd28ead0c7a4ed8ef9",
       "findings": []
     },
     "tests/smoke_forest_floor_v2.gd": {
@@ -592,6 +742,28 @@
       "reviewed_blob": "7a4a1ede8dbf49c081d753b844bce9590fa659d4",
       "findings": []
     },
+    "tests/smoke_household_library.gd": {
+      "status": "fixture",
+      "owner": "Art/QA",
+      "scope": "Standalone household scene cuts in an empty world. Checks floor pivots, mesh and material bounds, contact shapes, seven independent sliding rigs and absence of gameplay bindings on descendants.",
+      "followup": "Run after rebuilding household assets. Check fitted furniture clearance and interaction in the separate room and village tests.",
+      "reviewed_blob": "f916b089f85b1b4d8099d9f7c9fbee6330937d16",
+      "findings": []
+    },
+    "tests/smoke_household_storage.gd": {
+      "status": "live",
+      "owner": "Gameplay/QA",
+      "scope": "Current Crossroads registration, drawer movement, stock conservation, full pack and stale focus guards, desk delivery, filing, restock on a second assignment and reduced motion.",
+      "followup": "Run with fixed frames and an isolated profile. Use smoke_village.gd for the other 169 drawers and separate walks for travel between homes.",
+      "reviewed_blob": "80067c9305a57b5fa00a86fed1cc8c0ea29c6973",
+      "findings": [
+        {
+          "anchor": "field.furniture = original_sites(all_sites)",
+          "disposition": "fixture",
+          "replacement": "The first trip restricts placement to 17 sites across four homes. The second restores all 186 and checks restock. Use an unmodified roll to test full-town retrieval."
+        }
+      ]
+    },
     "tests/smoke_interaction_motion.gd": {
       "status": "fixture",
       "owner": "Gameplay/Physics",
@@ -611,9 +783,25 @@
     "tests/smoke_intro_menu.gd": {
       "status": "live",
       "owner": "UI/Gameplay",
-      "scope": "New Game, settings, failed transitions, legacy playtest recovery and separate regular and playtest saves across menu restarts.",
-      "followup": "Run with ASHFALL_INTRO_TEST=1 and isolated user data.",
-      "reviewed_blob": "a9353e11e78cfbe0cd63efab556c260bec8bf86f",
+      "scope": "Crossroads menu, music delay and fade, settings focus, rejected transitions, legacy playtest recovery, selection pointers and battery persistence across regular and playtest reloads. Uses a dummy destination scene.",
+      "followup": "Use ASHFALL_INTRO_TEST=1 in fresh isolated user data with ephemeral mode off. This test writes selection files. Run the standard build without forced map or playtest flags. Check actual level handoff separately.",
+      "reviewed_blob": "c693ad2ea94b86193812ee50ae481315f07389cc",
+      "findings": []
+    },
+    "tests/smoke_map_save_isolation.gd": {
+      "status": "fixture",
+      "owner": "QA/Save",
+      "scope": "Exercise F2 and button map selection, mismatched pointers, rejected handoffs, distinct inventory and one interrupted expedition through the real menu and ledger with a probe destination.",
+      "followup": "Run python tests/run_map_save_isolation.py --godot PATH from an imported project. R13 still needs live Windows expeditions and human review.",
+      "reviewed_blob": "fbe79af766108c907d90edeb7692f4f77a416229",
+      "findings": []
+    },
+    "tests/smoke_map_text.gd": {
+      "status": "fixture",
+      "owner": "UI/Localization",
+      "scope": "Headless map overlay pin selection, selector text, waypoint label bounds and bilingual title glyph shaping on the host.",
+      "followup": "Run from source with default launch flags. Check the Ukrainian loading line and three long house labels on the packaged Windows candidate.",
+      "reviewed_blob": "896abe160d60375acab785290a8c4409cb3a06a5",
       "findings": []
     },
     "tests/smoke_mature_woodland_v3.gd": {
@@ -632,20 +820,36 @@
       "reviewed_blob": "2af03ed5599782293c5afc24a8b65d2867706b85",
       "findings": []
     },
+    "tests/smoke_patrol_briefing.gd": {
+      "status": "fixture",
+      "owner": "Narrative",
+      "scope": "Check three briefing states for each map with disposable scene doubles and the actual briefing builder.",
+      "followup": "Check the two layouts at the minimum window size.",
+      "reviewed_blob": "f4f89a67e8329beaea951570d6d8d5a7e5f2049a",
+      "findings": []
+    },
     "tests/smoke_player_movement.gd": {
       "status": "fixture",
       "owner": "Gameplay/Physics",
-      "scope": "Player movement, stamina recovery, steady view, latched movement, keyboard and stick response, world limits and fall recovery in a controller fixture.",
-      "followup": "Keep as isolated evidence only; V2.1 adds progressive starts, braking, reversal, load and sprint/crouch transitions. Runtime CI and Windows traversal remain separate gates.",
-      "reviewed_blob": "0ac59eb1f2e621cdc1f72018b1f578e260f30a5d",
+      "scope": "Base exploration controller on synthetic geometry. Covers loaded starts and reversal, crouch, 29 cm step limit, slopes, diagonal stairs, landing noise, D10 stamina recovery, camera preferences, swapped sticks and world-edge recovery.",
+      "followup": "Run headless at 60 Hz. Preserve the base controller limits here and verify the field's Natural controller, including its 35 cm curb, in the Movement Lab and current map.",
+      "reviewed_blob": "8e6a2df33e64614fa907984d2e95f5b9665a51b7",
       "findings": []
     },
     "tests/smoke_police_station_asset.gd": {
       "status": "fixture",
       "owner": "Architecture/Gameplay",
-      "scope": "Production police station and furnished walkthrough. Checks geometry, stock and facilities, lighting, doors, window collision, utility controls and static batches.",
-      "followup": "Run the station checks, then verify world placement in the live registry and extraction route.",
-      "reviewed_blob": "4542dd177b80a1357b038a1cbc4781b898ea7712",
+      "scope": "Standalone police station and furnished review scene. Checks roof separation, exterior lamps, service rays, stock display, doors, power and water controls, static batches, audio cleanup and orphan nodes.",
+      "followup": "Keep the preview scene available. Check approach and extraction in the assembled campaign and verify audible cues independently.",
+      "reviewed_blob": "149ccbfd52fe2fb0e00d95194f72f1164a2a034b",
+      "findings": []
+    },
+    "tests/smoke_post_lab.gd": {
+      "status": "live",
+      "owner": "Tools/QA",
+      "scope": "Crossroads developer Post Lab integration. F4 and pause-menu entry, preset validation, undo, split preview, camera and grade controls, accessibility, freeze and resume, restored HUD, charge and settings.",
+      "followup": "Use a debug or playtest build with --fixed-fps 60 and user argument --desk-playtest. Omit --post-lab for the dormant start. AA, frame analysis, split capture and graphics restoration require rendering. This covers developer tooling only.",
+      "reviewed_blob": "42b127f2743b9dc0a14b5220ff6aa737fce01007",
       "findings": []
     },
     "tests/smoke_production_geometry.gd": {
@@ -655,6 +859,39 @@
       "followup": "Keep as isolated evidence only; do not infer live placement.",
       "reviewed_blob": "c273015fd3a9b9021993d0520c2a465af04dfa5e",
       "findings": []
+    },
+    "tests/smoke_reclamation.gd": {
+      "status": "live",
+      "owner": "Gameplay/World",
+      "scope": "Crossroads registry plus S04, C05 and N04. Exercises six player route legs, 28 door toggles, three clue interactions, room material lookup, overhead shelter and collision probes.",
+      "followup": "Use an ephemeral profile at 60 Hz. Cover other lots, load, active encounters, night visibility, audible playback and rendered bounds separately.",
+      "reviewed_blob": "133effe72cbc2f28a029d78c139fe5f96c900e0b",
+      "findings": [
+        {
+          "anchor": "for data: Dictionary in Plans.HOUSES:",
+          "disposition": "live",
+          "replacement": "Report traversal for the three named reclamation plans only. The 29-ruin group count establishes presence without exercising every route."
+        }
+      ]
+    },
+    "tests/smoke_reclamation_threat.gd": {
+      "status": "fixture",
+      "owner": "Gameplay/QA",
+      "scope": "Production patrol on isolated terrain and packed houses. Exercises kitchen, trace, return, closed-door and rear-entry cases at S04, C05 and N04 plus nearby route clearance probes.",
+      "followup": "Pair with an assembled field encounter that drives actual player noise and perception. Check full patrol clearance at the production capsule height.",
+      "reviewed_blob": "16b9f6e25d4eeab26d8c24d1b08275df5638d49d",
+      "findings": [
+        {
+          "anchor": "patrol.brain.hear(target)",
+          "disposition": "fixture",
+          "replacement": "Treat the seeded target as a steering stimulus. Verify noise filtering and detection separately through gameplay events."
+        },
+        {
+          "anchor": "var at := Vector3(p.x,land.height_at(p.x,p.y)+1.13,p.y)",
+          "disposition": "fixture",
+          "replacement": "The shape center is 0.16 m higher than the production offset of 0.97 m. Check low obstructions with the moving patrol body."
+        }
+      ]
     },
     "tests/smoke_retail_cash_register.gd": {
       "status": "fixture",
@@ -691,44 +928,153 @@
     "tests/smoke_settings.gd": {
       "status": "fixture",
       "owner": "UI",
-      "scope": "Five settings categories, section coverage, search, focus, keyboard/mouse and gamepad binding edits, audio effects and background limits. D14 bounded settings controls, defaults and snapshot round trip. D16 exact settings key coverage and default/edited Apply round trips. D16 synchronous resolution reset/preset and typed dimension Apply controls.",
-      "followup": "Keep as isolated evidence only; do not infer live placement.",
-      "reviewed_blob": "911894d06c09467ed72caa0404c866a6f04cd924",
+      "scope": "Isolated settings panel and memory-only options. Checks five pages, search and focus, binding conflicts, legacy weapon control migration, pad remapping, music and UI bus separation, focus caps, accessibility and resolution edits.",
+      "followup": "Run headless for mixer and Apply assertions. Verify menu placement, physical controls, persisted upgrades and audible output separately.",
+      "reviewed_blob": "dadf2ef031b4f6ee6f47ce0c17573400ce133fe5",
       "findings": []
     },
     "tests/smoke_startup.gd": {
       "status": "replace",
       "owner": "Build/QA",
-      "scope": "Valid normal startup and light probe mixed with obsolete house/yard/grass counts and old screenshot paths. PERF-04 reconciliation: Zero orchard and crown counts; legacy renderer disposition retained.",
-      "followup": "A04 split current intro, police reception and rendered frame from legacy asset captures; A03 current registries and no phantom map markers. A04 current subset has separate gates in smoke_anchor_startup.gd, smoke_anchor_physics.gd and smoke_anchor_surface_routing.gd; original mixed file retained unchanged for historical assertions and remaining fixture extraction.",
-      "reviewed_blob": "0264e3af6e43dbf1cc814d5fb92aecb83bee4a5c",
+      "scope": "Historical Crossroads render and flashlight probe with stale intro paths, police arrival, lighting constants, yard counts, civic buildings, supply cases and kitchen captures.",
+      "followup": "Use smoke_anchor_startup.gd for rendered campaign launch and smoke_anchor_live_registry.gd for physical plots, furniture and civic reservations. Keep legacy captures isolated.",
+      "reviewed_blob": "b820e743b16d1111ed6386c4e0d364ab81499ab5",
       "findings": [
+        {
+          "anchor": "boot.get_node(\"Center/Stack/Actions/Enter\")",
+          "disposition": "replace",
+          "replacement": "The current menu exposes Layout/Actions/Enter. Use the A04 intro confirmation."
+        },
+        {
+          "anchor": "boot.get_node(\"Center/Stack/Version\")",
+          "disposition": "replace",
+          "replacement": "Read application/config/version and verify the current menu layout separately."
+        },
+        {
+          "anchor": "var reception_arrival: Vector3 = hub.call(\"arrival_position\")",
+          "disposition": "replace",
+          "replacement": "Campaign New Game starts on South Road at Z 450. Test the desk-playtest handoff separately."
+        },
+        {
+          "anchor": "get_shader_parameter(\"night_moon_radius\")),0.06)",
+          "disposition": "replace",
+          "replacement": "Use the current sky radius of 0.024 and a time-dependent lighting check."
+        },
+        {
+          "anchor": "is_equal_approx(moonlight.light_energy,0.16)",
+          "disposition": "replace",
+          "replacement": "A04 checks the current 0.12 predawn and midnight moonlight with the active sky clock."
+        },
         {
           "anchor": "int(everyday.get(\"sheds\"))!=3",
           "disposition": "replace",
-          "replacement": "Verify current civic anchors, no retired shed loot."
+          "replacement": "Check the assembled furniture registry and absence of retired shed loot."
         },
         {
           "anchor": "var grass := int(living.get(\"grass_placements\"))",
           "disposition": "replace",
-          "replacement": "Streamed grass coverage rather than fixed meadow totals."
+          "replacement": "Measure streamed vegetation coverage under the active map settings."
         },
         {
           "anchor": "var v2 := current_scene.get_node_or_null(\"Houses/WornWhiteHouse\")",
           "disposition": "fixture",
-          "replacement": "Standalone V2 asset; remove old house requirement from live startup in A04."
+          "replacement": "Use a standalone V2 asset for the historical kitchen and bedroom checks."
         },
         {
           "anchor": "\"map_residences\":12",
           "disposition": "replace",
-          "replacement": "Current navigation/map registry, no phantom house markers."
+          "replacement": "Check current plot IDs and map markers using the active profile."
+        },
+        {
+          "anchor": "int(destinations.get(\"buildings\"))!=5",
+          "disposition": "replace",
+          "replacement": "Check five reserved civic transforms with zero generated buildings."
+        },
+        {
+          "anchor": "int(expedition_props.get(\"spawned\"))!=6",
+          "disposition": "replace",
+          "replacement": "Use the active household furniture and live distribution checks. The old six world cases are retired."
         },
         {
           "anchor": "var kitchen := current_scene.get_node(\"Houses/SouthWhiteYard\")",
           "disposition": "fixture",
-          "replacement": "Standalone historical kitchen image; current startup must not index absent houses."
+          "replacement": "Keep old kitchen screenshots in a separate legacy asset fixture."
         }
       ]
+    },
+    "tests/smoke_storage_presets.gd": {
+      "status": "fixture",
+      "owner": "Gameplay/QA",
+      "scope": "Elevated E01 and Agricultural Depot test rooms added to Crossroads. Checks registration of nine additional stores, bedside aisle movement, independent drawers, search rays and repeated transfers.",
+      "followup": "Run with the current 186-site baseline and disposable player. Verify actual building access and fitted-room alignment separately on the map.",
+      "reviewed_blob": "90bc249c8e4a100a7076f66a3e8a1adfac175c08",
+      "findings": []
+    },
+    "tests/smoke_verbove.gd": {
+      "status": "live",
+      "owner": "World/QA",
+      "scope": "Verbove map and waypoint selection, independent D police and J tower destinations, street and gate support, public entrances, bridges, farms, salvage and five patrol circuits.",
+      "followup": "Run at fixed 60 Hz with a disposable Verbove profile. Check reverse crossings, rendered views and player navigation separately.",
+      "reviewed_blob": "4fd2238bccf9c0dd19300aad6f50c6cb55799f04",
+      "findings": [
+        {
+          "anchor": "actor.set_arrival(origin,atan2(-direction.x,-direction.z))",
+          "disposition": "fixture",
+          "replacement": "Each forward walk starts from a placed origin. Street and gate rays check support, not linked traversal."
+        }
+      ]
+    },
+    "tests/smoke_verbove_ladder.gd": {
+      "status": "live",
+      "owner": "Gameplay/QA",
+      "scope": "Verbove tower attachment, hold, reversal, modal lock, roof and ground landings, cancel, equipment restoration and remapped keyboard and stick prompts.",
+      "followup": "Run at fixed 60 Hz. Check physical pads, swapping sticks and the roof pause on Windows.",
+      "reviewed_blob": "4ff077cc94a35eff62d68651cb25d329d80f1081",
+      "findings": [
+        {
+          "anchor": "var axis:=InputEventJoypadMotion.new()",
+          "disposition": "fixture",
+          "replacement": "The synthetic axis checks action mapping and displayed hints. Scripted climbing still uses movement actions."
+        }
+      ]
+    },
+    "tests/smoke_verbove_load_diagnostics.gd": {
+      "status": "live",
+      "owner": "Engine",
+      "scope": "Capture detailed resource timing records during real startup map selection and interruption.",
+      "followup": "Include --verbose. Verify cancellation and successful staging separately. Collect rendered startup timing elsewhere.",
+      "reviewed_blob": "0aaf58b2f8ea7ff605b97159f2b0468eab6afa08",
+      "findings": []
+    },
+    "tests/smoke_verbove_startup.gd": {
+      "status": "live",
+      "owner": "Engine/QA",
+      "scope": "Default Verbove menu preparation and frame yields. Exercises F2 interruption to the Crossroads test range, switcher return, save namespace boundaries, blocked switching in Settings and a second F2 after preparation.",
+      "followup": "Run headless without map overrides. A warm cache may shorten the five-frame interruption window. Check verbose cancellation records, rendered handoff and durable save writes separately.",
+      "reviewed_blob": "d3bb3b6e517c0c7866d26c74606c2c3ec552fc0e",
+      "findings": []
+    },
+    "tests/smoke_village.gd": {
+      "status": "live",
+      "owner": "World/QA",
+      "scope": "Crossroads expedition with 30 occupied plots and 186 registered locations. The full village pass covers 26 homes, 52 traversal legs, six stair climbs, door controls and 169 searches using independent starting positions.",
+      "followup": "Run with no user arguments for complete coverage. Check VILLAGE_REPORT totals. Plot filters and single-mode runs are for diagnosis only. Use separate tests for C07 and the three original reclaimed homes.",
+      "reviewed_blob": "7e493447a7b2e8f2a772aa980792b4ceea034bdb",
+      "findings": [
+        {
+          "anchor": "var args := OS.get_cmdline_user_args()",
+          "disposition": "replace",
+          "replacement": "Reject simultaneous --doors-only and --rooms-only before counting routes. Together they skip traversal, doors, interiors, stairs and both full-run totals, so a success message can lack any route evidence."
+        }
+      ]
+    },
+    "tests/smoke_village_growth.gd": {
+      "status": "fixture",
+      "owner": "World/QA",
+      "scope": "Crossroads Houses subtree and terrain isolated from the expedition. Checks 26 gardens, 17 shared assets, foliage density, canopy bounds, trunk collision, exposed rooms and local patrol routing.",
+      "followup": "Verify C07, N04, S04 and C05 have no duplicate Garden. Use an assembled-map test for route conflicts with street dressing and active threat movement.",
+      "reviewed_blob": "545e4ebdbb06306a0dd91eaf83416a8c208c51ff",
+      "findings": []
     },
     "tests/smoke_woodland_atmosphere_v4.gd": {
       "status": "fixture",

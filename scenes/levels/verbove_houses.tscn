@@ -1,0 +1,304 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/v01.scn" id="verbove_v01"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/v02.scn" id="verbove_v02"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/v03.scn" id="verbove_v03"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/v04.scn" id="verbove_v04"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/v05.scn" id="verbove_v05"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/v06.scn" id="verbove_v06"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/v07.scn" id="verbove_v07"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/v08.scn" id="verbove_v08"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/v09.scn" id="verbove_v09"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/v10.scn" id="verbove_v10"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/v11.scn" id="verbove_v11"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/v12.scn" id="verbove_v12"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/b01.scn" id="verbove_b01"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/b02.scn" id="verbove_b02"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/b03.scn" id="verbove_b03"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/b04.scn" id="verbove_b04"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/b05.scn" id="verbove_b05"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/b06.scn" id="verbove_b06"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/b07.scn" id="verbove_b07"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/b08.scn" id="verbove_b08"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/b09.scn" id="verbove_b09"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/b10.scn" id="verbove_b10"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/p01.scn" id="verbove_p01"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/p02.scn" id="verbove_p02"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/p03.scn" id="verbove_p03"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/p04.scn" id="verbove_p04"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/p05.scn" id="verbove_p05"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/p06.scn" id="verbove_p06"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/m01.scn" id="verbove_m01"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/m02.scn" id="verbove_m02"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/m03.scn" id="verbove_m03"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/m04.scn" id="verbove_m04"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/m05.scn" id="verbove_m05"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/m06.scn" id="verbove_m06"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/m07.scn" id="verbove_m07"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/m08.scn" id="verbove_m08"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/m09.scn" id="verbove_m09"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/m10.scn" id="verbove_m10"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/k01.scn" id="verbove_k01"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/k02.scn" id="verbove_k02"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/k03.scn" id="verbove_k03"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/k04.scn" id="verbove_k04"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/k05.scn" id="verbove_k05"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/k06.scn" id="verbove_k06"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/k07.scn" id="verbove_k07"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/r01.scn" id="verbove_r01"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/r02.scn" id="verbove_r02"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/r03.scn" id="verbove_r03"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/r04.scn" id="verbove_r04"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/r05.scn" id="verbove_r05"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/r06.scn" id="verbove_r06"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/r07.scn" id="verbove_r07"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/r08.scn" id="verbove_r08"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/r09.scn" id="verbove_r09"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/r10.scn" id="verbove_r10"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/d01.scn" id="verbove_d01"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/d02.scn" id="verbove_d02"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/d03.scn" id="verbove_d03"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/d04.scn" id="verbove_d04"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove/d05.scn" id="verbove_d05"]
+
+[node name="Houses" type="Node3D"]
+
+[node name="V01" parent="." instance=ExtResource("verbove_v01")]
+position = Vector3(102.5027436, 10.108, -112.9104367)
+rotation = Vector3(0, -1.4220819, 0)
+
+[node name="V02" parent="." instance=ExtResource("verbove_v02")]
+position = Vector3(107.6530266, 11.555, -72.8740434)
+rotation = Vector3(0, 0.0221867, 0)
+
+[node name="V03" parent="." instance=ExtResource("verbove_v03")]
+position = Vector3(120.910136, 11.124, -107.2641947)
+rotation = Vector3(0, 0.1099644, 0)
+
+[node name="V04" parent="." instance=ExtResource("verbove_v04")]
+position = Vector3(164.6664119, 12.22, -59.0458148)
+rotation = Vector3(0, 2.3944536, 0)
+
+[node name="V05" parent="." instance=ExtResource("verbove_v05")]
+position = Vector3(41.0173239, 9.855, -28.17647)
+rotation = Vector3(0, 1.1549756, 0)
+
+[node name="V06" parent="." instance=ExtResource("verbove_v06")]
+position = Vector3(38.7123355, 8.892, -67.7296928)
+rotation = Vector3(0, -0.3132806, 0)
+
+[node name="V07" parent="." instance=ExtResource("verbove_v07")]
+position = Vector3(-1.5724792, 6.616, -20.7084251)
+rotation = Vector3(0, 1.8017535, 0)
+
+[node name="V08" parent="." instance=ExtResource("verbove_v08")]
+position = Vector3(2.7134709, 6.932, -75.4918411)
+rotation = Vector3(0, 1.0039135, 0)
+
+[node name="V09" parent="." instance=ExtResource("verbove_v09")]
+position = Vector3(-20.6090952, 4.865, -80.5752447)
+rotation = Vector3(0, -2.7172008, 0)
+
+[node name="V10" parent="." instance=ExtResource("verbove_v10")]
+position = Vector3(56.4299238, 9.084, -106.5586414)
+rotation = Vector3(0, -0.4562907, 0)
+
+[node name="V11" parent="." instance=ExtResource("verbove_v11")]
+position = Vector3(51.4290355, 8.153, -135.1293196)
+rotation = Vector3(0, 2.3307974, 0)
+
+[node name="V12" parent="." instance=ExtResource("verbove_v12")]
+position = Vector3(29.8607261, 7.301, 30.5592168)
+rotation = Vector3(0, -2.4105645, 0)
+
+[node name="B01" parent="." instance=ExtResource("verbove_b01")]
+position = Vector3(-22.1392672, 5.537, -33.9287263)
+rotation = Vector3(0, -2.8532246, 0)
+
+[node name="B02" parent="." instance=ExtResource("verbove_b02")]
+position = Vector3(-69.4168045, 3.537, -28.8313161)
+rotation = Vector3(0, 2.4078902, 0)
+
+[node name="B03" parent="." instance=ExtResource("verbove_b03")]
+position = Vector3(-35.0134228, 5.639, -138.2147365)
+rotation = Vector3(0, -2.1269774, 0)
+
+[node name="B04" parent="." instance=ExtResource("verbove_b04")]
+position = Vector3(-68.2251704, 3.913, -140.505458)
+rotation = Vector3(0, -2.6804043, 0)
+
+[node name="B05" parent="." instance=ExtResource("verbove_b05")]
+position = Vector3(-38.134507, 3.644, 19.0261191)
+rotation = Vector3(0, 0.2066484, 0)
+
+[node name="B06" parent="." instance=ExtResource("verbove_b06")]
+position = Vector3(-61.7656353, 1.909, 69.3983075)
+rotation = Vector3(0, 1.9458605, 0)
+
+[node name="B07" parent="." instance=ExtResource("verbove_b07")]
+position = Vector3(-16.7988123, 3.853, 65.0979594)
+rotation = Vector3(0, -0.5233675, 0)
+
+[node name="B08" parent="." instance=ExtResource("verbove_b08")]
+position = Vector3(-27.2109107, 2.537, 106.8411539)
+rotation = Vector3(0, -1.7497084, 0)
+
+[node name="B09" parent="." instance=ExtResource("verbove_b09")]
+position = Vector3(-51.3236122, 2.711, 177.2460022)
+rotation = Vector3(0, 2.0975246, 0)
+
+[node name="B10" parent="." instance=ExtResource("verbove_b10")]
+position = Vector3(20.2707889, 5.021, 101.928046)
+rotation = Vector3(0, 3.137406, 0)
+
+[node name="P01" parent="." instance=ExtResource("verbove_p01")]
+position = Vector3(44.0737188, 3.557, 161.1834967)
+rotation = Vector3(0, 2.5039733, 0)
+
+[node name="P02" parent="." instance=ExtResource("verbove_p02")]
+position = Vector3(85.9302267, 4.578, 167.2593439)
+rotation = Vector3(0, -1.480036, 0)
+
+[node name="P03" parent="." instance=ExtResource("verbove_p03")]
+position = Vector3(43.0255809, 4.078, 192.8251018)
+rotation = Vector3(0, 0.9937653, 0)
+
+[node name="P04" parent="." instance=ExtResource("verbove_p04")]
+position = Vector3(-20.108721, 3.878, 232.4592972)
+rotation = Vector3(0, 1.3485493, 0)
+
+[node name="P05" parent="." instance=ExtResource("verbove_p05")]
+position = Vector3(90.5677955, 7.843, 234.0352729)
+rotation = Vector3(0, 2.7812482, 0)
+
+[node name="P06" parent="." instance=ExtResource("verbove_p06")]
+position = Vector3(32.1914158, 3.163, 151.4479957)
+rotation = Vector3(0, -2.1700596, 0)
+
+[node name="M01" parent="." instance=ExtResource("verbove_m01")]
+position = Vector3(-343.1254493, 9.681, -224.5370371)
+rotation = Vector3(0, -0.844348, 0)
+
+[node name="M02" parent="." instance=ExtResource("verbove_m02")]
+position = Vector3(-392.0993893, 13.98, -134.3172233)
+rotation = Vector3(0, 2.8218189, 0)
+
+[node name="M03" parent="." instance=ExtResource("verbove_m03")]
+position = Vector3(-317.7715579, 8.798, -88.9877348)
+rotation = Vector3(0, 2.3716517, 0)
+
+[node name="M04" parent="." instance=ExtResource("verbove_m04")]
+position = Vector3(-255.2985196, 7.077, -93.8963863)
+rotation = Vector3(0, -0.0852962, 0)
+
+[node name="M05" parent="." instance=ExtResource("verbove_m05")]
+position = Vector3(-254.8791742, 7.189, -154.0724485)
+rotation = Vector3(0, -0.172598, 0)
+
+[node name="M06" parent="." instance=ExtResource("verbove_m06")]
+position = Vector3(-196.419457, 3.983, -109.2496141)
+rotation = Vector3(0, -1.4488643, 0)
+
+[node name="M07" parent="." instance=ExtResource("verbove_m07")]
+position = Vector3(-213.6790923, 3.866, -27.6958681)
+rotation = Vector3(0, 1.8218669, 0)
+
+[node name="M08" parent="." instance=ExtResource("verbove_m08")]
+position = Vector3(-253.4522611, 5.262, -0.7942644)
+rotation = Vector3(0, 2.4253996, 0)
+
+[node name="M09" parent="." instance=ExtResource("verbove_m09")]
+position = Vector3(-171.1260919, 1.645, 49.023031)
+rotation = Vector3(0, 2.5338684, 0)
+
+[node name="M10" parent="." instance=ExtResource("verbove_m10")]
+position = Vector3(-222.0578553, 2.352, 51.2091607)
+rotation = Vector3(0, 1.9419209, 0)
+
+[node name="K01" parent="." instance=ExtResource("verbove_k01")]
+position = Vector3(127.602547, 10.805, -168.2835775)
+rotation = Vector3(0, -2.7790999, 0)
+
+[node name="K02" parent="." instance=ExtResource("verbove_k02")]
+position = Vector3(51.9528514, 11.559, -215.1641222)
+rotation = Vector3(0, 2.7205906, 0)
+
+[node name="K03" parent="." instance=ExtResource("verbove_k03")]
+position = Vector3(163.1822599, 12.323, -238.767)
+rotation = Vector3(0, 0.8362454, 0)
+
+[node name="K04" parent="." instance=ExtResource("verbove_k04")]
+position = Vector3(228.8128451, 14.013, -251.4678305)
+rotation = Vector3(0, -2.2343137, 0)
+
+[node name="K05" parent="." instance=ExtResource("verbove_k05")]
+position = Vector3(313.5725128, 18.388, -278.5488847)
+rotation = Vector3(0, -0.7960253, 0)
+
+[node name="K06" parent="." instance=ExtResource("verbove_k06")]
+position = Vector3(-13.6974425, 11.526, -263.8361339)
+rotation = Vector3(0, 1.0500551, 0)
+
+[node name="K07" parent="." instance=ExtResource("verbove_k07")]
+position = Vector3(8.27696, 8.294, -404.9304949)
+rotation = Vector3(0, -0.7420881, 0)
+
+[node name="R01" parent="." instance=ExtResource("verbove_r01")]
+position = Vector3(188.3190263, 9.261, 17.0005652)
+rotation = Vector3(0, -2.3648489, 0)
+
+[node name="R02" parent="." instance=ExtResource("verbove_r02")]
+position = Vector3(223.3500223, 9.498, 46.4195991)
+rotation = Vector3(0, -0.9780145, 0)
+
+[node name="R03" parent="." instance=ExtResource("verbove_r03")]
+position = Vector3(92.6619767, 8.664, 61.7576221)
+rotation = Vector3(0, 1.5496611, 0)
+
+[node name="R04" parent="." instance=ExtResource("verbove_r04")]
+position = Vector3(147.6627011, 7.729, 88.7262661)
+rotation = Vector3(0, -0.8992629, 0)
+
+[node name="R05" parent="." instance=ExtResource("verbove_r05")]
+position = Vector3(97.3136826, 5.053, 128.0863948)
+rotation = Vector3(0, -2.6004402, 0)
+
+[node name="R06" parent="." instance=ExtResource("verbove_r06")]
+position = Vector3(264.9260519, 14.049, -108.1562026)
+rotation = Vector3(0, -3.0255801, 0)
+
+[node name="R07" parent="." instance=ExtResource("verbove_r07")]
+position = Vector3(270.795539, 11.719, -27.2880086)
+rotation = Vector3(0, -0.6092413, 0)
+
+[node name="R08" parent="." instance=ExtResource("verbove_r08")]
+position = Vector3(262.3855128, 12.275, 81.912775)
+rotation = Vector3(0, 1.409772, 0)
+
+[node name="R09" parent="." instance=ExtResource("verbove_r09")]
+position = Vector3(381.5974125, 20.387, 105.5605178)
+rotation = Vector3(0, 2.3805423, 0)
+
+[node name="R10" parent="." instance=ExtResource("verbove_r10")]
+position = Vector3(531.2971394, 15.566, -52.9110701)
+rotation = Vector3(0, -0.9606926, 0)
+
+[node name="D01" parent="." instance=ExtResource("verbove_d01")]
+position = Vector3(-122.1376021, 2.294, 89.308414)
+rotation = Vector3(0, -1.2290801, 0)
+
+[node name="D02" parent="." instance=ExtResource("verbove_d02")]
+position = Vector3(-171.9220063, 6.547, 177.9269929)
+rotation = Vector3(0, 1.1936529, 0)
+
+[node name="D03" parent="." instance=ExtResource("verbove_d03")]
+position = Vector3(-172.3877771, 6.988, 292.4778524)
+rotation = Vector3(0, 0.4810829, 0)
+
+[node name="D04" parent="." instance=ExtResource("verbove_d04")]
+position = Vector3(-221.5028922, 10.33, 407.2564045)
+rotation = Vector3(0, -2.191993, 0)
+
+[node name="D05" parent="." instance=ExtResource("verbove_d05")]
+position = Vector3(29.1760782, 9.536, 368.4588692)
+rotation = Vector3(0, 0.5853566, 0)

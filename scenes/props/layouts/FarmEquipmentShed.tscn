@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/props/civic/archive_rack.scn" id="1_qw455"]
+[ext_resource type="PackedScene" path="res://scenes/props/searchable/bench.tscn" id="2_ltiys"]
+[ext_resource type="PackedScene" path="res://scenes/props/searchable/work.tscn" id="3_m3irs"]
+
+[node name="FarmEquipmentShed" type="Node3D" unique_id=1355445292]
+
+[node name="Furniture" type="Node3D" parent="." unique_id=526959850]
+
+[node name="ArchiveRack_1" parent="Furniture" unique_id=708345197 instance=ExtResource("1_qw455")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.26, 0, 0)
+
+[node name="Storage" type="Node3D" parent="." unique_id=990613314]
+
+[node name="Bench" parent="Storage" unique_id=1069263366 instance=ExtResource("2_ltiys")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.69, 0, 0)
+
+[node name="Work" parent="Storage" unique_id=732569453 instance=ExtResource("3_m3irs")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.32, 0, 0)

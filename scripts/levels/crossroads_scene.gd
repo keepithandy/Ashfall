@@ -13,6 +13,7 @@ const UNDERSTORY = preload("res://scripts/environment/crossroads_understory_geom
 const VEGETATION_STYLE = preload("res://scripts/levels/crossroads_vegetation_style.gd")
 const DESTINATIONS = preload("res://scripts/levels/crossroads_destinations.gd")
 const SERVICES = preload("res://scripts/levels/crossroads_village_services.gd")
+const PROFILE_STORE = preload("res://scripts/levels/crossroads_progress.gd")
 const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const CREEK = preload("res://scripts/levels/crossroads_creek.gd")
 const AGRICULTURE = preload("res://scripts/levels/crossroads_agriculture.gd")
@@ -84,7 +85,11 @@ func _ready() -> void:
     # installer consumes the tree metadata. The scene build yields below;
     # without this snapshot it can overwrite the New Game arrival with
     # the legacy road start when it resumes later in the same frame.
-    var start_at_police := get_tree().has_meta("ashfall_start_at_police")
+    var desk_test := PROFILE_STORE.desk_playtest()
+    var start_at_police := get_tree().has_meta("ashfall_start_at_police") or desk_test
+    if desk_test:
+        # Give the desktop playtest a daylight start with the normal clock.
+        sky_hour = 8.5
     await _construction_frame("sky")
     _apply_sky()
     var start_ms := Time.get_ticks_msec()
@@ -222,6 +227,10 @@ func _finish_loading() -> void:
     loading_layer.queue_free()
     set_meta("play_ready",true)
     set_process(true)
+    if OS.is_debug_build() or OS.has_feature("crossroads_playtest"):
+        var lab = load("res://scripts/post_lab/post_lab.gd").new()
+        lab.name = "PostLab"
+        add_child(lab)
     print("ASHFALL_PLAY_READY: station handoff and construction complete")
 
 func _process(delta: float) -> void:
@@ -314,7 +323,7 @@ func _apply_sky() -> void:
     if not Engine.is_editor_hint():
         apply_daylight(sky_hour,_visible_sky,light,env)
     if not Engine.is_editor_hint() and DisplayServer.get_name()!="headless":
-        DisplayServer.window_set_title("Ashfall")
+        DisplayServer.window_set_title(PROFILE_STORE.window_title())
     print("ASHFALL_SKY_REVISION: ",SKY_REVISION," mode=","editor" if Engine.is_editor_hint() else "game"," moon_radius=",_visible_sky.get_shader_parameter("night_moon_radius")," stars=",_visible_sky.get_shader_parameter("star_strength")," project=",ProjectSettings.globalize_path("res://")," scene=",scene_file_path)
 
 func _night_material(shader: Shader,direction: Vector3) -> ShaderMaterial:

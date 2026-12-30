@@ -7,6 +7,7 @@ uniform vec3 sun_direction = vec3(-0.366,0.5,-0.785);
 uniform float cloud_speed : hint_range(0.0,0.04) = 0.0096;
 // Authored weather phase; default preserves the original cloud pattern.
 uniform vec2 cloud_phase = vec2(0.0);
+uniform float cover_offset = 0.0;
 // NASA LROC equirectangular lunar albedo (near side centered at longitude zero).
 uniform sampler2D lunar_albedo : source_color, filter_linear_mipmap, repeat_disable;
 float hash2(vec2 p) {
@@ -56,7 +57,7 @@ vec3 paint_sky(vec3 d, float cloud_time, float pixel, vec3 sun, vec3 moon, float
     vec2 drift = vec2(0.92,0.39)*cloud_time+cloud_phase;
     float broad = cloud_noise((uv-drift)*2.8+vec2(7.1,19.3));
     float fine = cloud_noise((uv-drift*1.18)*5.4+vec2(14.0,3.0));
-    float clouds = smoothstep(0.25,0.70,broad*0.82+fine*0.18);
+    float clouds = smoothstep(0.25,0.70,broad*0.82+fine*0.18+cover_offset);
 
     float horizon = smoothstep(-0.14,0.04,d.y);
     vec3 night_color = vec3(0.0);

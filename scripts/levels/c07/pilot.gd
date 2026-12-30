@@ -105,15 +105,4 @@ func slide(id: String, opened: bool, instant := false) -> void:
         _motion[id] = motion
         motion.tween_property(front,"position",end,0.31).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
-func begin_run(ledger, run_number: int) -> void:
-    DOORS.reset(self)
-    for id in FRONTS:
-        slide(id,false,true)
-    # One ordinary local find per piece. No objective stock or random drops
-    # in the civic recovery cases are replaced. Inspecting never rolls again.
-    var roll := RandomNumberGenerator.new()
-    roll.seed = hash(["dawn_kitchen",run_number])
-    var meal := "buckwheat" if roll.randi_range(0,1) == 0 else "cereal"
-    var clothing := "wool_socks" if roll.randi_range(0,1) == 0 else "scarf"
-    ledger.remaining["c07_pantry"] = {meal:1}
-    ledger.remaining["c07_wardrobe"] = {clothing:1}
+const FINDS := {"c07_pantry":["buckwheat","cereal"], "c07_wardrobe":["wool_socks","scarf"]}

@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/props/civic/archive_rack.scn" id="1_t8hov"]
+[ext_resource type="PackedScene" path="res://scenes/props/civic/reception_counter.scn" id="2_u2l5a"]
+[ext_resource type="PackedScene" path="res://scenes/props/searchable/pantry.tscn" id="3_a6eji"]
+[ext_resource type="PackedScene" path="res://scenes/props/searchable/sideboard.tscn" id="4_i2u14"]
+
+[node name="VillageGeneralStore" type="Node3D" unique_id=891243663]
+
+[node name="Furniture" type="Node3D" parent="." unique_id=399329562]
+
+[node name="ArchiveRack_2" parent="Furniture" unique_id=708345197 instance=ExtResource("1_t8hov")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.16, 0, 0)
+
+[node name="ReceptionCounter_3" parent="Furniture" unique_id=728446548 instance=ExtResource("2_u2l5a")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.7)
+
+[node name="Storage" type="Node3D" parent="." unique_id=357296148]
+
+[node name="Pantry" parent="Storage" unique_id=876762797 instance=ExtResource("3_a6eji")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.55, 0, 0)
+
+[node name="Sideboard" parent="Storage" unique_id=1785069464 instance=ExtResource("4_i2u14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.46, 0, 0)

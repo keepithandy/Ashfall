@@ -3,20 +3,15 @@ extends Node3D
 ## Permanent installations are derived from durable recoveries and existing
 ## equipment purchases. No new save keys, payout, or secondary inventory.
 const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
-const ECONOMY = preload("res://scripts/levels/crossroads_economy.gd")
 const METADATA = preload("res://scripts/levels/crossroads_metadata.gd")
-const STEEL = preload("res://assets/materials/safehouse/painted_industrial_steel.tres")
-const FABRIC = preload("res://assets/materials/safehouse/field_fabric.tres")
-const LINEN = preload("res://assets/materials/safehouse/washed_linen.tres")
-const WOOD = preload("res://assets/materials/safehouse/worktop.tres")
-const BAG = preload("res://assets/models/safehouse/canvas_kit_bag.obj")
+const STEEL = preload("res://assets/materials/fixtures/slate.tres")
 const COOKING_PROPS = preload("res://scripts/architecture/police_station_cooking_props.gd")
 const TARGETS := {
     "facility_prepare":"Interiors/DispatchOffice/DispatchDesk",
-    "facility_medical":"Interiors/WashroomUtility/SinkCabinet",
     "facility_maintenance":"Interiors/StaffBreakRoom/BreakCounter",
     "facility_cooking":"FacilityServices/CookingHotplate"
 }
+# First aid is a page of the preparation desk, with no world target of its own.
 const TITLES := {
     "facility_prepare":"Equipment preparation",
     "facility_medical":"Medical recovery",
@@ -28,14 +23,10 @@ var repaired := false
 var permanently_repaired := false
 var supplied := true
 var targets: Dictionary = {}
-var signs: Dictionary = {}
-var installations: Array[Node3D] = []
-var stock_sign: Label3D
 var task_lamp: OmniLight3D
 var lamp_lens: MeshInstance3D
 var lens_dark: StandardMaterial3D
 var lens_on: StandardMaterial3D
-var supply_models: Array[Node3D] = []
 var cooking_active := false
 var hotplate_indicator: MeshInstance3D
 var hotplate_idle: StandardMaterial3D
@@ -74,34 +65,6 @@ func _ready() -> void:
         METADATA.set_target(body,id)
         body.set_meta(METADATA.POLICE_SERVICE,true)
         targets[id] = body
-    signs["facility_prepare"] = _sign("PreparationSign","EQUIPMENT / PREPARATION",Vector3(4.6,1.34,-0.70))
-    signs["facility_medical"] = _sign("MedicalSign","FIRST AID / RECOVERY",Vector3(5.73,1.53,-4.03))
-    stock_sign = _sign("RecoveryInventory","",Vector3(-4.55,2.35,-1.16),PI)
-    # Small authored equipment assemblies on existing furniture. All are
-    # noncolliding and share materials; the original service bodies take rays.
-    var basic := Node3D.new()
-    basic.name = "RecoveryInstallation"
-    add_child(basic)
-    _box(basic,"DressingCase",Vector3(5.92,1.01,-4.12),Vector3(0.32,0.14,0.24),STEEL)
-    _box(basic,"CaseLatch",Vector3(5.92,1.015,-3.99),Vector3(0.07,0.06,0.025),WOOD)
-    installations.append(basic)
-    var equipped := Node3D.new()
-    equipped.name = "EquipmentInstallation"
-    add_child(equipped)
-    _box(equipped,"PreparationTray",Vector3(4.05,0.975,-0.91),Vector3(0.45,0.035,0.34),STEEL)
-    var bag := MeshInstance3D.new()
-    bag.name = "FieldKit"
-    bag.mesh = BAG
-    bag.material_override = FABRIC
-    bag.position = Vector3(4.05,1.12,-0.91)
-    bag.scale = Vector3(0.55,0.55,0.55)
-    bag.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-    equipped.add_child(bag)
-    _box(equipped,"MedicalTray",Vector3(5.49,0.99,-4.12),Vector3(0.32,0.035,0.24),STEEL)
-    for i in range(3):
-        var model := _box(equipped,"Dressing"+str(i),Vector3(5.40+i*0.09,1.035,-4.12),Vector3(0.075,0.065,0.16),LINEN)
-        supply_models.append(model)
-    installations.append(equipped)
     _box(self,"TaskLampHousing",Vector3(-5.6,1.85,-4.28),Vector3(0.44,0.09,0.16),STEEL)
     _box(self,"TaskLampBracket",Vector3(-5.6,1.78,-4.35),Vector3(0.10,0.14,0.08),STEEL)
     lens_dark = StandardMaterial3D.new()
@@ -211,19 +174,6 @@ func _sync_cooking() -> void:
     if is_instance_valid(cooking_props) and not (cooking_active and supplied) and (not supplied or cooking_props.visible):
         cooking_props.call("set_recipe","")
 
-func _sign(node_name: String,words: String,at: Vector3,yaw: float=0.0) -> Label3D:
-    var label := Label3D.new()
-    label.name = node_name
-    label.text = words
-    label.position = at
-    label.rotation.y = yaw
-    label.font_size = 40
-    label.pixel_size = 0.0013
-    label.outline_size = 2
-    label.modulate = Color(0.81,0.79,0.68)
-    add_child(label)
-    return label
-
 func _box(parent: Node3D,node_name: String,at: Vector3,dimensions: Vector3,material: Material) -> MeshInstance3D:
     var mesh := BoxMesh.new()
     mesh.size = dimensions
@@ -239,16 +189,6 @@ func _box(parent: Node3D,node_name: String,at: Vector3,dimensions: Vector3,mater
 func refresh(data: Dictionary) -> void:
     tier = recovery_tier(data)
     permanently_repaired = bool(data.get("upgrades",{}).get("station_task_lamp",false))
-    for i in range(installations.size()):
-        installations[i].visible = tier>=i+1
-    var stash: Dictionary = data.get("stash",{})
-    var bandages := maxi(0,int(stash.get("bandage",0)))
-    for i in range(supply_models.size()):
-        supply_models[i].visible = i<bandages
-    var value := ECONOMY.salvage_value(stash)
-    stock_sign.text = "%s  /  %d RETURNS\nSTORED SALVAGE: %d CR EST." % [tier_name(tier).to_upper(),int(data.get("completed",0)),value]
-    (signs["facility_prepare"] as Label3D).text = "EQUIPMENT / "+("EXTENDED" if tier>=2 else "PREPARATION")
-    (signs["facility_medical"] as Label3D).text = "FIRST AID / %d STORED" % bandages
     _sync_maintenance()
 
 func _sync_maintenance() -> void:

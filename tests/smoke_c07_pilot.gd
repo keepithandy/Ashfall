@@ -2,6 +2,7 @@ extends SceneTree
 ## AF05.2 C07, Rev05. Run headless at --fixed-fps 60.
 ## One controlled spawn on the street pad. After that, only yaw and normal
 ## forward input move the player. No calls to the controller's physics methods.
+const LAND = preload("res://scripts/terrain/crossroads_profile.gd")
 const WORLD = preload("res://scenes/levels/crossroads.tscn")
 const PLAYER = preload("res://scripts/levels/exploration_player.gd")
 const FIELD = preload("res://scripts/levels/crossroads_expedition.gd")
@@ -214,26 +215,22 @@ func _leg(step: int) -> void:
 
 
 func _load_pack(full: bool) -> void:
-    # Use ordinary field stock in this disposable expedition. The walk starts at
-    # the gate, so the harness transfers directly from each case's ledger.
-    var orders := [
-        ["utility_records", "service_records", 1],
-        ["workshop_tools", "spare_parts", 1],
-        ["equipment_stock", "wire_coil", 1],
-        ["store_counter", "food_tin", 2]
-    ]
+    # The gate test needs exact loads independent of random drop quantities.
+    # Fill a real household target in this isolated walking fixture only.
+    var order := {"service_records":1,"spare_parts":1,"wire_coil":1,"food_tin":2}
     if full:
         for i in 2:
             _check(field.ledger.discard("food_tin"), "Unable to exchange test cargo")
-        orders = [
-            ["workshop_tools", "tool_kit", 1],
-            ["workshop_tools", "spare_parts", 1],
-            ["depot_stock", "seed_sack", 1],
-            ["equipment_stock", "wire_coil", 1]
-        ]
-    for order: Array in orders:
-        _check(field.ledger.inspect(str(order[0])) and field.ledger.take_many(str(order[0]), str(order[1]), int(order[2])),
-            "Cannot load " + str(order))
+        order = {"tool_kit":1,"spare_parts":1,"seed_sack":1,"wire_coil":1}
+    var target := "store_ruin_c05_work"
+    _check(field.ledger.remaining.has(target),"Missing work drawer")
+    if not full:
+        for stock: Dictionary in field.ledger.remaining.values():
+            stock.erase("service_records")
+    field.ledger.remaining[target] = order.duplicate()
+    _check(field.ledger.inspect(target),"Cannot inspect test drawer")
+    for id: String in order:
+        _check(field.ledger.take_many(target,id,order[id]),"Cannot load "+id)
     weight_g = field.ledger.weight_g()
     _check(weight_g == (8000 if full else 4000) and field.ledger.objective_carried(), "Wrong pack weight")
     if not full:
@@ -399,8 +396,10 @@ func _run() -> void:
         and field.ready_for_play and field.profile.ephemeral and not field.threat_enabled, "Isolated field not ready")
     home = get_first_node_in_group("af05_c07") as Node3D
     _check(home != null and level.is_ancestor_of(home) and get_nodes_in_group("af05_c07").size() == 1, "Missing or duplicate C07")
-    _check(level.get_node("Houses").get_child_count() == 1 and level.get_node("ResidentialPlotStakes").get_child_count() == 29,
-        "Only C07 may replace a stake in the pilot")
+    var houses := level.get_node("Houses")
+    var stakes := level.get_node("ResidentialPlotStakes")
+    _check(houses.get_child_count()==30 and stakes.get_child_count()==0 and LAND.plot_layout_matches(houses,stakes),
+        "Expected one home on every surveyed plot including the original pilot")
     if errors.is_empty():
         _check(home.get_node("Fixtures").get_child_count() == 19 and home.get_node("Doors").get_child_count() == 4,
             "Incomplete pilot fixtures or doors")

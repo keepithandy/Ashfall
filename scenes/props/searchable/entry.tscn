@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/reclamation/searchable.gd" id="script"]
+[ext_resource type="PackedScene" path="res://scenes/props/household/chest.scn" id="model"]
+
+[node name="Entry" type="Node3D"]
+script = ExtResource("script")
+role = "entry"
+
+[node name="Piece" parent="." instance=ExtResource("model")]
+scale = Vector3(0.94285714, 0.39013158, 0.72727273)

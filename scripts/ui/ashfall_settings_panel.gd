@@ -412,6 +412,7 @@ func _build_access() -> void:
     caption_sample.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
     var marker := _section(page,"Center marker")
+    _toggle(marker,"weapon_spread","Weapon crosshair","Show shot spread from the hip and hit feedback. Amber means the weapon is still settling.")
     _choice(marker,"reticle","Shape",RETICLE.SHAPES,"A fixed point of reference in the center of the screen.")
     _choice(marker,"reticle_color","Marker color",RETICLE.COLORS)
     _slider(marker,"reticle_size","Marker size",0.05,"percent")

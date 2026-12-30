@@ -16,6 +16,7 @@ var land = PROFILE.new()
 var station: Node3D
 var desk: StaticBody3D
 var storage_desk: StaticBody3D
+var archived_files: Array[Node3D] = []
 var stock_label: Label3D
 var harness: Node3D
 var rations: Node3D
@@ -136,6 +137,8 @@ func refresh(data: Dictionary) -> void:
     if stock_label==null:
         return
     stock_label.text = "RECOVERY / TRADE   %d CR" % int(data.get("credits",0))
+    for i in range(archived_files.size()):
+        archived_files[i].visible = i<int(data.get("completed",0))
     var display := station.get_node_or_null("Interiors/RecordsEvidence/RecoveryStockDisplay")
     if display!=null:
         display.call("refresh",data.get("stash",{}))

@@ -1,6 +1,6 @@
 # Movement, hands and character
 
-[Back to the plan](README.md) · [Measured results](measurements.md)
+[Back to the plan](README.md) · [Measured results](measurements.md) · [Walking feel and camera timing](walking_feel.md)
 
 <a id="study-01"></a>
 
@@ -12,7 +12,7 @@
 
 In `scenes/levels/crossroads.tscn`, the `Player` CharacterBody3D runs `scripts/levels/exploration_player.gd`. The script drives the capsule and handles contact. `Head` carries the camera, beam, arms and watch. The full body in `dev/labs/character/character.gd` receives simulated velocities and a constant grounded flag for pose review. Its gait preview cannot demonstrate actual braking or foot contact on a route.
 
-Keep one physics update in charge of translation. After `move_and_slide()`, expose actual horizontal travel, grounded state, stance and landing impact to presentation. Godot integrates velocity over the physics step and can change it during collisions. Sample `get_real_velocity()` after the slide to measure achieved speed, especially on grades. The Movement lab currently displays `player.velocity` every 0.1 seconds, too coarsely for a braking test. [Godot 4.7 CharacterBody3D](https://docs.godotengine.org/en/4.7/classes/class_characterbody3d.html)
+Keep one physics update in charge of translation. After `move_and_slide()`, expose actual horizontal travel, grounded state, stance and landing impact to presentation. Godot integrates velocity over the physics step and can change it during collisions. Sample `get_real_velocity()` after the slide to measure achieved speed, especially on grades. The [Movement lab](../../player_labs.md#movement) now samples braking every physics tick and refreshes the HUD separately. [Godot 4.7 CharacterBody3D](https://docs.godotengine.org/en/4.7/classes/class_characterbody3d.html)
 
 ### What the current numbers imply
 
@@ -38,19 +38,21 @@ Retain `Input.get_vector()` for capped diagonals and keep the modal input lock. 
 
 ## 02 · Steps, slopes and headroom in Crossroads
 
-**Keep the existing capsule and test one step in both directions first.** Add optional fixtures under `Obstacles` in `dev/labs/movement/movement.tscn`, leaving the flat approach clear. Use the same dimensions in `tests/smoke_player_movement.gd`. Its isolated curbs already cover 14, 20, 28 and 35 cm. Repeated stairs, descents and low lintels above a step need separate tests.
+**Keep the existing capsule and test one step in both directions first.** The Movement lab now has repeated stairs, reverse starts for descents and isolated 14, 20, 28 and 35 cm curbs matching `tests/smoke_player_movement.gd`. The centre lane stays flat. The course checks also place temporary lintels over the tallest curb.
 
 ### What the checkout establishes
 
-`scenes/levels/crossroads.tscn` and `dev/shared/player.tscn` give `Player` a 32 cm radius, layer 2, default mask 1, 0.9 radian floor limit and 40 cm floor snap. In `scripts/levels/exploration_player.gd`, `_try_step()` tests a 29 cm lift and looks ahead at least 36 cm. At 60 Hz walking advances only 5.7 cm per tick. A distant tread can determine the lift. Adding 1.5 cm to a measured 28 cm rise also moves the body 5 mm beyond the vertical clearance tested. In the [stair experiment](measurements.md), the 20 and 28 cm rises on 32 cm treads blocked ascent at all three loads. The single ramps cleared every trial.
+The [original experiment](measurements.md) used a 0.9 radian floor limit and a capsule sweep at least 36 cm ahead. Walking at 60 Hz advanced only 5.7 cm per tick. The sweep could reach a second riser and prevent climbing 20 and 28 cm steps with 32 cm treads. The extra 1.5 cm lift could also exceed the vertical clearance tested.
+
+The [shared player controller](../../../scripts/levels/exploration_player.gd) uses its original 0.9 radian floor angle and holds gait speed along the surface. The 52° ramp passes within the engine contact tolerance. The 53° ramp blocks ascent. It retains the 32 cm capsule radius, 29 cm step limit and 40 cm floor snap. The [Movement Lab](../../player_labs.md#movement) uses the Crossroads limits in Classic. Natural raises the upward limit to 35 cm, with an extra clearance sweep for taller ledges. The normal downward snap still uses 29 cm.
 
 `project.godot` leaves 3D physics unspecified. Godot 4.7 maps `DEFAULT` to GodotPhysics3D and selects Jolt for newly created projects. Record the engine build, backend and tick rate before tuning. [Godot 4.7 project settings](https://docs.godotengine.org/en/4.7/classes/class_projectsettings.html) Retest separate terrain and sidewalk bodies after any backend change. Jolt’s internal edge handling stops at body boundaries. [Jolt collision differences](https://docs.godotengine.org/en/4.7/tutorials/physics/using_jolt_physics.html)
 
-### Proposed collision experiment
+### Stair and slope checks
 
-1. Attempt ascent only from grounded, non-rising movement after jump handling. Sweep the active capsule through one tick’s horizontal motion with `test_move()`. Request several contacts. Require an opposing static face and exclude `AnimatableBody3D` doors, characters and tangential scrapes. Tests can return contacts without displacing the player. [PhysicsBody3D motion tests](https://docs.godotengine.org/en/4.7/classes/class_physicsbody3d.html)
-2. Cast vertical rays at points 3 and 13 cm beyond that face. Require both to land on that obstacle’s walkable top. Accept rises over 2 cm through 29 cm. Try a 1 mm lift margin within the cap. Sweep up, across and down from temporary transforms. Confirm room along the actual tick path and a usable landing over the lip. Reject blocked lifts, thin rails and missing support. Commit only the tested vertical lift and let one `move_and_slide()` own horizontal travel. For repeated 16 cm rises with 32 cm runs, compare a single ramp collider. It avoids repeated edge contacts but sacrifices exact foot placement on individual treads.
-3. Compare 29 cm snap against 40 cm. Measure drop from the last supported tread before the rounded capsule rolls off. Probe beneath the predicted centre before sliding. Reduce snap to the recovery margin over larger discontinuities until airborne. Reset that decision on reversal, jump or teleport. Godot 4.7.2 attempts automatic snap after losing floor contact from a grounded, non-rising start and allows 0.01 radians beyond the configured floor angle. [Godot 4.7.2 character solver](https://github.com/godotengine/godot/blob/4.7.2-stable/scene/3d/physics/character_body_3d.cpp) Match that tolerance in the controller’s stricter cosine test.
+On a grounded approach the controller checks the contacted shape 3 and 13 cm beyond the lip. It tests the measured lift against the ceiling and sweeps the capsule through one tick of horizontal travel. A single slide moves the player forward. When the capsule rolls over a sharp corner, the controller checks for a walkable surface within one step of the lip before snapping down.
+
+In Godot 4.7.2 at 60 Hz, the [course check](../../../tests/dev/check_movement.gd) covers 108 Classic and 144 Natural climbs and descents with a separate rejection test for 53°. The largest vertical head movement was 7.4 cm per tick. The [controller check](../../../tests/smoke_player_movement.gd) tests 52° through 54°, stairs with separate collision bodies, an interrupted diagonal climb and a 20 cm step under 1.97 m and 1.99 m lintels. The crouch-to-stand clearance experiment below is still separate.
 
 ### Restricted spaces
 
@@ -60,7 +62,7 @@ When crouching into a 1.30 m tunnel, limit camera height against the underside d
 
 ### Proposed acceptance gates
 
-Repeat both directions straight and diagonally with 0, 4 and 8 kg. Log body position before `_try_step()` and after sliding, head displacement, floor contact, blocking collider and landing signals. Require ascent through 28 cm, rejection at 30 cm, grounded descent at 28 cm and actual airtime at 35 cm. A 20 cm step beneath a lintel 1.99 m above the lower floor should pass upright. Fail on false landing noise, head jumps of 8 cm or more on a curb at 60 Hz, climbing a 54° slope or stalling at 50°. From crouch, C and Space must refuse standing at 1.77 m clearance and allow it at 1.79 m without launching.
+Repeat both directions straight and diagonally with 0, 4 and 8 kg. Log body position before `_try_step()` and after sliding, head displacement, floor contact, blocking collider and landing signals. In Classic require ascent through 29 cm, rejection at 30 cm, grounded descent at 28 cm and actual airtime at 35 cm. In Natural test the 35 cm curb with 2.12 m and 2.14 m lintels. Only the higher lintel should allow the standing capsule to pass. A 20 cm step beneath a lintel 1.99 m above the lower floor should pass upright. Fail on false landing noise, head jumps of 8 cm or more on a curb at 60 Hz, climbing a 53° slope or stalling at 52°. From crouch, C and Space must refuse standing at 1.82 m clearance and allow it at 1.83 m without launching.
 
 Extend the live walk in `tests/smoke_anchor_physics.gd` across the 2 m terrain grid, nominal 9 cm sidewalk, station `RampCollision` and `WesternCreek/AgriculturalCreekCrossing/FarmCrossingCollision` at Z 79. Enter `EntranceDetails/FrontWest` mid-swing. `scripts/levels/crossroads_benchmark_door.gd` samples 13 poses before moving and checks the next pose every tick through `scripts/levels/crossroads_interaction_motion.gd` with mask 3. Require a pause and clean resumption without penetration. The old garden treads are dormant because `scripts/terrain/crossroads_profile.gd` leaves `RESIDENTIAL_TERRACES` empty.
 
@@ -151,7 +153,7 @@ Disable overlapping procedural bone writes in `scripts/player/player_presentatio
 
 ### Proposed release checks
 
-In `dev/labs/character/character.tscn`, step through crouch and sprint at 1/60 s. Require normalized skin weights, closed seams and zero knee flips. Add a 20 cm curb, 15° ramp and 1.30 m clearance bar under `Obstacles` in `dev/labs/movement/movement.tscn`. Drive the trial body from the live controller here. Replay ten cycles with 0, 4 and 8 kg at 60 physics ticks per second, including a reversal and a blocked stand-up. Reject planted drift over 20 mm, penetration over 10 mm or sound offset over two physics ticks.
+In `dev/labs/character/character.tscn`, step through crouch and sprint at 1/60 s. Require normalized skin weights, closed seams and zero knee flips. Use the 20 cm curb, 15° ramp and 1.30 m tunnel under `Obstacles` in `dev/labs/movement/movement.tscn`. Drive the trial body from the live controller here. Replay ten cycles with 0, 4 and 8 kg at 60 physics ticks per second, including a reversal and a blocked stand-up. Reject planted drift over 20 mm, penetration over 10 mm or sound offset over two physics ticks.
 
 Require `tests/dev/check_character.gd` and `tests/smoke_player_movement.gd` to pass before a reversible Crossroads trial. On Windows with the Compatibility renderer, compare matched routes for unchanged collision, stamina, landing noise, flashlight aim and watch clearance. Hide duplicate head and arm geometry from the first-person camera. Keep the body lab-only until those comparisons pass.
 

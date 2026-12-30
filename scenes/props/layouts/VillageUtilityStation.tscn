@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/props/civic/office_chair.scn" id="1_sdril"]
+[ext_resource type="PackedScene" path="res://scenes/props/searchable/work.tscn" id="2_x7qfe"]
+[ext_resource type="PackedScene" path="res://scenes/props/searchable/entry.tscn" id="3_0tkhc"]
+
+[node name="VillageUtilityStation" type="Node3D" unique_id=1009053035]
+
+[node name="Furniture" type="Node3D" parent="." unique_id=1086191426]
+
+[node name="OfficeChair_2" parent="Furniture" unique_id=2056109820 instance=ExtResource("1_sdril")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0.48)
+
+[node name="Storage" type="Node3D" parent="." unique_id=8015390]
+
+[node name="Work" parent="Storage" unique_id=315896928 instance=ExtResource("2_x7qfe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.22, 0, 0)
+
+[node name="Entry" parent="Storage" unique_id=143836698 instance=ExtResource("3_0tkhc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.22, 0, 0)

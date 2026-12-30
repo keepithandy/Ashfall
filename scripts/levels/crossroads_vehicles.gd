@@ -333,6 +333,9 @@ func _tractor(root: Node3D,paint: StandardMaterial3D) -> void:
     _solid(root,Vector3(2.50,2.55,3.55))
     farm_machines += 1
 
+func _placements() -> Array:
+    return SITES
+
 func _build() -> void:
     if get_child_count()>0:
         return
@@ -369,7 +372,7 @@ func _build() -> void:
     amber = _mat(Color(0.60,0.36,0.11),0.63)
     glass.cull_mode = BaseMaterial3D.CULL_DISABLED
     black.cull_mode = BaseMaterial3D.CULL_DISABLED
-    for site in SITES:
+    for site in _placements():
         var at := site_position(land,site)
         var vehicle := Node3D.new()
         vehicle.name = str(site["name"])

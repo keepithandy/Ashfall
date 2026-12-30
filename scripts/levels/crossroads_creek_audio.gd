@@ -8,7 +8,7 @@ const SECONDS := 8
 const START_DISTANCE := 44.0
 const STOP_DISTANCE := 51.0
 var voices: Array[AudioStreamPlayer3D] = []
-var land := PROFILE.new()
+var land = PROFILE.new()
 const RIVER_RECORDING = preload("res://assets/audio/field_foley/river_bed.ogg")
 var stream: AudioStreamOggVorbis
 
@@ -52,7 +52,8 @@ static func make_loop() -> AudioStreamWAV:
 func install() -> void:
     stream = RIVER_RECORDING.duplicate() as AudioStreamOggVorbis
     stream.loop = true
-    for z in range(-300,301,50):
+    var reach := 750 if land.has_method("refuge") else 300
+    for z in range(-reach,reach+1,50):
         var station := float(z)
         var voice := AudioStreamPlayer3D.new()
         voice.bus = PRODUCTION_MIX.route(PRODUCTION_MIX.WORLD)

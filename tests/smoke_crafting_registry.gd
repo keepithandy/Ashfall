@@ -90,7 +90,7 @@ func _run() -> void:
 func _durable() -> void:
     for seed_value in [1,2,3,99,73939]:
         var field := STATE.new()
-        check(field.begin_live(seed_value),"Live source start")
+        check(field.begin_supply_pool(seed_value),"Live source start")
         for source in STATE.CRAFT_SUPPLIES:
             for id in STATE.CRAFT_SUPPLIES[source]:
                 check(int(field.remaining[source].get(id,0))>=int(STATE.CRAFT_SUPPLIES[source][id]),"Cooking fallback missing")
@@ -180,15 +180,15 @@ func _water_cycle() -> void:
         check(false,"Water profile seed failed")
         return
     var before := store.data.duplicate(true)
-    check(not store.start_craft("fill_water_bottle","washroom_tap",false),"Dry tap accepted refill")
+    check(not store.start_craft("fill_water_bottle","kitchen_counter",false),"Dry counter accepted refill")
     check(not store.start_craft("fill_water_bottle","kitchen",true),"Wrong refill station accepted")
-    check(not store.start_craft("fill_water_bottle","washroom_tap",true,{"empty_bottle":1}),"Reserved bottle consumed")
-    check(store.start_craft("fill_water_bottle","washroom_tap",true),"Start refill")
-    check(not store.advance_craft(3.0,"washroom_tap",true) and store.data==before,"Early refill changed stock")
-    check(not store.advance_craft(1.0,"washroom_tap",false) and store.data==before,"Tap interruption changed stock")
-    check(store.start_craft("fill_water_bottle","washroom_tap",true) and store.advance_craft(4.0,"washroom_tap",true),"Commit refill")
+    check(not store.start_craft("fill_water_bottle","kitchen_counter",true,{"empty_bottle":1}),"Reserved bottle consumed")
+    check(store.start_craft("fill_water_bottle","kitchen_counter",true),"Start refill")
+    check(not store.advance_craft(3.0,"kitchen_counter",true) and store.data==before,"Early refill changed stock")
+    check(not store.advance_craft(1.0,"kitchen_counter",false) and store.data==before,"Water interruption changed stock")
+    check(store.start_craft("fill_water_bottle","kitchen_counter",true) and store.advance_craft(4.0,"kitchen_counter",true),"Commit refill")
     check(store.data["stash"]=={"untreated_water":1,"cookware":1,"instant_noodles":1},"Refill duplicated bottle")
-    check(not store.start_craft("fill_water_bottle","washroom_tap",true),"Refill without empty bottle")
+    check(not store.start_craft("fill_water_bottle","kitchen_counter",true),"Refill without empty bottle")
     check(not store.start_craft("boil_water_bottle","kitchen",false),"Heat unavailable")
     check(not store.start_craft("boil_water_bottle","kitchen",true,{},{"cookware":true}),"Protected saucepan used")
     check(store.start_craft("boil_water_bottle","kitchen",true) and store.advance_craft(25.0,"kitchen",true),"Commit treatment")
@@ -217,7 +217,7 @@ func _water_cycle() -> void:
     check(store.settle(run.pack,report),"Water return settlement failed: "+store.message)
     var returned := store.data.duplicate(true)
     check(store.open_profile(path) and store.data==returned and store.data["stash"]=={"empty_bottle":1,"cookware":1,"instant_noodles":1},"Bottle not persisted")
-    check(store.start_craft("fill_water_bottle","washroom_tap",true) and store.advance_craft(4.0,"washroom_tap",true),"Second refill failed")
+    check(store.start_craft("fill_water_bottle","kitchen_counter",true) and store.advance_craft(4.0,"kitchen_counter",true),"Second refill failed")
     check(int(store.data["stash"].get("untreated_water",0))==1 and not store.data["stash"].has("empty_bottle"),"Second refill duplicated stock")
     for slot in [0,1]:
         var file := store._path(slot)
@@ -509,17 +509,19 @@ func _reachable_recipes(stock: Dictionary) -> Array[String]:
     return pending
 
 func _source_reconciliation() -> void:
-    # Prove definitions without relying on a lucky random roll. Physical case
-    # collision/IDs and the actual player route have separate live gates.
-    var physical := []
-    for site in STATE.SITES.SOURCES:
-        physical.append(site["id"])
+    # The former budgets are now divided between searchable home fixtures.
+    check(STATE.SITES.SOURCES.is_empty(),"Supply case returned to a vacant plot")
     var guaranteed: Dictionary = STATE.SOURCES.duplicate(true)
     for source in STATE.CRAFT_SUPPLIES:
-        check(source in physical,"R12 fallback has no physical case: "+str(source))
+        check(guaranteed.has(source),"Missing supply budget: "+str(source))
         for id in STATE.CRAFT_SUPPLIES[source]:
             guaranteed[source][id] = maxi(int(guaranteed[source].get(id,0)),int(STATE.CRAFT_SUPPLIES[source][id]))
     check(_reachable_recipes(guaranteed).is_empty(),"R12 recipe depends on random or unplaced stock")
+    var sites := preload("res://tests/smoke_expedition_state.gd").installed_sites()
+    for seed_value in range(16):
+        var plan := STATE.LOOT.layout(seed_value,sites,{})
+        var homes := STATE.LOOT.distribute(seed_value,sites,plan,guaranteed,STATE.ITEMS,STATE.OBJECTIVE)
+        check(_reachable_recipes(homes).is_empty(),"Household supplies lost a recipe")
     var broken := guaranteed.duplicate(true)
     broken["store_counter"].erase("cookware")
     check("cook_beans" in _reachable_recipes(broken),"R12 missing reusable tool negative control")

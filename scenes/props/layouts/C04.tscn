@@ -1,0 +1,220 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/props/household/hall_bench.scn" id="1_irh10"]
+[ext_resource type="Script" path="res://scripts/levels/reclamation/room_piece.gd" id="2_wb2my"]
+[ext_resource type="PackedScene" path="res://scenes/props/household/fridge.scn" id="3_s2nnx"]
+[ext_resource type="PackedScene" path="res://scenes/props/household/kitchen_sink.scn" id="4_oa53s"]
+[ext_resource type="PackedScene" path="res://scenes/props/household/counter.scn" id="5_2jwyi"]
+[ext_resource type="PackedScene" path="res://scenes/props/household/stove.scn" id="6_n2lht"]
+[ext_resource type="PackedScene" path="res://scenes/props/household/dining_table.scn" id="7_vpxqm"]
+[ext_resource type="PackedScene" path="res://scenes/props/household/dining_chair.scn" id="8_vukyi"]
+[ext_resource type="PackedScene" path="res://scenes/props/household/divan.scn" id="9_n0mhf"]
+[ext_resource type="PackedScene" path="res://scenes/props/household/coffee_table.scn" id="10_52kcj"]
+[ext_resource type="PackedScene" path="res://scenes/props/household/bookshelf.scn" id="11_vjdbk"]
+[ext_resource type="PackedScene" path="res://scenes/props/household/writing_desk.scn" id="12_g8owq"]
+[ext_resource type="PackedScene" path="res://scenes/props/household/toilet.scn" id="13_xafuc"]
+[ext_resource type="PackedScene" path="res://scenes/props/household/corner_shower.scn" id="14_vtjf2"]
+[ext_resource type="PackedScene" path="res://scenes/props/household/double_bed.scn" id="15_2ydxw"]
+[ext_resource type="PackedScene" path="res://scenes/props/household/rail_bed.scn" id="16_1lkrf"]
+[ext_resource type="PackedScene" path="res://scenes/props/searchable/linen.tscn" id="17_lux4x"]
+[ext_resource type="PackedScene" path="res://scenes/props/searchable/bench.tscn" id="18_v0k6n"]
+[ext_resource type="PackedScene" path="res://scenes/props/searchable/pantry.tscn" id="19_liuav"]
+[ext_resource type="PackedScene" path="res://scenes/props/searchable/wash.tscn" id="20_eosws"]
+[ext_resource type="PackedScene" path="res://scenes/props/searchable/bedside.tscn" id="21_ylvfx"]
+[ext_resource type="PackedScene" path="res://scenes/props/searchable/wardrobe.tscn" id="22_wthl6"]
+
+[node name="C04" type="Node3D" unique_id=670590369]
+metadata/yard_palette = PackedStringArray("hop", "clover")
+
+[node name="Furniture" type="Node3D" parent="." unique_id=1366113427]
+
+[node name="HallBench_C04M_entry_651_516" parent="Furniture" unique_id=113820292 instance=ExtResource("1_irh10")]
+transform = Transform3D(-5.354645e-08, 0, -1.382353, 0, 1, 0, 1.225, 0, -6.042457e-08, 6.745, 0, 5.65)
+script = ExtResource("2_wb2my")
+metadata/blueprint = "C04M_entry_651_516"
+
+[node name="Fridge_C04M_kitchen_1_5" parent="Furniture" unique_id=2053058405 instance=ExtResource("3_s2nnx")]
+transform = Transform3D(-4.3711385e-08, 0, 1, 0, 1, 0, -0.99999994, 0, -4.371139e-08, 0.32, 0, 0.35)
+script = ExtResource("2_wb2my")
+metadata/blueprint = "C04M_kitchen_1_5"
+
+[node name="KitchenSink_C04M_kitchen_1_65" parent="Furniture" unique_id=418988828 instance=ExtResource("4_oa53s")]
+transform = Transform3D(-4.3711385e-08, 0, 1, 0, 1, 0, -0.99999994, 0, -4.371139e-08, 0.32, 0, 0.95)
+script = ExtResource("2_wb2my")
+metadata/blueprint = "C04M_kitchen_1_65"
+
+[node name="Counter_C04M_kitchen_1_125" parent="Furniture" unique_id=1001330140 instance=ExtResource("5_2jwyi")]
+transform = Transform3D(-5.521439e-08, 0, 1, 0, 1, 0, -1.263158, 0, -4.371139e-08, 0.32, 0, 1.85)
+script = ExtResource("2_wb2my")
+metadata/blueprint = "C04M_kitchen_1_125"
+
+[node name="Stove_C04M_kitchen_1_245" parent="Furniture" unique_id=1674411885 instance=ExtResource("6_n2lht")]
+transform = Transform3D(-4.3711385e-08, 0, 1, 0, 1, 0, -0.99999994, 0, -4.371139e-08, 0.32, 0, 2.75)
+script = ExtResource("2_wb2my")
+metadata/blueprint = "C04M_kitchen_1_245"
+
+[node name="DiningTable_C04M_kitchen_158_81" parent="Furniture" unique_id=1172010344 instance=ExtResource("7_vpxqm")]
+transform = Transform3D(-1.0714285, 0, -8.742278e-08, 0, 1.0052632, 0, 9.366726e-08, 0, -1, 2.18, 0, 1.19)
+script = ExtResource("2_wb2my")
+metadata/blueprint = "C04M_kitchen_158_81"
+
+[node name="DiningChair_C04M_kitchen_196_34" parent="Furniture" unique_id=981890613 instance=ExtResource("8_vukyi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.18, 0, 0.56)
+script = ExtResource("2_wb2my")
+metadata/blueprint = "C04M_kitchen_196_34"
+
+[node name="DiningChair_C04M_kitchen_166_160" parent="Furniture" unique_id=1003057934 instance=ExtResource("8_vukyi")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.88, 0, 1.82)
+script = ExtResource("2_wb2my")
+metadata/blueprint = "C04M_kitchen_166_160"
+
+[node name="DiningChair_C04M_kitchen_226_160" parent="Furniture" unique_id=2046102795 instance=ExtResource("8_vukyi")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 2.48, 0, 1.82)
+script = ExtResource("2_wb2my")
+metadata/blueprint = "C04M_kitchen_226_160"
+
+[node name="Divan_C04M_day_4_552" parent="Furniture" unique_id=1029516310 instance=ExtResource("9_n0mhf")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.46, 0, 6.52)
+script = ExtResource("2_wb2my")
+metadata/blueprint = "C04M_day_4_552"
+
+[node name="CoffeeTable_C04M_day_182_630" parent="Furniture" unique_id=1833513108 instance=ExtResource("10_52kcj")]
+transform = Transform3D(-5.5064994e-08, 0, 1, 0, 1, 0, -1.2597402, 0, -4.371139e-08, 2.08, 0, 6.785)
+script = ExtResource("2_wb2my")
+metadata/blueprint = "C04M_day_182_630"
+
+[node name="Bookshelf_C04M_day_100_483" parent="Furniture" unique_id=1151869114 instance=ExtResource("11_vjdbk")]
+transform = Transform3D(1.0952381, 0, 0, 0, 1, 0, 0, 0, 0.58181816, 1.575, 0, 4.99)
+script = ExtResource("2_wb2my")
+metadata/blueprint = "C04M_day_100_483"
+
+[node name="WritingDesk_C04M_day_255_750" parent="Furniture" unique_id=249897886 instance=ExtResource("12_g8owq")]
+transform = Transform3D(-1.3898306, 0, -9.194465e-08, 0, 1.1287671, 0, 1.2150285e-07, 0, -1.0517242, 3.37, 0, 7.805)
+script = ExtResource("2_wb2my")
+metadata/blueprint = "C04M_day_255_750"
+
+[node name="DiningChair_C04M_day_274_700" parent="Furniture" unique_id=1891123471 instance=ExtResource("8_vukyi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.96, 0, 7.22)
+script = ExtResource("2_wb2my")
+metadata/blueprint = "C04M_day_274_700"
+
+[node name="DiningChair_C04M_day_356_700" parent="Furniture" unique_id=1182793546 instance=ExtResource("8_vukyi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.78, 0, 7.22)
+script = ExtResource("2_wb2my")
+metadata/blueprint = "C04M_day_356_700"
+
+[node name="Toilet_C04M_wash_132_322" parent="Furniture" unique_id=2088637815 instance=ExtResource("13_xafuc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.0746268, 1.52, 0, 3.58)
+script = ExtResource("2_wb2my")
+metadata/blueprint = "C04M_wash_132_322"
+
+[node name="CornerShower_C04U_wash_1_385" parent="Furniture" unique_id=154106289 instance=ExtResource("14_vtjf2")]
+transform = Transform3D(-4.5896957e-08, 0, 1.05, 0, 1, 0, -1.05, 0, -4.5896957e-08, 0.43, 2.8, 4.27)
+script = ExtResource("2_wb2my")
+metadata/blueprint = "C04U_wash_1_385"
+
+[node name="DoubleBed_C04U_bed1_4_84" parent="Furniture" unique_id=461079149 instance=ExtResource("15_2ydxw")]
+transform = Transform3D(-4.0797296e-08, 0, 1, 0, 1, 0, -0.93333334, 0, -4.371139e-08, 1.04, 2.8, 1.54)
+script = ExtResource("2_wb2my")
+metadata/blueprint = "C04U_bed1_4_84"
+
+[node name="WritingDesk_C04U_bed1_278_4" parent="Furniture" unique_id=1076860810 instance=ExtResource("12_g8owq")]
+transform = Transform3D(1.0169492, 0, 0, 0, 1.1287671, 0, 0, 0, 1, 3.38, 2.8, 0.33)
+script = ExtResource("2_wb2my")
+metadata/blueprint = "C04U_bed1_278_4"
+
+[node name="DiningChair_C04U_bed1_302_68" parent="Furniture" unique_id=772889322 instance=ExtResource("8_vukyi")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 3.24, 2.8, 0.9)
+script = ExtResource("2_wb2my")
+metadata/blueprint = "C04U_bed1_302_68"
+
+[node name="RailBed_C04U_bed2_4_483" parent="Furniture" unique_id=176855095 instance=ExtResource("16_1lkrf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.52, 2.8, 5.83)
+script = ExtResource("2_wb2my")
+metadata/blueprint = "C04U_bed2_4_483"
+
+[node name="WritingDesk_C04U_bed2_187_753" parent="Furniture" unique_id=688607170 instance=ExtResource("12_g8owq")]
+transform = Transform3D(-1.0508475, 0, -8.742278e-08, 0, 1.1287671, 0, 9.186801e-08, 0, -1, 2.49, 2.8, 7.82)
+script = ExtResource("2_wb2my")
+metadata/blueprint = "C04U_bed2_187_753"
+
+[node name="DiningChair_C04U_bed2_227_703" parent="Furniture" unique_id=745678857 instance=ExtResource("8_vukyi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.49, 2.8, 7.25)
+script = ExtResource("2_wb2my")
+metadata/blueprint = "C04U_bed2_227_703"
+
+[node name="Bookshelf_C04U_bed2_5_791" parent="Furniture" unique_id=1479042701 instance=ExtResource("11_vjdbk")]
+transform = Transform3D(-1.0476191, 0, -3.6558614e-08, 0, 1, 0, 9.158577e-08, 0, -0.4181818, 0.6, 2.8, 8.025)
+script = ExtResource("2_wb2my")
+metadata/blueprint = "C04U_bed2_5_791"
+
+[node name="RailBed_C04U_bed3_600_483" parent="Furniture" unique_id=188297979 instance=ExtResource("16_1lkrf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.48, 2.8, 5.83)
+script = ExtResource("2_wb2my")
+metadata/blueprint = "C04U_bed3_600_483"
+
+[node name="WritingDesk_C04U_bed3_424_753" parent="Furniture" unique_id=1940554140 instance=ExtResource("12_g8owq")]
+transform = Transform3D(-1.0508475, 0, -8.742278e-08, 0, 1.1287671, 0, 9.186801e-08, 0, -1, 4.86, 2.8, 7.82)
+script = ExtResource("2_wb2my")
+metadata/blueprint = "C04U_bed3_424_753"
+
+[node name="DiningChair_C04U_bed3_464_703" parent="Furniture" unique_id=1120143768 instance=ExtResource("8_vukyi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.86, 2.8, 7.25)
+script = ExtResource("2_wb2my")
+metadata/blueprint = "C04U_bed3_464_703"
+
+[node name="Bookshelf_C04U_bed3_585_791" parent="Furniture" unique_id=1107202148 instance=ExtResource("11_vjdbk")]
+transform = Transform3D(-1.0476191, 0, -3.6558614e-08, 0, 1, 0, 9.158577e-08, 0, -0.4181818, 6.4, 2.8, 8.025)
+script = ExtResource("2_wb2my")
+metadata/blueprint = "C04U_bed3_585_791"
+
+[node name="Toilet_C04U_wash_132_322" parent="Furniture" unique_id=605933297 instance=ExtResource("13_xafuc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.0746268, 1.52, 2.8, 3.58)
+script = ExtResource("2_wb2my")
+metadata/blueprint = "C04U_wash_132_322"
+
+[node name="Storage" type="Node3D" parent="." unique_id=86687426]
+
+[node name="Linen" parent="Storage" unique_id=811666534 instance=ExtResource("17_lux4x")]
+transform = Transform3D(0.8095238, 0, 0, 0, 1, 0, 0, 0, 1.1272727, 0.435, 0, 3.53)
+metadata/blueprint = "C04M_wash_1_322"
+
+[node name="Bench" parent="Storage" unique_id=343918943 instance=ExtResource("18_v0k6n")]
+transform = Transform3D(-4.9721702e-08, 0, -1.0294118, 0, 1, 0, 1.1374999, 0, -4.499702e-08, 6.805, 0, 6.645)
+metadata/blueprint = "C04M_entry_663_619"
+
+[node name="Pantry" parent="Storage" unique_id=1355054950 instance=ExtResource("19_liuav")]
+transform = Transform3D(-7.173151e-08, 0, -1.3846154, 0, 1, 0, 1.6410257, 0, -6.052346e-08, 4.48, 0, 1.96)
+metadata/blueprint = "C04M_kitchen_421_132"
+
+[node name="Wash" parent="Storage" unique_id=1335696492 instance=ExtResource("20_eosws")]
+transform = Transform3D(0.96363634, 0, 0, 0, 1, 0, 0, 0, 1, 2.285, 0, 3.435)
+metadata/blueprint = "C04M_wash_202_322"
+
+[node name="Bedside" parent="Storage" unique_id=2058545412 instance=ExtResource("21_ylvfx")]
+transform = Transform3D(-4.141079e-08, 0, 0.9473684, 0, 1, 0, -0.94736844, 0, -4.1410786e-08, 0.24, 2.8, 0.53)
+metadata/blueprint = "C04U_bed1_6_35"
+
+[node name="Bedside_C04U_bed1_6_237" parent="Storage" unique_id=816415339 instance=ExtResource("21_ylvfx")]
+transform = Transform3D(-4.141079e-08, 0, 0.9473684, 0, 1, 0, -0.94736844, 0, -4.1410786e-08, 0.24, 2.8, 2.55)
+instance_id = "C04U_bed1_6_237"
+metadata/blueprint = "C04U_bed1_6_237"
+
+[node name="Wardrobe" parent="Storage" unique_id=376729610 instance=ExtResource("22_wthl6")]
+transform = Transform3D(-5.089255e-08, 0, -1, 0, 1, 0, 1.1642858, 0, -4.371139e-08, 4.44, 2.8, 0.935)
+metadata/blueprint = "C04U_bed1_413_12"
+
+[node name="Wardrobe_C04U_bed2_109_483" parent="Storage" unique_id=1635070861 instance=ExtResource("22_wthl6")]
+transform = Transform3D(0.75714284, 0, 0, 0, 1, 0, 0, 0, 1, 1.62, 2.8, 5.14)
+instance_id = "C04U_bed2_109_483"
+metadata/blueprint = "C04U_bed2_109_483"
+
+[node name="Wardrobe_C04U_bed3_397_591" parent="Storage" unique_id=1894047379 instance=ExtResource("22_wthl6")]
+transform = Transform3D(-3.3095766e-08, 0, 1, 0, 1, 0, -0.75714284, 0, -4.371139e-08, 4.28, 2.8, 6.44)
+instance_id = "C04U_bed3_397_591"
+metadata/blueprint = "C04U_bed3_397_591"
+
+[node name="Wash_C04U_wash_202_322" parent="Storage" unique_id=316379470 instance=ExtResource("20_eosws")]
+transform = Transform3D(0.96363634, 0, 0, 0, 1, 0, 0, 0, 1, 2.285, 2.8, 3.435)
+instance_id = "C04U_wash_202_322"
+metadata/blueprint = "C04U_wash_202_322"

@@ -94,6 +94,7 @@ func rebuild() -> void:
     arrays[Mesh.ARRAY_TEX_UV] = uv
     arrays[Mesh.ARRAY_COLOR] = colors
     arrays[Mesh.ARRAY_INDEX] = tris
+    PROFILE.VillageGrade.excavate(arrays,stride)
     var mesh := ArrayMesh.new()
     mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
     # Shared world-space grass continues across the countryside joins.
@@ -110,5 +111,5 @@ func rebuild() -> void:
     hit_shape.backface_collision = true
     collision.shape = hit_shape
     add_child(collision)
-    vertex_count = count
+    vertex_count = vertices.size()
     cell_count = rows * columns

@@ -68,9 +68,10 @@ void fragment() {
         finish *= 1.0-max(0.0,ring)*0.22;
     }
     finish = mix(finish,finish*vec3(0.55,0.54,0.41),damp*(0.42+0.35*coarse));
-    ALBEDO = finish;
+    vec3 base = surface_kind==2 ? vec3(0.5,0.50,0.47) : vec3(0.33,0.335,0.34);
+    ALBEDO = mix(finish,base,surface_kind==0 ? 0.21 : 0.32);
     NORMAL_MAP = texture(normal_map,uv).rgb;
-    NORMAL_MAP_DEPTH = surface_kind==1 ? 0.17 : 0.30;
+    NORMAL_MAP_DEPTH = surface_kind==1 ? 0.095 : 0.17;
     AO = mix(1.0,texture(ao_map,uv).r,0.48);
     AO_LIGHT_AFFECT = 0.14;
     ROUGHNESS = rough;

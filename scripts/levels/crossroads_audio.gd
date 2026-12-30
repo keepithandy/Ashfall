@@ -36,6 +36,7 @@ const NIGHT_AUDIO = preload("res://scripts/levels/crossroads_night_audio.gd")
 const SAFETY = preload("res://scripts/levels/crossroads_safehouse_contrast.gd")
 const CREEK_AUDIO = preload("res://scripts/levels/crossroads_creek_audio.gd")
 var land = PROFILE.new()
+var verbove := false
 var player: CharacterBody3D
 var houses: Node
 var forest: AudioStreamPlayer
@@ -43,9 +44,14 @@ var wind: AudioStreamPlayer
 var room: AudioStreamPlayer
 var foot: AudioStreamPlayer3D
 var step_sets: Dictionary = {}
+# Keep the source banks intact. Only the local player's boot playback uses
+# the rounded concrete attack, never another emitter borrowing a recording.
+var _softened: Dictionary[AudioStream,AudioStream] = {}
 var rng := RandomNumberGenerator.new()
 var last_position := Vector3.ZERO
 var travel := 0.0
+var _last_contact := 0
+var _landing_quiet := 0.0
 var current_surface := "soil"
 var recorded_surface := ""
 var surface_counts: Dictionary = {}
@@ -63,6 +69,8 @@ var night_audio: NIGHT_AUDIO
 var creek_audio: CREEK_AUDIO
 
 func _ready() -> void:
+    verbove=get_parent().has_method("verbove_arrival")
+    if verbove: land=get_parent().land
     player = get_node("../Player") as CharacterBody3D
     houses = get_node("../Houses")
     rng.seed = 120112
@@ -73,6 +81,7 @@ func _ready() -> void:
     night_audio.name = "NightWorldSounds"
     add_child(night_audio)
     creek_audio = CREEK_AUDIO.new()
+    if verbove: creek_audio.land=land
     creek_audio.name = "WesternCreekAmbience"
     add_child(creek_audio)
     creek_audio.install()
@@ -106,6 +115,9 @@ func _ready() -> void:
             if step_sets[group].is_empty():
                 var offset := 0 if side=="L" else 2
                 step_sets[group] = [bank[offset],bank[offset+1]]
+                if surface=="concrete":
+                    for clip: AudioStream in step_sets[group]:
+                        _softened[clip] = preload("res://scripts/levels/stride_feedback.gd").soften_boot(clip)
     # Fill remaining missing materials with original contact when needed.
     for surface in BASELINE.SURFACES:
         for side in ["L","R"]:
@@ -201,14 +213,34 @@ func surface_at(p: Vector3) -> String:
                 surface = _c07_exterior(local)
             if not surface.is_empty():
                 return surface
-    return outdoor_surface(Vector2(p.x,p.z))
+        for home: Node3D in houses.get_children():
+            if home.is_in_group(&"af06_ruin"):
+                var contact: String = home.surface_at(home.to_local(p))
+                if not contact.is_empty():
+                    return contact
+    var surface_name := _outbuilding_surface(p)
+    return surface_name if not surface_name.is_empty() else outdoor_surface(Vector2(p.x,p.z))
+
+func _outbuilding_surface(p: Vector3) -> String:
+    for path in ["../VillageDestinations","../FieldBuildings"]:
+        var group := get_node_or_null(path)
+        if group == null: continue
+        for child in group.get_children():
+            var building := child as Node3D
+            if building == null or building.global_position.distance_squared_to(p)>484.0 or not building.has_meta("interior_size"):
+                continue
+            var extent: Vector2 = building.get_meta("interior_size")*0.5
+            var point := building.to_local(p)
+            if absf(point.x)<extent.x-0.23 and absf(point.z)<extent.y-0.23 and point.y>=-0.15 and point.y<3.2:
+                return str(building.get_meta("floor_sound","concrete"))
+    return ""
 
 func _location(p: Vector3) -> void:
     var was_inside := inside
     inside = false
     var interior_surface := "wood"
     var exterior_surface := ""
-    for site in PROFILE.HOMES:
+    for site in (land.HOMES if verbove else PROFILE.HOMES):
         var home := houses.get_node_or_null(str(site["name"])) as Node3D
         if home == null:
             continue
@@ -220,6 +252,14 @@ func _location(p: Vector3) -> void:
                 interior_surface = pilot_floor
                 break
             exterior_surface = _c07_exterior(local)
+            continue
+        if home.is_in_group(&"af06_ruin"):
+            var contact: String = home.surface_at(local)
+            if not contact.is_empty():
+                inside = home.has_roof(local)
+                interior_surface = contact
+                exterior_surface = contact
+                break
             continue
         # Metadata is authoritative; evaluate profile fallbacks only when absent.
         var size: Vector2
@@ -244,18 +284,10 @@ func _location(p: Vector3) -> void:
                     interior_surface = "concrete"
             break
     if not inside:
-        var destinations := get_node_or_null("../VillageDestinations")
-        if destinations != null:
-            for item in destinations.get_children():
-                var building := item as Node3D
-                if building == null or not building.has_meta("interior_size"):
-                    continue
-                var building_size: Vector2 = building.get_meta("interior_size")
-                var point := building.to_local(p)
-                if absf(point.x)<building_size.x*0.5-0.23 and absf(point.z)<building_size.y*0.5-0.23 and point.y>=-0.15 and point.y<3.2:
-                    inside = true
-                    interior_surface = "concrete"
-                    break
+        var surface_name := _outbuilding_surface(p)
+        if not surface_name.is_empty():
+            inside = true
+            interior_surface = surface_name
     if not inside:
         var sheds := get_node_or_null("../EverydayWorld")
         if sheds!=null:
@@ -285,6 +317,7 @@ func _location(p: Vector3) -> void:
 # Logical route classification. Road shoulders, property paths and ground
 # are estimates until physical material tags are authored across the map.
 func outdoor_surface(point: Vector2) -> String:
+    if verbove: return land.outdoor_surface(point)
     if land.creek_bridge(point):
         return "wood"
     if land.farm_crossing_deck(point):
@@ -359,7 +392,7 @@ func _physics_process(delta: float) -> void:
     # Conservative candidate levels leave room for directional footsteps.
     # Forest density and exposure determine the balance, not threat state.
     forest.volume_db = move_toward(forest.volume_db,-60.0 if inside else lerpf(-44.0,-29.0,woodland),delta*12.0)
-    var calm := SAFETY.calm_room(p,inside)
+    var calm: bool = (inside and land.refuge(p)) if verbove else SAFETY.calm_room(p,inside)
     wind.volume_db = move_toward(wind.volume_db,-60.0 if calm else (-53.0 if inside else lerpf(-29.0,-38.0,woodland)),delta*12.0)
     room.volume_db = move_toward(room.volume_db,-40.0 if calm else (-35.0 if inside else -60.0),delta*12.0)
     if is_instance_valid(woodland_audio):
@@ -370,6 +403,10 @@ func _physics_process(delta: float) -> void:
     var vertical := absf(p.y-last_position.y)
     last_position = p
     var enabled := bool(player.call("field_input_active"))
+    var contact := floori(float(player.get("gait_phase"))) if "gait_phase" in player else -1
+    var stepped := contact > _last_contact
+    _last_contact = contact
+    _landing_quiet = maxf(0.0,_landing_quiet-delta)
     if distance > 2.0 or vertical > 1.0:
         presence.reset()
         travel = 0.0
@@ -383,11 +420,14 @@ func _physics_process(delta: float) -> void:
     var crouched: bool = player.get("crouched")
     var sprinting: bool = player.get("sprinting")
     var stride := 0.64 if crouched else (1.22 if sprinting else 0.91)
-    if travel < stride:
+    # Hearing remains distance-based even if sound is muted. Audible boots
+    # follow the interpolated gait, without playing a second set of lab steps.
+    var stimulus := travel >= stride
+    if stimulus:
+        travel = fmod(travel,stride)
+        field_noise.emit(p,THREAT_BRAIN.hearing_radius(crouched,sprinting,inside))
+    if not (stepped if contact>=0 else stimulus) or _landing_quiet>0.0:
         return
-    travel = fmod(travel,stride)
-    # Gameplay hearing is independent of optional audio installation.
-    field_noise.emit(p,THREAT_BRAIN.hearing_radius(crouched,sprinting,inside))
     var group := _recording_group(current_surface,"L" if next_foot==0 else "R")
     var clips: Array = step_sets.get(group,[])
     if clips.is_empty():
@@ -400,28 +440,34 @@ func _physics_process(delta: float) -> void:
         index=(index+1)%clips.size()
     last_step_by_group[group]=index
     next_foot=1-next_foot
-    foot.stream=clips[index]
+    foot.stream = _softened.get(clips[index],clips[index])
     recorded_surface = group.get_slice("_",0)
     surface_counts[current_surface] = int(surface_counts.get(current_surface,0))+1
     foot.pitch_scale = PLAYER_MIX.step_pitch(crouched,sprinting,rng.randf_range(0.98,1.02))
     foot.volume_db = PLAYER_MIX.step_db(recorded_surface,crouched,sprinting,rng.randf_range(-1.0,0.0))
+    if contact>=0:
+        foot.volume_db -= 5.5
     foot.play()
     played_steps += 1
     if enabled:
         presence.on_step(p,crouched,sprinting,float(player.call("_burden")))
 
 func _reset_player_presence() -> void:
+    _last_contact = 0
+    _landing_quiet = 0.0
+    travel = 0.0
     if is_instance_valid(presence):
         presence.reset()
 
 func _on_player_landed(impact: float) -> void:
     if not is_instance_valid(presence) or not bool(player.call("field_input_active")):
         return
+    _landing_quiet = 0.12
     _location(player.global_position)
     var group := _recording_group(current_surface,"L" if next_foot==0 else "R")
     var contacts: Array = step_sets.get(group,[])
     if not contacts.is_empty():
-        presence.on_land(player.global_position,impact,bool(player.get("crouched")),contacts[0] as AudioStream,true)
+        presence.on_land(player.global_position,impact,bool(player.get("crouched")),_softened.get(contacts[0],contacts[0]) as AudioStream,true)
 
 func install_woodland(pines: Array[Vector3],broadleaf: Array[Vector3]) -> void:
     if is_instance_valid(woodland_audio):
@@ -457,4 +503,5 @@ func shutdown_audio() -> void:
     if is_instance_valid(presence):
         presence.shutdown()
     step_sets.clear()
+    _softened.clear()
     last_step_by_group.clear()

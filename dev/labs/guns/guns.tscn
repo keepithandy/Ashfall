@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://dev/labs/guns/guns.gd" id="1"]
+[ext_resource type="PackedScene" path="res://dev/shared/player.tscn" id="2"]
+[ext_resource type="Script" path="res://dev/labs/guns/gallery.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/firearms/viewmodel.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/firearms/range_audio.gd" id="5"]
+[ext_resource type="PackedScene" path="res://dev/shared/studio_stage.tscn" id="6"]
+
+[node name="Guns" type="Node3D"]
+script = ExtResource("1")
+
+[node name="StudioStage" parent="." instance=ExtResource("6")]
+
+[node name="Gallery" type="Node3D" parent="."]
+script = ExtResource("3")
+
+[node name="Sound" type="Node3D" parent="."]
+script = ExtResource("5")
+
+[node name="Player" parent="." instance=ExtResource("2")]
+
+[node name="Sight" type="Camera3D" parent="Player/Head/Camera3D"]
+near = 0.023
+far = 100.0
+current = true
+fov = 68.0
+
+[node name="Hands" type="Node3D" parent="Player/Head/Camera3D/Sight"]
+script = ExtResource("4")

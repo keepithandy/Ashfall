@@ -179,7 +179,6 @@ rotation = Vector3(0, 1.5707963, 0)
 [node name="Player" type="CharacterBody3D" parent="."]
 position = Vector3(0, 0.04, 5)
 collision_layer = 2
-floor_max_angle = 0.9
 floor_snap_length = 0.4
 script = ExtResource("2")
 

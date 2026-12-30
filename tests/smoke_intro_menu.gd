@@ -23,6 +23,7 @@ func _run() -> void:
         return
     OS.set_environment("ASHFALL_PLAYTEST_PROFILE","0")
     var first := BOOT.instantiate()
+    first.start_in_verbove=false
     var opened_at := Time.get_ticks_msec()
     root.add_child(first)
     current_scene = first
@@ -81,6 +82,7 @@ func _run() -> void:
     _check(progress.abandon_active(),"Could not finish test expedition")
     current_scene.queue_free()
     var second := BOOT.instantiate()
+    second.start_in_verbove=false
     root.add_child(second)
     current_scene = second
     if not await _wait_until_ready(second):
@@ -116,6 +118,7 @@ func _run() -> void:
     _check(int(reloaded.data["equipment"]["flashlight_ms"])==590000,"Saved progress was not restored")
     current_scene.queue_free()
     var third := BOOT.instantiate()
+    third.start_in_verbove=false
     root.add_child(third)
     current_scene = third
     if not await _wait_until_ready(third):
@@ -139,6 +142,7 @@ func _reopen_menu(playtest: bool,dummy: PackedScene) -> Node:
     current_scene.queue_free()
     OS.set_environment("ASHFALL_PLAYTEST_PROFILE","1" if playtest else "0")
     var menu := BOOT.instantiate()
+    menu.start_in_verbove=false
     root.add_child(menu)
     current_scene = menu
     await _wait_until_ready(menu)

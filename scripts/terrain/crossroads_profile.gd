@@ -221,12 +221,99 @@ const BACKGROUND_HILLS := [
     [Vector4(391,524,116,163),40.0,-0.55]
 ]
 
-# AF05.2. The registry describes the wall centre. C07's modelling origin is
-# the inner rear-left corner. The plot's street and both gate axes stay fixed.
+# The registry describes wall centres. Each model starts at its inside
+# rear-left corner. AF06 gate_v and rear_u are measured from the plot axes.
 const HOMES: Array[Dictionary] = [
     {"name":"C07", "plot_id":"C07", "kind":"dawn_kitchen", "x":29.42479269, "z":-47.01327277,
         "yaw":-1.5395612004, "floor_y":-0.22, "side":1, "garden":"washstand",
-        "entry_offset":2.41, "access_width":2.30}
+        "entry_offset":2.41, "access_width":2.30},
+    {"name":"S04", "plot_id":"S04", "kind":"sunday_bowls", "x":-31.435, "z":141.0,
+        "yaw":1.5707963268, "floor_y":0.94, "side":-1, "garden":"wild-hop",
+        "entry_offset":-0.79, "access_width":2.30, "gate_v":7.55, "rear_u":0.0, "private_fence":true},
+    {"name":"C05", "plot_id":"C05", "kind":"clamped_chair", "x":32.01185015, "z":8.55015606,
+        "yaw":-0.0263367447, "floor_y":0.03, "side":1, "garden":"fireweed",
+        "entry_offset":-2.41, "access_width":2.30, "gate_v":6.20, "rear_u":0.74, "private_fence":true},
+    {"name":"N04", "plot_id":"N04", "kind":"brick_dust", "x":-64.94767019, "z":-200.49725405,
+        "yaw":-0.1048516155, "floor_y":-1.06, "side":-1, "garden":"aspen",
+        "entry_offset":-2.595, "access_width":2.30, "gate_v":8.50, "rear_u":0.80, "private_fence":true},
+    {"name":"N01", "plot_id":"N01", "kind":"af06_n01", "x":71.46456048, "z":-150.97978721,
+        "yaw":-1.6142784275, "floor_y":-0.44, "side":1, "garden":"pear_1",
+        "entry_offset":2.55, "access_width":2.30, "gate_v":8.5, "rear_u":0, "rear_v":-8, "private_fence":true},
+    {"name":"N02", "plot_id":"N02", "kind":"af06_n02", "x":72.43459002, "z":-172.98111846,
+        "yaw":-1.6142157693, "floor_y":-0.42, "side":1, "garden":"fireweed",
+        "entry_offset":0.8, "access_width":2.30, "gate_v":8.5, "rear_u":0, "rear_v":-8, "private_fence":true},
+    {"name":"N03", "plot_id":"N03", "kind":"af06_n03", "x":41.58000201, "z":-178.82499516,
+        "yaw":1.9655989465, "floor_y":-0.45, "side":1, "garden":"ivy",
+        "entry_offset":-0.695, "access_width":2.30, "gate_v":7, "rear_u":0, "rear_v":-8, "private_fence":true},
+    {"name":"N05", "plot_id":"N05", "kind":"af06_n05", "x":-44.75560989, "z":-168.59269364,
+        "yaw":-2.6011618001, "floor_y":-0.45, "side":-1, "garden":"ivy",
+        "entry_offset":-2.61, "access_width":2.30, "gate_v":7.9, "rear_u":0, "rear_v":-8, "private_fence":true},
+    {"name":"N06", "plot_id":"N06", "kind":"af06_n06", "x":28.44928055, "z":-105.02543597,
+        "yaw":-1.5142417831, "floor_y":-0.68, "side":1, "garden":"rye",
+        "entry_offset":-0.72, "access_width":2.30, "gate_v":8, "rear_u":0, "rear_v":-8, "private_fence":true},
+    {"name":"N07", "plot_id":"N07", "kind":"af06_n07", "x":-31.4342779, "z":-129.97494591,
+        "yaw":1.6284238174, "floor_y":-0.36, "side":-1, "garden":"burdock",
+        "entry_offset":-0.72, "access_width":2.30, "gate_v":8.3, "rear_u":0, "rear_v":-8, "private_fence":true},
+    {"name":"N08", "plot_id":"N08", "kind":"af06_n08", "x":31.96437789, "z":-158.49872945,
+        "yaw":0.0713046078, "floor_y":-0.47, "side":1, "garden":"pear_2",
+        "entry_offset":-2.73, "access_width":2.30, "gate_v":8.3, "rear_u":0, "rear_v":-8, "private_fence":true},
+    {"name":"C01", "plot_id":"C01", "kind":"af06_c01", "x":-61.05318693, "z":-39.55315422,
+        "yaw":3.0231225211, "floor_y":1.4, "side":-1, "garden":"clover",
+        "entry_offset":-2.41, "access_width":2.30, "gate_v":7.5672, "rear_u":0, "rear_v":-7.5, "private_fence":true},
+    {"name":"C02", "plot_id":"C02", "kind":"af06_c02", "x":-31.42353527, "z":91.96474563,
+        "yaw":1.4877494014, "floor_y":0.76, "side":-1, "garden":"ivy",
+        "entry_offset":2.41, "access_width":2.30, "gate_v":8, "rear_u":0, "rear_v":-7.5, "private_fence":true},
+    {"name":"C03", "plot_id":"C03", "kind":"af06_c03", "x":29.43474146, "z":66.01499555,
+        "yaw":-1.6052756596, "floor_y":1.04, "side":1, "garden":"hop",
+        "entry_offset":2.41, "access_width":2.30, "gate_v":6.5, "rear_u":0, "rear_v":-7.5, "private_fence":true},
+    {"name":"C04", "plot_id":"C04", "kind":"af06_c04", "x":-28.4247477, "z":39.98535781,
+        "yaw":1.536337306, "floor_y":0.36, "side":-1, "garden":"hop",
+        "entry_offset":2.51, "access_width":2.30, "gate_v":7.5, "rear_u":-0.6, "rear_v":-7.5, "private_fence":true},
+    {"name":"C06", "plot_id":"C06", "kind":"af06_c06", "x":-26.42479272, "z":-15.98672795,
+        "yaw":1.602029804, "floor_y":0.45, "side":-1, "garden":"hop",
+        "entry_offset":-2.41, "access_width":2.30, "gate_v":7.35, "rear_u":0, "rear_v":-7.5, "private_fence":true},
+    {"name":"C08", "plot_id":"C08", "kind":"af06_c08", "x":-30.42432081, "z":-72.97598234,
+        "yaw":1.6273385506, "floor_y":-0.06, "side":-1, "garden":"ivy",
+        "entry_offset":2.41, "access_width":2.30, "gate_v":8, "rear_u":0, "rear_v":-7.5, "private_fence":true},
+    {"name":"S01", "plot_id":"S01", "kind":"af06_s01", "x":-47.97589028, "z":173.52561227,
+        "yaw":-0.0507791206, "floor_y":0.87, "side":-1, "garden":"ivy",
+        "entry_offset":2.67, "access_width":2.30, "gate_v":8.5, "rear_u":0, "rear_v":-8, "private_fence":true},
+    {"name":"S02", "plot_id":"S02", "kind":"af06_s02", "x":-65.97459927, "z":179.50064561,
+        "yaw":-0.0508233753, "floor_y":0.64, "side":-1, "garden":"nettles",
+        "entry_offset":0.65, "access_width":2.30, "gate_v":6.9, "rear_u":0, "rear_v":-8, "private_fence":true},
+    {"name":"S03", "plot_id":"S03", "kind":"af06_s03", "x":62.61589406, "z":186.32009784,
+        "yaw":2.2655492888, "floor_y":2.35, "side":1, "garden":"wild_carrot",
+        "entry_offset":-2.69, "access_width":2.30, "gate_v":6.45, "rear_u":0, "rear_v":-8, "private_fence":true},
+    {"name":"S05", "plot_id":"S05", "kind":"af06_s05", "x":31.51740609, "z":121.9517494,
+        "yaw":1.4711456845, "floor_y":7.8, "side":1, "garden":"rye",
+        "entry_offset":-0.68, "access_width":2.30, "gate_v":8, "rear_u":-0.9, "rear_v":-9.5, "private_fence":true},
+    {"name":"W01", "plot_id":"W01", "kind":"af06_w01", "x":-75.47760627, "z":-104.94775264,
+        "yaw":-1.6704801337, "floor_y":0.11, "side":-1, "garden":"burdock",
+        "entry_offset":0.6, "access_width":2.30, "gate_v":8.3, "rear_u":0, "rear_v":-8.5, "private_fence":true},
+    {"name":"W02", "plot_id":"W02", "kind":"af06_w02", "x":-75.45037708, "z":14.97963709,
+        "yaw":-1.5337643635, "floor_y":0.31, "side":-1, "garden":"ivy",
+        "entry_offset":2.78, "access_width":2.30, "gate_v":8.3, "rear_u":0, "rear_v":-8.5, "private_fence":true},
+    {"name":"W03", "plot_id":"W03", "kind":"af06_w03", "x":-76.45150373, "z":-16.04064281,
+        "yaw":-1.4968329115, "floor_y":0.58, "side":-1, "garden":"aspen_2",
+        "entry_offset":-2.67, "access_width":2.30, "gate_v":8.3, "rear_u":0, "rear_v":-8.5, "private_fence":true},
+    {"name":"W04", "plot_id":"W04", "kind":"af06_w04", "x":-75.47394514, "z":-77.90257678,
+        "yaw":-1.7539175596, "floor_y":0.22, "side":-1, "garden":"hop",
+        "entry_offset":0.0, "access_width":2.30, "gate_v":9, "rear_u":0, "rear_v":-8.5, "private_fence":true},
+    {"name":"E01", "plot_id":"E01", "kind":"af06_e01", "x":119.1275451, "z":19.52171426,
+        "yaw":-0.2606067913, "floor_y":0.81, "side":1, "garden":"ivy",
+        "entry_offset":2.615, "access_width":2.30, "gate_v":8.5, "rear_u":0, "rear_v":-8, "private_fence":true},
+    {"name":"E02", "plot_id":"E02", "kind":"af06_e02", "x":135.96840347, "z":60.47394795,
+        "yaw":3.0750245031, "floor_y":6.34, "side":1, "garden":"birch_2",
+        "entry_offset":2.3, "access_width":2.30, "gate_v":8.14, "rear_u":0, "rear_v":-8, "private_fence":true},
+    {"name":"E03", "plot_id":"E03", "kind":"af06_e03", "x":113.67826641, "z":126.32173359,
+        "yaw":2.3561944902, "floor_y":14.31, "side":1, "garden":"pear_2",
+        "entry_offset":-0.72, "access_width":2.30, "gate_v":7.84, "rear_u":0, "rear_v":-8, "private_fence":true},
+    {"name":"E04", "plot_id":"E04", "kind":"af06_e04", "x":135.97348923, "z":145.42417235,
+        "yaw":3.0791738311, "floor_y":8.65, "side":1, "garden":"ivy",
+        "entry_offset":-2.335, "access_width":2.30, "gate_v":8.5, "rear_u":1.6, "rear_v":-8, "private_fence":true},
+    {"name":"E05", "plot_id":"E05", "kind":"af06_e05", "x":112.44566881, "z":73.17826752,
+        "yaw":-1.9513027225, "floor_y":1.19, "side":1, "garden":"rye",
+        "entry_offset":0.705, "access_width":2.30, "gate_v":7.5, "rear_u":0, "rear_v":-8, "private_fence":true}
 ]
 # Archived placement metadata; house assets remain available for isolated reviews.
 const LEGACY_HOMES := [
@@ -288,6 +375,11 @@ const ACCESS_GRADES := {
     "E02": {"start":0.0,"line":Vector2(5.015,0.105),"cross":Vector3(-0.254,-0.230,-0.005)},
     "E03": {"start":0.0,"line":Vector2(12.070,0.105),"cross":Vector3(0.160,0.112,-0.002)}
 }
+# Only older non-surveyed homes use a stamped grade. Keep the hot terrain
+# sampling loops and foliage clearance tests independent of the floor count.
+const VillageGrade = preload("res://scripts/terrain/village_grade.gd")
+var _pad_sites: Array[Dictionary] = []
+var _approaches: Array[Array] = []
 var _graded_plots: Array[Dictionary] = []
 
 func _access_height(at: Vector2, ground: float) -> float:
@@ -451,6 +543,11 @@ func _init() -> void:
     noise.fractal_type = FastNoiseLite.FRACTAL_FBM
     noise.fractal_octaves = 3
     noise.fractal_gain = 0.45
+    for i in HOMES.size():
+        var site := HOMES[i]
+        if not site.has("floor_y"):
+            _pad_sites.append(site)
+        _approaches.append(site_approach_path(site,i))
     for plot in BUILD_PLOTS:
         if ACCESS_GRADES.has(plot.id):
             _graded_plots.append(plot)
@@ -1099,7 +1196,7 @@ func _height_before_agriculture(x: float, z: float, include_residential_terraces
         # south of the bend. The existing lined runoff follows this grade.
         var swale := (1.0-_smooth(0.5,3.0,absf(offset+7.1)))*_smooth(117.0,135.0,z)*(1.0-_smooth(154.0,169.0,z))
         base = _grade_hillside(x,z,base,road_x,road_grade)-0.25*swale
-    for site in HOMES:
+    for site in _pad_sites:
         # Most terrain samples are far from every building. A 24 m world
         # broad-phase covers the largest rotated footprint + 10 m feather;
         # skip expensive per-site rotation math outside that safe boundary.
@@ -1114,7 +1211,9 @@ func _height_before_agriculture(x: float, z: float, include_residential_terraces
     if station_weight>0.0:
         base = lerpf(base,police_station_pad_height(),station_weight)
     base = base+junction_grade_delta(Vector2(x,z),base,road_grade)+district_lane_grade_delta(Vector2(x,z))
-    return _access_height(Vector2(x,z),base) if z>30.0 else base
+    if z>30.0:
+        base = _access_height(Vector2(x,z),base)
+    return base-VillageGrade.cut(x,z)
 
 func background_relief(x: float,z: float) -> float:
     # Only the outer countryside receives additional relief. Smooth
@@ -1370,9 +1469,7 @@ func district_lane_grade_delta(at: Vector2) -> float:
         return 0.0
     if distance_to_line(at,MAIN_ROAD)<12.0 or distance_to_line(at,WEST_CART_TRACK)<5.0 or distance_to_line(at,EAST_FARM_LANE)<5.0:
         return 0.0
-    for site in HOMES:
-        if site.has("floor_y"):
-            continue
+    for site in _pad_sites:
         if absf(at.x-float(site["x"]))<24.0 and absf(at.y-float(site["z"]))<15.0:
             return 0.0
     var best := INF
@@ -1434,9 +1531,7 @@ func road_civil_drain_weight(at: Vector2,road_x: float) -> float:
     if reach<=0.0:
         return 0.0
     # Feather around all existing private approaches, on the affected side.
-    for site in HOMES:
-        if site.has("floor_y"):
-            continue
+    for site in _pad_sites:
         if site.has("plot_id"):
             reach *= _smooth(1.5,4.0,at.distance_to(approach_start(site)))
         elif float(site["side"])*offset>0.0:
@@ -1484,8 +1579,11 @@ func yard_layout(site: Dictionary,index: int) -> Dictionary:
         var street: Vector2 = plot.start
         var front := plot_front(plot)
         var gate := front.lerp(street,minf(0.55,3.0/front.distance_to(street)))
-        var rear: Vector2 = plot.at-forward*(plot.half.y+2.5)
-        return {"front":gate,"gate":gate,"rear":rear,"rear_gate":rear,
+        var rear: Vector2 = plot.at+forward*float(site.get("rear_v",-plot.half.y-2.5))
+        if site.has("gate_v"):
+            gate = plot.at + forward * float(site.gate_v)
+        var exit_at := rear - across * float(site.get("rear_u",0.0))
+        return {"front":gate,"gate":gate,"rear":rear,"rear_gate":exit_at,
             "across":across,"half":float(site.get("yard_half",plot.half.x+1.5))}
     # Historical fixtures have independently measured gates and yard spans.
     var side := float(site.side)
@@ -1511,10 +1609,12 @@ func site_approach_path(site: Dictionary,index: int) -> Array[Vector2]:
     return [start,start.lerp(door,0.55)+Vector2(0.0,0.35*sin(float(index))),door]
 
 func residential_approach_path(index: int) -> Array[Vector2]:
-    return site_approach_path(HOMES[index],index)
+    return _approaches[index]
 
 func residential_approach_reserved(at: Vector2,margin: float=0.0) -> bool:
     for i in range(HOMES.size()):
+        if absf(at.y-float(HOMES[i].z))>32.0+margin or absf(at.x-float(HOMES[i].x))>32.0+margin:
+            continue
         var half_width := 0.5*float(HOMES[i].get("access_width",1.25))
         if distance_to_line(at,residential_approach_path(i))<half_width+margin:
             return true
@@ -1632,6 +1732,35 @@ func plot_front_x(site: Dictionary,index: int) -> float:
 func house_dimensions(kind: String) -> Vector2:
     match kind:
         "dawn_kitchen": return Vector2(7.5,8.65)
+        "sunday_bowls": return Vector2(8.5,9.6)
+        "clamped_chair": return Vector2(7.5,8.6)
+        "brick_dust": return Vector2(8.13,9.1)
+        "af06_n01": return Vector2(7.88,9.28)
+        "af06_n02": return Vector2(8.48,9.6)
+        "af06_n03": return Vector2(8.45,9.55)
+        "af06_n05": return Vector2(8.0,9.15)
+        "af06_n06": return Vector2(8.44,9.6)
+        "af06_n07": return Vector2(8.48,9.6)
+        "af06_n08": return Vector2(8.24,9.35)
+        "af06_c01": return Vector2(7.5,8.6)
+        "af06_c02": return Vector2(7.5,8.65)
+        "af06_c03": return Vector2(7.5,8.62)
+        "af06_c04": return Vector2(7.5,8.65)
+        "af06_c06": return Vector2(7.5,8.64)
+        "af06_c08": return Vector2(7.5,8.65)
+        "af06_s01": return Vector2(8.14,9.36)
+        "af06_s02": return Vector2(8.4,9.5)
+        "af06_s03": return Vector2(8.28,9.4)
+        "af06_s05": return Vector2(8.42,9.53)
+        "af06_w01": return Vector2(9.26,10.38)
+        "af06_w02": return Vector2(8.38,9.65)
+        "af06_w03": return Vector2(8.12,9.4)
+        "af06_w04": return Vector2(9.4,10.4)
+        "af06_e01": return Vector2(8.05,9.3)
+        "af06_e02": return Vector2(7.5,9.44)
+        "af06_e03": return Vector2(8.5,9.57)
+        "af06_e04": return Vector2(7.39,9.11)
+        "af06_e05": return Vector2(8.45,9.54)
         "white": return Vector2(9.0,10.0)
         "green": return Vector2(12.0,7.0)
         "ochre": return Vector2(8.0,8.0)

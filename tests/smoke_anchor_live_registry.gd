@@ -12,7 +12,7 @@ const CONDITION = preload("res://scripts/levels/crossroads_field_condition.gd")
 const BRAIN = preload("res://scripts/levels/crossroads_threat_brain.gd")
 const VARIATION = preload("res://scripts/levels/crossroads_run_variation.gd")
 const SAFETY = preload("res://scripts/levels/crossroads_safehouse_contrast.gd")
-const EXPECTED_CASES := ["store_counter","store_stock","depot_stock","workshop_tools","equipment_stock","utility_records"]
+const RETIRED_CASES := ["store_counter","store_stock","depot_stock","workshop_tools","equipment_stock","utility_records"]
 const DISTRICTS := {"N":8,"C":8,"S":5,"W":4,"E":5}
 var failures: Array[String] = []
 var land := PROFILE.new()
@@ -48,44 +48,25 @@ func _active_shape(body: StaticBody3D) -> CollisionShape3D:
 
 # Same pure validator is used against the real scene and deliberate ID
 # mutation. No errors are pushed for the expected negative control.
-func case_errors(level: Node3D,caches: Dictionary,source_names: Dictionary) -> Array[String]:
+func furniture_errors(level: Node3D,field: Node) -> Array[String]:
     var errors: Array[String] = []
-    var expected := _ids(EXPECTED_CASES)
-    if _keys(caches)!=expected or _keys(source_names)!=expected or _keys(STATE.SOURCES)!=expected:
-        errors.append("case ID set mismatch")
-    var physical: Dictionary = {}
-    for node in level.find_children("*","StaticBody3D",true,false):
-        var body := node as StaticBody3D
+    var seen := {}
+    for body: StaticBody3D in level.find_children("*","StaticBody3D",true,false):
         var id := _tag(body)
-        if str(body.name).begins_with("RecoveryCase_") or id in EXPECTED_CASES:
-            physical[id] = int(physical.get(id,0))+1
-        if id in SITES.LEGACY_RESIDENTIAL_KINDS or id in SITES.LEGACY_SHED_KINDS or id.begins_with("drawer_cabinet_"):
-            errors.append("retired physical target: "+id)
-    if _keys(physical)!=expected:
-        errors.append("physical case ID set mismatch")
-    for spec in SITES.SOURCES:
-        var id := str(spec["id"])
-        var body := caches.get(id) as StaticBody3D
-        var building := level.get_node_or_null("VillageDestinations/"+str(spec["building"])) as Node3D
-        if not is_instance_valid(body) or building==null:
-            errors.append("missing case or building: "+id)
-            continue
-        if _tag(body)!=id:
-            errors.append("case tag mismatch: "+id)
-        if int(physical.get(id,0))!=1:
-            errors.append("case tag not unique: "+id)
-        var local: Vector3 = spec["position"]
-        var at := body.global_position
-        var grade: float = land.surface_height_at(at.x,at.z)
-        if body.get_parent()!=building or not Vector2(body.position.x,body.position.z).is_equal_approx(Vector2(local.x,local.z)) or at.y<grade or at.y-grade>0.6:
-            errors.append("case location mismatch: "+id)
-        var hit := _active_shape(body)
-        if (body.collision_layer & 1)==0 or hit==null or not hit.shape is BoxShape3D:
-            errors.append("case collision missing: "+id)
-        elif not (hit.shape as BoxShape3D).size.is_equal_approx(spec["size"]):
-            errors.append("case shape mismatch: "+id)
-        if not body.has_node("HingedLid"):
-            errors.append("case lid missing: "+id)
+        if str(body.name).begins_with("RecoveryCase_") or id in RETIRED_CASES or id in SITES.LEGACY_RESIDENTIAL_KINDS or id in SITES.LEGACY_SHED_KINDS:
+            errors.append("retired site "+id)
+        if field.furniture.has(id):
+            seen[id] = int(seen.get(id,0))+1
+    for id in field.furniture:
+        var body: StaticBody3D = field.household_stores.get(id)
+        if id.begins_with("c07_"):
+            body = field.pilot.get_node("Fixtures/"+id.get_slice("_",1).capitalize())
+        if not is_instance_valid(body) or _tag(body)!=id:
+            errors.append("tag mismatch: "+id)
+        elif _active_shape(body)==null or not level.get_node("Houses").is_ancestor_of(body):
+            errors.append("missing physical furniture: "+id)
+        if int(seen.get(id,0))!=1:
+            errors.append("tag not unique: "+id)
     return errors
 
 func _road_distance(at: Vector2) -> float:
@@ -282,24 +263,23 @@ func _inspect_registry(level: Node3D,field: Node) -> void:
             require(building!=null,"Missing civic anchor: "+name)
             if building!=null:
                 var at: Vector2 = spec["center"]
-                require(Vector2(building.position.x,building.position.z).is_equal_approx(at) and bool(building.get_meta("outdoor_cache_site",false)),"Outdoor civic anchor: "+name)
-                for child in building.get_children():
-                    require(str(child.name).begins_with("RecoveryCase_"),"Unexpected remaining civic architecture: "+str(child.get_path()))
+                require(Vector2(building.position.x,building.position.z).is_equal_approx(at) and bool(building.get_meta("reserved_civic_site",false)),"Outdoor civic anchor: "+name)
+                require(building.get_child_count()==0,"Vacant plot is occupied: "+name)
                 civic.append(name)
         require(int(destinations.get("buildings"))==0,"No generated civic buildings")
         var everyday := level.get_node("EverydayWorld")
         require(not everyday.has_node("VillageCommunityHall") and not everyday.has_node("HallEntranceRamp") and int(everyday.get("public_buildings"))==0,"No community hall or foundation ramp")
         report["civic"] = civic
         var props = field.props
-        require(props.spawned==6,"Six constructed cases")
-        var errors := case_errors(level,props.caches,field.source_names)
-        for error in errors:
+        require(SITES.SOURCES.is_empty() and field.furniture.size()==186,"Houses only")
+        for error in furniture_errors(level,field):
             require(false,error)
-        var cases: Array[Dictionary] = []
+        var fixtures: Array[Dictionary] = []
         var physics := level.get_world_3d().direct_space_state
-        for spec in SITES.SOURCES:
-            var id := str(spec["id"])
-            var body := props.caches.get(id) as StaticBody3D
+        for id: String in field.furniture:
+            var body: StaticBody3D = field.household_stores.get(id)
+            if id.begins_with("c07_"):
+                body = field.pilot.get_node("Fixtures/"+id.get_slice("_",1).capitalize())
             if body==null:
                 continue
             var shape := _active_shape(body)
@@ -315,15 +295,15 @@ func _inspect_registry(level: Node3D,field: Node) -> void:
             for overlap in physics.intersect_shape(query,32):
                 if overlap["collider"]==body:
                     registered = true
-            require(registered,"Actual case collision registered: "+id)
-            cases.append({"id":id,"building":str(body.get_parent().name),"path":str(body.get_path()),"registered_collision":registered})
-        report["cases"] = cases
+            require(registered,"Household collision registered: "+id)
+            fixtures.append({"id":id,"building":str(body.get_parent().name),"path":str(body.get_path()),"registered_collision":registered})
+        report["furniture"] = fixtures
         var safehouse = props.safehouse
         require(is_instance_valid(safehouse.station) and _tag(safehouse.desk)=="safehouse_desk" and _tag(safehouse.storage_desk)=="safehouse_storage","Police reception and recovery storage")
         # Actual transformed campaign fixtures, not just the standalone asset.
         # These are standing-cell/ray probes; E04/R13 still own human traversal.
         var services: Node = safehouse.station.get_node("FacilityServices")
-        var approaches := {"facility_medical":Vector3(5.7,1.62,-3.4),"facility_maintenance":Vector3(-4.5,1.62,-3.5),"facility_cooking":Vector3(-4.5,1.62,-3.5)}
+        var approaches := {"facility_prepare":Vector3(3.9,1.62,0.06),"facility_maintenance":Vector3(-4.5,1.62,-3.5),"facility_cooking":Vector3(-4.5,1.62,-3.5)}
         for id in approaches:
             var target := services.get("targets").get(id) as StaticBody3D
             require(is_instance_valid(target) and _tag(target)==id,"Live station service registered: "+id)
@@ -332,24 +312,23 @@ func _inspect_registry(level: Node3D,field: Node) -> void:
                 var ray := PhysicsRayQueryParameters3D.create(eye,target.global_position,1)
                 require(target.get_world_3d().direct_space_state.intersect_ray(ray).get("collider")==target,"Live station service ray clear: "+id)
                 require(eye.distance_to(target.global_position)<=SITES.INTERACT_DISTANCE,"Live service within interaction range: "+id)
-        print("AF02_R11_LIVE_STATIONS: medical, maintenance and kitchen rays checked")
+        print("AF02_R11_LIVE_STATIONS: preparation, maintenance and kitchen rays checked")
         _check_live_cooking(field,safehouse.station,services)
         require(Vector2(safehouse.position.x,safehouse.position.z).is_equal_approx(PROFILE.POLICE_STATION_CENTER) and safehouse.has_node("StationApproach"),"Police anchor and approach")
-        require(is_instance_valid(props.board) and _tag(props.board)=="field_board" and is_equal_approx(props.board.position.z,SITES.BOARD_Z),"South road extraction board")
+        require(is_instance_valid(props.board) and _tag(props.board)=="field_board" and is_equal_approx(props.board.position.z,SITES.BOARD_Z),"South road briefing board")
         # Break one actual scene ID, rerun the identical validator, then
         # restore it. Must detect both the tag mismatch and duplicate ID.
-        var records := props.caches.get("utility_records") as StaticBody3D
+        var records := field.household_stores.get("store_ruin_s04_entry") as StaticBody3D
         if records!=null:
             var original := _tag(records)
-            records.set_meta("expedition_target","store_counter")
-            var broken := case_errors(level,props.caches,field.source_names)
+            records.set_meta("expedition_target","store_ruin_c05_work")
+            var broken := furniture_errors(level,field)
             records.set_meta("expedition_target",original)
-            require("case tag mismatch: utility_records" in broken and "case tag not unique: store_counter" in broken,"Broken case ID negative control")
-            require(case_errors(level,props.caches,field.source_names).is_empty(),"Restored case ID validates")
+            require("tag mismatch: store_ruin_s04_entry" in broken and "tag not unique: store_ruin_c05_work" in broken,"Broken furniture ID negative control")
+            require(furniture_errors(level,field).is_empty(),"Restored furniture validates")
             report["negative_control"] = broken
-            print("AF00_A03_BROKEN_ID: ",JSON.stringify(broken))
         else:
-            require(false,"Missing records negative-control target")
+            require(false,"Missing furniture negative-control target")
         require(field.ledger.phase==STATE.Phase.READY,"Audit did not start owner expedition")
     report["checks"] = checks
     report["failures"] = failures
@@ -602,7 +581,7 @@ func _check_run_variation(field: Node) -> void:
         var second: int = int(reopened.data["started"])
         require(second==first+1 and VARIATION.ambient_seed(second)!=before,"D12 next run has new ambient seed")
         var ledger := STATE.new()
-        require(ledger.begin_live(second*73939,false,false),"D12 actual next-run ledger")
+        require(ledger.begin_supply_pool(second*73939,false,false),"D12 actual next-run ledger")
         field.profile = reopened
         field.ledger = ledger
         var snapshot: Dictionary = reopened.data.duplicate(true)
@@ -622,7 +601,7 @@ func _check_run_variation(field: Node) -> void:
     require(saved_profile.data==saved_data,"D12 owner profile untouched")
     for run_number in range(1,33):
         var seeded := STATE.new()
-        require(seeded.begin_live(run_number*73939,run_number==1,false),"D12 seed ledger starts")
+        require(seeded.begin_supply_pool(run_number*73939,run_number==1,false),"D12 seed ledger starts")
         require(int(seeded.remaining["utility_records"]["service_records"])==1,"D12 required records available across seed matrix")
     if failures.size()==initial:
         print("AF03_D12_PERSISTENCE: PASS")
@@ -648,7 +627,7 @@ func _check_safehouse_contrast(field: Node) -> void:
     var preparation := str(field.call("_preparation_summary"))
     require(preparation.contains("Flashlight:") and preparation.contains("Not installed"),"D13 actual equipment preparation summary")
     require(isolated.data==before,"D13 preparation display is read-only")
-    require(isolated.begin_run({}) and ledger.begin_live(73939,true,false),"D13 isolated active expedition")
+    require(isolated.begin_run({}) and ledger.begin_supply_pool(73939,true,false),"D13 isolated active expedition")
     var active_snapshot: Dictionary = isolated.data.duplicate(true)
     require(str(field.call("_south_road_status")).contains("still active") and not bool(field.call("_facility_available")),"D13 arrival alone grants neither settlement nor preparation")
     require(not bool(field.call("dread_cue_can_finish",station_at,true)) and not bool(field.call("dread_cue_can_finish",board_at,false)),"D13 both recovery targets suppress director playback")

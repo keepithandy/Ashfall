@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/ui/intro_ashfall_wordmark.png" alt="ASHFALL" width="520">
+  <img src="docs/roadmap-assets/readme-wordmark.png" alt="ASHFALL" width="520">
 
   <h3>N O R T H L I N E &nbsp; / &nbsp; G A M E &nbsp; D E V E L O P M E N T</h3>
 

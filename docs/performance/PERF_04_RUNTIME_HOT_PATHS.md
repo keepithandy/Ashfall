@@ -1,6 +1,6 @@
 # PERF-04 — Runtime hot-path optimization
 
-Status: proposal for owner review; no implementation or performance acceptance claimed.
+Status: historical initial proposal. [#97](https://github.com/keepithandy/Ashfall/pull/97) and [#98](https://github.com/keepithandy/Ashfall/pull/98) subsequently merged; #98 includes runtime changes including HUD guards, inventory mass caching and idle callback reductions. Matched current-build performance benefit and integrated acceptance remain unverified. The scope and approval text below is preserved as originally drafted; use the [current plan](PERFORMANCE_MASTER_PLAN.md) for the work order.
 
 ## Scope
 Complement open PR #97 (startup and grass streaming), not duplicate it. Target steady-state CPU work in Crossroads, preserving visual quality and gameplay.

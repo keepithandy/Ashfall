@@ -203,6 +203,8 @@ Optional co-op experiment. Requires stable solo persistence, proven demand, sepa
 
 ## Other open review and separate work
 
+**PLAYER-02 — Physical Embodiment (proposed):** [Dedicated development roadmap](docs/production/PLAYER_02_PHYSICAL_EMBODIMENT.md). First-person camera, independent free look, visible body, modular survivor model and equipment handling while preserving V2 movement. Separate draft; implementation and acceptance pending. AF04 remains the current master-roadmap workstream.
+
 | Workstream | Current state and remaining review |
 | :--- | :--- |
 | UI and HUD | Field UI [#60](https://github.com/keepithandy/Ashfall/pull/60), intro [#101](https://github.com/keepithandy/Ashfall/pull/101) and UI-02 [#108](https://github.com/keepithandy/Ashfall/pull/108) merged. Full Crossroads visual and Windows play review remains open for #108. The older [UI quality roadmap](docs/ASHFALL_UI_QUALITY_ROADMAP.md) contains proposed Q01–Q08 work and stale PR status; reconcile it before treating every pass as current or accepted. |

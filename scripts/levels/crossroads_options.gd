@@ -10,7 +10,7 @@ const BACKGROUND_CAPS := [0,15,30,60]
 const DEFAULTS := {
     # Display
     "width":1280, "height":720, "window_mode":0, "monitor":0, "vsync":true, "fps_limit":0, "idle_fps":0,
-    "pause_unfocused":false, "ui_scale":1.0, "inventory_layout":0, "inventory_order":0,
+    "pause_unfocused":false, "ui_scale":0.90, "inventory_layout":0, "inventory_order":0,
     # Graphics
     "msaa":2, "render_scale":1.0, "mesh_detail":1, "sun_shadows":2, "torch_shadows":true,
     "grass_range":1.0, "telemetry":false, "fps_only":false,
@@ -36,7 +36,7 @@ const DEFAULTS := {
 const BOUNDS := {
     "width":Vector2(960,7680), "height":Vector2(540,4320), "window_mode":Vector2(0,2),
     "monitor":Vector2(0,32), "fps_limit":Vector2(0,480), "idle_fps":Vector2(0,3),
-    "ui_scale":Vector2(0.85,1.3), "inventory_layout":Vector2(0,1), "inventory_order":Vector2(0,3),
+    "ui_scale":Vector2(0.70,1.30), "inventory_layout":Vector2(0,1), "inventory_order":Vector2(0,3),
     "msaa":Vector2(0,3), "render_scale":Vector2(0.5,1.25), "mesh_detail":Vector2(0,2),
     "sun_shadows":Vector2(0,3), "grass_range":Vector2(0.5,1),
     "volume":Vector2(0,1), "music_volume":Vector2(0,1), "ambience_volume":Vector2(0,1), "threat_volume":Vector2(0,1),

@@ -29,6 +29,43 @@ func _tap(key: Key,ctrl:=false) -> void:
     event.pressed = false
     root.push_input(event)
 
+func _exercise_scale(menu: SETTINGS) -> void:
+    var slider := menu.index_scale
+    var detail := menu.fields.ui_scale as HSlider
+    check(slider.is_visible_in_tree() and menu.apply_button.is_visible_in_tree()
+        and not menu.find_button.is_visible_in_tree(),"Settings index needs UI scale and Apply")
+    check(is_equal_approx(slider.value,0.90) and is_equal_approx(slider.min_value,0.70)
+        and is_equal_approx(slider.max_value,1.30),"Wrong UI scale default or range")
+    slider.grab_focus()
+    _tap(KEY_RIGHT)
+    await process_frame
+    check(is_equal_approx(slider.value,0.95) and is_equal_approx(detail.value,slider.value)
+        and is_equal_approx(root.content_scale_factor,slider.value),"Keyboard scale preview did not sync")
+    check(menu.dirty and menu.current.ui_scale==0.90 and committed.is_empty(),"Preview saved a scale")
+    menu.back_button.pressed.emit()
+    check(menu.discard_box.is_visible_in_tree(),"Back silently discarded UI scale")
+    menu.cancel_or_back()
+    check(slider.has_focus() and menu.dirty,"Keep editing left the UI scale slider")
+    menu.undo_button.pressed.emit()
+    await process_frame
+    check(slider.has_focus() and not menu.dirty and is_equal_approx(root.content_scale_factor,0.90),
+        "Undo did not restore the applied size and focus")
+    menu.category_buttons[0].pressed.emit()
+    menu.sections[0][2].button.pressed.emit()
+    check(detail.is_visible_in_tree(),"Display lost its UI scale control")
+    detail.value = detail.max_value
+    await process_frame
+    check(is_equal_approx(slider.value,1.30) and is_equal_approx(root.content_scale_factor,1.30),
+        "Display scale did not preview on the index")
+    menu.cancel_or_back()
+    slider.value = slider.min_value
+    await process_frame
+    check(is_equal_approx(root.content_scale_factor,0.70),"Small UI preview failed")
+    menu.discard_preview()
+    check(is_equal_approx(root.content_scale_factor,menu.current.ui_scale),"Discard kept the scale preview")
+    menu.undo_button.pressed.emit()
+    await process_frame
+
 func _exercise_sections(menu: SETTINGS) -> void:
     var covered := {}
     for page in menu.sections.size():
@@ -146,6 +183,7 @@ func _run() -> void:
     root.add_child(menu)
     menu.configure(model,_commit,_dismiss)
     await process_frame
+    await _exercise_scale(menu)
     var expected_keys := OPTIONS.DEFAULTS.keys()
     var actual_keys := menu.fields.keys()
     expected_keys.sort()
@@ -234,10 +272,14 @@ func _run() -> void:
         expected["extended_feedback"] = true
         check(committed==expected,"D16 Apply preserves edited accessibility values: "+str(committed))
         menu.call("_preset_selected",SETTINGS.PRESETS.find(Vector2i(1920,1080))+1)
-        menu.call("_apply")
+        menu.cancel_or_back()
+        menu.index_scale.value = 0.75
+        menu.apply_button.pressed.emit()
+        expected["ui_scale"] = 0.75
         expected["width"] = 1920
         expected["height"] = 1080
-        check(committed==expected,"D16 immediate preset Apply retains selected resolution")
+        check(committed==expected,"Apply from Settings lost the selected resolution or UI scale")
+        menu.category_buttons[0].pressed.emit()
         (menu.fields["width"] as SpinBox).get_line_edit().text = "1600"
         (menu.fields["height"] as SpinBox).get_line_edit().text = "900"
         menu.call("_apply")

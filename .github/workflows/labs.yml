@@ -5,9 +5,10 @@ on:
     branches: [main]
     paths: &lab_paths
       - 'dev/**'
-      - 'tests/dev/**'
+      - 'tests/**'
+      - 'tools/debug_01.py'
+      - 'tools/**/*.gd'
       - 'tools/Check-Labs.ps1'
-      - 'tools/check_lab_grips.gd'
       - 'scripts/**'
       - 'scenes/**'
       - 'assets/**'
@@ -37,6 +38,8 @@ jobs:
           chmod +x "$GODOT_EXE"
       - name: Import project and run headless lab checks
         run: pwsh -NoProfile -File tools/Check-Labs.ps1 -Import -TimeoutSeconds 300
+      - name: DEBUG-01 resources, startup and map checks
+        run: python3 tools/debug_01.py
       - name: Collect the ends of the engine logs
         if: failure()
         run: |
@@ -47,6 +50,8 @@ jobs:
         if: failure()
         with:
           name: lab-failures
-          path: receipts/lab-failures.log
+          path: |
+            receipts/lab-failures.log
+            receipts/debug-01/
           if-no-files-found: ignore
           retention-days: 7

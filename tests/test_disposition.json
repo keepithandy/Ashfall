@@ -20,7 +20,7 @@
       "owner": "Build",
       "scope": "Required resource paths, retained assets and isolation of development content from gameplay.",
       "followup": "Keep; execute on the named candidate with its required environment.",
-      "reviewed_blob": "ace729a0603ed938efe5832d2a2889d8e458db10",
+      "reviewed_blob": "ae3955c0fedbb8f0f08fc5f8401d2f24990e91a8",
       "findings": []
     },
     "tests/benchmark_grass_coverage.gd": {
@@ -1119,9 +1119,9 @@
     "tests/test_environment_audit.py": {
       "status": "fixture",
       "owner": "Build",
-      "scope": "Twelve positive and negative controls for required gameplay resources, retired assets and development paths.",
+      "scope": "Thirteen controls for required resources, retired assets, development paths, comment punctuation and JSON source anchors.",
       "followup": "Keep as isolated evidence only; do not infer live placement.",
-      "reviewed_blob": "ca3c07dffb27d8e95c3bda83f1b10e339b661319",
+      "reviewed_blob": "2a296f5b7eb7841adef7e86df25b395f07a59c33",
       "findings": []
     },
     "tests/test_grass_buffer.gd": {

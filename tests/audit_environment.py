@@ -76,7 +76,11 @@ def audit(root):
             errors.append(f"{rel}: unreadable text resource: {exc}")
             continue
         production = rel == "project.godot" or rel.startswith(("scenes/", "scripts/", "assets/"))
-        for target in sorted({quoted or bare for _, quoted, bare in RESOURCE.findall(content)}):
+        # JSON test anchors embed quoted GDScript. Only unquoted command
+        # examples in prose may have a sentence-ending period.
+        source = content.replace(r'\"', '"') if path.suffix == ".json" else content
+        targets = {quoted or bare.removesuffix(".") for _, quoted, bare in RESOURCE.findall(source)}
+        for target in sorted(targets):
             if production and (target == "dev" or target.startswith("dev/")):
                 errors.append(f"{rel}: production depends on development content res://{target}")
             if target.startswith(".godot/") or target.endswith("/"):

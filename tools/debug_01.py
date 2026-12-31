@@ -49,7 +49,7 @@ def run(godot, data, do_import):
             raise SystemExit(f"{name} failed (exit {result.returncode}). See {console} and {log}")
         print(f"PASS {name}", flush=True)
 
-    for script in ("audit_environment", "check_test_disposition"):
+    for script in ("audit_environment", "test_environment_audit", "check_test_disposition"):
         subprocess.run([sys.executable, f"tests/{script}.py"], cwd=ROOT, check=True)
     if do_import:
         check("import", r"Godot Engine v4\.7\.2\.stable\b", "--import")

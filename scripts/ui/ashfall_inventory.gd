@@ -17,6 +17,90 @@ const RUST := Color("#d66046")
 const PLATE := Color("#333939ea")
 const SLOT := Color("#242929dd")
 
+# The preview never takes focus or changes the expedition ledger.
+class PatrolPreview extends CenterContainer:
+    const Items = preload("res://scripts/levels/crossroads_expedition_state.gd")
+    const MAX_ROWS := 4
+    var lines: Array[Label] = []
+    var action := Label.new()
+    var last_stock: Dictionary = {}
+
+    func _init() -> void:
+        name = "PatrolLoot"
+        mouse_filter = MOUSE_FILTER_IGNORE
+        anchor_left = 0.59
+        anchor_right = 0.59
+        anchor_bottom = 1.0
+        offset_right = 270
+        hide()
+        var column := VBoxContainer.new()
+        column.mouse_filter = MOUSE_FILTER_IGNORE
+        column.custom_minimum_size.x = 270
+        column.add_theme_constant_override("separation",4)
+        add_child(column)
+        var title := Label.new()
+        title.text = "PATROL"
+        _caption(title,18,PAPER)
+        column.add_child(title)
+        var frame := PanelContainer.new()
+        frame.mouse_filter = MOUSE_FILTER_IGNORE
+        var plate := StyleBoxFlat.new()
+        plate.bg_color = Color("#111716d9")
+        plate.border_color = ACCENT
+        plate.set_border_width_all(1)
+        plate.set_content_margin_all(4)
+        plate.shadow_size = 4
+        plate.shadow_color = Color("#00000055")
+        frame.add_theme_stylebox_override("panel",plate)
+        column.add_child(frame)
+        var list := VBoxContainer.new()
+        list.mouse_filter = MOUSE_FILTER_IGNORE
+        list.add_theme_constant_override("separation",1)
+        frame.add_child(list)
+        for i in MAX_ROWS+1:
+            var line := Label.new()
+            line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+            line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+            line.add_theme_font_size_override("font_size",16 if i<MAX_ROWS else 13)
+            line.add_theme_color_override("font_color",WHITE if i<MAX_ROWS else STEEL)
+            line.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+            line.custom_minimum_size.y = 28
+            list.add_child(line)
+            lines.append(line)
+        var highlight := StyleBoxFlat.new()
+        highlight.bg_color = Color("#b9c5a2")
+        lines[0].add_theme_stylebox_override("normal",highlight)
+        lines[0].add_theme_color_override("font_color",Color("#171c15"))
+        _caption(action,15,PAPER)
+        column.add_child(action)
+
+    func _caption(label: Label, size_px: int, tint: Color) -> void:
+        label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+        label.add_theme_font_size_override("font_size",size_px)
+        label.add_theme_color_override("font_color",tint)
+        label.add_theme_color_override("font_outline_color",Color("#0e100eee"))
+        label.add_theme_constant_override("outline_size",5)
+
+    func refresh(stock: Dictionary, hint: String) -> void:
+        var prompt := hint+"  OPEN"
+        if action.text==prompt and last_stock==stock:
+            return
+        action.text = prompt
+        last_stock = stock.duplicate()
+        var ids := Items.ordered_items(stock)
+        for i in lines.size():
+            var line := lines[i]
+            line.visible = i==0 or i<ids.size()
+            if i==0 and ids.is_empty():
+                line.text = "Empty"
+            elif i==MAX_ROWS and ids.size()>MAX_ROWS:
+                line.text = "+ %d more" % (ids.size()-MAX_ROWS)
+            elif i<ids.size():
+                var id := ids[i]
+                var count := int(stock[id])
+                line.text = str(Items.ITEMS[id].name)+("  ×%d" % count if count>1 else "")
+
+
 class Vitals extends HBoxContainer:
     var values: Array[Label] = []
 

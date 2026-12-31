@@ -176,8 +176,11 @@ var survival_alert: Label
 var field_overlay: CanvasLayer
 var legacy_stamina: ProgressBar
 const PATROL_LOOT := "patrol_loot"
-var patrol_panel: PanelContainer
-var patrol_action: Label
+const PATROL_NEAR := 1.65
+const PATROL_FACING := 0.68 # Cosine of the walk-up half angle (47 degrees).
+const PATROL_REACH_SQ := (SITES.INTERACT_DISTANCE+1.2)**2
+var patrol_panel: INVENTORY.PatrolPreview
+var opened_patrol: THREAT
 var prompt: Label
 var dot: RETICLE
 var interact_hint := "[E]"
@@ -200,8 +203,7 @@ var ready_for_play := false
 var installation_stage := "waiting for deferred setup"
 var installation_failed := false
 var requested := false
-var requested_police_fixture := false
-var requested_police_body: Node3D
+var requested_body_id := 0
 var extract_elapsed := 0.0
 var extracting := false
 const EXTRACTION_TARGET := "safehouse_storage"
@@ -529,7 +531,8 @@ func _build_interface() -> void:
     dot.offset_right = 20
     dot.offset_top = -20
     dot.offset_bottom = 20
-    _build_patrol_loot(screen)
+    patrol_panel = INVENTORY.PatrolPreview.new()
+    screen.add_child(patrol_panel)
     prompt = _label("",17)
     screen.add_child(prompt)
     prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -744,41 +747,6 @@ func _build_interface() -> void:
 
 # Build once. Physics updates only live values and text; no new controls or
 # style resources are allocated each tick.
-func _build_patrol_loot(screen: Control) -> void:
-    patrol_panel = PanelContainer.new()
-    patrol_panel.name = "PatrolLoot"
-    patrol_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    screen.add_child(patrol_panel)
-    patrol_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-    patrol_panel.offset_left = 32
-    patrol_panel.offset_right = 292
-    patrol_panel.offset_top = -54
-    patrol_panel.offset_bottom = 54
-    var plate := StyleBoxFlat.new()
-    plate.bg_color = Color("#151912e6")
-    plate.border_color = Color("#bdae8c")
-    plate.border_width_top = 2
-    plate.border_width_bottom = 1
-    plate.set_content_margin_all(10)
-    patrol_panel.add_theme_stylebox_override("panel",plate)
-    var rows := VBoxContainer.new()
-    patrol_panel.add_child(rows)
-    var header := HBoxContainer.new()
-    rows.add_child(header)
-    var title := _label("PATROL",18,Color("#ecdfc2"))
-    title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    header.add_child(title)
-    header.add_child(_label("VICINITY",12,Color("#aaba99")))
-    patrol_action = _label("",16,Color("#171c15"))
-    var strip := StyleBoxFlat.new()
-    strip.bg_color = Color("#b9c5a2")
-    strip.set_content_margin_all(5)
-    patrol_action.add_theme_stylebox_override("normal",strip)
-    patrol_action.add_theme_color_override("font_shadow_color",Color.TRANSPARENT)
-    rows.add_child(patrol_action)
-    rows.add_child(_label("FIELD GEAR",12,Color("#bdae8c")))
-    patrol_panel.hide()
-
 func _build_survival_hud(screen: Control) -> void:
     survival_hud = PanelContainer.new()
     survival_hud.name = "SurvivalHUD"
@@ -1007,9 +975,10 @@ func _refresh_hud() -> void:
         or options.hud_condition or options.hud_captions or options.hud_notices or options.reticle!=0)
     if field_overlay!=null:
         field_overlay.visible = in_field and (show_field_hud or options.hud_keys)
-    patrol_panel.visible = in_field and focus==PATROL_LOOT and not extracting and (show_field_hud or options.hud_prompts)
+    patrol_panel.visible = in_field and focus==PATROL_LOOT and is_instance_valid(focus_body) and focus_body is THREAT \
+        and not extracting and (show_field_hud or options.hud_prompts)
     if patrol_panel.visible:
-        patrol_action.text = "Empty" if threat.loot_searched else interact_hint+"   Search"
+        patrol_panel.refresh((focus_body as THREAT).loot,interact_hint)
     if not field_screen.visible:
         return
     indicators.visible = options.hud_indicators
@@ -1139,11 +1108,44 @@ func _refresh_hud() -> void:
     hint = hint.replace("[E]",interact_hint)
     if verbove and open_view.is_empty():
         var ladder_hint: String = player.ladder_prompt()
-        if not ladder_hint.is_empty(): hint = ladder_hint
+        if not ladder_hint.is_empty():
+            hint = ladder_hint
+        if player.climbing or not ladder_hint.is_empty():
+            patrol_panel.hide()
     prompt.visible = not hint.is_empty()
     if prompt.text != hint:
         prompt.text = hint
         prompt.offset_bottom = prompt.offset_top+maxf(42.0,prompt.get_combined_minimum_size().y)
+
+# A direct hit always wins. Walking up facing a body also works without
+# pitching the camera down, unless another interaction is under the reticle.
+func _patrol_target(ray: PhysicsRayQueryParameters3D, end: Vector3, allow_near: bool) -> THREAT:
+    var best: THREAT
+    var nearest := INF
+    var forward := -camera.global_basis.z
+    var facing := Vector2(forward.x,forward.z).normalized()
+    for unit: THREAT in get_tree().get_nodes_in_group(THREAT.LOOT_GROUP):
+        if unit.is_queued_for_deletion() or not unit.is_visible_in_tree() or unit.get_world_3d()!=get_world_3d():
+            continue
+        var hip := unit.global_position+Vector3.UP*0.2
+        var delta := hip-ray.from
+        # Discard distant actors before converting into the fallen pose.
+        if delta.length_squared()>PATROL_REACH_SQ:
+            continue
+        var distance := unit.loot_hit_distance(ray.from,end)
+        if distance==INF and allow_near and forward.y<0.25:
+            var flat := Vector2(delta.x,delta.z)
+            if flat.length_squared()>PATROL_NEAR*PATROL_NEAR or facing.dot(flat.normalized())<PATROL_FACING or delta.length()>SITES.INTERACT_DISTANCE:
+                continue
+            ray.to = hip
+            if not get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+                continue
+            # Rank all walk-up candidates after direct hits.
+            distance = SITES.INTERACT_DISTANCE+delta.length()
+        if distance<nearest:
+            best = unit
+            nearest = distance
+    return best
 
 func _ray_target() -> String:
     focus_body = null
@@ -1153,13 +1155,13 @@ func _ray_target() -> String:
     var end := origin-camera.global_basis.z*SITES.INTERACT_DISTANCE
     var query := PhysicsRayQueryParameters3D.create(origin,end,1 | WEAPON_STAND.MASK,[player.get_rid()])
     var hit := get_world_3d().direct_space_state.intersect_ray(query)
-    if threat_enabled and is_instance_valid(threat) and threat.loot_in_reach(origin,hit.get("position",end)):
-        focus_body = threat
-        return PATROL_LOOT
-    if hit.is_empty():
-        return ""
     var body := hit.get("collider") as Node
-    if body==null or not METADATA.has_target(body):
+    var targeted := body!=null and METADATA.has_target(body)
+    if get_tree().has_group(THREAT.LOOT_GROUP):
+        focus_body = _patrol_target(query,hit.get("position",end),not targeted)
+        if focus_body!=null:
+            return PATROL_LOOT
+    if not targeted:
         return ""
     focus_body = body as Node3D
     var id := METADATA.target(body)
@@ -1337,8 +1339,12 @@ func _input(event: InputEvent) -> void:
         _open("pack")
         get_viewport().set_input_as_handled()
     elif key==options.bindings.interact and player.call("field_input_active"):
-        requested_police_fixture = is_instance_valid(focus_body) and (focus==WEAPON_STAND.BATTERY_ID or focus in WEAPON_STAND.IDS or focus_body.has_meta(METADATA.POLICE_FIXTURE) or focus_body.has_meta(METADATA.POLICE_SERVICE) or focus_body.has_meta(METADATA.POLICE_UTILITY))
-        requested_police_body = focus_body if requested_police_fixture else null
+        # Bind a press to the body shown by the HUD. A turn or despawn
+        # before the physics query must not open another patrol or fixture.
+        requested_body_id = 0
+        if is_instance_valid(focus_body) and (focus==PATROL_LOOT or focus==WEAPON_STAND.BATTERY_ID or focus in WEAPON_STAND.IDS
+                or focus_body.has_meta(METADATA.POLICE_FIXTURE) or focus_body.has_meta(METADATA.POLICE_SERVICE) or focus_body.has_meta(METADATA.POLICE_UTILITY)):
+            requested_body_id = focus_body.get_instance_id()
         requested = true
         get_viewport().set_input_as_handled()
 
@@ -1347,7 +1353,7 @@ func _input(event: InputEvent) -> void:
 func _inventory_shortcut(event: InputEventKey) -> bool:
     if not ready_for_play or not event.pressed or event.echo or not event.ctrl_pressed or event.alt_pressed or event.shift_pressed or event.meta_pressed:
         return false
-    if not open_view in ["source","pack","stash","market","history"]:
+    if not inventory_header.visible or not open_view in ["source","pack","stash","market","history"]:
         return false
     if get_viewport().gui_get_focus_owner() is LineEdit:
         return false
@@ -1419,15 +1425,17 @@ func _physics_process(delta: float) -> void:
     _tick_equipment(delta)
     if is_instance_valid(cues):
         cues.set_room(float(get_node("../EnvironmentalAudio").get("acoustic_blend")))
+    if opened_source==PATROL_LOOT and (not is_instance_valid(opened_patrol) or not opened_patrol.downed
+            or not opened_patrol.is_visible_in_tree() or opened_patrol.is_queued_for_deletion()):
+        _close()
     focus = _ray_target() if open_view.is_empty() else ""
     if requested:
         requested = false
-        if _police_request_matches():
+        if requested_body_id==0 or (not focus.is_empty() and is_instance_valid(focus_body) and focus_body.get_instance_id()==requested_body_id):
             _interact(focus)
         else:
             blocked_interactions += 1
-        requested_police_fixture = false
-        requested_police_body = null
+        requested_body_id = 0
     weapons.tick(delta)
     if damage_flash>0.0:
         damage_flash = maxf(0.0,damage_flash-delta*1.8)
@@ -1509,9 +1517,6 @@ func _physics_process(delta: float) -> void:
         hud_update_elapsed = 0.0
         _refresh_hud()
 
-func _police_request_matches() -> bool:
-    return not requested_police_fixture or (is_instance_valid(requested_police_body) and requested_police_body==focus_body and not focus.is_empty())
-
 func _interact(id: String) -> void:
     interaction_checks += 1
     # This is called only after a fresh physics ray. No remote interaction.
@@ -1519,8 +1524,18 @@ func _interact(id: String) -> void:
         blocked_interactions += 1
         return
     if id==PATROL_LOOT:
-        threat.loot_searched = true
-        _refresh_hud()
+        var unit := focus_body as THREAT
+        if not open_view.is_empty() or not is_instance_valid(unit) or _ray_target()!=id or focus_body!=unit:
+            blocked_interactions += 1
+            return
+        # Only lend the body inventory to the transfer UI while it is open.
+        # It never becomes a household search site or rolls supplies.
+        opened_patrol = unit
+        opened_source = PATROL_LOOT
+        ledger.remaining[PATROL_LOOT] = unit.loot
+        if ledger.phase==STATE.Phase.ACTIVE:
+            ledger.inspect(PATROL_LOOT)
+        _open("source")
         return
     if id==WEAPON_STAND.BATTERY_ID:
         _take_reception_battery()
@@ -1849,8 +1864,7 @@ func _open(view: String) -> void:
     extract_elapsed = 0.0
     open_view = view
     requested = false
-    requested_police_fixture = false
-    requested_police_body = null
+    requested_body_id = 0
     distraction_requested = false
     if not _live_inventory():
         if is_instance_valid(threat):
@@ -1912,6 +1926,10 @@ func _close() -> void:
         var body := drawers.get(opened_source) as StaticBody3D
         if body!=null and bool(body.get_meta(METADATA.DRAWER_OPEN)):
             interiors.call("toggle_cabinet",opened_source)
+    if opened_source==PATROL_LOOT:
+        ledger.remaining.erase(PATROL_LOOT)
+        ledger.searched.erase(PATROL_LOOT)
+        opened_patrol = null
     open_view = ""
     opened_source = ""
     inventory_context = ""
@@ -2612,6 +2630,8 @@ func _layout_inventory() -> void:
         return
     var viewport_size := get_viewport().get_visible_rect().size
     var source_open := open_view=="source"
+    var patrol := source_open and opened_source==PATROL_LOOT
+    var side_by_side := patrol and viewport_size.x>=920
     var docked := _live_inventory()
     var compact := viewport_size.y<660
     var kitchen_ready := open_view=="facility_cooking" and profile.craft_job.is_empty() and viewport_size.x>=1000.0
@@ -2624,6 +2644,8 @@ func _layout_inventory() -> void:
     description.custom_minimum_size.x = 0
     inventory_live_bar.visible = docked
     inventory_title.text = "VICINITY" if source_open else ("SAFEHOUSE" if open_view=="stash" else "EQUIPMENT")
+    if patrol:
+        inventory_title.text = "PATROL LOOT"
     inventory_gear.visible = docked and open_view=="pack" and grid_preferred
     inventory_search.placeholder_text = "Search" if docked else "Search items"
     inventory_search.custom_minimum_size.x = 92 if docked else 140
@@ -2648,13 +2670,19 @@ func _layout_inventory() -> void:
     inventory_columns.add_theme_constant_override("separation",8 if docked else 12)
     grid_section.size_flags_stretch_ratio = (2.1 if pack else 1.5) if pack_grid_view.visible else 1.0
     items_section.size_flags_stretch_ratio = 1.55 if kitchen_ready or (docked and not grid_preferred) else 1.0
-    inventory_columns.vertical = not kitchen_ready
+    inventory_columns.vertical = not (kitchen_ready or side_by_side)
+    if side_by_side:
+        inventory_columns.move_child(grid_section,0)
+        grid_section.size_flags_stretch_ratio = 1.0
+        items_section.size_flags_stretch_ratio = 1.0
     transfer_strip.visible = source_open and not source_selection.is_empty()
     bottom_bar.vertical = not docked
     bottom_bar.add_theme_constant_override("separation",6 if docked else 8)
     switch_pack.visible = docked and not opened_source.is_empty()
-    switch_pack.text = "Open pack" if source_open else "Container"
+    switch_pack.text = "Open pack" if source_open else ("Patrol" if opened_source==PATROL_LOOT else "Container")
     return_to_field.text = "Close" if docked else "Return to field   [Esc]"
+    if patrol and not gamepad_hints:
+        return_to_field.text = "Close   [Esc]"
     return_to_field.tooltip_text = "Return to field   ·   Esc" if docked else ""
     footer.add_theme_color_override("font_color",INVENTORY.STEEL if docked else Color(0.75,0.82,0.70))
     footer.add_theme_font_size_override("font_size",14)
@@ -2664,6 +2692,15 @@ func _layout_inventory() -> void:
         var inset := 12.0 if compact else 20.0
         var width := minf(clampf(viewport_size.y*0.60,438.0,528.0),viewport_size.x*0.46)
         var height := minf(viewport_size.y-inset*2.0,860.0)
+        if side_by_side:
+            width = minf(viewport_size.x-inset*2.0,1024.0)
+            height = minf(height,clampf(viewport_size.y*0.76,488.0,720.0))
+            panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+            panel.offset_left = -floorf(width*0.5)
+            panel.offset_right = floorf(width*0.5)
+            panel.offset_top = -floorf(height*0.5)
+            panel.offset_bottom = floorf(height*0.5)
+            return
         panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
         panel.offset_left = -floorf(width)-inset
         panel.offset_right = -inset
@@ -2712,6 +2749,8 @@ func _inventory_headings(items: Dictionary) -> void:
     var primary := grid_section if pack_grid_view.visible else items_section
     var secondary := items_section if pack_grid_view.visible else grid_section
     if open_view=="source":
+        if opened_source==PATROL_LOOT and items.is_empty():
+            count = ""
         items_section.caption(_source_title(),count)
         grid_section.caption("Field pack",mass,float(used)/capacity,used>limit)
     elif stored:
@@ -2734,6 +2773,8 @@ func _inventory_headings(items: Dictionary) -> void:
         footer.text += "  ·  "+_kg(reserve)+" reserved for records"
 
 func _source_title() -> String:
+    if opened_source==PATROL_LOOT:
+        return "Fallen patrol"
     if household_stores.has(opened_source):
         return household_stores[opened_source].label
     if C07.SEARCHES.has(opened_source):
@@ -2796,9 +2837,14 @@ func _render_source() -> void:
     var stock: Dictionary = ledger.remaining.get(opened_source,{})
     var visible_stock := _visible_inventory(stock)
     if stock.is_empty():
-        var empty := _label("Container empty",18,INVENTORY.MUTED)
+        var patrol := opened_source==PATROL_LOOT
+        if patrol:
+            var icon := INVENTORY_ICONS.glyph("harness",46)
+            icon.modulate = INVENTORY.STEEL
+            rows.add_child(icon)
+        var empty := _label("Nothing to take" if patrol else "Container empty",18,INVENTORY.STEEL if patrol else INVENTORY.MUTED)
         empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-        empty.custom_minimum_size.y = 72
+        empty.custom_minimum_size.y = 32 if patrol else 72
         empty.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
         rows.add_child(empty)
     elif visible_stock.is_empty():
@@ -2882,7 +2928,10 @@ func _render_panel() -> void:
         companion_rows.remove_child(child)
         child.queue_free()
     var inventory_open := open_view in ["source","pack","stash","market","history"]
-    inventory_header.visible = inventory_open
+    var empty_patrol := open_view=="source" and opened_source==PATROL_LOOT and _inventory_view_items().is_empty()
+    rows.size_flags_vertical = Control.SIZE_EXPAND_FILL if empty_patrol else Control.SIZE_FILL
+    rows.alignment = BoxContainer.ALIGNMENT_CENTER if empty_patrol else BoxContainer.ALIGNMENT_BEGIN
+    inventory_header.visible = inventory_open and not empty_patrol
     inventory_toolbar.visible = inventory_open
     inventory_search.visible = inventory_open
     filter_control.visible = inventory_open

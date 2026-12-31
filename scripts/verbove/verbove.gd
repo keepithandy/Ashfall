@@ -60,8 +60,9 @@ func _ready() -> void:
         _atmosphere()
         await _construction_frame("Verbove  /  market and river")
     construction_stage="complete"
-    set_meta("construction_ready",true)
     if not Engine.is_editor_hint():
+        # Publish only after this runtime build. The editor serializes node metadata.
+        set_meta("construction_ready",true)
         await _finish_loading()
         if not has_node("PostLab"):
             # Keep the village grade and accessibility overrides in shipping

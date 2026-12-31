@@ -22,19 +22,21 @@ var _last_rung := -1
 var _old_slot := -1
 var _old_stow := false
 var _old_light := false
-var _ring := AudioStreamPlayer3D.new()
+var _ring: AudioStreamPlayer3D
 var _hands: Array[Node3D] = []
 var _coats: Array[Node3D] = []
-var _limbs := Node3D.new()
+var _limbs: Node3D
 
 func _ready() -> void:
     super._ready()
     arrival_reset.connect(_leave_ladder.bind(true))
+    _ring = AudioStreamPlayer3D.new()
     _ring.name="BootOnSteel"
     _ring.bus=preload("res://scripts/levels/production_audio_mix.gd").INTERACTIONS
     _ring.volume_db=-10.
     _ring.max_polyphony=3
     add_child(_ring)
+    _limbs = Node3D.new()
     _limbs.name="LadderGrips"
     _limbs.hide()
     add_child(_limbs)

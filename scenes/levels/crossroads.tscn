@@ -132,7 +132,6 @@ bg_color = Color(0.71, 0.75, 0.66, 0.88)
 
 [node name="Crossroads" type="Node3D" unique_id=1170480018]
 script = ExtResource("1")
-metadata/construction_ready = true
 
 [node name="Atmosphere" type="WorldEnvironment" parent="." unique_id=774365461]
 environment = SubResource("Environment_b6jjr")

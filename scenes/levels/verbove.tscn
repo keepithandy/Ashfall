@@ -101,7 +101,6 @@ bg_color = Color(0.71, 0.75, 0.66, 0.88)
 [node name="Verbove" type="Node3D" unique_id=1121743000]
 script = ExtResource("1")
 sky_hour = 15.65
-metadata/construction_ready = true
 
 [node name="Atmosphere" type="WorldEnvironment" parent="." unique_id=461184992]
 environment = SubResource("Environment_b36pw")

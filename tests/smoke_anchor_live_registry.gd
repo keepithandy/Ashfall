@@ -186,6 +186,7 @@ func _run() -> void:
     OS.set_environment("ASHFALL_LEGACY_RESIDENTIAL_TEST","0")
     OS.set_environment("ASHFALL_HEADLESS_ACCEPTANCE","1")
     var level := LEVEL.instantiate() as Node3D
+    require(not level.get_meta("construction_ready",false),"Fresh Crossroads scene awaits construction")
     root.add_child(level)
     current_scene = level
     level.get_node("AshfallGrassCoverage").set_process(false)

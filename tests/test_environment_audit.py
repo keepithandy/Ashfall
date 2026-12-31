@@ -32,6 +32,20 @@ class AuditControls(unittest.TestCase):
     def cli(self):
         return subprocess.run([sys.executable, str(HERE / "audit_environment.py"), "--root", str(self.root)], capture_output=True, text=True)
 
+    def test_comment_period_and_json_source_anchor(self):
+        self.write("tests/example.gd", "## Run --script res://tests/menu.gd.\n")
+        self.write("tests/index.json", json.dumps({"anchor": 'preload("res://tests/my scene.tscn")'}))
+        run = self.cli()
+        self.assertEqual(run.returncode, 1)
+        self.assertEqual(set(run.stderr.splitlines()), {
+            "tests/example.gd: missing resource tests/menu.gd",
+            "tests/index.json: missing resource tests/my scene.tscn",
+        })
+        self.write("tests/menu.gd", "extends Node\n")
+        self.write("tests/my scene.tscn", "[gd_scene format=3]\n")
+        run = self.cli()
+        self.assertEqual(run.returncode, 0, run.stderr)
+
     def test_clean_retained_library(self):
         run = self.cli()
         self.assertEqual(run.returncode, 0, run.stderr)

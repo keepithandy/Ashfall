@@ -76,6 +76,11 @@ func check_ladder_hints() -> void:
 
 func run() -> void:
     create_timer(120.).timeout.connect(func(): push_error("Timed out"); quit(2))
+    # A map switch can discard a player before _ready ever runs.
+    var before := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
+    var discarded := preload("res://scripts/verbove/climber.gd").new()
+    discarded.free()
+    check(int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))==before,"Discarded climber leaves no nodes behind")
     world=load("res://scenes/levels/verbove.tscn").instantiate()
     root.add_child(world)
     current_scene=world

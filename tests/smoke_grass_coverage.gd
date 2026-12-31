@@ -337,6 +337,10 @@ func _check_live_config() -> void:
     # before its installation. This also protects aborted level loads.
     var expedition := live.get_node_or_null("FieldExpedition")
     live_ok = _expect(expedition!=null and expedition.get("interface_player")==null,"Off-tree interface audio allocated prematurely") and live_ok
+    # A newly loaded Sky must survive a draw on the compatibility renderer.
+    # Headless checks have no render loop. Keep the orphan count assertion below.
+    if DisplayServer.get_name()!="headless":
+        await RenderingServer.frame_post_draw
     live.free()
     live_scene = null
     call_deferred("_finish_live_config",live_ok,orphan_baseline)

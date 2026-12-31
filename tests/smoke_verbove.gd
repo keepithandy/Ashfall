@@ -57,6 +57,7 @@ func run() -> void:
     var start:=Time.get_ticks_msec()
     world=load("res://scenes/levels/verbove.tscn").instantiate()
     print("MEASURE scene ms ",Time.get_ticks_msec()-start)
+    check(not world.get_meta("construction_ready",false),"Fresh Verbove scene awaits construction")
     root.add_child(world)
     current_scene=world
     while not world.has_meta("play_ready"): await process_frame

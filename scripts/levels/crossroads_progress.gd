@@ -709,7 +709,10 @@ func _commit(next: Dictionary) -> bool:
     else:
         var current := disk_a if active_slot==0 else disk_b
         var other := disk_b if active_slot==0 else disk_a
-        if current.is_empty() or current!=data or (not other.is_empty() and int(other["revision"])>=int(data["revision"])):
+        # A restored backup may occupy both slots. Match open_profile: only
+        # an identical sibling can share this revision. Recheck both on disk.
+        var competing := not other.is_empty() and int(other["revision"])>=int(data["revision"]) and other!=data
+        if current.is_empty() or current!=data or competing:
             message = "Recovery data changed or became unreadable. Restart before continuing."
             return false
         if (active_slot==0 and unreadable_b) or (active_slot==1 and unreadable_a):

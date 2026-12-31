@@ -7,6 +7,9 @@ const SOURCES := {
     "nature/reclaimed": ["bent_grass", "burdock", "clover", "fern", "fireweed", "leaves", "nettles", "rye", "wild_carrot"],
 }
 
+static func scene_path(folder: String, key: String) -> String:
+    return "res://scenes/".path_join(folder).path_join(key + ".scn")
+
 func _initialize() -> void:
     var output: String = get_script().resource_path.get_base_dir()
     output = ProjectSettings.globalize_path(output)
@@ -16,7 +19,13 @@ func _initialize() -> void:
             quit(1)
             return
         for key: String in SOURCES[folder]:
-            var scene: Node3D = load("res://scenes/%s/%s.scn" % [folder, key]).instantiate()
+            var source_path := scene_path(folder, key)
+            var packed := load(source_path) as PackedScene
+            if packed == null:
+                push_error("Missing or invalid export scene " + source_path)
+                quit(1)
+                return
+            var scene := packed.instantiate() as Node3D
             var triangles := 0
             var scans := {}
             for part: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):

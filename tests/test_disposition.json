@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "reviewed_revision": "42378c5ae697c27ce6e1cfda03821f9ad6483bc4",
+  "reviewed_revision": "44daaf38a72e5cc7d762b36651b673a2dc1b1346",
   "a01_receipt": {
     "revision": "22b50f2ab326ad046ee46717c6f064e641a183cb",
     "run": 48889706916,
@@ -20,7 +20,7 @@
       "owner": "Build",
       "scope": "Required resource paths, retained assets and isolation of development content from gameplay.",
       "followup": "Keep; execute on the named candidate with its required environment.",
-      "reviewed_blob": "ace729a0603ed938efe5832d2a2889d8e458db10",
+      "reviewed_blob": "ae3955c0fedbb8f0f08fc5f8401d2f24990e91a8",
       "findings": []
     },
     "tests/benchmark_grass_coverage.gd": {
@@ -121,7 +121,7 @@
       "owner": "Tools/QA",
       "scope": "Firing range input, fitted grips, sight alignment, recoil, magazine and bolt timing, reload cancellation, paper and steel impacts, shot groups and audio playback cleanup.",
       "followup": "Run tools/Check-Labs.ps1 -Only guns after import. Use the field weapons suite for Crossroads integration and a separate listening pass for the mix.",
-      "reviewed_blob": "972e7d2a3777cd3d510184d88522699bfa7e4832",
+      "reviewed_blob": "4a4ca22e64debe88eab1b87bb6699a03fe5d6c27",
       "findings": []
     },
     "tests/dev/check_labs.gd": {
@@ -239,7 +239,7 @@
       "owner": "World/QA",
       "scope": "A03 assembles Crossroads, checks 30 plot reservations and occupied approaches, five vacant civic anchors and 186 collision-backed furniture IDs, then breaks and restores one ID. Covers reception service rays, cooking, D07 clues, D10 mass and hearing, D12 recovery and stock seeds, D13 safehouse limits and D14 accessibility.",
       "followup": "Run with isolated user data for the D12 disk fixture. Occupied plots skip bare-plot terrain rays. Verify walks separately. The utility_records seed check covers the supply pool before live furniture distribution.",
-      "reviewed_blob": "66bbcbb9f87b9725381a549c1e72953f1548e512",
+      "reviewed_blob": "9b622da9c3036bed0ca2e43db23b513ea5ad4aac",
       "findings": []
     },
     "tests/smoke_anchor_physics.gd": {
@@ -494,9 +494,9 @@
     "tests/smoke_crossroads_progress.gd": {
       "status": "live",
       "owner": "Gameplay/Save",
-      "scope": "Current save contract for reception batteries, deposits, field history, interrupted recovery, duplicate settlement, catalog changes, conflict protection and failed-write retries.",
+      "scope": "Current save contract for reception batteries, deposits, field history, interrupted recovery, duplicate settlement, catalog changes, identical backup recovery, stale writers, conflict protection and failed-write retries.",
       "followup": "Use unique disposable disk profiles. Verify actual cross-map selection in the menu regression and Windows restart behavior in R13.",
-      "reviewed_blob": "89ec254f2f3a836fc1ab62c7e7a7d2063a480b4f",
+      "reviewed_blob": "f92148b8a3358e84d4bae776b80c40ea4f0862ec",
       "findings": [
         {
           "anchor": "var furniture := preload(\"res://tests/smoke_expedition_state.gd\").installed_sites()",
@@ -564,7 +564,7 @@
       "owner": "Gameplay/QA",
       "scope": "Current Crossroads expedition with ephemeral progress. Checks reception and dispatch equipment, remapped controls, firing and carry states, N04 door cover, patrol hearing and recovery, and prepaid charge with finite reception packs.",
       "followup": "Run at fixed 60 Hz with --desk-playtest and campaign settings separately. The script places actors directly for several interactions. Verify uninterrupted approach and rendered hand transitions independently.",
-      "reviewed_blob": "390285a38beb1d05bf3c7bf257b2b00d804b3828",
+      "reviewed_blob": "3ad559ff511113bdedecca92a7e94a2c0a50052d",
       "findings": []
     },
     "tests/smoke_crossroads_western_rise.gd": {
@@ -584,7 +584,7 @@
     "tests/smoke_environment.gd": {
       "status": "fixture",
       "owner": "Art/QA",
-      "scope": "Instantiate all 43 reusable scenes and reviewed UI and vegetation fixtures. Check five grass presets, ground dressing and performance survey cleanup.",
+      "scope": "Instantiate all 90 reusable scenes and reviewed UI and vegetation fixtures. Check five grass presets, ground dressing and performance survey cleanup.",
       "followup": "Compare the exact scene list to reusable_scene_inventory.json with a real renderer.",
       "reviewed_blob": "202abad8da9802e134afdce949819c8c2dfb9c0d",
       "findings": []
@@ -631,7 +631,7 @@
       "owner": "Gameplay/QA",
       "scope": "Controlled Crossroads walks from campaign New Game and the direct field board to a household, then to Records & Evidence. Covers pack space, canceled filing, one settlement and audio routing.",
       "followup": "Run desk and board separately on a clean profile. Test unmapped homes separately. E04 still needs unassisted play with the threat enabled and independent listening.",
-      "reviewed_blob": "b53e3a74443a8ee55417c409e95b0a9aba36b7cb",
+      "reviewed_blob": "0c6e46e74a4fc3a7abafc35fe94f47c67fc85c93",
       "findings": [
         {
           "anchor": "var sites := HOUSES.original_sites(all_sites)",
@@ -669,7 +669,7 @@
       "owner": "Gameplay/QA",
       "scope": "Current Crossroads controller, menu pause, HUD, remapping, simulated gamepad disconnect, zoom, flashlight, watch, inventory drag and rotation, food use, boundary recovery and abandonment.",
       "followup": "Use fixed 60 Hz physics with the current parked vehicle and vegetation switches off. Check layout and previews with a renderer and test physical controller input separately.",
-      "reviewed_blob": "2ac7f95f9808ded249a01fa10d78e71d1ea3496f",
+      "reviewed_blob": "ca0bc6e01b2450ad1cf36af06a38ddf78db80929",
       "findings": [
         {
           "anchor": "field.ledger.remaining[SOURCE] = test_items",
@@ -723,7 +723,7 @@
       "owner": "World/Rendering",
       "scope": "Current streamed grass source config plus graphical MultiMesh placement/readback. PERF reconciliation: Cooperative build determinism and cancellation checks. Validate the configured building inventory before play readiness.",
       "followup": "Keep both --live-config and graphical modes; headless cannot prove graphical readback.",
-      "reviewed_blob": "86cf3460a5538c8b57c1dd32a83257676533c739",
+      "reviewed_blob": "0028fa0b82ecb738a61f7b8ed79b9b3aea55f4dd",
       "findings": []
     },
     "tests/smoke_grass_disturbance.gd": {
@@ -828,6 +828,14 @@
       "reviewed_blob": "f4f89a67e8329beaea951570d6d8d5a7e5f2049a",
       "findings": []
     },
+    "tests/smoke_patrol_loot.gd": {
+      "status": "live",
+      "owner": "Gameplay/Inventory",
+      "scope": "Verbove patrol loot proximity, preview, transfer, input handling and removal of temporary loot targets.",
+      "followup": "Repeat with the live field HUD when patrol interaction changes.",
+      "reviewed_blob": "62bf28130fc0aae9c4fe26708b8d81b2521e3cc4",
+      "findings": []
+    },
     "tests/smoke_player_movement.gd": {
       "status": "fixture",
       "owner": "Gameplay/Physics",
@@ -855,9 +863,9 @@
     "tests/smoke_production_geometry.gd": {
       "status": "fixture",
       "owner": "Architecture",
-      "scope": "Reusable geometry and household fixtures with and without authored stories in isolated structures. Check loose countryside props and buckwheat lining and grip alignment.",
+      "scope": "Reusable geometry and household fixtures with and without authored stories in isolated structures. Check loose countryside props and buckwheat shelf fit and grip alignment.",
       "followup": "Keep as isolated evidence only; do not infer live placement.",
-      "reviewed_blob": "c273015fd3a9b9021993d0520c2a465af04dfa5e",
+      "reviewed_blob": "9ad303a34982387e97987dd894e3ab35b779a7e8",
       "findings": []
     },
     "tests/smoke_reclamation.gd": {
@@ -930,7 +938,7 @@
       "owner": "UI",
       "scope": "Isolated settings panel and memory-only options. Checks five pages, search and focus, binding conflicts, legacy weapon control migration, pad remapping, music and UI bus separation, focus caps, accessibility and resolution edits.",
       "followup": "Run headless for mixer and Apply assertions. Verify menu placement, physical controls, persisted upgrades and audible output separately.",
-      "reviewed_blob": "dadf2ef031b4f6ee6f47ce0c17573400ce133fe5",
+      "reviewed_blob": "e7bef4b5c474bf86fde49f3bafc70147b74e09a2",
       "findings": []
     },
     "tests/smoke_startup.gd": {
@@ -1013,9 +1021,9 @@
     "tests/smoke_verbove.gd": {
       "status": "live",
       "owner": "World/QA",
-      "scope": "Verbove map and waypoint selection, independent D police and J tower destinations, street and gate support, public entrances, bridges, farms, salvage and five patrol circuits.",
+      "scope": "Verbove construction readiness, map and waypoint selection, independent D police and J tower destinations, street and gate support, public entrances, bridges, farms, salvage and five patrol circuits.",
       "followup": "Run at fixed 60 Hz with a disposable Verbove profile. Check reverse crossings, rendered views and player navigation separately.",
-      "reviewed_blob": "4fd2238bccf9c0dd19300aad6f50c6cb55799f04",
+      "reviewed_blob": "4f442e610f5000efed65406a559f2058954c0b01",
       "findings": [
         {
           "anchor": "actor.set_arrival(origin,atan2(-direction.x,-direction.z))",
@@ -1027,9 +1035,9 @@
     "tests/smoke_verbove_ladder.gd": {
       "status": "live",
       "owner": "Gameplay/QA",
-      "scope": "Verbove tower attachment, hold, reversal, modal lock, roof and ground landings, cancel, equipment restoration and remapped keyboard and stick prompts.",
+      "scope": "Discarded player cleanup, Verbove tower attachment, hold, reversal, modal lock, roof and ground landings, cancel, equipment restoration and remapped keyboard and stick prompts.",
       "followup": "Run at fixed 60 Hz. Check physical pads, swapping sticks and the roof pause on Windows.",
-      "reviewed_blob": "4ff077cc94a35eff62d68651cb25d329d80f1081",
+      "reviewed_blob": "86047f6a9acc0a517185e2d516ccf5355542a997",
       "findings": [
         {
           "anchor": "var axis:=InputEventJoypadMotion.new()",
@@ -1121,7 +1129,7 @@
       "owner": "Build",
       "scope": "Twelve positive and negative controls for required gameplay resources, retired assets and development paths.",
       "followup": "Keep as isolated evidence only; do not infer live placement.",
-      "reviewed_blob": "ca3c07dffb27d8e95c3bda83f1b10e339b661319",
+      "reviewed_blob": "2a296f5b7eb7841adef7e86df25b395f07a59c33",
       "findings": []
     },
     "tests/test_grass_buffer.gd": {

@@ -18,7 +18,6 @@ const PROFILE = preload("res://scripts/terrain/crossroads_profile.gd")
 const CREEK = preload("res://scripts/levels/crossroads_creek.gd")
 const AGRICULTURE = preload("res://scripts/levels/crossroads_agriculture.gd")
 const NIGHT_VISUAL = preload("res://assets/shaders/crossroads_visible_sky.gdshader")
-const NIGHT_NATIVE = preload("res://assets/shaders/crossroads_static_sky.gdshader")
 const NIGHT_LUNAR = preload("res://assets/textures/sky/moon_lroc_512.jpg")
 const NIGHT_MOON_RADIUS := 0.024
 const DREAD_BRAIN = preload("res://scripts/levels/crossroads_threat_brain.gd")
@@ -174,8 +173,9 @@ func _ready() -> void:
         print("ASHFALL_ER02: ground stamps=",er02_ground_stamps)
         print("ASHFALL_STARTUP: routes and vegetation built in ",Time.get_ticks_msec()-start_ms," ms")
     construction_stage = "complete"
-    set_meta("construction_ready",true)
     if not Engine.is_editor_hint():
+        # Publish only after this runtime build. The editor serializes node metadata.
+        set_meta("construction_ready",true)
         await _finish_loading()
     construction_ready.emit()
 
@@ -310,9 +310,8 @@ func _apply_sky() -> void:
     sky_mesh.material_override = _visible_sky
     sky_mesh.visible = not Engine.is_editor_hint()
     var env := atmosphere.environment.duplicate() as Environment
-    var native := env.sky.duplicate() as Sky
-    native.sky_material = _night_material(NIGHT_NATIVE,direction)
-    env.sky = native
+    # Each map already owns a static night sky. Keep it alive through the first
+    # draw and only animate the separate visible material and local environment.
     atmosphere.environment = env
     env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
     env.ambient_light_sky_contribution = 0.0

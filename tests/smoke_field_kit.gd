@@ -367,6 +367,15 @@ func _check_dock() -> void:
         "Inventory obscures the center or extends outside the window")
     _check(field.inventory_background.color.a==0.0 and field.inventory_live_bar.is_visible_in_tree()
         and field.player.controls_locked,"Inventory needs a visible world and locked field controls")
+    _check(not field.inventory_warning.visible and field.inventory_vitals.is_visible_in_tree(),
+        "Idle inventory should show vitals without a status badge")
+    var view: VIEW = field.pack_grid_view
+    if view.is_visible_in_tree():
+        var extent := view.size - Vector2(0, VIEW.BAR)
+        _check((Vector2(VIEW.BOARD) * view._cell_size()).is_equal_approx(extent)
+            and view._cell(Vector2.ONE)==Vector2i.ZERO
+            and view._cell(extent - Vector2.ONE)==VIEW.BOARD - Vector2i.ONE,
+            "Inventory slots must fill the grid and accept input at both corners")
 
 func _stock_pack() -> bool:
     # Gather the four recipe supplies from the live household roll in one
@@ -451,7 +460,7 @@ func _stock_pack() -> bool:
 
 func _pointer(view: VIEW, cell: Vector2i, pressed: bool, button := MOUSE_BUTTON_LEFT) -> void:
     # Exercise routing, including overlays and grid focus, in viewport coordinates.
-    var local := view._origin() + (Vector2(cell) + Vector2.ONE * 0.5) * view._cell_size()
+    var local := (Vector2(cell) + Vector2.ONE * 0.5) * view._cell_size()
     var at := view.get_global_transform_with_canvas() * local
     _pointer_at(at, pressed, button)
 
@@ -526,7 +535,7 @@ func _exercise_pack() -> void:
         grid.entries[index].pos == origin, "Item clipped or committed while outside the grid")
     await _capture("04a-floating")
     _key(KEY_R) # Rotation is local to the open pack.
-    _move_to(view.global_position + view._origin() + Vector2(5.63, 4.27) * view._cell_size())
+    _move_to(view.global_position + Vector2(5.63, 4.27) * view._cell_size())
     await _capture("04b-rotate")
     _pointer(view, DEST, false)
     var moved: Dictionary = grid.entries[index].duplicate()

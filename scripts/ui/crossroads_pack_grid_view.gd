@@ -244,7 +244,7 @@ func _lift(index: int, mouse: bool, point := Vector2.ZERO) -> void:
     _begin_drag(grid.entries[index], mouse)
     _select(index)
     if mouse:
-        _grab = (point - _origin()) / _cell_size() - Vector2(_target)
+        _grab = point / _cell_size() - Vector2(_target)
         _track_pointer(point)
 
 # Dragging from a searched container is a request for one unit. The expedition
@@ -263,7 +263,7 @@ func _dimensions() -> Vector2i:
     return Vector2i(dims.y, dims.x) if _turn else dims
 
 func _over_board() -> bool:
-    return Rect2(_origin(), Vector2(BOARD) * _cell_size()).has_point(_pointer)
+    return Rect2(Vector2.ZERO, _board_size()).has_point(_pointer)
 
 func _can_drop() -> bool:
     if _mouse_drag and not _over_board():
@@ -357,14 +357,16 @@ func _drop() -> void:
     if not accepted:
         feedback.emit("That stack doesn't fit here.")
 
-func _cell_size() -> float:
-    return maxf(1.0, floorf(minf(size.x / Grid.COLS, (size.y - BAR) / Grid.ROWS)))
+func _board_size() -> Vector2:
+    return (size - Vector2(0, BAR)).max(Vector2(BOARD))
 
-func _origin() -> Vector2:
-    return ((size - Vector2(0, BAR) - Vector2(BOARD) * _cell_size()) * 0.5).floor()
+# The grid fills the area above the action bar. Keep fractional slot dimensions
+# for both drawing and hit testing so the last row and column reach the edges.
+func _cell_size() -> Vector2:
+    return _board_size() / Vector2(BOARD)
 
 func _cell(point: Vector2) -> Vector2i:
-    return Vector2i(((point - _origin()) / _cell_size()).floor())
+    return Vector2i((point / _cell_size()).floor())
 
 func _hover_cell(index: int) -> void:
     if _lifted or index == _hover or not grid:
@@ -479,14 +481,13 @@ func _draw() -> void:
     if not grid:
         return
     var cell := _cell_size()
-    var corner := _origin()
-    var board := Rect2(corner, Vector2(BOARD) * cell)
+    var board := Rect2(Vector2.ZERO, _board_size())
     draw_rect(board, Color("#10100f"))
     for x in Grid.COLS + 1:
-        var start := corner + Vector2(x * cell, 0)
+        var start := Vector2(x * cell.x, 0)
         draw_line(start, start + Vector2(0, board.size.y), Color("#34332e"))
     for y in Grid.ROWS + 1:
-        var start := corner + Vector2(0, y * cell)
+        var start := Vector2(0, y * cell.y)
         draw_line(start, start + Vector2(board.size.x, 0), Color("#34332e"))
     if has_focus():
         draw_rect(board, Color("#79725d"), false, 1)
@@ -495,7 +496,7 @@ func _draw() -> void:
         var entry := grid.entries[i]
         if entry.page != page or (_lifted and not _incoming and selected == i):
             continue
-        var rect := Rect2(corner + Vector2(entry.pos) * cell, Vector2(entry.size) * cell).grow(-2)
+        var rect := Rect2(Vector2(entry.pos) * cell, Vector2(entry.size) * cell).grow(-2)
         if not _matches(entry):
             draw_rect(rect, Color("#1b1b19"))
             draw_line(rect.position, rect.end, Color("#403f39"))
@@ -506,7 +507,7 @@ func _draw() -> void:
         draw_rect(rect, color, false, 2 if active else 1)
         _draw_item(self, entry, rect, entry.rotated)
     if _lifted and (not _mouse_drag or _over_board()):
-        var rect := Rect2(corner + Vector2(_target) * cell, Vector2(_dimensions()) * cell)
+        var rect := Rect2(Vector2(_target) * cell, Vector2(_dimensions()) * cell)
         var guide := rect.intersection(board).grow(-2)
         var edge := Color("#b6ce9a") if _can_drop() else Color("#e08a76")
         draw_rect(guide, Color(edge, 0.19))

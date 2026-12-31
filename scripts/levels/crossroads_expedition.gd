@@ -64,7 +64,7 @@ var inventory_toolbar: HFlowContainer
 var inventory_theme := INVENTORY.theme()
 var inventory_surface := INVENTORY.panel_surface()
 var inventory_live_bar: HBoxContainer
-var inventory_live_label: Label
+var inventory_warning: Label
 var inventory_vitals: Label
 var inventory_charge: Label
 var inventory_use_buttons: Dictionary[Button,String] = {}
@@ -586,10 +586,8 @@ func _build_interface() -> void:
     pack_meter.hide()
     pack_meter_label.hide()
     inventory_live_bar = HBoxContainer.new()
-    inventory_live_label = _label("●  LIVE",15,INVENTORY.ACCENT)
-    inventory_live_label.tooltip_text = "Time continues while you manage items."
-    inventory_live_label.mouse_filter = Control.MOUSE_FILTER_PASS
-    inventory_live_bar.add_child(inventory_live_label)
+    inventory_warning = _label("",15,Color("#ff9b86"))
+    inventory_live_bar.add_child(inventory_warning)
     inventory_vitals = _label("",15,INVENTORY.PAPER)
     inventory_vitals.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     inventory_vitals.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -2547,7 +2545,7 @@ func _layout_inventory() -> void:
     companion_scroll.visible = grid_section.visible and not pack_grid_view.visible
     inventory_columns.move_child(grid_section,0 if pack_grid_view.visible and not source_open else 1)
     inventory_columns.add_theme_constant_override("separation",8 if docked else 12)
-    grid_section.size_flags_stretch_ratio = (1.8 if pack else 1.2) if pack_grid_view.visible else 1.0
+    grid_section.size_flags_stretch_ratio = (2.1 if pack else 1.5) if pack_grid_view.visible else 1.0
     items_section.size_flags_stretch_ratio = 1.55 if kitchen_ready or (docked and not grid_preferred) else 1.0
     inventory_columns.vertical = not kitchen_ready
     transfer_strip.visible = source_open and not source_selection.is_empty()
@@ -2587,8 +2585,8 @@ func _layout_inventory() -> void:
 func _refresh_inventory_status() -> void:
     var contact := (options.hud_captions or show_field_hud) and threat_enabled and is_instance_valid(threat) and threat.active and threat.brain.attack_pending
     var injured := injury_text_seconds>0.0
-    inventory_live_label.text = "INJURED" if injured else ("CONTACT" if contact else "●  LIVE")
-    inventory_live_label.modulate = Color("#ff9b86") if injured or contact else Color.WHITE
+    inventory_warning.visible = injured or contact
+    inventory_warning.text = "INJURED" if injured else ("CONTACT" if contact else "")
     inventory_vitals.text = "Health %d    Water %d    Energy %d" % [ceili(condition.health),ceili(condition.hydration),ceili(condition.energy)]
     if inventory_charge!=null:
         inventory_charge.text = "%d%% charge" % _flashlight_percent()

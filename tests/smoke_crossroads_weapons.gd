@@ -481,6 +481,12 @@ func _patrol() -> void:
     place(road(-23.0))
     await frames(26)
     _patrol_at(road(-56.0))
+    var simulated: float = enemy.simulation_seconds
+    key(KEY_TAB)
+    await frames(8)
+    check(field.open_view=="pack" and enemy.simulation_seconds>simulated,"Pack suspended the patrol")
+    key(KEY_ESCAPE)
+    await frames(30)
     look(road(-27.0))
     await frames(2)
     before = enemy.heard_events
@@ -529,7 +535,7 @@ func _patrol() -> void:
     var fallen: float = enemy.fall_elapsed
     key(KEY_TAB)
     await frames(12)
-    check(enemy.fall_elapsed==fallen,"Body advanced during inventory pause")
+    check(enemy.fall_elapsed>fallen,"Inventory froze the falling patrol")
     key(KEY_ESCAPE)
     await frames(50)
     check(enemy.model.pose_state=="down" and enemy.model.torso.position.y<0.25 and field.condition.health==hp,

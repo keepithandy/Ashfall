@@ -199,7 +199,7 @@ func freeze_patrols() -> String:
     return "Test AI frozen" if frozen else "Test AI running"
 
 func _physics_process(delta: float) -> void:
-    if not field.open_view.is_empty(): return
+    if not field.field_time_active(): return
     for unit in patrols:
         if unit.downed:
             unit.advance_fall(delta)
@@ -208,7 +208,7 @@ func _physics_process(delta: float) -> void:
             contacts += 1
 
 func _noise(at: Vector3, radius: float, kind: String) -> void:
-    if frozen or patrols.is_empty() or not field.open_view.is_empty(): return
+    if frozen or patrols.is_empty() or not field.field_time_active(): return
     var reach: float = field._dread_noise_radius(radius,kind)
     for unit in patrols:
         if unit.active: unit.hear(at,reach,player,kind,unit.last_noise_event+1,"player")

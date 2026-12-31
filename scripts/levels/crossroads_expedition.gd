@@ -62,7 +62,12 @@ var inspected_item := ""
 var filter_control: OptionButton
 var inventory_toolbar: HFlowContainer
 var inventory_theme := INVENTORY.theme()
-var inventory_mark: TextureRect
+var inventory_surface := INVENTORY.panel_surface()
+var inventory_live_bar: HBoxContainer
+var inventory_live_label: Label
+var inventory_vitals: Label
+var inventory_charge: Label
+var inventory_use_buttons: Dictionary[Button,String] = {}
 var inventory_background: ColorRect
 var inventory_header: HBoxContainer
 var items_section: INVENTORY.Section
@@ -225,14 +230,19 @@ func _pad_connection(_device: int,connected: bool) -> void:
     if connected or not ready_for_play or not options.gamepad or not gamepad_hints:
         return
     _set_control_hints(false)
-    if open_view.is_empty() and not player.controls_locked:
-        _open("pause")
+    _pause_field()
 
 func _window_focus(focused: bool) -> void:
     if not ready_for_play:
         return
     options.apply_focus(focused)
-    if not focused and options.pause_unfocused and open_view.is_empty() and not player.controls_locked:
+    if not focused and options.pause_unfocused:
+        _pause_field()
+
+func _pause_field() -> void:
+    if _live_inventory():
+        _close()
+    if open_view.is_empty() and not player.controls_locked:
         _open("pause")
 
 # A building opts in with a Storage branch under Houses or the
@@ -537,7 +547,8 @@ func _build_interface() -> void:
     progress.offset_bottom = 96
     progress.hide()
     inventory_background = ColorRect.new()
-    inventory_background.color = Color.BLACK
+    # Intercept clicks outside the panel without obscuring the world.
+    inventory_background.color = Color.TRANSPARENT
     inventory_background.hide()
     ui.add_child(inventory_background)
     inventory_background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -574,11 +585,18 @@ func _build_interface() -> void:
     column.add_child(pack_meter)
     pack_meter.hide()
     pack_meter_label.hide()
+    inventory_live_bar = HBoxContainer.new()
+    inventory_live_label = _label("●  LIVE",15,INVENTORY.ACCENT)
+    inventory_live_label.tooltip_text = "Time continues while you manage items."
+    inventory_live_label.mouse_filter = Control.MOUSE_FILTER_PASS
+    inventory_live_bar.add_child(inventory_live_label)
+    inventory_vitals = _label("",15,INVENTORY.PAPER)
+    inventory_vitals.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    inventory_vitals.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+    inventory_live_bar.add_child(inventory_vitals)
+    column.add_child(inventory_live_bar)
     inventory_header = HBoxContainer.new()
-    inventory_header.add_theme_constant_override("separation",36)
     column.add_child(inventory_header)
-    inventory_mark = INVENTORY.wordmark()
-    inventory_header.add_child(inventory_mark)
     inventory_toolbar = HFlowContainer.new()
     inventory_toolbar.name = "InventoryToolbar"
     inventory_toolbar.add_theme_constant_override("h_separation",8)
@@ -616,6 +634,7 @@ func _build_interface() -> void:
     inventory_reset = Button.new()
     inventory_reset.text = "[ Reset ]"
     inventory_reset.tooltip_text = "Reset filters   ·   Ctrl+R"
+    inventory_reset.accessibility_name = "Reset filters"
     inventory_reset.pressed.connect(_reset_inventory_filters)
     inventory_toolbar.add_child(inventory_reset)
     grid_toggle = Button.new()
@@ -931,6 +950,8 @@ func _refresh_hud() -> void:
         return
     _sync_held_item()
     var in_field := open_view.is_empty()
+    if _live_inventory():
+        _refresh_inventory_status()
     if not in_field:
         diagnostic_label.hide()
     field_screen.visible = in_field and (options.hud_indicators or show_field_hud or options.hud_prompts or options.hud_objective
@@ -1327,6 +1348,14 @@ func _dread_document_text(id: String,base_text: String) -> String:
 func dread_cue_played() -> void:
     dread_director.note_cue()
 
+# Inventory owns the pointer and blocks player actions, but time still passes.
+# The extraction report shares the pack route and remains a paused summary.
+func _live_inventory() -> bool:
+    return open_view in ["source","stash"] or (open_view=="pack" and not _pack_report())
+
+func field_time_active() -> bool:
+    return open_view.is_empty() or _live_inventory()
+
 func _physics_process(delta: float) -> void:
     if not ready_for_play:
         return
@@ -1347,18 +1376,19 @@ func _physics_process(delta: float) -> void:
     weapons.tick(delta)
     if damage_flash>0.0:
         damage_flash = maxf(0.0,damage_flash-delta*1.8)
-    if injury_text_seconds>0.0 and open_view.is_empty():
+    var running := field_time_active()
+    if injury_text_seconds>0.0 and running:
         injury_text_seconds = maxf(0.0,injury_text_seconds-delta)
     if distraction_wait>0.0:
         distraction_wait = maxf(0.0,distraction_wait-delta)
-    if notice_seconds>0.0 and open_view.is_empty():
+    if notice_seconds>0.0 and running:
         notice_seconds = maxf(0.0,notice_seconds-delta)
     _apply_encumbrance()
     for i in range(stones.size()-1,-1,-1):
         var stone := stones[i]
         if ledger.phase!=STATE.Phase.ACTIVE:
             stone.queue_free()
-        elif open_view.is_empty():
+        elif running:
             stone.advance(delta)
         if stone.is_queued_for_deletion():
             stones.remove_at(i)
@@ -1369,12 +1399,12 @@ func _physics_process(delta: float) -> void:
     if diagnostic_elapsed>=0.5:
         diagnostic_elapsed = 0.0
         _refresh_diagnostics()
-    if open_view.is_empty():
+    if running:
         _advance_field_condition(delta)
         if condition.health<=0.0 and ledger.phase!=STATE.Phase.ACTIVE:
             player.call("reset_arrival")
             condition.reset()
-    if ledger.phase==STATE.Phase.ACTIVE and open_view.is_empty():
+    if ledger.phase==STATE.Phase.ACTIVE and running:
         if threat_enabled and threat.downed:
             threat.advance_fall(delta)
         if threat_enabled and threat.active:
@@ -1763,10 +1793,11 @@ func _open(view: String) -> void:
     requested_police_fixture = false
     requested_police_body = null
     distraction_requested = false
-    if is_instance_valid(threat):
-        threat.silence_audio()
-    if cues!=null:
-        cues.silence()
+    if not _live_inventory():
+        if is_instance_valid(threat):
+            threat.silence_audio()
+        if cues!=null:
+            cues.silence()
     player.velocity.x = 0.0
     player.velocity.z = 0.0
     player.set("controls_locked",true)
@@ -1785,8 +1816,7 @@ func _open(view: String) -> void:
     if not options.reduced_motion and not options.reduced_flash:
         panel_transition = create_tween()
         if view=="source" and household_stores.has(opened_source):
-            # Lock movement immediately, but let the player see the find
-            # before the ordinary full-screen inventory covers the drawer.
+            # Let the drawer finish opening before enabling item actions.
             panel.modulate.a = 0.0
             inventory_background.modulate.a = 0.0
             panel_transition.tween_interval(HOME_STORE.OPEN_TIME+.10)
@@ -2064,16 +2094,18 @@ func _refresh_transfer_preview() -> void:
         return
     var preview: Dictionary = ledger.bulk_preview(opened_source,source_selection)
     transfer_strip.visible = not source_selection.is_empty()
-    transfer_preview.text = "%d selected  ·  +%s  ·  %d CR  ·  %s / %s" % [int(preview["units"]),_kg(int(preview["grams"])),int(preview["sale_value"]),_kg(int(preview["projected"])),_kg(int(preview["limit"]))]
+    transfer_preview.text = "%d selected  ·  +%s  ·  %d CR\nPack %.2f / %s" % [
+        int(preview["units"]),_kg(int(preview["grams"])),int(preview["sale_value"]),
+        float(preview["projected"])/1000.0,_kg(int(preview["limit"]))]
     var visible_items := _visible_inventory(ledger.remaining.get(opened_source,{}))
     var hidden := 0
     for id in source_selection:
         if not id in visible_items:
             hidden += int(source_selection[id])
     if hidden>0:
-        transfer_preview.text += "  |  %d selected units hidden by filters (included)" % hidden
+        transfer_preview.text += "\nIncludes %d hidden by filters" % hidden
     if not bool(preview["valid"]) and not source_selection.is_empty():
-        transfer_preview.text += "  |  "+str(preview["reason"])
+        transfer_preview.text += "\n"+str(preview["reason"])
     transfer_preview.modulate = Color(1.0,0.72,0.63) if not bool(preview["valid"]) and not source_selection.is_empty() else Color.WHITE
     transfer_button.disabled = not bool(preview["valid"])
 
@@ -2116,6 +2148,7 @@ func _equipment_slot(parent: VBoxContainer,title_text: String,detail_text: Strin
     line.add_child(label)
     var state := _label("Fitted" if installed else "Locked",15,INVENTORY.MUTED)
     if installed and title_text=="Flashlight":
+        inventory_charge = state
         state.text = "%d%% charge" % _flashlight_percent()
     line.add_child(state)
     line.tooltip_text = detail_text
@@ -2145,7 +2178,9 @@ func _render_equipment(parent: VBoxContainer,preparing: bool) -> void:
         label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
         row.add_child(label)
-        INVENTORY.action(row,"Use",_use.bind(id),ledger.phase==STATE.Phase.ACTIVE and count>0 and condition.can_use(id))
+        var use := INVENTORY.action(row,"Use",_use.bind(id),ledger.phase==STATE.Phase.ACTIVE and count>0 and condition.can_use(id))
+        if ledger.phase==STATE.Phase.ACTIVE and count>0:
+            inventory_use_buttons[use] = id
 
 func _pack_section_header(parent: VBoxContainer,section: String) -> void:
     var title := _label(section.to_upper(),14,INVENTORY.ACCENT)
@@ -2480,49 +2515,61 @@ func _layout_inventory() -> void:
         return
     var viewport_size := get_viewport().get_visible_rect().size
     var source_open := open_view=="source"
-    var split := source_open or open_view=="stash" or (open_view=="pack" and not _pack_report())
-    var compact := viewport_size.x<980 or viewport_size.y<620
+    var docked := _live_inventory()
+    var compact := viewport_size.y<660
     var kitchen_ready := open_view=="facility_cooking" and profile.craft_job.is_empty() and viewport_size.x>=1000.0
-    inventory_background.visible = split and panel.visible
-    panel.theme = inventory_theme if split else null
-    panel.add_theme_stylebox_override("panel",StyleBoxEmpty.new() if split else panel_style)
-    panel_column.add_theme_constant_override("separation",(8 if compact else 20) if split else 8)
+    inventory_background.visible = docked and panel.visible
+    panel.theme = inventory_theme if docked else null
+    panel.add_theme_stylebox_override("panel",inventory_surface if docked else panel_style)
+    panel_column.add_theme_constant_override("separation",6 if docked and compact else 8)
     for control in [panel_kicker,heading,description,panel_rule]:
-        control.visible = not split
+        control.visible = not docked
     description.custom_minimum_size.x = 0
-    inventory_mark.visible = split and viewport_size.x>=860
-    inventory_search.placeholder_text = "Search container" if source_open else "Search items"
-    grid_toggle.visible = split
-    grid_toggle.text = "[ List view ]" if grid_preferred else "[ Grid view ]"
-    pack_grid_view.visible = split and grid_preferred
-    grid_section.configure(split,compact)
-    items_section.configure(split,compact)
-    grid_section.visible = split or kitchen_ready
+    inventory_live_bar.visible = docked
+    inventory_search.placeholder_text = "Search" if docked else "Search items"
+    inventory_search.custom_minimum_size.x = 92 if docked else 140
+    filter_control.fit_to_longest_item = not docked
+    filter_control.custom_minimum_size.x = 112 if docked else 0
+    inventory_sort_control.fit_to_longest_item = not docked
+    inventory_sort_control.custom_minimum_size.x = 92 if docked else 0
+    for choice in [filter_control,inventory_sort_control]:
+        choice.clip_text = docked
+        choice.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+    inventory_toolbar.add_theme_constant_override("h_separation",5 if docked else 8)
+    inventory_reset.text = "×" if docked else "[ Reset ]"
+    grid_toggle.visible = docked
+    grid_toggle.text = "[ List ]" if grid_preferred else "[ Grid ]"
+    pack_grid_view.visible = docked and grid_preferred
+    var pack := open_view=="pack"
+    grid_section.configure(docked and (not pack or grid_preferred),true)
+    items_section.configure(docked and (not pack or not grid_preferred),true)
+    grid_section.visible = docked or kitchen_ready
     companion_scroll.visible = grid_section.visible and not pack_grid_view.visible
     inventory_columns.move_child(grid_section,0 if pack_grid_view.visible and not source_open else 1)
-    inventory_columns.add_theme_constant_override("separation",(18 if compact else 48) if split else 12)
-    grid_section.size_flags_stretch_ratio = 1.14 if pack_grid_view.visible else 1.0
-    items_section.size_flags_stretch_ratio = 1.55 if kitchen_ready else 1.0
-    inventory_columns.vertical = not split and not kitchen_ready
+    inventory_columns.add_theme_constant_override("separation",8 if docked else 12)
+    grid_section.size_flags_stretch_ratio = (1.8 if pack else 1.2) if pack_grid_view.visible else 1.0
+    items_section.size_flags_stretch_ratio = 1.55 if kitchen_ready or (docked and not grid_preferred) else 1.0
+    inventory_columns.vertical = not kitchen_ready
     transfer_strip.visible = source_open and not source_selection.is_empty()
-    bottom_bar.vertical = not split
-    bottom_bar.add_theme_constant_override("separation",16 if split else 8)
-    switch_pack.visible = split and not opened_source.is_empty()
-    switch_pack.text = "[ Open pack ]" if source_open else "[ Back to container ]"
-    return_to_field.text = "[ Close ]" if split else "Return to field   [Esc]"
-    return_to_field.tooltip_text = "Return to field   ·   Esc" if split else ""
-    footer.add_theme_color_override("font_color",INVENTORY.MUTED if split else Color(0.75,0.82,0.70))
-    footer.add_theme_font_size_override("font_size",16 if split else 14)
-    inventory_scroll.custom_minimum_size.y = 90 if split else 120
+    bottom_bar.vertical = not docked
+    bottom_bar.add_theme_constant_override("separation",6 if docked else 8)
+    switch_pack.visible = docked and not opened_source.is_empty()
+    switch_pack.text = "[ Open pack ]" if source_open else "[ Container ]"
+    return_to_field.text = "[ Close ]" if docked else "Return to field   [Esc]"
+    return_to_field.tooltip_text = "Return to field   ·   Esc" if docked else ""
+    footer.add_theme_color_override("font_color",INVENTORY.MUTED if docked else Color(0.75,0.82,0.70))
+    footer.add_theme_font_size_override("font_size",14)
+    inventory_scroll.custom_minimum_size.y = (66 if source_open and compact else 90) if docked else 120
     companion_scroll.custom_minimum_size = Vector2(300,0) if kitchen_ready else Vector2.ZERO
-    if split:
-        var margin := Vector2(18,12) if compact else Vector2(0.055,0.06)*viewport_size
-        var half := (viewport_size*0.5-margin).min(Vector2(680,430)).floor()
-        panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-        panel.offset_left = -half.x
-        panel.offset_right = half.x
-        panel.offset_top = -half.y
-        panel.offset_bottom = half.y
+    if docked:
+        var inset := 12.0 if compact else 20.0
+        var width := minf(clampf(viewport_size.y*0.60,438.0,528.0),viewport_size.x*0.46)
+        var height := minf(viewport_size.y-inset*2.0,860.0)
+        panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+        panel.offset_left = -floorf(width)-inset
+        panel.offset_right = -inset
+        panel.offset_top = -floorf(height*0.5)
+        panel.offset_bottom = floorf(height*0.5)
         return
     var half_width := minf(530.0 if kitchen_ready else 350.0,maxf(220.0,(viewport_size.x-32.0)*0.5))
     var half_height := minf(365.0,maxf(245.0,(viewport_size.y-24.0)*0.5))
@@ -2536,7 +2583,23 @@ func _layout_inventory() -> void:
     if kitchen_active:
         inventory_scroll.custom_minimum_size.y = 48
 
+# Refresh the live readouts in place so a tick cannot cancel a drag, scroll or search.
+func _refresh_inventory_status() -> void:
+    var contact := (options.hud_captions or show_field_hud) and threat_enabled and is_instance_valid(threat) and threat.active and threat.brain.attack_pending
+    var injured := injury_text_seconds>0.0
+    inventory_live_label.text = "INJURED" if injured else ("CONTACT" if contact else "●  LIVE")
+    inventory_live_label.modulate = Color("#ff9b86") if injured or contact else Color.WHITE
+    inventory_vitals.text = "Health %d    Water %d    Energy %d" % [ceili(condition.health),ceili(condition.hydration),ceili(condition.energy)]
+    if inventory_charge!=null:
+        inventory_charge.text = "%d%% charge" % _flashlight_percent()
+    for button in inventory_use_buttons:
+        var usable := condition.can_use(inventory_use_buttons[button])
+        if button.disabled==usable:
+            button.disabled = not usable
+            button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if usable else Control.CURSOR_ARROW
+
 func _inventory_headings(items: Dictionary) -> void:
+    _refresh_inventory_status()
     var stored := open_view=="stash"
     var total := items.size()
     var shown := _visible_inventory(items).size()
@@ -2557,20 +2620,19 @@ func _inventory_headings(items: Dictionary) -> void:
         secondary.caption("Loadout",mass,float(used)/capacity,used>limit)
     else:
         primary.caption("Staged pack" if preview else "Field pack",mass,float(used)/capacity,used>limit)
-        var condition_text := "Health %d   Water %d   Energy %d" % [ceili(condition.health),ceili(condition.hydration),ceili(condition.energy)]
-        secondary.caption("Details",condition_text)
+        secondary.caption("Details","")
     if used>limit:
-        footer.text = "Make room for the service records. You need "+_kg(reserve)+" free."
+        footer.text = "Keep "+_kg(reserve)+" free for records."
     elif preview:
         footer.text = "Ready for the next trip. Change the loadout at reception."
     elif stored:
         footer.text = _file_count()+"   ·   Staged supplies stay in storage until you leave."
     elif open_view=="source" and not items.is_empty():
-        footer.text = "Drag an item into the pack to take one." if grid_preferred else "Select items to take from this container."
+        footer.text = "Drag to pack" if grid_preferred else "Select items to take"
     else:
         footer.text = _kg(limit-used)+" free"
     if reserve>0 and used<=limit:
-        footer.text += "    ·    "+_kg(reserve)+" reserved for records"
+        footer.text += "  ·  "+_kg(reserve)+" reserved for records"
 
 func _source_title() -> String:
     if household_stores.has(opened_source):
@@ -2687,9 +2749,11 @@ func _render_carried_item(id: String,count: int) -> void:
             INVENTORY.action(actions,"Hold",_hold_item.bind(id))
         if item.behavior=="consumable":
             var splittable := STATE.MEAL_HALVES.has(id)
-            INVENTORY.action(actions,"Eat all" if splittable else "Use",_use.bind(id),condition.can_use(id))
+            var use := INVENTORY.action(actions,"Eat all" if splittable else "Use",_use.bind(id),condition.can_use(id))
+            inventory_use_buttons[use] = id
             if splittable:
-                INVENTORY.action(actions,"Eat half",_use.bind(id,true),condition.can_use(id))
+                var half := INVENTORY.action(actions,"Eat half",_use.bind(id,true),condition.can_use(id))
+                inventory_use_buttons[half] = id
         var locked := protected_items.has(id)
         INVENTORY.action(actions,"Unlock" if locked else "Protect",_toggle_item_protection.bind(id),true,"Protect from discard, sale and facility use this session")
         INVENTORY.action(actions,"Discard",_discard.bind(id),not locked,"Permanently discard one")
@@ -2697,6 +2761,8 @@ func _render_carried_item(id: String,count: int) -> void:
         _item_details(id,count,true)
 
 func _render_panel() -> void:
+    inventory_charge = null
+    inventory_use_buttons.clear()
     var context := open_view+":"+opened_source if open_view=="source" else open_view
     if context!=inventory_context:
         inventory_context = context
@@ -2887,11 +2953,6 @@ func _render_panel() -> void:
             _row("%s   /   %d abandoned   /   %d CR balance" % [_file_count(),int(profile.data["abandoned"]),int(profile.data["credits"])])
             _accounting_rows(profile.data.get("last_accounting",{}))
             _pack_section_header(rows,"Returned manifest")
-        if not recovered and ledger.phase==STATE.Phase.ACTIVE and opened_source.is_empty():
-            if ledger.objective_carried():
-                _row("File the records at the storage desk. From the police lobby, go through to the staff hall and turn left.")
-            else:
-                _row("Search the homes   /   %d of %d storage spots checked" % [ledger.searched.size(),furniture.size()])
         if contents.is_empty():
             _row("Your pack is empty.")
             if ledger.phase!=STATE.Phase.ACTIVE:
@@ -2916,6 +2977,11 @@ func _render_panel() -> void:
             _render_carried_item(id,int(contents[id]))
         if not recovered:
             _render_equipment(rows if pack_grid_view.visible else companion_rows,_staged_pack())
+        if not recovered and ledger.phase==STATE.Phase.ACTIVE and opened_source.is_empty():
+            if ledger.objective_carried():
+                _row("File the records at the storage desk. From the police lobby, go through to the staff hall and turn left.")
+            else:
+                _row("Search the homes   /   %d of %d storage spots checked" % [ledger.searched.size(),furniture.size()])
         if recovered:
             _summary_rows(contents)
             _balance_rows(profile.balance_report(),"THROUGH THIS EXTRACTION",false)
@@ -3182,6 +3248,8 @@ func _fit_empty_flashlight() -> bool:
         return false
     if not profile.fit_carried_battery(ledger,selected_loadout,protected_items):
         return false
+    if _live_inventory():
+        _render_panel()
     _light_feedback("Spare batteries fitted   ·   Flashlight charged")
     return true
 
@@ -3207,7 +3275,7 @@ func _reserve_light_power() -> bool:
     return true
 
 func _tick_equipment(delta: float) -> void:
-    if not open_view.is_empty() or not is_instance_valid(beam) or not beam.visible:
+    if not field_time_active() or not is_instance_valid(beam) or not beam.visible:
         return
     if flashlight_budget_ms<=0.0 and not _reserve_light_power():
         beam.hide()

@@ -97,6 +97,17 @@ func _run() -> void:
         _check(beam.visible and charge>0 and food<100 and field.condition.hydration<100,"Free roam survival inactive")
         _check(field.indicators.lit and field.indicators.readings[5]==100 and "600 s" in field._preparation_summary(),
             "Battery display lost unused charge from the first reservation")
+        level.sky_cycle_minutes = 24.0
+        var before_hour: float = level.sky_hour
+        field._open("pack")
+        await _settle(8)
+        _check_dock()
+        _check(field.flashlight_budget_ms<charge and field.condition.energy<food and level.sky_hour>before_hour,
+            "Pack stopped the clock, survival drain or flashlight")
+        level.sky_cycle_minutes = 0.0
+        field._close()
+        charge = field.flashlight_budget_ms
+        food = field.condition.energy
         field._open("briefing")
         await _settle(6)
         _check(field.condition.energy==food and field.flashlight_budget_ms==charge and not field.indicators.is_visible_in_tree(),
@@ -164,6 +175,9 @@ func _exercise_field_settings(level: Node3D) -> void:
     _check(wrist.glance==0.0,"Rebound watch toggle did not lower")
     _key(KEY_I)
     _check(field.open_view=="pack" and not field.dot.is_visible_in_tree() and not field.diagnostic_label.visible,"Remapped inventory key or HUD suppression failed")
+    field._window_focus(false)
+    _check(not field.panel.is_visible_in_tree() and field.open_view=="pause","Focus loss left live inventory running")
+    field._window_focus(true)
     _key(KEY_ESCAPE)
     field._window_focus(false)
     _check(field.open_view=="pause" and field.player.controls_locked,"Focus loss failed to open the field menu")
@@ -346,6 +360,14 @@ func _check_lamp_axis(bulb: MeshInstance3D) -> void:
     lens.fov = regular
     await _settle(18)
 
+func _check_dock() -> void:
+    var screen := root.get_visible_rect()
+    var rect: Rect2 = field.panel.get_global_rect()
+    _check(field.panel.is_visible_in_tree() and screen.encloses(rect) and rect.position.x>screen.get_center().x,
+        "Inventory obscures the center or extends outside the window")
+    _check(field.inventory_background.color.a==0.0 and field.inventory_live_bar.is_visible_in_tree()
+        and field.player.controls_locked,"Inventory needs a visible world and locked field controls")
+
 func _stock_pack() -> bool:
     # Gather the four recipe supplies from the live household roll in one
     # cupboard to exercise the same drag, cancel and exact-slot operations.
@@ -376,7 +398,10 @@ func _stock_pack() -> bool:
     field._interact(field._ray_target())
     if not _check(field.open_view == "source" and field.opened_source == SOURCE, "Pantry did not open"):
         return false
+    var opened_at: float = field.condition.elapsed
     await _settle(36)
+    _check_dock()
+    _check(field.condition.elapsed>opened_at,"Looting stopped field simulation")
     await _capture("03a-container")
     var view: VIEW = field.pack_grid_view
     var card: Control
@@ -484,6 +509,7 @@ func _exercise_pack() -> void:
     _check(not arms.visible and not arms.stowed and not arms.inspecting and arms.held_id.is_empty()
         and not wrist.visible and not beam.visible, "Pack let field controls through")
     _key(KEY_T, false)
+    _check_dock()
     await _capture("04-pack")
 
     # Lift the bottom cell of the upright tin. It becomes the left cell after R.
@@ -529,6 +555,9 @@ func _exercise_pack() -> void:
     _check(view.selected_id == BEANS and view._matches(moved), "Name search failed to restore the tin")
     field.grid_toggle.pressed.emit()
     _check(not view.visible, "List toggle did not hide the grid")
+    await _settle(3)
+    _check_dock()
+    await _capture("05-list")
     field.grid_toggle.pressed.emit()
     field._close()
     field._open("pack")

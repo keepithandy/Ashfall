@@ -234,7 +234,7 @@ func _finish_loading() -> void:
     print("ASHFALL_PLAY_READY: station handoff and construction complete")
 
 func _process(delta: float) -> void:
-    if sky_cycle_minutes > 0.0 and $FieldExpedition.open_view.is_empty():
+    if sky_cycle_minutes > 0.0 and $FieldExpedition.field_time_active():
         sky_hour += delta * 24.0 / (sky_cycle_minutes * 60.0)
 
 func _restore_loading_renderer() -> void:

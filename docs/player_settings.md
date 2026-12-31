@@ -20,6 +20,12 @@ Changes stay together when you switch pages. **Apply settings** saves across all
 | Reduce GPU load | Start with **Graphics → Quality → Fast**. Raise 3D resolution scale incrementally. Interface text keeps its own resolution. Check performance in the field using **Graphics → Performance**. |
 | Limit background activity | Set a frame rate cap or pause on focus loss under **Display → Frame rate**. **Audio → Output** can mute the game in the background. Returning to the game leaves a paused expedition paused. |
 
+## Inventory
+
+Press **Tab** to open your pack on the right. The world keeps moving while you manage the pack, search a container or stage supplies in storage. Enemies can attack, hunger and thirst progress, and a lit flashlight keeps using charge. The mouse controls the inventory while movement and weapons are locked.
+
+Press **Esc** to cancel a drag or close the panel. Press **Esc** in the field to pause.
+
 ## Controls
 
 Hold the **middle mouse button** for 4× zoom. Turning slows as the view narrows. Release to return to your selected field of view. To choose another button or key, search for **Zoom (hold)** in **Controls → Key bindings**.

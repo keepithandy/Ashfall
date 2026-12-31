@@ -21,7 +21,7 @@ Read the icons from left to right. The short bars turn amber and then red as you
 
 Press **F** before accepting the job and leave the light on. The brighter beam stays on through acceptance and uses the same battery throughout. A full battery gives you ten minutes of light. To fit a spare between trips, aim at the counter below the hotplate and press **E**.
 
-**Tab** opens the pack. The **Survival icons** setting hides just the new row. The larger condition panel remains optional. Menus pause survival drain.
+**Tab** opens the pack. The **Survival icons** setting hides just the new row. The larger condition panel remains optional. Survival drain continues in the pack, containers and storage. The pause menu stops it.
 
 ## A closer look
 

@@ -58,6 +58,14 @@ static func surface(color: Color, horizontal := 0, vertical := 0) -> StyleBoxFla
     style.content_margin_bottom = vertical
     return style
 
+static func panel_surface() -> StyleBoxFlat:
+    var style := surface(Color(0.052,0.052,0.046,0.95),14,12)
+    style.border_color = LINE
+    style.set_border_width_all(1)
+    style.shadow_color = Color(0,0,0,0.4)
+    style.shadow_size = 8
+    return style
+
 static func theme() -> Theme:
     var skin := Theme.new()
     var blank := surface(Color.TRANSPARENT, 8, 4)

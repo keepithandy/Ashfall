@@ -2839,7 +2839,7 @@ func _render_source() -> void:
     if stock.is_empty():
         var patrol := opened_source==PATROL_LOOT
         if patrol:
-            var icon := INVENTORY_ICONS.glyph("harness",46)
+            var icon := INVENTORY_ICONS.glyph("patrol_tags",46)
             icon.modulate = INVENTORY.STEEL
             rows.add_child(icon)
         var empty := _label("Nothing to take" if patrol else "Container empty",18,INVENTORY.STEEL if patrol else INVENTORY.MUTED)

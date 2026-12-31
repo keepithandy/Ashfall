@@ -21,81 +21,107 @@ const SLOT := Color("#242929dd")
 class PatrolPreview extends CenterContainer:
     const Items = preload("res://scripts/levels/crossroads_expedition_state.gd")
     const MAX_ROWS := 4
+    var summary: Label
+    var keycap: Label
+    var contents := VBoxContainer.new()
     var lines: Array[Label] = []
-    var action := Label.new()
     var last_stock: Dictionary = {}
 
     func _init() -> void:
         name = "PatrolLoot"
         mouse_filter = MOUSE_FILTER_IGNORE
-        anchor_left = 0.59
-        anchor_right = 0.59
+        # Keep the sight line clear as the preview grows or shrinks.
+        anchor_left = 0.58
+        anchor_right = 0.58
+        anchor_top = 0.24
         anchor_bottom = 1.0
-        offset_right = 270
+        offset_right = 316
         hide()
-        var column := VBoxContainer.new()
-        column.mouse_filter = MOUSE_FILTER_IGNORE
-        column.custom_minimum_size.x = 270
-        column.add_theme_constant_override("separation",4)
-        add_child(column)
-        var title := Label.new()
-        title.text = "PATROL"
-        _caption(title,18,PAPER)
-        column.add_child(title)
-        var frame := PanelContainer.new()
-        frame.mouse_filter = MOUSE_FILTER_IGNORE
-        var plate := StyleBoxFlat.new()
-        plate.bg_color = Color("#111716d9")
-        plate.border_color = ACCENT
-        plate.set_border_width_all(1)
-        plate.set_content_margin_all(4)
-        plate.shadow_size = 4
-        plate.shadow_color = Color("#00000055")
-        frame.add_theme_stylebox_override("panel",plate)
-        column.add_child(frame)
-        var list := VBoxContainer.new()
-        list.mouse_filter = MOUSE_FILTER_IGNORE
-        list.add_theme_constant_override("separation",1)
-        frame.add_child(list)
-        for i in MAX_ROWS+1:
-            var line := Label.new()
-            line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-            line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-            line.add_theme_font_size_override("font_size",16 if i<MAX_ROWS else 13)
-            line.add_theme_color_override("font_color",WHITE if i<MAX_ROWS else STEEL)
-            line.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-            line.custom_minimum_size.y = 28
-            list.add_child(line)
-            lines.append(line)
-        var highlight := StyleBoxFlat.new()
-        highlight.bg_color = Color("#b9c5a2")
-        lines[0].add_theme_stylebox_override("normal",highlight)
-        lines[0].add_theme_color_override("font_color",Color("#171c15"))
-        _caption(action,15,PAPER)
-        column.add_child(action)
 
-    func _caption(label: Label, size_px: int, tint: Color) -> void:
-        label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-        label.add_theme_font_size_override("font_size",size_px)
+        var frame := PanelContainer.new()
+        frame.custom_minimum_size.x = 316
+        var plate := StyleBoxFlat.new()
+        plate.bg_color = Color("#111617e6")
+        plate.set_content_margin_all(10)
+        plate.content_margin_left = 14
+        plate.content_margin_right = 14
+        plate.border_color = RUST
+        plate.border_width_left = 4
+        plate.shadow_color = Color("#00000059")
+        plate.shadow_size = 5
+        frame.add_theme_stylebox_override("panel",plate)
+        add_child(frame)
+
+        var column := VBoxContainer.new()
+        column.add_theme_constant_override("separation",8)
+        frame.add_child(column)
+        var header := HBoxContainer.new()
+        header.add_theme_constant_override("separation",9)
+        column.add_child(header)
+        var tags := ICONS.glyph("patrol_tags",36)
+        tags.modulate = PAPER
+        header.add_child(tags)
+        var identity := VBoxContainer.new()
+        identity.size_flags_horizontal = SIZE_EXPAND_FILL
+        identity.add_theme_constant_override("separation",0)
+        header.add_child(identity)
+        identity.add_child(_label("FALLEN PATROL",18,WHITE))
+        summary = _label("Empty",15,STEEL)
+        identity.add_child(summary)
+
+        keycap = _label("",15,BACKGROUND)
+        keycap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+        keycap.custom_minimum_size = Vector2(26,25)
+        keycap.size_flags_vertical = SIZE_SHRINK_CENTER
+        var key_style := StyleBoxFlat.new()
+        key_style.bg_color = PAPER
+        key_style.content_margin_left = 5
+        key_style.content_margin_right = 5
+        key_style.set_corner_radius_all(2)
+        keycap.add_theme_stylebox_override("normal",key_style)
+        header.add_child(keycap)
+        header.add_child(_label("Open",16,PAPER))
+
+        column.add_child(contents)
+        var divider := ColorRect.new()
+        divider.custom_minimum_size.y = 1
+        divider.color = Color("#515958")
+        contents.add_child(divider)
+        for i in MAX_ROWS+1:
+            var line := _label("",16 if i<MAX_ROWS else 14,WHITE if i<MAX_ROWS else STEEL)
+            line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+            contents.add_child(line)
+            lines.append(line)
+        mouse_behavior_recursive = MOUSE_BEHAVIOR_DISABLED
+
+    func _label(text: String, pixels: int, tint: Color) -> Label:
+        var label := Label.new()
+        label.text = text
+        label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+        label.add_theme_font_size_override("font_size",pixels)
         label.add_theme_color_override("font_color",tint)
-        label.add_theme_color_override("font_outline_color",Color("#0e100eee"))
-        label.add_theme_constant_override("outline_size",5)
+        return label
 
     func refresh(stock: Dictionary, hint: String) -> void:
-        var prompt := hint+"  OPEN"
-        if action.text==prompt and last_stock==stock:
+        var key := hint.trim_prefix("[").trim_suffix("]")
+        if keycap.text==key and last_stock==stock:
             return
-        action.text = prompt
+        keycap.text = key
         last_stock = stock.duplicate()
         var ids := Items.ordered_items(stock)
+        var units := 0
+        for id in ids:
+            units += int(stock[id])
+        summary.text = "Empty" if units==0 else ("1 item" if units==1 else "%d items" % units)
+        contents.visible = not ids.is_empty()
         for i in lines.size():
             var line := lines[i]
-            line.visible = i==0 or i<ids.size()
-            if i==0 and ids.is_empty():
-                line.text = "Empty"
-            elif i==MAX_ROWS and ids.size()>MAX_ROWS:
+            line.visible = i<ids.size()
+            if not line.visible:
+                continue
+            if i==MAX_ROWS:
                 line.text = "+ %d more" % (ids.size()-MAX_ROWS)
-            elif i<ids.size():
+            else:
                 var id := ids[i]
                 var count := int(stock[id])
                 line.text = str(Items.ITEMS[id].name)+("  ×%d" % count if count>1 else "")

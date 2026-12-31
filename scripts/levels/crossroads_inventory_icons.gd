@@ -2,6 +2,7 @@ extends RefCounted
 ## Original Northline inventory pictograms. Category fallback covers the
 ## whole catalog. Rasterization occurs once per shape; no external assets.
 const SHAPES := {
+    "patrol_tags": '<path d="M10 5 6 4 2 7v12l4 2 3-1"/><g transform="rotate(14 15 12)"><path d="M12 3h6l3 3v13l-2 2h-8l-2-2V6z"/><circle cx="15" cy="7" r="1.35"/><path d="M12 13h6m-6 3h4"/></g>',
     "health": '<path fill="#fff" stroke="none" d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/>',
     "water_drop": '<path d="M12 2C10 6 5 11 5 15a7 7 0 1 0 14 0c0-4-5-9-7-13zM8 15q0 3 3 4"/>',
     "harness": '<path d="M5 3h4l1 6h4l1-6h4l-1 9 3 3v6H3v-6l3-3zM6 12h12M3 16h18M9 16v5m6-5v5"/>',

@@ -71,7 +71,7 @@ func run() -> void:
     check(not preview.is_visible_in_tree(),"No preview during collapse")
     await frames(62)
     check(preview.is_visible_in_tree() and field.focus_body==patrol and player.field_input_active(),"Walk-up preview without aiming down")
-    check(preview.lines[0].text=="Empty" and preview.action.text=="[E]  OPEN","Empty before interaction")
+    check(preview.summary.text=="Empty" and not preview.contents.visible and preview.keycap.text=="E","Empty before interaction")
     player.rotation.y = PI
     await frames()
     check(not preview.is_visible_in_tree(),"Turn away dismisses preview")
@@ -123,7 +123,7 @@ func run() -> void:
     field.options.bindings.interact = KEY_K
     field._set_control_hints(false)
     await frames()
-    check(preview.action.text=="[K]  OPEN","Remapped interaction hint")
+    check(preview.keycap.text=="K","Remapped interaction hint")
     await press(KEY_K)
     check(field.opened_patrol==patrol,"Remapped key reopens loot")
     await press(KEY_K)

@@ -581,7 +581,7 @@ func _recover(key: String) -> bool:
     for card in field.rows.get_children():
         if card.get_meta("item_id","")==STATE.OBJECTIVE:
             for button in card.find_children("*","Button",true,false):
-                if button.text=="[ Take 1 ]" and button.is_visible_in_tree():
+                if button.text=="Take 1" and button.is_visible_in_tree():
                     blocked = button.disabled
     for label in field.rows.find_children("*","Label",true,false):
         if "free" in label.text and "0.90 kg" in label.text:

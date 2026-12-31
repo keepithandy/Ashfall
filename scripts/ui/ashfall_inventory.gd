@@ -9,7 +9,44 @@ const ACCENT := Color("#c6b489")
 const BACKGROUND := Color("#121210")
 const MARK = preload("res://assets/ui/intro_ashfall_wordmark.png")
 
+# Field-only palette. Menu settings share the base theme above.
+const ICONS = preload("res://scripts/levels/crossroads_inventory_icons.gd")
+const WHITE := Color("#eff1ed")
+const STEEL := Color("#bcc2c1")
+const RUST := Color("#d66046")
+const PLATE := Color("#333939ea")
+const SLOT := Color("#242929dd")
+
+class Vitals extends HBoxContainer:
+    var values: Array[Label] = []
+
+    func _init() -> void:
+        add_theme_constant_override("separation",11)
+        for stat in [["health","Health"],["water_drop","Water"],["food","Energy"]]:
+            var group := HBoxContainer.new()
+            group.add_theme_constant_override("separation",3)
+            group.tooltip_text = stat[1]
+            group.mouse_filter = MOUSE_FILTER_STOP
+            group.add_child(ICONS.glyph(stat[0],18))
+            var value := Label.new()
+            value.add_theme_font_size_override("font_size",16)
+            value.custom_minimum_size.x = 25
+            value.accessibility_name = stat[1]
+            group.add_child(value)
+            values.append(value)
+            add_child(group)
+
+    func refresh(health: int, water: int, energy: int) -> void:
+        var current := [health,water,energy]
+        for i in values.size():
+            var value := values[i]
+            var number := str(current[i])
+            if value.text != number:
+                value.text = number
+                value.get_parent().modulate = Color("#ff8972") if current[i]<=25 else WHITE
+
 class Section extends VBoxContainer:
+    var band := PanelContainer.new()
     var header := HBoxContainer.new()
     var title := Label.new()
     var info := Label.new()
@@ -19,35 +56,37 @@ class Section extends VBoxContainer:
     func _init() -> void:
         size_flags_horizontal = SIZE_EXPAND_FILL
         size_flags_vertical = SIZE_EXPAND_FILL
-        add_theme_constant_override("separation", 8)
-        add_child(header)
+        add_theme_constant_override("separation", 3)
+        band.theme_type_variation = &"CargoHeader"
+        add_child(band)
+        band.add_child(header)
         title.size_flags_horizontal = SIZE_EXPAND_FILL
         title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
         title.clip_text = true
-        title.add_theme_color_override("font_color", PAPER)
+        title.add_theme_color_override("font_color", WHITE)
         header.add_child(title)
-        info.add_theme_color_override("font_color", MUTED)
+        info.add_theme_color_override("font_color", STEEL)
         info.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
         header.add_child(info)
         rule.custom_minimum_size.y = 2
-        rule.color = LINE
+        rule.color = Color("#474d4e")
         add_child(rule)
         rule.add_child(fill)
         fill.anchor_bottom = 1
-        fill.color = ACCENT
+        fill.color = Color("#a9bc94")
 
     func configure(show_title: bool, compact: bool) -> void:
-        title.add_theme_font_size_override("font_size", 20 if compact else 26)
+        title.add_theme_font_size_override("font_size", 17 if compact else 24)
         info.add_theme_font_size_override("font_size", 14 if compact else 16)
-        header.visible = show_title
+        band.visible = show_title
         rule.visible = show_title
 
     func caption(label: String, detail: String, fraction := 0.0, warning := false) -> void:
-        title.text = label
+        title.text = label.to_upper()
         title.tooltip_text = label
         info.text = detail
         fill.anchor_right = clampf(fraction, 0.0, 1.0)
-        fill.color = Color("#e38e76") if warning else ACCENT
+        fill.color = RUST if warning else Color("#a9bc94")
 
 static func surface(color: Color, horizontal := 0, vertical := 0) -> StyleBoxFlat:
     var style := StyleBoxFlat.new()
@@ -59,8 +98,8 @@ static func surface(color: Color, horizontal := 0, vertical := 0) -> StyleBoxFla
     return style
 
 static func panel_surface() -> StyleBoxFlat:
-    var style := surface(Color(0.052,0.052,0.046,0.95),14,12)
-    style.border_color = LINE
+    var style := surface(Color("#111516cf"),10,9)
+    style.border_color = Color("#969e9f66")
     style.set_border_width_all(1)
     style.shadow_color = Color(0,0,0,0.4)
     style.shadow_size = 8
@@ -100,6 +139,87 @@ static func theme() -> Theme:
         skin.set_stylebox(state, "VScrollBar", surface(Color("#656156") if state=="grabber" else ACCENT, 3, 8))
     return skin
 
+static func field_theme() -> Theme:
+    var skin := theme()
+    var band := surface(PLATE,8,2)
+    band.border_width_left = 3
+    band.border_color = RUST
+    skin.set_type_variation(&"CargoHeader",&"PanelContainer")
+    skin.set_stylebox("panel","CargoHeader",band)
+    var normal := surface(PLATE,8,4)
+    var input := surface(SLOT,8,5)
+    var hot := surface(Color("#954936"),8,4)
+    var focus := surface(Color.TRANSPARENT)
+    focus.border_color = WHITE
+    focus.set_border_width_all(1)
+    for type in [&"Button", &"OptionButton", &"LineEdit"]:
+        skin.set_stylebox("normal",type,normal if type==&"Button" else input)
+        skin.set_stylebox("focus",type,focus)
+        skin.set_color("font_color",type,WHITE)
+        skin.set_font_size("font_size",type,16)
+        if type!=&"LineEdit":
+            skin.set_stylebox("disabled",type,surface(SLOT,8,4))
+            skin.set_stylebox("hover",type,hot)
+            skin.set_stylebox("pressed",type,hot)
+            skin.set_color("font_hover_color",type,Color.WHITE)
+            skin.set_color("font_focus_color",type,WHITE)
+            skin.set_color("font_disabled_color",type,Color("#898e8b"))
+    skin.set_color("font_placeholder_color","LineEdit",STEEL)
+    skin.set_stylebox("scroll","VScrollBar",surface(Color("#15191a80"),3))
+    for state in ["grabber","grabber_highlight","grabber_pressed"]:
+        skin.set_stylebox(state,"VScrollBar",surface(Color("#7b8482") if state=="grabber" else STEEL,3,8))
+    return skin
+
+# The equipped kit is a readout of the field loadout, separate from movable cargo.
+static func gear_slot(parent: HBoxContainer, key: String, caption: String, detail: String, fitted: bool) -> Label:
+    var tile := PanelContainer.new()
+    var plate := surface(SLOT,2,2)
+    plate.border_color = Color("#9cae92") if fitted else Color("#525656")
+    plate.border_width_bottom = 2
+    tile.add_theme_stylebox_override("panel",plate)
+    tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    tile.tooltip_text = detail
+    tile.mouse_filter = Control.MOUSE_FILTER_STOP
+    var content := VBoxContainer.new()
+    content.add_theme_constant_override("separation",0)
+    content.modulate = WHITE if fitted else Color("#909591")
+    content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    content.add_child(ICONS.glyph(key,24))
+    var text := Label.new()
+    text.text = caption
+    text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    text.add_theme_font_size_override("font_size",12)
+    text.clip_text = true
+    content.add_child(text)
+    tile.add_child(content)
+    parent.add_child(tile)
+    return text
+
+static func hands_slot(parent: HBoxContainer, held: String) -> void:
+    var tile := PanelContainer.new()
+    tile.add_theme_stylebox_override("panel",surface(PLATE,6,1))
+    tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    tile.size_flags_stretch_ratio = 2.75
+    tile.tooltip_text = "In hands   ·   " + held
+    tile.mouse_filter = Control.MOUSE_FILTER_STOP
+    var line := HBoxContainer.new()
+    line.add_child(ICONS.glyph("glove",25))
+    var labels := VBoxContainer.new()
+    labels.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    labels.alignment = BoxContainer.ALIGNMENT_CENTER
+    labels.add_theme_constant_override("separation",0)
+    for word in ["HANDS",held]:
+        var text := Label.new()
+        text.text = word
+        text.add_theme_color_override("font_color",STEEL if word=="HANDS" else WHITE)
+        text.add_theme_font_size_override("font_size",12 if word=="HANDS" else 16)
+        text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+        text.clip_text = true
+        labels.add_child(text)
+    line.add_child(labels)
+    tile.add_child(line)
+    parent.add_child(tile)
+
 static func wordmark() -> TextureRect:
     var logo := TextureRect.new()
     logo.texture = MARK
@@ -110,8 +230,11 @@ static func wordmark() -> TextureRect:
     return logo
 
 static func action(parent: Control, title: String, callback: Callable, enabled := true, hint := "") -> Button:
+    return field_action(parent,"[ " + title + " ]",callback,enabled,hint)
+
+static func field_action(parent: Control, title: String, callback: Callable, enabled := true, hint := "") -> Button:
     var button := Button.new()
-    button.text = "[ " + title + " ]"
+    button.text = title
     button.disabled = not enabled
     button.tooltip_text = hint
     button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if enabled else Control.CURSOR_ARROW

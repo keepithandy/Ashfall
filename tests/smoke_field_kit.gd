@@ -367,9 +367,15 @@ func _check_dock() -> void:
         "Inventory obscures the center or extends outside the window")
     _check(field.inventory_background.color.a==0.0 and field.inventory_live_bar.is_visible_in_tree()
         and field.player.controls_locked,"Inventory needs a visible world and locked field controls")
-    _check(not field.inventory_warning.visible and field.inventory_vitals.is_visible_in_tree(),
+    _check(not field.inventory_warning.visible and field.inventory_vitals.is_visible_in_tree()
+        and field.inventory_vitals.values[0].text==str(ceili(field.condition.health)),
         "Idle inventory should show vitals without a status badge")
     var view: VIEW = field.pack_grid_view
+    var show_gear: bool = field.open_view=="pack" and view.is_visible_in_tree()
+    _check(field.inventory_gear.is_visible_in_tree()==show_gear,"Equipment slots leaked into another view")
+    if show_gear:
+        _check(field.inventory_gear.get_child_count()==6 and field.inventory_charge.text=="%d%%" % field._flashlight_percent(),
+            "Expected hands and five equipment slots with battery charge")
     if view.is_visible_in_tree():
         var extent := view.size - Vector2(0, VIEW.BAR)
         _check((Vector2(VIEW.BOARD) * view._cell_size()).is_equal_approx(extent)
@@ -521,6 +527,10 @@ func _exercise_pack() -> void:
     _check_dock()
     await _capture("04-pack")
 
+    var shortcuts := field.rows.get_node_or_null("QuickUse") as HBoxContainer
+    _check(shortcuts!=null and shortcuts.get_child_count()==3
+        and shortcuts.get_child(0).get_meta("ready_use_id","")==BEANS,
+        "Quick-use bar lost the available food or a shortcut")
     # Lift the bottom cell of the upright tin. It becomes the left cell after R.
     var origin: Vector2i = grid.entries[index].pos
     _pointer(view, origin + Vector2i.DOWN, true)
@@ -585,7 +595,7 @@ func _exercise_pack() -> void:
     field._open("pack")
     var hold: Button
     for button: Button in field.rows.find_children("*", "Button", true, false):
-        if button.text == "[ Hold ]" and button.is_visible_in_tree() and not button.disabled:
+        if button.text == "Hold" and button.is_visible_in_tree() and not button.disabled:
             hold = button
             break
     if not _check(hold != null and view.selected_id == BEANS, "Selected food has no Hold action"):

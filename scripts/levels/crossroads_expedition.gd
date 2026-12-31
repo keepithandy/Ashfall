@@ -61,11 +61,13 @@ var inventory_filter := "all"
 var inspected_item := ""
 var filter_control: OptionButton
 var inventory_toolbar: HFlowContainer
-var inventory_theme := INVENTORY.theme()
+var inventory_theme := INVENTORY.field_theme()
 var inventory_surface := INVENTORY.panel_surface()
 var inventory_live_bar: HBoxContainer
 var inventory_warning: Label
-var inventory_vitals: Label
+var inventory_title: Label
+var inventory_vitals: INVENTORY.Vitals
+var inventory_gear: HBoxContainer
 var inventory_charge: Label
 var inventory_use_buttons: Dictionary[Button,String] = {}
 var inventory_background: ColorRect
@@ -586,13 +588,23 @@ func _build_interface() -> void:
     pack_meter.hide()
     pack_meter_label.hide()
     inventory_live_bar = HBoxContainer.new()
+    inventory_live_bar.add_theme_constant_override("separation",8)
+    var stripe := ColorRect.new()
+    stripe.color = INVENTORY.RUST
+    stripe.custom_minimum_size.x = 5
+    inventory_live_bar.add_child(stripe)
+    inventory_title = _label("",21,INVENTORY.WHITE)
+    inventory_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    inventory_live_bar.add_child(inventory_title)
     inventory_warning = _label("",15,Color("#ff9b86"))
     inventory_live_bar.add_child(inventory_warning)
-    inventory_vitals = _label("",15,INVENTORY.PAPER)
-    inventory_vitals.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    inventory_vitals.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+    inventory_vitals = INVENTORY.Vitals.new()
+    inventory_vitals.alignment = BoxContainer.ALIGNMENT_END
     inventory_live_bar.add_child(inventory_vitals)
     column.add_child(inventory_live_bar)
+    inventory_gear = HBoxContainer.new()
+    inventory_gear.add_theme_constant_override("separation",3)
+    column.add_child(inventory_gear)
     inventory_header = HBoxContainer.new()
     column.add_child(inventory_header)
     inventory_toolbar = HFlowContainer.new()
@@ -699,8 +711,8 @@ func _build_interface() -> void:
     transfer_preview.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     transfer_preview.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
     transfer_actions.add_child(transfer_preview)
-    INVENTORY.action(transfer_actions,"Clear",_clear_source_selection)
-    transfer_button = INVENTORY.action(transfer_actions,"Take selected",_transfer_selected,true,"Transfer selected items   ·   Ctrl+Enter")
+    INVENTORY.field_action(transfer_actions,"Clear",_clear_source_selection)
+    transfer_button = INVENTORY.field_action(transfer_actions,"Take selected",_transfer_selected,true,"Transfer selected items   ·   Ctrl+Enter")
     transfer_strip.hide()
     get_viewport().size_changed.connect(_layout_inventory)
     bottom_bar = BoxContainer.new()
@@ -711,7 +723,7 @@ func _build_interface() -> void:
     footer.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
     footer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     bottom_bar.add_child(footer)
-    switch_pack = INVENTORY.action(bottom_bar,"Open pack",_switch_pack)
+    switch_pack = INVENTORY.field_action(bottom_bar,"Open pack",_switch_pack)
     switch_pack.hide()
     var close := Button.new()
     return_to_field = close
@@ -1900,9 +1912,9 @@ func _item_card(parent: VBoxContainer,id: String) -> HBoxContainer:
     var border := tint if selected else tint.darkened(0.50)
     var style := _compact_style(background,border)
     if grid_toggle.visible:
-        style = INVENTORY.surface(Color("#211f19") if selected else INVENTORY.BACKGROUND,10,8)
-        style.border_color = INVENTORY.ACCENT
-        style.border_width_left = 2 if selected else 0
+        style = INVENTORY.surface(INVENTORY.PLATE if selected else INVENTORY.SLOT,8,4)
+        style.border_color = INVENTORY.RUST if selected else Color("#59605f")
+        style.border_width_left = 3
     else:
         style.border_width_left = 3
     card.add_theme_stylebox_override("panel",style)
@@ -2134,18 +2146,24 @@ func _selection_row(id: String,count: int) -> void:
     quantity.custom_minimum_size.x = 96
     quantity.value_changed.connect(_selection_quantity.bind(id))
     line.add_child(quantity)
-    INVENTORY.action(line,"Stack",func() -> void: quantity.value = count)
+    INVENTORY.field_action(line,"Stack",func() -> void: quantity.value = count)
 
 # Equipment is already installed automatically by the recovery ledger.
 # Do not treat recovered clothing/backpacks as equipped or add their mass twice.
-func _equipment_slot(parent: VBoxContainer,title_text: String,detail_text: String,installed: bool) -> void:
+func _equipment_slot(parent: VBoxContainer,title_text: String,detail_text: String,installed: bool,key: String,caption: String) -> void:
+    if inventory_gear.visible:
+        var tip := title_text + ("   ·   Fitted" if installed else "   ·   Locked") + "\n" + detail_text
+        var value := INVENTORY.gear_slot(inventory_gear,key,caption,tip,installed)
+        if key=="flashlight":
+            inventory_charge = value
+        return
     var line := HBoxContainer.new()
     line.set_meta("equipment_slot",title_text)
     var label := _label(title_text,16,INVENTORY.PAPER if installed else INVENTORY.MUTED)
     label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     line.add_child(label)
     var state := _label("Fitted" if installed else "Locked",15,INVENTORY.MUTED)
-    if installed and title_text=="Flashlight":
+    if installed and key=="flashlight":
         inventory_charge = state
         state.text = "%d%% charge" % _flashlight_percent()
     line.add_child(state)
@@ -2153,36 +2171,68 @@ func _equipment_slot(parent: VBoxContainer,title_text: String,detail_text: Strin
     line.mouse_filter = Control.MOUSE_FILTER_STOP
     parent.add_child(line)
 
+func _hands_name() -> String:
+    if weapons!=null and weapons.slot!=FIELD_WEAPONS.NONE:
+        return FIELD_WEAPONS.Specs.NAMES[weapons.slot]
+    if not is_instance_valid(arms) or arms.stowed:
+        return "Empty"
+    return "Flashlight" if arms.held_id.is_empty() else str(STATE.ITEMS[arms.held_id].name)
+
 func _render_equipment(parent: VBoxContainer,preparing: bool) -> void:
-    _pack_section_header(parent,"Equipment")
+    if inventory_gear.visible:
+        _sync_held_item()
+        INVENTORY.hands_slot(inventory_gear,_hands_name())
+    else:
+        _pack_section_header(parent,"Equipment")
     var upgrades: Dictionary = profile.data.get("upgrades",{})
-    _equipment_slot(parent,"Standard backpack","8.00 kg total; mission reserve shares this capacity.",true)
+    _equipment_slot(parent,"Standard backpack","8.00 kg including the mission reserve.",true,"backpack","PACK")
     var packs := "Spare packs can be found in the houses." if profile.reception_packs_left()==0 else "Find packs at reception or in the houses."
-    _equipment_slot(parent,"Flashlight","%s / %d%% charge. Carried batteries fit automatically at zero. %s" % [_binding_name("flashlight"),_flashlight_percent(),packs],true)
-    _equipment_slot(parent,"Wristwatch","Hold T to read the time.",true)
-    _equipment_slot(parent,"Field harness","%d%% condition; 15%% lower sprint cost while serviceable." % int(profile.equipment_state()["harness_condition"]),bool(upgrades.get("field_harness",false)))
-    _equipment_slot(parent,"Ration kit","10% slower energy and hydration drain when unlocked.",bool(upgrades.get("ration_kit",false)))
+    _equipment_slot(parent,"Flashlight","%s to toggle. Batteries fit automatically at zero. %s" % [_binding_name("flashlight"),packs],true,"flashlight","%d%%" % _flashlight_percent())
+    _equipment_slot(parent,"Wristwatch","Hold %s to read the time." % _binding_name("watch"),true,"watch","WATCH")
+    _equipment_slot(parent,"Field harness","%d%% condition. Reduces sprint cost by 15%% while serviceable." % int(profile.equipment_state()["harness_condition"]),bool(upgrades.get("field_harness",false)),"harness","HARNESS")
+    _equipment_slot(parent,"Ration kit","Slows energy and hydration drain by 10% when unlocked.",bool(upgrades.get("ration_kit",false)),"spoonfork","RATIONS")
     if preparing:
         return
     _pack_section_header(parent,"Quick use")
+    var shortcuts: HBoxContainer
+    if inventory_gear.visible:
+        shortcuts = HBoxContainer.new()
+        shortcuts.name = "QuickUse"
+        parent.add_child(shortcuts)
     for index in STATE.READY_USE_IDS.size():
         var id := _ready_supply(index)
         var item: Dictionary = STATE.ITEMS[id]
         var count := int(ledger.pack.get(id,0))
-        var row := HBoxContainer.new()
-        row.set_meta(METADATA.READY_USE_ID,id)
-        parent.add_child(row)
-        var label := _label("Ctrl+%d     %s  ×%d" % [index+1,item.name,count],16,INVENTORY.PAPER if count>0 else INVENTORY.MUTED)
-        label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-        label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-        row.add_child(label)
-        var use := INVENTORY.action(row,"Use",_use.bind(id),ledger.phase==STATE.Phase.ACTIVE and count>0 and condition.can_use(id))
-        if ledger.phase==STATE.Phase.ACTIVE and count>0:
+        var carried: bool = ledger.phase==STATE.Phase.ACTIVE and count>0
+        var usable: bool = carried and condition.can_use(id)
+        var key := "Ctrl+%d" % (index+1)
+        var use: Button
+        if shortcuts:
+            var hint := "Use %s   ·   %s" % [item.name,key]
+            use = INVENTORY.field_action(shortcuts,"%s   ×%d\n%s" % [key,count,item.name],_use.bind(id),usable,hint)
+            use.set_meta(METADATA.READY_USE_ID,id)
+            use.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+            use.alignment = HORIZONTAL_ALIGNMENT_LEFT
+            use.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+            use.clip_text = true
+            use.icon = INVENTORY_ICONS.texture_for(id,item.category)
+            use.add_theme_constant_override("icon_max_width",22)
+            use.add_theme_font_size_override("font_size",14)
+        else:
+            var row := HBoxContainer.new()
+            row.set_meta(METADATA.READY_USE_ID,id)
+            parent.add_child(row)
+            var label := _label("%s     %s  ×%d" % [key,item.name,count],16,INVENTORY.PAPER if count>0 else INVENTORY.MUTED)
+            label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+            label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+            row.add_child(label)
+            use = INVENTORY.field_action(row,"Use",_use.bind(id),usable)
+        if carried:
             inventory_use_buttons[use] = id
 
 func _pack_section_header(parent: VBoxContainer,section: String) -> void:
-    var title := _label(section.to_upper(),14,INVENTORY.ACCENT)
-    title.custom_minimum_size.y = 29
+    var title := _label(section.to_upper(),14,INVENTORY.STEEL if grid_toggle.visible else INVENTORY.ACCENT)
+    title.custom_minimum_size.y = 21 if grid_toggle.visible else 29
     title.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
     title.set_meta("pack_section",section)
     title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -2274,12 +2324,12 @@ func _render_staged_loadout(parent: VBoxContainer) -> void:
         label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
         label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         card.add_child(label)
-        INVENTORY.action(card,"Remove",_set_exact_loadout.bind(id,0),_can_stage_loadout())
+        INVENTORY.field_action(card,"Remove",_set_exact_loadout.bind(id,0),_can_stage_loadout())
     var actions := HFlowContainer.new()
     parent.add_child(actions)
     if not selected_loadout.is_empty():
-        INVENTORY.action(actions,"Clear loadout",_clear_loadout,_can_stage_loadout())
-    INVENTORY.action(actions,"Safehouse",_show_safehouse)
+        INVENTORY.field_action(actions,"Clear loadout",_clear_loadout,_can_stage_loadout())
+    INVENTORY.field_action(actions,"Safehouse",_show_safehouse)
     _render_equipment(parent,true)
 
 func _inspect_inventory_item(id: String) -> void:
@@ -2519,11 +2569,13 @@ func _layout_inventory() -> void:
     inventory_background.visible = docked and panel.visible
     panel.theme = inventory_theme if docked else null
     panel.add_theme_stylebox_override("panel",inventory_surface if docked else panel_style)
-    panel_column.add_theme_constant_override("separation",6 if docked and compact else 8)
+    panel_column.add_theme_constant_override("separation",(4 if compact else 6) if docked else 8)
     for control in [panel_kicker,heading,description,panel_rule]:
         control.visible = not docked
     description.custom_minimum_size.x = 0
     inventory_live_bar.visible = docked
+    inventory_title.text = "VICINITY" if source_open else ("SAFEHOUSE" if open_view=="stash" else "EQUIPMENT")
+    inventory_gear.visible = docked and open_view=="pack" and grid_preferred
     inventory_search.placeholder_text = "Search" if docked else "Search items"
     inventory_search.custom_minimum_size.x = 92 if docked else 140
     filter_control.fit_to_longest_item = not docked
@@ -2536,7 +2588,7 @@ func _layout_inventory() -> void:
     inventory_toolbar.add_theme_constant_override("h_separation",5 if docked else 8)
     inventory_reset.text = "×" if docked else "[ Reset ]"
     grid_toggle.visible = docked
-    grid_toggle.text = "[ List ]" if grid_preferred else "[ Grid ]"
+    grid_toggle.text = "List" if grid_preferred else "Grid"
     pack_grid_view.visible = docked and grid_preferred
     var pack := open_view=="pack"
     grid_section.configure(docked and (not pack or grid_preferred),true)
@@ -2552,10 +2604,10 @@ func _layout_inventory() -> void:
     bottom_bar.vertical = not docked
     bottom_bar.add_theme_constant_override("separation",6 if docked else 8)
     switch_pack.visible = docked and not opened_source.is_empty()
-    switch_pack.text = "[ Open pack ]" if source_open else "[ Container ]"
-    return_to_field.text = "[ Close ]" if docked else "Return to field   [Esc]"
+    switch_pack.text = "Open pack" if source_open else "Container"
+    return_to_field.text = "Close" if docked else "Return to field   [Esc]"
     return_to_field.tooltip_text = "Return to field   ·   Esc" if docked else ""
-    footer.add_theme_color_override("font_color",INVENTORY.MUTED if docked else Color(0.75,0.82,0.70))
+    footer.add_theme_color_override("font_color",INVENTORY.STEEL if docked else Color(0.75,0.82,0.70))
     footer.add_theme_font_size_override("font_size",14)
     inventory_scroll.custom_minimum_size.y = (66 if source_open and compact else 90) if docked else 120
     companion_scroll.custom_minimum_size = Vector2(300,0) if kitchen_ready else Vector2.ZERO
@@ -2587,9 +2639,9 @@ func _refresh_inventory_status() -> void:
     var injured := injury_text_seconds>0.0
     inventory_warning.visible = injured or contact
     inventory_warning.text = "INJURED" if injured else ("CONTACT" if contact else "")
-    inventory_vitals.text = "Health %d    Water %d    Energy %d" % [ceili(condition.health),ceili(condition.hydration),ceili(condition.energy)]
+    inventory_vitals.refresh(ceili(condition.health),ceili(condition.hydration),ceili(condition.energy))
     if inventory_charge!=null:
-        inventory_charge.text = "%d%% charge" % _flashlight_percent()
+        inventory_charge.text = ("%d%%" if inventory_gear.visible else "%d%% charge") % _flashlight_percent()
     for button in inventory_use_buttons:
         var usable := condition.can_use(inventory_use_buttons[button])
         if button.disabled==usable:
@@ -2676,7 +2728,7 @@ func _inventory_item(id: String,count: int) -> HBoxContainer:
     var title := str(item.name)
     if count>1:
         title += "   ×%d" % count
-    var name_label := _label(title,19,INVENTORY.PAPER)
+    var name_label := _label(title,18,INVENTORY.WHITE)
     name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     text.add_child(name_label)
     var detail := str(item.category).capitalize()+"    ·    "+_kg(int(item.grams))
@@ -2686,7 +2738,7 @@ func _inventory_item(id: String,count: int) -> HBoxContainer:
         detail += "    ·    Required"
     elif protected_items.has(id):
         detail += "    ·    Protected"
-    var subtitle := _label(detail,14,INVENTORY.MUTED)
+    var subtitle := _label(detail,14,INVENTORY.STEEL)
     subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     text.add_child(subtitle)
     return row
@@ -2711,14 +2763,14 @@ func _render_source() -> void:
         var count := int(stock[id])
         var available := ledger.weight_g()+int(STATE.ITEMS[id].grams)<=STATE.CAPACITY_G
         var row := _inventory_item(id,count)
-        INVENTORY.action(row,"Take 1",_take.bind(id),available)
+        INVENTORY.field_action(row,"Take 1",_take.bind(id),available)
         var expanded := inspected_item==id
-        INVENTORY.action(row,"Less" if expanded else "More",_inspect_inventory_item.bind(id),true,"Inspect or select a quantity")
+        INVENTORY.field_action(row,"Less" if expanded else "More",_inspect_inventory_item.bind(id),true,"Inspect or select a quantity")
         if expanded:
             _selection_row(id,count)
             var fitting := ledger.fitting_quantity(opened_source,id)
             if fitting>1:
-                INVENTORY.action(rows,"Take %d" % fitting,_take_quantity.bind(id,fitting))
+                INVENTORY.field_action(rows,"Take %d" % fitting,_take_quantity.bind(id,fitting))
             _item_details(id,count,true)
     if not stock.is_empty():
         var plan := ledger.fitting_plan(opened_source)
@@ -2726,9 +2778,9 @@ func _render_source() -> void:
         var bulk := HFlowContainer.new()
         rows.add_child(bulk)
         var hint := "All categories   ·   "+_kg(profile.mass(plan))+"   ·   %d CR" % ECONOMY.salvage_value(plan)
-        INVENTORY.action(bulk,"Take fitting",_take_fitting,not plan.is_empty(),hint)
+        INVENTORY.field_action(bulk,"Take fitting",_take_fitting,not plan.is_empty(),hint)
         if valuable!=plan and not valuable.is_empty():
-            INVENTORY.action(bulk,"Take valuable",_take_valuable,true,"Best sale value across all categories   ·   %d CR" % ECONOMY.salvage_value(valuable))
+            INVENTORY.field_action(bulk,"Take valuable",_take_valuable,true,"Best sale value across all categories   ·   %d CR" % ECONOMY.salvage_value(valuable))
     if not pack_grid_view.visible:
         _render_companion()
     _refresh_transfer_preview()
@@ -2737,29 +2789,32 @@ func _render_carried_item(id: String,count: int) -> void:
     var item: Dictionary = STATE.ITEMS[id]
     var row := _inventory_item(id,count)
     var expanded := inspected_item==id
-    INVENTORY.action(row,"Less" if expanded else "Inspect",_inspect_inventory_item.bind(id))
+    INVENTORY.field_action(row,"Less" if expanded else "Inspect",_inspect_inventory_item.bind(id))
     if _staged_pack():
         _row("Staged for the next expedition")
     elif id!=STATE.OBJECTIVE:
         var actions := HFlowContainer.new()
         rows.add_child(actions)
         if _can_hold(id):
-            INVENTORY.action(actions,"Hold",_hold_item.bind(id))
+            INVENTORY.field_action(actions,"Hold",_hold_item.bind(id))
         if item.behavior=="consumable":
             var splittable := STATE.MEAL_HALVES.has(id)
-            var use := INVENTORY.action(actions,"Eat all" if splittable else "Use",_use.bind(id),condition.can_use(id))
+            var use := INVENTORY.field_action(actions,"Eat all" if splittable else "Use",_use.bind(id),condition.can_use(id))
             inventory_use_buttons[use] = id
             if splittable:
-                var half := INVENTORY.action(actions,"Eat half",_use.bind(id,true),condition.can_use(id))
+                var half := INVENTORY.field_action(actions,"Eat half",_use.bind(id,true),condition.can_use(id))
                 inventory_use_buttons[half] = id
         var locked := protected_items.has(id)
-        INVENTORY.action(actions,"Unlock" if locked else "Protect",_toggle_item_protection.bind(id),true,"Protect from discard, sale and facility use this session")
-        INVENTORY.action(actions,"Discard",_discard.bind(id),not locked,"Permanently discard one")
+        INVENTORY.field_action(actions,"Unlock" if locked else "Protect",_toggle_item_protection.bind(id),true,"Protect from discard, sale and facility use this session")
+        INVENTORY.field_action(actions,"Discard",_discard.bind(id),not locked,"Permanently discard one")
     if expanded:
         _item_details(id,count,true)
 
 func _render_panel() -> void:
     inventory_charge = null
+    for child in inventory_gear.get_children():
+        inventory_gear.remove_child(child)
+        child.queue_free()
     inventory_use_buttons.clear()
     var context := open_view+":"+opened_source if open_view=="source" else open_view
     if context!=inventory_context:
@@ -2898,19 +2953,19 @@ func _render_panel() -> void:
             var maximum := STATE.max_loadout_quantity(stash,selected_loadout,id)
             var item_row := _inventory_item(id,int(stash[id]))
             var expanded := inspected_item==id
-            INVENTORY.action(item_row,"Less" if expanded else "Inspect",_inspect_inventory_item.bind(id))
-            INVENTORY.action(item_row,"Add 1",_select_loadout.bind(id,1),_can_stage_loadout() and maximum>int(selected_loadout.get(id,0)))
+            INVENTORY.field_action(item_row,"Less" if expanded else "Inspect",_inspect_inventory_item.bind(id))
+            INVENTORY.field_action(item_row,"Add 1",_select_loadout.bind(id,1),_can_stage_loadout() and maximum>int(selected_loadout.get(id,0)))
             _exact_loadout_row(id,maximum)
             if expanded:
                 _item_details(id,int(stash[id]),true)
-                INVENTORY.action(rows,"Unlock" if protected_items.has(id) else "Protect",_toggle_item_protection.bind(id))
+                INVENTORY.field_action(rows,"Unlock" if protected_items.has(id) else "Protect",_toggle_item_protection.bind(id))
         _pack_section_header(rows,"Presets")
         var kits := HFlowContainer.new()
         rows.add_child(kits)
         for preset in ["light","extended"]:
             var kit: Dictionary = STATE.preset_loadout(stash,preset)
             var label := "Light kit" if preset=="light" else "Extended kit"
-            INVENTORY.action(kits,label+"   "+_kg(profile.mass(kit)),_select_preset.bind(str(preset)),_can_stage_loadout() and not kit.is_empty(),"Replace the staged loadout with this kit")
+            INVENTORY.field_action(kits,label+"   "+_kg(profile.mass(kit)),_select_preset.bind(str(preset)),_can_stage_loadout() and not kit.is_empty(),"Replace the staged loadout with this kit")
         _render_staged_loadout(rows if pack_grid_view.visible else companion_rows)
     elif open_view=="history":
         heading.text = "Last saved extraction"

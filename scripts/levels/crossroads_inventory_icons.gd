@@ -2,6 +2,9 @@ extends RefCounted
 ## Original Northline inventory pictograms. Category fallback covers the
 ## whole catalog. Rasterization occurs once per shape; no external assets.
 const SHAPES := {
+    "health": '<path fill="#fff" stroke="none" d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/>',
+    "water_drop": '<path d="M12 2C10 6 5 11 5 15a7 7 0 1 0 14 0c0-4-5-9-7-13zM8 15q0 3 3 4"/>',
+    "harness": '<path d="M5 3h4l1 6h4l1-6h4l-1 9 3 3v6H3v-6l3-3zM6 12h12M3 16h18M9 16v5m6-5v5"/>',
     "carton": '<path d="M5 5l3-3h9l2 4v15H5zM5 7h14M8 2l2 5v14M12 10h5v6h-5z"/>',
     "pouch": '<path d="M5 3h14l-1 4 2 12-2 2H6l-2-2L6 7zM6 6h12M8 11h8v5H8z"/>',
     "tablet": '<path d="M4 7c0-4 6-5 8-2l6 8c4 5-3 10-7 6l-6-8zM8 14l7-5"/>',
@@ -190,6 +193,15 @@ const ITEM_OVERRIDES := {
     "boots": 'boots'
 }
 static var cache: Dictionary = {}
+
+static func glyph(key: String, side: int) -> TextureRect:
+    var icon := TextureRect.new()
+    icon.texture = texture_for("",key)
+    icon.custom_minimum_size = Vector2(side,side)
+    icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    return icon
 
 static func icon_key(id: String,category: String) -> String:
     return str(ITEM_OVERRIDES.get(id,category if SHAPES.has(category) else "household"))

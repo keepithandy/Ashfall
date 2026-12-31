@@ -9,9 +9,8 @@ const Grid = preload("res://scripts/levels/crossroads_pack_grid.gd")
 const Items = preload("res://scripts/levels/crossroads_expedition_state.gd")
 const Icons = preload("res://scripts/levels/crossroads_inventory_icons.gd")
 const Visuals = preload("res://scripts/items/field_item_visuals.gd")
-const IVORY := Color("#fff2d4")
-const GOLD := Color("#ccba91")
-const BAR := 36
+const UI = preload("res://scripts/ui/ashfall_inventory.gd")
+const BAR := 32
 const BOARD := Vector2i(Grid.COLS, Grid.ROWS)
 const DIRECTIONS := {
     "ui_left": Vector2i.LEFT, "ui_right": Vector2i.RIGHT,
@@ -79,12 +78,13 @@ func _ready() -> void:
     _hint.size_flags_horizontal = SIZE_EXPAND_FILL
     _hint.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
     _hint.clip_text = true
-    _rotate.text = "[ R  Rotate ]"
+    _hint.add_theme_color_override("font_color",UI.STEEL)
+    _rotate.text = "R   Rotate"
     _rotate.tooltip_text = "Turn a stack before placing it. Press R or controller X."
     _rotate.pressed.connect(rotate_selected)
-    _back.text = "[ ‹ ]"
+    _back.text = "‹"
     _back.pressed.connect(_change_page.bind(-1))
-    _next.text = "[ › ]"
+    _next.text = "›"
     _next.pressed.connect(_change_page.bind(1))
     _back.tooltip_text = "Previous page  ·  Page Up"
     _next.tooltip_text = "Next page  ·  Page Down"
@@ -199,7 +199,11 @@ func _update_hint() -> void:
         var entry := grid.entries[_hover]
         _hint.text = _title(entry.id) if _matches(entry) else "Reserved by a filtered item"
     elif not selected_id.is_empty():
-        _hint.text = _title(selected_id)
+        var occupied := 0
+        for entry in grid.entries:
+            if entry.page==page:
+                occupied += entry.size.x * entry.size.y
+        _hint.text = "%d / %d slots" % [occupied,BOARD.x * BOARD.y]
     elif grid.entries.is_empty():
         _hint.text = "Empty"
     elif _visible_ids != null and _visible_ids.is_empty():
@@ -482,15 +486,14 @@ func _draw() -> void:
         return
     var cell := _cell_size()
     var board := Rect2(Vector2.ZERO, _board_size())
-    draw_rect(board, Color("#10100f"))
-    for x in Grid.COLS + 1:
-        var start := Vector2(x * cell.x, 0)
-        draw_line(start, start + Vector2(0, board.size.y), Color("#34332e"))
-    for y in Grid.ROWS + 1:
-        var start := Vector2(0, y * cell.y)
-        draw_line(start, start + Vector2(board.size.x, 0), Color("#34332e"))
+    draw_rect(board, Color("#11151844"))
+    for y in Grid.ROWS:
+        for x in Grid.COLS:
+            var slot := Rect2(Vector2(x,y) * cell,cell).grow(-0.8)
+            draw_rect(slot,Color("#535b5d50"))
+            draw_rect(slot,Color("#abb5b83d"),false,1.0)
     if has_focus():
-        draw_rect(board, Color("#79725d"), false, 1)
+        draw_rect(board, UI.STEEL, false, 1)
     var selected := _selected()
     for i in grid.entries.size():
         var entry := grid.entries[i]
@@ -498,12 +501,13 @@ func _draw() -> void:
             continue
         var rect := Rect2(Vector2(entry.pos) * cell, Vector2(entry.size) * cell).grow(-2)
         if not _matches(entry):
-            draw_rect(rect, Color("#1b1b19"))
-            draw_line(rect.position, rect.end, Color("#403f39"))
+            draw_rect(rect, Color("#191c1deb"))
+            draw_line(rect.position, rect.end, Color("#555d5e"))
             continue
         var active := selected == i and not _lifted
-        var color := GOLD if active else (IVORY if i == _hover and not _lifted else Color("#484741"))
-        draw_rect(rect, Color("#332e23") if active else Color("#21211f"))
+        var hover := i == _hover and not _lifted
+        var color := UI.RUST if active else (UI.WHITE if hover else Color("#919a98"))
+        draw_rect(rect, Color("#783e32e6") if active else Color("#545d5cf0") if hover else Color("#3f4646ee"))
         draw_rect(rect, color, false, 2 if active else 1)
         _draw_item(self, entry, rect, entry.rotated)
     if _lifted and (not _mouse_drag or _over_board()):
@@ -522,7 +526,7 @@ func _draw_preview() -> void:
 func _draw_item(canvas: Control, entry: Dictionary, rect: Rect2, rotated: bool) -> void:
     var id: String = entry.id
     var item: Dictionary = Items.ITEMS.get(id, {})
-    var tint := Color("#ddd9cc") if id != Items.OBJECTIVE else GOLD
+    var tint := UI.WHITE if id != Items.OBJECTIVE else Color("#ffca79")
     var preview := model_texture(id)
     var image: Texture2D = preview if preview else Icons.texture_for(id, str(item.get("category", "")))
     if image:
@@ -533,9 +537,9 @@ func _draw_item(canvas: Control, entry: Dictionary, rect: Rect2, rotated: bool) 
         var extent := image.get_size() * factor
         var image_rect := Rect2(-extent * 0.5, extent)
         var angle := PI / 2.0 if rotated else 0.0
-        if canvas == _preview:
-            canvas.draw_set_transform(rect.get_center() + Vector2(3, 5), angle)
-            canvas.draw_texture_rect(image, image_rect, false, Color(0, 0, 0, 0.66))
+        var offset := Vector2(3,5) if canvas==_preview else Vector2(1,2)
+        canvas.draw_set_transform(rect.get_center() + offset,angle)
+        canvas.draw_texture_rect(image,image_rect,false,Color(0,0,0,0.55))
         canvas.draw_set_transform(rect.get_center(), angle)
         canvas.draw_texture_rect(image, image_rect, false, Color.WHITE if preview else tint)
         canvas.draw_set_transform(Vector2.ZERO)
@@ -545,7 +549,7 @@ func _draw_item(canvas: Control, entry: Dictionary, rect: Rect2, rotated: bool) 
         var width := ceilf(font.get_string_size(badge, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x) + 7
         var at := rect.end - Vector2(width + 1, 18)
         canvas.draw_rect(Rect2(at, Vector2(width, 17)), Color("#10100fee"))
-        canvas.draw_string(font, at + Vector2(3, 13), badge, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, IVORY)
+        canvas.draw_string(font, at + Vector2(3, 13), badge, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, UI.WHITE)
 
 # One transparent, single-frame view per distinct model on this page. Stacks
 # share the same texture. Rotating or moving a stack only redraws its 2D card.

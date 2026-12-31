@@ -4,6 +4,7 @@ const OPTIONS = preload("res://scripts/levels/crossroads_options.gd")
 const UI = preload("res://scripts/ui/ashfall_inventory.gd")
 const PRESETS := [Vector2i(960,540),Vector2i(1280,720),Vector2i(1366,768),Vector2i(1600,900),Vector2i(1920,1080),Vector2i(1920,1200),Vector2i(2560,1080),Vector2i(2560,1440),Vector2i(3440,1440),Vector2i(3840,2160),Vector2i(5120,1440),Vector2i(5120,2880),Vector2i(7680,4320)]
 const CONFIRM_MS := 15000
+const UI_SCALES := [0.70,0.90,1.10,1.30]
 const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
 const RETICLE = preload("res://scripts/ui/ashfall_reticle.gd")
 const KEY_EDITOR = preload("res://scripts/ui/ashfall_key_editor.gd")
@@ -30,13 +31,7 @@ var apply_callback: Callable
 var close_callback: Callable
 var tabs: TabContainer
 var settings_index: CenterContainer
-var index_column: VBoxContainer
-var index_scale: HSlider
-var dragging_scale := false
-var edited_on_index := false
 var settings_detail: PanelContainer
-var detail_column: VBoxContainer
-var footer: VBoxContainer
 var logo: TextureRect
 var option_rows: Array[HBoxContainer] = []
 var actions: HBoxContainer
@@ -50,6 +45,8 @@ var reset_button: Button
 var back_button: Button
 var fields: Dictionary = {}
 var preset: OptionButton
+var scale_buttons: Array[Button] = []
+var saved_scale: Label
 var syncing := false
 var deadline := 0
 
@@ -63,7 +60,6 @@ func configure(model: OPTIONS,on_apply: Callable,on_close: Callable) -> void:
     process_mode = Node.PROCESS_MODE_ALWAYS
     _build()
     _write_controls()
-    fields.ui_scale.value_changed.connect(_preview_scale,CONNECT_DEFERRED)
     set_process(false)
 
 func _label(parent: Control,value: String,point_size: int=16,muted: bool=false) -> Label:
@@ -80,6 +76,7 @@ func _build() -> void:
     shade.color = Color.BLACK
     add_child(shade)
     shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    _build_settings_index()
 
     settings_detail = PanelContainer.new()
     settings_detail.name = "SettingsDetail"
@@ -87,15 +84,15 @@ func _build() -> void:
     settings_detail.add_theme_stylebox_override("panel",StyleBoxEmpty.new())
     add_child(settings_detail)
     settings_detail.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-    detail_column = VBoxContainer.new()
-    detail_column.add_theme_constant_override("separation",0)
-    settings_detail.add_child(detail_column)
+    var stack := VBoxContainer.new()
+    stack.add_theme_constant_override("separation",0)
+    settings_detail.add_child(stack)
     logo = UI.wordmark()
     logo.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-    detail_column.add_child(logo)
+    stack.add_child(logo)
     var gap := Control.new()
     gap.custom_minimum_size.y = 12
-    detail_column.add_child(gap)
+    stack.add_child(gap)
 
     tabs = TabContainer.new()
     tabs.tab_alignment = TabBar.ALIGNMENT_CENTER
@@ -107,9 +104,9 @@ func _build() -> void:
     tabs.add_theme_color_override("font_selected_color",UI.PAPER)
     tabs.add_theme_color_override("font_hovered_color",Color("#fff2d4"))
     tabs.add_theme_color_override("font_unselected_color",UI.MUTED)
-    detail_column.add_child(tabs)
+    stack.add_child(tabs)
 
-    detail_column.add_child(finder)
+    stack.add_child(finder)
     finder.chosen.connect(_result)
     _build_display()
     _build_graphics()
@@ -117,16 +114,13 @@ func _build() -> void:
     _build_controls()
     _build_access()
     tabs.tab_changed.connect(_category_changed)
-    _build_confirmation(detail_column)
-    _build_discard(detail_column)
-    footer = VBoxContainer.new()
-    footer.add_theme_constant_override("separation",0)
-    detail_column.add_child(footer)
-    message = _label(footer,"",16,true)
+    _build_confirmation(stack)
+    _build_discard(stack)
+    message = _label(stack,"",16,true)
     message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     message.custom_minimum_size.y = 26
     actions = HBoxContainer.new()
-    footer.add_child(actions)
+    stack.add_child(actions)
     back_button = UI.action(actions,"Back",cancel_or_back)
     find_button = UI.action(actions,"Find",_find,true,"Search every setting and binding   ·   Ctrl+F")
     undo_button = UI.action(actions,"Undo",_undo,false,"Restore applied values across all five categories")
@@ -135,10 +129,9 @@ func _build() -> void:
     for button in actions.get_children():
         button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         button.custom_minimum_size.y = 40
-    _build_settings_index()
     resized.connect(_layout_detail)
     _layout_detail()
-    _set_index_open(true)
+    _show_settings_index()
 
 func _build_discard(stack: VBoxContainer) -> void:
     discard_box = VBoxContainer.new()
@@ -161,11 +154,7 @@ func _continue_edit() -> void:
     tabs.show()
     message.show()
     actions.show()
-    if edited_on_index:
-        _set_index_open(true)
-        index_scale.grab_focus()
-    else:
-        _open_category(selected_category)
+    _open_category(selected_category)
 
 func _try_dismiss() -> void:
     if not dirty:
@@ -183,7 +172,6 @@ func _edited(_value: Variant=null) -> void:
     if syncing:
         return
     dirty = true
-    edited_on_index = settings_index.visible
     undo_button.disabled = false
     message.text = "Unsaved changes"
     _preview_access()
@@ -196,10 +184,7 @@ func _undo() -> void:
     dirty = false
     undo_button.disabled = true
     message.text = "Restored applied settings."
-    if settings_index.visible:
-        index_scale.grab_focus()
-    else:
-        tabs.get_tab_bar().grab_focus()
+    tabs.get_tab_bar().grab_focus()
 
 func _find() -> void:
     if finder.visible:
@@ -272,9 +257,55 @@ func _build_display() -> void:
     _toggle(rate,"pause_unfocused","Pause on focus loss","Open the field menu when switching apps during play.")
 
     var interface_page := _section(page,"Interface")
-    _slider(interface_page,"ui_scale","UI scale",0.05,"percent","Adjust the interface size for menus, text and the HUD.")
+    _build_ui_scale(interface_page)
     _choice(interface_page,"inventory_layout","Inventory view",["Grid","List"],"List view offers buttons for moving items without dragging.")
     _choice(interface_page,"inventory_order","Inventory sorting",STATE.INVENTORY_SORTS)
+
+func _build_ui_scale(parent: VBoxContainer) -> void:
+    var row := _row(parent,"UI scale","Resize menus, text and the HUD.")
+    fields["ui_scale"] = row
+    row.add_theme_constant_override("separation",6)
+    saved_scale = _label(row,"",16,true)
+    saved_scale.autowrap_mode = TextServer.AUTOWRAP_OFF
+    var group := ButtonGroup.new()
+    var selected := UI.surface(Color("#302b21"),8,4)
+    selected.border_color = UI.ACCENT
+    selected.border_width_bottom = 2
+    for i in UI_SCALES.size():
+        var button := Button.new()
+        button.text = str(i+1)
+        button.accessibility_name = "UI scale %d of %d" % [i+1,UI_SCALES.size()]
+        button.toggle_mode = true
+        button.button_group = group
+        button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        button.custom_minimum_size.y = 36
+        button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+        button.add_theme_stylebox_override("normal",UI.surface(UI.BACKGROUND,8,4))
+        button.add_theme_stylebox_override("pressed",selected)
+        button.add_theme_stylebox_override("hover_pressed",selected)
+        button.add_theme_color_override("font_pressed_color",UI.PAPER)
+        button.pressed.connect(_choose_ui_scale.bind(UI_SCALES[i]))
+        scale_buttons.append(button)
+        row.add_child(button)
+    _index_control("UI scale",scale_buttons[0],"interface size menus text HUD")
+
+func _choose_ui_scale(value: float) -> void:
+    if is_equal_approx(draft.ui_scale,value):
+        return
+    draft.ui_scale = value
+    _preview_ui_scale()
+    _edited()
+
+func _preview_ui_scale() -> void:
+    # Keep an older, in-between scale intact until the player picks a number.
+    saved_scale.visible = true
+    saved_scale.text = "Current %d%%" % roundi(draft.ui_scale*100.0)
+    for i in scale_buttons.size():
+        var selected := is_equal_approx(draft.ui_scale,UI_SCALES[i])
+        scale_buttons[i].button_pressed = selected
+        if selected:
+            saved_scale.hide()
+    get_window().content_scale_factor = draft.ui_scale
 
 func _build_graphics() -> void:
     var page := _page("Graphics")
@@ -508,47 +539,24 @@ func _build_settings_index() -> void:
     settings_index = CenterContainer.new()
     add_child(settings_index)
     settings_index.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    settings_index.theme = settings_detail.theme
-    index_column = VBoxContainer.new()
-    index_column.custom_minimum_size.x = 360
-    index_column.add_theme_constant_override("separation",4)
-    settings_index.add_child(index_column)
-    var heading := _label(index_column,"Settings",34)
+    var column := VBoxContainer.new()
+    column.add_theme_constant_override("separation",4)
+    settings_index.add_child(column)
+    var heading := _label(column,"Settings",34)
     heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-
-    var row := HBoxContainer.new()
-    row.add_theme_constant_override("separation",16)
-    index_column.add_child(row)
-    _label(row,"UI scale",18).autowrap_mode = TextServer.AUTOWRAP_OFF
-    index_scale = _slider_input(row,"ui_scale","UI scale",fields.ui_scale.step,"percent")
-    # Both locations edit the same range, including keyboard input and Undo.
-    fields.ui_scale.share(index_scale)
-    for slider in [index_scale,fields.ui_scale]:
-        slider.drag_started.connect(func(): dragging_scale = true)
-        slider.drag_ended.connect(_finish_scale_drag)
-
-    _rule(index_column)
+    var gap := Control.new()
+    gap.custom_minimum_size.y = 18
+    column.add_child(gap)
     var names := ["Display","Graphics","Audio","Controls","Accessibility"]
     for i in names.size():
-        var button := _index_button(index_column,names[i],_open_category.bind(i))
-        button.custom_minimum_size.y = 34
-        button.add_theme_font_size_override("font_size",20)
+        var button := _index_button(column,names[i],_open_category.bind(i))
         category_buttons.append(button)
-    _rule(index_column)
-
-func _finish_scale_drag(_changed: bool) -> void:
-    dragging_scale = false
-    _preview_scale()
-
-func _preview_scale(_value: float=0.0) -> void:
-    # Keep the track under the pointer until release. Keys preview each step.
-    if not dragging_scale and is_visible_in_tree():
-        get_window().content_scale_factor = fields.ui_scale.value
+    _index_button(column,"Back",_try_dismiss)
 
 func _index_button(parent: Control,label: String,callback: Callable) -> Button:
     var button := UI.action(parent,label,callback)
-    button.custom_minimum_size = Vector2(250,38)
-    button.add_theme_font_size_override("font_size",22)
+    button.custom_minimum_size = Vector2(250,34)
+    button.add_theme_font_size_override("font_size",20)
     button.add_theme_color_override("font_color",Color(0.67,0.67,0.65))
     button.add_theme_color_override("font_hover_color",Color(1.0,0.95,0.83))
     button.add_theme_color_override("font_focus_color",Color(1.0,0.95,0.83))
@@ -565,24 +573,18 @@ func _index_button(parent: Control,label: String,callback: Callable) -> Button:
 
 func _open_category(index: int) -> void:
     tabs.current_tab = index
-    _set_index_open(false)
+    settings_index.hide()
+    settings_detail.show()
     tabs.get_tab_bar().grab_focus()
 
 func _category_changed(index: int) -> void:
     selected_category = index
     _show_section(index,selected_sections[index])
 
-func _set_index_open(on_index: bool) -> void:
-    settings_detail.visible = not on_index
-    settings_index.visible = on_index
-    find_button.visible = not on_index
-    reset_button.visible = not on_index
-    # Keep a single set of draft actions and status messages across both views.
-    var column := index_column if on_index else detail_column
-    if footer.get_parent()!=column:
-        footer.reparent(column,false)
-    if on_index:
-        category_buttons[selected_category].grab_focus()
+func _show_settings_index() -> void:
+    settings_detail.hide()
+    settings_index.show()
+    category_buttons[selected_category].grab_focus()
 
 func _page(title: String) -> VBoxContainer:
     var page := VBoxContainer.new()
@@ -732,12 +734,7 @@ func _spin(parent: Control,key: String,low: int,high: int) -> void:
     field.value_changed.connect(_edited)
 
 func _slider(parent: VBoxContainer,key: String,title: String,step: float,unit: String,hint: String="") -> void:
-    var field := _slider_input(_row(parent,title,hint),key,title,step,unit)
-    field.value_changed.connect(_edited)
-    _index_control(title,field,key+" "+hint)
-    fields[key] = field
-
-func _slider_input(row: HBoxContainer,key: String,title: String,step: float,unit: String) -> HSlider:
+    var row := _row(parent,title,hint)
     var field := HSlider.new()
     var limits: Vector2 = OPTIONS.BOUNDS[key]
     field.min_value = limits.x
@@ -758,7 +755,9 @@ func _slider_input(row: HBoxContainer,key: String,title: String,step: float,unit
     var update_value := func(value: float): readout.text = format % (roundi(value*100.0) if unit=="percent" else value)
     field.value_changed.connect(update_value)
     update_value.call(field.value)
-    return field
+    field.value_changed.connect(_edited)
+    _index_control(title,field,key+" "+hint)
+    fields[key] = field
 
 func _preset_selected(index: int) -> void:
     if index==0:
@@ -785,7 +784,9 @@ func _write_controls() -> void:
     for key in fields:
         var field: Control = fields[key]
         var value: Variant = draft.get(key)
-        if field is KEY_EDITOR:
+        if key=="ui_scale":
+            _preview_ui_scale()
+        elif field is KEY_EDITOR:
             field.set_keys(value)
         elif field is OptionButton:
             if key=="output_device":
@@ -806,7 +807,9 @@ func _read_controls() -> void:
     var values := {}
     for key in fields:
         var field: Control = fields[key]
-        if field is KEY_EDITOR:
+        if key=="ui_scale":
+            values[key] = draft.ui_scale
+        elif field is KEY_EDITOR:
             values[key] = field.keys.duplicate()
         elif field is OptionButton:
             var selected := (field as OptionButton).selected
@@ -839,8 +842,6 @@ func _apply() -> void:
         _end_find()
     _read_controls()
     if draft.display_differs(current.snapshot()) and DisplayServer.get_name()!="headless":
-        if settings_index.visible:
-            _open_category(0)
         previous_screen = DisplayServer.window_get_current_screen()
         draft.apply_display()
         deadline = Time.get_ticks_msec()+CONFIRM_MS
@@ -933,7 +934,7 @@ func cancel_or_back() -> void:
     elif finder.visible:
         _end_find()
     elif settings_detail.visible:
-        _set_index_open(true)
+        _show_settings_index()
     else:
         _try_dismiss()
 

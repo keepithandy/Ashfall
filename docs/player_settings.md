@@ -1,8 +1,6 @@
 # Ashfall player settings
 
-Open **Settings** from the main menu or the **Esc** menu. The **UI scale** slider at the top adjusts menus, text and the HUD from 70% to 130% in 5% steps. New profiles start at 90%. Release the slider to preview a size or use the arrow keys. Choose **Apply settings** to keep it or **Undo** to restore your saved settings.
-
-For more options, choose a category, then select a section under its tab. **Find** or **Ctrl+F** searches all five categories and both binding lists. Type a few words, then press **Enter** to jump to the first match.
+Open **Settings** from the main menu or the **Esc** menu. Choose a category, then select a section under its tab. **Find** or **Ctrl+F** searches all five categories and both binding lists. Type a few words, then press **Enter** to jump to the first match.
 
 Changes stay together when you switch pages. **Apply settings** saves across all categories. **Undo** returns to your last applied values. **Reset defaults** stages the original settings for review. Each binding list has its own reset. You can still cancel before saving.
 
@@ -12,7 +10,7 @@ Changes stay together when you switch pages. **Apply settings** saves across all
 | --- | --- |
 | Keep the view still | Choose **Accessibility → Camera motion → Steady view**. Adjust head bob, sideways tilt, breathing, landing dip, sprint field of view and flashlight sway individually. **Visuals → Reduce interface motion** also shortens hand movements. |
 | Keep a clear view, with a little guidance | **Accessibility → Field HUD → Survival icons** shows six small indicators at the lower right by default. Turn them off for an empty view, or add **Interaction prompts**, **Objective and directions** or a **Center marker** independently. |
-| Read messages more easily | Adjust **UI scale** on the first Settings screen or under **Display → Interface**. **Accessibility → Captions** adjusts field text size, its dark background and how long action messages stay up. Enable the messages themselves under **Field HUD**. |
+| Read messages more easily | Choose **Display → Interface → UI scale** to resize menus, text and the HUD. **Accessibility → Captions** adjusts field text size, its dark background and how long action messages stay up. Enable the messages themselves under **Field HUD**. |
 | Play with reduced sound | Enable **Contact and injury captions** for immediate attacks and injuries. These captions do not locate hidden threats. In **Audio → Listening**, choose mono for single-ear listening or night mode to soften loud peaks. |
 | Make individual sounds easier to hear | In **Audio → Sound levels**, adjust world ambience, your own footsteps and gear, threat sounds, interactions and menus. Quiet ambience takes another 6 dB off the world mix. Headphone or speaker output and a sample of the applied mix are in **Output**. |
 | Adjust the menu music | Set **Audio → Sound levels → Music** and choose **Apply settings**. **Menu sounds** controls buttons and inventory separately. “Dead Air” plays once after 10 seconds on the intro or 90 seconds on the **Esc** menu. Leaving fades the music out and resets the wait. |
@@ -47,6 +45,8 @@ Enable **Controls → Gamepad** for controller input in the field. Movement uses
 **Menu** cancels gamepad binding capture. In the inventory grid **Y** rotates a stack. A keyboard is still useful for names and search text. If a controller disconnects while you are using it in the field, the game opens the pause menu.
 
 ## Display and recovery
+
+Under **Display → Interface**, pick **1**, **2**, **3** or **4** to preview a UI size. **1** is smallest, **2** is the default and **4** is largest. **Apply settings** saves your choice. **Undo** restores your saved settings. If an older size falls between two choices, its percentage stays visible until you choose a number.
 
 **Window** offers a monitor, window mode, resolution presets and custom window sizes. Fullscreen and maximized modes use the desktop. If a new display setup is unreadable, wait 15 seconds or press **Esc** to restore the previous window and UI scale. Other edits stay pending. A missing output device falls back to the system default.
 

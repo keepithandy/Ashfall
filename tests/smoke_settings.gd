@@ -30,41 +30,37 @@ func _tap(key: Key,ctrl:=false) -> void:
     root.push_input(event)
 
 func _exercise_scale(menu: SETTINGS) -> void:
-    var slider := menu.index_scale
-    var detail := menu.fields.ui_scale as HSlider
-    check(slider.is_visible_in_tree() and menu.apply_button.is_visible_in_tree()
-        and not menu.find_button.is_visible_in_tree(),"Settings index needs UI scale and Apply")
-    check(is_equal_approx(slider.value,0.90) and is_equal_approx(slider.min_value,0.70)
-        and is_equal_approx(slider.max_value,1.30),"Wrong UI scale default or range")
-    slider.grab_focus()
-    _tap(KEY_RIGHT)
-    await process_frame
-    check(is_equal_approx(slider.value,0.95) and is_equal_approx(detail.value,slider.value)
-        and is_equal_approx(root.content_scale_factor,slider.value),"Keyboard scale preview did not sync")
-    check(menu.dirty and menu.current.ui_scale==0.90 and committed.is_empty(),"Preview saved a scale")
-    menu.back_button.pressed.emit()
-    check(menu.discard_box.is_visible_in_tree(),"Back silently discarded UI scale")
-    menu.cancel_or_back()
-    check(slider.has_focus() and menu.dirty,"Keep editing left the UI scale slider")
-    menu.undo_button.pressed.emit()
-    await process_frame
-    check(slider.has_focus() and not menu.dirty and is_equal_approx(root.content_scale_factor,0.90),
-        "Undo did not restore the applied size and focus")
+    check(menu.settings_index.find_children("*","HSlider",true,false).is_empty()
+        and not menu.actions.is_visible_in_tree(),"Settings home should only offer navigation")
     menu.category_buttons[0].pressed.emit()
+    check(not menu.fields.ui_scale.is_visible_in_tree(),"UI scale appeared outside Interface")
     menu.sections[0][2].button.pressed.emit()
-    check(detail.is_visible_in_tree(),"Display lost its UI scale control")
-    detail.value = detail.max_value
     await process_frame
-    check(is_equal_approx(slider.value,1.30) and is_equal_approx(root.content_scale_factor,1.30),
-        "Display scale did not preview on the index")
-    menu.cancel_or_back()
-    slider.value = slider.min_value
-    await process_frame
-    check(is_equal_approx(root.content_scale_factor,0.70),"Small UI preview failed")
+    check(menu.fields.ui_scale.is_visible_in_tree() and menu.scale_buttons.size()==4
+        and menu.scale_buttons[1].button_pressed,"Display > Interface should default to UI size 2")
+    var sizes := [0.70,0.90,1.10,1.30]
+    for i in sizes.size():
+        var button := menu.scale_buttons[i]
+        button.grab_focus()
+        _tap(KEY_ENTER)
+        await process_frame
+        check(button.text==str(i+1) and button.button_pressed
+            and is_equal_approx(root.content_scale_factor,sizes[i]),"Wrong preview for size "+str(i+1))
+    check(menu.dirty and menu.current.ui_scale==0.90 and committed.is_empty(),"Preview saved a scale")
     menu.discard_preview()
-    check(is_equal_approx(root.content_scale_factor,menu.current.ui_scale),"Discard kept the scale preview")
+    check(is_equal_approx(root.content_scale_factor,0.90),"Discard kept the scale preview")
     menu.undo_button.pressed.emit()
-    await process_frame
+    check(not menu.dirty and menu.scale_buttons[1].button_pressed,"Undo lost the applied UI size")
+
+    # Applying another preference must not round a saved slider value to a preset.
+    menu.draft.assign_values({"ui_scale":1.0})
+    menu._write_controls()
+    menu.fields.music_volume.value = 0.4
+    menu._read_controls()
+    check(menu.saved_scale.is_visible_in_tree() and menu.draft.ui_scale==1.0
+        and menu.scale_buttons[0].button_group.get_pressed_button()==null,"Old UI size was replaced")
+    menu._undo()
+    menu.cancel_or_back()
 
 func _exercise_sections(menu: SETTINGS) -> void:
     var covered := {}
@@ -271,15 +267,13 @@ func _run() -> void:
         expected["quiet_ambience"] = true
         expected["extended_feedback"] = true
         check(committed==expected,"D16 Apply preserves edited accessibility values: "+str(committed))
+        menu.scale_buttons[2].pressed.emit()
+        expected["ui_scale"] = 1.10
         menu.call("_preset_selected",SETTINGS.PRESETS.find(Vector2i(1920,1080))+1)
-        menu.cancel_or_back()
-        menu.index_scale.value = 0.75
-        menu.apply_button.pressed.emit()
-        expected["ui_scale"] = 0.75
+        menu.call("_apply")
         expected["width"] = 1920
         expected["height"] = 1080
-        check(committed==expected,"Apply from Settings lost the selected resolution or UI scale")
-        menu.category_buttons[0].pressed.emit()
+        check(committed==expected,"Apply lost the selected resolution or UI size")
         (menu.fields["width"] as SpinBox).get_line_edit().text = "1600"
         (menu.fields["height"] as SpinBox).get_line_edit().text = "900"
         menu.call("_apply")

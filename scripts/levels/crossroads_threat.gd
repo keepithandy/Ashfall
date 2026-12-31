@@ -69,6 +69,7 @@ const MAX_HEALTH := 100
 const STAGGER_SECONDS := 0.42
 const FALL_SECONDS := 0.88
 var health := MAX_HEALTH
+var loot_searched := false
 var downed := false
 var stagger_remaining := 0.0
 var fall_elapsed := 0.0
@@ -197,6 +198,7 @@ func start_patrol(run_number: int=1) -> void:
     slow_progress_seconds = 0.0
     step_ups = 0
     health = MAX_HEALTH
+    loot_searched = false
     downed = false
     stagger_remaining = 0.0
     fall_elapsed = 0.0
@@ -212,6 +214,7 @@ func start_patrol(run_number: int=1) -> void:
 
 func stop_patrol() -> void:
     active = false
+    loot_searched = false
     downed = false
     stagger_remaining = 0.0
     collision_layer = 0
@@ -272,6 +275,14 @@ func advance_fall(delta: float) -> void:
         return
     fall_elapsed = minf(FALL_SECONDS,fall_elapsed+delta)
     model.collapse(fall_elapsed/FALL_SECONDS,_fall_basis)
+
+# Fallen patrols have no physics collider. Test the visible segment in the
+# settled model frame so slopes and alternate fall directions are respected.
+func loot_in_reach(origin: Vector3, end: Vector3) -> bool:
+    if not downed or fall_elapsed < FALL_SECONDS or not is_visible_in_tree():
+        return false
+    var bounds := AABB(Vector3(-0.34,0.0,-0.86),Vector3(0.68,0.42,1.88))
+    return bounds.intersects_segment(model.to_local(origin),model.to_local(end)) != null
 
 func silence_audio() -> void:
     if is_instance_valid(foot):

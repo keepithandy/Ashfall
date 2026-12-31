@@ -175,6 +175,9 @@ var survival_supplies: Label
 var survival_alert: Label
 var field_overlay: CanvasLayer
 var legacy_stamina: ProgressBar
+const PATROL_LOOT := "patrol_loot"
+var patrol_panel: PanelContainer
+var patrol_action: Label
 var prompt: Label
 var dot: RETICLE
 var interact_hint := "[E]"
@@ -526,6 +529,7 @@ func _build_interface() -> void:
     dot.offset_right = 20
     dot.offset_top = -20
     dot.offset_bottom = 20
+    _build_patrol_loot(screen)
     prompt = _label("",17)
     screen.add_child(prompt)
     prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -740,6 +744,41 @@ func _build_interface() -> void:
 
 # Build once. Physics updates only live values and text; no new controls or
 # style resources are allocated each tick.
+func _build_patrol_loot(screen: Control) -> void:
+    patrol_panel = PanelContainer.new()
+    patrol_panel.name = "PatrolLoot"
+    patrol_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    screen.add_child(patrol_panel)
+    patrol_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+    patrol_panel.offset_left = 32
+    patrol_panel.offset_right = 292
+    patrol_panel.offset_top = -54
+    patrol_panel.offset_bottom = 54
+    var plate := StyleBoxFlat.new()
+    plate.bg_color = Color("#151912e6")
+    plate.border_color = Color("#bdae8c")
+    plate.border_width_top = 2
+    plate.border_width_bottom = 1
+    plate.set_content_margin_all(10)
+    patrol_panel.add_theme_stylebox_override("panel",plate)
+    var rows := VBoxContainer.new()
+    patrol_panel.add_child(rows)
+    var header := HBoxContainer.new()
+    rows.add_child(header)
+    var title := _label("PATROL",18,Color("#ecdfc2"))
+    title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    header.add_child(title)
+    header.add_child(_label("VICINITY",12,Color("#aaba99")))
+    patrol_action = _label("",16,Color("#171c15"))
+    var strip := StyleBoxFlat.new()
+    strip.bg_color = Color("#b9c5a2")
+    strip.set_content_margin_all(5)
+    patrol_action.add_theme_stylebox_override("normal",strip)
+    patrol_action.add_theme_color_override("font_shadow_color",Color.TRANSPARENT)
+    rows.add_child(patrol_action)
+    rows.add_child(_label("FIELD GEAR",12,Color("#bdae8c")))
+    patrol_panel.hide()
+
 func _build_survival_hud(screen: Control) -> void:
     survival_hud = PanelContainer.new()
     survival_hud.name = "SurvivalHUD"
@@ -968,6 +1007,9 @@ func _refresh_hud() -> void:
         or options.hud_condition or options.hud_captions or options.hud_notices or options.reticle!=0)
     if field_overlay!=null:
         field_overlay.visible = in_field and (show_field_hud or options.hud_keys)
+    patrol_panel.visible = in_field and focus==PATROL_LOOT and not extracting and (show_field_hud or options.hud_prompts)
+    if patrol_panel.visible:
+        patrol_action.text = "Empty" if threat.loot_searched else interact_hint+"   Search"
     if not field_screen.visible:
         return
     indicators.visible = options.hud_indicators
@@ -1111,6 +1153,9 @@ func _ray_target() -> String:
     var end := origin-camera.global_basis.z*SITES.INTERACT_DISTANCE
     var query := PhysicsRayQueryParameters3D.create(origin,end,1 | WEAPON_STAND.MASK,[player.get_rid()])
     var hit := get_world_3d().direct_space_state.intersect_ray(query)
+    if threat_enabled and is_instance_valid(threat) and threat.loot_in_reach(origin,hit.get("position",end)):
+        focus_body = threat
+        return PATROL_LOOT
     if hit.is_empty():
         return ""
     var body := hit.get("collider") as Node
@@ -1472,6 +1517,10 @@ func _interact(id: String) -> void:
     # This is called only after a fresh physics ray. No remote interaction.
     if id.is_empty():
         blocked_interactions += 1
+        return
+    if id==PATROL_LOOT:
+        threat.loot_searched = true
+        _refresh_hud()
         return
     if id==WEAPON_STAND.BATTERY_ID:
         _take_reception_battery()

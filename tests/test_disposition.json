@@ -855,9 +855,9 @@
     "tests/smoke_production_geometry.gd": {
       "status": "fixture",
       "owner": "Architecture",
-      "scope": "Reusable geometry and household fixtures with and without authored stories in isolated structures. Check loose countryside props and buckwheat lining and grip alignment.",
+      "scope": "Reusable geometry and household fixtures with and without authored stories in isolated structures. Check loose countryside props and buckwheat shelf placement and grip alignment.",
       "followup": "Keep as isolated evidence only; do not infer live placement.",
-      "reviewed_blob": "c273015fd3a9b9021993d0520c2a465af04dfa5e",
+      "reviewed_blob": "9ad303a34982387e97987dd894e3ab35b779a7e8",
       "findings": []
     },
     "tests/smoke_reclamation.gd": {
@@ -1013,9 +1013,9 @@
     "tests/smoke_verbove.gd": {
       "status": "live",
       "owner": "World/QA",
-      "scope": "Verbove map and waypoint selection, independent D police and J tower destinations, street and gate support, public entrances, bridges, farms, salvage and five patrol circuits.",
+      "scope": "Verbove map and waypoint selection, independent D police and J tower destinations, street and gate support, public entrances, bridges, farms, salvage and five patrol circuits. Exercises console input, clock changes, practice patrols and dashboard reset.",
       "followup": "Run at fixed 60 Hz with a disposable Verbove profile. Check reverse crossings, rendered views and player navigation separately.",
-      "reviewed_blob": "4fd2238bccf9c0dd19300aad6f50c6cb55799f04",
+      "reviewed_blob": "48261ec5d28c87fbc62ef198a0c68c881b6771c9",
       "findings": [
         {
           "anchor": "actor.set_arrival(origin,atan2(-direction.x,-direction.z))",

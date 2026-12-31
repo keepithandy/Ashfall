@@ -47,10 +47,29 @@ func _check_scene_offsets() -> void:
     country.free()
     var item := preload("res://scenes/food/buckwheat_pouch.tscn").instantiate() as Node3D
     var mesh := item.get_node("Pouch") as MeshInstance3D
-    var slots: Array = preload("res://scripts/levels/crossroads_expedition_props.gd").CASE_SLOTS.store_stock.buckwheat
-    var clearance: float = mesh.get_aabb().position.y+slots[0].y
-    require(mesh.transform.is_equal_approx(Transform3D.IDENTITY) and clearance>=0 and clearance<0.001,
-        "Buckwheat pouch must rest on the case lining")
+    # Current storage fits stock to the shelf at runtime. Use a separate
+    # instance for the grip so shelf scaling cannot affect the hand pose.
+    var storage := preload("res://scripts/levels/reclamation/container.gd").new()
+    var props := preload("res://scripts/levels/crossroads_expedition_props.gd").new()
+    var shelf := Node3D.new()
+    shelf.name = "Shelf"
+    storage.add_child(shelf)
+    root.add_child(storage)
+    storage.space = Vector3(0.2,0.12,0.2)
+    storage.stock_model = props.stock_model
+    storage.opened = true
+    storage.display_stock({"buckwheat":1})
+    var sample := storage.sample
+    require(sample!=null and sample.get_parent()==shelf and sample.has_node("Pouch"),
+        "Buckwheat must use its own shelf model")
+    if sample!=null and sample.has_node("Pouch"):
+        var pouch := sample.get_node("Pouch") as MeshInstance3D
+        var box := sample.transform*pouch.transform*pouch.get_aabb()
+        require(absf(box.position.y)<0.001 and box.size.y<=storage.space.y+0.001,
+            "Buckwheat pouch must rest on the shelf and fit the opening")
+    storage.free()
+    props.free()
+    require(mesh.transform.is_equal_approx(Transform3D.IDENTITY),"Unexpected pouch mesh offset")
     preload("res://scripts/player/field_food_grip.gd").fit("buckwheat",item)
     require((item.transform*mesh.transform).origin.is_equal_approx(Vector3(0.016,0,0)),
         "Buckwheat pouch must follow the food grip")

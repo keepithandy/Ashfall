@@ -6,7 +6,6 @@ signal discharged(slot: int, impacts: int)
 const Actor = preload("res://scripts/levels/natural_player.gd")
 const Arms = preload("res://scripts/player/crossroads_arms.gd")
 const Watch = preload("res://scripts/player/field_watch.gd")
-const Stride = preload("res://scripts/levels/stride_feedback.gd")
 const Mix = preload("res://scripts/levels/player_foley_mix.gd")
 const Model = preload("res://scripts/firearms/viewmodel.gd")
 const Motion = preload("res://scripts/firearms/pistol_motion.gd")
@@ -15,7 +14,7 @@ const Specs = preload("res://scripts/firearms/specs.gd")
 const Stand = preload("res://scripts/firearms/station_weapons.gd")
 const Impacts = preload("res://scripts/firearms/field_impacts.gd")
 const HUD = preload("res://scripts/firearms/field_hud.gd")
-const RECOVERY := 0.24
+const RECOVERY := Motion.RECOVERY
 const NONE := -1
 var station := Stand.new()
 var hands := Model.new()
@@ -42,7 +41,6 @@ var _lowering := false
 var _to_torch := false
 var _near := 0.08
 var _motion := Motion.new()
-var _rest := Transform3D.IDENTITY
 var _carry := 0.0
 var _cooldown := 0.0
 var _throwing := 0.0
@@ -64,7 +62,6 @@ func setup(actor: Actor, building: Node3D, layer: CanvasLayer, opponent: Charact
     arms = player.get_node("Head/Arms") as Arms
     watch = player.get_node("Head/FieldWatch") as Watch
     _near = player.camera.near
-    _rest = Stride.carry_pose(Transform3D(Basis.IDENTITY,player._flash_base),1.0).affine_inverse()
     for spec in Specs.LOADOUT:
         ammo.append(spec.capacity)
     name = "FieldWeapons"
@@ -86,7 +83,7 @@ func setup(actor: Actor, building: Node3D, layer: CanvasLayer, opponent: Charact
     station.name = "PlaytestEquipment"
     building.add_child(station)
     station.setup(hands)
-    player.landed.connect(_motion.land)
+    _motion.bind_player(player)
     player.control_suspended.connect(_suspend)
     player.arrival_reset.connect(_reset)
 
@@ -382,9 +379,7 @@ func tick(dt: float) -> void:
     _speed = Vector2(v.x,v.z).length()
     var pace := _speed / player.mobility_scale
     var moving := minf(6.0, 0.32 * pace + 0.13 * pace * pace)
-    var fast := player.sprinting or pace > Actor.JOG + 0.4
-    var jogging := player.jogging and pace > 1.45
-    var high := 1.0 if fast else (0.64 if jogging else 0.0)
+    var high := Motion.carry_weight(player, pace)
     var unsteady := high > 0.0 or not player.is_on_floor()
     if unsteady or _watching():
         _review = false
@@ -403,7 +398,7 @@ func tick(dt: float) -> void:
         _stow()
         return
     recovery = RECOVERY if unsteady else maxf(0.0, recovery - dt)
-    if fast or not player.is_on_floor():
+    if high == 1.0 or not player.is_on_floor():
         moving = maxf(moving, 4.5)
     _bloom = move_toward(_bloom, moving, dt * (30.0 if moving > _bloom else 10.0))
     _kick = move_toward(_kick, 0.0, dt * 2.35)
@@ -448,19 +443,7 @@ func _process(dt: float) -> void:
     hud.update_kit(dt,slot,ammo[slot],_status(),spread(),player.camera.fov,not _ready_to_fire(),opacity)
 
 func _pistol_pose(dt: float, pose: Vector3, load_pose: float, amount: float) -> void:
-    var local := player.global_basis.inverse() * player.get_real_velocity()
-    var running := smoothstep(0.0,0.64,pose.y)
-    var stance := inverse_lerp(Actor.STAND_EYE, Actor.CROUCH_EYE, player._eye)
-    var balance := _motion.balance(dt, Vector2(local.x,local.z) / Actor.SPRINT_SPEED,stance,
-        not player.is_on_floor(),player.velocity.y,running,amount,player.preferences.landing_dip)
-    var run := _motion.running_pose(dt,player._bob_phase,player._look_lag,amount)
-    # Remove camera translation only. Recoil is inherited from the eye once.
-    var base := Transform3D(Basis.IDENTITY,-player.camera.position)
-    var grip := base * Stride.carry_pose(player.flashlight.transform,1.0) * _rest
-    var low := base * Stride.carry_pose(player.flashlight.transform,0.0) * _rest
-    var moving := balance * grip.interpolate_with(run,running)
-    var carry := moving.interpolate_with(Transform3D.IDENTITY,pose.z)
-    pivot.transform = low.interpolate_with(carry,pose.x).scaled(Vector3.ONE * Stride.VIEW_SCALE)
+    pivot.transform = _motion.view_transform(player, dt, pose, amount)
     hands.high_carry = pose.y
     hands.pose(dt,pose.z,inspect,load_pose,0.0,0.0,ammo[slot],0.0,false,Vector2.ZERO,
         _aiming and recovery == 0.0 and not _lowering)

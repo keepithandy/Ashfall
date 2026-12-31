@@ -2,11 +2,13 @@ extends Node3D
 ## A self-contained live-fire lane. No campaign state or global input map changes.
 const LabHud = preload("res://dev/shared/lab_hud.gd")
 const ShotPlot = preload("res://dev/labs/guns/shot_plot.gd")
-const Player = preload("res://scripts/levels/exploration_player.gd")
+const Player = preload("res://scripts/levels/natural_player.gd")
+const Motion = preload("res://scripts/firearms/pistol_motion.gd")
 const Gallery = preload("res://dev/labs/guns/gallery.gd")
 const Viewmodel = preload("res://scripts/firearms/viewmodel.gd")
 const Sound = preload("res://scripts/firearms/range_audio.gd")
 const CONTROLS := "1–3   Gun     LMB   Fire     RMB   Aim     R   Reload     B   Cycle bolt     V   Inspect     G   Group     T   Clear     Esc   Cursor"
+const PISTOL_CONTROLS := "WASD   Move     Shift   Sprint     J   Jog     C   Crouch     Space   Jump"
 const Specs = preload("res://scripts/firearms/specs.gd")
 const PISTOL := Specs.PISTOL
 const DOUBLE := Specs.DOUBLE
@@ -15,7 +17,8 @@ const LOADOUT := Specs.LOADOUT
 
 @onready var player: Player = $Player
 @onready var sight: Camera3D = $Player/Head/Camera3D/Sight
-@onready var hands: Viewmodel = $Player/Head/Camera3D/Sight/Hands
+@onready var pivot: Node3D = $Player/Head/Camera3D/Sight/WeaponGrip
+@onready var hands: Viewmodel = $Player/Head/Camera3D/Sight/WeaponGrip/Hands
 @onready var gallery: Gallery = $Gallery
 @onready var sound: Sound = $Sound
 var hud := LabHud.new()
@@ -28,7 +31,9 @@ var aim := 0.0
 var inspect := 0.0
 var reload_t := 0.0
 var _previous_reload := 0.0
-var _previous_aim := 0.0
+var _motion := Motion.new()
+var _step := 1.0 / 60.0
+var _recovery := 0.0
 var cooldown := 0.0
 var recoil := Vector2.ZERO
 var _press := false
@@ -50,6 +55,8 @@ func _ready() -> void:
     plot.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     plot.mouse_filter = Control.MOUSE_FILTER_IGNORE
     player.control_suspended.connect(_release)
+    _motion.bind_player(player)
+    _setup_carry()
     var stage := $StudioStage
     stage.configure(6.0)
     stage.floor_material.set_shader_parameter("turntable", false)
@@ -57,6 +64,22 @@ func _ready() -> void:
     stage.key.directional_shadow_max_distance = 32.0
     sight.make_current()
     _readout()
+
+func _setup_carry() -> void:
+    var pistol := slot == PISTOL
+    player.pistol_equipped = pistol
+    # Keep the original long-gun gait and view when swapping out of the 1911.
+    if player.natural != pistol:
+        player.natural = pistol
+        player.jog_requested = false
+        player._reset_motion()
+    _motion.reset()
+    _recovery = 0.0
+    _lag = Vector2.ZERO
+    pivot.transform = Transform3D.IDENTITY
+    hands.field_carry = pistol
+    hands.high_carry = 0.0
+    hud.set_controls(CONTROLS + ("\n" + PISTOL_CONTROLS if pistol else ""))
 
 func _release() -> void:
     _press = false
@@ -80,7 +103,7 @@ func _input(event: InputEvent) -> void:
             MOUSE_BUTTON_MIDDLE: pass # Keep the field zoom out of the sights.
             _: return
         get_viewport().set_input_as_handled()
-    elif event is InputEventMouseMotion and player.field_input_active():
+    elif event is InputEventMouseMotion and slot != PISTOL and player.field_input_active():
         _lag = (_lag + event.relative * 0.0008).limit_length(0.08)
     elif event is InputEventKey and not event.echo:
         var key: Key = event.physical_keycode if event.physical_keycode else event.keycode
@@ -94,6 +117,10 @@ func _input(event: InputEvent) -> void:
             return
         match key:
             KEY_1, KEY_2, KEY_3: _select(key - KEY_1)
+            KEY_J:
+                if slot != PISTOL or not player.field_input_active():
+                    return
+                player.jog_requested = not player.jog_requested
             KEY_R: _reload() # Consume before the shared controller's return-to-start.
             KEY_T: _clear()
             KEY_B:
@@ -112,7 +139,6 @@ func _select(next: int) -> void:
     _release()
     bolt_t = 0
     _previous_reload = 0.0
-    _previous_aim = 0.0
     slot = next
     aim = 0
     inspect = 0
@@ -120,6 +146,7 @@ func _select(next: int) -> void:
     _equip = 0.27
     recoil = Vector2.ZERO
     hands.equip(slot)
+    _setup_carry()
     sound.play(Sound.CLOTH, -11)
     _clear()
 
@@ -195,7 +222,7 @@ func _physics_process(dt: float) -> void:
     cooldown = maxf(0, cooldown - dt)
     _equip = maxf(0, _equip - dt)
     _previous_reload = reload_t
-    _previous_aim = aim
+    _step = dt
     if reload_t > 0:
         _advance_reload(dt)
     if bolt_t > 0:
@@ -207,9 +234,22 @@ func _physics_process(dt: float) -> void:
             spent = false
     var ready := reload_t == 0 and bolt_t == 0 and _equip == 0 and not player.sprinting
     var reviewing := ready and _review and not _aiming
+    if slot == PISTOL:
+        var high := Motion.carry_weight(player, _speed / player.mobility_scale)
+        var unsteady := high > 0.0 or not player.is_on_floor()
+        if unsteady:
+            _review = false
+            reviewing = false
+        var target := Vector3(1.0, high, float(_aiming and not unsteady and not reviewing))
+        if reload_t > 0.0 and reload_t < 0.84:
+            target = Vector3.RIGHT
+        var pose := _motion.advance(dt, target)
+        aim = pose.z
+        _recovery = Motion.RECOVERY if unsteady else maxf(0.0, _recovery - dt)
+        ready = ready and _recovery == 0.0 and pose.x >= 0.99999 and pose.y < 0.00001
+    else:
+        aim = move_toward(aim, float(ready and _aiming), dt * 4.5)
     inspect = move_toward(inspect, float(reviewing), dt * 4)
-    var presenting := slot == PISTOL and reload_t >= 0.84 and not player.sprinting
-    aim = move_toward(aim, float((ready or presenting) and _aiming), dt * (6 if slot == PISTOL else 4.5))
     player.look_scale = lerpf(1, 0.54, aim)
     if ready and _press and not reviewing and inspect < 0.1 and cooldown < 0.00001:
         _fire()
@@ -219,13 +259,21 @@ func _physics_process(dt: float) -> void:
     plot.pulse = maxf(0, plot.pulse - dt)
 
 func _process(delta: float) -> void:
-    var t := Engine.get_physics_interpolation_fraction()
-    var load_pose := lerpf(_previous_reload, reload_t, t) if slot == PISTOL and reload_t > 0 else reload_t
-    var sight_pose := lerpf(_previous_aim, aim, t) if slot == PISTOL else aim
-    sight.fov = lerpf(player.camera.fov - 10, LOADOUT[slot].zoom, sight_pose)
-    _lag *= exp(-delta * 12)
-    hands.pose(delta, sight_pose, inspect, load_pose, bolt_t, _equip / 0.27, ammo[slot],
-        _speed, player.sprinting, _lag, _aiming and not player.sprinting)
+    if slot == PISTOL:
+        var t := Engine.get_physics_interpolation_fraction()
+        var pose := _motion.sample((1.0 - t) * _step)
+        var load_pose := lerpf(_previous_reload, reload_t, t) if reload_t > 0.0 else 0.0
+        var amount := 0.0 if player.preferences.reduced_motion else player.preferences.light_sway
+        sight.fov = lerpf(player.camera.fov - 10, LOADOUT[slot].zoom, pose.z)
+        pivot.transform = _motion.view_transform(player, delta, pose, amount)
+        hands.high_carry = pose.y
+        hands.pose(delta, pose.z, inspect, load_pose, 0.0, 0.0, ammo[slot], 0.0, false,
+            Vector2.ZERO, _aiming and _recovery == 0.0)
+    else:
+        sight.fov = lerpf(player.camera.fov - 10, LOADOUT[slot].zoom, aim)
+        _lag *= exp(-delta * 12)
+        hands.pose(delta, aim, inspect, reload_t, bolt_t, _equip / 0.27, ammo[slot],
+            _speed, player.sprinting, _lag)
     _readout()
 
 func _readout() -> void:
@@ -237,11 +285,13 @@ func _readout() -> void:
         state = "Reloading   %d%%" % int(reload_t * 100)
     elif bolt_t > 0:
         state = "Cycling bolt"
+    elif slot == PISTOL and _recovery > 0.0:
+        state = "Sprinting" if player.sprinting else ("Jogging" if player.jogging and _speed > 1.45 else "Settling")
     elif ammo[slot] == 0:
         state = "Empty   ·   R to load"
     elif slot == RIFLE and spent:
         state = "B   Cycle bolt"
-    if bolt_t > 0 or aim > 0.5 or inspect > 0 or reload_t > 0 or player.sprinting or not player.field_input_active():
+    if bolt_t > 0 or aim > 0.5 or inspect > 0 or reload_t > 0 or player.sprinting or _recovery > 0.0 or not player.field_input_active():
         plot.crosshair = 0
     var info := "%s     %d / %d" % [ShotPlot.NAMES[slot], ammo[slot], LOADOUT[slot].capacity]
     if not state.is_empty():

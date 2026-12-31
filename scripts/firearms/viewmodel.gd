@@ -1,5 +1,6 @@
 extends Node3D
 ## All three glTFs share a grip origin and point along local -Z.
+const Specs = preload("res://scripts/firearms/specs.gd")
 const Models := [preload("res://assets/models/firearms/pistol.glb"),
     preload("res://assets/models/firearms/double.glb"), preload("res://assets/models/firearms/rifle.glb")]
 const Finish = preload("res://scripts/firearms/finish.gdshader")
@@ -45,8 +46,8 @@ func make_model(slot: int, held: bool) -> Node3D:
     for piece: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
         if held:
             piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-        if slot == 0:
-            continue # The 1911 carries its own finish from Blender.
+        if slot != Specs.RIFLE:
+            continue # Only the rifle uses the procedural finish.
         for i in piece.mesh.get_surface_count():
             var mat := piece.mesh.surface_get_material(i) as StandardMaterial3D
             var key := mat.resource_name
@@ -162,7 +163,12 @@ func equip(slot: int) -> void:
         hand.get_node("Pistol").visible = index == 0
         if not pistol_only:
             hand.get_node("LongGun").visible = index != 0
-    if index != 0:
+    if index == Specs.DOUBLE:
+        # Follow the slope of the stock so the glove clears the trigger guard.
+        grip.position = Vector3(-0.005, -0.052, 0.044)
+        grip.basis = Basis(Vector3.RIGHT, -0.63) * Basis(Vector3.BACK, -0.12) * Basis(Vector3.UP, -0.16)
+        grip.basis = grip.basis.scaled_local(Vector3(0.94, 0.85, 0.92))
+    elif index == Specs.RIFLE:
         grip.position = Vector3(-0.005, -0.059, 0.020)
         grip.basis = Basis(Vector3.RIGHT, -0.34) * Basis(Vector3.UP, -0.12) * Basis.from_scale(Vector3(0.94, 0.9, 1.08))
     _show_support(index != 0)

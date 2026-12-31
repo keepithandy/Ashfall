@@ -2,8 +2,11 @@ extends RefCounted
 ## One timeline for draw, high carry and aim. Each change has the same ease
 ## curve. Overlapping changes keep the wrist moving through an interruption.
 const Feedback = preload("res://scripts/levels/stride_feedback.gd")
+const Actor = preload("res://scripts/levels/natural_player.gd")
+const RECOVERY := 0.24
 const DURATION := 1.0 / Feedback.RAISE_SPEED
 
+var _rest := Transform3D.IDENTITY
 var _velocity := Vector2.ZERO
 var _inertia := Vector2.ZERO
 var _step_lag := Vector2.ZERO
@@ -18,6 +21,15 @@ var _start := Vector3.ZERO
 var _goal := Vector3.ZERO
 var _time := 0.0
 var _changes: Array[Vector4] = [] # draw, carry, aim, time requested
+
+func bind_player(player: Actor) -> void:
+    _rest = Feedback.carry_pose(Transform3D(Basis.IDENTITY, player._flash_base), 1.0).affine_inverse()
+    player.landed.connect(land)
+
+static func carry_weight(player: Actor, pace: float) -> float:
+    if player.sprinting or pace > Actor.JOG + 0.4:
+        return 1.0
+    return 0.64 if player.jogging and pace > 1.45 else 0.0
 
 func reset() -> void:
     _velocity = Vector2.ZERO
@@ -112,3 +124,19 @@ func running_pose(dt: float, phase: float, look: Vector2, influence: float) -> T
     var axis := Basis.from_euler(_roll * influence)
     var center := Vector3(0.145, 0.020, -0.34)
     return Transform3D(axis, center - axis * center + _offset * influence)
+
+# Crossroads and Guns Lab use the same wrist path and camera-relative pivot.
+func view_transform(player: Actor, dt: float, pose: Vector3, amount: float) -> Transform3D:
+    var local := player.global_basis.inverse() * player.get_real_velocity()
+    var running := smoothstep(0.0, 0.64, pose.y)
+    var stance := inverse_lerp(Actor.STAND_EYE, Actor.CROUCH_EYE, player._eye)
+    var offset := balance(dt, Vector2(local.x, local.z) / Actor.SPRINT_SPEED, stance,
+        not player.is_on_floor(), player.velocity.y, running, amount, player.preferences.landing_dip)
+    var run := running_pose(dt, player._bob_phase, player._look_lag, amount)
+    # Remove translation only. The eye already applies recoil.
+    var base := Transform3D(Basis.IDENTITY, -player.camera.position)
+    var grip := base * Feedback.carry_pose(player.flashlight.transform, 1.0) * _rest
+    var low := base * Feedback.carry_pose(player.flashlight.transform, 0.0) * _rest
+    var moving := offset * grip.interpolate_with(run, running)
+    var carry := moving.interpolate_with(Transform3D.IDENTITY, pose.z)
+    return low.interpolate_with(carry, pose.x).scaled(Vector3.ONE * Feedback.VIEW_SCALE)

@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/firearms/viewmodel.gd" id="4"]
 [ext_resource type="Script" path="res://scripts/firearms/range_audio.gd" id="5"]
 [ext_resource type="PackedScene" path="res://dev/shared/studio_stage.tscn" id="6"]
+[ext_resource type="Script" path="res://scripts/levels/natural_player.gd" id="7"]
 
 [node name="Guns" type="Node3D"]
 script = ExtResource("1")
@@ -19,6 +20,7 @@ script = ExtResource("3")
 script = ExtResource("5")
 
 [node name="Player" parent="." instance=ExtResource("2")]
+script = ExtResource("7")
 
 [node name="Sight" type="Camera3D" parent="Player/Head/Camera3D"]
 near = 0.023
@@ -26,5 +28,7 @@ far = 100.0
 current = true
 fov = 68.0
 
-[node name="Hands" type="Node3D" parent="Player/Head/Camera3D/Sight"]
+[node name="WeaponGrip" type="Node3D" parent="Player/Head/Camera3D/Sight"]
+
+[node name="Hands" type="Node3D" parent="Player/Head/Camera3D/Sight/WeaponGrip"]
 script = ExtResource("4")

@@ -56,6 +56,51 @@ func _check_pistol_grip(aimed: bool) -> void:
         _check(secondary.get_aabb().end.y < 0, "Support hand must clear the sight line")
         _check(is_zero_approx(secondary.get_blend_shape_value(0)), "Close the support fingers in aim")
 
+func _check_1911_movement() -> void:
+    lab.player.reset_arrival()
+    await _frames(20)
+    var rest := lab.pivot.transform
+    Input.action_press("ashfall_forward")
+    await _frames(36)
+    _check(lab.player.natural and lab.hands.field_carry and lab.hands.high_carry == 0.0
+        and not rest.is_equal_approx(lab.pivot.transform), "Walk follows the field 1911 wrist motion")
+    _key(KEY_J)
+    await _frames(28)
+    var jog := lab.hands.high_carry
+    _check(lab.player.jogging and is_equal_approx(jog, 0.64), "Jog uses partial high carry")
+    Input.action_press("ashfall_sprint")
+    await _frames(32)
+    var glove := lab.hands.grip.get_node("Pistol") as MeshInstance3D
+    _check(lab.player.sprinting and lab.hands.high_carry == 1.0 and lab.hands.rotation.x > 0.9
+        and glove.get_blend_shape_value(1) == 1.0, "Sprint raises the 1911 and clears the index finger")
+    _mouse(MOUSE_BUTTON_RIGHT, true)
+    await _click()
+    _check(lab.aim == 0.0 and lab.ammo[0] == 7, "Sprint prevents aim and fire")
+    Input.action_release("ashfall_sprint")
+    Input.action_release("ashfall_forward")
+    _key(KEY_J)
+    var blended := false
+    for i in 40:
+        await physics_frame
+        if lab.aim > 0.0 and lab.hands.high_carry > 0.0:
+            blended = true
+    _check(blended and lab.aim == 1.0 and lab.hands.high_carry == 0.0, "Sprint blends directly into aim")
+    _check_pistol_grip(true)
+    _mouse(MOUSE_BUTTON_RIGHT, false)
+    Input.action_press("ashfall_forward")
+    Input.action_press("ashfall_sprint")
+    await _frames(25)
+    _key(KEY_2)
+    await _frames(2)
+    _check(not lab.hands.field_carry and lab.hands.high_carry == 0.0
+        and lab.pivot.transform.is_equal_approx(Transform3D.IDENTITY), "Weapon swap clears the pistol pose")
+    Input.action_release("ashfall_sprint")
+    Input.action_release("ashfall_forward")
+    _key(KEY_1)
+    await _frames(40)
+    _check(lab.player.natural and lab.hands.high_carry == 0.0, "Back to a steady 1911 after switching")
+
+
 func _run() -> void:
     change_scene_to_file("res://dev/labs/guns/guns.tscn")
     await scene_changed
@@ -111,6 +156,12 @@ func _run() -> void:
     await _frames(22)
     _check(lab.hands.support.get_node("LongGun").is_visible_in_tree()
         and not lab.hands.support.get_node("Pistol").visible, "Restore the long gun hold on swap")
+    for part in ["Body", "Breech"]:
+        var piece: MeshInstance3D = lab.hands.parts[part]
+        _check(piece.mesh.get_surface_count() == 2, "Double barrel has wood and steel on " + part)
+        for surface in piece.mesh.get_surface_count():
+            var finish := piece.get_active_material(surface) as StandardMaterial3D
+            _check(finish != null and finish.albedo_texture != null, "Packed double-barrel texture on " + part)
     _check(lab.ammo[0] == 6 and lab.reload_t == 0, "Cancelled reload granted ammo")
     _mouse(MOUSE_BUTTON_RIGHT, true)
     await _frames(18)
@@ -208,6 +259,7 @@ func _run() -> void:
     _mouse(MOUSE_BUTTON_RIGHT, false)
     await _frames(18)
     _check_pistol_grip(false)
+    await _check_1911_movement()
     # The dummy audio driver runs on a separate real-time mix clock.
     deadline = Time.get_ticks_msec() + 2300
     while lab.sound.get_child_count() > 0 and Time.get_ticks_msec() < deadline:

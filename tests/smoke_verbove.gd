@@ -406,7 +406,7 @@ func _travel() -> void:
         var entry:Vector3=lot.get_meta("entry_local")
         var start:=lot.to_global(entry+Vector3(0,.116,3.25))
         check(await _walk(start,-lot.global_basis.z,4.59),"Walk into "+str(lot.name))
-    check(entered==8,"All eight public interiors tested")
+    check(entered==9 and world.has_node("VillageDestinations/VillageSchool"),"All nine public interiors tested, including the school")
     for key_name:String in Plan.BRIDGES:
         var spec:Dictionary=Plan.BRIDGES[key_name]
         var start:Vector3=world.land.here(spec.at-Vector2.RIGHT*(spec.span*.5+2.7),.12)

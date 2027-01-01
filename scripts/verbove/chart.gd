@@ -84,6 +84,10 @@ func _draw() -> void:
             draw_circle(door,1.871/scale_m,PAPER)
         var extent:=Vector2.ONE*maxf(2.,shape.length()*scale_m*.851)
         drawn.append(Rect2(book.projected(here)-extent,extent*2.))
+    # School Lane has a public building footprint without a numbered destination.
+    var school:=Rect2(0.,-15.,12.,26.)
+    draw_rect(school,Color("763f32"))
+    drawn.append(Rect2(book.projected(school.position),school.size*scale_m))
     for key: String in Plan.CIVIC:
         var spec:Vector3=Plan.CIVIC[key]
         _rect(Plan.PLACES[key],Vector2(spec.x,spec.y),-spec.z,Color("763f32"))

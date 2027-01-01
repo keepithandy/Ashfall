@@ -11,12 +11,15 @@
 [ext_resource type="Script" uid="uid://btkndkivweahe" path="res://scripts/player/field_watch.gd" id="28_watch"]
 [ext_resource type="PackedScene" path="res://scenes/levels/verbove_details.scn" id="details"]
 [ext_resource type="PackedScene" path="res://scenes/levels/verbove_clutter.scn" id="groups"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove_yards.scn" id="yards"]
+[ext_resource type="Image" path="res://scenes/terrain/verbove_yard_cover.res" id="yard_cover"]
 [ext_resource type="PackedScene" path="res://scenes/levels/verbove_farmsteads.scn" id="farmsteads"]
 [ext_resource type="PackedScene" path="res://scenes/terrain/verbove_ground.scn" id="ground"]
 [ext_resource type="PackedScene" path="res://scenes/levels/verbove_houses.tscn" id="homes"]
 [ext_resource type="Script" uid="uid://cwk7anhll2bxn" path="res://scripts/verbove/field_map.gd" id="map"]
 [ext_resource type="Script" uid="uid://ba57ga0p7w5ds" path="res://scripts/verbove/meadow.gd" id="meadow"]
 [ext_resource type="PackedScene" path="res://scenes/levels/verbove_public.scn" id="public"]
+[ext_resource type="PackedScene" path="res://scenes/levels/verbove_school.scn" id="school"]
 [ext_resource type="PackedScene" path="res://scenes/levels/verbove_water.scn" id="river"]
 [ext_resource type="PackedScene" path="res://scenes/levels/verbove_streets.scn" id="street"]
 [ext_resource type="PackedScene" path="res://scenes/levels/verbove_woods.scn" id="woods"]
@@ -136,6 +139,8 @@ mesh = SubResource("VisibleSkyQuad")
 
 [node name="VillageDestinations" parent="." unique_id=115679113 instance=ExtResource("public")]
 
+[node name="VillageSchool" parent="VillageDestinations" instance=ExtResource("school")]
+
 [node name="LocalNature" parent="." unique_id=610699926 instance=ExtResource("woods")]
 
 [node name="AshfallGrassCoverage" type="Node3D" parent="." unique_id=1616153046]
@@ -148,8 +153,11 @@ script = ExtResource("meadow")
 process_mode = 3
 
 [node name="GroundClutter" parent="." instance=ExtResource("groups")]
+footprint = ExtResource("yard_cover")
 
 [node name="MarketVergeDressing" parent="." instance=ExtResource("market_verge")]
+
+[node name="OutdoorYards" parent="." instance=ExtResource("yards")]
 
 [node name="Player" type="CharacterBody3D" parent="." unique_id=898572070]
 transform = Transform3D(0.61374575, 0, -0.78950375, 0, 1, 0, 0.78950375, 0, 0.61374575, 63, 9.6, 16)

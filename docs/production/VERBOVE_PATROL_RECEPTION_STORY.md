@@ -1,6 +1,6 @@
 # Verbove patrol: reception notes
 
-Two optional notes for the police station reception. A secretive military-style force patrols the area, but the people who wrote these notes know only what they saw. Its affiliation, orders, origins and connection to the factory remain uncertain. The player can read the notes in either order or encounter a patrol first. Match physical descriptions to the current in-game models when the notes are implemented.
+Four optional notes for the police station reception. A secretive military-style force patrols the area, but the people who wrote these notes know only what they saw. Its affiliation, orders, origins and connection to the factory remain uncertain. The player can read the notes in either order or encounter a patrol first. Match physical descriptions to the current in-game models when the notes are implemented.
 
 ## Counter log
 
@@ -24,9 +24,29 @@ Two optional notes for the police station reception. A secretive military-style 
 >
 > If you hear boots outside, wait until they've passed. Don't assume they're here to help.
 
+## Dispatch slip
+
+*A damp dispatch slip tucked into the back of the log. Most of the printed form is blank.*
+
+> Three reports from the north road this week. Armed men, moving through the gardens. No vehicle seen.
+>
+> Old Hrytsenko said one stopped at his gate and checked the house through the windows. He stayed under the stairs until it left.
+>
+> No response from district. Leave the radio on.
+
+## Back of an envelope
+
+*Pencil writing on the back of an envelope, weighed down by an empty cup.*
+
+> Someone put fresh wire across the lane past the market. By morning it had been cut and left in the grass.
+>
+> I saw a man in military gear there later, looking down the road. He stayed a long time. I couldn't tell whether he was waiting for someone or listening.
+>
+> Use the side streets if you need to go out. Come back before dark.
+
 ## Intended presentation
 
-Place the two readable papers close to reception, with no quest marker, mandatory reading, or trigger that creates the patrol. Players may encounter a patrol before visiting the station, or find the notes after an encounter. The station remains a refuge. Keep the notes grounded in observation: neither writer knows who commands the force or why it is here. Avoid inventing visible insignia or equipment that conflicts with the current model.
+Place the readable papers close to reception, with no quest marker, mandatory reading, or trigger that creates the patrol. Players may encounter a patrol before visiting the station, or find the notes after an encounter. The station remains a refuge. Keep the notes grounded in observation: neither writer knows who commands the force or why it is here. Avoid inventing visible insignia or equipment that conflicts with the current model.
 
 ## Implementation status
 

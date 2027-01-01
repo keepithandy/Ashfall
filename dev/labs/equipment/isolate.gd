@@ -101,6 +101,10 @@ func _reset(front: bool) -> void:
     pitch = 0.0 if front else 0.61548
     if index == 0:
         pitch = PI/2 if front else 1.12
+    if Tools.ITEMS.keys()[index] == "radio":
+        yaw = 0.0 if front else 0.47
+        pitch = 0.0 if front else 0.26
+        zoom = 1.20
     if Tools.ITEMS.keys()[index] == "water" and not front:
         pitch = 0.24
         yaw = -0.24

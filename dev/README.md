@@ -9,7 +9,7 @@ Click a scene to open it. With the keyboard, use **Left / Right** to change tabs
 | Lab | Starting point |
 | --- | --- |
 | [Player model](labs/character/character.tscn) | Inspect the existing rig, pause a pose and focus on individual joints. |
-| [First-person equipment](labs/equipment/equipment.tscn) | Press O to isolate the [six tools](labs/equipment/items/) and [shared bottle](../scenes/items/water_bottle.tscn). Drag to turn, scroll to zoom, use the arrows to switch, Enter to equip or Esc to return. W cycles water states in the viewer. Try nine items with the wheel or G / Shift+G, then E to use. Esc frees the cursor for direct selection. H swaps hands, J stows, V inspects and I locks inspection. F4 resets the kit and range. |
+| [First-person equipment](labs/equipment/equipment.tscn) | Press O to isolate the [five tools](labs/equipment/items/), [radio](../scenes/equipment/radio.tscn) and [shared bottle](../scenes/items/water_bottle.tscn). Drag to turn, scroll to zoom, use the arrows to switch, Enter to equip or Esc to return. W cycles water states in the viewer. Try nine items with the wheel or G / Shift+G, then E to use. Esc frees the cursor for direct selection. H swaps hands, J stows, V inspects and I locks inspection. F4 resets the kit and range. |
 | [Testing our guns](labs/guns/guns.tscn) | Compare the 1911, side-by-side shotgun and bolt-action hunting rifle on paper and steel. |
 | [Prop studio](labs/props/props.tscn) | Turn one existing object at a time and compare dimensions and materials. |
 | [Movement](labs/movement/movement.tscn) | Compare Natural and Classic movement on stairs, slopes, curbs, low ceilings and the braking lane. Adjust the pack from 0 to 8 kg while moving. |

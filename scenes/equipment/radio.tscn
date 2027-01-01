@@ -1,0 +1,433 @@
+[gd_scene format=3]
+
+[sub_resource type="Shader" id="1"]
+code = "shader_type spatial;
+uniform vec3 half_size;
+uniform float bevel;
+uniform vec3 tint : source_color;
+void vertex() {
+    vec3 inner = half_size - vec3(bevel);
+    vec3 edge = sign(VERTEX) * inner;
+    vec3 outward = sign(VERTEX) * step(half_size * 0.75, abs(VERTEX));
+    vec3 normal = normalize(outward);
+    VERTEX = edge + normal * bevel;
+    NORMAL = normal;
+}
+void fragment() {
+    ALBEDO = tint;
+    ROUGHNESS = 0.74;
+}"
+
+[sub_resource type="ShaderMaterial" id="2"]
+shader = SubResource("1")
+shader_parameter/half_size = Vector3(0.033, 0.0715, 0.025)
+shader_parameter/bevel = 0.007
+shader_parameter/tint = Vector3(0.333333, 0.392157, 0.32549)
+
+[sub_resource type="BoxMesh" id="3"]
+material = SubResource("2")
+size = Vector3(0.066, 0.143, 0.05)
+subdivide_width = 2
+subdivide_height = 2
+subdivide_depth = 2
+
+[sub_resource type="ShaderMaterial" id="4"]
+shader = SubResource("1")
+shader_parameter/half_size = Vector3(0.028, 0.0495, 0.006)
+shader_parameter/bevel = 0.005
+shader_parameter/tint = Vector3(0.164706, 0.196078, 0.203922)
+
+[sub_resource type="BoxMesh" id="5"]
+material = SubResource("4")
+size = Vector3(0.056, 0.099, 0.012)
+subdivide_width = 2
+subdivide_height = 2
+subdivide_depth = 2
+
+[sub_resource type="ShaderMaterial" id="6"]
+shader = SubResource("1")
+shader_parameter/half_size = Vector3(0.034, 0.008, 0.026)
+shader_parameter/bevel = 0.006900000000000001
+shader_parameter/tint = Vector3(0.0980392, 0.12549, 0.137255)
+
+[sub_resource type="BoxMesh" id="7"]
+material = SubResource("6")
+size = Vector3(0.068, 0.016, 0.052)
+subdivide_width = 2
+subdivide_height = 2
+subdivide_depth = 2
+
+[sub_resource type="ShaderMaterial" id="8"]
+shader = SubResource("1")
+shader_parameter/half_size = Vector3(0.034, 0.0075, 0.026)
+shader_parameter/bevel = 0.006900000000000001
+shader_parameter/tint = Vector3(0.164706, 0.196078, 0.203922)
+
+[sub_resource type="BoxMesh" id="9"]
+material = SubResource("8")
+size = Vector3(0.068, 0.015, 0.052)
+subdivide_width = 2
+subdivide_height = 2
+subdivide_depth = 2
+
+[sub_resource type="StandardMaterial3D" id="10"]
+albedo_color = Color(0.09804, 0.12549, 0.13725, 1)
+roughness = 0.72
+
+[sub_resource type="CylinderMesh" id="11"]
+material = SubResource("10")
+top_radius = 0.008
+bottom_radius = 0.008
+height = 0.009
+radial_segments = 24
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="12"]
+albedo_color = Color(0.16471, 0.19608, 0.20392, 1)
+roughness = 0.72
+
+[sub_resource type="CylinderMesh" id="13"]
+material = SubResource("12")
+top_radius = 0.0031
+bottom_radius = 0.0057
+height = 0.084
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderMesh" id="14"]
+material = SubResource("10")
+top_radius = 0.0033
+bottom_radius = 0.0033
+height = 0.004
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderMesh" id="15"]
+material = SubResource("10")
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.005
+radial_segments = 24
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="16"]
+albedo_color = Color(0.27059, 0.32157, 0.32941, 1)
+roughness = 0.72
+
+[sub_resource type="CylinderMesh" id="17"]
+material = SubResource("16")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.013
+radial_segments = 12
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="18"]
+albedo_color = Color(0.93725, 0.90196, 0.80000, 1)
+roughness = 0.72
+
+[sub_resource type="BoxMesh" id="19"]
+material = SubResource("18")
+size = Vector3(0.002, 0.0006, 0.006)
+
+[sub_resource type="CylinderMesh" id="20"]
+material = SubResource("10")
+top_radius = 0.007
+bottom_radius = 0.007
+height = 0.014
+radial_segments = 12
+rings = 1
+
+[sub_resource type="ShaderMaterial" id="21"]
+shader = SubResource("1")
+shader_parameter/half_size = Vector3(0.003, 0.018, 0.0105)
+shader_parameter/bevel = 0.0025
+shader_parameter/tint = Vector3(0.0980392, 0.12549, 0.137255)
+
+[sub_resource type="BoxMesh" id="22"]
+material = SubResource("21")
+size = Vector3(0.006, 0.036, 0.021)
+subdivide_width = 2
+subdivide_height = 2
+subdivide_depth = 2
+
+[sub_resource type="ShaderMaterial" id="23"]
+shader = SubResource("1")
+shader_parameter/half_size = Vector3(0.0025, 0.0135, 0.0075)
+shader_parameter/bevel = 0.002
+shader_parameter/tint = Vector3(0.85098, 0.454902, 0.160784)
+
+[sub_resource type="BoxMesh" id="24"]
+material = SubResource("23")
+size = Vector3(0.005, 0.027, 0.015)
+subdivide_width = 2
+subdivide_height = 2
+subdivide_depth = 2
+
+[sub_resource type="ShaderMaterial" id="25"]
+shader = SubResource("1")
+shader_parameter/half_size = Vector3(0.0275, 0.014, 0.003)
+shader_parameter/bevel = 0.0026
+shader_parameter/tint = Vector3(0.0980392, 0.12549, 0.137255)
+
+[sub_resource type="BoxMesh" id="26"]
+material = SubResource("25")
+size = Vector3(0.055, 0.028, 0.006)
+subdivide_width = 2
+subdivide_height = 2
+subdivide_depth = 2
+
+[sub_resource type="StandardMaterial3D" id="27"]
+albedo_color = Color(0.32549, 0.40000, 0.26275, 1)
+roughness = 0.72
+emission_enabled = true
+emission = Color(0.63922, 0.78039, 0.53333, 1)
+emission_energy_multiplier = 0.85
+
+[sub_resource type="BoxMesh" id="28"]
+material = SubResource("27")
+size = Vector3(0.047, 0.018, 0.0006)
+
+[sub_resource type="StandardMaterial3D" id="29"]
+albedo_color = Color(0.07843, 0.13725, 0.12157, 1)
+roughness = 0.72
+
+[sub_resource type="BoxMesh" id="30"]
+material = SubResource("29")
+size = Vector3(0.0022, 0.003, 0.0003)
+
+[sub_resource type="BoxMesh" id="31"]
+material = SubResource("29")
+size = Vector3(0.0022, 0.0055, 0.0003)
+
+[sub_resource type="BoxMesh" id="32"]
+material = SubResource("29")
+size = Vector3(0.0022, 0.008, 0.0003)
+
+[sub_resource type="BoxMesh" id="33"]
+material = SubResource("29")
+size = Vector3(0.0022, 0.0105, 0.0003)
+
+[sub_resource type="ShaderMaterial" id="34"]
+shader = SubResource("1")
+shader_parameter/half_size = Vector3(0.015, 0.00155, 0.0009)
+shader_parameter/bevel = 0.0008
+shader_parameter/tint = Vector3(0.0980392, 0.12549, 0.137255)
+
+[sub_resource type="BoxMesh" id="35"]
+material = SubResource("34")
+size = Vector3(0.03, 0.0031, 0.0018)
+subdivide_width = 2
+subdivide_height = 2
+subdivide_depth = 2
+
+[sub_resource type="ShaderMaterial" id="36"]
+shader = SubResource("1")
+shader_parameter/half_size = Vector3(0.0195, 0.00155, 0.0009)
+shader_parameter/bevel = 0.0008
+shader_parameter/tint = Vector3(0.0980392, 0.12549, 0.137255)
+
+[sub_resource type="BoxMesh" id="37"]
+material = SubResource("36")
+size = Vector3(0.039, 0.0031, 0.0018)
+subdivide_width = 2
+subdivide_height = 2
+subdivide_depth = 2
+
+[sub_resource type="ShaderMaterial" id="38"]
+shader = SubResource("1")
+shader_parameter/half_size = Vector3(0.022, 0.00155, 0.0009)
+shader_parameter/bevel = 0.0008
+shader_parameter/tint = Vector3(0.0980392, 0.12549, 0.137255)
+
+[sub_resource type="BoxMesh" id="39"]
+material = SubResource("38")
+size = Vector3(0.044, 0.0031, 0.0018)
+subdivide_width = 2
+subdivide_height = 2
+subdivide_depth = 2
+
+[sub_resource type="ShaderMaterial" id="40"]
+shader = SubResource("1")
+shader_parameter/half_size = Vector3(0.008, 0.006, 0.002)
+shader_parameter/bevel = 0.0018
+shader_parameter/tint = Vector3(0.164706, 0.196078, 0.203922)
+
+[sub_resource type="BoxMesh" id="41"]
+material = SubResource("40")
+size = Vector3(0.016, 0.012, 0.004)
+subdivide_width = 2
+subdivide_height = 2
+subdivide_depth = 2
+
+[sub_resource type="ShaderMaterial" id="42"]
+shader = SubResource("1")
+shader_parameter/half_size = Vector3(0.01, 0.0375, 0.0025)
+shader_parameter/bevel = 0.0022
+shader_parameter/tint = Vector3(0.0980392, 0.12549, 0.137255)
+
+[sub_resource type="BoxMesh" id="43"]
+material = SubResource("42")
+size = Vector3(0.02, 0.075, 0.005)
+subdivide_width = 2
+subdivide_height = 2
+subdivide_depth = 2
+
+[sub_resource type="CylinderMesh" id="44"]
+material = SubResource("16")
+top_radius = 0.007
+bottom_radius = 0.007
+height = 0.025
+radial_segments = 24
+rings = 1
+
+[node name="Radio" type="Node3D"]
+
+[node name="Shell" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.015, 0)
+mesh = SubResource("3")
+
+[node name="Battery" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.002, -0.025)
+mesh = SubResource("5")
+
+[node name="Boot" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.052, 0)
+mesh = SubResource("7")
+
+[node name="Top" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.083, 0)
+mesh = SubResource("9")
+
+[node name="Socket" type="MeshInstance3D" parent="."]
+position = Vector3(-0.022, 0.094, 0)
+mesh = SubResource("11")
+
+[node name="Antenna" type="MeshInstance3D" parent="."]
+position = Vector3(-0.022, 0.139, 0)
+mesh = SubResource("13")
+
+[node name="Tip" type="MeshInstance3D" parent="."]
+position = Vector3(-0.022, 0.181, 0)
+mesh = SubResource("14")
+
+[node name="Collar" type="MeshInstance3D" parent="."]
+position = Vector3(0.018, 0.092, 0)
+mesh = SubResource("15")
+
+[node name="Volume" type="MeshInstance3D" parent="."]
+position = Vector3(0.018, 0.1, 0)
+mesh = SubResource("17")
+
+[node name="Index" type="MeshInstance3D" parent="."]
+position = Vector3(0.018, 0.1066, 0.005)
+mesh = SubResource("19")
+
+[node name="Selector" type="MeshInstance3D" parent="."]
+position = Vector3(-0.002, 0.097, 0)
+mesh = SubResource("20")
+
+[node name="PTTGuard" type="MeshInstance3D" parent="."]
+position = Vector3(-0.033, 0.043, 0.001)
+mesh = SubResource("22")
+
+[node name="Talk" type="MeshInstance3D" parent="."]
+position = Vector3(-0.036, 0.043, 0.001)
+mesh = SubResource("24")
+
+[node name="Bezel" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.059, 0.025)
+mesh = SubResource("26")
+
+[node name="LCD" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.059, 0.02815)
+mesh = SubResource("28")
+
+[node name="Display" type="Label3D" parent="."]
+position = Vector3(-0.008, 0.059, 0.0288)
+modulate = Color(0.07843, 0.13725, 0.12157, 1)
+pixel_size = 0.00018750
+font_size = 64
+outline_size = 0
+double_sided = false
+text = "CH A"
+
+[node name="Signal" type="Node3D" parent="."]
+position = Vector3(0.008, 0.054, 0.02885)
+
+[node name="Bar0" type="MeshInstance3D" parent="Signal"]
+position = Vector3(0, 0.0015, 0)
+mesh = SubResource("30")
+
+[node name="Bar1" type="MeshInstance3D" parent="Signal"]
+position = Vector3(0.0035, 0.00275, 0)
+mesh = SubResource("31")
+
+[node name="Bar2" type="MeshInstance3D" parent="Signal"]
+position = Vector3(0.007, 0.004, 0)
+mesh = SubResource("32")
+
+[node name="Bar3" type="MeshInstance3D" parent="Signal"]
+position = Vector3(0.0105, 0.00525, 0)
+mesh = SubResource("33")
+
+[node name="Grille0" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.012, 0.025)
+mesh = SubResource("35")
+
+[node name="Grille1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.01735, 0.025)
+mesh = SubResource("37")
+
+[node name="Grille2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.0227, 0.025)
+mesh = SubResource("39")
+
+[node name="Grille3" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.02805, 0.025)
+mesh = SubResource("39")
+
+[node name="Grille4" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.0334, 0.025)
+mesh = SubResource("37")
+
+[node name="Grille5" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.03875, 0.025)
+mesh = SubResource("35")
+
+[node name="Down" type="MeshInstance3D" parent="."]
+position = Vector3(-0.01, -0.02, 0.026)
+mesh = SubResource("41")
+
+[node name="DownMark" type="Label3D" parent="."]
+position = Vector3(-0.01, -0.02, 0.0283)
+modulate = Color(0.93725, 0.90196, 0.80000, 1)
+pixel_size = 0.00015625
+font_size = 64
+outline_size = 0
+double_sided = false
+text = "−"
+shaded = true
+
+[node name="Up" type="MeshInstance3D" parent="."]
+position = Vector3(0.01, -0.02, 0.026)
+mesh = SubResource("41")
+
+[node name="UpMark" type="Label3D" parent="."]
+position = Vector3(0.01, -0.02, 0.0283)
+modulate = Color(0.93725, 0.90196, 0.80000, 1)
+pixel_size = 0.00015625
+font_size = 64
+outline_size = 0
+double_sided = false
+text = "+"
+shaded = true
+
+[node name="Clip" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.018, -0.035)
+mesh = SubResource("43")
+
+[node name="Hinge" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.057, -0.031)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("44")

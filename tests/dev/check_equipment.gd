@@ -73,7 +73,20 @@ func _run() -> void:
                     var north := rose.basis * Vector3.FORWARD
                     _check(north.is_equal_approx([Vector3.FORWARD,Vector3.LEFT,Vector3.BACK,Vector3.RIGHT][quarter]), "North needle " + str(quarter))
                 _key(KEY_1)
-            "radio": _check(lab.channel == 1 and lab._signal() > 0, "Relay tuning")
+            "radio":
+                var radio := model.equipment_prop.get_child(0) as Node3D
+                _check(lab.channel == 1 and lab._signal() > 0, "Relay tuning")
+                _check(radio.get_node("Display").text == "CH B", "Radio channel")
+                _check(radio.get_node("Signal/Bar0").visible, "Radio reception")
+                lab.player.rotate_y(PI)
+                await _wait(3)
+                _check(not radio.get_node("Signal/Bar0").visible, "Radio lost signal")
+                _key(KEY_1)
+                _key(KEY_E)
+                await _wait(3)
+                _key(KEY_E)
+                await _wait(3)
+                _check(radio.get_node("Display").text == "CH A" and radio.get_node("Signal/Bar3").visible, "Radio full signal")
             "uv_light":
                 _check(lab.uv_on and lab.course.marks[0].visible, "UV did not reveal code")
                 _key(KEY_E)

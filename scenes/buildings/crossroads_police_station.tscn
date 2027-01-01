@@ -79,6 +79,7 @@
 [ext_resource type="ArrayMesh" path="res://assets/models/fixtures/dispatch_frame.res" id="dispatch_frame"]
 [ext_resource type="ArrayMesh" path="res://assets/models/fixtures/staff_cabinet.res" id="staff_cabinet"]
 [ext_resource type="PackedScene" path="res://scenes/props/notes_and_pen.tscn" id="notes_and_pen"]
+[ext_resource type="PackedScene" path="res://scenes/equipment/radio.tscn" id="handheld_radio"]
 [ext_resource type="PackedScene" path="res://scenes/props/cast_iron_radiator.tscn" id="cast_iron_radiator"]
 [ext_resource type="PackedScene" path="res://scenes/props/pedestal_sink.tscn" id="pedestal_sink"]
 [ext_resource type="Material" path="res://assets/materials/fixtures/enamel.tres" id="baked"]
@@ -7993,6 +7994,10 @@ mesh = SubResource("ChimeCord")
 position = Vector3(-0.052, -0.290, 0.091)
 scale = Vector3(1, 1.1333, 1)
 mesh = SubResource("ChimeTube")
+[node name="ReceptionRadio" parent="Interiors/PublicLobby" instance=ExtResource("handheld_radio")]
+position = Vector3(4.01, 1.0225, 3.08)
+rotation = Vector3(0, -0.29, 0)
+
 [node name="NotesAndPen" parent="Interiors/PublicLobby" instance=ExtResource("notes_and_pen")]
 position = Vector3(3.66, 0.9626, 3.105)
 rotation = Vector3(0, -0.103, 0)

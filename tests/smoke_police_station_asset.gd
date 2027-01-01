@@ -60,6 +60,13 @@ func _run() -> void:
     var east := lobby.get_node("EastRadiator") as StaticBody3D
     check(west.scene_file_path=="res://scenes/props/cast_iron_radiator.tscn" and west.scene_file_path==east.scene_file_path,"Radiator instances must share a scene")
     check(west.get_node("CastSections").mesh==east.get_node("CastSections").mesh and west.has_node("Collision"),"Radiator asset or collision missing")
+    var radio := lobby.get_node("ReceptionRadio") as Node3D
+    var counter := lobby.get_node("ReceptionCounterTop") as MeshInstance3D
+    var boot := radio.get_node("Boot") as MeshInstance3D
+    var surface := (counter.global_transform * counter.get_aabb()).end.y
+    check(radio.scene_file_path == "res://scenes/equipment/radio.tscn", "Reception radio must use the shared handheld")
+    check(absf((boot.global_transform * boot.get_aabb()).position.y - surface) < 0.001, "Radio must rest on the desk")
+    check(radio.find_children("*", "CollisionObject3D", true, false).is_empty(), "Radio must leave reception interaction clear")
     var notes := office.get_node("NotesAndPen") as Node3D
     check(notes.has_node("Pen") and notes.has_node("CurledForm") and notes.scene_file_path==lobby.get_node("NotesAndPen").scene_file_path,"Reception must use the preparation notes and pen")
     check(not records.has_node("NotesAndPen") and not records.has_node("PS2Furnishings"),"Records table clutter")

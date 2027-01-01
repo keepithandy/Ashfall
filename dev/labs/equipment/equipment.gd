@@ -196,7 +196,10 @@ func _update_tools(delta: float) -> void:
                 prop.get_node("Rose").rotation.y = -player.global_rotation.y
             "radio":
                 var strength := _signal()
-                prop.get_node("Display").text = "%s  %03d" % [TestRange.CHANNELS[channel],strength]
+                prop.get_node("Display").text = "CH " + TestRange.CHANNELS[channel]
+                var bars := prop.get_node("Signal")
+                for i in bars.get_child_count():
+                    bars.get_child(i).visible = strength > i * 25
                 _radio_tick -= delta
                 if _radio_tick <= 0 and strength > 0:
                     _receiver.pitch_scale = 1.0 + strength * 0.012

@@ -8,7 +8,7 @@ const ORANGE := Color("#dc6228")
 const LCD := Color("#9dfac5")
 const ITEMS := {
     "compass": preload("res://dev/labs/equipment/items/compass.tscn"),
-    "radio": preload("res://dev/labs/equipment/items/radio.tscn"),
+    "radio": preload("res://scenes/equipment/radio.tscn"),
     "uv_light": preload("res://dev/labs/equipment/items/uv_light.tscn"),
     "lantern": preload("res://dev/labs/equipment/items/lantern.tscn"),
     "flare": preload("res://dev/labs/equipment/items/flare.tscn"),

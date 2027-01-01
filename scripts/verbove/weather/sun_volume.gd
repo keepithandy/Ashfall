@@ -1,5 +1,5 @@
 extends Node
-## Cache the nearest opaque surfaces as seen from the sun. This private world
+## Cache the nearest opaque surfaces as seen from the sun or moon. This world
 ## shares the village's mesh buffers, never its sky, UI, player or post effects.
 # In metres. The 60 m integration path plus 9 m of movement and the
 # 2.65 m filter radius fit inside either half of the light map.

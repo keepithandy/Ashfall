@@ -11,7 +11,7 @@ var front:Front
 var rain:=Rain.new()
 var mix:=Soundscape.new()
 var shelter:=0.
-var morning_fog:=Vector2.ZERO
+var ground_fog:=Vector2.ZERO
 var preview:=false
 var _world
 var _field
@@ -134,7 +134,7 @@ func _surface(material:ShaderMaterial, amount:float) -> void:
     material.set_shader_parameter("left_wake",Vector4.ZERO if still else rain.left_wake)
     material.set_shader_parameter("right_wake",Vector4.ZERO if still else rain.right_wake)
 
-func apply_light(rig) -> void:
+func apply_light(rig,sun_y:float,source:Vector3) -> void:
     var opts=_field.options
     var state:Dictionary=rig.state
     var sky:ShaderMaterial=rig.sky
@@ -157,6 +157,15 @@ func apply_light(rig) -> void:
     var horizon:=Color(.045,.053,.073).lerp(daylight_haze,day)+Color(.08,.04,.018,0.)*dusk*(1.-thunder)
     var sun_open:=1.-smoothstep(.10,.60,cloud)
     sun.light_energy*=sun_open
+    # The moon is the same shadow-casting key. A little sky bounce keeps
+    # the fog readable as twilight falls away, gated by the actual deck.
+    var moonrise:=smoothstep(.0,.14,-sun_y)
+    var moon_fill:=sun_open*moonrise
+    sun.light_energy*=1.+.75*moonrise
+    # Keep the moving reflection on the river below the disc's luminance.
+    sun.light_specular*=1.-.86*moonrise
+    env.fog_light_color+=Color(.088,.120,.168,0.)*moon_fill
+    env.ambient_light_energy+=.024*moon_fill
     if rig.finish:
         rig.finish.set_shader_parameter("flare",state.flare*sun_open)
         rig.finish.set_shader_parameter("streak",state.streak*sun_open)
@@ -190,30 +199,29 @@ func apply_light(rig) -> void:
             _depth.set_shader_parameter("rain_cover",rain.cover_texture)
             _depth.set_shader_parameter("wet_routes",_ground.get_shader_parameter("street_field"))
             _depth.set_shader_parameter("wet_ground",_meadow.get_shader_parameter("ground"))
-        # Only sunlight can illuminate the volume. Keep lightning and moonlight out.
-        var sun_height:Vector3=sky.get_shader_parameter("sun_direction")
-        var sunlight:float=sun_open*smoothstep(.0,.14,sun_height.y)
-        sunlight*=1.-smoothstep(.04,.70,shelter)
+        # Both discs follow the sky. Never aim a volume from the lightning key.
+        var transmission:float=sun_open*smoothstep(.0,.14,source.y)
+        transmission*=1.-smoothstep(.04,.70,shelter)
         var eye:=get_viewport().get_camera_3d().global_position
         # Sample the visual clock even in dry weather and during F4 previews.
-        morning_fog=Vector2.ZERO if rig._survey or rig._full_map else front.morning_fog(rig.effective_hour(),sun_height.y)
-        _depth.set_shader_parameter("morning_fog",morning_fog)
-        if morning_fog.x>0.:
+        ground_fog=Vector2.ZERO if rig._survey or rig._full_map else front.ground_fog(rig.effective_hour(),sun_y)
+        _depth.set_shader_parameter("ground_fog",ground_fog)
+        if ground_fog.x>0.:
             # The front integrates wind on the field clock, including pauses.
             var flow:=Vector2(.23,.078)*front.seconds+front.phase*12.
-            _depth.set_shader_parameter("morning_flow",Vector2.ZERO if opts.reduced_motion else flow)
+            _depth.set_shader_parameter("fog_flow",Vector2.ZERO if opts.reduced_motion else flow)
         # Distance haze alone cannot scatter a nearby beam.
         var in_mist:bool=state.mist>0. and eye.y<state.mist_height+3.+60.
         var near_bank:bool=state.vb_local_fog>0. and eye.distance_squared_to(rig.fog_center)<70.*70.
-        var lit:bool=rig.view==0 and sun.light_energy>0. and rain_rate<=0. and (morning_fog.x>0. or in_mist or near_bank)
-        var strength:float=state.shafts*sunlight if lit else 0.
+        var lit:bool=rig.view==0 and sun.light_energy>0. and rain_rate<=0. and flash==0. and (ground_fog.x>0. or in_mist or near_bank)
+        var strength:float=state.shafts*transmission if lit else 0.
         _depth.set_shader_parameter("shafts",strength)
         if strength>0. and rig.quad.visible:
             if not _volume:
                 _volume=SunVolume.new(_world)
                 add_child(_volume)
-            _volume.update_light(eye,sun_height,_depth)
-        elif _volume and (not opts.god_rays or (morning_fog.x<=0. and state.mist<=0. and state.vb_local_fog<=0.)):
+            _volume.update_light(eye,source,_depth)
+        elif _volume and (not opts.god_rays or (ground_fog.x<=0. and state.mist<=0. and state.vb_local_fog<=0.)):
             # A passing shadow can reuse the maps. Free them once the last
             # scattering layer burns off or the player disables god rays.
             _depth.set_shader_parameter("solar_map",null)

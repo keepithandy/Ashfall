@@ -55,6 +55,11 @@ if defined NEEDS_IMPORT (
         exit /b 1
     )
 )
+if /i "%~1"=="--verbove-dusk" (
+    set "ASHFALL_EPHEMERAL_PROFILE=1"
+    start "" "%GODOT_EXE%" --path . --script res://tools/verbove/dawn_preview.gd -- --verbove --verbove-storm --verbove-dusk
+    exit /b 0
+)
 if /i "%~1"=="--verbove-dawn" (
     set "ASHFALL_EPHEMERAL_PROFILE=1"
     start "" "%GODOT_EXE%" --path . --script res://tools/verbove/dawn_preview.gd -- --verbove --verbove-storm

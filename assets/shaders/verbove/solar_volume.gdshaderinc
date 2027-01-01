@@ -8,7 +8,7 @@ uniform mat3 solar_axes;
 uniform vec3 solar_origin;
 uniform float solar_span = 0.;
 
-// Sample the sunlight at one point in the participating medium. Both light
+// Sample sun or moon light at one point in the participating medium. Both light
 // maps use the same origin and are evaluated at this exact world position.
 float sun_column(sampler2D atlas, vec3 point) {
     vec4 mask=textureLod(atlas,point.xy,.0);
@@ -26,6 +26,6 @@ float fog_sunlight(vec3 point, float t) {
     return visibility*fade*exp(-cloud_fog_density*t);
 }
 float solar_phase(vec3 ray) {
-    float cosine=dot(ray,solar_direction);
+    float cosine=dot(ray,fog_light_dir);
     return .91+.12*cosine*cosine+.50*pow(max(.0,cosine),6.);
 }

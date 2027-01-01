@@ -47,10 +47,18 @@ vec3 paint_sky(vec3 d, float cloud_time, float pixel, vec3 sun, vec3 moon, float
     float horizon = smoothstep(-0.14,0.04,d.y);
     vec3 night_color = vec3(0.0);
     if (day < 1.0 && d.y > 0.0) {
-        float cloud_mask = smoothstep(0.30,0.72,broad*0.78+fine*0.22);
+        float cloud_mask = village_sky ? clouds : smoothstep(0.30,0.72,broad*0.78+fine*0.22);
         float cloud_detail = mix(0.35,1.0,smoothstep(0.30,0.75,fine));
         night_color = vec3(0.075,0.080,0.092)*cloud_mask*cloud_detail*smoothstep(0.02,0.18,h);
         float alignment = dot(d,moon);
+        if (village_sky) {
+            // Scattered moonlight above the horizon, in the same sky space
+            // as the disc. The storm deck replaces this entire layer.
+            float rise=smoothstep(.0,.13,moon.y);
+            vec3 air=mix(vec3(.090,.125,.185),vec3(.026,.044,.092),smoothstep(0.,.7,h));
+            float halo=pow(max(.0,alignment),24.)*.070+pow(max(.0,alignment),360.)*.115;
+            night_color+=rise*(air+vec3(.66,.82,1.)*halo*(1.-clouds));
+        }
         if (day < 0.24) {
             night_color += night_stars(d,clouds,alignment,pixel)*(1.0-smoothstep(0.0,0.24,day));
         }
@@ -69,7 +77,8 @@ vec3 paint_sky(vec3 d, float cloud_time, float pixel, vec3 sun, vec3 moon, float
             float gray = dot(albedo,vec3(0.2126,0.7152,0.0722));
             lunar_detail = mix(0.20,1.0,pow(clamp(gray,0.0,1.0),0.65));
         }
-        float visibility = disc*(1.0-clouds*0.10)*smoothstep(0.0,0.05,moon.y);
+        float moonlight = village_sky ? 1.-smoothstep(.30,.96,clouds) : 1.-clouds*.10;
+        float visibility = disc*moonlight*smoothstep(0.0,0.05,moon.y);
         night_color = mix(night_color,vec3(0.90,0.92,0.96)*0.58*lunar_detail,visibility);
     }
     night_color *= horizon;

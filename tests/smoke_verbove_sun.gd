@@ -1,6 +1,7 @@
 extends SceneTree
 ## Renderer test. Use --fixed-fps 60 --script res://tests/smoke_verbove_sun.gd -- --verbove --verbove-storm
-## Compare actual frames with only the strength slider changed. Sun stays at 10 am.
+## Compare actual frames with only the strength slider changed. Use matching
+## solar and lunar elevations to compare the two discs behind the same trees.
 var failures:=0
 var checks:=0
 var rig
@@ -147,7 +148,25 @@ func run() -> void:
     look.mist=preset_mist
     camera.global_position=world.land.here(Vector2(87.,24.),1.66)
     camera.look_at(camera.global_position-sun+Vector3.UP*.58)
-    check(absf(await measure(1.,0.))<.002,"Moonlight does not illuminate the volume")
+    # At 07:21 and 19:21 the two discs follow the same path through the trees.
+    look.mist=0.
+    camera.global_position=world.land.here(Vector2(-89.,146.),1.66)
+    camera.look_at(camera.global_position+Vector3(.14,.075,-1.))
+    var morning:=await measure(1.,7.35)
+    var evening:=await measure(1.,19.35)
+    var moon:Vector3=rig.sky.get_shader_parameter("moon_direction")
+    check(evening>.002 and evening<morning,"Moonbeams are visible and softer than the sun at the same elevation (%.4f vs %.4f)"%[evening,morning])
+    check(rig.depth.get_shader_parameter("bank_sun")==Vector3.ZERO and weather._volume._sun.is_equal_approx(moon),"The lunar shadow map follows the actual moon")
+    check(absf(await measure(1.,18.))<.002,"Direct rays fade out at the horizon")
+    look.overcast=.65
+    check(absf(await measure(1.,19.35))<.002,"A closed cloud field masks the moon")
+    look.overcast=-.55
+    weather.shelter=1.
+    check(absf(await measure(1.,19.35))<.002,"Shelter blocks lunar rays")
+    weather.shelter=0.
+    camera.global_position=world.land.here(Vector2(87.,24.),1.66)
+    camera.look_at(camera.global_position-sun+Vector3.UP*.58)
+    look.mist=preset_mist
     weather.shelter=1.
     check(absf(await measure())<.002,"Solid roof suppresses shafts")
     weather.shelter=0.
@@ -159,6 +178,7 @@ func run() -> void:
         check(weather.front.rain==0. and rig.depth.get_shader_parameter("shafts")==0.,"Clouds block shafts before the first drops in weather %d"%mode)
         weather.front.advance(.4,camera.global_position,false)
         check(weather.front.rain>0. and absf(await measure())<.002,"Closed sky suppresses sunlight in weather %d"%mode)
+        check(absf(await measure(1.,19.35))<.002 and rig.depth.get_shader_parameter("shafts")==0.,"Closed sky suppresses moonlight in weather %d"%mode)
     weather.front.change(weather.Front.Mode.DRY,0.,false)
     field.options.god_rays=false
     check(absf(await measure())<.002 and not weather._volume,"Graphics Off releases the volume")

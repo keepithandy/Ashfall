@@ -324,7 +324,7 @@ func _build_graphics() -> void:
     var shadows := _section(page,"Shadows & distance")
     _choice(shadows,"sun_shadows","Outdoor shadows",["Off","Near   ·   45 m","Standard   ·   100 m","Far   ·   180 m"],"Limit how far sunlight and moonlight cast shadows.")
     _toggle(shadows,"torch_shadows","Flashlight shadows","Disable for speed. Light may pass through obstacles.")
-    _toggle(shadows,"god_rays","God rays","Sunlight through gaps. Turn off to reduce GPU work on lower-end PCs.")
+    _toggle(shadows,"god_rays","God rays","Sunbeams and softer moonbeams through fog. Turn off to reduce GPU work on lower-end PCs.")
     _slider(shadows,"grass_range","Grass draw distance",0.05,"percent","Saved for grass-enabled maps. Grass is off in Crossroads.")
 
     var stats := _section(page,"Performance")

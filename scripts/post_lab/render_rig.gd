@@ -235,9 +235,14 @@ func _daylight() -> void:
     env.fog_light_color *= _heat(-state.fog_tint*weight)
     env.tonemap_exposure = original.exposure*lerpf(1.,state.exposure,weight)
     sky.set_shader_parameter("sky_gain",lerpf(1.,state.sky,weight))
-    var cover: float = state.overcast*weight
+    # The visible disc, its cloud mask and the fog's shadow map must agree.
+    # Keep Verbove's cloud cover continuous when the night grade fades in.
+    var cover: float = state.overcast if weather else state.overcast*weight
     sky.set_shader_parameter("cover_offset",cover)
-    if weather: weather.apply_light(self)
+    var solar: Vector3 = sky.get_shader_parameter("sun_direction")
+    var moonlit: bool = weather!=null and solar.y<0.
+    var source: Vector3 = sky.get_shader_parameter("moon_direction") if moonlit else solar
+    if weather: weather.apply_light(self,solar.y,source)
     if _full_map: env.fog_density = 0.
     field.options.apply_field_brightness(env)
     if view in [0,8,9,10,11,12] and (state.contrast!=1. or state.saturation!=1.):
@@ -253,18 +258,18 @@ func _daylight() -> void:
         depth.set_shader_parameter("key_dir",sun.global_basis.z)
         depth.set_shader_parameter("key_energy",sun.light_energy)
         depth.set_shader_parameter("sun_up",day)
-        # The key light becomes the moon after sunset.
-        var direction: Vector3 = sky.get_shader_parameter("sun_direction")
-        depth.set_shader_parameter("solar_direction",direction)
+        depth.set_shader_parameter("fog_light_dir",source)
         var tint := sun.light_color
-        var direct := sun.light_energy if direction.y > 0. else 0.
-        depth.set_shader_parameter("bank_sun",Vector3(tint.r,tint.g,tint.b)*direct)
+        var direct := sun.light_energy if source.y > 0. else 0.
+        var energy := Vector3(tint.r,tint.g,tint.b)*direct
+        depth.set_shader_parameter("bank_sun",Vector3.ZERO if moonlit else energy)
+        depth.set_shader_parameter("bank_moon",energy if moonlit else Vector3.ZERO)
         var shade: float = state.vb_cloud_shadow*smoothstep(0.,.7,direct)*smoothstep(-.55,-.15,cover)
         depth.set_shader_parameter("cloud_strength",shade)
         depth.set_shader_parameter("cloud_cover",cover)
         depth.set_shader_parameter("cloud_fog_density",env.fog_density if env.fog_enabled else 0.)
         depth.set_shader_parameter("mist_color",Vector3(env.fog_light_color.r,env.fog_light_color.g,env.fog_light_color.b))
-        depth.set_shader_parameter("mist",0. if _full_map else state.mist*weight*(.05 if _survey else 1.))
+        depth.set_shader_parameter("mist",0. if _full_map else state.mist*(1. if weather else weight)*(.05 if _survey else 1.))
     if plane.visible: finish.set_shader_parameter("grade_weight",weight)
     if flakes.visible:
         if not weather: motes.set_shader_parameter("intensity",sqrt(state.ash))
@@ -310,7 +315,7 @@ func tick(delta: float) -> void:
             depth.set_shader_parameter("seconds",seconds)
             if state.vb_cloud_shadow > 0.:
                 depth.set_shader_parameter("cloud_seconds",_cloud_seconds)
-            if state.vb_local_fog > 0. or (weather and (weather.front.rain>.0 or weather.morning_fog.x>.0)):
+            if state.vb_local_fog > 0. or (weather and (weather.front.rain>.0 or weather.ground_fog.x>.0)):
                 _fog_beam()
         if plane.visible: finish.set_shader_parameter("fixed_time",seconds)
         if flakes.visible: motes.set_shader_parameter("seconds",seconds*state.drift)

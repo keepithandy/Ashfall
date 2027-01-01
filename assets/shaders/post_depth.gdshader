@@ -44,8 +44,8 @@ uniform vec3 key_dir;
 uniform float key_energy;
 uniform float mist;
 uniform float mist_height;
-uniform vec2 morning_fog = vec2(0.);
-uniform vec2 morning_flow = vec2(0.);
+uniform vec2 ground_fog = vec2(0.);
+uniform vec2 fog_flow = vec2(0.);
 uniform float bank_density;
 uniform vec3 bank_center;
 uniform vec2 bank_slope;
@@ -60,12 +60,13 @@ uniform float drift;
 uniform float seconds;
 uniform vec3 mist_color;
 uniform float shafts;
-uniform vec3 solar_direction;
+uniform vec3 fog_light_dir;
 uniform bool village_fog=false;
 varying vec2 solar_uv;
 varying float solar_transmission;
 uniform float sun_up;
 uniform vec3 bank_sun;
+uniform vec3 bank_moon = vec3(0.);
 #include "res://assets/shaders/cloud_field.gdshaderinc"
 uniform vec2 squall_drift;
 uniform float open_sky = 0.;
@@ -248,16 +249,16 @@ vec2 trace_mist(vec3 eye, vec3 ray, float far_t, bool lit, float seed) {
 }
 // Sample the same two-metre terrain grid as the meadow. A soft surface
 // works here, while wet_mask still fetches the exact ground triangles.
-float morning_profile(vec3 point) {
+float ground_fog_profile(vec3 point) {
     vec2 grid=(point.xz+vec2(700.,750.))*.5;
     float ground=textureLod(wet_ground,(grid+.5)/vec2(textureSize(wet_ground,0)),0.).r;
     float h=point.y-ground;
     float valley=1.-smoothstep(2.,19.,ground);
-    float depth=morning_fog.y*(.69+.58*valley);
+    float depth=ground_fog.y*(.69+.58*valley);
     if (h>depth*1.48 || cover_height(point.xz)>point.y) return 0.;
-    vec2 flow=point.xz-morning_flow;
+    vec2 flow=point.xz-fog_flow;
     float bank=fog_noise(flow*.057+vec2(7.,-.8));
-    float curl=fog_noise(flow*.21+h*vec2(.14,-.25)-morning_flow*.051);
+    float curl=fog_noise(flow*.21+h*vec2(.14,-.25)-fog_flow*.051);
     float billow=.72*bank+.28*curl;
     float top=depth*(.46+billow);
     float layer=1.-smoothstep(.12*top,top,h);
@@ -265,7 +266,7 @@ float morning_profile(vec3 point) {
 }
 // Integrate extinction in metres, concentrating the steps near the eye.
 // The three channels carry opacity, sunlit mist and flashlight scatter.
-vec3 trace_morning(vec3 eye, vec3 ray, float far_t, bool lit, float seed) {
+vec3 trace_ground_fog(vec3 eye, vec3 ray, float far_t, bool lit, float seed) {
     float end=min(far_t,96.);
     float sum=0.;
     float sunlight=0.;
@@ -276,12 +277,12 @@ vec3 trace_morning(vec3 eye, vec3 ray, float far_t, bool lit, float seed) {
         float t1=end*u*(.28+.72*u);
         float t=mix(t0,t1,.42+.16*seed);
         vec3 point=eye+ray*t;
-        float sigma=.050*morning_fog.x*morning_profile(point)*(1.-smoothstep(68.,96.,t));
+        float sigma=.050*ground_fog.x*ground_fog_profile(point)*(1.-smoothstep(68.,96.,t));
         float tau=sigma*(t1-t0);
         if (tau>.00001) {
             if (lit && t0<60.) {
                 // Low sun crosses more mist before reaching this slice.
-                float path=min(12.,morning_fog.y/max(.08,solar_direction.y));
+                float path=min(12.,ground_fog.y/max(.08,fog_light_dir.y));
                 float scatter=exp(-sum-.4*path*sigma)*(1.-exp(-tau));
                 sunlight+=scatter*sun_in_slice(eye,ray,t0,t1,seed);
             }
@@ -314,7 +315,7 @@ float local_fog(vec3 eye, vec3 ray, float far_t, bool lit, float seed, out float
     if (end <= start) return 0.;
 
     vec2 wind = vec2(.22,.073) * seconds * drift;
-    vec3 to_sun=solar_direction;
+    vec3 to_sun=fog_light_dir;
     to_sun.y-=dot(to_sun.xz,bank_slope);
     to_sun/=radii;
     float sun_length=max(1e-5,dot(to_sun,to_sun));
@@ -352,13 +353,12 @@ float local_fog(vec3 eye, vec3 ray, float far_t, bool lit, float seed, out float
 
 void vertex() {
     POSITION = vec4(VERTEX.xy, 1., 1.);
-    // The key light also serves as moonlight and lightning. Only the
-    // astronomical sun used by paint_sky can be the source of a shaft.
+    // The current sky disc supplies the direction, even during lightning.
     solar_transmission = 0.;
     solar_uv = vec2(-1.);
-    if (shafts > 0. && solar_direction.y > 0. && debug_view == 0) {
-        // Match the visible cloud deck even while facing away from the sun.
-        vec2 pos = solar_direction.xz/(solar_direction.y+.18);
+    if (shafts > 0. && fog_light_dir.y > 0. && debug_view == 0) {
+        // Match the visible cloud deck even when looking away from the light.
+        vec2 pos = fog_light_dir.xz/(fog_light_dir.y+.18);
         vec2 wind = cloud_wind(TIME*cloud_speed);
         float broad = broad_clouds(pos,wind);
         float fine = cloud_noise((pos-wind*1.18)*5.4+vec2(14.,3.));
@@ -366,7 +366,7 @@ void vertex() {
         solar_transmission = 1.-smoothstep(.30,.96,clouds);
         // Only the Crossroads lab still uses the screen-space fallback.
         if (solar_span==0.) {
-            vec4 source = PROJECTION_MATRIX * VIEW_MATRIX * vec4(solar_direction,0.);
+            vec4 source = PROJECTION_MATRIX * VIEW_MATRIX * vec4(fog_light_dir,0.);
             if (source.w>.001) solar_uv=source.xy/source.w*.5+.5;
             solar_transmission*=rim(solar_uv);
         }
@@ -474,8 +474,8 @@ void fragment() {
             col=mix(col,mist_color,mist*mist_profile(sample_p)*(1.-exp(-dist*.046)));
         }
     }
-    if (morning_fog.x>0. && debug_view==0) {
-        vec3 air=trace_morning(CAMERA_POSITION_WORLD,view_ray,length(p),lit_fog,seed);
+    if (ground_fog.x>0. && debug_view==0) {
+        vec3 air=trace_ground_fog(CAMERA_POSITION_WORLD,view_ray,length(p),lit_fog,seed);
         vec3 tint=mist_color*.79+mix(vec3(.038,.048,.068),vec3(.21,.21,.20),sun_up);
         col=mix(col,tint,air.x)+lamp_light*air.z;
         fog_light_path=fog_light_path*(1.-air.x)+air.y*11.;
@@ -515,7 +515,10 @@ void fragment() {
     }
     if (lit_fog) {
         float volume=.71*(1.-exp(-solar_phase(view_ray)*fog_light_path));
-        vec3 scatter=bank_sun*vec3(1.,.89,.71)*(shafts*solar_transmission*volume);
+        // The moon already uses the weaker night key. Keep its cool light
+        // separate from the warm tint applied to the setting sun.
+        vec3 light_color=bank_sun*vec3(1.,.89,.71)+bank_moon*vec3(1.17,1.36,1.56);
+        vec3 scatter=light_color*(shafts*solar_transmission*volume);
         col+=scatter*max(vec3(.0),1.-.74*col);
     } else if (!village_fog && shafts>0. && solar_transmission>.001) {
         // Reversed Z. The sky draws at the far plane. A wall, roof or
@@ -540,7 +543,7 @@ void fragment() {
             // Shafts need both an opening and an intervening silhouette.
             // Leave an uninterrupted patch of sky to the sky shader.
             float scatter = smoothstep(.01,.62,gaps)*(1.-smoothstep(.82,1.,gaps));
-            float facing = max(0.,dot(normalize(p),mat3(VIEW_MATRIX)*solar_direction));
+            float facing = max(0.,dot(normalize(p),mat3(VIEW_MATRIX)*fog_light_dir));
             col += bank_sun*(shafts*mix(.34,.62,shafts)*solar_transmission*visible_sun*scatter*pow(facing,5.)*
                 smoothstep(.8,6.,z));
         }

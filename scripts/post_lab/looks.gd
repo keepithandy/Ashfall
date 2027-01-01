@@ -40,7 +40,7 @@ const GROUPS := [
         ["night_blend","Night protection",1.,0.,1.,.01,"Ease the grade and atmospheric overrides back toward the scene after dusk. At 1, midnight retains its original lighting and palette."]
     ]],
     [1, "Local fog  /  Playtest", [
-        ["vb_local_fog","Fog density",0.,0.,1.,.01,"A walkable fog bank catches sunlight and flashlight beams. Zero clears this bank. Morning weather and Low mist stay independent."],
+        ["vb_local_fog","Fog density",0.,0.,1.,.01,"Sunlight, moonlight and your flashlight illuminate this bank. Zero clears the bank and leaves weather fog and Low mist alone."],
     ]],
     [1, "Daylight & weather", [
         ["sun","Key light",1.,0.,2.,.01,"Multiplier for the moving sun or moon."],
@@ -52,9 +52,9 @@ const GROUPS := [
         ["vb_cloud_shadow","Cloud shadows",0.,0.,1.,.01,"Soft moving shade on Verbove’s fields and rooftops. Try Barley rise at noon. Cloud cover and Drift speed control the pattern."],
         ["fog","Distance fog",1.,0.,9.,.05,"Scales the scene's existing distance fog."],
         ["fog_tint","Fog coolness",0.,-1.,1.,.01,"Blend the haze toward storm blue or dry ochre."],
-        ["mist","Low mist",0.,0.,1.,.01,"Extra mist below the mist ceiling. Morning fog follows the weather even at zero."],
+        ["mist","Low mist",0.,0.,1.,.01,"Extra mist below the mist ceiling. Weather fog still gathers at dusk and dawn when this is zero."],
         ["mist_height","Mist ceiling",2.,-2.,10.,.1,"World height in meters for ground haze."],
-        ["shafts","God rays",0.,0.,1.,.01,"In Verbove, beams appear where sunlight reaches morning fog, Local fog or Low mist. Enable God rays in Graphics. Reduce injury flash can stay on."],
+        ["shafts","God rays",0.,0.,1.,.01,"Sunlight and softer moonlight shine through weather fog, Local fog and Low mist. Enable God rays in Graphics. Reduce injury flash can stay on."],
         ["ash","Airborne ash",0.,0.,1.,.01,"World-space motes near the camera, occluded by geometry."],
         ["drift","Drift speed",1.,0.,3.,.05,"Motion of haze, cloud shadows and falling ash."],
     ]],

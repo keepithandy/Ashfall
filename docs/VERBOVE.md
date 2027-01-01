@@ -7,6 +7,7 @@ Verbove is the playable village. Crossroads remains available for house, movemen
 | `Play Ashfall.cmd`, `Play Verbove.cmd` or F5 | Verbove, starting by the market green |
 | `Play Verbove Storm.cmd` | Temporary session at the market, with a storm building over six seconds |
 | `Play Verbove Dawn.cmd` | Watch the morning fog gather and burn off in about a minute |
+| `Play Verbove Dusk.cmd` | Watch the sun set and the moon light the river mist from Bell Bridge |
 | `Play Verbove Stealth.cmd` | Temporary market road practice with one non-damaging patrol |
 | `Open Verbove Post Lab.cmd` | Temporary village session with the Barley Rise aerial camera |
 | `Play Crossroads Lab.cmd` or `-- --crossroads --desk-playtest` | Crossroads test range with the reception loadout |
@@ -21,15 +22,18 @@ A built Windows copy needs its companion **Ashfall.pck** beside the executable. 
 3. Try **C** for the mill shop and follow Rye Lane into the west fields. On the other bank, follow Pear Lane past the fruit rows to Barley Rise. The loop roads leave more than one way back.
 4. At the water tower **J**, use **E** to take the ladder and the movement keys to climb or descend. Releasing the movement keys holds position. Continue onto the roof, or use the ladder from above for the return.
 
-## Morning fog and sunlight
+## Fog, sunlight and moonlight
 
-Fog starts gathering around 5 AM. It pools more deeply on low ground, peaks near sunrise and thins as the sun climbs. On a calm, clear morning the last wisps disappear around 9:15 AM. Wet ground feeds the fog, cloud slows the burn-off and stronger wind or downpours disperse it. Pausing the game stops both the field clock and the drift.
+As the sun drops in the late afternoon, mist starts collecting in low ground along the river. It deepens through sunset, settles overnight and thickens again before dawn. On a calm, clear morning the last wisps disappear around 9:15 AM. Wet ground feeds the fog, clouds slow the burn-off and stronger wind or downpours disperse it. Pausing the game stops both the field clock and the drift.
 
-Run **Play Verbove Dawn.cmd** to face the rising sun at the market. This temporary session speeds up the sky, holds the weather clear, turns god rays up and keeps injury flashes off. Walk around normally. The clock stops at 9:30 AM. **F1** replays the morning, **F2** holds or resumes the sky and **F3** steps through sunrise, sunbeams, thinning fog and clear air. The weather shortcuts below still work.
+- **Play Verbove Dusk.cmd** starts at 4 PM on Bell Bridge. Watch the light fade behind the willows on the left and the moon rise on the right. The clock stops at 8:39 PM, about 74 seconds later.
+- **Play Verbove Dawn.cmd** starts at 5:27 AM facing the rising sun at the market. The clock stops at 9:30 AM.
 
-**God rays** appear where sunlight meets morning fog, low mist or a local fog bank. Walk between the well and the market trees on a misty morning. Turn sideways or put the sun behind you. The beams stay in the sunlit gaps. Clear air, dense cloud, rain, solid shelter and night suppress the effect.
+Both previews use a temporary profile, speed up the sky and hold the front clear. God rays start at full strength and injury flashes stay off. **F1** replays the transition, **F2** holds or resumes the sky and **F3** steps through the stages. You can still walk around and use the weather shortcuts below.
 
-To isolate a manual bank in F4, set the time to noon and **Low mist** to zero. Open **Local fog**, select **Place fog 12 m ahead** and raise **Fog density**. Try 0.08, 0.22 and 0.56. Choose **Clear** to remove the bank. These controls leave the morning weather alone. Distance fog still softens the horizon on its own.
+**God rays** appear where sunlight or moonlight reaches ground fog, low mist or a local fog bank. As the sun slips below the horizon, the warm shafts fade. Softer, cooler beams take their direction from the rising moon. Turn sideways or put the light behind you. The beams stay in the gaps between trees. Clear air, dense cloud, rain and solid shelter suppress the effect.
+
+To isolate a manual bank in F4, set the time to noon and **Low mist** to zero. Open **Local fog**, select **Place fog 12 m ahead** and raise **Fog density**. Try 0.08, 0.22 and 0.56. Choose **Clear** to remove the bank. These controls leave the weather alone. Distance fog still softens the horizon on its own.
 
 Use **Settings → Graphics → Shadows & distance → God rays** to switch them off and release the light maps. The Fast preset turns them off. In the F4 debug dashboard, use **Daylight & weather → God rays** to vary strength from 0 to 1. The Graphics switch takes priority over the slider. God rays work with **Reduce injury flash** enabled. Save preferences in regular play. The storm preview keeps changes in memory.
 
@@ -39,7 +43,7 @@ Clear daylight shows blue between moving clouds. Ordinary rain closes the sky. T
 
 In ordinary play the first 45 seconds are dry. A cloud deck moves in, followed by wind and rain. Some showers clear without lightning. Wet roads, window beads and roof drips fade more slowly than the rain. The weather cycle is local to the loaded village and resets on a fresh load.
 
-For a quick comparison, run **Play Verbove Storm.cmd**. This session reads your settings and keeps progress and changes in memory. It starts in manual storm mode. The storm, dawn and stealth previews enable the weather shortcuts.
+For a quick comparison, run **Play Verbove Storm.cmd**. This session reads your settings and keeps progress and changes in memory. It starts in manual storm mode. The storm, dawn, dusk and stealth previews enable the weather shortcuts.
 
 | Key | Effect |
 | --- | --- |
@@ -73,7 +77,7 @@ Run **Play Verbove Stealth.cmd** for a repeatable comparison. The practice sessi
 
 The storm preview shows relative sight and footstep ranges on open ground while the shortcuts are visible. For a practice patrol, face along a clear road, press backtick, enter `spawn patrol 1 18` and close the console. Use `clear patrols` to remove practice actors. They are separate from the assignment patrol.
 
-Verbove uses a local sunlight volume in the Compatibility renderer. A camera aligned with the sun records terrain, building and foliage shadows. Each fog sample scatters the sunlight that reaches it, with denser mist absorbing more of the light along the path. Scattering stops at the first opaque surface and fades out by 60 m. The renderer reuses the light map when you turn and blends small changes in sun angle. It uses nearby tree geometry without tracking every leaf in the wind.
+Verbove uses one local light volume in the Compatibility renderer. A camera aligned with the sun or moon records terrain, building and foliage shadows. Each fog sample scatters the light that reaches it, with denser mist absorbing more light along the path. Scattering stops at the first opaque surface and fades out by 60 m. The renderer reuses the light map when you turn, blends small changes in angle and rebuilds the map at moonrise and sunrise. It uses nearby tree geometry without tracking every leaf in the wind.
 
 The rain cover atlas records the highest sampled roof or bridge surface at 12.5 cm intervals. Rebuild it after moving structures. This approximation does not model water flowing between rooms or around moving doors. Reflections use visible geometry and a sky fallback.
 

@@ -130,15 +130,22 @@ func _conditions(dt:float) -> void:
 
 # Density and layer height in metres. Use the field's solar orbit so pausing
 # or previewing another hour needs no second clock or extra weather rolls.
-func morning_fog(hour:float,sun_y:float) -> Vector2:
-    if hour<=4.95 or hour>=10.5:return Vector2.ZERO
-    # Accumulate in the cool hours. Damp ground supplies moisture and the
-    # cloud deck slows burn-off. Use sustained wind, never individual gusts.
-    var cooling:=smoothstep(4.95,6.15,hour)
+func ground_fog(hour:float,sun_y:float) -> Vector2:
+    if hour>=10.5 and hour<=15.5:return Vector2.ZERO
+    # One layer spans midnight. Low sun cools the ground in the evening.
+    # The overnight bank thickens again just before dawn, then burns off.
     var sheltering:=clampf(.74*state.x+.42*film,0.,1.)
-    var warming:=smoothstep(.018,lerpf(.355,.455,sheltering),sun_y)
+    const OVERNIGHT:=.66
+    var layer:float
+    if hour>15.5:
+        var cooling:=1.-smoothstep(-.105,lerpf(.215,.255,sheltering),sun_y)
+        layer=cooling*smoothstep(15.5,16.25,hour)*lerpf(.88,OVERNIGHT,smoothstep(19.5,24.,hour))
+    else:
+        var warming:=smoothstep(.018,lerpf(.355,.455,sheltering),sun_y)
+        layer=lerpf(OVERNIGHT,1.,smoothstep(4.7,6.15,hour))*(1.-warming)*(1.-smoothstep(9.,10.5,hour))
+    # Sustained wind disperses the layer without flicker on individual gusts.
     var calm:=(1.-smoothstep(.10,.76,state.z))*(1.-smoothstep(.16,.92,state.y))
-    var layer:=cooling*(1.-warming)*(1.-smoothstep(9.,10.5,hour))*calm
+    layer*=calm
     return Vector2(layer*(1.+.38*film),sqrt(layer)*(3.65+.72*film))
 
 func lightning_cue() -> bool:

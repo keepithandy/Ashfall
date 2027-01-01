@@ -245,6 +245,7 @@ func _maps() -> void:
         var cloud_time:float=lab.rig.depth.get_shader_parameter("cloud_seconds")
         lab.rig.tick(1.)
         check(lab.rig.depth.get_shader_parameter("cloud_strength")>0. and lab.rig.depth.get_shader_parameter("cloud_seconds")>cloud_time,"Cloud shadows drift in daylight")
+        var day_shadow:float=lab.rig.depth.get_shader_parameter("cloud_strength")
         lab.rig.frozen=true
         cloud_time=lab.rig.depth.get_shader_parameter("cloud_seconds")
         lab.rig.tick(1.)
@@ -256,7 +257,13 @@ func _maps() -> void:
         lab.edit("overcast",cover)
         lab.set_hour(0.)
         check(lab.rig.depth.get_shader_parameter("bank_sun")==Vector3.ZERO,"Moonlight does not trigger sunlight in local fog")
-        check(lab.rig.depth.get_shader_parameter("cloud_strength")==0.,"Moonlight casts no cloud shadows")
+        var moon_color:Vector3=lab.rig.depth.get_shader_parameter("bank_moon")
+        var night_shadow:float=lab.rig.depth.get_shader_parameter("cloud_strength")
+        if world.weather:
+            check(moon_color.z>moon_color.x and moon_color.x>0. and moon_color.length()<sun_color.length(),"Local fog receives the cooler, weaker moon key")
+            check(night_shadow>0. and night_shadow<day_shadow,"The moon casts subtler cloud shadows")
+        else:
+            check(moon_color==Vector3.ZERO and night_shadow==0.,"Headless simulation has no moonlight renderer")
         lab.edit("vb_cloud_shadow",0.)
         lab.edit("shafts",0.)
         lab.set_hour(-1.)

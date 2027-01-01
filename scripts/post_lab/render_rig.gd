@@ -38,6 +38,7 @@ var _cloud_seconds := .0
 var frozen := false
 var _last_hour := -1.
 var _survey := false
+var _full_map := false
 var fog_center := Vector3.INF
 var fog_slope := Vector2.ZERO
 var _depth_settings := []
@@ -231,6 +232,7 @@ func _daylight() -> void:
     sky.set_shader_parameter("sky_gain",lerpf(1.,state.sky,weight))
     var cover: float = state.overcast*weight
     sky.set_shader_parameter("cover_offset",cover)
+    if _full_map: env.fog_density = 0.
     field.options.apply_field_brightness(env)
     if view in [0,8,9,10,11,12] and (state.contrast!=1. or state.saturation!=1.):
         env.adjustment_enabled = true
@@ -255,7 +257,7 @@ func _daylight() -> void:
         depth.set_shader_parameter("cloud_cover",cover)
         depth.set_shader_parameter("cloud_fog_density",env.fog_density if env.fog_enabled else 0.)
         depth.set_shader_parameter("mist_color",Vector3(env.fog_light_color.r,env.fog_light_color.g,env.fog_light_color.b))
-        depth.set_shader_parameter("mist",state.mist*weight*(.05 if _survey else 1.))
+        depth.set_shader_parameter("mist",0. if _full_map else state.mist*weight*(.05 if _survey else 1.))
     if plane.visible: finish.set_shader_parameter("grade_weight",weight)
     if flakes.visible:
         motes.set_shader_parameter("intensity",sqrt(state.ash))
@@ -285,10 +287,13 @@ func tick(delta: float) -> void:
     if camera==null: return
     # The high survey cameras need a longer view through valley mist.
     var survey := camera.has_meta("verbove_survey")
-    if _last_hour!=effective_hour() or survey!=_survey:
-        if _survey!=survey:
+    var full_map := bool(camera.get_meta("full_map",false))
+    var range_changed := survey!=_survey or full_map!=_full_map
+    if _last_hour!=effective_hour() or range_changed:
+        if range_changed:
+            _full_map=full_map
             _survey=survey
-            if world.has_method("verbove_shot"):world.get_node("LocalNature").survey(survey)
+            if world.has_method("verbove_shot"):world.get_node("LocalNature").survey(survey,full_map)
         _daylight()
     var pose := camera.global_transform
     if depth!=null:

@@ -19,7 +19,7 @@ func _ready() -> void:
                     _normal_distance=item.visibility_range_end
                     skyline.append(item)
 
-func survey(enabled:bool) -> void:
+func survey(enabled:bool, full_map := false) -> void:
     # Do not pay the cost for trees across the valley at player height.
     for stand in skyline:
-        stand.visibility_range_end=1280. if enabled else _normal_distance
+        stand.visibility_range_end=0. if full_map else (1280. if enabled else _normal_distance)

@@ -32,6 +32,7 @@ var undo_button: Button
 var redo_button: Button
 var slot_pick: OptionButton
 var freeze: Button
+var full_map: Button
 var guides: METER
 var wipe: METER
 var graph: METER
@@ -605,6 +606,8 @@ func _tools() -> void:
     var grid := _btn(camera,"Guides",_guides,"Rule of thirds, safe area and frame center.",true)
     grid.toggle_mode = true
     _btn(camera,"Recenter",_recenter,"Restore this camera's saved position and field of view.",true)
+    full_map = _btn(tools,"Render distance: Full map",_toggle_map,"Extend the inspection camera range and clear distant haze until you exit F4.",true)
+    full_map.toggle_mode = true
     _section(tools,"Frame analysis")
     scope = METER.new("scope")
     scope.custom_minimum_size.y=70.
@@ -648,6 +651,9 @@ func _recall() -> void:
         return
     lab.replace(lab.pin_look,"Pinned A")
     set_wipe(false)
+
+func _toggle_map() -> void:
+    lab.preview.set_full_map(full_map.button_pressed)
 
 func _freeze() -> void:
     lab.rig.frozen = not lab.rig.frozen
@@ -699,6 +705,7 @@ func sync() -> void:
     presets.text = lab.describe()
     bypass_button.set_pressed_no_signal(lab.bypass)
     lamp.set_pressed_no_signal(lab.preview.lamp.visible)
+    full_map.set_pressed_no_signal(lab.preview.full_map)
     freeze.set_pressed_no_signal(lab.rig.frozen)
     undo_button.disabled = lab.undo_stack.is_empty()
     redo_button.disabled = lab.redo_stack.is_empty()

@@ -20,6 +20,8 @@ var previous_mask: int
 var looking := false
 var cursor := Vector2.ZERO
 var shot := 0
+var full_map := false
+var shot_far: float
 
 func begin(scene: Node3D, renderer: RefCounted) -> void:
     world = scene
@@ -67,6 +69,7 @@ func end() -> void:
     world.get_tree().paused = false
 
 func set_shot(index: int) -> void:
+    if full_map: camera.far = shot_far
     shot = index
     if index==0:
         if camera.has_meta("verbove_survey"):
@@ -90,6 +93,13 @@ func set_shot(index: int) -> void:
         camera.global_position = house.to_global(spec[1])
         camera.look_at(house.to_global(spec[2]))
         camera.fov = spec[3]
+    shot_far = camera.far
+    set_full_map(full_map)
+
+func set_full_map(enabled: bool) -> void:
+    full_map = enabled
+    camera.set_meta("full_map",enabled)
+    camera.far = maxf(shot_far,10000.) if enabled else shot_far
 
 func start_look(at: Vector2) -> void:
     looking = true

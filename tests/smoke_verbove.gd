@@ -270,6 +270,19 @@ func _maps() -> void:
         lab.shot(12)
         await frames(3)
         check(lab.preview.camera.has_meta("verbove_survey") and lab.rig.env.fog_density<density*.17,"Aerial farm survey camera")
+        var toggle:Button=lab.panel.full_map
+        toggle.button_pressed=true
+        toggle.pressed.emit()
+        lab.preview.camera.global_position.y=4000.
+        await frames(2)
+        check(lab.preview.camera.far>=10000. and lab.rig.env.fog_density==0.,"Full map from high altitude")
+        lab.shot(0)
+        await frames(2)
+        check(lab.preview.camera.far>=10000. and world.get_node("LocalNature").skyline[0].visibility_range_end==0.,"Full map survives camera changes")
+        toggle.button_pressed=false
+        toggle.pressed.emit()
+        await frames(2)
+        check(lab.preview.camera.far==lab.preview.original.far and is_equal_approx(lab.rig.env.fog_density,density),"Restore normal distance and haze")
         var views:bool=lab.panel.shots.item_count==world.VERBOVE_CAMERAS.size()
         for id in range(17,23):
             lab.shot(id)

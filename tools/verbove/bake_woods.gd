@@ -76,6 +76,7 @@ func _initialize() -> void:
         if kind==3: scale_factor*=1.22
         _put(kind,p,scale_factor,false,rand(4.117,6.635))
     _understory()
+    _supplement_creek_willows()
     for cell: Vector2i in groups:
         _sector(cell,groups[cell])
     var stacks:=preload("res://tools/verbove/hay.gd").new().add_to(grove,land,_clear)
@@ -91,6 +92,23 @@ func _initialize() -> void:
     print("WOODS ",trees," trees, ",willows," willows, ",fruit_count," fruit, ",stacks," stacks, ",groups.size()," sectors, ",counts," ok=",ok)
     grove.free()
     quit(0 if ok else 1)
+
+func _supplement_creek_willows() -> void:
+    # Add a handful to the inhabited reach after the existing woodland is
+    # planned, so changing this pass does not reshuffle the rest of the map.
+    # _put applies the same road, property, water and trunk clearance rules.
+    var old_state:=rng.state
+    rng.seed=19011981
+    var added:=0
+    for i in 1600:
+        if added>=16: break
+        var z:=rand(-320.,320.)
+        var side: float=-1. if i%2==0 else 1.
+        var pos:=Vector2(land.creek_x(z)+side*rand(8.5,20.),z)
+        if _put(4,pos,rand(.83,1.25),false,8.):
+            added+=1
+    rng.state=old_state
+    print("CREEK_WILLOWS_ADDED: ",added)
 
 func _library() -> void:
     var mat:=forest_surface

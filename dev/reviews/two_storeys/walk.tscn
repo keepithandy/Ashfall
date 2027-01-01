@@ -1,0 +1,136 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/buildings/houses/t01.scn" id="watchmaker"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/houses/t02.scn" id="orchard"]
+[ext_resource type="Script" path="res://scripts/levels/natural_player.gd" id="player"]
+[ext_resource type="Script" path="res://dev/reviews/two_storeys/walk.gd" id="walk"]
+[ext_resource type="Texture2D" path="res://assets/materials/production/leafy_grass/albedo.jpg" id="grass"]
+[ext_resource type="Shader" path="res://assets/shaders/crossroads_static_sky.gdshader" id="sky"]
+
+[sub_resource type="ShaderMaterial" id="Day"]
+shader = ExtResource("sky")
+shader_parameter/night_mode = false
+shader_parameter/cover_offset = -0.101
+shader_parameter/sun_direction = Vector3(-0.31, 0.615, 0.724)
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("Day")
+
+[sub_resource type="Environment" id="Light"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.866, 0.905, 0.981, 1)
+ambient_light_sky_contribution = 0.0
+ambient_light_energy = 0.44
+reflected_light_source = 2
+tonemap_mode = 1
+tonemap_exposure = 1.13
+tonemap_white = 4.0
+fog_enabled = true
+fog_light_color = Color(0.81, 0.81, 0.77, 1)
+fog_density = 0.0032
+fog_sky_affect = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Grass"]
+albedo_texture = ExtResource("grass")
+albedo_color = Color(0.52, 0.552, 0.46, 1)
+uv1_scale = Vector3(79, 79, 1)
+texture_filter = 5
+
+[sub_resource type="PlaneMesh" id="Field"]
+material = SubResource("Grass")
+size = Vector2(240, 240)
+
+[sub_resource type="WorldBoundaryShape3D" id="Grade"]
+
+[sub_resource type="CapsuleShape3D" id="Standing"]
+radius = 0.32
+height = 1.78
+
+[node name="HouseReview" type="Node3D"]
+script = ExtResource("walk")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Light")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.663, -0.404, 0)
+light_color = Color(1, 0.934, 0.845, 1)
+light_energy = 1.24
+shadow_enabled = true
+shadow_bias = 0.034
+shadow_normal_bias = 0.65
+directional_shadow_max_distance = 45.0
+
+[node name="Yard" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.32, 0)
+
+[node name="Ground" type="CollisionShape3D" parent="Yard"]
+shape = SubResource("Grade")
+
+[node name="Grass" type="MeshInstance3D" parent="Yard"]
+mesh = SubResource("Field")
+
+[node name="T01" parent="." instance=ExtResource("watchmaker")]
+position = Vector3(-12, 0, -8.48)
+
+[node name="T02" parent="." instance=ExtResource("orchard")]
+position = Vector3(3, 0, -9.54)
+
+[node name="Player" type="CharacterBody3D" parent="."]
+position = Vector3(-11.55, -0.3, 8.6)
+rotation = Vector3(0, -0.145, 0)
+collision_layer = 2
+floor_snap_length = 0.4
+script = ExtResource("player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
+position = Vector3(0, 0.89, 0)
+shape = SubResource("Standing")
+
+[node name="Head" type="Node3D" parent="Player"]
+position = Vector3(0, 1.66, 0)
+
+[node name="Camera3D" type="Camera3D" parent="Player/Head"]
+current = true
+fov = 78.0
+near = 0.05
+far = 190.0
+
+[node name="Flashlight" type="SpotLight3D" parent="Player/Head"]
+position = Vector3(0.16, -0.12, -0.12)
+visible = false
+light_color = Color(0.96, 0.93, 0.84, 1)
+light_energy = 2.1
+shadow_enabled = true
+spot_range = 19.0
+spot_angle = 30.0
+
+[node name="Overlay" type="CanvasLayer" parent="."]
+
+[node name="Hint" type="Label" parent="Overlay"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -65.0
+offset_bottom = -25.0
+theme_override_colors/font_outline_color = Color(0.06, 0.055, 0.046, 0.87)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 17
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Aim" type="ColorRect" parent="Overlay"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -1.5
+offset_top = -1.5
+offset_right = 1.5
+offset_bottom = 1.5
+color = Color(1, 0.952, 0.86, 0.83)
+mouse_filter = 2

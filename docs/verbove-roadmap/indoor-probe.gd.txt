@@ -1,0 +1,90 @@
+extends SceneTree
+# Verbove VER-15 indoor baseline. Run in a disposable copy with isolated APPDATA.
+# The launcher supplies INDOOR_OUT and the paired camera manifest.
+var world: Node3D
+var field
+var actor: CharacterBody3D
+var out := OS.get_environment("INDOOR_OUT")
+
+func _initialize() -> void:
+    call_deferred("measure")
+
+func wait_frames(count: int) -> void:
+    for i in count:
+        await process_frame
+        field.ui.hide()
+        world.get_node("Interface").hide()
+    await RenderingServer.frame_post_draw
+
+func measure() -> void:
+    var env_dir := OS.get_environment("APPDATA").path_join("Godot/app_userdata/Ashfall").simplify_path()
+    if out.is_empty() or OS.get_user_data_dir().simplify_path() != env_dir or OS.get_environment("ASHFALL_EPHEMERAL_PROFILE") != "1":
+        quit(1)
+        return
+    var views: Array = JSON.parse_string(FileAccess.get_file_as_string(out.path_join("indoor-views.json")))
+    world = load("res://scenes/levels/verbove.tscn").instantiate()
+    root.add_child(world)
+    current_scene = world
+    field = world.get_node("FieldExpedition")
+    actor = world.get_node("Player")
+    while not world.get_meta("play_ready", false) and not field.installation_failed and Time.get_ticks_msec() < 160000:
+        await process_frame
+    if not (field.ready_for_play and field.profile.ephemeral and not field.threat_enabled and field.furniture.size() == 419):
+        quit(2)
+        return
+    root.unfocusable = true
+    root.gui_disable_input = true
+    world.set("sky_cycle_minutes", 0.0)
+    world.set("sky_hour", 14.0)
+    field.show_field_hud = false
+    await wait_frames(30)
+    var cam := root.get_camera_3d()
+    var manifest := FileAccess.open(out.path_join("poses.jsonl"), FileAccess.WRITE)
+    for view in views:
+        var at := Vector3(view.position[0], view.position[1], view.position[2])
+        var aim := Vector3(view.direction[0], view.direction[1], view.direction[2]).normalized()
+        actor.call("set_arrival", at - Vector3.UP * 1.60, atan2(-aim.x, -aim.z))
+        await wait_frames(18)
+        var old := cam.transform
+        world.process_mode = Node.PROCESS_MODE_DISABLED
+        for height: float in [1.66, 1.03]:
+            cam.global_position = at + Vector3.UP * (height - 1.66)
+            cam.look_at(cam.global_position + aim)
+            cam.force_update_transform()
+            await wait_frames(12)
+            var fixed := cam.global_transform
+            var calls := []
+            var primitives := []
+            var objects := []
+            for iteration in 24:
+                await wait_frames(1)
+                calls.append(root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME))
+                primitives.append(root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME))
+                objects.append(root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_OBJECTS_IN_FRAME))
+            var image := root.get_texture().get_image()
+            var key := str(view.image) + ("-stand" if height > 1.5 else "-low")
+            if image.save_jpg(out.path_join(key + ".jpg"), 0.86) != OK:
+                quit(4)
+                return
+            var info := {"id":key,"eye_m":height,"width":image.get_width(),"height":image.get_height(),"fixed":cam.global_transform.is_equal_approx(fixed),"current":cam.current,"fov":cam.fov,"culling":root.use_occlusion_culling,"nodes":world.find_children("*", "OccluderInstance3D", true, false).size(),"calls":calls,"objects":objects,"primitives":primitives}
+            manifest.store_line(JSON.stringify(info))
+            manifest.flush()
+            print("INDOOR ",key," calls ",calls[0]," nodes ",info.nodes," culling ",info.culling)
+        cam.transform = old
+        world.process_mode = Node.PROCESS_MODE_INHERIT
+    manifest.close()
+    world.process_mode = Node.PROCESS_MODE_DISABLED
+    world.get_node("EnvironmentalAudio").call("shutdown_audio")
+    if is_instance_valid(field.cues):
+        field.cues.shutdown()
+    if is_instance_valid(field.interface_player):
+        field.interface_player.stop()
+        field.interface_player.stream = null
+    for i in 8:
+        await process_frame
+    current_scene = null
+    world.queue_free()
+    for i in 8:
+        await process_frame
+    print("INDOOR COMPLETE ",views.size()*2)
+    quit(0)

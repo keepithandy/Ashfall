@@ -1,0 +1,168 @@
+key,group,name,route,x,z,eye,distance,front,high,all_px,core_px,core_3x3
+A-946,approach,St Michael’s church,Approach A,57.0,-12.0,1.66,46.1,MISS,MISS,10643,10471,7790
+B-1018,approach,Market grocery,Approach B,108.075,36.668,1.66,18.69,MISS,SITE,204823,77573,62904
+C-1041,approach,Mill co-op,Approach C,-320.184,-118.829,1.66,16.39,MISS,MISS,78210,74394,59543
+D-1062,approach,Police station,Approach D,-1.0,181.0,1.66,13.0,MISS,SITE,123363,85681,61347
+E-1077,approach,Farm depot,Approach E,324.815,211.022,1.66,15.85,MISS,MISS,328755,160232,141322
+F-1090,approach,Repair shop,Approach F,39.679,89.973,1.66,23.34,MISS,MISS,35779,35550,31621
+G-1120,approach,Substation,Approach G,-7.909,-176.732,1.66,15.29,MISS,MISS,39124,28359,21562
+H-1146,approach,Machinery shed,Approach H,324.562,208.932,1.66,13.47,MISS,SITE,289217,148253,138115
+J-1156,approach,Water tower,Approach J,241.976,-282.731,1.66,23.79,SITE,SITE,7066,6620,2896
+K-1204,approach,Threshing barn,Approach K,-343.863,-193.12,1.66,24.88,MISS,SITE,55082,54855,51923
+L-1241,approach,Dairy,Approach L,-188.91,329.097,1.66,20.94,MISS,SITE,99438,65262,54116
+A-6264,assigned,St Michael’s church,LindenRow,60.974,-39.254,1.66,44.51,LocalNature/Stand_1_-1,MISS,6007,5918,3071
+A-6264-low,assigned,St Michael’s church,LindenRow,60.974,-39.254,1.03,44.51,LocalNature/Stand_1_-1,MISS,6188,6080,3208
+B-2930,assigned,Market grocery,ChumakWay,63.901,19.244,1.66,45.12,EverydayWorld/Noticeboard/Structure,MISS,2916,2828,803
+B-2930-low,assigned,Market grocery,ChumakWay,63.901,19.244,1.03,45.12,EverydayWorld/Noticeboard/Structure,SITE,2475,2368,723
+C-297,assigned,Mill co-op,Walk C-K,-322.524,-156.408,1.66,35.97,LocalNature/Stand_-6_-3,MISS,5073,4943,2775
+C-297-low,assigned,Mill co-op,Walk C-K,-322.524,-156.408,1.03,35.97,LocalNature/Stand_-6_-3,MISS,4317,4207,2610
+D-6414,assigned,Police station,LowerBank,-33.195,170.275,1.66,46.45,LocalNature/Stand_-1_2,SITE,3280,3043,1052
+D-6414-low,assigned,Police station,LowerBank,-33.195,170.275,1.03,46.45,LocalNature/Stand_-1_2,SITE,3303,3137,1151
+E-865,assigned,Farm depot,Walk Spawn-B,108.013,36.676,1.66,266.71,LocalNature/Stand_3_2,MISS,210,50,0
+E-865-low,assigned,Farm depot,Walk Spawn-B,108.013,36.676,1.03,266.71,LocalNature/Stand_3_2,MISS,201,36,0
+F-4173,assigned,Repair shop,DairyRoad,57.0,49.0,1.66,42.43,EverydayWorld/PostDairyRoad21/Structure,MISS,6756,6676,5042
+F-4173-low,assigned,Repair shop,DairyRoad,57.0,49.0,1.03,42.43,EverydayWorld/PostDairyRoad21/Structure,MISS,6263,6170,4749
+G-21,assigned,Substation,Walk A-B,85.195,-20.224,1.66,194.95,LocalNature/Stand_1_-1,MISS,196,124,0
+G-21-low,assigned,Substation,Walk A-B,85.195,-20.224,1.03,194.95,LocalNature/Stand_1_-1,MISS,171,129,0
+H-7620,assigned,Machinery shed,OrchardRoad,350.571,257.989,1.66,51.55,EverydayWorld/Verge13/Structure,MISS,4935,4669,2486
+H-7620-low,assigned,Machinery shed,OrchardRoad,350.571,257.989,1.03,51.55,EverydayWorld/Verge13/Structure,MISS,4406,4184,2224
+J-15,assigned,Water tower,Walk A-B,87.487,-21.427,1.66,288.1,Houses/V02/Structure,SITE,105,70,0
+J-15-low,assigned,Water tower,Walk A-B,87.487,-21.427,1.03,288.1,Houses/V02/Structure,SITE,47,24,0
+K-5061,assigned,Threshing barn,ForgeRow,-346.967,-138.574,1.66,45.18,LocalNature/Stand_-6_-3,SITE,11111,10938,6998
+K-5061-low,assigned,Threshing barn,ForgeRow,-346.967,-138.574,1.03,45.18,LocalNature/Stand_-6_-3,SITE,10463,10243,7043
+L-913,assigned,Dairy,Walk D-Board,-0.851,181.0,1.66,246.13,Houses/D03/RoofContact,MISS,413,215,0
+L-913-low,assigned,Dairy,Walk D-Board,-0.851,181.0,1.03,246.13,Houses/D03/RoofContact,MISS,301,155,0
+D-9914,assigned,Police station,StationYard,61.335,203.558,1.66,54.25,SITE,MISS,1572,1146,373
+D-9914-low,assigned,Police station,StationYard,61.335,203.558,1.03,54.25,Houses/P03/Garden/Tree00,SITE,1539,1328,483
+E-5238,assigned,Farm depot,GranaryStreet,300.065,147.655,1.66,64.96,SITE,MISS,3679,3269,1502
+E-5238-low,assigned,Farm depot,GranaryStreet,300.065,147.655,1.03,64.96,Terrain/Sector_500_450,MISS,3134,2867,1344
+F-861,assigned,Repair shop,Walk Spawn-B,105.973,36.806,1.66,69.16,SITE,Houses/R03/Structure,1378,1180,729
+F-861-low,assigned,Repair shop,Walk Spawn-B,105.973,36.806,1.03,69.16,Houses/R03/Structure,Houses/R03/Structure,1200,1019,623
+G-5899,assigned,Substation,KilnTrack,-92.794,-173.738,1.66,87.72,MISS,LocalNature/Stand_-1_-3,709,262,10
+G-5899-low,assigned,Substation,KilnTrack,-92.794,-173.738,1.03,87.72,Terrain/Sector_300_250,LocalNature/Stand_-1_-3,548,212,0
+H-150,assigned,Machinery shed,Walk E-H,315.4,212.0,1.66,22.95,MISS,SITE,53680,53450,48501
+H-150-low,assigned,Machinery shed,Walk E-H,315.4,212.0,1.03,22.95,MISS,SITE,52134,51964,47335
+J-8416,assigned,Water tower,QuarryRoad,266.684,-380.498,1.66,121.79,SITE,SITE,462,215,0
+J-8416-low,assigned,Water tower,QuarryRoad,266.684,-380.498,1.03,121.79,Terrain/Sector_450_150,SITE,433,166,0
+K-203,assigned,Threshing barn,Walk C-K,-314.933,-122.929,1.66,75.92,MISS,MISS,1664,1592,912
+K-203-low,assigned,Threshing barn,Walk C-K,-314.933,-122.929,1.03,75.92,EverydayWorld/Verge10/Structure,MISS,194,143,26
+L-3911,assigned,Dairy,DairyRoad,-199.858,340.111,1.66,23.91,SITE,SITE,212911,73379,39467
+L-3911-low,assigned,Dairy,DairyRoad,-199.858,340.111,1.03,23.91,EverydayWorld/Verge15/Structure,SITE,176879,81782,52987
+A-589,assigned,St Michael’s church,Walk Spawn-D,38.902,98.374,1.66,135.91,MISS,MISS,266,176,0
+A-589-low,assigned,St Michael’s church,Walk Spawn-D,38.902,98.374,1.03,135.91,EverydayWorld/Well/Structure,MISS,239,144,0
+B-3391,assigned,Market grocery,ChurchWalk,88.135,-20.839,1.66,44.09,SITE,MISS,6514,6456,4070
+B-3391-low,assigned,Market grocery,ChurchWalk,88.135,-20.839,1.03,44.09,VillageDestinations/StMichael/Structure,MISS,4008,3987,2524
+G-2802,assigned,Substation,ChumakWay,28.419,-168.51,1.66,42.5,LocalNature/Stand_0_-3,MISS,2804,2668,1725
+G-2802-low,assigned,Substation,ChumakWay,28.419,-168.51,1.03,42.5,LocalNature/Stand_0_-3,MISS,2743,2557,1731
+B-461,assigned,Market grocery,Walk Spawn-D,65.032,41.19,1.66,49.71,LocalNature/Stand_1_0,SITE,2028,1866,525
+B-461-low,assigned,Market grocery,Walk Spawn-D,65.032,41.19,1.03,49.71,LocalNature/Stand_1_0,EverydayWorld/LastBus/Structure,1877,1723,523
+C-1409,assigned,Mill co-op,BakeryLane,-271.223,-78.745,1.66,57.28,LocalNature/Stand_-5_-2,MISS,3331,3141,1878
+C-1409-low,assigned,Mill co-op,BakeryLane,-271.223,-78.745,1.03,57.28,LocalNature/Stand_-5_-2,MISS,3730,3412,2231
+D-686,assigned,Police station,Walk Spawn-D,13.507,139.188,1.66,41.84,EverydayWorld/PostDairyRoad18/Structure,SITE,3509,3340,1627
+D-686-low,assigned,Police station,Walk Spawn-D,13.507,139.188,1.03,41.84,EverydayWorld/PostDairyRoad18/Structure,SITE,3572,3374,1672
+E-4906,assigned,Farm depot,FlaxLane,284.266,175.396,1.66,44.18,LocalNature/Stand_4_2,MISS,7960,7310,2543
+E-4906-low,assigned,Farm depot,FlaxLane,284.266,175.396,1.03,44.18,LocalNature/Stand_4_2,MISS,6819,6403,2214
+F-476,assigned,Repair shop,Walk Spawn-D,59.462,46.366,1.66,44.77,LocalNature/Stand_0_1,MISS,6695,6593,5088
+F-476-low,assigned,Repair shop,Walk Spawn-D,59.462,46.366,1.03,44.77,LocalNature/Stand_0_1,MISS,6255,6182,4776
+K-5540,assigned,Threshing barn,HorseLane,-324.975,-238.356,1.66,70.76,MISS,Houses/M01/Structure,969,818,368
+K-5540-low,assigned,Threshing barn,HorseLane,-324.975,-238.356,1.03,70.76,MISS,Houses/M01/Structure,857,730,312
+L-7028,assigned,Dairy,MillStreet,-242.419,290.57,1.66,45.0,SITE,LocalNature/Stand_-4_4,6635,6297,2386
+L-7028-low,assigned,Dairy,MillStreet,-242.419,290.57,1.03,45.0,SITE,LocalNature/Stand_-4_4,6288,5907,2115
+A-127,assigned,St Michael’s church,Walk A-B,100.914,25.618,1.66,47.63,SITE,VillageDestinations/Market/Structure,3784,3696,2230
+A-127-low,assigned,St Michael’s church,Walk A-B,100.914,25.618,1.03,47.63,SITE,VillageDestinations/Market/Structure,4628,4538,2894
+B-1727,assigned,Market grocery,BellLane,146.827,-3.649,1.66,43.58,SITE,LocalNature/Stand_2_0,6064,5891,4147
+B-1727-low,assigned,Market grocery,BellLane,146.827,-3.649,1.03,43.58,SITE,LocalNature/Stand_2_0,6030,5870,4343
+C-279,assigned,Mill co-op,Walk C-K,-326.048,-147.96,1.66,31.15,MISS,LocalNature/Stand_-6_-3,8790,8521,4850
+C-279-low,assigned,Mill co-op,Walk C-K,-326.048,-147.96,1.03,31.15,MISS,LocalNature/Stand_-6_-3,10403,10156,7047
+D-10738,assigned,Police station,WellPath,11.146,135.959,1.66,45.05,SITE,EverydayWorld/PostDairyRoad18/Structure,3136,2783,1144
+D-10738-low,assigned,Police station,WellPath,11.146,135.959,1.03,45.05,SITE,EverydayWorld/PostDairyRoad18/Structure,3159,2828,1282
+F-4172,assigned,Repair shop,DairyRoad,55.995,50.309,1.66,41.29,SITE,EverydayWorld/PostDairyRoad21/Structure,6792,6719,5049
+F-4172-low,assigned,Repair shop,DairyRoad,55.995,50.309,1.03,41.29,SITE,EverydayWorld/PostDairyRoad21/Structure,6032,5977,4585
+G-13,assigned,Substation,Walk A-B,88.49,-21.6,1.66,195.33,MISS,EverydayWorld/PostUpperWell2/Structure,251,111,0
+G-13-low,assigned,Substation,Walk A-B,88.49,-21.6,1.03,195.33,MISS,EverydayWorld/PostUpperWell2/Structure,200,77,0
+H-7630,assigned,Machinery shed,OrchardRoad,369.116,255.302,1.66,56.62,SITE,LocalNature/Stand_5_3,5187,4911,2408
+H-7630-low,assigned,Machinery shed,OrchardRoad,369.116,255.302,1.03,56.62,SITE,LocalNature/Stand_5_3,5056,4718,2504
+J-9,assigned,Water tower,Walk A-B,90.496,-21.945,1.66,286.0,SITE,VillageDestinations/StMichael/Structure,124,26,0
+J-9-low,assigned,Water tower,Walk A-B,90.496,-21.945,1.03,286.0,SITE,VillageDestinations/StMichael/Structure,98,23,0
+J-8334,assigned,Water tower,QuarryRoad,204.38,-253.998,1.66,45.02,Houses/K04/Structure,SITE,1369,1273,619
+J-8334-low,assigned,Water tower,QuarryRoad,204.38,-253.998,1.03,45.02,Houses/K04/Structure,SITE,1329,1214,610
+K-329,assigned,Threshing barn,Walk C-K,-323.347,-170.258,1.66,42.78,LocalNature/Stand_-6_-3,MISS,11499,11110,7903
+K-329-low,assigned,Threshing barn,Walk C-K,-323.347,-170.258,1.03,42.78,LocalNature/Stand_-6_-3,MISS,11479,11209,8280
+L-7029,assigned,Dairy,MillStreet,-241.839,292.141,1.66,43.62,LocalNature/Stand_-4_4,MISS,7195,6871,2664
+L-7029-low,assigned,Dairy,MillStreet,-241.839,292.141,1.03,43.62,LocalNature/Stand_-4_4,MISS,7017,6710,2444
+A-893,assigned,St Michael’s church,Walk Spawn-B,109.0,22.479,1.66,45.03,VillageDestinations/Market/Structure,MISS,0,0,0
+A-893-low,assigned,St Michael’s church,Walk Spawn-B,109.0,22.479,1.03,45.03,VillageDestinations/Market/Structure,MISS,0,0,0
+F-7429,assigned,Repair shop,OrchardRoad,112.769,58.567,1.66,59.4,SITE,MISS,3268,3144,1949
+F-7429-low,assigned,Repair shop,OrchardRoad,112.769,58.567,1.03,59.4,Houses/R03/Structure,MISS,1363,1247,513
+G-2,assigned,Substation,Walk A-B,94.073,-22.0,1.66,197.78,MISS,EverydayWorld/PostBellLane/Structure,35,22,0
+G-2-low,assigned,Substation,Walk A-B,94.073,-22.0,1.03,197.78,EverydayWorld/PostBellLane/Structure,EverydayWorld/PostBellLane/Structure,28,17,0
+H-7623,assigned,Machinery shed,OrchardRoad,355.902,257.327,1.66,52.47,SITE,MISS,5362,5124,2682
+H-7623-low,assigned,Machinery shed,OrchardRoad,355.902,257.327,1.03,52.47,EverydayWorld/Verge13/Structure,MISS,5177,4937,2777
+J-25,assigned,Water tower,Walk A-B,85.635,-18.234,1.66,291.79,SITE,SITE,93,32,0
+J-25-low,assigned,Water tower,Walk A-B,85.635,-18.234,1.03,291.79,Houses/V02/Garden/Tree03,SITE,78,23,0
+K-5527,assigned,Threshing barn,HorseLane,-348.053,-231.66,1.66,54.37,MISS,MISS,3973,3736,1457
+K-5527-low,assigned,Threshing barn,HorseLane,-348.053,-231.66,1.03,54.37,Houses/M01/Structure,SITE,4070,3849,1731
+L-725,assigned,Dairy,Walk Spawn-D,2.953,156.077,1.66,263.74,MISS,MISS,245,142,0
+L-725-low,assigned,Dairy,Walk Spawn-D,2.953,156.077,1.03,263.74,Houses/D03/RoofContact,MISS,192,130,0
+A-2025,assigned,St Michael’s church,CemeteryLane,107.117,-82.064,1.66,60.28,SITE,MISS,1619,1403,197
+A-2025-low,assigned,St Michael’s church,CemeteryLane,107.117,-82.064,1.03,60.28,Houses/V02/Structure,MISS,715,564,13
+B-15,assigned,Market grocery,Walk A-B,87.487,-21.427,1.66,44.91,SITE,MISS,6189,6137,3951
+B-15-low,assigned,Market grocery,Walk A-B,87.487,-21.427,1.03,44.91,VillageDestinations/StMichael/Structure,MISS,4042,4007,2380
+C-1369,assigned,Mill co-op,BakeryLane,-216.432,-100.319,1.66,91.94,SITE,MISS,1183,948,305
+C-1369-low,assigned,Mill co-op,BakeryLane,-216.432,-100.319,1.03,91.94,Terrain/Sector_200_300,MISS,759,509,143
+D-436,assigned,Police station,Walk Spawn-D,74.838,33.081,1.66,160.71,SITE,Houses/P06/RoofContact,309,125,0
+D-436-low,assigned,Police station,Walk Spawn-D,74.838,33.081,1.03,160.71,Houses/P06/Structure,LocalNature/Stand_0_1,235,100,0
+H-7575,assigned,Machinery shed,OrchardRoad,272.905,247.995,1.66,76.4,VillageDestinations/Depot/Structure,MISS,1936,1558,965
+H-7575-low,assigned,Machinery shed,OrchardRoad,272.905,247.995,1.03,76.4,VillageDestinations/Depot/Structure,VillageDestinations/Depot/Structure,1715,1419,924
+J-6108,assigned,Water tower,LimePits,293.394,-266.735,1.66,44.9,LocalNature/Stand_4_-5,SITE,1263,885,164
+J-6108-low,assigned,Water tower,LimePits,293.394,-266.735,1.03,44.9,LocalNature/Stand_4_-5,LocalNature/Stand_4_-5,925,649,130
+K-332,assigned,Threshing barn,Walk C-K,-324.403,-171.361,1.66,41.51,MISS,MISS,11966,11634,8055
+K-332-low,assigned,Threshing barn,Walk C-K,-324.403,-171.361,1.03,41.51,MISS,LocalNature/Stand_-6_-3,12322,11945,8647
+L-6530,assigned,Dairy,MarshSteps,-155.061,359.369,1.66,66.26,MISS,MISS,528,175,2
+L-6530-low,assigned,Dairy,MarshSteps,-155.061,359.369,1.03,66.26,MISS,LocalNature/Stand_-3_5,319,122,0
+A-142,assigned,St Michael’s church,Walk A-B,108.557,25.979,1.66,48.42,VillageDestinations/Market/Structure,VillageDestinations/Market/Structure,0,0,0
+A-142-low,assigned,St Michael’s church,Walk A-B,108.557,25.979,1.03,48.42,VillageDestinations/Market/Structure,MISS,1,0,0
+B-2936,assigned,Market grocery,ChumakWay,69.595,28.705,1.66,40.83,EverydayWorld/LastBus/Structure,EverydayWorld/LastBus/Structure,2822,2713,1283
+B-2936-low,assigned,Market grocery,ChumakWay,69.595,28.705,1.03,40.83,EverydayWorld/LastBus/Structure,SITE,2462,2386,1224
+C-412,assigned,Mill co-op,Walk C-K,-351.67,-184.51,1.66,75.63,MISS,MISS,1616,1245,328
+C-412-low,assigned,Mill co-op,Walk C-K,-351.67,-184.51,1.03,75.63,MISS,LocalNature/Stand_-6_-3,1074,730,173
+D-9868,assigned,Police station,StationYard,42.299,138.789,1.66,51.96,Houses/P06/Structure,SITE,840,601,45
+D-9868-low,assigned,Police station,StationYard,42.299,138.789,1.03,51.96,Houses/P06/Structure,Houses/P06/Doors/D02/LeafA,703,532,40
+E-147,assigned,Farm depot,Walk A-B,108.994,23.661,1.66,274.73,VillageDestinations/Market/Structure,VillageDestinations/Market/Structure,70,21,0
+E-147-low,assigned,Farm depot,Walk A-B,108.994,23.661,1.03,274.73,VillageDestinations/Market/Structure,VillageDestinations/Market/Structure,51,14,0
+F-6477,assigned,Repair shop,MarketPassage,99.0,4.0,1.66,94.15,EverydayWorld/LastBus/Structure,EverydayWorld/LastBus/Structure,888,631,114
+F-6477-low,assigned,Repair shop,MarketPassage,99.0,4.0,1.03,94.15,EverydayWorld/LastBus/Structure,MISS,487,241,0
+G-27,assigned,Substation,Walk A-B,85.854,-17.24,1.66,197.9,MISS,MISS,118,63,0
+G-27-low,assigned,Substation,Walk A-B,85.854,-17.24,1.03,197.9,MISS,LocalNature/Stand_1_-1,107,67,0
+C-6750,assigned,Mill co-op,MillStreet,-323.074,-155.152,1.66,35.15,MISS,LocalNature/Stand_-6_-3,3705,3524,1289
+C-6750-low,assigned,Mill co-op,MillStreet,-323.074,-155.152,1.03,35.15,MISS,LocalNature/Stand_-6_-3,3440,3274,1498
+D-693,assigned,Police station,Walk Spawn-D,11.484,142.148,1.66,38.86,SITE,EverydayWorld/PostDairyRoad18/Structure,4063,3947,1659
+D-693-low,assigned,Police station,Walk Spawn-D,11.484,142.148,1.03,38.86,SITE,EverydayWorld/PostDairyRoad18/Structure,4236,4112,2027
+E-7611,assigned,Farm depot,OrchardRoad,334.927,259.568,1.66,54.18,MISS,EverydayWorld/PostGranaryStreet6/Structure,7803,7577,4792
+E-7611-low,assigned,Farm depot,OrchardRoad,334.927,259.568,1.03,54.18,MISS,EverydayWorld/PostGranaryStreet6/Structure,7220,6944,4446
+F-487,assigned,Repair shop,Walk Spawn-D,55.795,50.572,1.66,41.06,SITE,EverydayWorld/PostDairyRoad21/Structure,6659,6573,4836
+F-487-low,assigned,Repair shop,Walk Spawn-D,55.795,50.572,1.03,41.06,SITE,EverydayWorld/PostDairyRoad21/Structure,6002,5928,4385
+G-10398,assigned,Substation,UpperWell,10.939,-144.345,1.66,50.92,MISS,EverydayWorld/PostKilnLane/Structure,1789,1231,336
+G-10398-low,assigned,Substation,UpperWell,10.939,-144.345,1.03,50.92,MISS,EverydayWorld/PostKilnLane/Structure,1645,1416,515
+J-8413,assigned,Water tower,QuarryRoad,263.859,-376.487,1.66,117.43,SITE,LocalNature/Stand_4_-6,425,179,4
+J-8413-low,assigned,Water tower,QuarryRoad,263.859,-376.487,1.03,117.43,SITE,LocalNature/Stand_4_-6,339,118,0
+K-301,assigned,Threshing barn,Walk C-K,-321.711,-158.272,1.66,48.44,MISS,EverydayWorld/PostMillStreet/Structure,9983,9732,6898
+K-301-low,assigned,Threshing barn,Walk C-K,-321.711,-158.272,1.03,48.44,MISS,EverydayWorld/PostMillStreet/Structure,9479,9304,6926
+A-2919,range,St Michael’s church,ChumakWay,57.461,1.009,1.66,50.13,MISS,MISS,10566,10396,7642
+A-8193,range,St Michael’s church,PottersLane,33.626,-94.935,1.66,99.97,LocalNature/Stand_1_-1,MISS,1203,1038,143
+A-6199,range,St Michael’s church,LindenRow,-45.883,-47.059,1.66,149.99,Houses/V05/Doors/D02/LeafB,MISS,399,101,0
+A-10853,range,St Michael’s church,WillowStreet,-87.541,42.0,1.66,200.05,Houses/B05/Garden/Tree03,MISS,425,130,0
+A-9036,range,St Michael’s church,RidgeWay,5.298,-252.545,1.66,250.0,Houses/V11/RoofContact,MISS,533,229,0
+A-6080,range,St Michael’s church,LimePits,249.969,-282.945,1.66,299.98,SITE,MISS,538,193,5
+A-5700,range,St Michael’s church,HorseLane,-78.86,-321.673,1.66,350.02,Terrain/Sector_300_200,MISS,1021,401,0
+A-3955,range,St Michael’s church,DairyRoad,-137.145,298.633,1.66,400.0,MISS,MISS,357,150,0
+A-1611,range,St Michael’s church,BarleyRoad,353.94,350.861,1.66,450.0,Terrain/Sector_450_450,MISS,320,157,0
+J-8370,range,Water tower,QuarryRoad,234.223,-307.796,1.66,50.03,SITE,SITE,1394,1304,347
+J-6154,range,Water tower,LimePits,324.403,-194.13,1.66,100.12,SITE,SITE,635,271,12
+J-8269,range,Water tower,QuarryRoad,118.388,-186.227,1.66,150.01,Houses/K04/Structure,SITE,393,155,0
+J-2072,range,Water tower,CemeteryLane,178.897,-72.644,1.66,200.04,SITE,SITE,487,211,0
+J-1709,range,Water tower,BellLane,141.905,-34.102,1.66,250.0,SITE,SITE,491,265,0
+J-2761,range,Water tower,ChumakWay,-38.85,-175.439,1.66,300.01,LocalNature/Stand_1_-4,SITE,119,33,0
+J-9971,range,Water tower,ThresherLane,244.18,89.926,1.66,349.96,SITE,SITE,650,251,0
+J-4288,range,Water tower,EastYards,178.94,133.783,1.66,399.97,SITE,SITE,642,278,0
+J-3194,range,Water tower,ChumakWay,452.849,141.161,1.66,449.98,SITE,SITE,190,62,0

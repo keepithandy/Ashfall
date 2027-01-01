@@ -4,7 +4,7 @@
   <p>Internal production reference · Windows PC · Godot 4.7.2 stable · GL Compatibility</p>
 </div>
 
-[Master roadmap](ROADMAP.md) · [Crossroads archive](docs/archive/crossroads/README.md)
+[Verbove master roadmap](ROADMAP.md) · [Indoor Occlusion](ROADMAP.md#indoor-occlusion) · [Next sprint](ROADMAP.md#next-sprint) · [Crossroads archive](docs/archive/crossroads/README.md)
 
 > [!IMPORTANT]
 > **Review date: December 30, 2026.** Live gameplay baseline: [`11fb9956` — Integrate Verbove and the expanded Crossroads playtest](https://github.com/keepithandy/Ashfall/commit/11fb9956a2ae6625560bd2f124a460bc54a52e82). Subsequent README/branding changes do not establish a new gameplay baseline. This handbook is the daily navigation and operational reference; code, current branch heads, and revision-pinned test receipts are the authority for individual implementation claims.
@@ -57,7 +57,7 @@
 
 ### Current recommended order of work
 
-This is a suggested operating sequence, not a new phase approval.
+Start with the [Verbove field card](ROADMAP.md#field-card) for priorities. Use the following sequence to check each candidate.
 
 1. Pin the exact integrated revision and verify a clean Windows source launch and export.
 2. Reconcile open AF01/AF02, routes, movement, performance and terrain branches with **Verbove-era main**. Avoid restoring retired Crossroads assumptions.
@@ -432,7 +432,7 @@ Review targets: exposure and highlight rolloff, shadows, wet ground, natural mut
 
 ### Program map
 
-The [master roadmap](ROADMAP.md) is the formal historical phase index. Its field card is explicitly reviewed December 21, before the December 29 integration. Do not use it as the current village inventory without reconciliation.
+The [Verbove master roadmap](ROADMAP.md) brings together the [18 development phases](ROADMAP.md#phase-index), [survey data](ROADMAP.md#data-library) and [Ashfall program](ROADMAP.md#ashfall-program-map). The table below preserves the handbook review from December 30.
 
 | Program | Focus | Current treatment |
 | --- | --- | --- |

@@ -61,6 +61,9 @@ var play: VBoxContainer
 var look_row: HBoxContainer
 var look_actions: PanelContainer
 var play_actions: PanelContainer
+var scenario_count: OptionButton
+var scenario_mode: OptionButton
+var scenario_status: Label
 var game_time: Label
 var apply_time: Button
 var clock_rate: OptionButton
@@ -533,6 +536,15 @@ func _game_tools() -> void:
     _text(rate,"Clock speed",15,MUTED,true)
     clock_rate = _select(rate,["Frozen","Normal","4×","12×","30×"],func(i): note(game.set_speed(RATES[i])))
     clock_rate.custom_minimum_size.x = 153
+    _section(play,"Scenario Lab")
+    var presets_row := _box(play,false,6)
+    scenario_count = _select(presets_row,["0 · Baseline","5 patrols","10 patrols","20 patrols","40 patrols"],func(_i): pass)
+    scenario_mode = _select(presets_row,["Active","Held"],func(_i): pass)
+    var scenario_actions := _box(play,false,6)
+    _btn(scenario_actions,"Stage",_prepare_scenario,"Use your current location, heading and practice spawn range.",true)
+    _btn(scenario_actions,"Clear scenario",_clear_scenario,"Remove patrols placed by Scenario Lab.",true)
+    scenario_status = _text(play,"",14,MUTED)
+    scenario_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     _section(play,"Practice patrols")
     patrol_status = _text(play,"",14,TEAL)
     var spawn := _box(play,false,6)
@@ -557,6 +569,16 @@ func _game_tools() -> void:
     readout.toggle_mode = true
     _btn(actions,"Copy XYZ",_copy_position,"Copy the player's position and heading.",true)
 
+func _prepare_scenario() -> void:
+    var game = lab.game
+    var count: int = game.SCENARIO_COUNTS[scenario_count.selected]
+    note(game.prepare_scenario(count,scenario_mode.selected == 1,[8.,12.,20.][spawn_range.selected]))
+    sync()
+
+func _clear_scenario() -> void:
+    note(lab.game.clear_scenario())
+    sync()
+
 func _spawn(count: int) -> void:
     note(lab.game.spawn(count,[8.,12.,20.][spawn_range.selected]))
 
@@ -574,6 +596,7 @@ func _copy_position() -> void:
 
 func _sync_game() -> void:
     var game = lab.game
+    scenario_status.text = game.scenario_status()
     game_time.text = "Live   "+game.clock_text(lab.world.sky_hour)
     apply_time.text = "Set to "+time_value.text
     clock_rate.select(RATES.find(game.speed))

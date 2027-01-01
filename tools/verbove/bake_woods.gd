@@ -142,9 +142,11 @@ static func _inside(p:Vector2)->bool:
     return absf(p.x)<698. and absf(p.y)<749.
 
 func _clear(p: Vector2,radius: float) -> bool:
-    var cell:=Vector2i((p/7.).floor())
-    for j in range(cell.y-1,cell.y+2):
-        for i in range(cell.x-1,cell.x+2):
+    const CELL_SIZE:=7.
+    var cell:=Vector2i((p/CELL_SIZE).floor())
+    var reach:=ceili(radius/CELL_SIZE)
+    for j in range(cell.y-reach,cell.y+reach+1):
+        for i in range(cell.x-reach,cell.x+reach+1):
             for q: Vector2 in occupied.get(Vector2i(i,j),[]):
                 if p.distance_squared_to(q)<radius*radius: return false
     if not occupied.has(cell): occupied[cell]=[]

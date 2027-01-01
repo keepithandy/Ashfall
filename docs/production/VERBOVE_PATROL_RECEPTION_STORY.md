@@ -1,16 +1,16 @@
 # Verbove patrol: reception notes
 
-Two optional notes for the police station reception. The player can understand them in either order and does not need to read them to encounter a patrol. Their author knows only what they witnessed; the patrol's orders, origins and connection to the factory remain uncertain.
+Two optional notes for the police station reception. A secretive military-style force patrols the area, but the people who wrote these notes know only what they saw. Its affiliation, orders, origins and connection to the factory remain uncertain. The player can read the notes in either order or encounter a patrol first. Match physical descriptions to the current in-game models when the notes are implemented.
 
 ## Counter log
 
 *A weathered page from the station's old reception log, with a later entry squeezed into the margin.*
 
-> Someone is walking the village roads again. One at a time, far enough apart that I haven't seen where the others go. Dark coats, covered faces. They stop at gates and look toward the houses.
+> Armed men on the village roads again. Military equipment. They move separately, but I saw one stop and listen to his radio before carrying on toward the market.
 >
-> I called out from the window. The one on Dairy Road turned but didn't answer. I stayed inside until the sound of his boots was gone.
+> I called from the window. He turned toward the station, watched it for a while, then went on without answering. I couldn't make out any badge from here.
 >
-> The marks on the doors are not ours. Don't go out to check them while they're near.
+> Don't mistake them for the evacuation troops. I don't know who they are, or what they're looking for.
 
 ## Folded paper
 
@@ -18,15 +18,15 @@ Two optional notes for the police station reception. The player can understand t
 
 > To whoever is using this room:
 >
-> I saw one near the market after the rain. He stood still when the thunder came, then went on toward the old road. I thought he was looking for someone to help.
+> I saw one by the market after the rain. He had a rifle and the kind of equipment soldiers wear. I thought they had finally come back for anyone still here.
 >
-> He heard me at the fence. I got back here before he reached the gate. He didn't follow me inside.
+> He heard me at the fence. I ran when he raised his weapon. I got back here before he reached the gate; he didn't follow me inside.
 >
-> If you hear footsteps outside, wait until they've passed. You don't have to answer.
+> If you hear boots outside, wait until they've passed. Don't assume they're here to help.
 
 ## Intended presentation
 
-Place the two readable papers close to reception, with no quest marker, mandatory reading, or trigger that creates the patrol. Players may encounter a patrol before visiting the station, or find the notes after an encounter. The station remains a refuge. Keep their claims grounded in observation: the papers do not establish who commands the patrol or explain the ash.
+Place the two readable papers close to reception, with no quest marker, mandatory reading, or trigger that creates the patrol. Players may encounter a patrol before visiting the station, or find the notes after an encounter. The station remains a refuge. Keep the notes grounded in observation: neither writer knows who commands the force or why it is here. Avoid inventing visible insignia or equipment that conflicts with the current model.
 
 ## Implementation status
 

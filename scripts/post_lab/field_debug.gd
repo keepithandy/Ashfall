@@ -5,6 +5,12 @@ const Specs = preload("res://scripts/firearms/specs.gd")
 const Brain = preload("res://scripts/levels/crossroads_threat_brain.gd")
 const DEFAULT_RANGE := 12.
 const SPACING := 1.7
+const SCENARIO_COUNTS := [0, 5, 10, 20, 40]
+var _scenario_count := -1
+var _scenario_placed := 0
+var _scenario_held := false
+var _scenario_previous_frozen := false
+var _scenario_patrols: Array[Patrol] = []
 
 var lab
 var field
@@ -191,6 +197,54 @@ func spawn(count: int, distance := DEFAULT_RANGE) -> String:
     if placed<count: result += "    /    Move for more room."
     return result
 
+## Configure a practice setup at the player's current position and heading.
+func prepare_scenario(count: int, held: bool, distance: float) -> String:
+    if count not in SCENARIO_COUNTS or distance not in [8.0, 12.0, 20.0]:
+        return "Unknown scenario preset."
+    if _scenario_count >= 0:
+        return "Clear the current scenario before staging another."
+    if not patrols.is_empty():
+        return "Clear existing practice patrols before staging a scenario."
+    if count > 0 and not field.threat._in_bounds(player.global_position):
+        return "Leave the protected area and face open ground."
+    var placement := spawn(count, distance) if count > 0 else "Baseline staged."
+    if count > 0 and patrols.is_empty():
+        return placement
+    _scenario_count = count
+    _scenario_placed = patrols.size()
+    _scenario_held = held
+    _scenario_previous_frozen = frozen
+    _scenario_patrols.assign(patrols)
+    if count > 0 and frozen != held:
+        freeze_patrols()
+    return placement
+
+func scenario_status() -> String:
+    if _scenario_count < 0:
+        return "No scenario staged"
+    if _scenario_count == 0:
+        return "Baseline · %d practice patrols present" % patrols.size()
+    var state := "Held" if frozen else "Active"
+    var changed := " · Mode changed" if frozen != _scenario_held else ""
+    return "%d requested · %d placed · %d remaining · %s%s" % [
+        _scenario_count, _scenario_placed, _scenario_patrols.size(), state, changed]
+
+func clear_scenario() -> String:
+    if _scenario_count < 0:
+        return "No scenario staged."
+    for unit in _scenario_patrols.duplicate():
+        remove(unit)
+    var restore_mode := _scenario_placed > 0 and patrols.is_empty() and frozen != _scenario_previous_frozen
+    _reset_scenario()
+    if restore_mode:
+        freeze_patrols()
+    return "Scenario cleared."
+
+func _reset_scenario() -> void:
+    _scenario_count = -1
+    _scenario_placed = 0
+    _scenario_patrols.clear()
+
 func freeze_patrols() -> String:
     frozen = not frozen
     if frozen:
@@ -250,11 +304,13 @@ func selection() -> String:
 func remove(unit: Patrol) -> void:
     if selected==unit: selected = null
     patrols.erase(unit)
+    _scenario_patrols.erase(unit)
     unit.stop_patrol()
     unit.queue_free()
     set_physics_process(not patrols.is_empty())
 
 func clear_patrols() -> String:
+    _reset_scenario()
     for unit in patrols.duplicate(): remove(unit)
     contacts = 0
     frozen = false

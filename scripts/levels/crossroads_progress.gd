@@ -5,6 +5,7 @@ extends RefCounted
 const STATE = preload("res://scripts/levels/crossroads_expedition_state.gd")
 const ECONOMY = preload("res://scripts/levels/crossroads_economy.gd")
 const CRAFT = preload("res://scripts/levels/crossroads_crafting_registry.gd")
+const RULES = preload("res://scripts/levels/difficulty.gd")
 const VERSION := 2
 const MAX_COUNT := 100000
 const MAX_RUNS := 1000000
@@ -61,6 +62,9 @@ static func selection_path() -> String:
         return "user://verbove_desk_selection.txt" if is_playtest() else "user://verbove_selection.txt"
     return "user://ashfall_playtest_current_profile.txt" if is_playtest() else "user://ashfall_current_profile.txt"
 
+static func blackout_selection() -> String:
+    return selection_path().get_basename()+"_blackout.txt"
+
 static func game_prefix() -> String:
     if verbove:
         return "user://verbove_desk_game_" if is_playtest() else "user://verbove_game_"
@@ -72,6 +76,8 @@ static func valid_session_profile(path: String) -> bool:
     if not path.begins_with(game_prefix()):
         return false
     var parts := path.trim_prefix(game_prefix()).split("_")
+    if parts.size()==3 and verbove and RULES.RATES.has(parts[2]):
+        parts.remove_at(2)
     return parts.size()==2 and parts[0].is_valid_int() and parts[1].is_valid_int()
 
 var data: Dictionary = {}

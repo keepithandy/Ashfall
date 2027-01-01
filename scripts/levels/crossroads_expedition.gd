@@ -42,6 +42,7 @@ const METADATA = preload("res://scripts/levels/crossroads_metadata.gd")
 @export var show_field_hud := false
 var ledger := STATE.new()
 var profile := PROFILE_STORE.new()
+var difficulty := "medium"
 var condition := CONDITION.new()
 var dread_director := DIRECTOR.new()
 var flashlight_budget_ms := 0.0
@@ -320,6 +321,12 @@ func _install() -> void:
         if not PROFILE_STORE.valid_session_profile(profile_path):
             _installation_error("Selected save does not belong to this session.")
             return
+    difficulty=PROFILE_STORE.RULES.from_profile(profile_path)
+    if verbove:
+        selected_tier=3 if difficulty=="blackout" else PROFILE_STORE.RULES.STANDARD.find(difficulty)
+    if difficulty=="blackout":
+        var controls: Label = get_node("../Interface/Controls")
+        controls.text=controls.text.replace("    M  Map","")
     profile.open_profile(profile_path,OS.get_environment("ASHFALL_EPHEMERAL_PROFILE")=="1")
     var desk_spares := profile.ready_reception_packs()
     if desk_spares>0:
@@ -376,7 +383,8 @@ func _install() -> void:
         get_parent().verbove_arrival(player)
         arms.set_stowed(true)
         var lab_tip:="     •     F4   Debug Dashboard" if OS.is_debug_build() or OS.has_feature("crossroads_playtest") else ""
-        _notify("Verbove    /    M   Village map"+lab_tip)
+        var hint:="Blackout    /    Find the police station" if difficulty=="blackout" else "Verbove    /    M   Village map"
+        _notify(hint+lab_tip)
     elif from_menu:
         # Regular campaigns still start on South Road.
         var terrain = preload("res://scripts/terrain/crossroads_profile.gd").new()
@@ -915,6 +923,8 @@ func _phase_message() -> String:
             var desk: Node3D = props.safehouse.desk
             var arrival := "Police reception   /   "+_bearing_to(desk)
             if verbove:
+                if difficulty=="blackout":
+                    return "VERBOVE    /    BLACKOUT\nFind the police station on Dairy Road."
                 return "VERBOVE    /    M   VILLAGE MAP\n"+arrival+"\nPrepare at the station on Dairy Road."
             return "SOUTH ROAD SAFEHOUSE\n"+arrival+"\nUse reception or the field board to prepare an expedition."
         STATE.Phase.ACTIVE:
@@ -3016,7 +3026,10 @@ func _render_panel() -> void:
         if ledger.phase!=STATE.Phase.ACTIVE:
             _row("Successful return pays 60 credits.")
             _row("Safehouse: %d credits" % int(profile.data["credits"]),"Prepare",_show_safehouse,profile.usable)
-            _row("Difficulty: "+str(RULES.NAMES[selected_tier]),"Change",_cycle_difficulty)
+            if verbove:
+                _row("Difficulty: "+difficulty.capitalize())
+            else:
+                _row("Difficulty: "+str(RULES.NAMES[selected_tier]),"Change",_cycle_difficulty)
             _row("Stored supplies: "+_kg(profile.mass(profile.data["stash"])),"Loadout",_show_stash,profile.usable)
             _row("Completed: %d   /   Abandoned: %d" % [int(profile.data["completed"]),int(profile.data["abandoned"])])
             if not (profile.data["last_report"] as Dictionary).is_empty():
@@ -3161,6 +3174,7 @@ func _accept() -> void:
     props.safehouse.refresh(profile.data)
     var run_number: int = int(profile.data["started"])
     if ledger.begin_live(seed_value,furniture,plan,int(profile.data["completed"])>0):
+        PROFILE_STORE.RULES.adjust(ledger.remaining,STATE.ITEMS,STATE.OBJECTIVE,seed_value,difficulty)
         # Furniture is closed when its menu closes. Leave the homes, doors
         # and station exactly as they were on the previous trip.
         ledger.pack = selected_loadout.duplicate(true)

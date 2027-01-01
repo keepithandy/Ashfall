@@ -93,7 +93,7 @@ func _layout() -> void:
     queue_redraw()
 
 func _allowed() -> bool:
-    return get_parent().has_meta("play_ready") and field.ready_for_play and field.open_view.is_empty() \
+    return get_parent().has_meta("play_ready") and field.difficulty!="blackout" and field.ready_for_play and field.open_view.is_empty() \
         and not player.controls_locked and not get_tree().paused and not is_instance_valid(field.settings_overlay) \
         and not player.climbing
 

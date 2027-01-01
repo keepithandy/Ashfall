@@ -179,6 +179,9 @@ func _ready() -> void:
         await _finish_loading()
     construction_ready.emit()
 
+const Briefing = preload("res://scripts/ui/briefing.gd")
+var briefing: Briefing
+
 func _begin_loading() -> void:
     # An opaque CanvasLayer does not stop the renderer drawing the world
     # underneath it. Avoid rendering incomplete forests/terrain every yield.
@@ -204,6 +207,13 @@ func _begin_loading() -> void:
     label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
     background.add_child(label)
     label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    if get_tree().has_meta("verbove_briefing"):
+        var mapless:=bool(get_tree().get_meta("verbove_briefing"))
+        get_tree().remove_meta("verbove_briefing")
+        $FieldExpedition.set_physics_process(false)
+        briefing=Briefing.new()
+        background.add_child(briefing)
+        briefing.play(label,mapless)
 
 func _finish_loading() -> void:
     var field := $FieldExpedition
@@ -211,9 +221,15 @@ func _finish_loading() -> void:
     while not bool(field.get("ready_for_play")) and not bool(field.get("installation_failed")) and Time.get_ticks_msec()<deadline:
         await get_tree().process_frame
     if not bool(field.get("ready_for_play")):
+        if briefing:
+            briefing.cancel()
         loading_layer.get_node("LoadingBackground/Status").text = "The game could not start. Please close the game and check the log."
         push_error("Crossroads handoff failed after construction")
         return
+    if briefing:
+        while not briefing.done:
+            await get_tree().process_frame
+        briefing.status.hide()
     # Let the camera and rendering server consume the station transform
     # behind the opaque loading screen before exposing the first world frame.
     await get_tree().physics_frame
@@ -222,6 +238,8 @@ func _finish_loading() -> void:
         await RenderingServer.frame_post_draw
     $Player.set_physics_process(true)
     $Player.set_process_unhandled_input(true)
+    if briefing:
+        field.set_physics_process(true)
     field.set_process_input(true)
     loading_layer.hide()
     loading_layer.queue_free()

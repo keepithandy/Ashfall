@@ -5,6 +5,10 @@ const LEVEL_PATH := "res://scenes/levels/crossroads.tscn"
 const OPTIONS = preload("res://scripts/levels/crossroads_options.gd")
 const SETTINGS_PANEL = preload("res://scripts/ui/ashfall_settings_panel.gd")
 const PROFILE_STORE = preload("res://scripts/levels/crossroads_progress.gd")
+const Picker = preload("res://scripts/ui/new_game.gd")
+var picker: Picker
+var blackout_load: Button
+var blackout_profile := ""
 var options := OPTIONS.new()
 var settings_overlay: SETTINGS_PANEL
 var prepared_level: PackedScene
@@ -34,6 +38,12 @@ func _ready() -> void:
     get_window().focus_exited.connect(_window_focus.bind(false))
     get_window().focus_entered.connect(_window_focus.bind(true))
     _install_switcher()
+    blackout_load=load_button.duplicate(0) as Button
+    blackout_load.name="LoadBlackout"
+    blackout_load.text="[ Load Blackout ]"
+    $Layout/Actions.add_child(blackout_load)
+    $Layout/Actions.move_child(blackout_load,load_button.get_index()+1)
+    blackout_load.pressed.connect(func(): _enter_level(blackout_profile,false))
     _read_selection()
     _bind_actions()
 
@@ -44,10 +54,17 @@ func _read_selection() -> void:
     var legacy := PROFILE_STORE.default_profile()
     if FileAccess.file_exists(selection):
         var path := FileAccess.get_file_as_string(selection).strip_edges()
-        if PROFILE_STORE.valid_session_profile(path):
+        if PROFILE_STORE.valid_session_profile(path) and not path.ends_with("_blackout"):
             current_profile = path
     elif FileAccess.file_exists(legacy+".0.json") or FileAccess.file_exists(legacy+".1.json"):
         current_profile = legacy
+    blackout_profile=""
+    if PROFILE_STORE.verbove and FileAccess.file_exists(PROFILE_STORE.blackout_selection()):
+        var saved:=FileAccess.get_file_as_string(PROFILE_STORE.blackout_selection()).strip_edges()
+        if PROFILE_STORE.valid_session_profile(saved) and saved.ends_with("_blackout"):
+            blackout_profile=saved
+    blackout_load.visible=not blackout_profile.is_empty()
+    blackout_load.disabled=true
     if switcher:
         var location:="VERBOVE   /   1980"
         if not PROFILE_STORE.verbove:
@@ -76,7 +93,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
         get_viewport().set_input_as_handled()
 
 func _change_map() -> void:
-    if transitioning or is_instance_valid(settings_overlay) or switcher==null:
+    if transitioning or is_instance_valid(settings_overlay) or switcher==null or is_instance_valid(picker):
         return
     PROFILE_STORE.verbove=not PROFILE_STORE.verbove
     PROFILE_STORE.lab_selected=not PROFILE_STORE.verbove
@@ -88,7 +105,7 @@ func _change_map() -> void:
     _request_level()
 
 func _bind_actions() -> void:
-    enter_button.pressed.connect(_new_game)
+    enter_button.pressed.connect(_choose_game)
     load_button.pressed.connect(_load_game)
     $Layout/Actions/Settings.pressed.connect(_show_settings)
     $Layout/Actions/Quit.pressed.connect(_quit_game)
@@ -133,6 +150,7 @@ func _request_level() -> void:
         return
     enter_button.disabled=false
     load_button.disabled=current_profile.is_empty()
+    blackout_load.disabled=blackout_profile.is_empty()
     if not is_instance_valid(settings_overlay):
         enter_button.grab_focus()
 
@@ -171,8 +189,30 @@ func _quit_game() -> void:
     while preparing: await get_tree().process_frame
     get_tree().quit()
 
-func _new_game() -> void:
+func _choose_game() -> void:
+    if not PROFILE_STORE.verbove:
+        _new_game()
+        return
+    if transitioning or is_instance_valid(picker):
+        return
+    $Layout.hide()
+    picker=Picker.new()
+    picker.canceled.connect(_close_picker)
+    picker.chosen.connect(_new_game)
+    add_child(picker)
+
+func _close_picker() -> void:
+    picker.hide()
+    picker.queue_free()
+    picker=null
+    $Layout.show()
+    enter_button.grab_focus()
+
+func _new_game(mode: String="") -> void:
     var prefix := PROFILE_STORE.game_prefix()+"%d_%d" % [int(Time.get_unix_time_from_system()), Time.get_ticks_usec()]
+    if not mode.is_empty():
+        prefix+="_"+mode
+        picker.hide()
     _enter_level(prefix,true)
 
 func _load_game() -> void:
@@ -185,6 +225,7 @@ func _enter_level(prefix: String, is_new: bool) -> void:
     transitioning = true
     enter_button.disabled = true
     load_button.disabled = true
+    blackout_load.disabled = true
     var tree := get_tree()
     tree.set_meta("ashfall_profile_path",prefix)
     # Changing scenes removes the intro player, so finish any audible tail first.
@@ -215,6 +256,8 @@ func _change_level(prefix: String, is_new: bool) -> void:
             DirAccess.remove_absolute(ProjectSettings.globalize_path(selection_temp))
             _reject_transition(tree,"Unable to write game profile selection")
             return
+    if is_new and is_instance_valid(picker):
+        tree.set_meta("verbove_briefing",prefix.ends_with("_blackout"))
     tree.set_meta("ashfall_start_at_police",true)
     var error := tree.change_scene_to_packed(prepared_level)
     if error != OK:
@@ -224,7 +267,8 @@ func _change_level(prefix: String, is_new: bool) -> void:
         return
     if not selection_temp.is_empty():
         var temp_abs := ProjectSettings.globalize_path(selection_temp)
-        var pointer_abs := ProjectSettings.globalize_path(PROFILE_STORE.selection_path())
+        var selection:=PROFILE_STORE.blackout_selection() if prefix.ends_with("_blackout") else PROFILE_STORE.selection_path()
+        var pointer_abs := ProjectSettings.globalize_path(selection)
         if DirAccess.rename_absolute(temp_abs,pointer_abs)!=OK:
             DirAccess.remove_absolute(temp_abs)
             push_error("Unable to select the new game as the Load Game profile; previous selection preserved")
@@ -232,6 +276,9 @@ func _change_level(prefix: String, is_new: bool) -> void:
     prepared_level = null
 
 func _reject_transition(tree: SceneTree, message: String) -> void:
+    tree.remove_meta("verbove_briefing")
+    if is_instance_valid(picker):
+        _close_picker()
     tree.remove_meta("ashfall_start_at_police")
     tree.remove_meta("ashfall_profile_path")
     transitioning = false
@@ -239,6 +286,7 @@ func _reject_transition(tree: SceneTree, message: String) -> void:
     push_warning(message)
     enter_button.disabled = false
     load_button.disabled = current_profile.is_empty()
+    blackout_load.disabled = blackout_profile.is_empty()
     enter_button.grab_focus()
 
 

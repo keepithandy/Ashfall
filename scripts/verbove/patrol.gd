@@ -1,6 +1,24 @@
 extends "res://scripts/levels/crossroads_threat.gd"
-## Preserve the existing hearing, vision, melee and interior navigation.
-## The approach network and safe-zone boundary come from the new map.
+## Verbove uses the village's street network, refuge and weather.
+const Front = preload("res://scripts/verbove/weather/front.gd")
+const Rain = preload("res://scripts/verbove/weather/rainfall.gd")
+const MudTrail = preload("res://scripts/verbove/weather/mud_trail.gd")
+var weather_front:Front
+var _trail:MudTrail
+var _inspect_at:=0.
+var _last_print:=0
+
+# A print is a fixed search point. Real sound and sight still replace it via
+# the normal senses, and the usual investigation and search timeouts apply.
+class TrailBrain extends BRAIN:
+    func follow_print(at:Vector3) -> void:
+        if mode!=Mode.INVESTIGATE:_enter(Mode.INVESTIGATE,at)
+        target=at
+        target_modality="footprint"
+
+    func _choose_evidence() -> bool:
+        return target_modality=="footprint" or super._choose_evidence()
+
 const Roads = preload("res://scripts/terrain/verbove_streets.gd")
 const SAFE := Rect2(-12.,151.,41.,51.)
 const EXTENT := Vector2(689.,734.)
@@ -17,6 +35,73 @@ const CIRCUITS := [
     [Vector2(57,-156),Vector2(153,-202),Vector2(225,-283),Vector2(297,-129),
         Vector2(156,-87),Vector2(85,-70),Vector2(37,-94),Vector2(-17,-102),Vector2(8,-174)]]
 var graph := AStar2D.new()
+
+func _ready() -> void:
+    brain=TrailBrain.new()
+    super._ready()
+    # Both the assignment unit and console spawns live under FieldExpedition.
+    var village:=get_node_or_null("../..")
+    if village and village.has_method("verbove_arrival"):
+        weather_front=village.weather_front
+        _trail=village.mud_trail
+
+func tick(delta:float,player:CharacterBody3D) -> float:
+    var harm:=super.tick(delta,player)
+    if not active or stagger_remaining>0. or not _trail or _trail.marks.is_empty():return harm
+    if not is_instance_valid(player) or not is_finite(delta) or delta<=0.:return harm
+    if brain.mode not in [BRAIN.Mode.SEARCH,BRAIN.Mode.INVESTIGATE] or brain.visual_exposure>0.:return harm
+    if weather_front.rain<=.001 or weather_front.seconds<_inspect_at:return harm
+    _inspect_at=weather_front.seconds+.30
+    _inspect_trail(player)
+    return harm
+
+func _inspect_trail(player:CharacterBody3D) -> void:
+    var eye:=global_position+Vector3.UP*1.68
+    var village:=_trail.get_parent()
+    for i in range(_trail.marks.size()-1,-1,-1):
+        var mark:=_trail.marks[i]
+        if mark.serial<=_last_print:break
+        # Do not turn back to a print left before the last direct contact.
+        var age:=weather_front.seconds-mark.created
+        if brain.seen_valid and age>brain.seen_age:break
+        if brain.target_modality=="auditory" and brain.mode==BRAIN.Mode.INVESTIGATE and age>brain.heard_age:break
+        var at:=mark.pose.origin
+        var offset:=_flat(at-global_position)
+        if offset.length_squared()>49. or not _in_bounds(at):continue
+        if (-global_basis.z).dot(offset.normalized())<BRAIN.VIEW_DOT:continue
+        var clarity:=_trail.clarity(mark)
+        if clarity<.18:continue
+        var reach:float=7.*village.dread_exposure_at(at)*_sight_transmission(eye,at)
+        if offset.length()>reach*sqrt(clarity):continue
+        if not _clear_ray(eye,at+Vector3.UP*.025,player):continue
+        _last_print=mark.serial
+        (brain as TrailBrain).follow_print(at)
+        return
+
+func _footstep_transmission() -> float:
+    if not weather_front or weather_front.footstep_mask<=0.:return 1.
+    # A roof muffles the rumble at the listener. The normal wall test still
+    # applies separately to the path from the boots to the patrol.
+    var roof:=Rain.shelter(global_position+Vector3.UP*1.65)
+    return 1.-weather_front.footstep_mask*(1.-.55*roof)
+
+func _silhouette_light(target:Vector3) -> float:
+    if not weather_front or weather_front.lightning<=0.:return 0.
+    # The roof above the player decides whether the flash lights them.
+    # A guard in a doorway can still see someone crossing the open road.
+    if Rain.ceiling(Vector2(target.x,target.z))>=target.y:return 0.
+    return weather_front.lightning
+
+func _sight_transmission(eye:Vector3,target:Vector3) -> float:
+    if not weather_front or weather_front.sight_loss<=0.:return 1.
+    # Only count rain actually between the actors. Sample the same baked
+    # roof survey as the drops, without extra physics rays or camera state.
+    var exposed:=0
+    const SAMPLES:=12
+    for i in SAMPLES:
+        var p:=eye.lerp(target,(i+.5)/SAMPLES)
+        if Rain.ceiling(Vector2(p.x,p.z))<p.y:exposed+=1
+    return 1.-weather_front.sight_loss*exposed/SAMPLES
 
 func _road_network() -> void:
     var lookup := {}

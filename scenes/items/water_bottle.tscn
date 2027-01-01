@@ -1,135 +1,212 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/items/water_bottle_visual.gd" id="1"]
 
 [sub_resource type="StandardMaterial3D" id="Plastic"]
-albedo_color = Color(0.48, 0.64, 0.69, 0.72)
-roughness = 0.28
+albedo_color = Color(0.56, 0.79, 0.85, 0.28)
+roughness = 0.19
 transparency = 1
 
 [sub_resource type="StandardMaterial3D" id="CapMat"]
-albedo_color = Color(0.13, 0.23, 0.31, 1)
-roughness = 0.65
-
-[sub_resource type="StandardMaterial3D" id="LabelMat"]
-albedo_color = Color(0.73, 0.76, 0.72, 1)
-roughness = 0.85
+albedo_color = Color(0.075, 0.24, 0.34, 1)
+roughness = 0.64
 
 [sub_resource type="StandardMaterial3D" id="LiquidMat"]
-albedo_color = Color(0.46, 0.62, 0.65, 1)
-roughness = 0.23
+albedo_color = Color(0.13, 0.47, 0.60, 1)
+roughness = 0.28
 
-[sub_resource type="CylinderMesh" id="LiquidMesh"]
-material = SubResource("LiquidMat")
+[sub_resource type="StandardMaterial3D" id="Lip"]
+albedo_color = Color(0.47, 0.68, 0.72, 1)
+roughness = 0.43
+
+[sub_resource type="Shader" id="SleevePrint"]
+code = "shader_type spatial;
+varying vec3 local;
+
+void vertex() {
+    local = VERTEX;
+}
+
+void fragment() {
+    // Repeat a mountain and river mark on opposite sides of the sleeve.
+    float a = atan(local.x, local.z);
+    float x = sin(a);
+    float y = local.y / 0.011;
+    float aa = max(fwidth(y), 0.004);
+    vec3 paper = vec3(0.76, 0.74, 0.61);
+    vec3 pine = vec3(0.025, 0.16, 0.20);
+    vec3 blue = vec3(0.06, 0.43, 0.53);
+    float peak = max(0.68 - abs(x + 0.12) * 2.15, 0.34 - abs(x - 0.30) * 1.85);
+    float shore = -0.27 + 0.095 * sin(4.0 * a);
+    vec3 ink = mix(paper, pine, 1.0 - smoothstep(peak - aa, peak + aa, y));
+    ink = mix(ink, paper, 1.0 - smoothstep(shore - aa, shore + aa, y));
+    ink = mix(ink, blue, 1.0 - smoothstep(shore - 0.15 - aa, shore - 0.15 + aa, y));
+    ink = mix(ink, pine, 1.0 - smoothstep(shore - 0.45 - aa, shore - 0.45 + aa, y));
+    ALBEDO = ink;
+    ROUGHNESS = 0.8;
+}"
+
+[sub_resource type="ShaderMaterial" id="LabelMat"]
+shader = SubResource("SleevePrint")
+
+[sub_resource type="CylinderMesh" id="BaseMesh"]
+material = SubResource("Plastic")
+top_radius = 0.026
+bottom_radius = 0.0225
+height = 0.006
+radial_segments = 40
+rings = 1
+
+[sub_resource type="CylinderMesh" id="BottleMesh"]
+material = SubResource("Plastic")
+top_radius = 0.026
+bottom_radius = 0.026
+height = 0.094
+radial_segments = 40
+rings = 1
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="CylinderMesh" id="ShoulderMesh"]
+material = SubResource("Plastic")
 top_radius = 0.024
+bottom_radius = 0.026
+height = 0.01
+radial_segments = 40
+rings = 1
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="CylinderMesh" id="TaperMesh"]
+material = SubResource("Plastic")
+top_radius = 0.012
 bottom_radius = 0.024
-height = 0.096
-radial_segments = 32
-
-[sub_resource type="CylinderMesh" id="Body"]
-material = SubResource("Plastic")
-top_radius = 0.026
-bottom_radius = 0.026
-height = 0.102
-radial_segments = 48
+height = 0.012
+radial_segments = 40
 rings = 1
+cap_top = false
+cap_bottom = false
 
-[sub_resource type="CylinderMesh" id="Shoulder"]
+[sub_resource type="CylinderMesh" id="NeckMesh"]
 material = SubResource("Plastic")
-top_radius = 0.011
-bottom_radius = 0.026
-height = 0.023
-radial_segments = 48
+top_radius = 0.0105
+bottom_radius = 0.012
+height = 0.012
+radial_segments = 40
 rings = 1
+cap_top = false
+cap_bottom = false
 
-[sub_resource type="CylinderMesh" id="Base"]
-material = SubResource("Plastic")
-top_radius = 0.026
-bottom_radius = 0.023
-height = 0.008
-radial_segments = 48
+[sub_resource type="CylinderMesh" id="SealMesh"]
+material = SubResource("Lip")
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.002
+radial_segments = 40
 rings = 1
+cap_top = false
+cap_bottom = false
 
-[sub_resource type="CylinderMesh" id="Neck"]
-material = SubResource("Plastic")
-top_radius = 0.011
-bottom_radius = 0.011
-height = 0.009
-radial_segments = 48
-rings = 1
+[sub_resource type="TorusMesh" id="Mouth"]
+material = SubResource("Lip")
+inner_radius = 0.0086
+outer_radius = 0.011
+rings = 32
+ring_segments = 8
 
 [sub_resource type="CylinderMesh" id="CapMesh"]
 material = SubResource("CapMat")
-top_radius = 0.012
-bottom_radius = 0.012
-height = 0.012
-radial_segments = 48
+top_radius = 0.0125
+bottom_radius = 0.0125
+height = 0.013
+radial_segments = 16
 rings = 1
 
-[sub_resource type="CylinderMesh" id="Label"]
+[sub_resource type="CylinderMesh" id="LabelMesh"]
 material = SubResource("LabelMat")
-top_radius = 0.0265
-bottom_radius = 0.0265
-height = 0.035
-radial_segments = 48
+top_radius = 0.0266
+bottom_radius = 0.0266
+height = 0.022
+radial_segments = 40
+rings = 1
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="CylinderMesh" id="LiquidMesh"]
+material = SubResource("LiquidMat")
+top_radius = 0.0247
+bottom_radius = 0.0247
+height = 0.092
+radial_segments = 40
 rings = 1
 
-[sub_resource type="CylinderMesh" id="Rib"]
+[sub_resource type="TorusMesh" id="Ridge"]
 material = SubResource("Plastic")
-top_radius = 0.027
-bottom_radius = 0.027
-height = 0.002
-radial_segments = 48
-rings = 1
+inner_radius = 0.025
+outer_radius = 0.027
+rings = 40
+ring_segments = 6
 
 [node name="WaterBottle" type="Node3D"]
 script = ExtResource("1")
 
+[node name="Base" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.062, 0)
+mesh = SubResource("BaseMesh")
+cast_shadow = 0
+
 [node name="Bottle" type="MeshInstance3D" parent="."]
-position = Vector3(0, -0.006, 0)
-mesh = SubResource("Body")
+position = Vector3(0, -0.012, 0)
+mesh = SubResource("BottleMesh")
+cast_shadow = 0
 
 [node name="Shoulder" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.0565, 0)
-mesh = SubResource("Shoulder")
+position = Vector3(0, 0.04, 0)
+mesh = SubResource("ShoulderMesh")
+cast_shadow = 0
 
-[node name="Base" type="MeshInstance3D" parent="."]
-position = Vector3(0, -0.061, 0)
-mesh = SubResource("Base")
+[node name="Taper" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.051, 0)
+mesh = SubResource("TaperMesh")
+cast_shadow = 0
 
 [node name="Neck" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.068, 0)
-mesh = SubResource("Neck")
+position = Vector3(0, 0.063, 0)
+mesh = SubResource("NeckMesh")
+cast_shadow = 0
+
+[node name="Seal" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.062, 0)
+mesh = SubResource("SealMesh")
+
+[node name="Mouth" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.0685, 0)
+mesh = SubResource("Mouth")
 
 [node name="Cap" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.071, 0)
+position = Vector3(0, 0.0705, 0)
 mesh = SubResource("CapMesh")
 
 [node name="Label" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.005, 0)
-mesh = SubResource("Label")
-
-[node name="Rib0" type="MeshInstance3D" parent="."]
-position = Vector3(0, -0.048, 0)
-mesh = SubResource("Rib")
-
-[node name="Rib1" type="MeshInstance3D" parent="."]
-position = Vector3(0, -0.039, 0)
-mesh = SubResource("Rib")
-
-[node name="Rib2" type="MeshInstance3D" parent="."]
-position = Vector3(0, -0.03, 0)
-mesh = SubResource("Rib")
-
-[node name="Rib3" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.032, 0)
-mesh = SubResource("Rib")
-
-[node name="Rib4" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.041, 0)
-mesh = SubResource("Rib")
+position = Vector3(0, -0.004, 0)
+mesh = SubResource("LabelMesh")
 
 [node name="Liquid" type="MeshInstance3D" parent="."]
-position = Vector3(0, -0.008, 0)
+position = Vector3(0, -0.012, 0)
 mesh = SubResource("LiquidMesh")
+cast_shadow = 0
+
+[node name="Rib0" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.047, 0)
+mesh = SubResource("Ridge")
+cast_shadow = 0
+
+[node name="Rib1" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.035, 0)
+mesh = SubResource("Ridge")
+cast_shadow = 0
+
+[node name="Rib2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.029, 0)
+mesh = SubResource("Ridge")
 cast_shadow = 0

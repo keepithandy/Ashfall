@@ -13,7 +13,7 @@ const DEFAULTS := {
     "pause_unfocused":false, "ui_scale":0.90, "inventory_layout":0, "inventory_order":0,
     # Graphics
     "msaa":2, "render_scale":1.0, "mesh_detail":1, "sun_shadows":2, "torch_shadows":true,
-    "grass_range":1.0, "telemetry":false, "fps_only":false,
+    "grass_range":1.0, "god_rays":true, "telemetry":false, "fps_only":false,
     # Audio
     "volume":0.8, "mute":false, "mute_unfocused":false, "output_device":"Default", "mono":false,
     "night_audio":false, "quiet_ambience":false, "ambience_volume":1.0, "threat_volume":1.0,
@@ -67,6 +67,7 @@ var render_scale: float
 var mesh_detail: int
 var sun_shadows: int
 var torch_shadows: bool
+var god_rays: bool
 var grass_range: float
 var telemetry: bool
 var fps_only: bool

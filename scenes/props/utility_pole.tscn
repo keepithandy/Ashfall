@@ -1,0 +1,93 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="1"]
+albedo_color = Color(0.8314, 0.8353, 0.8235, 1)
+roughness = 0.78
+
+[sub_resource type="CylinderMesh" id="2"]
+material = SubResource("1")
+top_radius = 0.096
+bottom_radius = 0.153
+height = 7.2
+radial_segments = 20
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="3"]
+albedo_color = Color(0.9059, 0.9059, 0.8941, 1)
+roughness = 0.78
+
+[sub_resource type="BoxMesh" id="4"]
+material = SubResource("3")
+size = Vector3(2.25, 0.13, 0.14)
+
+[sub_resource type="CylinderMesh" id="5"]
+material = SubResource("3")
+top_radius = 0.05
+bottom_radius = 0.05
+height = 0.18
+radial_segments = 20
+rings = 1
+
+[sub_resource type="BoxShape3D" id="6"]
+size = Vector3(0.29, 7.2, 0.29)
+
+[node name="UtilityPole" type="StaticBody3D"]
+
+[node name="Cylinder0" type="MeshInstance3D" parent="."]
+position = Vector3(0, 3.6, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("2")
+
+[node name="Box1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 6.25, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("4")
+
+[node name="Cylinder2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.96, 6.4, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("5")
+
+[node name="Cylinder3" type="MeshInstance3D" parent="."]
+position = Vector3(-0.56, 6.4, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("5")
+
+[node name="Cylinder4" type="MeshInstance3D" parent="."]
+position = Vector3(0.56, 6.4, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("5")
+
+[node name="Cylinder5" type="MeshInstance3D" parent="."]
+position = Vector3(0.96, 6.4, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("5")
+
+[node name="Box6" type="MeshInstance3D" parent="."]
+position = Vector3(0, 6.94, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("4")
+
+[node name="Cylinder7" type="MeshInstance3D" parent="."]
+position = Vector3(-0.96, 7.09, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("5")
+
+[node name="Cylinder8" type="MeshInstance3D" parent="."]
+position = Vector3(-0.56, 7.09, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("5")
+
+[node name="Cylinder9" type="MeshInstance3D" parent="."]
+position = Vector3(0.56, 7.09, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("5")
+
+[node name="Cylinder10" type="MeshInstance3D" parent="."]
+position = Vector3(0.96, 7.09, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("5")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 3.6, 0)
+shape = SubResource("6")

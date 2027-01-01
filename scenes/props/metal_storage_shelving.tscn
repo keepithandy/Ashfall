@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="1"]
+albedo_color = Color(0.9059, 0.9059, 0.8941, 1)
+roughness = 0.78
+
+[sub_resource type="BoxMesh" id="2"]
+material = SubResource("1")
+size = Vector3(0.04, 1.88, 0.04)
+
+[sub_resource type="BoxMesh" id="3"]
+material = SubResource("1")
+size = Vector3(1.46, 0.04, 0.62)
+
+[sub_resource type="BoxShape3D" id="4"]
+size = Vector3(1.46, 1.88, 0.62)
+
+[node name="MetalStorageShelving" type="StaticBody3D"]
+
+[node name="Box0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.71, 0.94, -0.29)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("2")
+
+[node name="Box1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.71, 0.94, 0.29)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("2")
+
+[node name="Box2" type="MeshInstance3D" parent="."]
+position = Vector3(0.71, 0.94, -0.29)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("2")
+
+[node name="Box3" type="MeshInstance3D" parent="."]
+position = Vector3(0.71, 0.94, 0.29)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("2")
+
+[node name="Box4" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.06, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("3")
+
+[node name="Box5" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.42, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("3")
+
+[node name="Box6" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.78, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("3")
+
+[node name="Box7" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.14, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("3")
+
+[node name="Box8" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.5, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("3")
+
+[node name="Box9" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.86, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("3")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.94, 0)
+shape = SubResource("4")

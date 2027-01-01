@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="1"]
+albedo_color = Color(0.8314, 0.8353, 0.8235, 1)
+roughness = 0.78
+
+[sub_resource type="CylinderMesh" id="2"]
+material = SubResource("1")
+top_radius = 0.18
+bottom_radius = 0.18
+height = 0.055
+radial_segments = 20
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="3"]
+albedo_color = Color(0.9647, 0.9647, 0.9569, 1)
+roughness = 0.78
+
+[sub_resource type="CylinderMesh" id="4"]
+material = SubResource("3")
+top_radius = 0.162
+bottom_radius = 0.162
+height = 0.01
+radial_segments = 20
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="5"]
+albedo_color = Color(0.7373, 0.7490, 0.7451, 1)
+roughness = 0.78
+
+[sub_resource type="BoxMesh" id="6"]
+material = SubResource("5")
+size = Vector3(0.09, 0.012, 0.008)
+
+[sub_resource type="BoxMesh" id="7"]
+material = SubResource("5")
+size = Vector3(0.128, 0.008, 0.006)
+
+[sub_resource type="BoxShape3D" id="8"]
+size = Vector3(0.36, 0.36, 0.06)
+
+[node name="WallClock" type="StaticBody3D"]
+
+[node name="Cylinder0" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.18, 0)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("2")
+
+[node name="Cylinder1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.18, 0.03)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("4")
+
+[node name="Box2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.035, 0.2, 0.044)
+rotation = Vector3(0, 0, -0.52)
+mesh = SubResource("6")
+
+[node name="Box3" type="MeshInstance3D" parent="."]
+position = Vector3(0.052, 0.21, 0.05)
+rotation = Vector3(0, 0, 0.52)
+mesh = SubResource("7")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.18, 0)
+shape = SubResource("8")

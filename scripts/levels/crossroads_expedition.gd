@@ -1011,9 +1011,17 @@ func _refresh_hud() -> void:
     # distant threats. Injury takes precedence; no flash/motion required.
     var contact_warning := ledger.phase==STATE.Phase.ACTIVE and threat_enabled and is_instance_valid(threat) and threat.active and threat.brain.attack_pending
     var warning_text := _critical_feedback(contact_warning)
+    # Report weather, never whether a hidden guard has detected the player.
+    # When visual flashes are disabled, provide a steady text alternative.
+    var lightning_hint: bool = warning_text.is_empty() and verbove and (options.hud_captions or options.reduced_flash) and get_parent().weather_front.lightning_cue()
+    if warning_text.is_empty() and verbove:
+        if lightning_hint:
+            warning_text = "LIGHTNING   /   OPEN GROUND LIT"
+        elif options.hud_captions and get_parent().weather_front.footstep_mask>=.25:
+            warning_text = "THUNDER   /   STEPS MUFFLED"
     if warning_label.text != warning_text:
         warning_label.text = warning_text
-    var warning_label_visible := (show_field_hud or options.hud_captions) and not warning_label.text.is_empty()
+    var warning_label_visible := (show_field_hud or options.hud_captions or lightning_hint) and not warning_label.text.is_empty()
     if warning_label.visible != warning_label_visible:
         warning_label.visible = warning_label_visible
     damage_overlay.color.a = 0.0 if options.reduced_flash or ledger.phase!=STATE.Phase.ACTIVE else minf(0.18,damage_flash*0.18)
@@ -3021,6 +3029,8 @@ func _render_panel() -> void:
             _row("Watch for extra repair parts among the household supplies.")
         var patrol_warning := "Watch for a patrol in the village." if verbove else "Hostile activity on the northern road."
         _row(patrol_warning+" Crouch to reduce noise and use cover to break sight.")
+        if verbove:
+            _row("Heavy rain cuts the patrol's view. Stay under cover for lightning, then move with the thunder.")
         _row("Abandoning or quitting costs you anything still in your pack.")
         _row(_binding_name("throw")+" throws a stone. Its first impact draws attention.")
         if ledger.phase!=STATE.Phase.ACTIVE:

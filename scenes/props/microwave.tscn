@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="1"]
+albedo_color = Color(0.9647, 0.9647, 0.9569, 1)
+roughness = 0.78
+
+[sub_resource type="BoxMesh" id="2"]
+material = SubResource("1")
+size = Vector3(0.51, 0.3, 0.38)
+
+[sub_resource type="StandardMaterial3D" id="3"]
+albedo_color = Color(0.7373, 0.7490, 0.7451, 1)
+roughness = 0.78
+
+[sub_resource type="BoxMesh" id="4"]
+material = SubResource("3")
+size = Vector3(0.46, 0.25, 0.02)
+
+[sub_resource type="StandardMaterial3D" id="5"]
+albedo_color = Color(0.3451, 0.3882, 0.4078, 1)
+roughness = 0.78
+
+[sub_resource type="BoxMesh" id="6"]
+material = SubResource("5")
+size = Vector3(0.42, 0.21, 0.012)
+
+[sub_resource type="BoxShape3D" id="7"]
+size = Vector3(0.51, 0.3, 0.42)
+
+[node name="Microwave" type="StaticBody3D"]
+
+[node name="Box0" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.15, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("2")
+
+[node name="Box1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.15, 0.19)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("4")
+
+[node name="Box2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.15, 0.202)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("6")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.15, 0)
+shape = SubResource("7")

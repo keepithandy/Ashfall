@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="1"]
+albedo_color = Color(0.11765, 0.15294, 0.16078, 1)
+roughness = 0.72
+
+[sub_resource type="CylinderMesh" id="2"]
+material = SubResource("1")
+top_radius = 0.026
+bottom_radius = 0.026
+height = 0.144
+radial_segments = 24
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="3"]
+albedo_color = Color(0.47059, 0.31765, 0.86275, 1)
+roughness = 0.72
+
+[sub_resource type="CylinderMesh" id="4"]
+material = SubResource("3")
+top_radius = 0.032
+bottom_radius = 0.032
+height = 0.027
+radial_segments = 24
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="5"]
+albedo_color = Color(0.59608, 0.40000, 1.00000, 1)
+roughness = 0.72
+emission_enabled = true
+emission = Color(0.59608, 0.40000, 1.00000, 1)
+emission_energy_multiplier = 0.85
+
+[sub_resource type="CylinderMesh" id="6"]
+material = SubResource("5")
+top_radius = 0.026
+bottom_radius = 0.026
+height = 0.002
+radial_segments = 24
+rings = 1
+
+[sub_resource type="CylinderMesh" id="7"]
+material = SubResource("3")
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.004
+radial_segments = 24
+rings = 1
+
+[node name="UvLight" type="Node3D"]
+
+[node name="Body" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("2")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, -0.076)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("4")
+
+[node name="Lens" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, -0.09)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("6")
+
+[node name="Button" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0.073)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("7")
+
+[node name="Lamp" type="SpotLight3D" parent="."]
+position = Vector3(0, 0, -0.094)
+visible = false
+light_color = Color(0.47059, 0.31765, 0.86275, 1)
+light_energy = 5.0
+spot_range = 6.0
+spot_angle = 22.0

@@ -4,6 +4,8 @@ render_mode cull_disabled, diffuse_burley, specular_disabled;
 #include "res://assets/shaders/woodland/woodland_wind.gdshaderinc"
 uniform sampler2D bark : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D paper : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform vec2 storm_wind;
+uniform float soaked;
 varying float detail;
 varying float shade;
 varying float foot;
@@ -19,6 +21,10 @@ void vertex() {
     shade=.907+.138*sin(dot(p,vec3(1.27,1.82,2.61)))+.093*sin(p.z*4.32-p.x*2.1);
     season=.5+.5*sin(dot(MODEL_MATRIX[3].xz,vec2(.339,.25))+.18*VERTEX.y);
     VERTEX+=woodland_bend(VERTEX,MODEL_MATRIX,TIME,.61*detail);
+    float top=smoothstep(.5,9.,local_pos.y);
+    float gust=.067+.024*sin(TIME*1.36-dot(MODEL_MATRIX[3].xz,vec2(.16,.07)));
+    vec2 pressure=storm_wind*top*gust*detail;
+    VERTEX+=inverse(mat3(MODEL_MATRIX))*vec3(pressure.x,0.,pressure.y);
     if (UV2.x>.5) {
         vec2 flutter=vec2(sin(2.19*TIME+p.z*1.53+p.x*2.63),cos(1.82*TIME+p.x-p.y*1.58));
         VERTEX.xz+=flutter*UV.y*UV.y*detail*.018;
@@ -55,6 +61,6 @@ void fragment() {
         }
         c*=.763+shade*.162;
     }
-    ROUGHNESS=.956;
-    ALBEDO=c;
+    ROUGHNESS=.956-soaked*.31;
+    ALBEDO=c*(1.-soaked*.18);
 }

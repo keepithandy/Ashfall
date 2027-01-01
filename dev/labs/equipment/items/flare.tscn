@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="1"]
+albedo_color = Color(0.79608, 0.20392, 0.17255, 1)
+roughness = 0.72
+
+[sub_resource type="CylinderMesh" id="2"]
+material = SubResource("1")
+top_radius = 0.032
+bottom_radius = 0.032
+height = 0.166
+radial_segments = 24
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="3"]
+albedo_color = Color(0.93725, 0.90196, 0.80000, 1)
+roughness = 0.72
+
+[sub_resource type="CylinderMesh" id="4"]
+material = SubResource("3")
+top_radius = 0.0325
+bottom_radius = 0.0325
+height = 0.017
+radial_segments = 24
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="5"]
+albedo_color = Color(1.00000, 0.33725, 0.15294, 1)
+roughness = 0.72
+emission_enabled = true
+emission = Color(1.00000, 0.33725, 0.15294, 1)
+emission_energy_multiplier = 1.25
+
+[sub_resource type="CylinderMesh" id="6"]
+material = SubResource("5")
+top_radius = 0.029
+bottom_radius = 0.029
+height = 0.009
+radial_segments = 24
+rings = 1
+
+[node name="Flare" type="Node3D"]
+
+[node name="Tube" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.016, 0)
+mesh = SubResource("2")
+
+[node name="Band" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.067, 0)
+mesh = SubResource("4")
+
+[node name="Tip" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.103, 0)
+mesh = SubResource("6")
+
+[node name="Lamp" type="OmniLight3D" parent="."]
+position = Vector3(0, 0.11, 0)
+visible = false
+light_color = Color(1.00000, 0.25882, 0.12941, 1)
+omni_range = 5.5

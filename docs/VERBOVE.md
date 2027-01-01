@@ -5,6 +5,9 @@ Verbove is the playable village. Crossroads remains available for house, movemen
 | Entry | Result |
 | --- | --- |
 | `Play Ashfall.cmd`, `Play Verbove.cmd` or F5 | Verbove, starting by the market green |
+| `Play Verbove Storm.cmd` | Temporary session at the market, with a storm building over six seconds |
+| `Play Verbove Dawn.cmd` | Watch the morning fog gather and burn off in about a minute |
+| `Play Verbove Stealth.cmd` | Temporary market road practice with one non-damaging patrol |
 | `Open Verbove Post Lab.cmd` | Temporary village session with the Barley Rise aerial camera |
 | `Play Crossroads Lab.cmd` or `-- --crossroads --desk-playtest` | Crossroads test range with the reception loadout |
 | `Play Ashfall.cmd --campaign` or `-- --campaign` | Original Crossroads campaign and saves |
@@ -17,6 +20,76 @@ A built Windows copy needs its companion **Ashfall.pck** beside the executable. 
 2. Press **M** and choose **D** for the police station. Close the map to follow the bearing. At reception, use **E** on the paperwork and accept a briefing. One patroller is active during an expedition. Vehicles are disabled.
 3. Try **C** for the mill shop and follow Rye Lane into the west fields. On the other bank, follow Pear Lane past the fruit rows to Barley Rise. The loop roads leave more than one way back.
 4. At the water tower **J**, use **E** to take the ladder and the movement keys to climb or descend. Releasing the movement keys holds position. Continue onto the roof, or use the ladder from above for the return.
+
+## Morning fog and sunlight
+
+Fog starts gathering around 5 AM. It pools more deeply on low ground, peaks near sunrise and thins as the sun climbs. On a calm, clear morning the last wisps disappear around 9:15 AM. Wet ground feeds the fog, cloud slows the burn-off and stronger wind or downpours disperse it. Pausing the game stops both the field clock and the drift.
+
+Run **Play Verbove Dawn.cmd** to face the rising sun at the market. This temporary session speeds up the sky, holds the weather clear, turns god rays up and keeps injury flashes off. Walk around normally. The clock stops at 9:30 AM. **F1** replays the morning, **F2** holds or resumes the sky and **F3** steps through sunrise, sunbeams, thinning fog and clear air. The weather shortcuts below still work.
+
+**God rays** appear where sunlight meets morning fog, low mist or a local fog bank. Walk between the well and the market trees on a misty morning. Turn sideways or put the sun behind you. The beams stay in the sunlit gaps. Clear air, dense cloud, rain, solid shelter and night suppress the effect.
+
+To isolate a manual bank in F4, set the time to noon and **Low mist** to zero. Open **Local fog**, select **Place fog 12 m ahead** and raise **Fog density**. Try 0.08, 0.22 and 0.56. Choose **Clear** to remove the bank. These controls leave the morning weather alone. Distance fog still softens the horizon on its own.
+
+Use **Settings → Graphics → Shadows & distance → God rays** to switch them off and release the light maps. The Fast preset turns them off. In the F4 debug dashboard, use **Daylight & weather → God rays** to vary strength from 0 to 1. The Graphics switch takes priority over the slider. God rays work with **Reduce injury flash** enabled. Save preferences in regular play. The storm preview keeps changes in memory.
+
+## Rain and thunderstorms
+
+Clear daylight shows blue between moving clouds. Ordinary rain closes the sky. Thunderstorms deepen the overcast, shut off direct sunlight and suppress lens streaks and sunbeams. Lightning can briefly illuminate the cloud base.
+
+In ordinary play the first 45 seconds are dry. A cloud deck moves in, followed by wind and rain. Some showers clear without lightning. Wet roads, window beads and roof drips fade more slowly than the rain. The weather cycle is local to the loaded village and resets on a fresh load.
+
+For a quick comparison, run **Play Verbove Storm.cmd**. This session reads your settings and keeps progress and changes in memory. It starts in manual storm mode. The storm, dawn and stealth previews enable the weather shortcuts.
+
+| Key | Effect |
+| --- | --- |
+| F5 | Clear the sky and let surfaces dry |
+| F6 | Cycle steady → heavy → light rain without lightning |
+| F7 | Thunderstorm |
+| F8 | Resume automatic changes |
+| F10 | Request a strike ahead once the storm has arrived and the previous peal has sounded |
+
+Step under the tiled bus shelter to hear the roof and gutter. Look back at the road for reflections, then walk to the market windows. Only remaining glass collects beads. Some houses and barns have real openings in their roofs. At night, switch the flashlight on to see drops in its beam.
+
+**Reduce injury flash** suppresses the injury overlay, lightning bolt and light pulse while keeping thunder and daylight rays. **Reduced motion** reduces airborne drops and disables storm-driven sway, sliding beads and animated surface waves. The ambience controls also apply to the storm. Weather causes no direct damage.
+
+### Moving past a patrol
+
+Heavy rain and thunderstorms shorten the patrol's view across open ground by up to 40%. A standing player on the market road is visible from about 22 m in clear weather and 13 m in a downpour. Crouching still helps. A flashlight can reveal you, and the patrol can still spot you at close range. Covered parts of a sightline are unaffected.
+
+Stay behind a wall or beneath a roof for the **lightning flash**. For up to 0.4 seconds a patrol looking your way can pick out an exposed silhouette through the rain. A nearby bolt can briefly restore the full 24 m standing or 13 m crouching range. Distant flashes have less effect. A roof protects the person beneath it, so a guard in a doorway can still see an exposed player. When the flash ends, a guard that saw you remembers that position.
+
+A flash gives you no sound cover. Your steps carry normally until the **sound of thunder** arrives, unless a previous roll is still loud enough to mask them. You can still be seen during a new flash even if an earlier rumble covers your steps. The loud part of a nearby clap cuts the patrol's footstep hearing range by up to 80% for about two seconds, then fades. A distant rumble gives less cover and may peak later. Sheltered patrols hear more of your footsteps. Sprinting is still louder than walking. Landings, gunshots, thrown stones, doors and searches keep their usual ranges.
+
+Watch your footing in the rain. Step in a puddle and your boots can leave up to eight **muddy prints** on open ground. The first prints are the clearest. A patrol already searching or investigating can follow fresh prints it can see, even after you stop moving. It still needs to see you to give chase. A downpour washes the trail away in about 20 seconds.
+
+Enable **Field captions** to see **LIGHTNING / OPEN GROUND LIT** at a strike and **THUNDER / STEPS MUFFLED** during the loud part of the roll. They describe the weather, so a caption gives no information about whether a patrol saw or heard you. Injury and contact warnings take priority. With **Reduce injury flash** on, the field HUD gives a steady text cue instead of a lightning flash. Muting the game and reducing flashes leave enemy perception unchanged.
+
+Run **Play Verbove Stealth.cmd** for a repeatable comparison. The practice session uses temporary progress and your audio and accessibility preferences. Starting an assignment removes the practice patrol and disables the comparison keys.
+
+- Press **F1** to start under the bus shelter. Walk forward immediately and the flash can give you away. Try again and leave just after the flash to hear how the patrol responds to a footstep in the gap. On the next run, stay under the roof until thunder sounds, then walk forward. Press **F1** to retry.
+- Press **F11** and stand still. The patrol starts 18 m away and walks toward you in heavy rain. Press **F11** again for clear conditions. The readout records the distance when the patrol gives chase.
+- Press **F12** and wait for the thunder, then walk toward the retreating patrol. Press **F12** again to repeat the walk in the same rain without thunder. Compare the first sound the patrol hears with the on-screen footstep range.
+
+The storm preview shows relative sight and footstep ranges on open ground while the shortcuts are visible. For a practice patrol, face along a clear road, press backtick, enter `spawn patrol 1 18` and close the console. Use `clear patrols` to remove practice actors. They are separate from the assignment patrol.
+
+Verbove uses a local sunlight volume in the Compatibility renderer. A camera aligned with the sun records terrain, building and foliage shadows. Each fog sample scatters the sunlight that reaches it, with denser mist absorbing more of the light along the path. Scattering stops at the first opaque surface and fades out by 60 m. The renderer reuses the light map when you turn and blends small changes in sun angle. It uses nearby tree geometry without tracking every leaf in the wind.
+
+The rain cover atlas records the highest sampled roof or bridge surface at 12.5 cm intervals. Rebuild it after moving structures. This approximation does not model water flowing between rooms or around moving doors. Reflections use visible geometry and a sky fallback.
+
+```powershell
+& $env:GODOT_EXE --headless --script res://tools/verbove/bake_rain_cover.gd -- --verbove
+& $env:GODOT_EXE --headless --script res://tests/smoke_cloud_lead.gd
+& $env:GODOT_EXE --headless --script res://tests/smoke_verbove_weather.gd
+& $env:GODOT_EXE --fixed-fps 60 --script res://tests/smoke_verbove_clock.gd -- --verbove
+& $env:GODOT_EXE --headless --fixed-fps 60 --script res://tests/smoke_verbove_stealth.gd -- --verbove
+& $env:GODOT_EXE --fixed-fps 60 --script res://tests/smoke_verbove_mud.gd -- --verbove
+& $env:GODOT_EXE --fixed-fps 60 --script res://tests/smoke_verbove_practice.gd -- --verbove --verbove-storm
+& $env:GODOT_EXE --fixed-fps 60 --script res://tests/smoke_verbove_weather.gd -- --verbove --verbove-storm
+& $env:GODOT_EXE --fixed-fps 60 --script res://tests/smoke_verbove_sun.gd -- --verbove --verbove-storm
+```
+
+Eight original Sound effects in `assets/audio/verbove` provide outdoor rain, heavy rain, roof patter, runoff, wind and three thunder distances. Loop beds use crossfaded joins. Boot splashes reuse the game's shallow-water foley. Speed, direction and footing affect the spray. Both boots leave short waves in puddles, even after the rain stops.
 
 ## Map and preview
 

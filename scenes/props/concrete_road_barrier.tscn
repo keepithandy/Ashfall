@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="1"]
+albedo_color = Color(0.9059, 0.9059, 0.8941, 1)
+roughness = 0.78
+
+[sub_resource type="BoxMesh" id="2"]
+material = SubResource("1")
+size = Vector3(2.4, 0.21, 0.64)
+
+[sub_resource type="BoxMesh" id="3"]
+material = SubResource("1")
+size = Vector3(2.4, 0.68, 0.22)
+
+[sub_resource type="BoxMesh" id="4"]
+material = SubResource("1")
+size = Vector3(2.4, 0.36, 0.124)
+
+[sub_resource type="BoxShape3D" id="5"]
+size = Vector3(2.4, 0.83, 0.51)
+
+[node name="ConcreteRoadBarrier" type="StaticBody3D"]
+
+[node name="Box0" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.105, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("2")
+
+[node name="Box1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.49, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("3")
+
+[node name="Box2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.326, -0.174)
+rotation = Vector3(0.55, 0, 0)
+mesh = SubResource("4")
+
+[node name="Box3" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.326, 0.174)
+rotation = Vector3(-0.55, 0, 0)
+mesh = SubResource("4")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.415, 0)
+shape = SubResource("5")

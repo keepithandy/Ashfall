@@ -1,0 +1,93 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="1"]
+albedo_color = Color(0.27059, 0.32157, 0.32941, 1)
+roughness = 0.72
+
+[sub_resource type="CylinderMesh" id="2"]
+material = SubResource("1")
+top_radius = 0.041
+bottom_radius = 0.041
+height = 0.098
+radial_segments = 12
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="3"]
+albedo_color = Color(0.64314, 0.95686, 0.74902, 1)
+roughness = 0.72
+emission_enabled = true
+emission = Color(0.64314, 0.95686, 0.74902, 1)
+emission_energy_multiplier = 0.48
+
+[sub_resource type="CylinderMesh" id="4"]
+material = SubResource("3")
+top_radius = 0.041
+bottom_radius = 0.041
+height = 0.005
+radial_segments = 12
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="5"]
+albedo_color = Color(0.11765, 0.15294, 0.16078, 1)
+roughness = 0.72
+
+[sub_resource type="CylinderMesh" id="6"]
+material = SubResource("5")
+top_radius = 0.04
+bottom_radius = 0.04
+height = 0.014
+radial_segments = 12
+rings = 1
+
+[sub_resource type="BoxMesh" id="7"]
+material = SubResource("1")
+size = Vector3(0.044, 0.001, 0.005)
+
+[sub_resource type="StandardMaterial3D" id="8"]
+albedo_color = Color(0.87059, 0.41176, 0.14118, 1)
+roughness = 0.72
+
+[sub_resource type="CylinderMesh" id="9"]
+material = SubResource("8")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.005
+radial_segments = 24
+rings = 1
+
+[node name="Decoy" type="Node3D"]
+
+[node name="Housing" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0)
+mesh = SubResource("2")
+
+[node name="Pulse" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.0515, 0)
+mesh = SubResource("4")
+
+[node name="Speaker" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.061, 0)
+mesh = SubResource("6")
+
+[node name="Slot0" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.068, -0.012)
+mesh = SubResource("7")
+
+[node name="Slot1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.068, 0)
+mesh = SubResource("7")
+
+[node name="Slot2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.068, 0.012)
+mesh = SubResource("7")
+
+[node name="Trigger" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.026, 0.041)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("9")
+
+[node name="Lamp" type="OmniLight3D" parent="."]
+position = Vector3(0, 0.068, 0)
+visible = false
+light_color = Color(0.64314, 0.95686, 0.74902, 1)
+omni_range = 5.5

@@ -22,6 +22,16 @@ var pending_swap := false
 func item() -> String:
     return ITEMS[index] if attached else "empty"
 
+# Labs can supply additional props without loading their assets in the game.
+func create_prop() -> Node3D:
+    return PROPS[index].instantiate() as Node3D
+
+func grip_index() -> int:
+    return index
+
+func next_index() -> int:
+    return (index + 1) % ITEMS.size()
+
 func cycle() -> void:
     if not attached:
         attached = true
@@ -44,7 +54,7 @@ func update(delta: float) -> bool:
         blend = move_toward(blend,0.0,delta*8.5)
         if blend <= 0.0 or not attached:
             if pending_cycle:
-                index = (index+1)%ITEMS.size()
+                index = next_index()
             if pending_swap:
                 left_primary = not left_primary
             pending_cycle = false
@@ -62,18 +72,18 @@ func uses_right() -> bool:
 
 func glove_basis() -> Basis:
     var basis := Basis.IDENTITY
-    if item() == "flashlight":
+    if grip_index() == 0:
         basis = Basis(Vector3.BACK,deg_to_rad(-66.0))*Basis(Vector3.RIGHT,-PI/2)
     if left_primary:
         basis = Basis.FLIP_X*basis
     return basis
 
 func wrist_offset() -> Vector3:
-    return glove_basis()*WRISTS[index]
+    return glove_basis()*WRISTS[grip_index()]
 
 func target(beam_basis: Basis, motion, inspect: float) -> Transform3D:
     var side := -1.0 if left_primary else 1.0
-    var torch := item() == "flashlight"
+    var torch := grip_index() == 0
     var at := Vector3(0.174,-0.128,-0.324) if torch else Vector3(0.147,-0.113,-0.315)
     var angles := Vector3(0.065,0.16,0.0) if torch else Vector3(-0.10,0.30,-0.10)
     var review := Vector3(0.07,-0.046,-0.285)

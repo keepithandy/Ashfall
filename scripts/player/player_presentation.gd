@@ -309,7 +309,7 @@ func _rebuild_equipment() -> void:
     held_flashlight = null
     if not equipment.attached:
         return
-    var prop := equipment.PROPS[equipment.index].instantiate() as Node3D
+    var prop := equipment.create_prop()
     equipment_prop.add_child(prop)
     if equipment.item() == "flashlight":
         held_flashlight = prop
@@ -322,7 +322,7 @@ func _rebuild_equipment() -> void:
         var collision := prop.get_node("WorldCollision") as StaticBody3D
         collision.collision_layer = 0
         collision.collision_mask = 0
-    var glove := equipment.GLOVES[equipment.index].instantiate() as Node3D
+    var glove := equipment.GLOVES[equipment.grip_index()].instantiate() as Node3D
     equipment_prop.add_child(glove)
     glove.basis = equipment.glove_basis()
     var leather := ShaderMaterial.new()

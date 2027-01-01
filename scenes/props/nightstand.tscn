@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="1"]
+albedo_color = Color(0.8314, 0.8353, 0.8235, 1)
+roughness = 0.78
+
+[sub_resource type="BoxMesh" id="2"]
+material = SubResource("1")
+size = Vector3(0.48, 0.55, 0.42)
+
+[sub_resource type="StandardMaterial3D" id="3"]
+albedo_color = Color(0.9059, 0.9059, 0.8941, 1)
+roughness = 0.78
+
+[sub_resource type="BoxMesh" id="4"]
+material = SubResource("3")
+size = Vector3(0.462, 0.259, 0.04)
+
+[sub_resource type="BoxMesh" id="5"]
+material = SubResource("1")
+size = Vector3(0.52, 0.04, 0.495)
+
+[sub_resource type="BoxShape3D" id="6"]
+size = Vector3(0.48, 0.55, 0.47)
+
+[node name="Nightstand" type="StaticBody3D"]
+
+[node name="Box0" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.275, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("2")
+
+[node name="Box1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.1375, 0.228)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("4")
+
+[node name="Box2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.4125, 0.228)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("4")
+
+[node name="Box3" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.57, 0.02)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("5")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.275, 0)
+shape = SubResource("6")

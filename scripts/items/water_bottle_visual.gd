@@ -13,9 +13,10 @@ func set_item_id(id: String) -> void:
     if not is_node_ready():
         return
     var liquid := $Liquid as MeshInstance3D
-    liquid.visible = id != "empty_bottle"
+    set_fill(0.0 if id == "empty_bottle" else 1.0)
     var liquid_mat := liquid.mesh.surface_get_material(0).duplicate() as StandardMaterial3D
-    liquid_mat.albedo_color = Color(0.48, 0.47, 0.34) if id == "untreated_water" else Color(0.46, 0.62, 0.65)
+    if id == "untreated_water":
+        liquid_mat.albedo_color = Color("#99804c")
     liquid.material_override = liquid_mat
     var cap := $Cap as MeshInstance3D
     var cap_mat := cap.mesh.surface_get_material(0).duplicate() as StandardMaterial3D
@@ -24,3 +25,11 @@ func set_item_id(id: String) -> void:
         "potable_water": cap_mat.albedo_color = Color(0.24, 0.42, 0.32)
         "empty_bottle": cap_mat.albedo_color = Color(0.38, 0.38, 0.37)
     cap.material_override = cap_mat
+
+## Scale from the bottom so the surface drops while the base stays fixed.
+func set_fill(fraction: float) -> void:
+    var liquid := $Liquid as MeshInstance3D
+    var level := clampf(fraction, 0.0, 1.0)
+    liquid.visible = level > 0.0
+    liquid.scale.y = maxf(level, 0.001)
+    liquid.position.y = -0.058 + 0.046 * level

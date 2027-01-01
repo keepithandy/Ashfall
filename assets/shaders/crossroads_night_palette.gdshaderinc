@@ -6,6 +6,7 @@ uniform float star_strength : hint_range(0.0,1.0) = 1.0;
 uniform vec3 sun_direction = vec3(-0.366,0.5,-0.785);
 #include "res://assets/shaders/cloud_field.gdshaderinc"
 uniform float cover_offset = 0.0;
+uniform bool village_sky = false;
 // NASA LROC equirectangular lunar albedo (near side centered at longitude zero).
 uniform sampler2D lunar_albedo : source_color, filter_linear_mipmap, repeat_disable;
 // A deterministic spherical star map. Equal-area latitude bands and wrapped
@@ -83,10 +84,21 @@ vec3 paint_sky(vec3 d, float cloud_time, float pixel, vec3 sun, vec3 moon, float
     float disc = smoothstep(cos(0.009),cos(0.0065),alignment);
     float transmission = 1.0-clouds*0.48;
     vec3 sunlight = mix(vec3(1.0,0.93,0.76),vec3(1.0,0.63,0.29),dusk);
+    if (village_sky) {
+        // Keep haze close to the ground and preserve blue between cloud banks.
+        float altitude = 1.-exp(-3.75*h);
+        vec3 air = mix(vec3(.76,.85,.94),vec3(.085,.405,.79),altitude);
+        float mass = smoothstep(.12,.80,clouds);
+        float lit_edge = (1.-mass)*smoothstep(.1,.8,alignment);
+        vec3 cloud = mix(vec3(.59,.68,.79),vec3(1.08,1.08,1.04),
+                         clamp(.16+.68*fine+.48*lit_edge+.34*broad,0.,1.));
+        above = mix(air,cloud,mass*smoothstep(.015,.16,h));
+        transmission = 1.-smoothstep(.30,.96,clouds);
+    }
     above += sunlight * pow(alignment,160.0) * 0.10 * transmission;
     vec3 day_color = mix(vec3(0.37,0.44,0.35),above,horizon);
     // Preserve the original daylight haze without fogging the fullscreen quad.
-    day_color = mix(day_color,vec3(0.66,0.71,0.70),0.16);
+    day_color = mix(day_color,vec3(0.66,0.71,0.70),village_sky ? .14*exp(-8.*h) : .16);
     vec3 sky = mix(night_color,day_color,day);
 
     // Cool upper sky, amber horizon and a warmer glow toward the rising

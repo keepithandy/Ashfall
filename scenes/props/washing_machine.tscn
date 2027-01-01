@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="1"]
+albedo_color = Color(0.9647, 0.9647, 0.9569, 1)
+roughness = 0.78
+
+[sub_resource type="BoxMesh" id="2"]
+material = SubResource("1")
+size = Vector3(0.62, 0.86, 0.63)
+
+[sub_resource type="StandardMaterial3D" id="3"]
+albedo_color = Color(0.7373, 0.7490, 0.7451, 1)
+roughness = 0.78
+
+[sub_resource type="TorusMesh" id="4"]
+material = SubResource("3")
+inner_radius = 0.153
+outer_radius = 0.207
+rings = 24
+ring_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="5"]
+albedo_color = Color(0.3451, 0.3882, 0.4078, 1)
+roughness = 0.78
+
+[sub_resource type="CylinderMesh" id="6"]
+material = SubResource("5")
+top_radius = 0.16
+bottom_radius = 0.16
+height = 0.02
+radial_segments = 20
+rings = 1
+
+[sub_resource type="BoxShape3D" id="7"]
+size = Vector3(0.62, 0.86, 0.67)
+
+[node name="WashingMachine" type="StaticBody3D"]
+
+[node name="Box0" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.43, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("2")
+
+[node name="Torus1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.39, 0.315)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("4")
+
+[node name="Cylinder2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.39, 0.315)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("6")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.43, 0)
+shape = SubResource("7")

@@ -40,7 +40,7 @@ const GROUPS := [
         ["night_blend","Night protection",1.,0.,1.,.01,"Ease the grade and atmospheric overrides back toward the scene after dusk. At 1, midnight retains its original lighting and palette."]
     ]],
     [1, "Local fog  /  Playtest", [
-        ["vb_local_fog","Fog density",0.,0.,1.,.01,"One walkable bank 12 m ahead of the player. Zero clears it. Use Drift speed for motion."],
+        ["vb_local_fog","Fog density",0.,0.,1.,.01,"A walkable fog bank catches sunlight and flashlight beams. Zero clears this bank. Morning weather and Low mist stay independent."],
     ]],
     [1, "Daylight & weather", [
         ["sun","Key light",1.,0.,2.,.01,"Multiplier for the moving sun or moon."],
@@ -52,9 +52,9 @@ const GROUPS := [
         ["vb_cloud_shadow","Cloud shadows",0.,0.,1.,.01,"Soft moving shade on Verbove’s fields and rooftops. Try Barley rise at noon. Cloud cover and Drift speed control the pattern."],
         ["fog","Distance fog",1.,0.,9.,.05,"Scales the scene's existing distance fog."],
         ["fog_tint","Fog coolness",0.,-1.,1.,.01,"Blend the haze toward storm blue or dry ochre."],
-        ["mist","Low mist",0.,0.,1.,.01,"Depth-based drifting fog hugging the lower streets."],
+        ["mist","Low mist",0.,0.,1.,.01,"Extra mist below the mist ceiling. Morning fog follows the weather even at zero."],
         ["mist_height","Mist ceiling",2.,-2.,10.,.1,"World height in meters for ground haze."],
-        ["shafts","Light shafts",0.,0.,1.,.01,"Face the sun to see rays through gaps in trees and across local fog."],
+        ["shafts","God rays",0.,0.,1.,.01,"In Verbove, beams appear where sunlight reaches morning fog, Local fog or Low mist. Enable God rays in Graphics. Reduce injury flash can stay on."],
         ["ash","Airborne ash",0.,0.,1.,.01,"World-space motes near the camera, occluded by geometry."],
         ["drift","Drift speed",1.,0.,3.,.05,"Motion of haze, cloud shadows and falling ash."],
     ]],
@@ -68,7 +68,7 @@ const GROUPS := [
         ["vb_ripples","River ripples",.86,0.,2.,.01,"Change the water normal amplitude."],
         ["vb_reflection","River sheen",.53,0.,1.,.01,"Change the sky tint at a grazing angle."],
         ["vb_windows","Window bounce",1.,0.,2.,.01,"Indirect light from open windows in the shops and church."],
-        ["vb_lamps","Street lamps",1.,0.,2.,.01,"Change the remaining street lamps after sundown."]
+        ["vb_lamps","Street lamps",0.,0.,2.,.01,"Change the remaining street lamps after sundown."]
     ]],
     [1, "Night sky", [
         ["stars","Star strength",1.,0.,1.,.01,"Star visibility on clear nights."],
@@ -147,7 +147,7 @@ const GROUPS := [
 ]
 const PRESETS := {
     "Original": {},
-    "Cold Hearth": {"saturation":.76,"exposure":.957,"contrast":1.055,"temperature":-.10,"tint":-.056,"shadow_tint":.13,"highlight_tint":.156,"greens":.632,"wood":.696,"sky":.694,"overcast":.311,"fog":2.43,"fog_tint":-.11,"sun":.684,"fill":1.043,"vignette":.326,"grain":.016,"ao":.58,"contact":.157,"highlights":.329,"lift":.012,"shadows":.203,"mist":.122,"mist_height":10.,"ash":.074,"sharp":.145,"fxaa":.55,"fade":.056,"vb_rain":.584,"vb_autumn":.624,"vb_growth":1.25,"vb_road_wear":.882,"vb_verge":.822,"vb_reflection":.427,"vb_lamps":.83},
+    "Cold Hearth": {"shafts":.36,"saturation":.76,"exposure":.957,"contrast":1.016,"temperature":-.10,"tint":-.056,"shadow_tint":.13,"highlight_tint":.156,"greens":.632,"wood":.696,"sky":.98,"overcast":-.085,"fog":2.43,"fog_tint":-.11,"sun":.62,"fill":1.42,"vignette":.326,"grain":.016,"ao":.27,"radius":.46,"contact":.157,"highlights":.329,"lift":.012,"shadows":.203,"mist_height":10.,"ash":.074,"sharp":.145,"fxaa":.55,"fade":.056,"vb_rain":.584,"vb_autumn":.624,"vb_growth":1.25,"vb_road_wear":.882,"vb_verge":.822,"vb_reflection":.427,"vb_lamps":0.},
     "V1  /  Faded": {"saturation":.9},
     "V2  /  Dimmed": {"saturation":.9,"exposure":.95},
     "V3  /  Contrast": {"saturation":.9,"exposure":.95,"contrast":1.03},
@@ -160,7 +160,7 @@ const PRESETS := {
     "Evidence Tape": {"night_blend":.25,"saturation":.42,"contrast":1.07,"temperature":-.14,"tint":-.42,"vignette":.48,"grain":.065,"grain_size":1.5,"scan":.19,"tracking":.23,"chroma_bleed":.56,"distortion":.09,"fringe":2.6,"fade":.22,"dust":.23,"bars":4,"bloom":.28,"threshold":.46,"gate":.55},
 }
 const MOTION_KEYS := ["motion","zoom_blur","tracking","gate","grain_rate","drift"]
-const FLASH_KEYS := ["flare","shafts","streak","halation","meter","dust"]
+const FLASH_KEYS := ["flare","streak","halation","meter","dust"]
 
 static func defaults() -> Dictionary:
     var values := {}

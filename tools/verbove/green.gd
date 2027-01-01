@@ -217,18 +217,6 @@ func conductors(a: Vector3,b: Vector3,na: Vector2,nb: Vector2) -> void:
             prev=p
     batch("Span",202.)
 
-func village_limit() -> void:
-    for s: float in [-1.,1.]:
-        block("steel",Vector3(s*.936,.83,0),Vector3(.072,2.762,.079))
-        box("oil",Vector3(s*.936,.379,0),Vector3(.081,.73,.087))
-    box("ink",Vector3(0,1.981,0),Vector3(2.776,.799,.103))
-    box("enamel",Vector3(0,1.981,.058),Vector3(2.71,.73,.024))
-    text3("ВЕРБОВЕ",Vector3(0,1.987,.079),.361,"172525",0.,116.)
-    box("enamel",Vector3(0,1.981,-.058),Vector3(2.71,.73,.024))
-    text3("ВЕРБОВЕ",Vector3(0,1.987,-.076),.361,"172525",PI,116.)
-    box("red",Vector3(0,1.976,-.087),Vector3(2.689,.074,.013),Vector3(0,0,-.236))
-    batch("VillageSign",174.)
-
 func address(id: String) -> void:
     # The plot code is the same on the map, metadata and enamel gate plate.
     box("walnut",Vector3(0,.579,0),Vector3(.103,1.616,.099))

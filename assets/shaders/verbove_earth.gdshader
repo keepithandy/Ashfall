@@ -23,6 +23,9 @@ uniform float rain : hint_range(0,1) = .30;
 uniform float autumn : hint_range(0,1) = .43;
 uniform float road_wear : hint_range(0,1) = .67;
 uniform float verge : hint_range(0,1) = .64;
+#include "res://assets/shaders/verbove/water_film.gdshaderinc"
+#include "res://assets/shaders/verbove/rain_cover.gdshaderinc"
+uniform vec3 reflected_sky;
 varying vec3 wp;
 varying vec2 field_axis;
 
@@ -232,12 +235,35 @@ void fragment(){
     ground*=mix(vec3(1.),vec3(.793,.876,.867),damp*(1.-asphalt)*(.36+.521*clump));
     ground*=1.-broken*.758;
     ground*=.913+.174*granules+.121*(mottling-.45);
-    float wet=clamp(rain*(.33+.48*patch+track*lane*.26+asphalt*scars*.52)+damp*.84,0.,1.);
-    float puddle=smoothstep(.556,.719,patch*.52+clump*.29+scars*.23+track*lane*.17+mottling*.062)*rain;
+    // Keep the authored baseline in the lee of roofs and bridge decks.
+    bool exposed=film>.001 && cover_height(p)<wp.y+.25;
+    float local_rain=exposed ? mix(rain,1.,film) : rain;
+    float wet=clamp(local_rain*(.33+.48*patch+track*lane*.26+asphalt*scars*.52)+damp*.84,0.,1.);
+    float puddle=smoothstep(.556,.719,patch*.52+clump*.29+scars*.23+track*lane*.17+mottling*.062)*local_rain;
     ALBEDO=ground*(1.-.278*wet-.17*puddle)*(.93+.11*clearing)*COLOR.g;
     NORMAL_MAP=normal;
     NORMAL_MAP_DEPTH=mix(.79,.56,asphalt)*(.69+.31*near_detail);
     ROUGHNESS=clamp(.967-.32*wet-.50*puddle-.062*asphalt,.14,.99);
     ROUGHNESS=mix(ROUGHNESS,max(.29,soil_tex-.12*wet),cultivated*.41);
     SPECULAR=.22+.24*wet;
+    if (exposed && near_detail>.0) {
+        float dst=length(VERTEX);
+        float smooth_road=asphalt+.39*tread;
+        float sheet=standing_water(p,paths.rgb)*near_detail;
+        float film_wet=film*(.36+.51*smooth_road+.12*patch);
+        float fresnel=pow(1.-clamp(dot(VIEW,NORMAL),0.,1.),3.);
+        ALBEDO*=1.-.29*film_wet-.16*sheet;
+        float gloss=(.032+.16*fresnel)*film_wet + sheet*(.095+.39*fresnel);
+        EMISSION=reflected_sky*gloss;
+        ROUGHNESS=mix(ROUGHNESS,.36-.15*asphalt,film_wet);
+        ROUGHNESS=mix(ROUGHNESS,.105,sheet);
+        SPECULAR=mix(SPECULAR,.61,max(film_wet,sheet));
+        NORMAL_MAP_DEPTH*=1.-.91*sheet;
+        if (dst<13. && moving_water() && smooth_road>.01) {
+            vec2 slope=rain_gradient(p,dst);
+            NORMAL_MAP.xy+=slope*.21;
+            NORMAL_MAP_DEPTH+=sheet*.54;
+            EMISSION+=reflected_sky*(slope.x+.5*slope.y)*(.064*asphalt+.34*sheet);
+        }
+    }
 }

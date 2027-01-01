@@ -324,6 +324,7 @@ func _build_graphics() -> void:
     var shadows := _section(page,"Shadows & distance")
     _choice(shadows,"sun_shadows","Outdoor shadows",["Off","Near   ·   45 m","Standard   ·   100 m","Far   ·   180 m"],"Limit how far sunlight and moonlight cast shadows.")
     _toggle(shadows,"torch_shadows","Flashlight shadows","Disable for speed. Light may pass through obstacles.")
+    _toggle(shadows,"god_rays","God rays","Sunlight through gaps. Turn off to reduce GPU work on lower-end PCs.")
     _slider(shadows,"grass_range","Grass draw distance",0.05,"percent","Saved for grass-enabled maps. Grass is off in Crossroads.")
 
     var stats := _section(page,"Performance")
@@ -373,6 +374,7 @@ func _use_quality(index: int) -> void:
     fields.mesh_detail.select(index)
     fields.sun_shadows.select(index+1)
     fields.torch_shadows.button_pressed = index!=0
+    fields.god_rays.button_pressed = index!=0
     _edited()
     message.text = "Graphics preset selected. Apply to save."
 
@@ -422,7 +424,7 @@ func _build_access() -> void:
     var page := _page("Accessibility")
     var visuals := _section(page,"Visuals")
     _toggle(visuals,"reduced_motion","Reduce interface motion","Skip menu fades and shorten hand and watch transitions.")
-    _toggle(visuals,"reduced_flash","Reduce injury flash","Hide the red flash when field condition is enabled.")
+    _toggle(visuals,"reduced_flash","Reduce injury flash","Suppress injury and lightning flashes. A steady caption signals lightning when the field HUD is on.")
     _slider(visuals,"field_brightness","Field brightness",0.05,"percent","Brighten your view without affecting enemy detection.")
     _slider(visuals,"field_contrast","Contrast",0.05,"percent","Adjust the difference between light and dark areas.")
     _slider(visuals,"field_saturation","Color saturation",0.05,"percent","Set to zero for a grayscale view of the world.")
@@ -447,7 +449,7 @@ func _build_access() -> void:
     _toggle(hud,"hud_keys","Control reminders","Show your assigned keys along the bottom of the screen.")
 
     var captions := _section(page,"Captions")
-    _toggle(captions,"hud_captions","Contact and injury captions","Warn of immediate attacks and injuries, even when muted.")
+    _toggle(captions,"hud_captions","Field captions","Show attacks, injuries, lightning and thunder that muffles footsteps, even when muted.")
     _choice(captions,"caption_size","Field text size",["Small","Standard","Large","Extra large"],"For captions, action messages and interaction prompts.")
     _toggle(captions,"caption_backdrop","Dark text background","Add a dark panel behind warning captions.")
     _toggle(captions,"extended_feedback","Longer action messages","Keep messages visible for 4.5 seconds instead of 2.5.")

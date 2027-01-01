@@ -2,9 +2,11 @@ extends SceneTree
 ## Bake the town furniture separately so plot, road and weather edits can be tested in isolation.
 const Kit=preload("res://tools/verbove/green.gd")
 const Roads=Kit.Land.Roads
+const Traffic=preload("res://tools/verbove/traffic.gd")
 const Plan=Kit.Plan
 const SCENE="res://scenes/levels/verbove_streets.scn"
-var land:=Kit.Land.new()
+var traffic:=Traffic.new()
+var land:=traffic.land
 var palette:=Kit.palette()
 var street:=Node3D.new()
 
@@ -29,7 +31,7 @@ func _initialize() -> void:
     _streets()
     for node in street.find_children("*","",true,false): node.owner=street
     var packed:=PackedScene.new()
-    var success:=packed.pack(street)==OK and ResourceSaver.save(packed,SCENE,ResourceSaver.FLAG_COMPRESS)==OK
+    var success:=traffic.failures==0 and packed.pack(street)==OK and ResourceSaver.save(packed,SCENE,ResourceSaver.FLAG_COMPRESS)==OK
     print("STREET WORKS ",street.get_child_count()," clusters, ",street.find_children("*","CollisionShape3D",true,false).size()," shapes, saved=",success)
     street.free()
     quit(0 if success else 1)
@@ -70,6 +72,7 @@ func _streets() -> void:
             "BellLane","MillStreet","LindenRow","KilnLane","StationYard","LimeLane","OrchardRoad",
             "LowerBank","UpperWell","ElmRoad","AlderStreet","BarleyRoad","CooperStreet"]:
         _wire(id)
+    traffic.dress(street)
     print("LAYOUT ",houses," gate plates, ",gateways," gateways, ",poles.size()-gateways," line posts, ",bulbs," lamps")
 
 func _fence(a: Vector2,b: Vector2,low: bool) -> void:
@@ -98,7 +101,7 @@ func _gateway(name: String,backwards: bool,length: float) -> void:
         if Roads.reserved(p,1.01) or Roads.lot_at(p,1.5) in [0,1,2]: continue
         if Roads.Fields.access_reserved(p,1.26):continue
         var kit:=site("Entering"+name,p.x,p.y,atan2(-direction.x,-direction.y))
-        kit.village_limit()
+        traffic.gateway(kit.root,name)
         poles.append(p)
         gateways+=1
         return

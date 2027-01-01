@@ -60,10 +60,13 @@ static func night_exposure(road_offset: float) -> float:
         return OPEN_NIGHT_EXPOSURE
     return lerpf(OPEN_NIGHT_EXPOSURE,MIN_NIGHT_EXPOSURE,smoothstep(5.0,24.0,absf(road_offset)))
 
-static func sight_candidate(distance: float,forward_dot: float,crouched: bool,exposure: float=1.0) -> bool:
-    if not is_finite(distance) or distance<0.0 or not is_finite(forward_dot) or not is_finite(exposure):
+static func sight_candidate(distance: float,forward_dot: float,crouched: bool,exposure: float=1.0,transmission: float=1.0) -> bool:
+    if not is_finite(distance) or distance<0.0 or not is_finite(forward_dot) or not is_finite(exposure) or not is_finite(transmission):
         return false
+    # Atmospheric loss is separate from the minimum night exposure. A torch
+    # can reveal the player's silhouette but cannot remove rain between actors.
     var reach := (SIGHT_CROUCHED if crouched else SIGHT_STANDING)*clampf(exposure,MIN_NIGHT_EXPOSURE,1.0)
+    reach *= clampf(transmission,0.0,1.0)
     return distance<=CLOSE_SIGHT or (distance<=reach and forward_dot>=VIEW_DOT)
 
 func reset(at: Vector3) -> void:
@@ -151,13 +154,16 @@ func hear(at: Vector3) -> bool:
     target_modality = "auditory"
     return true
 
-func tick(delta: float,visible: bool,player_at: Vector3,crouched: bool,at_target: bool) -> void:
+func tick(delta: float,visible: bool,player_at: Vector3,crouched: bool,at_target: bool,silhouette_light: float=0.0) -> void:
     if not is_finite(delta) or delta<=0.0:
         return
     _age_evidence(delta)
     attack_wait = maxf(0.0,attack_wait-delta)
     if visible and player_at.is_finite():
-        visual_exposure = minf(1.0,visual_exposure+delta)
+        # A bright silhouette is quicker to recognize. Only recognition
+        # accelerates. Pursuit, memory and attacks still use real field time.
+        var contrast := clampf(silhouette_light,0.0,1.0) if is_finite(silhouette_light) else 0.0
+        visual_exposure = minf(1.0,visual_exposure+delta*(1.0+2.5*contrast))
         if mode==Mode.PURSUE or visual_exposure>=(0.65 if crouched else 0.35):
             if mode!=Mode.PURSUE:
                 sight_count += 1

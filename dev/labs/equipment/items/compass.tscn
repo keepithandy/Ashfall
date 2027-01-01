@@ -1,0 +1,201 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="1"]
+albedo_color = Color(0.11765, 0.15294, 0.16078, 1)
+roughness = 0.72
+
+[sub_resource type="CylinderMesh" id="2"]
+material = SubResource("1")
+top_radius = 0.043
+bottom_radius = 0.043
+height = 0.018
+radial_segments = 48
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="3"]
+albedo_color = Color(0.78039, 0.57647, 0.27843, 1)
+roughness = 0.72
+
+[sub_resource type="CylinderMesh" id="4"]
+material = SubResource("3")
+top_radius = 0.042
+bottom_radius = 0.042
+height = 0.004
+radial_segments = 48
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="5"]
+albedo_color = Color(0.84314, 0.81176, 0.70588, 1)
+roughness = 0.72
+
+[sub_resource type="CylinderMesh" id="6"]
+material = SubResource("5")
+top_radius = 0.038
+bottom_radius = 0.038
+height = 0.001
+radial_segments = 48
+rings = 1
+
+[sub_resource type="TorusMesh" id="7"]
+material = SubResource("3")
+inner_radius = 0.007
+outer_radius = 0.011
+rings = 32
+ring_segments = 8
+
+[sub_resource type="BoxMesh" id="8"]
+material = SubResource("1")
+size = Vector3(0.0015, 0.0006, 0.005)
+
+[sub_resource type="StandardMaterial3D" id="9"]
+albedo_color = Color(0.79608, 0.20392, 0.17255, 1)
+roughness = 0.72
+
+[sub_resource type="CylinderMesh" id="10"]
+material = SubResource("9")
+top_radius = 0.0
+bottom_radius = 0.005
+height = 0.022
+radial_segments = 4
+rings = 1
+
+[sub_resource type="CylinderMesh" id="11"]
+material = SubResource("1")
+top_radius = 0.0
+bottom_radius = 0.005
+height = 0.022
+radial_segments = 4
+rings = 1
+
+[sub_resource type="CylinderMesh" id="12"]
+material = SubResource("3")
+top_radius = 0.003
+bottom_radius = 0.003
+height = 0.004
+radial_segments = 24
+rings = 1
+
+[sub_resource type="BoxMesh" id="13"]
+material = SubResource("1")
+size = Vector3(0.003, 0.001, 0.004)
+
+[node name="Compass" type="Node3D"]
+
+[node name="Case" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0)
+mesh = SubResource("2")
+
+[node name="Bezel" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.009, 0)
+mesh = SubResource("4")
+
+[node name="Face" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.011, 0)
+mesh = SubResource("6")
+
+[node name="Bail" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0.048)
+mesh = SubResource("7")
+
+[node name="Rose" type="Node3D" parent="."]
+position = Vector3(0, 0.012, 0)
+
+[node name="N" type="Label3D" parent="Rose"]
+position = Vector3(0, 0, -0.03)
+rotation = Vector3(-1.5708, 0, 0)
+modulate = Color(0.79608, 0.20392, 0.17255, 1)
+pixel_size = 0.00017187
+font_size = 64
+outline_size = 0
+double_sided = false
+text = "N"
+
+[node name="Tick1" type="MeshInstance3D" parent="Rose"]
+position = Vector3(0.0165, 0, -0.0285788)
+rotation = Vector3(0, -0.523599, 0)
+mesh = SubResource("8")
+
+[node name="Tick2" type="MeshInstance3D" parent="Rose"]
+position = Vector3(0.0285788, 0, -0.0165)
+rotation = Vector3(0, -1.0472, 0)
+mesh = SubResource("8")
+
+[node name="E" type="Label3D" parent="Rose"]
+position = Vector3(0.03, 0, -1.83697e-18)
+rotation = Vector3(-1.5708, 0, 0)
+modulate = Color(0.11765, 0.15294, 0.16078, 1)
+pixel_size = 0.00017187
+font_size = 64
+outline_size = 0
+double_sided = false
+text = "E"
+
+[node name="Tick4" type="MeshInstance3D" parent="Rose"]
+position = Vector3(0.0285788, 0, 0.0165)
+rotation = Vector3(0, -2.0944, 0)
+mesh = SubResource("8")
+
+[node name="Tick5" type="MeshInstance3D" parent="Rose"]
+position = Vector3(0.0165, 0, 0.0285788)
+rotation = Vector3(0, -2.61799, 0)
+mesh = SubResource("8")
+
+[node name="S" type="Label3D" parent="Rose"]
+position = Vector3(3.67394e-18, 0, 0.03)
+rotation = Vector3(-1.5708, 0, 0)
+modulate = Color(0.11765, 0.15294, 0.16078, 1)
+pixel_size = 0.00017187
+font_size = 64
+outline_size = 0
+double_sided = false
+text = "S"
+
+[node name="Tick7" type="MeshInstance3D" parent="Rose"]
+position = Vector3(-0.0165, 0, 0.0285788)
+rotation = Vector3(0, -3.66519, 0)
+mesh = SubResource("8")
+
+[node name="Tick8" type="MeshInstance3D" parent="Rose"]
+position = Vector3(-0.0285788, 0, 0.0165)
+rotation = Vector3(0, -4.18879, 0)
+mesh = SubResource("8")
+
+[node name="W" type="Label3D" parent="Rose"]
+position = Vector3(-0.03, 0, 5.51091e-18)
+rotation = Vector3(-1.5708, 0, 0)
+modulate = Color(0.11765, 0.15294, 0.16078, 1)
+pixel_size = 0.00017187
+font_size = 64
+outline_size = 0
+double_sided = false
+text = "W"
+
+[node name="Tick10" type="MeshInstance3D" parent="Rose"]
+position = Vector3(-0.0285788, 0, -0.0165)
+rotation = Vector3(0, -5.23599, 0)
+mesh = SubResource("8")
+
+[node name="Tick11" type="MeshInstance3D" parent="Rose"]
+position = Vector3(-0.0165, 0, -0.0285788)
+rotation = Vector3(0, -5.75959, 0)
+mesh = SubResource("8")
+
+[node name="North" type="MeshInstance3D" parent="Rose"]
+position = Vector3(0, 0.0018, -0.011)
+rotation = Vector3(-1.5708, 0, 0)
+mesh = SubResource("10")
+scale = Vector3(1, 1, 0.28)
+
+[node name="South" type="MeshInstance3D" parent="Rose"]
+position = Vector3(0, 0.0018, 0.011)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("11")
+scale = Vector3(1, 1, 0.28)
+
+[node name="Pivot" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.015, 0)
+mesh = SubResource("12")
+
+[node name="Index" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.0115, -0.04)
+mesh = SubResource("13")

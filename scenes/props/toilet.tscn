@@ -1,0 +1,74 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="1"]
+albedo_color = Color(0.9647, 0.9647, 0.9569, 1)
+roughness = 0.78
+
+[sub_resource type="CylinderMesh" id="2"]
+material = SubResource("1")
+top_radius = 0.224
+bottom_radius = 0.14
+height = 0.38
+radial_segments = 20
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="3"]
+albedo_color = Color(0.9059, 0.9059, 0.8941, 1)
+roughness = 0.78
+
+[sub_resource type="TorusMesh" id="4"]
+material = SubResource("3")
+inner_radius = 0.165
+outer_radius = 0.225
+rings = 24
+ring_segments = 8
+
+[sub_resource type="CylinderMesh" id="5"]
+material = SubResource("3")
+top_radius = 0.162
+bottom_radius = 0.162
+height = 0.01
+radial_segments = 20
+rings = 1
+
+[sub_resource type="BoxMesh" id="6"]
+material = SubResource("1")
+size = Vector3(0.45, 0.46, 0.19)
+
+[sub_resource type="BoxMesh" id="7"]
+material = SubResource("1")
+size = Vector3(0.47, 0.045, 0.21)
+
+[sub_resource type="BoxShape3D" id="8"]
+size = Vector3(0.45, 0.42, 0.61)
+
+[node name="Toilet" type="StaticBody3D"]
+
+[node name="Cylinder0" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.19, 0.06)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("2")
+
+[node name="Torus1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.4, 0.06)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("4")
+
+[node name="Cylinder2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.383, 0.06)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("5")
+
+[node name="Box3" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.56, -0.218)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("6")
+
+[node name="Box4" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.81, -0.218)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("7")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.21, 0)
+shape = SubResource("8")

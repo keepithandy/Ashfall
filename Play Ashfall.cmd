@@ -14,6 +14,14 @@ set "ASHFALL_DISABLE_THREAT="
 set "ASHFALL_LEGACY_RESIDENTIAL_TEST="
 set "ASHFALL_HEADLESS_ACCEPTANCE="
 set "NEEDS_IMPORT="
+if not exist ".godot\imported\eave.ogg-*.oggvorbisstr" set "NEEDS_IMPORT=1"
+if not exist ".godot\imported\far.ogg-*.oggvorbisstr" set "NEEDS_IMPORT=1"
+if not exist ".godot\imported\gust.ogg-*.oggvorbisstr" set "NEEDS_IMPORT=1"
+if not exist ".godot\imported\lane.ogg-*.oggvorbisstr" set "NEEDS_IMPORT=1"
+if not exist ".godot\imported\near.ogg-*.oggvorbisstr" set "NEEDS_IMPORT=1"
+if not exist ".godot\imported\ridge.ogg-*.oggvorbisstr" set "NEEDS_IMPORT=1"
+if not exist ".godot\imported\roof.ogg-*.oggvorbisstr" set "NEEDS_IMPORT=1"
+if not exist ".godot\imported\torrent.ogg-*.oggvorbisstr" set "NEEDS_IMPORT=1"
 if not exist ".godot\imported\c07_contact.png-*.ctex" set "NEEDS_IMPORT=1"
 if not exist ".godot\imported\dead_air.ogg-*.oggvorbisstr" set "NEEDS_IMPORT=1"
 if not exist ".godot\imported\wicker_basket_01.gltf-*.scn" set "NEEDS_IMPORT=1"
@@ -46,6 +54,21 @@ if defined NEEDS_IMPORT (
         pause
         exit /b 1
     )
+)
+if /i "%~1"=="--verbove-dawn" (
+    set "ASHFALL_EPHEMERAL_PROFILE=1"
+    start "" "%GODOT_EXE%" --path . --script res://tools/verbove/dawn_preview.gd -- --verbove --verbove-storm
+    exit /b 0
+)
+if /i "%~1"=="--verbove-stealth" (
+    set "ASHFALL_EPHEMERAL_PROFILE=1"
+    start "" "%GODOT_EXE%" --path . --script res://tools/verbove/storm_practice.gd -- --verbove --verbove-storm
+    exit /b 0
+)
+if /i "%~1"=="--verbove-storm" (
+    set "ASHFALL_EPHEMERAL_PROFILE=1"
+    start "" "%GODOT_EXE%" --path . res://scenes/levels/verbove.tscn -- --verbove --verbove-storm
+    exit /b 0
 )
 start "" "%GODOT_EXE%" --path . -- %*
 exit /b %errorlevel%

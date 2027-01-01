@@ -13,6 +13,7 @@ const FINISH_KEYS := ["temperature","tint","vibrance","lift","gamma","gain","sha
 const SCENE = preload("res://scripts/levels/crossroads_scene.gd")
 
 var world: Node3D
+var weather
 var viewport: Viewport
 var field
 var env: Environment
@@ -46,10 +47,12 @@ var _finish_settings := []
 
 func _init(scene: Node3D) -> void:
     world = scene
+    weather = scene.get_node_or_null("VerboveWeather")
     viewport = world.get_viewport()
     field = world.get_node("FieldExpedition")
     env = world.get_node("Atmosphere").environment
     sky = world.get_node("VisibleSky").material_override
+    sky.set_shader_parameter("village_sky",weather!=null)
     sun = world.get_node("OvercastDaylight")
     beam = world.get_node("Player/Head/Flashlight")
     original = {"exposure":env.tonemap_exposure,"tone":env.tonemap_mode,"white":env.tonemap_white,
@@ -140,6 +143,8 @@ func apply(values: Dictionary, debug_view: int, preview_time: float) -> void:
     view = debug_view
     hour = preview_time
     var opts = field.options
+    if not opts.god_rays:
+        state.shafts = 0.
     if opts.reduced_motion:
         for k in LOOKS.MOTION_KEYS: state[k] = 0.
     if opts.reduced_flash:
@@ -176,7 +181,7 @@ func apply(values: Dictionary, debug_view: int, preview_time: float) -> void:
             for key in _depth_settings: depth.set_shader_parameter(key,state[key])
             depth.set_shader_parameter("debug_view",view if depth_debug else 0)
             depth.set_shader_parameter("taps",8*(state.quality+1))
-            if state.vb_cloud_shadow > 0.:
+            if state.vb_cloud_shadow > 0. or state.shafts > 0.:
                 depth.set_shader_parameter("cloud_speed",sky.get_shader_parameter("cloud_speed"))
                 depth.set_shader_parameter("cloud_phase",sky.get_shader_parameter("cloud_phase"))
             depth.set_shader_parameter("bank_density",fog_density)
@@ -232,6 +237,7 @@ func _daylight() -> void:
     sky.set_shader_parameter("sky_gain",lerpf(1.,state.sky,weight))
     var cover: float = state.overcast*weight
     sky.set_shader_parameter("cover_offset",cover)
+    if weather: weather.apply_light(self)
     if _full_map: env.fog_density = 0.
     field.options.apply_field_brightness(env)
     if view in [0,8,9,10,11,12] and (state.contrast!=1. or state.saturation!=1.):
@@ -249,6 +255,7 @@ func _daylight() -> void:
         depth.set_shader_parameter("sun_up",day)
         # The key light becomes the moon after sunset.
         var direction: Vector3 = sky.get_shader_parameter("sun_direction")
+        depth.set_shader_parameter("solar_direction",direction)
         var tint := sun.light_color
         var direct := sun.light_energy if direction.y > 0. else 0.
         depth.set_shader_parameter("bank_sun",Vector3(tint.r,tint.g,tint.b)*direct)
@@ -260,7 +267,7 @@ func _daylight() -> void:
         depth.set_shader_parameter("mist",0. if _full_map else state.mist*weight*(.05 if _survey else 1.))
     if plane.visible: finish.set_shader_parameter("grade_weight",weight)
     if flakes.visible:
-        motes.set_shader_parameter("intensity",sqrt(state.ash))
+        if not weather: motes.set_shader_parameter("intensity",sqrt(state.ash))
         motes.set_shader_parameter("daylight",day)
 
 # Preview swaps in its own SpotLight3D. Follow whichever light is active,
@@ -289,7 +296,7 @@ func tick(delta: float) -> void:
     var survey := camera.has_meta("verbove_survey")
     var full_map := bool(camera.get_meta("full_map",false))
     var range_changed := survey!=_survey or full_map!=_full_map
-    if _last_hour!=effective_hour() or range_changed:
+    if _last_hour!=effective_hour() or range_changed or weather!=null:
         if range_changed:
             _full_map=full_map
             _survey=survey
@@ -303,7 +310,7 @@ func tick(delta: float) -> void:
             depth.set_shader_parameter("seconds",seconds)
             if state.vb_cloud_shadow > 0.:
                 depth.set_shader_parameter("cloud_seconds",_cloud_seconds)
-            if state.vb_local_fog > 0.:
+            if state.vb_local_fog > 0. or (weather and (weather.front.rain>.0 or weather.morning_fog.x>.0)):
                 _fog_beam()
         if plane.visible: finish.set_shader_parameter("fixed_time",seconds)
         if flakes.visible: motes.set_shader_parameter("seconds",seconds*state.drift)

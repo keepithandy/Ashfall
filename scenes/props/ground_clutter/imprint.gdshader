@@ -25,5 +25,6 @@ void fragment(){
     ALBEDO=c*(.38+grit*1.04)*(1.-age.z*.24);
     ROUGHNESS=.958-age.z*.34;
     SPECULAR=.114;
-    ALPHA=mask*COLOR.a*range_fade;
+    // Soil and contact marks overlap after the fog pass. Keep the ground visible through the stack.
+    ALPHA=mask*COLOR.a*range_fade*.27;
 }

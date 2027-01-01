@@ -8,6 +8,8 @@ uniform float sway : hint_range(0.,2.) = .73;
 uniform float growth : hint_range(0.,1.5) = 1.;
 uniform float straw : hint_range(0.,1.) = .43;
 uniform vec3 ranges = vec3(16.,36.,74.);
+uniform vec2 storm_wind;
+uniform float soaked;
 varying vec3 hue;
 varying float light;
 
@@ -54,6 +56,7 @@ void vertex() {
     float flex=sin(.81*TIME-p.x*.301-p.y*.133)+.26*sin(2.41*TIME+p.x*.73+p.y*.99);
     float len=VERTEX.y*scale;
     vec2 bend=vec2(.213,.077)*len*flex*UV.y*sway;
+    bend+=storm_wind*(.071+.016*flex)*len*UV.y;
     bend+=vec2(.376,-.182)*lay*barley*len*UV.y;
     vec2 local=VERTEX.xz-UV2;
     VERTEX.xz=UV2+local*min(scale*1.67,1.46)+bend;
@@ -74,7 +77,7 @@ void vertex() {
 }
 
 void fragment() {
-    ALBEDO=hue*light;
+    ALBEDO=hue*light*(1.-soaked*.16);
     if(UV.x>1.5 && UV.y>.965) {
         float r=UV.y*1813.+UV.x*5.3;
         float kernel=.75+.25*sin(r)*clamp(1.-fwidth(r)*.33,0.,1.);

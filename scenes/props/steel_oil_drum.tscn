@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="1"]
+albedo_color = Color(0.9059, 0.9059, 0.8941, 1)
+roughness = 0.78
+
+[sub_resource type="CylinderMesh" id="2"]
+material = SubResource("1")
+top_radius = 0.29
+bottom_radius = 0.29
+height = 0.89
+radial_segments = 20
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="3"]
+albedo_color = Color(0.8314, 0.8353, 0.8235, 1)
+roughness = 0.78
+
+[sub_resource type="TorusMesh" id="4"]
+material = SubResource("3")
+inner_radius = 0.27399999999999997
+outer_radius = 0.306
+rings = 24
+ring_segments = 8
+
+[sub_resource type="BoxShape3D" id="5"]
+size = Vector3(0.58, 0.89, 0.58)
+
+[node name="SteelOilDrum" type="StaticBody3D"]
+
+[node name="Cylinder0" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.445, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("2")
+
+[node name="Torus1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.2848, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("4")
+
+[node name="Torus2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.6052, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("4")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.445, 0)
+shape = SubResource("5")

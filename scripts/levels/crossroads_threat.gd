@@ -48,9 +48,10 @@ var patrol_route: Array[Vector2] = []
 var _c07 := C07_PURSUIT.new()
 const RUIN_PURSUIT = preload("res://scripts/levels/reclamation/guide.gd")
 var _ruin := RUIN_PURSUIT.new()
-const WALK_SPEED := 2.1
-const INVESTIGATE_SPEED := 2.9
-const CHASE_SPEED := 4.2
+const Motor = preload("res://scripts/levels/npc_locomotion.gd")
+const WALK_SPEED := Motor.WALK
+const INVESTIGATE_SPEED := Motor.HURRY
+const CHASE_SPEED := Motor.RUN
 const WEST_LIMIT := -110.0
 const EAST_LIMIT := 152.0
 const SAFETY = preload("res://scripts/levels/crossroads_safehouse_contrast.gd")
@@ -108,9 +109,13 @@ var diagnostic_tick := 0
 var diagnostic_run := 0
 var diagnostic_rays := 0
 var diagnostic_shapes := 0
+var _ground_query := PhysicsRayQueryParameters3D.new()
+var _uneven_time := 0.0
+var _probe_count := 0
 var simulation_seconds := 0.0
 var noise_material := "unspecified"
 var last_visibility_exposure := 1.0
+var last_silhouette_light := 0.0
 
 func _ready() -> void:
     collision_layer = 0
@@ -128,6 +133,8 @@ func _ready() -> void:
     model.name = "ThreatModel"
     add_child(model)
     model.build()
+    model.floor_sample = _floor_height
+    _ground_query.collision_mask = 1
     foot = AudioStreamPlayer3D.new()
     foot.name = "ThreatFootfalls"
     foot.position.y = 0.13
@@ -181,6 +188,7 @@ func start_patrol(run_number: int=1) -> void:
     simulation_seconds = 0.0
     noise_material = "unspecified"
     last_visibility_exposure = 1.0
+    last_silhouette_light = 0.0
     diagnostic_records.clear()
     diagnostic_dropped = 0
     velocity = Vector3.ZERO
@@ -205,6 +213,8 @@ func start_patrol(run_number: int=1) -> void:
     stagger_remaining = 0.0
     fall_elapsed = 0.0
     collision_mask = 3
+    _uneven_time = 0.0
+    _probe_count = 0
     model.reset_pose()
     route_retry_count = 0
     exhausted_routes = 0
@@ -320,6 +330,22 @@ func _clamped(at: Vector3) -> Vector3:
 func _flat(at: Vector3) -> Vector3:
     return Vector3(at.x,0,at.z)
 
+# Sample the two sole targets on steps and rough ground only. This
+# corrects presentation without letting a boot move the collision body.
+func _floor_height(foot: Vector3,fallback: float) -> float:
+    if _probe_count<=0:
+        return fallback
+    _probe_count -= 1
+    var at := to_global(foot)
+    _ground_query.from = at+Vector3.UP*0.28
+    _ground_query.to = at-Vector3.UP*0.32
+    if diagnostics_enabled:
+        diagnostic_rays += 1
+    var hit := get_world_3d().direct_space_state.intersect_ray(_ground_query)
+    if hit.is_empty() or hit.normal.y<cos(floor_max_angle):
+        return fallback
+    return hit.position.y-global_position.y
+
 func _clear_ray(a: Vector3,b: Vector3,player: CharacterBody3D,through_glass := false) -> bool:
     var exclude: Array[RID] = [get_rid(),player.get_rid()]
     var query := PhysicsRayQueryParameters3D.create(a,b,1,exclude)
@@ -378,6 +404,17 @@ func _noise_result(reason: String,kind: String,event_id: int,source_id: String,a
         ignored_events += 1
     return accepted
 
+# Map-specific attenuation belongs at the listener. Both campaign and
+# practice units pass through the same event validation and occlusion checks.
+func _footstep_transmission() -> float:
+    return 1.0
+
+func _sight_transmission(_eye: Vector3,_target: Vector3) -> float:
+    return 1.0
+
+func _silhouette_light(_target: Vector3) -> float:
+    return 0.0
+
 # Untagged calls are retained for existing standalone fixtures. Live
 # expedition producers must use typed, monotonically numbered events.
 func hear(at: Vector3,radius: float,player: CharacterBody3D,kind: String="test",event_id: int=0,source_id: String="fixture",material: String="unspecified") -> bool:
@@ -398,6 +435,10 @@ func hear(at: Vector3,radius: float,player: CharacterBody3D,kind: String="test",
     var distance := global_position.distance_to(at)
     if distance>radius:
         return _noise_result("outside_range",kind,event_id,source_id,at,radius,false)
+    if kind=="footstep" and source_id=="player":
+        radius *= _footstep_transmission()
+        if distance>radius:
+            return _noise_result("masked",kind,event_id,source_id,at,radius,false)
     var clear := _clear_ray(global_position+Vector3.UP*1.65,at+Vector3.UP*0.8,player)
     if not BRAIN.audible(distance,radius,not clear):
         return _noise_result("occluded",kind,event_id,source_id,at,radius,false,true,true)
@@ -424,17 +465,30 @@ func _visibility_exposure(player: CharacterBody3D,eye: Vector3) -> float:
 
 func can_see(player: CharacterBody3D,crouched: bool,through_glass := true) -> bool:
     last_visibility_exposure = 1.0
+    last_silhouette_light = 0.0
     if not active or not is_instance_valid(player) or not _in_bounds(player.global_position):
         return false
     var offset := _flat(player.global_position-global_position)
     var distance := offset.length()
     var forward := -global_basis.z
     var eye := global_position+Vector3.UP*1.68
-    last_visibility_exposure = _visibility_exposure(player,eye)
-    if not BRAIN.sight_candidate(distance,forward.dot(offset.normalized()),crouched,last_visibility_exposure):
-        return false
     var target := player.global_position+Vector3.UP*(0.80 if crouched else 1.38)
-    return _clear_ray(eye,target,player,through_glass)
+    var exposure := _visibility_exposure(player,eye)
+    var transmission := 1.0
+    var light := 0.0
+    if distance>BRAIN.CLOSE_SIGHT and distance<=BRAIN.SIGHT_STANDING:
+        transmission = _sight_transmission(eye,target)
+        light = _silhouette_light(target)
+        # Strong backlighting restores contrast up to the normal stance limit.
+        exposure = lerpf(exposure,1.0,light)
+        transmission = lerpf(transmission,1.0,light)
+    last_visibility_exposure = exposure*transmission
+    if not BRAIN.sight_candidate(distance,forward.dot(offset.normalized()),crouched,exposure,transmission):
+        return false
+    if not _clear_ray(eye,target,player,through_glass):
+        return false
+    last_silhouette_light = light
+    return true
 
 func _nearest_patrol() -> Vector3:
     var at := Vector2(global_position.x,global_position.z)
@@ -487,7 +541,7 @@ func tick(delta: float,player: CharacterBody3D) -> float:
     var has_visibility := can_see(player,crouched)
     var sight_exposure := last_visibility_exposure
     var target_distance := _flat(brain.target-global_position).length()
-    brain.tick(delta,has_visibility,player.global_position,crouched,target_distance<1.25)
+    brain.tick(delta,has_visibility,player.global_position,crouched,target_distance<1.25,last_silhouette_light)
     var destination := brain.target
     var speed := WALK_SPEED
     match brain.mode:
@@ -533,12 +587,13 @@ func tick(delta: float,player: CharacterBody3D) -> float:
     var desired := _steer(offset.normalized(),player,reach) if moving else Vector3.ZERO
     var yaw_before := rotation.y
     if desired.length_squared()>0.01:
-        var yaw := atan2(-desired.x,-desired.z)
-        rotation.y = lerp_angle(rotation.y,yaw,minf(1.0,delta*7.0))
+        rotation.y = Motor.facing(rotation.y,desired,delta)
     elif brain.mode==BRAIN.Mode.SEARCH:
         rotation.y += delta*0.72
-    velocity.x = move_toward(velocity.x,desired.x*speed,delta*12.0)
-    velocity.z = move_toward(velocity.z,desired.z*speed,delta*12.0)
+    model.braking = desired.is_zero_approx() or velocity.dot(desired)<-0.05
+    var drive := Motor.drive(velocity,desired,rotation.y,speed,delta)
+    velocity.x = drive.x
+    velocity.z = drive.z
     velocity.y = -0.1 if is_on_floor() else velocity.y-18.0*delta
     var horizontal := _bounded_horizontal_velocity(global_position,Vector3(velocity.x,0,velocity.z),delta)
     velocity.x = horizontal.x
@@ -554,7 +609,9 @@ func tick(delta: float,player: CharacterBody3D) -> float:
     var environment_audio: Node = get_parent().get_parent().get_node_or_null("EnvironmentalAudio")
     var listener_inside := bool(environment_audio.get("inside")) if is_instance_valid(environment_audio) else false
     threat_audio.update_obstruction(delta,player,listener_inside)
-    step_distance += travel
+    var measured_speed := travel/maxf(delta,0.0001)
+    var turn := angle_difference(yaw_before,rotation.y)
+    step_distance = Motor.advance_phase(step_distance,travel,measured_speed,turn/maxf(delta,0.0001),not model.feet.moving and measured_speed>0.025)
     if step_distance>=MODEL.CONTACT_SPACING:
         step_distance = fmod(step_distance,MODEL.CONTACT_SPACING)
         footsteps += 1
@@ -587,8 +644,18 @@ func tick(delta: float,player: CharacterBody3D) -> float:
     threat_audio.advance(delta,player.global_position.distance_to(global_position),brain.mode==BRAIN.Mode.PURSUE,brain.attack_pending,travel>delta*0.24)
     attack_pose = maxf(0.0,attack_pose-delta)
     var windup := clampf(1.0-brain.windup_remaining/BRAIN.ATTACK_WINDUP,0.0,1.0) if brain.attack_pending else -1.0
-    var turn := angle_difference(yaw_before,rotation.y)
-    model.animate(delta,travel/maxf(delta,0.0001),brain.mode==BRAIN.Mode.PURSUE,attack_pose>0.0 or brain.attack_pending,footsteps,step_distance,brain.mode==BRAIN.Mode.SEARCH,windup,attack_pose/0.38,turn)
+    var local_motion := global_basis.transposed()*_flat(global_position-before)
+    var ground := global_basis.transposed()*get_floor_normal() if is_on_floor() else Vector3.UP
+    _uneven_time = maxf(0.0,_uneven_time-delta)
+    var rise := global_position.y-before.y
+    if is_on_floor() and absf(rise)>0.05 and absf(rise)<=0.4:
+        model.absorb_step(rise)
+    if is_on_floor() and (absf(rise)>0.018 or ground.y<0.99):
+        _uneven_time = 0.52
+    if is_on_floor() and _uneven_time>0.0:
+        _ground_query.exclude = [get_rid(),player.get_rid()]
+        _probe_count = 2
+    model.animate(delta,measured_speed,brain.mode==BRAIN.Mode.PURSUE,attack_pose>0.0 or brain.attack_pending,footsteps,step_distance,brain.mode==BRAIN.Mode.SEARCH,windup,attack_pose/0.38,turn,local_motion,ground)
     if diagnostics_enabled:
         _trace({"player_position":_trace_point(player.global_position),"enemy_position":_trace_point(global_position),"route_position":_trace_point(destination),"target_position":_trace_point(brain.target),"crouched":crouched,"kind":"tick","old_mode":trace_before,"visible":has_visibility,"exposure":sight_exposure,"dt":delta,"direct_destination":str(direct_destination),"route_destination":str(destination),"portal":using_portal,"blocked":moving and desired.is_zero_approx(),"travel":travel,"damage":last_damage,"controller_rays":diagnostic_rays-trace_rays_before,"step_shape_queries":diagnostic_shapes-trace_shapes_before,"route_retries":route_retry_count,"exhausted_routes":exhausted_routes,"elapsed_us":Time.get_ticks_usec()-trace_start})
     return last_damage

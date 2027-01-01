@@ -18,9 +18,11 @@ const ENTRIES := [
         {
             "title": "First-person equipment",
             "path": "res://dev/labs/equipment/equipment.tscn",
-            "description": "Check fitted gloves, the flashlight, the watch and the bean tin. A single wall lets you check hand clearance.",
+            "description": "Try nine handheld items. Check your bearing, track a radio signal, reveal UV markings and throw flares or decoys.",
             "controls": [
-                ["G / H", "Change item or swap hands"],
+                ["Wheel / G", "Change gear (Shift + G goes back)"],
+                ["E", "Use the selected item"],
+                ["H / J", "Swap hands or stow"],
                 ["V / I", "Hold to inspect or lock the inspection pose"],
                 ["F / T", "Toggle the flashlight or hold to check the watch"],
                 ["1 – 3", "Start position, wall or edge"],
@@ -65,12 +67,15 @@ const ENTRIES := [
             ],
         },
         {
-            "title": "Threat model",
+            "title": "NPC model Walks",
             "path": "res://dev/labs/threat/threat.tscn",
-            "description": "Inspect the existing Crossroads creature and its movement. This scene starts without an encounter.",
+            "description": "Inspect NPC footwork, acceleration and cornering with the Crossroads character.",
             "controls": [
                 ["Drag / Wheel", "Orbit and zoom"],
-                ["P", "Switch between idle and walk"],
+                ["1-5 / P", "Idle, walk, patrol, hurry, run / stop or resume"],
+                ["T / Arrows", "Treadmill, figure eight or free steering"],
+                ["R", "Rehearse starts, turns and stops"],
+                ["S / N", "Slow motion / single step"],
                 ["Space", "Pause or play"],
                 ["L", "Change the light"],
                 ["G", "Toggle the measurement grid"],

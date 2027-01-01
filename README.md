@@ -385,7 +385,7 @@ Open the [catalog](dev/labs.tscn) with F6 or use Open Ashfall Labs.cmd. **F9** r
 | Guns | [guns.tscn](dev/labs/guns/guns.tscn) — station weapon test presentation |
 | Props | [props.tscn](dev/labs/props/props.tscn) — accurate scale and material comparison |
 | Movement | [movement.tscn](dev/labs/movement/movement.tscn) — Natural/Classic, 0–8 kg, stairs, slopes, braking and clearance |
-| Threat model | [threat.tscn](dev/labs/threat/threat.tscn) — isolated idle/walk presentation |
+| NPC model Walks | [threat.tscn](dev/labs/threat/threat.tscn) — walk, hurry, run and inspect turns on a tracked circuit |
 | Lighting | [lighting.tscn](dev/labs/lighting/lighting.tscn) — transit shelter light/shadow |
 | Foley | [foley.tscn](dev/labs/foley/foley.tscn) — matched surface/distance listening |
 | Station walkthrough | [police_station_full_review.tscn](dev/reviews/station/police_station_full_review.tscn) — E fixtures, N night, P repair stages |

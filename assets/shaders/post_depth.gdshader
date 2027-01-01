@@ -13,6 +13,24 @@ uniform float contact;
 uniform float contact_length;
 uniform float bounce;
 uniform float ssr;
+#include "res://assets/shaders/verbove/water_film.gdshaderinc"
+#include "res://assets/shaders/verbove/rain_cover.gdshaderinc"
+uniform sampler2D wet_routes : filter_linear, repeat_disable;
+uniform sampler2D wet_ground : filter_linear, repeat_disable;
+float wet_mask(vec3 pos) {
+    vec2 c=(pos.xz+vec2(700.,750.))*.5;
+    ivec2 i=clamp(ivec2(floor(c)),ivec2(0),ivec2(699,749));
+    vec2 f=fract(c);
+    float y1=texelFetch(wet_ground,i,0).r;
+    float y2=texelFetch(wet_ground,i+ivec2(1,0),0).r;
+    float y3=texelFetch(wet_ground,i+ivec2(0,1),0).r;
+    float y4=texelFetch(wet_ground,i+ivec2(1),0).r;
+    float y=f.x+f.y<=1. ? y1*(1.-f.x-f.y)+y2*f.x+y3*f.y :
+        y4*(f.x+f.y-1.)+y2*(1.-f.y)+y3*(1.-f.x);
+    if(abs(pos.y-y)>.059 || cover_height(pos.xz)>pos.y+.25) return .0;
+    vec3 route=textureLod(wet_routes,c/vec2(700.,750.),.0).rgb;
+    return standing_water(pos.xz,route);
+}
 uniform float dof;
 uniform int af;
 uniform float focus;
@@ -26,6 +44,8 @@ uniform vec3 key_dir;
 uniform float key_energy;
 uniform float mist;
 uniform float mist_height;
+uniform vec2 morning_fog = vec2(0.);
+uniform vec2 morning_flow = vec2(0.);
 uniform float bank_density;
 uniform vec3 bank_center;
 uniform vec2 bank_slope;
@@ -40,12 +60,19 @@ uniform float drift;
 uniform float seconds;
 uniform vec3 mist_color;
 uniform float shafts;
+uniform vec3 solar_direction;
+uniform bool village_fog=false;
+varying vec2 solar_uv;
+varying float solar_transmission;
 uniform float sun_up;
 uniform vec3 bank_sun;
 #include "res://assets/shaders/cloud_field.gdshaderinc"
+uniform vec2 squall_drift;
+uniform float open_sky = 0.;
 uniform float cloud_strength;
 uniform float cloud_cover;
 uniform float cloud_fog_density;
+#include "res://assets/shaders/verbove/solar_volume.gdshaderinc"
 uniform float cloud_seconds;
 uniform float scene_exposure = 1.;
 
@@ -164,10 +191,112 @@ float fog_noise(vec2 p) {
     return mix(mix(rand(cell),rand(cell+vec2(1.,0.)),f.x),
                mix(rand(cell+vec2(0.,1.)),rand(cell+vec2(1.)),f.x),f.y);
 }
+// Resolve leaf gaps more finely than the broad mist pattern.
+float sun_in_slice(vec3 eye, vec3 ray, float start, float end, float seed) {
+    float incident=0.;
+    for (int j=0;j<4;j++) {
+        float t=mix(start,end,(float(j)+.3+.4*seed)*.25);
+        incident+=fog_sunlight(eye+ray*t,t);
+    }
+    return incident*.25;
+}
+float lamp_in_slice(vec3 point, float tau, float sum) {
+    vec3 from_lamp=point-lamp_origin;
+    float r=max(.001,length(from_lamp));
+    float cone=dot(from_lamp,lamp_axis)/r;
+    if (r>=lamp_range || cone<=lamp_cos) return 0.;
+    float profile=pow(clamp((cone-lamp_cos)/(1.-lamp_cos),0.,1.),lamp_edge);
+    float radial=pow(1.-r/lamp_range,lamp_falloff)*smoothstep(.12,.65,r);
+    // Both the incident light and the return pass through the mist.
+    return profile*radial*tau*exp(-2.*sum-tau);
+}
+// Low mist is a drifting layer, in world metres. Return both the amount
+// of mist on this sightline and the part of it reached by the sun.
+float mist_profile(vec3 point) {
+    float layer=1.-smoothstep(mist_height-1.,mist_height+3.,point.y);
+    vec2 v=point.xz*.09+vec2(seconds*.032*drift,0.);
+    return layer*(.4+.45*fog_noise(v)+.15*fog_noise(v*3.37));
+}
+vec2 trace_mist(vec3 eye, vec3 ray, float far_t, bool lit, float seed) {
+    float start=0.;
+    float end=min(far_t,60.);
+    float ceiling=mist_height+3.-eye.y;
+    if (ray.y>.0001) end=min(end,ceiling/ray.y);
+    else if (ray.y<-.0001) start=max(.0,ceiling/ray.y);
+    else if (ceiling<=.0) return vec2(.0);
+    vec2 result=vec2(0.);
+    if (end>start) {
+        float t0=start;
+        float transmittance=exp(-.046*start);
+        for (int i=0;i<16;i++) {
+            float u=float(i+1)/16.;
+            float t1=mix(start,end,u*(.44+.56*u));
+            float next=exp(-.046*t1);
+            float fog=mist_profile(eye+ray*((t0+t1)*.5))*(transmittance-next);
+            result.x+=fog;
+            if (lit && fog>.00001) {
+                result.y+=fog*sun_in_slice(eye,ray,t0,t1,seed);
+            }
+            t0=t1;
+            transmittance=next;
+        }
+    }
+    if (far_t>60.) {
+        result.x+=mist_profile(eye+ray*60.)*(exp(-.046*60.)-exp(-.046*far_t));
+    }
+    return result*mist;
+}
+// Sample the same two-metre terrain grid as the meadow. A soft surface
+// works here, while wet_mask still fetches the exact ground triangles.
+float morning_profile(vec3 point) {
+    vec2 grid=(point.xz+vec2(700.,750.))*.5;
+    float ground=textureLod(wet_ground,(grid+.5)/vec2(textureSize(wet_ground,0)),0.).r;
+    float h=point.y-ground;
+    float valley=1.-smoothstep(2.,19.,ground);
+    float depth=morning_fog.y*(.69+.58*valley);
+    if (h>depth*1.48 || cover_height(point.xz)>point.y) return 0.;
+    vec2 flow=point.xz-morning_flow;
+    float bank=fog_noise(flow*.057+vec2(7.,-.8));
+    float curl=fog_noise(flow*.21+h*vec2(.14,-.25)-morning_flow*.051);
+    float billow=.72*bank+.28*curl;
+    float top=depth*(.46+billow);
+    float layer=1.-smoothstep(.12*top,top,h);
+    return layer*(.18+1.14*smoothstep(.17,.81,billow))*(.65+.56*valley);
+}
+// Integrate extinction in metres, concentrating the steps near the eye.
+// The three channels carry opacity, sunlit mist and flashlight scatter.
+vec3 trace_morning(vec3 eye, vec3 ray, float far_t, bool lit, float seed) {
+    float end=min(far_t,96.);
+    float sum=0.;
+    float sunlight=0.;
+    float lamp=0.;
+    float t0=0.;
+    for (int i=0;i<24;i++) {
+        float u=float(i+1)/24.;
+        float t1=end*u*(.28+.72*u);
+        float t=mix(t0,t1,.42+.16*seed);
+        vec3 point=eye+ray*t;
+        float sigma=.050*morning_fog.x*morning_profile(point)*(1.-smoothstep(68.,96.,t));
+        float tau=sigma*(t1-t0);
+        if (tau>.00001) {
+            if (lit && t0<60.) {
+                // Low sun crosses more mist before reaching this slice.
+                float path=min(12.,morning_fog.y/max(.08,solar_direction.y));
+                float scatter=exp(-sum-.4*path*sigma)*(1.-exp(-tau));
+                sunlight+=scatter*sun_in_slice(eye,ray,t0,t1,seed);
+            }
+            if (lamp_range>0.) lamp+=lamp_in_slice(point,tau,sum);
+            sum+=tau;
+        }
+        t0=t1;
+    }
+    return vec3(1.-exp(-sum),sunlight,lamp);
+}
 // Clip the view ray to a soft, terrain-aligned ellipsoid and the first
 // opaque surface. Distances stay in metres, including when the eye is inside.
-float local_fog(vec3 eye, vec3 ray, float far_t, out float scatter) {
+float local_fog(vec3 eye, vec3 ray, float far_t, bool lit, float seed, out float scatter, out float sunlight) {
     scatter = 0.;
+    sunlight = 0.;
     vec3 world_ray = ray;
     vec3 origin = eye - bank_center;
     origin.y -= dot(origin.xz,bank_slope) + .65;
@@ -185,6 +314,10 @@ float local_fog(vec3 eye, vec3 ray, float far_t, out float scatter) {
     if (end <= start) return 0.;
 
     vec2 wind = vec2(.22,.073) * seconds * drift;
+    vec3 to_sun=solar_direction;
+    to_sun.y-=dot(to_sun.xz,bank_slope);
+    to_sun/=radii;
+    float sun_length=max(1e-5,dot(to_sun,to_sun));
     float step_m = (end-start)/16.;
     float sum = 0.;
     for (int i=0; i<16; i++) {
@@ -198,17 +331,19 @@ float local_fog(vec3 eye, vec3 ray, float far_t, out float scatter) {
         float edge = 1.-smoothstep(.20,.99,dot(unit,unit));
         float height = 1.-smoothstep(.1,2.65,q.y + (.5-billow)*2.4);
         float tau = bank_density*.48*step_m*edge*height*(.19 + 1.42*smoothstep(.18,.83,billow));
+        if (lit && tau>.00001 && t<60.) {
+            // Use the same drifting density and optical depth as the visible
+            // fog. Only this slice can scatter its share of incoming light.
+            float along=dot(unit,to_sun);
+            float exit_m=(sqrt(max(.0,along*along+sun_length*(1.-dot(unit,unit))))-along)/sun_length;
+            // Estimate incoming extinction through the soft edge, then use
+            // the measured optical depth back to the eye.
+            float scattering=exp(-sum-.38*exit_m*tau/step_m)*(1.-exp(-tau));
+            sunlight+=sun_in_slice(eye,world_ray,t-step_m*.5,t+step_m*.5,seed)*scattering;
+        }
         if (lamp_range > 0.) {
             // Use the true world ray for lighting, not the slope-adjusted bank ray.
-            vec3 from_lamp = (eye-lamp_origin) + world_ray*t;
-            float r = max(.001,length(from_lamp));
-            float cone = dot(from_lamp,lamp_axis)/r;
-            if (r < lamp_range && cone > lamp_cos) {
-                float profile = pow(clamp((cone-lamp_cos)/(1.-lamp_cos),0.,1.),lamp_edge);
-                float radial = pow(1.-r/lamp_range,lamp_falloff)*smoothstep(.12,.65,r);
-                // Both the incident light and the return pass through the mist.
-                scatter += profile * radial * tau * exp(-2.*sum-tau);
-            }
+            scatter+=lamp_in_slice(eye+world_ray*t,tau,sum);
         }
         sum += tau;
     }
@@ -217,6 +352,25 @@ float local_fog(vec3 eye, vec3 ray, float far_t, out float scatter) {
 
 void vertex() {
     POSITION = vec4(VERTEX.xy, 1., 1.);
+    // The key light also serves as moonlight and lightning. Only the
+    // astronomical sun used by paint_sky can be the source of a shaft.
+    solar_transmission = 0.;
+    solar_uv = vec2(-1.);
+    if (shafts > 0. && solar_direction.y > 0. && debug_view == 0) {
+        // Match the visible cloud deck even while facing away from the sun.
+        vec2 pos = solar_direction.xz/(solar_direction.y+.18);
+        vec2 wind = cloud_wind(TIME*cloud_speed);
+        float broad = broad_clouds(pos,wind);
+        float fine = cloud_noise((pos-wind*1.18)*5.4+vec2(14.,3.));
+        float clouds = smoothstep(.25,.70,broad*.82+fine*.18+cloud_cover);
+        solar_transmission = 1.-smoothstep(.30,.96,clouds);
+        // Only the Crossroads lab still uses the screen-space fallback.
+        if (solar_span==0.) {
+            vec4 source = PROJECTION_MATRIX * VIEW_MATRIX * vec4(solar_direction,0.);
+            if (source.w>.001) solar_uv=source.xy/source.w*.5+.5;
+            solar_transmission*=rim(solar_uv);
+        }
+    }
 }
 void fragment() {
     vec2 uv = SCREEN_UV;
@@ -260,12 +414,36 @@ void fragment() {
             shadow = cast_contact(p,n,light,PROJECTION_MATRIX,INV_PROJECTION_MATRIX,seed);
             col *= 1.-shadow*contact*.74;
         }
-        if ((ssr > .0 || debug_view==7) && z < 30.) {
+        if ((ssr > .0 || film>.001 || debug_view==7) && z < 30.) {
             float mask = smoothstep(.87,.98,(mat3(INV_VIEW_MATRIX)*n).y);
             if (mask>.0) {
-                reflection = wet_reflection(p,n,PROJECTION_MATRIX,INV_PROJECTION_MATRIX);
-                reflection.a *= mask*(1.-smoothstep(18.,30.,z));
-                col = mix(col,reflection.rgb,reflection.a*ssr);
+                float pool=.0;
+                vec3 tilt=n;
+                if (film>.001 && debug_view==0) {
+                    vec3 pos=(INV_VIEW_MATRIX*vec4(p,1.)).xyz;
+                    pool=wet_mask(pos);
+                    if(pool>.01 && z<13. && moving_water()) {
+                        vec2 ripple=rain_gradient(pos.xz,z);
+                        tilt=normalize(n+mat3(VIEW_MATRIX)*vec3(ripple.x,.0,ripple.y)*.055);
+                    }
+                }
+                if (ssr>.0 || pool>.014 || debug_view==7){
+                    reflection = wet_reflection(p,tilt,PROJECTION_MATRIX,INV_PROJECTION_MATRIX);
+                    if (pool>.014 && debug_view==0) {
+                        // When a ray exits the finite march, use the distant
+                        // tree line or sky if the sample is behind the pool.
+                        vec3 across=reflect(normalize(p),tilt);
+                        vec2 sample_uv=project_uv(p+across*56.,PROJECTION_MATRIX);
+                        float background=-position_at(sample_uv,INV_PROJECTION_MATRIX).z;
+                        float valid=rim(sample_uv)*smoothstep(z+.2,z+4.,background);
+                        float grazing=1.-clamp(dot(tilt,-normalize(p)),0.,1.);
+                        float distant=valid*(.21+.58*grazing*grazing);
+                        if (distant>reflection.a)
+                            reflection=vec4(textureLod(frame,sample_uv,0.).rgb,distant);
+                    }
+                    reflection.a *= mask*(1.-smoothstep(18.,30.,z));
+                    col = mix(col,reflection.rgb,reflection.a*max(ssr,pool*.91));
+                }
             }
         }
     }
@@ -282,43 +460,89 @@ void fragment() {
         fade *= lit*exp(-cloud_fog_density*length(p));
         col *= 1. - vec3(.38,.35,.30)*(shade*cloud_strength*fade);
     }
-    if (mist > .0) {
-        vec3 world = (INV_VIEW_MATRIX*vec4(p,1.)).xyz;
-        vec3 from_cam = world - CAMERA_POSITION_WORLD;
-        float dist = length(from_cam);
-        vec3 sample_p = CAMERA_POSITION_WORLD + from_cam * min(1.,55./max(dist,.01));
-        float density = 1.-smoothstep(mist_height-1.,mist_height+3.,sample_p.y);
-        vec2 v = sample_p.xz*.09 + vec2(seconds*.032*drift,0.);
-        float bank = .4+.45*fog_noise(v)+.15*fog_noise(v*3.37);
-        col = mix(col,mist_color,mist*density*bank*(1.-exp(-dist*.046)));
+    bool lit_fog = village_fog && solar_span>0. && shafts>0. && solar_transmission>.001;
+    vec3 view_ray=mat3(INV_VIEW_MATRIX)*normalize(p);
+    float fog_light_path=0.;
+    if (mist > .0 && debug_view==0) {
+        float dist=length(p);
+        if (village_fog) {
+            vec2 air=trace_mist(CAMERA_POSITION_WORLD,view_ray,dist,lit_fog,seed);
+            col=mix(col,mist_color,air.x);
+            fog_light_path=air.y*38.;
+        } else {
+            vec3 sample_p=CAMERA_POSITION_WORLD+view_ray*min(55.,dist);
+            col=mix(col,mist_color,mist*mist_profile(sample_p)*(1.-exp(-dist*.046)));
+        }
     }
-    float opacity = 0.;
+    if (morning_fog.x>0. && debug_view==0) {
+        vec3 air=trace_morning(CAMERA_POSITION_WORLD,view_ray,length(p),lit_fog,seed);
+        vec3 tint=mist_color*.79+mix(vec3(.038,.048,.068),vec3(.21,.21,.20),sun_up);
+        col=mix(col,tint,air.x)+lamp_light*air.z;
+        fog_light_path=fog_light_path*(1.-air.x)+air.y*11.;
+    }
+    if (shower>.001 && debug_view==0) {
+        vec3 ray=mat3(INV_VIEW_MATRIX)*normalize(p);
+        float length_m=length(p);
+        if (length_m>8. && textureLod(zbuf,uv,0.).r>.000002) {
+            // Two wind-driven curtains, registered to different depths.
+            vec3 column=CAMERA_POSITION_WORLD+ray*min(42.,length_m*.82);
+            vec2 crosswind=column.xz*.14-squall_drift*6.5;
+            float a=fog_noise(crosswind+column.y*.047);
+            float b=fog_noise(crosswind*2.7+squall_drift*4.+column.y*.11);
+            float veil=smoothstep(.27,.79,a*.64+b*.36);
+            float depth=smoothstep(8.,64.,length_m)*(1.-smoothstep(.18,.55,ray.y));
+            col=mix(col,mist_color*1.11,shower*depth*(.035+.215*veil));
+        }
+        if (lamp_range>.0 && open_sky>.0) {
+            float extent=min(length_m,lamp_range*.76);
+            float cone=.0;
+            for(int i=0;i<5;i++) {
+                float t=extent*(float(i)+.54)/5.;
+                vec3 spot=CAMERA_POSITION_WORLD+ray*t-lamp_origin;
+                float edge=dot(normalize(spot),lamp_axis);
+                cone+=smoothstep(lamp_cos,1.,edge)*smoothstep(.18,.93,t)/(1.+t*.52);
+            }
+            col+=lamp_light*(extent*.019*cone*open_sky*shower);
+        }
+    }
     if (bank_density > 0. && debug_view == 0) {
-        vec3 ray = mat3(INV_VIEW_MATRIX)*normalize(p);
         float scatter;
-        opacity = local_fog(CAMERA_POSITION_WORLD,ray,length(p),scatter);
+        float sunlight;
+        float opacity = local_fog(CAMERA_POSITION_WORLD,view_ray,length(p),lit_fog,seed,scatter,sunlight);
         vec3 fog_light = mist_color*.82 + mix(vec3(.048,.058,.076),vec3(.23,.22,.20),sun_up);
         col = mix(col,fog_light,opacity) + lamp_light*scatter;
+        fog_light_path=fog_light_path*(1.-opacity)+sunlight*9.;
     }
-    if (shafts>0. && light.z<-.1 && sun_up>.01) {
-        vec2 sun = project_uv(light,PROJECTION_MATRIX);
-        vec2 diff = sun-uv;
-        float glow = .0;
-        for(int i=0;i<24;i++) {
-            float t = (float(i)+seed)/24.;
-            vec2 q = uv + diff*t*.94;
-            float sky = smoothstep(400.,600.,-position_at(q,INV_PROJECTION_MATRIX).z);
-            glow += sky*rim(q)*(1.-t*.6);
+    if (lit_fog) {
+        float volume=.71*(1.-exp(-solar_phase(view_ray)*fog_light_path));
+        vec3 scatter=bank_sun*vec3(1.,.89,.71)*(shafts*solar_transmission*volume);
+        col+=scatter*max(vec3(.0),1.-.74*col);
+    } else if (!village_fog && shafts>0. && solar_transmission>.001) {
+        // Reversed Z. The sky draws at the far plane. A wall, roof or
+        // tree over the solar disc blocks this sample before the loop.
+        // Measure the visible fraction of the actual solar disk. A twig
+        // across its center should not extinguish the whole shaft.
+        vec2 radius_uv = .0035*vec2(PROJECTION_MATRIX[0][0],PROJECTION_MATRIX[1][1]);
+        float visible_sun = 0.;
+        for(int j=0;j<8;j++) {
+            float angle = float(j)*.785398;
+            vec2 tap = solar_uv+radius_uv*vec2(cos(angle),sin(angle));
+            visible_sun += .125*(1.-step(.000002,textureLod(zbuf,tap,0.).r));
         }
-        float strength = shafts*rim(sun);
-        col += vec3(1.,.89,.68)*glow*(.028*strength*sun_up)*exp(-length(diff)*3.)*(1.-opacity);
-        if (opacity > 0.) {
-            // Reuse the sky gaps between silhouettes along the ray to the sun.
-            // Let shadowed mist stay cool and light up the sun-facing wisps.
-            float gaps = smoothstep(1.,12.,glow);
-            float facing = max(dot(normalize(p),light),0.);
-            float lit = strength*opacity*(.25+.75*pow(facing,4.));
-            col += bank_sun*lit*(gaps*.52-.14);
+        if (visible_sun>0.) {
+            vec2 diff = solar_uv-uv;
+            float gaps = 0.;
+            for(int i=0;i<40;i++) {
+                vec2 q = uv+diff*((float(i)+seed)/40.);
+                gaps += 1.-step(.000002,textureLod(zbuf,q,0.).r);
+            }
+            gaps /= 40.;
+            // Shafts need both an opening and an intervening silhouette.
+            // Leave an uninterrupted patch of sky to the sky shader.
+            float scatter = smoothstep(.01,.62,gaps)*(1.-smoothstep(.82,1.,gaps));
+            float facing = max(0.,dot(normalize(p),mat3(VIEW_MATRIX)*solar_direction));
+            col += bank_sun*(shafts*mix(.34,.62,shafts)*solar_transmission*visible_sun*scatter*pow(facing,5.)*
+                smoothstep(.8,6.,z));
         }
     }
     if (debug_view==1) col = vec3(log2(z+1.)/log2(1.+reach));

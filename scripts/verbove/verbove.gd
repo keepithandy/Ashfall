@@ -34,6 +34,11 @@ const VIEWS := {
     21:[Vector3(-423.482,1.57,-135.107),Vector3(-416.468,1.54,-138.708),43.],
     22:[Vector3(-404.838,1.58,318.359),Vector3(-405.176,1.37,328.803),71.]}
 
+const WeatherFront = preload("res://scripts/verbove/weather/front.gd")
+const MudTrail = preload("res://scripts/verbove/weather/mud_trail.gd")
+var mud_trail:MudTrail
+var weather_front:=WeatherFront.new()
+var weather
 var _release_look: RefCounted
 var _farm_finishes:Array[ShaderMaterial]=[]
 
@@ -43,13 +48,24 @@ func _init() -> void:
 func _enter_tree() -> void:
     if not Engine.is_editor_hint():
         PROFILE_STORE.verbove=true
+        if OS.get_cmdline_user_args().has("--verbove-storm"):
+            # Respect saved accessibility and audio preferences in the disposable playtest.
+            OS.set_environment("ASHFALL_EPHEMERAL_PROFILE","1")
+            if not get_tree().has_meta("ashfall_session_options"):
+                var saved=preload("res://scripts/levels/crossroads_options.gd").new()
+                saved.load_options(false)
+                get_tree().set_meta("ashfall_session_options",saved.snapshot())
 
 func _ready() -> void:
     set_process(false)
+    set_physics_process(false)
     if Engine.is_editor_hint() and DisplayServer.get_name()=="headless":
         return
     if not Engine.is_editor_hint():
         _begin_loading()
+        mud_trail=MudTrail.new()
+        mud_trail.name="MuddyBootprints"
+        add_child(mud_trail)
         loading_layer.get_node("LoadingBackground/Status").text="ВЕРБОВЕ     /     VERBOVE      •      1980"
         DisplayServer.window_set_title(PROFILE_STORE.window_title())
     _apply_sky()
@@ -63,7 +79,14 @@ func _ready() -> void:
     if not Engine.is_editor_hint():
         # Publish only after this runtime build. The editor serializes node metadata.
         set_meta("construction_ready",true)
+        if OS.get_cmdline_user_args().has("--verbove-storm"):
+            weather_front.change(WeatherFront.Mode.STORM)
+        if DisplayServer.get_name()!="headless":
+            weather=preload("res://scripts/verbove/weather/weather.gd").new()
+            weather.name="VerboveWeather"
+            add_child(weather)
         await _finish_loading()
+        set_physics_process(has_meta("play_ready"))
         if not has_node("PostLab"):
             # Keep the village grade and accessibility overrides in shipping
             # builds without exposing any developer controls.
@@ -125,7 +148,7 @@ func dread_exposure_at(at: Vector3) -> float:
 
 var _lanterns: Array[OmniLight3D]=[]
 var _windows: Array[OmniLight3D]=[]
-var _street_level:=1.
+var _street_level:=0.
 var _window_level:=1.
 var _phase:=-1.
 
@@ -176,8 +199,15 @@ func verbove_daylight(day: float) -> void:
             point.visible=multiplier>.004
             point.light_energy=multiplier*float(point.get_meta("intensity"))
 
+# Run once on the field clock, before patrol sensing and player noise.
+# Presentation and headless play share the same front, even without a camera.
+func _physics_process(delta: float) -> void:
+    if $FieldExpedition.field_time_active():
+        weather_front.advance(delta,$Player/Head.global_position,not $FieldExpedition.options.reduced_flash)
+
 func _process(delta: float) -> void:
     super._process(delta)
+    if weather: weather.advance(delta)
     if _release_look!=null:
         _release_look.tick(delta)
     if _visible_sky!=null:

@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="1"]
+albedo_color = Color(0.7373, 0.7490, 0.7451, 1)
+roughness = 0.78
+
+[sub_resource type="BoxMesh" id="2"]
+material = SubResource("1")
+size = Vector3(0.73, 1.82, 0.72)
+
+[sub_resource type="StandardMaterial3D" id="3"]
+albedo_color = Color(0.9647, 0.9647, 0.9569, 1)
+roughness = 0.78
+
+[sub_resource type="BoxMesh" id="4"]
+material = SubResource("3")
+size = Vector3(0.712, 1.204, 0.04)
+
+[sub_resource type="BoxMesh" id="5"]
+material = SubResource("3")
+size = Vector3(0.712, 0.584, 0.04)
+
+[sub_resource type="BoxShape3D" id="6"]
+size = Vector3(0.73, 1.82, 0.77)
+
+[node name="Refrigerator" type="StaticBody3D"]
+
+[node name="Box0" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.91, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("2")
+
+[node name="Box1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.61, 0.378)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("4")
+
+[node name="Box2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.52, 0.378)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("5")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.91, 0)
+shape = SubResource("6")

@@ -1,0 +1,105 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="1"]
+albedo_color = Color(0.9059, 0.9059, 0.8941, 1)
+roughness = 0.78
+
+[sub_resource type="CapsuleMesh" id="2"]
+material = SubResource("1")
+radius = 0.25
+height = 1.0
+radial_segments = 12
+rings = 4
+
+[sub_resource type="BoxShape3D" id="3"]
+size = Vector3(2.22, 0.672, 0.33)
+
+[node name="StackedSandbags" type="StaticBody3D"]
+
+[node name="Capsule0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.8325, 0.09, 0)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("2")
+scale = Vector3(0.36, 0.57, 0.72)
+
+[node name="Capsule1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.2775, 0.09, 0)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("2")
+scale = Vector3(0.36, 0.57, 0.72)
+
+[node name="Capsule2" type="MeshInstance3D" parent="."]
+position = Vector3(0.2775, 0.09, 0)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("2")
+scale = Vector3(0.36, 0.57, 0.72)
+
+[node name="Capsule3" type="MeshInstance3D" parent="."]
+position = Vector3(0.8325, 0.09, 0)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("2")
+scale = Vector3(0.36, 0.57, 0.72)
+
+[node name="Capsule4" type="MeshInstance3D" parent="."]
+position = Vector3(-0.555, 0.254, 0)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("2")
+scale = Vector3(0.36, 0.57, 0.72)
+
+[node name="Capsule5" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.254, 0)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("2")
+scale = Vector3(0.36, 0.57, 0.72)
+
+[node name="Capsule6" type="MeshInstance3D" parent="."]
+position = Vector3(0.555, 0.254, 0)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("2")
+scale = Vector3(0.36, 0.57, 0.72)
+
+[node name="Capsule7" type="MeshInstance3D" parent="."]
+position = Vector3(-0.8325, 0.418, 0)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("2")
+scale = Vector3(0.36, 0.57, 0.72)
+
+[node name="Capsule8" type="MeshInstance3D" parent="."]
+position = Vector3(-0.2775, 0.418, 0)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("2")
+scale = Vector3(0.36, 0.57, 0.72)
+
+[node name="Capsule9" type="MeshInstance3D" parent="."]
+position = Vector3(0.2775, 0.418, 0)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("2")
+scale = Vector3(0.36, 0.57, 0.72)
+
+[node name="Capsule10" type="MeshInstance3D" parent="."]
+position = Vector3(0.8325, 0.418, 0)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("2")
+scale = Vector3(0.36, 0.57, 0.72)
+
+[node name="Capsule11" type="MeshInstance3D" parent="."]
+position = Vector3(-0.555, 0.582, 0)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("2")
+scale = Vector3(0.36, 0.57, 0.72)
+
+[node name="Capsule12" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.582, 0)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("2")
+scale = Vector3(0.36, 0.57, 0.72)
+
+[node name="Capsule13" type="MeshInstance3D" parent="."]
+position = Vector3(0.555, 0.582, 0)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("2")
+scale = Vector3(0.36, 0.57, 0.72)
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.336, 0)
+shape = SubResource("3")

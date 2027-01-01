@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="1"]
+albedo_color = Color(0.8314, 0.8353, 0.8235, 1)
+roughness = 0.78
+
+[sub_resource type="TorusMesh" id="2"]
+material = SubResource("1")
+inner_radius = 0.197
+outer_radius = 0.35700000000000004
+rings = 24
+ring_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="3"]
+albedo_color = Color(0.9059, 0.9059, 0.8941, 1)
+roughness = 0.78
+
+[sub_resource type="TorusMesh" id="4"]
+material = SubResource("3")
+inner_radius = 0.21899999999999997
+outer_radius = 0.345
+rings = 24
+ring_segments = 8
+
+[sub_resource type="BoxShape3D" id="5"]
+size = Vector3(0.71, 0.22, 0.71)
+
+[node name="LooseVehicleTire" type="StaticBody3D"]
+
+[node name="Torus0" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.11, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("2")
+
+[node name="Torus1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.063, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("4")
+
+[node name="Torus2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.157, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("4")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.11, 0)
+shape = SubResource("5")

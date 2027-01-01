@@ -11,6 +11,8 @@ uniform vec4 lichen : source_color = vec4(.269,.289,.172,1.);
 uniform vec4 wood : source_color = vec4(.555,.506,.421,1.);
 uniform float rain : hint_range(0.,1.) = .3;
 uniform int coating = 0; // sawn, painted, sheet, old patch
+uniform float shower;
+uniform float rain_clock;
 varying vec3 local;
 
 void vertex() {
@@ -69,6 +71,14 @@ void fragment() {
     ALBEDO=coat*COLOR.rgb*(1.-.26*wet);
     ROUGHNESS=.866+.123*grain-(sheet ? .48 : .34)*wet;
     SPECULAR=.136;
+    if (shower>.0 && FRONT_FACING && length(VERTEX)<28.) {
+        vec2 flow=sheet ? vec2(local.x,local.z*-sign(local.z)) : across;
+        float lane=band(flow*vec2(18.,.85)+vec2(.0,rain_clock*1.72));
+        float water=shower*smoothstep(.57,.88,lane*.75+runoff*.25)*(sheet ? 1. : .36);
+        ALBEDO*=1.-.18*water;
+        ROUGHNESS=mix(ROUGHNESS,.19,water);
+        SPECULAR+=.38*water;
+    }
     NORMAL_MAP=texture(relief,uv).rgb;
     NORMAL_MAP_DEPTH=sheet ? .247 : .573;
 }

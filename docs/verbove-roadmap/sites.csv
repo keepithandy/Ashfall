@@ -1,0 +1,12 @@
+code,name,access,street,stores,marker_x,marker_z,nearest,yard_gap_m,retain,approach_m,visit_m,loop_m,resets
+A,St Michael’s church,Searchable,Church Walk,4,102.0,-22.0,V02,34.5405,Keep the east cemetery and the approach from Church Walk together.,35.2697,121.6199,66.9463,0
+B,Market grocery,Searchable,Chumak Way,6,109.0,18.0,R03,28.0273,Protect the square and the approach from spawn.,10.6482,77.5854,71.4981,0
+C,Mill co-op,Searchable,Mill Street,4,-305.0,-125.0,M03,15.166,Keep the stall clear of the co-op entrance.,9.9498,60.0908,64.87,0
+D,Police station,Station,Dairy Road,0,12.0,181.0,P06,17.4308,"Preserve both road approaches, the front ramp and the rear exit.",6.795,73.6716,68.2602,0
+E,Farm depot,Searchable,Granary Street,2,309.0,212.0,R09,112.9194,Review both rails in the street scene. Preserve the paired bays.,5.6309,45.3963,92.6309,0
+F,Repair shop,Searchable,Dairy Road,3,63.0,91.0,R05,27.5425,Keep the apron and the southeast spur open.,14.4872,62.7122,68.9746,0
+G,Substation,Exterior,Chumak Way,0,-7.0,-192.0,K02,51.3148,Preserve the utility frontage and field edge.,12.1068,24.1621,42.2436,0
+H,Machinery shed,Searchable,Granary Street,2,338.0,208.0,R09,97.4713,Keep the crossing to the depot open.,4.4158,38.3876,86.2344,0
+J,Water tower,Climb,Lime Pits,0,249.0,-260.0,K04,17.7502,Leave room to mount and dismount the ladder.,24.4614,48.8688,41.2382,0
+K,Threshing barn,Searchable,Chumak Way,2,-365.0,-180.0,M01,21.2107,Preserve the approach and nearby field boundaries.,17.6971,65.362,85.7668,0
+L,Dairy,Searchable,Dairy Road,3,-206.0,317.0,D03,29.009,Move the south rail clear of the building in a separate repair.,14.9862,61.8602,108.2776,0

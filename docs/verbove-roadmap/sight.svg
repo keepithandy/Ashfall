@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="488" viewBox="0 0 1280 488" role="img" aria-label="Standing ray results • clear upper and front probes for six village landmarks"><title>Standing ray results • clear upper and front probes for six village landmarks</title>
+<defs><pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#97c6af" stroke-opacity=".115"/></pattern><pattern id="hat" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0V6" stroke="#9cb184" stroke-width="2" opacity=".26"/></pattern><linearGradient id="mask"><stop stop-color="#102b2c" offset=".32"/><stop stop-color="#102b2c" stop-opacity="0" offset=".64"/></linearGradient></defs>
+<rect x="0" y="0" width="1280" height="488" fill="#102b2c" rx="0" />
+<text x="45" y="53" font-size="21" fill="#9cddc7" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="700" text-anchor="start" letter-spacing="2" >03   /   LANDMARKS</text>
+<text x="44" y="111" font-size="42" fill="#fbf4dc" font-family="Georgia, 'DejaVu Serif', serif" font-weight="700" text-anchor="start" letter-spacing="0" >A clear view depends on where you aim</text>
+<text x="46" y="157" font-size="23" fill="#b8cec3" font-family="Arial, 'Liberation Sans', sans-serif" font-weight="400" text-anchor="start" letter-spacing="0" >Standing probes with no intervening collider</text>
+<text x="993" y="157" font-size="22" fill="#f3bd66" font-family="Arial, 'Liberation Sans', sans-serif" font-weight="700" text-anchor="end" letter-spacing="0" >● Front</text>
+<text x="1225" y="157" font-size="22" fill="#9cddc7" font-family="Arial, 'Liberation Sans', sans-serif" font-weight="700" text-anchor="end" letter-spacing="0" >◆ Upper</text>
+<path d="M327.0 213L327.0 454" stroke="#436462" stroke-width="1" fill="none" stroke-linejoin="round" />
+<text x="327.0" y="203" font-size="18" fill="#b8cec3" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="500" text-anchor="middle" letter-spacing="0" >0%</text>
+<path d="M464.5 213L464.5 454" stroke="#436462" stroke-width="1" fill="none" stroke-linejoin="round" />
+<text x="464.5" y="203" font-size="18" fill="#b8cec3" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="500" text-anchor="middle" letter-spacing="0" >25%</text>
+<path d="M602.0 213L602.0 454" stroke="#436462" stroke-width="1" fill="none" stroke-linejoin="round" />
+<text x="602.0" y="203" font-size="18" fill="#b8cec3" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="500" text-anchor="middle" letter-spacing="0" >50%</text>
+<path d="M739.5 213L739.5 454" stroke="#436462" stroke-width="1" fill="none" stroke-linejoin="round" />
+<text x="739.5" y="203" font-size="18" fill="#b8cec3" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="500" text-anchor="middle" letter-spacing="0" >75%</text>
+<path d="M877.0 213L877.0 454" stroke="#436462" stroke-width="1" fill="none" stroke-linejoin="round" />
+<text x="877.0" y="203" font-size="18" fill="#b8cec3" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="500" text-anchor="middle" letter-spacing="0" >100%</text>
+<text x="47" y="241" font-size="23" fill="#fbf4dc" font-family="Arial, 'Liberation Sans', sans-serif" font-weight="500" text-anchor="start" letter-spacing="0" >Water tower</text>
+<path d="M471.2 234L715.3 234" stroke="#749d92" stroke-width="4" fill="none" stroke-linejoin="round" />
+<circle cx="471.2" cy="234" r="7" fill="#f3bd66" />
+<path d="M715.3 225l9 9 -9 9 -9 -9Z" stroke="#9cddc7" stroke-width="1" fill="#9cddc7" stroke-linejoin="round" />
+<text x="993" y="241" font-size="22" fill="#f3bd66" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="700" text-anchor="end" letter-spacing="0" >26.2%</text>
+<text x="1225" y="241" font-size="22" fill="#9cddc7" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="700" text-anchor="end" letter-spacing="0" >70.6%</text>
+<text x="47" y="282" font-size="23" fill="#fbf4dc" font-family="Arial, 'Liberation Sans', sans-serif" font-weight="500" text-anchor="start" letter-spacing="0" >St Michael’s church</text>
+<path d="M598.2 275L818.7 275" stroke="#749d92" stroke-width="4" fill="none" stroke-linejoin="round" />
+<circle cx="598.2" cy="275" r="7" fill="#f3bd66" />
+<path d="M818.7 266l9 9 -9 9 -9 -9Z" stroke="#9cddc7" stroke-width="1" fill="#9cddc7" stroke-linejoin="round" />
+<text x="993" y="282" font-size="22" fill="#f3bd66" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="700" text-anchor="end" letter-spacing="0" >49.3%</text>
+<text x="1225" y="282" font-size="22" fill="#9cddc7" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="700" text-anchor="end" letter-spacing="0" >89.4%</text>
+<text x="47" y="323" font-size="23" fill="#fbf4dc" font-family="Arial, 'Liberation Sans', sans-serif" font-weight="500" text-anchor="start" letter-spacing="0" >Farm depot</text>
+<path d="M551.5 316L806.9 316" stroke="#749d92" stroke-width="4" fill="none" stroke-linejoin="round" />
+<circle cx="551.5" cy="316" r="7" fill="#f3bd66" />
+<path d="M806.9 307l9 9 -9 9 -9 -9Z" stroke="#9cddc7" stroke-width="1" fill="#9cddc7" stroke-linejoin="round" />
+<text x="993" y="323" font-size="22" fill="#f3bd66" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="700" text-anchor="end" letter-spacing="0" >40.8%</text>
+<text x="1225" y="323" font-size="22" fill="#9cddc7" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="700" text-anchor="end" letter-spacing="0" >87.3%</text>
+<text x="47" y="364" font-size="23" fill="#fbf4dc" font-family="Arial, 'Liberation Sans', sans-serif" font-weight="500" text-anchor="start" letter-spacing="0" >Repair shop</text>
+<path d="M622.6 357L721.0 357" stroke="#749d92" stroke-width="4" fill="none" stroke-linejoin="round" />
+<circle cx="622.6" cy="357" r="7" fill="#f3bd66" />
+<path d="M721.0 348l9 9 -9 9 -9 -9Z" stroke="#9cddc7" stroke-width="1" fill="#9cddc7" stroke-linejoin="round" />
+<text x="993" y="364" font-size="22" fill="#f3bd66" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="700" text-anchor="end" letter-spacing="0" >53.7%</text>
+<text x="1225" y="364" font-size="22" fill="#9cddc7" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="700" text-anchor="end" letter-spacing="0" >71.6%</text>
+<text x="47" y="405" font-size="23" fill="#fbf4dc" font-family="Arial, 'Liberation Sans', sans-serif" font-weight="500" text-anchor="start" letter-spacing="0" >Police station</text>
+<path d="M634.4 398L649.4 398" stroke="#749d92" stroke-width="4" fill="none" stroke-linejoin="round" />
+<circle cx="634.4" cy="398" r="7" fill="#f3bd66" />
+<path d="M649.4 389l9 9 -9 9 -9 -9Z" stroke="#9cddc7" stroke-width="1" fill="#9cddc7" stroke-linejoin="round" />
+<text x="993" y="405" font-size="22" fill="#f3bd66" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="700" text-anchor="end" letter-spacing="0" >55.9%</text>
+<text x="1225" y="405" font-size="22" fill="#9cddc7" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="700" text-anchor="end" letter-spacing="0" >58.6%</text>
+<text x="47" y="446" font-size="23" fill="#fbf4dc" font-family="Arial, 'Liberation Sans', sans-serif" font-weight="500" text-anchor="start" letter-spacing="0" >Market grocery</text>
+<path d="M580.0 439L682.4 439" stroke="#749d92" stroke-width="4" fill="none" stroke-linejoin="round" />
+<circle cx="580.0" cy="439" r="7" fill="#f3bd66" />
+<path d="M682.4 430l9 9 -9 9 -9 -9Z" stroke="#9cddc7" stroke-width="1" fill="#9cddc7" stroke-linejoin="round" />
+<text x="993" y="446" font-size="22" fill="#f3bd66" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="700" text-anchor="end" letter-spacing="0" >46.0%</text>
+<text x="1225" y="446" font-size="22" fill="#9cddc7" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="700" text-anchor="end" letter-spacing="0" >64.6%</text>
+</svg>

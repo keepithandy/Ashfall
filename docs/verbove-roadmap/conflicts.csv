@@ -1,0 +1,5 @@
+code,site,fence,side,status,stop_x,stop_z,earlier_m,inside_m,first_m,wall_m,hit,note
+L,Dairy,Verge15,South,Blocked aisle,-202.3999,325.6195,2.171,9.2901,8.622,10.793,EverydayWorld/Verge15/Structure,The fence cuts through the counter and vats. The detour behind the vats works.
+E,Farm depot,Verge11,North,Wall overlap,314.6202,202.3797,0.021,12.3599,9.622,9.643,EverydayWorld/Verge11/Structure,Fence boards protrude along the north wall. The bay and both searches worked.
+E,Farm depot,Verge12,South,Wall overlap,308.9803,221.62,0.021,9.0,9.622,9.643,EverydayWorld/Verge12/Structure,The south rail overlaps the wall. The collision is shallow.
+L,Dairy,Opposite,North,Control,-202.3998,306.2079,0.0,,10.793,10.793,VillageDestinations/Dairy/Structure,At the opposite dairy wall the player contacted the wall itself.

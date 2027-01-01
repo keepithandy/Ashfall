@@ -1,0 +1,61 @@
+plot,street,title,plan,condition,levels,rooms,doors,searches,center_x,center_z,gate_x,gate_z,yard_width_m,yard_depth_m,two_way_breaks,immediate_returns,nearest_yard,gap_m,same_side_alone
+B01,Linden Row,The missing rake,N01,Vacant,1,6,4,6,-26.863,-37.054,-29.4128,-45.6492,12.0,16.5,3,3,V07,12.2673,Yes
+B02,Lime Lane,Light through the rafters,W03,Open shell,1,6,4,7,-69.263,-34.617,-63.3368,-41.1899,13.0,16.8,3,3,B01,24.4011,Yes
+B03,Lime Lane,Lime and mortar,N07,Breached,1,9,5,7,-40.915,-137.244,-48.3337,-141.856,12.0,16.3,3,3,B04,13.7366,Yes
+B04,Chumak Way,The tiled landing,C04,Breached,2,12,7,10,-73.173,-142.597,-76.6997,-149.6942,11.0,15.0,3,3,B03,13.7366,No
+B05,Willow Street,Cuttings under glass,C06,Partial collapse,1,7,4,6,-33.874,22.291,-32.2786,29.901,11.0,14.85,3,3,B06,28.6556,Yes
+B06,Lower Bank,Low water,N02,Partial collapse,1,8,5,7,-59.044,64.136,-50.7305,60.8624,12.0,16.5,2,2,B07,25.249,No
+B07,Wash Lane,Soap and poppy seed,S02,Partial collapse,1,8,5,7,-15.645,70.902,-19.3435,77.311,12.0,14.9,2,2,B06,25.249,Yes
+B08,Lower Bank,The seamstress,C03,Vacant,1,7,4,5,-31.829,109.563,-38.6533,108.3286,11.0,14.0,3,3,B07,26.9259,Yes
+B09,Lower Bank,Water in the woodpile,W01,Partial collapse,1,10,5,7,-49.302,171.154,-41.6733,166.7176,13.0,16.8,2,2,B08,47.5467,No
+B10,Alder Street,The blue trunk,N06,Partial collapse,1,8,6,8,16.409,97.452,16.4449,89.0019,12.0,16.0,3,3,B07,25.6315,Yes
+D01,Ferry Lane,Far bank,C06,Partial collapse,1,7,4,6,-124.799,93.97,-132.1249,96.5754,11.0,14.85,3,3,M09,53.0431,Yes
+D02,Ferry Lane,Tin bathtub,N02,Partial collapse,1,8,5,7,-166.339,175.944,-158.0322,179.234,12.0,16.5,2,2,D01,76.2511,Yes
+D03,Dairy Road,Milk pail,S01,Breached,1,7,4,6,-167.032,294.612,-162.8793,302.5682,12.0,16.5,3,3,D02,100.4745,No
+D04,Dairy Road,Hanging baskets,N07,Breached,1,9,5,7,-227.455,407.841,-234.5585,402.7575,12.0,16.3,3,3,D03,111.87,No
+D05,Threshing Track,The vanished roof,W03,Open shell,1,6,4,7,34.741,370.049,39.6307,377.4256,13.0,16.8,3,3,P04,130.5985,Yes
+K01,Quarry Road,Plaster dust,S01,Breached,1,7,4,6,122.537,-171.036,119.3547,-179.428,12.0,16.5,3,3,V01,48.7232,No
+K02,Hop Street,Wild hops,C08,Breached,1,6,4,6,50.424,-220.314,53.8669,-228.003,11.0,15.5,3,3,V11,59.779,Yes
+K03,Quarry Road,Purple stone,N06,Partial collapse,1,8,6,8,169.093,-238.657,175.3638,-232.9935,12.0,16.0,3,3,K04,36.5499,Yes
+K04,Quarry Road,Last shift,N03,Breached,1,8,5,6,222.898,-251.135,217.0247,-255.7266,12.0,15.0,3,3,K03,36.5499,No
+K05,Lime Pits,Ash in the clock,W03,Open shell,1,6,4,7,313.059,-272.784,306.7346,-266.593,13.0,16.8,3,3,K04,72.4708,Yes
+K06,Ridge Way,Clover on the ridge,C03,Vacant,1,7,4,5,-8.434,-264.852,-2.4185,-261.4019,11.0,14.0,3,3,K02,59.9689,Yes
+K07,Ridge Way,Orphaned orchard,C04,Breached,2,12,7,10,8.103,-399.562,2.7467,-393.7204,11.0,15.0,3,3,K06,118.3402,Yes
+M01,Chumak Way,First frost,W01,Partial collapse,1,10,5,7,-343.898,-218.165,-350.4952,-212.3034,13.0,16.8,2,2,M02,73.3145,No
+M02,Forge Row,Old nails,N06,Partial collapse,1,8,6,8,-394.381,-139.771,-391.7244,-147.7924,12.0,16.0,3,3,M01,73.3145,Yes
+M03,Mill Street,A hand mill,C02,Breached,1,6,4,6,-317.448,-94.35,-311.5832,-100.3985,11.0,15.5,2,2,M04,50.2735,No
+M04,Bakery Lane,The copper trim,N02,Partial collapse,1,8,5,7,-251.793,-89.12,-252.5538,-80.2178,12.0,16.5,2,2,M06,37.3323,Yes
+M05,Chumak Way,A flour sack,C04,Breached,2,12,7,10,-252.131,-149.457,-253.4921,-141.6496,11.0,15.0,3,3,M04,44.149,No
+M06,Bakery Lane,Pies for the ferry,N05,Vacant,1,6,4,4,-200.213,-105.057,-208.5255,-104.0385,12.0,15.9,3,3,M04,37.3323,Yes
+M07,Lock Lane,Jam for the winter,S02,Partial collapse,1,8,5,7,-210.338,-32.579,-203.1695,-34.4176,12.0,14.9,2,2,M08,31.0452,Yes
+M08,Mill Street,Nettles at the door,E01,Open shell,1,7,4,7,-253.404,-6.493,-247.4989,-13.2779,12.0,16.5,3,3,M07,31.0452,No
+M09,Willow Street,Before the flood,W02,Breached,1,6,5,6,-171.731,43.115,-166.6774,35.8495,13.0,16.8,3,3,M10,27.3255,No
+M10,Mill Street,Blue window,N01,Vacant,1,6,4,6,-219.333,46.243,-210.9787,42.9917,12.0,16.5,3,3,M09,27.3255,No
+P01,Station Yard,Workmen at noon,W02,Breached,1,6,5,6,43.646,155.26,48.9141,148.1488,13.0,16.8,3,3,P06,1.6535,No
+P02,Station Yard,Marigold shadows,N08,Partial collapse,1,6,4,5,81.919,171.46,73.1557,172.2578,12.0,16.3,3,3,P03,20.7739,Yes
+P03,Station Yard,Poplars at the stair,C04,Breached,2,12,7,10,48.35,192.115,54.992,196.4383,11.0,15.0,3,3,P01,18.174,No
+P04,Dairy Road,The district nurse,N03,Breached,1,8,5,6,-14.903,229.632,-7.6309,231.2756,12.0,15.0,3,3,B09,51.8132,No
+P05,Cooper Street,A little handcart,C08,Breached,1,6,4,6,88.729,228.988,91.7,221.104,11.0,15.5,3,3,P03,38.8492,Yes
+P06,Dairy Road,Constable’s wife,S01,Breached,1,7,4,6,26.462,152.088,19.051,147.0258,12.0,16.5,3,3,P01,1.6535,No
+R01,Chumak Way,The cobbler,N07,Breached,1,9,5,7,182.355,16.553,176.2318,10.3232,12.0,16.3,3,3,R02,38.2192,No
+R02,East Yards,Seeds in their envelopes,C02,Breached,1,6,4,6,221.926,51.599,214.938,56.3058,11.0,15.5,3,3,R08,35.7285,Yes
+R03,Orchard Road,Birthday in the garden,W01,Partial collapse,1,10,5,7,97.561,57.61,106.3838,57.7967,13.0,16.8,2,2,R04,43.1309,Yes
+R04,Orchard Road,Rose hip tea,S02,Partial collapse,1,8,5,7,146.605,94.548,140.8122,99.1524,12.0,14.9,2,2,R03,43.1309,Yes
+R05,Plum Lane,Split plum,N01,Vacant,1,6,4,6,91.958,126.242,87.3401,118.5575,12.0,16.5,3,3,P02,29.0734,Yes
+R06,Chalk Road,Birch in the kitchen,E01,Open shell,1,7,4,7,260.745,-112.028,259.7036,-120.9628,12.0,16.5,3,3,R07,74.2574,Yes
+R07,Chumak Way,Night train,C08,Breached,1,6,4,6,271.334,-21.943,266.5128,-15.0341,11.0,15.5,3,3,R02,71.5775,No
+R08,Granary Street,A ladder and a rope,N05,Vacant,1,6,4,4,267.198,78.946,275.4651,80.2888,12.0,15.9,3,3,R02,35.7285,Yes
+R09,Chumak Way,Split brick,N08,Partial collapse,1,6,4,5,381.849,99.758,387.9179,93.3857,12.0,16.3,3,3,R08,98.9419,No
+R10,Ferry Track,East gate,W02,Breached,1,6,5,6,529.822,-47.158,522.5688,-42.0875,13.0,16.8,3,3,R09,189.7271,Yes
+V01,Chumak Way,Behind the lace curtain,C04,Breached,2,12,7,10,98.991,-108.845,91.1538,-107.6711,11.0,15.0,3,3,V03,12.3302,No
+V02,Bell Lane,The candlemaker,N03,Breached,1,8,5,6,111.656,-68.507,111.8213,-61.0536,12.0,15.0,3,3,V03,19.2832,Yes
+V03,Cemetery Lane,Three sisters,C06,Partial collapse,1,7,4,6,124.836,-103.603,125.6889,-95.8748,11.0,14.85,3,3,V01,12.3302,Yes
+V04,Cemetery Lane,Bees in the eaves,N07,Breached,1,9,5,7,164.834,-65.025,170.7696,-71.4329,12.0,16.3,3,3,V02,37.5147,Yes
+V05,Chumak Way,Feast of the bell,N05,Vacant,1,6,4,4,46.423,-29.834,54.0839,-26.4513,12.0,15.9,3,3,V06,14.774,No
+V06,Linden Row,Mulberry chalk,C02,Breached,1,6,4,6,40.786,-62.774,38.1897,-54.7595,11.0,15.5,3,1,V05,14.774,Yes
+V07,School Lane,A blackboard in the hall,N08,Partial collapse,1,6,4,5,1.812,-25.428,10.3783,-27.4429,12.0,16.3,3,3,B01,12.2673,No
+V08,School Lane,White lilacs,C03,Vacant,1,7,4,5,8.018,-76.264,13.8681,-72.54,11.0,14.0,3,3,V09,16.6273,No
+V09,Potters Lane,Crushed earthenware,E01,Open shell,1,7,4,7,-25.768,-82.996,-29.4722,-91.1926,12.0,16.5,3,3,V08,16.6273,Yes
+V10,Potters Lane,Eight small bowls,S01,Breached,1,7,4,6,57.88,-100.979,53.9252,-92.9222,12.0,16.5,3,3,V11,21.0892,Yes
+V11,Chumak Way,A bus ticket,W02,Breached,1,6,5,6,52.028,-141.038,58.4431,-147.135,13.0,16.8,3,3,V10,21.0892,No
+V12,Willow Street,Bank of violets,C08,Breached,1,6,4,6,24.534,29.862,18.9096,23.5898,11.0,15.5,3,3,B05,41.7379,No

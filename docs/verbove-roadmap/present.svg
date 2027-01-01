@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="132" viewBox="0 0 1280 132" role="img" aria-label="The survey"><title>The survey</title>
+<defs><pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#97c6af" stroke-opacity=".115"/></pattern><pattern id="hat" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0V6" stroke="#9cb184" stroke-width="2" opacity=".26"/></pattern><linearGradient id="mask"><stop stop-color="#102b2c" offset=".32"/><stop stop-color="#102b2c" stop-opacity="0" offset=".64"/></linearGradient></defs>
+<rect x="0" y="0" width="1280" height="132" fill="#102b2c" rx="0" />
+<rect x="0" y="0" width="1280" height="132" fill="url(#grid)" rx="0" />
+<rect x="0" y="0" width="8" height="132" fill="#f3bd66" rx="0" />
+<text x="43" y="41" font-size="18" fill="#f3bd66" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="700" text-anchor="start" letter-spacing="2" >NOW   /   02</text>
+<text x="41" y="99" font-size="45" fill="#fbf4dc" font-family="Georgia, 'DejaVu Serif', serif" font-weight="700" text-anchor="start" letter-spacing="0" >The survey</text>
+<path d="M749 112H824V74L874 48L924 74V112H972V69H989V41H975V26H1026V41H1013V69H1027V112H1090L1092 72H1110L1119 35 1128 72H1146V112H1251" stroke="#47716b" stroke-width="2.25" fill="none" stroke-linejoin="round" />
+<path d="M743 112H848V82L881 61 916 82V112H1018V70L1075 37 1133 70V112H1258" stroke="#f3bd66" stroke-width="2.25" fill="none" stroke-linejoin="round" />
+<path d="M762 112V96m-5 4h10" stroke="#f3bd66" stroke-width="1.6" fill="none" stroke-linejoin="round" />
+<path d="M779 112V96m-5 4h10" stroke="#f3bd66" stroke-width="1.6" fill="none" stroke-linejoin="round" />
+<path d="M796 112V96m-5 4h10" stroke="#f3bd66" stroke-width="1.6" fill="none" stroke-linejoin="round" />
+<path d="M813 112V96m-5 4h10" stroke="#f3bd66" stroke-width="1.6" fill="none" stroke-linejoin="round" />
+<path d="M830 112V96m-5 4h10" stroke="#f3bd66" stroke-width="1.6" fill="none" stroke-linejoin="round" />
+<path d="M847 112V96m-5 4h10" stroke="#f3bd66" stroke-width="1.6" fill="none" stroke-linejoin="round" />
+<path d="M864 112V96m-5 4h10" stroke="#f3bd66" stroke-width="1.6" fill="none" stroke-linejoin="round" />
+<path d="M738 116L1260 116" stroke="#759c8e" stroke-width="1" fill="none" stroke-linejoin="round" />
+<path d="M1213 40L1227 40" stroke="#f3bd66" stroke-width="2" fill="none" stroke-linejoin="round" />
+<path d="M1220 33L1220 47" stroke="#f3bd66" stroke-width="2" fill="none" stroke-linejoin="round" />
+</svg>

@@ -1,0 +1,13 @@
+route,light,frames,distance_m,duration_s,median_ms,p95_ms,p99_ms,max_ms,over_50_ms
+MarketPassage,day,1340,9.22,4.001,2.842,3.714,4.129,15.308,0
+SchoolLane,day,428,9.23,4.005,9.362,10.558,11.105,15.174,0
+WillowBridge,day,456,9.22,4.0,8.713,9.996,10.692,11.679,0
+LongStubble,day,1451,9.22,4.001,2.657,3.373,3.565,3.904,0
+MarketPassage,twilight,1230,9.22,4.003,3.025,3.963,4.542,90.956,1
+SchoolLane,twilight,455,9.23,4.006,8.735,10.052,10.624,10.803,0
+WillowBridge,twilight,444,9.22,4.004,8.928,10.339,10.911,11.841,0
+LongStubble,twilight,1418,9.22,4.002,2.718,3.408,3.69,4.202,0
+MarketPassage,dark,1243,9.22,4.002,3.086,4.598,6.126,8.858,0
+SchoolLane,dark,363,9.19,4.002,11.108,11.914,12.366,12.975,0
+WillowBridge,dark,383,9.22,4.005,10.548,11.244,11.596,13.654,0
+LongStubble,dark,1207,9.18,4.002,3.206,4.16,4.555,4.879,0

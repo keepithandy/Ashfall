@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="556" viewBox="0 0 1280 556" role="img" aria-label="How game placement and collision checks change roadside lengths"><title>How game placement and collision checks change roadside lengths</title>
+<defs><pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#97c6af" stroke-opacity=".115"/></pattern><pattern id="hat" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0V6" stroke="#9cb184" stroke-width="2" opacity=".26"/></pattern><linearGradient id="mask"><stop stop-color="#102b2c" offset=".32"/><stop stop-color="#102b2c" stop-opacity="0" offset=".64"/></linearGradient></defs>
+<rect x="0" y="0" width="1280" height="556" fill="#102b2c" rx="0" />
+<text x="46" y="55" font-size="21" fill="#9cddc7" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="700" text-anchor="start" letter-spacing="2" >02   /   ROADSIDE STUDY</text>
+<text x="44" y="113" font-size="44" fill="#fbf4dc" font-family="Georgia, 'DejaVu Serif', serif" font-weight="700" text-anchor="start" letter-spacing="0" >How much of each strip stays clear?</text>
+<text x="46" y="156" font-size="23" fill="#b8cec3" font-family="Arial, 'Liberation Sans', sans-serif" font-weight="400" text-anchor="start" letter-spacing="0" >Longest full-width stretch in metres   •   inner band, 1–7 m from the road edge</text>
+<text x="969" y="207" font-size="21" fill="#d2dcd3" font-family="Arial, 'Liberation Sans', sans-serif" font-weight="700" text-anchor="end" letter-spacing="0" >Original</text>
+<text x="1100" y="207" font-size="21" fill="#f3bd66" font-family="Arial, 'Liberation Sans', sans-serif" font-weight="700" text-anchor="end" letter-spacing="0" >Rules</text>
+<text x="1228" y="207" font-size="21" fill="#9cddc7" font-family="Arial, 'Liberation Sans', sans-serif" font-weight="700" text-anchor="end" letter-spacing="0" >Collision</text>
+<path d="M259.0 219L259.0 518" stroke="#436462" stroke-width="1" fill="none" stroke-linejoin="round" />
+<text x="259.0" y="207" font-size="18" fill="#b8cec3" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="500" text-anchor="middle" letter-spacing="0" >0</text>
+<path d="M369.0 219L369.0 518" stroke="#436462" stroke-width="1" fill="none" stroke-linejoin="round" />
+<text x="369.0" y="207" font-size="18" fill="#b8cec3" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="500" text-anchor="middle" letter-spacing="0" >100</text>
+<path d="M479.0 219L479.0 518" stroke="#436462" stroke-width="1" fill="none" stroke-linejoin="round" />
+<text x="479.0" y="207" font-size="18" fill="#b8cec3" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="500" text-anchor="middle" letter-spacing="0" >200</text>
+<path d="M589.0 219L589.0 518" stroke="#436462" stroke-width="1" fill="none" stroke-linejoin="round" />
+<text x="589.0" y="207" font-size="18" fill="#b8cec3" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="500" text-anchor="middle" letter-spacing="0" >300</text>
+<path d="M699.0 219L699.0 518" stroke="#436462" stroke-width="1" fill="none" stroke-linejoin="round" />
+<text x="699.0" y="207" font-size="18" fill="#b8cec3" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="500" text-anchor="middle" letter-spacing="0" >400</text>
+<path d="M809.0 219L809.0 518" stroke="#436462" stroke-width="1" fill="none" stroke-linejoin="round" />
+<text x="809.0" y="207" font-size="18" fill="#b8cec3" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="500" text-anchor="middle" letter-spacing="0" >500</text>
+<text x="45" y="257" font-size="24" fill="#fbf4dc" font-family="Arial, 'Liberation Sans', sans-serif" font-weight="600" text-anchor="start" letter-spacing="0" >Quarry Road</text>
+<rect x="259" y="236" width="592.119" height="6" fill="#d2dcd3" rx="1" />
+<text x="969" y="257" font-size="23" fill="#d2dcd3" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="700" text-anchor="end" letter-spacing="0" >538.29</text>
+<rect x="259" y="246" width="576.0590000000001" height="6" fill="#f3bd66" rx="1" />
+<text x="1100" y="257" font-size="23" fill="#f3bd66" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="700" text-anchor="end" letter-spacing="0" >523.69</text>
+<rect x="259" y="256" width="56.848000000000006" height="6" fill="#9cddc7" rx="1" />
+<text x="1228" y="257" font-size="23" fill="#9cddc7" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="700" text-anchor="end" letter-spacing="0" >51.68</text>
+<text x="45" y="306" font-size="24" fill="#fbf4dc" font-family="Arial, 'Liberation Sans', sans-serif" font-weight="600" text-anchor="start" letter-spacing="0" >Salt Track</text>
+<rect x="259" y="285" width="504.636" height="6" fill="#d2dcd3" rx="1" />
+<text x="969" y="306" font-size="23" fill="#d2dcd3" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="700" text-anchor="end" letter-spacing="0" >458.76</text>
+<rect x="259" y="295" width="494.0760000000001" height="6" fill="#f3bd66" rx="1" />
+<text x="1100" y="306" font-size="23" fill="#f3bd66" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="700" text-anchor="end" letter-spacing="0" >449.16</text>
+<rect x="259" y="305" width="68.706" height="6" fill="#9cddc7" rx="1" />
+<text x="1228" y="306" font-size="23" fill="#9cddc7" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="700" text-anchor="end" letter-spacing="0" >62.46</text>
+<text x="45" y="355" font-size="24" fill="#fbf4dc" font-family="Arial, 'Liberation Sans', sans-serif" font-weight="600" text-anchor="start" letter-spacing="0" >Elm Road</text>
+<rect x="259" y="334" width="299.72800000000007" height="6" fill="#d2dcd3" rx="1" />
+<text x="969" y="355" font-size="23" fill="#d2dcd3" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="700" text-anchor="end" letter-spacing="0" >272.48</text>
+<rect x="259" y="344" width="148.29100000000003" height="6" fill="#f3bd66" rx="1" />
+<text x="1100" y="355" font-size="23" fill="#f3bd66" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="700" text-anchor="end" letter-spacing="0" >134.81</text>
+<rect x="259" y="354" width="46.244" height="6" fill="#9cddc7" rx="1" />
+<text x="1228" y="355" font-size="23" fill="#9cddc7" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="700" text-anchor="end" letter-spacing="0" >42.04</text>
+<text x="45" y="404" font-size="24" fill="#fbf4dc" font-family="Arial, 'Liberation Sans', sans-serif" font-weight="600" text-anchor="start" letter-spacing="0" >Dairy Road</text>
+<rect x="259" y="383" width="276.584" height="6" fill="#d2dcd3" rx="1" />
+<text x="969" y="404" font-size="23" fill="#d2dcd3" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="700" text-anchor="end" letter-spacing="0" >251.44</text>
+<rect x="259" y="393" width="259.798" height="6" fill="#f3bd66" rx="1" />
+<text x="1100" y="404" font-size="23" fill="#f3bd66" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="700" text-anchor="end" letter-spacing="0" >236.18</text>
+<rect x="259" y="403" width="69.23400000000001" height="6" fill="#9cddc7" rx="1" />
+<text x="1228" y="404" font-size="23" fill="#9cddc7" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="700" text-anchor="end" letter-spacing="0" >62.94</text>
+<text x="45" y="453" font-size="24" fill="#fbf4dc" font-family="Arial, 'Liberation Sans', sans-serif" font-weight="600" text-anchor="start" letter-spacing="0" >Mill Street</text>
+<rect x="259" y="432" width="128.458" height="6" fill="#d2dcd3" rx="1" />
+<text x="969" y="453" font-size="23" fill="#d2dcd3" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="700" text-anchor="end" letter-spacing="0" >116.78</text>
+<rect x="259" y="442" width="127.90800000000002" height="6" fill="#f3bd66" rx="1" />
+<text x="1100" y="453" font-size="23" fill="#f3bd66" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="700" text-anchor="end" letter-spacing="0" >116.28</text>
+<rect x="259" y="452" width="50.798" height="6" fill="#9cddc7" rx="1" />
+<text x="1228" y="453" font-size="23" fill="#9cddc7" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="700" text-anchor="end" letter-spacing="0" >46.18</text>
+<text x="45" y="502" font-size="24" fill="#fbf4dc" font-family="Arial, 'Liberation Sans', sans-serif" font-weight="600" text-anchor="start" letter-spacing="0" >School Lane</text>
+<rect x="259" y="481" width="58.784" height="6" fill="#d2dcd3" rx="1" />
+<text x="969" y="502" font-size="23" fill="#d2dcd3" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="700" text-anchor="end" letter-spacing="0" >53.44</text>
+<rect x="259" y="491" width="58.784" height="6" fill="#f3bd66" rx="1" />
+<text x="1100" y="502" font-size="23" fill="#f3bd66" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="700" text-anchor="end" letter-spacing="0" >53.44</text>
+<rect x="259" y="501" width="55.044000000000004" height="6" fill="#9cddc7" rx="1" />
+<text x="1228" y="502" font-size="23" fill="#9cddc7" font-family="'Courier New', 'Liberation Mono', monospace" font-weight="700" text-anchor="end" letter-spacing="0" >50.04</text>
+</svg>

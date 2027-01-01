@@ -118,6 +118,10 @@ func open_lab() -> void:
         console = CONSOLE.new()
         add_child(console)
         console.setup(self)
+    else:
+        # The panel outlives the inspection camera. Restore its choices before refresh syncs the controls.
+        preview.fly_speed = panel.fly_speed.value
+        preview.set_full_map(panel.full_map.button_pressed)
     panel.show()
     panel.set_wipe(false)
     last_tick = Time.get_ticks_usec()

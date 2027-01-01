@@ -284,10 +284,20 @@ func _maps() -> void:
         await frames(2)
         check(speed.value==300. and lab.preview.fly_speed==300.,"Fly speed survives shot changes")
         check(lab.preview.camera.far>=10000. and world.get_node("LocalNature").skyline[0].visibility_range_end==0.,"Full map survives camera changes")
+        var player_far:float=lab.preview.original.far
+        await key(KEY_F4)
+        check(not lab.opened and field.camera.current and field.camera.far==player_far and is_equal_approx(lab.rig.env.fog_density,density),"Closing F4 restores gameplay range and haze")
+        await key(KEY_F4)
+        check(speed.value==300. and lab.preview.movement_speed(false)==300. and lab.panel.speed_label.text=="300 m/s","F4 remembers fly speed")
+        check(toggle.button_pressed and lab.preview.camera.far>=10000. and lab.rig.env.fog_density==0.,"F4 remembers full map")
         toggle.button_pressed=false
         toggle.pressed.emit()
         await frames(2)
         check(lab.preview.camera.far==lab.preview.original.far and is_equal_approx(lab.rig.env.fog_density,density),"Restore normal distance and haze")
+        speed.value=47.
+        await key(KEY_F4)
+        await key(KEY_F4)
+        check(not toggle.button_pressed and lab.preview.camera.far==player_far and lab.preview.fly_speed==47.,"F4 remembers a revised speed with full map off")
         var views:bool=lab.panel.shots.item_count==world.VERBOVE_CAMERAS.size()
         for id in range(17,23):
             lab.shot(id)

@@ -608,13 +608,13 @@ func _tools() -> void:
     var grid := _btn(camera,"Guides",_guides,"Rule of thirds, safe area and frame center.",true)
     grid.toggle_mode = true
     _btn(camera,"Recenter",_recenter,"Restore this camera's saved position and field of view.",true)
-    full_map = _btn(tools,"Render distance: Full map",_toggle_map,"Extend the inspection camera range and clear distant haze until you exit F4.",true)
+    full_map = _btn(tools,"Render distance: Full map",_toggle_map,"Extend the inspection camera range and clear distant haze. F4 remembers this choice for this map session.",true)
     full_map.toggle_mode = true
     var flight := _box(tools,false,6)
     _text(flight,"Fly speed")
     fly_speed = _slider(flight,["fly_speed","Fly speed",lab.preview.fly_speed,1.,300.,1.],_set_fly_speed)
     fly_speed.exp_edit = true
-    fly_speed.tooltip_text = "Camera speed in metres per second. Hold Shift to boost."
+    fly_speed.tooltip_text = "Camera speed in metres per second. Hold Shift to boost. F4 remembers this speed for this map session."
     speed_label = _text(flight,"",15,GOLD)
     speed_label.custom_minimum_size.x = 68
     _section(tools,"Frame analysis")

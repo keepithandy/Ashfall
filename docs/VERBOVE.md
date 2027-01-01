@@ -41,7 +41,9 @@ Use **Settings → Graphics → Shadows & distance → God rays** to switch them
 
 Clear daylight shows blue between moving clouds. Ordinary rain closes the sky. Thunderstorms deepen the overcast, shut off direct sunlight and suppress lens streaks and sunbeams. Lightning can briefly illuminate the cloud base.
 
-In ordinary play the first 45 seconds are dry. A cloud deck moves in, followed by wind and rain. Some showers clear without lightning. Wet roads, window beads and roof drips fade more slowly than the rain. The weather cycle is local to the loaded village and resets on a fresh load.
+Each visit starts with at least four minutes of dry play. After that, storm clouds can arrive at any time. A whole village day can pass without rain. Each time the sky clears, the game rolls a fresh dry spell with the same four-minute minimum. Pausing stops the weather clock.
+
+Clouds move in before the first drops. A light shower can pass on its own or build into steady rain and a thunderstorm. Wet roads, window beads and roof drips fade more slowly than the rain. Loading the village starts a new forecast.
 
 For a quick comparison, run **Play Verbove Storm.cmd**. This session reads your settings and keeps progress and changes in memory. It starts in manual storm mode. The storm, dawn, dusk and stealth previews enable the weather shortcuts.
 

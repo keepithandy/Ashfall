@@ -214,7 +214,8 @@ func _process(delta: float) -> void:
         verbove_daylight(_visible_sky.get_shader_parameter("daylight"))
 
 func _apply_release_look() -> void:
-    _release_look.apply(preload("res://scripts/post_lab/looks.gd").preset("Cold Hearth"),0,-1.)
+    const Looks = preload("res://scripts/post_lab/looks.gd")
+    _release_look.apply(Looks.preset(Looks.VERBOVE_DEFAULT),0,-1.)
 
 func _exit_tree() -> void:
     if _release_look!=null:_release_look.release()

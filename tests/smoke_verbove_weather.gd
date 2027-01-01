@@ -28,7 +28,22 @@ func on_sound(_source:Vector3,distance:float) -> void:
     peals+=1
     last_distance=distance
 
+func dry_spells() -> void:
+    var front:=Front.new()
+    front.advance(239.,Vector3.ZERO,false)
+    check(front.automatic and front.mode==Front.Mode.DRY and front.state==Vector3.ZERO,"First four minutes stay clear")
+    front.rng.seed=8721
+    var shortest:=INF
+    var longest:=0.
+    for i in 128:
+        front.change(Front.Mode.DRY,0.,true)
+        shortest=minf(shortest,front._hold)
+        longest=maxf(longest,front._hold)
+    check(shortest>=240. and shortest<420. and longest>1440. and is_finite(longest),
+        "Fresh dry spells can last a few minutes or more than a full village day")
+
 func simulate() -> void:
+    dry_spells()
     var front:=Front.new()
     front.rng.seed=1478
     front.discharge.connect(on_sound)
@@ -66,14 +81,14 @@ func simulate() -> void:
     check(front.film==0. and front.wind==Vector2.ZERO,"Drying and return to calm")
     front.change(Front.Mode.STORM,0.,true)
     var visited:={}
-    for i in 15000:
+    for i in 90000:
         front.advance(.1,eye,false)
         visited[front.mode]=true
         if front.rain<0. or front.rain>1. or front.film<0. or front.film>1. or front.flash>0.:
             check(false,"Bounded simulation with flashes disabled")
             break
     print("CYCLE ",visited," strikes ",front.strikes)
-    check(visited.size()==5 and front.strikes>4,"All five automatic phases over 25 simulated minutes")
+    check(visited.size()==5 and front.strikes>4,"All five automatic phases over 150 simulated minutes")
     check(Rain.shelter(eye)==0.,"Open intersection")
     check(Rain.shelter(Vector3(85.51,10.91,27.63))>.95,"Bus stop roof")
     check(Rain.shelter(Vector3(109.67,11.77,21.19))>.95,"Market roof")

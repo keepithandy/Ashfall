@@ -6,6 +6,8 @@ enum Mode { DRY, RAIN, STORM, LIGHT, HEAVY }
 const TARGETS := [Vector3.ZERO,Vector3(.71,.55,.36),Vector3.ONE,Vector3(.63,.16,.11),Vector3(.87,.94,.76)]
 const SOUND_SPEED := 343.
 const CLOUD_LEAD := .55
+const MIN_DRY_SECONDS := 4. * 60.
+const MEAN_EXTRA_DRY_SECONDS := 9. * 60.
 const RAIN_DECK := .69
 const MAX_SIGHT_LOSS := .40
 # Effective light on a silhouette. The brief bright core is followed by a
@@ -67,7 +69,7 @@ var _start:=Vector3.ZERO
 var _age:=0.
 var _duration:=0.
 var _deck_ready:=true
-var _hold:=45.
+var _hold:float
 var _next_strike:=INF
 var _flash_age:=10.
 var _energy:=0.
@@ -76,6 +78,12 @@ var _retreat:=false
 
 func _init() -> void:
     rng.randomize()
+    _hold=_dry_interval()
+
+func _dry_interval() -> float:
+    # Roll once per dry spell. After the quiet opening the chance of rain
+    # stays constant per minute, even if a whole village day passes dry.
+    return MIN_DRY_SECONDS-MEAN_EXTRA_DRY_SECONDS*log(maxf(rng.randf(),.000001))
 
 func change(next:Mode, transition:=6., cycle:=false) -> void:
     automatic=cycle
@@ -85,7 +93,7 @@ func change(next:Mode, transition:=6., cycle:=false) -> void:
     _duration=maxf(.0,transition) if next==Mode.DRY else maxf(1.,transition)
     _deck_ready=is_equal_approx(state.x,TARGETS[next].x)
     mode=next
-    _hold=rng.randf_range(58.,143.) if next==Mode.DRY else rng.randf_range(43.,94.)
+    _hold=_dry_interval() if next==Mode.DRY else rng.randf_range(43.,94.)
     if next==Mode.STORM:
         _hold=rng.randf_range(75.,167.)
         _next_strike=seconds+_duration*.7+rng.randf_range(4.,8.)
@@ -99,9 +107,9 @@ func change(next:Mode, transition:=6., cycle:=false) -> void:
 func _cycle() -> void:
     if mode==Mode.DRY:
         _retreat=false
-        change(Mode.LIGHT if rng.randf()<.45 else Mode.RAIN,24.,true)
+        change(Mode.LIGHT if rng.randf()<.45 else Mode.RAIN,rng.randf_range(18.,54.),true)
     elif mode==Mode.LIGHT:
-        change(Mode.DRY if _retreat else Mode.RAIN,24.,true)
+        change(Mode.DRY if _retreat or rng.randf()<.40 else Mode.RAIN,24.,true)
     elif mode==Mode.HEAVY:
         change(Mode.STORM,18.,true)
     elif mode==Mode.STORM:

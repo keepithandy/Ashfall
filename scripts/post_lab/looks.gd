@@ -145,8 +145,18 @@ const GROUPS := [
         ["dust","Print dust",0.,0.,1.,.01,"Sparse flecks on the film plane."],
     ]]
 ]
+const VERBOVE_DEFAULT := "Cold Ash"
 const PRESETS := {
     "Original": {},
+    VERBOVE_DEFAULT: {
+        "saturation":.53,"exposure":.92,"contrast":1.06,"temperature":.035,"tint":-.085,
+        "shadow_tint":.21,"highlight_tint":.26,"greens":.39,"wood":.74,"cyan":.38,"bleach":.12,
+        "sky":.74,"overcast":.185,"fog":4.5,"fog_tint":-.14,"sun":.58,"fill":1.34,
+        "highlights":.38,"lift":.016,"shadows":.20,"ao":.32,"radius":.46,"contact":.16,
+        "mist_height":10.,"shafts":.32,"ash":.38,"drift":.85,"vignette":.24,"grain":.01,
+        "sharp":.145,"fxaa":.55,"vb_rain":.24,"vb_autumn":.624,"vb_growth":1.25,
+        "vb_road_wear":.882,"vb_verge":.822,"vb_reflection":.427
+    },
     "Cold Hearth": {"shafts":.36,"saturation":.76,"exposure":.957,"contrast":1.016,"temperature":-.10,"tint":-.056,"shadow_tint":.13,"highlight_tint":.156,"greens":.632,"wood":.696,"sky":.98,"overcast":-.085,"fog":2.43,"fog_tint":-.11,"sun":.62,"fill":1.42,"vignette":.326,"grain":.016,"ao":.27,"radius":.46,"contact":.157,"highlights":.329,"lift":.012,"shadows":.203,"mist_height":10.,"ash":.074,"sharp":.145,"fxaa":.55,"fade":.056,"vb_rain":.584,"vb_autumn":.624,"vb_growth":1.25,"vb_road_wear":.882,"vb_verge":.822,"vb_reflection":.427,"vb_lamps":0.},
     "V1  /  Faded": {"saturation":.9},
     "V2  /  Dimmed": {"saturation":.9,"exposure":.95},

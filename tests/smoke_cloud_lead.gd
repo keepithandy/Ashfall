@@ -42,8 +42,9 @@ func _initialize() -> void:
     check(f.rain>0. and f.flash==0. and f.strikes==1,"reduced flash")
     f=Front.new()
     f.rng.seed=42
+    f.change(Front.Mode.DRY,0.,true)
     var cycles:=0
-    for frame in 18000:
+    for frame in 90000:
         var before:=f.state
         var previous:=f.mode
         f.advance(.1,Vector3.ZERO,true)

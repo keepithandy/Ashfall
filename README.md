@@ -395,7 +395,7 @@ Lab work is component evidence. A live gameplay change requires testing the inte
 
 ### Debug Dashboard and Post Lab
 
-Verbove defaults to **Cold Hearth**. Ordinary release builds keep the village look without the editing dashboard; debug/editor and designated playtest builds expose the tool.
+Verbove defaults to **Cold Ash**. Ordinary release builds keep the village look. Debug, editor and designated playtest builds also expose the dashboard, where **Cold Hearth** and **Ash Wednesday** remain available.
 
 | Control | Behavior |
 | --- | --- |

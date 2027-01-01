@@ -44,7 +44,7 @@ func _ready() -> void:
     hide()
     set_process(false)
     if world.has_method("apply_verbove_style"):
-        label = "Cold Hearth"
+        label = LOOKS.VERBOVE_DEFAULT
         look = LOOKS.preset(label)
         rig = RIG.new(world)
         refresh()

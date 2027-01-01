@@ -215,7 +215,10 @@ func _maps() -> void:
     check(not paused and not book.opened and not actor.controls_locked and actor.global_position.distance_to(start)<.08,"Return to the same spot")
     if lab:
         await key(KEY_F4)
-        check(lab.opened and paused and lab.label=="Cold Hearth" and lab.look.vb_growth>1.,"Cold Hearth live in Post Lab")
+        check(lab.opened and paused and lab.label=="Cold Ash" and lab.look.vb_growth>1.,"Cold Ash live in Post Lab")
+        var ash:Dictionary=lab.LOOKS.preset("Ash Wednesday")
+        check(lab.look.bars==0 and lab.look.ash>0. and lab.look.ash<ash.ash and lab.look.grain<ash.grain,
+            "Full frame with lighter ash and grain than Ash Wednesday")
         await key(KEY_M)
         check(not book.opened and lab.opened,"Map respects Post Lab")
         var old:float=lab.look.vb_rain

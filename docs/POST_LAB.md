@@ -30,7 +30,9 @@ Press **backtick** (the key below Escape on a US keyboard) in play or on the das
 
 ## Visual review
 
-Verbove starts with **Cold Hearth**. The camera list includes the player view, landmarks and farm buildings. Use **Mill fields / Aerial** and **Barley rise / Aerial** for the boundaries. Switch to **Pear orchard**, **Rye bank** or **West hay** to see them at walking height. The three aerial views extend the tree range and lighten the fog while active. Choose Player camera or close the lab to restore the normal sight distance.
+Verbove starts with **Cold Ash**. It keeps the full frame, with muted color, a hazy horizon and a light drift of ash. Choose **Ash Wednesday** for heavier ash, grain and letterboxing, or **Cold Hearth** for the previous village look.
+
+The camera list includes the player view, landmarks and farm buildings. Use **Mill fields / Aerial** and **Barley rise / Aerial** for the boundaries. Switch to **Pear orchard**, **Rye bank** or **West hay** to see them at walking height. The three aerial views extend the tree range and lighten the fog while active. Choose Player camera or close the lab to restore the normal sight distance.
 
 Use **Ctrl+F** to search for wet ground, road wear, track grass, grass height, grass wind, dry foliage, river ripples, river sheen, street lamps and window bounce. These affect the village surfaces and respect the motion options. Run `-- --verbove --post-lab` for a temporary session over Barley Rise, or open **Open Verbove Post Lab.cmd** in the checkout.
 

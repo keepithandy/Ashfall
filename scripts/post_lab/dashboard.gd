@@ -33,6 +33,8 @@ var redo_button: Button
 var slot_pick: OptionButton
 var freeze: Button
 var full_map: Button
+var fly_speed: HSlider
+var speed_label: Label
 var guides: METER
 var wipe: METER
 var graph: METER
@@ -608,6 +610,13 @@ func _tools() -> void:
     _btn(camera,"Recenter",_recenter,"Restore this camera's saved position and field of view.",true)
     full_map = _btn(tools,"Render distance: Full map",_toggle_map,"Extend the inspection camera range and clear distant haze until you exit F4.",true)
     full_map.toggle_mode = true
+    var flight := _box(tools,false,6)
+    _text(flight,"Fly speed")
+    fly_speed = _slider(flight,["fly_speed","Fly speed",lab.preview.fly_speed,1.,300.,1.],_set_fly_speed)
+    fly_speed.exp_edit = true
+    fly_speed.tooltip_text = "Camera speed in metres per second. Hold Shift to boost."
+    speed_label = _text(flight,"",15,GOLD)
+    speed_label.custom_minimum_size.x = 68
     _section(tools,"Frame analysis")
     scope = METER.new("scope")
     scope.custom_minimum_size.y=70.
@@ -651,6 +660,10 @@ func _recall() -> void:
         return
     lab.replace(lab.pin_look,"Pinned A")
     set_wipe(false)
+
+func _set_fly_speed(value: float) -> void:
+    lab.preview.fly_speed = value
+    speed_label.text = "%d m/s" % int(value)
 
 func _toggle_map() -> void:
     lab.preview.set_full_map(full_map.button_pressed)
@@ -706,6 +719,8 @@ func sync() -> void:
     bypass_button.set_pressed_no_signal(lab.bypass)
     lamp.set_pressed_no_signal(lab.preview.lamp.visible)
     full_map.set_pressed_no_signal(lab.preview.full_map)
+    fly_speed.set_value_no_signal(lab.preview.fly_speed)
+    speed_label.text = "%d m/s" % int(lab.preview.fly_speed)
     freeze.set_pressed_no_signal(lab.rig.frozen)
     undo_button.disabled = lab.undo_stack.is_empty()
     redo_button.disabled = lab.redo_stack.is_empty()

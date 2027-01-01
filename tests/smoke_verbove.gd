@@ -270,6 +270,10 @@ func _maps() -> void:
         lab.shot(12)
         await frames(3)
         check(lab.preview.camera.has_meta("verbove_survey") and lab.rig.env.fog_density<density*.17,"Aerial farm survey camera")
+        var speed:HSlider=lab.panel.fly_speed
+        check(speed.value==3. and lab.preview.movement_speed(true)==13.,"Default flight and Shift speeds")
+        speed.value=speed.max_value
+        check(lab.preview.movement_speed(false)==300. and lab.preview.movement_speed(true)==1300. and lab.panel.speed_label.text=="300 m/s","Fly speed slider and Shift boost")
         var toggle:Button=lab.panel.full_map
         toggle.button_pressed=true
         toggle.pressed.emit()
@@ -278,6 +282,7 @@ func _maps() -> void:
         check(lab.preview.camera.far>=10000. and lab.rig.env.fog_density==0.,"Full map from high altitude")
         lab.shot(0)
         await frames(2)
+        check(speed.value==300. and lab.preview.fly_speed==300.,"Fly speed survives shot changes")
         check(lab.preview.camera.far>=10000. and world.get_node("LocalNature").skyline[0].visibility_range_end==0.,"Full map survives camera changes")
         toggle.button_pressed=false
         toggle.pressed.emit()

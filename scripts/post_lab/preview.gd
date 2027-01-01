@@ -21,6 +21,7 @@ var looking := false
 var cursor := Vector2.ZERO
 var shot := 0
 var full_map := false
+var fly_speed := 3.
 var shot_far: float
 
 func begin(scene: Node3D, renderer: RefCounted) -> void:
@@ -110,13 +111,16 @@ func turn(relative: Vector2) -> void:
     var amount := .002*camera.fov/70.
     camera.rotation = Vector3(clampf(camera.rotation.x-relative.y*amount,-1.55,1.55),camera.rotation.y-relative.x*amount,0.)
 
+func movement_speed(boosted: bool) -> float:
+    return fly_speed * (13. / 3.) if boosted else fly_speed
+
 func fly(delta: float) -> void:
     if not looking: return
     var direction := Vector3(
         float(Input.is_physical_key_pressed(KEY_D))-float(Input.is_physical_key_pressed(KEY_A)),
         float(Input.is_physical_key_pressed(KEY_E))-float(Input.is_physical_key_pressed(KEY_Q)),
         float(Input.is_physical_key_pressed(KEY_S))-float(Input.is_physical_key_pressed(KEY_W)))
-    var speed := 13. if Input.is_key_pressed(KEY_SHIFT) else 3.
+    var speed := movement_speed(Input.is_key_pressed(KEY_SHIFT))
     camera.global_position += camera.global_basis*direction.normalized()*speed*minf(delta,.05)
 
 func stop_look() -> void:

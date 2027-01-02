@@ -4,7 +4,8 @@ A shared settings screen is available before deployment on the title screen and 
 
 ## Display
 - Windowed, borderless fullscreen (desktop resolution), maximized.
-- 13 common resolution presets and custom integer width/height (960×540 through 7680×4320). Windowed sizes are fitted to the current usable desktop; fullscreen/maximized retain the requested windowed size for later. This is a window resolution control, not a monitor refresh/timing change.
+- Match window follows the active viewport and preserves the behavior of existing profiles. The 13 presets and custom dimensions (960×540 through 7680×4320) set a fixed scene target in all modes. Windowed sizes also fit to the usable desktop. Godot controls the window when embedded.
+- The root viewport maintains the selected aspect ratio. Graphics scale multiplies the scene target independently of UI scale. The preview shows the effective pixel dimensions and warns when the window is too small. Changing resolution or scale in Settings returns the F4 Lens scale to Player.
 - VSync and 8 frame rate cap choices.
 - Apply previews display changes for 15 seconds; Keep saves, Revert or timeout restores previous committed settings. Esc backs out or reverts.
 - Startup restores the last confirmed preference. To reset manually with the game closed, rename or remove crossroads_options_v1.cfg or crossroads_playtest_options_v1.cfg under Godot's Ashfall user data folder.

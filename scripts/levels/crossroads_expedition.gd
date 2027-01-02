@@ -3754,6 +3754,7 @@ func _refresh_diagnostics() -> void:
         diagnostic_label.text = "FPS %d" % Engine.get_frames_per_second()
         if not options.fps_only:
             diagnostic_label.text += "  /  %d draws\nStatic memory %.0f MiB" % [int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),Performance.get_monitor(Performance.MEMORY_STATIC)/1048576.0]
+            diagnostic_label.text += "\n"+OPTIONS.resolution_text(get_window())
 
 func _throw_distraction() -> void:
     if ledger.phase!=STATE.Phase.ACTIVE or not open_view.is_empty() or distraction_wait>0.0:

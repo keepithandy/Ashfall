@@ -54,6 +54,9 @@ func _enter_tree() -> void:
             if not get_tree().has_meta("ashfall_session_options"):
                 var saved=preload("res://scripts/levels/crossroads_options.gd").new()
                 saved.load_options(false)
+                # These direct launches skip the title's display setup.
+                if get_window().size==Vector2i(saved.DEFAULTS.width,saved.DEFAULTS.height):
+                    saved.apply_display()
                 get_tree().set_meta("ashfall_session_options",saved.snapshot())
 
 func _ready() -> void:

@@ -5,6 +5,7 @@ var frames := 0
 var max_offset := 0.0
 var max_angle := 0.0
 var max_stretch := 0.0
+var max_reach_bend := 0.0
 var max_hand_turn := 0.0
 var max_weapon_turn := 0.0
 var previous: Array[Transform3D] = []
@@ -32,6 +33,34 @@ func toggle(lab: Node3D) -> void:
     check(state.is_equal_approx(lab.patrol.kit.rifle.transform),"rifle popped on input")
     check(lab.patrol.kit.motion.time==t and phase==lab.phase,"C changed clock")
 
+func _center(edge: PackedVector3Array,i: int) -> Vector3:
+    return (edge[i]+edge[i+1])*.5
+
+# The free span and the double layer through the adjuster form one strap.
+# Sample the rendered strip so this also catches a detached or inverted end.
+func check_strap(kit,rig: Skeleton3D,prop: Transform3D) -> void:
+    var chest := rig.find_bone("Chest")
+    var rest := rig.get_bone_global_rest(chest)*rig.get_bone_global_pose(chest).affine_inverse()
+    var elbow := rig.get_bone_global_pose(rig.find_bone("ForearmR")).origin
+    var hand := rig.get_bone_global_pose(rig.find_bone("HandR")).origin
+    var length := 0.0
+    for strip: ImmediateMesh in [kit.webbing,kit.folded]:
+        var vertices: PackedVector3Array = strip.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+        var last := _center(vertices,0)
+        if strip==kit.webbing:
+            check(last.distance_to(prop*kit.BACK_STUD)<.001,"rear swivel detached")
+            check(_center(vertices,-2).distance_to(prop*kit.FRONT_STUD)<.001,"front swivel detached")
+        for i in range(2,vertices.size(),2):
+            var point := _center(vertices,i)
+            var local := rest*point
+            if local.y>1.04 and local.y<1.4:
+                check(Vector2(local.x/.153,local.z/.094).length()>1.0,"webbing inside torso")
+            var near := Geometry3D.get_closest_point_to_segment(point,elbow,hand)
+            check(point.distance_to(near)>.042,"webbing inside forearm")
+            length += point.distance_to(last)
+            last = point
+    check(absf(length-kit.WEB_LENGTH)<.016,"sling stretched")
+
 func tick(lab: Node3D,dt: float) -> void:
     lab._advance(dt)
     frames += 1
@@ -41,6 +70,8 @@ func tick(lab: Node3D,dt: float) -> void:
     var prop: Transform3D = kit.rifle.transform
     check(prop.is_finite() and kit.buckle.transform.is_finite(),"invalid prop transform")
     check(kit.webbing.get_surface_count()==1,"missing sling")
+    if frames%5==0:
+        check_strap(kit,rig,prop)
     if move.time>.65 and move.time<move.DURATION:
         check(maxf(move.shoulder,move.support)>=.999,"unsupported transfer")
     var now: Array[Transform3D] = [prop]
@@ -53,6 +84,9 @@ func tick(lab: Node3D,dt: float) -> void:
         check(hand.is_finite() and elbow.is_finite(),"invalid arm transform")
         max_stretch = maxf(max_stretch,absf(upper.origin.distance_to(elbow.origin)-.275))
         max_stretch = maxf(max_stretch,absf(elbow.origin.distance_to(hand.origin)-.267))
+        if i==1 and move.time>.29 and move.time<.74:
+            var forearm := hand.origin-elbow.origin
+            max_reach_bend = maxf(max_reach_bend,forearm.angle_to(-hand.basis.y))
         var strength: float = move.support if i==0 else maxf(move.shoulder,move.stock)
         if strength>=.99999:
             var contact = kit.grips.support if i==0 else (kit.grips.stock if move.stock>0.0 else kit.grips.shoulder)
@@ -76,7 +110,7 @@ func _run() -> void:
     var motion = lab.patrol.kit.motion
     for hz in [30,60,120]:
         var dt := 1.0/float(hz)
-        for pace in 5:
+        for pace in 6:
             lab.pace = pace
             previous.clear()
             for j in hz:
@@ -105,9 +139,10 @@ func _run() -> void:
             tick(lab,1./60.)
         toggle(lab)
     check(max_stretch<.0001,"arm stretch")
+    check(max_reach_bend<deg_to_rad(40.0),"overextended wrist behind shoulder")
     check(max_offset<.0001 and max_angle<.002,"lost grip")
     check(max_weapon_turn<10.0 and max_hand_turn<24.0,"rotation discontinuity")
     print("Sling frames ",frames," wrist mm ",max_offset*1000.0," / angle ",max_angle,
-        " / stretch mm ",max_stretch*1000.0," / rad/s ",max_weapon_turn," ",max_hand_turn," ",worst," / errors ",errors)
+        " / reach bend degrees ",rad_to_deg(max_reach_bend)," / stretch mm ",max_stretch*1000.0," / rad/s ",max_weapon_turn," ",max_hand_turn," ",worst," / errors ",errors)
     lab.free()
     quit(int(not errors.is_empty()))

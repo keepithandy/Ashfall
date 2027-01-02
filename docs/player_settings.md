@@ -54,7 +54,11 @@ Enable **Controls → Gamepad** for controller input in the field. Movement uses
 
 Under **Display → Interface**, pick **1**, **2**, **3** or **4** to preview a UI size. **1** is smallest, **2** is the default and **4** is largest. **Apply settings** saves your choice. **Undo** restores your saved settings. If an older size falls between two choices, its percentage stays visible until you choose a number.
 
-**Window** offers a monitor, window mode, resolution presets and custom window sizes. Fullscreen and maximized modes use the desktop. If a new display setup is unreadable, wait 15 seconds or press **Esc** to restore the previous window and UI scale. Other edits stay pending. A missing output device falls back to the system default.
+Under **Display → Window → Scene resolution**, choose **Match window**, a preset or **Custom**. Set **Graphics → Quality → 3D resolution scale** to **100%** for the selected pixel count. Choose **Apply settings**, check **3D scene** alongside **Window**, then choose **Keep changes**. Press **Esc** or wait 15 seconds to revert. Other edits stay pending.
+
+In Godot, open the **⋮** menu beside the resolution in the top-right corner of the Game view. Choose **Stretch to Fit** under **Embedded Window Sizing**. Maximizing the game window will now enlarge the preview. The editor toolbar and taskbar still take up space. For the full monitor area, launch `Play Ashfall.cmd` and choose **Borderless fullscreen**.
+
+In windowed mode a preset also sizes the game window to fit the desktop. The scene can render at a different size from the window. Different aspect ratios can add black bars. To see the live dimensions during play, enable the performance overlay with **Compact overlay** off.
 
 Settings are separate from expedition saves. The normal profile uses `user://crossroads_options_v1.cfg` and a playtest profile uses `user://crossroads_playtest_options_v1.cfg`. Older profiles keep saved preferences and get defaults for new ones.
 

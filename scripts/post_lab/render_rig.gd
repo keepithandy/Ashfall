@@ -199,7 +199,7 @@ func apply(values: Dictionary, debug_view: int, preview_time: float) -> void:
             finish.set_shader_parameter("freeze",true)
     # Player settings are the baseline on every edit, including changes made while the lab is closed.
     viewport.msaa_3d = (opts.msaa if state.msaa==0 else state.msaa-1) as Viewport.MSAA
-    viewport.scaling_3d_scale = opts.render_scale if state.scale==0 else SCALES[state.scale]
+    opts.apply_scene_resolution(world.get_window(),opts.render_scale if state.scale==0 else SCALES[state.scale])
     env.tonemap_mode = (original.tone if state.tonemap==0 else state.tonemap-1) as Environment.ToneMapper
     env.tonemap_white = original.white*state.white
     sky.set_shader_parameter("star_strength",original.stars*state.stars)
@@ -324,4 +324,4 @@ func tick(delta: float) -> void:
 func release() -> void:
     if is_instance_valid(viewport) and is_instance_valid(field):
         viewport.msaa_3d = field.options.msaa as Viewport.MSAA
-        viewport.scaling_3d_scale = field.options.render_scale
+        field.options.apply_scene_resolution(world.get_window())

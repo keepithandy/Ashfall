@@ -4,7 +4,7 @@ extends RefCounted
 const RifleGrips = preload("res://scripts/equipment/rifle_grips.gd")
 const DURATION := 2.42
 const PICKUP := Vector3(0,-0.016,-0.318)
-const TIMES := [0.65,0.84,0.99,1.13,1.26,1.43,1.565,1.755,1.94,2.11,2.42]
+const TIMES := [.65,.713,.838,.975,1.111,1.261,1.406,1.555,1.731,1.927,2.113,2.31,DURATION]
 var time := DURATION
 var slung := false
 var shoulder := 0.0
@@ -16,30 +16,34 @@ var poles: Array[Vector3] = [Vector3.LEFT,Vector3.RIGHT]
 var weights := PackedFloat32Array([1.0,1.0])
 
 func _init() -> void:
-    # Each key locates the grasp on the fore-end, not the rifle origin.
-    # Lower the muzzle as the stock swings around the hip. This lets
-    # the elbow pass over the barrel before the other hand takes over.
+    # Chest-space fore-end track. Keep the stock under the hand through
+    # the sweep past the hip, then tip into the waiting support palm.
     controls = [
-        Transform3D.IDENTITY,
-        _key(Vector3(.206,1.273,.258),Vector3(.21,.92,-.18),Vector3(-.81,.52,.15)),
-        _key(Vector3(.435,1.002,.182),Vector3(-.375,.91,-.015),Vector3(-.61,.35,.66)),
-        _key(Vector3(.448,.923,-.084),Vector3(-.425,.902,-.113),Vector3(-.03,.17,.98)),
-        _key(Vector3(.242,1.144,-.242),Vector3(-.107,.98,.191),Vector3(.38,-.21,.92)),
-        _key(Vector3(.122,1.293,-.308),Vector3(.31,.91,.27),Vector3(.37,-.38,.85)),
-        _key(Vector3(.110,1.307,-.324),Vector3(.335,.90,.29),Vector3(.35,-.41,.84)),
-        _key(Vector3(.043,1.428,-.422),Vector3(-.29,.95,-.08),Vector3(.78,.33,.38)),
-        _key(Vector3(-.325,1.31,-.610),Vector3(-.731,.197,-.489),Vector3(.40,.86,.135)),
-        _key(Vector3(-.364,1.202,-.583),Vector3(-.774,-.254,-.526),Vector3(.04,.99,-.14)),
-        Transform3D.IDENTITY
+        Transform3D.IDENTITY, Transform3D.IDENTITY,
+        _key(Vector3(.199,1.371,.241),Vector3(.15,.965,-.115),Vector3(-.84,.34,.21)),
+        _key(Vector3(.406,.984,.187),Vector3(-.235,.955,.053),Vector3(-.62,.28,.69)),
+        _key(Vector3(.412,.903,-.086),Vector3(-.259,.95,-.09),Vector3(-.01,.1,1.0)),
+        _key(Vector3(.255,1.129,-.277),Vector3(.012,.98,.112),Vector3(.46,-.17,.91)),
+        _key(Vector3(.130,1.294,-.318),Vector3(.244,.93,.231),Vector3(.40,-.39,.84)),
+        _key(Vector3(.092,1.334,-.339),Vector3(.357,.91,.32),Vector3(.325,-.40,.86)),
+        _key(Vector3(.052,1.372,-.403),Vector3(-.29,.95,-.08),Vector3(.78,.33,.38)),
+        _key(Vector3(-.278,1.307,-.533),Vector3(-.731,.267,-.47),Vector3(.40,.86,.135)),
+        _key(Vector3(-.337,1.185,-.551),Vector3(-.774,-.254,-.526),Vector3(.04,.99,-.14)),
+        Transform3D.IDENTITY, Transform3D.IDENTITY
     ]
 
 func _key(pivot: Vector3,axis: Vector3,up: Vector3) -> Transform3D:
     return Transform3D(Basis.looking_at(axis,up),pivot)
 
-# The longest arc takes more time than the two short reaches. Integrate
-# the same rate in either direction, including a reversal halfway around.
+# Give the elbow lift and handover more time than the settling motion.
 func _rate(t: float) -> float:
-    return 1.0-.34*smoothstep(.52,.84,t)*(1.0-smoothstep(1.36,1.58,t))
+    var reach := 1.0-smoothstep(.418,.60,t)
+    var fold := smoothstep(.094,.21,t)*(1.0-smoothstep(.222,.31,t))
+    var turn := smoothstep(.347,.442,t)*(1.0-smoothstep(.475,.583,t))
+    var close := smoothstep(.49,.605,t)*(1.0-smoothstep(.658,.766,t))
+    var roll := smoothstep(1.41,1.66,t)*(1.0-smoothstep(1.97,2.29,t))
+    var sweep := smoothstep(.62,.815,t)*(1.0-smoothstep(1.12,1.34,t))
+    return .951-.188*reach-.139*(fold+turn)+.15*close-.15*roll-.169*sweep
 
 func advance(dt: float) -> void:
     var step := -dt if slung else dt
@@ -60,25 +64,33 @@ func _arc(back: Transform3D,low: Transform3D) -> Transform3D:
         return low
     controls[0] = Transform3D(back.basis,back*PICKUP)
     controls[-1] = Transform3D(low.basis,low*PICKUP)
+    controls[1] = controls[0]
+    controls[-2] = controls[-1]
     var i := 0
     while time>TIMES[i+1]:
         i += 1
-    var t := inverse_lerp(TIMES[i],TIMES[i+1],time)
-    # Zero velocity at lift-off and set-down. Preserve the through-speed
-    # at the other knots, including the two-handed catch.
-    if i==0:
-        t = t*t*(2.0-t)
-    elif i==controls.size()-2:
-        t = t+t*t*(1.0-t)
-    var a := controls[maxi(0,i-1)]
-    var b := controls[i]
-    var c := controls[i+1]
-    var d := controls[mini(i+2,controls.size()-1)]
-    var pivot := b.origin.cubic_interpolate(c.origin,a.origin,d.origin,t)
-    var q := b.basis.get_rotation_quaternion().spherical_cubic_interpolate(
-        c.basis.get_rotation_quaternion(),a.basis.get_rotation_quaternion(),d.basis.get_rotation_quaternion(),t)
-    var rotation := Basis(q)
-    return Transform3D(rotation,pivot-rotation*PICKUP)
+    # Cubic B-spline with nonuniform knots. Repeated end poses match
+    # the moving shoulder and cradle with zero relative velocity.
+    var blend := Vector4(1,0,0,0)
+    for degree in range(1,4):
+        var remainder := 0.0
+        for j in degree:
+            var left: float = time-TIMES[maxi(0,i+1+j-degree)]
+            var right: float = TIMES[mini(TIMES.size()-1,i+1+j)]-time
+            var scale := blend[j]/(left+right)
+            blend[j] = remainder+right*scale
+            remainder = left*scale
+        blend[degree] = remainder
+    var pivot := Vector3.ZERO
+    var rotation := Quaternion(0,0,0,0)
+    var ref_q := controls[i].basis.get_rotation_quaternion()
+    for j in 4:
+        var key := controls[clampi(i+j-1,0,controls.size()-1)]
+        var q := key.basis.get_rotation_quaternion()
+        pivot += key.origin*blend[j]
+        rotation += q*(blend[j] if q.dot(ref_q)>0.0 else -blend[j])
+    var orientation := Basis(rotation.normalized())
+    return Transform3D(orientation,pivot-orientation*PICKUP)
 
 # Return a single transform for the whole prop. The same sampled pose
 # feeds both wrists, the finger contacts and both sling attachments.
@@ -87,7 +99,7 @@ func sample(back: Transform3D,low: Transform3D,grips: RifleGrips) -> Transform3D
     var pickup: Transform3D = grips.shoulder.target(gun)
     var front: Transform3D = grips.support.target(gun)
     var rear: Transform3D = grips.stock.target(gun)
-    shoulder = smoothstep(.49,.635,time)*(1.0-smoothstep(1.49,1.62,time))
+    shoulder = smoothstep(.52,.64,time)*(1.0-smoothstep(1.49,1.593,time))
     support = smoothstep(1.35,1.49,time)
     stock = smoothstep(1.995,2.155,time)
     _left(front,gun.basis)
@@ -95,47 +107,65 @@ func sample(back: Transform3D,low: Transform3D,grips: RifleGrips) -> Transform3D
     return gun
 
 func _left(socket: Transform3D,prop: Basis) -> void:
-    weights[0] = smoothstep(.74,1.212,time)
-    var catch := smoothstep(1.267,1.431,time)
-    var ready := Transform3D(Basis.from_euler(Vector3(.87,-.57,-.65)),Vector3(-.183,1.08,-.274))
+    weights[0] = smoothstep(.785,1.227,time)
+    var catch := smoothstep(1.221,1.446,time)
+    var ready := Transform3D(Basis.from_euler(Vector3(.87,-.57,-.65)),Vector3(-.194,1.109,-.287))
     var aim := socket
     # Come up underneath the wood in prop space, even as it rolls.
     aim.origin -= prop.y*.108*(1.0-smoothstep(1.316,1.444,time))
-    wrists[0] = ready.interpolate_with(aim,catch)
+    # Turn the palm before bringing it up to the wood.
+    wrists[0] = Transform3D(ready.basis.slerp(aim.basis,smoothstep(1.14,1.446,time)),
+        ready.origin.lerp(aim.origin,catch))
     var across := smoothstep(1.20,1.43,time)*(1.0-smoothstep(1.922,2.22,time))
     poles[0] = Vector3(-.65,-.85,.32).lerp(Vector3(.0,-.78,-.64),across)
 
+# Arc from the side of the ribs past the temple. The palm travels
+# inside the elbow on the way up and closes only at the moving socket.
+const REACH := [
+    Vector3(.322,1.280,-.330), Vector3(.297,1.412,-.328),
+    Vector3(.272,1.564,-.232), Vector3(.294,1.663,-.072),
+    Vector3(.322,1.686,.102), Vector3(.216,1.615,.238)
+]
+const ELBOW := [
+    Vector3(.41,-.85,-.22), Vector3(.4,-.72,-.55),
+    Vector3(.38,-.54,-.78), Vector3(.37,-.06,-.95),
+    Vector3(.38,.63,-.68), Vector3(.4,.94,-.14)
+]
+const OVER_SHOULDER := Vector3(.44,.92,.23)
+
+func _reach(path: Array,last: Vector3) -> Vector3:
+    # Mirror the first and final tangents to meet both poses at rest.
+    var end := path.size()-1
+    var u := clampf((time-.115)/.08,0.0,path.size())
+    var i := mini(floori(u),end)
+    var a: Vector3 = path[absi(i-1)]
+    var b: Vector3 = path[i]
+    var c: Vector3 = last if i==end else path[i+1]
+    var d: Vector3 = last if i==end-1 else path[mini(i+2,end)]
+    return b.cubic_interpolate(c,a,d,u-i)
+
 func _right(pickup: Transform3D,rear: Transform3D) -> void:
-    weights[1] = smoothstep(0.0,.258,time)
-    if time<.575:
-        # Lift outside the face, lead with the elbow and fold the wrist
-        # down behind the shoulder. The rifle is still resting on the vest.
-        var lift := Transform3D(Basis.from_euler(Vector3(2.10,.43,.21)),Vector3(.338,1.435,-.36))
-        var high := Transform3D(Basis.from_euler(Vector3(3.53,-.14,-.19)),Vector3(.36,1.72,-.044))
-        var first := smoothstep(.166,.39,time)
-        var last := smoothstep(.314,.575,time)
-        wrists[1] = lift.interpolate_with(high,first).interpolate_with(pickup,last)
-        var around := smoothstep(.25,.432,time)*(1.0-smoothstep(.432,.575,time))
-        wrists[1].origin += Vector3(.117,.0,.170)*around
-        var hinge := Vector3(.78,.51,.20).lerp(Vector3(.76,.05,.68),smoothstep(.179,.287,time))
-        hinge = hinge.lerp(Vector3(.83,-.55,.18),smoothstep(.275,.414,time))
-        var axis := (wrists[1].origin-Vector3(.207,1.438,-.004)).normalized()
-        poles[1] = axis.cross(hinge).lerp(Vector3(.39,.83,.46),smoothstep(.43,.575,time))
-    elif time<1.565:
+    weights[1] = smoothstep(0.0,.278,time)
+    if time<.595:
+        var palm := Basis.from_euler(Vector3(1.89,.26,.10))
+        wrists[1] = Transform3D(palm.slerp(pickup.basis,smoothstep(.23,.54,time)),
+            _reach(REACH,pickup.origin))
+        poles[1] = _reach(ELBOW,OVER_SHOULDER)
+    elif time<1.503:
         wrists[1] = pickup
-        poles[1] = Vector3(.39,.83,.46).lerp(Vector3(.87,.66,.16),smoothstep(.65,1.04,time))
-        poles[1] = poles[1].lerp(Vector3(.526,.596,-.61),smoothstep(1.06,1.424,time))
+        poles[1] = OVER_SHOULDER.lerp(Vector3(.88,.58,.22),smoothstep(.65,1.04,time))
+        poles[1] = poles[1].lerp(Vector3(.49,.65,-.54),smoothstep(1.06,1.424,time))
     else:
         # The left hand supports the whole rifle throughout this release.
-        var pull := smoothstep(1.6,1.814,time)
-        var settle := smoothstep(1.723,2.089,time)
-        var clear := Transform3D(Basis.from_euler(Vector3(1.30,.86,.15)),Vector3(.352,1.315,-.339))
+        var pull := smoothstep(1.54,1.819,time)
+        var settle := smoothstep(1.748,2.096,time)
+        var clear := Transform3D(Basis.from_euler(Vector3(1.30,.86,.15)),Vector3(.327,1.313,-.325))
         var target := rear
         target.origin += Vector3(.085,-.032,-.014)*(1.0-smoothstep(1.907,2.089,time))
         var release := pickup
-        var open := smoothstep(1.565,1.68,time)
-        release.origin += Vector3(.075,.014,-.028)*open
-        release.basis = release.basis.slerp(clear.basis,.40*open)
+        var open := smoothstep(1.565,1.732,time)
+        release.origin += Vector3(.073,.012,-.041)*open
+        release.basis = release.basis.slerp(clear.basis,.47*smoothstep(1.503,1.732,time))
         wrists[1] = release.interpolate_with(clear,pull).interpolate_with(target,settle)
-        poles[1] = Vector3(.526,.596,-.61).lerp(Vector3(1.0,.0,.0),pull)
+        poles[1] = Vector3(.49,.65,-.54).lerp(Vector3(1.0,.0,.0),pull)
         poles[1] = poles[1].lerp(Vector3(1.25,-.60,-.45),smoothstep(1.735,2.051,time))

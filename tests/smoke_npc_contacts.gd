@@ -50,6 +50,8 @@ func route_test(lab: Node3D, hz: int, pace: int, mode: int) -> void:
     var peak := 0.0
     var last_y: float = lab.actor.torso.position.y
     var lowest := 1.0
+    var cut_speed := INF
+    var reverse_speed := INF
     for tick in 10*hz:
         lab._advance(dt)
         measure(lab)
@@ -58,6 +60,12 @@ func route_test(lab: Node3D, hz: int, pace: int, mode: int) -> void:
         peak = maxf(peak,absf(y-last_y)/dt)
         last_y = y
         if mode!=lab.Route.TURNS:
+            continue
+        if pace>=3:
+            if lab.route>2.20 and lab.route<3.69:
+                cut_speed = minf(cut_speed,lab.velocity.length())
+            if lab.route>7.20 and lab.route<9.19:
+                reverse_speed = minf(reverse_speed,lab.velocity.length())
             continue
         if lab.route>0.60 and lab.route<0.74:
             initiation = maxf(initiation,absf(lab.actor.torso.position.x))
@@ -77,7 +85,11 @@ func route_test(lab: Node3D, hz: int, pace: int, mode: int) -> void:
                     var side := 1.0 if i==0 else -1.0
                     loading = maxf(loading,side*lab.actor.torso.position.x)
                     check(feet.boots[1-i].planted,"support stays down on pivot")
-    if mode==lab.Route.TURNS:
+    if mode==lab.Route.TURNS and pace>=3:
+        check(reverse_speed>1.0 and reverse_speed<cut_speed and cut_speed<lab.SPEEDS[pace]*.85,
+            "a moving cut costs speed and a reversal costs more")
+        print("cuts ",hz," Hz pace ",pace," minimum ",cut_speed," / ",reverse_speed)
+    elif mode==lab.Route.TURNS:
         check(loading>0.025 and pivot_lift>0.05 and pivot_steps>=2,"lift and shift across turn")
         check(initiation>0.02 and brake>0.015,"launch and brake weight response")
         print("turns ",hz," Hz pace ",pace," height ",lowest," hip speed ",peak," pivot steps ",pivot_steps)
@@ -94,8 +106,11 @@ func stop_tests(lab: Node3D, pace: int) -> void:
         lab.actor.reset_pose()
         last.clear()
         var belt := 0.0
-        var cutoff := 60+trial
-        for tick in cutoff+60:
+        # Start every stop from cruise. Sprint needs the extra travel time
+        # implied by the same 7.8 m/s² braking limit as all other paces.
+        var sprint := maxf(0.0,lab.SPEEDS[pace]-Motor.RUN)
+        var cutoff := 60+trial+ceili(sprint/4.55/dt)
+        for tick in cutoff+60+ceili(sprint/7.8/dt):
             if tick==cutoff:
                 lab.pace = 0
             lab._advance(dt)
@@ -147,7 +162,7 @@ func _run() -> void:
     var lab = Lab.instantiate()
     root.add_child(lab)
     lab.set_physics_process(false)
-    for pace in range(1,5):
+    for pace in range(1,lab.SPEEDS.size()):
         for hz in [30,60,120]:
             route_test(lab,hz,pace,lab.Route.CIRCUIT)
             route_test(lab,hz,pace,lab.Route.TURNS)

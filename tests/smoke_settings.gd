@@ -64,6 +64,7 @@ func _exercise_scale(menu: SETTINGS) -> void:
 
 func _exercise_sections(menu: SETTINGS) -> void:
     var covered := {}
+    menu._preset_selected(menu.preset.item_count-1)
     for page in menu.sections.size():
         menu.tabs.current_tab = page
         for section in menu.sections[page]:
@@ -128,6 +129,44 @@ func _exercise_sections(menu: SETTINGS) -> void:
     check(menu.draft.pad_bindings.interact==JOY_BUTTON_DPAD_RIGHT and menu.current.pad_bindings.interact==JOY_BUTTON_X,"Gamepad remap did not stay in the draft")
     menu._undo()
 
+func _exercise_scene_resolution() -> void:
+    # Model a fixed-size editor host, then a resized and maximized desktop.
+    var initial := root.size
+    var model := OPTIONS.new()
+    model.assign_values({"match_window":false,"width":1920,"height":1080,"window_mode":2})
+    var saved := model.snapshot()
+    model.assign_values(saved)
+    root.size = Vector2i(1280,720)
+    model.apply_scene_resolution(root)
+    check(root.size==Vector2i(1280,720) and is_equal_approx(root.scaling_3d_scale,1.5),
+        "1080p target left the editor viewport at 720p")
+    for size in [Vector2i(1600,900),Vector2i(2560,1369),Vector2i(1280,720)]:
+        root.size = size
+        for factor in SETTINGS.UI_SCALES:
+            root.content_scale_factor = factor
+            check(OPTIONS.scene_pixels(root)==Vector2i(1920,1080),"UI or window resize changed the 3D target")
+    model.apply_scene_resolution(root,0.75)
+    check(OPTIONS.scene_pixels(root)==Vector2i(1440,810),"3D scale ignored the scene preset")
+    model.width = 2560
+    model.height = 1080
+    model.apply_scene_resolution(root)
+    check(OPTIONS.scene_pixels(root)==Vector2i(2560,1080),"Ultrawide target lost pixels to letterboxing")
+    model.width = 3840
+    model.height = 2160
+    model.apply_scene_resolution(root)
+    check(OPTIONS.scene_pixels(root)==Vector2i(2560,1440),"Readout exceeded the viewport scale limit")
+    model.assign_values(saved)
+    model.apply_scene_resolution(root)
+    check(OPTIONS.scene_pixels(root)==Vector2i(1920,1080),"Reapplying the saved scene target failed")
+    model.match_window = true
+    check(model.display_differs(saved),"Switching to Match window skipped confirmation")
+    model.apply_scene_resolution(root)
+    root.size = Vector2i(1512,834)
+    check(OPTIONS.scene_pixels(root)==root.size and root.content_scale_aspect==Window.CONTENT_SCALE_ASPECT_EXPAND,
+        "Match window retained the fixed target on resize")
+    root.size = initial
+    root.content_scale_factor = 1.0
+
 func _exercise_mixer() -> void:
     var mix := OPTIONS.new()
     mix.assign_values({"quiet_ambience":true,"ambience_volume":0.5,"mono":true,"night_audio":true,
@@ -163,6 +202,8 @@ func _exercise_mixer() -> void:
     check(not AudioServer.is_bus_mute(AudioServer.get_bus_index(OPTIONS.MIX.THREAT)),"Default mix did not unmute threat cues")
 
 func _run() -> void:
+    if DisplayServer.get_name()=="headless":
+        _exercise_scene_resolution()
     var model := OPTIONS.new()
     model.load_options(true)
     check(model.memory_only and model.snapshot()==OPTIONS.DEFAULTS,"Isolated defaults incorrect")
@@ -279,13 +320,18 @@ func _run() -> void:
         menu.call("_apply")
         expected["width"] = 1920
         expected["height"] = 1080
+        expected["match_window"] = false
         check(committed==expected,"Apply lost the selected resolution or UI size")
+        menu._preset_selected(menu.preset.item_count-1)
         (menu.fields["width"] as SpinBox).get_line_edit().text = "1600"
         (menu.fields["height"] as SpinBox).get_line_edit().text = "900"
         menu.call("_apply")
         expected["width"] = 1600
         expected["height"] = 900
         check(committed==expected,"D16 typed dimensions remain authoritative")
+        menu._preset_selected(0)
+        menu._apply()
+        check(committed.match_window and not menu.custom_row.visible,"Match window kept a fixed resolution")
     if menu.dirty:
         menu._undo()
     menu.cancel_or_back()

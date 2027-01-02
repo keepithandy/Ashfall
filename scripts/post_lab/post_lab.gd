@@ -9,6 +9,7 @@ const CONSOLE = preload("res://scripts/post_lab/command_console.gd")
 
 @onready var world = get_parent()
 @onready var field = world.get_node("FieldExpedition")
+@onready var player_resolution := _player_resolution()
 var rig: RIG
 var preview: PREVIEW
 var panel
@@ -86,7 +87,16 @@ func _from_menu() -> void:
 func _focus_lost() -> void:
     if opened: preview.stop_look()
 
+func _player_resolution() -> Array:
+    var options = field.options
+    return [options.match_window,options.width,options.height,options.render_scale,options.window_mode,options.monitor]
+
 func _refresh_settings() -> void:
+    # A newly confirmed player resolution supersedes a previous Lens override.
+    var resolution := _player_resolution()
+    if resolution!=player_resolution:
+        look.scale = 0
+        player_resolution = resolution
     if rig!=null and (opened or rig.active): refresh()
 
 func _exit_tree() -> void:

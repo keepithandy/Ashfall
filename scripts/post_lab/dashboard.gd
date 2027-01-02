@@ -1,5 +1,6 @@
 extends Control
 const LOOKS = preload("res://scripts/post_lab/looks.gd")
+const OPTIONS = preload("res://scripts/levels/crossroads_options.gd")
 const METER = preload("res://scripts/post_lab/instruments.gd")
 const INK := Color("121a1dfb")
 const PANEL := Color("1a2428")
@@ -794,7 +795,6 @@ func metrics(samples: Array[float]) -> void:
         var cam: Camera3D = lab.preview.camera
         var p := cam.global_position
         var vp := get_viewport()
-        var dim := get_window().size
-        info.text = "%d x %d     /     3D  %.0f%%     /     MSAA  %s     /     %.0f° FOV"%[dim.x,dim.y,vp.scaling_3d_scale*100.,["Off","2x","4x","8x"][vp.msaa_3d],cam.fov]
+        info.text = OPTIONS.resolution_text(get_window())+"\nMSAA  %s     /     %.0f° FOV"%[["Off","2x","4x","8x"][vp.msaa_3d],cam.fov]
         pos.text = "X  %.2f      Y  %.2f      Z  %.2f      /      %.1f° yaw"%[p.x,p.y,p.z,cam.rotation_degrees.y]
         stats.text = "%s    /    %.2f M primitives    /    %.0f MB VRAM"%[RenderingServer.get_current_rendering_method(),Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)*.000001,Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)/1048576.]

@@ -99,12 +99,21 @@ func _skin_clearance(lab: Node3D) -> void:
     var kit = lab.patrol.kit
     var mesh: ArrayMesh = model.mesh
     var surfaces: Array[Array] = []
-    for label in ["Face and hands","Wool","Vest"]:
+    for label in ["Face and hands","Wool"]:
         var id := mesh.surface_find_by_name(label)
         if id<0:
             check(false,"missing patrol surface "+label)
             return
         surfaces.append(mesh.surface_get_arrays(id))
+    var carrier := rig.get_node_or_null("PatrolVest") as MeshInstance3D
+    if carrier == null or carrier.mesh == null:
+        check(false,"missing fitted patrol vest")
+        return
+    check(mesh.surface_find_by_name("Vest") < 0,"legacy vest still equipped")
+    check(carrier.skin == model.skin and carrier.get_node(carrier.skeleton) == rig,"vest skin binding")
+    check(carrier.mesh.get_surface_count() > 0,"empty patrol vest")
+    for i in carrier.mesh.get_surface_count():
+        surfaces.append(carrier.mesh.surface_get_arrays(i))
     var skin := model.skin
     var stock := AABB(Vector3(-.015,-.066,.032),Vector3(.030,.039,.027))
     var fore := AABB(Vector3(-.014,-.026,-.373),Vector3(.028,.019,.20))

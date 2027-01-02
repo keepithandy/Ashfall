@@ -7,9 +7,10 @@ const MIX = preload("res://scripts/levels/production_audio_mix.gd")
 const FOLEY = preload("res://scripts/levels/player_foley_mix.gd")
 const FPS_LIMITS := [0,30,40,45,50,60,72,75,90,100,120,144,165,180,200,240,360,480]
 const BACKGROUND_CAPS := [0,15,30,60]
+const SCENE_TARGET := &"ashfall_scene_target"
 const DEFAULTS := {
     # Display
-    "width":1280, "height":720, "window_mode":0, "monitor":0, "vsync":true, "fps_limit":0, "idle_fps":0,
+    "width":1280, "height":720, "match_window":true, "window_mode":0, "monitor":0, "vsync":true, "fps_limit":0, "idle_fps":0,
     "pause_unfocused":false, "ui_scale":0.90, "inventory_layout":0, "inventory_order":0,
     # Graphics
     "msaa":2, "render_scale":1.0, "mesh_detail":1, "sun_shadows":2, "torch_shadows":true,
@@ -53,6 +54,7 @@ const BOUNDS := {
 }
 var width: int
 var height: int
+var match_window: bool
 var window_mode: int
 var monitor: int
 var vsync: bool
@@ -203,13 +205,16 @@ func save_options() -> bool:
     return config.save(settings_path)==OK
 
 func display_differs(other: Dictionary) -> bool:
-    return monitor!=int(other.get("monitor",0)) or width!=int(other.get("width",1280)) or height!=int(other.get("height",720)) or window_mode!=int(other.get("window_mode",0))
+    for key in ["monitor","width","height","window_mode","match_window"]:
+        if get(key)!=other.get(key,DEFAULTS[key]):
+            return true
+    return false
 
 func fit_window(requested: Vector2i,usable: Vector2i) -> Vector2i:
     return Vector2i(mini(requested.x,maxi(1,usable.x)),mini(requested.y,maxi(1,usable.y)))
 
 func apply_display() -> void:
-    if DisplayServer.get_name()=="headless":
+    if DisplayServer.get_name()=="headless" or Engine.is_embedded_in_editor():
         return
     if monitor>0 and monitor<=DisplayServer.get_screen_count() and monitor-1!=DisplayServer.window_get_current_screen():
         DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
@@ -227,6 +232,68 @@ func apply_display() -> void:
         var fitted := fit_window(Vector2i(width,height),area.size)
         DisplayServer.window_set_size(fitted)
         DisplayServer.window_set_position(area.position+(area.size-fitted)/2)
+
+# Canvas Items keeps the HUD at output resolution. The visible rect alone
+# is in UI units, and the OS window can include letterbox bars.
+static func viewport_pixels(window: Window) -> Vector2i:
+    return Vector2i((window.get_visible_rect().size*window.get_stretch_transform().get_scale()).round())
+
+static func scene_pixels(window: Window) -> Vector2i:
+    var pixels := viewport_pixels(window)
+    var scale := window.scaling_3d_scale
+    if absf(scale-1.0)<=0.0001:
+        return pixels
+    return Vector2i(Vector2(pixels)*scale).clampi(1,16384)
+
+static func resolution_text(window: Window) -> String:
+    var pixels := scene_pixels(window)
+    return "Window  %d × %d     ·     3D scene  %d × %d" % [window.size.x,window.size.y,pixels.x,pixels.y]
+
+static func active_render_scale(window: Window) -> float:
+    if window.has_meta(SCENE_TARGET):
+        var target: Vector3 = window.get_meta(SCENE_TARGET)
+        return target.z
+    return window.scaling_3d_scale
+
+static func _resize_scene(window: Window) -> void:
+    var output := window.size
+    if output.x<=0 or output.y<=0:
+        return
+    var target: Vector3 = window.get_meta(SCENE_TARGET)
+    var size := Vector2(target.x,target.y)
+    # Fit to whole output pixels first. Rounding the UI design size first
+    # can drop a scanline, particularly with ultrawide presets.
+    var fitted := (size*minf(output.x/size.x,output.y/size.y)).round().max(Vector2.ONE)
+    var base := Vector2(DEFAULTS.width,DEFAULTS.height)
+    var design := Vector2(fitted.x*base.y/fitted.y,fitted.y*base.x/fitted.x).max(base)
+    if fitted.x==output.x:
+        design.y = ceilf(design.y)
+    if window.content_scale_size!=Vector2i(design):
+        window.content_scale_size = Vector2i(design)
+    var pixels := viewport_pixels(window)
+    if pixels.x<=0 or pixels.y<=0:
+        return
+    var ratio := size*target.z/Vector2(pixels)
+    # Godot truncates fractional pixels. Avoid losing a row to float rounding.
+    var scale := maxf(ratio.x,ratio.y)
+    window.scaling_3d_scale = 1.0 if is_equal_approx(scale,1.0) else clampf(scale+0.0000001,0.1,2.0)
+
+func apply_scene_resolution(window: Window,scale: float=render_scale) -> void:
+    # One resize handler per root, even across preview, scene changes and F4.
+    var resize := _resize_scene.bind(window)
+    if match_window:
+        if window.size_changed.is_connected(resize):
+            window.size_changed.disconnect(resize)
+            window.remove_meta(SCENE_TARGET)
+            window.content_scale_size = Vector2i(DEFAULTS.width,DEFAULTS.height)
+            window.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
+        window.scaling_3d_scale = scale
+        return
+    window.set_meta(SCENE_TARGET,Vector3(width,height,scale))
+    window.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
+    if not window.size_changed.is_connected(resize):
+        window.size_changed.connect(resize)
+    _resize_scene(window)
 
 func apply_focus(focused: bool) -> void:
     AudioServer.set_bus_mute(0,mute or volume<=0.0 or (mute_unfocused and not focused))
@@ -256,7 +323,7 @@ func apply_global(window: Window,include_display: bool=false) -> void:
         apply_display()
     DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
     window.content_scale_factor = ui_scale
-    window.scaling_3d_scale = render_scale
+    apply_scene_resolution(window)
     window.mesh_lod_threshold = [2.0,1.0,0.5][mesh_detail]
     window.msaa_3d = msaa as Viewport.MSAA
 

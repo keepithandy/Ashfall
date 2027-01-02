@@ -45,6 +45,10 @@ var reset_button: Button
 var back_button: Button
 var fields: Dictionary = {}
 var preset: OptionButton
+var custom_row: HBoxContainer
+var custom_rule: ColorRect
+var resolution_labels: Array[Label] = []
+var previous_scale := 1.0
 var scale_buttons: Array[Button] = []
 var saved_scale: Label
 var syncing := false
@@ -59,6 +63,7 @@ func configure(model: OPTIONS,on_apply: Callable,on_close: Callable) -> void:
     mouse_filter = Control.MOUSE_FILTER_STOP
     process_mode = Node.PROCESS_MODE_ALWAYS
     _build()
+    get_window().size_changed.connect(_refresh_resolution,CONNECT_DEFERRED)
     _write_controls()
     set_process(false)
 
@@ -225,26 +230,34 @@ func _input(event: InputEvent) -> void:
 func _build_display() -> void:
     var page := _page("Display")
     var display := _section(page,"Window")
-    _choice(display,"window_mode","Window mode",["Windowed","Borderless fullscreen","Maximized"])
-    var monitors := ["Current display"]
-    if DisplayServer.get_name()!="headless":
-        for i in DisplayServer.get_screen_count():
-            var dimensions := DisplayServer.screen_get_size(i)
-            monitors.append("Display %d   ·   %d × %d" % [i+1,dimensions.x,dimensions.y])
-    _choice(display,"monitor","Monitor",monitors,"Display changes revert after 15 seconds unless kept.")
-    var resolution := _row(display,"Resolution","Fullscreen and maximized windows use the desktop size.")
+    if Engine.is_embedded_in_editor():
+        var mode := _row(display,"Window mode","To fill the game view, choose Stretch to Fit in Godot’s top-right menu.")
+        _label(mode,"Embedded in Godot",18,true).autowrap_mode = TextServer.AUTOWRAP_OFF
+    else:
+        _choice(display,"window_mode","Window mode",["Windowed","Borderless fullscreen","Maximized"])
+        var monitors := ["Current display"]
+        if DisplayServer.get_name()!="headless":
+            for i in DisplayServer.get_screen_count():
+                var dimensions := DisplayServer.screen_get_size(i)
+                monitors.append("Display %d   ·   %d × %d" % [i+1,dimensions.x,dimensions.y])
+        _choice(display,"monitor","Monitor",monitors,"Display changes revert after 15 seconds unless kept.")
+    var resolution := _row(display,"Scene resolution","Graphics → 3D resolution scale adjusts this size.")
     preset = _dropdown(resolution)
-    preset.accessibility_name = "Resolution preset"
-    preset.add_item("Custom")
+    fields["match_window"] = preset
+    preset.accessibility_name = "Scene resolution"
+    preset.add_item("Match window")
     for size in PRESETS:
         preset.add_item("%d × %d" % [size.x,size.y])
+    preset.add_item("Custom")
     preset.item_selected.connect(_preset_selected)
-    _index_control("Resolution",preset,"preset width height")
-    var dimensions := _row(display,"Custom size","Window width and height in pixels.")
+    _index_control("Scene resolution",preset,"preset custom size window width height native pixels")
+    var dimensions := _row(display,"Custom size","Scene width and height in pixels.")
+    custom_row = dimensions.get_parent()
+    custom_rule = display.get_child(-2)
     _spin(dimensions,"width",960,7680)
     _label(dimensions,"×",18,true).autowrap_mode = TextServer.AUTOWRAP_OFF
     _spin(dimensions,"height",540,4320)
-    _index_control("Custom size",fields.width.get_line_edit(),"custom window width height")
+    _add_resolution_readout(display)
 
     var rate := _section(page,"Frame rate")
     _toggle(rate,"vsync","Vertical sync","Match screen refresh to reduce tearing.")
@@ -260,6 +273,32 @@ func _build_display() -> void:
     _build_ui_scale(interface_page)
     _choice(interface_page,"inventory_layout","Inventory view",["Grid","List"],"List view offers buttons for moving items without dragging.")
     _choice(interface_page,"inventory_order","Inventory sorting",STATE.INVENTORY_SORTS)
+
+func _add_resolution_readout(parent: VBoxContainer) -> void:
+    var strip := PanelContainer.new()
+    strip.add_theme_stylebox_override("panel",UI.surface(Color("#1e1c16"),10,9))
+    parent.add_child(strip)
+    var label := _label(strip,"",17)
+    label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    label.add_theme_color_override("font_color",UI.ACCENT)
+    resolution_labels.append(label)
+
+func _refresh_resolution() -> void:
+    if not is_inside_tree():
+        return
+    for label in resolution_labels:
+        label.text = _resolution_details(current)
+
+func _resolution_details(model: OPTIONS) -> String:
+    var window := get_window()
+    var scale := OPTIONS.active_render_scale(window)
+    var text := OPTIONS.resolution_text(window)
+    if not model.match_window:
+        var target := Vector2i(Vector2(model.width,model.height)*scale)
+        var actual := OPTIONS.scene_pixels(window)
+        if target.x>actual.x+1 or target.y>actual.y+1:
+            return text+"\nEnlarge the window to render %d × %d." % [target.x,target.y]
+    return text+"     ·     %d%% scale" % roundi(scale*100.0)
 
 func _build_ui_scale(parent: VBoxContainer) -> void:
     var row := _row(parent,"UI scale","Resize menus, text and the HUD.")
@@ -320,6 +359,7 @@ func _build_graphics() -> void:
     _slider(graphics,"render_scale","3D resolution scale",0.05,"percent","Lower for speed or raise for detail. Menus stay sharp.")
     _choice(graphics,"msaa","Anti-aliasing (MSAA)",["Off","2×","4×","8×"],"Smooth edges at a higher GPU cost.")
     _choice(graphics,"mesh_detail","Mesh detail",["Low","Standard","High"],"Affects objects with multiple detail levels.")
+    _add_resolution_readout(graphics)
 
     var shadows := _section(page,"Shadows & distance")
     _choice(shadows,"sun_shadows","Outdoor shadows",["Off","Near   ·   45 m","Standard   ·   100 m","Far   ·   180 m"],"Limit how far sunlight and moonlight cast shadows.")
@@ -729,7 +769,7 @@ func _spin(parent: Control,key: String,low: int,high: int) -> void:
     field.step = 1
     field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     field.custom_minimum_size.y = 36
-    field.get_line_edit().accessibility_name = "Window "+key
+    field.get_line_edit().accessibility_name = "Scene "+key
     parent.add_child(field)
     fields[key] = field
     field.value_changed.connect(_custom_changed)
@@ -762,17 +802,24 @@ func _slider(parent: VBoxContainer,key: String,title: String,step: float,unit: S
     fields[key] = field
 
 func _preset_selected(index: int) -> void:
-    if index==0:
-        return
+    preset.select(index)
     syncing = true
-    _write_dimension(fields["width"] as SpinBox,PRESETS[index-1].x)
-    _write_dimension(fields["height"] as SpinBox,PRESETS[index-1].y)
+    if index<=PRESETS.size():
+        var size_px := Vector2i(current.width,current.height) if index==0 else Vector2i(PRESETS[index-1])
+        _write_dimension(fields.width,size_px.x)
+        _write_dimension(fields.height,size_px.y)
+    _show_custom_size()
     syncing = false
     _edited()
 
+func _show_custom_size() -> void:
+    custom_row.visible = preset.selected==preset.item_count-1
+    custom_rule.visible = custom_row.visible
+
 func _custom_changed(_value: float) -> void:
     if not syncing:
-        preset.select(0)
+        preset.select(preset.item_count-1)
+        _show_custom_size()
 
 # SpinBox.apply reads its LineEdit, which can still contain a previous
 # resolution until a deferred text refresh. Keep both authoritative values
@@ -786,7 +833,11 @@ func _write_controls() -> void:
     for key in fields:
         var field: Control = fields[key]
         var value: Variant = draft.get(key)
-        if key=="ui_scale":
+        if key=="match_window":
+            var index := PRESETS.find(Vector2i(draft.width,draft.height))
+            preset.select(0 if draft.match_window else (index+1 if index>=0 else preset.item_count-1))
+            _show_custom_size()
+        elif key=="ui_scale":
             _preview_ui_scale()
         elif field is KEY_EDITOR:
             field.set_keys(value)
@@ -801,15 +852,17 @@ func _write_controls() -> void:
             _write_dimension(field as SpinBox,int(value))
         elif field is Range:
             (field as Range).value = float(value)
-    preset.select(PRESETS.find(Vector2i(draft.width,draft.height))+1)
     syncing = false
+    _refresh_resolution()
     _preview_access()
 
 func _read_controls() -> void:
-    var values := {}
+    var values := {"window_mode":draft.window_mode,"monitor":draft.monitor}
     for key in fields:
         var field: Control = fields[key]
-        if key=="ui_scale":
+        if key=="match_window":
+            values[key] = preset.selected==0
+        elif key=="ui_scale":
             values[key] = draft.ui_scale
         elif field is KEY_EDITOR:
             values[key] = field.keys.duplicate()
@@ -845,7 +898,9 @@ func _apply() -> void:
     _read_controls()
     if draft.display_differs(current.snapshot()) and DisplayServer.get_name()!="headless":
         previous_screen = DisplayServer.window_get_current_screen()
+        previous_scale = OPTIONS.active_render_scale(get_window())
         draft.apply_display()
+        draft.apply_scene_resolution(get_window())
         deadline = Time.get_ticks_msec()+CONFIRM_MS
         tabs.hide()
         actions.hide()
@@ -863,8 +918,7 @@ func _process(_delta: float) -> void:
     if deadline==0:
         return
     var remaining_ms := deadline-Time.get_ticks_msec()
-    var actual := DisplayServer.window_get_size()
-    confirm_text.text = "%d × %d    ·    Reverting in %d s" % [actual.x,actual.y,maxi(0,ceili(remaining_ms/1000.0))]
+    confirm_text.text = _resolution_details(draft)+"\nReverting in %d s" % maxi(0,ceili(remaining_ms/1000.0))
     if remaining_ms<=0:
         _revert()
 
@@ -892,7 +946,7 @@ func _revert() -> void:
     _end_preview()
     var values := draft.snapshot()
     var applied := current.snapshot()
-    for key in ["window_mode","monitor","width","height","ui_scale"]:
+    for key in ["window_mode","monitor","width","height","match_window","ui_scale"]:
         values[key] = applied[key]
     draft.assign_values(values)
     _write_controls()
@@ -901,10 +955,11 @@ func _revert() -> void:
     message.text = "Display reverted. Other edits are still pending." if dirty else "Display change reverted."
 
 func _restore_display() -> void:
-    if previous_screen>=0 and previous_screen<DisplayServer.get_screen_count() and previous_screen!=DisplayServer.window_get_current_screen():
+    if not Engine.is_embedded_in_editor() and previous_screen>=0 and previous_screen<DisplayServer.get_screen_count() and previous_screen!=DisplayServer.window_get_current_screen():
         DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
         DisplayServer.window_set_current_screen(previous_screen)
     current.apply_display()
+    current.apply_scene_resolution(get_window(),previous_scale)
 
 func discard_preview() -> void:
     get_window().content_scale_factor = current.ui_scale
@@ -914,6 +969,7 @@ func discard_preview() -> void:
 
 func _commit() -> void:
     var saved: bool = bool(apply_callback.call(draft.snapshot()))
+    _refresh_resolution()
     dirty = false
     undo_button.disabled = true
     message.text = "Settings applied and saved." if saved else "Settings applied for this session only. Saving failed."
